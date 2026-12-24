@@ -3741,6 +3741,7 @@ OnlyEnabledRules { get; init; } -> bool
 Resources { get; init; } -> PowerSharp.Primitives.Resources.ResourceResolutionOptions
 Rules { get; init; } -> System.Collections.Generic.IReadOnlyDictionary<string, LintRuleSettings>
 Scope { get; init; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>?
+TargetFormats { get; init; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.DocumentFormat>?
 TimeProvider { get; init; } -> System.TimeProvider
 WithRule(string ruleId, LintRuleSettings settings) -> LintOptions
 const DefaultMaxFindingsPerRule = 1000 -> int
@@ -9797,9 +9798,9 @@ An operation error comes back in the result of an apply with its code, a JSON Po
 - `PSA2203` ConversionLossRejected: The save would lose content and the loss policy is fail; nothing was written.
   Remediation: The result carries the conversion report.
 - `PSA2301` InvalidOdpSaveOptionsValue: Invalid odpSaveOptions value (JSON Pointer, expected and found values).
-  Remediation: none written yet.
+  Remediation: Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odpSaveOptions` has every member with its values.
 - `PSA2302` LossPolicyFailAndConversionWouldLose: lossPolicy fail and the conversion would lose content (report attached, nothing written).
-  Remediation: none written yet.
+  Remediation: Read the report of the error, change the elements it names, or send the lossPolicy approximateAndReport when the losses are acceptable.
 - `PSA2401` MeasurementUnavailable: A measuring request needs PowerSharp.Rendering, which is not available.
   Remediation: none written yet.
 - `PSA2501` RasterSizeOutOfRange: The raster size or scale is out of range or over the pixel limit.

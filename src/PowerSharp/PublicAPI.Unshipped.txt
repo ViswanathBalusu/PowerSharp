@@ -10826,6 +10826,8 @@ PowerSharp.AgentInterface.Lint.LintOptions.Rules.get -> System.Collections.Gener
 PowerSharp.AgentInterface.Lint.LintOptions.Rules.init -> void
 PowerSharp.AgentInterface.Lint.LintOptions.Scope.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>?
 PowerSharp.AgentInterface.Lint.LintOptions.Scope.init -> void
+PowerSharp.AgentInterface.Lint.LintOptions.TargetFormats.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.DocumentFormat>?
+PowerSharp.AgentInterface.Lint.LintOptions.TargetFormats.init -> void
 PowerSharp.AgentInterface.Lint.LintOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.AgentInterface.Lint.LintOptions.TimeProvider.init -> void
 PowerSharp.AgentInterface.Lint.LintOptions.WithRule(string! ruleId, PowerSharp.AgentInterface.Lint.LintRuleSettings! settings) -> PowerSharp.AgentInterface.Lint.LintOptions!

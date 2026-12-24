@@ -131,6 +131,81 @@
       ],
       "expectedPass": [],
       "knownFailures": []
+    },
+    {
+      "name": "odf-1.2-schemas",
+      "version": "OpenDocument 1.2 (OASIS Standard, 29 September 2011)",
+      "source": "https://docs.oasis-open.org/office/v1.2/OpenDocument-v1.2.html",
+      "license": "LicenseRef-OASIS-IPR",
+      "archives": [
+        {
+          "url": "https://docs.oasis-open.org/office/v1.2/os/OpenDocument-v1.2-os-schema.rng",
+          "sha256": "ca5d2510858c6f922b20cd27dc76d34959c1a976b9dfc6b5caeadbebfc83dbbb",
+          "cachePath": "suites/odf-1.2/document.rng"
+        },
+        {
+          "url": "https://docs.oasis-open.org/office/v1.2/os/OpenDocument-v1.2-os-manifest-schema.rng",
+          "sha256": "75f972902bc785c15e51fb4e112e2f1b24e2327829eb54786cf8687ee39c7631",
+          "cachePath": "suites/odf-1.2/manifest.rng"
+        },
+        {
+          "url": "https://docs.oasis-open.org/office/v1.2/os/OpenDocument-v1.2-os-dsig-schema.rng",
+          "sha256": "52fbf196dc11fcaac41ff4b320f005daf419794c2f343a26ecab05778d7e7f6f",
+          "cachePath": "suites/odf-1.2/signatures.rng"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    },
+    {
+      "name": "odf-1.3-schemas",
+      "version": "OpenDocument 1.3 (OASIS Standard, 27 April 2021)",
+      "source": "https://docs.oasis-open.org/office/OpenDocument/v1.3/",
+      "license": "LicenseRef-OASIS-IPR",
+      "archives": [
+        {
+          "url": "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/schemas/OpenDocument-v1.3-schema.rng",
+          "sha256": "40bad03efdbb02825230d357da0aa6ac679934c5bf56c6281752c0c24d58e4e6",
+          "cachePath": "suites/odf-1.3/document.rng"
+        },
+        {
+          "url": "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/schemas/OpenDocument-v1.3-manifest-schema.rng",
+          "sha256": "8aee71f03484be112af972d622cc9031280c007b0a454ae8815e8e333c9bdd17",
+          "cachePath": "suites/odf-1.3/manifest.rng"
+        },
+        {
+          "url": "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/schemas/OpenDocument-v1.3-dsig-schema.rng",
+          "sha256": "1760eab7fba2394b6b9d2c77b4ed2187ed01ff8029f8538ba7bff3b834866573",
+          "cachePath": "suites/odf-1.3/signatures.rng"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    },
+    {
+      "name": "odf-1.4-schemas",
+      "version": "OpenDocument 1.4 (OASIS Standard, 6 October 2025)",
+      "source": "https://docs.oasis-open.org/office/OpenDocument/v1.4/",
+      "license": "LicenseRef-OASIS-IPR",
+      "archives": [
+        {
+          "url": "https://docs.oasis-open.org/office/OpenDocument/v1.4/os/schemas/OpenDocument-v1.4-schema.rng",
+          "sha256": "4034ec6be29205d5fc1ee5f42468ac6ef824287b3aba6d9289032af4fafbda7f",
+          "cachePath": "suites/odf-1.4/document.rng"
+        },
+        {
+          "url": "https://docs.oasis-open.org/office/OpenDocument/v1.4/os/schemas/OpenDocument-v1.4-manifest-schema.rng",
+          "sha256": "f96e1fe95f4e3609717a307c28e2fe0654c890fe70ea03eb8a53caa20b684782",
+          "cachePath": "suites/odf-1.4/manifest.rng"
+        },
+        {
+          "url": "https://docs.oasis-open.org/office/OpenDocument/v1.4/os/schemas/OpenDocument-v1.4-dsig-schema.rng",
+          "sha256": "e8a22d312eeaaa53068f4f84f7f4abd46312d9e18519452049a69cf496995305",
+          "cachePath": "suites/odf-1.4/signatures.rng"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
     }
   ]
 }

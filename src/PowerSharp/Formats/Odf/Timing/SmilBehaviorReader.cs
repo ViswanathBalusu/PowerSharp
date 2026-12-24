@@ -19,12 +19,15 @@ internal sealed class SmilBehaviorReader
     private const string PlayFromStart = "playFrom(0.0)";
 
     private readonly Action<string> _report;
+    private readonly bool _usesMarkers;
 
     /// <summary>Initializes the reader.</summary>
     /// <param name="report">Reports what is dropped or approximated (PS2321).</param>
-    public SmilBehaviorReader(Action<string> report)
+    /// <param name="usesMarkers">Whether the markers of PowerSharp are read.</param>
+    public SmilBehaviorReader(Action<string> report, bool usesMarkers)
     {
         _report = report;
+        _usesMarkers = usesMarkers;
     }
 
     /// <summary>Reads a behavior.</summary>
@@ -51,7 +54,7 @@ internal sealed class SmilBehaviorReader
         }
 
         behavior.Target = target;
-        behavior.Additive = Smil(element, "additive") switch
+        behavior.Additive = (Smil(element, "additive") ?? (_usesMarkers ? element.GetAttribute(OdfNamespace.PowerSharp, "additive") : null)) switch
         {
             "base" => BehaviorAdditive.Base,
             "sum" => BehaviorAdditive.Sum,

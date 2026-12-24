@@ -50,6 +50,7 @@ public sealed class PowerSharpPartsTests
         using Presentation presentation = Deck();
         byte[] bytes = Save(presentation, DocumentFormat.Odp, OdfExtensions.PowerSharpRoundTrip, out ConversionReport report);
         Assert.IsEmpty(OdfPackageValidator.Validate(bytes));
+        OdfSchemaValidation.AssertValidWhenCached(bytes);
 
         using var loaded = Presentation.Load(new MemoryStream(bytes));
 

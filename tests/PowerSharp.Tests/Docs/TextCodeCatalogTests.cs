@@ -20,6 +20,9 @@ public sealed class TextCodeCatalogTests
     [DataRow("PS20")]
     [DataRow("PSA20")]
     [DataRow("PSL20")]
+    [DataRow("PS23")]
+    [DataRow("PSA23")]
+    [DataRow("PSL23")]
     public void EveryCodeOfTheRange_HasAnEntry(string prefix)
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

@@ -1519,6 +1519,10 @@ internal sealed class OdfChartWriter
                         Report(bubbles.BubbleScale != 100 || bubbles.SizeRepresents != BubbleSizeRepresents.Area || bubbles.ShowNegativeBubbles, "bubbleScale");
                         Report(bubbles.Series.Any(static series => series.Bubble3D), "bubble3D");
                         break;
+                    case SurfaceChartGroup surface:
+                        Report(surface.Wireframe, "wireframe");
+                        Report(!surface.Is3D, "contour");
+                        break;
                     default:
                         break;
                 }

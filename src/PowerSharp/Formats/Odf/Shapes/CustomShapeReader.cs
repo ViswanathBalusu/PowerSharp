@@ -39,7 +39,11 @@ internal static class CustomShapeReader
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(drawing);
         OdfShapeAttributes attributes = ShapeCommonReader.Read(reader, page);
-        var shape = new AutoShape { Geometry = PresetGeometry.Create(PresetShape.Rectangle) };
+        var shape = new AutoShape
+        {
+            Geometry = PresetGeometry.Create(PresetShape.Rectangle),
+            IsTextBox = page.Part.Document.Options.UseRoundTripMarkers && OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "text-box") == "true",
+        };
         ShapeCommonReader.Apply(reader, shape, attributes, page, static r => r.LocalName == "engine" && OdfNamespaces.Identify(r.NamespaceURI) == OdfNamespace.Draw);
         EnhancedGeometry? source = null;
         drawing.ReadChildren(

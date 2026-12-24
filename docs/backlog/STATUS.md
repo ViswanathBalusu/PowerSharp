@@ -26,7 +26,7 @@
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 190 | 0 | 0 | 317.3 |
 | [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 102 | 0 | 0 | 153 |
 | [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 117 | 0 | 0 | 222 |
-| [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 122 | 105 | 0 | 0 | 196.3 |
+| [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 122 | 111 | 0 | 0 | 196.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 162 | 127 | 0 | 0 | 250.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 96 | 0 | 0 | 172 |
 | [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 74 | 0 | 0 | 180 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 53 | 0 | 0 | 148.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 217 | 102 | 0 | 0 | 326 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 148 | 100 | 0 | 0 | 250 |
-| **Total** | | 928 | 4866 | 3826 | 0 | 0 | 7130.5 |
+| **Total** | | 928 | 4866 | 3832 | 0 | 0 | 7130.5 |
 
 Requirements defined in the spec: 8863.
 

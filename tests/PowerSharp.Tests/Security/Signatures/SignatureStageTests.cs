@@ -91,7 +91,7 @@ public sealed class SignatureStageTests
 
     [TestMethod]
     [DataRow(DocumentFormat.PptxFlatXml)]
-    [DataRow(DocumentFormat.Odp)]
+    [DataRow(DocumentFormat.Fodp)]
     [DataRow(DocumentFormat.Ppt)]
     public void AFormatThatCannotSign_RefusesAQueuedSignatureAndWritesNothing(DocumentFormat format)
     {

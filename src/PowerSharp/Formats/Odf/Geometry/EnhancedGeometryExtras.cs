@@ -138,7 +138,13 @@ internal static class EnhancedGeometryExtras
                 break;
             }
 
+            // ODF 1.4 has an attribute for each axis in place of the one that has both.
             List<OdfExpression> position = List(element, "handle-position");
+            if (position.Count < 2)
+            {
+                position = [.. List(element, "handle-position-x"), .. List(element, "handle-position-y")];
+            }
+
             if (position.Count < 2)
             {
                 continue;

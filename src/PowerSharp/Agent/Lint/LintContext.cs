@@ -17,6 +17,7 @@ public sealed class LintContext
     private readonly LintRun.ActiveRule _rule;
     private readonly RefScopeSet? _scope;
     private readonly Slide? _slide;
+    private readonly Dictionary<string, object> _shared;
     private readonly int _capacity;
     private readonly List<LintFinding> _findings = [];
     private bool _isClosed;
@@ -27,11 +28,13 @@ public sealed class LintContext
         Slide? slide,
         LintOptions options,
         RefScopeSet? scope,
+        Dictionary<string, object> shared,
         CancellationToken cancellationToken)
     {
         _rule = rule;
         _scope = scope;
         _slide = slide;
+        _shared = shared;
         _capacity = options.MaxFindingsPerRule - rule.Findings.Count;
         Presentation = presentation;
         Options = options;
@@ -145,6 +148,23 @@ public sealed class LintContext
 
         string message = MessageOf(detail, measured);
         _findings.Add(new LintFinding(_rule.Descriptor.Id, _rule.Severity, target, message, measured, _rule.Thresholds, operations));
+    }
+
+    /// <summary>Gets what several rules of a run need and is expensive, which is made once in a run. The deck does not change during one.</summary>
+    /// <typeparam name="T">The type.</typeparam>
+    /// <param name="key">Its name.</param>
+    /// <param name="make">Makes it.</param>
+    /// <returns>The object.</returns>
+    internal T GetShared<T>(string key, Func<T> make)
+        where T : class
+    {
+        if (!_shared.TryGetValue(key, out object? found))
+        {
+            found = make();
+            _shared.Add(key, found);
+        }
+
+        return (T)found;
     }
 
     /// <summary>Ends the call: the rule can no longer report through this context.</summary>

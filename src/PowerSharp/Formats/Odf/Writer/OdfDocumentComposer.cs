@@ -10,6 +10,7 @@ using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf.Crypto;
 using PowerSharp.Formats.Odf.Scripts;
 using PowerSharp.Formats.Odf.Settings;
+using PowerSharp.Formats.Odf.Slides;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
@@ -58,6 +59,7 @@ internal sealed class OdfDocumentComposer
     private readonly Dictionary<EffectiveTheme, OdfThemeResolver> _byTheme = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Slide, string> _pageNames = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<SlideBase, (MasterPageEntry Entry, SlideMaster Master)> _masterPages = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<SlideMaster> _mastersWithPlaceholders = new(ReferenceEqualityComparer.Instance);
     private readonly AutomaticStyleTable _masterStyles = new(MasterStylePrefix);
     private readonly AutomaticStyleTable _contentStyles = new();
     private readonly OdfGraphicStyleWriter _graphics;
@@ -482,6 +484,11 @@ internal sealed class OdfDocumentComposer
                 ReportTags(master);
                 _losses.Leave(before);
             }
+            else
+            {
+                _losses.Report(
+                    DiagnosticDescriptors.ForeignOrUnmappedContentPreserved, ConversionLossKind.Dropped, LossSeverity.Info, "master.unused", "omitted: no slide has a layout of the master");
+            }
         }
     }
 
@@ -534,6 +541,13 @@ internal sealed class OdfDocumentComposer
             Notes: _presentation.NotesMaster is { } notes ? new NotesPageSource([], (xml, context) => WriteNotesMaster(xml, notes, context, master)) : null)
         {
             WritesPlaceholders = false,
+            LayoutTypeToken = layout?.LayoutTypeToken,
+            MasterPlaceholders = layout is null || !_mastersWithPlaceholders.Add(master) ? null : (xml, context) =>
+            {
+                ModelNode? outer = _losses.Enter(master);
+                WriteTemplateShapes(xml, master, context, ThemeOf(master), master, isPlaceholder: true);
+                _losses.Leave(outer);
+            },
             DrawingPageProperties = BackgroundOf(background, theme),
         };
         _masterPages.Add(page, (_masters.Add(source), master));
@@ -558,8 +572,10 @@ internal sealed class OdfDocumentComposer
             Ids = _ids,
             WriteAttributes = isPlaceholder ? WriteBackgroundLayer : context.WriteShapeAttributes,
         };
+        int order = 0;
         foreach (Shape shape in page.Shapes.Shapes)
         {
+            target.Order = order++;
             if (IsPlain(shape) != isPlaceholder)
             {
                 _masterShapes.Write(xml, shape, target);
@@ -693,16 +709,17 @@ internal sealed class OdfDocumentComposer
             {
                 foreach (Shape shape in slide.Shapes.Shapes)
                 {
-                    if (OdfShapeWriter.IsDeclared(shape))
-                    {
-                        ReportFooter(shape);
-                    }
-                    else
+                    if (!OdfShapeWriter.IsDeclared(shape))
                     {
                         _shapes.Write(xml, shape, target);
                     }
+                    else if (!_profile.WritesRoundTripMarkers)
+                    {
+                        ReportFooter(shape);
+                    }
                 }
 
+                WriteDeclaredShapes(xml, slide, target);
                 OdfPreservedWriter.WriteElements(xml, slide, _profile, _scope);
                 _sections?.Write(xml, slide);
             }),
@@ -724,6 +741,40 @@ internal sealed class OdfDocumentComposer
             Notes: slide.Notes is { } notes ? NotesOf(notes, entry, master) : null,
             Theme: theme,
             Id: _timing.FindId(slide)));
+    }
+
+    // The date, the footer and the number are declarations of the page. With round-trip markers the shapes that they were are in ps:slide-shapes too, with their name, place and look.
+    private void WriteDeclaredShapes(XmlWriter xml, Slide slide, OdfShapeTarget target)
+    {
+        if (!_profile.WritesRoundTripMarkers)
+        {
+            return;
+        }
+
+        bool isStarted = false;
+        int order = 0;
+        foreach (Shape shape in slide.Shapes.Shapes)
+        {
+            if (OdfShapeWriter.IsDeclared(shape))
+            {
+                if (!isStarted)
+                {
+                    Start(xml, OdfNamespace.PowerSharp, PageReader.SlideShapes);
+                    isStarted = true;
+                }
+
+                target.Order = order;
+                _shapes.Write(xml, shape, target);
+            }
+
+            order++;
+        }
+
+        target.Order = null;
+        if (isStarted)
+        {
+            xml.WriteEndElement();
+        }
     }
 
     private (MasterPageEntry Entry, SlideMaster Master) MasterPageOf(Slide slide)

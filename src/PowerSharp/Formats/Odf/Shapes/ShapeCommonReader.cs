@@ -50,6 +50,12 @@ internal sealed record OdfShapeAttributes
 
     /// <summary>Gets the placeholder the element is, or <see langword="null"/>.</summary>
     public OdfPlaceholderFrame? Placeholder { get; init; }
+
+    /// <summary>Gets the placeholder of the model that PowerSharp wrote the element for (<c>ps:placeholder</c>, FR-ODP-089), or <see langword="null"/>.</summary>
+    public Placeholder? Marker { get; init; }
+
+    /// <summary>Gets the place of the shape among those of its master or layout (<c>ps:order</c>, FR-ODP-089), or <see langword="null"/>.</summary>
+    public int? Order { get; init; }
 }
 
 /// <summary>Reads what the drawing elements have in common and applies it to a shape (FR-ODP-110 to FR-ODP-113).</summary>
@@ -89,6 +95,8 @@ internal static class ShapeCommonReader
         int? zIndex = OdfNumber.TryReadInt32(OdfNamespaces.GetAttribute(reader, OdfNamespace.Draw, "z-index"), part.Scope, "draw:z-index", location, out int z) ? z : null;
         uint? shapeId = null;
         bool layoutShape = false;
+        int? order = null;
+        Placeholder? marker = null;
         if (part.Document.Options.UseRoundTripMarkers)
         {
             if (OdfNumber.TryParseInt64(OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "shape-id"), out long id) && id is > 0 and <= uint.MaxValue)
@@ -97,6 +105,8 @@ internal static class ShapeCommonReader
             }
 
             layoutShape = OdfBoolean.TryParse(OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "layout-shape"), out bool marked) && marked;
+            order = OdfNumber.TryParseInt64(OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "order"), out long place) && place is >= 0 and <= int.MaxValue ? (int)place : null;
+            marker = PlaceholderMarker.Parse(OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "placeholder"));
         }
 
         // A turned frame has a position of its own, whatever the flag says.
@@ -111,6 +121,8 @@ internal static class ShapeCommonReader
             ZIndex = zIndex,
             ShapeId = shapeId,
             IsLayoutShape = layoutShape,
+            Order = order,
+            Marker = marker,
             Box = box,
             Transform = transform,
             Placeholder = placeholder is not null && transform is not null ? placeholder with { UserTransformed = true } : placeholder,
@@ -331,7 +343,7 @@ internal static class ShapeCommonReader
             case OdfNamespace.Presentation:
                 return reader.LocalName == "class-names";
             case OdfNamespace.PowerSharp:
-                return reader.LocalName is "shape-id" or "layout-shape";
+                return reader.LocalName is "shape-id" or "layout-shape" or "placeholder" or "order";
             case OdfNamespace.Xml:
                 return reader.LocalName == "id";
             default:

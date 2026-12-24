@@ -546,6 +546,10 @@ internal sealed class OdfChartReader
                     }
 
                     break;
+                case LineChartGroup { Is3D: true } ribbons:
+                    // No type of chart stands for stacked ribbons, but a group can have them.
+                    ribbons.Grouping = _plotStyle.GetFlag("percentage") == true ? LineGrouping.PercentStacked : _plotStyle.GetFlag("stacked") == true ? LineGrouping.Stacked : LineGrouping.Standard;
+                    break;
                 case PieChartGroup { Is3D: false } pie:
                     pie.FirstSliceAngle = GetFirstSliceAngle();
                     break;

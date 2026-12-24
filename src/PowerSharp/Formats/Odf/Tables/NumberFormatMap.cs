@@ -36,8 +36,8 @@ internal readonly record struct NumberFormatMapping(AutoNumberScheme Scheme, boo
 /// </para>
 /// <para>
 /// <b>Format text.</b> A producer may write the format as the first items of the sequence it stands for (<c>一, 二, 三, ...</c>); the forward lookup
-/// reads the first item, and for the Arabic letters the second as well, because the hijāʾī order (<c>أ, ب, ت</c>) and the abjad order (<c>أ, ب, ج</c>)
-/// differ there. Spec 23 does not list the strings, so this is the default chosen for them (see the report of T23.08.02).
+/// reads the first item, and for the Arabic letters the third as well, because the hijāʾī order (<c>أ, ب, ت</c>) and the abjad order (<c>أ, ب, ج</c>, or
+/// <c>ا, ب, ج</c> as LibreOffice writes it) differ there. The reverse lookup gives the sequence, which is the only form that LibreOffice knows. Spec 23 does not list the strings, so this is the default chosen for them (see the report of T23.08.02).
 /// </para>
 /// <para>
 /// <b>Not told apart.</b> ODF 1.4 has no value that tells traditional from simplified Chinese numerals or Japanese or Korean from either (all are
@@ -238,6 +238,7 @@ internal static class NumberFormatMap
         return false;
     }
 
+    // Beyond the five formats of the standard, a format is the start of its sequence: LibreOffice 26.8 reads the first item alone as the format 1.
     private static string FormatOf(Counting counting)
     {
         return counting switch
@@ -247,19 +248,19 @@ internal static class NumberFormatMap
             Counting.AlphaUpper => "A",
             Counting.RomanLower => "i",
             Counting.RomanUpper => "I",
-            Counting.CircleDb => "\u2460",
-            Counting.CircleWdBlack => "\u2776",
-            Counting.CircleWdWhite => "\u2780",
-            Counting.ArabicDb => "\uFF11",
-            Counting.Chinese or Counting.Japanese => "\u4E00",
-            Counting.Hebrew => "\u05D0",
+            Counting.CircleDb => "\u2460, \u2461, \u2462, ...",
+            Counting.CircleWdBlack => "\u2776, \u2777, \u2778, ...",
+            Counting.CircleWdWhite => "\u2780, \u2781, \u2782, ...",
+            Counting.ArabicDb => "\uFF11, \uFF12, \uFF13, ...",
+            Counting.Chinese or Counting.Japanese => "\u4E00, \u4E8C, \u4E09, ...",
+            Counting.Hebrew => "\u05D0, \u05D1, \u05D2, ...",
             Counting.ArabicHijai => "\u0623, \u0628, \u062A, ...",
-            Counting.ArabicAbjad => "\u0623, \u0628, \u062C, ...",
-            Counting.ThaiAlpha => "\u0E01",
-            Counting.ThaiNumber => "\u0E51",
-            Counting.HindiAlpha => "\u0915",
-            Counting.HindiVowel => "\u0905",
-            _ => "\u0967",
+            Counting.ArabicAbjad => "\u0627, \u0628, \u062C, ...",
+            Counting.ThaiAlpha => "\u0E01, \u0E02, \u0E04, ...",
+            Counting.ThaiNumber => "\u0E51, \u0E52, \u0E53, ...",
+            Counting.HindiAlpha => "\u0915, \u0916, \u0917, ...",
+            Counting.HindiVowel => "\u0905, \u0906, \u0907, ...",
+            _ => "\u0967, \u0968, \u0969, ...",
         };
     }
 
@@ -375,6 +376,9 @@ internal static class NumberFormatMap
             case "\u0623":
                 // The hijāʾī order goes on with the letter ت, the abjad order with ج; a format that names only the first letter is the hijāʾī order.
                 counting = items.Length > 2 && items[2] == "\u062C" ? Counting.ArabicAbjad : Counting.ArabicHijai;
+                return true;
+            case "\u0627":
+                counting = Counting.ArabicAbjad;
                 return true;
             case "\u0E01":
                 counting = Counting.ThaiAlpha;

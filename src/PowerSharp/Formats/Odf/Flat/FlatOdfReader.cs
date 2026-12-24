@@ -112,9 +112,10 @@ internal sealed partial class FlatOdfReader
 
     private FlatOdfDocument ReadDocument(Stream source)
     {
-        using XmlReader xml = SafeXml.CreateReader(source, s_xmlOptions, _scope, null);
         try
         {
+            // The reader looks at the encoding when it is created, so a file in another one fails here already.
+            using XmlReader xml = SafeXml.CreateReader(source, s_xmlOptions, _scope, null);
             if (xml.MoveToContent() != XmlNodeType.Element)
             {
                 ThrowUnsupported("The file has no root element, so it is not a flat OpenDocument file.");

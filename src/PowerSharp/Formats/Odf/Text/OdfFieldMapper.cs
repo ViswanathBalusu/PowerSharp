@@ -158,6 +158,9 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
         _slides = slides;
     }
 
+    /// <summary>Gets a value indicating whether the markers of PowerSharp are read.</summary>
+    public bool UsesMarkers { get; init; }
+
     /// <summary>Gets the number of links to slides that still wait for <see cref="ResolveSlideLinks"/>.</summary>
     public int PendingLinkCount => _pending.Count;
 
@@ -557,6 +560,18 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
         }
 
         DiagnosticLocation? location = sink.Locate(reader);
+        if (UsesMarkers && OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "text") is { } marked)
+        {
+            // The master page had this text where ODF has only the field.
+            _ = ReadFieldText(reader, location);
+            string text = Clean(marked);
+            sink.CountText(text.Length, location);
+            var run = new Run(text);
+            FormatItem(run.Properties, run, sink);
+            sink.Add(run);
+            return true;
+        }
+
         var field = new TextField(type);
         _ = _capture.CaptureAttributes(reader, field);
         AddField(reader, sink, field, location);

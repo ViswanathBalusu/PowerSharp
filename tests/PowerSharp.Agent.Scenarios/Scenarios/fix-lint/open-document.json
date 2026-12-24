@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/open-document",
+  "goal": "Replace the charts that an OpenDocument presentation would only have as a picture.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "A waterfall, which OpenDocument has no chart class for",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Cash" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "waterfall", "data": { "categories": [ "Start", "Sales", "Costs" ], "series": [ { "name": "Cash", "values": [ 5, 3, -2 ] } ] }, "title": "Cash", "as": "c" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL2303", "targetFormats": [ "odp" ] }
+  ]
+}

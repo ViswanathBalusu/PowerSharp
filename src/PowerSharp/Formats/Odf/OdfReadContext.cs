@@ -2,8 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Xml;
+using PowerSharp.Animation;
 using PowerSharp.Formats.Odf.Formatting;
 using PowerSharp.Formats.Odf.Media;
 using PowerSharp.Formats.Odf.Objects;
@@ -136,9 +138,11 @@ internal sealed class OdfReadContext
         foreach ((MediaFrame frame, MediaPlayback playback) in Playbacks)
         {
             // A layout or master has no show of its own.
-            if (frame.FindAncestor<SlideBase>() is Slide)
+            if (frame.FindAncestor<SlideBase>() is Slide slide)
             {
-                bool started = frame.Playback.Start != MediaPlayback.Default.Start;
+                // A frame that nothing starts has the default start, and so has one that a click of the slide starts.
+                bool started = frame.Playback.Start != MediaPlayback.Default.Start
+                    || slide.Timing?.MainSequence.GetEffects(frame).Any(static effect => effect.Node.Timing.PresetClass == EffectClass.MediaCall) == true;
                 frame.Playback = playback with { Start = started ? MediaStart.Custom : MediaStart.WhenClicked };
             }
         }
@@ -169,7 +173,7 @@ internal sealed class OdfPartContext
         ShapeIds = new OdfIdTable<Shape>(document.Scope);
         ParagraphIds = new OdfIdTable<Paragraph>(document.Scope);
         _formatter = new OdfTextFormatter(document);
-        Fields = new OdfFieldMapper(document.Scope, Capture, Names, document.Index, source, partName, _formatter, losses: document.Losses);
+        Fields = new OdfFieldMapper(document.Scope, Capture, Names, document.Index, source, partName, _formatter, losses: document.Losses) { UsesMarkers = document.Options.UseRoundTripMarkers };
         _text = new OdfTextReader(document.Scope, source, Capture, Names, partName, new OdfTextComposition(_formatter, Fields, InlineImages), document.Losses) { ParagraphIds = ParagraphIds };
     }
 

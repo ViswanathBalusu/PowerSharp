@@ -444,7 +444,7 @@ Not applicable: security features do not affect rendering. Content markings of l
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-SEC-230 | `SecurityLimits` MUST bound: spin count read 10,000,000 (above it `ResourceLimitExceededException`, protecting against key-derivation denial of service), `EncryptionInfo` size 1 MiB, salt size 65,536 bytes, signatures per package 64, references per signature 100,000, signature part size 16 MiB, certificate chain length 16, timestamp token size 64 KiB, labels per document 256. | P0 | M5 | U |
+| FR-SEC-230 | `SecurityLimits` MUST bound: spin count read 10,000,000 (above it `ResourceLimitExceededException`, protecting against key-derivation denial of service), `EncryptionInfo` size 1 MiB, salt size 65,536 bytes, signatures per package 64, references per signature 100,000, signature part size 16 MiB, certificate chain length 16, timestamp token size 64 KiB, labels per document 256. The limit of the spin count holds for the key derivation of ODF too. | P0 | M5 | U |
 | FR-SEC-231 | `StreamSize` larger than the encrypted data, or encrypted data not a multiple of the block size, MUST raise `CorruptDocumentException` with `PS3208`. | P0 | M5 | U, F |
 | FR-SEC-232 | All comparisons of verifiers, hashes and MACs MUST use `CryptographicOperations.FixedTimeEquals`; keys, intermediate hashes and password buffers MUST be cleared with `CryptographicOperations.ZeroMemory` after use. | P0 | M5 | U, A |
 | FR-SEC-233 | Passwords, keys and decrypted bytes MUST NOT appear in exceptions, diagnostics, telemetry or `ToString` output. | P0 | M5 | U, A |

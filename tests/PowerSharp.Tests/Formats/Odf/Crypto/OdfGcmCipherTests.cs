@@ -305,7 +305,7 @@ public sealed class OdfGcmCipherTests
         Argon2id.DeriveKey(SHA256.HashData(Encoding.UTF8.GetBytes(Password)), salt, new Argon2Parameters(3, 65536, 4), key);
         CollectionAssert.AreEqual(s_content, IndependentDecrypt(key, entries[0]));
         CollectionAssert.AreEqual(styles, IndependentDecrypt(key, entries[1]));
-        Assert.HasCount(Deflate(s_content).Length + 16, ReadAll(entries[0].Ciphertext.OpenRead()));
+        Assert.HasCount(12 + Deflate(s_content).Length + 16, ReadAll(entries[0].Ciphertext.OpenRead()));
     }
 
     [TestMethod]
@@ -465,10 +465,11 @@ public sealed class OdfGcmCipherTests
     private static byte[] IndependentDecrypt(byte[] key, OdfEncryptedEntry entry)
     {
         byte[] stored = ReadAll(entry.Ciphertext.OpenRead());
-        byte[] compressed = new byte[stored.Length - 16];
+        byte[] compressed = new byte[stored.Length - 12 - 16];
+        CollectionAssert.AreEqual(entry.Data.InitialisationVector.ToArray(), stored[..12], "The nonce comes first (XML Encryption 1.1 section 5.2.4).");
         using (var aes = new AesGcm(key, 16))
         {
-            aes.Decrypt(entry.Data.InitialisationVector.AsSpan(), stored.AsSpan(0, compressed.Length), stored.AsSpan(compressed.Length), compressed);
+            aes.Decrypt(entry.Data.InitialisationVector.AsSpan(), stored.AsSpan(12, compressed.Length), stored.AsSpan(12 + compressed.Length), compressed);
         }
 
         using var source = new MemoryStream(compressed);

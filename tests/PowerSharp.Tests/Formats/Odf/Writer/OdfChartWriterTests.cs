@@ -78,6 +78,7 @@ public sealed class OdfChartWriterTests
         using (loaded)
         {
             Assert.IsEmpty(OdfPackageValidator.Validate(file), string.Join("; ", OdfPackageValidator.Validate(file)));
+            OdfSchemaValidation.AssertValidWhenCached(file);
             Chart chart = Find(loaded).Chart;
             Assert.AreEqual(type, chart.Type);
             Assert.HasCount(source.Series.Count, chart.Series);
@@ -118,6 +119,7 @@ public sealed class OdfChartWriterTests
         using (loaded)
         {
             Assert.IsEmpty(OdfPackageValidator.ValidateFlat(file));
+            OdfSchemaValidation.AssertValidWhenCached(file);
             AssertSameSeries(source, Find(loaded).Chart.Series[0]);
         }
     }

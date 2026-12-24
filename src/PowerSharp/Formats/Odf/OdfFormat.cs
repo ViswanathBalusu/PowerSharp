@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace PowerSharp.Formats.Odf;
 
 /// <summary>The OpenDocument presentation formats in the format table: <c>.odp</c>, <c>.otp</c> and <c>.fodp</c> (spec 23 IR-ODP-002).</summary>
-internal sealed class OdfFormat : IPresentationReader, IEncryptingPresentationWriter
+internal sealed class OdfFormat : IPresentationReader, ISigningPresentationWriter, IEncryptingPresentationWriter
 {
     private static readonly DocumentFormat[] s_formats = [DocumentFormat.Odp, DocumentFormat.Otp, DocumentFormat.Fodp];
 

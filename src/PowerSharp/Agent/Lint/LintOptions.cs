@@ -101,6 +101,13 @@ public sealed record LintOptions : OptionsBase
     /// <summary>Gets the words that count as a visible disclosure, compared without case, and that the suggestion of PSL4020 adds. The default is <see cref="DisclosureOptions.DefaultText"/>.</summary>
     public string AiDisclosureText { get; init; } = DisclosureOptions.DefaultText;
 
+    /// <summary>
+    /// Gets the formats that the deck is going to be saved in, or <see langword="null"/> (the default) for none in particular. The rules PSL2301 to PSL2303 say what the deck
+    /// loses in the OpenDocument formats (<see cref="DocumentFormat.Odp"/>, <see cref="DocumentFormat.Otp"/>, <see cref="DocumentFormat.Fodp"/>) among them, and report nothing
+    /// without one. They plan the save as the writer does, which takes about as long as the save.
+    /// </summary>
+    public IReadOnlyList<DocumentFormat>? TargetFormats { get; init; }
+
     /// <summary>Returns these options with the settings of one rule replaced.</summary>
     /// <param name="ruleId">The code of the rule, for example <c>PSL3824</c>.</param>
     /// <param name="settings">The settings.</param>
@@ -116,7 +123,7 @@ public sealed record LintOptions : OptionsBase
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
     /// <see cref="Rules"/> is <see langword="null"/>, has a key that is not a lint rule code, or settings that are <see langword="null"/> or hold
-    /// an undefined severity; <see cref="Scope"/> contains <see langword="null"/>; <see cref="MaxFindingsPerRule"/> is below 1; or
+    /// an undefined severity; <see cref="Scope"/> contains <see langword="null"/>; <see cref="TargetFormats"/> has an undefined value; <see cref="MaxFindingsPerRule"/> is below 1; or
     /// <see cref="Limits"/>, <see cref="Diagnostics"/> or <see cref="TimeProvider"/> is <see langword="null"/> or invalid. The names and values of
     /// thresholds are checked by <see cref="DeckLinter"/>, which knows the rules.
     /// </exception>
@@ -146,6 +153,14 @@ public sealed record LintOptions : OptionsBase
             if (item is null)
             {
                 ThrowInvalid(nameof(Scope), "The scope must not contain null.");
+            }
+        }
+
+        foreach (DocumentFormat format in TargetFormats ?? [])
+        {
+            if (!Enum.IsDefined(format))
+            {
+                ThrowInvalid(nameof(TargetFormats), FormattableString.Invariant($"The target formats have the undefined value {(int)format}."));
             }
         }
 

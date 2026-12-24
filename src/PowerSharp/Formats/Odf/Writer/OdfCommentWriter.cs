@@ -3,8 +3,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Primitives.Geometry;
@@ -13,23 +15,25 @@ using PowerSharp.Primitives.Operations;
 namespace PowerSharp.Formats.Odf.Writer;
 
 /// <summary>
-/// Writes the comments of a slide as <c>office:annotation</c> children of its <c>draw:page</c> (spec 23 FR-ODP-388, the reverse of FR-ODP-323).
+/// Writes the comments of a slide as <c>officeooo:annotation</c> children of its <c>draw:page</c> (spec 23 FR-ODP-388, the reverse of FR-ODP-323).
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Annotation.</b> Each comment is one <c>office:annotation</c> with <c>svg:x</c> and <c>svg:y</c> from its position (omitted when it has none),
+/// <b>Annotation.</b> Each comment is one <c>officeooo:annotation</c> with <c>svg:x</c> and <c>svg:y</c> from its position (omitted when it has none),
 /// <c>dc:creator</c> (the author's name), <c>dc:date</c> (the creation time with the offset it has, <c>Z</c> for UTC; omitted when the file has none),
 /// <c>meta:creator-initials</c> (ODF 1.3: the target profile drops it for ODF 1.2 and records the omission) and one <c>text:p</c> per line of the text
 /// (a text without line breaks is one paragraph, an empty one an empty paragraph). The annotations come in the order of the comments, each followed by
 /// its replies.
 /// </para>
 /// <para>
-/// <b>Replies.</b> With <see cref="OdfExtensions.LibreOffice"/> a comment that has replies carries <c>office:name</c> <c>__Annotation__&lt;n&gt;</c> (n is
-/// the ref number) and each reply is an annotation of its own with <c>loext:parent-name</c> naming that comment (spec gap: the specification names no
-/// attribute for reply links; these are the ones the LibreOffice extension uses). A resolved or closed modern comment also gets <c>loext:resolved</c>
-/// <c>true</c>. Without the extension a reply is flattened: it is written as a top-level annotation after its parent, at its own position or, when it has
-/// none, at the position of the parent, and PS2353 is reported (once as a diagnostic and once per reply as an omission of the target profile under the
-/// key <c>comment.reply</c>).
+/// <b>Replies.</b> A comment that has replies carries <c>office:name</c> <c>__Annotation__&lt;n&gt;</c> (n is the ref number) and each reply is an
+/// annotation of its own with <c>loext:parent-name</c> naming that comment (spec gap: the specification names no attribute for reply links; these are the
+/// ones the LibreOffice extension uses). A resolved or closed modern comment also gets <c>loext:resolved</c> <c>true</c>.
+/// </para>
+/// <para>
+/// <b>Only as an extension.</b> No edition of ODF has a comment on a slide: <c>office:annotation</c> is for paragraphs and table cells. LibreOffice writes
+/// <c>officeooo:annotation</c>, so the comments are written with <see cref="OdfExtensions.LibreOffice"/> only; without it they are omitted and PS2353 reports
+/// each as a loss of data.
 /// </para>
 /// <para>
 /// <b>Not written.</b> The anchor of a modern comment, its title, due and start dates, assignee and completion have no ODF form and are dropped; the
@@ -40,8 +44,7 @@ namespace PowerSharp.Formats.Odf.Writer;
 /// </remarks>
 internal sealed class OdfCommentWriter
 {
-    private const string FlattenedKey = "odf.comments.flattened";
-    private const string ReplyFeature = "comment.reply";
+    private const string CommentFeature = "comment";
     private const string AnnotationNamePrefix = "__Annotation__";
 
     private readonly OdfTargetProfile _profile;
@@ -73,7 +76,7 @@ internal sealed class OdfCommentWriter
         return new PageShapes((xml, _) => Write(xml, comments));
     }
 
-    /// <summary>Writes the comments as <c>office:annotation</c> elements, the next children of the element the writer is in.</summary>
+    /// <summary>Writes the comments as <c>officeooo:annotation</c> elements, the next children of the element the writer is in.</summary>
     /// <param name="xml">The writer of <c>content.xml</c>, positioned in <c>draw:page</c>.</param>
     /// <param name="comments">The top-level comments with their replies.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
@@ -81,33 +84,34 @@ internal sealed class OdfCommentWriter
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(comments);
-        bool linked = _profile.WritesLibreOfficeExtensions;
+        if (!_profile.WritesLibreOfficeExtensions)
+        {
+            // The schema has annotations in paragraphs and in table cells only.
+            for (int i = comments.Count + comments.Sum(static comment => comment.Replies.Count); i > 0; i--)
+            {
+                Losses.Report(DiagnosticDescriptors.CommentThreadsFlattened, ConversionLossKind.Dropped, LossSeverity.DataLoss, CommentFeature, "omitted: ODF has no comment on a slide");
+            }
+
+            return;
+        }
+
         foreach (Comment comment in comments)
         {
             ArgumentNullException.ThrowIfNull(comment, nameof(comments));
             _scope.Cancellation.ThrowIfCancellationRequested();
             IReadOnlyList<Comment> replies = comment.Replies;
-            string? name = linked && replies.Count > 0 ? AnnotationNamePrefix + comment.RefNumber.ToString(CultureInfo.InvariantCulture) : null;
+            string? name = replies.Count > 0 ? AnnotationNamePrefix + comment.RefNumber.ToString(CultureInfo.InvariantCulture) : null;
             WriteAnnotation(xml, comment, name, parentName: null, comment.Position);
             foreach (Comment reply in replies)
             {
-                if (linked)
-                {
-                    WriteAnnotation(xml, reply, null, name, reply.Position);
-                }
-                else
-                {
-                    Losses.Report(DiagnosticDescriptors.CommentThreadsFlattened, FlattenedKey);
-                    _profile.Omit("PS2353", ReplyFeature);
-                    WriteAnnotation(xml, reply, null, null, reply.Position ?? comment.Position);
-                }
+                WriteAnnotation(xml, reply, null, name, reply.Position);
             }
         }
     }
 
     private void WriteAnnotation(XmlWriter xml, Comment comment, string? name, string? parentName, Point2D? position)
     {
-        MasterPageWriter.Start(xml, OdfNamespace.Office, "annotation");
+        MasterPageWriter.Start(xml, OdfNamespace.Officeooo, "annotation");
         if (name is not null)
         {
             MasterPageWriter.Attribute(xml, OdfNamespace.Office, "name", name);
@@ -119,17 +123,14 @@ internal sealed class OdfCommentWriter
             MasterPageWriter.Attribute(xml, OdfNamespace.Svg, "y", OdfLength.Format(at.Y));
         }
 
-        if (_profile.WritesLibreOfficeExtensions)
+        if (parentName is not null)
         {
-            if (parentName is not null)
-            {
-                MasterPageWriter.Attribute(xml, OdfNamespace.Loext, "parent-name", parentName);
-            }
+            MasterPageWriter.Attribute(xml, OdfNamespace.Loext, "parent-name", parentName);
+        }
 
-            if (comment.Status is CommentStatus.Resolved or CommentStatus.Closed)
-            {
-                MasterPageWriter.Attribute(xml, OdfNamespace.Loext, "resolved", OdfBoolean.Format(true));
-            }
+        if (comment.Status is CommentStatus.Resolved or CommentStatus.Closed)
+        {
+            MasterPageWriter.Attribute(xml, OdfNamespace.Loext, "resolved", OdfBoolean.Format(true));
         }
 
         string author = OdfMetaWriter.XmlSafe(comment.Author.Name);

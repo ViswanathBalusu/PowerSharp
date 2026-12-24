@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Shapes;
 using PowerSharp.Formats.Odf.Slides;
@@ -21,7 +22,8 @@ namespace PowerSharp.Formats.Odf.Masters;
 /// <remarks>
 /// A marked page holds the shapes of the master, those of the layout (<c>ps:layout-shape</c>) and the placeholders of the layout. The shapes of the master are
 /// the same on every page that shows them, so they are taken from the first one, and a page without them belongs to a layout that hides them. ODF has no place
-/// for the placeholders of the master itself: it gets the first title, outline, date, footer and slide number of its layouts, at their place there.
+/// for the placeholders of the master itself: the first page of a master keeps them in <c>ps:master-shapes</c>. A master without that element gets the first
+/// title, outline, date, footer and slide number of its layouts, at their place there.
 /// </remarks>
 internal sealed class MasterRegrouper
 {
@@ -163,18 +165,24 @@ internal sealed class MasterRegrouper
         Describe(master, group[0], group[0].MasterMarkerName ?? group[0].DisplayName);
 
         OdfMasterPage? shown = group.Find(static page => page.Items.Exists(IsMasterShape));
-        if (shown is not null)
+        OdfMasterPage? keeper = group.Find(static page => page.MasterItems is not null);
+        var shapes = new List<OdfDrawingItem>(shown?.Items.FindAll(IsMasterShape) ?? []);
+        foreach (OdfDrawingItem item in keeper?.MasterItems ?? [])
         {
-            foreach (OdfDrawingItem item in shown.Items)
-            {
-                if (IsMasterShape(item))
-                {
-                    OdfLayoutSynthesis.Attach(master, item.Shape);
-                }
-            }
+            item.Shape.Placeholder = item.Marker;
+            shapes.Add(item);
         }
 
-        AddMasterPlaceholders(master, group);
+        foreach (OdfDrawingItem item in InOrder(shapes))
+        {
+            OdfLayoutSynthesis.Attach(master, item.Shape);
+        }
+
+        if (keeper is null)
+        {
+            AddMasterPlaceholders(master, group);
+        }
+
         foreach (OdfMasterPage page in group)
         {
             SlideLayout layout = page.Layout!;
@@ -205,10 +213,19 @@ internal sealed class MasterRegrouper
         }
 
         AutoLayoutEntry row = OdfLayoutSynthesis.SetType(layout, listed);
-        uint index = 1;
-        foreach (OdfDrawingItem item in page.Items)
+        if (page.LayoutTypeToken is { } token)
         {
-            if (item.Placeholder is { } frame)
+            layout.SetLayoutTypeFromToken(token);
+        }
+
+        uint index = 1;
+        foreach (OdfDrawingItem item in InOrder(page.Items))
+        {
+            if (item.Marker is { } marker)
+            {
+                item.Shape.Placeholder = marker;
+            }
+            else if (item.Placeholder is { } frame)
             {
                 PlaceholderType type = frame.Type;
                 if (type == PlaceholderType.Title && row.Id == OdfAutoLayoutTable.Title)
@@ -241,6 +258,12 @@ internal sealed class MasterRegrouper
 
             OdfLayoutSynthesis.Attach(layout, item.Shape);
         }
+    }
+
+    // The items by their place on the page that they come from, when every one of them says it.
+    private static IEnumerable<OdfDrawingItem> InOrder(List<OdfDrawingItem> items)
+    {
+        return items.TrueForAll(static item => item.Order is not null) ? items.OrderBy(static item => item.Order) : items;
     }
 
     private static void AddMasterPlaceholders(SlideMaster master, List<OdfMasterPage> group)
@@ -296,7 +319,7 @@ internal sealed class MasterRegrouper
 
     private static bool IsMasterShape(OdfDrawingItem item)
     {
-        return item.Placeholder is null && !item.IsLayoutShape;
+        return item.Placeholder is null && item.Marker is null && !item.IsLayoutShape;
     }
 
     // The index of a placeholder on a master, 0 for the title, which has none; null for a type that a master does not hold.

@@ -55,6 +55,7 @@ public sealed class OdpPresentationSaverTests
     {
         IReadOnlyList<string> findings = format == DocumentFormat.Fodp ? OdfPackageValidator.ValidateFlat(bytes) : OdfPackageValidator.Validate(bytes);
         Assert.IsEmpty(findings, string.Join("; ", findings));
+        OdfSchemaValidation.AssertValidWhenCached(bytes);
     }
 
     private static Presentation Reload(byte[] bytes)

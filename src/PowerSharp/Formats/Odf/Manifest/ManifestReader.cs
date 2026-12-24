@@ -163,9 +163,9 @@ internal static partial class ManifestReader
             reader.Read();
             while (!reader.EOF && reader.Depth > depth)
             {
-                if (reader.NodeType == XmlNodeType.Element && IsManifestElement(reader, "encryption-data"))
+                if (encryption is null && reader.NodeType == XmlNodeType.Element && IsManifestElement(reader, "encryption-data"))
                 {
-                    encryption ??= ReadEncryption(reader, path, state);
+                    encryption = ReadEncryption(reader, path, state);
                 }
                 else
                 {

@@ -143,6 +143,21 @@ internal sealed class OdfSaveLosses
     {
         ArgumentNullException.ThrowIfNull(profile);
         var builder = new ConversionReportBuilder();
+        foreach (ConversionLoss loss in List(profile))
+        {
+            builder.Add(loss);
+        }
+
+        return builder.Build(sourceFormat, profile.Format);
+    }
+
+    /// <summary>Lists what was collected, one loss for each element, code and feature, with the omissions of the target profile. The report merges the elements.</summary>
+    /// <param name="profile">The profile that the parts were written with.</param>
+    /// <returns>The losses in the order in which the writers met them.</returns>
+    public IReadOnlyList<ConversionLoss> List(OdfTargetProfile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        var losses = new List<ConversionLoss>(_entries.Count);
         foreach (Entry entry in _entries)
         {
             ElementRef? target = null;
@@ -151,7 +166,7 @@ internal sealed class OdfSaveLosses
                 target = ElementRef.TryOf(node, out ElementRef? found) ? found : null;
             }
 
-            builder.Add(entry.Key.Code, entry.Kind, entry.Severity, entry.Key.Feature, target, entry.Action, entry.Occurrences);
+            losses.Add(new ConversionLoss(entry.Key.Code, entry.Kind, entry.Severity, entry.Key.Feature, target, entry.Occurrences, entry.Action));
         }
 
         foreach (ConversionLoss omission in profile.GetOmissions())
@@ -159,11 +174,11 @@ internal sealed class OdfSaveLosses
             // Animations, transitions and replies are counted by the profile too; the entries here know the slide.
             if (!(omission.Code is "PS2353" or "PS2354" or "PS2355" && _codes.Contains(omission.Code)))
             {
-                builder.Add(omission);
+                losses.Add(omission);
             }
         }
 
-        return builder.Build(sourceFormat, profile.Format);
+        return losses;
     }
 
     // "odf.table.dash" is the feature "table.dash"; what follows a colon is the name of one thing in the presentation.

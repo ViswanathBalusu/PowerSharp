@@ -55,6 +55,12 @@ internal sealed class OdfDrawingItem
     /// <summary>Gets or sets a value indicating whether a master page marks the shape as one of its layout (<c>ps:layout-shape</c>, FR-ODP-089).</summary>
     public bool IsLayoutShape { get; set; }
 
+    /// <summary>Gets the placeholder of the model that PowerSharp wrote the element for (<c>ps:placeholder</c>, FR-ODP-089), or <see langword="null"/>.</summary>
+    public Placeholder? Marker { get; init; }
+
+    /// <summary>Gets the place of the shape among those of its master or layout (<c>ps:order</c>, FR-ODP-089), or <see langword="null"/>.</summary>
+    public int? Order { get; init; }
+
     /// <summary>Puts items in paint order: by <c>draw:z-index</c> when every item has one that is its own, otherwise in document order (FR-ODP-110).</summary>
     /// <param name="items">The items, in document order; the list is sorted in place.</param>
     public static void SortByZIndex(List<OdfDrawingItem> items)

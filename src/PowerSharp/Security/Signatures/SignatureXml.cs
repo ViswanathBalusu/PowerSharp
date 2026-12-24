@@ -75,6 +75,19 @@ internal static class SignatureXml
         return element;
     }
 
+    /// <summary>Makes a new document with one element, which declares its namespace.</summary>
+    /// <param name="prefix">The prefix; empty for the default namespace.</param>
+    /// <param name="name">The local name.</param>
+    /// <param name="ns">The namespace.</param>
+    /// <returns>The root element. Its document keeps white space and resolves nothing.</returns>
+    internal static XmlElement CreateRoot(string prefix, string name, string ns)
+    {
+        var document = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
+        XmlElement root = Append(document, prefix, name, ns);
+        Declare(root);
+        return root;
+    }
+
     /// <summary>Declares the namespace of an element on it.</summary>
     /// <param name="element">The element.</param>
     internal static void Declare(XmlElement element)

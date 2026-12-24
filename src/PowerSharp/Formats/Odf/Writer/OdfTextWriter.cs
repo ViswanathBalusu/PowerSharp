@@ -61,6 +61,9 @@ internal sealed record OdfTextContext
 
     /// <summary>Gets a value indicating whether the text belongs to a placeholder: a date and time field then is the presentation date-time field of the page and not a date field of the text.</summary>
     public bool IsPlaceholder { get; init; }
+
+    /// <summary>Gets the text that a master page has in place of its footer or header field, for the round-trip marker <c>ps:text</c>, or <see langword="null"/>.</summary>
+    public string? FieldText { get; init; }
 }
 
 /// <summary>
@@ -250,6 +253,7 @@ internal sealed class OdfTextWriter
             case HyperlinkActionType.OpenPresentation:
                 action = "show";
                 href = Sanitize(link.Path ?? string.Empty);
+                Losses.Report(DiagnosticDescriptors.ClickActionDropped, ConversionLossKind.Approximated, LossSeverity.Info, "action.openFile", "written as a link to the file");
                 break;
             case HyperlinkActionType.Program:
                 action = "execute";
@@ -483,21 +487,29 @@ internal sealed class OdfTextWriter
     private string?[] EffectiveText(RunProperties? own, List<RunProperties> defaults)
     {
         var arrays = new List<string?[]>(defaults.Count + 1);
+        string?[] declared = new string?[SlotCount];
         if (own is not null)
         {
-            string?[] values = new string?[SlotCount];
-            _declarer.DeclareText(values, own, null);
-            arrays.Add(values);
+            AddLayer(arrays, declared, own);
         }
 
         foreach (RunProperties layer in defaults)
         {
-            string?[] values = new string?[SlotCount];
-            _declarer.DeclareText(values, layer, null);
-            arrays.Add(values);
+            AddLayer(arrays, declared, layer);
         }
 
         return Merge(arrays);
+    }
+
+    private void AddLayer(List<string?[]> arrays, string?[] declared, RunProperties layer)
+    {
+        string?[] values = new string?[SlotCount];
+        _declarer.DeclareText(values, layer, null, declared);
+        arrays.Add(values);
+        for (int i = 0; i < SlotCount; i++)
+        {
+            declared[i] ??= values[i];
+        }
     }
 
     // Takes each group of slots as a whole from the first layer that declares any slot of the group.
@@ -801,10 +813,10 @@ internal sealed class OdfTextWriter
                 atoms.Add(new Atom(AtomKind.Field, cached.Length > 0 ? cached : PageNumberPlaceholder, FieldForm.PageNumber, styleName, link));
                 break;
             case FieldKind.Header:
-                atoms.Add(new Atom(AtomKind.Field, string.Empty, FieldForm.Header, styleName, link));
+                atoms.Add(new Atom(AtomKind.Field, string.Empty, FieldForm.Header, styleName, link) { Marked = context.FieldText });
                 break;
             case FieldKind.Footer:
-                atoms.Add(new Atom(AtomKind.Field, string.Empty, FieldForm.Footer, styleName, link));
+                atoms.Add(new Atom(AtomKind.Field, string.Empty, FieldForm.Footer, styleName, link) { Marked = context.FieldText });
                 break;
             case FieldKind.DateTime:
                 if (context.IsPlaceholder)
@@ -920,6 +932,11 @@ internal sealed class OdfTextWriter
             default:
                 MasterPageWriter.Start(writer, OdfNamespace.Presentation, "footer");
                 break;
+        }
+
+        if (atom.Marked is not null)
+        {
+            MasterPageWriter.Attribute(writer, OdfNamespace.PowerSharp, "text", atom.Marked);
         }
 
         writer.WriteEndElement();
@@ -1168,6 +1185,8 @@ internal sealed class OdfTextWriter
         public FieldForm Form => FormOrNull ?? FieldForm.None;
 
         public string? DataStyle { get; init; }
+
+        public string? Marked { get; init; }
     }
 
     private readonly record struct LinkTarget(string Href, string? Frame, string Show, string? Title);

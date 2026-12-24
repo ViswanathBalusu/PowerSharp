@@ -7,6 +7,7 @@ using System.Xml;
 using System.Xml.Linq;
 using PowerSharp.Formats.Odf;
 using PowerSharp.Formats.Odf.Writer;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
@@ -321,6 +322,10 @@ public sealed class OdfTextWriterTests
                         {
                             _ = label.Remove("text:bullet-relative-size");
                         }
+                    }
+                    else if (label.TryGetValue("fo:font-size", out string? full) && full == "100%")
+                    {
+                        _ = label.Remove("fo:font-size");
                     }
 
                     string kind = level.Name.LocalName switch
@@ -1007,6 +1012,35 @@ public sealed class OdfTextWriterTests
     }
 
     [TestMethod]
+    public void Write_AThemeValueThatANearerLayerOverrides_IsNotCounted()
+    {
+        using var session = new Session();
+        var provided = new ListStyle();
+        provided.GetOrCreateDefaultLevel().DefaultRunProperties.Fill = new SolidFill(ColorSpec.FromScheme(SchemeColor.Text1));
+
+        _ = session.Text(Body(p => p.AppendRun("x", Props(r => r.Fill = new SolidFill(ColorSpec.FromSrgb(0x10, 0x20, 0x30))))), new OdfTextContext { Inherited = [provided] });
+        Assert.AreEqual(0, session.Theme.ThemeValueCount);
+
+        _ = session.Text(Body(p => p.AppendRun("y")), new OdfTextContext { Inherited = [provided] });
+        Assert.AreNotEqual(0, session.Theme.ThemeValueCount);
+    }
+
+    [TestMethod]
+    public void Write_AnOpaqueColorOverATranslucentOne_IsOpaque()
+    {
+        using var session = new Session();
+        var provided = new ListStyle();
+        provided.GetOrCreateDefaultLevel().DefaultRunProperties.Fill = new SolidFill(ColorSpec.FromSrgb(0xF0, 0, 0).WithAlpha(Ratio.FromPercent(50)));
+
+        _ = session.Text(
+            Body(p => p.AppendRun("x", Props(r => r.Fill = new SolidFill(ColorSpec.FromSrgb(0x10, 0x20, 0x30))))), new OdfTextContext { Inherited = [provided], Provided = [provided] });
+
+        XElement properties = session.Automatic().Descendants(s_style + "text-properties").Single();
+        Assert.AreEqual("#102030", (string?)properties.Attribute(s_fo + "color"));
+        Assert.AreEqual("100%", properties.Attributes().Single(static attribute => attribute.Name.LocalName == "opacity").Value);
+    }
+
+    [TestMethod]
     public void Write_NestsEveryLevelAndWritesTheLevelBetweenAsNone()
     {
         using var session = new Session();
@@ -1023,7 +1057,7 @@ public sealed class OdfTextWriterTests
         Assert.AreEqual("L1", (string?)list.Attribute(s_text + "style-name"));
         Assert.IsNull(second.Attribute(s_text + "style-name"));
         string[] levels = style.Elements().Select(e => e.Name.LocalName).ToArray();
-        Assert.AreEqual("list-level-style-bullet,list-level-style-none,list-level-style-bullet", string.Join(",", levels));
+        Assert.AreEqual("list-level-style-bullet,list-level-style-number,list-level-style-bullet", string.Join(",", levels));
     }
 
     [TestMethod]
@@ -1236,7 +1270,8 @@ public sealed class OdfTextWriterTests
         Assert.IsNull(writer.GetName([null, null]));
         XElement third = session.Automatic().Elements(s_text + "list-style").Single(e => (string?)e.Attribute(s_style + "name") == "L3");
         Assert.AreEqual(3, third.Elements().Count());
-        Assert.AreEqual("list-level-style-none", third.Elements().ElementAt(1).Name.LocalName);
+        Assert.AreEqual("list-level-style-number", third.Elements().ElementAt(1).Name.LocalName);
+        Assert.AreEqual(string.Empty, (string?)third.Elements().ElementAt(1).Attribute(s_style + "num-format"));
         Assert.AreEqual("2", (string?)third.Elements().ElementAt(1).Attribute(s_text + "level"));
     }
 
@@ -1281,8 +1316,8 @@ public sealed class OdfTextWriterTests
         OutlineListLevel second = set[OutlineStyleRole.Outline2].ListLevel!;
         _ = writer.GetName([first, second]);
         XElement mine = session.Automatic().Elements(s_text + "list-style").Single();
-        XElement theirs = master.Elements(s_style + "style").Single(s => (string?)s.Attribute(s_style + "name") == "Master-outline1").Element(s_text + "list-style")!;
-        XElement theirsSecond = master.Elements(s_style + "style").Single(s => (string?)s.Attribute(s_style + "name") == "Master-outline2").Element(s_text + "list-style")!;
+        XElement theirs = master.Elements(s_style + "style").Single(s => (string?)s.Attribute(s_style + "name") == "Master-outline1").Element(s_style + "graphic-properties")!.Element(s_text + "list-style")!;
+        XElement theirsSecond = master.Elements(s_style + "style").Single(s => (string?)s.Attribute(s_style + "name") == "Master-outline2").Element(s_style + "graphic-properties")!.Element(s_text + "list-style")!;
 
         Assert.AreEqual(Canonical(theirs.Elements().Single()), Canonical(mine.Elements().ElementAt(0)));
         Assert.AreEqual(Canonical(theirsSecond.Elements().Single()), Canonical(mine.Elements().ElementAt(1)));

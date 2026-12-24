@@ -1,11 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf.Crypto;
+using PowerSharp.Formats.Odf.Signatures;
 using PowerSharp.Formats.Odf.Writer;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
@@ -29,7 +31,7 @@ internal static class OdpPresentationSaver
     /// <param name="cancellationToken">A token that cancels the save.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The options are not valid.</exception>
-    /// <exception cref="FeatureNotSupportedException">The loss policy is <see cref="ConversionLossPolicy.Fail"/> and something would be lost, or a flat document is to be encrypted.</exception>
+    /// <exception cref="FeatureNotSupportedException">The loss policy is <see cref="ConversionLossPolicy.Fail"/> and something would be lost, or a flat document is to be encrypted or signed, or an encrypted one signed.</exception>
     public static void Save(Presentation presentation, Stream stream, DocumentFormat format, SaveOptions options, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(presentation);
@@ -37,6 +39,7 @@ internal static class OdpPresentationSaver
         ArgumentNullException.ThrowIfNull(options);
         options.Validate();
         SecretValue? password = presentation.ExistingSecurity?.Password;
+        IReadOnlyList<SignatureRequest> requests = presentation.ExistingSecurity?.Signatures.Queued ?? [];
         using var scope = new OperationScope(options.Limits, options.Diagnostics.CreateReporter(), options.Progress, options.TimeProvider, cancellation: cancellationToken);
         scope.Run(save =>
         {
@@ -45,8 +48,13 @@ internal static class OdpPresentationSaver
                 RefuseFlat(save.Diagnostics);
             }
 
+            OdfSigner.RequireSignable(requests, format, password is not null, save.Diagnostics);
             OdfConversionPlan plan = OdfConversionPlanner.PlanForSave(presentation, options, format, save);
-            if (password is null)
+            if (requests.Count > 0)
+            {
+                OdfSigner.Run(package => plan.Write(package, null), requests, presentation.Blobs, stream, save);
+            }
+            else if (password is null)
             {
                 plan.Write(stream, null);
             }

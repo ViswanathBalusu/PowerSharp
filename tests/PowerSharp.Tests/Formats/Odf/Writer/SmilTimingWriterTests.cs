@@ -37,9 +37,9 @@ public sealed class SmilTimingWriterTests
         return string.Join(' ', values);
     }
 
-    private static void AssertRoundTrip(Action<SmilRun> arrange, string codes = "")
+    private static void AssertRoundTrip(Action<SmilRun> arrange, string codes = "", OdfExtensions extensions = OdfExtensions.LibreOffice)
     {
-        using var run = new SmilRun();
+        using var run = new SmilRun(extensions);
         arrange(run);
         (Slide back, OdfReadRun read) = run.RoundTrip();
         Assert.AreEqual(string.Empty, SmilRun.Compare(run.Slide, back));
@@ -66,7 +66,25 @@ public sealed class SmilTimingWriterTests
     [DataRow(EffectClass.MotionPath, 1, 0)]
     public void Write_Preset_ComesBackEqual(EffectClass effectClass, int preset, int subtype)
     {
-        AssertRoundTrip(run => run.Main.AddEffect(run.AddShape(), new EffectPresetKey(effectClass, preset, subtype), EffectTrigger.OnClick));
+        AssertRoundTrip(run => run.Main.AddEffect(run.AddShape(), new EffectPresetKey(effectClass, preset, subtype), EffectTrigger.OnClick), extensions: OdfExtensions.LibreOffice | OdfExtensions.PowerSharpRoundTrip);
+    }
+
+    [TestMethod]
+    [DataRow(BehaviorAdditive.Sum, "sum", "")]
+    [DataRow(BehaviorAdditive.Replace, "replace", "")]
+    [DataRow(BehaviorAdditive.Base, null, "")]
+    [DataRow(BehaviorAdditive.None, null, "")]
+    [DataRow(BehaviorAdditive.Multiply, null, "PS2354")]
+    public void Write_Additive_OnlyTheTwoValuesOfOdfAreWritten(BehaviorAdditive additive, string? expected, string codes)
+    {
+        using var run = new SmilRun();
+        AnimationEffect effect = run.Main.AddEffect(run.AddShape(), s_spin, EffectTrigger.OnClick);
+        effect.Node.Children.OfType<BehaviorNode>().First().Additive = additive;
+
+        XElement written = run.Write().Descendants().First(static element => element.Name.LocalName == "animateTransform");
+
+        Assert.AreEqual(expected, (string?)written.Attribute(SmilRun.Smil + "additive"));
+        Assert.AreEqual(codes, string.Join(' ', run.Codes));
     }
 
     [TestMethod]

@@ -345,7 +345,7 @@ internal sealed class ScenarioRun : IDisposable
 
     private LintReport Lint(string[]? rules, JsonObject body, string at)
     {
-        var options = new LintOptions { Scope = Scope(body, at), TimeProvider = _clock };
+        var options = new LintOptions { Scope = Scope(body, at), TargetFormats = TargetFormats(body, at), TimeProvider = _clock };
         foreach (string rule in rules ?? [])
         {
             options = options.WithRule(rule, new LintRuleSettings { Enabled = true });
@@ -427,7 +427,7 @@ internal sealed class ScenarioRun : IDisposable
         JsonNode? report;
         if (body["brandKit"] is { } kit)
         {
-            if ((body.ContainsKey("scope") ? "scope" : body.ContainsKey("thresholds") ? "thresholds" : null) is { } member)
+            if ((body.ContainsKey("scope") ? "scope" : body.ContainsKey("thresholds") ? "thresholds" : body.ContainsKey("targetFormats") ? "targetFormats" : null) is { } member)
             {
                 throw new ScenarioFormatException(at + "/" + member, "checkBrandKit has no " + member + "; leave it out of a step with a brand kit.");
             }
@@ -547,6 +547,15 @@ internal sealed class ScenarioRun : IDisposable
     private static ElementRef[]? Scope(JsonObject body, string at)
     {
         return body["scope"] is { } scope ? [.. ScenarioJson.Array(scope, at + "/scope").Select(item => Ref(item, at + "/scope"))] : null;
+    }
+
+    private static DocumentFormat[]? TargetFormats(JsonObject body, string at)
+    {
+        at += "/targetFormats";
+        return body["targetFormats"] is { } formats
+            ? [.. Texts(formats, at).Select(name => Enum.GetValues<DocumentFormat>().Where(format => JsonNamingPolicy.CamelCase.ConvertName(format.ToString()) == name).Select(static format => (DocumentFormat?)format).FirstOrDefault()
+                ?? throw new ScenarioFormatException(at, "'" + name + "' is not a document format."))]
+            : null;
     }
 
     private static IEnumerable<string> Texts(JsonNode node, string pointer)

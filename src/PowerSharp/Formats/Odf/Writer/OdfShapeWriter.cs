@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
@@ -49,6 +51,12 @@ internal sealed class OdfShapeTarget
 
     /// <summary>Gets what writes the attributes that every shape of the page has, or <see langword="null"/>.</summary>
     public Action<XmlWriter>? WriteAttributes { get; init; }
+
+    /// <summary>
+    /// Gets or sets the place of the next shape on its page, or <see langword="null"/> when the shapes are written in their order. It becomes <c>ps:order</c> with round-trip
+    /// markers and is then <see langword="null"/>.
+    /// </summary>
+    public int? Order { get; set; }
 
     /// <summary>Gets the identifiers of the shapes that something else on the page refers to.</summary>
     public required OdfShapeIds Ids { get; init; }
@@ -330,14 +338,14 @@ internal sealed class OdfShapeWriter
 
     // ---- What all elements have ----
 
-    private void WriteCommon(XmlWriter xml, Shape shape, OdfShapeTarget target, string? style, bool isPresentation = false)
+    private void WriteCommon(XmlWriter xml, Shape shape, OdfShapeTarget target, string? style, bool isPresentation = false, Shape? origin = null)
     {
         if (style is not null)
         {
             Attribute(xml, isPresentation ? OdfNamespace.Presentation : OdfNamespace.Draw, "style-name", style);
         }
 
-        if (target.Ids.Find(shape) is { } id)
+        if (target.Ids.Find(origin ?? shape) is { } id)
         {
             xml.WriteAttributeString("xml", "id", null, id);
             Attribute(xml, OdfNamespace.Draw, "id", id);
@@ -361,6 +369,20 @@ internal sealed class OdfShapeWriter
         if (_services.Profile.WritesRoundTripMarkers && shape.HasId && shape.Id != 0)
         {
             Attribute(xml, OdfNamespace.PowerSharp, "shape-id", shape.Id.ToString(CultureInfo.InvariantCulture));
+        }
+
+        if (_services.Profile.WritesRoundTripMarkers)
+        {
+            if (shape.Placeholder is { } placeholder)
+            {
+                Attribute(xml, OdfNamespace.PowerSharp, "placeholder", XmlSafe(PlaceholderMarker.Format(placeholder)));
+            }
+
+            if (target.Order is { } order)
+            {
+                Attribute(xml, OdfNamespace.PowerSharp, "order", order.ToString(CultureInfo.InvariantCulture));
+                target.Order = null;
+            }
         }
 
         OdfPreservedWriter.WriteAttributes(xml, shape);
@@ -532,9 +554,14 @@ internal sealed class OdfShapeWriter
         return properties.Exists(static property => property is { Namespace: OdfNamespace.Draw, LocalName: "fill" or "stroke", Value: not "none" });
     }
 
-    private static bool HasText(TextBody? body)
+    internal static bool HasText([NotNullWhen(true)] TextBody? body)
     {
         return body is not null && (body.Paragraphs.Count > 1 || (body.Paragraphs.Count == 1 && body.Paragraphs[0].Items.Count > 0));
+    }
+
+    private static string? PlainTextOf(Paragraph paragraph)
+    {
+        return paragraph.Items.Count > 0 && paragraph.Items.All(static item => item is Run) ? XmlSafe(string.Concat(paragraph.Items.Cast<Run>().Select(static run => run.Text))) : null;
     }
 
     // The footer and the header of a master page stand for the text that a slide declares.
@@ -589,6 +616,9 @@ internal sealed class OdfShapeWriter
                 SoundPath = _services.Media.AddSound,
                 ParagraphId = target.ParagraphId,
                 IsPlaceholder = presentationClass is not null,
+
+                // The body differs from the attached one when a field stands for its text.
+                FieldText = attached is null || ReferenceEquals(attached, body) || !_services.Profile.WritesRoundTripMarkers ? null : PlainTextOf(attached.Paragraphs[0]),
             });
     }
 
@@ -664,13 +694,18 @@ internal sealed class OdfShapeWriter
             return;
         }
 
-        if (shape.IsTextBox)
+        if (shape.IsTextBox && !_services.Profile.WritesRoundTripMarkers)
         {
             _services.Profile.Omit(OdfTargetProfile.OmissionCode, "shape.textBox");
         }
 
         Start(xml, "custom-shape");
         WriteCommon(xml, shape, target, NameOf(properties));
+        if (shape.IsTextBox && _services.Profile.WritesRoundTripMarkers)
+        {
+            Attribute(xml, OdfNamespace.PowerSharp, "text-box", "true");
+        }
+
         WritePlace(xml, frame);
         WriteDescription(xml, shape);
         WriteListeners(xml, shape);
@@ -680,8 +715,8 @@ internal sealed class OdfShapeWriter
         }
 
         EnhancedGeometryLoss loss = body is { Warp: { } warp, FromWordArt: true } && warp.Preset != TextWarpPreset.NoShape && HasText(shape.TextBody)
-            ? EnhancedGeometryWriter.WriteFontwork(xml, warp, frame.Width, frame.Height, frame.FlipHorizontal, frame.FlipVertical, sameHeights: false)
-            : EnhancedGeometryWriter.Write(xml, geometry, frame.Width, frame.Height, frame.FlipHorizontal, frame.FlipVertical, body?.Rotation ?? default);
+            ? EnhancedGeometryWriter.WriteFontwork(xml, warp, frame.Width, frame.Height, frame.FlipHorizontal, frame.FlipVertical, sameHeights: false, _services.Profile.Version)
+            : EnhancedGeometryWriter.Write(xml, geometry, frame.Width, frame.Height, frame.FlipHorizontal, frame.FlipVertical, body?.Rotation ?? default, _services.Profile.Version);
         ReportGeometry(loss);
         WriteKept(xml, shape);
         xml.WriteEndElement();
@@ -712,6 +747,11 @@ internal sealed class OdfShapeWriter
     private void ReportText(EffectiveTextBodyProperties body, bool isCustomShape)
     {
         OdfSaveLosses losses = _services.Losses;
+        if (body.InsetLeft < Length.Zero || body.InsetTop < Length.Zero || body.InsetRight < Length.Zero || body.InsetBottom < Length.Zero)
+        {
+            losses.Report(DiagnosticDescriptors.TextFeatureApproximated, "text.inset");
+        }
+
         if (body.ColumnCount > 1)
         {
             losses.Report(DiagnosticDescriptors.TextFeatureApproximated, "text.columns");
@@ -798,7 +838,8 @@ internal sealed class OdfShapeWriter
 
     // ---- Groups ----
 
-    private void WriteGroup(XmlWriter xml, GroupShape group, OdfShapeTarget target)
+    // The origin is what the presentation has in place of the group, and what animations name.
+    private void WriteGroup(XmlWriter xml, GroupShape group, OdfShapeTarget target, Shape? origin = null)
     {
         EffectiveShapeFormat format = group.GetEffectiveFormat();
         if (format.Effects.Value is not EffectList { IsEmpty: true } || format.Scene3D.Value is not null)
@@ -807,7 +848,7 @@ internal sealed class OdfShapeWriter
         }
 
         Start(xml, "g");
-        WriteCommon(xml, group, target, style: null);
+        WriteCommon(xml, group, target, style: null, origin: origin);
         WriteDescription(xml, group);
         WriteListeners(xml, group);
         foreach (Shape child in group.Shapes)
@@ -845,7 +886,7 @@ internal sealed class OdfShapeWriter
         var stand = new Slide(_services.Presentation) { Layout = (frame.Tree?.Parent as Slide)?.Layout ?? _services.Presentation.Slides[0].Layout };
         GroupShape group = SmartArtConverter.CreateGroup(frame, drawing);
         stand.Shapes.Shapes.Add(group);
-        WriteGroup(xml, group, target);
+        WriteGroup(xml, group, target, frame);
     }
 
     // ---- Lines ----
@@ -866,7 +907,7 @@ internal sealed class OdfShapeWriter
             WritePlace(xml, frame);
             WriteDescription(xml, connector);
             WriteListeners(xml, connector);
-            ReportGeometry(EnhancedGeometryWriter.Write(xml, geometry, frame.Width, frame.Height, frame.FlipHorizontal, frame.FlipVertical));
+            ReportGeometry(EnhancedGeometryWriter.Write(xml, geometry, frame.Width, frame.Height, frame.FlipHorizontal, frame.FlipVertical, version: _services.Profile.Version));
             WriteKept(xml, connector);
             xml.WriteEndElement();
             return;
@@ -888,7 +929,9 @@ internal sealed class OdfShapeWriter
         {
             WriteEnd(xml, "start", start, connector.Start, target);
             WriteEnd(xml, "end", end, connector.End, target);
-            Attribute(xml, OdfNamespace.Svg, "d", PathOf(route));
+            (string viewBox, string path) = PathOf(route);
+            Attribute(xml, OdfNamespace.Svg, "viewBox", viewBox);
+            Attribute(xml, OdfNamespace.Svg, "d", path);
         }
 
         WriteDescription(xml, connector);
@@ -945,20 +988,25 @@ internal sealed class OdfShapeWriter
         return route;
     }
 
-    private static string PathOf(List<(SegmentKind Kind, double[] Values)> route)
+    private static (string ViewBox, string Path) PathOf(List<(SegmentKind Kind, double[] Values)> route)
     {
         const double EmuPerUnit = 360.0;
+        long[] least = [long.MaxValue, long.MaxValue];
+        long[] most = [long.MinValue, long.MinValue];
         var path = new System.Text.StringBuilder();
         foreach ((SegmentKind kind, double[] values) in route)
         {
             _ = path.Append(kind == SegmentKind.MoveTo ? 'M' : kind == SegmentKind.LineTo ? 'L' : 'C');
             for (int i = 0; i < values.Length; i++)
             {
-                _ = path.Append(i == 0 ? string.Empty : " ").Append(((long)Math.Round(values[i] / EmuPerUnit, MidpointRounding.AwayFromZero)).ToString(CultureInfo.InvariantCulture));
+                long value = (long)Math.Round(values[i] / EmuPerUnit, MidpointRounding.AwayFromZero);
+                least[i % 2] = Math.Min(least[i % 2], value);
+                most[i % 2] = Math.Max(most[i % 2], value);
+                _ = path.Append(i == 0 ? string.Empty : " ").Append(value.ToString(CultureInfo.InvariantCulture));
             }
         }
 
-        return path.ToString();
+        return (string.Create(CultureInfo.InvariantCulture, $"{least[0]} {least[1]} {most[0] - least[0]} {most[1] - least[1]}"), path.ToString());
     }
 
     private static void WritePoint(XmlWriter xml, string number, double x, double y)
@@ -1167,9 +1215,30 @@ internal sealed class OdfShapeWriter
         }
     }
 
+    private static Length SumOf(IEnumerable<Length> sizes, Length fallback)
+    {
+        long sum = 0;
+        foreach (Length size in sizes)
+        {
+            sum = Math.Min(sum + size.Emu, Length.MaxCoordinate.Emu);
+        }
+
+        return sum > 0 ? new Length(sum) : fallback;
+    }
+
     private void WriteTable(XmlWriter xml, Table table, ShapeFrame frame, OdfShapeTarget target)
     {
         DropFlip(frame);
+        if (frame.Rotation != Angle.Zero)
+        {
+            // PowerPoint shows a table upright, whatever its frame says.
+            _services.Profile.Omit(OdfTargetProfile.OmissionCode, "table.rotation");
+        }
+
+        // A table is as large as its columns and rows. The frame of a file may be out of date, and other programs take the size from there.
+        Length width = SumOf(table.Columns.Select(static column => column.Width), frame.Width);
+        Length height = SumOf(table.Rows.Select(static row => row.Height), frame.Height);
+        frame = new ShapeFrame(frame.X, frame.Y, width, height, Angle.Zero, flipHorizontal: false, flipVertical: false);
         if (!_tables.TryGetValue(target.Theme, out OdfTableWriter? writer))
         {
             writer = _createTable(target.Theme);

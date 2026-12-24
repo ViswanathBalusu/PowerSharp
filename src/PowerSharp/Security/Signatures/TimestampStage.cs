@@ -42,7 +42,10 @@ internal static class TimestampStage
 
         XmlElement unsigned = Xades(Xades(qualifyingProperties, "UnsignedProperties"), "UnsignedSignatureProperties");
         XmlElement timestamp = Xades(unsigned, "SignatureTimeStamp");
-        timestamp.SetAttribute("Id", TimestampId);
+
+        // An ODF package has all signatures in one document, where an identifier may occur once.
+        string? owner = (signatureValue.ParentNode as XmlElement)?.GetAttribute("Id");
+        timestamp.SetAttribute("Id", string.IsNullOrEmpty(owner) || owner == SignatureXml.SignatureId ? TimestampId : TimestampId + "_" + owner);
         SignatureXml.Algorithm(timestamp, "CanonicalizationMethod", CanonicalizationAlgorithm.C14N10Uri);
         Xades(timestamp, "EncapsulatedTimeStamp", Convert.ToBase64String(token.Span));
     }

@@ -139,6 +139,10 @@ public sealed class TargetRegistry
 
             // PowerSharp, OpenDocument (spec 23)
             .Register(new OdfGeometryTarget())
+            .Register(new OdfManifestTarget())
+            .Register(new OdfEncryptionTarget())
+            .Register(new OdfDocumentTarget())
+            .Register(new OdfPackageTarget())
 
             // PowerSharp.Packaging
             .Register(new SafeXmlTarget())

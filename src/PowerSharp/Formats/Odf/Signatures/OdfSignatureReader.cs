@@ -111,19 +111,12 @@ internal static class OdfSignatureReader
         ArgumentNullException.ThrowIfNull(package);
         ArgumentNullException.ThrowIfNull(scope);
         scope.Cancellation.ThrowIfCancellationRequested();
-        if (!TryFindSignatureEntry(package, out ZipPackageEntry? entry))
+        if (!IsSigned(package))
         {
             return [];
         }
 
-        using MemoryStream? bytes = entry is null ? null : Read(package, entry, scope);
-        if (bytes is null || Scan(bytes, scope) == FileShape.Malformed)
-        {
-            return [Malformed()];
-        }
-
-        bytes.Position = 0;
-        if (OpcSignatureLocator.LoadDocument(bytes, SignaturePath, scope)?.DocumentElement is not { } root)
+        if (LoadRoot(package, scope) is not { } root)
         {
             return [Malformed()];
         }
@@ -142,6 +135,56 @@ internal static class OdfSignatureReader
         }
 
         return results;
+    }
+
+    /// <summary>Loads the signature file of a package, to add signatures to it.</summary>
+    /// <param name="package">The package.</param>
+    /// <param name="scope">The operation.</param>
+    /// <returns>The root element, or <see langword="null"/> when the package has no signature file.</returns>
+    /// <exception cref="CorruptDocumentException">The file is not a list of XML signatures.</exception>
+    internal static XmlElement? LoadSignatures(OdfPackage package, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(package);
+        ArgumentNullException.ThrowIfNull(scope);
+        if (!IsSigned(package))
+        {
+            return null;
+        }
+
+        XmlElement? root = LoadRoot(package, scope);
+        if (root is null)
+        {
+            OdfErrors.ThrowCorrupt(
+                scope.Diagnostics,
+                package.Format,
+                FormatErrorCodes.Write,
+                "The signature file of the OpenDocument presentation cannot be read, so no signature can be added to it. Nothing was written. Call Security.Signatures.Clear first.",
+                new DiagnosticLocation(PartName: SignaturePath));
+        }
+
+        return root;
+    }
+
+    /// <summary>Tells whether a file below <c>META-INF/</c> holds signatures by its name; the manifest is not one of them.</summary>
+    /// <param name="name">The path in the package.</param>
+    /// <returns>Whether it does. No signature refers to such a file.</returns>
+    internal static bool IsSignatureFile(string name)
+    {
+        return name.StartsWith(MetaInfPrefix, StringComparison.Ordinal)
+            && name.AsSpan(MetaInfPrefix.Length).Contains("signatures", StringComparison.Ordinal);
+    }
+
+    private static XmlElement? LoadRoot(OdfPackage package, OperationScope scope)
+    {
+        _ = TryFindSignatureEntry(package, out ZipPackageEntry? entry);
+        using MemoryStream? bytes = entry is null ? null : Read(package, entry, scope);
+        if (bytes is null || Scan(bytes, scope) == FileShape.Malformed)
+        {
+            return null;
+        }
+
+        bytes.Position = 0;
+        return OpcSignatureLocator.LoadDocument(bytes, SignaturePath, scope)?.DocumentElement;
     }
 
     private static DigitalSignature Malformed()
@@ -355,13 +398,6 @@ internal static class OdfSignatureReader
                 ReadTime = OdfSignatureReader.ReadTime,
                 ReadComments = OdfSignatureReader.ReadComments,
             };
-        }
-
-        // The files below META-INF whose name says that they hold signatures; the manifest is not one of them.
-        private static bool IsSignatureFile(string name)
-        {
-            return name.StartsWith(MetaInfPrefix, StringComparison.Ordinal)
-                && name.AsSpan(MetaInfPrefix.Length).Contains("signatures", StringComparison.Ordinal);
         }
 
         private (List<string> Covered, List<string> Uncovered, bool CoversDocument) Cover()

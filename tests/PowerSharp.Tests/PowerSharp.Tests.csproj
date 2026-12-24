@@ -20,6 +20,7 @@
     <None Include="Equations\Latex\Corpus\formulas.tsv" Link="Fixtures\Latex\formulas.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Animation\Timeline\Golden\*.state.txt" Link="Golden\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="..\..\fuzz\DocumentModelOperations\DocumentModelSequences.cs" Link="Fuzz\DocumentModelSequences.cs" />
+    <Compile Include="..\..\fuzz\Odf\OdfFuzzDocuments.cs" Link="Fuzz\OdfFuzzDocuments.cs" />
     <None Include="Formats\Ppt\Snapshots\*.txt" Link="Snapshots\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

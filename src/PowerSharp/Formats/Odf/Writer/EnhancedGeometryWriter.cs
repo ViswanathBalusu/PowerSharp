@@ -60,6 +60,7 @@ internal static class EnhancedGeometryWriter
 
     private const double HalfTurnUnits = 10_800_000;
     private const double SplitAngle = 18_000_000;
+    private const string HandlePosition = "handle-position";
 
     /// <summary>Writes the geometry of a shape.</summary>
     /// <param name="xml">The writer, inside the <c>draw:custom-shape</c>.</param>
@@ -69,8 +70,9 @@ internal static class EnhancedGeometryWriter
     /// <param name="flipHorizontal">Whether the shape is mirrored from left to right.</param>
     /// <param name="flipVertical">Whether the shape is mirrored from top to bottom.</param>
     /// <param name="textRotation">The turn of the text in the shape, clockwise.</param>
+    /// <param name="version">The version of the document.</param>
     /// <returns>What was lost.</returns>
-    public static EnhancedGeometryLoss Write(XmlWriter xml, ShapeGeometry geometry, Length width, Length height, bool flipHorizontal, bool flipVertical, Angle textRotation = default)
+    public static EnhancedGeometryLoss Write(XmlWriter xml, ShapeGeometry geometry, Length width, Length height, bool flipHorizontal, bool flipVertical, Angle textRotation = default, OdfVersion version = OdfVersion.Odf13)
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(geometry);
@@ -99,7 +101,7 @@ internal static class EnhancedGeometryWriter
 
         Start(xml, "enhanced-geometry");
         WriteCommon(xml, compilation, type, flipHorizontal, flipVertical, textRotation);
-        WriteChildren(xml, compilation);
+        WriteChildren(xml, compilation, version);
         xml.WriteEndElement();
         return loss;
     }
@@ -112,8 +114,9 @@ internal static class EnhancedGeometryWriter
     /// <param name="flipHorizontal">Whether the shape is mirrored from left to right.</param>
     /// <param name="flipVertical">Whether the shape is mirrored from top to bottom.</param>
     /// <param name="sameHeights">Whether all letters have one height.</param>
+    /// <param name="version">The version of the document.</param>
     /// <returns>What was lost.</returns>
-    public static EnhancedGeometryLoss WriteFontwork(XmlWriter xml, TextWarp warp, Length width, Length height, bool flipHorizontal, bool flipVertical, bool sameHeights)
+    public static EnhancedGeometryLoss WriteFontwork(XmlWriter xml, TextWarp warp, Length width, Length height, bool flipHorizontal, bool flipVertical, bool sameHeights, OdfVersion version = OdfVersion.Odf13)
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(warp);
@@ -148,7 +151,7 @@ internal static class EnhancedGeometryWriter
         Attribute(xml, "text-path-mode", "shape");
         Attribute(xml, "text-path-scale", "path");
         Attribute(xml, "text-path-same-letter-heights", sameHeights ? "true" : "false");
-        WriteChildren(xml, compilation);
+        WriteChildren(xml, compilation, version);
         xml.WriteEndElement();
         return loss;
     }
@@ -250,7 +253,7 @@ internal static class EnhancedGeometryWriter
         Attribute(xml, "enhanced-path", geometry.Path);
     }
 
-    private static void WriteChildren(XmlWriter xml, Compilation geometry)
+    private static void WriteChildren(XmlWriter xml, Compilation geometry, OdfVersion version)
     {
         foreach ((string name, string formula) in geometry.Equations)
         {
@@ -265,6 +268,14 @@ internal static class EnhancedGeometryWriter
             Start(xml, "handle");
             foreach ((string name, string value) in handle)
             {
+                // ODF 1.4 has an attribute for each axis, which it requires; the one that has both stays for readers of older versions.
+                if (name == HandlePosition && version >= OdfVersion.Odf14)
+                {
+                    int gap = value.IndexOf(' ', StringComparison.Ordinal);
+                    Attribute(xml, "handle-position-x", value[..gap]);
+                    Attribute(xml, "handle-position-y", value[(gap + 1)..]);
+                }
+
                 Attribute(xml, name, value);
             }
 
@@ -927,7 +938,7 @@ internal static class EnhancedGeometryWriter
             // The place is the modifier itself where it is one, for a reader moves the modifier that the place names.
             var attributes = new List<(string Name, string Value)>
             {
-                ("handle-position", HandlePlace(handle.X, handle.Polar ? -1 : handle.Reference1, true) + " " + HandlePlace(handle.Y, handle.Polar ? -1 : handle.Reference2, false)),
+                (HandlePosition, HandlePlace(handle.X, handle.Polar ? -1 : handle.Reference1, true) + " " + HandlePlace(handle.Y, handle.Polar ? -1 : handle.Reference2, false)),
             };
             if (!handle.Polar)
             {

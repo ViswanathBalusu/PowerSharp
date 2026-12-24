@@ -116,7 +116,7 @@ internal sealed class SmilTimingReader
             _slide = slide;
             _targets = targets;
             _location = location;
-            _behaviors = new SmilBehaviorReader(Report);
+            _behaviors = new SmilBehaviorReader(Report, part.Document.Options.UseRoundTripMarkers);
             _timing = slide.GetOrCreateTiming();
         }
 
@@ -483,6 +483,14 @@ internal sealed class SmilTimingReader
             timing.Fill = Smil(element, "fill") is { } fill && fill != "default" ? FillOf(fill) : inherited.Fill;
             timing.Restart = Smil(element, "restart") is { } restart && restart != "default" ? RestartOf(restart) : inherited.Restart;
             timing.Duration = ReadDuration(element, "dur");
+            if (node is CommandBehavior)
+            {
+                // ODF gives a command no length. PowerPoint writes one, and that the command stays in effect.
+                string? marked = _part.Document.Options.UseRoundTripMarkers ? element.GetAttribute(OdfNamespace.PowerSharp, "duration") : null;
+                timing.Duration ??= marked is not null && OdfClockValue.TryParseDuration(marked, out OdfSmilTime length) && length.Kind == OdfSmilTimeKind.Offset ? ToTime(length.Offset) : TimeValue.FromMilliseconds(1);
+                timing.Fill ??= TimeNodeFill.Hold;
+            }
+
             timing.RepeatDuration = ReadDuration(element, "repeatDur");
             timing.RepeatCount = Smil(element, "repeatCount") switch
             {

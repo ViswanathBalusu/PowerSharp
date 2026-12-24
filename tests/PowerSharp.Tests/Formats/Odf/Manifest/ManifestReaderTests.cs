@@ -246,6 +246,26 @@ public sealed class ManifestReaderTests
     }
 
     [TestMethod]
+    [Requirement("FR-ODP-454")]
+    public void Parse_ASecondEncryptionData_IsSkipped()
+    {
+        // The fuzz target odf-manifest found it: the reader stayed on the second element for ever.
+        string manifest = BuildManifest(
+            RootEntry()
+            + " <manifest:file-entry manifest:full-path=\"content.xml\" manifest:media-type=\"text/xml\" manifest:size=\"10\">\n"
+            + "  <manifest:encryption-data manifest:checksum-type=\"SHA1/1K\"/>\n"
+            + "  <manifest:encryption-data manifest:checksum-type=\"other\"><manifest:algorithm/></manifest:encryption-data>\n"
+            + " </manifest:file-entry>\n"
+            + " <manifest:file-entry manifest:full-path=\"styles.xml\" manifest:media-type=\"text/xml\"/>\n");
+        using var opened = new Opened(Package(manifest, ("content.xml", "x"), ("styles.xml", "x")));
+
+        OdfManifestParse parse = opened.Parse();
+
+        Assert.HasCount(3, parse.Entries);
+        Assert.AreEqual("SHA1/1K", parse.Entries[1].Encryption!.ChecksumType);
+    }
+
+    [TestMethod]
     [Requirement("FR-ODP-003")]
     public void Parse_KeyInfoChild_IsFlagged()
     {

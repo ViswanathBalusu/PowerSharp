@@ -304,6 +304,8 @@ internal sealed class OdfDrawingReader
             Placeholder = attributes.Placeholder,
             ZIndex = attributes.ZIndex,
             IsLayoutShape = attributes.IsLayoutShape,
+            Marker = attributes.Marker,
+            Order = attributes.Order,
         };
     }
 

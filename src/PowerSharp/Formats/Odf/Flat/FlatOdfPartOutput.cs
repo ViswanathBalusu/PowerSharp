@@ -53,8 +53,15 @@ internal sealed class FlatElementStart
     /// <param name="reader">The reader.</param>
     /// <param name="skip">The attributes that are left out, as a namespace and a local name, or <see langword="null"/> to keep all.</param>
     /// <returns>The element start.</returns>
+    /// <exception cref="XmlException">The element has the prefix <c>xmlns</c>, which no element may have (Namespaces in XML 1.0, section 3) and which the reader lets pass.</exception>
     public static FlatElementStart Capture(XmlReader reader, (string Namespace, string LocalName)? skip = null)
     {
+        if (reader.Prefix == "xmlns")
+        {
+            var place = reader as IXmlLineInfo;
+            throw new XmlException("An element has the reserved prefix xmlns.", null, place?.LineNumber ?? 0, place?.LinePosition ?? 0);
+        }
+
         var attributes = new List<FlatAttribute>(reader.AttributeCount);
         if (reader.MoveToFirstAttribute())
         {

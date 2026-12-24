@@ -63,7 +63,7 @@ internal sealed record OdfEncryptedEntry(string Path, IBlobSource Ciphertext, Od
 /// <b>AES-256-GCM.</b> With <see cref="OdfCipher.Aes256Gcm"/> (FR-ODP-347) the key is Argon2id of the start key (<see cref="OdfGcmCipher"/>,
 /// with <see cref="OdfGcmCipher.DefaultArgon2"/>) and one random 16-byte salt for the whole save, derived once, on the first call that needs it,
 /// and cleared by <see cref="Dispose"/>; every entry gets a random 12-byte nonce, drawn in the order of the list after the salt. The deflated entry
-/// is encrypted in one piece and stored as the ciphertext followed by the 16-byte tag; the manifest gets no checksum, because the tag
+/// is encrypted in one piece and stored as the nonce, the ciphertext and the 16-byte tag; the manifest gets no checksum, because the tag
 /// authenticates the entry, and names Argon2id as LibreOffice does.
 /// </para>
 /// <para>
@@ -85,8 +85,8 @@ internal sealed class OdfEntryEncryptor : IDisposable
     /// <summary>The size of the salt and of the IV: 16 bytes.</summary>
     internal const int SaltBytes = 16;
 
-    /// <summary>The size of the stored bytes of an AES-GCM entry beyond its deflated plaintext: the tag.</summary>
-    internal const int GcmOverheadBytes = OdfGcmCipher.TagBytes;
+    /// <summary>The size of the stored bytes of an AES-GCM entry beyond its deflated plaintext: the nonce and the tag.</summary>
+    internal const int GcmOverheadBytes = OdfGcmCipher.NonceBytes + OdfGcmCipher.TagBytes;
 
     private const string MetaInfPrefix = "META-INF/";
 
@@ -302,7 +302,7 @@ internal sealed class OdfEntryEncryptor : IDisposable
         }
     }
 
-    // Deflates the entry into memory, encrypts it in one piece and stores the ciphertext and the tag; the buffers that held the compressed
+    // Deflates the entry into memory, encrypts it in one piece and stores the nonce, the ciphertext and the tag; the buffers that held the compressed
     // plaintext are cleared.
     private OdfEncryptedEntry EncryptOneGcm(byte[] key, OdfEntryInput input, byte[] salt, byte[] nonce)
     {
@@ -332,8 +332,9 @@ internal sealed class OdfEntryEncryptor : IDisposable
             }
 
             ReadOnlySpan<byte> deflated = compressed.GetBuffer().AsSpan(0, (int)compressed.Length);
-            byte[] sealedBytes = GC.AllocateUninitializedArray<byte>(deflated.Length + OdfGcmCipher.TagBytes);
-            OdfGcmCipher.Seal(key, nonce, deflated, sealedBytes);
+            byte[] sealedBytes = GC.AllocateUninitializedArray<byte>(deflated.Length + GcmOverheadBytes);
+            nonce.CopyTo(sealedBytes, 0);
+            OdfGcmCipher.Seal(key, nonce, deflated, sealedBytes.AsSpan(OdfGcmCipher.NonceBytes));
             BlobId id;
             using (var stored = new MemoryStream(sealedBytes, writable: false))
             {

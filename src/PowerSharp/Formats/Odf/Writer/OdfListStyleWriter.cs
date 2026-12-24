@@ -103,7 +103,9 @@ internal sealed class OdfListStyleWriter
         switch (level.Kind)
         {
             case OutlineListKind.None:
-                return Element(OdfNamespace.Text, "list-level-style-none", attributes, children);
+                // ODF has no element for a level without a label: it is a number without a format.
+                attributes.Add(Attribute(OdfNamespace.Style, "num-format", string.Empty));
+                return Element(OdfNamespace.Text, "list-level-style-number", attributes, children);
             case OutlineListKind.Bullet:
                 name = "list-level-style-bullet";
                 attributes.Add(Attribute(OdfNamespace.Text, "bullet-char", level.BulletChar ?? string.Empty));
@@ -131,11 +133,7 @@ internal sealed class OdfListStyleWriter
                     attributes.Add(Attribute(OdfNamespace.Text, "start-value", level.StartValue.ToString(CultureInfo.InvariantCulture)));
                 }
 
-                if (level.RelativeSize is not null)
-                {
-                    attributes.Add(Attribute(OdfNamespace.Text, "bullet-relative-size", level.RelativeSize));
-                }
-
+                // The size of a number is the font size of its label: text:bullet-relative-size is for bullets only.
                 break;
         }
 

@@ -140,6 +140,9 @@ internal sealed class CanonicalizationAlgorithm
     /// <summary>Gets inclusive Canonical XML 1.0, the default of XML-DSig for turning a node-set into octets.</summary>
     internal static CanonicalizationAlgorithm C14N10 { get; } = new(C14N10Uri, exclusive: false, withComments: false, version11: false);
 
+    /// <summary>Gets Exclusive XML Canonicalization 1.0 without comments.</summary>
+    internal static CanonicalizationAlgorithm Exclusive { get; } = new(ExclusiveUri, exclusive: true, withComments: false, version11: false);
+
     /// <summary>Gets the identifier of the algorithm.</summary>
     internal string Uri { get; }
 
@@ -163,7 +166,7 @@ internal sealed class CanonicalizationAlgorithm
             C14N10WithCommentsUri => new CanonicalizationAlgorithm(uri, exclusive: false, withComments: true, version11: false),
             C14N11Uri => new CanonicalizationAlgorithm(uri, exclusive: false, withComments: false, version11: true),
             C14N11WithCommentsUri => new CanonicalizationAlgorithm(uri, exclusive: false, withComments: true, version11: true),
-            ExclusiveUri => new CanonicalizationAlgorithm(uri, exclusive: true, withComments: false, version11: false),
+            ExclusiveUri => Exclusive,
             ExclusiveWithCommentsUri => new CanonicalizationAlgorithm(uri, exclusive: true, withComments: true, version11: false),
             _ => null,
         };

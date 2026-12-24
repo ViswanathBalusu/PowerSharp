@@ -713,11 +713,15 @@ internal sealed class OutlineStyleWriter
     /// <param name="values">The values by <see cref="Slot"/>; the slots that the run properties declare are set, the others are left as they are.</param>
     /// <param name="own">The run properties, or <see langword="null"/>.</param>
     /// <param name="fallback">The run properties that it falls back to, or <see langword="null"/>.</param>
-    internal void DeclareText(string?[] values, RunProperties? own, RunProperties? fallback)
+    /// <param name="nearer">
+    /// What nearer layers declare already, or <see langword="null"/>: a typeface or a color that is not used then is not taken from the theme either, so that <c>PS2340</c> is only
+    /// reported for a value that is written.
+    /// </param>
+    internal void DeclareText(string?[] values, RunProperties? own, RunProperties? fallback, string?[]? nearer = null)
     {
-        values[(int)Slot.FontName] = _theme.ResolveTypeface(PickReference(own, fallback, r => r.Latin));
-        values[(int)Slot.FontNameAsian] = _theme.ResolveTypeface(PickReference(own, fallback, r => r.EastAsian));
-        values[(int)Slot.FontNameComplex] = _theme.ResolveTypeface(PickReference(own, fallback, r => r.ComplexScript));
+        DeclareTypeface(values, Slot.FontName, PickReference(own, fallback, r => r.Latin), nearer);
+        DeclareTypeface(values, Slot.FontNameAsian, PickReference(own, fallback, r => r.EastAsian), nearer);
+        DeclareTypeface(values, Slot.FontNameComplex, PickReference(own, fallback, r => r.ComplexScript), nearer);
         if (PickValue(own, fallback, r => r.Size) is { } size)
         {
             values[(int)Slot.FontSize] = FormatPoints(size);
@@ -764,14 +768,22 @@ internal sealed class OutlineStyleWriter
             DeclareLanguage(values, language);
         }
 
-        if (PickReference(own, fallback, r => r.Fill) is { } fill)
+        if (nearer?[(int)Slot.Color] is null && nearer?[(int)Slot.Opacity] is null && PickReference(own, fallback, r => r.Fill) is { } fill)
         {
             DeclareFill(values, fill);
         }
 
-        if (PickReference(own, fallback, r => r.Highlight) is { } highlight)
+        if (nearer?[(int)Slot.BackgroundColor] is null && PickReference(own, fallback, r => r.Highlight) is { } highlight)
         {
             values[(int)Slot.BackgroundColor] = OdfColor.Format(_theme.ResolveColor(highlight));
+        }
+    }
+
+    private void DeclareTypeface(string?[] values, Slot slot, TextFont? font, string?[]? nearer)
+    {
+        if (nearer?[(int)slot] is null)
+        {
+            values[(int)slot] = _theme.ResolveTypeface(font);
         }
     }
 
@@ -1163,18 +1175,14 @@ internal sealed class OutlineStyleWriter
             Attribute(writer, OdfNamespace.Style, "parent-style-name", style.ParentName);
         }
 
-        WriteProperties(writer, style.Properties, OdfPropertyGroup.Graphic);
+        // The schema has the list style of a presentation style in its graphic properties.
+        WriteProperties(writer, style.Properties, OdfPropertyGroup.Graphic, style.ListLevel is { } level ? () => WriteListStyle(writer, style.Name, level) : null);
         WriteProperties(writer, style.Properties, OdfPropertyGroup.Paragraph);
         WriteProperties(writer, style.Properties, OdfPropertyGroup.Text);
-        if (style.ListLevel is { } level)
-        {
-            WriteListStyle(writer, style.Name, level);
-        }
-
         writer.WriteEndElement();
     }
 
-    private static void WriteProperties(XmlWriter writer, IReadOnlyList<OutlineStyleProperty> properties, OdfPropertyGroup group)
+    private static void WriteProperties(XmlWriter writer, IReadOnlyList<OutlineStyleProperty> properties, OdfPropertyGroup group, Action? writeChild = null)
     {
         bool open = false;
         foreach (OutlineStyleProperty property in properties)
@@ -1193,6 +1201,17 @@ internal sealed class OutlineStyleWriter
             Attribute(writer, property.Namespace, property.LocalName, property.Value);
         }
 
+        if (writeChild is not null)
+        {
+            if (!open)
+            {
+                Start(writer, OdfNamespace.Style, OdfPropertyGroups.NameOf(group)!);
+                open = true;
+            }
+
+            writeChild();
+        }
+
         if (open)
         {
             writer.WriteEndElement();
@@ -1207,8 +1226,10 @@ internal sealed class OutlineStyleWriter
         switch (level.Kind)
         {
             case OutlineListKind.None:
-                Start(writer, OdfNamespace.Text, "list-level-style-none");
+                // ODF has no element for a level without a label: it is a number without a format.
+                Start(writer, OdfNamespace.Text, "list-level-style-number");
                 Attribute(writer, OdfNamespace.Text, "level", levelText);
+                Attribute(writer, OdfNamespace.Style, "num-format", string.Empty);
                 writer.WriteEndElement();
                 break;
             case OutlineListKind.Bullet:
@@ -1242,11 +1263,7 @@ internal sealed class OutlineStyleWriter
                     Attribute(writer, OdfNamespace.Text, "start-value", level.StartValue.ToString(CultureInfo.InvariantCulture));
                 }
 
-                if (level.RelativeSize is not null)
-                {
-                    Attribute(writer, OdfNamespace.Text, "bullet-relative-size", level.RelativeSize);
-                }
-
+                // The size of a number is the font size of its label: text:bullet-relative-size is for bullets only.
                 WriteLevelContent(writer, level);
                 writer.WriteEndElement();
                 break;

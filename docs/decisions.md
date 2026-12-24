@@ -71,7 +71,7 @@ Every open question that a chapter leaves to the owner is listed here, and the c
 | D-053 | [22 §13](spec/22-ppt-binary-io.md#13-open-questions) Q3 | PowerPoint 95 detection signatures and whether `ReadBestEffort` is ever implemented. | detect and reject only (P3). | pending | before M5 starts |
 | D-054 | [22 §13](spec/22-ppt-binary-io.md#13-open-questions) Q6 | Converting embedded MS Graph and Excel chart OLE objects to native charts, and Equation Editor objects to math. | P3, keep as OLE. | pending | before M5 starts |
 | D-055 | [23 §13](spec/23-odp-io.md#13-open-questions) Q4 | Decoding SVM replacement images (not an open standard). | P3, preserve only. | pending | before M5 starts |
-| D-056 | [23 §13](spec/23-odp-io.md#13-open-questions) Q5 | ODF 1.4 adoption (AES-GCM, Argon2id, multi-stop gradients) once OASIS publishes it. | enable `Odf14` in the first release after publication. | pending | before M5 starts |
+| D-056 | [23 §13](spec/23-odp-io.md#13-open-questions) Q5 | ODF 1.4 adoption (AES-GCM, Argon2id, multi-stop gradients) (OASIS published it on 2025-10-06). | enable `Odf14` in the first release after publication. | pending | before M5 starts |
 | D-057 | [23 §13](spec/23-odp-io.md#13-open-questions) Q9 | OpenPGP encryption needs an in-house OpenPGP implementation (no allowed package provides one). | P3. | pending | before M5 starts |
 | D-058 | [24 §13](spec/24-scene-construction.md#13-open-questions) Q9 | Comments-area default width and style. Proposed in section 6.13. | see chapter | pending | before M2 starts |
 | D-059 | [24 §13](spec/24-scene-construction.md#13-open-questions) Q10 | Default handout page size: `p:notesSz` or the printer paper size (Letter or A4). | `p:notesSz`. | pending | before M2 starts |

@@ -154,6 +154,13 @@ internal sealed class OdfTableWriter
         {
             MasterPageWriter.Start(writer, OdfNamespace.Table, "table-template");
             MasterPageWriter.Attribute(writer, OdfNamespace.Table, "name", template.Name);
+
+            // Which of a row and a column wins in a corner. The schemas require the four.
+            foreach (string corner in (string[])["first-row-start-column", "first-row-end-column", "last-row-start-column", "last-row-end-column"])
+            {
+                MasterPageWriter.Attribute(writer, OdfNamespace.Table, corner, "row");
+            }
+
             foreach ((string localName, string cellStyle) in template.Parts)
             {
                 MasterPageWriter.Start(writer, OdfNamespace.Table, localName);
@@ -254,10 +261,13 @@ internal sealed class OdfTableWriter
 
     private void WriteSize(XmlWriter writer, AutomaticStyleFamily family, OdfPropertyGroup group, string size, string optimal, Length value)
     {
+        // A size of zero is not valid. A reader makes such a row or column as large as its text.
+        bool isEmpty = value <= Length.Zero;
         string name = _styles.GetName(
             family,
             new AutomaticStyleSpec(
                 null,
+                isEmpty ? [new AutomaticStyleProperty(group, OdfNamespace.Style, optimal, "true", OdfValueKind.Boolean)] :
                 [
                     new AutomaticStyleProperty(group, OdfNamespace.Style, size, OdfLength.Format(value), OdfValueKind.Length),
                     new AutomaticStyleProperty(group, OdfNamespace.Style, optimal, "false", OdfValueKind.Boolean),
@@ -272,7 +282,12 @@ internal sealed class OdfTableWriter
         MasterPageWriter.Start(writer, OdfNamespace.Table, covered ? "covered-table-cell" : "table-cell");
         if (covered)
         {
-            // The text and the look of the area are those of its first cell.
+            // The look of the area is that of its first cell. A text that the area hides is kept, so that it is there again when the cells are split.
+            if (cell.TextBody is { } hidden && OdfShapeWriter.HasText(hidden))
+            {
+                _text.Write(writer, hidden, (context ?? OdfTextContext.Empty) with { Inherited = OdfInheritedText.Of(hidden) });
+            }
+
             writer.WriteEndElement();
             return;
         }
@@ -350,6 +365,13 @@ internal sealed class OdfTableWriter
 
     private void AddBox(List<AutomaticStyleProperty> properties, string localName, Length value)
     {
+        if (value < Length.Zero)
+        {
+            // Text cannot start outside of its cell in ODF.
+            Losses.Report(DiagnosticDescriptors.TextFeatureApproximated, "text.inset");
+            value = Length.Zero;
+        }
+
         string text = OdfLength.Format(value);
         properties.Add(new AutomaticStyleProperty(OdfPropertyGroup.TableCell, OdfNamespace.Fo, localName, text, OdfValueKind.Length));
         if (WritesLibreOffice)

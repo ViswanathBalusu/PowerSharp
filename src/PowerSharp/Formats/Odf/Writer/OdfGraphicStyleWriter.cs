@@ -354,16 +354,19 @@ internal sealed class OdfGraphicStyleWriter
             TextAnchor.Bottom => "bottom",
             _ => "top",
         });
-        Add(OdfNamespace.Fo, "padding-left", OdfLength.Format(body.InsetLeft), OdfValueKind.Length);
-        Add(OdfNamespace.Fo, "padding-top", OdfLength.Format(body.InsetTop), OdfValueKind.Length);
-        Add(OdfNamespace.Fo, "padding-right", OdfLength.Format(body.InsetRight), OdfValueKind.Length);
-        Add(OdfNamespace.Fo, "padding-bottom", OdfLength.Format(body.InsetBottom), OdfValueKind.Length);
+        Add(OdfNamespace.Fo, "padding-left", Inset(body.InsetLeft), OdfValueKind.Length);
+        Add(OdfNamespace.Fo, "padding-top", Inset(body.InsetTop), OdfValueKind.Length);
+        Add(OdfNamespace.Fo, "padding-right", Inset(body.InsetRight), OdfValueKind.Length);
+        Add(OdfNamespace.Fo, "padding-bottom", Inset(body.InsetBottom), OdfValueKind.Length);
         bool wraps = body.Wrap != TextWrapping.None;
         Add(OdfNamespace.Fo, "wrap-option", wraps ? "wrap" : "no-wrap");
         bool grows = body.Autofit is Autofit.Shape;
         Add(OdfNamespace.Draw, "auto-grow-height", grows ? "true" : "false", OdfValueKind.Boolean);
         Add(OdfNamespace.Draw, "auto-grow-width", grows && !wraps ? "true" : "false", OdfValueKind.Boolean);
-        Add(OdfNamespace.Draw, "fit-to-size", body.Autofit is Autofit.Normal ? "shrink-to-fit" : "false");
+
+        // draw:fit-to-size stretches the letters. LibreOffice 26.8 reads and writes the two properties so, too; older ones wrote the value shrink-to-fit, which no edition has.
+        Add(OdfNamespace.Draw, "fit-to-size", "false", OdfValueKind.Boolean);
+        Add(OdfNamespace.Style, "shrink-to-fit", body.Autofit is Autofit.Normal ? "true" : "false", OdfValueKind.Boolean);
         (string mode, string? extension) = body.VerticalType switch
         {
             VerticalTextKind.Horizontal => ("lr-tb", null),
@@ -376,6 +379,12 @@ internal sealed class OdfGraphicStyleWriter
         if (extension is not null && _profile.WritesLibreOfficeExtensions)
         {
             Add(OdfNamespace.Loext, "writing-mode", extension);
+        }
+
+        // The schema has no negative padding.
+        static string Inset(Length inset)
+        {
+            return OdfLength.Format(Length.Max(inset, Length.Zero));
         }
 
         void Add(OdfNamespace ns, string localName, string value, OdfValueKind kind = OdfValueKind.Text)
@@ -404,7 +413,16 @@ internal sealed class OdfGraphicStyleWriter
                     Add(OdfNamespace.Draw, "color-mode", "mono");
                     break;
                 case LuminanceEffect luminance:
-                    Add(OdfNamespace.Draw, "luminance", OdfPercent.Format(luminance.Brightness));
+                    if (luminance.Brightness < Ratio.Zero && _profile.Version == OdfVersion.Odf12)
+                    {
+                        // Before ODF 1.3 a picture could only be made brighter.
+                        _profile.Omit(OdfTargetProfile.OmissionCode, "picture.darker");
+                    }
+                    else
+                    {
+                        Add(OdfNamespace.Draw, "luminance", OdfPercent.Format(luminance.Brightness));
+                    }
+
                     Add(OdfNamespace.Draw, "contrast", OdfPercent.Format(luminance.Contrast));
                     break;
                 default:
@@ -431,9 +449,19 @@ internal sealed class OdfGraphicStyleWriter
             Add(OdfNamespace.Style, "mirror", flipHorizontal && flipVertical ? "horizontal vertical" : flipHorizontal ? "horizontal" : "vertical");
         }
 
+        // A picture may have two effects for one property, such as gray and then black and white: the later one is on top of the earlier one.
         void Add(OdfNamespace ns, string localName, string value)
         {
-            properties.Add(new AutomaticStyleProperty(OdfPropertyGroup.Graphic, ns, localName, value));
+            var property = new AutomaticStyleProperty(OdfPropertyGroup.Graphic, ns, localName, value);
+            int known = properties.FindIndex(item => item.Group == property.Group && item.Namespace == ns && item.LocalName == localName);
+            if (known < 0)
+            {
+                properties.Add(property);
+            }
+            else
+            {
+                properties[known] = property;
+            }
         }
 
         static string Side(Length whole, Ratio part)

@@ -135,6 +135,12 @@ internal sealed record MasterPageSource(
     /// <summary>Gets a value indicating whether the frames of the placeholders are written; <see langword="false"/> when <see cref="LayoutShapes"/> writes them.</summary>
     public bool WritesPlaceholders { get; init; } = true;
 
+    /// <summary>Gets the type of the layout, written as <c>ps:layout-type</c> with round-trip markers, or <see langword="null"/>.</summary>
+    public string? LayoutTypeToken { get; init; }
+
+    /// <summary>Gets what writes the placeholders of the master into <c>ps:master-shapes</c> with round-trip markers, or <see langword="null"/> when another page has them.</summary>
+    public MasterPageShapeWriter? MasterPlaceholders { get; init; }
+
     /// <summary>Gets the background as properties of the drawing page, for one that is not a color, or <see langword="null"/> to take <see cref="Background"/>.</summary>
     public IReadOnlyList<AutomaticStyleProperty>? DrawingPageProperties { get; init; }
 }
@@ -520,7 +526,9 @@ internal static class OdfAutoLayoutTable
 /// <para>
 /// <b>Markers.</b> With round-trip markers (<see cref="OdfTargetProfile.WritesRoundTripMarkers"/>) each master page carries <c>ps:master-id</c> and
 /// <c>ps:layout-id</c> (FR-ODP-089), plus <c>ps:master-name</c> and <c>ps:layout-name</c> (spec gap: the names cannot be recovered from the page name),
-/// and the layout's non-placeholder shapes carry <c>ps:layout-shape</c> through <see cref="MasterPageShapeContext.WriteShapeAttributes"/>.
+/// and the layout's non-placeholder shapes carry <c>ps:layout-shape</c> through <see cref="MasterPageShapeContext.WriteShapeAttributes"/>. The type of the
+/// layout is <c>ps:layout-type</c>, a placeholder has <c>ps:placeholder</c> (<see cref="PlaceholderMarker"/>), every shape has its place in <c>ps:order</c>, and the
+/// first page of a master holds the placeholders of the master in <c>ps:master-shapes</c>.
 /// </para>
 /// <para>
 /// <b>Output.</b> The master pages are rendered while they are added, because the automatic styles of their shapes have to be in the table before
@@ -952,6 +960,10 @@ internal sealed class MasterPageWriter
             Attribute(xml, OdfNamespace.PowerSharp, "layout-id", entry.LayoutId.ToString(CultureInfo.InvariantCulture));
             Attribute(xml, OdfNamespace.PowerSharp, "master-name", source.MasterName);
             Attribute(xml, OdfNamespace.PowerSharp, "layout-name", source.LayoutName);
+            if (source.LayoutTypeToken is { Length: > 0 } type)
+            {
+                Attribute(xml, OdfNamespace.PowerSharp, "layout-type", OdfMetaWriter.XmlSafe(type));
+            }
         }
 
         if (source.ShowMasterShapes)
@@ -963,6 +975,13 @@ internal sealed class MasterPageWriter
         foreach (PlaceholderFrame frame in source.WritesPlaceholders ? frames : [])
         {
             WriteFrame(xml, frame, entry.TextStyles);
+        }
+
+        if (markers && source.MasterPlaceholders is { } kept)
+        {
+            Start(xml, OdfNamespace.PowerSharp, "master-shapes");
+            kept(xml, new MasterPageShapeContext(entry.Name, isLayoutShape: false, markers, _automaticStyles, entry.TextStyles));
+            xml.WriteEndElement();
         }
 
         if (source.Notes is { } notes)

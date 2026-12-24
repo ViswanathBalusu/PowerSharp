@@ -92,6 +92,18 @@ internal sealed class OdfLayoutSynthesis
         var frames = new List<OdfDrawingItem>();
         foreach (OdfDrawingItem item in items)
         {
+            // The layout is the one that PowerSharp wrote, so the placeholder is the one that the slide had.
+            if (page.Layout is not null && item.Marker is { } marker)
+            {
+                item.Shape.Placeholder = marker;
+                if (item.Placeholder is { UserTransformed: false })
+                {
+                    item.Shape.DeclaredTransform = null;
+                }
+
+                continue;
+            }
+
             if (item.Placeholder is not { } placeholder)
             {
                 continue;

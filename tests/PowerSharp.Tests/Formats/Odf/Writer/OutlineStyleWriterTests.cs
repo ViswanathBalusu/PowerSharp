@@ -588,7 +588,7 @@ public sealed class OutlineStyleWriterTests
         Assert.AreEqual("#ed7d31", Prop(titleStyle, "text-properties", s_fo, "background-color"));
         XElement outline1 = Style(all, "Default-outline1");
         Assert.AreEqual("Calibri", Prop(outline1, "text-properties", s_style, "font-name"));
-        XElement bullet = outline1.Element(s_text + "list-style")!.Element(s_text + "list-level-style-bullet")!;
+        XElement bullet = outline1.Element(s_style + "graphic-properties")!.Element(s_text + "list-style")!.Element(s_text + "list-level-style-bullet")!;
         Assert.AreEqual("#4472c4", (string?)bullet.Element(s_style + "text-properties")!.Attribute(s_fo + "color"));
         Assert.AreEqual("#4472c4", Prop(Style(all, "Default-background"), "graphic-properties", s_draw, "fill-color"));
         Assert.AreEqual(1, run.Count("PS2340"));
@@ -661,7 +661,7 @@ public sealed class OutlineStyleWriterTests
         level.BulletFont = new BulletTypeface.Explicit(new TextFont("Arial"));
         _ = run.Writer.Add(Source("Default", styles));
 
-        XElement list = Style(run.Xml(), "Default-outline1").Element(s_text + "list-style")!;
+        XElement list = Style(run.Xml(), "Default-outline1").Element(s_style + "graphic-properties")!.Element(s_text + "list-style")!;
 
         Assert.AreEqual("Default-outline1", (string?)list.Attribute(s_style + "name"));
         XElement bullet = list.Elements().Single();
@@ -695,7 +695,7 @@ public sealed class OutlineStyleWriterTests
         level.Bullet = new Bullet.Character("\u2022");
         _ = run.Writer.Add(Source("Default", styles));
 
-        XElement bullet = Style(run.Xml(), "Default-outline1").Element(s_text + "list-style")!.Elements().Single();
+        XElement bullet = Style(run.Xml(), "Default-outline1").Element(s_style + "graphic-properties")!.Element(s_text + "list-style")!.Elements().Single();
 
         Assert.AreEqual("100%", (string?)bullet.Attribute(s_text + "bullet-relative-size"));
         XElement properties = bullet.Element(s_style + "list-level-properties")!;
@@ -720,21 +720,21 @@ public sealed class OutlineStyleWriterTests
 
         XElement all = run.Xml();
 
-        XElement two = Style(all, "Default-outline2").Element(s_text + "list-style")!.Element(s_text + "list-level-style-number")!;
+        XElement two = Style(all, "Default-outline2").Element(s_style + "graphic-properties")!.Element(s_text + "list-style")!.Element(s_text + "list-level-style-number")!;
         Assert.AreEqual("2", (string?)two.Attribute(s_text + "level"));
         Assert.AreEqual("1", (string?)two.Attribute(s_style + "num-format"));
         Assert.AreEqual("(", (string?)two.Attribute(s_style + "num-prefix"));
         Assert.AreEqual(")", (string?)two.Attribute(s_style + "num-suffix"));
         Assert.AreEqual("3", (string?)two.Attribute(s_text + "start-value"));
-        XElement three = Style(all, "Default-outline3").Element(s_text + "list-style")!.Element(s_text + "list-level-style-number")!;
+        XElement three = Style(all, "Default-outline3").Element(s_style + "graphic-properties")!.Element(s_text + "list-style")!.Element(s_text + "list-level-style-number")!;
         Assert.AreEqual("a", (string?)three.Attribute(s_style + "num-format"));
         Assert.AreEqual(".", (string?)three.Attribute(s_style + "num-suffix"));
         Assert.IsNull(three.Attribute(s_style + "num-prefix"));
         Assert.IsNull(three.Attribute(s_text + "start-value"));
-        XElement four = Style(all, "Default-outline4").Element(s_text + "list-style")!.Element(s_text + "list-level-style-number")!;
+        XElement four = Style(all, "Default-outline4").Element(s_style + "graphic-properties")!.Element(s_text + "list-style")!.Element(s_text + "list-level-style-number")!;
         Assert.AreEqual("I", (string?)four.Attribute(s_style + "num-format"));
         Assert.AreEqual(")", (string?)four.Attribute(s_style + "num-suffix"));
-        XElement five = Style(all, "Default-outline5").Element(s_text + "list-style")!.Element(s_text + "list-level-style-number")!;
+        XElement five = Style(all, "Default-outline5").Element(s_style + "graphic-properties")!.Element(s_text + "list-style")!.Element(s_text + "list-level-style-number")!;
         Assert.AreEqual("1", (string?)five.Attribute(s_style + "num-format"));
         Assert.IsNull(five.Attribute(s_style + "num-suffix"));
         Assert.AreEqual(0, run.Count("PS2326"));
@@ -748,7 +748,7 @@ public sealed class OutlineStyleWriterTests
         styles.Body.GetOrCreateLevel(0).Bullet = new Bullet.AutoNumber(AutoNumberScheme.Ea1ChsPeriod);
         _ = run.Writer.Add(Source("Default", styles));
 
-        XElement number = Style(run.Xml(), "Default-outline1").Element(s_text + "list-style")!.Element(s_text + "list-level-style-number")!;
+        XElement number = Style(run.Xml(), "Default-outline1").Element(s_style + "graphic-properties")!.Element(s_text + "list-style")!.Element(s_text + "list-level-style-number")!;
 
         Assert.AreEqual("1", (string?)number.Attribute(s_style + "num-format"));
         Assert.AreEqual(".", (string?)number.Attribute(s_style + "num-suffix"));
@@ -766,10 +766,11 @@ public sealed class OutlineStyleWriterTests
 
         XElement all = run.Xml();
 
-        XElement none = Style(all, "Default-outline1").Element(s_text + "list-style")!.Elements().Single();
-        Assert.AreEqual(s_text + "list-level-style-none", none.Name);
+        XElement none = Style(all, "Default-outline1").Element(s_style + "graphic-properties")!.Element(s_text + "list-style")!.Elements().Single();
+        Assert.AreEqual(s_text + "list-level-style-number", none.Name, "the schema has no element for a level without a label");
+        Assert.AreEqual(string.Empty, (string?)none.Attribute(s_style + "num-format"));
         Assert.AreEqual("1", (string?)none.Attribute(s_text + "level"));
-        XElement bullet = Style(all, "Default-outline2").Element(s_text + "list-style")!.Element(s_text + "list-level-style-bullet")!;
+        XElement bullet = Style(all, "Default-outline2").Element(s_style + "graphic-properties")!.Element(s_text + "list-style")!.Element(s_text + "list-level-style-bullet")!;
         Assert.AreEqual("\U0001F600", (string?)bullet.Attribute(s_text + "bullet-char"));
         Assert.AreEqual(1, run.Count("PS2326"));
     }
@@ -785,10 +786,10 @@ public sealed class OutlineStyleWriterTests
 
         XElement all = run.Xml();
 
-        Assert.IsNull(Style(all, "Default-title").Element(s_text + "list-style"));
-        Assert.IsNull(Style(all, "Default-subtitle").Element(s_text + "list-style"));
-        Assert.IsNotNull(Style(all, "Default-outline1").Element(s_text + "list-style"));
-        Assert.IsNull(Style(all, "Default-outline2").Element(s_text + "list-style"));
+        Assert.IsNull(Style(all, "Default-title").Element(s_style + "graphic-properties")?.Element(s_text + "list-style"));
+        Assert.IsNull(Style(all, "Default-subtitle").Element(s_style + "graphic-properties")?.Element(s_text + "list-style"));
+        Assert.IsNotNull(Style(all, "Default-outline1").Element(s_style + "graphic-properties")!.Element(s_text + "list-style"));
+        Assert.IsNull(Style(all, "Default-outline2").Element(s_style + "graphic-properties")?.Element(s_text + "list-style"));
     }
 
     // ---- The part ----

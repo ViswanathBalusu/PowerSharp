@@ -24,6 +24,9 @@ namespace PowerSharp.Formats.Odf.Writer;
 /// <param name="Failure">The first loss that ends the save, or <see langword="null"/>.</param>
 internal sealed record OdfConversionPlan(OdfDocumentComposer? Document, IBlobSource? Unchanged, ConversionReport Report, ConversionLoss? Failure)
 {
+    /// <summary>Gets the losses of the report before they are merged, one for each element.</summary>
+    public IReadOnlyList<ConversionLoss> ElementLosses { get; init; } = [];
+
     /// <summary>Writes the document.</summary>
     /// <param name="output">The stream.</param>
     /// <param name="encryptor">Encrypts the entries, or <see langword="null"/> for a plain document.</param>
@@ -88,7 +91,7 @@ internal static class OdfConversionPlanner
             }
         }
 
-        return new OdfConversionPlan(document, null, report, failure);
+        return new OdfConversionPlan(document, null, report, failure) { ElementLosses = losses.List(document.Profile) };
     }
 
     /// <summary>Plans a save, delivers the report and ends the save when the policy asks for that, before a byte is written.</summary>
@@ -121,10 +124,26 @@ internal static class OdfConversionPlanner
     /// <returns>The report.</returns>
     public static ConversionReport Preview(Presentation presentation, SaveOptions options, DocumentFormat format, CancellationToken cancellationToken)
     {
+        return PlanOnly(presentation, options, format, cancellationToken).Report;
+    }
+
+    /// <summary>Gives the losses of a save for each element, without writing anything, for the lint rules (FR-ODP-504).</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="format">The format.</param>
+    /// <param name="cancellationToken">A token that cancels the plan.</param>
+    /// <returns>The losses.</returns>
+    public static IReadOnlyList<ConversionLoss> ListLosses(Presentation presentation, SaveOptions options, DocumentFormat format, CancellationToken cancellationToken)
+    {
+        return PlanOnly(presentation, options, format, cancellationToken).ElementLosses;
+    }
+
+    private static OdfConversionPlan PlanOnly(Presentation presentation, SaveOptions options, DocumentFormat format, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(options);
         options.Validate();
         using var scope = new OperationScope(options.Limits, options.Diagnostics.CreateReporter(), options.Progress, options.TimeProvider, cancellation: cancellationToken);
-        return scope.Run(plan => Plan(presentation, options, format, plan).Report);
+        return scope.Run(plan => Plan(presentation, options, format, plan));
     }
 
     private static List<Slide> Select(Presentation presentation, IReadOnlyList<Slide>? requested)

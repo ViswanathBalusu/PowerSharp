@@ -758,7 +758,16 @@ internal sealed class AutomaticStyleTable
         while (at < properties.Count)
         {
             OdfPropertyGroup group = properties[at].Group;
-            writer.WriteStartElement("style", OdfPropertyGroups.NameOf(group)!, OdfNamespaces.StyleUri);
+            if (group == OdfPropertyGroup.Graphic && entry.Family == AutomaticStyleFamily.TableCell)
+            {
+                // The standard has no graphic properties in a cell style; this is where LibreOffice has them.
+                writer.WriteStartElement("loext", "graphic-properties", OdfNamespaces.LoextUri);
+            }
+            else
+            {
+                writer.WriteStartElement("style", OdfPropertyGroups.NameOf(group)!, OdfNamespaces.StyleUri);
+            }
+
             int end = at;
             while (end < properties.Count && properties[end].Group == group)
             {

@@ -383,70 +383,70 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS2262](../../reference/codes.md#ps2262) | warning | Zoom object written as picture. | _not written yet_ |
 | [PS2263](../../reference/codes.md#ps2263) | warning | 3D model or other graphic frame written as picture. | _not written yet_ |
 | [PS2264](../../reference/codes.md#ps2264) | info | Round-trip records disabled; theme features reduced to scheme colors and fonts. | _not written yet_ |
-| [PS2301](../../reference/codes.md#ps2301) | warning | Mimetype entry misplaced, compressed or missing. | _not written yet_ |
-| [PS2302](../../reference/codes.md#ps2302) | warning | Manifest missing; reconstructed. | _not written yet_ |
-| [PS2303](../../reference/codes.md#ps2303) | warning | Manifest and ZIP entries disagree. | _not written yet_ |
-| [PS2304](../../reference/codes.md#ps2304) | warning | Newer ODF version read best effort. | _not written yet_ |
-| [PS2305](../../reference/codes.md#ps2305) | info | Foreign or unmapped content preserved. | _not written yet_ |
-| [PS2306](../../reference/codes.md#ps2306) | warning | Unresolved or duplicate reference (style, page, ID). | _not written yet_ |
-| [PS2307](../../reference/codes.md#ps2307) | warning | Style inheritance cycle. | _not written yet_ |
-| [PS2308](../../reference/codes.md#ps2308) | warning | Invalid attribute value ignored. | _not written yet_ |
-| [PS2309](../../reference/codes.md#ps2309) | warning | Unknown master page; first master used. | _not written yet_ |
-| [PS2310](../../reference/codes.md#ps2310) | info | Layout synthesized from a presentation page layout. | _not written yet_ |
-| [PS2311](../../reference/codes.md#ps2311) | warning | Placeholder could not be matched to a layout placeholder. | _not written yet_ |
-| [PS2312](../../reference/codes.md#ps2312) | warning | Invalid enhanced-geometry formula. | _not written yet_ |
-| [PS2313](../../reference/codes.md#ps2313) | info | Unknown custom-shape type; path geometry used. | _not written yet_ |
-| [PS2314](../../reference/codes.md#ps2314) | info | Gradient approximated on load. | _not written yet_ |
-| [PS2315](../../reference/codes.md#ps2315) | warning | Hatch fill approximated by a pattern. | _not written yet_ |
-| [PS2316](../../reference/codes.md#ps2316) | info | Line marker approximated. | _not written yet_ |
-| [PS2317](../../reference/codes.md#ps2317) | warning | Transform skew dropped. | _not written yet_ |
-| [PS2318](../../reference/codes.md#ps2318) | warning | Chart class not mapped; replacement image used. | _not written yet_ |
-| [PS2319](../../reference/codes.md#ps2319) | info | Embedded document kept as an embedded object. | _not written yet_ |
-| [PS2320](../../reference/codes.md#ps2320) | info | Replacement image format not decodable (SVM). | _not written yet_ |
-| [PS2321](../../reference/codes.md#ps2321) | warning | Timing node or key spline dropped or approximated. | _not written yet_ |
-| [PS2322](../../reference/codes.md#ps2322) | info | Unknown animation preset; custom effect kept. | _not written yet_ |
-| [PS2323](../../reference/codes.md#ps2323) | warning | Transition unknown or approximated. | _not written yet_ |
-| [PS2324](../../reference/codes.md#ps2324) | warning | Several notes layouts merged into one notes master. | _not written yet_ |
-| [PS2325](../../reference/codes.md#ps2325) | info | Text, picture or field feature approximated or preserved only. | _not written yet_ |
-| [PS2326](../../reference/codes.md#ps2326) | warning | List level or numbering approximated. | _not written yet_ |
-| [PS2327](../../reference/codes.md#ps2327) | warning | Table structure repaired. | _not written yet_ |
-| [PS2329](../../reference/codes.md#ps2329) | info | Settings preserved without a model equivalent. | _not written yet_ |
-| [PS2330](../../reference/codes.md#ps2330) | warning | 3D scene preserved; rendered as placeholder. | _not written yet_ |
-| [PS2331](../../reference/codes.md#ps2331) | info | Caption or measure converted to shapes. | _not written yet_ |
-| [PS2332](../../reference/codes.md#ps2332) | info | Control, applet or floating frame preserved. | _not written yet_ |
-| [PS2334](../../reference/codes.md#ps2334) | warning | Document signatures removed because content changed. | _not written yet_ |
-| [PS2335](../../reference/codes.md#ps2335) | info | Legacy Blowfish encryption read. | _not written yet_ |
-| [PS2336](../../reference/codes.md#ps2336) | error | Unsupported encryption algorithm. | _not written yet_ |
-| [PS2337](../../reference/codes.md#ps2337) | info | Unitless angle interpreted by producer rule. | _not written yet_ |
-| [PS2338](../../reference/codes.md#ps2338) | warning | Master pages with different sizes; first size used. | _not written yet_ |
-| [PS2339](../../reference/codes.md#ps2339) | info | Path stretch points approximated. | _not written yet_ |
-| [PS2340](../../reference/codes.md#ps2340) | info | Theme colors and fonts resolved to fixed values. | _not written yet_ |
-| [PS2341](../../reference/codes.md#ps2341) | info | Layouts written as master pages. | _not written yet_ |
-| [PS2342](../../reference/codes.md#ps2342) | warning | Effect dropped or approximated. | _not written yet_ |
-| [PS2343](../../reference/codes.md#ps2343) | warning | Gradient approximated on save. | _not written yet_ |
-| [PS2344](../../reference/codes.md#ps2344) | info | Preset pattern written as bitmap fill. | _not written yet_ |
-| [PS2345](../../reference/codes.md#ps2345) | warning | Line approximated. | _not written yet_ |
-| [PS2346](../../reference/codes.md#ps2346) | warning | Text feature approximated. | _not written yet_ |
-| [PS2347](../../reference/codes.md#ps2347) | warning | SmartArt written as shapes or picture. | _not written yet_ |
-| [PS2348](../../reference/codes.md#ps2348) | warning | Chart written as picture. | _not written yet_ |
-| [PS2349](../../reference/codes.md#ps2349) | warning | Math converted or written as picture. | _not written yet_ |
-| [PS2350](../../reference/codes.md#ps2350) | warning | Media options dropped. | _not written yet_ |
-| [PS2351](../../reference/codes.md#ps2351) | info | Table style flattened. | _not written yet_ |
-| [PS2352](../../reference/codes.md#ps2352) | warning | Sections dropped. | _not written yet_ |
-| [PS2353](../../reference/codes.md#ps2353) | warning | Comment threads flattened. | _not written yet_ |
-| [PS2354](../../reference/codes.md#ps2354) | warning | Animation approximated. | _not written yet_ |
-| [PS2355](../../reference/codes.md#ps2355) | warning | Transition approximated. | _not written yet_ |
-| [PS2356](../../reference/codes.md#ps2356) | warning | Custom XML dropped. | _not written yet_ |
-| [PS2357](../../reference/codes.md#ps2357) | warning | Tags dropped. | _not written yet_ |
-| [PS2358](../../reference/codes.md#ps2358) | warning | VBA project dropped. | _not written yet_ |
-| [PS2359](../../reference/codes.md#ps2359) | warning | Graphic frame written as picture. | _not written yet_ |
-| [PS2360](../../reference/codes.md#ps2360) | warning | Placeholder type mapped to nearest. | _not written yet_ |
-| [PS2361](../../reference/codes.md#ps2361) | warning | Click action dropped. | _not written yet_ |
-| [PS2362](../../reference/codes.md#ps2362) | warning | Embedded font dropped. | _not written yet_ |
-| [PS2363](../../reference/codes.md#ps2363) | warning | OOXML signatures dropped. | _not written yet_ |
-| [PS2364](../../reference/codes.md#ps2364) | info | Sensitivity labels kept as custom properties only. | _not written yet_ |
-| [PS2365](../../reference/codes.md#ps2365) | info | Chart workbook dropped; values kept. | _not written yet_ |
-| [PS2366](../../reference/codes.md#ps2366) | warning | Flip dropped. | _not written yet_ |
+| [PS2301](../../reference/codes.md#ps2301) | warning | Mimetype entry misplaced, compressed or missing. | Nothing to do for this deck: the format was found from the manifest and the content, and the next save writes the entry first and uncompressed. Correct the program that wrote the file. |
+| [PS2302](../../reference/codes.md#ps2302) | warning | Manifest missing; reconstructed. | Compare the slides and pictures with the source, because the media types were taken from the file names. The next save writes a complete manifest. |
+| [PS2303](../../reference/codes.md#ps2303) | warning | Manifest and ZIP entries disagree. | Look for missing pictures or media; a file that the package does not have cannot be recovered. The next save writes a manifest that agrees with the entries. |
+| [PS2304](../../reference/codes.md#ps2304) | warning | Newer ODF version read best effort. | Compare the slides with the source. If something is missing, save the file as ODF 1.3 or 1.4 in the program it came from and load that. |
+| [PS2305](../../reference/codes.md#ps2305) | info | Foreign or unmapped content preserved. | On load nothing is lost: the content is kept for a save to an OpenDocument format. On save, choose the extensions or the ODF version that the message names if the content is needed. |
+| [PS2306](../../reference/codes.md#ps2306) | warning | Unresolved or duplicate reference (style, page, ID). | Compare the element of the message with the source: the reference was ignored, or the first of two elements with the same name was used. Correct the program that wrote the file. |
+| [PS2307](../../reference/codes.md#ps2307) | warning | Style inheritance cycle. | Check the formatting of the shapes that use the style; the chain was cut where it came back to its start. Correct the parent styles in the source. |
+| [PS2308](../../reference/codes.md#ps2308) | warning | Invalid attribute value ignored. | The default of the attribute was used. Check the element that the message names, set the value there if it matters, and correct the program that wrote the file. |
+| [PS2309](../../reference/codes.md#ps2309) | warning | Unknown master page; first master used. | The slide got the first master. Give it the layout it should have, for example with `setSlideLayout`. |
+| [PS2310](../../reference/codes.md#ps2310) | info | Layout synthesized from a presentation page layout. | Nothing to do: the layout was made so that the slide has one, as every slide of the model must. Rename it if it is to be used for new slides. |
+| [PS2311](../../reference/codes.md#ps2311) | warning | Placeholder could not be matched to a layout placeholder. | The shape keeps its own position and text and does not follow the layout. Give the slide a layout with enough placeholders if it should. |
+| [PS2312](../../reference/codes.md#ps2312) | warning | Invalid enhanced-geometry formula. | The equation counts as 0. Compare the outline of the shape with the source, and replace the shape with a preset shape if it is wrong. |
+| [PS2313](../../reference/codes.md#ps2313) | info | Unknown custom-shape type; path geometry used. | Nothing to do when the outline is right: it comes from the path of the file. Choose a preset shape if the shape needs adjust handles or a name that other programs know. |
+| [PS2314](../../reference/codes.md#ps2314) | info | Gradient approximated on load. | Compare the fill with the source and set a gradient with your own stops where the difference matters. |
+| [PS2315](../../reference/codes.md#ps2315) | warning | Hatch fill approximated by a pattern. | The nearest preset pattern was used, whose distance does not grow with the shape. Set another pattern or a plain fill if it looks wrong. A save to ODF writes the hatch again when the fill has not changed. |
+| [PS2316](../../reference/codes.md#ps2316) | info | Line marker approximated. | Choose the arrowhead that comes nearest, or draw the end of the line as a shape. |
+| [PS2317](../../reference/codes.md#ps2317) | warning | Transform skew dropped. | The shape is drawn without the slant. Redraw it as a freeform shape, or apply the slant to the picture before it is inserted. |
+| [PS2318](../../reference/codes.md#ps2318) | warning | Chart class not mapped; replacement image used. | The slide shows the preview picture. Rebuild the chart with `addChart` from its data if it has to be edited. |
+| [PS2319](../../reference/codes.md#ps2319) | info | Embedded document kept as an embedded object. | Nothing to do: the document is kept as a file and shows its preview picture. Extract it to edit it in its own program. |
+| [PS2320](../../reference/codes.md#ps2320) | info | Replacement image format not decodable (SVM). | The object shows a placeholder. Open the file in LibreOffice, export the object as PNG or SVG, and set that as the preview picture. |
+| [PS2321](../../reference/codes.md#ps2321) | warning | Timing node or key spline dropped or approximated. | Play the animation of the slide that the message names and set the effect again with `setAnimation` where it differs. |
+| [PS2322](../../reference/codes.md#ps2322) | info | Unknown animation preset; custom effect kept. | Nothing to do when the effect plays as expected: its behaviors are kept as a custom effect. Choose a preset with `setAnimation` if other programs have to show its name. |
+| [PS2323](../../reference/codes.md#ps2323) | warning | Transition unknown or approximated. | The nearest transition is used. Set the one you want with `setTransition`. |
+| [PS2324](../../reference/codes.md#ps2324) | warning | Several notes layouts merged into one notes master. | A presentation has one notes master, made from the first. Check the notes pages before printing them. |
+| [PS2325](../../reference/codes.md#ps2325) | info | Text, picture or field feature approximated or preserved only. | Compare the element with the source and set the formatting again where the difference matters. The conversion report has the feature and the element. |
+| [PS2326](../../reference/codes.md#ps2326) | warning | List level or numbering approximated. | Check the numbers of the list and set the numbering of the paragraphs that are wrong. |
+| [PS2327](../../reference/codes.md#ps2327) | warning | Table structure repaired. | Empty cells were added so that the table is a rectangle. Check the merged cells and correct the program that wrote the file. |
+| [PS2329](../../reference/codes.md#ps2329) | info | Settings preserved without a model equivalent. | Nothing to do: the settings are written again when the deck is saved to an OpenDocument format. |
+| [PS2330](../../reference/codes.md#ps2330) | warning | 3D scene preserved; rendered as placeholder. | The scene is kept for a save to ODF and is drawn as an empty box. Export the object as a picture in LibreOffice and insert that if it has to be seen. |
+| [PS2331](../../reference/codes.md#ps2331) | info | Caption or measure converted to shapes. | Nothing to do: the lines and the text are ordinary shapes. The text of a measure no longer changes with its length. |
+| [PS2332](../../reference/codes.md#ps2332) | info | Control, applet or floating frame preserved. | The control is kept for a save to an OpenDocument format and does nothing here. Replace it with a shape that has a click action if the show needs it. |
+| [PS2334](../../reference/codes.md#ps2334) | warning | Document signatures removed because content changed. | Sign the new file. To keep the signature, save the deck unchanged in its own format, or refuse the save with `SignatureSavePolicy.Fail`. |
+| [PS2335](../../reference/codes.md#ps2335) | info | Legacy Blowfish encryption read. | The cipher is weak. Save the deck again: PowerSharp encrypts with AES-256. |
+| [PS2336](../../reference/codes.md#ps2336) | error | Unsupported encryption algorithm. | Open the file in the program that wrote it and save it with a password (AES-256), then load that file. |
+| [PS2337](../../reference/codes.md#ps2337) | info | Unitless angle interpreted by producer rule. | Nothing to do when the gradient looks right. If it does not, say what the number means with `OdpLoadOptions.UnitlessGradientAngles`. |
+| [PS2338](../../reference/codes.md#ps2338) | warning | Master pages with different sizes; first size used. | A presentation has one slide size. Check the slides of the other size for shapes that stand out of the slide, or split the deck. |
+| [PS2339](../../reference/codes.md#ps2339) | info | Path stretch points approximated. | Compare the shape with the source when it is much wider or higher than its view box, and use a preset shape if its corners are distorted. |
+| [PS2340](../../reference/codes.md#ps2340) | info | Theme colors and fonts resolved to fixed values. | Nothing to do: the colors and fonts look the same. A theme that is changed later does not reach the saved file, so keep the PPTX as the source. |
+| [PS2341](../../reference/codes.md#ps2341) | info | Layouts written as master pages. | Nothing to do: OpenDocument has no layouts, so each pair of master and layout is a master page. With `OdfExtensions.PowerSharpRoundTrip` PowerSharp reads the layouts back. |
+| [PS2342](../../reference/codes.md#ps2342) | warning | Effect dropped or approximated. | Accept the loss, or show the effect as part of a picture. Glow, soft edges and blur are kept with `OdfExtensions.LibreOffice`. |
+| [PS2343](../../reference/codes.md#ps2343) | warning | Gradient approximated on save. | Use two colors and a linear, radial or rectangular gradient if the file has to look the same everywhere. |
+| [PS2344](../../reference/codes.md#ps2344) | info | Preset pattern written as bitmap fill. | Nothing to do: the pattern looks the same. It is a picture in the saved file, so its colors can no longer be changed there. |
+| [PS2345](../../reference/codes.md#ps2345) | warning | Line approximated. | Use a simple line with one color if the exact look matters. |
+| [PS2346](../../reference/codes.md#ps2346) | warning | Text feature approximated. | Compare the text of the element in the report. Use a plain color and simple underlines where it has to look the same. |
+| [PS2347](../../reference/codes.md#ps2347) | warning | SmartArt written as shapes or picture. | The shapes look the same and no longer change with the text list. Keep the PPTX as the source of the diagram. |
+| [PS2348](../../reference/codes.md#ps2348) | warning | Chart written as picture. | The picture can no longer be edited. Replace the chart with one of a type that OpenDocument has; lint rule PSL2303 suggests the operations. |
+| [PS2349](../../reference/codes.md#ps2349) | warning | Math converted or written as picture. | Check the formula in the saved file. Keep the PPTX if it has to be edited as a formula. |
+| [PS2350](../../reference/codes.md#ps2350) | warning | Media options dropped. | Cut the media file itself, or set the options again in the program that plays the deck. |
+| [PS2351](../../reference/codes.md#ps2351) | info | Table style flattened. | Nothing to do: the cells have the formatting of the style. Rows that are added later in another program do not follow the bands. |
+| [PS2352](../../reference/codes.md#ps2352) | warning | Sections dropped. | Write with `OdfExtensions.PowerSharpRoundTrip`, which keeps the sections for PowerSharp, or accept that the slides are one list. |
+| [PS2353](../../reference/codes.md#ps2353) | warning | Comment threads flattened. | The replies are comments of their own with the names of their authors. Keep the PPTX when the discussion goes on. |
+| [PS2354](../../reference/codes.md#ps2354) | warning | Animation approximated. | Play the slide in the program that will show it, and choose a simpler effect if it is wrong. |
+| [PS2355](../../reference/codes.md#ps2355) | warning | Transition approximated. | The nearest transition, or a fade, is written. Choose a push, wipe or fade if it has to be the same everywhere. |
+| [PS2356](../../reference/codes.md#ps2356) | warning | Custom XML dropped. | Write a package with `OdfExtensions.PowerSharpRoundTrip`, which keeps the parts for PowerSharp; a flat file has no place for them. |
+| [PS2357](../../reference/codes.md#ps2357) | warning | Tags dropped. | Write a package with `OdfExtensions.PowerSharpRoundTrip`, which keeps the tags of slides, their shapes, masters and layouts in use. Tags of shapes on masters and layouts are lost. |
+| [PS2358](../../reference/codes.md#ps2358) | warning | VBA project dropped. | OpenDocument has no VBA. Save as PPTM if the macros are needed. |
+| [PS2359](../../reference/codes.md#ps2359) | warning | Graphic frame written as picture. | The picture can no longer be edited. Keep the PPTX as the source. |
+| [PS2360](../../reference/codes.md#ps2360) | warning | Placeholder type mapped to nearest. | Nothing to do when the placeholder has content. An empty one may show another prompt in the other program. |
+| [PS2361](../../reference/codes.md#ps2361) | warning | Click action dropped. | Use a link to a slide, a file or a web address, which OpenDocument has. |
+| [PS2362](../../reference/codes.md#ps2362) | warning | Embedded font dropped. | Set `OdpSaveOptions.EmbedFonts` when the license permits it, or use fonts that the reader has. |
+| [PS2363](../../reference/codes.md#ps2363) | warning | OOXML signatures dropped. | Sign the new file; a signature covers one file and never a conversion of it. |
+| [PS2364](../../reference/codes.md#ps2364) | info | Sensitivity labels kept as custom properties only. | The label is kept as `MSIP_Label_*` properties, which other programs may ignore. Protect the file in another way if the label did that. |
+| [PS2365](../../reference/codes.md#ps2365) | info | Chart workbook dropped; values kept. | The values of the chart are in the file; formulas, other sheets and cell formats are not. Keep the PPTX if the workbook is needed. |
+| [PS2366](../../reference/codes.md#ps2366) | warning | Flip dropped. | Flip the picture file itself before it is inserted, or accept that it is shown unflipped. |
 | [PS2401](../../reference/codes.md#ps2401) | warning | Layout or master missing; slide rendered without inherited content. | _not written yet_ |
 | [PS2402](../../reference/codes.md#ps2402) | info | Graphic data with an unknown URI and no fallback; nothing drawn. URI: {uri}. | _not written yet_ |
 | [PS2403](../../reference/codes.md#ps2403) | info | 3D effects approximated (once per page). | _not written yet_ |
@@ -865,8 +865,8 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA2201](../../reference/codes.md#psa2201) | operation error | The conversion preview format is unknown. | _not written yet_ |
 | [PSA2202](../../reference/codes.md#psa2202) | operation error | A PPT save option is invalid. | _not written yet_ |
 | [PSA2203](../../reference/codes.md#psa2203) | operation error | The save would lose content and the loss policy is fail; nothing was written. | The result carries the conversion report. |
-| [PSA2301](../../reference/codes.md#psa2301) | operation error | Invalid odpSaveOptions value (JSON Pointer, expected and found values). | _not written yet_ |
-| [PSA2302](../../reference/codes.md#psa2302) | operation error | lossPolicy fail and the conversion would lose content (report attached, nothing written). | _not written yet_ |
+| [PSA2301](../../reference/codes.md#psa2301) | operation error | Invalid odpSaveOptions value (JSON Pointer, expected and found values). | Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odpSaveOptions` has every member with its values. |
+| [PSA2302](../../reference/codes.md#psa2302) | operation error | lossPolicy fail and the conversion would lose content (report attached, nothing written). | Read the report of the error, change the elements it names, or send the lossPolicy approximateAndReport when the losses are acceptable. |
 | [PSA2401](../../reference/codes.md#psa2401) | operation error | A measuring request needs PowerSharp.Rendering, which is not available. | _not written yet_ |
 | [PSA2501](../../reference/codes.md#psa2501) | operation error | The raster size or scale is out of range or over the pixel limit. | _not written yet_ |
 | [PSA2502](../../reference/codes.md#psa2502) | operation error | The pixel format is not valid for the format and strict conversion was requested. | _not written yet_ |

@@ -8608,7 +8608,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Mimetype entry misplaced, compressed or missing.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the format was found from the manifest and the content, and the next save writes the entry first and uncompressed. Correct the program that wrote the file.
 
 Requirements: FR-ODP-002
 
@@ -8620,7 +8620,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Manifest missing; reconstructed.`
 
-Remediation: _not written yet_
+Remediation: Compare the slides and pictures with the source, because the media types were taken from the file names. The next save writes a complete manifest.
 
 Requirements: FR-ODP-004
 
@@ -8632,7 +8632,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Manifest and ZIP entries disagree.`
 
-Remediation: _not written yet_
+Remediation: Look for missing pictures or media; a file that the package does not have cannot be recovered. The next save writes a manifest that agrees with the entries.
 
 Requirements: FR-ODP-004
 
@@ -8644,7 +8644,7 @@ Diagnostic, severity warning, category Compatibility, since 1.0.0
 
 Message: `Newer ODF version read best effort.`
 
-Remediation: _not written yet_
+Remediation: Compare the slides with the source. If something is missing, save the file as ODF 1.3 or 1.4 in the program it came from and load that.
 
 Requirements: FR-ODP-031
 
@@ -8656,7 +8656,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Foreign or unmapped content preserved.`
 
-Remediation: _not written yet_
+Remediation: On load nothing is lost: the content is kept for a save to an OpenDocument format. On save, choose the extensions or the ODF version that the message names if the content is needed.
 
 Requirements: FR-ODP-033
 
@@ -8668,7 +8668,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Unresolved or duplicate reference (style, page, ID).`
 
-Remediation: _not written yet_
+Remediation: Compare the element of the message with the source: the reference was ignored, or the first of two elements with the same name was used. Correct the program that wrote the file.
 
 Requirements: FR-ODP-035, FR-ODP-051, FR-ODP-328
 
@@ -8680,7 +8680,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Style inheritance cycle.`
 
-Remediation: _not written yet_
+Remediation: Check the formatting of the shapes that use the style; the chain was cut where it came back to its start. Correct the parent styles in the source.
 
 Requirements: FR-ODP-051
 
@@ -8692,7 +8692,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Invalid attribute value ignored.`
 
-Remediation: _not written yet_
+Remediation: The default of the attribute was used. Check the element that the message names, set the value there if it matters, and correct the program that wrote the file.
 
 <a id="ps2309"></a>
 
@@ -8702,7 +8702,7 @@ Diagnostic, severity warning, category UnexpectedContent, since 1.0.0
 
 Message: `Unknown master page; first master used.`
 
-Remediation: _not written yet_
+Remediation: The slide got the first master. Give it the layout it should have, for example with `setSlideLayout`.
 
 Requirements: FR-ODP-081
 
@@ -8714,7 +8714,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Layout synthesized from a presentation page layout.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the layout was made so that the slide has one, as every slide of the model must. Rename it if it is to be used for new slides.
 
 Requirements: FR-ODP-086
 
@@ -8726,7 +8726,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Placeholder could not be matched to a layout placeholder.`
 
-Remediation: _not written yet_
+Remediation: The shape keeps its own position and text and does not follow the layout. Give the slide a layout with enough placeholders if it should.
 
 Requirements: FR-ODP-091
 
@@ -8738,7 +8738,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Invalid enhanced-geometry formula.`
 
-Remediation: _not written yet_
+Remediation: The equation counts as 0. Compare the outline of the shape with the source, and replace the shape with a preset shape if it is wrong.
 
 Requirements: FR-ODP-143
 
@@ -8750,7 +8750,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Unknown custom-shape type; path geometry used.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do when the outline is right: it comes from the path of the file. Choose a preset shape if the shape needs adjust handles or a name that other programs know.
 
 Requirements: FR-ODP-140
 
@@ -8762,7 +8762,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Gradient approximated on load.`
 
-Remediation: _not written yet_
+Remediation: Compare the fill with the source and set a gradient with your own stops where the difference matters.
 
 Requirements: FR-ODP-162
 
@@ -8774,7 +8774,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Hatch fill approximated by a pattern.`
 
-Remediation: _not written yet_
+Remediation: The nearest preset pattern was used, whose distance does not grow with the shape. Set another pattern or a plain fill if it looks wrong. A save to ODF writes the hatch again when the fill has not changed.
 
 Requirements: FR-ODP-165
 
@@ -8786,7 +8786,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Line marker approximated.`
 
-Remediation: _not written yet_
+Remediation: Choose the arrowhead that comes nearest, or draw the end of the line as a shape.
 
 Requirements: FR-ODP-170
 
@@ -8798,7 +8798,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Transform skew dropped.`
 
-Remediation: _not written yet_
+Remediation: The shape is drawn without the slant. Redraw it as a freeform shape, or apply the slant to the picture before it is inserted.
 
 Requirements: FR-ODP-112
 
@@ -8810,7 +8810,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Chart class not mapped; replacement image used.`
 
-Remediation: _not written yet_
+Remediation: The slide shows the preview picture. Rebuild the chart with `addChart` from its data if it has to be edited.
 
 Requirements: FR-ODP-279
 
@@ -8822,7 +8822,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Embedded document kept as an embedded object.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the document is kept as a file and shows its preview picture. Extract it to edit it in its own program.
 
 Requirements: FR-ODP-255
 
@@ -8834,7 +8834,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Replacement image format not decodable (SVM).`
 
-Remediation: _not written yet_
+Remediation: The object shows a placeholder. Open the file in LibreOffice, export the object as PNG or SVG, and set that as the preview picture.
 
 Requirements: FR-ODP-257
 
@@ -8846,7 +8846,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Timing node or key spline dropped or approximated.`
 
-Remediation: _not written yet_
+Remediation: Play the animation of the slide that the message names and set the effect again with `setAnimation` where it differs.
 
 Requirements: FR-ODP-296, FR-ODP-297
 
@@ -8858,7 +8858,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Unknown animation preset; custom effect kept.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do when the effect plays as expected: its behaviors are kept as a custom effect. Choose a preset with `setAnimation` if other programs have to show its name.
 
 Requirements: FR-ODP-293
 
@@ -8870,7 +8870,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Transition unknown or approximated.`
 
-Remediation: _not written yet_
+Remediation: The nearest transition is used. Set the one you want with `setTransition`.
 
 Requirements: FR-ODP-301
 
@@ -8882,7 +8882,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Several notes layouts merged into one notes master.`
 
-Remediation: _not written yet_
+Remediation: A presentation has one notes master, made from the first. Check the notes pages before printing them.
 
 Requirements: FR-ODP-321
 
@@ -8894,7 +8894,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Text, picture or field feature approximated or preserved only.`
 
-Remediation: _not written yet_
+Remediation: Compare the element with the source and set the formatting again where the difference matters. The conversion report has the feature and the element.
 
 Requirements: FR-ODP-125, FR-ODP-174, FR-ODP-193, FR-ODP-195, FR-ODP-197, FR-ODP-200, FR-ODP-252, FR-ODP-259, FR-ODP-275
 
@@ -8906,7 +8906,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `List level or numbering approximated.`
 
-Remediation: _not written yet_
+Remediation: Check the numbers of the list and set the numbering of the paragraphs that are wrong.
 
 Requirements: FR-ODP-192, FR-ODP-198
 
@@ -8918,7 +8918,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Table structure repaired.`
 
-Remediation: _not written yet_
+Remediation: Empty cells were added so that the table is a rectangle. Check the merged cells and correct the program that wrote the file.
 
 Requirements: FR-ODP-233
 
@@ -8930,7 +8930,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Settings preserved without a model equivalent.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the settings are written again when the deck is saved to an OpenDocument format.
 
 Requirements: FR-ODP-326
 
@@ -8942,7 +8942,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `3D scene preserved; rendered as placeholder.`
 
-Remediation: _not written yet_
+Remediation: The scene is kept for a save to ODF and is drawn as an empty box. Export the object as a picture in LibreOffice and insert that if it has to be seen.
 
 Requirements: FR-ODP-126
 
@@ -8954,7 +8954,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Caption or measure converted to shapes.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the lines and the text are ordinary shapes. The text of a measure no longer changes with its length.
 
 Requirements: FR-ODP-121, FR-ODP-122
 
@@ -8966,7 +8966,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Control, applet or floating frame preserved.`
 
-Remediation: _not written yet_
+Remediation: The control is kept for a save to an OpenDocument format and does nothing here. Replace it with a shape that has a click action if the show needs it.
 
 Requirements: FR-ODP-124, FR-ODP-126
 
@@ -8978,7 +8978,7 @@ Diagnostic, severity warning, category Signature, since 1.0.0
 
 Message: `Document signatures removed because content changed.`
 
-Remediation: _not written yet_
+Remediation: Sign the new file. To keep the signature, save the deck unchanged in its own format, or refuse the save with `SignatureSavePolicy.Fail`.
 
 Requirements: FR-ODP-361
 
@@ -8990,7 +8990,7 @@ Diagnostic, severity info, category Security, since 1.0.0
 
 Message: `Legacy Blowfish encryption read.`
 
-Remediation: _not written yet_
+Remediation: The cipher is weak. Save the deck again: PowerSharp encrypts with AES-256.
 
 Requirements: FR-ODP-341
 
@@ -9002,7 +9002,7 @@ Diagnostic, severity error, category Security, since 1.0.0
 
 Message: `Unsupported encryption algorithm.`
 
-Remediation: _not written yet_
+Remediation: Open the file in the program that wrote it and save it with a password (AES-256), then load that file.
 
 Requirements: FR-ODP-349
 
@@ -9014,7 +9014,7 @@ Diagnostic, severity info, category Compatibility, since 1.0.0
 
 Message: `Unitless angle interpreted by producer rule.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do when the gradient looks right. If it does not, say what the number means with `OdpLoadOptions.UnitlessGradientAngles`.
 
 Requirements: FR-ODP-171
 
@@ -9026,7 +9026,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Master pages with different sizes; first size used.`
 
-Remediation: _not written yet_
+Remediation: A presentation has one slide size. Check the slides of the other size for shapes that stand out of the slide, or split the deck.
 
 Requirements: FR-ODP-085
 
@@ -9038,7 +9038,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Path stretch points approximated.`
 
-Remediation: _not written yet_
+Remediation: Compare the shape with the source when it is much wider or higher than its view box, and use a preset shape if its corners are distorted.
 
 Requirements: FR-ODP-148
 
@@ -9050,7 +9050,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Theme colors and fonts resolved to fixed values.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the colors and fonts look the same. A theme that is changed later does not reach the saved file, so keep the PPTX as the source.
 
 Requirements: FR-ODP-373
 
@@ -9062,7 +9062,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Layouts written as master pages.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: OpenDocument has no layouts, so each pair of master and layout is a master page. With `OdfExtensions.PowerSharpRoundTrip` PowerSharp reads the layouts back.
 
 Requirements: FR-ODP-374
 
@@ -9074,7 +9074,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Effect dropped or approximated.`
 
-Remediation: _not written yet_
+Remediation: Accept the loss, or show the effect as part of a picture. Glow, soft edges and blur are kept with `OdfExtensions.LibreOffice`.
 
 Requirements: FR-ODP-401
 
@@ -9086,7 +9086,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Gradient approximated on save.`
 
-Remediation: _not written yet_
+Remediation: Use two colors and a linear, radial or rectangular gradient if the file has to look the same everywhere.
 
 Requirements: FR-ODP-402
 
@@ -9098,7 +9098,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Preset pattern written as bitmap fill.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the pattern looks the same. It is a picture in the saved file, so its colors can no longer be changed there.
 
 Requirements: FR-ODP-402
 
@@ -9110,7 +9110,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Line approximated.`
 
-Remediation: _not written yet_
+Remediation: Use a simple line with one color if the exact look matters.
 
 Requirements: FR-ODP-403
 
@@ -9122,7 +9122,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Text feature approximated.`
 
-Remediation: _not written yet_
+Remediation: Compare the text of the element in the report. Use a plain color and simple underlines where it has to look the same.
 
 Requirements: FR-ODP-404
 
@@ -9134,7 +9134,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `SmartArt written as shapes or picture.`
 
-Remediation: _not written yet_
+Remediation: The shapes look the same and no longer change with the text list. Keep the PPTX as the source of the diagram.
 
 Requirements: FR-ODP-405
 
@@ -9146,7 +9146,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Chart written as picture.`
 
-Remediation: _not written yet_
+Remediation: The picture can no longer be edited. Replace the chart with one of a type that OpenDocument has; lint rule PSL2303 suggests the operations.
 
 Requirements: FR-ODP-406
 
@@ -9158,7 +9158,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Math converted or written as picture.`
 
-Remediation: _not written yet_
+Remediation: Check the formula in the saved file. Keep the PPTX if it has to be edited as a formula.
 
 Requirements: FR-ODP-407
 
@@ -9170,7 +9170,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Media options dropped.`
 
-Remediation: _not written yet_
+Remediation: Cut the media file itself, or set the options again in the program that plays the deck.
 
 Requirements: FR-ODP-408
 
@@ -9182,7 +9182,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Table style flattened.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the cells have the formatting of the style. Rows that are added later in another program do not follow the bands.
 
 Requirements: FR-ODP-409
 
@@ -9194,7 +9194,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Sections dropped.`
 
-Remediation: _not written yet_
+Remediation: Write with `OdfExtensions.PowerSharpRoundTrip`, which keeps the sections for PowerSharp, or accept that the slides are one list.
 
 Requirements: FR-ODP-410
 
@@ -9206,7 +9206,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Comment threads flattened.`
 
-Remediation: _not written yet_
+Remediation: The replies are comments of their own with the names of their authors. Keep the PPTX when the discussion goes on.
 
 Requirements: FR-ODP-388
 
@@ -9218,7 +9218,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Animation approximated.`
 
-Remediation: _not written yet_
+Remediation: Play the slide in the program that will show it, and choose a simpler effect if it is wrong.
 
 Requirements: FR-ODP-411
 
@@ -9230,7 +9230,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Transition approximated.`
 
-Remediation: _not written yet_
+Remediation: The nearest transition, or a fade, is written. Choose a push, wipe or fade if it has to be the same everywhere.
 
 Requirements: FR-ODP-411
 
@@ -9242,7 +9242,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Custom XML dropped.`
 
-Remediation: _not written yet_
+Remediation: Write a package with `OdfExtensions.PowerSharpRoundTrip`, which keeps the parts for PowerSharp; a flat file has no place for them.
 
 Requirements: FR-ODP-412
 
@@ -9254,7 +9254,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Tags dropped.`
 
-Remediation: _not written yet_
+Remediation: Write a package with `OdfExtensions.PowerSharpRoundTrip`, which keeps the tags of slides, their shapes, masters and layouts in use. Tags of shapes on masters and layouts are lost.
 
 Requirements: FR-ODP-412
 
@@ -9266,7 +9266,7 @@ Diagnostic, severity warning, category Security, since 1.0.0
 
 Message: `VBA project dropped.`
 
-Remediation: _not written yet_
+Remediation: OpenDocument has no VBA. Save as PPTM if the macros are needed.
 
 Requirements: FR-ODP-413
 
@@ -9278,7 +9278,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Graphic frame written as picture.`
 
-Remediation: _not written yet_
+Remediation: The picture can no longer be edited. Keep the PPTX as the source.
 
 Requirements: FR-ODP-414
 
@@ -9290,7 +9290,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Placeholder type mapped to nearest.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do when the placeholder has content. An empty one may show another prompt in the other program.
 
 Requirements: FR-ODP-415
 
@@ -9302,7 +9302,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Click action dropped.`
 
-Remediation: _not written yet_
+Remediation: Use a link to a slide, a file or a web address, which OpenDocument has.
 
 Requirements: FR-ODP-413, FR-ODP-415
 
@@ -9314,7 +9314,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Embedded font dropped.`
 
-Remediation: _not written yet_
+Remediation: Set `OdpSaveOptions.EmbedFonts` when the license permits it, or use fonts that the reader has.
 
 Requirements: FR-ODP-416
 
@@ -9326,7 +9326,7 @@ Diagnostic, severity warning, category Signature, since 1.0.0
 
 Message: `OOXML signatures dropped.`
 
-Remediation: _not written yet_
+Remediation: Sign the new file; a signature covers one file and never a conversion of it.
 
 Requirements: FR-ODP-416
 
@@ -9338,7 +9338,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Sensitivity labels kept as custom properties only.`
 
-Remediation: _not written yet_
+Remediation: The label is kept as `MSIP_Label_*` properties, which other programs may ignore. Protect the file in another way if the label did that.
 
 Requirements: FR-ODP-416
 
@@ -9350,7 +9350,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Chart workbook dropped; values kept.`
 
-Remediation: _not written yet_
+Remediation: The values of the chart are in the file; formulas, other sheets and cell formats are not. Keep the PPTX if the workbook is needed.
 
 Requirements: FR-ODP-406
 
@@ -9362,7 +9362,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Flip dropped.`
 
-Remediation: _not written yet_
+Remediation: Flip the picture file itself before it is inserted, or accept that it is shown unflipped.
 
 Requirements: FR-ODP-379
 
@@ -9374,7 +9374,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid odpSaveOptions value (JSON Pointer, expected and found values).`
 
-Remediation: _not written yet_
+Remediation: Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odpSaveOptions` has every member with its values.
 
 Requirements: FR-ODP-502
 
@@ -9386,7 +9386,7 @@ Operation error, since 1.0.0
 
 Message: `lossPolicy fail and the conversion would lose content (report attached, nothing written).`
 
-Remediation: _not written yet_
+Remediation: Read the report of the error, change the elements it names, or send the lossPolicy approximateAndReport when the losses are acceptable.
 
 Requirements: FR-ODP-503
 

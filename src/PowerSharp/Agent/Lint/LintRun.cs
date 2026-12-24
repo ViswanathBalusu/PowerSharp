@@ -21,6 +21,7 @@ internal sealed class LintRun
     private readonly CancellationCheckpoint _checkpoint;
     private readonly RefScopeSet? _scope;
     private readonly List<LintNote> _notes = [];
+    private readonly Dictionary<string, object> _shared = new(StringComparer.Ordinal);
 
     internal LintRun(LintRuleRegistry registry, RefResolver resolver, Presentation presentation, LintOptions options, OperationScope operation)
     {
@@ -234,7 +235,7 @@ internal sealed class LintRun
     private void Invoke(ActiveRule rule, Slide? slide, ElementRef reference)
     {
         _checkpoint.Check();
-        var context = new LintContext(rule, _presentation, slide, _options, _scope, _operation.Cancellation);
+        var context = new LintContext(rule, _presentation, slide, _options, _scope, _shared, _operation.Cancellation);
         long version = _presentation.Version;
         Exception? failure = null;
         try

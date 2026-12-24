@@ -18,8 +18,9 @@ namespace PowerSharp.Formats.Odf.Crypto;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Layout.</b> The 12-byte nonce is the <c>manifest:initialisation-vector</c> of the entry, as for the other ciphers, and is not repeated in
-/// the data. The stored bytes of the entry are the ciphertext of the raw-DEFLATE compressed file followed by the 16-byte authentication tag;
+/// <b>Layout.</b> The 12-byte nonce is the <c>manifest:initialisation-vector</c> of the entry, as for the other ciphers, and is repeated at
+/// the start of the data, as XML Encryption 1.1 section 5.2.4 lays an AES-GCM ciphertext out and LibreOffice writes and expects it. The stored bytes of
+/// the entry are the nonce, the ciphertext of the raw-DEFLATE compressed file and the 16-byte authentication tag;
 /// there is no associated data and no padding. The tag replaces the checksum of the manifest: an entry whose tag does not verify is a wrong
 /// password until a password was confirmed, and damage afterwards (FR-ODP-343).
 /// </para>

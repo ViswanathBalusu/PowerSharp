@@ -77,6 +77,8 @@ public sealed class RunnerSelfTests
     [DataRow("""{ "do": "fix", "rule": "PSL4001", "brandKit": {} }""", "finds nothing", DisplayName = "fix with a brand kit that the deck keeps")]
     [DataRow("""{ "do": "fix", "rule": "PSL4001", "brandKit": { "palette": [ 1 ] } }""", null, DisplayName = "fix with an invalid brand kit")]
     [DataRow("""{ "do": "fix", "rule": "PSL4001", "brandKit": {}, "scope": [ "slide:256" ] }""", null, DisplayName = "fix with a brand kit and a scope")]
+    [DataRow("""{ "do": "fix", "rule": "PSL4001", "brandKit": {}, "targetFormats": [ "odp" ] }""", null, DisplayName = "fix with a brand kit and a target format")]
+    [DataRow("""{ "do": "lint", "targetFormats": [ "odt" ] }""", null, DisplayName = "lint for an unknown target format")]
     [DataRow("""{ "do": "undo", "to": "none" }""", null, DisplayName = "undo to an unknown checkpoint")]
     [DataRow("""{ "do": "redo" }""", "nothing to redo", DisplayName = "redo without an undo")]
     [DataRow("""{ "do": "render", "slide": "slide:999" }""", "slide:999", DisplayName = "render of an unknown slide")]

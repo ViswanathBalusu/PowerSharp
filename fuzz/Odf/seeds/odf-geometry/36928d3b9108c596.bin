@@ -1,0 +1,4 @@
+M ?f0 0 X 0 ?f1 L 0 ?f2 Y ?f0 21600 C 0 0 1 1 2 2 Q 1 1 2 2 F S N
+$0*sin(45*(pi/180))
+if(hasstroke,?f0,-1)
+max(min(right,?f1),sqrt(abs(atan2(1,2))))

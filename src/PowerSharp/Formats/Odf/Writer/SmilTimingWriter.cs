@@ -318,7 +318,7 @@ internal sealed class SmilTimingWriter
             WriteTimes(xml, node, start ?? Conditions(timing.StartConditionsOrNull ?? Enumerable.Empty<TimeCondition>()));
             Presentation(xml, "node-type", timing.NodeType switch
             {
-                TimeNodeType.ClickEffect or TimeNodeType.ClickParagraph => "on-click",
+                TimeNodeType.ClickEffect => "on-click",
                 TimeNodeType.WithEffect => "with-previous",
                 TimeNodeType.AfterEffect => "after-previous",
                 _ => null,
@@ -403,6 +403,17 @@ internal sealed class SmilTimingWriter
             CommonTimeNode timing = node.Timing;
             Smil(xml, "begin", begin);
             Smil(xml, "end", Conditions(timing.EndConditionsOrNull ?? Enumerable.Empty<TimeCondition>()));
+            if (node is CommandBehavior)
+            {
+                // A command happens at once: ODF gives it no other times. PowerPoint has the length of the medium.
+                if (owner._profile.WritesRoundTripMarkers)
+                {
+                    Put(xml, OdfNamespace.PowerSharp, "duration", Time(timing.Duration));
+                }
+
+                return;
+            }
+
             double speed = timing.Speed?.ToFraction() ?? 1;
             if (speed != 1)
             {
@@ -577,15 +588,23 @@ internal sealed class SmilTimingWriter
                 }
 
                 Anim(xml, "sub-item", target.SubItem);
+
+                // ODF has two of the values. "base" and "none" are what happens without the attribute.
                 Smil(xml, "additive", behavior.Additive switch
                 {
-                    BehaviorAdditive.Base => "base",
                     BehaviorAdditive.Sum => "sum",
                     BehaviorAdditive.Replace => "replace",
-                    BehaviorAdditive.Multiply => "multiply",
-                    BehaviorAdditive.None => "none",
                     _ => null,
                 });
+                if (behavior.Additive is BehaviorAdditive.Base or BehaviorAdditive.None or BehaviorAdditive.Multiply && owner._profile.WritesRoundTripMarkers)
+                {
+                    Put(xml, OdfNamespace.PowerSharp, "additive", behavior.Additive switch { BehaviorAdditive.Base => "base", BehaviorAdditive.None => "none", _ => "multiply" });
+                }
+                else if (behavior.Additive == BehaviorAdditive.Multiply)
+                {
+                    Report("additive");
+                }
+
                 Smil(xml, "accumulate", behavior.Accumulate switch
                 {
                     BehaviorAccumulate.Always => "sum",
@@ -739,6 +758,9 @@ internal sealed class SmilTimingWriter
             }
         }
 
+        // The schema requires an attribute name on every animation of a value; a motion changes the position.
+        private const string MotionAttribute = "x,y";
+
         private Action<XmlWriter>? Describe(AnimateMotionBehavior motion)
         {
             if (motion.PathRotation is { Units: not 0 } || motion.RotationCenter is not null)
@@ -750,13 +772,18 @@ internal sealed class SmilTimingWriter
             {
                 // SVG has no end of a path.
                 string text = MotionPath.Create(path.Segments.Where(static segment => segment.Command != MotionPathCommand.End)).ToCanonicalString();
-                return xml => Put(xml, OdfNamespace.Svg, "path", text);
+                return xml =>
+                {
+                    Smil(xml, "attributeName", MotionAttribute);
+                    Put(xml, OdfNamespace.Svg, "path", text);
+                };
             }
 
             return motion.ToPoint is null && motion.ByPoint is null
                 ? null
                 : xml =>
                 {
+                    Smil(xml, "attributeName", MotionAttribute);
                     Smil(xml, "from", Point(motion.FromPoint));
                     Smil(xml, "to", Point(motion.ToPoint));
                     Smil(xml, "by", Point(motion.ByPoint));

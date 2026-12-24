@@ -30,6 +30,9 @@ namespace PowerSharp.Formats.Odf.Slides;
 internal sealed class PageReader
 {
     private const string PartName = "content.xml";
+    /// <summary>The element with the date, the footer and the slide number of a slide as the shapes that they were (FR-ODP-089).</summary>
+    internal const string SlideShapes = "slide-shapes";
+
     private const string DefaultName = "page";
 
     private readonly OdfReadContext _document;
@@ -164,6 +167,7 @@ internal sealed class PageReader
         var shapes = new List<OdfDrawingItem>();
         var comments = new List<OdfAnnotation>();
         var animations = new List<OdfStyleElement>();
+        List<OdfDrawingItem>? declared = null;
         OdfNotesPage? notes = null;
         OdfXmlWalk.ReadChildren(reader, child =>
         {
@@ -172,7 +176,18 @@ internal sealed class PageReader
                 return;
             }
 
-            if (OdfNamespaces.Identify(child.NamespaceURI) == OdfNamespace.Anim)
+            if (declared is null && master.Layout is not null && OdfNamespaces.IsElement(child, OdfNamespace.PowerSharp, SlideShapes))
+            {
+                List<OdfDrawingItem> kept = declared = [];
+                OdfXmlWalk.ReadChildren(child, shape =>
+                {
+                    if (!_drawing.TryRead(shape, context, kept))
+                    {
+                        Part.Capture.CaptureElement(shape, slide, PreservedAnchor.PartLevel);
+                    }
+                });
+            }
+            else if (OdfNamespaces.Identify(child.NamespaceURI) == OdfNamespace.Anim)
             {
                 // Read into the timing when the shapes that it refers to are on the slide.
                 animations.Add(OdfStyleElement.Read(child, Part.Scope));
@@ -187,6 +202,11 @@ internal sealed class PageReader
             }
         });
         OdfDrawingItem.SortByZIndex(shapes);
+        foreach (OdfDrawingItem item in declared ?? [])
+        {
+            shapes.Insert(Math.Min(item.Order ?? int.MaxValue, shapes.Count), item);
+        }
+
         slide.Layout = _layouts.Link(master, layoutName, shapes, location);
         presentation.Slides.AttachLast(slide);
         foreach (OdfDrawingItem item in shapes)
@@ -194,7 +214,11 @@ internal sealed class PageReader
             OdfLayoutSynthesis.Attach(slide, item.Shape);
         }
 
-        ApplyHeaderFooter(slide, items);
+        if (declared is null)
+        {
+            ApplyHeaderFooter(slide, items);
+        }
+
         if (notes is not null)
         {
             _masters.Notes.Attach(slide, notes, Part);

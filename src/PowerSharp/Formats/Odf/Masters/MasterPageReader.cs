@@ -49,6 +49,12 @@ internal sealed class OdfMasterPage
     /// <summary>Gets the name of that layout, or <see langword="null"/>.</summary>
     public string? LayoutMarkerName { get; init; }
 
+    /// <summary>Gets the type of that layout (<c>ps:layout-type</c>), or <see langword="null"/>.</summary>
+    public string? LayoutTypeToken { get; init; }
+
+    /// <summary>Gets or sets the placeholders of that master (<c>ps:master-shapes</c>), or <see langword="null"/> when the page does not have them.</summary>
+    public List<OdfDrawingItem>? MasterItems { get; set; }
+
     /// <summary>Gets where the element is, or <see langword="null"/>.</summary>
     public DiagnosticLocation? Location { get; init; }
 
@@ -193,6 +199,7 @@ internal sealed class MasterPageReader
             LayoutId = markers ? ReadId(reader, "layout-id") : null,
             MasterMarkerName = markers ? OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "master-name") : null,
             LayoutMarkerName = markers ? OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "layout-name") : null,
+            LayoutTypeToken = markers ? OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "layout-type") : null,
             Location = location,
         };
         object frame = _document.Losses.Enter(page.Extras);
@@ -221,7 +228,18 @@ internal sealed class MasterPageReader
                 return;
             }
 
-            if (OdfNamespaces.IsElement(child, OdfNamespace.Presentation, "notes"))
+            if (markers && page.MasterItems is null && OdfNamespaces.IsElement(child, OdfNamespace.PowerSharp, "master-shapes"))
+            {
+                List<OdfDrawingItem> kept = page.MasterItems = [];
+                OdfXmlWalk.ReadChildren(child, shape =>
+                {
+                    if (!_drawing.TryRead(shape, context, kept))
+                    {
+                        _part.Capture.CaptureElement(shape, page.Extras, PreservedAnchor.PartLevel);
+                    }
+                });
+            }
+            else if (OdfNamespaces.IsElement(child, OdfNamespace.Presentation, "notes"))
             {
                 Notes.ReadMaster(child, page, _part);
             }
@@ -266,7 +284,7 @@ internal sealed class MasterPageReader
         {
             OdfNamespace.Style => reader.LocalName is "name" or "display-name" or "page-layout-name",
             OdfNamespace.Draw => reader.LocalName == "style-name",
-            OdfNamespace.PowerSharp => reader.LocalName is "master-id" or "layout-id" or "master-name" or "layout-name",
+            OdfNamespace.PowerSharp => reader.LocalName is "master-id" or "layout-id" or "master-name" or "layout-name" or "layout-type",
             _ => false,
         };
     }

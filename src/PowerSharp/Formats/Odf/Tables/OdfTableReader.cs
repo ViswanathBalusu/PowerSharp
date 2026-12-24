@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Shapes;
@@ -113,7 +114,7 @@ internal sealed class OdfTableReader
 
         var table = new Table(
             Share(widths, weights, attributes.Box?.Width, s_leastShare),
-            Fit(Share(heights, null, attributes.Box?.Height, attributes.Box is null ? new Length(TableFactory.DefaultRowHeightEmu) : s_leastShare), attributes.Box?.Height));
+            ShareRows(heights, attributes.Box?.Height));
         if (name is { Length: > 0 })
         {
             table.Name = name;
@@ -537,6 +538,14 @@ internal sealed class OdfTableReader
         }
 
         return result;
+    }
+
+    // A row without a height is as high as its text. When the others fill the frame already, it has no height of its own.
+    private static Length[] ShareRows(Length?[] heights, Length? total)
+    {
+        double known = heights.Sum(static height => (double)(height?.Emu ?? 0));
+        Length least = total is not { } frame ? new Length(TableFactory.DefaultRowHeightEmu) : known > 0 && known >= frame.Emu - Length.EmuPerPoint ? Length.Zero : s_leastShare;
+        return Fit(Share(heights, null, total, least), total);
     }
 
     /// <summary>Fits the heights of the rows to the height of the frame. A producer that lets its rows grow need not update what it writes for them, and LibreOffice draws the frame.</summary>

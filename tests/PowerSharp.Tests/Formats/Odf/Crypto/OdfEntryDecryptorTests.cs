@@ -706,6 +706,19 @@ public sealed class OdfEntryDecryptorTests
     }
 
     [TestMethod]
+    [Requirement("FR-SEC-230")]
+    public void Open_IterationsAboveTheSpinCountLimit_AreAResourceLimit()
+    {
+        EntryFixture f = OdfEntryDecryptorFixtures.Sha256Start;
+        using var run = new Run(ResourceLimits.Server with { MaxEncryptionSpinCount = AesData(f).IterationCount!.Value - 1 });
+        using OdfEntryDecryptor decryptor = run.Decryptor(f.Password);
+
+        ResourceLimitExceededException exception = Assert.ThrowsExactly<ResourceLimitExceededException>(() => decryptor.Open(Entry(f), Source(f)));
+
+        Assert.AreEqual("PS0511", exception.Code.Value);
+    }
+
+    [TestMethod]
     public void Open_InflatedDataAboveTheEntryLimit_ThrowsWhileReading()
     {
         // The manifest declares no size, so only the monitor can stop the inflater: 3,000 bytes against a limit of 2,000.

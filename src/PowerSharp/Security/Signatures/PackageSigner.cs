@@ -20,7 +20,8 @@ namespace PowerSharp.Security.Signatures;
 /// </summary>
 internal sealed class PackageSigner : ISignatureSigner
 {
-    private const string ObjectType = "http://www.w3.org/2000/09/xmldsig#Object";
+    /// <summary>The <c>Type</c> of a reference to an object of the signature.</summary>
+    internal const string ObjectType = "http://www.w3.org/2000/09/xmldsig#Object";
 
     private PackageSigner()
     {
@@ -83,12 +84,7 @@ internal sealed class PackageSigner : ISignatureSigner
         Reference(signedInfo, XadesBuilder.OfficeReferenceId, ObjectType, OfficeSignatureObject.OfficeObjectId, officeObject, digest);
         Reference(signedInfo, null, XadesVerifier.SignedPropertiesType, XadesBuilder.SignedPropertiesId, signedProperties, digest);
 
-        byte[] hash = digest.HashData(Canonical(signedInfo));
-        signatureValue.AppendChild(document.CreateTextNode(Convert.ToBase64String(SignatureAlgorithmSelector.Sign(request.Certificate, method, hash))));
-        if (request.Level == XadesLevel.BaselineT)
-        {
-            TimestampStage.Append((XmlElement)signedProperties.ParentNode!, signatureValue, request, time, scope);
-        }
+        Complete(signedInfo, signatureValue, signedProperties, request, method, time, scope);
 
         using var buffer = new MemoryStream();
         using (XmlWriter writer = SafeXml.CreateWriter(buffer, SafeXmlWriterOptions.Default))
@@ -104,7 +100,42 @@ internal sealed class PackageSigner : ISignatureSigner
         return buffer.ToArray();
     }
 
-    private static void Reference(XmlElement signedInfo, string? id, string type, string target, XmlElement element, DigestAlgorithm digest)
+    /// <summary>Computes the signature value over the finished <c>SignedInfo</c>, and obtains the time-stamp when the request asks for one.</summary>
+    /// <param name="signedInfo">The <c>SignedInfo</c> element with all its references.</param>
+    /// <param name="signatureValue">The empty <c>SignatureValue</c> element.</param>
+    /// <param name="signedProperties">The XAdES <c>SignedProperties</c> element.</param>
+    /// <param name="request">The request.</param>
+    /// <param name="method">The method that was chosen for it.</param>
+    /// <param name="time">The signing time.</param>
+    /// <param name="scope">The operation.</param>
+    /// <param name="form">The canonical form that <c>SignedInfo</c> names, or <see langword="null"/> for the inclusive one.</param>
+    internal static void Complete(
+        XmlElement signedInfo,
+        XmlElement signatureValue,
+        XmlElement signedProperties,
+        SignatureRequest request,
+        XmlSignatureMethod method,
+        DateTimeOffset time,
+        OperationScope scope,
+        CanonicalizationAlgorithm? form = null)
+    {
+        byte[] hash = method.Digest.HashData(Canonical(signedInfo, form));
+        signatureValue.AppendChild(signedInfo.OwnerDocument.CreateTextNode(Convert.ToBase64String(SignatureAlgorithmSelector.Sign(request.Certificate, method, hash))));
+        if (request.Level == XadesLevel.BaselineT)
+        {
+            TimestampStage.Append((XmlElement)signedProperties.ParentNode!, signatureValue, request, time, scope);
+        }
+    }
+
+    /// <summary>Appends a reference to an element of the signature, over its canonical form.</summary>
+    /// <param name="signedInfo">The <c>SignedInfo</c> element.</param>
+    /// <param name="id">The identifier of the reference, or <see langword="null"/> for none.</param>
+    /// <param name="type">The type of what is referred to.</param>
+    /// <param name="target">The identifier of the element.</param>
+    /// <param name="element">The element, complete.</param>
+    /// <param name="digest">The digest algorithm.</param>
+    /// <param name="form">The canonical form, or <see langword="null"/> for the inclusive one.</param>
+    internal static void Reference(XmlElement signedInfo, string? id, string type, string target, XmlElement element, DigestAlgorithm digest, CanonicalizationAlgorithm? form = null)
     {
         XmlElement reference = SignatureXml.Dsig(signedInfo, "Reference");
         if (id is not null)
@@ -114,12 +145,12 @@ internal sealed class PackageSigner : ISignatureSigner
 
         reference.SetAttribute("Type", type);
         reference.SetAttribute("URI", "#" + target);
-        SignatureXml.Algorithm(SignatureXml.Dsig(reference, "Transforms"), "Transform", CanonicalizationAlgorithm.C14N10Uri);
-        SignatureXml.Digest(reference, digest, digest.HashData(Canonical(element)));
+        SignatureXml.Algorithm(SignatureXml.Dsig(reference, "Transforms"), "Transform", (form ?? CanonicalizationAlgorithm.C14N10).Uri);
+        SignatureXml.Digest(reference, digest, digest.HashData(Canonical(element, form)));
     }
 
-    private static byte[] Canonical(XmlElement element)
+    private static byte[] Canonical(XmlElement element, CanonicalizationAlgorithm? form)
     {
-        return CanonicalizationAlgorithm.C14N10.CanonicalizeElement(element, includeComments: false, prefixList: null);
+        return (form ?? CanonicalizationAlgorithm.C14N10).CanonicalizeElement(element, includeComments: false, prefixList: null);
     }
 }

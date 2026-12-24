@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
 using System.Security.Cryptography;
@@ -68,13 +69,43 @@ internal static class XadesBuilder
     /// <returns>The <c>SignedProperties</c> element, which the signature references.</returns>
     internal static XmlElement Append(XmlElement signature, SignatureRequest request, DateTimeOffset time, SigningCertificateForm form = CertificateForm)
     {
+        // Clause 6.3 requirement k: one DataObjectFormat with a MimeType for each signed object except the signed properties.
+        return Append(
+            signature,
+            request,
+            time,
+            SignatureXml.SignatureId,
+            SignedPropertiesId,
+            [new KeyValuePair<string, string>(PackageReferenceId, "text/xml"), new KeyValuePair<string, string>(OfficeReferenceId, "text/xml")],
+            form);
+    }
+
+    /// <summary>Appends the object with the qualifying properties to a signature that has its own identifiers, such as one of several in a file.</summary>
+    /// <param name="signature">The <c>Signature</c> element.</param>
+    /// <param name="request">The request.</param>
+    /// <param name="time">The signing time.</param>
+    /// <param name="signatureId">The <c>Id</c> of the signature.</param>
+    /// <param name="signedPropertiesId">The <c>Id</c> that the signed properties get.</param>
+    /// <param name="formats">The media types of the signed objects, by the <c>Id</c> of the reference to each.</param>
+    /// <param name="form">The property that names the certificate.</param>
+    /// <returns>The <c>SignedProperties</c> element, which the signature references.</returns>
+    internal static XmlElement Append(
+        XmlElement signature,
+        SignatureRequest request,
+        DateTimeOffset time,
+        string signatureId,
+        string signedPropertiesId,
+        IReadOnlyList<KeyValuePair<string, string>> formats,
+        SigningCertificateForm form)
+    {
         ArgumentNullException.ThrowIfNull(signature);
         ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(formats);
         XmlElement qualifying = Xades(SignatureXml.Dsig(signature, "Object"), "QualifyingProperties");
         SignatureXml.Declare(qualifying);
-        qualifying.SetAttribute("Target", SignatureXml.SignatureTarget);
+        qualifying.SetAttribute("Target", "#" + signatureId);
         XmlElement signed = Xades(qualifying, "SignedProperties");
-        signed.SetAttribute("Id", SignedPropertiesId);
+        signed.SetAttribute("Id", signedPropertiesId);
 
         XmlElement properties = Xades(signed, "SignedSignatureProperties");
         Xades(properties, "SigningTime", SignatureXml.Time(time));
@@ -86,10 +117,12 @@ internal static class XadesBuilder
             Xades(Xades(Xades(properties, "SignerRoleV2"), "ClaimedRoles"), "ClaimedRole", SignatureXml.LineFeeds(request.SignerRole));
         }
 
-        // Clause 6.3 requirement k: one DataObjectFormat with a MimeType for each signed object except the signed properties.
         XmlElement objects = Xades(signed, "SignedDataObjectProperties");
-        Format(objects, PackageReferenceId);
-        Format(objects, OfficeReferenceId);
+        foreach ((string reference, string mediaType) in formats)
+        {
+            Format(objects, reference, mediaType);
+        }
+
         if (!string.IsNullOrEmpty(request.CommitmentType))
         {
             XmlElement commitment = Xades(objects, "CommitmentTypeIndication");
@@ -124,11 +157,11 @@ internal static class XadesBuilder
         }
     }
 
-    private static void Format(XmlElement objects, string reference)
+    private static void Format(XmlElement objects, string reference, string mediaType)
     {
         XmlElement format = Xades(objects, "DataObjectFormat");
         format.SetAttribute("ObjectReference", "#" + reference);
-        Xades(format, "MimeType", "text/xml");
+        Xades(format, "MimeType", mediaType);
     }
 
     private static XmlElement Xades(XmlNode parent, string name, string? text = null)

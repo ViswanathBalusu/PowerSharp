@@ -397,9 +397,12 @@ internal sealed class OdfEntryDecryptor : IDisposable
                 ThrowCorrupt(partName, "The encrypted entry is shorter than its authentication tag.");
             }
 
-            length = stored - OdfGcmCipher.TagBytes;
+            // The nonce comes first in the stored bytes. Earlier versions of this library left it out there.
+            ReadOnlySpan<byte> nonce = data.InitialisationVector.AsSpan();
+            int start = stored >= OdfGcmCipher.NonceBytes + OdfGcmCipher.TagBytes && CryptographicOperations.FixedTimeEquals(payload.Span[..nonce.Length], nonce) ? nonce.Length : 0;
+            length = stored - start - OdfGcmCipher.TagBytes;
             plaintext = _scope.Buffers.Rent<byte>(length, clearOnReturn: true);
-            if (OdfGcmCipher.TryOpen(key, data.InitialisationVector.AsSpan(), payload.Span[..stored], plaintext.Span))
+            if (OdfGcmCipher.TryOpen(key, nonce, payload.Span[start..stored], plaintext.Span))
             {
                 ConfirmPassword();
                 RentedBuffer<byte> result = plaintext;
@@ -437,6 +440,9 @@ internal sealed class OdfEntryDecryptor : IDisposable
             ThrowCorrupt(partName, "The key derivation of the entry has no valid iteration count.");
         }
 
+        // The derivation of one entry cannot be cancelled, so the number of iterations is the limit of its time.
+        _scope.Cancellation.ThrowIfCancellationRequested();
+        _ = _scope.Budget.Check(LimitIds.MaxEncryptionSpinCount, data.IterationCount!.Value, new DiagnosticLocation(PartName: partName));
         Rfc2898DeriveBytes.Pbkdf2(startKey, data.Salt.AsSpan(), key, data.IterationCount!.Value, HashAlgorithmName.SHA1);
     }
 

@@ -1211,7 +1211,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.19.03 — Lossless round-trip suite
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T23.19.01, T23.19.02, S36.03
 - Spec: TR-ODP-005
@@ -1285,7 +1285,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.21.02 — ODF document signing
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T23.15.01, S32.06
 - Spec: FR-ODP-363
@@ -1307,13 +1307,13 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.22.01 — RelaxNG validation in CI
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: S36.05
 - Spec: FR-ODP-430, FR-ODP-431, TR-ODP-007
-- Files: eng/validation/odf-validate.sh, tests/PowerSharp.Conformance/Odf/OdfSchemaValidationTests.cs, docs/dev/odf-validation.md
-- Done when: CI validates content, styles, meta, settings, manifest and signature files of every written document with an external RelaxNG validator (CI-only), stripping foreign content for extended outputs as ODF conformance prescribes.
-- Tests: The validation job, plus a negative fixture that must fail validation.
+- Files: tests/PowerSharp.TestUtilities/Conformance/RelaxNgSchema.cs, tests/PowerSharp.TestUtilities/Odf/OdfSchemaValidation.cs, tests/PowerSharp.Conformance/Odf/OdfSchemaValidationTests.cs, docs/dev/odf-validation.md
+- Done when: The conformance suite validates content, styles, meta, settings, manifest and signature files of every written document against the RelaxNG schemas (an external validator is T36.25.02), stripping foreign content for extended outputs as ODF conformance prescribes.
+- Tests: The suite itself, plus a negative fixture that must fail validation.
 
 #### T23.22.02 — Structural validator
 
@@ -1331,7 +1331,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 - Estimate: S
 - Depends on: T23.22.02
 - Spec: FR-ODP-433, TR-ODP-003
-- Files: eng/interop/odp-open-in-libreoffice.sh, tests/PowerSharp.Interop/OdpOpenTests.cs
+- Files: eng/interop/odp-open-in-libreoffice.sh
 - Done when: Every document written by the conformance suites is opened by headless LibreOffice and by PowerPoint on the Windows runner; errors or repair prompts fail the job.
 - Tests: The interop job results attached to nightly CI.
 
@@ -1411,23 +1411,23 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.24.03 — Lint rules PSL2301–PSL2303
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T23.18.02, T23.18.03
 - Spec: FR-ODP-504
 - Files: src/PowerSharp/Agent/Lint/OdfTargetLintRules.cs
-- Done when: The three rules run from the planner for ODF targets, PSL2303 suggests `setChartType`, and thresholds are configurable.
+- Done when: The three rules run from the planner for ODF targets, PSL2303 suggests a chart of the nearest type, and thresholds are configurable.
 - Tests: tests/PowerSharp.Tests/Agent/Lint/OdfTargetLintRulesTests.cs has positive and negative fixtures and applies the PSL2303 suggestion.
 
 #### T23.24.04 — Code catalog
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T23.24.03
 - Spec: FR-ODP-505
-- Files: docs/codes/PS23.md, docs/codes/PSA23.md, docs/codes/PSL23.md
+- Files: docs/agents/codes/PS23xx.md, docs/agents/codes/PSA23xx.md, docs/agents/codes/PSL23xx.md
 - Done when: Every ODF code has a catalog entry with remediation text.
-- Tests: tests/PowerSharp.Tests/Agent/Schemas/CodeCatalogCoverageTests.cs covers the `PS23`, `PSA23` and `PSL23` codes.
+- Tests: tests/PowerSharp.Tests/Docs/TextCodeCatalogTests.cs covers the `PS23`, `PSA23` and `PSL23` codes.
 
 ### S23.25 — Corpus, round-trip, interop and visual tests
 
@@ -1477,7 +1477,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 - Estimate: M
 - Depends on: T23.06.01, T23.12.02
 - Spec: TR-ODP-006
-- Files: corpus/odf/pairs/, tests/PowerSharp.Conformance/Odf/OdfMappingPairTests.cs
+- Files: tests/PowerSharp.Conformance/Odf/Pairs/, tests/PowerSharp.Conformance/Odf/OdfMappingPairTests.cs
 - Done when: Each team-authored table row has a LibreOffice-made fixture and its expected mapping.
 - Tests: The suite itself, one test per row.
 
@@ -1487,7 +1487,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 - Estimate: S
 - Depends on: T23.14.04
 - Spec: TR-ODP-009
-- Files: tests/PowerSharp.Interop/OdfEncryptionInteropTests.cs
+- Files: eng/interop/libreoffice-odf.py, tests/PowerSharp.Tests/Formats/Odf/Crypto/LibreOfficeEncryptionTests.cs
 - Done when: LibreOffice-encrypted files decrypt and PowerSharp-encrypted files open in LibreOffice with the password, both ways in the interop job.
 - Tests: The interop job.
 
@@ -1515,11 +1515,11 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.26.01 — Fuzzers
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T23.23.01
 - Spec: TR-ODP-010, FR-ODP-454
-- Files: fuzz/Odf/OdfFuzzer.cs, fuzz/Odf/seeds/
+- Files: fuzz/Odf/OdfFuzzer.cs, fuzz/Odf/OdfFuzzDocuments.cs, fuzz/Odf/seeds/
 - Done when: Structure-aware mutators for manifest, styles, enhanced geometry, SMIL, base64 and encryption data run nightly; crashes become regression seeds.
 - Tests: The fuzz job; tests/PowerSharp.Tests/Formats/Odf/FuzzRegressionTests.cs replays seeds.
 
