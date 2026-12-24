@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using PowerSharp.Animation;
+using PowerSharp.Charts;
 using PowerSharp.Equations;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -58,29 +59,32 @@ internal static class CoreStepResolvers
         };
     }
 
-    /// <summary><c>shape:&lt;cNvPr@id&gt;</c> under a page: the shape of the page's tree with that ID, at any group depth (FR-SHP-270).</summary>
+    /// <summary>
+    /// <c>shape:&lt;cNvPr@id&gt;</c> under a page: the shape of the page's tree with that ID, at any group depth (FR-SHP-270). Under a chart it is a shape that is drawn on the
+    /// chart (spec 16 section 5.12), whose IDs are those of the drawing of the chart.
+    /// </summary>
     private sealed class ShapeStep : IRefStepResolver
     {
         public RefStepKind Kind => RefStepKind.Shape;
 
         public RefStepResult Resolve(object parent, RefStep refStep)
         {
-            if (parent is not SlideBase page)
+            if (parent is not (SlideBase or Chart))
             {
                 return RefStepResult.NotApplicable;
             }
 
-            return page.Shapes.FindById(refStep.Id) is { } shape
+            return TreeOf(parent)?.FindById(refStep.Id) is { } shape
                 ? RefStepResult.Found(shape)
-                : RefStepResult.Failed(RefErrorReason.NotFound, "The page has no shape with ID " + Number(refStep.Id) + ".");
+                : RefStepResult.Failed(RefErrorReason.NotFound, "The " + (parent is Chart ? "chart" : "page") + " has no shape with ID " + Number(refStep.Id) + ".");
         }
 
         public bool TryGetStep(object parent, object node, out RefStep refStep)
         {
             // The shape belongs to the tree of the page (the caller walks up from the shape) and its ID finds it: the tree that
             // issued the ID is the page's, or, for an ID that was read from a file, a lookup confirms it.
-            if (parent is SlideBase page && node is Shape shape && shape.HasId
-                && (ReferenceEquals(shape.IdTree, page.Shapes) || ReferenceEquals(page.Shapes.FindById(shape.Id), shape)))
+            if (node is Shape shape && shape.HasId && TreeOf(parent) is { } tree
+                && (ReferenceEquals(shape.IdTree, tree) || ReferenceEquals(tree.FindById(shape.Id), shape)))
             {
                 refStep = RefStep.Shape(shape.Id);
                 return true;
@@ -88,6 +92,16 @@ internal static class CoreStepResolvers
 
             refStep = default;
             return false;
+        }
+
+        private static ShapeTree? TreeOf(object parent)
+        {
+            return parent switch
+            {
+                SlideBase page => page.Shapes,
+                Chart chart => chart.UserShapes?.Tree,
+                _ => null,
+            };
         }
     }
 

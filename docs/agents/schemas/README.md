@@ -29,6 +29,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/addActiveXControl` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addActiveXControl/1.0/addActiveXControl.schema.json` |
 | `operations/addCaptions` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addCaptions/1.0/addCaptions.schema.json` |
 | `operations/addChart` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addChart/1.0/addChart.schema.json` |
+| `operations/addChartShape` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addChartShape/1.0/addChartShape.schema.json` |
 | `operations/addComment` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addComment/1.0/addComment.schema.json` |
 | `operations/addCustomShow` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addCustomShow/1.0/addCustomShow.schema.json` |
 | `operations/addCustomXmlPart` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addCustomXmlPart/1.0/addCustomXmlPart.schema.json` |
@@ -281,6 +282,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/addActiveXControl`: The Objects operation addActiveXControl: it changes the presentation and is not idempotent.
 - `operations/addCaptions`: The Media operation addCaptions: it changes the presentation and is not idempotent.
 - `operations/addChart`: The Charts operation addChart: it changes the presentation and is not idempotent.
+- `operations/addChartShape`: The Charts operation addChartShape: it changes the presentation and is not idempotent.
 - `operations/addComment`: The Comments operation addComment: it changes the presentation and is not idempotent.
 - `operations/addCustomShow`: The Deck operation addCustomShow: it changes the presentation and is not idempotent.
 - `operations/addCustomXmlPart`: The Deck operation addCustomXmlPart: it changes the presentation and is not idempotent.

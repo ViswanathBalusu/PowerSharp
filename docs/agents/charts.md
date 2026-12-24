@@ -17,6 +17,7 @@ A ref starts at the slide and the frame of the chart, then names the parts.
 | `.../series:1/trendline:0`, `.../series:1/errorBars:y` | trendlines and error bars |
 | `.../chart/axis:category`, `axis:value`, `axis:secondaryValue`, `axis:secondaryCategory`, `axis:series` | the axes; `.../axis:value/title` is the title of one |
 | `.../chart/plotArea`, `dataTable`, `floor`, `backWall`, `sideWall`, `upBars`, `downBars` | other parts |
+| `.../chart/shape:2` | a shape drawn on the chart; the operations for shapes and text work on it |
 | `.../chart/workbook` and `.../workbook/sheet:0/cell:r0c2` | the embedded workbook and its cells |
 
 ## Chart fields of a DeckView
@@ -26,7 +27,7 @@ A chart frame has a `chart` object. What is in it depends on the detail level.
 | Level | Fields |
 |---|---|
 | Outline | the frame only, with its `ref` |
-| Content | `type`, `family`, `title`, `categories` or `categoryLevels` with their `counts`, `series` (each with `ref`, `name`, `values`, `xValues`, `sizes` or `bubbleSizes`, `points` and `truncated` when cut), `legend` (`visible`, `position`, `overlay`), `axes` (`ref`, `role`, `title`, `min`, `max`), `dataSource` (`workbook`, `externalLink`, `header`, `sheets`, `rows`, `formulaCount`, `unsupportedFunctions`, `staleCaches`, `recovered`, `protected`, `pivotChart`), `summary` (with `applyChartSummary` to write it), `extended` |
+| Content | `type`, `family`, `title`, `categories` or `categoryLevels` with their `counts`, `series` (each with `ref`, `name`, `values`, `xValues`, `sizes` or `bubbleSizes`, `points` and `truncated` when cut), `legend` (`visible`, `position`, `overlay`), `axes` (`ref`, `role`, `title`, `min`, `max`), `dataSource` (`workbook`, `externalLink`, `header`, `sheets`, `rows`, `formulaCount`, `unsupportedFunctions`, `staleCaches`, `recovered`, `protected`, `pivotChart`), `summary` (with `applyChartSummary` to write it), `shapes` (the shapes drawn on the chart, each with `ref`, `name`, `text` and its corners `from` and `to` as fractions of the chart; one of a fixed size has `width` and `height` in place of `to`), `extended` |
 | Layout | what Content has, and `position`, `size`, `width`, `height`, `layout`, `titleLayout` |
 | Full | what Layout has, and `style`, `color`, `fill`, `line`, `font`, `format`, `marker`, `dataLabels` (`show`, `position`, `numberFormat`, `separator`, `valueFromCells`), `trendlines` (`order`, `period`, `displayEquation`, `displayRSquared`), `errorBars`, `minorUnit`, `majorUnit`, `logBase`, `reversed`, `crosses`, `crossesAt`, `tickLabelRotation`, `tickLabelSkip`, `displayUnits`, `deleted`, `axisGroup`, `binning` (`binCount`, `binWidth`), `parentLabelLayout`, `quartileMethod`, `regionLabels`, `projection`, `subtotals`, `notes`, `preserved` |
 
@@ -38,7 +39,7 @@ At the detail level Layout, `layoutAvailable` tells whether a layout engine was 
 { "chart": { "type": "clusteredColumn", "title": "Sales", "categories": ["Q1", "Q2"], "series": [ { "ref": "slide:256/shape:4/chart/series:0", "name": "North", "values": [1, 2] } ] } }
 ```
 
-All chart fields by name: `code`, `hex`, `sourceLinked`, `theme`, `area`, `axes`, `axisGroup`, `binCount`, `binWidth`, `binning`, `bubbleSizes`, `categories`, `categoryLevels`, `chart`, `color`, `count`, `counts`, `crosses`, `crossesAt`, `dataLabels`, `dataRange`, `dataSource`, `deleted`, `displayEquation`, `displayRSquared`, `displayUnits`, `errorBars`, `errors`, `extended`, `externalLink`, `family`, `fill`, `font`, `format`, `formulaCount`, `header`, `height`, `kind`, `layout`, `legend`, `line`, `logBase`, `majorUnit`, `marker`, `max`, `min`, `minorUnit`, `name`, `notes`, `numberFormat`, `order`, `overlay`, `parentLabelLayout`, `percentage`, `period`, `pivotChart`, `plotArea`, `point`, `points`, `position`, `preserved`, `projection`, `protected`, `quartileMethod`, `recovered`, `ref`, `regionLabels`, `reversed`, `role`, `rows`, `separator`, `series`, `sheets`, `show`, `size`, `sizes`, `staleCaches`, `style`, `subtotals`, `sum`, `summary`, `symbol`, `target`, `tickLabelRotation`, `tickLabelSkip`, `title`, `titleLayout`, `trend`, `trendlines`, `truncated`, `type`, `unsupportedFunctions`, `value`, `valueFromCells`, `values`, `visible`, `width`, `workbook`, `x`, `xValues`, `y`.
+All chart fields by name: `code`, `hex`, `sourceLinked`, `theme`, `area`, `axes`, `axisGroup`, `binCount`, `binning`, `binWidth`, `bubbleSizes`, `categories`, `categoryLevels`, `chart`, `color`, `count`, `counts`, `crosses`, `crossesAt`, `dataLabels`, `dataRange`, `dataSource`, `deleted`, `displayEquation`, `displayRSquared`, `displayUnits`, `errorBars`, `errors`, `extended`, `externalLink`, `family`, `fill`, `font`, `format`, `formulaCount`, `from`, `header`, `height`, `kind`, `layout`, `legend`, `line`, `logBase`, `majorUnit`, `marker`, `max`, `min`, `minorUnit`, `name`, `notes`, `numberFormat`, `order`, `overlay`, `parentLabelLayout`, `percentage`, `period`, `pivotChart`, `plotArea`, `point`, `points`, `position`, `preserved`, `projection`, `protected`, `quartileMethod`, `recovered`, `ref`, `regionLabels`, `reversed`, `role`, `rows`, `separator`, `series`, `shapes`, `sheets`, `show`, `size`, `sizes`, `staleCaches`, `style`, `subtotals`, `sum`, `summary`, `symbol`, `target`, `text`, `tickLabelRotation`, `tickLabelSkip`, `title`, `titleLayout`, `to`, `trend`, `trendlines`, `truncated`, `type`, `unsupportedFunctions`, `value`, `valueFromCells`, `values`, `visible`, `width`, `workbook`, `x`, `xValues`, `y`.
 
 ## Operations
 
@@ -1002,6 +1003,37 @@ A batch whose ref names nothing, and its result:
 
 ```json
 { "ops": [ {"op":"setChartOptions","target":"slide:999999/shape:9999/chart","gapWidth":60,"overlap":-10} ] }
+```
+
+Result: `rejected` with `PSA3803`.
+
+### addChartShape
+
+The Charts operation addChartShape: it changes the presentation and is not idempotent. It draws a shape above all elements of a classic chart. The shape moves and scales with the chart, and the result names its ref, such as `slide:256/shape:4/chart/shape:2`. A chart takes as many shapes as the limit `MaxChartUserShapes` allows.
+
+| Parameter | Type | Required | Values |
+|---|---|---|---|
+| `target` | string | yes |  |
+| `kind` | string | yes | `autoShape`, `textBox`, `line` |
+| `from` | object | yes | `x` and `y`: fractions of the width and height of the chart, 0 to 1 |
+| `to` | object | yes | as `from`; the opposite corner, or the end of a line |
+| `preset` | string or null | no | a shape preset such as `ellipse`; only for `autoShape` (default `rect`) |
+| `name` | string or null | no | 1 to 255 characters |
+| `altText` | string or null | no | up to 4,000 characters |
+| `text` | string, array, object or null | no | not for `line` |
+| `id` | string or null | no |  |
+| `as` | string or null | no |  |
+
+A valid batch:
+
+```json
+{ "ops": [ {"op":"addChartShape","target":"slide:256/shape:4/chart","kind":"textBox","from":{"x":0.5,"y":0.1},"to":{"x":0.8,"y":0.2},"text":"Launch"} ] }
+```
+
+A batch whose ref names nothing, and its result:
+
+```json
+{ "ops": [ {"op":"addChartShape","target":"slide:999999/shape:9999/chart","kind":"textBox","from":{"x":0.5,"y":0.1},"to":{"x":0.8,"y":0.2},"text":"Launch"} ] }
 ```
 
 Result: `rejected` with `PSA3803`.

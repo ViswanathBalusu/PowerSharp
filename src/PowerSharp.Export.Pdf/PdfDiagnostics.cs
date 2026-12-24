@@ -5,33 +5,22 @@ using System.Globalization;
 using PowerSharp.Export.Pdf.Diagnostics;
 using PowerSharp.Export.Pdf.Security;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Rendering;
 
 namespace PowerSharp.Export.Pdf;
 
 /// <summary>Reports what an export cannot do as it was asked to (spec 27 section 8.1). The codes PS2701 to PS2738 come from the diagnostics registry.</summary>
 internal static class PdfDiagnostics
 {
-    private const string False = "false";
-
-    /// <summary>
-    /// Reports the options that this version of the library does not apply yet, each once as <c>PS2702</c> with the value that is used. An
-    /// entry goes away with the story that writes the feature.
-    /// </summary>
+    /// <summary>Reports the options that do not apply to the pages of the export, each once as <c>PS2702</c> with the value that is used.</summary>
     /// <param name="options">The effective options.</param>
     /// <param name="reporter">The reporter.</param>
-    public static void ReportPendingOptions(PdfExportOptions options, DiagnosticsReporter reporter)
+    public static void ReportUnusedOptions(PdfExportOptions options, DiagnosticsReporter reporter)
     {
-        // Each entry has the setting, whether the options ask for it, and the value used instead. The story is the one that adds the feature.
-        (string Setting, bool Asked, string Value)[] pending =
-        [
-            ("PagePerBuildStep", options.PagePerBuildStep, False),
-        ];
-        foreach ((string setting, bool asked, string value) in pending)
+        if (options is { PagePerBuildStep: true, Layout: not SlidePageLayout })
         {
-            if (asked)
-            {
-                PdfSecurityHandler.ReportAdjustment(reporter, setting, value);
-            }
+            // Notes pages and handouts show slides at rest.
+            PdfSecurityHandler.ReportAdjustment(reporter, nameof(PdfExportOptions.PagePerBuildStep), "false");
         }
     }
 

@@ -41,6 +41,7 @@ namespace PowerSharp.AgentInterface.Operations.Charts;
 [JsonSerializable(typeof(SetChartLayoutOperation))]
 [JsonSerializable(typeof(SetChartTextOperation))]
 [JsonSerializable(typeof(SetChartOptionsOperation))]
+[JsonSerializable(typeof(AddChartShapeOperation))]
 internal sealed partial class ChartOperationJsonContext : JsonSerializerContext;
 
 /// <summary>Registers the chart operations (spec 16 section 12.3).</summary>
@@ -88,6 +89,7 @@ internal sealed class ChartOperationModule : IOperationModule
         Describe<SetChartLayoutOperation>("setChartLayout", OperationFlags.None, ChartOperationJsonContext.Default.SetChartLayoutOperation, LayoutOptionOperations.Validate, LayoutOptionOperations.Apply),
         Describe<SetChartTextOperation>("setChartText", OperationFlags.None, ChartOperationJsonContext.Default.SetChartTextOperation, LayoutOptionOperations.Validate, LayoutOptionOperations.Apply),
         Describe<SetChartOptionsOperation>("setChartOptions", OperationFlags.None, ChartOperationJsonContext.Default.SetChartOptionsOperation, LayoutOptionOperations.Validate, LayoutOptionOperations.Apply),
+        Describe<AddChartShapeOperation>("addChartShape", OperationFlags.None, ChartOperationJsonContext.Default.AddChartShapeOperation, AddChartShapeOperations.Validate, AddChartShapeOperations.Apply),
     ];
 
     private static OperationDescriptor<T> Describe<T>(string name, OperationFlags flags, JsonTypeInfo<T> type, OperationValidator<T> validate, OperationApplier<T> apply)

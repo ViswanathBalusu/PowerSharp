@@ -102,6 +102,7 @@ internal sealed class PdfExportPipeline : IDisposable
         DisplayList planned = FallbackRewriter.Rewrite(FallbackPlanner.Plan(list, writer.Capabilities), scaled);
         writer.NextPageLinks = navigation.GetLinks(writer, page, Written);
         navigation.SetTransition(writer, Written);
+        writer.NextPageIsArtifact = _refs[Written].IsBeforeLastStep;
         _extras.Prepare(writer, Written, planned.PageSize.Height, page.UserUnit);
         writer.RenderScaledPage(planned, page.UserUnit, _ct);
         if (_gatherNotes && writer.Structure is { } structure && _refs[Written].Kind == ScenePageKind.NotesPage)

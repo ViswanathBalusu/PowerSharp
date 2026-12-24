@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sample for FR-CHR-160 (T17.30.02): a slide with a chart as a PNG file. Kind sample (Directory.Build.props). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>RenderChart</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+  </ItemGroup>
+
+</Project>

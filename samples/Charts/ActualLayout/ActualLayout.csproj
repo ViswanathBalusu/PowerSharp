@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sample for FR-CHR-150 (T17.30.02): where the parts of a chart are and how its axes are scaled. Kind sample (Directory.Build.props). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ActualLayout</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Fonts\SampleFont.cs" Link="SampleFont.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+    <ProjectReference Include="..\..\..\src\PowerSharp.Text\PowerSharp.Text.csproj" />
+  </ItemGroup>
+
+</Project>

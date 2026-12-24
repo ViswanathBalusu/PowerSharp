@@ -4,6 +4,7 @@ using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Collections.Generic;
+using PowerSharp.Charts;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
@@ -101,6 +102,12 @@ internal static class SetBoundsOperations
 
         if (!context.TryResolveTarget(operation.Target, "/target", out Shape? shape))
         {
+            return;
+        }
+
+        if (shape is { ParentGroup: null, Tree.Parent: ChartUserShapes })
+        {
+            context.Report(PsaCodes.WrongTargetKind, "/target", "A shape that is drawn on a chart stands where its anchor says, in fractions of the chart.", ElementRef.Of(shape).ToString(), ["a shape of a slide"], "a shape of a chart", "Delete the shape with deleteElement and add it at its new place with addChartShape.");
             return;
         }
 

@@ -51,6 +51,7 @@ public sealed partial record ResourceLimits
         MaxChartDimensionPoints = 65_536L,
         MaxChartCacheTextLength = 32_767,
         MaxChartHierarchyLevels = 256,
+        MaxChartUserShapes = 1_000,
         MaxFormulaDepth = 64,
         MaxSmartArtNodes = 1_000L,
         SmartArtMaxPoints = 5_000,
@@ -160,6 +161,7 @@ public sealed partial record ResourceLimits
         MaxChartDimensionPoints = 10_000_000L,
         MaxChartCacheTextLength = 1_048_576,
         MaxChartHierarchyLevels = 1_024,
+        MaxChartUserShapes = 100_000,
         MaxFormulaDepth = 1_024,
         MaxSmartArtNodes = 100_000L,
         SmartArtMaxPoints = 200_000,
@@ -289,23 +291,23 @@ public sealed partial record ResourceLimits
         "MaxTextLength" or "MaxTableRows" or "MaxTableColumns" or
         "MaxTableCells" or "MaxChartDataPoints" or "MaxChartSeries" or
         "MaxChartDimensionPoints" or "MaxChartCacheTextLength" or "MaxChartHierarchyLevels" or
-        "MaxFormulaDepth" or "MaxSmartArtNodes" or "SmartArtMaxPoints" or
-        "SmartArtMaxDefinitionDepth" or "SmartArtMaxPresentationPoints" or "SmartArtMaxIterationResults" or
-        "SmartArtMaxConstraintEvaluations" or "SmartArtMaxRelayouts" or "MaxTimingNodes" or
-        "MaxRecordDepth" or "MaxFontBytes" or "MaxMetafileRecords" or
-        "MaxMetafileNesting" or "MaxSvgElements" or "MemoryBudgetBytes" or
-        "MaxEncryptionSpinCount" or "MaxExternalResources" or "MaxExternalResourceBytes" or
-        "MaxDuration" or "MaxLayoutsPerMaster" or "MaxMasters" or
-        "MaxCommentsPerSlide" or "MaxSections" or "MaxCustomShows" or
-        "MaxCustomProperties" or "MaxCustomXmlParts" or "MaxCustomXmlPartBytes" or
-        "MaxTagsPerOwner" or "MaxScriptFontsPerCollection" or "MaxFormatStylesPerList" or
-        "MaxExtraColorSchemes" or "MaxCustomColors" or "MaxPreservedBytesPerPart" or
-        "MaxAlternateContentDepth" or "MaxExtensionsPerList" or "MaxFlatOpcBytes" or
-        "MaxMergeSources" or "MaxBatchInputs" or "MaxDisplayListCommands" or
-        "MaxDisplayListPathPoints" or "MaxDisplayListResourcesPerKind" or "MaxSubListDepth" or
-        "MaxPerSlideOutputs" or "MathMaxNestingDepth" or "MathMaxNodesPerItem" or
-        "MathMaxMatrixCells" or "MathMaxLatexLength" or "MathMaxMathMLLength" or
-        "MathMaxAssemblyRepetitions" =>
+        "MaxChartUserShapes" or "MaxFormulaDepth" or "MaxSmartArtNodes" or
+        "SmartArtMaxPoints" or "SmartArtMaxDefinitionDepth" or "SmartArtMaxPresentationPoints" or
+        "SmartArtMaxIterationResults" or "SmartArtMaxConstraintEvaluations" or "SmartArtMaxRelayouts" or
+        "MaxTimingNodes" or "MaxRecordDepth" or "MaxFontBytes" or
+        "MaxMetafileRecords" or "MaxMetafileNesting" or "MaxSvgElements" or
+        "MemoryBudgetBytes" or "MaxEncryptionSpinCount" or "MaxExternalResources" or
+        "MaxExternalResourceBytes" or "MaxDuration" or "MaxLayoutsPerMaster" or
+        "MaxMasters" or "MaxCommentsPerSlide" or "MaxSections" or
+        "MaxCustomShows" or "MaxCustomProperties" or "MaxCustomXmlParts" or
+        "MaxCustomXmlPartBytes" or "MaxTagsPerOwner" or "MaxScriptFontsPerCollection" or
+        "MaxFormatStylesPerList" or "MaxExtraColorSchemes" or "MaxCustomColors" or
+        "MaxPreservedBytesPerPart" or "MaxAlternateContentDepth" or "MaxExtensionsPerList" or
+        "MaxFlatOpcBytes" or "MaxMergeSources" or "MaxBatchInputs" or
+        "MaxDisplayListCommands" or "MaxDisplayListPathPoints" or "MaxDisplayListResourcesPerKind" or
+        "MaxSubListDepth" or "MaxPerSlideOutputs" or "MathMaxNestingDepth" or
+        "MathMaxNodesPerItem" or "MathMaxMatrixCells" or "MathMaxLatexLength" or
+        "MathMaxMathMLLength" or "MathMaxAssemblyRepetitions" =>
             AllowsFail,
         "MaxAnimationFrames" or "MaxImagePixels" or "MaxImageDimension" or
         "MaxRenderDimension" =>

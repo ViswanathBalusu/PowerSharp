@@ -191,6 +191,7 @@ public sealed class Chart : ChartElement
     public ChartThemeOverride? ThemeOverride { get; }    // themeOverride part, [08] theme model
     public ColorMapOverride? ColorMapOverride { get; set; } // c:clrMapOvr, [08]
     public ChartUserShapes? UserShapes { get; }          // cdr: drawing part
+    public ChartUserShapes GetOrCreateUserShapes();       // an empty drawing is not written
     public ChartProtection? Protection { get; set; }
 
     public bool Date1904 { get; set; }
@@ -2446,7 +2447,7 @@ User shapes are drawn over the chart and stored in a chart drawing part (ECMA-37
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | SR-CHM-110 | The chart drawing part (root `c:userShapes`) MUST map each `cdr:relSizeAnchor` and `cdr:absSizeAnchor` to a top-level shape of `ChartUserShapes.Shapes` with its `ChartShapeAnchor`, and the anchored `cdr:sp`, `cdr:grpSp`, `cdr:graphicFrame`, `cdr:cxnSp` and `cdr:pic` to the shape kinds of [09](09-shapes-geometry.md) as table 5.12.1 states; anchor fractions outside 0..1 MUST be clamped with PS1602, an anchor without a shape MUST be dropped with PS1602, and other children MUST be preserved. | P1 | M4 | R, U |
-| SR-CHM-111 | A top-level user shape MUST be placed by its anchor in chart-space coordinates (left = `FromX` × frame width, top = `FromY` × frame height; relative anchors scale with the frame, absolute anchors keep `cdr:ext`), its own `a:xfrm` being kept but not used for placement; the writer MUST write each anchor with `cdr:from` and `cdr:to` or `cdr:ext`, set the top-level `a:xfrm` consistent with the anchor for the frame size being saved, keep loaded shape IDs, give new shapes IDs unique within the drawing part, and write new anchors as `cdr:relSizeAnchor`. | P1 | M4 | R, U |
+| SR-CHM-111 | A top-level user shape MUST be placed by its anchor in chart-space coordinates (left = `FromX` × frame width, top = `FromY` × frame height; relative anchors scale with the frame, absolute anchors keep `cdr:ext`), its own `a:xfrm` being kept but not used for placement; the writer MUST write each anchor with `cdr:from` and `cdr:to` or `cdr:ext`, set the top-level `a:xfrm` consistent with the anchor for the frame size being saved, keep loaded shape IDs, give new shapes IDs unique within the drawing part, and write new anchors as `cdr:relSizeAnchor`. The first shape of a chart makes the drawing part and the `c:userShapes` relationship when the file is saved. | P1 | M4 | R, U |
 | SR-CHM-112 | `c:externalData` and `cx:externalData` MUST map `@r:id` and `autoUpdate` (absent: false) to `ChartData` as table 5.12.2 states, the relationship deciding `SourceKind` and `WorkbookFormat`; an external target MUST be kept verbatim, exposed through `ExternalWorkbook`, and never opened at load or save (only through the `IResourceResolver` of [05](05-diagnostics-limits-resources.md) on refresh, section 6.9); the writer MUST write the element with `autoUpdate` whenever the chart has a workbook relationship, and none otherwise. | P0 | M4 | R, U |
 
 ### 5.13 Embedded workbook package
@@ -4164,7 +4165,7 @@ Every exception derives from `PowerSharpException` ([01](01-architecture.md) §1
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-CHM-900 | Chart limits MUST be enforced and configurable through the resource limits of [05]: series per chart (default 1,024), points per dimension (1,048,576), points per chart (1,000,000), cache text length (32,767 characters), category levels (256, as the catalog of [05] section 8.1 has it) and user shapes per chart (10,000); exceeding a limit through the API MUST throw `ResourceLimitExceededException` naming it, and a chart part of a file that exceeds one MUST be reported with PS1625, not read, and kept as it is, so that one chart does not stop the presentation from loading. | P0 | M4 | U, F |
+| FR-CHM-900 | Chart limits MUST be enforced and configurable through the resource limits of [05]: series per chart (default 1,024), points per dimension (1,048,576), points per chart (1,000,000), cache text length (32,767 characters), category levels (256, as the catalog of [05] section 8.1 has it) and user shapes per chart (10,000); exceeding a limit through the API MUST throw `ResourceLimitExceededException` naming it, and a chart part of a file that exceeds one MUST be reported with PS1625, not read, and kept as it is, so that one chart does not stop the presentation from loading. A drawing with more shapes than `MaxChartUserShapes` leaves the chart unread like the other chart limits, and the part is kept. | P0 | M4 | U, F |
 | FR-CHM-901 | Workbook limits MUST be enforced: package size and decompression ratio through [05] and [06], `MaxCells`, 1,048,576 rows and 16,384 columns, `MaxFormulaLength`, 64 levels of function nesting, 255 arguments per call and `MaxEvaluationDepth`. | P0 | M4 | U, F |
 | FR-CHM-902 | External workbooks and linked data MUST be resolved only through the `IResourceResolver` of [05]; without a resolver, operations that need linked data MUST report PS1609 and keep the caches. | P0 | M4 | U |
 | FR-CHM-903 | Formula evaluation MUST NOT perform I/O, network access, process creation or code execution; functions that would need them MUST evaluate to `#NAME?` (section 6.11). | P0 | M4 | U |
@@ -4342,6 +4343,7 @@ The chart AI surface plugs into the agent interface of [38](38-ai-agent-interfac
 | Content | `chart.series[]` | `ref`, `name`, `type` (only when the chart is a combination), `axisGroup`, `values` (numbers or null), plus `xValues`, `bubbleSizes` or `sizes` where the kind uses them |
 | Content | `chart.axes[]` | `ref`, `role`, `title` |
 | Content | `chart.dataSource`, `chart.counts` | `embedded`, `external`, `literal` or `none`; series and point counts, with `truncated` flags (FR-CHM-425) |
+| Content | `chart.shapes[]` | The user shapes, each with `ref`, `name`, `text`, `from` {`x`, `y`} and `to` {`x`, `y`}, or `width` and `height` (EMU) for an anchor of a fixed size |
 | Layout | `chart.legend` | `visible`, `position`, `overlay` |
 | Layout | `chart.plotArea`, `chart.titleLayout` | Declared manual layouts (fractions, mode, target). The layout of the title is its own member, because `chart.title` is a string at every level |
 | Layout | `chart.axes[]` | Declared `min`, `max`, `majorUnit`, `minorUnit`, `logBase`, `reversed`, `numberFormat`, `crosses`, `displayUnits`, `tickLabelRotation`, `tickLabelSkip`, `deleted`. Computed values are added by [17] as `chart.layout` |
@@ -4380,6 +4382,7 @@ The following steps are added by this chapter and require the [38] grammar exten
 | `errorBars:x`, `errorBars:y` | series | Error bars by direction |
 | `plotArea`, `dataTable`, `floor`, `backWall`, `sideWall` | chart | Chart parts |
 | `upBars`, `downBars` | chart | Up/down bars of the first group that has them |
+| `shape:N` | chart | User shape by its ID in the drawing of the chart |
 | `workbook` | chart | The chart's workbook |
 | `sheet:N` | workbook | Worksheet N (zero-based) |
 | `cell:rRcC` | sheet | Worksheet cell (zero-based row and column, same syntax as table cells) |
@@ -4420,6 +4423,7 @@ Common rules:
 | `addTrendline`, `setTrendline`, `removeTrendline` | `target` (series, or trendline for set and remove); `type`; `order` (2–6); `period` (2–255); `forward`, `backward` (0 or more); `intercept`; `displayEquation`; `displayRSquared`; `name`; `line` | PSA1604, PSA1606, PSA3806 |
 | `setErrorBars` | `target` (series); `direction` (x or y); `type` (both, minus, plus); `valueType` (fixed, percentage, standardDeviation, standardError, custom); `value` (0 or more); `plus`, `minus` (number arrays or a formula); `noEndCap`; `line`; `remove` | PSA1606, PSA1609, PSA3806 |
 | `setChartLines` | `target` (chart); `group`; `dropLines`, `highLowLines`, `seriesLines` (bool or line); `upDownBars` {`visible`, `gapWidth`, `upFill`, `downFill`} | PSA1606 |
+| `addChartShape` | `target` (chart); `kind` (`autoShape`, `textBox`, `line`); `from` {`x`, `y`}, `to` {`x`, `y`} (fractions 0 to 1 of the chart); `preset` (auto shapes only, default `rect`); `name`; `altText`; `text` (not for lines) | Adds a user shape above the elements of a classic chart and returns its ref. PSA1617 for an extended chart, PSA1602 for a member that the kind does not have, PSA3806 for a fraction outside 0 to 1, PSA1619 at the limit |
 | `setDataTable` | `target` (chart); `visible`; `horizontalBorder`; `verticalBorder`; `outline`; `legendKeys`; `fontSize` | PSA1606 |
 | `setView3D` | `target` (chart); `rotX` (−90–90); `rotY` (0–360); `perspective` (0–240); `depthPercent` (20–2000); `heightPercent` (5–500 or `auto`); `rightAngleAxes` | PSA1606, PSA3806 |
 | `setWorkbookCells` | `target` (chart, workbook or sheet); `anchor` (`Sheet1!B2`); `values` (2D array of number, string, boolean, null, {`formula`} or {`date`}); `numberFormat`; `recalculate` (default true); `createWorkbook` (bool, for literal-only charts) | PSA1609, PSA1610, PSA1611, PSA1616, PSA1619, PSA1621 |

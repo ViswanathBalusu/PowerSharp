@@ -19,6 +19,7 @@ using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Rendering;
 using PowerSharp.Testing.Corpus;
 
 namespace PowerSharp.Export.Pdf.Tests;
@@ -66,7 +67,7 @@ public sealed partial class PdfDiagnosticsTests
     }
 
     [TestMethod]
-    public void OptionsThatAreNotAppliedYet_AreReportedOnce()
+    public void OptionsThatDoNotApply_AreReportedOnce()
     {
         using Presentation deck = TestDeck.Create(2);
         PdfExportResult result = TestDeck.Export(
@@ -74,6 +75,7 @@ public sealed partial class PdfDiagnosticsTests
             new PdfExportOptions
             {
                 PagePerBuildStep = true,
+                Layout = new NotesPageLayout(),
                 Navigation = new PdfNavigationOptions { NamedDestinations = true, PageTransitions = true, CommentsAsAnnotations = true, PageMode = PdfPageMode.UseOutlines },
                 Attachments = new PdfAttachmentOptions { EmbedOleData = true, FileAttachmentAnnotations = true },
             }).Result;
@@ -97,7 +99,7 @@ public sealed partial class PdfDiagnosticsTests
     {
         using Presentation deck = TestDeck.Create(1);
         var sink = new CollectingDiagnosticsSink();
-        PdfExportResult result = TestDeck.Export(deck, new PdfExportOptions { PagePerBuildStep = true, Runtime = new Rendering.Export.ExportRuntimeOptions { Diagnostics = sink } }).Result;
+        PdfExportResult result = TestDeck.Export(deck, new PdfExportOptions { PagePerBuildStep = true, Layout = new NotesPageLayout(), Runtime = new Rendering.Export.ExportRuntimeOptions { Diagnostics = sink } }).Result;
         Assert.IsGreaterThan(0, result.Summary.Diagnostics.Count);
         Assert.HasCount(result.Summary.Diagnostics.Count, sink.Diagnostics);
     }

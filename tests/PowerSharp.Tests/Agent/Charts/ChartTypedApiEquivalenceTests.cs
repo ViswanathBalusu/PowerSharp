@@ -10,6 +10,8 @@ using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Charts;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.Tests.Formats.Pptx.Charts;
 
 namespace PowerSharp.Tests.Agent.Charts;
@@ -65,6 +67,14 @@ public sealed class ChartTypedApiEquivalenceTests
             var bars = (BarChartGroup)chart.PlotArea.Groups[0];
             bars.GapWidth = 60;
             bars.Overlap = -10;
+        }),
+        ["addChartShape"] = new("""{ "op": "addChartShape", "target": "@", "kind": "autoShape", "preset": "ellipse", "from": { "x": 0.25, "y": 0.125 }, "to": { "x": 0.5, "y": 0.375 }, "name": "Peak" }""", static chart =>
+        {
+            var anchor = new ChartShapeAnchor(ChartShapeAnchorKind.RelativeSize, 0.25, 0.125, 0.5, 0.375, null, null);
+            ChartUserShapes drawing = chart.GetOrCreateUserShapes();
+            Shape shape = drawing.Shapes.AddAutoShape(PresetShape.Ellipse, anchor.GetBounds(chart.Frame.GetEffectiveFrame().Value.Extent));
+            drawing.SetAnchor(shape, anchor);
+            shape.Name = "Peak";
         }),
     };
 

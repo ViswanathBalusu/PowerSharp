@@ -31,6 +31,13 @@ internal sealed class PdfPageExtras(Presentation presentation, IReadOnlyList<Pag
     public void Prepare(PdfDocumentWriter writer, int pageIndex, double pageHeight, double userUnit)
     {
         PageRef page = pages[pageIndex];
+        if (page.IsBeforeLastStep)
+        {
+            // The last page of a slide has what belongs to the slide.
+            writer.NextPageMarkups = [];
+            return;
+        }
+
         var annotations = new List<PdfPageAnnotation>();
         bool embeds = options.Attachments.EmbedOleData || options.Attachments.FileAttachmentAnnotations;
         if (embeds)

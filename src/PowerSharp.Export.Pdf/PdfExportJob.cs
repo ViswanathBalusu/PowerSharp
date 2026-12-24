@@ -84,7 +84,7 @@ internal sealed class PdfExportJob : IDisposable
 
         _options = PdfProfileResolver.Apply(_options, profile);
         PdfProfileResolver.Report(profile, _reporter);
-        PdfDiagnostics.ReportPendingOptions(_options, _reporter);
+        PdfDiagnostics.ReportUnusedOptions(_options, _reporter);
         _scene = new ExportPageSource(
             _presentation,
             _options.Rendering with
@@ -190,9 +190,9 @@ internal sealed class PdfExportJob : IDisposable
         ILookup<int, PdfStructureElement> pages = elements.ToLookup(static element => element.PageIndex);
         for (int page = 0; page < _source.Pages.Count; page++)
         {
-            if (_source.Pages[page].Kind == ScenePageKind.Slide)
+            if (_source.Pages[page].Kind == ScenePageKind.Slide && !_source.Pages[page].IsBeforeLastStep)
             {
-                PdfUaProfile.CheckSlide([.. pages[page]], _presentation.Slides[_source.Pages[page].Index], compliance, _reporter);
+                PdfUaProfile.CheckSlide([.. pages[page]], _presentation.Slides[_source.Pages[page].Index], compliance, _reporter, _source.Pages[page].GetStepState());
             }
         }
     }

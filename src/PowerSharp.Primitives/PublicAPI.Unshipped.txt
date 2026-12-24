@@ -3019,3 +3019,6 @@ static readonly PowerSharp.Primitives.Limits.LimitIds.MaxAnimationFrames -> Powe
 PowerSharp.Primitives.Limits.ResourceLimits.MaxChartHierarchyLevels.get -> int
 PowerSharp.Primitives.Limits.ResourceLimits.MaxChartHierarchyLevels.init -> void
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxChartHierarchyLevels -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MaxChartUserShapes.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxChartUserShapes.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxChartUserShapes -> PowerSharp.Primitives.Limits.LimitId

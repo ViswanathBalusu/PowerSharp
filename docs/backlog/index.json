@@ -32395,7 +32395,7 @@
     "id": "T16.15.05",
     "title": "First user shape of a chart",
     "parent": "S16.15",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "S",
@@ -34158,7 +34158,7 @@
     "id": "T16.29.01",
     "title": "Chart limits",
     "parent": "S16.29",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P0",
     "estimate": "S",
@@ -36931,6 +36931,21 @@
     "line": 1831
   },
   {
+    "kind": "task",
+    "id": "T17.29.04",
+    "title": "Light layout of chart labels",
+    "parent": "S17.29",
+    "status": "todo",
+    "milestone": "M7",
+    "priority": "P1",
+    "estimate": "M",
+    "dependsOn": [
+      "T17.29.03"
+    ],
+    "file": "E17-charts-rendering.md",
+    "line": 1841
+  },
+  {
     "kind": "story",
     "id": "S17.30",
     "title": "Documentation, samples and standards tracking",
@@ -36945,7 +36960,7 @@
       "S17.25"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 1841
+    "line": 1851
   },
   {
     "kind": "task",
@@ -36958,29 +36973,14 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E17-charts-rendering.md",
-    "line": 1855
+    "line": 1865
   },
   {
     "kind": "task",
     "id": "T17.30.02",
     "title": "Samples",
     "parent": "S17.30",
-    "status": "todo",
-    "milestone": "M4",
-    "priority": "P1",
-    "estimate": "S",
-    "dependsOn": [
-      "T17.30.01"
-    ],
-    "file": "E17-charts-rendering.md",
-    "line": 1865
-  },
-  {
-    "kind": "task",
-    "id": "T17.30.03",
-    "title": "Agent documentation",
-    "parent": "S17.30",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "S",
@@ -36989,6 +36989,21 @@
     ],
     "file": "E17-charts-rendering.md",
     "line": 1875
+  },
+  {
+    "kind": "task",
+    "id": "T17.30.03",
+    "title": "Agent documentation",
+    "parent": "S17.30",
+    "status": "done",
+    "milestone": "M4",
+    "priority": "P1",
+    "estimate": "S",
+    "dependsOn": [
+      "T17.30.01"
+    ],
+    "file": "E17-charts-rendering.md",
+    "line": 1885
   },
   {
     "kind": "task",
@@ -37001,14 +37016,14 @@
     "estimate": "XS",
     "dependsOn": [],
     "file": "E17-charts-rendering.md",
-    "line": 1885
+    "line": 1895
   },
   {
     "kind": "task",
     "id": "T17.30.05",
     "title": "Rendering defaults register and revision recheck",
     "parent": "S17.30",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "S",
@@ -37016,7 +37031,7 @@
       "T17.30.04"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 1895
+    "line": 1905
   },
   {
     "kind": "story",
@@ -37033,7 +37048,7 @@
       "S16.27"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 1905
+    "line": 1915
   },
   {
     "kind": "task",
@@ -37046,7 +37061,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E17-charts-rendering.md",
-    "line": 1918
+    "line": 1928
   },
   {
     "kind": "task",
@@ -37061,7 +37076,7 @@
       "T17.31.01"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 1928
+    "line": 1938
   },
   {
     "kind": "task",
@@ -37076,7 +37091,7 @@
       "T17.31.02"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 1938
+    "line": 1948
   },
   {
     "kind": "task",
@@ -37092,7 +37107,7 @@
       "S27.01"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 1948
+    "line": 1958
   },
   {
     "kind": "task",
@@ -37107,7 +37122,7 @@
       "T17.31.02"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 1958
+    "line": 1968
   },
   {
     "kind": "story",
@@ -37124,7 +37139,7 @@
       "S16.27"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 1968
+    "line": 1978
   },
   {
     "kind": "task",
@@ -37137,7 +37152,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E17-charts-rendering.md",
-    "line": 1981
+    "line": 1991
   },
   {
     "kind": "task",
@@ -37152,7 +37167,7 @@
       "T17.32.01"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 1991
+    "line": 2001
   },
   {
     "kind": "task",
@@ -37165,7 +37180,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E17-charts-rendering.md",
-    "line": 2001
+    "line": 2011
   },
   {
     "kind": "task",
@@ -37180,7 +37195,7 @@
       "T17.32.03"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 2011
+    "line": 2021
   },
   {
     "kind": "task",
@@ -37195,7 +37210,7 @@
       "T17.32.03"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 2021
+    "line": 2031
   },
   {
     "kind": "task",
@@ -37211,7 +37226,7 @@
       "T17.32.03"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 2031
+    "line": 2041
   },
   {
     "kind": "story",
@@ -37230,7 +37245,7 @@
       "S17.31"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 2041
+    "line": 2051
   },
   {
     "kind": "task",
@@ -37243,7 +37258,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E17-charts-rendering.md",
-    "line": 2054
+    "line": 2064
   },
   {
     "kind": "task",
@@ -37258,7 +37273,7 @@
       "T17.33.01"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 2064
+    "line": 2074
   },
   {
     "kind": "task",
@@ -37271,7 +37286,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E17-charts-rendering.md",
-    "line": 2074
+    "line": 2084
   },
   {
     "kind": "task",
@@ -37287,7 +37302,7 @@
       "T17.33.03"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 2084
+    "line": 2094
   },
   {
     "kind": "task",
@@ -37303,7 +37318,7 @@
       "S38.05"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 2094
+    "line": 2104
   },
   {
     "kind": "story",
@@ -37319,20 +37334,20 @@
       "T16.15.02"
     ],
     "file": "E17-charts-rendering.md",
-    "line": 2104
+    "line": 2114
   },
   {
     "kind": "task",
     "id": "T17.34.01",
     "title": "Draw the user shapes",
     "parent": "S17.34",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "M",
     "dependsOn": [],
     "file": "E17-charts-rendering.md",
-    "line": 2115
+    "line": 2125
   },
   {
     "kind": "epic",
@@ -62870,7 +62885,7 @@
     "id": "T27.19.06",
     "title": "Page per build step",
     "parent": "S27.19",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P2",
     "estimate": "M",
@@ -63435,7 +63450,7 @@
     "id": "T27.25.05",
     "title": "Dashes near the page only",
     "parent": "S27.25",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",

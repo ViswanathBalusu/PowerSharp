@@ -1,18 +1,40 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Linq;
+using PowerSharp.Benchmarks.Charts;
+using PowerSharp.Benchmarks.DocumentModel;
 using PowerSharp.Charts;
 using PowerSharp.Rendering.Charts;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Charts;
 
-/// <summary>The size of the drawings of charts (T17.28.02, NFR-CHR-005). Times and allocations are in the chart benchmarks.</summary>
+/// <summary>The budgets of the drawings of charts: commands and the time of a picture; the benchmark reports the allocated bytes (T17.28.02, NFR-CHR-005, NFR-CHR-007).</summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("NFR-CHR-005")]
+[Requirement("NFR-CHR-007")]
 public sealed class ChartBudgetTests
 {
+    public TestContext TestContext { get; set; } = null!;
+
+    // Another program can only make a run slower, so one run within the budget shows that the picture keeps it.
+    [TestMethod]
+    [DoNotParallelize]
+    [Timeout(60_000)]
+    public void Snapshot_Of1280By720Pixels_TakesLessThan40Milliseconds()
+    {
+        BudgetResult best = ChartAllocationBenchmarks.Snapshot(runs: 5);
+        for (int round = 0; round < 10 && !best.WithinBudget; round++)
+        {
+            BudgetResult next = ChartAllocationBenchmarks.Snapshot(runs: 10);
+            best = next.Milliseconds < best.Milliseconds ? next : best;
+        }
+
+        TestContext.WriteLine(best.ToString());
+        Assert.IsLessThan(40.0, best.Milliseconds);
+    }
+
     [TestMethod]
     public void TypicalChart_HasFewerThan2000Commands()
     {

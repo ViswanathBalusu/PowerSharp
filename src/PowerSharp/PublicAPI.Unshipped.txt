@@ -27924,3 +27924,47 @@ override PowerSharp.Diffing.DiffSlide.ToString() -> string!
 static PowerSharp.Diffing.DeckDiff.FromJson(string! json) -> PowerSharp.Diffing.DeckDiff!
 static PowerSharp.Diffing.DiffSlide.operator !=(PowerSharp.Diffing.DiffSlide? left, PowerSharp.Diffing.DiffSlide? right) -> bool
 static PowerSharp.Diffing.DiffSlide.operator ==(PowerSharp.Diffing.DiffSlide? left, PowerSharp.Diffing.DiffSlide? right) -> bool
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeKind
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeKind.AutoShape = 0 -> PowerSharp.AgentInterface.Operations.Charts.AddChartShapeKind
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeKind.Line = 2 -> PowerSharp.AgentInterface.Operations.Charts.AddChartShapeKind
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeKind.TextBox = 1 -> PowerSharp.AgentInterface.Operations.Charts.AddChartShapeKind
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.AddChartShapeOperation() -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.AltText.get -> string?
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.AltText.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.Equals(PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.From.get -> PowerSharp.AgentInterface.Operations.Charts.ChartPointJson!
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.From.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.Kind.get -> PowerSharp.AgentInterface.Operations.Charts.AddChartShapeKind
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.Kind.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.Name.get -> string?
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.Preset.get -> string?
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.Preset.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.Text.get -> PowerSharp.AgentInterface.Operations.Text.TextContentJson?
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.Text.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.To.get -> PowerSharp.AgentInterface.Operations.Charts.ChartPointJson!
+PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.To.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartPointJson
+PowerSharp.AgentInterface.Operations.Charts.ChartPointJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.ChartPointJson!
+PowerSharp.AgentInterface.Operations.Charts.ChartPointJson.ChartPointJson() -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartPointJson.Equals(PowerSharp.AgentInterface.Operations.Charts.ChartPointJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.ChartPointJson.X.get -> double
+PowerSharp.AgentInterface.Operations.Charts.ChartPointJson.X.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartPointJson.Y.get -> double
+PowerSharp.AgentInterface.Operations.Charts.ChartPointJson.Y.init -> void
+PowerSharp.Charts.Chart.GetOrCreateUserShapes() -> PowerSharp.Charts.ChartUserShapes!
+override PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation!
+override PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Charts.ChartPointJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.ChartPointJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.ChartPointJson.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.operator !=(PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation? left, PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.operator ==(PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation? left, PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.ChartPointJson.operator !=(PowerSharp.AgentInterface.Operations.Charts.ChartPointJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartPointJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.ChartPointJson.operator ==(PowerSharp.AgentInterface.Operations.Charts.ChartPointJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartPointJson? right) -> bool

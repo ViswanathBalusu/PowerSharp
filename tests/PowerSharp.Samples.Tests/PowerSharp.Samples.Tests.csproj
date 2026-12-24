@@ -16,6 +16,9 @@
     <ProjectReference Include="..\..\samples\Animation\ChartBySeries\ChartBySeries.csproj" />
     <ProjectReference Include="..\..\samples\Animation\DeckTransitions\DeckTransitions.csproj" />
     <ProjectReference Include="..\..\samples\Animation\ExportFrames\ExportFrames.csproj" />
+    <ProjectReference Include="..\..\samples\Charts\ActualLayout\ActualLayout.csproj" />
+    <ProjectReference Include="..\..\samples\Charts\ChartSnapshot\ChartSnapshot.csproj" />
+    <ProjectReference Include="..\..\samples\Charts\RenderChart\RenderChart.csproj" />
     <ProjectReference Include="..\..\samples\Resources\HttpResolver\HttpResolver.csproj" />
     <ProjectReference Include="..\..\samples\Text\BulletsAndNumbering\BulletsAndNumbering.csproj" />
     <ProjectReference Include="..\..\samples\Text\FieldsAndFooters\FieldsAndFooters.csproj" />

@@ -376,11 +376,17 @@ public sealed class DoughnutChartGroup : ChartGroup
         set => SetInRange(ref _firstSliceAngle, value, 0, 360);
     }
 
-    /// <summary>Gets or sets the size of the hole in percent of the diameter, from 1 to 90.</summary>
+    /// <summary>Gets or sets the size of the hole in percent of the diameter, from 1 to 90. It is 0, no hole, when the file has no size.</summary>
     public int HoleSize
     {
         get => _holeSize;
         set => SetInRange(ref _holeSize, value, 1, 90);
+    }
+
+    /// <summary>Makes the hole that a file without a size has.</summary>
+    internal void LoadWithoutHole()
+    {
+        _holeSize = 0;
     }
 
     private protected override ChartGroup CopyGroup(ChartCloner cloner)

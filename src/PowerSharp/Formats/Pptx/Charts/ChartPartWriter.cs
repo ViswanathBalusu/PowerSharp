@@ -28,6 +28,7 @@ internal static class ChartPartWriter
     /// <param name="hyperlinks">Makes the hyperlink relationships of the part.</param>
     /// <param name="workbookRelationship">The relationship of the part to the workbook of the chart, or <see langword="null"/> when it has none.</param>
     /// <param name="mapRelationship">Gives the identifier to write for a relationship that kept content names, or <see langword="null"/> when they are those of the read.</param>
+    /// <param name="newDrawingRelationship">The relationship to a drawing part (user shapes) that the chart did not have in the file, or <see langword="null"/>. That of the file is kept content.</param>
     /// <exception cref="FeatureNotSupportedException">The chart holds something that has no writer yet.</exception>
     public static void Write(
         OperationScope scope,
@@ -37,7 +38,8 @@ internal static class ChartPartWriter
         IBlipWriteHost images,
         IHyperlinkWriteHost hyperlinks,
         string? workbookRelationship,
-        Func<string, string?>? mapRelationship = null)
+        Func<string, string?>? mapRelationship = null,
+        string? newDrawingRelationship = null)
     {
         ArgumentNullException.ThrowIfNull(chart);
         using var writer = new PptxXmlWriter(output, scope, part.Value, omitsInheritedDeclarations: true);
@@ -48,7 +50,7 @@ internal static class ChartPartWriter
         }
         else
         {
-            ChartSpaceWriter.Write(xml, chart, workbookRelationship);
+            ChartSpaceWriter.Write(xml, chart, workbookRelationship, newDrawingRelationship);
         }
 
         writer.Complete();

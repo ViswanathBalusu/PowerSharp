@@ -89,6 +89,29 @@ public sealed partial class PatternIslandWriterTests
         Assert.AreEqual(100, bottom, 1);
     }
 
+    /// <summary>The size of a page with a larger unit is not that in points.</summary>
+    [TestMethod]
+    [Requirement("FR-PDF-013")]
+    [Requirement("FR-PDF-134")]
+    public void Island_OnAPageWithALargerUnit_ReachesItsEdge()
+    {
+        var builder = new DisplayListBuilder(s_page);
+        builder.FillPath(builder.AddPath(Rect(-1000, -1000, 4000, 4000)), Pattern(builder, 0.1f));
+        using var output = new System.IO.MemoryStream();
+        using (var writer = new PdfDocumentWriter(output, ExportedPdf.PlainClassic))
+        {
+            writer.BeginDocument(Graphics.Backends.DocumentInfo.Default);
+            writer.RenderScaledPage(builder.Build(), 2, default);
+            writer.EndDocument();
+        }
+
+        (double left, double top, double right, double bottom) = Placement(ExportedPdf.ContentStreams(output.ToArray()).Single());
+        Assert.AreEqual(0, left, 1);
+        Assert.AreEqual(0, top, 1);
+        Assert.AreEqual(200, right, 1);
+        Assert.AreEqual(100, bottom, 1);
+    }
+
     [TestMethod]
     [Requirement("FR-PDF-134")]
     [DataRow(false)]

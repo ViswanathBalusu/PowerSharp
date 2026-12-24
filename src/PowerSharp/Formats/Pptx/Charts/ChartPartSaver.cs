@@ -82,14 +82,25 @@ internal sealed class ChartPartSaver(
         parts.Rewrite(xml, part, (output, own) => ChartDrawingWriter.Write(output, drawing.Shapes, drawing.Changes, drawing.IsResized, scope, part, images(own), hyperlinks(own)));
     }
 
-    // Two charts can show one drawing part (SR-CHM-007).
-    private void WriteDrawing(ChartFrame frame, ChartFrameReader? home, RelationshipCollection own, ClonedParts parts)
+    // Gives the relationship to a drawing part that is new, or null when the chart has the one of the file or none. Two charts can show one drawing part (SR-CHM-007).
+    private string? WriteDrawing(ChartFrame frame, ChartFrameReader? home, RelationshipCollection own, ClonedParts parts)
     {
-        if (FindDrawingChanges(frame, home) is not { } drawing
-            || own.FirstOrDefault(static relationship => ChartRelationshipTypes.Translate(relationship.Type) == ChartRelationshipTypes.ChartUserShapes) is not { TargetMode: TargetMode.Internal, ResolvedTarget: { } part } relationship
+        if (FindDrawingChanges(frame, home) is not { } drawing)
+        {
+            return null;
+        }
+
+        if (drawing.Shapes.Source!.IsNew)
+        {
+            PartName name = parts.AllocateNames([PartKind.ChartUserShapes])[0];
+            parts.Add(name, PartKind.ChartUserShapes, (output, relationships) => ChartDrawingWriter.Write(output, drawing.Shapes, drawing.Changes, isResized: false, scope, name, images(relationships), hyperlinks(relationships)));
+            return own.AddInternal(ChartRelationshipTypes.ChartUserShapes, name).Id;
+        }
+
+        if (own.FirstOrDefault(static relationship => ChartRelationshipTypes.Translate(relationship.Type) == ChartRelationshipTypes.ChartUserShapes) is not { TargetMode: TargetMode.Internal, ResolvedTarget: { } part } relationship
             || !parts.Contains(part))
         {
-            return;
+            return null;
         }
 
         if (Sharing.MustSplit(part, frame, IsChanged))
@@ -100,6 +111,7 @@ internal sealed class ChartPartSaver(
         }
 
         WriteDrawing(part, drawing, parts);
+        return null;
     }
 
     private void WritePart(PartName part, Stream output, ChartFrame frame, ChartFrameReader? home, RelationshipCollection own, ClonedParts parts)
@@ -117,8 +129,8 @@ internal sealed class ChartPartSaver(
 
         ChartStylePartSaver.WriteThemeOverride(chart, own, parts, scope, part);
         string? workbook = ChartWorkbookSaver.Write(chart, own, parts, scope);
-        WriteDrawing(frame, home, own, parts);
-        ChartPartWriter.Write(scope, part, output, chart, images(own), hyperlinks(own), workbook);
+        string? newDrawing = WriteDrawing(frame, home, own, parts);
+        ChartPartWriter.Write(scope, part, output, chart, images(own), hyperlinks(own), workbook, newDrawingRelationship: newDrawing);
     }
 
     /// <summary>Writes the charts of one page.</summary>

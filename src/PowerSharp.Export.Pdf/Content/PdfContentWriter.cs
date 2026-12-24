@@ -9,6 +9,7 @@ using System.Runtime.InteropServices;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Export.Pdf.Content;
 
@@ -108,6 +109,7 @@ internal sealed partial class PdfContentWriter
     private bool _needSpace;
     private int _lineLength;
     private long _written;
+    private (Path Path, StrokeStyle Style, PdfMatrix Transform, Path Outline)? _prepared;
 
     /// <summary>Creates a writer.</summary>
     /// <param name="output">The destination of the content-stream bytes; the writer neither flushes nor disposes it.</param>
@@ -422,23 +424,29 @@ internal sealed partial class PdfContentWriter
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(style);
-        outline = Path.Empty;
-        if (style.IsHairline)
+        if (_prepared is { } prepared && ReferenceEquals(prepared.Path, path) && ReferenceEquals(prepared.Style, style) && prepared.Transform == CurrentTransform)
         {
-            return false;
-        }
-
-        float tolerance = Flattener.UserSpaceTolerance(CurrentTransform.ToMatrix3x2(), _settings.OutlineTolerance);
-        try
-        {
-            outline = Stroker.Stroke(path, style, tolerance);
+            outline = prepared.Outline;
             return true;
         }
-        catch (ArgumentException)
-        {
-            // Only an outline beyond the float range fails here (the style and tolerance are valid); PDF's own dashing is the fallback.
-            return false;
-        }
+
+        return StrokeOutliner.TryCreate(path, style, CurrentTransform.ToMatrix3x2(), _settings.OutlineTolerance, visible: null, out outline, out _);
+    }
+
+    /// <summary>
+    /// Makes the outline that the next stroke of the same path and style in the same space is written with: of a path with many dashes only those near what is seen (FR-PDF-056).
+    /// </summary>
+    /// <param name="path">The stroked path.</param>
+    /// <param name="style">The stroke style.</param>
+    /// <param name="visible">What is seen in the current user space, or <see langword="null"/> when it is not known.</param>
+    /// <returns><see langword="false"/> when the stroke has more dashes than a file can hold, so that it has to be a picture.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="path"/> or <paramref name="style"/> is <see langword="null"/>.</exception>
+    public bool TryPrepareStrokeOutline(Path path, StrokeStyle style, RectangleF? visible)
+    {
+        PdfMatrix transform = CurrentTransform;
+        bool isMade = StrokeOutliner.TryCreate(path, style, transform.ToMatrix3x2(), _settings.OutlineTolerance, visible, out Path outline, out bool isTooFine);
+        _prepared = isMade ? (path, style, transform, outline) : null;
+        return !isTooFine;
     }
 
     /// <summary>Sets the DeviceRGB fill color with <c>r g b rg</c> unless it is in effect, and the fill opacity <c>/ca</c> with an ExtGState when the alpha differs from the one in effect.</summary>

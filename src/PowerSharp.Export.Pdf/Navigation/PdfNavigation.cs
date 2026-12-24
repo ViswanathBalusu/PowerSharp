@@ -62,7 +62,8 @@ internal sealed class PdfNavigation
     /// <returns>The links.</returns>
     public IReadOnlyList<PdfPageLink> GetLinks(PdfDocumentWriter writer, in PdfSourcePage page, int pageIndex)
     {
-        if (!_options.Links)
+        // A link of a tagged file has a structure element, which only the last page of a slide has.
+        if (!_options.Links || (writer.Structure is not null && _pages[pageIndex].IsBeforeLastStep))
         {
             return [];
         }
@@ -116,8 +117,10 @@ internal sealed class PdfNavigation
         }
 
         EffectiveTransition transition = _presentation.Slides[page.Index].GetEffectiveTransition();
-        writer.NextPageTransition = PageTransitionWriter.Map(transition);
-        writer.NextPageAdvanceAfter = transition.AdvanceAfter?.TotalSeconds;
+
+        // The first page of a slide comes in with the transition, and the last one leaves.
+        writer.NextPageTransition = page.IsAfterFirstStep ? null : PageTransitionWriter.Map(transition);
+        writer.NextPageAdvanceAfter = page.IsBeforeLastStep ? null : transition.AdvanceAfter?.TotalSeconds;
     }
 
     /// <summary>Writes the outline, the labels and the named destinations, and tells the writer what the catalog says about them.</summary>

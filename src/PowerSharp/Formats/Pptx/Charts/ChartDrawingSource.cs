@@ -9,6 +9,9 @@ using PowerSharp.Charts;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.SmartArt;
+using PowerSharp.Packaging.Opc;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Values;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Formats.Pptx.Charts;
@@ -16,6 +19,9 @@ namespace PowerSharp.Formats.Pptx.Charts;
 /// <summary>Knows the drawing part that the user shapes of a chart were read from: what each shape looked like then, and how to read the part again. A save and a copy of the chart use it.</summary>
 internal sealed class ChartDrawingSource
 {
+    // What messages call a drawing that has no part yet.
+    private const string NewPartName = "/ppt/drawings/new";
+
     private readonly LatePartReads _late;
     private readonly Func<PptxReadContext, XElement> _loadRoot;
     private readonly IBlipReadHost _images;
@@ -66,6 +72,20 @@ internal sealed class ChartDrawingSource
         Readers = readers;
         _read = read;
     }
+
+    /// <summary>Makes the source of the shapes of a chart that has no drawing part yet: an empty drawing, which a save writes as a new part once there are shapes.</summary>
+    /// <param name="limits">The limits of the presentation.</param>
+    /// <returns>The source.</returns>
+    public static ChartDrawingSource CreateNew(ResourceLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+        HyperlinkTargets.NoTargets none = HyperlinkTargets.None;
+        var late = new LatePartReads(limits, ConformanceClass.Transitional);
+        return new ChartDrawingSource(NewPartName, late, static _ => ChartDrawingWriter.CreateRoot(), none, none, new PageShapeReaders(none, none), []);
+    }
+
+    /// <summary>Gets a value indicating whether there is no part yet, so that a save makes one when there are shapes.</summary>
+    public bool IsNew => PartName == NewPartName;
 
     /// <summary>Gets the name of the part.</summary>
     public string PartName { get; }

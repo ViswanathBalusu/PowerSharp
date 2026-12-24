@@ -118,6 +118,11 @@ internal sealed partial class ChartViewBuilder : DeckViewContributor<ChartFrame>
             _ => series.Count == 0 ? "none" : "literal",
         })));
         members.Add(new("counts", Object([new("series", DeckViewValue.FromInteger(series.Count)), new("points", DeckViewValue.FromInteger(points))])));
+        if (chart.UserShapes is { } drawing)
+        {
+            AddList(members, "shapes", [.. drawing.Shapes.Select(shape => UserShape(drawing, shape))]);
+        }
+
         if (detail >= DetailLevel.Layout)
         {
             AddLayout(members, chart);
@@ -132,6 +137,34 @@ internal sealed partial class ChartViewBuilder : DeckViewContributor<ChartFrame>
         {
             AddFull(members, chart);
             AddSummary(members, chart, withDataTable);
+        }
+
+        return Object(members);
+    }
+
+    // A shape that is drawn on the chart (spec 16 section 5.12), with its place in fractions of the chart.
+    private static DeckViewValue UserShape(ChartUserShapes drawing, Shape shape)
+    {
+        Members members =
+        [
+            new("ref", DeckViewValue.FromRef(ElementRef.TryOf(shape, out ElementRef? own) ? own : null)),
+            new("name", DeckViewValue.FromText(shape.Name)),
+        ];
+        if (shape is AutoShape { TextBody: { } body } && body.GetPlainText() is { Length: > 0 } text)
+        {
+            members.Add(new("text", DeckViewValue.FromText(text)));
+        }
+
+        ChartShapeAnchor anchor = drawing.GetAnchor(shape);
+        members.Add(new("from", Object([new("x", DeckViewValue.FromNumber(anchor.FromX)), new("y", DeckViewValue.FromNumber(anchor.FromY))])));
+        if (anchor.ToX is { } x && anchor.ToY is { } y)
+        {
+            members.Add(new("to", Object([new("x", DeckViewValue.FromNumber(x)), new("y", DeckViewValue.FromNumber(y))])));
+        }
+        else
+        {
+            members.Add(new("width", DeckViewValue.FromInteger(anchor.Width.GetValueOrDefault().Emu)));
+            members.Add(new("height", DeckViewValue.FromInteger(anchor.Height.GetValueOrDefault().Emu)));
         }
 
         return Object(members);

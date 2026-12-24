@@ -1838,6 +1838,16 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 - Done when: Measurements of identical label texts with identical properties are reused across layout passes and across charts in a render session.
 - Tests: tests/PowerSharp.Rendering.Tests/Charts/Text/ChartTextMeasurerCacheTests.cs asserts cache hits across passes and unchanged output.
 
+#### T17.29.04 — Light layout of chart labels
+
+- Status: todo
+- Estimate: M
+- Depends on: T17.29.03
+- Spec: NFR-CHR-001, NFR-CHR-005
+- Files: src/PowerSharp.Rendering/Charts/Text/, src/PowerSharp.Rendering/Charts/Labels/
+- Done when: A label of one line and one format is measured and laid out without a `TextBody`, `LayoutItem` or cluster objects of its own and emitted without an `AutoShape`, with the same picture as before; the typical chart of `ChartLayoutBenchmarks` keeps NFR-CHR-005 (1,192,056 bytes measured, budget 262,144) and NFR-CHR-001, and `ChartBudgetTests` asserts the bytes.
+- Tests: tests/PowerSharp.Rendering.Tests/Charts/ChartBudgetTests.cs; the chart pictures do not change.
+
 ### S17.30 — Documentation, samples and standards tracking
 
 - Status: todo
@@ -1864,7 +1874,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.30.02 — Samples
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T17.30.01
 - Spec: FR-CHR-150, FR-CHR-160
@@ -1874,7 +1884,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.30.03 — Agent documentation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T17.30.01
 - Spec: FR-CHR-175, FR-AIX-092
@@ -1894,7 +1904,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.30.05 — Rendering defaults register and revision recheck
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T17.30.04
 - Spec: TR-CHR-038, FR-CHR-191
@@ -2114,7 +2124,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.34.01 — Draw the user shapes
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHR-216

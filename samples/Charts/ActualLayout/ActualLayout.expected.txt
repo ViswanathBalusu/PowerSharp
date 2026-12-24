@@ -1,0 +1,8 @@
+title: 212,6 152x21
+legend: 247,338 82x16, 2 entries
+plot area: 24,38 541x278
+PrimaryCategory: 1 to 3 in steps of 1, labels Jan Feb Mar
+PrimaryValue: 0 to 18 in steps of 2, labels 0 2 4 6 8 10 12 14 16 18
+North: first column 68,162 40x155
+South: first column 120,208 40x108
+in the middle of this column: chart/series:0/point:0

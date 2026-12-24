@@ -8,6 +8,7 @@ using PowerSharp.Charts;
 using PowerSharp.Formats;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Shapes;
 using PowerSharp.Tests.Charts.Data;
 using PowerSharp.Tests.Formats.Pptx.Charts;
 
@@ -65,6 +66,52 @@ public sealed class ChartLimitTests
     public void TooManyCategoryLevels()
     {
         Passes("MaxChartHierarchyLevels", ResourceLimits.Server with { MaxChartHierarchyLevels = 1 }, static chart => chart.Data.Categories.Set([["a", "b"], ["g", null]]));
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void OneUserShapeTooMany(bool inAGroup)
+    {
+        // A group and the shapes in it count each.
+        Passes("MaxChartUserShapes", ResourceLimits.Server with { MaxChartUserShapes = 3 }, chart =>
+        {
+            ShapeCollection shapes = chart.GetOrCreateUserShapes().Shapes;
+            AutoShape[] three = [.. Enumerable.Range(0, 3).Select(_ => shapes.AddTextBox(default))];
+            _ = inAGroup ? (Shape)shapes[0].Tree!.Group(three) : shapes.AddTextBox(default);
+        });
+    }
+
+    [TestMethod]
+    [DataRow(10_000, true)]
+    [DataRow(10_001, false)]
+    public void AChartOfAFileWithTooManyUserShapes_IsNotRead(int count, bool readable)
+    {
+        const string Shape = "<cdr:relSizeAnchor><cdr:from><cdr:x>0</cdr:x><cdr:y>0</cdr:y></cdr:from><cdr:to><cdr:x>1</cdr:x><cdr:y>1</cdr:y></cdr:to><cdr:sp macro=\"\" textlink=\"\"><cdr:nvSpPr><cdr:cNvPr id=\"@\" name=\"\"/><cdr:cNvSpPr/></cdr:nvSpPr><cdr:spPr/></cdr:sp></cdr:relSizeAnchor>";
+        var drawing = new System.Text.StringBuilder("<c:userShapes xmlns:c=\"" + ChartDeck.C + "\" xmlns:cdr=\"http://schemas.openxmlformats.org/drawingml/2006/chartDrawing\">");
+        for (int id = 2; id < count + 2; id++)
+        {
+            _ = drawing.Append(Shape.Replace("@", id.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal));
+        }
+
+        string part = drawing.Append("</c:userShapes>").ToString();
+        var deck = new ChartDeck
+        {
+            Space = "<c:chart><c:plotArea><c:pieChart>" + ChartDeck.Series + "</c:pieChart></c:plotArea></c:chart><c:userShapes r:id=\"rId2\"/>",
+            More = (builder, slide, chart) =>
+            {
+                _ = builder.AddPart("/ppt/drawings/drawing1.xml", "application/vnd.openxmlformats-officedocument.drawingml.chartshapes+xml", part);
+                _ = chart.AddRelationship("http://schemas.openxmlformats.org/officeDocument/2006/relationships/chartUserShapes", "../drawings/drawing1.xml", id: "rId2");
+            },
+        };
+
+        Chart chart = deck.LoadChart();
+
+        Assert.AreEqual(readable, chart.IsReadable);
+        Assert.AreEqual(readable ? string.Empty : "PS1625", deck.Codes);
+        Assert.AreEqual(readable ? count : -1, chart.UserShapes?.Shapes.Count ?? -1);
+        byte[] saved = ChartDeck.Save(chart.Presentation!);
+        Assert.AreEqual(part, ChartDeck.Text(saved, "ppt/drawings/drawing1.xml"), "The part is kept as it is.");
     }
 
     [TestMethod]

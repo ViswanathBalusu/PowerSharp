@@ -22,7 +22,8 @@ internal static class ChartSpaceWriter
     /// <param name="writer">The writer of the part.</param>
     /// <param name="chart">The chart.</param>
     /// <param name="workbookRelationship">The relationship to the workbook, or <see langword="null"/>.</param>
-    public static void Write(ChartXmlWriter writer, Chart chart, string? workbookRelationship)
+    /// <param name="newDrawingRelationship">The relationship to a drawing part that the chart did not have in the file, or <see langword="null"/>.</param>
+    public static void Write(ChartXmlWriter writer, Chart chart, string? workbookRelationship, string? newDrawingRelationship = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(chart);
@@ -53,6 +54,12 @@ internal static class ChartSpaceWriter
             {
                 writer.Use("r");
                 space.Inline("externalData", s_externalData, children => children.Boolean("autoUpdate", chart.Data.AutoUpdate), xml => xml.WriteAttribute("r:id", workbookRelationship));
+            }
+
+            if (newDrawingRelationship is not null)
+            {
+                writer.Use("r");
+                space.Inline("userShapes", ChartSchema.Empty, null, xml => xml.WriteAttribute("r:id", newDrawingRelationship));
             }
         });
     }

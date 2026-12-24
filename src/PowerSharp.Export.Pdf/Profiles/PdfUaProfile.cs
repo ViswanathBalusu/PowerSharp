@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using PowerSharp.Animation;
 using PowerSharp.Export.Pdf.Diagnostics;
 using PowerSharp.Export.Pdf.Metadata;
 using PowerSharp.Export.Pdf.Security;
@@ -11,6 +12,7 @@ using PowerSharp.Export.Pdf.Structure;
 using PowerSharp.Graphics.Tags;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering;
+using PowerSharp.Rendering.Scene;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Tables;
@@ -123,7 +125,8 @@ internal static class PdfUaProfile
     /// <param name="slide">The slide.</param>
     /// <param name="compliance">The compliance.</param>
     /// <param name="reporter">Receives the error.</param>
-    public static void CheckSlide(IReadOnlyCollection<PdfStructureElement> elements, Slide slide, PdfCompliance compliance, DiagnosticsReporter? reporter)
+    /// <param name="shown">The state of the animations that the page shows, or <see langword="null"/> when it shows the slide as declared.</param>
+    public static void CheckSlide(IReadOnlyCollection<PdfStructureElement> elements, Slide slide, PdfCompliance compliance, DiagnosticsReporter? reporter, SlideAnimationState? shown = null)
     {
         int titles = 0;
         int bullets = 0;
@@ -131,8 +134,8 @@ internal static class PdfUaProfile
         int tables = 0;
         foreach (Shape shape in slide.Shapes.Descendants())
         {
-            // Decorative shapes, footers and the like are artifacts.
-            if (shape.IsHidden || shape.IsDecorative
+            // Decorative shapes, footers and the like are artifacts, and what an animation took away has no element.
+            if (shape.IsHidden || shape.IsDecorative || (shown is not null && ExportPageSource.HidesPart(shown, shape))
                 || shape.Placeholder is { Type: PlaceholderType.Header or PlaceholderType.Footer or PlaceholderType.DateTime or PlaceholderType.SlideNumber })
             {
                 continue;

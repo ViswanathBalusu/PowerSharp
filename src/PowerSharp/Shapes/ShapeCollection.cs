@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using PowerSharp.Charts;
 
 namespace PowerSharp.Shapes;
 
@@ -100,6 +102,11 @@ public sealed partial class ShapeCollection : ModelCollection<Shape>
     {
         ShapeTree? tree = OwningTree;
         HyperlinkTargetTracker.ThrowIfForeignTarget(item, FindPresentation());
+        if (tree is { IsIdAssignmentDeferred: false, Parent: ChartUserShapes { ChartOrNull: { } chart } } && !IsUndoing)
+        {
+            ChartLimits.CheckUserShapes(chart, tree.Descendants().Count() + ListSubtrees([item]).Count);
+        }
+
         GiveIdentity(item);
     }
 

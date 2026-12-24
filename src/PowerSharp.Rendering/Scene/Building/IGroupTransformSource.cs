@@ -38,7 +38,12 @@ internal sealed class SlideSpaceTransforms : IGroupTransformSource
     /// <inheritdoc/>
     public Matrix3x2 GetShapeTransform(Shape shape, out SizeF size)
     {
-        ShapeTransform transform = shape.GetLocalToSlideTransform();
+        return ToPoints(shape.GetLocalToSlideTransform(), out size);
+    }
+
+    /// <summary>Gets the matrix and the size, in points, of a transform.</summary>
+    internal static Matrix3x2 ToPoints(in ShapeTransform transform, out SizeF size)
+    {
         size = new SizeF((float)(transform.LocalWidth / EmuPerPoint), (float)(transform.LocalHeight / EmuPerPoint));
         return new Matrix3x2(
             (float)transform.M11,

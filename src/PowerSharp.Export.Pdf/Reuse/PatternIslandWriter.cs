@@ -26,17 +26,31 @@ internal readonly record struct StreamPlacement(PdfMatrix ToPage, bool IsShared)
     /// <summary>Gets the placement of content whose place on the page is not known: at the size of the page.</summary>
     public static StreamPlacement Unknown => new(PdfMatrix.Identity, IsShared: true);
 
+    /// <summary>Gets the size in points of one unit of the page, whose size the display list gives in units (FR-PDF-013).</summary>
+    public float UserUnit { get; init; } = 1f;
+
+    /// <summary>Gets the area of the page in the space of a matrix of the stream.</summary>
+    /// <param name="pageSize">The size of the page in its units.</param>
+    /// <param name="current">The matrix from that space to the space in which the stream starts.</param>
+    /// <returns>The bounds of the area, or <see langword="null"/> when the stream may be drawn elsewhere too or the matrix has no inverse.</returns>
+    public RectangleF? GetVisible(SizeF pageSize, in PdfMatrix current)
+    {
+        return !IsShared && Matrix3x2.Invert(current.Then(ToPage).ToMatrix3x2(), out Matrix3x2 toLocal)
+            ? Affine.TransformBounds(new RectangleF(0f, 0f, pageSize.Width * UserUnit, pageSize.Height * UserUnit), toLocal)
+            : null;
+    }
+
     /// <summary>Gets the placement of a stream that is drawn from this one.</summary>
     /// <param name="matrix">The matrix from the space of the inner stream to the space in which this one starts.</param>
     /// <param name="isShared">Whether the inner stream may be drawn again elsewhere.</param>
     public StreamPlacement Inside(in PdfMatrix matrix, bool isShared)
     {
-        return new StreamPlacement(matrix.Then(ToPage), IsShared || isShared);
+        return new StreamPlacement(matrix.Then(ToPage), IsShared || isShared) { UserUnit = UserUnit };
     }
 }
 
 /// <summary>
-/// Draws fills and strokes whose pattern is over the <see cref="PatternLimits"/> as raster islands (spec 27 FR-PDF-134). A fill keeps its
+/// Draws fills and strokes whose pattern is over the <see cref="PatternLimits"/> (spec 27 FR-PDF-134), and strokes with too many dashes for a file, as raster islands. A fill keeps its
 /// outline: the island is a rectangle in the clip of the path.
 /// </summary>
 /// <remarks>
@@ -89,7 +103,7 @@ internal sealed class PatternIslandWriter(RasterIslandWriter islands, PatternLim
     {
         var toPage = content.CurrentTransform.Then(placement.ToPage).ToMatrix3x2();
         float scale = MathF.Max(MathF.Sqrt((toPage.M11 * toPage.M11) + (toPage.M12 * toPage.M12)), MathF.Sqrt((toPage.M21 * toPage.M21) + (toPage.M22 * toPage.M22)));
-        if (!(scale > 0f && float.IsFinite(scale)) || !Matrix3x2.Invert(toPage, out Matrix3x2 toLocal))
+        if (!(scale > 0f && float.IsFinite(scale)) || toPage.GetDeterminant() == 0f)
         {
             return true;
         }
@@ -104,9 +118,9 @@ internal sealed class PatternIslandWriter(RasterIslandWriter islands, PatternLim
             box = Inflate(box, margin);
         }
 
-        if (!placement.IsShared)
+        if (placement.GetVisible(page.PageSize, content.CurrentTransform) is { } visible)
         {
-            box = RectangleF.Intersect(box, Affine.TransformBounds(new RectangleF(0f, 0f, page.PageSize.Width, page.PageSize.Height), toLocal)) ?? default;
+            box = RectangleF.Intersect(box, visible) ?? default;
         }
 
         if (box.IsEmpty || !box.IsFinite)

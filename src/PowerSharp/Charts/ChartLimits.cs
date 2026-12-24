@@ -42,6 +42,15 @@ internal static class ChartLimits
         Require(chart, LimitIds.MaxChartHierarchyLevels, Of(chart).MaxChartHierarchyLevels, levels);
     }
 
+    /// <summary>Checks the number of user shapes before another one joins them.</summary>
+    /// <param name="chart">The chart.</param>
+    /// <param name="shapes">The number with the new ones, those in groups included.</param>
+    /// <param name="limits">The limits, or <see langword="null"/> for those of the presentation of the chart.</param>
+    public static void CheckUserShapes(Chart chart, int shapes, ResourceLimits? limits = null)
+    {
+        Require(chart, LimitIds.MaxChartUserShapes, (limits ?? Of(chart)).MaxChartUserShapes, shapes);
+    }
+
     private static void CheckLabels(Chart chart, ResourceLimits limits, ChartValues categories)
     {
         if (categories.IsNumeric)
@@ -66,7 +75,10 @@ internal static class ChartLimits
         }
     }
 
-    private static ResourceLimits Of(Chart chart)
+    /// <summary>Gets the limits of the presentation of a chart, or the defaults for a chart that is in none.</summary>
+    /// <param name="chart">The chart.</param>
+    /// <returns>The limits.</returns>
+    public static ResourceLimits Of(Chart chart)
     {
         return chart.Presentation?.Slides.Limits ?? ResourceLimits.Server;
     }

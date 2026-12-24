@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Threading;
 using PowerSharp.Export.Pdf.Diagnostics;
+using PowerSharp.Export.Pdf.Layouts;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Primitives.Diagnostics;
@@ -47,6 +48,11 @@ internal sealed class PdfPageSource
         _options = options;
         _reporter = reporter;
         Pages = scene.GetPages(options.Pages);
+        if (options is { PagePerBuildStep: true, Layout: SlidePageLayout })
+        {
+            Pages = BuildStepPages.Expand(scene.Presentation, Pages);
+        }
+
         if (Pages.Count == 0)
         {
             PdfExportException.Throw(reporter, DiagnosticDescriptors.SelectionProducesNoPages, "The presentation has no slide to export, or every selected slide is hidden.");

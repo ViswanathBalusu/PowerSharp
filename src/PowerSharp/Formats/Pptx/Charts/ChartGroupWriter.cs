@@ -156,7 +156,7 @@ internal static class ChartGroupWriter
                 break;
             case DoughnutChartGroup doughnut:
                 children.DeclaredInteger("firstSliceAng", doughnut.FirstSliceAngle, 0);
-                children.DeclaredInteger("holeSize", doughnut.HoleSize, 10);
+                children.DeclaredInteger("holeSize", doughnut.HoleSize, 0);
                 break;
             case OfPieChartGroup ofPie:
                 AddOfPie(children, ofPie);

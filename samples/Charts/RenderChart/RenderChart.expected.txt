@@ -1,0 +1,2 @@
+the picture is wider than high: True
+the file is written: True

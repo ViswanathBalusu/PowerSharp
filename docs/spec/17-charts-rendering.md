@@ -598,7 +598,7 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 | FR-CHR-211 | Enhancement: the trace MUST be exposed as `chart.layout.trace` at `DeckView` detail level `Full`, and chart lint findings MUST cite the trace decision behind them (for example the label strategy behind PSL1702). | P1 | M4 | U |
 | FR-CHR-212 | Enhancement: recording the trace MUST NOT change any layout result, and slide rendering MUST NOT record it unless asked. | P1 | M4 | U |
 | FR-CHR-215 | Enhancement: every chart family, including 3D solids, surfaces, contour bands, treemaps, sunbursts and region maps, MUST be emitted as vector paths and glyph runs; raster content MUST be limited to source pictures (picture fills, picture markers, fallback pictures) and to raster islands for effects a backend lacks ([03] §5.2). | P1 | M4 | V |
-| FR-CHR-216 | The renderer MUST draw the user shapes of a chart (`Chart.UserShapes`) above all chart elements, placed by their anchors in the chart space (SR-CHM-111). | P1 | M4 | V |
+| FR-CHR-216 | The renderer MUST draw the user shapes of a chart (`Chart.UserShapes`) above all chart elements, placed by their anchors in the chart space (SR-CHM-111). They are clipped to the chart, belong to the structure element of the chart (no tag of their own) and appear in no layout metrics. | P1 | M4 | V |
 
 ## 5. Serialization mapping
 
@@ -695,6 +695,7 @@ Values come from observing PowerPoint renders of team-made files (clean-room rul
 | `HorizontalMarginEm`, `MaxFractionWidthEm` | AxisScaling | 1.5 em, 1.39 em | 6.3.3 (label collisions) |
 | `MinorDivisions` | AxisScaling | 5 | 6.3.3 |
 | `MinDateSpacingEm`, `MinDateLabelEm` | AxisScaling | 1.34 em, 1.15 em | 6.3.6 |
+| `BubbleHeadroomPerScale`, `BubbleHeadroom` | AxisScaling | 0.15, 0 | 6.3.2 (bubble axes) |
 | `DaysPerLabelForMonths`, `SlotsPerLabelForYears`, `DaysPerWeek` | AxisScaling | 15, 181, 7 | 6.3.6 |
 | `MinDaysOfMonthBase`, `MinDaysOfYearBase` | AxisScaling | 28, 365 | 6.3.6 |
 | `ChartAreaPadding` | Layout | 6 pt (measured) | 6.2 |
@@ -709,6 +710,8 @@ Values come from observing PowerPoint renders of team-made files (clean-room rul
 | `LegendKeyLineHeights` (fill keys) | Layout | 0.45 of the line height (measured) | 6.4.3 |
 | `LegendLineKeyLength`, `LegendLineKeySlot` | Layout | 20 pt, 24 pt (measured) | 6.4.3 |
 | `LegendRowGap`, `LegendRowSpaceFraction`, `LegendSidePadding` | Layout | 6 pt, 0.2, 6 pt (measured) | 6.4.2 |
+| `LegendGap`, `LegendSideInset`, `LegendEndPadding` | Layout | 6 pt, 1.5 pt, 0 pt | 6.4.2 |
+| `PlotEdgeMargin`, `AxisLabelGap`, `SecondaryAxisInset`, `AxisTitleGap` | Layout | 0 pt each; other values for extended charts | 6.2.3 |
 | `ConvergenceTolerance` | Layout | 0.25 pt | 6.2.3 |
 | `PieLabelRoomFraction` | Layout | 1/16 (measured) | 6.9.4 |
 | `AxisBandOverhang` | Layout | 6 pt (measured) | 6.2.3 |

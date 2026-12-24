@@ -32,7 +32,10 @@ public sealed record PdfExportOptions
     /// <summary>Gets the frame around every slide page, or <see langword="null"/> (the default) for none.</summary>
     public SlideFrameStyle? SlideFrame { get; init; }
 
-    /// <summary>Gets a value that tells whether every click step of the animations of a slide gets a page. The default is <see langword="false"/>.</summary>
+    /// <summary>
+    /// Gets a value that tells whether a slide with animations gets a page for its state before the first click and one for its state after each click (FR-PDF-406). The default is <see langword="false"/>.
+    /// The pages of a slide share its label and outline entry. In a tagged file only the last of them has structure, links and comments, and the others are artifacts. Notes pages and handouts show slides at rest.
+    /// </summary>
     public bool PagePerBuildStep { get; init; }
 
     /// <summary>Gets the font settings.</summary>

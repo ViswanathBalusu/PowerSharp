@@ -25,6 +25,7 @@ using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics.Tags;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
+using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -316,6 +317,9 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
 
     /// <summary>Gets or sets the transition of the page that is rendered next (FR-PDF-264).</summary>
     public PdfPageTransition? NextPageTransition { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the next page is one artifact in a tagged file, whatever its display list says (FR-PDF-406).</summary>
+    public bool NextPageIsArtifact { get; set; }
 
     /// <summary>Gets or sets the seconds after which a viewer leaves the page that is rendered next, its <c>/Dur</c>.</summary>
     public double? NextPageAdvanceAfter { get; set; }
@@ -646,9 +650,19 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         PdfPageEmitter emitter = new(content, resources, _forms, _patterns, _layers)
         {
             Tags = tags,
-            Placement = new StreamPlacement(new PdfMatrix(userUnit, 0, 0, userUnit, 0, 0), IsShared: false),
+            Placement = new StreamPlacement(new PdfMatrix(userUnit, 0, 0, userUnit, 0, 0), IsShared: false) { UserUnit = (float)userUnit },
         };
+        if (NextPageIsArtifact)
+        {
+            tags?.BeginArtifact(ArtifactKind.Layout);
+        }
+
         emitter.EmitPage(page, ct);
+        if (NextPageIsArtifact)
+        {
+            tags?.EndArtifact();
+        }
+
         _contentDigest?.Append(buffer.WrittenSpan);
 
         PdfStreamFilter filter = _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None;
@@ -663,6 +677,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         NextPageMarkups = [];
         NextPageTransition = null;
         NextPageAdvanceAfter = null;
+        NextPageIsArtifact = false;
 
         ReportClampedValues(pageIndex, content.ClampedValueCount + _forms!.TakeClampedValueCount() + _patterns!.TakeClampedValueCount() + _layers!.TakeClampedValueCount() + _softMasks!.TakeClampedValueCount() + _paints!.TakeClampedValueCount());
         _state = State.Open;

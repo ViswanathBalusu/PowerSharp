@@ -49,6 +49,22 @@ internal sealed class ElementEmitter
         }
     }
 
+    /// <summary>Draws a shape that is a part of another element, with a marker but without a structure element, links and metrics. Failures are reported.</summary>
+    internal void EmitPart(ElementContext element)
+    {
+        PageBuildState page = element.Page;
+        try
+        {
+            using var scope = EmissionScope.OpenElement(page.Builder, element.Ref);
+            using ColorModeFilter.ColorModeScope colors = ColorModeFilter.OpenShape(element);
+            EmitParts(element, static _ => true);
+        }
+        catch (Exception exception) when (page.IsDrawingFailure(exception))
+        {
+            page.ReportOnce(DiagnosticDescriptors.ElementEmissionFailed, element.Ref, element.Ref);
+        }
+    }
+
     private void EmitMarked(ElementContext element)
     {
         PageBuildState page = element.Page;

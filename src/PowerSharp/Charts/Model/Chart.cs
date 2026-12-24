@@ -136,7 +136,7 @@ public sealed partial class Chart : ChartElement
     /// <remarks>A save writes the part only when the override was changed; else the part is copied as it was read.</remarks>
     public ThemeOverride? ThemeOverride => _themeOverride;
 
-    /// <summary>Gets the shapes drawn on the chart (<c>c:userShapes</c>), or <see langword="null"/> when it has none.</summary>
+    /// <summary>Gets the shapes drawn on the chart (<c>c:userShapes</c>), or <see langword="null"/> when it has none. <see cref="GetOrCreateUserShapes"/> gives it some.</summary>
     public ChartUserShapes? UserShapes => _userShapes;
 
     // What a save writes for the theme override as read.
@@ -295,6 +295,29 @@ public sealed partial class Chart : ChartElement
         // An extended chart has a title only when the file has the element.
         IReadOnlyList<ChartSeries> series = _autoTitleDeleted || Kind == ChartKind.Extended ? [] : Series;
         return series.Count == 1 ? series[0].GetEffectiveName() : null;
+    }
+
+    /// <summary>Gets the shapes drawn on the chart, and gives the chart an empty drawing first when it has none. A save makes the part of the drawing once it has a shape.</summary>
+    /// <returns>The user shapes.</returns>
+    /// <exception cref="InvalidOperationException">The chart is an extended one, which has no user shapes, or the chart or its drawing part could not be read.</exception>
+    public ChartUserShapes GetOrCreateUserShapes()
+    {
+        if (_userShapes is null)
+        {
+            if (Kind == ChartKind.Extended)
+            {
+                throw new InvalidOperationException("An extended chart cannot have user shapes.");
+            }
+
+            if (!IsReadable || Parts?.Find(Formats.Pptx.Charts.ChartPartFamily.ChartUserShapes)?.Part is not null)
+            {
+                throw new InvalidOperationException("The " + (IsReadable ? "drawing of the chart" : "chart") + " could not be read, so it is kept as it is and takes no shapes.");
+            }
+
+            SetPart(ref _userShapes, new ChartUserShapes { Source = Formats.Pptx.Charts.ChartDrawingSource.CreateNew(ChartLimits.Of(this)) });
+        }
+
+        return _userShapes!;
     }
 
     /// <summary>Shows the legend.</summary>

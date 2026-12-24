@@ -48,7 +48,7 @@ internal static class SvgStrokeWriter
     public const float OutlineTolerance = 0.01f;
 
     /// <summary>The largest number of dashes that are written as outlines; each takes some hundred characters.</summary>
-    public const int MaxOutlinedDashes = 50_000;
+    public const int MaxOutlinedDashes = StrokeOutliner.MaxDashes;
 
     /// <summary>The name of the attribute that makes a hairline one pixel wide at any zoom.</summary>
     public const string VectorEffectAttribute = "vector-effect";
@@ -80,34 +80,7 @@ internal static class SvgStrokeWriter
     /// <exception cref="ArgumentNullException"><paramref name="path"/> or <paramref name="style"/> is <see langword="null"/>.</exception>
     public static bool TryCreateOutline(Path path, StrokeStyle style, Matrix3x2 transform, RectangleF? visible, out Path outline, out bool isTooFine)
     {
-        ArgumentNullException.ThrowIfNull(path);
-        ArgumentNullException.ThrowIfNull(style);
-        outline = Path.Empty;
-        isTooFine = false;
-        if (style.IsHairline)
-        {
-            return false;
-        }
-
-        float tolerance = Flattener.UserSpaceTolerance(transform, OutlineTolerance);
-        try
-        {
-            isTooFine = !Stroker.TryStrokeWithin(path, style, tolerance, ClipOf(visible), MaxOutlinedDashes, out outline);
-            return !isTooFine;
-        }
-        catch (ArgumentException)
-        {
-            // Only an outline beyond the float range fails here (the style and the tolerance are valid).
-            return false;
-        }
-    }
-
-    // The visible rectangle with as much again on every side, for effects that carry content into view.
-    private static DashClip? ClipOf(RectangleF? visible)
-    {
-        return visible is { } seen
-            ? new DashClip((double)seen.Left - seen.Width, (double)seen.Top - seen.Height, (double)seen.Right + seen.Width, (double)seen.Bottom + seen.Height)
-            : null;
+        return StrokeOutliner.TryCreate(path, style, transform, OutlineTolerance, visible, out outline, out isTooFine);
     }
 
     /// <summary>Writes the stroke attributes of a style on the open start tag (FR-SVG-025, FR-SVG-026, SR-SVG-010).</summary>

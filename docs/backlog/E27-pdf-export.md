@@ -1368,7 +1368,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.19.06 — Page per build step
 
-- Status: todo
+- Status: done
 - Milestone: M4
 - Priority: P2
 - Estimate: M
@@ -1755,7 +1755,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.25.05 — Dashes near the page only
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-PDF-056, NFR-PDF-003

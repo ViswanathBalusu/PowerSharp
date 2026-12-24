@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.AgentInterface;
+using PowerSharp.Animation;
 using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Rendering;
@@ -17,4 +18,27 @@ public readonly record struct PageRef(ScenePageKind Kind, int Index, ElementRef 
     /// of the presentation. A page with their comments has all slides of the handout.
     /// </summary>
     internal HandoutSlides? Slides { get; init; }
+
+    /// <summary>Gets the clicks after which the page shows its slide, or <see langword="null"/> when it shows the slide as declared.</summary>
+    internal BuildStep? Step { get; init; }
+
+    /// <summary>Gets a value indicating whether another page shows fewer clicks of the same slide.</summary>
+    internal bool IsAfterFirstStep => Step is { IsFirst: false };
+
+    /// <summary>Gets a value indicating whether another page shows more clicks of the same slide.</summary>
+    internal bool IsBeforeLastStep => Step is { IsLast: false };
+
+    /// <summary>Gets the page that shows the slide after some of its clicks.</summary>
+    /// <param name="timeline">The animations of the slide.</param>
+    /// <param name="clicks">The number of clicks.</param>
+    internal PageRef AtStep(SlideTimeline timeline, int clicks)
+    {
+        return this with { Step = new BuildStep(timeline, clicks) };
+    }
+
+    /// <summary>Gets what the slide looks like on the page, or <see langword="null"/> when it is shown as declared.</summary>
+    internal SlideAnimationState? GetStepState()
+    {
+        return Step?.GetState();
+    }
 }

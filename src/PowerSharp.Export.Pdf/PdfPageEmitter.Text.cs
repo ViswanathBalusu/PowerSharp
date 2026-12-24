@@ -254,6 +254,11 @@ internal sealed partial class PdfPageEmitter
 
     private void StrokeOutline(Path outline, StrokeStyle style, Paint paint, int depth, CancellationToken ct)
     {
+        if (DrawStrokeAsPixels(outline, style, paint, ct))
+        {
+            return;
+        }
+
         if (paint is PatternPaint pattern && _patterns is not null)
         {
             StrokeWithPattern(outline, style, pattern, depth, ct);

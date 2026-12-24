@@ -4,11 +4,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using PowerSharp.Animation;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Animation;
 using PowerSharp.Rendering.Export;
 using PowerSharp.RichText;
+using PowerSharp.Shapes;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -30,6 +32,8 @@ internal sealed class ExportPageSource : IDisposable
     }
 
     internal RenderSession Session { get; }
+
+    internal Presentation Presentation => _presentation;
 
     public void Dispose()
     {
@@ -101,6 +105,35 @@ internal sealed class ExportPageSource : IDisposable
         }
 
         return box is { } all ? Move(all, text) : null;
+    }
+
+    /// <summary>Tells whether a state shows less of a shape than the slide declares: nothing, or not all of its text.</summary>
+    /// <param name="state">The state.</param>
+    /// <param name="shape">The shape.</param>
+    internal static bool HidesPart(SlideAnimationState state, Shape shape)
+    {
+        for (Shape? at = shape; at is not null; at = at.ParentGroup)
+        {
+            if (state.Shapes.TryGetValue(at.Id, out TargetAnimationState? found) && (AnimatedSceneBuilder.IsHidden(found) || HidesText(found)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HidesText(TargetAnimationState state)
+    {
+        foreach (TextRangeState range in state.TextRanges)
+        {
+            if (AnimatedSceneBuilder.IsHidden(range))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static RectangleF Move(RectangleF box, SceneText text)

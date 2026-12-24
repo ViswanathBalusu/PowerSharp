@@ -242,6 +242,13 @@ public sealed partial record ResourceLimits
     /// </remarks>
     public int MaxChartHierarchyLevels { get; init; } = 256;
 
+    /// <summary>Gets the most shapes that may be drawn on one chart (user shapes), those in groups included.</summary>
+    /// <remarks>
+    /// Unit: shapes per chart. Preset values: Untrusted 1,000, Server (default) 10,000, TrustedDesktop 100,000. Actions: Fail.
+    /// Defined by chapter 5; enforced in chapter 16.
+    /// </remarks>
+    public int MaxChartUserShapes { get; init; } = 10_000;
+
     /// <summary>Gets the deepest nesting of a chart or spreadsheet formula.</summary>
     /// <remarks>
     /// Unit: levels. Preset values: Untrusted 64, Server (default) 256, TrustedDesktop 1,024. Actions: Fail.
@@ -725,6 +732,7 @@ public sealed partial record ResourceLimits
         "MaxChartDimensionPoints" => MaxChartDimensionPoints,
         "MaxChartCacheTextLength" => MaxChartCacheTextLength,
         "MaxChartHierarchyLevels" => MaxChartHierarchyLevels,
+        "MaxChartUserShapes" => MaxChartUserShapes,
         "MaxFormulaDepth" => MaxFormulaDepth,
         "MaxSmartArtNodes" => MaxSmartArtNodes,
         "SmartArtMaxPoints" => SmartArtMaxPoints,
@@ -825,6 +833,7 @@ public sealed partial record ResourceLimits
         RequirePositive(MaxChartDimensionPoints, nameof(MaxChartDimensionPoints));
         RequirePositive(MaxChartCacheTextLength, nameof(MaxChartCacheTextLength));
         RequirePositive(MaxChartHierarchyLevels, nameof(MaxChartHierarchyLevels));
+        RequirePositive(MaxChartUserShapes, nameof(MaxChartUserShapes));
         RequirePositive(MaxFormulaDepth, nameof(MaxFormulaDepth));
         RequirePositive(MaxSmartArtNodes, nameof(MaxSmartArtNodes));
         RequirePositive(SmartArtMaxPoints, nameof(SmartArtMaxPoints));

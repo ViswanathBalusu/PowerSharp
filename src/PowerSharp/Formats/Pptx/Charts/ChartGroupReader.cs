@@ -78,6 +78,10 @@ internal static class ChartGroupReader
         {
             bubbles.ShowNegativeBubbles = content.AbsentBoolean;
         }
+        else if (group is DoughnutChartGroup doughnut)
+        {
+            doughnut.LoadWithoutHole();
+        }
 
         content.ReadElement(group, name =>
         {

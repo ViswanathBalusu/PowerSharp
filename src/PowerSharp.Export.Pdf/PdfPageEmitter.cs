@@ -416,6 +416,11 @@ internal sealed partial class PdfPageEmitter
                     {
                         StrokePathView stroke = command.AsStrokePath();
                         Paint strokePaint = page.Resources[stroke.Paint];
+                        if (DrawStrokeAsPixels(page.Resources[stroke.Path], page.Resources[stroke.Stroke], strokePaint, ct))
+                        {
+                            break;
+                        }
+
                         if (strokePaint is PatternPaint strokePattern && _patterns is not null)
                         {
                             StrokeWithPattern(page.Resources[stroke.Path], page.Resources[stroke.Stroke], strokePattern, depth, ct);
@@ -535,6 +540,29 @@ internal sealed partial class PdfPageEmitter
         }
 
         return true;
+    }
+
+    // FR-PDF-056: the outline of a dashed stroke has only the dashes near the page, and a stroke with more of them than a file can hold is a raster island.
+    private bool DrawStrokeAsPixels(Path path, StrokeStyle style, Paint paint, CancellationToken ct)
+    {
+        if (!IsTooFine(path, style, paint))
+        {
+            return false;
+        }
+
+        if (!_patternIslands!.TryDraw(_content, _page!, path, default, style, paint, _scaledOpacity, Placement, Resources, ct))
+        {
+            throw DepthLimit();
+        }
+
+        return true;
+    }
+
+    private bool IsTooFine(Path path, StrokeStyle style, Paint paint)
+    {
+        return style.IsDashed && !path.IsEmpty && _patternIslands is not null
+            && (PdfContentWriter.NeedsOutline(path, style) || NonSolidPaintRouter.Handles(paint))
+            && !_content.TryPrepareStrokeOutline(path, style, Placement.GetVisible(_page!.PageSize, _content.CurrentTransform));
     }
 
     // The placement of a stream that is drawn with the current transformation matrix.
@@ -718,7 +746,8 @@ internal sealed partial class PdfPageEmitter
         StrokePathView stroke = commands[index + 1].AsStrokePath();
         if (fill.Path != stroke.Path
             || page.Resources[fill.Paint] is not SolidPaint { Color.A: >= 1f } fillPaint
-            || page.Resources[stroke.Paint] is not SolidPaint { Color.A: >= 1f } strokePaint)
+            || page.Resources[stroke.Paint] is not SolidPaint { Color.A: >= 1f } strokePaint
+            || IsTooFine(page.Resources[stroke.Path], page.Resources[stroke.Stroke], strokePaint))
         {
             return false;
         }

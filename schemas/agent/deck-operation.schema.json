@@ -14,6 +14,9 @@
       "$ref": "#/$defs/operation-addChart"
     },
     {
+      "$ref": "#/$defs/operation-addChartShape"
+    },
+    {
       "$ref": "#/$defs/operation-addComment"
     },
     {
@@ -2274,6 +2277,135 @@
       ],
       "title": "addChart",
       "description": "The Charts operation addChart: it changes the presentation and is not idempotent."
+    },
+    "operation-addChartShape": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "addChartShape",
+          "target": "slide:256/shape:4/chart",
+          "kind": "textBox",
+          "from": {
+            "x": 0.6,
+            "y": 0.1
+          },
+          "to": {
+            "x": 0.9,
+            "y": 0.2
+          },
+          "text": "Launch"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "addChartShape",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "autoShape",
+            "textBox",
+            "line"
+          ]
+        },
+        "from": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "to": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "preset": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "altText": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "text": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/textContent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "kind",
+        "from",
+        "to"
+      ],
+      "title": "addChartShape",
+      "description": "The Charts operation addChartShape: it changes the presentation and is not idempotent."
     },
     "operation-addComment": {
       "type": "object",

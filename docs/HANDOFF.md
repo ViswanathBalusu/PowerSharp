@@ -84,7 +84,7 @@ Everything builds. The first test below always fails, two more fail now and then
 
 - `T17.33.04`: the visual baselines and the hashes of the corpus charts are missing; `DefaultOutputGuardTests` guards new charts of all types. `T17.33.05` waits for it.
 - `T17.32.06`: a person has to rank the 120 readability pairs. `T17.09.04`: the order is measured and unit tested, the comparison with reference pictures of PowerPoint is missing.
-- `T17.28.02`, `T17.29.01`, `T17.29.02`: over budget on a loaded computer (0.59 ms for 0.2 ms; 683 bytes per scatter point, 1,165 per line point; 16.2 % for 15 %).
+- `T17.28.02`, `T17.29.01`, `T17.29.02`: over budget on a loaded computer (0.59 ms for 0.2 ms; 683 bytes per scatter point, 1,165 per line point; 16.2 % for 15 %). The typical chart of `T17.28.02` allocates 1,192,056 bytes (budget 262,144): about 870 KB in the layout, most of it in the paragraph engine for some 75 short texts, and 320 KB in the emission. It needs a layout of single-line labels without `TextBody`, `LayoutItem` and cluster objects and an emission without an `AutoShape` for each label (`T17.29.04`). The limits for commands and the picture hold.
 - The 3D kinds of area, bar, line and surface stay below the similarity goal of 0.95 (0.85 to 0.94).
 
 ## Limits of finished work that a reader may not expect
@@ -111,7 +111,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T14.11.01`, `T14.11.02`, `T14.11.04` | AVIF, JPEG XL and JPEG XR need tables of standards that are not in the repository, and files with reference decodes |
 | `T14.29.02`, `T14.29.03` | Done in the API; the operations do not offer `"focalPoint": "auto"` and `contentAware` yet |
 | `T18.04.06` | 50 nodes take 1.35 MB, budget 1 MB; 0.59 MB of it is the text reader of chapter 11 |
-| `T16.29.01`, `T16.29.05`, `T16.30.03` | Limit for user shapes (new row `MaxChartUserShapes`, 10,000, in spec 05 section 8.1 and eng/limits); fuzz campaigns; the samples pass the schema, their AOT publish and the CI job were not run |
+| `T16.29.05`, `T16.30.03` | Fuzz campaigns; the CI job of the samples was not run. Their AOT publish was run for osx-arm64: no IL warnings and the same transcripts |
 | `T15.06.03` | Durations for MPEG Layer I and MPEG-2/2.5 Layer III. Do not take code or tables from other projects |
 | `T15.08.04` | Done but for opening the object in PowerPoint. The file name label needs `OleIconRenderer` of PowerSharp.Rendering |
 | `T15.15.06`, `T15.21.04`, `T15.23.01` | Ink textures, checks in PowerPoint, documentation remarks |
@@ -145,7 +145,6 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T21.21.02` | Deferred slide parsing gave different results and was not kept |
 | `T10.13.01`, `T10.13.03` | Picture corrections and sketched lines are drawn and tested; the comparison with PowerPoint (SSIM) needs reference pictures, `docs/research/picture-corrections.md` says how to make them |
 | `T27.15.06`, `T27.16.07`, `T18.32.03` | veraPDF was never run |
-| `T27.19.06` | A page per build step; possible now that animations are drawn |
 | `T28.10.03`, `T28.14.02` | XPS schemas; publishing with NativeAOT |
 | `T28.13.03`, `T27.25.04` | Met on osx-arm64 (the PDF export adds 2.06 MB, limit 3 MB); the other Tier 1 RIDs run in CI only |
 | `T28.12.03`, `T28.12.04`, `T29.16.02`, `T29.16.04` | Determinism, golden files and the fuzz targets `xps-export`, `svg-export` and `emf-export` are there. Missing: text extraction with MuPDF, the SVG 1.1 DTD, `textContent` in a browser, the other Tier 1 RIDs |

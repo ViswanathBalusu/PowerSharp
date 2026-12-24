@@ -89,11 +89,17 @@ internal static class ChartRenderer
 
         var run = new ChartRun(input, layout, ChartRun.LayOutGroups(input, layout, text, parameters, page.CancellationToken, resolvesLabels: settings.Options.ResolveLabelCollisions), settings);
         ChartDiagnostics.Report(element, run);
-        page.Charts.Add(new ChartVectorRule(element.Ref, ChartTagging.HasPictures(input), ChartTagging.HasEffects(input)));
+        ChartUserShapes? drawing = ChartUserShapeRenderer.Find(chart);
+        page.Charts.Add(new ChartVectorRule(element.Ref, ChartTagging.HasPictures(input) || ChartUserShapeRenderer.HasPictures(drawing), ChartTagging.HasEffects(input) || ChartUserShapeRenderer.HasEffects(drawing)));
         var scene = new ChartScene(element, Matrix3x2.CreateTranslation(corner), input, layout, text, parameters);
         if (page.Animation?.TryEmitChart(scene, element) != true)
         {
             ChartSceneEmitter.Emit(scene, run.Groups);
+        }
+
+        if (drawing is not null)
+        {
+            ChartUserShapeRenderer.Draw(element, drawing, corner);
         }
     }
 

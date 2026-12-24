@@ -42,13 +42,14 @@ internal static class ChartPartReader
                 ReadToEnd(reader);
                 content.Recorder.Complete();
                 chart.PreservedHolders = content.PreservedHolders;
-                isTooLarge = content.IsLimitExceeded;
                 if (isRead)
                 {
                     ReadStyleParts(context, parts, resolver, frame, chart);
                     ReadThemeOverride(context, parts, chart);
-                    ReadUserShapes(context, parts, resolver, frame, chart);
+                    ReadUserShapes(context, parts, resolver, frame, chart, content);
                 }
+
+                isTooLarge = content.IsLimitExceeded;
             }
         }
         catch (XmlException)
@@ -140,14 +141,14 @@ internal static class ChartPartReader
         }
     }
 
-    private static void ReadUserShapes(PptxReadContext context, ChartPartSet parts, ChartPartResolver resolver, ChartFrame frame, Chart chart)
+    private static void ReadUserShapes(PptxReadContext context, ChartPartSet parts, ChartPartResolver resolver, ChartFrame frame, Chart chart, ChartReadContext content)
     {
         if (parts.Find(ChartPartFamily.ChartUserShapes)?.Part is not { } part)
         {
             return;
         }
 
-        chart.LoadUserShapes(ChartDrawingReader.Read(context, part, resolver.CreateImageHost(parts, part, frame), resolver.CreateHyperlinkHost(parts, part), resolver.Late));
+        chart.LoadUserShapes(ChartDrawingReader.Read(context, part, resolver.CreateImageHost(parts, part, frame), resolver.CreateHyperlinkHost(parts, part), resolver.Late, content.CheckUserShapes));
     }
 
     private static bool MoveToRoot(PptxPartReader reader, ChartKind kind)

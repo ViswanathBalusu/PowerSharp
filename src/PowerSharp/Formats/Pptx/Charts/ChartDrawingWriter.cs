@@ -42,6 +42,17 @@ internal static class ChartDrawingWriter
     private static readonly XNamespace s_mc = "http://schemas.openxmlformats.org/markup-compatibility/2006";
     private static readonly XmlReaderSettings s_readerSettings = new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, CheckCharacters = false };
 
+    /// <summary>Makes the root of a drawing without shapes, with the prefixes that PowerPoint writes.</summary>
+    /// <returns>The element <c>c:userShapes</c>.</returns>
+    public static XElement CreateRoot()
+    {
+        return new XElement(
+            XNamespace.Get(ChartExNamespaces.C) + "userShapes",
+            new XAttribute(XNamespace.Xmlns + "c", ChartExNamespaces.C),
+            new XAttribute(XNamespace.Xmlns + "a", PptxNames.DrawingMl),
+            new XAttribute(XNamespace.Xmlns + "cdr", Cdr));
+    }
+
     /// <summary>Gets a hash of everything that the writer writes of each top-level shape, without its anchor. What a shape refers to counts, and not the identifiers of the part.</summary>
     /// <param name="shapes">The shapes.</param>
     /// <param name="readers">What the readers kept of them.</param>

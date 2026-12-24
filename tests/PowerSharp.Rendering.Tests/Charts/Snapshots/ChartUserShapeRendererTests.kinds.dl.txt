@@ -1,0 +1,89 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+tag1 = Tag Sect title "Slide 1"
+BeginTag tag1
+  BeginArtifact Layout
+    sub1 = {
+      BeginElement "layout:2147483649/shape:2"
+        PushTransform [1 0 0 1 48 144]
+          path1 = M 0 0 L 6 0 L 6 234 L 0 234 Z
+          paint1 = Solid rgba(0.1765 0.357 0.6902 1)
+          FillPath path1 paint1 EvenOdd
+        PopTransform
+      EndElement
+    }
+    DrawList sub1 [1 0 0 1 0 0]
+  EndArtifact
+  BeginElement "slide:256/shape:5"
+    tag2 = Tag Figure alt "Chart." bbox (100 50 500 300)
+    BeginTag tag2
+      PushTransform [1 0 0 1 100 50]
+        path2 = M 9 0 L 491 0 C 495.9705 0 500 4.0295 500 9 L 500 291 C 500 295.9705 495.9705 300 491 300 L 9 300 C 4.0295 300 0 295.9705 0 291 L 0 9 C 0 4.0295 4.0295 0 9 0 Z
+        paint2 = Solid rgba(0.0354 0 0 1)
+        FillPath path2 paint2 NonZero
+      PopTransform
+      path3 = M 109 50 L 591 50 C 595.9707 50 600 54.0295 600 59 L 600 341 C 600 345.9705 595.9707 350 591 350 L 109 350 C 104.0295 350 100 345.9705 100 341 L 100 59 C 100 54.0295 104.0295 50 109 50 Z
+      PushClip path3 NonZero antialias
+        PushTransform [1 0 0 1 100 50]
+        PopTransform
+      PopClip
+      path4 = M 100 50 L 600 50 L 600 350 L 100 350 Z
+      PushClip path4 NonZero antialias
+        BeginElement "slide:256/shape:5/chart/shape:2"
+          PushTransform [1 0 0 1 150 80]
+            path5 = M 0 0 L 150 0 L 150 30 L 0 30 Z
+            paint3 = Solid rgba(0.004 0 0 1)
+            FillPath path5 paint3 EvenOdd
+          PopTransform
+          PushTransform [1 0 0 1 157.2 83.6]
+            face1 = Face "Arial" weight 400 stretch Normal style Normal index 0 hash sha256:8a78596afcc41af1ca56ae0bda23d25bdd6cc6264a0ea1f9f7e911e36c13d2cd
+            run1 = GlyphRun {
+              face face1
+              em 18
+              origin (0 18)
+              lang "en-US"
+              text "Best quarter"
+              glyph 35 9 (0 0) 0 1
+              glyph 70 9 (0 0) 1 1
+              glyph 84 9 (0 0) 2 1
+              glyph 85 9 (0 0) 3 1
+              glyph 1 9 (0 0) 4 1
+              glyph 82 9 (0 0) 5 1
+              glyph 86 9 (0 0) 6 1
+              glyph 66 9 (0 0) 7 1
+              glyph 83 9 (0 0) 8 1
+              glyph 85 9 (0 0) 9 1
+              glyph 70 9 (0 0) 10 1
+              glyph 83 9 (0 0) 11 1
+            }
+            paint4 = Solid rgba(0.1099 0.1333 0.1882 1)
+            DrawGlyphRun run1 fill paint4
+          PopTransform
+        EndElement
+        BeginElement "slide:256/shape:5/chart/shape:3"
+          PushTransform [-1 0 0 -1 300 200]
+            path6 = M 0 0 L 100 90
+            stroke1 = width 2 join Round miterLimit 8
+            paint5 = Solid rgba(0.0078 0 0 1)
+            StrokePath path6 stroke1 paint5
+          PopTransform
+        EndElement
+        BeginElement "slide:256/shape:5/chart/shape:4"
+          PushTransform [1 0 0 1 500 290]
+            img1 = Raster blob sha256:89f51d8c1140ed458420e9583994117a69b3579cbeb86d09fee2716c64bd5d39 format Png size 2 2 dpi 96 96
+            DrawImage img1 [30 0 0 30 0 0]
+          PopTransform
+        EndElement
+        BeginElement "slide:256/shape:5/chart/shape:5"
+          PushTransform [0 1 -1 0 415 165]
+            path7 = M 0 0 L 100 0 L 100 30 L 0 30 Z
+            paint6 = Solid rgba(0.0117 0 0 1)
+            FillPath path7 paint6 EvenOdd
+          PopTransform
+        EndElement
+      PopClip
+    EndTag
+  EndElement
+EndTag

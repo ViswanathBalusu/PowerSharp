@@ -64,6 +64,14 @@ internal sealed class ElementContext
         _hasProjection = !hasOwnCamera;
     }
 
+    /// <summary>A shape on a chart, which has a ref of its own and a place that the chart gives.</summary>
+    internal ElementContext(PageBuildState page, Shape shape, Matrix3x2 transform, SizeF size)
+        : this(page, shape)
+    {
+        _transform = transform;
+        _size = size;
+    }
+
     /// <summary>A shape of a diagram that stands in the scene of the diagram.</summary>
     internal ElementContext(PageBuildState page, Shape shape, string elementRef, Matrix3x2 transform, SizeF size, DiagramScene diagram, Length? z)
         : this(page, shape, elementRef, transform, size)

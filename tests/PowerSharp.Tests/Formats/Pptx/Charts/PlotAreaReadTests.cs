@@ -40,6 +40,8 @@ public sealed class PlotAreaReadTests
     [DataRow("<c:pieChart><c:varyColors val=\"1\"/>" + S + "<c:firstSliceAng val=\"90\"/></c:pieChart>", "Pie(90 vary True) axes  series 0/0\n")]
     [DataRow("<c:pie3DChart>" + S + "</c:pie3DChart>", "Pie3D(- vary -) axes  series 0/0\n")]
     [DataRow("<c:doughnutChart>" + S + "<c:holeSize val=\"50\"/></c:doughnutChart>", "Doughnut(0 50 vary -) axes  series 0/0\n")]
+    [DataRow("<c:doughnutChart>" + S + "<c:holeSize/></c:doughnutChart>", "Doughnut(0 10 vary -) axes  series 0/0\n")]
+    [DataRow("<c:doughnutChart>" + S + "</c:doughnutChart>", "Doughnut(0 0 vary -) axes  series 0/0\n")]
     [DataRow("<c:ofPieChart><c:ofPieType val=\"bar\"/>" + S + "<c:gapWidth val=\"100\"/><c:splitType val=\"cust\"/><c:splitPos val=\"2.5\"/><c:custSplit><c:secondPiePt val=\"4\"/><c:secondPiePt val=\"2\"/></c:custSplit><c:secondPieSize val=\"60\"/><c:serLines/></c:ofPieChart>", "OfPie(Bar 100 Custom 2.5 2+4 60 True vary -) axes  series 0/0\n")]
     [DataRow("<c:radarChart><c:radarStyle val=\"filled\"/>" + S + Ids + "</c:radarChart>" + Axes, "Radar(Filled vary -) axes 1,2 series 0/0\n" + AxesDump)]
     [DataRow("<c:scatterChart><c:scatterStyle val=\"smooth\"/>" + S + Ids + "</c:scatterChart>" + TwoValueAxes, "Scatter(Smooth vary -) axes 1,2 series 0/0\nValue 1 x 2 Bottom\nValue 2 x 1 Left\n")]

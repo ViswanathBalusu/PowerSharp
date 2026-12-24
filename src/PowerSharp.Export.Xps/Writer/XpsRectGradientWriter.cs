@@ -100,7 +100,7 @@ internal static class XpsRectGradientWriter
     /// <summary>
     /// The largest number of dashes of a stroke that keeps a vector form. The islands are chosen before the page is written, with an outline of another tolerance, so writing accepts twice as many.
     /// </summary>
-    public const int MaxOutlinedDashes = 50_000;
+    public const int MaxOutlinedDashes = StrokeOutliner.MaxDashes;
 
     /// <summary>Makes the area that a stroke paints, for a paint that fills the area (a rectangle gradient is a fill of the outline of the stroke).</summary>
     /// <param name="path">The stroked path.</param>

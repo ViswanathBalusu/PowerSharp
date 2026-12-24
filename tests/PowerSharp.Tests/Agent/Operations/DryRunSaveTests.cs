@@ -206,6 +206,7 @@ public sealed class DryRunSaveTests
         ["setChartLayout"] = """{ "op": "setChartLayout", "target": "@Graph/chart/plotArea", "layout": { "x": 0.1, "y": 0.1, "width": 0.8, "height": 0.7 } }""",
         ["setChartText"] = """{ "op": "setChartText", "target": "@Graph/chart", "fontSize": 14 }""",
         ["setChartOptions"] = """{ "op": "setChartOptions", "target": "@Graph/chart", "gapWidth": 60 }""",
+        ["addChartShape"] = """{ "op": "addChartShape", "target": "@Graph/chart", "kind": "textBox", "from": { "x": 0.1, "y": 0.1 }, "to": { "x": 0.4, "y": 0.2 }, "text": "Note" }""",
         ["addTable"] = """{ "op": "addTable", "parent": "@S1", "bounds": { "x": "1in", "y": "1.5in", "width": "8in" }, "headers": [ "Region", "Sales" ], "data": [ [ "North", "120" ] ] }""",
         ["setCellFormat"] = """{ "op": "setCellFormat", "target": "@Table", "range": { "row": 0, "column": 0 }, "format": { "fill": "accent1" } }""",
         ["setCells"] = """{ "op": "setCells", "target": "@Table", "start": { "row": 0, "column": 0 }, "values": [ [ "North" ] ] }""",

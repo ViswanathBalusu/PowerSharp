@@ -306,7 +306,7 @@ public sealed class RenderSession : IDisposable
             return page.SubPage == 0 || page.SubPage < NotesContinuation.CountPages(notes, ct) ? notes : throw NoPage(page);
         }
 
-        var request = new PageBuildRequest(snapshot, state.Caches, page, source);
+        var request = new PageBuildRequest(snapshot, state.Caches, page, source) { Animation = page.Step?.GetState() };
         return page.Kind is ScenePageKind.HandoutPage ? HandoutPageBuilder.Complete(request, ct) : request;
     }
 

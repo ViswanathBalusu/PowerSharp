@@ -84,7 +84,7 @@ internal sealed class ShapeTreeWalker
             _components.Structure?.Open(element);
             using AnimatedSceneBuilder.AnimatedScope animated = AnimatedSceneBuilder.OpenShape(element);
             page.Elements.AddGroup(element);
-            OpenLayer(element, group);
+            OpenLayer(_components, element, group);
             _components.Links?.Emit(element);
             ReportZeroChildExtent(element, group);
             Matrix3x2 transform = _components.Transforms.GetGroupTransform(group);
@@ -112,7 +112,8 @@ internal sealed class ShapeTreeWalker
         }
     }
 
-    private void OpenLayer(ElementContext element, GroupShape group)
+    /// <summary>Opens the layer that a group with effects is drawn in; the caller closes it.</summary>
+    internal static void OpenLayer(SceneComponents components, ElementContext element, GroupShape group)
     {
         if (!NeedsLayer(group))
         {
@@ -122,7 +123,7 @@ internal sealed class ShapeTreeWalker
         using ColorModeFilter.ColorModeScope colors = ColorModeFilter.OpenShape(element);
         DisplayListBuilder builder = element.Builder;
         int depth = builder.ScopeDepth;
-        _components.Effects?.Open(element);
+        components.Effects?.Open(element);
         if (builder.ScopeDepth == depth)
         {
             builder.PushLayer(LayerParams.Default);

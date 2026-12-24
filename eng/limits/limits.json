@@ -432,6 +432,19 @@
       "enforcedIn": [16]
     },
     {
+      "name": "MaxChartUserShapes",
+      "type": "int",
+      "unit": "shapes per chart",
+      "description": "The most shapes that may be drawn on one chart (user shapes), those in groups included.",
+      "untrusted": 1000,
+      "server": 10000,
+      "trustedDesktop": 100000,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 5,
+      "enforcedIn": [16]
+    },
+    {
       "name": "MaxFormulaDepth",
       "type": "int",
       "unit": "levels",

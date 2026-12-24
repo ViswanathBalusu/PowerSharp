@@ -144,6 +144,14 @@
         "resolved": "11.0.1",
         "contentHash": "rzqaW4lgIbNIgsoVRWzJPvICIabDiX119h35j0kF8EQBAo0ef6N4tB/CpA6QlKj2SYg14u6A5n7VszXGkrc9oA=="
       },
+      "actuallayout": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
+        }
+      },
       "buildbullets": {
         "type": "Project",
         "dependencies": {
@@ -160,6 +168,14 @@
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
+      "chartsnapshot": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Export.Svg": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
         }
       },
       "decktransitions": {
@@ -200,6 +216,14 @@
           "PowerSharp.Primitives": "[0.1.0-dev, )",
           "System.IO.Hashing": "[11.0.1, )",
           "System.Security.Cryptography.Xml": "[11.0.1, )"
+        }
+      },
+      "powersharp.export.svg": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
         }
       },
       "powersharp.graphics": {
@@ -257,6 +281,13 @@
         "dependencies": {
           "PowerSharp.Graphics": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )"
+        }
+      },
+      "renderchart": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
         }
       },
       "Microsoft.Extensions.Logging.Abstractions": {

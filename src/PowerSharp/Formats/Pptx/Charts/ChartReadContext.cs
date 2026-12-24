@@ -557,6 +557,14 @@ internal sealed class ChartReadContext
         return Check(count <= Context.Scope.Limits.MaxChartHierarchyLevels, nameof(ResourceLimits.MaxChartHierarchyLevels), Context.Scope.Limits.MaxChartHierarchyLevels);
     }
 
+    /// <summary>Checks the number of user shapes against <see cref="ResourceLimits.MaxChartUserShapes"/>. Call it before they are read.</summary>
+    /// <param name="count">The number of shapes, those in groups included.</param>
+    /// <returns><see langword="false"/> when a limit is exceeded.</returns>
+    public bool CheckUserShapes(int count)
+    {
+        return Check(count <= Context.Scope.Limits.MaxChartUserShapes, nameof(ResourceLimits.MaxChartUserShapes), Context.Scope.Limits.MaxChartUserShapes);
+    }
+
     /// <summary>Counts a series before it is read, against <see cref="ResourceLimits.MaxChartSeries"/>.</summary>
     /// <returns><see langword="false"/> when a limit is exceeded, so that the series need not be read.</returns>
     public bool AddSeries()

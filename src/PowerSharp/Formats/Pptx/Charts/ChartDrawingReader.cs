@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -38,12 +39,18 @@ internal static class ChartDrawingReader
     /// <param name="images">What resolves the image relationships of the drawing part.</param>
     /// <param name="hyperlinks">What resolves its hyperlink relationships.</param>
     /// <param name="late">What reads the part again after the load.</param>
-    /// <returns>The shapes, or <see langword="null"/> when the part is not a chart drawing; it is then only kept.</returns>
-    public static ChartUserShapes? Read(PptxReadContext context, OpcPart part, IBlipReadHost images, IHyperlinkReadHost hyperlinks, LatePartReads late)
+    /// <param name="checkCount">Gets the number of shapes, those in groups included, before they are read, and tells whether they may be.</param>
+    /// <returns>The shapes, or <see langword="null"/> when the part is not a chart drawing or has too many shapes; it is then only kept.</returns>
+    public static ChartUserShapes? Read(PptxReadContext context, OpcPart part, IBlipReadHost images, IHyperlinkReadHost hyperlinks, LatePartReads late, Func<int, bool> checkCount)
     {
         if (LoadRoot(context, part) is not { } root)
         {
             Report(context, part.Name.Value, "/");
+            return null;
+        }
+
+        if (!checkCount(root.Descendants().Count(static element => element.Name.Namespace == s_cdr && IsShape(element.Name.LocalName))))
+        {
             return null;
         }
 
@@ -77,8 +84,13 @@ internal static class ChartDrawingReader
     public static XElement? FindShape(XNode node)
     {
         return node is XElement anchor && (anchor.Name == s_cdr + "relSizeAnchor" || anchor.Name == s_cdr + "absSizeAnchor")
-            ? anchor.Elements().FirstOrDefault(static child => child.Name.Namespace == s_cdr && child.Name.LocalName is "sp" or "grpSp" or "graphicFrame" or "cxnSp" or "pic")
+            ? anchor.Elements().FirstOrDefault(static child => child.Name.Namespace == s_cdr && IsShape(child.Name.LocalName))
             : null;
+    }
+
+    private static bool IsShape(string localName)
+    {
+        return localName is "sp" or "grpSp" or "graphicFrame" or "cxnSp" or "pic";
     }
 
     /// <summary>Reads the shapes and anchors of a drawing.</summary>
