@@ -68,8 +68,12 @@ public sealed class SecretHygieneTests
     ];
 
     // Public or protected members that may hold plain text although their name says secret: full member name to the reason.
-    // Empty today. An entry that no longer matches a member fails the test, so the list cannot rot.
-    private static readonly Dictionary<string, string> s_plainTextMemberAllowList = new(StringComparer.Ordinal);
+    // An entry that no longer matches a member fails the test, so the list cannot rot.
+    private static readonly Dictionary<string, string> s_plainTextMemberAllowList = new(StringComparer.Ordinal)
+    {
+        ["PowerSharp.Export.Pdf.Requests.PdfEncryptionRequest.UserPasswordRef"] = "The name under which the host keeps the password (FR-PDF-483). A password in a request is refused, or taken out into a SecretValue before the request is read.",
+        ["PowerSharp.Export.Pdf.Requests.PdfEncryptionRequest.OwnerPasswordRef"] = "The name under which the host keeps the password (FR-PDF-483), like UserPasswordRef.",
+    };
 
     private static readonly DiagnosticCode s_controlCode = DiagnosticCode.Parse("PS0411");
 
