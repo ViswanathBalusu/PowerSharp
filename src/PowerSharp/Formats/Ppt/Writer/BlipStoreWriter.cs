@@ -225,13 +225,43 @@ internal sealed class BlipStoreWriter
             rows[2 * i] = 0;
         }
 
-        Span<byte> data = stackalloc byte[2 + 5 + rows.Length + sizeof(uint)];
+        return CreatePng([0, 0, 0, Size, 0, 0, 0, Size, 1, 0, 0, 0, 0], rows);
+    }
+
+    /// <summary>Creates a small picture of 8 bits for each of red, green and blue.</summary>
+    /// <param name="size">The number of columns and of rows, up to 128.</param>
+    /// <param name="pixels">The colors of the pixels, row by row.</param>
+    /// <returns>A PNG file.</returns>
+    /// <exception cref="ArgumentException"><paramref name="pixels"/> does not have three bytes for each pixel.</exception>
+    internal static byte[] CreateColorPng(int size, ReadOnlySpan<byte> pixels)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(size, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(size, 128);
+        int stride = size * 3;
+        if (pixels.Length != stride * size)
+        {
+            throw new ArgumentException("A pixel has three bytes.", nameof(pixels));
+        }
+
+        byte[] rows = new byte[(stride + 1) * size];
+        for (int i = 0; i < size; i++)
+        {
+            pixels.Slice(i * stride, stride).CopyTo(rows.AsSpan((i * (stride + 1)) + 1));
+        }
+
+        return CreatePng([0, 0, 0, (byte)size, 0, 0, 0, (byte)size, 8, 2, 0, 0, 0], rows);
+    }
+
+    // The rows are one stored block, so they are at most 65,535 bytes.
+    private static byte[] CreatePng(ReadOnlySpan<byte> header, ReadOnlySpan<byte> rows)
+    {
+        byte[] data = new byte[2 + 5 + rows.Length + sizeof(uint)];
         data[0] = 0x78;
         data[1] = 0x01;
         data[2] = 1;
-        BinaryPrimitives.WriteUInt16LittleEndian(data[3..], (ushort)rows.Length);
-        BinaryPrimitives.WriteUInt16LittleEndian(data[5..], (ushort)~rows.Length);
-        rows.CopyTo(data[7..]);
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(3), (ushort)rows.Length);
+        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(5), (ushort)~rows.Length);
+        rows.CopyTo(data.AsSpan(7));
         uint a = 1;
         uint b = 0;
         foreach (byte value in rows)
@@ -240,10 +270,10 @@ internal sealed class BlipStoreWriter
             b = (b + a) % 65521;
         }
 
-        BinaryPrimitives.WriteUInt32BigEndian(data[^sizeof(uint)..], (b << 16) | a);
+        BinaryPrimitives.WriteUInt32BigEndian(data.AsSpan(data.Length - sizeof(uint)), (b << 16) | a);
         using var png = new MemoryStream();
         png.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
-        WriteChunk(png, "IHDR"u8, [0, 0, 0, Size, 0, 0, 0, Size, 1, 0, 0, 0, 0]);
+        WriteChunk(png, "IHDR"u8, header);
         WriteChunk(png, "IDAT"u8, data);
         WriteChunk(png, "IEND"u8, []);
         return png.ToArray();

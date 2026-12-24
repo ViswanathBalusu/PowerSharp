@@ -179,7 +179,7 @@ internal sealed class MasterPageReader
         }
         else if (size is { } other && _document.Presentation.SlideSize is var slide && (other.Width != slide.Width || other.Height != slide.Height))
         {
-            _document.Scope.Diagnostics.Report(DiagnosticDescriptors.MasterPagesWithDifferentSizes, location, deduplicationKey: "odf.masterpage.size");
+            _document.Losses.Report(DiagnosticDescriptors.MasterPagesWithDifferentSizes, location, deduplicationKey: "odf.masterpage.size");
         }
 
         bool markers = _document.Options.UseRoundTripMarkers;
@@ -195,6 +195,7 @@ internal sealed class MasterPageReader
             LayoutMarkerName = markers ? OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, "layout-name") : null,
             Location = location,
         };
+        object frame = _document.Losses.Enter(page.Extras);
         page.Background = MapBackground(page, OdfNamespaces.GetAttribute(reader, OdfNamespace.Draw, "style-name"), location);
         var styles = new MasterTextStyles();
         page.OutlineStyles = _outline.Map(name, styles);
@@ -230,6 +231,7 @@ internal sealed class MasterPageReader
             }
         });
         OdfDrawingItem.SortByZIndex(page.Items);
+        _document.Losses.Leave(frame);
         return page;
     }
 

@@ -9,6 +9,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Operations;
@@ -122,7 +123,21 @@ internal sealed record OutlineListLevel(
     string TextIndent,
     string? Color,
     string? FontName,
-    string? FontSize);
+    string? FontSize)
+{
+    /// <summary>Gets <c>fo:font-size</c> of the label: LibreOffice reads the relative size from there, and not from <c>text:bullet-relative-size</c>.</summary>
+    public string? LabelFontSize => FontSize ?? RelativeSize;
+
+    /// <summary>
+    /// Gets the place and the width of the label, or <see langword="null"/> when they cannot say where the text is: a first line that is indented to the right, or one
+    /// that starts left of the text box. LibreOffice reads the margins of a list in a presentation in this form only, and adds the margin of the paragraph to them.
+    /// </summary>
+    public (string SpaceBefore, string LabelWidth)? LabelBox =>
+        Kind != OutlineListKind.None && OdfLength.TryParse(MarginLeft, out Length margin) && OdfLength.TryParse(TextIndent, out Length indent)
+            && indent <= Length.Zero && margin + indent >= Length.Zero
+            ? (OdfLength.Format(margin + indent), OdfLength.Format(-indent))
+            : null;
+}
 
 /// <summary>One presentation style of a master, as it is written.</summary>
 internal sealed class OutlineStyle
@@ -234,7 +249,7 @@ internal sealed class OutlineStyleSet
 /// <para>
 /// <b>Properties.</b> The paragraph properties are the margins, indent, alignment, line and paragraph spacing, tab distance, writing direction and
 /// the line breaking flags; the text properties are the typefaces, size, weight, slant, underline, strike-through, capitals, spacing, baseline shift,
-/// language and highlight color of the default run properties of the level (<c>a:defRPr</c>). The level's own values win over the default level
+/// language, color, opacity and highlight color of the default run properties of the level (<c>a:defRPr</c>). The level's own values win over the default level
 /// (<c>a:defPPr</c>) of the list style, property by property. Font sizes are written in points (exact in 0.01 pt), every other length in centimeters
 /// (SR-ODP-001). The bullet group (<c>a:buChar</c>, <c>a:buAutoNum</c>, <c>a:buNone</c> with its color, size and font) of an outline level becomes a
 /// <c>text:list-style</c> inside the style that holds that one level (FR-ODP-199 reads it back from there). Theme colors and fonts are resolved by
@@ -263,7 +278,7 @@ internal sealed class OutlineStyleWriter
     // that nothing declares, so that a level can take it back from the chain above it; null for a property that has no such value.
     private static readonly SlotInfo[] s_slots = BuildSlots();
 
-    private readonly OdfThemeResolver _theme;
+    private OdfThemeResolver _theme;
     private readonly OperationScope _scope;
     private readonly HashSet<string> _used = new(StringComparer.Ordinal);
     private readonly SortedSet<string> _typefaces = new(StringComparer.Ordinal);
@@ -279,7 +294,11 @@ internal sealed class OutlineStyleWriter
         ArgumentNullException.ThrowIfNull(scope);
         _theme = theme;
         _scope = scope;
+        Losses = new OdfSaveLosses(scope);
     }
+
+    /// <summary>Gets what receives the losses of the save: the diagnostics, unless the save is planned.</summary>
+    internal OdfSaveLosses Losses { get; init; }
 
     /// <summary>The properties that a level of a text style declares, in the order they are written: the paragraph properties, then the text properties.</summary>
     internal enum Slot
@@ -315,8 +334,18 @@ internal sealed class OutlineStyleWriter
         Language,
         Country,
         Script,
+        Color,
+        Opacity,
         BackgroundColor,
         Count,
+    }
+
+    /// <summary>Gets or sets the resolver of the theme colors and fonts of what is written next: the slides and masters of a presentation can have different themes.</summary>
+    /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+    internal OdfThemeResolver Theme
+    {
+        get => _theme;
+        set => _theme = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     /// <summary>Gets the sets that were added, in the order they were added.</summary>
@@ -434,6 +463,8 @@ internal sealed class OutlineStyleWriter
         slots[(int)Slot.Language] = new(T, OdfNamespace.Fo, "language", null);
         slots[(int)Slot.Country] = new(T, OdfNamespace.Fo, "country", null);
         slots[(int)Slot.Script] = new(T, OdfNamespace.Fo, "script", null);
+        slots[(int)Slot.Color] = new(T, OdfNamespace.Fo, "color", "#000000");
+        slots[(int)Slot.Opacity] = new(T, OdfNamespace.Loext, "opacity", "100%");
         slots[(int)Slot.BackgroundColor] = new(T, OdfNamespace.Fo, "background-color", "transparent");
         return slots;
     }
@@ -500,6 +531,14 @@ internal sealed class OutlineStyleWriter
         ParagraphProperties? own = list?.GetLevel(level);
         ParagraphProperties? fallback = list?.DefaultLevel;
         string?[] declared = Declare(own, fallback);
+        OutlineListLevel? listLevel = isOutline ? BuildListLevel(level + 1, own, fallback) : null;
+        if (listLevel?.LabelBox is not null)
+        {
+            // The list has the margin and the indent; those of the paragraph would come on top.
+            declared[(int)Slot.MarginLeft] = "0cm";
+            declared[(int)Slot.TextIndent] = "0cm";
+        }
+
         string?[] effective = new string?[(int)Slot.Count];
         string?[]? parent = role > OutlineStyleRole.Outline1 && isOutline ? previousOutline : null;
         for (int i = 0; i < effective.Length; i++)
@@ -524,7 +563,6 @@ internal sealed class OutlineStyleWriter
             previousOutline = effective;
         }
 
-        OutlineListLevel? listLevel = isOutline ? BuildListLevel(level + 1, own, fallback) : null;
         return new OutlineStyle(role, name, displayName, parentName, properties, listLevel);
     }
 
@@ -633,7 +671,7 @@ internal sealed class OutlineStyleWriter
             return OdfLength.Format(length);
         }
 
-        _scope.Diagnostics.Report(DiagnosticDescriptors.TextFeatureApproximated, deduplicationKey: "outline.spacing.percent");
+        Losses.Report(DiagnosticDescriptors.TextFeatureApproximated, "outline.spacing.percent");
         return null;
     }
 
@@ -661,7 +699,7 @@ internal sealed class OutlineStyleWriter
             case TextAlignment.JustifyLow:
             case TextAlignment.ThaiDistributed:
                 values[(int)Slot.TextAlign] = "justify";
-                _scope.Diagnostics.Report(DiagnosticDescriptors.TextFeatureApproximated, deduplicationKey: "outline.alignment");
+                Losses.Report(DiagnosticDescriptors.TextFeatureApproximated, "outline.alignment");
                 break;
             default:
                 break;
@@ -726,10 +764,34 @@ internal sealed class OutlineStyleWriter
             DeclareLanguage(values, language);
         }
 
+        if (PickReference(own, fallback, r => r.Fill) is { } fill)
+        {
+            DeclareFill(values, fill);
+        }
+
         if (PickReference(own, fallback, r => r.Highlight) is { } highlight)
         {
             values[(int)Slot.BackgroundColor] = OdfColor.Format(_theme.ResolveColor(highlight));
         }
+    }
+
+    // Text has one color in ODF: a gradient, a pattern or a picture becomes its first color. Text without a fill is drawn, but cannot be seen.
+    private void DeclareFill(string?[] values, Fill fill)
+    {
+        if (fill is not SolidFill)
+        {
+            Losses.Report(DiagnosticDescriptors.TextFeatureApproximated, "text.fill");
+        }
+
+        if (OdfGraphicStyleWriter.ColorOf(fill) is not { } color)
+        {
+            values[(int)Slot.Opacity] = "0%";
+            return;
+        }
+
+        values[(int)Slot.Color] = OdfColor.Format(_theme.ResolveColor(color));
+        Ratio opacity = _theme.ResolveOpacity(color);
+        values[(int)Slot.Opacity] = opacity == Ratio.One ? null : OdfPercent.Format(opacity);
     }
 
     // The reverse of spec 23 section 5.7: style, type and width of the underline, and the mode for the underline of words only.
@@ -985,6 +1047,8 @@ internal sealed class OutlineStyleWriter
                 fontSize = FormatPoints(points.Value);
                 break;
             default:
+                // The size of the text. Without a size, LibreOffice draws a bullet at 45% of it.
+                relativeSize = "100%";
                 break;
         }
 
@@ -993,7 +1057,7 @@ internal sealed class OutlineStyleWriter
             string mark = FirstCharacter(character.Char, out bool shortened);
             if (shortened)
             {
-                _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, deduplicationKey: "outline.bullet.char");
+                Losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, "outline.bullet.char");
             }
 
             return new OutlineListLevel(level, OutlineListKind.Bullet, mark, null, null, null, 1, relativeSize, marginLeft, indent, color, font, fontSize);
@@ -1003,7 +1067,7 @@ internal sealed class OutlineStyleWriter
         {
             if (!NumberFormats.TryMap(number.Scheme, out string format, out string? prefix, out string? suffix))
             {
-                _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, deduplicationKey: "outline.number.scheme");
+                Losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, "outline.number.scheme");
             }
 
             return new OutlineListLevel(level, OutlineListKind.Number, null, format, prefix, suffix, number.StartAt, relativeSize, marginLeft, indent, color, font, fontSize);
@@ -1194,15 +1258,24 @@ internal sealed class OutlineStyleWriter
     private static void WriteLevelContent(XmlWriter writer, OutlineListLevel level)
     {
         Start(writer, OdfNamespace.Style, "list-level-properties");
-        Attribute(writer, OdfNamespace.Text, "list-level-position-and-space-mode", "label-alignment");
-        Start(writer, OdfNamespace.Style, "list-level-label-alignment");
-        Attribute(writer, OdfNamespace.Text, "label-followed-by", "listtab");
-        Attribute(writer, OdfNamespace.Text, "list-tab-stop-position", level.MarginLeft);
-        Attribute(writer, OdfNamespace.Fo, "text-indent", level.TextIndent);
-        Attribute(writer, OdfNamespace.Fo, "margin-left", level.MarginLeft);
+        if (level.LabelBox is { } box)
+        {
+            Attribute(writer, OdfNamespace.Text, "space-before", box.SpaceBefore);
+            Attribute(writer, OdfNamespace.Text, "min-label-width", box.LabelWidth);
+        }
+        else
+        {
+            Attribute(writer, OdfNamespace.Text, "list-level-position-and-space-mode", "label-alignment");
+            Start(writer, OdfNamespace.Style, "list-level-label-alignment");
+            Attribute(writer, OdfNamespace.Text, "label-followed-by", "listtab");
+            Attribute(writer, OdfNamespace.Text, "list-tab-stop-position", level.MarginLeft);
+            Attribute(writer, OdfNamespace.Fo, "text-indent", level.TextIndent);
+            Attribute(writer, OdfNamespace.Fo, "margin-left", level.MarginLeft);
+            writer.WriteEndElement();
+        }
+
         writer.WriteEndElement();
-        writer.WriteEndElement();
-        if (level.Color is null && level.FontName is null && level.FontSize is null)
+        if (level.Color is null && level.FontName is null && level.LabelFontSize is null)
         {
             return;
         }
@@ -1213,9 +1286,9 @@ internal sealed class OutlineStyleWriter
             Attribute(writer, OdfNamespace.Style, "font-name", level.FontName);
         }
 
-        if (level.FontSize is not null)
+        if (level.LabelFontSize is { } size)
         {
-            Attribute(writer, OdfNamespace.Fo, "font-size", level.FontSize);
+            Attribute(writer, OdfNamespace.Fo, "font-size", size);
         }
 
         if (level.Color is not null)

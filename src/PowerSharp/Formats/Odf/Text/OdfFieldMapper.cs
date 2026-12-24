@@ -108,6 +108,7 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
     ];
 
     private readonly OperationScope _scope;
+    private readonly OdfLoadReportBuilder _losses;
     private readonly OdfPreservationCapture _capture;
     private readonly StyleNameMemory _names;
     private readonly OdfStyleIndex? _styles;
@@ -130,6 +131,7 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
     /// <param name="partName">The part name that diagnostics name, or <see langword="null"/>.</param>
     /// <param name="formatting">The extension that formats paragraphs and runs and reads the elements this mapper does not handle, or <see langword="null"/> for none.</param>
     /// <param name="slides">Finds the slide of a page name when the link is read, or <see langword="null"/> when the slides are not known yet (see <see cref="ResolveSlideLinks"/>).</param>
+    /// <param name="losses">Where approximations are reported, or <see langword="null"/> for the diagnostics of the scope alone.</param>
     /// <exception cref="ArgumentNullException"><paramref name="scope"/>, <paramref name="capture"/> or <paramref name="names"/> is <see langword="null"/>.</exception>
     public OdfFieldMapper(
         OperationScope scope,
@@ -139,12 +141,14 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
         OdfStyleSource source = OdfStyleSource.Content,
         string? partName = null,
         IOdfTextExtension? formatting = null,
-        Func<string, Slide?>? slides = null)
+        Func<string, Slide?>? slides = null,
+        OdfLoadReportBuilder? losses = null)
     {
         ArgumentNullException.ThrowIfNull(scope);
         ArgumentNullException.ThrowIfNull(capture);
         ArgumentNullException.ThrowIfNull(names);
         _scope = scope;
+        _losses = losses ?? new OdfLoadReportBuilder(scope, enabled: false);
         _capture = capture;
         _names = names;
         _styles = styles;
@@ -405,7 +409,7 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
         string? styleName = OdfNamespaces.GetAttribute(reader, OdfNamespace.Text, "style-name");
         if (OdfNamespaces.GetAttribute(reader, OdfNamespace.Text, "visited-style-name") is { Length: > 0 })
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.text.visitedStyle");
+            _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.text.visitedStyle");
         }
 
         string? target = string.IsNullOrWhiteSpace(frame) ? (string.Equals(show?.Trim(), "new", StringComparison.Ordinal) ? "_blank" : null) : frame.Trim();
@@ -485,7 +489,7 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
 
         if (approximated)
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.field.pageNumber");
+            _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.field.pageNumber");
         }
 
         var field = new TextField(FieldType.SlideNumber);
@@ -529,7 +533,7 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
         FormatItem(run.Properties, run, sink);
         run.Preserved.Add(kept.Payload.WithAnchor(PreservedAnchor.BeforeChild(0)));
         sink.Add(run);
-        _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.field." + name);
+        _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.field." + name);
     }
 
     // ---- presentation: fields ----
@@ -593,7 +597,7 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
             int number = SelectDateTimeFormat(description, out int distance);
             if (distance != 0)
             {
-                _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.field.dateFormat");
+                _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.field.dateFormat");
             }
 
             return FieldType.DateTimeFormat(number);

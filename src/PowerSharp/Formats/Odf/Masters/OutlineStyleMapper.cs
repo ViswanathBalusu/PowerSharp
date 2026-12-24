@@ -35,7 +35,7 @@ internal sealed class OutlineStyleMapper
     {
         ArgumentNullException.ThrowIfNull(document);
         _document = document;
-        _lists = new OdfListMapper(document.Resolver, document.Index, document.Scope);
+        _lists = new OdfListMapper(document.Resolver, document.Index, document.Scope, document.Losses);
     }
 
     /// <summary>Gets the style names whose formatting a placeholder of a class inherits: the outline style of its master page.</summary>
@@ -146,9 +146,9 @@ internal sealed class OutlineStyleMapper
     {
         var refs = new OdfParagraphStyleRefs(null, null, null, source, style?.Location);
         OdfStyleLayers layers = _document.TextStyles.ResolveParagraphLayers(refs, container);
-        var paragraphs = new OdfParagraphPropertiesMapper(_document.TextStyles, _document.Scope);
+        var paragraphs = new OdfParagraphPropertiesMapper(_document.TextStyles, _document.Scope, _document.Losses);
         paragraphs.Apply(target, layers, layers.Emit(OdfParagraphPropertiesMapper.Properties, null), style?.Location);
-        var runs = new OdfTextPropertiesMapper(_document.Scope, _document.TextStyles, _document.Resolver, _document.Index.FontFaces, container);
+        var runs = new OdfTextPropertiesMapper(_document.Scope, _document.TextStyles, _document.Resolver, _document.Index.FontFaces, container, losses: _document.Losses);
         runs.FormatRun(target.DefaultRunProperties, in refs, []);
     }
 }

@@ -147,6 +147,7 @@ internal sealed class PageReader
         DiagnosticLocation? location = Part.Locate(reader);
         var slide = new Slide(presentation);
         _ = presentation.PageIds.AssignNewId(slide);
+        object frame = _document.Losses.Enter(slide);
         ReadName(reader, slide, location);
 
         string? styleName = OdfNamespaces.GetAttribute(reader, OdfNamespace.Draw, "style-name");
@@ -201,6 +202,7 @@ internal sealed class PageReader
 
         _comments.Attach(slide, comments);
         _transitions.Read(slide, layers, _timing.Read(slide, pageIds, animations, location), location);
+        _document.Losses.Leave(frame);
         return slide;
     }
 

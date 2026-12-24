@@ -180,7 +180,7 @@ internal static class PicturePropertiesMapper
         }
 
         OdfResourcePreservation.Preserve(page.Part, picture, new OdfStyleElement(OdfNamespaces.UriOf(OdfNamespace.Style)!, "graphic-properties", "style", kept, [], string.Empty));
-        page.Part.Scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, properties.Location, deduplicationKey: "odf.picture.color");
+        page.Part.Document.Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, properties.Location, deduplicationKey: "odf.picture.color");
 
         void Check(string name, int neutral)
         {

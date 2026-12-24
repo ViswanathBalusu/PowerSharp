@@ -226,7 +226,11 @@ internal sealed class PageWriter
         _theme = theme;
         _profile = profile;
         _scope = scope;
+        Losses = new OdfSaveLosses(scope);
     }
+
+    /// <summary>Gets what receives the losses of the save: the diagnostics, unless the save is planned.</summary>
+    internal OdfSaveLosses Losses { get; init; }
 
     /// <summary>Gets the pages that were added, in the order they were added.</summary>
     public IReadOnlyList<PageEntry> Pages => _entries;
@@ -568,7 +572,7 @@ internal sealed class PageWriter
     {
         if (type is PlaceholderType.Unknown or PlaceholderType.Media or PlaceholderType.SlideImage or PlaceholderType.ClipArt)
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.PlaceholderTypeMappedToNearest2, deduplicationKey: "odf.page.placeholder." + type);
+            Losses.Report(DiagnosticDescriptors.PlaceholderTypeMappedToNearest2, "odf.page.placeholder." + type);
         }
 
         return type is PlaceholderType.SlideImage ? "object" : MasterPageWriter.ClassOf(type, onNotesPage: false);

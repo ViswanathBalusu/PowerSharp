@@ -95,17 +95,20 @@ internal sealed class OdfParagraphPropertiesMapper : IOdfTextExtension
 
     private readonly TextStyleEmitter _emitter;
     private readonly OperationScope _scope;
+    private readonly OdfLoadReportBuilder _losses;
 
     /// <summary>Initializes a mapper.</summary>
     /// <param name="emitter">The emitter that resolves paragraph styles.</param>
     /// <param name="scope">The operation scope that receives the diagnostics.</param>
+    /// <param name="losses">Where approximations are reported, or <see langword="null"/> for the diagnostics of the scope alone.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    public OdfParagraphPropertiesMapper(TextStyleEmitter emitter, OperationScope scope)
+    public OdfParagraphPropertiesMapper(TextStyleEmitter emitter, OperationScope scope, OdfLoadReportBuilder? losses = null)
     {
         ArgumentNullException.ThrowIfNull(emitter);
         ArgumentNullException.ThrowIfNull(scope);
         _emitter = emitter;
         _scope = scope;
+        _losses = losses ?? new OdfLoadReportBuilder(scope, enabled: false);
     }
 
     /// <summary>Gets the properties the mapper looks at: the paragraph properties of FR-ODP-195, in the order of <see cref="TextStyleEmitter.ParagraphProperties"/> without the background color.</summary>
@@ -213,7 +216,7 @@ internal sealed class OdfParagraphPropertiesMapper : IOdfTextExtension
         else if (mode != "page")
         {
             // Vertical writing is a property of the text body, not of a paragraph; "page" takes the writing mode of the page, which is the model's too.
-            _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.writingMode");
+            _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.writingMode");
         }
     }
 
@@ -245,7 +248,7 @@ internal sealed class OdfParagraphPropertiesMapper : IOdfTextExtension
             }
             else if (lastValue != "start")
             {
-                _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.textAlignLast");
+                _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.textAlignLast");
             }
         }
 
@@ -309,7 +312,7 @@ internal sealed class OdfParagraphPropertiesMapper : IOdfTextExtension
             if (TryLength(atLeast, location, out Length minimum))
             {
                 target.LineSpacing = Spacing(minimum, location);
-                _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.lineHeightAtLeast");
+                _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.lineHeightAtLeast");
             }
 
             return;
@@ -317,7 +320,7 @@ internal sealed class OdfParagraphPropertiesMapper : IOdfTextExtension
 
         if (emitted.TryGet(s_lineSpacing, out OdfEmittedValue spacing) && TryLength(spacing, location, out Length extra))
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.lineSpacing");
+            _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.lineSpacing");
             if (layers.TryResolve(s_fontSize, out OdfEmittedValue fontSize)
                 && OdfLength.TryParse(fontSize.Value, out Length size)
                 && size.Emu > 0
@@ -350,14 +353,14 @@ internal sealed class OdfParagraphPropertiesMapper : IOdfTextExtension
             Length absolute = position.Clamp(Length.MinCoordinate, Length.MaxCoordinate) + margin;
             if (!absolute.IsCoordinate32)
             {
-                _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.tabPosition");
+                _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.tabPosition");
                 continue;
             }
 
             stops.Add(new TabStop(absolute, MapTabType(child, location)));
             if (HasLeader(child))
             {
-                _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.tabLeader");
+                _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.tabLeader");
             }
         }
 
@@ -377,7 +380,7 @@ internal sealed class OdfParagraphPropertiesMapper : IOdfTextExtension
                 if (!string.IsNullOrEmpty(character) && character != ".")
                 {
                     // The decimal tab of the model aligns on the decimal separator, not on a character of the document's choice.
-                    _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.tabChar");
+                    _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.tabChar");
                 }
 
                 return TabAlignment.Decimal;
@@ -416,7 +419,7 @@ internal sealed class OdfParagraphPropertiesMapper : IOdfTextExtension
         if (OdfPercent.TryParse(value.Value, out _))
         {
             length = default;
-            _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.percentLength");
+            _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.percentLength");
             return false;
         }
 
@@ -443,7 +446,7 @@ internal sealed class OdfParagraphPropertiesMapper : IOdfTextExtension
     {
         if (clamped)
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.range");
+            _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.paragraph.range");
         }
     }
 }

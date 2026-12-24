@@ -26,8 +26,8 @@ internal sealed class OdfTextFormatter : IOdfTextExtension
     {
         ArgumentNullException.ThrowIfNull(document);
         _document = document;
-        _paragraphs = new OdfParagraphPropertiesMapper(document.TextStyles, document.Scope);
-        _lists = new OdfListMapper(document.Resolver, document.Index, document.Scope) { ParagraphMapper = _paragraphs };
+        _paragraphs = new OdfParagraphPropertiesMapper(document.TextStyles, document.Scope, document.Losses);
+        _lists = new OdfListMapper(document.Resolver, document.Index, document.Scope, document.Losses) { ParagraphMapper = _paragraphs };
         _runs = CreateRuns(null, null);
     }
 
@@ -87,7 +87,7 @@ internal sealed class OdfTextFormatter : IOdfTextExtension
 
     private OdfTextPropertiesMapper CreateRuns(OdfStyleLayers? container, OdfStyleLayers? inherited)
     {
-        return new OdfTextPropertiesMapper(_document.Scope, _document.TextStyles, _document.Resolver, _document.Index.FontFaces, container, inherited);
+        return new OdfTextPropertiesMapper(_document.Scope, _document.TextStyles, _document.Resolver, _document.Index.FontFaces, container, inherited, _document.Losses);
     }
 }
 

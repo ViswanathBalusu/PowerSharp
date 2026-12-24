@@ -244,6 +244,7 @@ internal sealed class OdfTextReader
     };
 
     private readonly OperationScope _scope;
+    private readonly OdfLoadReportBuilder _losses;
     private readonly OdfStyleSource _source;
     private readonly OdfPreservationCapture _capture;
     private readonly StyleNameMemory _names;
@@ -262,6 +263,7 @@ internal sealed class OdfTextReader
     /// <param name="names">The memory of style names of the part (FR-ODP-058).</param>
     /// <param name="partName">The part name that diagnostics name, or <see langword="null"/>.</param>
     /// <param name="extension">The mappers of formatting, links and fields, or <see langword="null"/> for none.</param>
+    /// <param name="losses">Where approximations are reported, or <see langword="null"/> for the diagnostics of the scope alone.</param>
     /// <exception cref="ArgumentNullException"><paramref name="scope"/>, <paramref name="capture"/> or <paramref name="names"/> is <see langword="null"/>.</exception>
     public OdfTextReader(
         OperationScope scope,
@@ -269,12 +271,14 @@ internal sealed class OdfTextReader
         OdfPreservationCapture capture,
         StyleNameMemory names,
         string? partName = null,
-        IOdfTextExtension? extension = null)
+        IOdfTextExtension? extension = null,
+        OdfLoadReportBuilder? losses = null)
     {
         ArgumentNullException.ThrowIfNull(scope);
         ArgumentNullException.ThrowIfNull(capture);
         ArgumentNullException.ThrowIfNull(names);
         _scope = scope;
+        _losses = losses ?? new OdfLoadReportBuilder(scope, enabled: false);
         _source = source;
         _capture = capture;
         _names = names;
@@ -535,7 +539,7 @@ internal sealed class OdfTextReader
             || OdfNamespaces.GetAttribute(reader, OdfNamespace.Text, ClassNames) is not null
             || OdfNamespaces.GetAttribute(reader, OdfNamespace.Text, CondStyleName) is not null)
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, Locate(reader), deduplicationKey: "odf.text.wrapperStyle");
+            _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, Locate(reader), deduplicationKey: "odf.text.wrapperStyle");
         }
 
         _ = _capture.CaptureAttributes(reader, state.Paragraph, static r => IsStyleNameAttribute(r));
@@ -554,7 +558,7 @@ internal sealed class OdfTextReader
     // The base text of a ruby is text; the ruby text is kept as a preserved item that does not take part in white-space processing.
     private void ReadRuby(XmlReader reader, ParagraphState state, SpanContext context)
     {
-        _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, Locate(reader), deduplicationKey: "odf.text.ruby");
+        _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, Locate(reader), deduplicationKey: "odf.text.ruby");
         bool empty = reader.IsEmptyElement;
         int depth = reader.Depth;
         _ = reader.Read();
@@ -636,7 +640,7 @@ internal sealed class OdfTextReader
 
     internal void ReportListLevel(XmlReader reader)
     {
-        _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, Locate(reader), deduplicationKey: "odf.list.depth");
+        _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, Locate(reader), deduplicationKey: "odf.list.depth");
     }
 
     // Keeps the element the reader is on as a preserved element of a text body, in front of the paragraph at the given position.

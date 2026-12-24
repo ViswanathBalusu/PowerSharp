@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.Charts;
 using PowerSharp.Formats;
+using PowerSharp.Formats.Odf;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
@@ -117,6 +118,13 @@ public sealed record SaveOptions : OptionsBase
     public PptxSaveOptions Pptx { get; init; } = new();
 
     /// <summary>
+    /// Gets the options of saving to the OpenDocument presentation formats <c>.odp</c>, <c>.otp</c> and <c>.fodp</c> (spec 23 section 3.3, IR-ODP-001). The
+    /// format of the save decides between a package, a template and a flat document, whatever <see cref="OdpSaveOptions.Flat"/> and
+    /// <see cref="OdpSaveOptions.Template"/> say. The default is <c>new OdpSaveOptions()</c>. Saving to another format ignores them.
+    /// </summary>
+    public OdpSaveOptions Odp { get; init; } = new();
+
+    /// <summary>
     /// Gets the handler that receives the progress of the save (spec 05 section 3.4, IR-DIA-002, FR-PPTX-007), or <see langword="null"/>
     /// (the default) for none. Reports are throttled and delivered on the thread that saves; an exception of the handler ends the save.
     /// </summary>
@@ -144,7 +152,7 @@ public sealed record SaveOptions : OptionsBase
 
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Charts"/>, <see cref="Pptx"/>, <see cref="Fonts"/> or <see cref="Limits"/> is <see langword="null"/>,
+    /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Charts"/>, <see cref="Pptx"/>, <see cref="Odp"/>, <see cref="Fonts"/> or <see cref="Limits"/> is <see langword="null"/>,
     /// <see cref="Statistics"/> is not a member of <see cref="StatisticsPolicy"/>, <see cref="LinkedResources"/> is not a member of
     /// <see cref="LinkedResourceSavePolicy"/>, <see cref="Slides"/> holds <see langword="null"/> or a slide twice, or a composed options value
     /// is invalid; for <see cref="Diagnostics"/> the <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>, for <see cref="Resources"/>
@@ -210,6 +218,16 @@ public sealed record SaveOptions : OptionsBase
         {
             ThrowInvalid(nameof(Security), "Security.Signatures is not a member of SignatureSavePolicy.");
         }
+        RequireNotNull(Odp, nameof(Odp));
+        try
+        {
+            Odp.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Odp), "Odp is invalid: " + exception.Message);
+        }
+
         try
         {
             Pptx.Validate();

@@ -103,7 +103,7 @@ internal sealed class OdfFillMapper
             return null;
         }
 
-        _document.Scope.Diagnostics.Report(DiagnosticDescriptors.GradientApproximatedOnLoad, properties.Location, deduplicationKey: "odf.opacity:" + opacityGradient.Name);
+        _document.Losses.Report(DiagnosticDescriptors.GradientApproximatedOnLoad, properties.Location, deduplicationKey: "odf.opacity:" + opacityGradient.Name);
         return new Ratio((int)(((long)Read("start") + Read("end")) / 2));
 
         int Read(string name)
@@ -167,7 +167,7 @@ internal sealed class OdfFillMapper
         if (properties.Get(OdfNamespace.Draw, "tile-repeat-offset") is { } offset && !IsNoOffset(offset))
         {
             // The rows and columns of the model cannot be shifted.
-            _document.Scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, properties.Location, deduplicationKey: "odf.fill.tile-offset");
+            _document.Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, properties.Location, deduplicationKey: "odf.fill.tile-offset");
         }
 
         return new TileMode(

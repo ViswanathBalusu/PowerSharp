@@ -175,7 +175,7 @@ internal sealed class SmilTimingReader
 
         private void Report(string what)
         {
-            _part.Scope.Diagnostics.Report(DiagnosticDescriptors.TimingNodeOrKeySplineDropped, _location, deduplicationKey: "odf.timing:" + OdfNumber.Format((long)_slide.Id) + ":" + what);
+            _part.Document.Losses.Report(DiagnosticDescriptors.TimingNodeOrKeySplineDropped, _location, deduplicationKey: "odf.timing:" + OdfNumber.Format((long)_slide.Id) + ":" + what);
         }
 
         private void Count(int depth)
@@ -635,7 +635,7 @@ internal sealed class SmilTimingReader
 
         private void ReportPreset(string name)
         {
-            _part.Scope.Diagnostics.Report(DiagnosticDescriptors.UnknownAnimationPreset, _location, deduplicationKey: "odf.preset:" + name);
+            _part.Document.Losses.Report(DiagnosticDescriptors.UnknownAnimationPreset, _location, deduplicationKey: "odf.preset:" + name);
         }
 
         private static string? CommandOf(OdfStyleElement effect)

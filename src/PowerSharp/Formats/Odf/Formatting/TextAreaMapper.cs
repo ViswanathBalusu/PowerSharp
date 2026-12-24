@@ -157,6 +157,6 @@ internal static class TextAreaMapper
 
     private static void ReportApproximated(OdfPropertyReader properties, string key)
     {
-        properties.Document.Scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, properties.Location, deduplicationKey: key);
+        properties.Document.Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, properties.Location, deduplicationKey: key);
     }
 }

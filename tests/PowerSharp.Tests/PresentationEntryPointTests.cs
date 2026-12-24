@@ -443,9 +443,10 @@ public sealed class PresentationEntryPointTests
     public void Save_PathWhenTheWriterFails_CreatesNoTarget()
     {
         using var directory = new TestTempDirectory();
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
 
-        Assert.ThrowsExactly<FeatureNotSupportedException>(() => presentation.Save(directory.GetPath("new.odp")));
+        // The ODP writer refuses a presentation without a slide master, as the PPTX writer does.
+        Assert.ThrowsExactly<InvalidOperationException>(() => presentation.Save(directory.GetPath("new.odp")));
 
         Assert.IsEmpty(Directory.GetFiles(directory.Path));
     }
@@ -493,7 +494,7 @@ public sealed class PresentationEntryPointTests
     }
 
     [TestMethod]
-    public void BuiltIn_LoadOfEveryFormat_ThrowsFeatureNotSupportedUntilItsEpicRegistersAReader()
+    public void BuiltIn_LoadOfEveryFormat_HasAReaderThatFindsTheFileCorrupt()
     {
         foreach (DocumentFormat format in s_pendingFormats)
         {
@@ -512,19 +513,18 @@ public sealed class PresentationEntryPointTests
                 continue;
             }
 
-            FeatureNotSupportedException thrown = Assert.ThrowsExactly<FeatureNotSupportedException>(
-                () => Presentation.Load(stream, new LoadOptions { Format = format }), format.ToString());
-
-            StringAssert.Contains(thrown.Message, format.ToString(), StringComparison.Ordinal);
+            // The reader of the ODP family exists (S23.01): it finds that the file is neither a package nor XML.
+            Assert.IsTrue(format is DocumentFormat.Odp or DocumentFormat.Otp or DocumentFormat.Fodp, format.ToString());
+            _ = Assert.ThrowsExactly<CorruptDocumentException>(() => Presentation.Load(stream, new LoadOptions { Format = format }), format.ToString());
         }
     }
 
     [TestMethod]
-    public async Task BuiltIn_LoadAsync_ThrowsFeatureNotSupported()
+    public async Task BuiltIn_LoadAsync_HasAReaderThatFindsTheFileCorrupt()
     {
         using MemoryStream stream = Utf8("x");
 
-        await Assert.ThrowsExactlyAsync<FeatureNotSupportedException>(
+        await Assert.ThrowsExactlyAsync<CorruptDocumentException>(
             async () => await Presentation.LoadAsync(stream, new LoadOptions { Format = DocumentFormat.Odp }));
     }
 
@@ -535,9 +535,10 @@ public sealed class PresentationEntryPointTests
         foreach (DocumentFormat format in s_pendingFormats)
         {
             using var stream = new MemoryStream();
-            if (format is DocumentFormat.Pptx or DocumentFormat.Pptm or DocumentFormat.Ppsx or DocumentFormat.Ppsm or DocumentFormat.Potx or DocumentFormat.Potm or DocumentFormat.PptxFlatXml)
+            if (format is DocumentFormat.Pptx or DocumentFormat.Pptm or DocumentFormat.Ppsx or DocumentFormat.Ppsm or DocumentFormat.Potx or DocumentFormat.Potm or DocumentFormat.PptxFlatXml
+                or DocumentFormat.Odp or DocumentFormat.Otp or DocumentFormat.Fodp)
             {
-                // The writer of the PPTX family exists (T21.22.02): it refuses a presentation without a slide master.
+                // The writers of the PPTX family (T21.22.02) and of the ODP family (S23.16) exist: they refuse a presentation without a slide master.
                 _ = Assert.ThrowsExactly<InvalidOperationException>(() => presentation.Save(stream, format), format.ToString());
                 _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () => await presentation.SaveAsync(stream, format), format.ToString());
                 Assert.AreEqual(0L, stream.Length);

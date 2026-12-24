@@ -62,9 +62,9 @@ internal sealed class OdfTableWriter
     private readonly OdfThemeResolver _theme;
     private readonly OdpSaveOptions _options;
     private readonly OperationScope _scope;
-    private readonly AutomaticStyleTable _templateStyles = new("table-");
+    private readonly AutomaticStyleTable _templateStyles;
     private readonly Dictionary<TableStyle, Template> _templates = [];
-    private readonly HashSet<string> _templateNames = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _templateNames;
 
     /// <summary>Creates the writer of a part.</summary>
     /// <param name="styles">The automatic styles of the part.</param>
@@ -72,8 +72,10 @@ internal sealed class OdfTableWriter
     /// <param name="theme">Resolves the colors and fonts of the theme.</param>
     /// <param name="options">The options of the save.</param>
     /// <param name="scope">The scope of the save.</param>
+    /// <param name="templatePrefix">What the names of the cell styles of the templates begin with; the writers of one document need different ones.</param>
+    /// <param name="templateNames">The names of templates that the document has already, shared by its writers, or <see langword="null"/> for a document with one writer.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    public OdfTableWriter(AutomaticStyleTable styles, OdfTextWriter text, OdfThemeResolver theme, OdpSaveOptions options, OperationScope scope)
+    public OdfTableWriter(AutomaticStyleTable styles, OdfTextWriter text, OdfThemeResolver theme, OdpSaveOptions options, OperationScope scope, string templatePrefix = "table-", HashSet<string>? templateNames = null)
     {
         ArgumentNullException.ThrowIfNull(styles);
         ArgumentNullException.ThrowIfNull(text);
@@ -85,7 +87,13 @@ internal sealed class OdfTableWriter
         _theme = theme;
         _options = options;
         _scope = scope;
+        Losses = new OdfSaveLosses(scope);
+        _templateStyles = new AutomaticStyleTable(templatePrefix);
+        _templateNames = templateNames ?? new HashSet<string>(StringComparer.Ordinal);
     }
+
+    /// <summary>Gets what receives the losses of the save: the diagnostics, unless the save is planned.</summary>
+    internal OdfSaveLosses Losses { get; init; }
 
     private bool WritesLibreOffice => (_options.Extensions & OdfExtensions.LibreOffice) != 0;
 
@@ -178,7 +186,7 @@ internal sealed class OdfTableWriter
         TableStyle? style = TableStyleResolver.Resolve(table);
         if (style is not null && _options.TableStyles == TableStyleOutput.DirectOnly)
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.TableStyleFlattened, deduplicationKey: "odf.table.style");
+            Losses.Report(DiagnosticDescriptors.TableStyleFlattened, "odf.table.style");
             return;
         }
 
@@ -282,7 +290,8 @@ internal sealed class OdfTableWriter
 
         if (cell.TextBody is { } body)
         {
-            _text.Write(writer, body, context);
+            OdfTextContext text = context ?? OdfTextContext.Empty;
+            _text.Write(writer, body, text.Inherited.Count > 0 ? text : text with { Inherited = OdfInheritedText.Of(body) });
         }
 
         writer.WriteEndElement();
@@ -298,7 +307,7 @@ internal sealed class OdfTableWriter
         AddBorders(properties, format.BorderLeft.Value, end.BorderRight.Value, format.BorderTop.Value, end.BorderBottom.Value);
         if (format.BorderDiagonalDown.Value is not null || format.BorderDiagonalUp.Value is not null)
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.LineApproximated2, deduplicationKey: "odf.table.diagonal");
+            Losses.Report(DiagnosticDescriptors.LineApproximated2, "odf.table.diagonal");
         }
 
         AddBox(properties, "padding-left", format.MarginLeft.Value);
@@ -379,13 +388,13 @@ internal sealed class OdfTableWriter
             case SolidFill solid:
                 return solid.Color;
             case GradientFill gradient when gradient.Stops.Count > 0:
-                _scope.Diagnostics.Report(DiagnosticDescriptors.GradientApproximatedOnSave, deduplicationKey: "odf.table.gradient");
+                Losses.Report(DiagnosticDescriptors.GradientApproximatedOnSave, "odf.table.gradient");
                 return gradient.Stops[0].Color;
             case PatternFill pattern:
-                _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, deduplicationKey: "odf.table.fill");
+                Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, "odf.table.fill");
                 return pattern.Foreground;
             case PictureFill:
-                _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, deduplicationKey: "odf.table.fill");
+                Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, "odf.table.fill");
                 return null;
             default:
                 return null;
@@ -440,7 +449,7 @@ internal sealed class OdfTableWriter
             widths = third + " " + OdfLength.Format(new Length(width.Emu - (width.Emu / 3 * 2))) + " " + third;
             if (line.Compound != CompoundLine.Double)
             {
-                _scope.Diagnostics.Report(DiagnosticDescriptors.LineApproximated2, deduplicationKey: "odf.table.compound");
+                Losses.Report(DiagnosticDescriptors.LineApproximated2, "odf.table.compound");
             }
         }
 
@@ -466,7 +475,7 @@ internal sealed class OdfTableWriter
             return exact;
         }
 
-        _scope.Diagnostics.Report(DiagnosticDescriptors.LineApproximated2, deduplicationKey: "odf.table.dash");
+        Losses.Report(DiagnosticDescriptors.LineApproximated2, "odf.table.dash");
         return preset == PresetLineDash.Dot ? "dotted" : "dashed";
     }
 

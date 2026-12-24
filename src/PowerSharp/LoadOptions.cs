@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.AgentInterface.History;
+using PowerSharp.Formats.Odf;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
@@ -217,6 +218,12 @@ public sealed record LoadOptions : OptionsBase
     /// </summary>
     public ResourceLimits Limits { get; init; } = ResourceLimits.Server;
 
+    /// <summary>
+    /// Gets the options of reading OpenDocument presentations (<c>.odp</c>, <c>.otp</c>, <c>.fodp</c>): the markers and extensions that are used and whether
+    /// the load reports what it approximated (spec 23 section 3.3, IR-ODP-001). They have no effect on other formats.
+    /// </summary>
+    public OdpLoadOptions Odp { get; init; } = new();
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
     /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Blobs"/>, <see cref="Fonts"/>, <see cref="Vba"/>, <see cref="Charts"/> or <see cref="Limits"/> is <see langword="null"/>,
@@ -289,6 +296,16 @@ public sealed record LoadOptions : OptionsBase
         catch (ArgumentException exception)
         {
             ThrowInvalid(nameof(OperationLog), "OperationLog is invalid: " + exception.Message);
+        }
+
+        RequireNotNull(Odp, nameof(Odp));
+        try
+        {
+            Odp.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Odp), "Odp is invalid: " + exception.Message);
         }
 
         RequireNotNull(Text, nameof(Text));

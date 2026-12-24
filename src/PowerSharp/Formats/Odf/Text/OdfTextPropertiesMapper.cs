@@ -122,6 +122,7 @@ internal sealed class OdfTextPropertiesMapper : IOdfTextExtension
     ];
 
     private readonly OperationScope _scope;
+    private readonly OdfLoadReportBuilder _losses;
     private readonly TextStyleEmitter _emitter;
     private readonly OdfStyleResolver _resolver;
     private readonly OdfFontFaces _fonts;
@@ -136,6 +137,7 @@ internal sealed class OdfTextPropertiesMapper : IOdfTextExtension
     /// <param name="fonts">The font-face declarations of the document.</param>
     /// <param name="container">The places of the shape that contains the text (<see cref="ShapeStyleEmitter.ResolveTextLayers"/>), or <see langword="null"/> for none.</param>
     /// <param name="inherited">The places the model's inherited formatting comes from, or <see langword="null"/> when nothing is known and every resolved value is declared.</param>
+    /// <param name="losses">Where approximations are reported, or <see langword="null"/> for the diagnostics of the scope alone.</param>
     /// <exception cref="ArgumentNullException"><paramref name="scope"/>, <paramref name="emitter"/>, <paramref name="resolver"/> or <paramref name="fonts"/> is <see langword="null"/>.</exception>
     public OdfTextPropertiesMapper(
         OperationScope scope,
@@ -143,13 +145,15 @@ internal sealed class OdfTextPropertiesMapper : IOdfTextExtension
         OdfStyleResolver resolver,
         OdfFontFaces fonts,
         OdfStyleLayers? container = null,
-        OdfStyleLayers? inherited = null)
+        OdfStyleLayers? inherited = null,
+        OdfLoadReportBuilder? losses = null)
     {
         ArgumentNullException.ThrowIfNull(scope);
         ArgumentNullException.ThrowIfNull(emitter);
         ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(fonts);
         _scope = scope;
+        _losses = losses ?? new OdfLoadReportBuilder(scope, enabled: false);
         _emitter = emitter;
         _resolver = resolver;
         _fonts = fonts;
@@ -808,7 +812,7 @@ internal sealed class OdfTextPropertiesMapper : IOdfTextExtension
 
     private void ReportPreservedOnly(string name, DiagnosticLocation? location)
     {
-        _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.text.property." + name);
+        _losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.text.property." + name);
     }
 
     /// <summary>What one paragraph style with its span styles maps to.</summary>

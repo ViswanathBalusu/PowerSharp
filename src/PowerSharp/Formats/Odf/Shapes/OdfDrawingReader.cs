@@ -54,9 +54,17 @@ internal sealed class OdfDrawingReader
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(items);
         _document.Scope.Cancellation.ThrowIfCancellationRequested();
-        if (!TryReadElement(reader, page, items))
+        object frame = _document.Losses.Enter();
+        try
         {
-            return false;
+            if (!TryReadElement(reader, page, items))
+            {
+                return false;
+            }
+        }
+        finally
+        {
+            _document.Losses.Leave(frame);
         }
 
         // The images in the text of the shape are shapes in front of it.
@@ -212,7 +220,7 @@ internal sealed class OdfDrawingReader
                 return;
             }
 
-            page.Part.Scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, page.Part.Locate(reader), deduplicationKey: "odf.line.text");
+            page.Part.Document.Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, page.Part.Locate(reader), deduplicationKey: "odf.line.text");
         }
 
         page.Part.Capture.CaptureElement(reader, shape, PreservedAnchor.PartLevel);

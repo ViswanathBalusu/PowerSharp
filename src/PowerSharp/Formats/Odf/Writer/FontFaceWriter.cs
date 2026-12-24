@@ -79,7 +79,11 @@ internal sealed class FontFaceWriter
         _embedFonts = options.EmbedFonts;
         _addFile = addFile;
         _scope = scope;
+        Losses = new OdfSaveLosses(scope);
     }
+
+    /// <summary>Gets what receives the losses of the save: the diagnostics, unless the save is planned.</summary>
+    internal OdfSaveLosses Losses { get; init; }
 
     /// <summary>Gets the number of faces that are declared.</summary>
     public int Count => _faces.Count;
@@ -299,7 +303,7 @@ internal sealed class FontFaceWriter
 
     private void Dropped(string name)
     {
-        _scope.Diagnostics.Report(DiagnosticDescriptors.EmbeddedFontDropped2, deduplicationKey: "odf.font." + name);
+        Losses.Report(DiagnosticDescriptors.EmbeddedFontDropped2, "odf.font." + name);
     }
 
     private static int ReadPrefix(IBlobSource data, byte[] prefix)

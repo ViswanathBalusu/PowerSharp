@@ -6902,6 +6902,8 @@ PowerSharp.SaveOptions.Fonts.get -> PowerSharp.Primitives.Fonts.FontOptions!
 PowerSharp.SaveOptions.Fonts.init -> void
 PowerSharp.SaveOptions.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits!
 PowerSharp.SaveOptions.Limits.init -> void
+PowerSharp.SaveOptions.Odp.get -> PowerSharp.Formats.Odf.OdpSaveOptions!
+PowerSharp.SaveOptions.Odp.init -> void
 PowerSharp.SaveOptions.Pptx.get -> PowerSharp.Formats.Pptx.PptxSaveOptions!
 PowerSharp.SaveOptions.Pptx.init -> void
 PowerSharp.SaveOptions.Progress.get -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>?
@@ -7902,6 +7904,8 @@ PowerSharp.CreateOptions.OperationLog.get -> PowerSharp.AgentInterface.History.O
 PowerSharp.CreateOptions.OperationLog.init -> void
 PowerSharp.LoadOptions.EnableOperationLog.get -> bool
 PowerSharp.LoadOptions.EnableOperationLog.init -> void
+PowerSharp.LoadOptions.Odp.get -> PowerSharp.Formats.Odf.OdpLoadOptions!
+PowerSharp.LoadOptions.Odp.init -> void
 PowerSharp.LoadOptions.OperationLog.get -> PowerSharp.AgentInterface.History.OperationLogOptions!
 PowerSharp.LoadOptions.OperationLog.init -> void
 PowerSharp.Presentation.OperationLog.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.History.OperationLogEntry!>!

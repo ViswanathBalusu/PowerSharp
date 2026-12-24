@@ -51162,6 +51162,24 @@
     "line": 76
   },
   {
+    "kind": "task",
+    "id": "T23.01.06",
+    "title": "Presentation loader",
+    "parent": "S23.01",
+    "status": "done",
+    "milestone": "M5",
+    "priority": "P1",
+    "estimate": "L",
+    "dependsOn": [
+      "T23.01.05",
+      "T23.04.03",
+      "T23.13.05",
+      "T23.14.03"
+    ],
+    "file": "E23-odp-io.md",
+    "line": 86
+  },
+  {
     "kind": "story",
     "id": "S23.02",
     "title": "XML processing, versions and preservation",
@@ -51175,7 +51193,7 @@
       "S01.05"
     ],
     "file": "E23-odp-io.md",
-    "line": 86
+    "line": 96
   },
   {
     "kind": "task",
@@ -51190,7 +51208,7 @@
       "T23.01.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 98
+    "line": 108
   },
   {
     "kind": "task",
@@ -51206,7 +51224,7 @@
       "T01.05.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 108
+    "line": 118
   },
   {
     "kind": "task",
@@ -51221,7 +51239,7 @@
       "T23.02.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 118
+    "line": 128
   },
   {
     "kind": "task",
@@ -51236,7 +51254,7 @@
       "T23.02.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 128
+    "line": 138
   },
   {
     "kind": "story",
@@ -51251,7 +51269,7 @@
       "S23.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 138
+    "line": 148
   },
   {
     "kind": "task",
@@ -51266,7 +51284,7 @@
       "T23.02.04"
     ],
     "file": "E23-odp-io.md",
-    "line": 150
+    "line": 160
   },
   {
     "kind": "task",
@@ -51281,7 +51299,7 @@
       "T23.03.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 160
+    "line": 170
   },
   {
     "kind": "task",
@@ -51296,7 +51314,7 @@
       "T23.03.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 170
+    "line": 180
   },
   {
     "kind": "task",
@@ -51311,7 +51329,7 @@
       "T23.03.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 180
+    "line": 190
   },
   {
     "kind": "task",
@@ -51326,7 +51344,7 @@
       "T23.03.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 190
+    "line": 200
   },
   {
     "kind": "story",
@@ -51344,7 +51362,7 @@
       "T22.04.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 200
+    "line": 210
   },
   {
     "kind": "task",
@@ -51359,7 +51377,7 @@
       "T23.03.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 212
+    "line": 222
   },
   {
     "kind": "task",
@@ -51374,7 +51392,7 @@
       "T23.04.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 222
+    "line": 232
   },
   {
     "kind": "task",
@@ -51389,7 +51407,7 @@
       "T23.04.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 232
+    "line": 242
   },
   {
     "kind": "task",
@@ -51404,7 +51422,7 @@
       "T23.04.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 242
+    "line": 252
   },
   {
     "kind": "task",
@@ -51419,7 +51437,7 @@
       "T23.04.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 252
+    "line": 262
   },
   {
     "kind": "task",
@@ -51434,7 +51452,7 @@
       "T23.04.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 262
+    "line": 272
   },
   {
     "kind": "story",
@@ -51451,7 +51469,7 @@
       "S09.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 272
+    "line": 282
   },
   {
     "kind": "task",
@@ -51466,7 +51484,7 @@
       "T23.04.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 284
+    "line": 294
   },
   {
     "kind": "task",
@@ -51481,7 +51499,7 @@
       "T23.05.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 294
+    "line": 304
   },
   {
     "kind": "task",
@@ -51496,7 +51514,7 @@
       "T23.05.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 304
+    "line": 314
   },
   {
     "kind": "task",
@@ -51511,7 +51529,7 @@
       "T23.05.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 314
+    "line": 324
   },
   {
     "kind": "task",
@@ -51526,7 +51544,7 @@
       "T23.05.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 324
+    "line": 334
   },
   {
     "kind": "task",
@@ -51541,7 +51559,7 @@
       "T23.05.05"
     ],
     "file": "E23-odp-io.md",
-    "line": 334
+    "line": 344
   },
   {
     "kind": "task",
@@ -51556,7 +51574,7 @@
       "T23.05.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 344
+    "line": 354
   },
   {
     "kind": "story",
@@ -51574,7 +51592,7 @@
       "T22.10.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 354
+    "line": 364
   },
   {
     "kind": "task",
@@ -51589,7 +51607,7 @@
       "T23.05.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 366
+    "line": 376
   },
   {
     "kind": "task",
@@ -51604,7 +51622,7 @@
       "T23.06.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 376
+    "line": 386
   },
   {
     "kind": "task",
@@ -51619,7 +51637,7 @@
       "T23.06.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 386
+    "line": 396
   },
   {
     "kind": "task",
@@ -51634,7 +51652,7 @@
       "T23.06.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 396
+    "line": 406
   },
   {
     "kind": "task",
@@ -51649,7 +51667,7 @@
       "T23.06.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 406
+    "line": 416
   },
   {
     "kind": "story",
@@ -51667,7 +51685,7 @@
       "S10.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 416
+    "line": 426
   },
   {
     "kind": "task",
@@ -51682,7 +51700,7 @@
       "T23.03.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 428
+    "line": 438
   },
   {
     "kind": "task",
@@ -51698,7 +51716,7 @@
       "T23.02.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 438
+    "line": 448
   },
   {
     "kind": "task",
@@ -51713,7 +51731,7 @@
       "T23.07.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 448
+    "line": 458
   },
   {
     "kind": "task",
@@ -51728,7 +51746,7 @@
       "T23.07.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 458
+    "line": 468
   },
   {
     "kind": "task",
@@ -51743,7 +51761,7 @@
       "T23.07.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 468
+    "line": 478
   },
   {
     "kind": "task",
@@ -51758,7 +51776,7 @@
       "T23.03.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 478
+    "line": 488
   },
   {
     "kind": "story",
@@ -51775,7 +51793,7 @@
       "S11.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 488
+    "line": 498
   },
   {
     "kind": "task",
@@ -51790,7 +51808,7 @@
       "T23.03.04"
     ],
     "file": "E23-odp-io.md",
-    "line": 500
+    "line": 510
   },
   {
     "kind": "task",
@@ -51805,7 +51823,7 @@
       "T23.08.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 510
+    "line": 520
   },
   {
     "kind": "task",
@@ -51820,7 +51838,7 @@
       "T23.08.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 520
+    "line": 530
   },
   {
     "kind": "task",
@@ -51835,7 +51853,7 @@
       "T23.08.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 530
+    "line": 540
   },
   {
     "kind": "task",
@@ -51851,7 +51869,7 @@
       "T23.03.05"
     ],
     "file": "E23-odp-io.md",
-    "line": 540
+    "line": 550
   },
   {
     "kind": "story",
@@ -51867,7 +51885,7 @@
       "S13.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 550
+    "line": 560
   },
   {
     "kind": "task",
@@ -51882,7 +51900,7 @@
       "T23.05.05"
     ],
     "file": "E23-odp-io.md",
-    "line": 562
+    "line": 572
   },
   {
     "kind": "task",
@@ -51897,7 +51915,7 @@
       "T23.09.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 572
+    "line": 582
   },
   {
     "kind": "task",
@@ -51912,7 +51930,7 @@
       "T23.09.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 582
+    "line": 592
   },
   {
     "kind": "task",
@@ -51928,7 +51946,7 @@
       "T23.16.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 592
+    "line": 602
   },
   {
     "kind": "story",
@@ -51946,7 +51964,7 @@
       "S15.07"
     ],
     "file": "E23-odp-io.md",
-    "line": 602
+    "line": 612
   },
   {
     "kind": "task",
@@ -51961,7 +51979,7 @@
       "T23.05.05"
     ],
     "file": "E23-odp-io.md",
-    "line": 614
+    "line": 624
   },
   {
     "kind": "task",
@@ -51976,7 +51994,7 @@
       "T23.10.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 624
+    "line": 634
   },
   {
     "kind": "task",
@@ -51991,7 +52009,7 @@
       "T23.10.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 634
+    "line": 644
   },
   {
     "kind": "task",
@@ -52007,7 +52025,7 @@
       "T23.01.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 644
+    "line": 654
   },
   {
     "kind": "task",
@@ -52022,7 +52040,7 @@
       "T23.03.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 654
+    "line": 664
   },
   {
     "kind": "story",
@@ -52038,7 +52056,7 @@
       "S16.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 664
+    "line": 674
   },
   {
     "kind": "task",
@@ -52053,7 +52071,7 @@
       "T23.10.04"
     ],
     "file": "E23-odp-io.md",
-    "line": 676
+    "line": 686
   },
   {
     "kind": "task",
@@ -52068,7 +52086,7 @@
       "T23.11.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 686
+    "line": 696
   },
   {
     "kind": "task",
@@ -52083,7 +52101,7 @@
       "T23.11.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 696
+    "line": 706
   },
   {
     "kind": "task",
@@ -52098,7 +52116,7 @@
       "T23.11.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 706
+    "line": 716
   },
   {
     "kind": "task",
@@ -52113,7 +52131,7 @@
       "T23.11.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 716
+    "line": 726
   },
   {
     "kind": "task",
@@ -52129,7 +52147,7 @@
       "T23.16.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 726
+    "line": 736
   },
   {
     "kind": "story",
@@ -52146,7 +52164,7 @@
       "S20.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 736
+    "line": 746
   },
   {
     "kind": "task",
@@ -52161,7 +52179,7 @@
       "T23.05.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 748
+    "line": 758
   },
   {
     "kind": "task",
@@ -52176,7 +52194,7 @@
       "T23.12.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 758
+    "line": 768
   },
   {
     "kind": "task",
@@ -52191,7 +52209,7 @@
       "T23.12.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 768
+    "line": 778
   },
   {
     "kind": "task",
@@ -52206,7 +52224,7 @@
       "T23.12.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 778
+    "line": 788
   },
   {
     "kind": "task",
@@ -52221,7 +52239,7 @@
       "T23.04.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 788
+    "line": 798
   },
   {
     "kind": "task",
@@ -52238,7 +52256,7 @@
       "T23.16.05"
     ],
     "file": "E23-odp-io.md",
-    "line": 798
+    "line": 808
   },
   {
     "kind": "story",
@@ -52255,7 +52273,7 @@
       "S07.05"
     ],
     "file": "E23-odp-io.md",
-    "line": 808
+    "line": 818
   },
   {
     "kind": "task",
@@ -52270,7 +52288,7 @@
       "T23.04.04"
     ],
     "file": "E23-odp-io.md",
-    "line": 820
+    "line": 830
   },
   {
     "kind": "task",
@@ -52285,7 +52303,7 @@
       "T23.04.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 830
+    "line": 840
   },
   {
     "kind": "task",
@@ -52300,7 +52318,7 @@
       "T23.04.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 840
+    "line": 850
   },
   {
     "kind": "task",
@@ -52315,7 +52333,7 @@
       "T23.02.04"
     ],
     "file": "E23-odp-io.md",
-    "line": 850
+    "line": 860
   },
   {
     "kind": "task",
@@ -52330,7 +52348,7 @@
       "T23.04.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 860
+    "line": 870
   },
   {
     "kind": "story",
@@ -52346,7 +52364,7 @@
       "S32.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 870
+    "line": 880
   },
   {
     "kind": "task",
@@ -52361,7 +52379,7 @@
       "T23.01.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 882
+    "line": 892
   },
   {
     "kind": "task",
@@ -52376,7 +52394,7 @@
       "T23.14.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 892
+    "line": 902
   },
   {
     "kind": "task",
@@ -52391,7 +52409,7 @@
       "T23.14.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 902
+    "line": 912
   },
   {
     "kind": "task",
@@ -52407,7 +52425,7 @@
       "T23.16.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 912
+    "line": 922
   },
   {
     "kind": "story",
@@ -52423,7 +52441,7 @@
       "S32.05"
     ],
     "file": "E23-odp-io.md",
-    "line": 922
+    "line": 932
   },
   {
     "kind": "task",
@@ -52438,7 +52456,7 @@
       "T23.01.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 934
+    "line": 944
   },
   {
     "kind": "task",
@@ -52454,7 +52472,7 @@
       "T23.16.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 944
+    "line": 954
   },
   {
     "kind": "task",
@@ -52469,7 +52487,7 @@
       "T23.01.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 954
+    "line": 964
   },
   {
     "kind": "story",
@@ -52485,7 +52503,7 @@
       "S06.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 964
+    "line": 974
   },
   {
     "kind": "task",
@@ -52500,7 +52518,7 @@
       "T23.01.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 976
+    "line": 986
   },
   {
     "kind": "task",
@@ -52515,7 +52533,7 @@
       "T23.16.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 986
+    "line": 996
   },
   {
     "kind": "task",
@@ -52530,7 +52548,7 @@
       "T23.16.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 996
+    "line": 1006
   },
   {
     "kind": "task",
@@ -52545,7 +52563,7 @@
       "T23.16.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 1006
+    "line": 1016
   },
   {
     "kind": "task",
@@ -52560,7 +52578,7 @@
       "T23.16.04"
     ],
     "file": "E23-odp-io.md",
-    "line": 1016
+    "line": 1026
   },
   {
     "kind": "task",
@@ -52575,7 +52593,24 @@
       "T23.16.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1026
+    "line": 1036
+  },
+  {
+    "kind": "task",
+    "id": "T23.16.07",
+    "title": "Presentation saver",
+    "parent": "S23.16",
+    "status": "done",
+    "milestone": "M5",
+    "priority": "P1",
+    "estimate": "L",
+    "dependsOn": [
+      "T23.17.01",
+      "T23.18.01",
+      "T23.01.06"
+    ],
+    "file": "E23-odp-io.md",
+    "line": 1046
   },
   {
     "kind": "story",
@@ -52591,14 +52626,14 @@
       "S09.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 1036
+    "line": 1056
   },
   {
     "kind": "task",
     "id": "T23.17.01",
     "title": "Shapes and geometry writer",
     "parent": "S23.17",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "L",
@@ -52607,7 +52642,7 @@
       "T23.06.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 1048
+    "line": 1068
   },
   {
     "kind": "task",
@@ -52622,7 +52657,7 @@
       "T23.16.05"
     ],
     "file": "E23-odp-io.md",
-    "line": 1058
+    "line": 1078
   },
   {
     "kind": "task",
@@ -52637,7 +52672,7 @@
       "T23.16.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1068
+    "line": 1088
   },
   {
     "kind": "task",
@@ -52652,7 +52687,7 @@
       "T23.16.05"
     ],
     "file": "E23-odp-io.md",
-    "line": 1078
+    "line": 1098
   },
   {
     "kind": "task",
@@ -52667,7 +52702,7 @@
       "T23.16.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1088
+    "line": 1108
   },
   {
     "kind": "story",
@@ -52683,14 +52718,14 @@
       "S22.22"
     ],
     "file": "E23-odp-io.md",
-    "line": 1098
+    "line": 1118
   },
   {
     "kind": "task",
     "id": "T23.18.01",
     "title": "Planner and policy",
     "parent": "S23.18",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "M",
@@ -52699,14 +52734,14 @@
       "T23.16.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1110
+    "line": 1130
   },
   {
     "kind": "task",
     "id": "T23.18.02",
     "title": "Formatting and text losses",
     "parent": "S23.18",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "M",
@@ -52714,7 +52749,7 @@
       "T23.18.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1120
+    "line": 1140
   },
   {
     "kind": "task",
@@ -52731,14 +52766,14 @@
       "S18.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1130
+    "line": 1150
   },
   {
     "kind": "task",
     "id": "T23.18.04",
     "title": "Structural losses",
     "parent": "S23.18",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -52746,14 +52781,14 @@
       "T23.18.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1140
+    "line": 1160
   },
   {
     "kind": "task",
     "id": "T23.18.05",
     "title": "Load-side report",
     "parent": "S23.18",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -52761,7 +52796,7 @@
       "T22.22.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1150
+    "line": 1170
   },
   {
     "kind": "story",
@@ -52777,14 +52812,14 @@
       "S23.04"
     ],
     "file": "E23-odp-io.md",
-    "line": 1160
+    "line": 1180
   },
   {
     "kind": "task",
     "id": "T23.19.01",
     "title": "Section markers",
     "parent": "S23.19",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "S",
@@ -52792,14 +52827,14 @@
       "T23.16.05"
     ],
     "file": "E23-odp-io.md",
-    "line": 1172
+    "line": 1192
   },
   {
     "kind": "task",
     "id": "T23.19.02",
     "title": "Custom XML and tag files",
     "parent": "S23.19",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "S",
@@ -52807,7 +52842,7 @@
       "T23.16.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1182
+    "line": 1202
   },
   {
     "kind": "task",
@@ -52824,7 +52859,7 @@
       "S36.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 1192
+    "line": 1212
   },
   {
     "kind": "story",
@@ -52839,7 +52874,7 @@
       "S23.14"
     ],
     "file": "E23-odp-io.md",
-    "line": 1202
+    "line": 1222
   },
   {
     "kind": "task",
@@ -52854,7 +52889,7 @@
       "T23.14.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 1214
+    "line": 1234
   },
   {
     "kind": "task",
@@ -52869,7 +52904,7 @@
       "T23.14.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 1224
+    "line": 1244
   },
   {
     "kind": "task",
@@ -52884,7 +52919,7 @@
       "T23.20.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 1234
+    "line": 1254
   },
   {
     "kind": "story",
@@ -52900,7 +52935,7 @@
       "S23.15"
     ],
     "file": "E23-odp-io.md",
-    "line": 1244
+    "line": 1264
   },
   {
     "kind": "task",
@@ -52915,7 +52950,7 @@
       "T23.14.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1256
+    "line": 1276
   },
   {
     "kind": "task",
@@ -52931,7 +52966,7 @@
       "S32.06"
     ],
     "file": "E23-odp-io.md",
-    "line": 1266
+    "line": 1286
   },
   {
     "kind": "story",
@@ -52947,7 +52982,7 @@
       "S36.05"
     ],
     "file": "E23-odp-io.md",
-    "line": 1276
+    "line": 1296
   },
   {
     "kind": "task",
@@ -52962,14 +52997,14 @@
       "S36.05"
     ],
     "file": "E23-odp-io.md",
-    "line": 1288
+    "line": 1308
   },
   {
     "kind": "task",
     "id": "T23.22.02",
     "title": "Structural validator",
     "parent": "S23.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -52977,7 +53012,7 @@
       "T23.16.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1298
+    "line": 1318
   },
   {
     "kind": "task",
@@ -52992,7 +53027,7 @@
       "T23.22.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 1308
+    "line": 1328
   },
   {
     "kind": "story",
@@ -53008,7 +53043,7 @@
       "S05.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 1318
+    "line": 1338
   },
   {
     "kind": "task",
@@ -53023,7 +53058,7 @@
       "T23.02.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1330
+    "line": 1350
   },
   {
     "kind": "task",
@@ -53038,7 +53073,7 @@
       "T23.02.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1340
+    "line": 1360
   },
   {
     "kind": "task",
@@ -53053,7 +53088,7 @@
       "T23.23.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1350
+    "line": 1370
   },
   {
     "kind": "story",
@@ -53072,14 +53107,14 @@
       "S38.04"
     ],
     "file": "E23-odp-io.md",
-    "line": 1360
+    "line": 1380
   },
   {
     "kind": "task",
     "id": "T23.24.01",
     "title": "DeckView fields",
     "parent": "S23.24",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -53087,7 +53122,7 @@
       "T23.18.05"
     ],
     "file": "E23-odp-io.md",
-    "line": 1372
+    "line": 1392
   },
   {
     "kind": "task",
@@ -53103,7 +53138,7 @@
       "T23.18.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1382
+    "line": 1402
   },
   {
     "kind": "task",
@@ -53119,7 +53154,7 @@
       "T23.18.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 1392
+    "line": 1412
   },
   {
     "kind": "task",
@@ -53134,7 +53169,7 @@
       "T23.24.03"
     ],
     "file": "E23-odp-io.md",
-    "line": 1402
+    "line": 1422
   },
   {
     "kind": "story",
@@ -53152,7 +53187,7 @@
       "S36.04"
     ],
     "file": "E23-odp-io.md",
-    "line": 1412
+    "line": 1432
   },
   {
     "kind": "task",
@@ -53167,7 +53202,7 @@
       "S36.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 1424
+    "line": 1444
   },
   {
     "kind": "task",
@@ -53182,7 +53217,7 @@
       "T23.25.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1434
+    "line": 1454
   },
   {
     "kind": "task",
@@ -53198,7 +53233,7 @@
       "T23.18.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1444
+    "line": 1464
   },
   {
     "kind": "task",
@@ -53214,7 +53249,7 @@
       "T23.12.02"
     ],
     "file": "E23-odp-io.md",
-    "line": 1454
+    "line": 1474
   },
   {
     "kind": "task",
@@ -53229,7 +53264,7 @@
       "T23.14.04"
     ],
     "file": "E23-odp-io.md",
-    "line": 1464
+    "line": 1484
   },
   {
     "kind": "task",
@@ -53244,7 +53279,7 @@
       "T23.25.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1474
+    "line": 1494
   },
   {
     "kind": "story",
@@ -53260,7 +53295,7 @@
       "S36.06"
     ],
     "file": "E23-odp-io.md",
-    "line": 1484
+    "line": 1504
   },
   {
     "kind": "task",
@@ -53275,7 +53310,7 @@
       "T23.23.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1496
+    "line": 1516
   },
   {
     "kind": "task",
@@ -53290,14 +53325,14 @@
       "T23.25.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1506
+    "line": 1526
   },
   {
     "kind": "task",
     "id": "T23.26.03",
     "title": "AOT and concurrency",
     "parent": "S23.26",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "XS",
@@ -53305,7 +53340,7 @@
       "T23.16.01"
     ],
     "file": "E23-odp-io.md",
-    "line": 1516
+    "line": 1536
   },
   {
     "kind": "task",
@@ -53320,7 +53355,7 @@
       "T23.24.04"
     ],
     "file": "E23-odp-io.md",
-    "line": 1526
+    "line": 1546
   },
   {
     "kind": "epic",

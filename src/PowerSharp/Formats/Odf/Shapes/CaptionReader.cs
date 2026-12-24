@@ -45,7 +45,7 @@ internal static class CaptionReader
         var shape = new AutoShape();
         if (type is "straight-line" or "angled-line" or "angled-connector-line")
         {
-            part.Scope.Diagnostics.Report(DiagnosticDescriptors.CaptionOrMeasureConvertedToShapes, attributes.Location, deduplicationKey: "odf.caption");
+            part.Document.Losses.Report(DiagnosticDescriptors.CaptionOrMeasureConvertedToShapes, attributes.Location, deduplicationKey: "odf.caption");
             var geometry = PresetGeometry.Create(PresetShape.BorderCallout1);
             if (hasPoint)
             {

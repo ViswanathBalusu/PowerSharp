@@ -41,8 +41,12 @@ internal sealed class OdfTransitionWriter
         ArgumentNullException.ThrowIfNull(scope);
         _profile = profile;
         _scope = scope;
+        Losses = new OdfSaveLosses(scope);
         _addSound = addSound;
     }
+
+    /// <summary>Gets what receives the losses of the save: the diagnostics, unless the save is planned.</summary>
+    internal OdfSaveLosses Losses { get; init; }
 
     /// <summary>Maps the transition that a slide declares.</summary>
     /// <param name="transition">The transition, or <see langword="null"/>.</param>
@@ -143,7 +147,7 @@ internal sealed class OdfTransitionWriter
 
     private void Report(string what)
     {
-        _scope.Diagnostics.Report(DiagnosticDescriptors.TransitionApproximated2, deduplicationKey: "odf.transition:" + what);
+        Losses.Report(DiagnosticDescriptors.TransitionApproximated2, "odf.transition:" + what);
         _profile.Omit("PS2355", "transition." + what);
     }
 }

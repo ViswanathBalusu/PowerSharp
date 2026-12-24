@@ -70,6 +70,10 @@ internal static class CustomShapeReader
             if (source.IsTextPath)
             {
                 FontworkMapper.Apply(shape, resolution.Warp, source);
+                if (FontworkMapper.IsApproximated(source))
+                {
+                    page.Part.Document.Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, deduplicationKey: "odf.fontwork.mode");
+                }
             }
         }
 
@@ -85,7 +89,7 @@ internal static class CustomShapeReader
         bool preserve = false;
         if (!resolution.IsKnown)
         {
-            page.Part.Scope.Diagnostics.Report(DiagnosticDescriptors.UnknownCustomShapeType, source.Location, deduplicationKey: "odf.shape.type");
+            page.Part.Document.Losses.Report(DiagnosticDescriptors.UnknownCustomShapeType, source.Location, deduplicationKey: "odf.shape.type");
             preserve = true;
         }
 

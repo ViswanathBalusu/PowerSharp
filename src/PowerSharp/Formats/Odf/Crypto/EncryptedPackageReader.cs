@@ -210,7 +210,7 @@ internal sealed class EncryptedPackageReader : IDisposable
                 ThrowNested();
             }
 
-            return _scope.Register(new OdfDecryptedPackage(inner, reading, source, level.Depth));
+            return _scope.Register(new OdfDecryptedPackage(inner, reading, source, level.Depth, password!));
         }
         catch
         {
@@ -242,16 +242,20 @@ internal sealed class OdfDecryptedPackage : IDisposable
     private readonly PackageSource _source;
     private int _disposed;
 
-    internal OdfDecryptedPackage(OdfPackage package, Stream reading, PackageSource source, int nestingDepth)
+    internal OdfDecryptedPackage(OdfPackage package, Stream reading, PackageSource source, int nestingDepth, SecretValue password)
     {
         Package = package;
         _reading = reading;
         _source = source;
         NestingDepth = nestingDepth;
+        Password = SecretValue.FromChars(password.AsSpan());
     }
 
     /// <summary>Gets the inner package, which the caller reads as any ODF package.</summary>
     internal OdfPackage Package { get; }
+
+    /// <summary>Gets the password that opened the package: a copy that is cleared when this object is disposed.</summary>
+    internal SecretValue Password { get; }
 
     /// <summary>Gets the nesting depth of the inner package: one more than that of the outer archive.</summary>
     internal int NestingDepth { get; }
@@ -275,6 +279,7 @@ internal sealed class OdfDecryptedPackage : IDisposable
             Package.Dispose();
             _reading.Dispose();
             _source.Dispose();
+            Password.Dispose();
         }
     }
 }

@@ -138,7 +138,11 @@ internal sealed record OdfMappedListLevel(
     string? ImageHref = null,
     bool ImageHasData = false,
     Length? ImageWidth = null,
-    Length? ImageHeight = null);
+    Length? ImageHeight = null)
+{
+    /// <summary>Gets a value indicating whether the margin and the indent add to those of the paragraph: the mode <c>label-width-and-position</c>.</summary>
+    public bool AddsToParagraph { get; init; }
+}
 
 /// <summary>
 /// Maps ODF lists and list styles onto paragraph levels, bullets and numbering of the model (spec 23 FR-ODP-192, FR-ODP-198, FR-ODP-199, section 6.7,
@@ -204,6 +208,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
     private readonly OdfStyleResolver _resolver;
     private readonly OdfStyleIndex _index;
     private readonly OperationScope _scope;
+    private readonly OdfLoadReportBuilder _losses;
     private readonly Dictionary<string, ListInstance> _byId = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ListInstance> _lastByStyle = new(StringComparer.Ordinal);
     private readonly Dictionary<(string Style, int Depth), int> _history = [];
@@ -216,8 +221,9 @@ internal sealed class OdfListMapper : IOdfTextExtension
     /// <param name="resolver">The resolver of the document's styles.</param>
     /// <param name="index">The index the resolver reads: the list styles, the paragraph styles and the font faces.</param>
     /// <param name="scope">The operation scope that receives the diagnostics.</param>
+    /// <param name="losses">Where approximations are reported, or <see langword="null"/> for the diagnostics of the scope alone.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    public OdfListMapper(OdfStyleResolver resolver, OdfStyleIndex index, OperationScope scope)
+    public OdfListMapper(OdfStyleResolver resolver, OdfStyleIndex index, OperationScope scope, OdfLoadReportBuilder? losses = null)
     {
         ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(index);
@@ -225,6 +231,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
         _resolver = resolver;
         _index = index;
         _scope = scope;
+        _losses = losses ?? new OdfLoadReportBuilder(scope, enabled: false);
     }
 
     /// <summary>
@@ -374,7 +381,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
                 href = element.GetAttribute(OdfNamespace.Xlink, "href");
                 hasData = element.FindChild(OdfNamespace.Office, "binary-data") is not null;
                 (width, height) = ReadImageSize(element, location);
-                _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.image");
+                _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.image");
                 break;
             default:
                 color = null;
@@ -397,7 +404,10 @@ internal sealed class OdfListMapper : IOdfTextExtension
             href,
             hasData,
             width,
-            height);
+            height)
+        {
+            AddsToParagraph = !IsLabelAlignment(element.FindChild(OdfNamespace.Style, "list-level-properties")),
+        };
     }
 
     /// <summary>
@@ -485,6 +495,22 @@ internal sealed class OdfListMapper : IOdfTextExtension
         Declare(properties, baseline, bullet, mapped, labelled);
         bool ownMargin = OwnStyleDefines(in refs, "margin-left");
         bool ownIndent = OwnStyleDefines(in refs, "text-indent");
+        if (mapped.AddsToParagraph)
+        {
+            // In this mode the list adds to the margin of the paragraph, so a zero, which LibreOffice writes for every paragraph, leaves the text where the list puts it.
+            if (ownMargin && (properties.MarginLeft ?? baseline?.MarginLeft ?? Length.Zero) == Length.Zero)
+            {
+                properties.MarginLeft = null;
+                ownMargin = false;
+            }
+
+            if (ownIndent && (properties.Indent ?? baseline?.Indent ?? Length.Zero) == Length.Zero)
+            {
+                properties.Indent = null;
+                ownIndent = false;
+            }
+        }
+
         if (!ownMargin)
         {
             ShiftTabStops(properties, mapped.MarginLeft);
@@ -517,7 +543,8 @@ internal sealed class OdfListMapper : IOdfTextExtension
             properties.BulletColor = mapped.Color;
         }
 
-        if (mapped.Size is not null && (baseline?.BulletSize is null || !baseline.BulletSize.Equals(mapped.Size)))
+        // 100% is the size of a bullet that says nothing.
+        if (mapped.Size is not null && !(baseline?.BulletSize is null ? mapped.Size is BulletSize.Percent { Value: var size } && size == Ratio.One : baseline.BulletSize.Equals(mapped.Size)))
         {
             properties.BulletSize = mapped.Size;
         }
@@ -784,12 +811,12 @@ internal sealed class OdfListMapper : IOdfTextExtension
         if (wanted > MaxStartAt)
         {
             wanted = MaxStartAt;
-            _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.number.range");
+            _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.number.range");
         }
         else if (wanted < 1)
         {
             wanted = 1;
-            _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.number.range");
+            _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.number.range");
         }
 
         int startAt;
@@ -809,7 +836,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
             else
             {
                 // Same scheme and start as the running sequence: the model continues it and cannot start another here.
-                _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.number.restart");
+                _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.number.restart");
                 startAt = _start[level];
                 continuing = true;
             }
@@ -845,6 +872,11 @@ internal sealed class OdfListMapper : IOdfTextExtension
 
     // ---- Reading a level ----
 
+    private static bool IsLabelAlignment(OdfStyleElement? properties)
+    {
+        return string.Equals(properties?.GetAttribute(OdfNamespace.Text, "list-level-position-and-space-mode"), "label-alignment", StringComparison.Ordinal);
+    }
+
     private (Length Margin, Length Indent) ReadIndents(OdfStyleElement element, DiagnosticLocation? location)
     {
         OdfStyleElement? properties = element.FindChild(OdfNamespace.Style, "list-level-properties");
@@ -853,8 +885,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
             return (Length.Zero, Length.Zero);
         }
 
-        string? mode = properties.GetAttribute(OdfNamespace.Text, "list-level-position-and-space-mode");
-        if (string.Equals(mode, "label-alignment", StringComparison.Ordinal))
+        if (IsLabelAlignment(properties))
         {
             OdfStyleElement? alignment = properties.FindChild(OdfNamespace.Style, "list-level-label-alignment");
             if (alignment is null)
@@ -931,7 +962,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
             Ratio clamped = percent.Clamp(s_minBulletSize, s_maxBulletSize);
             if (clamped != percent)
             {
-                _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.bulletSize");
+                _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.bulletSize");
             }
 
             size = new BulletSize.Percent(clamped);
@@ -961,7 +992,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
             if (centipoints is < 100 or > 400_000)
             {
                 centipoints = Math.Clamp(centipoints, 100, 400_000);
-                _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.bulletSize");
+                _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.bulletSize");
             }
 
             points = new BulletSize.Points(Length.FromCentipoints(centipoints));
@@ -985,7 +1016,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
     {
         if (string.IsNullOrEmpty(character))
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.bulletChar");
+            _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.bulletChar");
             return s_noBullet;
         }
 
@@ -993,13 +1024,13 @@ internal sealed class OdfListMapper : IOdfTextExtension
         int length = char.IsHighSurrogate(character[0]) && character.Length > 1 && char.IsLowSurrogate(character[1]) ? 2 : 1;
         if (length == 1 && char.IsSurrogate(character[0]))
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.bulletChar");
+            _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.bulletChar");
             return s_noBullet;
         }
 
         if (TextValueChecks.FindInvalidXmlCharacter(character[..length]) >= 0)
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.bulletChar");
+            _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.bulletChar");
             return s_noBullet;
         }
 
@@ -1013,7 +1044,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
         string? suffix = element.GetAttribute(OdfNamespace.Style, "num-suffix");
         if (OdfNumber.TryReadInt32(element.GetAttribute(OdfNamespace.Text, "display-levels"), _scope, "text:display-levels", location, out int displayLevels) && displayLevels > 1)
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.displayLevels");
+            _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.displayLevels");
         }
 
         if (NumberFormatMap.IsEmpty(format))
@@ -1021,7 +1052,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
             // An empty format shows no number, only the prefix and suffix, which the label of the model cannot be.
             if (!string.IsNullOrEmpty(prefix) || !string.IsNullOrEmpty(suffix))
             {
-                _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.numberFormat");
+                _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.numberFormat");
             }
 
             return (s_noBullet, AutoNumberScheme.ArabicPeriod, 1);
@@ -1030,7 +1061,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
         NumberFormatMapping mapping = NumberFormatMap.FromOdf(format, prefix, suffix);
         if (mapping.Approximated)
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.numberFormat");
+            _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.numberFormat");
         }
 
         int start = 1;
@@ -1039,7 +1070,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
             start = Math.Clamp(declared, 1, MaxStartAt);
             if (start != declared)
             {
-                _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.number.range");
+                _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.number.range");
             }
         }
 
@@ -1051,7 +1082,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
         Length clamped = value.Clamp(Length.Zero, new Length(MaxMarginEmu));
         if (clamped != value)
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.margin");
+            _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.margin");
         }
 
         return clamped;
@@ -1062,7 +1093,7 @@ internal sealed class OdfListMapper : IOdfTextExtension
         Length clamped = value.Clamp(new Length(-MaxMarginEmu), new Length(MaxMarginEmu));
         if (clamped != value)
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.margin");
+            _losses.Report(DiagnosticDescriptors.ListLevelOrNumberingApproximated, location, deduplicationKey: "odf.list.margin");
         }
 
         return clamped;

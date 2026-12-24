@@ -473,8 +473,9 @@ public sealed class ContentViewTests
 
         CollectionAssert.AreEqual(
             new[] { typeof(Presentation), typeof(Section), typeof(Slide), typeof(Slide), typeof(Shape), typeof(TextBody), typeof(Paragraph), typeof(Comment), typeof(Shape), typeof(SlideBase), typeof(Paragraph), typeof(Presentation), typeof(PowerSharp.SmartArt.SmartArtFrame), typeof(PowerSharp.SmartArt.SmartArtNode), typeof(PowerSharp.Tables.Table), typeof(PowerSharp.Charts.ChartFrame), typeof(Shape), typeof(Slide), typeof(Shape), typeof(Shape), typeof(TextBody), typeof(Shape), typeof(Shape), typeof(Slide), typeof(Paragraph), typeof(Presentation), typeof(ModelNode), typeof(TextBody), typeof(Paragraph), typeof(Presentation), typeof(Shape), typeof(Slide), typeof(Shape) },
-            types[..^5]);
-        CollectionAssert.AreEqual(new[] { typeof(Presentation), typeof(Slide), typeof(SlideMaster), typeof(SlideLayout), typeof(ModelNode) }, types[^5..], "The document model comes last.");
+            types[..^8]);
+        CollectionAssert.AreEqual(new[] { typeof(Presentation), typeof(Slide), typeof(SlideMaster), typeof(SlideLayout), typeof(ModelNode) }, types[^8..^3], "The document model comes after them.");
+        CollectionAssert.AreEqual(new[] { typeof(Presentation), typeof(Slide), typeof(Shape) }, types[^3..], "What an OpenDocument file adds comes last.");
     }
 
     // ---- Fakes ----

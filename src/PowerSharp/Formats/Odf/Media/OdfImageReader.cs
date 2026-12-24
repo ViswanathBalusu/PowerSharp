@@ -79,7 +79,7 @@ internal sealed class OdfImageReader
             else if (IsSvm(head))
             {
                 _undecoded[path] = id;
-                _document.Scope.Diagnostics.Report(DiagnosticDescriptors.ReplacementImageFormatNotDecodable, new(PartName: path), deduplicationKey: "odf.svm");
+                _document.Losses.Report(DiagnosticDescriptors.ReplacementImageFormatNotDecodable, new(PartName: path), deduplicationKey: "odf.svm");
             }
         }
 

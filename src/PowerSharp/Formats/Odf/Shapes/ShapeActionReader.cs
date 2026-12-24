@@ -85,7 +85,7 @@ internal sealed class ShapeActionReader
             }
             else
             {
-                page.Part.Scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, page.Part.Locate(child), deduplicationKey: "odf.listener");
+                page.Part.Document.Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, page.Part.Locate(child), deduplicationKey: "odf.listener");
                 page.Part.Capture.CaptureElement(child, shape, PreservedAnchor.PartLevel);
             }
         });
@@ -208,7 +208,7 @@ internal sealed class ShapeActionReader
             return;
         }
 
-        part.Scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, part.Locate(reader), deduplicationKey: "odf.listener.sound");
+        part.Document.Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, part.Locate(reader), deduplicationKey: "odf.listener.sound");
         part.Capture.CaptureElement(reader, shape, PreservedAnchor.PartLevel);
     }
 

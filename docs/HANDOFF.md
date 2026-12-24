@@ -44,7 +44,7 @@ Everything builds. The first test below always fails, two more fail now and then
 
 ## Known open points
 
-- `T39.03.05`: exports, contact sheets and outline builds run as tasks; the server has no import tool yet. `T34.01.04`: PPT and ODP are refused by the converter until `T22.21.06` and the ODP writer are connected. `T27.22.01`: only the `pdf` slot of an export request has a contract. `T27.22.05`: `preflight` is empty until S27.23.
+- `T39.03.05`: exports, contact sheets and outline builds run as tasks; the server has no import tool yet. `T34.01.04`: PPT is refused by the converter until `T22.21.06`; ODP, OTP and FODP are converted since `T23.16.07`. `T27.22.01`: only the `pdf` slot of an export request has a contract. `T27.22.05`: `preflight` is empty until S27.23.
 - Tasks that need an idle computer: `T07.26.02`, `T11.26.01`, `T08.13.01`, `T11.26.03`.
 - Waiting for a decision or another story: `T31.15.06` (D-123), `T31.18.05` (S36.02), `T27.16.07` (veraPDF).
 - The corpus deck `ole-embedded` shows a product icon and must be remade with an own icon. Privacy and licence reviews of the team decks are pending.
@@ -77,6 +77,7 @@ Everything builds. The first test below always fails, two more fail now and then
 
 - Start at `OdfObjectReader.ReadObject`, which returns null for charts. LibreOffice's chart format is described in `docs/research/odf-charts-libreoffice.md`; the corpus deck `odp-charts` has 24 charts but no regression curves.
 - `T23.06` left open: extrusion was never compared with LibreOffice, and the visual criterion RR-ODP-004 of S23.07 is not measured. Text in tables written with a template looks larger in LibreOffice, cause unknown.
+- ODF load and save work since 2026-12-24 (`T23.01.06`, `T23.16.07`). Charts are not read or written (`T23.11.*`): a chart shows its replacement picture, and a saved chart becomes its preview picture or is reported as lost. SmartArt without a drawing and documents inside documents are lost with a report. `T23.18.03` waits for the charts. An encrypted ODF file is recorded as `EncryptionKind.Agile`, because the enum has no member for ODF.
 
 ### S17.33, S17.30 and open chart tasks
 

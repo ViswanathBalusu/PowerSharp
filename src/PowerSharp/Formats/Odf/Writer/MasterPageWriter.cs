@@ -130,7 +130,14 @@ internal sealed record MasterPageSource(
     bool ShowMasterShapes = true,
     MasterPageShapeWriter? MasterShapes = null,
     MasterPageShapeWriter? LayoutShapes = null,
-    NotesPageSource? Notes = null);
+    NotesPageSource? Notes = null)
+{
+    /// <summary>Gets a value indicating whether the frames of the placeholders are written; <see langword="false"/> when <see cref="LayoutShapes"/> writes them.</summary>
+    public bool WritesPlaceholders { get; init; } = true;
+
+    /// <summary>Gets the background as properties of the drawing page, for one that is not a color, or <see langword="null"/> to take <see cref="Background"/>.</summary>
+    public IReadOnlyList<AutomaticStyleProperty>? DrawingPageProperties { get; init; }
+}
 
 /// <summary>A master page that was added: the names that slides refer to (FR-ODP-376).</summary>
 /// <param name="Name"><c>style:name</c> of the master page, which is also the base of the names of its presentation styles (FR-ODP-440); slides refer to it with <c>draw:master-page-name</c>.</param>
@@ -529,6 +536,9 @@ internal sealed class MasterPageWriter
     /// <summary>The layer of every shape on a master page (FR-ODP-442).</summary>
     internal const string BackgroundObjectsLayer = "backgroundobjects";
 
+    /// <summary>The layer of hidden shapes: ODF hides layers, not shapes.</summary>
+    internal const string HiddenLayer = "hidden";
+
     private const string TitleSuffix = "-title";
     private const string PartName = "styles.xml";
 
@@ -572,11 +582,18 @@ internal sealed class MasterPageWriter
         _automaticStyles = automaticStyles;
         _profile = profile;
         _scope = scope;
+        Losses = new OdfSaveLosses(scope);
         _slideWidth = slideSize.Width;
         _slideHeight = slideSize.Height;
         _notesWidth = notesSize.Width;
         _notesHeight = notesSize.Height;
     }
+
+    /// <summary>Gets or sets a value indicating whether a shape is on <see cref="HiddenLayer"/>, so that the layer must be declared.</summary>
+    internal bool HasHiddenShapes { get; set; }
+
+    /// <summary>Gets what receives the losses of the save: the diagnostics, unless the save is planned.</summary>
+    internal OdfSaveLosses Losses { get; init; }
 
     /// <summary>Gets the master pages that were added, in the order they were added.</summary>
     public IReadOnlyList<MasterPageEntry> Pages => _entries;
@@ -662,7 +679,9 @@ internal sealed class MasterPageWriter
         string pageLayout = PageLayoutFor(_slideWidth, _slideHeight);
         string? notesLayout = source.Notes is null ? null : PageLayoutFor(_notesWidth, _notesHeight);
         PlaceholderFrame[] noteFrames = source.Notes is null ? [] : Frames(source.Notes.Placeholders, onNotesPage: true);
-        string? drawingPage = DrawingPageStyleName(set);
+        string? drawingPage = source.DrawingPageProperties is { } background
+            ? _automaticStyles.GetName(AutomaticStyleFamily.DrawingPage, new AutomaticStyleSpec(properties: background))
+            : DrawingPageStyleName(set);
 
         bool markers = _profile.WritesRoundTripMarkers;
         var entry = new MasterPageEntry(set.BaseName, displayName, pageLayout, notesLayout, presentationLayout, set, source.MasterId, source.LayoutId);
@@ -683,7 +702,7 @@ internal sealed class MasterPageWriter
 
         _fragments.Add(bytes);
         _entries.Add(entry);
-        _scope.Diagnostics.Report(DiagnosticDescriptors.LayoutsWrittenAsMasterPages, deduplicationKey: "odf.masterpages");
+        Losses.Report(DiagnosticDescriptors.LayoutsWrittenAsMasterPages, "odf.masterpages");
         return entry;
     }
 
@@ -737,8 +756,9 @@ internal sealed class MasterPageWriter
     /// page was added.
     /// </summary>
     /// <param name="writer">The writer of the part.</param>
+    /// <param name="afterLayers">Writes what comes between the layers and the master pages, or <see langword="null"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
-    public void WriteMasterPages(XmlWriter writer)
+    public void WriteMasterPages(XmlWriter writer, Action<XmlWriter>? afterLayers = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         if (_fragments.Count == 0)
@@ -754,7 +774,16 @@ internal sealed class MasterPageWriter
             writer.WriteEndElement();
         }
 
+        if (HasHiddenShapes)
+        {
+            Start(writer, OdfNamespace.Draw, "layer");
+            Attribute(writer, OdfNamespace.Draw, "name", HiddenLayer);
+            Attribute(writer, OdfNamespace.Draw, "display", "none");
+            writer.WriteEndElement();
+        }
+
         writer.WriteEndElement();
+        afterLayers?.Invoke(writer);
         foreach (byte[] fragment in _fragments)
         {
             Replay(fragment, writer);
@@ -804,7 +833,7 @@ internal sealed class MasterPageWriter
             if (placeholder.Type is PlaceholderType.Unknown or PlaceholderType.Media)
             {
                 // Neither has a presentation class of its own: the placeholder is written as an object placeholder.
-                _scope.Diagnostics.Report(DiagnosticDescriptors.ForeignOrUnmappedContentPreserved, deduplicationKey: "odf.masterpage.placeholder." + placeholder.Type);
+                Losses.Report(DiagnosticDescriptors.ForeignOrUnmappedContentPreserved, "odf.masterpage.placeholder." + placeholder.Type);
             }
 
             frames[i] = new PlaceholderFrame(
@@ -931,7 +960,7 @@ internal sealed class MasterPageWriter
         }
 
         source.LayoutShapes?.Invoke(xml, new MasterPageShapeContext(entry.Name, isLayoutShape: true, markers, _automaticStyles, entry.TextStyles));
-        foreach (PlaceholderFrame frame in frames)
+        foreach (PlaceholderFrame frame in source.WritesPlaceholders ? frames : [])
         {
             WriteFrame(xml, frame, entry.TextStyles);
         }

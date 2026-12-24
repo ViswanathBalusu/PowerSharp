@@ -94,6 +94,7 @@ internal sealed class OdfFormulaToGuides
     private readonly Dictionary<string, Equation> _equations = new(StringComparer.Ordinal);
     private readonly OdfGeometrySpace _space;
     private readonly DiagnosticsReporter _reporter;
+    private readonly OdfLoadReportBuilder? _losses;
     private readonly DiagnosticLocation? _location;
     private readonly List<GeometryGuide> _adjusts = [];
     private readonly List<GeometryGuide> _guides = [];
@@ -105,12 +106,14 @@ internal sealed class OdfFormulaToGuides
     /// <param name="space">What the constants stand for.</param>
     /// <param name="reporter">Where invalid formulas are reported.</param>
     /// <param name="location">Where the element is, or <see langword="null"/>.</param>
+    /// <param name="losses">Where an invalid formula is recorded for the load report, or <see langword="null"/>.</param>
     public OdfFormulaToGuides(
         IReadOnlyList<double> modifiers,
         IReadOnlyList<(string Name, string? Formula)> equations,
         OdfGeometrySpace space,
         DiagnosticsReporter reporter,
-        DiagnosticLocation? location)
+        DiagnosticLocation? location,
+        OdfLoadReportBuilder? losses = null)
     {
         ArgumentNullException.ThrowIfNull(modifiers);
         ArgumentNullException.ThrowIfNull(equations);
@@ -118,6 +121,7 @@ internal sealed class OdfFormulaToGuides
         ArgumentNullException.ThrowIfNull(reporter);
         _space = space;
         _reporter = reporter;
+        _losses = losses;
         _location = location;
         _modifiers = [.. modifiers];
         _modifierGuides = new Operand[_modifiers.Length];
@@ -258,6 +262,12 @@ internal sealed class OdfFormulaToGuides
 
     private void ReportInvalid()
     {
+        if (_losses is not null)
+        {
+            _losses.Report(DiagnosticDescriptors.InvalidEnhancedGeometryFormula, _location, deduplicationKey: "odf.geometry.formula");
+            return;
+        }
+
         _reporter.Report(DiagnosticDescriptors.InvalidEnhancedGeometryFormula, _location, deduplicationKey: "odf.geometry.formula");
     }
 

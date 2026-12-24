@@ -101,7 +101,7 @@ internal sealed class FrameReader
         }
 
         page.RegisterShape(reader, shape);
-        page.Part.Scope.Diagnostics.Report(descriptor, attributes.Location, deduplicationKey: "odf.preserved:" + reader.LocalName);
+        page.Part.Document.Losses.Report(descriptor, attributes.Location, deduplicationKey: "odf.preserved:" + reader.LocalName);
         page.Part.Capture.CaptureElement(reader, shape, PreservedAnchor.PartLevel);
         return OdfDrawingReader.CreateItem(shape, attributes);
     }
@@ -124,7 +124,7 @@ internal sealed class FrameReader
                 case "object" or "object-ole" or "plugin" when _shape is null && TryReadContent(child):
                     return;
                 case "applet" or "floating-frame":
-                    _page.Part.Scope.Diagnostics.Report(
+                    _page.Part.Document.Losses.Report(
                         DiagnosticDescriptors.ControlAppletOrFloatingFramePreserved, _page.Part.Locate(child), deduplicationKey: "odf.preserved:" + child.LocalName);
                     Preserve(child);
                     return;
@@ -285,7 +285,7 @@ internal sealed class FrameReader
         bool limited = minHeight is not null || minWidth is not null || ReadLimit(child, "max-height", location) is not null || ReadLimit(child, "max-width", location) is not null;
         if (OdfNamespaces.GetAttribute(child, OdfNamespace.Draw, "chain-next-name") is { Length: > 0 })
         {
-            part.Scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.textbox.chain");
+            part.Document.Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.textbox.chain");
         }
 
         var shape = new AutoShape { IsTextBox = _attributes.Placeholder is null };

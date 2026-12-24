@@ -7,6 +7,7 @@ using System.IO;
 using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Equations;
 using PowerSharp.Formats.Odf.Flat;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Packaging.Cfb;
@@ -143,6 +144,7 @@ internal sealed class OdfMediaWriter
     public const int MaxThumbnailEdge = 256;
 
     private const string OleMediaType = "application/vnd.sun.star.oleobject";
+    private const string FormulaMediaType = "application/vnd.oasis.opendocument.formula";
     private const string MediaMimeType = "application/vnd.sun.star.media";
     private const int PrefixLength = 512;
     private const uint UnicodeMarker = 0x71B239F4;
@@ -173,7 +175,14 @@ internal sealed class OdfMediaWriter
         _addFile = addFile;
         _services = services ?? OdfRenderingServices.None;
         _scope = scope;
+        Losses = new OdfSaveLosses(scope);
     }
+
+    /// <summary>Gets what receives the losses of the save: the diagnostics, unless the save is planned.</summary>
+    internal OdfSaveLosses Losses { get; init; }
+
+    /// <summary>Gets what adds a directory with a media type to the package, or <see langword="null"/> for a flat document, which holds a formula in the element itself.</summary>
+    internal Action<string, string>? AddDirectory { get; init; }
 
     /// <summary>Gets the number of OLE objects that were written.</summary>
     public int ObjectCount => _objects;
@@ -210,7 +219,7 @@ internal sealed class OdfMediaWriter
             IBlobSource? raster = picture.RasterFallback ?? _services.RasterizeSvg?.Invoke(picture.Image);
             if (raster is null)
             {
-                _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, deduplicationKey: "odf.picture.svgFallback");
+                Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, "odf.picture.svgFallback");
             }
             else
             {
@@ -243,7 +252,7 @@ internal sealed class OdfMediaWriter
         Register(path, id, MediaType(extension), media.Content);
         if (media.HasBookmarks || media.HasTrim || media.HasFade)
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.MediaOptionsDropped, deduplicationKey: "odf.media.options");
+            Losses.Report(DiagnosticDescriptors.MediaOptionsDropped, "odf.media.options");
         }
 
         MasterPageWriter.Start(writer, OdfNamespace.Draw, "plugin");
@@ -303,7 +312,7 @@ internal sealed class OdfMediaWriter
         IBlobSource? replacement = ole.Replacement ?? _services.RenderOleReplacement?.Invoke(ole);
         if (replacement is null)
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, deduplicationKey: "odf.ole.replacement");
+            Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, "odf.ole.replacement");
             return;
         }
 
@@ -311,6 +320,35 @@ internal sealed class OdfMediaWriter
         string extension = FlatOdfResourceNames.PictureExtension(ReadPrefix(replacement, PrefixLength));
         _addFile(replacementPath, PictureMediaType(extension), replacement);
         WriteImage(writer, FlatOdfResourceNames.ObjectLink(replacementPath));
+    }
+
+    /// <summary>Writes a formula as a MathML document, as a child of the frame that the caller has started (FR-ODP-407).</summary>
+    /// <param name="writer">The writer, inside the <c>draw:frame</c>.</param>
+    /// <param name="content">The formula.</param>
+    /// <returns><see langword="true"/> when MathML says all of it.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public bool WriteFormula(XmlWriter writer, MathContent content)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(content);
+        _scope.Cancellation.ThrowIfCancellationRequested();
+        var warnings = new List<MathMLWarning>();
+        MasterPageWriter.Start(writer, OdfNamespace.Draw, "object");
+        if (AddDirectory is { } addDirectory)
+        {
+            string path = FlatOdfResourceNames.ObjectPath(++_objects);
+            string mathml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + MathMLWriter.Write(content, warnings);
+            addDirectory(path + "/", FormulaMediaType);
+            _addFile(path + "/content.xml", "text/xml", new BytesSource(Encoding.UTF8.GetBytes(mathml)));
+            WriteLink(writer, FlatOdfResourceNames.ObjectLink(path));
+        }
+        else
+        {
+            MathMLWriter.Write(content, writer, warnings);
+        }
+
+        writer.WriteEndElement();
+        return warnings.Count == 0;
     }
 
     /// <summary>Asks for the thumbnail and adds it to the package as <c>Thumbnails/thumbnail.png</c> (FR-ODP-391).</summary>
@@ -332,7 +370,7 @@ internal sealed class OdfMediaWriter
 
         if (!TryReadPngSize(ReadPrefix(png, PngHeaderLength), out int width, out int height) || Math.Max(width, height) > MaxThumbnailEdge)
         {
-            _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, deduplicationKey: "odf.thumbnail");
+            Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, "odf.thumbnail");
             return false;
         }
 

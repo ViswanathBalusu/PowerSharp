@@ -615,7 +615,7 @@ internal sealed class OdfTableReader
 
     private void Repair(DiagnosticLocation? location)
     {
-        _document.Scope.Diagnostics.Report(DiagnosticDescriptors.TableStructureRepaired, location, deduplicationKey: "odf.table");
+        _document.Losses.Report(DiagnosticDescriptors.TableStructureRepaired, location, deduplicationKey: "odf.table");
     }
 
     private sealed record ColumnSpec(Length? Width, double Weight, string? DefaultCellStyle);

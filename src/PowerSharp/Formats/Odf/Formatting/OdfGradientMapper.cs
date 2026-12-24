@@ -82,7 +82,7 @@ internal sealed class OdfGradientMapper
 
         if (mapped.IsApproximated || mapped.Form.IsApproximated(size))
         {
-            document.Scope.Diagnostics.Report(DiagnosticDescriptors.GradientApproximatedOnLoad, properties.Location, deduplicationKey: "odf.gradient:" + leading.Name);
+            document.Losses.Report(DiagnosticDescriptors.GradientApproximatedOnLoad, properties.Location, deduplicationKey: "odf.gradient:" + leading.Name);
         }
 
         return mapped.Fill;
@@ -204,7 +204,7 @@ internal sealed class OdfGradientMapper
 
             if (++count > document.Scope.Limits.MaxGradientStops)
             {
-                document.Scope.Diagnostics.Report(DiagnosticDescriptors.GradientApproximatedOnLoad, null, deduplicationKey: "odf.gradient.stops");
+                document.Losses.Report(DiagnosticDescriptors.GradientApproximatedOnLoad, null, deduplicationKey: "odf.gradient.stops");
                 yield break;
             }
 

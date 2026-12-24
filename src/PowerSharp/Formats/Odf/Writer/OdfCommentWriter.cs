@@ -57,7 +57,11 @@ internal sealed class OdfCommentWriter
         ArgumentNullException.ThrowIfNull(scope);
         _profile = profile;
         _scope = scope;
+        Losses = new OdfSaveLosses(scope);
     }
+
+    /// <summary>Gets what receives the losses of the save: the diagnostics, unless the save is planned.</summary>
+    internal OdfSaveLosses Losses { get; init; }
 
     /// <summary>Makes the element of a slide's shapes that writes its comments, to be put first among <see cref="PageSource.Elements"/>.</summary>
     /// <param name="comments">The top-level comments of the slide with their replies, as <see cref="Slide.Comments"/> lists them.</param>
@@ -93,7 +97,7 @@ internal sealed class OdfCommentWriter
                 }
                 else
                 {
-                    _scope.Diagnostics.Report(DiagnosticDescriptors.CommentThreadsFlattened, deduplicationKey: FlattenedKey);
+                    Losses.Report(DiagnosticDescriptors.CommentThreadsFlattened, FlattenedKey);
                     _profile.Omit("PS2353", ReplyFeature);
                     WriteAnnotation(xml, reply, null, null, reply.Position ?? comment.Position);
                 }

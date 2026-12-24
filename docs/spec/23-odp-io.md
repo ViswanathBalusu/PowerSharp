@@ -74,6 +74,8 @@ The newest published edition is normative and older editions are supported for r
 
 ### 3.3 API sketch
 
+`LoadOptions.Odp` and `SaveOptions.Odp` carry these options, as `Pptx` does for its format. The format of the save decides on `Flat` and `Template`.
+
 ```csharp
 namespace PowerSharp.Formats.Odf;
 
@@ -394,7 +396,7 @@ public enum OdfCipher { Aes256Cbc, Aes256Gcm }
 | FR-ODP-371 | Automatic styles MUST be deduplicated by property set and named deterministically by family prefix and first use (`gr1`, `pr1`, `P1`, `T1`, `L1`, `dp1`, `ta1`, `co1`, `ro1`, `ce1`); unchanged loaded elements MUST reuse their preserved style names when those styles still resolve to identical properties. | P0 | M5 | U, R |
 | FR-ODP-372 | Master text styles MUST be written as presentation styles `<master>-title`, `-subtitle`, `-outline1` … `-outline9` (each outline level parented by the previous one), `-notes`, `-background` and `-backgroundobjects`, with master names turned into unique NCName-safe style names. | P0 | M5 | U, C |
 | FR-ODP-373 | Theme colors and fonts MUST be resolved to concrete colors and typefaces in every written property, reported once as `PS2340`; with `OdfExtensions.LibreOffice`, the writer SHOULD also write the LibreOffice theme extension where the targeted producer version defines it (open question 3). | P0 | M5 | U |
-| FR-ODP-374 | Each (master, layout) pair used by slides MUST become a `style:master-page` holding the master shapes, the layout's non-placeholder shapes and the layout's placeholder frames, plus a `style:presentation-page-layout` with the layout's placeholder boxes; with `OdfExtensions.PowerSharpRoundTrip` the master page MUST carry the round-trip markers of FR-ODP-089; `PS2341` (info) MUST be reported. | P0 | M5 | U, R |
+| FR-ODP-374 | Each (master, layout) pair used by slides MUST become a `style:master-page` holding the master shapes, the layout's non-placeholder shapes and the layout's placeholder frames, plus a `style:presentation-page-layout` with the layout's placeholder boxes; with `OdfExtensions.PowerSharpRoundTrip` the master page MUST carry the round-trip markers of FR-ODP-089; `PS2341` (info) MUST be reported. A layout that no slide has is left out of an ODP or FODP file and reported as info (`layout.unused`); a template keeps all layouts. | P0 | M5 | U, R |
 | FR-ODP-375 | Page layouts MUST be written with `fo:page-width` and `fo:page-height` from the slide size (notes pages from the notes size), print orientation and zero margins. | P0 | M5 | U |
 | FR-ODP-376 | Slides MUST be written as `draw:page` with a unique `draw:name` (the slide name, or `page<n>`), a drawing-page automatic style (background, transition, headers-and-footers visibility), master page, presentation page layout and header, footer and date-time declaration references. | P0 | M5 | U, R |
 | FR-ODP-377 | Placeholders MUST be written as frames with `presentation:class`, `presentation:placeholder` true when empty, `presentation:user-transformed` true when the slide declares bounds, and `presentation:style-name` referencing the outline styles. | P0 | M5 | U, R |
@@ -421,19 +423,19 @@ public enum OdfCipher { Aes256Cbc, Aes256Gcm }
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-ODP-400 | Every lossy mapping MUST be planned before writing and reported as a `ConversionLoss` with a `PS23xx` code and feature key; `ConversionLossPolicy.Fail` MUST raise `FeatureNotSupportedException` before any output byte is written. | P0 | M5 | U |
+| FR-ODP-400 | Every lossy mapping MUST be planned before writing and reported as a `ConversionLoss` with a `PS23xx` code and feature key; `ConversionLossPolicy.Fail` MUST raise `FeatureNotSupportedException` before any output byte is written. The plan is made by composing the parts in memory with the writers of the save. `DropAndReport` does the same as `ApproximateAndReport`. | P0 | M5 | U |
 | FR-ODP-401 | Effects without an ODF form (inner shadow, reflection, preset and perspective shadows, 3D bevels, materials, lighting, artistic and picture recolor effects; glow and soft edge when LibreOffice extensions are off) MUST be dropped or approximated and reported as `PS2342`. | P0 | M5 | U |
 | FR-ODP-402 | Path gradients MUST map to the nearest ODF gradient style (`ellipsoid` for circle, `rectangular` for rectangle and shape paths); gradients with more than two stops MUST use multi-stop extensions when enabled and otherwise be reduced to two stops (`PS2343`); preset patterns MUST be written as exact bitmap fills of their 8×8 tile (`PS2344`, info). | P0 | M5 | U, V |
 | FR-ODP-403 | Compound lines MUST be written as single lines of the same width, gradient line fills as solid lines with the first stop, and custom dashes with more than two dash groups approximated, each reported as `PS2345`. | P1 | M5 | U |
 | FR-ODP-404 | Text features without an ODF form (gradient, picture and pattern text fills, text outline widths, text glow and reflection, vertical text types without a writing mode, autofit font scale and line reduction) MUST be approximated and reported as `PS2346`. | P0 | M5 | U |
 | FR-ODP-405 | SmartArt MUST be written as a group of its drawing shapes (or its fallback picture) and reported as `PS2347`. | P0 | M5 | U, V |
 | FR-ODP-406 | Chart types without an ODF chart class (treemap, sunburst, histogram, box and whisker, waterfall, funnel, region map, Pareto) MUST be written as pictures (`PS2348`); embedded chart workbooks MUST be dropped with the values kept in the local table (`PS2365`, info). | P1 | M5 | U |
-| FR-ODP-407 | Math MUST be written as formula subdocuments through the MathML conversion of [19](19-math.md) when available, otherwise as pictures, reported as `PS2349`. | P1 | M5 | U |
+| FR-ODP-407 | Math MUST be written as formula subdocuments through the MathML conversion of [19](19-math.md) when available, otherwise as pictures, reported as `PS2349`. A formula alone in a text box without fill and line becomes a formula object and is read back as one; a formula inside a text becomes the text of its LaTeX. Both are reported as `PS2349`. | P1 | M5 | U |
 | FR-ODP-408 | Media bookmarks, trimming and fades MUST be dropped and reported as `PS2350`. | P2 | M5 | U |
 | FR-ODP-409 | With `TableStyleOutput.DirectOnly`, table styles MUST be flattened and reported as `PS2351` (info). | P2 | M5 | U |
-| FR-ODP-410 | Sections MUST be dropped with `PS2352`; Enhancement: with `OdfExtensions.PowerSharpRoundTrip` they MUST be stored as `ps:section` markers on pages and restored on read. | P1 | M5 | U, R |
+| FR-ODP-410 | Sections MUST be dropped with `PS2352`; Enhancement: with `OdfExtensions.PowerSharpRoundTrip` they MUST be stored as `ps:section` markers on pages and restored on read. A section without slides is marked on the page that follows it, or with `ps:after` on the last page. | P1 | M5 | U, R |
 | FR-ODP-411 | Animation behaviors and transitions without SMIL or LibreOffice equivalents MUST be mapped to the nearest equivalents and reported as `PS2354` and `PS2355`. | P1 | M5 | U |
-| FR-ODP-412 | Custom XML parts and tags MUST be dropped with `PS2356` and `PS2357`; Enhancement: with `OdfExtensions.PowerSharpRoundTrip` they MUST be stored as manifest-listed package files under `PowerSharp/` and restored on read. | P2 | M6 | U, R |
+| FR-ODP-412 | Custom XML parts and tags MUST be dropped with `PS2356` and `PS2357`; Enhancement: with `OdfExtensions.PowerSharpRoundTrip` they MUST be stored as manifest-listed package files under `PowerSharp/` and restored on read. They are kept in `PowerSharp/data.xml` (`ps:data`). Tags of masters, layouts and notes are reported as lost, and so is everything of this row in a flat document, which has no files. | P2 | M6 | U, R |
 | FR-ODP-413 | VBA projects and macro hyperlinks MUST be dropped and reported as `PS2358` and `PS2361`. | P0 | M5 | U |
 | FR-ODP-414 | Ink, zoom objects, 3D models and other graphic frames without an ODF form MUST be written as pictures and reported as `PS2359`. | P1 | M5 | U |
 | FR-ODP-415 | Placeholder types and click actions without ODF equivalents MUST map to the nearest (`clipArt`, `media` and `dgm` to `object`) or be dropped, reported as `PS2360` and `PS2361`. | P1 | M5 | U |
@@ -683,9 +685,10 @@ The writer applies the inverse, choosing `linear` or `axial` when the stop list 
 
 ### 6.7 List indentation
 
-- `label-width-and-position` mode: text start = `text:space-before` + `text:min-label-width`; label position = `text:space-before`; the model margin is the text start and the indent is the label position minus the text start.
+- `label-width-and-position` mode, the default of ODF: text start = paragraph margin + `text:space-before` + `text:min-label-width`; label position = paragraph margin + `text:space-before`, because the space adds to the margin of the paragraph; the model margin is the text start and the indent is the label position minus the text start. A paragraph margin and first-line indent of zero leave the place to the list.
 - `label-alignment` mode: the model margin is `fo:margin-left` and the indent is `fo:text-indent`.
-- Paragraph `fo:margin-left` and `fo:text-indent` override the list level's values when present.
+- In `label-alignment` mode, `fo:margin-left` and `fo:text-indent` of the paragraph override the list level's values when present.
+- The writer uses `label-width-and-position` with a paragraph margin of 0, and writes the size of a bullet in `text:bullet-relative-size` and `fo:font-size`: LibreOffice Impress ignores the positions of `label-alignment` and draws a bullet without a size at 45 % (measured by converting a deck to PDF). `label-alignment` is written only for a first line that starts to the right of the text.
 
 ### 6.8 Writer style generation
 
@@ -875,7 +878,7 @@ Active when `LintOptions.TargetFormats` contains `Odp`, `Otp` or `Fodp`.
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-ODP-500 | `DeckView` MUST include `deck.sourceFormat` at `Outline` level and the `deck.odf` object and element `legacy` markers at `Full` level, as in section 12.1. | P1 | M5 | U |
+| FR-ODP-500 | `DeckView` MUST include `deck.sourceFormat` at `Outline` level and the `deck.odf` object and element `legacy` markers at `Full` level, as in section 12.1. `sourceFormat` is given for ODF files only. | P1 | M5 | U |
 | FR-ODP-501 | `previewConversion` MUST accept the ODF formats and return the same report as the typed preview without changing the deck. | P1 | M5 | U |
 | FR-ODP-502 | The `odpSaveOptions` schema MUST mirror `OdpSaveOptions` without host-only members, and invalid values MUST return `PSA2301`. | P1 | M5 | U |
 | FR-ODP-503 | A save with `lossPolicy` `fail` that would lose content MUST return `PSA2302` with the report and write nothing. | P1 | M5 | U |

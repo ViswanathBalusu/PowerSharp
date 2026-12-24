@@ -300,8 +300,29 @@ public sealed class OdfTextWriterTests
                     }
 
                     Overlay(label, level.Element(s_style + "text-properties"));
-                    XElement? alignment = level.Element(s_style + "list-level-properties")?.Element(s_style + "list-level-label-alignment");
-                    Overlay(values, alignment, "text:label-followed-by", "text:list-tab-stop-position");
+                    XElement? place = level.Element(s_style + "list-level-properties");
+                    Overlay(values, place?.Element(s_style + "list-level-label-alignment"), "text:label-followed-by", "text:list-tab-stop-position");
+                    if ((string?)place?.Attribute(s_text + "min-label-width") is { } width)
+                    {
+                        // The other mode: the text starts after the label, and the label at its place.
+                        decimal labelWidth = decimal.Parse(width[..^2], CultureInfo.InvariantCulture);
+                        decimal before = decimal.Parse(((string?)place.Attribute(s_text + "space-before"))![..^2], CultureInfo.InvariantCulture);
+                        values["fo:margin-left"] = Normalize((before + labelWidth).ToString(CultureInfo.InvariantCulture) + "cm");
+                        values["fo:text-indent"] = Normalize((-labelWidth).ToString(CultureInfo.InvariantCulture) + "cm");
+                    }
+
+                    // The size of the text is what a label without a size has.
+                    if (label.TryGetValue("text:bullet-relative-size", out string? size))
+                    {
+                        // LibreOffice reads the size from here.
+                        Assert.AreEqual(size, label["fo:font-size"]);
+                        _ = label.Remove("fo:font-size");
+                        if (size == "100%")
+                        {
+                            _ = label.Remove("text:bullet-relative-size");
+                        }
+                    }
+
                     string kind = level.Name.LocalName switch
                     {
                         "list-level-style-bullet" => "bullet",

@@ -180,7 +180,11 @@ internal sealed class OdfSettingsWriter
         ArgumentNullException.ThrowIfNull(scope);
         _profile = profile;
         _scope = scope;
+        Losses = new OdfSaveLosses(scope);
     }
+
+    /// <summary>Gets what receives the losses of the save: the diagnostics, unless the save is planned.</summary>
+    internal OdfSaveLosses Losses { get; init; }
 
     /// <summary>Gets the namespaces that <c>settings.xml</c> uses only in attribute values: the <c>ooo:</c> of the set names.</summary>
     public static IReadOnlyCollection<OdfNamespace> AlsoDeclare { get; } = [OdfNamespace.Ooo];
@@ -332,7 +336,7 @@ internal sealed class OdfSettingsWriter
             ArgumentNullException.ThrowIfNull(page, nameof(custom));
             if (page.Contains(',', StringComparison.Ordinal))
             {
-                _scope.Diagnostics.Report(DiagnosticDescriptors.UnresolvedOrDuplicateReference, deduplicationKey: "odf.show.pageNameComma");
+                Losses.Report(DiagnosticDescriptors.UnresolvedOrDuplicateReference, "odf.show.pageNameComma");
             }
 
             if (pages.Length > 0)

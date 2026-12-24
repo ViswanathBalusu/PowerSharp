@@ -149,6 +149,7 @@ internal sealed class OdfPageContext
     public void RegisterShape(XmlReader reader, Shape shape)
     {
         CountShape(Part.Locate(reader));
+        Part.Document.Losses.SetElement(shape);
         _ = Part.ShapeIds.RegisterAttributes(reader, shape, Part.PartName);
     }
 
@@ -161,6 +162,7 @@ internal sealed class OdfPageContext
     public void RegisterShape(Shape shape, string? xmlId, string? drawId, DiagnosticLocation? location)
     {
         CountShape(location);
+        Part.Document.Losses.SetElement(shape);
         if (!string.IsNullOrWhiteSpace(xmlId))
         {
             _ = Part.ShapeIds.Register(OdfIdKind.XmlId, xmlId, shape, location);

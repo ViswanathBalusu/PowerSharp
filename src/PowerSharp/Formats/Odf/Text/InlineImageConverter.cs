@@ -71,7 +71,7 @@ internal sealed class InlineImageConverter
 
         bool offset = OdfNamespaces.GetAttribute(inner, OdfNamespace.Text, "anchor-type") is "paragraph" or "char";
         OdfDrawingItem item = FrameReader.Read(inner, page, drawing);
-        page.Part.Scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.text.image");
+        page.Part.Document.Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.text.image");
         _entries.Add(new Entry(item, sink.Target, sink.TextLength, offset));
         return true;
     }

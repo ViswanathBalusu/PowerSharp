@@ -53,7 +53,7 @@ internal static class MeasureConverter
 
         page.RegisterShape(reader, group);
         page.Layers.Apply(group, attributes.Layer, part.Names);
-        part.Scope.Diagnostics.Report(DiagnosticDescriptors.CaptionOrMeasureConvertedToShapes, attributes.Location, deduplicationKey: "odf.measure");
+        part.Document.Losses.Report(DiagnosticDescriptors.CaptionOrMeasureConvertedToShapes, attributes.Location, deduplicationKey: "odf.measure");
         part.Capture.CaptureElement(reader, group, PreservedAnchor.PartLevel);
 
         double dx = (double)ends.X2 - ends.X1;

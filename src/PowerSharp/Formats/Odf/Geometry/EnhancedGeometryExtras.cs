@@ -108,7 +108,7 @@ internal static class EnhancedGeometryExtras
 
         var space = new OdfGeometrySpace(source.ViewBox, width, height, source.StretchX, source.StretchY, true, true);
         var stretch = EnhancedStretch.Create(space);
-        var formulas = new OdfFormulaToGuides(source.Modifiers, source.Equations, space, document.Scope.Diagnostics, source.Location);
+        var formulas = new OdfFormulaToGuides(source.Modifiers, source.Equations, space, document.Scope.Diagnostics, source.Location, document.Losses);
         for (int i = 0; i + 1 < points.Count; i += 2)
         {
             double x = formulas.Evaluate(points[i]);

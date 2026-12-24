@@ -83,6 +83,16 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 - Done when: Options records exist with defaults and validation of spec §3.3; OTP loads as a template; ODP, OTP and FODP register in the format table; public API is baselined.
 - Tests: tests/PowerSharp.Tests/Formats/Odf/OdpOptionsTests.cs covers defaults, validation (`Aes256Gcm` without `Odf14`, `Flat` with `Template`) and dispatch by extension.
 
+#### T23.01.06 — Presentation loader
+
+- Status: done
+- Estimate: L
+- Depends on: T23.01.05, T23.04.03, T23.13.05, T23.14.03
+- Spec: IR-ODP-002, IR-ODP-004, FR-ODP-340, FR-ODP-393, FR-ODP-453
+- Files: src/PowerSharp/Formats/Odf/OdpPresentationLoader.cs, src/PowerSharp/Formats/Odf/OdfFormat.cs, src/PowerSharp/Formats/Odf/OdfSourceDocument.cs, src/PowerSharp/Formats/Odf/Crypto/OdfPackageDecryption.cs
+- Done when: `Presentation.Load` reads ODP, OTP and FODP, encrypted ones with the password; what no reader maps is kept for ODF or reported.
+- Tests: tests/PowerSharp.Tests/Formats/Odf/OdpPresentationLoaderTests.cs
+
 ### S23.02 — XML processing, versions and preservation
 
 - Status: todo
@@ -1033,6 +1043,16 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 - Done when: Flat output inlines binaries and subdocuments; templates use the template media type; `Odf12` and `Extensions` `None` profiles suppress later or foreign constructs and report what they omit; preserved ODF content is re-emitted.
 - Tests: tests/PowerSharp.Tests/Formats/Odf/Writer/OdfTargetProfileTests.cs asserts no foreign attributes in strict output and equal content for package and flat outputs.
 
+#### T23.16.07 — Presentation saver
+
+- Status: done
+- Estimate: L
+- Depends on: T23.17.01, T23.18.01, T23.01.06
+- Spec: IR-ODP-002, FR-ODP-346, FR-ODP-393, FR-ODP-394, FR-ODP-400
+- Files: src/PowerSharp/Formats/Odf/OdpPresentationSaver.cs, src/PowerSharp/Formats/Odf/Writer/OdfDocumentComposer.cs
+- Done when: `Presentation.Save` writes ODP, OTP and FODP, encrypted with the password of the presentation, and nothing is lost without a loss in the report.
+- Tests: tests/PowerSharp.Tests/Formats/Odf/OdpPresentationSaverTests.cs
+
 ### S23.17 — ODP writer: shapes, text, media and document data
 
 - Status: todo
@@ -1047,7 +1067,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.17.01 — Shapes and geometry writer
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T23.16.05, T23.06.03
 - Spec: FR-ODP-378, FR-ODP-379
@@ -1109,7 +1129,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.18.01 — Planner and policy
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.22.01, T23.16.01
 - Spec: FR-ODP-400, IR-ODP-003
@@ -1119,7 +1139,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.18.02 — Formatting and text losses
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T23.18.01
 - Spec: FR-ODP-401, FR-ODP-402, FR-ODP-403, FR-ODP-404
@@ -1139,7 +1159,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.18.04 — Structural losses
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T23.18.01
 - Spec: FR-ODP-409, FR-ODP-411, FR-ODP-413, FR-ODP-415, FR-ODP-416
@@ -1149,7 +1169,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.18.05 — Load-side report
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.22.01
 - Spec: FR-ODP-417, IR-ODP-004
@@ -1171,7 +1191,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.19.01 — Section markers
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T23.16.05
 - Spec: FR-ODP-410
@@ -1181,7 +1201,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.19.02 — Custom XML and tag files
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T23.16.01
 - Spec: FR-ODP-412
@@ -1297,7 +1317,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.22.02 — Structural validator
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T23.16.01
 - Spec: FR-ODP-432
@@ -1371,7 +1391,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.24.01 — DeckView fields
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T23.18.05
 - Spec: FR-ODP-500
@@ -1515,7 +1535,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.26.03 — AOT and concurrency
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T23.16.01
 - Spec: NFR-ODP-005, NFR-ODP-006

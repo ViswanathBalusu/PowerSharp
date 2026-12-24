@@ -15,6 +15,16 @@ namespace PowerSharp.Formats.Odf.Geometry;
 /// </remarks>
 internal static class FontworkMapper
 {
+    /// <summary>Tells whether the text is fitted to the path in another way than a warp does it: each line along the path (<c>path</c>), not fitted at all
+    /// (<c>normal</c>), or scaled by the shape and not by the path.</summary>
+    /// <param name="source">The element.</param>
+    /// <returns><see langword="true"/> when the result looks different.</returns>
+    public static bool IsApproximated(EnhancedGeometry source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        return source.Get("text-path-mode")?.Trim() is "path" or "normal" || source.Get("text-path-scale")?.Trim() is "shape";
+    }
+
     /// <summary>Applies a warp to the text of a shape and moves the format of the shape to the letters.</summary>
     /// <param name="shape">The shape with its text and format.</param>
     /// <param name="warp">The warp, or <see langword="null"/> for a type that has none.</param>

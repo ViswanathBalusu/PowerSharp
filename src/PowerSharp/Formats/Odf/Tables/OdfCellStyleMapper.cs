@@ -384,7 +384,7 @@ internal sealed class OdfCellStyleMapper
                     return degrees is 90 ? VerticalTextKind.Vertical270 : VerticalTextKind.Vertical;
                 }
 
-                _document.Scope.Diagnostics.Report(PowerSharp.Diagnostics.DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.cell.rotation");
+                _document.Losses.Report(PowerSharp.Diagnostics.DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, location, deduplicationKey: "odf.cell.rotation");
             }
 
             string? mode = _document.Options.ReadExtensions ? Get(style, s_boxGroups, OdfNamespace.Loext, "writing-mode") : null;

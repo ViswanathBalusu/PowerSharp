@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using PowerSharp.Formats.Odf;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.OutOfScope;
@@ -20,7 +21,7 @@ namespace PowerSharp.Formats;
 /// The built-in table, <see cref="BuiltIn"/>, is two static arrays that name every reader and writer of the core
 /// assembly directly; nothing is discovered by reflection, so the table is NativeAOT and trimming safe. A format epic
 /// registers its reader and writer in those arrays: <see cref="PptxFormat"/> serves the PPTX family (E21, spec 21),
-/// <see cref="PptFormat"/> the binary formats (E22), and the OpenDocument formats (E23) still have a stub entry. An
+/// <see cref="PptFormat"/> the binary formats (E22) and <see cref="OdfFormat"/> the OpenDocument formats (E23). An
 /// entry point of a format whose stages have not landed throws <see cref="FeatureNotSupportedException"/> when it is
 /// asked to read or write.
 /// </para>
@@ -33,12 +34,9 @@ namespace PowerSharp.Formats;
 /// </remarks>
 internal sealed class FormatTable
 {
+    private static readonly IPresentationReader[] s_builtInReaders = [PptxFormat.Instance, PptFormat.Instance, OdfFormat.Instance];
 
-    private static readonly PendingFormat s_odf = new([DocumentFormat.Odp, DocumentFormat.Otp, DocumentFormat.Fodp], "E23 (spec 23)");
-
-    private static readonly IPresentationReader[] s_builtInReaders = [PptxFormat.Instance, PptFormat.Instance, s_odf];
-
-    private static readonly IPresentationWriter[] s_builtInWriters = [PptxFormat.Instance, PptFormat.Instance, s_odf];
+    private static readonly IPresentationWriter[] s_builtInWriters = [PptxFormat.Instance, PptFormat.Instance, OdfFormat.Instance];
 
     // The file extensions of the native formats (spec 00 section 5, spec 21 FR-PPTX-003, spec 22, spec 23).
     private static readonly (string Extension, DocumentFormat Format)[] s_extensions =
@@ -175,51 +173,5 @@ internal sealed class FormatTable
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// The stub reader and writer of a format family whose implementation has not landed yet: every read and write
-    /// throws <see cref="FeatureNotSupportedException"/> naming the epic that brings it.
-    /// </summary>
-    private sealed class PendingFormat : IPresentationReader, IPresentationWriter
-    {
-        private readonly DocumentFormat[] _formats;
-        private readonly string _owner;
-
-        internal PendingFormat(DocumentFormat[] formats, string owner)
-        {
-            _formats = formats;
-            _owner = owner;
-        }
-
-        public IReadOnlyList<DocumentFormat> Formats => _formats;
-
-        public Presentation Read(Stream stream, DocumentFormat format, LoadOptions options)
-        {
-            throw NotYet("Reading", format);
-        }
-
-        public ValueTask<Presentation> ReadAsync(Stream stream, DocumentFormat format, LoadOptions options, CancellationToken cancellationToken)
-        {
-            return ValueTask.FromException<Presentation>(NotYet("Reading", format));
-        }
-
-        public void Write(Presentation presentation, Stream stream, DocumentFormat format, SaveOptions options)
-        {
-            throw NotYet("Writing", format);
-        }
-
-        public ValueTask WriteAsync(Presentation presentation, Stream stream, DocumentFormat format, SaveOptions options, CancellationToken cancellationToken)
-        {
-            return ValueTask.FromException(NotYet("Writing", format));
-        }
-
-        private FeatureNotSupportedException NotYet(string operation, DocumentFormat format)
-        {
-            return new FeatureNotSupportedException(
-                operation == "Reading" ? FormatErrorCodes.Read : FormatErrorCodes.Write,
-                FormattableString.Invariant(
-                $"{operation} the format {format} is not implemented yet; its reader and writer are registered by {_owner}."));
-        }
     }
 }

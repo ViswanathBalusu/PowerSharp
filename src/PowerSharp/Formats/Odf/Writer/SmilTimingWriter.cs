@@ -54,8 +54,12 @@ internal sealed class SmilTimingWriter
         ArgumentNullException.ThrowIfNull(scope);
         _profile = profile;
         _scope = scope;
+        Losses = new OdfSaveLosses(scope);
         _addSound = addSound;
     }
+
+    /// <summary>Gets what receives the losses of the save: the diagnostics, unless the save is planned.</summary>
+    internal OdfSaveLosses Losses { get; init; }
 
     /// <summary>Finds the <c>xml:id</c> of a slide, a shape or a paragraph.</summary>
     /// <param name="node">The slide, shape or paragraph.</param>
@@ -222,7 +226,7 @@ internal sealed class SmilTimingWriter
 
         private void Report(string what)
         {
-            owner._scope.Diagnostics.Report(DiagnosticDescriptors.AnimationApproximated2, deduplicationKey: "odf.animation:" + OdfNumber.Format((long)slide.Id) + ":" + what);
+            owner.Losses.Report(DiagnosticDescriptors.AnimationApproximated2, "odf.animation:" + OdfNumber.Format((long)slide.Id) + ":" + what);
             owner._profile.Omit("PS2354", "animation." + what);
         }
 

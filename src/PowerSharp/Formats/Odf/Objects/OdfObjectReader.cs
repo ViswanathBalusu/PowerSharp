@@ -80,6 +80,7 @@ internal static class OdfObjectReader
 
         if (document.Kind == OdfSubdocumentKind.Chart)
         {
+            part.Document.Losses.Report(DiagnosticDescriptors.ChartClassNotMapped, location, deduplicationKey: "odf.chart:" + document.Path);
             return null;
         }
 
@@ -93,13 +94,18 @@ internal static class OdfObjectReader
             }
         }
 
+        if (part.Document.DropsObject?.Invoke() == true)
+        {
+            return null;
+        }
+
         if (document.Pack() is not { } package)
         {
             part.Scope.Diagnostics.Report(DiagnosticDescriptors.UnresolvedOrDuplicateReference, location, deduplicationKey: "odf.object:" + href);
             return null;
         }
 
-        part.Scope.Diagnostics.Report(DiagnosticDescriptors.EmbeddedDocumentKeptAsEmbeddedObject, location, deduplicationKey: "odf.object:" + document.Path);
+        part.Document.Losses.Report(DiagnosticDescriptors.EmbeddedDocumentKeptAsEmbeddedObject, location, deduplicationKey: "odf.object:" + document.Path);
         Finish(reader);
         return new OleObjectFrame(new EmbeddedOle(new OleEmbeddedData(package, OleDataKind.Unknown)
         {
@@ -121,6 +127,11 @@ internal static class OdfObjectReader
         OleObjectSource source;
         if (content.TryGetFile(href, out BlobId id, out string path))
         {
+            if (page.Part.Document.DropsObject?.Invoke() == true)
+            {
+                return null;
+            }
+
             using Stream bytes = presentation.Blobs.Get(id).OpenRead();
             OleDataKind kind = OleObjectReader.DetectKind(bytes);
             bytes.Position = 0;

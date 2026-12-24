@@ -79,7 +79,7 @@ internal sealed class OdfNotesReader
             part.Capture.CaptureElement(reader, page.Extras, PreservedAnchor.PartLevel);
             if (DescribeLayout(size, page.Extras.Preserved[^1]) != _layout)
             {
-                part.Scope.Diagnostics.Report(DiagnosticDescriptors.SeveralNotesLayoutsMergedIntoOne, location, deduplicationKey: "odf.notes.layout:" + page.Name);
+                part.Document.Losses.Report(DiagnosticDescriptors.SeveralNotesLayoutsMergedIntoOne, location, deduplicationKey: "odf.notes.layout:" + page.Name);
             }
 
             return;

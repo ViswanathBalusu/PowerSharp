@@ -37,8 +37,7 @@ public sealed class FormatDispatchTests
             }
             catch (FeatureNotSupportedException exception)
             {
-                Assert.IsTrue(
-                    format is ExportFormat.Ppt or ExportFormat.Pps or ExportFormat.Pot or ExportFormat.Odp or ExportFormat.Otp or ExportFormat.Fodp, format + ": " + exception.Message);
+                Assert.IsTrue(format is ExportFormat.Ppt or ExportFormat.Pps or ExportFormat.Pot, format + ": " + exception.Message);
                 Assert.Contains("The package PowerSharp cannot write the format " + format, exception.Message);
             }
         }
@@ -107,6 +106,9 @@ public sealed class FormatDispatchTests
         return format switch
         {
             ExportFormat.PptxFlatXml => text.Contains("pkg:package", StringComparison.Ordinal),
+            ExportFormat.Odp => text.StartsWith("PK", StringComparison.Ordinal) && text[30..].StartsWith("mimetypeapplication/vnd.oasis.opendocument.presentationPK", StringComparison.Ordinal),
+            ExportFormat.Otp => text.StartsWith("PK", StringComparison.Ordinal) && text[30..].StartsWith("mimetypeapplication/vnd.oasis.opendocument.presentation-templatePK", StringComparison.Ordinal),
+            ExportFormat.Fodp => text.Contains("<office:document ", StringComparison.Ordinal) && text.Contains("application/vnd.oasis.opendocument.presentation\"", StringComparison.Ordinal),
             ExportFormat.Pdf => text.StartsWith("%PDF-", StringComparison.Ordinal),
             ExportFormat.Xps => Entries(bytes).Any(static name => name.EndsWith(".fdseq", StringComparison.OrdinalIgnoreCase)),
             ExportFormat.Tiff or ExportFormat.TiffPerSlide => text.StartsWith("II*\0", StringComparison.Ordinal),

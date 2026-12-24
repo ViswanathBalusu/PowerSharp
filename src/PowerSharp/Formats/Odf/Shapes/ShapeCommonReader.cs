@@ -202,7 +202,7 @@ internal static class ShapeCommonReader
                 if (skewed)
                 {
                     keepOriginal = true;
-                    part.Scope.Diagnostics.Report(DiagnosticDescriptors.TransformSkewDropped, attributes.Location, deduplicationKey: "odf.transform.skew");
+                    part.Document.Losses.Report(DiagnosticDescriptors.TransformSkewDropped, attributes.Location, deduplicationKey: "odf.transform.skew");
                 }
 
                 return result;

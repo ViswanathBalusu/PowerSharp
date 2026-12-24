@@ -204,6 +204,20 @@ public sealed class OdfListMapperTests
     }
 
     [TestMethod]
+    public void ParagraphMarginOfZero_LeavesTheTextWhereTheListPutsIt()
+    {
+        // LibreOffice writes these zeros for every paragraph of a list.
+        const string Styles =
+            "<style:style style:name=\"P1\" style:family=\"paragraph\"><style:paragraph-properties fo:margin-left=\"0cm\" fo:text-indent=\"0cm\"/></style:style>";
+        using var run = new Run(BulletStyle + Styles, paragraphMapper: true);
+
+        Paragraph paragraph = run.Read(List("B", "<text:list-item><text:p text:style-name=\"P1\">a</text:p></text:list-item>")).Paragraphs[0];
+
+        Assert.AreEqual(new Length(324_000), paragraph.Properties.MarginLeft);
+        Assert.AreEqual(new Length(-144_000), paragraph.Properties.Indent);
+    }
+
+    [TestMethod]
     public void ListLevelTen_IsWrittenAsTheNinthAndReported()
     {
         using var run = new Run(BulletStyle);

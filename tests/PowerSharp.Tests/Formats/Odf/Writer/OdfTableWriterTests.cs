@@ -49,7 +49,8 @@ public sealed class OdfTableWriterTests
             }
         }
 
-        Assert.IsEmpty(run.Codes);
+        // The text has the color of the theme, which becomes a fixed one.
+        Assert.AreEqual("PS2340", string.Join(' ', run.Codes));
     }
 
     [TestMethod]

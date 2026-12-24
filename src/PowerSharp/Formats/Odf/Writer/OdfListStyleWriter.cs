@@ -139,16 +139,28 @@ internal sealed class OdfListStyleWriter
                 break;
         }
 
-        var alignment = new List<OdfStyleAttribute>
+        if (level.LabelBox is { } box)
         {
-            Attribute(OdfNamespace.Text, "label-followed-by", "listtab"),
-            Attribute(OdfNamespace.Text, "list-tab-stop-position", level.MarginLeft),
-            Attribute(OdfNamespace.Fo, "text-indent", level.TextIndent),
-            Attribute(OdfNamespace.Fo, "margin-left", level.MarginLeft),
-        };
-        var properties = new List<OdfStyleAttribute> { Attribute(OdfNamespace.Text, "list-level-position-and-space-mode", "label-alignment") };
-        children.Add(Element(OdfNamespace.Style, "list-level-properties", properties, [Element(OdfNamespace.Style, "list-level-label-alignment", alignment, [])]));
-        if (level.Color is not null || level.FontName is not null || level.FontSize is not null)
+            children.Add(Element(
+                OdfNamespace.Style,
+                "list-level-properties",
+                [Attribute(OdfNamespace.Text, "space-before", box.SpaceBefore), Attribute(OdfNamespace.Text, "min-label-width", box.LabelWidth)],
+                []));
+        }
+        else
+        {
+            var alignment = new List<OdfStyleAttribute>
+            {
+                Attribute(OdfNamespace.Text, "label-followed-by", "listtab"),
+                Attribute(OdfNamespace.Text, "list-tab-stop-position", level.MarginLeft),
+                Attribute(OdfNamespace.Fo, "text-indent", level.TextIndent),
+                Attribute(OdfNamespace.Fo, "margin-left", level.MarginLeft),
+            };
+            var properties = new List<OdfStyleAttribute> { Attribute(OdfNamespace.Text, "list-level-position-and-space-mode", "label-alignment") };
+            children.Add(Element(OdfNamespace.Style, "list-level-properties", properties, [Element(OdfNamespace.Style, "list-level-label-alignment", alignment, [])]));
+        }
+
+        if (level.Color is not null || level.FontName is not null || level.LabelFontSize is not null)
         {
             var text = new List<OdfStyleAttribute>();
             if (level.FontName is not null)
@@ -156,9 +168,9 @@ internal sealed class OdfListStyleWriter
                 text.Add(Attribute(OdfNamespace.Style, "font-name", level.FontName));
             }
 
-            if (level.FontSize is not null)
+            if (level.LabelFontSize is { } size)
             {
-                text.Add(Attribute(OdfNamespace.Fo, "font-size", level.FontSize));
+                text.Add(Attribute(OdfNamespace.Fo, "font-size", size));
             }
 
             if (level.Color is not null)

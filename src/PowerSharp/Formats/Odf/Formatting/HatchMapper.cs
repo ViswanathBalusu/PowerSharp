@@ -52,7 +52,7 @@ internal static class HatchMapper
             ? OdfPropertyReader.Color(fill, opacity)
             : null;
 
-        document.Scope.Diagnostics.Report(DiagnosticDescriptors.HatchFillApproximatedByPattern, properties.Location, deduplicationKey: "odf.hatch:" + hatch.Name);
+        document.Losses.Report(DiagnosticDescriptors.HatchFillApproximatedByPattern, properties.Location, deduplicationKey: "odf.hatch:" + hatch.Name);
         return new PatternFill(HatchPatternTable.Find(style, angle, HatchPatternTable.DensityOf(distance)), OdfPropertyReader.Color(color, opacity), background);
     }
 }

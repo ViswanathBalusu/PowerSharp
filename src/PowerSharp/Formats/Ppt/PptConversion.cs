@@ -3,6 +3,8 @@
 using System;
 using System.Threading;
 using PowerSharp.Formats.Conversion;
+using PowerSharp.Formats.Odf;
+using PowerSharp.Formats.Odf.Writer;
 using PowerSharp.Formats.Ppt.Writer;
 
 namespace PowerSharp.Formats.Ppt;
@@ -20,16 +22,17 @@ public static class PptConversion
 {
     /// <summary>Returns the report that a save to <paramref name="format"/> would produce, without writing anything.</summary>
     /// <param name="presentation">The presentation.</param>
-    /// <param name="format">The PPT format: <see cref="DocumentFormat.Ppt"/>, <see cref="DocumentFormat.Pps"/> or <see cref="DocumentFormat.Pot"/>.</param>
+    /// <param name="format">The PPT format: <see cref="DocumentFormat.Ppt"/>, <see cref="DocumentFormat.Pps"/> or <see cref="DocumentFormat.Pot"/>, or an OpenDocument format: <see cref="DocumentFormat.Odp"/>, <see cref="DocumentFormat.Otp"/> or <see cref="DocumentFormat.Fodp"/> (IR-ODP-003).</param>
     /// <param name="options">
     /// The options of the save to preview, or <see langword="null"/> for the defaults of <see cref="PptSaveOptions"/>. The loss policy shapes the
     /// report: with <see cref="ConversionLossPolicy.DropAndReport"/> the approximations are reported as dropped. With
     /// <see cref="ConversionLossPolicy.Fail"/> the preview does not throw: it returns every planned loss, so that a pipeline sees what would block the save.
+    /// For an OpenDocument format only the loss policy is taken; the other options are those of <see cref="OdpSaveOptions"/> by default.
     /// </param>
     /// <param name="cancellationToken">Cancels the preview.</param>
     /// <returns>The report, aggregated per code and feature.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException"><paramref name="format"/> is not a PPT format, or <paramref name="options"/> is invalid (the parameter name is that of the invalid property).</exception>
+    /// <exception cref="ArgumentException"><paramref name="format"/> is neither a PPT nor an OpenDocument format, or <paramref name="options"/> is invalid (the parameter name is that of the invalid property).</exception>
     /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
     public static ConversionReport Preview(
         Presentation presentation,
@@ -50,6 +53,12 @@ public static class PptConversion
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(planner);
+        if (format is DocumentFormat.Odp or DocumentFormat.Otp or DocumentFormat.Fodp)
+        {
+            var save = new SaveOptions { Odp = new OdpSaveOptions { LossPolicy = options?.LossPolicy ?? ConversionLossPolicy.ApproximateAndReport } };
+            return OdfConversionPlanner.Preview(presentation, save, format, cancellationToken);
+        }
+
         return planner.Plan(presentation, options ?? new PptSaveOptions(), format, cancellationToken).Report;
     }
 }

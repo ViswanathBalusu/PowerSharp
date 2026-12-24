@@ -54,7 +54,8 @@ internal sealed class EnhancedGeometryBuilder
         _formulas = formulas;
         _limits = limits;
         _stretch = EnhancedStretch.Create(space);
-        _scale = _stretch is null && NeedsFineUnits(path) ? FineUnits : 1;
+        // The logical units become EMU, which are fine enough, and such a path has no size of its own to count in.
+        _scale = _stretch is null && !space.IsLogical && NeedsFineUnits(path) ? FineUnits : 1;
     }
 
     /// <summary>Gets the space of the shape.</summary>
@@ -88,11 +89,11 @@ internal sealed class EnhancedGeometryBuilder
         EnhancedPath path = EnhancedPathParser.Parse(source.Path, document.Limits, reporter, source.Location);
         if (!path.IsComplete)
         {
-            reporter.Report(DiagnosticDescriptors.InvalidEnhancedGeometryFormula, source.Location, deduplicationKey: "odf.geometry.path");
+            document.Losses.Report(DiagnosticDescriptors.InvalidEnhancedGeometryFormula, source.Location, deduplicationKey: "odf.geometry.path");
         }
 
         var space = new OdfGeometrySpace(source.ViewBox, width, height, source.StretchX, source.StretchY, hasStroke, hasFill);
-        var formulas = new OdfFormulaToGuides(source.Modifiers, source.Equations, space, reporter, source.Location);
+        var formulas = new OdfFormulaToGuides(source.Modifiers, source.Equations, space, reporter, source.Location, document.Losses);
         var builder = new EnhancedGeometryBuilder(path, space, formulas, document.Scope.Limits);
         builder.ReadCommands();
         if (builder._paths.Count == 0)
@@ -102,7 +103,7 @@ internal sealed class EnhancedGeometryBuilder
 
         if (builder.IsStretched)
         {
-            reporter.Report(DiagnosticDescriptors.PathStretchPointsApproximated, source.Location, deduplicationKey: "odf.geometry.stretch");
+            document.Losses.Report(DiagnosticDescriptors.PathStretchPointsApproximated, source.Location, deduplicationKey: "odf.geometry.stretch");
         }
 
         return builder.Complete(source);

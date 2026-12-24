@@ -257,7 +257,7 @@ internal static class OdfStrokeMapper
 
         if (!shape.IsExact)
         {
-            document.Scope.Diagnostics.Report(DiagnosticDescriptors.LineMarkerApproximated, properties.Location, deduplicationKey: "odf.marker:" + marker.Name);
+            document.Losses.Report(DiagnosticDescriptors.LineMarkerApproximated, properties.Location, deduplicationKey: "odf.marker:" + marker.Name);
             preserve?.Invoke(marker.Element);
         }
 

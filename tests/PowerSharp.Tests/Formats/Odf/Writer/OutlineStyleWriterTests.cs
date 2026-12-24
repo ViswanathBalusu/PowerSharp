@@ -670,16 +670,41 @@ public sealed class OutlineStyleWriterTests
         Assert.AreEqual("\u2022", (string?)bullet.Attribute(s_text + "bullet-char"));
         Assert.AreEqual("80%", (string?)bullet.Attribute(s_text + "bullet-relative-size"));
         XElement properties = bullet.Element(s_style + "list-level-properties")!;
+
+        // LibreOffice Impress reads the place of a label in this mode only, and adds the margins of the paragraph to it.
+        Assert.IsNull(properties.Attribute(s_text + "list-level-position-and-space-mode"));
+        Assert.AreEqual("0cm", (string?)properties.Attribute(s_text + "space-before"));
+        Assert.AreEqual("0.79375cm", (string?)properties.Attribute(s_text + "min-label-width"));
+        XElement paragraph = Style(run.Xml(), "Default-outline1").Element(s_style + "paragraph-properties")!;
+        Assert.AreEqual("0cm", (string?)paragraph.Attribute(s_fo + "margin-left"));
+        Assert.AreEqual("0cm", (string?)paragraph.Attribute(s_fo + "text-indent"));
+        XElement text = bullet.Element(s_style + "text-properties")!;
+        Assert.AreEqual("#c00000", (string?)text.Attribute(s_fo + "color"));
+        Assert.AreEqual("Arial", (string?)text.Attribute(s_style + "font-name"));
+        Assert.AreEqual(0, run.Count("PS2340"));
+    }
+
+    [TestMethod]
+    public void Write_AFirstLineToTheRight_KeepsTheLabelAlignment()
+    {
+        using var run = new Run();
+        var styles = new MasterTextStyles();
+        ParagraphProperties level = styles.Body.GetOrCreateLevel(0);
+        level.MarginLeft = new Length(285_750);
+        level.Indent = new Length(285_750);
+        level.Bullet = new Bullet.Character("\u2022");
+        _ = run.Writer.Add(Source("Default", styles));
+
+        XElement bullet = Style(run.Xml(), "Default-outline1").Element(s_text + "list-style")!.Elements().Single();
+
+        Assert.AreEqual("100%", (string?)bullet.Attribute(s_text + "bullet-relative-size"));
+        XElement properties = bullet.Element(s_style + "list-level-properties")!;
         Assert.AreEqual("label-alignment", (string?)properties.Attribute(s_text + "list-level-position-and-space-mode"));
         XElement alignment = properties.Element(s_style + "list-level-label-alignment")!;
         Assert.AreEqual("listtab", (string?)alignment.Attribute(s_text + "label-followed-by"));
         Assert.AreEqual("0.79375cm", (string?)alignment.Attribute(s_text + "list-tab-stop-position"));
         Assert.AreEqual("0.79375cm", (string?)alignment.Attribute(s_fo + "margin-left"));
-        Assert.AreEqual("-0.79375cm", (string?)alignment.Attribute(s_fo + "text-indent"));
-        XElement text = bullet.Element(s_style + "text-properties")!;
-        Assert.AreEqual("#c00000", (string?)text.Attribute(s_fo + "color"));
-        Assert.AreEqual("Arial", (string?)text.Attribute(s_style + "font-name"));
-        Assert.AreEqual(0, run.Count("PS2340"));
+        Assert.AreEqual("0.79375cm", (string?)alignment.Attribute(s_fo + "text-indent"));
     }
 
     [TestMethod]

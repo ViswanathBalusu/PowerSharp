@@ -43,6 +43,7 @@ internal sealed class OdfReadContext
         Index = index;
         Options = options ?? new OdpLoadOptions();
         Generator = generator ?? OdfGenerator.Unknown;
+        Losses = new OdfLoadReportBuilder(scope, Options.ReportConversion);
         Limits = OdpLimits.From(scope.Limits);
         Resolver = new OdfStyleResolver(index, scope, Limits);
         ShapeStyles = new ShapeStyleEmitter(Resolver, index);
@@ -64,6 +65,15 @@ internal sealed class OdfReadContext
 
     /// <summary>Gets the load options.</summary>
     public OdpLoadOptions Options { get; }
+
+    /// <summary>
+    /// Gets what is asked before the data of an embedded object is kept: <see langword="true"/> leaves it out, and the frame shows its replacement picture
+    /// (<see cref="LoadOptions.DropEmbeddedBinaries"/>). <see langword="null"/> keeps every object.
+    /// </summary>
+    public Func<bool>? DropsObject { get; init; }
+
+    /// <summary>Gets where the readers report what they approximate, for the load report.</summary>
+    public OdfLoadReportBuilder Losses { get; }
 
     /// <summary>Gets the producer of the document.</summary>
     public OdfGenerator Generator { get; }
@@ -159,8 +169,8 @@ internal sealed class OdfPartContext
         ShapeIds = new OdfIdTable<Shape>(document.Scope);
         ParagraphIds = new OdfIdTable<Paragraph>(document.Scope);
         _formatter = new OdfTextFormatter(document);
-        Fields = new OdfFieldMapper(document.Scope, Capture, Names, document.Index, source, partName, _formatter);
-        _text = new OdfTextReader(document.Scope, source, Capture, Names, partName, new OdfTextComposition(_formatter, Fields, InlineImages)) { ParagraphIds = ParagraphIds };
+        Fields = new OdfFieldMapper(document.Scope, Capture, Names, document.Index, source, partName, _formatter, losses: document.Losses);
+        _text = new OdfTextReader(document.Scope, source, Capture, Names, partName, new OdfTextComposition(_formatter, Fields, InlineImages), document.Losses) { ParagraphIds = ParagraphIds };
     }
 
     /// <summary>Gets the converter of the images in texts.</summary>

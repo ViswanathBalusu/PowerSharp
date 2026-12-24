@@ -6,6 +6,8 @@ using System.Globalization;
 using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Equations;
+using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
@@ -102,7 +104,7 @@ internal sealed record OdfTextContext
 /// reversed.
 /// </para>
 /// <para>
-/// Not written here: the text color of a run (the text model has no fill yet), the hyperlink color and the properties of the text body (insets, anchor,
+/// Not written here: the hyperlink color and the properties of the text body (insets, anchor,
 /// autofit), which belong to the shape. The writer is for one save and is not thread-safe.
 /// </para>
 /// </remarks>
@@ -135,9 +137,13 @@ internal sealed class OdfTextWriter
         _declarer = declarer;
         _styles = styles;
         _scope = scope;
+        Losses = new OdfSaveLosses(scope);
         _limits = OdpLimits.From(scope.Limits);
         _lists = new OdfListStyleWriter(styles);
     }
+
+    /// <summary>Gets what receives the losses of the save: the diagnostics, unless the save is planned.</summary>
+    internal OdfSaveLosses Losses { get; init; }
 
     /// <summary>Writes the paragraphs of a text body.</summary>
     /// <param name="writer">The writer; the paragraphs and lists are written at its current position, as children of the element of the shape.</param>
@@ -371,13 +377,30 @@ internal sealed class OdfTextWriter
         string?[] providedValues = EffectiveParagraph(providedLayers, fontSize);
         OutlineListLevel? list = ChooseList(_declarer.DescribeListLevel(level + 1, layers), level, context);
         bool inList = list is { Kind: not OutlineListKind.None };
+        bool providedBox = context.ProvidedListLevels is { } targetLevels && level < targetLevels.Count && targetLevels[level]?.LabelBox is not null;
         var properties = new List<AutomaticStyleProperty>();
         for (int i = 0; i < SlotCount; i++)
         {
             var slot = (OutlineStyleWriter.Slot)i;
             OutlineStyleWriter.SlotInfo info = OutlineStyleWriter.SlotOf(slot);
-            if (info.Group != OdfPropertyGroup.Paragraph || (inList && slot is OutlineStyleWriter.Slot.MarginLeft or OutlineStyleWriter.Slot.TextIndent))
+            if (info.Group != OdfPropertyGroup.Paragraph)
             {
+                continue;
+            }
+
+            if (slot is OutlineStyleWriter.Slot.MarginLeft or OutlineStyleWriter.Slot.TextIndent)
+            {
+                // A list has the margin and the indent of its paragraphs, and what the style of the target gives comes on top of them.
+                string? given = providedBox ? "0cm" : providedValues[i];
+                if (!inList)
+                {
+                    AddDifference(properties, info, effective[i], given);
+                }
+                else if (list!.LabelBox is not null && given is not null)
+                {
+                    AddDifference(properties, info, "0cm", given);
+                }
+
                 continue;
             }
 
@@ -717,6 +740,14 @@ internal sealed class OdfTextWriter
         Hyperlink? paragraphLink = plan.RunLayers.Count > 0 ? plan.RunLayers[0].ClickHyperlink : null;
         foreach (InlineItem item in plan.Paragraph.Items)
         {
+            if (item is MathItem math)
+            {
+                // A paragraph of ODF has no formula in the flow of its text (a formula that stands alone is an object, OdfShapeWriter).
+                Losses.Report(DiagnosticDescriptors.MathConvertedOrWrittenAsPicture, ConversionLossKind.Approximated, LossSeverity.Major, "math.inline", "written as the text of its LaTeX");
+                atoms.Add(new Atom(AtomKind.Text, Sanitize(MathAgentText.Of(math)), null, null, paragraphLink));
+                continue;
+            }
+
             RunProperties? properties = item switch
             {
                 Run run => run.Properties,
@@ -726,7 +757,7 @@ internal sealed class OdfTextWriter
             };
             if (properties is null)
             {
-                _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, deduplicationKey: "odf.text.inlineItem");
+                Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, ConversionLossKind.Dropped, LossSeverity.DataLoss, "text.inlineItem", "omitted: only its own format knows it");
                 continue;
             }
 
@@ -786,14 +817,14 @@ internal sealed class OdfTextWriter
                 string? dataStyle = format is { } number && number > 0 ? context.DateTimeStyleName?.Invoke(number) : null;
                 if (format is > 1 && dataStyle is null)
                 {
-                    _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, deduplicationKey: "odf.field.dateTimeFormat");
+                    Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, "odf.field.dateTimeFormat");
                 }
 
                 bool time = format is >= 10 and <= 13;
                 atoms.Add(new Atom(AtomKind.Field, cached, time ? FieldForm.Time : FieldForm.Date, styleName, link) { DataStyle = dataStyle });
                 break;
             default:
-                _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, deduplicationKey: "odf.field.unknown");
+                Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, "odf.field.unknown");
                 atoms.Add(new Atom(AtomKind.Text, cached, null, styleName, link));
                 break;
         }
@@ -1022,7 +1053,7 @@ internal sealed class OdfTextWriter
                 href = Sanitize(link.Path ?? string.Empty);
                 if (link.SlideIndexInTarget is not null)
                 {
-                    _scope.Diagnostics.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, deduplicationKey: "odf.link.slideIndex");
+                    Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, "odf.link.slideIndex");
                 }
 
                 break;
@@ -1044,7 +1075,7 @@ internal sealed class OdfTextWriter
 
     private void DropAction(string feature)
     {
-        _scope.Diagnostics.Report(DiagnosticDescriptors.ClickActionDropped, deduplicationKey: feature);
+        Losses.Report(DiagnosticDescriptors.ClickActionDropped, feature);
     }
 
     // Drops what XML 1.0 forbids: a lone surrogate or a control character would make the writer fail.

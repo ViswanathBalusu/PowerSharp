@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
+using PowerSharp.Formats.Odf;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Opc;
@@ -22,6 +23,10 @@ public sealed partial class Presentation
     private readonly List<ModelNode> _preservedHolders = [];
     private readonly HashSet<ModelNode> _preservedHolderSet = new(ReferenceEqualityComparer.Instance);
     private PreservedPartCopier? _preservedParts;
+
+    /// <summary>Gets or sets what is kept of the ODF file that the presentation was loaded from, or <see langword="null"/>; the loader sets it once.</summary>
+    internal OdfSourceDocument? OdfSource { get; set; }
+
     private ImmutableHashSet<PartName> _removedPreservedParts = [];
     private ImmutableDictionary<PartName, BlobId> _replacedParts = ImmutableDictionary<PartName, BlobId>.Empty;
     private ImmutableDictionary<string, string> _replacedTargets = ImmutableDictionary.Create<string, string>(StringComparer.Ordinal);
@@ -61,7 +66,8 @@ public sealed partial class Presentation
             parts = _preservedParts;
         }
 
-        if (holders.Length == 0 && parts is null)
+        OdfSourceDocument? odf = OdfSource;
+        if (holders.Length == 0 && parts is null && odf is null)
         {
             return;
         }
@@ -78,6 +84,15 @@ public sealed partial class Presentation
             foreach (PreservedPayload payload in preserved)
             {
                 _ = policy.ShouldEmit(payload);
+            }
+        }
+
+        // The files that an ODF package had besides the parts that are read.
+        if (odf is not null && family != PreservedFormat.Odf)
+        {
+            foreach (OdfKeptFile file in odf.Files)
+            {
+                policy.DropPart(file.MediaType.Length > 0 ? file.MediaType : file.Path, new DiagnosticLocation(PartName: file.Path));
             }
         }
 

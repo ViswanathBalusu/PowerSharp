@@ -13,6 +13,7 @@ using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Primitives.Progress;
 
 namespace PowerSharp.Formats.Odf.Media;
 
@@ -251,7 +252,9 @@ internal sealed class OdfSubdocumentContent
         }
 
         using var output = new MemoryStream();
-        using (var zip = new DeterministicZipWriter(output, ZipWriteOptions.Default, _scope))
+        // The load has one phase, which is the reading of the presentation; this copy is a silent one.
+        using ProgressScope silent = new ProgressReporter(null, _scope.TimeProvider).BeginPhase(ProgressPhase.Writing, 1, null, ProgressUnit.Bytes);
+        using (var zip = new DeterministicZipWriter(output, ZipWriteOptions.Default, _scope, silent))
         {
             using (Stream mimetype = zip.CreateEntry(OdfFormatDetection.MimetypeEntryName, EntryCompression.Store))
             {

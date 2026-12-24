@@ -106,7 +106,7 @@ internal sealed class OdfTransitionReader
 
     private void Report(string name, DiagnosticLocation? location)
     {
-        _part.Scope.Diagnostics.Report(DiagnosticDescriptors.TransitionUnknownOrApproximated, location, deduplicationKey: "odf.transition:" + name);
+        _part.Document.Losses.Report(DiagnosticDescriptors.TransitionUnknownOrApproximated, location, deduplicationKey: "odf.transition:" + name);
     }
 
     private TransitionSpeed ReadSpeed(OdfStyleLayers layers, DiagnosticLocation? location)
