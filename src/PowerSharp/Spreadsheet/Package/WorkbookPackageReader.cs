@@ -75,13 +75,14 @@ internal static class WorkbookPackageReader
     /// <param name="stream">A readable, seekable stream that holds the whole workbook from offset 0. The reader does not close it, and it must stay open as long as the workbook is used.</param>
     /// <param name="options">The workbook options.</param>
     /// <param name="scope">The operation that the lazy reads of the workbook run in; it must stay open as long as the workbook is used.</param>
+    /// <param name="owner">The element that has the workbook in the file around it, for the report that the workbook cannot be read, or <see langword="null"/>.</param>
     /// <returns>The result.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="stream"/> cannot be read or sought.</exception>
     /// <exception cref="ObjectDisposedException">The scope has ended.</exception>
     /// <exception cref="ResourceLimitExceededException">A limit of the package, an XML part or the compound file is exceeded (PS0511).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    internal static WorkbookReadResult Read(Stream stream, ChartWorkbookOptions options, OperationScope scope)
+    internal static WorkbookReadResult Read(Stream stream, ChartWorkbookOptions options, OperationScope scope, DiagnosticLocation? owner = null)
     {
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentNullException.ThrowIfNull(options);
@@ -92,12 +93,12 @@ internal static class WorkbookPackageReader
         }
 
         ObjectDisposedException.ThrowIf(scope.IsClosed, scope);
-        return ReadCore(stream, ownsStream: false, options, scope);
+        return ReadCore(stream, ownsStream: false, options, scope, owner);
     }
 
-    private static WorkbookReadResult ReadCore(Stream stream, bool ownsStream, ChartWorkbookOptions options, OperationScope scope)
+    private static WorkbookReadResult ReadCore(Stream stream, bool ownsStream, ChartWorkbookOptions options, OperationScope scope, DiagnosticLocation? owner = null)
     {
-        var holder = new WorkbookPackageSource(scope) { OriginalStream = stream };
+        var holder = new WorkbookPackageSource(scope) { OriginalStream = stream, Owner = owner };
         if (ownsStream)
         {
             holder.Own(stream);
@@ -145,7 +146,7 @@ internal static class WorkbookPackageReader
         }
         catch (Exception exception) when (IsDamage(exception))
         {
-            return Unreadable(scope, WorkbookFormat.Unknown, null);
+            return Unreadable(holder, WorkbookFormat.Unknown, null);
         }
 
         holder.Own(file);
@@ -154,11 +155,11 @@ internal static class WorkbookPackageReader
             case CompoundWorkbookKind.OoxmlPackage:
                 return OpenWrappedPackage(file, holder, options, scope);
             case CompoundWorkbookKind.LegacyBiff:
-                return NotEditable(scope, WorkbookFormat.LegacyBiff, null);
+                return NotEditable(holder, WorkbookFormat.LegacyBiff, null);
             case CompoundWorkbookKind.Encrypted:
-                return NotEditable(scope, WorkbookFormat.Unknown, null);
+                return NotEditable(holder, WorkbookFormat.Unknown, null);
             default:
-                return Unreadable(scope, WorkbookFormat.Unknown, null);
+                return Unreadable(holder, WorkbookFormat.Unknown, null);
         }
     }
 
@@ -172,7 +173,7 @@ internal static class WorkbookPackageReader
         }
         catch (Exception exception) when (IsDamage(exception))
         {
-            return Unreadable(scope, WorkbookFormat.Unknown, null);
+            return Unreadable(holder, WorkbookFormat.Unknown, null);
         }
 
         holder.Own(inner);
@@ -189,7 +190,7 @@ internal static class WorkbookPackageReader
         }
         catch (Exception exception) when (IsDamage(exception))
         {
-            return Unreadable(scope, WorkbookFormat.Unknown, null);
+            return Unreadable(holder, WorkbookFormat.Unknown, null);
         }
 
         holder.Own(package);
@@ -197,19 +198,19 @@ internal static class WorkbookPackageReader
         OpcPart? part = FindWorkbookPart(package);
         if (part is null)
         {
-            return Unreadable(scope, WorkbookFormat.Unknown, null);
+            return Unreadable(holder, WorkbookFormat.Unknown, null);
         }
 
         string partName = part.Name.Value;
         WorkbookFormat format = WorkbookFormatDetector.Classify(part.ContentType);
         if (format == WorkbookFormat.Xlsb)
         {
-            return NotEditable(scope, format, partName);
+            return NotEditable(holder, format, partName);
         }
 
         if (format == WorkbookFormat.Unknown)
         {
-            return Unreadable(scope, format, partName);
+            return Unreadable(holder, format, partName);
         }
 
         WorkbookPartData? data;
@@ -221,12 +222,12 @@ internal static class WorkbookPackageReader
         }
         catch (Exception exception) when (exception is XmlException || IsDamage(exception))
         {
-            return Unreadable(scope, format, partName);
+            return Unreadable(holder, format, partName);
         }
 
         if (data is null)
         {
-            return Unreadable(scope, format, partName);
+            return Unreadable(holder, format, partName);
         }
 
         holder.Format = format;
@@ -353,19 +354,19 @@ internal static class WorkbookPackageReader
         return exception is CorruptDocumentException or UnsupportedFormatException;
     }
 
-    private static WorkbookReadResult Unreadable(OperationScope scope, WorkbookFormat format, string? partName)
+    private static WorkbookReadResult Unreadable(WorkbookPackageSource holder, WorkbookFormat format, string? partName)
     {
-        scope.Diagnostics.Report(
+        holder.Scope.Diagnostics.Report(
             DiagnosticDescriptors.WorkbookMissingOrCorrupt,
-            partName is null ? null : new DiagnosticLocation(PartName: partName));
+            holder.Owner ?? (partName is null ? null : new DiagnosticLocation(PartName: partName)));
         return new WorkbookReadResult(format, WorkbookReadStatus.Unreadable, null);
     }
 
-    private static WorkbookReadResult NotEditable(OperationScope scope, WorkbookFormat format, string? partName)
+    private static WorkbookReadResult NotEditable(WorkbookPackageSource holder, WorkbookFormat format, string? partName)
     {
-        scope.Diagnostics.Report(
+        holder.Scope.Diagnostics.Report(
             DiagnosticDescriptors.WorkbookNotEditable,
-            partName is null ? null : new DiagnosticLocation(PartName: partName));
+            holder.Owner ?? (partName is null ? null : new DiagnosticLocation(PartName: partName)));
         return new WorkbookReadResult(format, WorkbookReadStatus.NotEditable, null);
     }
 }

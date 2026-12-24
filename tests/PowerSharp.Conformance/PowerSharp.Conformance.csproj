@@ -75,6 +75,8 @@
 
   <ItemGroup>
     <None Include="..\..\corpus\charts\refresh\manifest.json" Link="Fixtures\refresh-manifest.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\corpus\charts\workbooks\scenarios\manifest.json" Link="Fixtures\workbook-scenarios-manifest.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\corpus\charts\dataapi\manifest.json" Link="Fixtures\dataapi-manifest.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\corpus\charts\formulas\manifest.json" Link="Fixtures\formulas-manifest.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

@@ -22,6 +22,9 @@ internal sealed class DataLabelPlacer(ChartTextMeasurer text, ChartRect chart, C
     /// <summary>The space between the text and the top and the bottom of its box, both together.</summary>
     internal const double VerticalPadding = 3;
 
+    /// <summary>What PS1704 says about a position that is not followed.</summary>
+    internal const string InvalidPosition = "a data label has a position that its kind of chart does not know, and got the usual one";
+
     private const int LabelsPerCheck = 256;
 
     /// <summary>Places the labels of a series.</summary>
@@ -50,9 +53,8 @@ internal sealed class DataLabelPlacer(ChartTextMeasurer text, ChartRect chart, C
 
             if (label.HasInvalidPosition)
             {
-                const string Reason = "a data label has a position that its kind of chart does not know, and got the usual one";
-                notes.Add(Reason);
-                trace?.Add(ChartDecisionKind.LayoutFallback, ChartLayoutTrace.ToPoint(series, label.Point), Reason);
+                notes.Add(InvalidPosition);
+                trace?.Add(ChartDecisionKind.LayoutFallback, ChartLayoutTrace.ToPoint(series, label.Point), InvalidPosition);
             }
         }
 
@@ -101,6 +103,8 @@ internal sealed class DataLabelPlacer(ChartTextMeasurer text, ChartRect chart, C
         ChartRect box = bounds with { X = bounds.X + size.Key, Width = size.Width };
         return new PlacedDataLabel(label, series, new ChartPlacedText(size.Block, box, label.Style))
         {
+            Anchor = anchor,
+            Box = bounds,
             Key = label.Key?.GetBounds(bounds.X, box.CenterY, size.Block.LineHeight),
             Leader = hasLeaderLines && (isMoved || best is not null) ? LeaderLines.Create(anchor.GetLeaderStart(box), bounds, parameters.LeaderLineMinDistance) : null,
             Callout = label.Callout is { } shape ? CalloutLabel.Create(shape, box, anchor.GetCalloutTip(label.Position)) : null,

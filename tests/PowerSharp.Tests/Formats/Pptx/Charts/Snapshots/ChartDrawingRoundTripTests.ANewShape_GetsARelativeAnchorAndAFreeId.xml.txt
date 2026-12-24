@@ -1,0 +1,43 @@
+<cdr:relSizeAnchor xmlns:cdr="http://schemas.openxmlformats.org/drawingml/2006/chartDrawing">
+  <cdr:from>
+    <cdr:x>0.1</cdr:x>
+    <cdr:y>0.1</cdr:y>
+  </cdr:from>
+  <cdr:to>
+    <cdr:x>0.3</cdr:x>
+    <cdr:y>0.3</cdr:y>
+  </cdr:to>
+  <cdr:sp>
+    <cdr:nvSpPr>
+      <cdr:cNvPr id="10" name="TextBox 9">
+        <a:extLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+          <a:ext uri="{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}">
+            <a16:creationId id="{FA0BC79D-20E4-57AF-A8E6-C7BE240374DA}" xmlns:a16="http://schemas.microsoft.com/office/drawing/2014/main" />
+          </a:ext>
+        </a:extLst>
+      </cdr:cNvPr>
+      <cdr:cNvSpPr txBox="1" />
+    </cdr:nvSpPr>
+    <cdr:spPr>
+      <a:xfrm xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+        <a:off x="300" y="400" />
+        <a:ext cx="600" cy="800" />
+      </a:xfrm>
+      <a:prstGeom prst="rect" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+        <a:avLst />
+      </a:prstGeom>
+      <a:noFill xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" />
+    </cdr:spPr>
+    <cdr:txBody>
+      <a:bodyPr wrap="square" rtlCol="0" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+        <a:spAutoFit />
+      </a:bodyPr>
+      <a:lstStyle xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" />
+      <a:p xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+        <a:r>
+          <a:t>New</a:t>
+        </a:r>
+      </a:p>
+    </cdr:txBody>
+  </cdr:sp>
+</cdr:relSizeAnchor>

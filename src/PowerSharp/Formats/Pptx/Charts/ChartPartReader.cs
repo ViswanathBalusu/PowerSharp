@@ -147,14 +147,7 @@ internal static class ChartPartReader
             return;
         }
 
-        ChartUserShapes? Load()
-        {
-            ChartUserShapes? read = ChartDrawingReader.Read(context, part, resolver.CreateImageHost(parts, part, frame), resolver.CreateHyperlinkHost(parts, part));
-            read?.LoadSource(Load);
-            return read;
-        }
-
-        chart.LoadUserShapes(Load());
+        chart.LoadUserShapes(ChartDrawingReader.Read(context, part, resolver.CreateImageHost(parts, part, frame), resolver.CreateHyperlinkHost(parts, part), resolver.Late));
     }
 
     private static bool MoveToRoot(PptxPartReader reader, ChartKind kind)

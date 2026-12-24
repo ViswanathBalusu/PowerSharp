@@ -689,7 +689,7 @@ internal sealed class Recalculator : IWorkbookCalculator
             {
                 if (component.IsCycle)
                 {
-                    _owner._cycleReporter.Handle(CycleReporter.Extract(component.Nodes, component.PrecedentsOf), _throwOnCycle, _cycles);
+                    _owner._cycleReporter.Handle(CycleReporter.Extract(component.Nodes, component.PrecedentsOf), _throwOnCycle, _cycles, Locate(component.Nodes[0]));
                 }
             }
 
@@ -853,6 +853,11 @@ internal sealed class Recalculator : IWorkbookCalculator
             }
         }
 
+        private DiagnosticLocation? Locate(DependencyNode node)
+        {
+            return node.Sheet is { } sheet ? _workbook.LocateCell(sheet, node.Row, node.Column) : null;
+        }
+
         // Step 5 for one formula cell.
         private void Evaluate(DependencyNode node, DependencyNode[] precedents)
         {
@@ -878,7 +883,7 @@ internal sealed class Recalculator : IWorkbookCalculator
             // naming the cell (FR-CHM-273), once per cell.
             FormulaExpression? tree = node.Expression;
             if ((tree is null || !string.Equals(text, node.FormulaText, StringComparison.Ordinal))
-                && !FormulaParser.TryParseStored(text, Format(key), _workbook.Options, _owner._diagnostics, out tree))
+                && !FormulaParser.TryParseStored(text, Format(key), _workbook.Options, _owner._diagnostics, out tree, Locate(node)))
             {
                 return;
             }

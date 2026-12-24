@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using PowerSharp.Packaging.Opc;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp.Spreadsheet.Package;
@@ -62,6 +63,9 @@ internal sealed class WorkbookPackageSource : IDisposable
 
     /// <summary>Gets the operation that the lazy reads run in.</summary>
     internal OperationScope Scope { get; }
+
+    /// <summary>Gets the element that has the workbook in the file around it, or <see langword="null"/>: the place of a report that the workbook cannot be read (FR-CHM-907).</summary>
+    internal DiagnosticLocation? Owner { get; init; }
 
     /// <summary>Gets the OOXML package, which is not the compound file for an OLE embedding but the package inside its <c>Package</c> stream.</summary>
     internal OpcPackage? Package { get; set; }

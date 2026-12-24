@@ -495,12 +495,13 @@ internal sealed class DefinedNameResolver : IReferenceNameResolver
         }
 
         string text = MessageText.Sanitize(name.Name);
+        DiagnosticLocation? location = _workbook.LocateInWorkbook("x:definedNames/x:definedName[@name='" + text + "']");
         if (name.IsMacro)
         {
             // A reference to a macro name is an unsupported function (FR-CHM-313): once per name and workbook.
             _diagnostics.Report(
                 SpreadsheetDiagnostics.UnsupportedFunction,
-                null,
+                location,
                 [new KeyValuePair<string, string>("function", text)],
                 deduplicationKey: "name:" + name.Name.ToUpperInvariant());
             return;
@@ -508,7 +509,7 @@ internal sealed class DefinedNameResolver : IReferenceNameResolver
 
         _diagnostics.Report(
             SpreadsheetDiagnostics.FormulaParseFailedOnLoad,
-            null,
+            location,
             [
                 new KeyValuePair<string, string>("cell", "name " + text),
                 new KeyValuePair<string, string>("position", parsed.ErrorPosition.ToString(CultureInfo.InvariantCulture)),

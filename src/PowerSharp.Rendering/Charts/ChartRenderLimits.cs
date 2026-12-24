@@ -92,6 +92,9 @@ public sealed record ChartRenderLimits
         init => field = Positive(value, nameof(MaxTrendlineSamples));
     } = 2_000;
 
+    // The outlines of all countries in the detail of a map service have fewer points.
+    internal int MaxMapPoints { get; init; } = 1_000_000;
+
     // A table with more columns has no room for their texts.
     internal int MaxDataTableColumns { get; init; } = 256;
 

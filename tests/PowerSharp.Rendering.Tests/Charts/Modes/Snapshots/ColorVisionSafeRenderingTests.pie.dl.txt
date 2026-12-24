@@ -1,0 +1,166 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginArtifact Layout
+  sub1 = {
+    BeginElement "layout:2147483649/shape:2"
+      PushTransform [1 0 0 1 48 144]
+        path1 = M 0 0 L 6 0 L 6 234 L 0 234 Z
+        paint1 = Solid rgba(0.1765 0.357 0.6902 1)
+        FillPath path1 paint1 EvenOdd
+      PopTransform
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
+EndArtifact
+BeginElement "slide:256/shape:5"
+  path2 = M 109 50 L 591 50 C 595.9707 50 600 54.0295 600 59 L 600 341 C 600 345.9705 595.9707 350 591 350 L 109 350 C 104.0295 350 100 345.9705 100 341 L 100 59 C 100 54.0295 104.0295 50 109 50 Z
+  PushClip path2 NonZero antialias
+    PushTransform [1 0 0 1 100 50]
+      path3 = M 233.6 150 L 233.6 29.75 C 300.0122 29.75 353.85 83.5876 353.85 150 C 353.85 216.4124 300.0122 270.25 233.6 270.25 Z
+      FillPath path3 paint1 NonZero
+      PushTransform [1 0 0 1 113.35 89.875]
+        path4 = M 120.25 60.125 L 120.25 180.375 C 77.2888 180.375 37.591 157.4556 16.1104 120.25 C -5.37 83.0444 -5.37 37.2056 16.1104 0 Z
+        paint2 = Solid rgba(0.7058 0.3254 0.1216 1)
+        FillPath path4 paint2 NonZero
+        sub2 = {
+          path5 = M 0 0 L 0.75 0 L 0.75 0.75 L 0 0.75 Z M 4.5 0 L 6 0 L 6 0.75 L 4.5 0.75 Z M 3.75 0.75 L 6 0.75 L 6 1.5 L 3.75 1.5 Z M 3 1.5 L 5.25 1.5 L 5.25 2.25 L 3 2.25 Z M 2.25 2.25 L 4.5 2.25 L 4.5 3 L 2.25 3 Z M 1.5 3 L 3.75 3 L 3.75 3.75 L 1.5 3.75 Z M 0.75 3.75 L 3 3.75 L 3 4.5 L 0.75 4.5 Z M 0 4.5 L 2.25 4.5 L 2.25 5.25 L 0 5.25 Z M 0 5.25 L 1.5 5.25 L 1.5 6 L 0 6 Z M 5.25 5.25 L 6 5.25 L 6 6 L 5.25 6 Z
+          paint3 = Solid rgba(0.8967 0.5732 0.4 1)
+          FillPath path5 paint3 NonZero
+        }
+        paint4 = Pattern sub2 tile (0 0 6 6) transform [1 0 0 1 -213.35 -139.875]
+        FillPath path4 paint4 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 129.4604 29.75]
+        path6 = M 104.1396 120.25 L 0 60.125 C 21.4805 22.9194 61.1785 0 104.1396 0 Z
+        paint5 = Solid rgba(0.1177 0.498 0.4392 1)
+        FillPath path6 paint5 NonZero
+        sub3 = {
+          path7 = M 0 0 L 6 0 L 6 0.75 L 0 0.75 Z M 0 0.75 L 6 0.75 L 6 1.5 L 0 1.5 Z M 0 3 L 6 3 L 6 3.75 L 0 3.75 Z M 0 3.75 L 6 3.75 L 6 4.5 L 0 4.5 Z
+          paint6 = Solid rgba(0.3281 0.8413 0.762 1)
+          FillPath path7 paint6 NonZero
+        }
+        paint7 = Pattern sub3 tile (0 0 6 6) transform [1 0 0 1 -229.4604 -79.75]
+        FillPath path6 paint7 NonZero
+      PopTransform
+    PopTransform
+    path8 = M 213.35 79.75 L 453.85 79.75 L 453.85 320.25 L 213.35 320.25 Z
+    PushClip path8 NonZero antialias
+      PushTransform [1 0 0 1 100 50]
+      PopTransform
+    PopClip
+    PushTransform [1 0 0 1 100 50]
+    PopTransform
+    PushTransform [1 0 0 1 100 50]
+      path9 = M 330.8032 147.3 L 336.2031 147.3 L 336.2031 152.7 L 330.8032 152.7 Z
+      FillPath path9 paint1 NonZero
+    PopTransform
+    PushTransform [1 0 0 1 443.653 194]
+      face1 = Face "Arial" weight 400 stretch Normal style Normal index 0 hash sha256:8a78596afcc41af1ca56ae0bda23d25bdd6cc6264a0ea1f9f7e911e36c13d2cd
+      run1 = GlyphRun {
+        face face1
+        em 10
+        origin (-2.5 10)
+        lang "en-US"
+        text "3"
+        glyph 20 5 (0 0) 0 1
+      }
+      paint8 = Solid rgba(0.1099 0.1333 0.1882 1)
+      DrawGlyphRun run1 fill paint8
+    PopTransform
+    PushTransform [1 0 0 1 100 50]
+      PushTransform [1 0 0 1 139.9153 197.9536]
+        path10 = M 0 0 L 5.4 0 L 5.4 5.4 L 0 5.4 Z
+        FillPath path10 paint2 NonZero
+        paint9 = Pattern sub2 tile (0 0 6 6) transform [1 0 0 1 -239.9153 -247.9536]
+        FillPath path10 paint9 NonZero
+      PopTransform
+    PopTransform
+    PushTransform [1 0 0 1 252.7654 244.6536]
+      run2 = GlyphRun {
+        face face1
+        em 10
+        origin (-2.5 10)
+        lang "en-US"
+        text "2"
+        glyph 19 5 (0 0) 0 1
+      }
+      DrawGlyphRun run2 fill paint8
+    PopTransform
+    PushTransform [1 0 0 1 100 50]
+      path11 = M 173.475 45.8604 L 182.155 53.3945
+      stroke1 = width 0.5 join Round miterLimit 8
+      StrokePath path11 stroke1 paint8
+    PopTransform
+    PushTransform [1 0 0 1 100 50]
+      PushTransform [1 0 0 1 176.205 58.1946]
+        path12 = M 0 0 L 5.4 0 L 5.4 5.4 L 0 5.4 Z
+        FillPath path12 paint5 NonZero
+        paint10 = Pattern sub3 tile (0 0 6 6) transform [1 0 0 1 -276.205 -108.1946]
+        FillPath path12 paint10 NonZero
+      PopTransform
+    PopTransform
+    PushTransform [1 0 0 1 289.055 104.8945]
+      run3 = GlyphRun {
+        face face1
+        em 10
+        origin (-2.5 10)
+        lang "en-US"
+        text "1"
+        glyph 18 5 (0 0) 0 1
+      }
+      DrawGlyphRun run3 fill paint8
+    PopTransform
+    PushTransform [1 0 0 1 100 50]
+      path13 = M 471.4 128.7 L 476.8 128.7 L 476.8 134.1 L 471.4 134.1 Z
+      FillPath path13 paint1 NonZero
+      PushTransform [1 0 0 1 471.4 146.7]
+        FillPath path10 paint2 NonZero
+        paint11 = Pattern sub2 tile (0 0 6 6) transform [1 0 0 1 -571.4 -196.7]
+        FillPath path10 paint11 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 471.4 164.7]
+        FillPath path10 paint5 NonZero
+        paint12 = Pattern sub3 tile (0 0 6 6) transform [1 0 0 1 -571.4 -214.7]
+        FillPath path10 paint12 NonZero
+      PopTransform
+    PopTransform
+    PushTransform [1 0 0 1 579.5 176]
+      run4 = GlyphRun {
+        face face1
+        em 10
+        origin (0 10)
+        lang "en-US"
+        text "C1"
+        glyph 36 5 (0 0) 0 1
+        glyph 18 5 (0 0) 1 1
+      }
+      DrawGlyphRun run4 fill paint8
+    PopTransform
+    PushTransform [1 0 0 1 579.5 194]
+      run5 = GlyphRun {
+        face face1
+        em 10
+        origin (0 10)
+        lang "en-US"
+        text "C2"
+        glyph 36 5 (0 0) 0 1
+        glyph 19 5 (0 0) 1 1
+      }
+      DrawGlyphRun run5 fill paint8
+    PopTransform
+    PushTransform [1 0 0 1 579.5 212]
+      run6 = GlyphRun {
+        face face1
+        em 10
+        origin (0 10)
+        lang "en-US"
+        text "C3"
+        glyph 36 5 (0 0) 0 1
+        glyph 20 5 (0 0) 1 1
+      }
+      DrawGlyphRun run6 fill paint8
+    PopTransform
+  PopClip
+EndElement

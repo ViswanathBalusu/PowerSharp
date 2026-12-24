@@ -39,7 +39,7 @@ internal sealed class ChartElementPainter(ElementContext element)
             return;
         }
 
-        if (style is { Fill: null or NoFill or SolidFill, Line: null or { Fill: null or NoFill or SolidFill, Head: null, Tail: null }, Effects: null or EffectList { IsEmpty: true } })
+        if (style is { Fill: null or NoFill or SolidFill, Line: null or { Fill: null or NoFill or SolidFill, Head: null, Tail: null }, Effects: null or EffectList { IsEmpty: true }, Overlay: null })
         {
             PaintPlain(path, style, fillRule);
         }
@@ -120,6 +120,10 @@ internal sealed class ChartElementPainter(ElementContext element)
         {
             using ColorModeFilter.ColorModeScope role = ColorModeFilter.OpenRole(builder, PaintRole.Fill);
             _ = _page.Components.TryFill(_page, new FillArea(fill, path, size, _page.Colors.Theme, element.Ref) { ToPage = toPage, Shape = element.Shape, FillRule = fillRule });
+            if (style.Overlay is { } overlay && fill is not PictureFill)
+            {
+                _ = _page.Components.TryFill(_page, new FillArea(overlay.GetFill(fill, _page.Colors.Resolve), path, size, _page.Colors.Theme, element.Ref) { ToPage = toPage, Shape = element.Shape, FillRule = fillRule });
+            }
         }
 
         if (stroke is not null)

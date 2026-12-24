@@ -45,14 +45,19 @@ internal sealed class SolidPainter(ChartScene scene, ChartProjection projection,
         if (isOpaque && visible.Count > 1)
         {
             // Under the edges between two faces there is a color of the solid, not what is behind it.
-            Fill(GetHull(visible), style, visible[0]);
+            Fill(GetHull(visible), style with { Overlay = null }, visible[0]);
         }
 
         for (int i = 0; i < sides.Count; i++)
         {
             // Each part of a round side goes on under the ones after it.
-            int last = isOpaque ? sides.Count - 1 : i;
-            Fill(ToPath([.. sides[i..(last + 1)].Select(static face => face.Points[0]), sides[last].Points[1], sides[last].Points[2], .. sides[i..(last + 1)].AsEnumerable().Reverse().Select(static face => face.Points[3])]), style, sides[i]);
+            Fill(GetSide(sides, i, isOpaque ? sides.Count - 1 : i), style with { Overlay = null }, sides[i]);
+        }
+
+        if (sides.Count > 0 && style is { Overlay: { } overlay, Fill: not (null or NoFill) })
+        {
+            // A pattern goes on around the side.
+            scene.Paint(GetSide(sides, 0, sides.Count - 1), new ChartElementStyle(overlay.GetFill(style.Fill, scene.Resolve)));
         }
 
         foreach (SolidFace face in solid.IsRound ? visible.Where(static face => face.Side == SolidSide.End) : visible)
@@ -125,7 +130,12 @@ internal sealed class SolidPainter(ChartScene scene, ChartProjection projection,
 
     private void Fill(Path path, ChartElementStyle style, SolidFace face)
     {
-        scene.Paint(path, new ChartElementStyle(FaceShading.Shade(style.Fill, shading.Get(face.Points[0], face.IsLitFromBehind ? face.Normal * -1 : face.Normal), scene.Resolve), null, style.Effects));
+        scene.Paint(path, new ChartElementStyle(FaceShading.Shade(style.Fill, shading.Get(face.Points[0], face.IsLitFromBehind ? face.Normal * -1 : face.Normal), scene.Resolve), null, style.Effects) { Overlay = style.Overlay });
+    }
+
+    private Path GetSide(List<SolidFace> sides, int first, int last)
+    {
+        return ToPath([.. sides[first..(last + 1)].Select(static face => face.Points[0]), sides[last].Points[1], sides[last].Points[2], .. sides[first..(last + 1)].AsEnumerable().Reverse().Select(static face => face.Points[3])]);
     }
 
     private void DrawPicture(SolidFace face, ChartElementStyle style, PictureFill picture, PictureOptions options, bool isHorizontal, double unit)

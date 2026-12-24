@@ -42,7 +42,15 @@ internal static class ChartExLabelAdapter
         DataLabelPosition? declared = own?.Position ?? series?.Position;
         if (layout is not (ExtendedChartLayout.Histogram or ExtendedChartLayout.Pareto or ExtendedChartLayout.Waterfall))
         {
-            return (null, false);
+            // The place is fixed. A file may name it; what else it asks for is not followed.
+            DataLabelPosition? home = layout switch
+            {
+                ExtendedChartLayout.Treemap => DataLabelPosition.InsideEnd,
+                ExtendedChartLayout.Sunburst or ExtendedChartLayout.Funnel => DataLabelPosition.Center,
+                ExtendedChartLayout.BoxWhisker => DataLabelPosition.Right,
+                _ => declared,
+            };
+            return (null, declared is not null && declared != home);
         }
 
         return declared is null or DataLabelPosition.Center or DataLabelPosition.InsideBase or DataLabelPosition.InsideEnd or DataLabelPosition.OutsideEnd

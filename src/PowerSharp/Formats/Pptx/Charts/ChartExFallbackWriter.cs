@@ -194,7 +194,7 @@ internal sealed class ChartExFallbackWriter : IFallbackGenerator
     {
         services.Writer.Scope.Diagnostics.Report(
             DiagnosticDescriptors.ExtendedFallbackRetained,
-            new DiagnosticLocation(PartName: services.Writer.PartName),
+            new DiagnosticLocation(PartName: services.Writer.PartName, XmlPath: "mc:AlternateContent/mc:Fallback"),
             deduplicationKey: "chartEx:" + frame.Id.ToString(CultureInfo.InvariantCulture));
     }
 }

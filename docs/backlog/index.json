@@ -32347,7 +32347,7 @@
     "id": "T16.15.02",
     "title": "User shape placement and writer",
     "parent": "S16.15",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "M",
@@ -32379,7 +32379,7 @@
     "id": "T16.15.04",
     "title": "External workbook targets",
     "parent": "S16.15",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "S",
@@ -32389,6 +32389,21 @@
     ],
     "file": "E16-charts-model-data.md",
     "line": 1148
+  },
+  {
+    "kind": "task",
+    "id": "T16.15.05",
+    "title": "First user shape of a chart",
+    "parent": "S16.15",
+    "status": "todo",
+    "milestone": "M4",
+    "priority": "P1",
+    "estimate": "S",
+    "dependsOn": [
+      "T16.15.02"
+    ],
+    "file": "E16-charts-model-data.md",
+    "line": 1158
   },
   {
     "kind": "story",
@@ -32408,7 +32423,7 @@
       "S01.06"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1158
+    "line": 1168
   },
   {
     "kind": "task",
@@ -32421,7 +32436,7 @@
     "estimate": "L",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 1171
+    "line": 1181
   },
   {
     "kind": "task",
@@ -32434,7 +32449,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 1181
+    "line": 1191
   },
   {
     "kind": "task",
@@ -32449,7 +32464,7 @@
       "T16.16.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1191
+    "line": 1201
   },
   {
     "kind": "task",
@@ -32464,7 +32479,7 @@
       "T16.16.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1201
+    "line": 1211
   },
   {
     "kind": "task",
@@ -32481,7 +32496,7 @@
       "T16.24.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1211
+    "line": 1221
   },
   {
     "kind": "task",
@@ -32498,7 +32513,7 @@
       "S36.04"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1221
+    "line": 1231
   },
   {
     "kind": "story",
@@ -32514,7 +32529,7 @@
       "S16.19"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1232
+    "line": 1242
   },
   {
     "kind": "task",
@@ -32529,7 +32544,7 @@
       "S38.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1246
+    "line": 1256
   },
   {
     "kind": "task",
@@ -32545,7 +32560,7 @@
       "T16.19.06"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1256
+    "line": 1266
   },
   {
     "kind": "task",
@@ -32562,7 +32577,7 @@
       "T16.20.07"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1266
+    "line": 1276
   },
   {
     "kind": "task",
@@ -32578,7 +32593,7 @@
       "T16.19.08"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1276
+    "line": 1286
   },
   {
     "kind": "task",
@@ -32594,7 +32609,7 @@
       "T16.14.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1286
+    "line": 1296
   },
   {
     "kind": "task",
@@ -32611,7 +32626,7 @@
       "T16.24.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1296
+    "line": 1306
   },
   {
     "kind": "task",
@@ -32626,7 +32641,7 @@
       "T16.17.04"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1306
+    "line": 1316
   },
   {
     "kind": "task",
@@ -32643,7 +32658,7 @@
       "T16.17.07"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1317
+    "line": 1327
   },
   {
     "kind": "story",
@@ -32660,7 +32675,7 @@
       "S16.17"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1327
+    "line": 1337
   },
   {
     "kind": "task",
@@ -32673,7 +32688,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 1341
+    "line": 1351
   },
   {
     "kind": "task",
@@ -32688,7 +32703,7 @@
       "T16.18.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1351
+    "line": 1361
   },
   {
     "kind": "task",
@@ -32703,7 +32718,7 @@
       "T16.18.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1361
+    "line": 1371
   },
   {
     "kind": "task",
@@ -32723,7 +32738,7 @@
       "T16.19.07"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1371
+    "line": 1381
   },
   {
     "kind": "task",
@@ -32738,7 +32753,7 @@
       "T16.18.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1381
+    "line": 1391
   },
   {
     "kind": "task",
@@ -32753,7 +32768,7 @@
       "T16.18.05"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1391
+    "line": 1401
   },
   {
     "kind": "task",
@@ -32768,14 +32783,14 @@
       "T16.18.06"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1401
+    "line": 1411
   },
   {
     "kind": "task",
     "id": "T16.18.08",
     "title": "Preset schema validation and rule-violating files",
     "parent": "S16.18",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P0",
     "estimate": "S",
@@ -32785,7 +32800,7 @@
       "S36.05"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1411
+    "line": 1421
   },
   {
     "kind": "story",
@@ -32803,7 +32818,7 @@
       "S05.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1421
+    "line": 1431
   },
   {
     "kind": "task",
@@ -32818,7 +32833,7 @@
       "T05.01.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1435
+    "line": 1445
   },
   {
     "kind": "task",
@@ -32833,7 +32848,7 @@
       "T16.19.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1445
+    "line": 1455
   },
   {
     "kind": "task",
@@ -32850,7 +32865,7 @@
       "S06.04"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1455
+    "line": 1465
   },
   {
     "kind": "task",
@@ -32865,7 +32880,7 @@
       "T16.19.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1465
+    "line": 1475
   },
   {
     "kind": "task",
@@ -32881,7 +32896,7 @@
       "T16.24.07"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1475
+    "line": 1485
   },
   {
     "kind": "task",
@@ -32899,7 +32914,7 @@
       "T16.24.05"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1485
+    "line": 1495
   },
   {
     "kind": "task",
@@ -32914,7 +32929,7 @@
       "T16.19.05"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1495
+    "line": 1505
   },
   {
     "kind": "task",
@@ -32930,7 +32945,7 @@
       "T16.19.07"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1505
+    "line": 1515
   },
   {
     "kind": "story",
@@ -32945,7 +32960,7 @@
       "S16.19"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1515
+    "line": 1525
   },
   {
     "kind": "task",
@@ -32958,7 +32973,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 1528
+    "line": 1538
   },
   {
     "kind": "task",
@@ -32973,7 +32988,7 @@
       "T16.20.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1538
+    "line": 1548
   },
   {
     "kind": "task",
@@ -32988,7 +33003,7 @@
       "T16.20.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1548
+    "line": 1558
   },
   {
     "kind": "task",
@@ -33003,7 +33018,7 @@
       "T16.20.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1558
+    "line": 1568
   },
   {
     "kind": "task",
@@ -33018,7 +33033,7 @@
       "T16.20.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1568
+    "line": 1578
   },
   {
     "kind": "task",
@@ -33033,7 +33048,7 @@
       "T16.20.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1578
+    "line": 1588
   },
   {
     "kind": "task",
@@ -33048,7 +33063,7 @@
       "T16.20.04"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1589
+    "line": 1599
   },
   {
     "kind": "task",
@@ -33063,7 +33078,7 @@
       "T16.20.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1599
+    "line": 1609
   },
   {
     "kind": "task",
@@ -33079,7 +33094,7 @@
       "T16.20.08"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1609
+    "line": 1619
   },
   {
     "kind": "story",
@@ -33094,7 +33109,7 @@
       "S16.20"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1619
+    "line": 1629
   },
   {
     "kind": "task",
@@ -33107,7 +33122,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 1632
+    "line": 1642
   },
   {
     "kind": "task",
@@ -33122,7 +33137,7 @@
       "T16.21.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1642
+    "line": 1652
   },
   {
     "kind": "task",
@@ -33137,7 +33152,7 @@
       "T16.21.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1652
+    "line": 1662
   },
   {
     "kind": "task",
@@ -33152,7 +33167,7 @@
       "T16.21.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1663
+    "line": 1673
   },
   {
     "kind": "task",
@@ -33168,7 +33183,7 @@
       "T16.24.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1674
+    "line": 1684
   },
   {
     "kind": "task",
@@ -33184,7 +33199,7 @@
       "T16.24.05"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1685
+    "line": 1695
   },
   {
     "kind": "task",
@@ -33199,7 +33214,7 @@
       "T16.21.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1696
+    "line": 1706
   },
   {
     "kind": "task",
@@ -33215,7 +33230,7 @@
       "T16.21.07"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1707
+    "line": 1717
   },
   {
     "kind": "story",
@@ -33230,7 +33245,7 @@
       "S16.21"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1718
+    "line": 1728
   },
   {
     "kind": "task",
@@ -33243,7 +33258,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 1731
+    "line": 1741
   },
   {
     "kind": "task",
@@ -33258,7 +33273,7 @@
       "T16.22.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1741
+    "line": 1751
   },
   {
     "kind": "task",
@@ -33273,7 +33288,7 @@
       "T16.22.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1751
+    "line": 1761
   },
   {
     "kind": "task",
@@ -33288,7 +33303,7 @@
       "T16.22.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1761
+    "line": 1771
   },
   {
     "kind": "task",
@@ -33303,7 +33318,7 @@
       "T16.22.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1771
+    "line": 1781
   },
   {
     "kind": "task",
@@ -33318,7 +33333,7 @@
       "T16.22.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1782
+    "line": 1792
   },
   {
     "kind": "task",
@@ -33333,7 +33348,7 @@
       "T16.22.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1793
+    "line": 1803
   },
   {
     "kind": "task",
@@ -33348,7 +33363,7 @@
       "T16.22.04"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1804
+    "line": 1814
   },
   {
     "kind": "story",
@@ -33365,7 +33380,7 @@
       "S05.04"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1814
+    "line": 1824
   },
   {
     "kind": "task",
@@ -33378,7 +33393,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 1828
+    "line": 1838
   },
   {
     "kind": "task",
@@ -33396,7 +33411,7 @@
       "T16.24.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1838
+    "line": 1848
   },
   {
     "kind": "task",
@@ -33412,7 +33427,7 @@
       "T16.06.05"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1848
+    "line": 1858
   },
   {
     "kind": "task",
@@ -33429,7 +33444,7 @@
       "T16.17.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1858
+    "line": 1868
   },
   {
     "kind": "task",
@@ -33444,7 +33459,7 @@
       "T16.23.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1868
+    "line": 1878
   },
   {
     "kind": "task",
@@ -33459,7 +33474,7 @@
       "T16.20.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1879
+    "line": 1889
   },
   {
     "kind": "task",
@@ -33475,7 +33490,7 @@
       "T16.23.05"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1890
+    "line": 1900
   },
   {
     "kind": "task",
@@ -33490,7 +33505,7 @@
       "T16.23.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1900
+    "line": 1910
   },
   {
     "kind": "story",
@@ -33505,7 +33520,7 @@
       "S04.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1910
+    "line": 1920
   },
   {
     "kind": "task",
@@ -33518,7 +33533,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 1923
+    "line": 1933
   },
   {
     "kind": "task",
@@ -33533,7 +33548,7 @@
       "T16.24.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1933
+    "line": 1943
   },
   {
     "kind": "task",
@@ -33548,7 +33563,7 @@
       "T16.24.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1943
+    "line": 1953
   },
   {
     "kind": "task",
@@ -33563,7 +33578,7 @@
       "T16.24.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1953
+    "line": 1963
   },
   {
     "kind": "task",
@@ -33576,7 +33591,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 1964
+    "line": 1974
   },
   {
     "kind": "task",
@@ -33592,7 +33607,7 @@
       "T16.24.05"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1974
+    "line": 1984
   },
   {
     "kind": "task",
@@ -33607,7 +33622,7 @@
       "T16.24.06"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1984
+    "line": 1994
   },
   {
     "kind": "task",
@@ -33622,7 +33637,7 @@
       "T16.24.07"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 1994
+    "line": 2004
   },
   {
     "kind": "story",
@@ -33642,7 +33657,7 @@
       "S16.23"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2005
+    "line": 2015
   },
   {
     "kind": "task",
@@ -33655,7 +33670,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 2018
+    "line": 2028
   },
   {
     "kind": "task",
@@ -33670,7 +33685,7 @@
       "T16.25.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2028
+    "line": 2038
   },
   {
     "kind": "task",
@@ -33685,7 +33700,7 @@
       "T16.25.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2038
+    "line": 2048
   },
   {
     "kind": "task",
@@ -33700,7 +33715,7 @@
       "T16.25.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2048
+    "line": 2058
   },
   {
     "kind": "task",
@@ -33716,7 +33731,7 @@
       "T16.13.06"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2058
+    "line": 2068
   },
   {
     "kind": "task",
@@ -33731,7 +33746,7 @@
       "T16.25.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2068
+    "line": 2078
   },
   {
     "kind": "task",
@@ -33746,7 +33761,7 @@
       "T16.25.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2078
+    "line": 2088
   },
   {
     "kind": "task",
@@ -33767,7 +33782,7 @@
       "T16.02.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2088
+    "line": 2098
   },
   {
     "kind": "story",
@@ -33785,7 +33800,7 @@
       "S16.16"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2098
+    "line": 2108
   },
   {
     "kind": "task",
@@ -33798,7 +33813,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 2111
+    "line": 2121
   },
   {
     "kind": "task",
@@ -33813,7 +33828,7 @@
       "T16.26.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2121
+    "line": 2131
   },
   {
     "kind": "task",
@@ -33828,7 +33843,7 @@
       "T16.26.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2131
+    "line": 2141
   },
   {
     "kind": "task",
@@ -33845,7 +33860,7 @@
       "T16.23.04"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2141
+    "line": 2151
   },
   {
     "kind": "task",
@@ -33860,7 +33875,7 @@
       "T16.26.04"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2152
+    "line": 2162
   },
   {
     "kind": "task",
@@ -33875,7 +33890,7 @@
       "T16.26.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2162
+    "line": 2172
   },
   {
     "kind": "task",
@@ -33890,7 +33905,7 @@
       "T16.26.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2173
+    "line": 2183
   },
   {
     "kind": "task",
@@ -33907,7 +33922,7 @@
       "T16.25.08"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2184
+    "line": 2194
   },
   {
     "kind": "story",
@@ -33924,7 +33939,7 @@
       "S16.24"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2195
+    "line": 2205
   },
   {
     "kind": "task",
@@ -33937,7 +33952,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 2209
+    "line": 2219
   },
   {
     "kind": "task",
@@ -33952,7 +33967,7 @@
       "T16.27.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2219
+    "line": 2229
   },
   {
     "kind": "task",
@@ -33970,7 +33985,7 @@
       "S38.04"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2229
+    "line": 2239
   },
   {
     "kind": "task",
@@ -33985,7 +34000,7 @@
       "T16.28.01"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2239
+    "line": 2249
   },
   {
     "kind": "task",
@@ -34000,7 +34015,7 @@
       "T16.27.04"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2249
+    "line": 2259
   },
   {
     "kind": "task",
@@ -34016,7 +34031,7 @@
       "T16.25.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2259
+    "line": 2269
   },
   {
     "kind": "story",
@@ -34032,7 +34047,7 @@
       "S16.18"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2269
+    "line": 2279
   },
   {
     "kind": "task",
@@ -34045,7 +34060,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 2282
+    "line": 2292
   },
   {
     "kind": "task",
@@ -34058,7 +34073,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 2292
+    "line": 2302
   },
   {
     "kind": "task",
@@ -34071,7 +34086,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 2302
+    "line": 2312
   },
   {
     "kind": "task",
@@ -34088,7 +34103,7 @@
       "T16.28.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2312
+    "line": 2322
   },
   {
     "kind": "task",
@@ -34103,7 +34118,7 @@
       "T16.28.04"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2322
+    "line": 2332
   },
   {
     "kind": "task",
@@ -34119,7 +34134,7 @@
       "T16.25.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2332
+    "line": 2342
   },
   {
     "kind": "story",
@@ -34136,7 +34151,7 @@
       "S36.06"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2342
+    "line": 2352
   },
   {
     "kind": "task",
@@ -34151,7 +34166,7 @@
       "S05.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2356
+    "line": 2366
   },
   {
     "kind": "task",
@@ -34167,7 +34182,7 @@
       "S05.03"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2366
+    "line": 2376
   },
   {
     "kind": "task",
@@ -34180,20 +34195,20 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 2376
+    "line": 2386
   },
   {
     "kind": "task",
     "id": "T16.29.04",
     "title": "Diagnostics completeness",
     "parent": "S16.29",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P0",
     "estimate": "XS",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 2386
+    "line": 2396
   },
   {
     "kind": "task",
@@ -34206,7 +34221,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 2396
+    "line": 2406
   },
   {
     "kind": "task",
@@ -34221,7 +34236,7 @@
       "T16.26.02"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2406
+    "line": 2416
   },
   {
     "kind": "task",
@@ -34234,7 +34249,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 2417
+    "line": 2427
   },
   {
     "kind": "task",
@@ -34247,7 +34262,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 2428
+    "line": 2438
   },
   {
     "kind": "story",
@@ -34263,7 +34278,7 @@
       "S16.26"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2438
+    "line": 2448
   },
   {
     "kind": "task",
@@ -34276,7 +34291,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 2451
+    "line": 2461
   },
   {
     "kind": "task",
@@ -34289,7 +34304,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 2461
+    "line": 2471
   },
   {
     "kind": "task",
@@ -34305,7 +34320,7 @@
       "T16.28.04"
     ],
     "file": "E16-charts-model-data.md",
-    "line": 2471
+    "line": 2481
   },
   {
     "kind": "task",
@@ -34318,7 +34333,7 @@
     "estimate": "XS",
     "dependsOn": [],
     "file": "E16-charts-model-data.md",
-    "line": 2481
+    "line": 2491
   },
   {
     "kind": "epic",
@@ -34518,7 +34533,7 @@
     "id": "T17.02.05",
     "title": "Vector-only chart emission guard",
     "parent": "S17.02",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P0",
     "estimate": "S",
@@ -35728,7 +35743,7 @@
     "id": "T17.17.01",
     "title": "Position geometry per family",
     "parent": "S17.17",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P0",
     "estimate": "M",
@@ -36171,7 +36186,7 @@
     "id": "T17.21.05",
     "title": "Region map from decoded geometry",
     "parent": "S17.21",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P0",
     "estimate": "L",
@@ -36937,7 +36952,7 @@
     "id": "T17.30.01",
     "title": "Chart rendering guide",
     "parent": "S17.30",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "S",
@@ -36980,7 +36995,7 @@
     "id": "T17.30.04",
     "title": "Record standards revisions",
     "parent": "S17.30",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "XS",
@@ -37222,7 +37237,7 @@
     "id": "T17.33.01",
     "title": "Pattern, dash and marker assignment",
     "parent": "S17.33",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P2",
     "estimate": "S",
@@ -37235,7 +37250,7 @@
     "id": "T17.33.02",
     "title": "Overlays in plot and keys",
     "parent": "S17.33",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P2",
     "estimate": "S",
@@ -37250,7 +37265,7 @@
     "id": "T17.33.03",
     "title": "Opt-in label collision resolution",
     "parent": "S17.33",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P2",
     "estimate": "M",
@@ -37289,6 +37304,35 @@
     ],
     "file": "E17-charts-rendering.md",
     "line": 2094
+  },
+  {
+    "kind": "story",
+    "id": "S17.34",
+    "title": "User shapes of a chart",
+    "parent": "E17",
+    "status": "todo",
+    "milestone": "M4",
+    "priority": "P1",
+    "estimate": null,
+    "dependsOn": [
+      "S17.02",
+      "T16.15.02"
+    ],
+    "file": "E17-charts-rendering.md",
+    "line": 2104
+  },
+  {
+    "kind": "task",
+    "id": "T17.34.01",
+    "title": "Draw the user shapes",
+    "parent": "S17.34",
+    "status": "todo",
+    "milestone": "M4",
+    "priority": "P1",
+    "estimate": "M",
+    "dependsOn": [],
+    "file": "E17-charts-rendering.md",
+    "line": 2115
   },
   {
     "kind": "epic",

@@ -59,7 +59,11 @@ internal static class ChartDiagnostics
 
         IEnumerable<(string Reason, RefStep? Element)> reasons = layout.Normalizations.Select(static reason => (reason, (RefStep?)null))
             .Concat(axes.Where(static axis => axis.HasInconsistentBounds).Select(static axis => (AxisDiagnostics.GetReason(axis), (RefStep?)ToStep(axis.Role))))
-            .Concat(run.Groups.SelectMany(static group => group.Analysis?.Labels?.Notes ?? []).Select(static reason => (reason, (RefStep?)null)));
+            .Concat(run.Groups.SelectMany(static group => group.Analysis?.Labels?.Notes ?? []).Select(static reason => (reason, (RefStep?)null)))
+
+            // Treemaps and sunbursts place their labels themselves.
+            .Concat(run.Groups.Where(static group => group.Group.Options is HierarchyOptions).SelectMany(static group => group.Group.Series).SelectMany(static series => series.Labels?.Labels ?? [])
+                .Where(static label => label.HasInvalidPosition).Select(static _ => (DataLabelPlacer.InvalidPosition, (RefStep?)null)));
         foreach (IGrouping<string, (string Reason, RefStep? Element)> reason in reasons.GroupBy(static item => item.Reason))
         {
             Add(ChartLayoutNoteKind.InputNormalized, DiagnosticDescriptors.InvalidLayoutInputWasNormalized, reason.Count(), reason.Key, reason.Key, reason.First().Element is { } step ? [step] : []);

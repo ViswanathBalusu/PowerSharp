@@ -598,6 +598,7 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 | FR-CHR-211 | Enhancement: the trace MUST be exposed as `chart.layout.trace` at `DeckView` detail level `Full`, and chart lint findings MUST cite the trace decision behind them (for example the label strategy behind PSL1702). | P1 | M4 | U |
 | FR-CHR-212 | Enhancement: recording the trace MUST NOT change any layout result, and slide rendering MUST NOT record it unless asked. | P1 | M4 | U |
 | FR-CHR-215 | Enhancement: every chart family, including 3D solids, surfaces, contour bands, treemaps, sunbursts and region maps, MUST be emitted as vector paths and glyph runs; raster content MUST be limited to source pictures (picture fills, picture markers, fallback pictures) and to raster islands for effects a backend lacks ([03] §5.2). | P1 | M4 | V |
+| FR-CHR-216 | The renderer MUST draw the user shapes of a chart (`Chart.UserShapes`) above all chart elements, placed by their anchors in the chart space (SR-CHM-111). | P1 | M4 | V |
 
 ## 5. Serialization mapping
 
@@ -961,7 +962,13 @@ Rich-text labels replace this with their runs; field runs are substituted per FR
 | Line, scatter, stock | `ctr`, `l`, `r`, `t`, `b` | `r` |
 | Bubble | `ctr`, `l`, `r`, `t`, `b` | `r` |
 | Pie, of-pie | `bestFit`, `ctr`, `inEnd`, `outEnd` | `bestFit` |
-| Doughnut, area, radar, chartEx families | none (fixed placement) | fixed |
+| Doughnut, area, radar | none (fixed placement) | fixed |
+| Histogram, Pareto, waterfall | `ctr`, `inBase`, `inEnd`, `outEnd` | `outEnd` |
+| Treemap | `inEnd` (fixed) | `inEnd` |
+| Sunburst, funnel | `ctr` (fixed) | `ctr` |
+| Box and whisker | `r` (fixed) | `r` |
+
+A fixed layout that names another position keeps its place, and PS1704 is reported. The bars of a bar-of-pie have centered labels. The fixed positions of the extended charts come from knowledge of PowerPoint files; they were not measured.
 
 #### 6.6.3 Geometry
 
@@ -970,7 +977,7 @@ Rich-text labels replace this with their runs; field runs are substituted per FR
 - Markers: `t`, `b`, `l`, `r` put the box's facing edge at marker radius + `DataLabelGap` from the point, with a radius of 2.5 pt where there is no marker; `ctr` centers on the point. Bubbles: the facing edge is 5.5 pt outside of the bubble.
 - Areas: centered at the category position, halfway between the band's base and top.
 - Pie: anchor at angle θ (slice bisector). `ctr` centers the box at 0.5 r along θ; `inEnd` places it so that the bisector through its center leaves the box at 26/27 r; `outEnd` places its nearest edges at 1.0505 r in the horizontal and 1.04 r in the vertical part of the direction; `bestFit` per FR-CHR-087, inside when no corner is farther out than 26/27 r and the box fits between the sides of the slice.
-- Doughnut: centered at the ring's mid radius on θ. Radar: centered 0.2 of the radius of the web farther out than the point, along its spoke. ChartEx: treemap labels at the tile's top-left inset; sunburst labels centered in the segment and rotated along the bisector when the segment is narrower than the text; histogram, Pareto, waterfall, funnel and box-and-whisker labels at the bar end or box median.
+- Doughnut: centered at the ring's mid radius on θ. Radar: centered 0.2 of the radius of the web farther out than the point, along its spoke. ChartEx: treemap labels as section 6.11.1 says (leaves at the bottom left); sunburst labels centered in the segment and rotated along the bisector when the segment is narrower than the text; histogram, Pareto, waterfall, funnel and box-and-whisker labels at the bar end or box median.
 
 #### 6.6.4 Pie outside-label collision resolution
 
@@ -1238,7 +1245,7 @@ Bar height = slot height on the vertical category axis with `gapWidth`; bar widt
 
 #### 6.11.7 Region map
 
-The engine attempts to decode `cx:geoCache` into region polygons with cached identifiers (open question 1). If decoding succeeds, regions are projected with `cx:geography@projectionType` (mercator, miller, robinson, albers; automatic means mercator), fitted to I, filled from the color scale (two-color sequential min → max, or three-color diverging through the mid position) and labelled per `cx:regionLabelLayout` (`none`, `bestFitOnly`, `showAll`). If it fails, FR-CHR-139 applies.
+The engine decodes the `cx:clear` form of `cx:geoCache`, which [MS-ODRAWXML] describes, into region polygons with cached identifiers; the `cx:binary` form has no public description and is not decoded (open question 1). Regions without data are gray (D9D9D9), names stand in the middle of the largest ring, the automatic view shows all cached regions, and text color categories (`cx:colorStr`) are not colored; none of these was measured. If decoding succeeds, regions are projected with `cx:geography@projectionType` (mercator, miller, robinson, albers; automatic means mercator), fitted to I, filled from the color scale (two-color sequential min → max, or three-color diverging through the mid position) and labelled per `cx:regionLabelLayout` (`none`, `bestFitOnly`, `showAll`). If it fails, FR-CHR-139 applies.
 
 #### 6.11.8 Frame of extended charts
 
@@ -1624,7 +1631,7 @@ All rules are in the rendering package, use `ChartLayout` (FR-CHR-177), and are 
 
 ## 13. Open questions
 
-1. Region-map geometry: the content of `cx:geoCache` is not described in a public specification the team has found. Proposed default: treat it as opaque, draw the frame's fallback picture or the placeholder (FR-CHR-139), and implement decoding only if a public description is found. Decides: owner, with E17. Tracked as D-037.
+1. Region-map geometry: `cx:geoCache` has two forms. `cx:clear` is described by [MS-ODRAWXML] and is decoded; `cx:binary` has no public description. Proposed default: keep `cx:binary` opaque and draw the frame's fallback picture or the placeholder (FR-CHR-139). Which of the two PowerPoint writes was not checked. Decides: owner, with E17. Tracked as D-037.
 2. Reference renderer for calibration of provisional constants. Used so far: PowerPoint 16.0 build 20625 (Office Home & Business 2019, 32-bit), 1280 × 720 pixels, which `corpus/charts/README.md` records. Decides: owner. Tracked as D-038.
 3. Explicit minor units on logarithmic axes. Proposed default: linear subdivision of each major interval. Decides: E17 after TR-CHR-020 observations.
 4. Closed by measurement: the sums of `stdDev` and `stdErr` run over the points of one series (section 6.8). Not measured: categories that a trendline adds to a date axis or to a secondary category axis; none are added.

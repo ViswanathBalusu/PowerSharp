@@ -22,13 +22,19 @@ public sealed record ChartRenderOptions
     } = ChartAccessibilityOptions.Default;
 
     /// <summary>Gets a value indicating whether series and points differ by pattern, dash and symbol as well as by color. The colors and the deck stay as they are. The default is <see langword="false"/>.</summary>
-    /// <remarks>This version does not draw the difference yet: the value has no effect.</remarks>
+    /// <remarks>
+    /// The first series of the legend has no pattern, a solid line and circles; there are eight of each, which then start again. The keys of the legend, the data table and the labels look the same. Pictures, the
+    /// bands of a surface and the regions of a map, whose colors are a scale, have no pattern.
+    /// </remarks>
     public bool ColorVisionSafe { get; init; }
 
     /// <summary>
-    /// Gets a value indicating whether data labels that cover each other are moved to a free place, with a line to their point when that is far. The labels of pies, which PowerPoint moves
-    /// itself, stay. The default is <see langword="false"/>.
+    /// Gets a value indicating whether data labels that cover each other or a text of the chart are moved to a free place, with a line to their point when that is far. The labels of pies, which PowerPoint
+    /// moves itself, and those that the file moves stay. The default is <see langword="false"/>.
     /// </summary>
-    /// <remarks>This version does not move the labels yet: the value has no effect.</remarks>
+    /// <remarks>
+    /// A label takes the first free place among the other positions of its kind and up to four steps to its sides; without one it stays, and the layout says that it is covered.
+    /// <see cref="ChartLayout.Trace"/> has every move.
+    /// </remarks>
     public bool ResolveLabelCollisions { get; init; }
 }

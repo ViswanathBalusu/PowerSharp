@@ -17,7 +17,7 @@ internal static class ChartNotes
         (ChartRenderInput input, ChartFrameLayout layout) = (run.Input, run.Layout);
         var notes = new List<ChartLayoutNote>();
         Add(ChartLayoutNoteKind.KindNotDrawn, input.Groups.Count(static group => group.Renderer is not { IsAvailable: true }), DiagnosticDescriptors.UnknownChartGroupOrChartExLayout.Code.ToString(), "A chart group has a kind that is not drawn.");
-        Add(ChartLayoutNoteKind.MapNotDrawn, input.Groups.Count(static group => group.Renderer is RegionMapFamilyRenderer), DiagnosticDescriptors.RegionMapGeometryUnavailable.Code.ToString(), "The borders of the regions of a map are not known, and it is not drawn.");
+        Add(ChartLayoutNoteKind.MapNotDrawn, input.HasMapWithoutOutlines ? 1 : 0, DiagnosticDescriptors.RegionMapGeometryUnavailable.Code.ToString(), "The borders of the regions of a map are not known, and it is not drawn.");
         foreach (ChartDiagnostic item in ChartDiagnostics.Find(run))
         {
             Add(item.Kind, item.Count, item.Descriptor.Code.ToString(), item.Message);

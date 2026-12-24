@@ -48,16 +48,16 @@ internal static class ChartRenderer
         }
 
         PageBuildState page = element.Page;
-        ChartRenderInput input = ChartRenderInputBuilder.Build(chart, settings.Strings, settings.Limits, ct: page.CancellationToken);
+        ChartRenderInput input = ChartRenderInputBuilder.Build(chart, settings.Strings, settings.Limits, hasOverlays: settings.Options.ColorVisionSafe, ct: page.CancellationToken);
         if (input.HasUnknownGroup)
         {
             ChartDiagnostics.Report(element, DiagnosticDescriptors.UnknownChartGroupOrChartExLayout);
         }
 
-        bool isMap = input.Groups.Any(static group => group.Renderer is RegionMapFamilyRenderer);
+        bool isMap = input.HasMapWithoutOutlines;
         if (isMap)
         {
-            // The borders in the file have no public description (D-037), and nothing is ever fetched.
+            // The usual form of the outlines has no public description (D-037), and nothing is ever fetched.
             ChartDiagnostics.Report(element, DiagnosticDescriptors.RegionMapGeometryUnavailable);
         }
 
@@ -87,7 +87,7 @@ internal static class ChartRenderer
             ChartDiagnostics.Report(element, DiagnosticDescriptors.RotationOrFlipOnChartFrame);
         }
 
-        var run = new ChartRun(input, layout, ChartRun.LayOutGroups(input, layout, text, parameters, page.CancellationToken), settings);
+        var run = new ChartRun(input, layout, ChartRun.LayOutGroups(input, layout, text, parameters, page.CancellationToken, resolvesLabels: settings.Options.ResolveLabelCollisions), settings);
         ChartDiagnostics.Report(element, run);
         page.Charts.Add(new ChartVectorRule(element.Ref, ChartTagging.HasPictures(input), ChartTagging.HasEffects(input)));
         var scene = new ChartScene(element, Matrix3x2.CreateTranslation(corner), input, layout, text, parameters);

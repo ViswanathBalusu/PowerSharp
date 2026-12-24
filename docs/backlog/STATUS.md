@@ -19,8 +19,8 @@
 | [E13](E13-tables.md) | Tables | 19 | 92 | 86 | 0 | 0 | 103.5 |
 | [E14](E14-pictures-imaging.md) | Pictures and imaging | 30 | 167 | 147 | 0 | 0 | 282.8 |
 | [E15](E15-media-ole-ink-zoom.md) | Media, OLE, ActiveX, ink and zoom | 24 | 119 | 104 | 0 | 0 | 142.5 |
-| [E16](E16-charts-model-data.md) | Charts: model, data, workbook | 30 | 203 | 183 | 0 | 0 | 351.3 |
-| [E17](E17-charts-rendering.md) | Charts: layout and rendering | 33 | 165 | 143 | 0 | 0 | 229.5 |
+| [E16](E16-charts-model-data.md) | Charts: model, data, workbook | 30 | 204 | 187 | 0 | 0 | 352.3 |
+| [E17](E17-charts-rendering.md) | Charts: layout and rendering | 34 | 166 | 151 | 0 | 0 | 231.5 |
 | [E18](E18-smartart.md) | SmartArt | 32 | 197 | 138 | 0 | 0 | 325 |
 | [E19](E19-math.md) | Math (OMML) | 24 | 103 | 79 | 0 | 0 | 159 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 189 | 0 | 0 | 317.3 |
@@ -45,9 +45,9 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 46 | 0 | 0 | 148.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 72 | 0 | 0 | 324 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 147 | 52 | 0 | 0 | 249 |
-| **Total** | | 927 | 4857 | 3641 | 0 | 0 | 7111.5 |
+| **Total** | | 928 | 4859 | 3653 | 0 | 0 | 7114.5 |
 
-Requirements defined in the spec: 8862.
+Requirements defined in the spec: 8863.
 
 ## Next ready tasks
 

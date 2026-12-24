@@ -82,7 +82,7 @@ internal static class UnsupportedFunctions
         ArgumentNullException.ThrowIfNull(call);
         context.MarkUnsupportedMet();
         string name = call.Workbook is null ? call.Name : "[" + (call.Workbook.WorkbookIndex ?? 0).ToString(CultureInfo.InvariantCulture) + "]!" + call.Name;
-        context.Unsupported.Record(name, Classify(call));
+        context.Unsupported.Record(name, Classify(call), context);
     }
 
     private static Dictionary<string, UnsupportedReason> BuildNamed()
@@ -150,9 +150,10 @@ internal sealed class UnsupportedFunctionLog
     /// <summary>Records a call to an unsupported function.</summary>
     /// <param name="function">The function name as written, without a future-function prefix; <c>[n]!Name</c> for a function of another workbook.</param>
     /// <param name="reason">Why the function is unsupported.</param>
+    /// <param name="context">The environment of the formula cell, whose place the report gives, or <see langword="null"/>.</param>
     /// <returns><see langword="true"/> when PS1610 was raised now: the function had not been met in the workbook before.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="function"/> is <see langword="null"/>.</exception>
-    internal bool Record(string function, UnsupportedReason reason)
+    internal bool Record(string function, UnsupportedReason reason, FunctionContext? context = null)
     {
         ArgumentNullException.ThrowIfNull(function);
         string name = function.ToUpperInvariant();
@@ -164,7 +165,7 @@ internal sealed class UnsupportedFunctionLog
 
         _diagnostics?.Report(
             SpreadsheetDiagnostics.UnsupportedFunction,
-            null,
+            context?.Locate(),
             [
                 new KeyValuePair<string, string>("function", MessageText.Sanitize(name)),
                 new KeyValuePair<string, string>("reason", reason.Reason),

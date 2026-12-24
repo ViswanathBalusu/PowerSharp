@@ -3,9 +3,14 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using PowerSharp.Charts;
+using PowerSharp.Formatting;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Rendering.Charts.Axes;
 using PowerSharp.RichText;
 
@@ -52,7 +57,7 @@ internal sealed record ExtendedGapOptions(int GapWidth);
 /// Turns the group of an extended chart into groups that the frame, the axes and the labels of all charts understand (T17.21.01, SR-CHR-050, SR-CHR-051): the points become bins, nodes, boxes or running
 /// totals. Only a box plot shows more than one series, as in PowerPoint; the others show the first one that is not hidden.
 /// </summary>
-internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearance, DataLabelTextComposer labels, Func<string, string> cut, string mapNote, ChartRenderLimits limits, CancellationToken ct)
+internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearance, DataLabelTextComposer labels, Func<string, string> cut, string mapNote, ChartRenderLimits limits, bool hasOverlays, CancellationToken ct)
 {
     // More colors than this are not told apart.
     private const int MaxPalette = 4096;
@@ -60,6 +65,9 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
     // The gaps of a file that has none, those of the charts that PowerPoint was seen to write.
     private const int WideGap = 50;
     private const int NarrowGap = 6;
+
+    // A region that the data does not name.
+    private static readonly ColorSpec s_noData = ColorSpec.FromScheme(SchemeColor.Background1).AddTransform(ColorTransform.LuminanceModulation(Ratio.FromPercent(85)));
 
     private HistogramBins? _bins;
     private int _labelsLeft;
@@ -73,6 +81,9 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
 
     /// <summary>Gets the limit that cut a hierarchy, or <see langword="null"/>.</summary>
     internal ChartLimitHit? TreeLimit { get; private set; }
+
+    /// <summary>Gets the limit that cut the outlines of a map, or <see langword="null"/>.</summary>
+    internal ChartLimitHit? MapLimit { get; private set; }
 
     /// <summary>Gets a value indicating whether a histogram had too many bins (PS1712).</summary>
     internal bool HasClampedBins { get; private set; }
@@ -103,6 +114,9 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
             ExtendedChartLayout.BoxWhisker => [AdaptBoxes(group, raw)],
             ExtendedChartLayout.Waterfall => [AdaptWaterfall(raw, source, first)],
             ExtendedChartLayout.Funnel => [AdaptFunnel(raw, source, first)],
+
+            // A layout that a later version adds has no settings that can be asked for.
+            ExtendedChartLayout.RegionMap when AdaptMap(raw, source, first) is { } map => [map],
             _ => [raw with { Series = [first], Options = new ChartTextInput(mapNote, ChartAutomaticFormat.Text(appearance, ChartTextRole.Other, chart.TextFormat)) }],
         };
         labelsLeft = _labelsLeft;
@@ -122,7 +136,8 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
 
     private ChartElementStyle GetColor(int index)
     {
-        return ChartAutomaticFormat.Series(appearance, isLine: false, index);
+        ChartElementStyle style = ChartAutomaticFormat.Series(appearance, isLine: false, index);
+        return hasOverlays ? ColorVisionSafeOverlays.Apply(style, index, isLine: false, ChartAutomaticFormat.Color(appearance, index)) : style;
     }
 
     private PlottedSeries WithLabels(ChartSeries source, PlottedSeries plotted, IEnumerable<ChartExLabelMark> marks)
@@ -163,6 +178,7 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
             DataLabel? own = node.Level == 0 ? source.DataLabels?.LabelList.Find(node.Row) : levels.GetValueOrDefault((node.Row, node.Level));
             return new ChartExLabelMark(index, new DataLabelMark(node.Name ?? string.Empty, isLeaf ? tree.GetSize(index) : null, code, own), null)
             {
+                HasInvalidPosition = ChartExLabelAdapter.GetPosition(isTreemap ? ExtendedChartLayout.Treemap : ExtendedChartLayout.Sunburst, source.DataLabels, own).IsInvalid,
                 TextColor = isTreemap ? null : ChartExLabelAdapter.GetTextColor(appearance, ChartFormatCache.Resolve(nodes, index).Style.Fill),
                 Alignment = isTreemap ? TextAlignment.Left : TextAlignment.Center,
             };
@@ -270,6 +286,75 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
         }
     }
 
+    // Only cx:clear has a public description; what cx:binary holds is kept and not read (D-037).
+    private RegionMapCache? ReadOutlines(RegionMapSettings settings)
+    {
+        if (settings.Cache is not { IsBinary: false } cache || settings.Presentation?.Blobs.TryGet(cache.Content, out IBlobSource? source) != true)
+        {
+            return null;
+        }
+
+        using Stream markup = source!.OpenRead();
+        return RegionMapCache.Read(markup, limits.MaxMapPoints, ct);
+    }
+
+    // A map without outlines that can be read is null.
+    private PlottedGroup? AdaptMap(PlottedGroup raw, ChartSeries source, PlottedSeries plotted)
+    {
+        if (source.Extended is not RegionMapSettings settings || ReadOutlines(settings) is not { } cache)
+        {
+            return null;
+        }
+
+        var points = new Dictionary<MapRegion, int>();
+        for (int i = 0; i < plotted.Values.Length; i++)
+        {
+            string[] names = [.. Enumerable.Range(0, i < source.Categories.PointCount ? source.Categories.LevelCount : 0).Select(level => source.Categories.GetValue(i, level).ToString()).Where(static name => name.Length > 0)];
+            if (cache.Find(source.EntityIds?.GetOrBlank(i).ToString(), names) is { } found)
+            {
+                _ = points.TryAdd(found, i);
+            }
+        }
+
+        if (points.Count == 0)
+        {
+            return null;
+        }
+
+        MapLimit = cache.CutPoints > 0 ? new ChartLimitHit(nameof(ChartRenderLimits.MaxMapPoints), limits.MaxMapPoints, limits.MaxMapPoints + cache.CutPoints) : null;
+        ReadOnlySpan<double> values = plotted.Values.Span;
+        var colors = new RegionMapColors(settings.ValueColors, ChartAutomaticFormat.Color(appearance, plotted.Index), appearance.Theme, values);
+
+        // The colors of the values are those of the map; the fill of the series is only its key. They are a scale, so that no pattern tells one from another.
+        ChartElementStyle outline = plotted.Style with { Fill = null, Overlay = null };
+        PlottedSeries shown = plotted with
+        {
+            Style = plotted.Style with { Overlay = null },
+            Declared = plotted.Declared with { Fill = null },
+            Palette = [.. plotted.Values.ToArray().Select(value => outline with { Fill = Fill.Solid(double.IsNaN(value) ? s_noData : colors.GetColor(value)) })],
+        };
+        shown = WithLabels(source, shown, GetBarMarks(ExtendedChartLayout.RegionMap, source, shown, plotted.Values.ToArray(), source.ColorValues?.FormatCode, i => LegendEntryTexts.GetCategory(chart, source, i)));
+        HashSet<int> labelled = [.. shown.Labels?.Labels.Select(static label => label.Point) ?? []];
+        ImmutableArray<MapRegionInput>.Builder regions = ImmutableArray.CreateBuilder<MapRegionInput>(cache.Regions.Count);
+        foreach (MapRegion region in cache.Regions)
+        {
+            int point = points.GetValueOrDefault(region, -1);
+            ChartElementStyle style = point < 0 ? outline with { Fill = Fill.Solid(s_noData) } : ChartFormatCache.Resolve(shown, point).Style;
+            string name = region.Name.Length > 0 || point < 0 ? region.Name : LegendEntryTexts.GetCategory(chart, source, point);
+            bool hasName = settings.RegionLabels != RegionLabelLayout.None && point >= 0 && !labelled.Contains(point) && name.Length > 0;
+            regions.Add(new MapRegionInput(region, point, style, hasName
+                ? new ChartTextInput(cut(name), ChartAutomaticFormat.Text(appearance, ChartTextRole.DataLabel, ChartExLabelAdapter.GetTextColor(appearance, style.Fill), chart.TextFormat))
+                : null));
+        }
+
+        // A country is behind its states.
+        return raw with
+        {
+            Series = [shown],
+            Options = new RegionMapOptions([.. regions.OrderBy(static region => region.Point >= 0)], settings.Projection, settings.Area == RegionMapArea.DataOnly, settings.RegionLabels == RegionLabelLayout.ShowAll),
+        };
+    }
+
     private ImmutableArray<PlottedGroup> AdaptPareto(PlottedGroup raw, ChartSeries source, PlottedSeries plotted)
     {
         PlottedGroup columns = AdaptColumns(raw, source, plotted, isSorted: true);
@@ -341,7 +426,8 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
             States = [.. boxes.Select(static box => box is null ? ChartPointState.Gap : ChartPointState.Value)],
             Options = new BoxSeriesOptions(boxes, settings?.ShowMeanLine ?? false, showsMeans, showsInner, showsOutliers, marks.ToImmutable()),
         };
-        return WithLabels(source, result, marks.Select((mark, i) => new ChartExLabelMark(i, new DataLabelMark(texts[mark.Category], mark.Value, source.Values.FormatCode, null), null)));
+        bool isInvalid = ChartExLabelAdapter.GetPosition(ExtendedChartLayout.BoxWhisker, source.DataLabels, null).IsInvalid;
+        return WithLabels(source, result, marks.Select((mark, i) => new ChartExLabelMark(i, new DataLabelMark(texts[mark.Category], mark.Value, source.Values.FormatCode, null), null) { HasInvalidPosition = isInvalid }));
 
         void Add(int category, BoxMarkKind kind, params ReadOnlySpan<double> numbers)
         {

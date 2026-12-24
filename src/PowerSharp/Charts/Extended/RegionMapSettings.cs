@@ -94,7 +94,7 @@ public readonly record struct ColorScalePosition(ColorScalePositionKind Kind, do
 /// <param name="MaxPosition">The place of the highest stop.</param>
 public sealed record ValueColorScale(ColorSpec Min, ColorSpec? Mid, ColorSpec Max, ColorScalePosition MinPosition, ColorScalePosition? MidPosition, ColorScalePosition MaxPosition);
 
-/// <summary>The outlines of the regions that the application that saved the chart had received from its map service (<c>cx:geoCache</c>). They are kept as they are and never fetched, refreshed or decoded.</summary>
+/// <summary>The outlines of the regions that the application that saved the chart had received from its map service (<c>cx:geoCache</c>). They are kept as they are and never fetched or refreshed.</summary>
 /// <param name="Provider">The identifier of the map service.</param>
 /// <param name="Content">The content of the element as the file has it, in UTF-8: the text of <c>cx:binary</c>, or the markup of any other form.</param>
 /// <param name="IsBinary">Whether the content is that of <c>cx:binary</c>.</param>

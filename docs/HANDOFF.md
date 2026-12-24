@@ -46,7 +46,7 @@ Everything builds. The first test below always fails, two more fail now and then
 
 - `T39.03.05`: exports, contact sheets and outline builds run as tasks; the server has no import tool yet. `T34.01.04`: PPT and ODP are refused by the converter until `T22.21.06` and the ODP writer are connected. `T27.22.01`: only the `pdf` slot of an export request has a contract. `T27.22.05`: `preflight` is empty until S27.23.
 - Tasks that need an idle computer: `T07.26.02`, `T11.26.01`, `T08.13.01`, `T11.26.03`.
-- Waiting for a decision or another story: `T31.15.06` (D-123), `T17.21.05` (D-037), `T31.18.05` (S36.02), `T27.16.07` (veraPDF).
+- Waiting for a decision or another story: `T31.15.06` (D-123), `T31.18.05` (S36.02), `T27.16.07` (veraPDF).
 - The corpus deck `ole-embedded` shows a product icon and must be remade with an own icon. Privacy and licence reviews of the team decks are pending.
 - The benchmark gate compares only with the previous night and needs a fixed baseline; numbers from the PC do not apply to the Mac.
 - `release.yml` does not call `_fuzz-gate.yml` yet.
@@ -80,8 +80,8 @@ Everything builds. The first test below always fails, two more fail now and then
 
 ### S17.33, S17.30 and open chart tasks
 
-- `T17.33.*` (not begun): `ColorVisionSafe` and `ResolveLabelCollisions` in `ChartRenderOptions` do nothing yet. Patterns: add an overlay fill to `ChartElementStyle` in `ChartRenderInputBuilder.BuildSeries`, before label keys are composed; `SolidPainter`, `Surface3D` and `BarDecorations` create new styles and would drop it. Labels: resolve collisions in `PlacedDataLabels.Create` with positions from `ChartKindCapabilities.GetLabelPositions`.
-- `T17.30.*`: not begun, no findings. `T17.32.06`: a person has to rank the 120 readability pairs.
+- `T17.33.04`: the visual baselines and the hashes of the corpus charts are missing; `DefaultOutputGuardTests` guards new charts of all types. `T17.33.05` waits for it.
+- `T17.32.06`: a person has to rank the 120 readability pairs. `T17.09.04`: the order is measured and unit tested, the comparison with reference pictures of PowerPoint is missing.
 - `T17.28.02`, `T17.29.01`, `T17.29.02`: over budget on a loaded computer (0.59 ms for 0.2 ms; 683 bytes per scatter point, 1,165 per line point; 16.2 % for 15 %).
 - The 3D kinds of area, bar, line and surface stay below the similarity goal of 0.95 (0.85 to 0.94).
 
@@ -107,12 +107,12 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T14.11.01`, `T14.11.02`, `T14.11.04` | AVIF, JPEG XL and JPEG XR need tables of standards that are not in the repository, and files with reference decodes |
 | `T14.29.02`, `T14.29.03` | Done in the API; the operations do not offer `"focalPoint": "auto"` and `contentAware` yet |
 | `T18.04.06` | 50 nodes take 1.35 MB, budget 1 MB; 0.59 MB of it is the text reader of chapter 11 |
-| `T16.29.01`, `.04`, `.05`, `T16.30.03` | Limit for user shapes, scan for missing diagnostics, fuzz campaigns, samples checked against the schema |
+| `T16.29.01`, `T16.29.05`, `T16.30.03` | Limit for user shapes (new row `MaxChartUserShapes`, 10,000, in spec 05 section 8.1 and eng/limits); fuzz campaigns; the samples pass the schema, their AOT publish and the CI job were not run |
 | `T15.06.03` | Durations for MPEG Layer I and MPEG-2/2.5 Layer III. Do not take code or tables from other projects |
-| `T15.08.04` | The icon preview has no file name label |
+| `T15.08.04` | Done but for opening the object in PowerPoint. The file name label needs `OleIconRenderer` of PowerSharp.Rendering |
 | `T15.15.06`, `T15.21.04`, `T15.23.01` | Ink textures, checks in PowerPoint, documentation remarks |
 | `T17.01.05`, `T17.02.05` | Comparison between platforms in CI; the vector-only guard per chart kind |
-| `T17.17.01` | Label positions of the newer chart kinds |
+| `T16.03.01`, `T16.17.08` | Done but for the reference files of PowerPoint (`"reference": null` in every scenario) |
 | `T18.11.05` | 13 of the 14 quick styles exist. No file of the corpus declares SunsetScene (`3d8`) and the gallery of PowerPoint 16 does not list it: it needs a file that uses it |
 | `T18.13.03`, `T18.24.04`, `T18.26.04` | Checked layouts, budgets for agents, rule PSL1801 |
 | `T20.13.06`, `T19.20.01`, `T19.21.01` | Edits of charts with chart animations, the deck of equations and the comparison of equations need PowerPoint |
@@ -149,6 +149,6 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T32.06.07` | No signature made by PowerPoint; PowerPoint accepts only XAdES `SigningCertificate` version 1 |
 | `T23.15.01`, `T23.15.03` | `OdfSignatureReader` and `OdfMacroPreserver` are done and tested alone; the loader and the writer of ODP have to call them (`SignatureCollection.OdfSignatures`), and no file signed by LibreOffice was read yet |
 | `T33.07.01` | The part types of the agile and V3 signatures were never compared with a signed PPTM of PowerPoint |
-| `T07.16.07`, `T12.21.04`, `T16.03.01`, `T16.06.05`, `T16.17.06`, `T16.17.08`, `T18.19.06`, `T21.19.05`, `T27.07.04`, `T28.06.04`, `T32.04.02` | Begun, state not recorded: compare "Done when" with the code. Some may be complete |
+| `T07.16.07`, `T12.21.04`, `T16.06.05`, `T16.17.06`, `T18.19.06`, `T21.19.05`, `T27.07.04`, `T28.06.04`, `T32.04.02` | Begun, state not recorded: compare "Done when" with the code. Some may be complete |
 
 Other follow-ups without a task: 58 number formats, `POWER(-8,1/3)` and `COUNTIF` with text differ from Excel; `setZoomOptions.refreshImage` does nothing; some media limits are constants and not in `eng/limits/limits.json`; six corpus files show PowerPoint's own icons (`ole-embedded` and five with the audio icon).

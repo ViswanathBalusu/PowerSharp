@@ -29,7 +29,8 @@ internal sealed class ExternalLinkResolver(ChartWorkbook workbook) : IExternalRe
         if (link.IsUnsupported)
         {
             // The formula stays unevaluated and keeps its cached value.
-            workbook.Diagnostics.Report(SpreadsheetDiagnostics.UnsupportedFunction, deduplicationKey: "externalLink|" + reference.WorkbookIndex.ToString(CultureInfo.InvariantCulture));
+            string index = reference.WorkbookIndex.ToString(CultureInfo.InvariantCulture);
+            workbook.Diagnostics.Report(SpreadsheetDiagnostics.UnsupportedFunction, workbook.LocateInWorkbook("x:externalReferences/x:externalReference[" + index + "]"), deduplicationKey: "externalLink|" + index);
             return ReferenceValue.ForExternal(reference);
         }
 

@@ -30,4 +30,24 @@ public sealed partial class ChartWorkbook
     /// a diagnostic).
     /// </summary>
     internal DiagnosticsReporter Diagnostics => Source?.Scope.Diagnostics ?? s_silentDiagnostics;
+
+    /// <summary>Gets the place of a cell in the package for a diagnostic (FR-CHM-907).</summary>
+    /// <param name="sheet">The worksheet.</param>
+    /// <param name="row">The zero-based row.</param>
+    /// <param name="column">The zero-based column.</param>
+    /// <returns>The place, or <see langword="null"/> for a worksheet that was not read from a package.</returns>
+    internal DiagnosticLocation? LocateCell(Worksheet sheet, int row, int column)
+    {
+        return Source?.FindWorksheet(sheet.Index)?.Part is { } part
+            ? new DiagnosticLocation(PartName: part.ToString(), XmlPath: "/x:worksheet/x:sheetData/x:row/x:c[@r='" + CellReferenceFormatter.Format(new CellReference(row, column, false, false, null)) + "']")
+            : null;
+    }
+
+    /// <summary>Gets the place of an element of the workbook part for a diagnostic (FR-CHM-907).</summary>
+    /// <param name="path">The path below <c>x:workbook</c>.</param>
+    /// <returns>The place, or <see langword="null"/> for a workbook that was not read from a package.</returns>
+    internal DiagnosticLocation? LocateInWorkbook(string path)
+    {
+        return Source?.WorkbookPart is { } part ? new DiagnosticLocation(PartName: part.Name.ToString(), XmlPath: "/x:workbook/" + path) : null;
+    }
 }

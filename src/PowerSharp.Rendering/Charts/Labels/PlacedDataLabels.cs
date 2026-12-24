@@ -22,6 +22,15 @@ internal sealed record PlacedDataLabel(DataLabelInput Label, PlottedSeries Serie
     /// <summary>Gets the line from the point, or <see langword="null"/>.</summary>
     internal Path? Leader { get; init; }
 
+    /// <summary>Gets the formatting of the line, or <see langword="null"/> for that of the series.</summary>
+    internal ChartElementStyle? LeaderStyle { get; init; }
+
+    /// <summary>Gets what the label belongs to.</summary>
+    internal DataLabelAnchor? Anchor { get; init; }
+
+    /// <summary>Gets the box with the space of the key.</summary>
+    internal ChartRect Box { get; init; }
+
     /// <summary>Gets the form of a callout, or <see langword="null"/> for a plain box.</summary>
     internal PresetGeometry? Callout { get; init; }
 
@@ -133,7 +142,7 @@ internal sealed record PlacedDataLabels(ImmutableArray<PlacedDataLabel> Labels, 
             scene.CancellationToken.ThrowIfCancellationRequested();
             if (label.Leader is { } leader)
             {
-                scene.Paint(leader, label.Series.Labels!.LeaderLines!);
+                scene.Paint(leader, label.LeaderStyle ?? label.Series.Labels!.LeaderLines!);
             }
 
             if (label.Callout is { } callout)

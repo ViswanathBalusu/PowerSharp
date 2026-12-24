@@ -1,0 +1,46 @@
+<cx:chartSpace xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <cx:chartData>
+    <cx:externalData cx:autoUpdate="0" r:id="rId3"/>
+    <cx:data id="0">
+      <cx:strDim type="cat">
+        <cx:f>Sheet1!$A$2:$B$4</cx:f>
+        <cx:lvl ptCount="3">
+          <cx:pt idx="0">Apple</cx:pt>
+          <cx:pt idx="1">Pear</cx:pt>
+          <cx:pt idx="2">Almond</cx:pt>
+        </cx:lvl>
+        <cx:lvl ptCount="3">
+          <cx:pt idx="0">Fruit</cx:pt>
+          <cx:pt idx="2">Nuts</cx:pt>
+        </cx:lvl>
+      </cx:strDim>
+      <cx:numDim type="size">
+        <cx:f>Sheet1!$C$2:$C$4</cx:f>
+        <cx:lvl formatCode="General" ptCount="3">
+          <cx:pt idx="0">4</cx:pt>
+          <cx:pt idx="1">5</cx:pt>
+          <cx:pt idx="2">7.25</cx:pt>
+        </cx:lvl>
+      </cx:numDim>
+    </cx:data>
+  </cx:chartData>
+  <cx:chart>
+    <cx:title/>
+    <cx:plotArea>
+      <cx:plotAreaRegion>
+        <cx:series formatIdx="0" layoutId="treemap">
+          <cx:tx>
+            <cx:txData>
+              <cx:f>Sheet1!$C$1</cx:f>
+              <cx:v>Area</cx:v>
+            </cx:txData>
+          </cx:tx>
+          <cx:dataLabels>
+            <cx:visibility categoryName="1" seriesName="0" value="0"/>
+          </cx:dataLabels>
+          <cx:dataId val="0"/>
+        </cx:series>
+      </cx:plotAreaRegion>
+    </cx:plotArea>
+  </cx:chart>
+</cx:chartSpace>

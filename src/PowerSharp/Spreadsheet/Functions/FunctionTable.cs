@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Spreadsheet.Formulas;
 
 namespace PowerSharp.Spreadsheet.Functions;
@@ -261,6 +262,16 @@ internal sealed class FunctionContext
     /// both functions unsupported.
     /// </summary>
     internal IFormulaRandomSource? RandomSource { get; init; }
+
+    /// <summary>Gets the formula cell, or <see langword="null"/> when the context is not of a cell.</summary>
+    internal (Worksheet Sheet, int Row, int Column)? Cell { get; init; }
+
+    /// <summary>Gets the place of the formula cell for a diagnostic, or <see langword="null"/>.</summary>
+    /// <returns>The place.</returns>
+    internal DiagnosticLocation? Locate()
+    {
+        return Cell is { } cell ? cell.Sheet.Workbook.LocateCell(cell.Sheet, cell.Row, cell.Column) : null;
+    }
 
     /// <summary>Gets a value that tells whether a function outside the supported set was met while the cell's formula was evaluated.</summary>
     internal bool UnsupportedMet { get; private set; }

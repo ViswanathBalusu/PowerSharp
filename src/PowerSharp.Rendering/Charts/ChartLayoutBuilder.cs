@@ -129,6 +129,7 @@ internal sealed class ChartLayoutBuilder
         return run.Renderer switch
         {
             FunnelFamilyRenderer => PointGeometryKind.Funnel,
+            RegionMapFamilyRenderer => PointGeometryKind.Region,
             HistogramFamilyRenderer or WaterfallFamilyRenderer or ParetoFamilyRenderer => PointGeometryKind.Bar,
             _ => GetKind(run.Group.Kind),
         };

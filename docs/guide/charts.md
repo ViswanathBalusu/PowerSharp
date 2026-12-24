@@ -1,6 +1,6 @@
 # Charts
 
-The code of this page is one program; 	ests/PowerSharp.Tests/Docs/ChartGuideSnippetTests.cs compiles and runs it. The workbook behind a chart is in [chart-workbooks.md](chart-workbooks.md).
+The code of this page is one program; `tests/PowerSharp.Tests/Docs/ChartGuideSnippetTests.cs` compiles and runs it. The workbook behind a chart is in [chart-workbooks.md](chart-workbooks.md), and [charts/rendering.md](charts/rendering.md) explains how a chart is drawn.
 
 ## Create a chart
 

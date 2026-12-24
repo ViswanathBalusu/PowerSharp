@@ -9,6 +9,7 @@ using PowerSharp.Formats.Pptx.Objects;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Formats.Pptx.Charts;
@@ -20,6 +21,7 @@ namespace PowerSharp.Formats.Pptx.Charts;
 internal sealed class ChartFrameReader
 {
     private readonly ChartPartResolver? _parts;
+    private readonly ShapeTransformTable? _transforms;
     private readonly KeptGraphicData<ChartPartSet> _kept;
 
     /// <summary>Initializes the reader of one page.</summary>
@@ -29,6 +31,7 @@ internal sealed class ChartFrameReader
     public ChartFrameReader(NonVisualPropertiesReader? nonVisual, ShapeTransformTable? transforms, ChartPartResolver? parts)
     {
         _parts = parts;
+        _transforms = transforms;
         _kept = new KeptGraphicData<ChartPartSet>(nonVisual, transforms);
     }
 
@@ -94,6 +97,14 @@ internal sealed class ChartFrameReader
     public ChartPartSet? GetParts(Shape frame)
     {
         return _kept.TryGet(frame, out _, out ChartPartSet? parts) ? parts : null;
+    }
+
+    /// <summary>Gets the size that a frame had in the file.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <returns>The size, or <see langword="null"/> when the file gives the frame none, or it was not read here.</returns>
+    public Size2D? GetReadSize(Shape frame)
+    {
+        return HasPart(frame) && _transforms?.TryGetEntry(frame, out ShapeTransformTable.Entry? entry) == true ? entry!.ReadTransform?.Extent : null;
     }
 
     /// <summary>Gets the graphic data that was kept for a frame.</summary>

@@ -25,6 +25,12 @@ foreach (ChartType type in families)
 
 using var file = new MemoryStream();
 presentation.Save(file, DocumentFormat.Pptx);
+if (args.Length > 0)
+{
+    // A name after the command keeps the file.
+    File.WriteAllBytes(args[0], file.ToArray());
+}
+
 file.Position = 0;
 using var loaded = Presentation.Load(file);
 foreach (Slide slide in loaded.Slides)

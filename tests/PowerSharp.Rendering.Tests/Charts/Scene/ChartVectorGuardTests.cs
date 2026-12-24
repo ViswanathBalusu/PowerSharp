@@ -8,6 +8,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Charts;
+using PowerSharp.Rendering.Tests.Scene.Testing;
 
 namespace PowerSharp.Rendering.Tests.Charts.Scene;
 
@@ -30,6 +31,28 @@ public sealed class ChartVectorGuardTests
 
         Assert.IsNull(ChartVectorGuard.Find(page.DisplayList, Rule(page, false)));
         CollectionAssert.Contains(ChartTestDeck.Texts(page), "Title");
+    }
+
+    public static IEnumerable<object[]> Types => ChartTypes.All.Where(static type => type is not (ChartType.Combination or ChartType.Unknown)).Select(static type => new object[] { type });
+
+    // New charts have axes and data, so the emitter of every family draws here.
+    [TestMethod]
+    [DynamicData(nameof(Types))]
+    public void Find_ANewChartOfEveryType_IsDrawnAsShapesAndText(ChartType type)
+    {
+        using var deck = new ChartTestDeck();
+        Chart chart = deck.Slide.Shapes.Shapes.AddChart(type, new Rect2D(Length.FromPoints(100), Length.FromPoints(50), Length.FromPoints(500), Length.FromPoints(300))).Chart;
+
+        ScenePage page = deck.Build();
+
+        Assert.IsNull(ChartVectorGuard.Find(page.DisplayList, Rule(page, false)));
+        string drawn = TestSceneEnvironment.Text(page);
+        foreach (ChartSeries series in chart.Series.ToArray())
+        {
+            chart.Data.RemoveSeries(series);
+        }
+
+        Assert.AreNotEqual(TestSceneEnvironment.Text(deck.Build()), drawn, "the series draw something");
     }
 
     public static IEnumerable<object[]> Kinds

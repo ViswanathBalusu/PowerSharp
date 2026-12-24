@@ -218,7 +218,10 @@ internal sealed record ChartRenderInput
     internal bool HasUndrawnGroup => Groups.Any(static group => group.Renderer is not { IsAvailable: true });
 
     /// <summary>Gets a value indicating whether the chart is drawn, and not a picture or a note in its place.</summary>
-    internal bool IsDrawn => !Groups.IsEmpty && !HasUndrawnGroup && !Groups.Any(static group => group.Renderer is RegionMapFamilyRenderer);
+    internal bool IsDrawn => !Groups.IsEmpty && !HasUndrawnGroup && !HasMapWithoutOutlines;
+
+    /// <summary>Gets a value indicating whether the chart is a map whose outlines the file does not have, or not in a form that can be read (PS1706).</summary>
+    internal bool HasMapWithoutOutlines => Groups.Any(static group => group.Renderer is RegionMapFamilyRenderer && group.Options is not RegionMapOptions);
 
     internal ChartAxisInput? FindAxis(AxisRole role)
     {

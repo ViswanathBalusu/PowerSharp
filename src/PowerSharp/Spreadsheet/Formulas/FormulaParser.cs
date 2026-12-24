@@ -164,6 +164,7 @@ internal static class FormulaParser
     /// <param name="options">The limits of the workbook, or <see langword="null"/> for the defaults.</param>
     /// <param name="diagnostics">Receives PS1620, or <see langword="null"/> to report nothing.</param>
     /// <param name="expression">The root of the tree, when the text parses.</param>
+    /// <param name="location">The place of the cell in its file, for PS1620, or <see langword="null"/>.</param>
     /// <returns><see langword="true"/> when the text parses.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="cellReference"/> is <see langword="null"/>.</exception>
     internal static bool TryParseStored(
@@ -171,7 +172,8 @@ internal static class FormulaParser
         string cellReference,
         ChartWorkbookOptions? options,
         DiagnosticsReporter? diagnostics,
-        [NotNullWhen(true)] out FormulaExpression? expression)
+        [NotNullWhen(true)] out FormulaExpression? expression,
+        DiagnosticLocation? location = null)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(cellReference);
@@ -180,16 +182,16 @@ internal static class FormulaParser
             return true;
         }
 
-        ReportParseFailure(diagnostics, cellReference, position, reason);
+        ReportParseFailure(diagnostics, cellReference, position, reason, location);
         return false;
     }
 
-    private static void ReportParseFailure(DiagnosticsReporter? diagnostics, string cellReference, int position, string reason)
+    private static void ReportParseFailure(DiagnosticsReporter? diagnostics, string cellReference, int position, string reason, DiagnosticLocation? location = null)
     {
         string cell = MessageText.Sanitize(cellReference);
         diagnostics?.Report(
             SpreadsheetDiagnostics.FormulaParseFailedOnLoad,
-            null,
+            location,
             [
                 new KeyValuePair<string, string>("cell", cell),
                 new KeyValuePair<string, string>("position", position.ToString(CultureInfo.InvariantCulture)),

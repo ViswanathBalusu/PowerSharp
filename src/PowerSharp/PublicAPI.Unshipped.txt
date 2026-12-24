@@ -26044,6 +26044,7 @@ PowerSharp.Charts.ChartShapeAnchorKind.AbsoluteSize = 1 -> PowerSharp.Charts.Cha
 PowerSharp.Charts.ChartShapeAnchorKind.RelativeSize = 0 -> PowerSharp.Charts.ChartShapeAnchorKind
 PowerSharp.Charts.ChartUserShapes
 PowerSharp.Charts.ChartUserShapes.GetAnchor(PowerSharp.Shapes.Shape! shape) -> PowerSharp.Charts.ChartShapeAnchor!
+PowerSharp.Charts.ChartUserShapes.SetAnchor(PowerSharp.Shapes.Shape! shape, PowerSharp.Charts.ChartShapeAnchor! anchor) -> void
 PowerSharp.Charts.ChartUserShapes.Shapes.get -> PowerSharp.Shapes.ShapeCollection!
 static PowerSharp.Charts.ChartShapeAnchor.operator !=(PowerSharp.Charts.ChartShapeAnchor? left, PowerSharp.Charts.ChartShapeAnchor? right) -> bool
 static PowerSharp.Charts.ChartShapeAnchor.operator ==(PowerSharp.Charts.ChartShapeAnchor? left, PowerSharp.Charts.ChartShapeAnchor? right) -> bool

@@ -12,13 +12,16 @@ internal sealed record ChartElementStyle(Fill? Fill = null, LineProperties? Line
 {
     internal static ChartElementStyle None { get; } = new();
 
+    /// <summary>Gets the pattern over the fill that makes the element differ from others by more than its color, or <see langword="null"/> (FR-CHR-205). A picture and an element without a fill have none.</summary>
+    internal ChartOverlay? Overlay { get; init; }
+
     /// <summary>Gets a value indicating whether nothing is drawn.</summary>
     internal bool IsEmpty => Fill is null or NoFill && Line?.Fill is null or NoFill;
 
     /// <summary>Gets the formatting where the members that <paramref name="declared"/> has replace those of this one, for a line each of its members (RR-CHR-010).</summary>
     internal ChartElementStyle With(ChartElementStyle declared)
     {
-        return new ChartElementStyle(declared.Fill ?? Fill, Merge(declared.Line, Line), declared.Effects ?? Effects);
+        return new ChartElementStyle(declared.Fill ?? Fill, Merge(declared.Line, Line), declared.Effects ?? Effects) { Overlay = declared.Overlay ?? Overlay };
     }
 
     private static LineProperties? Merge(LineProperties? over, LineProperties? under)

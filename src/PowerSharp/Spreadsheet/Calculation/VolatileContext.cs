@@ -68,6 +68,7 @@ internal sealed class VolatileContext
         {
             Time = Time,
             RandomSource = new CounterRandom(RandomSeed, sheet.Index, row, column),
+            Cell = (sheet, row, column),
         };
     }
 

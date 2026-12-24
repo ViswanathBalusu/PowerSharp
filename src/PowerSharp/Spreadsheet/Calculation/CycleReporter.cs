@@ -114,18 +114,19 @@ internal sealed class CycleReporter
     /// <param name="cycle">The cycle.</param>
     /// <param name="throwOnCycle">Whether the policy throws (<c>ThrowOnCircularReference</c>).</param>
     /// <param name="found">The cycles of the recalculation, in the order they were found.</param>
+    /// <param name="location">The place of the first cell of the component, or <see langword="null"/>.</param>
     /// <exception cref="FormulaCircularReferenceException"><paramref name="throwOnCycle"/> is <see langword="true"/>.</exception>
-    internal void Handle(FormulaCycle cycle, bool throwOnCycle, List<FormulaCycle> found)
+    internal void Handle(FormulaCycle cycle, bool throwOnCycle, List<FormulaCycle> found, DiagnosticLocation? location = null)
     {
         ArgumentNullException.ThrowIfNull(cycle);
         ArgumentNullException.ThrowIfNull(found);
         if (throwOnCycle)
         {
-            Throw(cycle);
+            Throw(cycle, location);
         }
 
         found.Add(cycle);
-        Report(cycle);
+        Report(cycle, location);
     }
 
     private static DependencyNode? FirstInside(DependencyNode node, IReadOnlyDictionary<DependencyNode, DependencyNode[]> precedentsOf, HashSet<DependencyNode> inside)
@@ -145,7 +146,7 @@ internal sealed class CycleReporter
     }
 
     [DoesNotReturn]
-    private void Throw(FormulaCycle cycle)
+    private void Throw(FormulaCycle cycle, DiagnosticLocation? location)
     {
         var exception = new FormulaCircularReferenceException(cycle.Cells);
         var diagnostic = new Diagnostic
@@ -154,17 +155,18 @@ internal sealed class CycleReporter
             Severity = DiagnosticSeverity.Error,
             Category = DiagnosticCategory.UnexpectedContent,
             Message = exception.Message,
+            Location = location,
         };
         _diagnostics.ReportAndThrow(diagnostic, exception);
     }
 
     // PS1611 once per cycle: the cycle's text is the de-duplication key.
-    private void Report(FormulaCycle cycle)
+    private void Report(FormulaCycle cycle, DiagnosticLocation? location)
     {
         string text = string.Join(" -> ", cycle.Cells);
         _diagnostics.Report(
             SpreadsheetDiagnostics.CircularReference,
-            null,
+            location,
             [new KeyValuePair<string, string>("cycle", MessageText.Sanitize(text))],
             deduplicationKey: "cycle:" + text);
     }

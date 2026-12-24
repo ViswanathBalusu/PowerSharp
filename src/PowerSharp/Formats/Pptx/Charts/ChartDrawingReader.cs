@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
@@ -10,8 +11,10 @@ using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
+using PowerSharp.Formats.Pptx.SmartArt;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives;
 using PowerSharp.Shapes;
@@ -34,28 +37,60 @@ internal static class ChartDrawingReader
     /// <param name="part">The drawing part.</param>
     /// <param name="images">What resolves the image relationships of the drawing part.</param>
     /// <param name="hyperlinks">What resolves its hyperlink relationships.</param>
+    /// <param name="late">What reads the part again after the load.</param>
     /// <returns>The shapes, or <see langword="null"/> when the part is not a chart drawing; it is then only kept.</returns>
-    public static ChartUserShapes? Read(PptxReadContext context, OpcPart part, IBlipReadHost images, IHyperlinkReadHost hyperlinks)
+    public static ChartUserShapes? Read(PptxReadContext context, OpcPart part, IBlipReadHost images, IHyperlinkReadHost hyperlinks, LatePartReads late)
     {
-        string name = part.Name.Value;
-        XElement? root;
-        try
+        if (LoadRoot(context, part) is not { } root)
         {
-            using Stream source = part.OpenRead();
-            using XmlReader reader = context.OpenUninterpreted(source, name);
-            root = XElement.Load(reader, System.Xml.Linq.LoadOptions.PreserveWhitespace);
-        }
-        catch (XmlException)
-        {
-            root = null;
-        }
-
-        if (root?.Name != s_chart + "userShapes")
-        {
-            Report(context, name, "/");
+            Report(context, part.Name.Value, "/");
             return null;
         }
 
+        ChartUserShapes shapes = Read(context, root, part.Name.Value, images, hyperlinks, out PageShapeReaders readers);
+        shapes.Source = new ChartDrawingSource(part.Name.Value, late, own => LoadRoot(own, part)!, images, hyperlinks, readers, shapes);
+        return shapes;
+    }
+
+    /// <summary>Reads the XML of the drawing part.</summary>
+    /// <param name="context">The read context.</param>
+    /// <param name="part">The part.</param>
+    /// <returns>The root with Transitional names, or <see langword="null"/> when the part is not a chart drawing.</returns>
+    public static XElement? LoadRoot(PptxReadContext context, OpcPart part)
+    {
+        try
+        {
+            using Stream source = part.OpenRead();
+            using XmlReader reader = context.OpenUninterpreted(source, part.Name.Value);
+            var root = XElement.Load(reader, System.Xml.Linq.LoadOptions.PreserveWhitespace);
+            return root.Name == s_chart + "userShapes" ? root : null;
+        }
+        catch (XmlException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Finds the shape of an anchor.</summary>
+    /// <param name="node">A node of the root.</param>
+    /// <returns>The shape, or <see langword="null"/> for anything that is not an anchor with a shape.</returns>
+    public static XElement? FindShape(XNode node)
+    {
+        return node is XElement anchor && (anchor.Name == s_cdr + "relSizeAnchor" || anchor.Name == s_cdr + "absSizeAnchor")
+            ? anchor.Elements().FirstOrDefault(static child => child.Name.Namespace == s_cdr && child.Name.LocalName is "sp" or "grpSp" or "graphicFrame" or "cxnSp" or "pic")
+            : null;
+    }
+
+    /// <summary>Reads the shapes and anchors of a drawing.</summary>
+    /// <param name="context">The read context.</param>
+    /// <param name="root">The root of the drawing.</param>
+    /// <param name="name">The name of the part.</param>
+    /// <param name="images">What resolves the image relationships.</param>
+    /// <param name="hyperlinks">What resolves the hyperlink relationships.</param>
+    /// <param name="kept">What the readers kept of the shapes, for their writer.</param>
+    /// <returns>The shapes.</returns>
+    public static ChartUserShapes Read(PptxReadContext context, XElement root, string name, IBlipReadHost images, IHyperlinkReadHost hyperlinks, out PageShapeReaders kept)
+    {
         var tree = new XElement(
             s_p + "spTree",
             new XAttribute(XNamespace.Xmlns + "p", s_p.NamespaceName),
@@ -73,16 +108,7 @@ internal static class ChartDrawingReader
 
             index++;
             string path = string.Create(CultureInfo.InvariantCulture, $"/c:userShapes/{anchor.Name.LocalName}[{index}]");
-            XElement? shape = null;
-            foreach (XElement child in anchor.Elements())
-            {
-                if (child.Name.Namespace == s_cdr && child.Name.LocalName is "sp" or "grpSp" or "graphicFrame" or "cxnSp" or "pic")
-                {
-                    shape = child;
-                    break;
-                }
-            }
-
+            XElement? shape = FindShape(anchor);
             if (shape is null)
             {
                 Report(context, name, path);
@@ -113,14 +139,40 @@ internal static class ChartDrawingReader
 
         var readers = new PageShapeReaders(images, hyperlinks);
         var recorder = new PreservedXmlRecorder(partReader, shapes.Tree, context.Scope);
-        _ = new ShapeTreeReader(context, partReader, recorder, preserver: null, readers.Seams).Read(shapes.Tree);
+        ShapeTreeReadResult read = new ShapeTreeReader(context, partReader, recorder, preserver: null, readers.Seams).Read(shapes.Tree);
         recorder.Complete();
+        kept = Keep(readers, read, shapes.Tree, images, hyperlinks);
         for (int i = 0; i < shapes.Shapes.Count && i < anchors.Count; i++)
         {
             shapes.Load(shapes.Shapes[i], anchors[i]);
         }
 
         return shapes;
+    }
+
+    // The readers know the shapes of a page only, so the shapes go into the tables of clones, whose state the writers take over in the same way.
+    private static PageShapeReaders Keep(PageShapeReaders readers, ShapeTreeReadResult read, ShapeTree tree, IBlipReadHost images, IHyperlinkReadHost hyperlinks)
+    {
+        readers.Tables.CompleteFrames();
+        readers.Zooms.CompleteFrames();
+        readers.SummaryZooms.CompleteFrames();
+        readers.LegacyDiagrams.CompleteFrames();
+        readers.Ole.CompleteFrames();
+        readers.Models.CompleteFrames();
+        readers.SmartArt.CompleteFrames();
+        readers.Charts.CompleteFrames();
+        var layout = new PagePartLayout(null, AlternateContentLayout.Empty, [], null, null, read.ExtensionLists, read.DeclaredBackgroundFill);
+        var kept = new PageShapeReaders(images, hyperlinks);
+        foreach (Shape shape in tree.Descendants())
+        {
+            readers.CopyToClone(shape, shape, layout, kept);
+            if (readers.GetTextDetails(shape) is { } text)
+            {
+                kept.SetTextDetails(shape, text);
+            }
+        }
+
+        return kept;
     }
 
     private static XElement Rename(XElement element)

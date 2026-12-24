@@ -62,6 +62,21 @@ internal static class ChartAutomaticFormat
         return symbol is MarkerSymbol.X or MarkerSymbol.Star or MarkerSymbol.Plus;
     }
 
+    /// <summary>Gets a marker with another symbol. Strokes take the color of a shape, and a shape that of the strokes.</summary>
+    internal static PlottedMarker WithSymbol(PlottedMarker marker, MarkerSymbol symbol)
+    {
+        ArgumentNullException.ThrowIfNull(marker);
+        ChartElementStyle style = marker.Style;
+        if (IsStroked(symbol) != IsStroked(marker.Symbol))
+        {
+            style = !IsStroked(symbol) ? style with { Fill = style.Fill ?? style.Line?.Fill }
+                : style.Line?.Fill is not (null or NoFill) || style.Fill is null or NoFill ? style with { Fill = null }
+                : style with { Fill = null, Line = (style.Line ?? new LineProperties()) with { Fill = style.Fill } };
+        }
+
+        return marker with { Symbol = symbol, Style = style };
+    }
+
     /// <summary>Gets the automatic formatting of an element that is not data.</summary>
     internal static ChartElementStyle Structure(ChartAppearance chart, ChartFormatRole role)
     {

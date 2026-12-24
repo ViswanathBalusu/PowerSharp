@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "license": "MIT",
+  "author": "PowerSharp team",
+  "purpose": "Edits of chart data through the data API (T16.17.08). Every scenario starts from a clustered column chart with the categories a and b and the series North (1, 2) and South (3, 4). caches: index and order of the series, then each reference with its number of points, format code and points. cells: the rows of the worksheet, _ for an empty cell. The empty corner of the table is named Column1, as Excel names a column without a header. All are worked out by hand from spec 16 section 4.7. reference: the files that PowerPoint wrote before and after the same edit; null while they are not recorded.",
+  "acceptedDifferences": [],
+  "scenarios": [
+    {
+      "name": "add-series",
+      "covers": "A series at the end",
+      "edit": "ChartData.AddSeries(\"East\", [5, 6])",
+      "reference": null,
+      "caches": [
+        "ser 0 order 0",
+        "ser 1 order 1",
+        "ser 2 order 2",
+        "tx Sheet1!$B$1 1 -: 0=North",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
+        "val Sheet1!$B$2:$B$3 2 General: 0=1 1=2",
+        "tx Sheet1!$C$1 1 -: 0=South",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
+        "val Sheet1!$C$2:$C$3 2 General: 0=3 1=4",
+        "tx Sheet1!$D$1 1 -: 0=East",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
+        "val Sheet1!$D$2:$D$3 2 General: 0=5 1=6"
+      ],
+      "cells": [
+        "Column1 | North | South | East",
+        "a | 1 | 3 | 5",
+        "b | 2 | 4 | 6"
+      ]
+    },
+    {
+      "name": "insert-series",
+      "covers": "A series between two others: a new column moves the ones behind it",
+      "edit": "ChartData.InsertSeries(1, \"East\", [5, 6])",
+      "reference": null,
+      "caches": [
+        "ser 0 order 0",
+        "ser 1 order 2",
+        "ser 2 order 1",
+        "tx Sheet1!$B$1 1 -: 0=North",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
+        "val Sheet1!$B$2:$B$3 2 General: 0=1 1=2",
+        "tx Sheet1!$D$1 1 -: 0=South",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
+        "val Sheet1!$D$2:$D$3 2 General: 0=3 1=4",
+        "tx Sheet1!$C$1 1 -: 0=East",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
+        "val Sheet1!$C$2:$C$3 2 General: 0=5 1=6"
+      ],
+      "cells": [
+        "Column1 | North | East | South",
+        "a | 1 | 5 | 3",
+        "b | 2 | 6 | 4"
+      ]
+    },
+    {
+      "name": "remove-series",
+      "covers": "The first series; its cells stay",
+      "edit": "ChartData.RemoveSeries(the first series)",
+      "reference": null,
+      "caches": [
+        "ser 1 order 0",
+        "tx Sheet1!$C$1 1 -: 0=South",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
+        "val Sheet1!$C$2:$C$3 2 General: 0=3 1=4"
+      ],
+      "cells": [
+        "Column1 | North | South",
+        "a | 1 | 3",
+        "b | 2 | 4"
+      ]
+    },
+    {
+      "name": "move-series",
+      "covers": "The plot order; the cells stay where they are",
+      "edit": "ChartData.MoveSeries(the second series, 0)",
+      "reference": null,
+      "caches": [
+        "ser 0 order 1",
+        "ser 1 order 0",
+        "tx Sheet1!$B$1 1 -: 0=North",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
+        "val Sheet1!$B$2:$B$3 2 General: 0=1 1=2",
+        "tx Sheet1!$C$1 1 -: 0=South",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
+        "val Sheet1!$C$2:$C$3 2 General: 0=3 1=4"
+      ],
+      "cells": [
+        "Column1 | North | South",
+        "a | 1 | 3",
+        "b | 2 | 4"
+      ]
+    },
+    {
+      "name": "set-categories",
+      "covers": "New labels for all categories",
+      "edit": "ChartData.Categories.Set([\"x\", \"y\"])",
+      "reference": null,
+      "caches": [
+        "ser 0 order 0",
+        "ser 1 order 1",
+        "tx Sheet1!$B$1 1 -: 0=North",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=x 1=y",
+        "val Sheet1!$B$2:$B$3 2 General: 0=1 1=2",
+        "tx Sheet1!$C$1 1 -: 0=South",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=x 1=y",
+        "val Sheet1!$C$2:$C$3 2 General: 0=3 1=4"
+      ],
+      "cells": [
+        "Column1 | North | South",
+        "x | 1 | 3",
+        "y | 2 | 4"
+      ]
+    },
+    {
+      "name": "insert-category",
+      "covers": "A row in the middle, without values",
+      "edit": "ChartData.Categories.Insert(1, \"new\")",
+      "reference": null,
+      "caches": [
+        "ser 0 order 0",
+        "ser 1 order 1",
+        "tx Sheet1!$B$1 1 -: 0=North",
+        "cat Sheet1!$A$2:$A$4 3 -: 0=a 1=new 2=b",
+        "val Sheet1!$B$2:$B$4 3 General: 0=1 2=2",
+        "tx Sheet1!$C$1 1 -: 0=South",
+        "cat Sheet1!$A$2:$A$4 3 -: 0=a 1=new 2=b",
+        "val Sheet1!$C$2:$C$4 3 General: 0=3 2=4"
+      ],
+      "cells": [
+        "Column1 | North | South",
+        "a | 1 | 3",
+        "new | _ | _",
+        "b | 2 | 4"
+      ]
+    },
+    {
+      "name": "remove-category",
+      "covers": "The first row",
+      "edit": "ChartData.Categories.RemoveAt(0)",
+      "reference": null,
+      "caches": [
+        "ser 0 order 0",
+        "ser 1 order 1",
+        "tx Sheet1!$B$1 1 -: 0=North",
+        "cat Sheet1!$A$2 1 -: 0=b",
+        "val Sheet1!$B$2 1 General: 0=2",
+        "tx Sheet1!$C$1 1 -: 0=South",
+        "cat Sheet1!$A$2 1 -: 0=b",
+        "val Sheet1!$C$2 1 General: 0=4"
+      ],
+      "cells": [
+        "Column1 | North | South",
+        "b | 2 | 4"
+      ]
+    },
+    {
+      "name": "switch-row-column",
+      "covers": "Series from rows; the cells stay",
+      "edit": "ChartData.SwitchRowColumn()",
+      "reference": null,
+      "caches": [
+        "ser 0 order 0",
+        "ser 1 order 1",
+        "tx Sheet1!$A$2 1 -: 0=a",
+        "cat Sheet1!$B$1:$C$1 2 -: 0=North 1=South",
+        "val Sheet1!$B$2:$C$2 2 General: 0=1 1=3",
+        "tx Sheet1!$A$3 1 -: 0=b",
+        "cat Sheet1!$B$1:$C$1 2 -: 0=North 1=South",
+        "val Sheet1!$B$3:$C$3 2 General: 0=2 1=4"
+      ],
+      "cells": [
+        "Column1 | North | South",
+        "a | 1 | 3",
+        "b | 2 | 4"
+      ]
+    },
+    {
+      "name": "set-data-range",
+      "covers": "A smaller range",
+      "edit": "ChartData.SetDataRange(\"Sheet1!$A$1:$B$3\")",
+      "reference": null,
+      "caches": [
+        "ser 0 order 0",
+        "tx Sheet1!$B$1 1 -: 0=North",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
+        "val Sheet1!$B$2:$B$3 2 General: 0=1 1=2"
+      ],
+      "cells": [
+        "Column1 | North | South",
+        "a | 1 | 3",
+        "b | 2 | 4"
+      ]
+    },
+    {
+      "name": "literal-only",
+      "covers": "A chart without references and without a workbook: a series is added and the categories are replaced, and all stays literal",
+      "edit": "ChartData.AddSeries(\"East\", [5, 6]), ChartData.Categories.Set([\"x\", \"y\"])",
+      "reference": null,
+      "caches": [
+        "ser 0 order 0",
+        "ser 1 order 1",
+        "ser 2 order 2",
+        "cat - 2 -: 0=x 1=y",
+        "val - 2 General: 0=1 1=2",
+        "cat - 2 -: 0=x 1=y",
+        "val - 2 General: 0=3 1=4",
+        "cat - 2 -: 0=x 1=y",
+        "val - 2 General: 0=5 1=6"
+      ],
+      "cells": []
+    }
+  ]
+}

@@ -140,7 +140,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.02.05 — Vector-only chart emission guard
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T17.02.02
 - Spec: FR-CHR-215
@@ -1015,7 +1015,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.17.01 — Position geometry per family
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHR-086
@@ -1327,7 +1327,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.21.05 — Region map from decoded geometry
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T17.21.04
 - Spec: FR-CHR-140, RR-CHR-236
@@ -1854,7 +1854,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.30.01 — Chart rendering guide
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHR-150, FR-CHR-030
@@ -1884,7 +1884,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.30.04 — Record standards revisions
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: none
 - Spec: FR-CHR-190, FR-CHR-191
@@ -2053,7 +2053,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.33.01 — Pattern, dash and marker assignment
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHR-205
@@ -2063,7 +2063,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.33.02 — Overlays in plot and keys
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T17.33.01
 - Spec: FR-CHR-205, FR-CHR-206
@@ -2073,7 +2073,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.33.03 — Opt-in label collision resolution
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHR-207
@@ -2100,3 +2100,24 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 - Files: src/PowerSharp.Rendering/Agent/Vision/VisionChartOptions.cs, docs/agents/charts-rendering.md
 - Done when: The optional `charts` object (`colorVisionSafe`, `resolveLabelCollisions`, `dataTable`) is accepted by vision renders and passed to export tools as spec 17 §12.3 proposes, with schema entries and agent docs.
 - Tests: tests/PowerSharp.Rendering.Tests/Agent/Vision/VisionChartOptionsTests.cs asserts the options reach the chart renderer and validate.
+
+### S17.34 — User shapes of a chart
+
+- Status: todo
+- Milestone: M4
+- Priority: P1
+- Depends on: S17.02, T16.15.02
+- Spec: FR-CHR-216
+- Story: As a user, I want text boxes and arrows that somebody placed inside a chart to show in exports, so that the notes of a chart are not lost.
+- Acceptance criteria:
+  1. User shapes are drawn above all chart elements, at the place of their anchors, in every export.
+
+#### T17.34.01 — Draw the user shapes
+
+- Status: todo
+- Estimate: M
+- Depends on: none
+- Spec: FR-CHR-216
+- Files: src/PowerSharp.Rendering/Charts/ChartUserShapeRenderer.cs
+- Done when: Shapes, groups, connectors and pictures of `Chart.UserShapes` are drawn above the chart, placed by `ChartShapeAnchor.GetBounds`, with the theme of the chart; a chart without them gives the same display list as before.
+- Tests: tests/PowerSharp.Rendering.Tests/Charts/ChartUserShapeRendererTests.cs with relative and absolute anchors and display-list snapshots.

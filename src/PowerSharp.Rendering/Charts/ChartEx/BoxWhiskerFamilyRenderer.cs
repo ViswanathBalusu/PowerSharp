@@ -104,7 +104,7 @@ internal sealed class BoxWhiskerFamilyRenderer : ChartFamilyRenderer
                 Paint(item.Lines, line);
                 Paint(item.MeanLine, line);
                 Paint(item.Crosses, line);
-                Paint(item.Dots, style with { Fill = style.Line?.Fill is { } color and not NoFill ? color : style.Fill, Line = null });
+                Paint(item.Dots, style with { Fill = style.Line?.Fill is { } color and not NoFill ? color : style.Fill, Line = null, Overlay = null });
             }
 
             void Paint(Path path, ChartElementStyle format)

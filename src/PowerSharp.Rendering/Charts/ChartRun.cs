@@ -75,10 +75,10 @@ internal sealed record ChartRun(ChartRenderInput Input, ChartFrameLayout Layout,
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(settings);
         _ = SceneComponents.Default.Transforms.GetShapeTransform(frame, out SizeF size);
-        ChartRenderInput input = ChartRenderInputBuilder.Build(frame.Chart, settings.Strings, settings.Limits, ct: ct);
+        ChartRenderInput input = ChartRenderInputBuilder.Build(frame.Chart, settings.Strings, settings.Limits, hasOverlays: settings.Options.ColorVisionSafe, ct: ct);
         var text = ChartTextMeasurer.Create(fonts, frame, input.Theme, ct);
         (input, ChartFrameLayout layout) = LayOutFrame(frame.Chart, input, size, text, settings, ct, trace);
-        ImmutableArray<ChartGroupRun> groups = LayOutGroups(input, layout, text, settings.Parameters.For(input), ct, trace);
+        ImmutableArray<ChartGroupRun> groups = LayOutGroups(input, layout, text, settings.Parameters.For(input), ct, trace, settings.Options.ResolveLabelCollisions);
         SlideBase? page = frame.FindAncestor<SlideBase>();
         EffectiveTheme? theme = input.Theme ?? page?.GetEffectiveTheme();
         return new ChartRun(input, layout, groups, settings)
@@ -128,7 +128,7 @@ internal sealed record ChartRun(ChartRenderInput Input, ChartFrameLayout Layout,
         {
             // A surface and its legend show the parts of the value axis, whose scale is known only now. Its size can change the scale once more.
             known = bands;
-            input = ChartRenderInputBuilder.Build(chart, settings.Strings, settings.Limits, bands, ct);
+            input = ChartRenderInputBuilder.Build(chart, settings.Strings, settings.Limits, bands, settings.Options.ColorVisionSafe, ct);
             layout = ChartLayoutEngine.Layout(input, size.Width, size.Height, text, parameters, trace, ct);
         }
 
@@ -136,7 +136,7 @@ internal sealed record ChartRun(ChartRenderInput Input, ChartFrameLayout Layout,
     }
 
     /// <summary>Lays out the groups in drawing order.</summary>
-    internal static ImmutableArray<ChartGroupRun> LayOutGroups(ChartRenderInput input, ChartFrameLayout layout, ChartTextMeasurer text, ChartRenderParameters parameters, CancellationToken ct, ChartLayoutTrace? trace = null)
+    internal static ImmutableArray<ChartGroupRun> LayOutGroups(ChartRenderInput input, ChartFrameLayout layout, ChartTextMeasurer text, ChartRenderParameters parameters, CancellationToken ct, ChartLayoutTrace? trace = null, bool resolvesLabels = false)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(layout);
@@ -159,6 +159,6 @@ internal sealed record ChartRun(ChartRenderInput Input, ChartFrameLayout Layout,
             groups.Add(run);
         }
 
-        return groups.ToImmutable();
+        return resolvesLabels ? LabelCollisionResolver.Resolve(groups.ToImmutable(), layout, ct) : groups.ToImmutable();
     }
 }

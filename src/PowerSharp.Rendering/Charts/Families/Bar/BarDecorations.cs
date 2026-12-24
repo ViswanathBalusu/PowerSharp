@@ -79,7 +79,7 @@ internal static class BarDecorations
             return style with { Fill = Fill.Solid(color) };
         }
 
-        return new ChartElementStyle(s_white, style.Line is { Fill: not (null or NoFill) } line ? line : ChartDecorationFormat.InvertedOutline, style.Effects);
+        return new ChartElementStyle(s_white, style.Line is { Fill: not (null or NoFill) } line ? line : ChartDecorationFormat.InvertedOutline, style.Effects) { Overlay = style.Overlay };
     }
 
     /// <summary>Gets the lines that join the ends of the bars of a stacked series, over the categories without a value.</summary>

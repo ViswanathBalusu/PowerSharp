@@ -47,7 +47,7 @@ public sealed partial class ChartData : ChartElement
     /// <summary>Gets where the workbook is.</summary>
     public ChartDataSourceKind SourceKind => _sourceKind;
 
-    /// <summary>Gets the format of the embedded workbook as its part declares it, or <see langword="null"/>.</summary>
+    /// <summary>Gets the format of the workbook, or <see langword="null"/>: of an embedded one as its part declares it, and of a linked one as the extension of its name says.</summary>
     public WorkbookFormat? WorkbookFormat => _workbookFormat;
 
     /// <summary>Gets the address of the external workbook, or <see langword="null"/>. It is never opened without being asked for.</summary>
@@ -75,7 +75,8 @@ public sealed partial class ChartData : ChartElement
     internal void Load(ChartDataSourceKind sourceKind, WorkbookFormat? workbookFormat, Uri? externalWorkbook, bool autoUpdate)
     {
         _sourceKind = sourceKind;
-        _workbookFormat = workbookFormat;
+        // The file says nothing about the format of a linked workbook, which is not opened, so its name decides (SR-CHM-112).
+        _workbookFormat = sourceKind == ChartDataSourceKind.ExternalWorkbook ? workbookFormat ?? FormatOfName(externalWorkbook?.OriginalString ?? string.Empty) : workbookFormat;
         _externalWorkbook = externalWorkbook;
         _autoUpdate = autoUpdate;
     }

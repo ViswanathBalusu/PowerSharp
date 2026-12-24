@@ -28,4 +28,10 @@ Console.WriteLine($"setAxis {changed.Status}");
 
 using var file = new MemoryStream();
 presentation.Save(file, DocumentFormat.Pptx);
+if (args.Length > 0)
+{
+    // A name after the command keeps the file.
+    File.WriteAllBytes(args[0], file.ToArray());
+}
+
 Console.WriteLine($"saved {file.Length > 0}");

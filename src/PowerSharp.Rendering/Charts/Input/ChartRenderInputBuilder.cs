@@ -29,6 +29,7 @@ internal sealed class ChartRenderInputBuilder
     private readonly ChartStrings _strings;
     private readonly ChartRenderLimits _limits;
     private readonly SurfaceBands? _bands;
+    private readonly bool _hasOverlays;
     private readonly ChartGroupKind? _deepKind;
     private readonly CancellationToken _ct;
     private readonly IReadOnlyList<ChartSeries> _series;
@@ -42,13 +43,14 @@ internal sealed class ChartRenderInputBuilder
     private Dictionary<ChartSeries, int>? _places;
     private int _labelsLeft;
 
-    private ChartRenderInputBuilder(Chart chart, ChartStrings strings, ChartRenderLimits limits, SurfaceBands? bands, CancellationToken ct)
+    private ChartRenderInputBuilder(Chart chart, ChartStrings strings, ChartRenderLimits limits, SurfaceBands? bands, bool hasOverlays, CancellationToken ct)
     {
         _chart = chart;
         _appearance = ChartAppearance.Of(chart);
         _strings = strings;
         _limits = limits;
         _bands = bands;
+        _hasOverlays = hasOverlays;
         _deepKind = chart.PlotArea.Groups.Select(static group => (ChartGroupKind?)group.Kind).FirstOrDefault(static kind => kind is ChartGroupKind.Surface or ChartGroupKind.Bar3D or ChartGroupKind.Line3D or ChartGroupKind.Area3D or ChartGroupKind.Pie3D or ChartGroupKind.Surface3D);
         _ct = ct;
         _series = chart.Series;
@@ -61,16 +63,17 @@ internal sealed class ChartRenderInputBuilder
     /// <param name="strings">The texts that the file leaves to the program.</param>
     /// <param name="limits">The limits.</param>
     /// <param name="bands">The bands of a surface after the scale of its value axis is known, for the legend.</param>
+    /// <param name="hasOverlays">Whether series and points differ by more than their color (<see cref="ChartRenderOptions.ColorVisionSafe"/>).</param>
     /// <param name="ct">Cancels the build between two series and every 4,096 points.</param>
-    internal static ChartRenderInput Build(Chart chart, ChartStrings? strings = null, ChartRenderLimits? limits = null, SurfaceBands? bands = null, CancellationToken ct = default)
+    internal static ChartRenderInput Build(Chart chart, ChartStrings? strings = null, ChartRenderLimits? limits = null, SurfaceBands? bands = null, bool hasOverlays = false, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(chart);
-        return new ChartRenderInputBuilder(chart, strings ?? ChartStrings.Default, limits ?? ChartRenderLimits.Default, bands, ct).Build();
+        return new ChartRenderInputBuilder(chart, strings ?? ChartStrings.Default, limits ?? ChartRenderLimits.Default, bands, hasOverlays, ct).Build();
     }
 
     private ChartRenderInput Build()
     {
-        var extended = new ChartExLayoutAdapter(_chart, _appearance, CreateLabelComposer(), Cut, _strings.MapUnavailable, _limits, _ct);
+        var extended = new ChartExLayoutAdapter(_chart, _appearance, CreateLabelComposer(), Cut, _strings.MapUnavailable, _limits, _hasOverlays, _ct);
         ImmutableArray<PlottedGroup> groups = [.. _chart.PlotArea.Groups.SelectMany(group => BuildGroups(group, extended))];
         _nonFinite += extended.SkippedCount;
         ChartValues? categories = _series.Select(static series => series.Categories).FirstOrDefault(static values => values.PointCount > 0);
@@ -159,6 +162,11 @@ internal sealed class ChartRenderInputBuilder
         if (extended.TreeLimit is { } limit)
         {
             Hit(limit.Name, limit.Value, limit.Actual - limit.Value);
+        }
+
+        if (extended.MapLimit is { } points)
+        {
+            Hit(points.Name, points.Value, points.Actual - points.Value);
         }
 
         foreach (PlottedSeries series in groups[0].Series)
@@ -302,6 +310,11 @@ internal sealed class ChartRenderInputBuilder
                 point => new PlottedPointFormat(ChartAutomaticFormat.Declared(point.Format), BuildMarker(point.Marker, markers.IsEmpty ? marker : markers[point.Index % markers.Length]))),
             Options = renderer?.TakeSeries(series),
         };
+        if (_hasOverlays && group is not SurfaceChartGroup)
+        {
+            plotted = ColorVisionSafeOverlays.Apply(plotted, Math.Max(0, plotted.Position), isLine, ChartAutomaticFormat.Color(_appearance, series.Index));
+        }
+
         if (group is ExtendedChartGroup)
         {
             return plotted;
@@ -534,7 +547,7 @@ internal sealed class ChartRenderInputBuilder
 
         if (item.Source == LegendItemSource.ColorScale)
         {
-            return (ChartLegendKeyKind.Gradient, plotted.Style with { Fill = GetColorScale(index) }, null);
+            return (ChartLegendKeyKind.Gradient, plotted.Style with { Fill = GetColorScale(plotted) }, null);
         }
 
         int? point = item.Source switch
@@ -594,10 +607,10 @@ internal sealed class ChartRenderInputBuilder
         }
     }
 
-    private GradientFill GetColorScale(int index)
+    private GradientFill GetColorScale(PlottedSeries plotted)
     {
-        ColorSpec color = ChartAutomaticFormat.Color(_appearance, index);
-        return Fill.LinearGradient(Angle.Zero, new GradientStop(Ratio.Zero, color.AddTransform(ColorTransform.Tint(Ratio.FromPercent(20)))), new GradientStop(Ratio.One, color));
+        ValueColorScale? scale = (_series.First(series => series.Index == plotted.Index).Extended as RegionMapSettings)?.ValueColors;
+        return new RegionMapColors(scale, ChartAutomaticFormat.Color(_appearance, plotted.Index), _appearance.Theme, plotted.Values.Span).GetGradient();
     }
 
     // The bands of a wireframe are lines.

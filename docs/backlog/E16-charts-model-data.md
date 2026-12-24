@@ -1127,7 +1127,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.15.02 — User shape placement and writer
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T16.15.01, T16.06.01, T16.16.01
 - Spec: SR-CHM-111
@@ -1147,13 +1147,23 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.15.04 — External workbook targets
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T16.05.02, T16.16.01
 - Spec: SR-CHM-112
 - Files: src/PowerSharp/Formats/Pptx/Charts/ExternalDataMapper.cs
 - Done when: A `c:externalData` or `cx:externalData` relationship with `TargetMode="External"` (`odr:oleObject`, or `odr:package` from other producers) gives `SourceKind` ExternalWorkbook with the target kept verbatim, `ExternalWorkbook` null with PS1602 when the text is not a valid URI, and `WorkbookFormat` from the target's extension, otherwise Unknown; an internal `odr:oleObject` target gives LegacyBiff; a missing target gives `HasWorkbook` false; external targets are never opened at load or save; `cx:externalData@autoUpdate` is read and written in the prefixed form T16.16.01 records.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ExternalDataTests.cs with a resolver that fails the test when called; fixtures corpus/charts/mapping/externaldata/{external-xlsx-link.pptx, external-relative-link.pptx, invalid-uri-link.pptx, legacy-ole-workbook.pptx, missing-workbook-target.pptx, chartex-external-autoupdate.pptx}.
+
+#### T16.15.05 — First user shape of a chart
+
+- Status: todo
+- Estimate: S
+- Depends on: T16.15.02
+- Spec: SR-CHM-111
+- Files: src/PowerSharp/Charts/ChartUserShapes.cs
+- Done when: A chart without a drawing part can get its first user shape through the API and an operation, the part is made at save, and undo removes it again.
+- Tests: tests/PowerSharp.Tests/Charts/ChartUserShapesTests.cs adds a first shape, saves, loads and undoes.
 
 ### S16.16 — Effective chart formatting, automatic colors and chart text chain
 
@@ -1410,7 +1420,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.18.08 — Preset schema validation and rule-violating files
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T16.18.04, T16.18.05, S36.05
 - Spec: FR-CHM-236, FR-CHM-245, TR-CHM-017
@@ -2360,7 +2370,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Depends on: S05.02
 - Spec: FR-CHM-900
 - Files: src/PowerSharp/Charts/ChartLimits.cs
-- Done when: Series per chart (1,024), points per dimension (1,048,576), points per chart (8,000,000), cache text length (32,767 characters), extended hierarchy levels (32) and user shapes per chart (10,000) are enforced by readers and editors through the S05.02 resource limits, configurable there, throwing `ResourceLimitExceededException` naming the limit.
+- Done when: Series per chart (1,024), points per dimension (1,048,576), points per chart (8,000,000), cache text length (32,767 characters), category levels (256) and user shapes per chart (10,000) are enforced by readers and editors through the S05.02 resource limits, configurable there, throwing `ResourceLimitExceededException` naming the limit.
 - Tests: tests/PowerSharp.Tests/Charts/ChartLimitTests.cs exceeds each limit with generated parts and with edits.
 
 #### T16.29.02 — Workbook and formula limits and cancellation
@@ -2385,7 +2395,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.29.04 — Diagnostics completeness
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: none
 - Spec: FR-CHM-907

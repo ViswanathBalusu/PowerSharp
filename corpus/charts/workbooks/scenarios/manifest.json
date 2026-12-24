@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "license": "MIT",
+  "author": "PowerSharp team",
+  "purpose": "Chart data from an edit to the saved file (T16.03.01): edit, recalculate, refresh and save. caches: index and order of the series, then each reference with its number of points, format code and points; the levels of categories are separated by a bar, the innermost first. They are worked out by hand from the rules that corpus/charts/refresh measured. reference: the file that PowerPoint wrote after the same edits; null while it is not recorded.",
+  "scenarios": [
+    {
+      "name": "cells-and-formulas",
+      "covers": "Direct cell edits with dependent formulas",
+      "edits": "B2 = 10.5, A4 = last; C2 = B2*2, C3 = C2+B3 and C4 = SUM(B2:B4) follow",
+      "reference": null,
+      "caches": [
+        "ser 0 order 0",
+        "ser 1 order 1",
+        "tx Sheet1!$B$1 1 -: 0=Price",
+        "cat Sheet1!$A$2:$A$4 3 -: 0=a 1=b 2=last",
+        "val Sheet1!$B$2:$B$4 3 General: 0=10.5 1=2 2=3",
+        "tx Sheet1!$C$1 1 -: 0=Double",
+        "cat Sheet1!$A$2:$A$4 3 -: 0=a 1=b 2=last",
+        "val Sheet1!$C$2:$C$4 3 General: 0=21 1=23 2=15.5"
+      ]
+    },
+    {
+      "name": "series-and-categories",
+      "covers": "Series and category edits through the data API",
+      "edits": "The first series is renamed and gets the values 5, empty, 7; the categories become x, y, z; a series New is added; the first category is removed",
+      "reference": null,
+      "caches": [
+        "ser 0 order 0",
+        "ser 1 order 1",
+        "ser 2 order 2",
+        "tx Sheet1!$B$1 1 -: 0=Up",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=y 1=z",
+        "val Sheet1!$B$2:$B$3 2 General: 1=7",
+        "tx Sheet1!$C$1 1 -: 0=South",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=y 1=z",
+        "val Sheet1!$C$2:$C$3 2 General: 0=2 1=3",
+        "tx Sheet1!$D$1 1 -: 0=New",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=y 1=z",
+        "val Sheet1!$D$2:$D$3 2 General: 0=0.2 1=0.3"
+      ]
+    },
+    {
+      "name": "hidden-rows",
+      "covers": "A hidden row, which is not plotted",
+      "edits": "Row 3 is hidden in the file; B4 = 30",
+      "reference": null,
+      "caches": [
+        "ser 0 order 0",
+        "tx Sheet1!$B$1 1 -: 0=S",
+        "cat Sheet1!$A$2:$A$5 3 -: 0=a 1=c 2=d",
+        "val Sheet1!$B$2:$B$5 3 General: 0=1 1=30 2=4"
+      ]
+    },
+    {
+      "name": "blanks-and-errors",
+      "covers": "Empty cells, errors, text and a truth value among values",
+      "edits": "B2 and A3 are emptied; B3 = NA(), B4 = 1/0, B5 = text, B6 = TRUE",
+      "reference": null,
+      "caches": [
+        "ser 0 order 0",
+        "tx Sheet1!$B$1 1 -: 0=S",
+        "cat Sheet1!$A$2:$A$6 5 -: 0=a 2=c 3=d 4=e",
+        "val Sheet1!$B$2:$B$6 5 General: 1=#N/A 2=0 3=0 4=1"
+      ]
+    },
+    {
+      "name": "multi-level-categories",
+      "covers": "Categories with two levels",
+      "edits": "A4 = later in the outer level, B3 = rest in the inner level",
+      "reference": null,
+      "caches": [
+        "ser 0 order 0",
+        "tx Sheet1!$C$1 1 -: 0=S",
+        "cat Sheet1!$A$2:$B$4 3 -: 0=H1 1=rest 2=H1 | 0=2024 2=later",
+        "val Sheet1!$C$2:$C$4 3 General: 0=1 1=2 2=3"
+      ]
+    },
+    {
+      "name": "waterfall-cells",
+      "covers": "The dimensions of an extended chart, strings and values",
+      "edits": "B3 = B2/4, A4 = end",
+      "reference": null,
+      "caches": [
+        "val Sheet1!$B$2:$B$4 3 General: 0=10 1=2.5 2=-3",
+        "cat Sheet1!$A$2:$A$4 3 -: 0=start 1=more 2=end",
+        "tx Sheet1!$B$1 - -: Flow"
+      ]
+    },
+    {
+      "name": "treemap-sizes",
+      "covers": "The sizes and the category levels of an extended chart",
+      "edits": "The sizes become 4, 5, 6; then C4 = 7.25",
+      "reference": null,
+      "caches": [
+        "cat Sheet1!$A$2:$B$4 3 -: 0=Apple 1=Pear 2=Almond | 0=Fruit 2=Nuts",
+        "size Sheet1!$C$2:$C$4 3 General: 0=4 1=5 2=7.25",
+        "tx Sheet1!$C$1 - -: Area"
+      ]
+    },
+    {
+      "name": "dates-1900",
+      "covers": "Date categories in the 1900 date system",
+      "edits": "The categories become 2024-01-31 and 2024-02-29; then A2 = 2024-01-15",
+      "reference": null,
+      "caches": [
+        "ser 0 order 0",
+        "tx Sheet1!$B$1 1 -: 0=S",
+        "cat Sheet1!$A$2:$A$3 2 yyyy-mm-dd: 0=45306 1=45351",
+        "val Sheet1!$B$2:$B$3 2 General: 0=1 1=2"
+      ]
+    },
+    {
+      "name": "dates-1904",
+      "covers": "Date categories in the 1904 date system",
+      "edits": "The categories become 2024-01-31 and 2024-02-29; then A2 = 2024-01-15",
+      "reference": null,
+      "caches": [
+        "ser 0 order 0",
+        "tx Sheet1!$B$1 1 -: 0=S",
+        "cat Sheet1!$A$2:$A$3 2 yyyy-mm-dd: 0=43844 1=43889",
+        "val Sheet1!$B$2:$B$3 2 General: 0=1 1=2"
+      ]
+    },
+    {
+      "name": "unsupported-function",
+      "covers": "A formula that PowerSharp cannot calculate keeps its cached value",
+      "edits": "B3 has the formula CUBEVALUE(\"a\",\"b\") and the value 2 in the file; B2 = 8",
+      "reference": null,
+      "caches": [
+        "ser 0 order 0",
+        "tx Sheet1!$B$1 1 -: 0=S",
+        "cat Sheet1!$A$2:$A$3 2 -: 0=a 1=b",
+        "val Sheet1!$B$2:$B$3 2 General: 0=8 1=2"
+      ]
+    }
+  ]
+}

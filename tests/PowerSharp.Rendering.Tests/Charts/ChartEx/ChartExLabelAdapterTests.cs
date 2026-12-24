@@ -68,6 +68,30 @@ public sealed class ChartExLabelAdapterTests
         deck.Sink.AssertCodes("PS1704");
     }
 
+    // The labels of these layouts have one place; a file may name it, and PS1704 tells that another one is not followed.
+    [TestMethod]
+    [DataRow(ChartType.Treemap, DataLabelPosition.InsideEnd)]
+    [DataRow(ChartType.Sunburst, DataLabelPosition.Center)]
+    [DataRow(ChartType.Funnel, DataLabelPosition.Center)]
+    [DataRow(ChartType.BoxAndWhisker, DataLabelPosition.Right)]
+    public void Place_LayoutWithOnePlace_ReportsOthers(ChartType type, DataLabelPosition home)
+    {
+        string? usual = null;
+        foreach (DataLabelPosition? position in Enum.GetValues<DataLabelPosition>().Cast<DataLabelPosition?>().Prepend(null))
+        {
+            using var deck = new ChartTestDeck();
+            Chart chart = ExtendedTestChart.Add(deck, type, [3, 2, 1, 4], ExtendedTestChart.Level("a,b,c,d"));
+            DataLabelSettings settings = chart.Series[0].GetOrCreateDataLabels();
+            settings.ShowValue = true;
+            settings.LoadPosition(position);
+
+            string items = string.Join('\n', Families.FamilyTestChart.List(deck.Build()));
+
+            Assert.AreEqual(usual ??= items, items, $"{position}");
+            deck.Sink.AssertCodes(position is null || position == home ? [] : ["PS1704"]);
+        }
+    }
+
     [TestMethod]
     public void Compose_LabelOfAPoint_ReplacesThatOfTheSeries()
     {

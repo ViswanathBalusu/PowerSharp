@@ -188,10 +188,16 @@ internal static class ChartSpaceReader
             { Family: ChartPartFamily.WorkbookXltx } => (ChartDataSourceKind.EmbeddedWorkbook, WorkbookFormat.Xltx),
             { Family: ChartPartFamily.WorkbookXltm } => (ChartDataSourceKind.EmbeddedWorkbook, WorkbookFormat.Xltm),
             { Family: ChartPartFamily.WorkbookXlsb } => (ChartDataSourceKind.EmbeddedWorkbook, WorkbookFormat.Xlsb),
+            { Family: ChartPartFamily.LegacyWorkbook, Part: not null } => (ChartDataSourceKind.EmbeddedWorkbook, WorkbookFormat.LegacyBiff),
             { Part: not null } => (ChartDataSourceKind.EmbeddedWorkbook, null),
             _ => (ChartDataSourceKind.None, null),
         };
         Uri? external = kind == ChartDataSourceKind.ExternalWorkbook && Uri.TryCreate(member!.Relationship.Target, UriKind.RelativeOrAbsolute, out Uri? uri) ? uri : null;
+        if (kind == ChartDataSourceKind.ExternalWorkbook && external is null)
+        {
+            content.Report(ChartDiagnostics.InvalidChartValue, "/" + (isExtended ? "cx:chartSpace/cx:chartData/cx:externalData" : "c:chartSpace/c:externalData") + "/@r:id");
+        }
+
         chart.Data.Load(kind, format, external, updates);
         chart.Data.LoadPartName(content.Parts.Chart.Name.Value);
         chart.Data.LoadWorkbookSource(kind == ChartDataSourceKind.EmbeddedWorkbook && member is { Part: { } part } ? part.OpenRead : null);

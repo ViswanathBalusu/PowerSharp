@@ -279,7 +279,7 @@ public sealed partial class ChartData
         WorkbookReadResult result;
         try
         {
-            result = WorkbookPackageReader.Read(new MemoryStream(bytes, writable: false), Options, scope);
+            result = WorkbookPackageReader.Read(new MemoryStream(bytes, writable: false), Options, scope, new DiagnosticLocation(PartName: PartNameOrDefault, XmlPath: "/c:chartSpace/c:externalData"));
         }
         catch (CorruptDocumentException)
         {
@@ -324,9 +324,12 @@ public sealed partial class ChartData
         }
     }
 
+    // The part of a new chart has no name yet.
+    private string PartNameOrDefault => _partName ?? "/ppt/charts/chart.xml";
+
     private void Report(DiagnosticDescriptor descriptor, string element)
     {
-        ChartDiagnostics.Report(Reporter, descriptor, _partName ?? "/ppt/charts/chart.xml", "/c:chartSpace/c:" + element, (_partName ?? GetHashCode().ToString(CultureInfo.InvariantCulture)) + "|" + descriptor.Code);
+        ChartDiagnostics.Report(Reporter, descriptor, PartNameOrDefault, "/c:chartSpace/c:" + element, (_partName ?? GetHashCode().ToString(CultureInfo.InvariantCulture)) + "|" + descriptor.Code);
     }
 
     private void Create()

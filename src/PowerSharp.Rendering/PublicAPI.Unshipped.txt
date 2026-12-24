@@ -2779,6 +2779,9 @@ static PowerSharp.Rendering.Animation.FrameGenerationOptions.operator ==(PowerSh
 static PowerSharp.Rendering.Animation.FrameGenerator.CreatePlayers(PowerSharp.Presentation! presentation, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Animation.SlideAnimationPlayer!>!
 static PowerSharp.Rendering.Animation.FrameGenerator.Generate(PowerSharp.Presentation! presentation, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IEnumerable<PowerSharp.Rendering.Animation.RenderedFrame!>!
 static PowerSharp.Rendering.Animation.FrameGenerator.GenerateAsync(PowerSharp.Presentation! presentation, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<PowerSharp.Rendering.Animation.RenderedFrame!>!
+PowerSharp.Rendering.OleIconRenderer
+PowerSharp.Rendering.OleIconRenderer.RenderIcon(PowerSharp.Objects.OleIconRequest! request) -> System.ReadOnlyMemory<byte>
+static PowerSharp.Rendering.OleIconRenderer.Instance.get -> PowerSharp.Rendering.OleIconRenderer!
 PowerSharp.Rendering.Export.Requests.ExportCommentsPosition
 PowerSharp.Rendering.Export.Requests.ExportCommentsPosition.Bottom = 1 -> PowerSharp.Rendering.Export.Requests.ExportCommentsPosition
 PowerSharp.Rendering.Export.Requests.ExportCommentsPosition.None = 0 -> PowerSharp.Rendering.Export.Requests.ExportCommentsPosition

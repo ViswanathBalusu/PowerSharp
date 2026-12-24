@@ -136,6 +136,12 @@ internal static class ChartCombinationRules
                 continue;
             }
 
+            // A file can have a third pair of axes. The group that an edit asks for is not in the plot area and takes the axes that are there.
+            if (requested.Parent is PlotArea && !requested.AxisIds.IsEmpty && !group.AxisIds.Any(requested.AxisIds.Contains))
+            {
+                return new Violation(ChartCombinationRule.TooManyAxisGroups, group.Kind);
+            }
+
             if (group.Kind == ChartGroupKind.Scatter != (requested.Kind == ChartGroupKind.Scatter))
             {
                 return new Violation(ChartCombinationRule.AxesNotCombinable, group.Kind);

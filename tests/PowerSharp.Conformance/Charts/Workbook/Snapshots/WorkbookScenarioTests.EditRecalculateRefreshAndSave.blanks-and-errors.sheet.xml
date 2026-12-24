@@ -1,0 +1,56 @@
+<ns1:worksheet xmlns:ns1="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <ns1:dimension ref="A1:B6"/>
+  <ns1:sheetViews>
+    <ns1:sheetView workbookViewId="0"/>
+  </ns1:sheetViews>
+  <ns1:sheetFormatPr defaultRowHeight="15"/>
+  <ns1:sheetData>
+    <ns1:row r="1">
+      <ns1:c r="A1" t="s">
+        <ns1:v>0</ns1:v>
+      </ns1:c>
+      <ns1:c r="B1" t="s">
+        <ns1:v>1</ns1:v>
+      </ns1:c>
+    </ns1:row>
+    <ns1:row r="2">
+      <ns1:c r="A2" t="s">
+        <ns1:v>2</ns1:v>
+      </ns1:c>
+    </ns1:row>
+    <ns1:row r="3">
+      <ns1:c r="B3" t="e">
+        <ns1:f>NA()</ns1:f>
+        <ns1:v>#N/A</ns1:v>
+      </ns1:c>
+    </ns1:row>
+    <ns1:row r="4">
+      <ns1:c r="A4" t="s">
+        <ns1:v>3</ns1:v>
+      </ns1:c>
+      <ns1:c r="B4" t="e">
+        <ns1:f>1/0</ns1:f>
+        <ns1:v>#DIV/0!</ns1:v>
+      </ns1:c>
+    </ns1:row>
+    <ns1:row r="5">
+      <ns1:c r="A5" t="s">
+        <ns1:v>4</ns1:v>
+      </ns1:c>
+      <ns1:c r="B5" t="s">
+        <ns1:v>5</ns1:v>
+      </ns1:c>
+    </ns1:row>
+    <ns1:row r="6">
+      <ns1:c r="A6" t="s">
+        <ns1:v>6</ns1:v>
+      </ns1:c>
+      <ns1:c r="B6" t="b">
+        <ns1:v>1</ns1:v>
+      </ns1:c>
+    </ns1:row>
+  </ns1:sheetData>
+  <ns1:tableParts count="1">
+    <ns1:tablePart r:id="rId1"/>
+  </ns1:tableParts>
+</ns1:worksheet>

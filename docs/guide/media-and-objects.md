@@ -29,7 +29,7 @@ AudioFrame sound = slide.Shapes.Shapes.AddAudio(wav, bounds, "audio/wav");
 
 ## Embed and extract an OLE object
 
-`AddOleObject` embeds a file with a name; the name chooses the program ID. The data is read back as a stream, without loading it whole. Treat extracted files as untrusted: do not open them without checking them.
+`AddOleObject` embeds a file with a name; the name chooses the program ID. The data is read back as a stream, without loading it whole. Treat extracted files as untrusted: do not open them without checking them. Set `presentation.OleIconRenderer = OleIconRenderer.Instance` of `PowerSharp.Rendering` first, and the icon shows the name below the page.
 
 ```csharp
 OleObjectFrame sheet = slide.Shapes.Shapes.AddOleObject(new OleEmbeddingRequest(workbook, "budget.xlsx"), bounds);
