@@ -44,7 +44,8 @@ public sealed record ApprovalPayload(string Tool, string Summary, IReadOnlyList<
     public string? Explanation { get; init; }
 
     /// <summary>
-    /// Gets the arguments of the call when the tool is one of the application, whose effect the host cannot compute, or <see langword="null"/>. The model wrote them.
+    /// Gets the arguments of the call when the tool is one of the application, whose effect the host cannot compute, or an export, which leaves the deck as it is; otherwise
+    /// <see langword="null"/>. The model wrote them.
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public JsonElement? Arguments { get; init; }

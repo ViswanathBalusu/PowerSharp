@@ -15,7 +15,7 @@ namespace PowerSharp.Agents;
 /// answers without a call. The model decides what to call; everything else is decided here.
 /// </summary>
 internal sealed class DeckAgentLoop(
-    AgentHostOptions options, WorkspaceCatalog workspaces, AgentRun run, RunTranscript transcript, InteractionGate gate, AgentTelemetry telemetry)
+    AgentHostOptions options, WorkspaceCatalog workspaces, ExportService exports, AgentRun run, RunTranscript transcript, InteractionGate gate, AgentTelemetry telemetry)
 {
     private readonly ITokenEstimator _tokens = options.Tools.Tokens;
     private readonly RunCancellation _cancellation = run.Cancellation;
@@ -29,8 +29,11 @@ internal sealed class DeckAgentLoop(
         _cancellation.Checkpoint("context");
         IReadOnlyList<StoredFile> uploads;
         string data;
+        Workspace workspace;
         using (WorkspaceAccess access = await AcquireAsync(WorkspacePart.Deck).ConfigureAwait(false))
         {
+            // The run keeps it in memory.
+            workspace = access.Workspace;
             uploads = await StoreCall.RunAsync(
                 () => options.ArtifactStore.ListAsync(run.Context.Principal, run.Context.WorkspaceId, StoredFileKind.Upload, _cancellation.Token), _cancellation.Token).ConfigureAwait(false);
             (data, long version) = await ContextBuilder
@@ -44,7 +47,7 @@ internal sealed class DeckAgentLoop(
         var context = new ContextBuilder(transcript, options.Context, _tokens, data, attachments);
         using var sources = new AttachedDecks(options, run.Context, uploads);
         var decks = new RunDecks(workspaces, run, sources);
-        using var tools = new RunToolSet(options, decks, run, gate);
+        using var tools = new RunToolSet(options, decks, run, gate, new RunExporter(exports, workspace, run, decks));
         var decider = new ApprovalDecider(options.Approval, options.Approval.ModeFor(run.Context.Channel));
         var dispatcher = new ToolDispatcher(tools, run, new ApprovalExecutor(decider, gate, run, decks, transcript, new ApprovalPreviewRenderer(options)), telemetry);
         var failures = new RepeatedFailureGuard(options.Budget.MaxRepeatedFailures);

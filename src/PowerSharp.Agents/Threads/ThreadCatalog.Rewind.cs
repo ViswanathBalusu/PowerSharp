@@ -18,12 +18,16 @@ internal sealed partial class ThreadCatalog
 
         // A run starts with the workspace alone, so none does while this has it as a reader.
         using WorkspaceAccess access = await AcquireAsync(principal, workspaceId, cancellationToken).ConfigureAwait(false);
-        if (access.Workspace.Run is { IsActive: true } run && run.Context.ThreadId == threadId)
+        RequireNoRun(access.Workspace, threadId);
+        return await ChangeAsync(access, threadId, position, (_, _, _) => [], cancellationToken).ConfigureAwait(false);
+    }
+
+    private static void RequireNoRun(Workspace workspace, string threadId)
+    {
+        if (workspace.Run is { IsActive: true } run && run.Context.ThreadId == threadId)
         {
             throw run.State == RunState.Waiting ? HostErrors.InteractionPending() : HostErrors.RunInProgress();
         }
-
-        return await ChangeAsync(access, threadId, position, (_, _, _) => [], cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Marks what comes after a position. Messages that are detached already keep their place and count for nothing.</summary>

@@ -30,8 +30,14 @@ public sealed record SlideImage(ElementRef Slide, long Rev, long DeckVersion, in
     /// <summary>Gets the media type of <see cref="Data"/>.</summary>
     public string MediaType => Format == VisionImageFormat.Jpeg ? "image/jpeg" : "image/png";
 
-    internal static SlideImage Of(VisionImage image, ElementRef slide, long rev, long deckVersion)
+    /// <summary>
+    /// Gets the tag of the deck that the slide was drawn from, as <see cref="WorkspaceSummary.Etag"/> of the state has it, or <see langword="null"/> for a preview of a change. The
+    /// part before the hyphen is another one each time the deck is loaded from the store. <see cref="Rev"/> begins again then, so only both together stand for one picture.
+    /// </summary>
+    public string? DeckEtag { get; init; }
+
+    internal static SlideImage Of(VisionImage image, ElementRef slide, long rev, long deckVersion, string? deckEtag = null)
     {
-        return new SlideImage(slide, rev, deckVersion, image.Width, image.Height, image.Scale, image.Format, image.Data);
+        return new SlideImage(slide, rev, deckVersion, image.Width, image.Height, image.Scale, image.Format, image.Data) { DeckEtag = deckEtag };
     }
 }

@@ -271,7 +271,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.03.03 — Model loop
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T41.03.02
 - Spec: FR-AGT-093, FR-AGT-094, FR-AGT-074, FR-AGT-108, TR-AGT-001
@@ -553,7 +553,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.05.07 — Exports and artifacts
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.05.05, T41.03.03, T27.22.04, T39.01.06
 - Spec: FR-AGT-166, FR-AGT-167, FR-AGT-168, FR-AGT-505
@@ -574,12 +574,12 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.05.09 — One engine behind every door
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.05.04, T41.05.07, T41.04.04
 - Spec: TR-AGT-019, FR-AGT-007, FR-AGT-903, IR-AGT-001
 - Files: tests/PowerSharp.Agents.Tests/Architecture/DeckMutationPathTests.cs
-- Done when: A test lists every member of `AgentHost` and its catalogs that changes a deck, calls each one on a session with a recording engine, and proves that the deck's version moves only through `Apply`, `History` or `DeckBuilder`; a new public member that takes a workspace and is not on the read-only list or the tested list fails the test; and the public API baseline contains every member of the spec 41 §3.3 sketch.
+- Done when: A test lists every member of `AgentHost` and its catalogs that changes a deck, calls each one on a session with a recording engine, and proves that the deck's version moves only through `Apply`, `History` or `DeckBuilder`; a new public member that takes a workspace and is not on the read-only list or the tested list fails the test; and the public API baseline contains every member of the spec 41 §3.3 sketch, except `RunRequest.ClientTools`, which T41.15.01 adds in M6 (the test names it and fails when it is there, so that the exception has to go).
 - Tests: The test itself.
 
 #### T41.05.10 — Uploads that the reader repaired
@@ -827,7 +827,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.08.01 — Application skeleton and composition
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-AGT-350, FR-AGT-005, FR-AGT-360
@@ -837,7 +837,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.08.02 — Authentication modes and origin checks
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.08.01, T39.05.05
 - Spec: FR-AGT-353, FR-AGT-355
@@ -847,7 +847,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.08.03 — Protected-resource metadata and scopes
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T41.08.02, T39.05.06
@@ -858,7 +858,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.08.04 — REST resources: workspaces, templates, threads and state
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.08.02
 - Spec: FR-AGT-351, FR-AGT-352, SR-AGT-030, SR-AGT-031
@@ -868,7 +868,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.08.05 — REST resources: canvas, edits, files, exports and interactions
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.08.04
 - Spec: FR-AGT-351, FR-AGT-357, SR-AGT-031, TR-AGT-019
@@ -878,7 +878,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.08.06 — Workspace event stream endpoint
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.08.04
 - Spec: FR-AGT-363, FR-AGT-510
@@ -888,7 +888,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.08.07 — Security headers and content security policy
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.08.01
 - Spec: FR-AGT-356
@@ -898,7 +898,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.08.08 — Limits
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.08.05, T41.08.06
 - Spec: FR-AGT-358, FR-AGT-504
@@ -908,7 +908,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.08.09 — Model client factory and the OpenAI-compatible client
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.08.01
 - Spec: FR-AGT-359, FR-AGT-360, FR-AGT-004
@@ -918,7 +918,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.08.10 — Configuration, secrets and logs
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.08.09
 - Spec: FR-AGT-361, FR-AGT-366
@@ -928,7 +928,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.08.11 — Schema export and drift checks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.08.05, T41.06.08, T41.09.01
 - Spec: FR-AGT-362, TR-AGT-015
@@ -938,7 +938,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.08.12 — Health checks and shutdown
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.08.09
 - Spec: FR-AGT-364
@@ -959,7 +959,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.08.14 — Security tests
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.08.05, T41.08.06, T41.08.08
 - Spec: TR-AGT-009
@@ -1534,7 +1534,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 - Depends on: none
 - Spec: FR-AGT-107
 - Files: src/PowerSharp.Agents/Runs/ClientTools.cs, src/PowerSharp.Agents/Runs/ClientToolDeclaration.cs
-- Done when: A host can let a client declare tools that the client executes, off by default; the host validates their names and schemas, lets none shadow a host tool or a PowerSharp tool, ends the segment when the model calls one, accepts a result only for a call that is pending in that thread, and gives the result to the model as delimited data.
+- Done when: A host can let a client declare tools that the client executes, off by default; the host validates their names and schemas, lets none shadow a host tool or a PowerSharp tool, ends the segment when the model calls one, accepts a result only for a call that is pending in that thread, and gives the result to the model as delimited data; the exception for `RunRequest.ClientTools` in `DeckMutationPathTests` is removed.
 - Tests: tests/PowerSharp.Agents.Tests/Runs/ClientToolTests.cs (off by default, a shadowing name, an invalid schema, a result for a call that is not pending, a result that contains an instruction).
 
 #### T41.15.02 — Client tools over AG-UI

@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "description": "A member for each field, by its name.",
+  "additionalProperties": {
+    "type": [
+      "string",
+      "number",
+      "integer",
+      "boolean"
+    ]
+  }
+}

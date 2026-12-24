@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "choice": {
+      "type": "string",
+      "description": "The ID of an option."
+    }
+  },
+  "required": [
+    "choice"
+  ],
+  "additionalProperties": false
+}

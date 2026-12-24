@@ -1,0 +1,50 @@
+{
+  "title": "ClientState",
+  "description": "The client member that a front end sends to the agent host: what the person looks at (spec 41 section 5.2).",
+  "type": "object",
+  "properties": {
+    "currentSlide": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/elementRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "selection": {
+      "$ref": "#/$defs/elementRefList",
+      "maxItems": 100
+    },
+    "view": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "zoom": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        }
+      }
+    }
+  },
+  "$defs": {
+    "elementRef": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The address of an element: a scope (deck, slide:id, layout:id, master:id, notes:id, notesMaster, handoutMaster, section:id, image:hash or theme:name), then steps separated by slashes (shape:id, text, para:index, run:index, cell:rRcC and the steps of the area chapters), then an optional text range @start..end (spec 38 section 4.1). Output is canonical; input also accepts the aliases slide#n, shape#n and shape[name=\u0022...\u0022]."
+    },
+    "elementRefList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/elementRef"
+      }
+    }
+  }
+}

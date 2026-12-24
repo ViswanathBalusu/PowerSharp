@@ -17,6 +17,12 @@ public sealed record JwtTokenValidatorOptions : OptionsBase
     public required string Audience { get; init; }
 
     /// <summary>
+    /// Gets the claim that names the subject, <c>sub</c> by default. Another one, such as <c>oid</c>, must be a text that the issuer gives to one subject only and that a person
+    /// cannot choose: a name or an e-mail address is no such text. A token without the claim is not valid.
+    /// </summary>
+    public string SubjectClaim { get; init; } = "sub";
+
+    /// <summary>
     /// Gets what fetches the JSON Web Key Set of the issuer (its <c>jwks_uri</c>) as UTF-8 JSON. The library has no HTTP client of its own, so the host does
     /// it, for example with <c>HttpClient.GetByteArrayAsync</c> over https. It is called seldom: the keys are kept for <see cref="KeyLifetime"/>.
     /// </summary>
@@ -44,6 +50,11 @@ public sealed record JwtTokenValidatorOptions : OptionsBase
         if (string.IsNullOrEmpty(Audience))
         {
             ThrowInvalid(nameof(Audience), "Audience takes the URI of the resource.");
+        }
+
+        if (string.IsNullOrWhiteSpace(SubjectClaim))
+        {
+            ThrowInvalid(nameof(SubjectClaim), "SubjectClaim takes the name of a claim.");
         }
 
         if (KeyLifetime < TimeSpan.FromMinutes(1) || KeyLifetime > TimeSpan.FromDays(1))

@@ -118,6 +118,25 @@ internal sealed class FileSystemThreadStore(StoreAccess access) : IThreadStore
             cancellationToken).ConfigureAwait(false);
     }
 
+    public ValueTask<bool> DeleteAsync(Principal principal, string workspaceId, string threadId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(workspaceId);
+        ArgumentNullException.ThrowIfNull(threadId);
+        return access.RunAsync(
+            () =>
+            {
+                if (!HostText.IsName(threadId) || access.FindWorkspace(principal, workspaceId) is not { } directory || !access.Files.FileExists(StoreLayout.Thread(directory, threadId)))
+                {
+                    return ValueTask.FromResult(false);
+                }
+
+                access.Files.DeleteFile(StoreLayout.Thread(directory, threadId));
+                return ValueTask.FromResult(true);
+            },
+            cancellationToken);
+    }
+
     public async ValueTask DeleteWorkspaceAsync(Principal principal, string workspaceId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(principal);

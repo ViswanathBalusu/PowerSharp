@@ -86,6 +86,8 @@ PowerSharp.Mcp.JwtTokenValidatorOptions.Issuer.init -> void
 PowerSharp.Mcp.JwtTokenValidatorOptions.JwtTokenValidatorOptions() -> void
 PowerSharp.Mcp.JwtTokenValidatorOptions.KeyLifetime.get -> System.TimeSpan
 PowerSharp.Mcp.JwtTokenValidatorOptions.KeyLifetime.init -> void
+PowerSharp.Mcp.JwtTokenValidatorOptions.SubjectClaim.get -> string!
+PowerSharp.Mcp.JwtTokenValidatorOptions.SubjectClaim.init -> void
 PowerSharp.Mcp.JwtTokenValidatorOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.Mcp.JwtTokenValidatorOptions.TimeProvider.init -> void
 PowerSharp.Mcp.McpAuthorizationOptions

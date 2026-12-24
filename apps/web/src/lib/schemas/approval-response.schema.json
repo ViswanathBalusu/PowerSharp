@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "approved": {
+      "type": "boolean"
+    },
+    "comment": {
+      "type": "string",
+      "maxLength": 2000
+    }
+  },
+  "required": [
+    "approved"
+  ],
+  "additionalProperties": false
+}

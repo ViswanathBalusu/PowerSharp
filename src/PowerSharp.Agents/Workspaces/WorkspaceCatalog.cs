@@ -21,6 +21,8 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
     private readonly WorkspaceSaver _saver;
     private readonly WorkspaceLoader _loader;
     private readonly IdleUnloader _unloader;
+    private readonly RetentionSweeper _sweeper;
+    private readonly Dictionary<string, int> _beingMade = new(StringComparer.Ordinal);
     private readonly Lock _disposeLock = new();
     private Task? _disposal;
 
@@ -30,6 +32,7 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         _saver = new WorkspaceSaver(options.WorkspaceStore, options.TimeProvider, options.Limits, _tasks);
         _loader = new WorkspaceLoader(options, _saver);
         _unloader = new IdleUnloader(_loader, options.TimeProvider, options.Limits.IdleUnloadTime, _tasks);
+        _sweeper = new RetentionSweeper(options, _loader, _tasks);
     }
 
     /// <summary>Gets the number of principals that have something in memory.</summary>
@@ -77,7 +80,7 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         string? name = HostText.ToFileName(fileName);
         title = title is null ? HostText.ToTitle(Path.GetFileNameWithoutExtension(name)) ?? DefaultTitle : HostText.RequireTitle(title);
         SpoolFile spool = await SpoolFile.CreateAsync(deck, _options.Limits.MaxDeckUploadBytes, cancellationToken).ConfigureAwait(false)
-            ?? throw HostErrors.UploadRejected("The deck is larger than the host allows.");
+            ?? throw HostErrors.UploadTooLarge("The deck is larger than the host allows.");
         await using (spool.ConfigureAwait(false))
         {
             return await CreateAsync(
@@ -231,6 +234,7 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
     {
         _loader.Close();
         _unloader.Dispose();
+        _sweeper.Dispose();
         await _tasks.CloseAsync().ConfigureAwait(false);
         var failures = new List<Exception>();
         foreach (Workspace workspace in _loader.GetAll())
@@ -275,9 +279,36 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         }
     }
 
+    /// <summary>Takes a place for a workspace that is made now. Those that others make at the same time count as well, so that together they cannot be too many.</summary>
+    private async ValueTask<PlaceOfNew> ReservePlaceAsync(Principal principal, CancellationToken cancellationToken)
+    {
+        ThrowIfDisposed();
+        var place = new PlaceOfNew(_beingMade, principal);
+        try
+        {
+            int most = _options.Limits.MaxWorkspacesPerPrincipal;
+            if (most < int.MaxValue)
+            {
+                IReadOnlyList<string> present = await StoreCall.RunAsync(() => _options.WorkspaceStore.ListAsync(principal, cancellationToken), cancellationToken).ConfigureAwait(false);
+                if ((long)present.Count + place.Count > most)
+                {
+                    throw HostErrors.TooLarge("There are as many workspaces as the host allows. Delete one first.", null);
+                }
+            }
+
+            return place;
+        }
+        catch
+        {
+            place.Dispose();
+            throw;
+        }
+    }
+
     private async ValueTask<WorkspaceInfo> CreateAsync(
         Principal principal, string title, SpoolFile? source, string? fileName, Func<Exception, AgentHostException>? unreadable, CancellationToken cancellationToken)
     {
+        using PlaceOfNew place = await ReservePlaceAsync(principal, cancellationToken).ConfigureAwait(false);
         using WorkspaceAccess access = _loader.Add(principal, EntityId.New(_options.IdSource, EntityKind.Workspace));
         Workspace workspace = access.Workspace;
         bool isStored = false;
@@ -437,6 +468,38 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         lock (_disposeLock)
         {
             ObjectDisposedException.ThrowIf(_disposal is not null, typeof(AgentHost));
+        }
+    }
+
+    /// <summary>Counts a workspace while it is made.</summary>
+    private sealed class PlaceOfNew : IDisposable
+    {
+        private readonly Dictionary<string, int> _counts;
+        private readonly string _principal;
+
+        internal PlaceOfNew(Dictionary<string, int> counts, Principal principal)
+        {
+            _counts = counts;
+            _principal = principal.Id;
+            lock (_counts)
+            {
+                Count = _counts.GetValueOrDefault(_principal) + 1;
+                _counts[_principal] = Count;
+            }
+        }
+
+        /// <summary>Gets how many were made at a time when this one began, with itself.</summary>
+        internal int Count { get; }
+
+        public void Dispose()
+        {
+            lock (_counts)
+            {
+                if (--_counts[_principal] == 0)
+                {
+                    _ = _counts.Remove(_principal);
+                }
+            }
         }
     }
 }

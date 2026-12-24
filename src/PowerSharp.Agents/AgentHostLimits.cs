@@ -38,6 +38,9 @@ public sealed record AgentHostLimits : OptionsBase
     /// <summary>Gets the most bytes that the artifacts of a workspace take together (FR-AGT-505).</summary>
     public long MaxArtifactBytesPerWorkspace { get; init; } = 2L * 1024 * 1024 * 1024;
 
+    /// <summary>Gets how long one export may take. The default is 5 minutes; <see cref="Timeout.InfiniteTimeSpan"/> stands for no end. The deck cannot be changed in the meantime.</summary>
+    public TimeSpan MaxExportTime { get; init; } = TimeSpan.FromMinutes(5);
+
     /// <summary>Gets the most snapshots of a workspace; the oldest goes first (FR-AGT-030).</summary>
     public int MaxSnapshotsPerWorkspace { get; init; } = 20;
 
@@ -54,6 +57,12 @@ public sealed record AgentHostLimits : OptionsBase
     /// <see cref="MaxRetainedWorkspaceEvents"/>; a subscriber that needs one of them gets the whole state.
     /// </summary>
     public long MaxRetainedWorkspaceBytes { get; init; } = 4L * 1024 * 1024;
+
+    /// <summary>
+    /// Gets the most workspaces of a principal, whichever door makes them: an AG-UI request with a new thread makes one, too (FR-AGT-204, FR-AGT-358). There is no bound by
+    /// default. A host that strangers can reach should set one.
+    /// </summary>
+    public int MaxWorkspacesPerPrincipal { get; init; } = int.MaxValue;
 
     /// <summary>Gets how many events of a run are kept for a subscriber that comes back (FR-AGT-104).</summary>
     public int MaxRetainedRunEvents { get; init; } = 2_000;
@@ -120,6 +129,7 @@ public sealed record AgentHostLimits : OptionsBase
     {
         RequireAtLeast(MaxMessagesPerThread, 1, nameof(MaxMessagesPerThread));
         RequireAtLeast(MaxThreadsPerWorkspace, 1, nameof(MaxThreadsPerWorkspace));
+        RequireAtLeast(MaxWorkspacesPerPrincipal, 1, nameof(MaxWorkspacesPerPrincipal));
         RequireAtLeast(MaxDeckUploadBytes, 1, nameof(MaxDeckUploadBytes));
         RequireAtLeast(MaxFileUploadBytes, 1, nameof(MaxFileUploadBytes));
         RequireAtLeast(MaxUploadsPerWorkspace, 1, nameof(MaxUploadsPerWorkspace));
@@ -152,6 +162,7 @@ public sealed record AgentHostLimits : OptionsBase
         RequireDuration(InteractionTimeout, nameof(InteractionTimeout));
         RequireDuration(SubscriberTimeout, nameof(SubscriberTimeout));
         RequireDuration(ArtifactRetention, nameof(ArtifactRetention));
+        RequireDuration(MaxExportTime, nameof(MaxExportTime));
     }
 
     /// <summary>Tells whether a value is a time that a timer can wait for, or no end.</summary>

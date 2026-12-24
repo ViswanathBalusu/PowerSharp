@@ -60,4 +60,15 @@ public interface IThreadCatalog
     /// </exception>
     ValueTask<AgentThread> RewindAsync(
         Principal principal, string workspaceId, string threadId, ThreadPosition position, CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes a thread with its messages. The deck stays as it is, also what runs of the thread changed.</summary>
+    /// <param name="principal">Who asks.</param>
+    /// <param name="workspaceId">The workspace.</param>
+    /// <param name="threadId">The ID of the thread.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>A task that ends when the thread is gone.</returns>
+    /// <exception cref="AgentHostException">
+    /// The principal has no such thread (<c>PSA4101</c>), or a run of the thread goes on (<c>PSA4102</c>) or waits for a person (<c>PSA4103</c>).
+    /// </exception>
+    ValueTask DeleteAsync(Principal principal, string workspaceId, string threadId, CancellationToken cancellationToken = default);
 }

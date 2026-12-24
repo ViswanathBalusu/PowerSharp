@@ -39,8 +39,9 @@ public sealed partial class AgentHost : IAsyncDisposable
         var threads = new ThreadCatalog(options, _workspaces);
         Threads = threads;
         Canvas = new CanvasService(_workspaces, new SlideRenderer(options.Limits, cache: null));
-        Artifacts = new UploadService(options, _workspaces);
-        Runs = new RunRegistry(options, _workspaces, threads);
+        var exports = new ExportService(options, _workspaces);
+        Artifacts = new ArtifactCatalog(options, _workspaces, new UploadService(options, _workspaces), exports);
+        Runs = new RunRegistry(options, _workspaces, threads, exports);
     }
 
     /// <summary>Gets the settings.</summary>
@@ -55,7 +56,7 @@ public sealed partial class AgentHost : IAsyncDisposable
     /// <summary>Gets what shows the slides of the workspaces: images, hit maps, thumbnails and the pictures of a change that waits for an approval.</summary>
     public ICanvasService Canvas { get; }
 
-    /// <summary>Gets the files of the workspaces: what people upload to work with.</summary>
+    /// <summary>Gets the files of the workspaces: what people upload to work with, and what is exported from the decks.</summary>
     public IArtifactCatalog Artifacts { get; }
 
     /// <summary>

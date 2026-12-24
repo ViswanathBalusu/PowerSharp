@@ -2,8 +2,11 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Ai;
@@ -42,6 +45,7 @@ internal sealed class WorkspaceLoader
     private readonly WorkspaceSaver _saver;
     private IWorkspaceObserver[] _observers = [];
     private long _lastSequence;
+    private long _loads;
     private bool _closed;
 
     internal WorkspaceLoader(AgentHostOptions options, WorkspaceSaver saver)
@@ -312,8 +316,7 @@ internal sealed class WorkspaceLoader
                 Run = workspace.Run?.Summarize(),
                 Lint = facts.Lint,
                 Artifacts = Array.AsReadOnly<ArtifactSummary>(
-                    [.. files.OrderBy(file => file.CreatedAt).ThenBy(file => file.Id, StringComparer.Ordinal)
-                        .Select(file => new ArtifactSummary(file.Id, file.Name, file.MediaType, file.Size) { Version = file.DeckVersion })]),
+                    [.. ArtifactCatalog.Present(files, _options).Select(ArtifactRecord.Summarize)]),
             },
             facts,
             workspace.Complete);
@@ -331,6 +334,14 @@ internal sealed class WorkspaceLoader
         }
     }
 
+    // The versions of a deck begin again when it is loaded again, and its identity must not: it is part of the tag in the state, and by both together a front end knows the picture
+    // of a slide. The reader would make the identity from a part of the file that an edit of a slide does not touch.
+    private Guid NewIdentity(Workspace workspace)
+    {
+        string load = string.Create(CultureInfo.InvariantCulture, $"{workspace.Id}\n{_clock.GetUtcNow().UtcTicks}\n{Interlocked.Increment(ref _loads)}");
+        return new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(load)).AsSpan(0, 16));
+    }
+
     private async ValueTask<DeckHandle> LoadDeckAsync(Workspace workspace, PresentationSession session, CancellationToken cancellationToken)
     {
         try
@@ -342,7 +353,7 @@ internal sealed class WorkspaceLoader
                     await using (stream.ConfigureAwait(false))
                     {
                         return await session.OpenAsync(
-                            workspace.Handle, stream, workspace.Record!.Title, OperationLogBinding.Enable(new LoadOptions { TimeProvider = _clock }), cancellationToken).ConfigureAwait(false);
+                            workspace.Handle, stream, workspace.Record!.Title, OperationLogBinding.Enable(new LoadOptions { TimeProvider = _clock, IdSeed = NewIdentity(workspace) }), cancellationToken).ConfigureAwait(false);
                     }
                 },
                 cancellationToken).ConfigureAwait(false);

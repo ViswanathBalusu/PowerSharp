@@ -85,6 +85,19 @@ public sealed class InMemoryThreadStore : IThreadStore
     }
 
     /// <inheritdoc/>
+    public ValueTask<bool> DeleteAsync(Principal principal, string workspaceId, string threadId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(workspaceId);
+        ArgumentNullException.ThrowIfNull(threadId);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_lock)
+        {
+            return ValueTask.FromResult(_threads.Remove((principal.Id, workspaceId, threadId)));
+        }
+    }
+
+    /// <inheritdoc/>
     public ValueTask DeleteWorkspaceAsync(Principal principal, string workspaceId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(principal);

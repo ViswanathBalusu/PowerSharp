@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Agents.Tests.Canvas;
+using PowerSharp.Agents.Tests.Runs;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Agents.Tests.Workspaces;
@@ -25,6 +27,29 @@ public sealed class UnloadReloadTests
         Assert.AreEqual(0, host.Catalog().OwnerCount, "The session of a principal goes with its last workspace.");
         CollectionAssert.AreEqual((string[])["One"], await host.TitlesAsync(TestHost.Ann, id));
         Assert.IsTrue((await host.Workspaces.GetAsync(TestHost.Ann, id)) is { IsLoaded: true, CanUndo: false, CanRedo: false });
+    }
+
+    [TestMethod]
+    public async Task DeckThatIsLoadedAgain_HasAnotherTagBecauseItsRevsBeginAgain()
+    {
+        var clock = new TestClock();
+        await using var host = new AgentHost(TestHost.Options(clock));
+        string id = await host.CreateAsync(TestHost.Ann, "Start");
+        var tags = new HashSet<string>(StringComparer.Ordinal);
+        var revs = new HashSet<long>();
+        for (int i = 0; i < 3; i++)
+        {
+            // The version after a load depends on how much is in the deck, so each edit leaves that as it is and only changes the picture.
+            _ = await host.ApplyAsync(TestHost.Ann, id, RunTest.SetTitle("slide:256", "Text " + "ABC"[i]));
+            SlideImage image = await host.Canvas.GetSlideImageAsync(TestHost.Ann, id, CanvasDeck.Slide(), new SlideImageOptions(320, 320));
+            Assert.AreEqual((await host.GetStateAsync(TestHost.Ann, id)).Workspace.Etag, image.DeckEtag);
+            Assert.IsTrue(tags.Add(image.DeckEtag!.Split('-')[0]), "Two loads have the same tag.");
+            _ = revs.Add(image.Rev);
+            await AdvanceAsync(host, clock, minutes: 40);
+            Assert.IsFalse((await host.Workspaces.GetAsync(TestHost.Ann, id)).IsLoaded);
+        }
+
+        Assert.HasCount(1, revs, "The versions begin again, so the rev alone does not tell two pictures apart.");
     }
 
     [TestMethod]

@@ -137,6 +137,17 @@ public sealed class LayeringRulesTests
     }
 
     [TestMethod]
+    public void CheckEdges_LibraryThatReferencesTheAgentServer_IsReported()
+    {
+        // The application stands on the libraries and not the other way round (T41.08.01). It is not in the manifest, so no library can have it in its list.
+        ReferenceEdge[] edges = [new("PowerSharp.Agents", "PowerSharp.AgentServer", "test")];
+
+        IReadOnlyList<string> violations = LayeringChecker.CheckEdges(RepositoryReader.ReadManifest(), edges);
+
+        AssertContains(violations, "PowerSharp.Agents -> PowerSharp.AgentServer: PowerSharp.AgentServer is not an assembly of eng/layering.json");
+    }
+
+    [TestMethod]
     public void CheckEdges_ReferenceToMetaPackage_IsReported()
     {
         LayeringManifest manifest = Manifest(("High", Asm("L2", "Mid", "Everything")));

@@ -91,7 +91,9 @@ internal sealed class SpoolFile : IAsyncDisposable
         return _file.DisposeAsync();
     }
 
-    private static SpoolFile Create()
+    /// <summary>Makes an empty file.</summary>
+    /// <exception cref="AgentHostException">It cannot be written (<c>PSA4114</c>).</exception>
+    internal static SpoolFile Create()
     {
         string path = Path.Combine(Path.GetTempPath(), string.Create(CultureInfo.InvariantCulture, $"powersharp-{RandomNumberGenerator.GetHexString(32, lowercase: true)}.tmp"));
         FileStreamOptions options = StoreFiles.OwnerOnly(FileMode.CreateNew, FileAccess.ReadWrite);

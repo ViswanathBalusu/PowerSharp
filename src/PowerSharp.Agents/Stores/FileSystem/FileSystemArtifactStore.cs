@@ -3,6 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -135,6 +137,25 @@ internal sealed class FileSystemArtifactStore(StoreAccess access) : IArtifactSto
             cancellationToken);
     }
 
+    public async ValueTask DeleteArtifactsBeforeAsync(DateTimeOffset time, CancellationToken cancellationToken)
+    {
+        _ = await access.RunAsync(
+            async () =>
+            {
+                foreach (string principal in access.Files.ListDirectories(access.Layout.Principals))
+                {
+                    string workspaces = StoreLayout.WorkspacesOf(Path.Combine(access.Layout.Principals, principal));
+                    foreach (string workspace in access.Files.ListDirectories(workspaces).Where(static id => EntityId.Is(id, EntityKind.Workspace)))
+                    {
+                        await DeleteBeforeAsync(Path.Combine(workspaces, workspace), time, cancellationToken).ConfigureAwait(false);
+                    }
+                }
+
+                return true;
+            },
+            cancellationToken).ConfigureAwait(false);
+    }
+
     public async ValueTask DeleteWorkspaceAsync(Principal principal, string workspaceId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(principal);
@@ -156,6 +177,25 @@ internal sealed class FileSystemArtifactStore(StoreAccess access) : IArtifactSto
                 return ValueTask.FromResult(true);
             },
             cancellationToken).ConfigureAwait(false);
+    }
+
+    private async ValueTask DeleteBeforeAsync(string workspace, DateTimeOffset time, CancellationToken cancellationToken)
+    {
+        foreach (string id in access.Files.ListDirectories(StoreLayout.Files(workspace, StoredFileKind.Artifact)).Where(static id => EntityId.Is(id, EntityKind.Artifact)))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                if (await ReadAsync(workspace, id, cancellationToken).ConfigureAwait(false) is { } file && file.CreatedAt < time)
+                {
+                    AtomicFile.DeleteDirectory(access.Files, StoreLayout.FileDirectory(workspace, id));
+                }
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or AgentHostException)
+            {
+                // One damaged file, or one that goes away in this moment with its workspace, does not keep the others.
+            }
+        }
     }
 
     private async ValueTask<StoredFile?> ReadAsync(string workspace, string fileId, CancellationToken cancellationToken)

@@ -49,6 +49,23 @@ public sealed class ThreadCatalogTests
     }
 
     [TestMethod]
+    public async Task DeleteAsync_ThreadOfAnotherOrNone_IsNotFound()
+    {
+        await using var host = new AgentHost(TestHost.Options());
+        string workspace = (await host.Workspaces.CreateAsync(TestHost.Ann)).Id;
+        string other = (await host.Workspaces.CreateAsync(TestHost.Ann)).Id;
+        _ = await host.Threads.CreateAsync(TestHost.Ann, workspace, "thread");
+
+        _ = await TestHost.FailsAsync("PSA4101", async () => await host.Threads.DeleteAsync(TestHost.Bob, workspace, "thread"));
+        _ = await TestHost.FailsAsync("PSA4101", async () => await host.Threads.DeleteAsync(TestHost.Ann, other, "thread"));
+        _ = await TestHost.FailsAsync("PSA4101", async () => await host.Threads.DeleteAsync(TestHost.Ann, workspace, "../thread"));
+        Assert.HasCount(1, await host.Threads.ListAsync(TestHost.Ann, workspace));
+        await host.Threads.DeleteAsync(TestHost.Ann, workspace, "thread");
+        Assert.IsEmpty(await host.Threads.ListAsync(TestHost.Ann, workspace));
+        _ = await TestHost.FailsAsync("PSA4101", async () => await host.Threads.DeleteAsync(TestHost.Ann, workspace, "thread"));
+    }
+
+    [TestMethod]
     public async Task CreateAsync_ConcurrentCallsWithOneId_MakeOneThread()
     {
         await using var host = new AgentHost(TestHost.Options());

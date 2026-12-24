@@ -1,0 +1,276 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "approval",
+        "outlineReview",
+        "input",
+        "choice"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "message": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "responseSchema": true,
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "anyOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "approval"
+            },
+            "tool": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "slides": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "slide": {
+                    "type": "string",
+                    "description": "The ref of an element, such as slide:256/shape:2."
+                  },
+                  "change": {
+                    "enum": [
+                      "created",
+                      "changed",
+                      "deleted"
+                    ]
+                  },
+                  "index": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "created": {
+                    "type": "integer"
+                  },
+                  "changed": {
+                    "type": "integer"
+                  },
+                  "deleted": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "slide",
+                  "change",
+                  "created",
+                  "changed",
+                  "deleted"
+                ]
+              }
+            },
+            "deckVersion": {
+              "type": "integer"
+            },
+            "digest": {
+              "type": "string"
+            },
+            "moreSlides": {
+              "type": "integer"
+            },
+            "explanation": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "arguments": true,
+            "previews": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "slide": {
+                    "type": "string",
+                    "description": "The ref of an element, such as slide:256/shape:2."
+                  },
+                  "before": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "after": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "slide"
+                ]
+              }
+            },
+            "moreSlidesWithoutPreview": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "tool",
+            "summary",
+            "slides",
+            "deckVersion",
+            "digest"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "outlineReview"
+            },
+            "outline": true,
+            "replacedSlides": {
+              "type": "integer"
+            },
+            "deckVersion": {
+              "type": "integer"
+            },
+            "digest": {
+              "type": "string"
+            },
+            "explanation": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "outline",
+            "replacedSlides",
+            "deckVersion",
+            "digest"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "input"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "string",
+                      "number",
+                      "integer",
+                      "boolean",
+                      "enum"
+                    ]
+                  },
+                  "required": {
+                    "type": "boolean"
+                  },
+                  "values": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "format": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "label",
+                  "type",
+                  "required"
+                ]
+              }
+            }
+          },
+          "required": [
+            "fields"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "choice"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "label"
+                ]
+              }
+            }
+          },
+          "required": [
+            "options"
+          ]
+        }
+      ]
+    },
+    "toolCallId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "title",
+    "responseSchema",
+    "expiresAt",
+    "payload"
+  ]
+}

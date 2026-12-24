@@ -60,6 +60,14 @@ internal sealed class InteractionRegistry(TimeProvider clock, Action onExpired) 
     }
 
     /// <summary>Finds the pictures of an open question, or gives <see langword="null"/> when it has none or is not open.</summary>
+    internal Interaction? FindOpen(string interactionId)
+    {
+        lock (_lock)
+        {
+            return _entries.Find(entry => entry.Phase == Phase.Open && entry.Interaction.Id == interactionId)?.Interaction;
+        }
+    }
+
     internal ApprovalPreviews? FindPreviews(string interactionId)
     {
         lock (_lock)

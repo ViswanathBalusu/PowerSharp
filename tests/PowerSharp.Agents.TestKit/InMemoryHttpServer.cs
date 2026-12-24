@@ -57,6 +57,21 @@ public sealed class InMemoryHttpServer : IAsyncDisposable
         return new InMemoryHttpServer(application, server);
     }
 
+    /// <summary>Starts an application that builds itself, such as a whole server.</summary>
+    /// <param name="build">Builds the application, and calls what it gets for the services after it has registered its own.</param>
+    /// <param name="bufferSize">How many bytes of an answer the server holds for a client that does not read, before the endpoint has to wait.</param>
+    /// <returns>The running server.</returns>
+    public static async Task<InMemoryHttpServer> StartAsync(Func<Action<IServiceCollection>, WebApplication> build, int bufferSize = 1024 * 1024)
+    {
+        ArgumentNullException.ThrowIfNull(build);
+        var server = new MemoryServer(bufferSize);
+
+        // The server that was registered last is the one that the application takes.
+        WebApplication application = build(services => services.AddSingleton<IServer>(server));
+        await application.StartAsync();
+        return new InMemoryHttpServer(application, server);
+    }
+
     /// <summary>Makes a user that has signed in.</summary>
     /// <param name="id">The value of the name-identifier claim.</param>
     /// <returns>The user.</returns>

@@ -53,6 +53,14 @@ public interface IArtifactStore
     /// <returns>Whether the workspace of the principal had such a file.</returns>
     ValueTask<bool> DeleteAsync(Principal principal, string workspaceId, string fileId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Deletes the artifacts of every principal that were made before a time (FR-AGT-167). Uploads stay. A file that cannot be read or deleted is passed over: the host calls again.
+    /// </summary>
+    /// <param name="time">The time.</param>
+    /// <param name="cancellationToken">Cancels the call between two files.</param>
+    /// <returns>A task that ends when they are gone.</returns>
+    ValueTask DeleteArtifactsBeforeAsync(DateTimeOffset time, CancellationToken cancellationToken);
+
     /// <summary>Deletes the files of a workspace that was deleted, if there are any left.</summary>
     /// <param name="principal">The owner.</param>
     /// <param name="workspaceId">The workspace.</param>

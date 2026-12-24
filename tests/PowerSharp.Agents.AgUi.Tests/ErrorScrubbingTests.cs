@@ -123,6 +123,11 @@ public sealed class ErrorScrubbingTests
             throw new IOException(Secret);
         }
 
+        public ValueTask<bool> DeleteAsync(Principal principal, string workspaceId, string threadId, CancellationToken cancellationToken)
+        {
+            return inner.DeleteAsync(principal, workspaceId, threadId, cancellationToken);
+        }
+
         public ValueTask DeleteWorkspaceAsync(Principal principal, string workspaceId, CancellationToken cancellationToken)
         {
             return inner.DeleteWorkspaceAsync(principal, workspaceId, cancellationToken);

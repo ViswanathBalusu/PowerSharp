@@ -3,8 +3,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Extensions.AI;
 using PowerSharp.Ai;
+using PowerSharp.Ai.Export;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Limits;
 
@@ -57,10 +60,17 @@ public sealed record AgentHostOptions : OptionsBase
     public bool LogContent { get; init; }
 
     /// <summary>
-    /// Gets which PowerSharp tools a run is offered. The host sets <see cref="ToolsetOptions.Session"/>, <see cref="ToolsetOptions.Approval"/> and
-    /// <see cref="ToolsetOptions.Origin"/> itself, and takes further tools from <see cref="ExtraTools"/>.
+    /// Gets which PowerSharp tools a run is offered. The host sets <see cref="ToolsetOptions.Session"/>, <see cref="ToolsetOptions.Approval"/>,
+    /// <see cref="ToolsetOptions.Origin"/>, <see cref="ToolsetOptions.Exporter"/> and <see cref="ToolsetOptions.ExportHost"/> itself, and takes further tools from
+    /// <see cref="ExtraTools"/>. A run exports into the artifacts of its workspace; exclude <c>export_presentation</c> when it must not.
     /// </summary>
     public ToolsetOptions Tools { get; init; } = ToolsetOptions.Default;
+
+    /// <summary>
+    /// Gets what gives the exports of a principal their passwords, by the names that a request has for them (FR-AGT-168). By default there are none. A request that has a password in
+    /// it is refused, whether it comes from a model or from a front end. The function is called concurrently.
+    /// </summary>
+    public Func<Principal, IExportSecretResolver> ExportSecrets { get; init; } = static _ => ExportSecretResolvers.None;
 
     /// <summary>Gets further tools of the host, which must not share a name with each other or with a PowerSharp tool. The value is a copy that no caller can change.</summary>
     public IReadOnlyList<AIFunction> ExtraTools
@@ -156,6 +166,12 @@ public sealed record AgentHostOptions : OptionsBase
     {
         RequireNotNull(Tools, nameof(Tools));
         RequireNotNull(ExtraTools, nameof(ExtraTools));
+        RequireNotNull(ExportSecrets, nameof(ExportSecrets));
+        if (Tools.Exporter is not null || Tools.ExportHost is not null)
+        {
+            ThrowInvalid(nameof(Tools), "The host exports into the artifacts of the workspace: leave Tools.Exporter and Tools.ExportHost empty.");
+        }
+
         Tools.Validate();
         if (Tools.Session is not null)
         {
@@ -188,8 +204,9 @@ public sealed record AgentHostOptions : OptionsBase
         }
 
         using var session = new PresentationSession(Session);
-        Check(nameof(ExtraTools), new ToolsetOptions { Session = session, AdditionalTools = ExtraTools });
-        Check(nameof(Tools), Tools with { Session = session });
+        var exports = new ExportHostServices(NoOutputs.Instance, ExportSecretResolvers.None);
+        Check(nameof(ExtraTools), new ToolsetOptions { Session = session, AdditionalTools = ExtraTools, Exporter = ExportService.Exporter, ExportHost = exports });
+        Check(nameof(Tools), Tools with { Session = session, Exporter = ExportService.Exporter, ExportHost = exports });
     }
 
     private static void Check(string name, ToolsetOptions tools)
@@ -202,6 +219,17 @@ public sealed record AgentHostOptions : OptionsBase
         {
             // The message names the tool: a name twice, a tool that is null, or a filter for a tool that does not exist.
             ThrowInvalid(name, exception.Message);
+        }
+    }
+
+    // The names of the tools are checked with it; it exports nothing.
+    private sealed class NoOutputs : IExportOutputResolver
+    {
+        internal static NoOutputs Instance { get; } = new();
+
+        public ValueTask<ExportOutputTarget?> ResolveAsync(string target, bool overwrite, CancellationToken ct)
+        {
+            return ValueTask.FromResult<ExportOutputTarget?>(null);
         }
     }
 }

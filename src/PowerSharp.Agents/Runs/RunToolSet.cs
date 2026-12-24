@@ -19,10 +19,17 @@ internal sealed class RunToolSet : IDisposable
     private readonly Dictionary<string, AIFunctionDeclaration> _tools = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ExtraToolAdapter> _extra = new(StringComparer.Ordinal);
 
-    internal RunToolSet(AgentHostOptions options, ISharedDecks decks, AgentRun run, InteractionGate gate)
+    internal RunToolSet(AgentHostOptions options, ISharedDecks decks, AgentRun run, InteractionGate gate, RunExporter exporter)
     {
         _session = new PresentationSession(options.Session, decks);
-        ToolsetOptions tools = options.Tools with { Session = _session, Approval = ClosedApprovalHandler.Instance, ApprovalScope = ApprovalScope.EveryChange };
+        ToolsetOptions tools = options.Tools with
+        {
+            Session = _session,
+            Approval = ClosedApprovalHandler.Instance,
+            ApprovalScope = ApprovalScope.EveryChange,
+            Exporter = exporter,
+            ExportHost = exporter.CreateServices(),
+        };
         foreach (AIFunction tool in PowerSharpTools.Create(tools).Concat(options.ExtraTools))
         {
             _tools.Add(tool.Name, tool);

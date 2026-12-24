@@ -29,6 +29,26 @@ public sealed partial class AgentHost
         return access.State.Current;
     }
 
+    /// <summary>Gets a question of a run that is open, with all that somebody needs to answer it; the state has only its title (FR-AGT-130).</summary>
+    /// <param name="principal">Who asks.</param>
+    /// <param name="workspaceId">The workspace.</param>
+    /// <param name="interactionId">The ID of the interaction.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The interaction.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="AgentHostException">
+    /// The principal has no such workspace (<c>PSA4101</c>), or no question with the ID is open there (<c>PSA4104</c>), also when it was answered or its time is over.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">The host was disposed.</exception>
+    public async ValueTask<Interaction> GetInteractionAsync(Principal principal, string workspaceId, string interactionId, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(workspaceId);
+        ArgumentNullException.ThrowIfNull(interactionId);
+        using WorkspaceAccess access = await _workspaces.AcquireAsync(principal, workspaceId, exclusive: false, cancellationToken, WorkspacePart.Record).ConfigureAwait(false);
+        return access.Workspace.Run?.Interactions.FindOpen(interactionId) ?? throw HostErrors.InteractionUnknown();
+    }
+
     /// <summary>
     /// Watches a workspace: every change of its deck, from whatever door it comes, and every update of its shared state, in order (FR-AGT-052).
     /// </summary>

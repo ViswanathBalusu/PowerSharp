@@ -74,6 +74,29 @@ internal sealed partial class ThreadCatalog(AgentHostOptions options, WorkspaceC
         return await ReadAsync(principal, workspaceId, threadId, cancellationToken).ConfigureAwait(false);
     }
 
+    public async ValueTask DeleteAsync(Principal principal, string workspaceId, string threadId, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(threadId);
+
+        // A run starts with the workspace alone, so none does while this has it as a reader.
+        using WorkspaceAccess access = await AcquireAsync(principal, workspaceId, cancellationToken).ConfigureAwait(false);
+        RequireNoRun(access.Workspace, threadId);
+        SemaphoreSlim gate = access.Workspace.Owner.ThreadGate;
+        await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            if (!HostText.IsName(threadId)
+                || !await RunAsync(() => options.ThreadStore.DeleteAsync(principal, workspaceId, threadId, cancellationToken), cancellationToken).ConfigureAwait(false))
+            {
+                throw HostErrors.NotFound();
+            }
+        }
+        finally
+        {
+            _ = gate.Release();
+        }
+    }
+
     /// <summary>Adds messages to a thread, all of them or none.</summary>
     /// <param name="principal">The owner.</param>
     /// <param name="workspaceId">The workspace.</param>

@@ -1,0 +1,56 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deckVersion": {
+      "type": "integer"
+    },
+    "slideCount": {
+      "type": "integer"
+    },
+    "isLoaded": {
+      "type": "boolean"
+    },
+    "hasUnsavedChanges": {
+      "type": "boolean"
+    },
+    "canUndo": {
+      "type": "boolean"
+    },
+    "canRedo": {
+      "type": "boolean"
+    },
+    "errorCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "createdAt",
+    "updatedAt",
+    "deckVersion",
+    "slideCount",
+    "isLoaded",
+    "hasUnsavedChanges",
+    "canUndo",
+    "canRedo"
+  ],
+  "additionalProperties": false
+}

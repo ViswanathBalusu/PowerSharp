@@ -94,6 +94,24 @@ public sealed class InMemoryArtifactStore : IArtifactStore
     }
 
     /// <inheritdoc/>
+    public ValueTask DeleteArtifactsBeforeAsync(DateTimeOffset time, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_lock)
+        {
+            foreach (((string Principal, string WorkspaceId, string Id) key, Entry entry) in new List<KeyValuePair<(string Principal, string WorkspaceId, string Id), Entry>>(_files))
+            {
+                if (entry.File.Kind == StoredFileKind.Artifact && entry.File.CreatedAt < time)
+                {
+                    _ = _files.Remove(key);
+                }
+            }
+        }
+
+        return ValueTask.CompletedTask;
+    }
+
+    /// <inheritdoc/>
     public ValueTask DeleteWorkspaceAsync(Principal principal, string workspaceId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(principal);

@@ -39,6 +39,14 @@ public interface IThreadStore
     /// <returns>A task that ends when the thread is stored.</returns>
     ValueTask SaveAsync(Principal principal, AgentThread thread, CancellationToken cancellationToken);
 
+    /// <summary>Deletes a thread.</summary>
+    /// <param name="principal">The owner.</param>
+    /// <param name="workspaceId">The workspace.</param>
+    /// <param name="threadId">The ID of the thread.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>Whether the workspace of the principal had such a thread.</returns>
+    ValueTask<bool> DeleteAsync(Principal principal, string workspaceId, string threadId, CancellationToken cancellationToken);
+
     /// <summary>Deletes the threads of a workspace that was deleted, if there are any left.</summary>
     /// <param name="principal">The owner.</param>
     /// <param name="workspaceId">The workspace.</param>

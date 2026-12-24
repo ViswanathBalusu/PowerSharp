@@ -77,7 +77,7 @@ public sealed class JwtTokenValidator : IMcpTokenValidator
         double skew = _options.ClockSkew.TotalSeconds;
         if (TextOf(claims, "iss") != _options.Issuer
             || !TextsOf(claims, "aud").Contains(_options.Audience, StringComparer.Ordinal)
-            || TextOf(claims, "sub") is not { Length: > 0 } subject
+            || TextOf(claims, _options.SubjectClaim) is not { Length: > 0 } subject
             || !TryGetTime(claims, "exp", out double? expires) || expires is not { } end || now >= end + skew
             || !TryGetTime(claims, "nbf", out double? starts) || now < (starts ?? 0) - skew)
         {

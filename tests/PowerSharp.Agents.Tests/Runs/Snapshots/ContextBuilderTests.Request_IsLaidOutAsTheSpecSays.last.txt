@@ -6,6 +6,7 @@ tool describe_slide
 tool describe_template
 tool explain_formatting
 tool explain_text_layout
+tool export_presentation
 tool find_text
 tool get_schema
 tool lint_presentation

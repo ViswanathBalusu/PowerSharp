@@ -1,0 +1,134 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "string"
+    },
+    "authentication": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "loopback",
+            "bearer"
+          ]
+        },
+        "authority": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "clientId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "mode",
+        "scopes"
+      ],
+      "additionalProperties": false
+    },
+    "model": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "displayName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "displayName"
+      ],
+      "additionalProperties": false
+    },
+    "doors": {
+      "type": "object",
+      "properties": {
+        "agUi": {
+          "type": "boolean"
+        },
+        "mcp": {
+          "type": "boolean"
+        },
+        "a2A": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "agUi",
+        "mcp",
+        "a2A"
+      ],
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "requestBytes": {
+          "type": "integer"
+        },
+        "deckUploadBytes": {
+          "type": "integer"
+        },
+        "fileUploadBytes": {
+          "type": "integer"
+        },
+        "uploadsPerWorkspace": {
+          "type": "integer"
+        },
+        "artifactBytesPerWorkspace": {
+          "type": "integer"
+        },
+        "workspacesPerPrincipal": {
+          "type": "integer"
+        },
+        "threadsPerWorkspace": {
+          "type": "integer"
+        },
+        "runsPerPrincipal": {
+          "type": "integer"
+        },
+        "streamsPerPrincipal": {
+          "type": "integer"
+        },
+        "requestsPerMinute": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "requestBytes",
+        "deckUploadBytes",
+        "fileUploadBytes",
+        "uploadsPerWorkspace",
+        "artifactBytesPerWorkspace",
+        "workspacesPerPrincipal",
+        "threadsPerWorkspace",
+        "runsPerPrincipal",
+        "streamsPerPrincipal",
+        "requestsPerMinute"
+      ],
+      "additionalProperties": false
+    },
+    "exportFormats": true
+  },
+  "required": [
+    "version",
+    "authentication",
+    "doors",
+    "limits",
+    "exportFormats"
+  ],
+  "additionalProperties": false
+}

@@ -97,6 +97,7 @@ internal sealed class HostApprovalHandler(
 
     private Question Ask(ApprovalRequest request, ChangeImpact? impact, IReadOnlyList<ElementRef> deck, ObservedVersion proposed)
     {
+        bool isExport = tool is ExportTool;
         SlideImpact[] slides = impact is null ? [] : ImpactSummaryWriter.Order(impact.Slides, deck);
         string summary = impact is null ? request.Summary : ImpactSummaryWriter.Write(slides, impact);
         var payload = new ApprovalPayload(
@@ -108,8 +109,11 @@ internal sealed class HostApprovalHandler(
         {
             MoreSlides = Math.Max(0, slides.Length - ImpactSummaryWriter.MaxSlides),
             Explanation = explanation,
+
+            // An export leaves the deck as it is: what matters is what is asked for.
+            Arguments = isExport ? request.Arguments : null,
         };
-        return new Question(InteractionKind.Approval, "Make this change to the deck?", summary, ResponseSchemas.Approval, payload)
+        return new Question(InteractionKind.Approval, isExport ? "Export the deck?" : "Make this change to the deck?", summary, ResponseSchemas.Approval, payload)
         {
             Preview = impact is not null && request.Batch is { } batch
                 ? (access, cancellationToken) => PreviewAsync(access, batch, slides, impact.IsBeyondSlides, proposed.Value!.Value, cancellationToken)

@@ -1,0 +1,256 @@
+{
+  "type": "object",
+  "properties": {
+    "thread": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "messageCount": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "createdAt",
+        "updatedAt",
+        "messageCount"
+      ],
+      "additionalProperties": false
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "anyOf": [
+          {
+            "properties": {
+              "role": {
+                "const": "user"
+              },
+              "text": {
+                "type": "string"
+              },
+              "uploads": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "id": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "runId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "isDetached": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "text",
+              "uploads",
+              "id",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "properties": {
+              "role": {
+                "const": "assistant"
+              },
+              "text": {
+                "type": "string"
+              },
+              "toolCalls": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "arguments"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "id": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "runId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "isDetached": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "text",
+              "toolCalls",
+              "id",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "properties": {
+              "role": {
+                "const": "tool"
+              },
+              "toolCallId": {
+                "type": "string"
+              },
+              "result": {
+                "type": "string"
+              },
+              "isError": {
+                "type": "boolean",
+                "default": false
+              },
+              "id": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "runId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "isDetached": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "toolCallId",
+              "result",
+              "id",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "properties": {
+              "role": {
+                "const": "interaction"
+              },
+              "interactionId": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "approval",
+                  "outlineReview",
+                  "input",
+                  "choice"
+                ]
+              },
+              "title": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "resolved",
+                  "cancelled"
+                ]
+              },
+              "response": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "default": null
+              },
+              "toolCallId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "answeredBy": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "isExpired": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "runId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "isDetached": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "interactionId",
+              "kind",
+              "title",
+              "status",
+              "id",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "thread",
+    "messages"
+  ],
+  "additionalProperties": false
+}

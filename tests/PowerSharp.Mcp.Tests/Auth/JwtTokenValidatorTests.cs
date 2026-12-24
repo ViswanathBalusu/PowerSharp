@@ -64,6 +64,28 @@ public sealed class JwtTokenValidatorTests
     }
 
     [TestMethod]
+    [Requirement("FR-AGT-353")]
+    public async Task SubjectClaim_IsAnother_NamesThePrincipal()
+    {
+        using var issuer = new TestIssuer();
+        var validator = new JwtTokenValidator(new JwtTokenValidatorOptions
+        {
+            Issuer = TestIssuer.Issuer,
+            Audience = TestIssuer.Resource,
+            FetchKeys = _ => ValueTask.FromResult<ReadOnlyMemory<byte>>(Encoding.UTF8.GetBytes(issuer.Keys())),
+            TimeProvider = new TestClock(),
+            SubjectClaim = "oid",
+        });
+        JsonObject claims = JsonNode.Parse(Claims())!.AsObject();
+        Assert.IsNull(await validator.ValidateAsync(issuer.Sign(Header(), claims.ToJsonString()), CancellationToken.None), "The token names no such subject.");
+        claims["oid"] = "0a1b";
+        McpPrincipal? principal = await validator.ValidateAsync(issuer.Sign(Header(), claims.ToJsonString()), CancellationToken.None);
+        Assert.IsNotNull(principal);
+        Assert.EndsWith("0a1b", principal.Id);
+        Assert.DoesNotContain("ann", principal.Id);
+    }
+
+    [TestMethod]
     public async Task Claims_AtTheEdge_AreAccepted()
     {
         using var issuer = new TestIssuer();

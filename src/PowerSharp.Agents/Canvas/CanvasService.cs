@@ -16,9 +16,9 @@ internal sealed partial class CanvasService(WorkspaceCatalog workspaces, SlideRe
     public async ValueTask<SlideImage> GetSlideImageAsync(
         Principal principal, string workspaceId, ElementRef slide, SlideImageOptions options, CancellationToken cancellationToken = default)
     {
-        (VisionImage image, long rev, long version) = await RenderAsync(
+        (VisionImage image, long rev, long version, string etag) = await RenderAsync(
             principal, workspaceId, slide, options, MarkScope.TopLevelShapes, cancellationToken).ConfigureAwait(false);
-        return SlideImage.Of(image, slide, rev, version);
+        return SlideImage.Of(image, slide, rev, version, etag);
     }
 
     public async ValueTask<HitMap> GetHitMapAsync(
@@ -34,7 +34,7 @@ internal sealed partial class CanvasService(WorkspaceCatalog workspaces, SlideRe
             throw HostErrors.Rejected("A hit map has the top-level shapes or all shapes.", "/scope");
         }
 
-        (VisionImage image, long rev, long version) = await RenderAsync(principal, workspaceId, slide, options, scope, cancellationToken).ConfigureAwait(false);
+        (VisionImage image, long rev, long version, _) = await RenderAsync(principal, workspaceId, slide, options, scope, cancellationToken).ConfigureAwait(false);
         return HitMap.Of(image, slide, rev, version);
     }
 
@@ -48,7 +48,7 @@ internal sealed partial class CanvasService(WorkspaceCatalog workspaces, SlideRe
             : throw HostErrors.InteractionUnknown();
     }
 
-    private async ValueTask<(VisionImage Image, long Rev, long Version)> RenderAsync(
+    private async ValueTask<(VisionImage Image, long Rev, long Version, string Etag)> RenderAsync(
         Principal principal, string workspaceId, ElementRef slide, SlideImageOptions options, MarkScope scope, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(slide);
@@ -65,7 +65,7 @@ internal sealed partial class CanvasService(WorkspaceCatalog workspaces, SlideRe
             deck =>
             {
                 VisionImage image = deck.Slides.FindById(slide.Scope.Id)!.RenderForVision(renderer.OptionsFor(deck, options, clock, scope), cancellationToken);
-                return (image, summary.Rev, deck.Version);
+                return (image, summary.Rev, deck.Version, state.Workspace.Etag);
             },
             cancellationToken).ConfigureAwait(false);
     }

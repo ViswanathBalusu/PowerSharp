@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "versionBefore": {
+      "type": "integer"
+    },
+    "versionAfter": {
+      "type": "integer"
+    },
+    "steps": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "versionBefore",
+    "versionAfter",
+    "steps"
+  ],
+  "additionalProperties": false
+}

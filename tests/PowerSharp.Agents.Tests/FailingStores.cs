@@ -23,6 +23,11 @@ internal sealed class FailingArtifactStore : IArtifactStore
         return _inner.DeleteWorkspaceAsync(principal, workspaceId, cancellationToken);
     }
 
+    public ValueTask DeleteArtifactsBeforeAsync(DateTimeOffset time, CancellationToken cancellationToken)
+    {
+        return _inner.DeleteArtifactsBeforeAsync(time, cancellationToken);
+    }
+
     public ValueTask<StoredFile?> GetAsync(Principal principal, string workspaceId, string fileId, CancellationToken cancellationToken)
     {
         return _inner.GetAsync(principal, workspaceId, fileId, cancellationToken);

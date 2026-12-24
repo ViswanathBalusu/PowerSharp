@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The agent server (spec 41 section 4.12, FR-AGT-350): an application, never a package, and no library references it. It is an executable of the plain SDK, because the
+    web SDK would add files and settings that nobody here asked for.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.AgentServer</RootNamespace>
+    <Description>The PowerSharp agent server: the deck agent behind AG-UI, a REST API and the web app.</Description>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EnableRequestDelegateGenerator>false</EnableRequestDelegateGenerator>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Agents\PowerSharp.Agents.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Agents.AgUi\PowerSharp.Agents.AgUi.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Mcp\PowerSharp.Mcp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.AgentServer.Tests" />
+  </ItemGroup>
+
+</Project>

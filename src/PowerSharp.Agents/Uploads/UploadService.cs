@@ -13,7 +13,7 @@ namespace PowerSharp.Agents;
 /// Takes files from people into workspaces (FR-AGT-164). A file goes to a temporary file first, within its limit of size, is looked at there, and is in the store only when the
 /// host takes it. No name of a client is ever part of a path.
 /// </summary>
-internal sealed class UploadService(AgentHostOptions options, WorkspaceCatalog workspaces) : IArtifactCatalog
+internal sealed class UploadService(AgentHostOptions options, WorkspaceCatalog workspaces)
 {
     private readonly ContentTypeSniffer _sniffer = new(options.Session.Limits);
     private readonly Lock _lock = new();
@@ -90,7 +90,7 @@ internal sealed class UploadService(AgentHostOptions options, WorkspaceCatalog w
 
     private static AgentHostException TooLarge()
     {
-        return HostErrors.UploadRejected("The file is larger than the host allows.");
+        return HostErrors.UploadTooLarge("The file is larger than the host allows.");
     }
 
     private ValueTask<WorkspaceAccess> AcquireAsync(Principal principal, string workspaceId, bool exclusive, CancellationToken cancellationToken)
@@ -121,7 +121,7 @@ internal sealed class UploadService(AgentHostOptions options, WorkspaceCatalog w
     {
         if (files.Count >= options.Limits.MaxUploadsPerWorkspace)
         {
-            throw HostErrors.UploadRejected("The workspace has as many files as the host allows. Delete one first.");
+            throw HostErrors.UploadTooLarge("The workspace has as many files as the host allows. Delete one first.");
         }
     }
 

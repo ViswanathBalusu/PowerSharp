@@ -33,6 +33,12 @@ internal sealed class WorkspaceAccess(WorkspaceLoader loader, Workspace workspac
         return Session.ReadAsync(Deck, read, cancellationToken);
     }
 
+    /// <summary>Runs a function that takes its time to read the deck, which stays as it is until the function has ended.</summary>
+    internal ValueTask<TResult> ReadWhileAsync<TResult>(Func<Presentation, ValueTask<TResult>> read, CancellationToken cancellationToken)
+    {
+        return Session.UseWhileAsync(Deck, deck => read(deck.Presentation), cancellationToken);
+    }
+
     /// <summary>Works with the deck and what belongs to it. Only for what leaves the deck as it is, or tells the session about its changes itself.</summary>
     internal ValueTask<TResult> UseAsync<TResult>(Func<OpenDeck, TResult> use, CancellationToken cancellationToken)
     {

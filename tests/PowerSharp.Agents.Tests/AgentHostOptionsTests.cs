@@ -41,6 +41,7 @@ public sealed class AgentHostOptionsTests
         Assert.AreEqual(512L << 20, options.Limits.MaxDeckUploadBytes);
         Assert.AreEqual(25L << 20, options.Limits.MaxFileUploadBytes);
         Assert.AreEqual(20, options.Limits.MaxUploadsPerWorkspace);
+        Assert.AreEqual(int.MaxValue, options.Limits.MaxWorkspacesPerPrincipal);
         Assert.AreEqual(2L << 30, options.Limits.MaxArtifactBytesPerWorkspace);
         Assert.AreEqual(20, options.Limits.MaxSnapshotsPerWorkspace);
         Assert.AreEqual(TimeSpan.FromSeconds(5), options.Limits.SaveDelay);
@@ -162,6 +163,7 @@ public sealed class AgentHostOptionsTests
             (nameof(AgentHostLimits.MaxThreadsPerWorkspace), valid with { Limits = limits with { MaxThreadsPerWorkspace = 0 } }),
             (nameof(AgentHostLimits.MaxDeckUploadBytes), valid with { Limits = limits with { MaxDeckUploadBytes = 0 } }),
             (nameof(AgentHostLimits.MaxFileUploadBytes), valid with { Limits = limits with { MaxFileUploadBytes = 0 } }),
+            (nameof(AgentHostLimits.MaxWorkspacesPerPrincipal), valid with { Limits = limits with { MaxWorkspacesPerPrincipal = 0 } }),
             (nameof(AgentHostLimits.MaxUploadsPerWorkspace), valid with { Limits = limits with { MaxUploadsPerWorkspace = 0 } }),
             (nameof(AgentHostLimits.MaxArtifactBytesPerWorkspace), valid with { Limits = limits with { MaxArtifactBytesPerWorkspace = 0 } }),
             (nameof(AgentHostLimits.MaxSnapshotsPerWorkspace), valid with { Limits = limits with { MaxSnapshotsPerWorkspace = -1 } }),

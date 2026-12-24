@@ -37,6 +37,39 @@ public sealed class WorkspaceCatalogTests
     }
 
     [TestMethod]
+    [Requirement("FR-AGT-358")]
+    public async Task CreateAsync_AtTheLimit_IsRefusedAlsoAtTheSameTime()
+    {
+        AgentHostOptions options = TestHost.Options();
+        await using var host = new AgentHost(options with { Limits = options.Limits with { MaxWorkspacesPerPrincipal = 3 } });
+
+        async Task<string?> CreateAsync()
+        {
+            try
+            {
+                return (await host.Workspaces.CreateAsync(TestHost.Ann)).Id;
+            }
+            catch (AgentHostException exception) when (exception is { IsTooLarge: true } && exception.Code.ToString() == "PSA4110")
+            {
+                return null;
+            }
+        }
+
+        string?[] made = await Task.WhenAll(Enumerable.Range(0, 12).Select(_ => Task.Run(CreateAsync)));
+        Assert.IsLessThanOrEqualTo(3, made.Count(id => id is not null));
+        while (await CreateAsync() is not null)
+        {
+        }
+
+        IReadOnlyList<WorkspaceInfo> present = await host.Workspaces.ListAsync(TestHost.Ann);
+        Assert.HasCount(3, present);
+        _ = await host.Workspaces.CreateAsync(TestHost.Bob);
+        await host.Workspaces.DeleteAsync(TestHost.Ann, present[0].Id);
+        Assert.IsNotNull(await CreateAsync());
+        Assert.IsNull(await CreateAsync());
+    }
+
+    [TestMethod]
     [DataRow(DocumentFormat.Pptx, false)]
     [DataRow(DocumentFormat.Potx, true)]
     [DataRow(DocumentFormat.PptxFlatXml, true)]

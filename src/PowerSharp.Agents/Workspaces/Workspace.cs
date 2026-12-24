@@ -24,6 +24,9 @@ internal sealed class Workspace(WorkspaceOwner owner, string id)
 
     internal WorkspaceLock Lock { get; } = new();
 
+    /// <summary>Gets what lets one call at a time add an artifact. Several can export the deck at the same time, and each has to know how much room the others have taken.</summary>
+    internal SemaphoreSlim ArtifactGate { get; } = new(1, 1);
+
     /// <summary>Gets or sets the record, or <see langword="null"/> when it was not read yet.</summary>
     internal WorkspaceRecord? Record
     {

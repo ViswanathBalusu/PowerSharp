@@ -125,7 +125,7 @@ public sealed class DeckAgentLoopTests
         CollectionAssert.AreEqual(
             (string[])
             [
-                "apply_operations", "ask_user", "build_from_outline", "describe_presentation", "describe_slide", "describe_template", "explain_formatting", "explain_text_layout", "find_text", "get_schema",
+                "apply_operations", "ask_user", "build_from_outline", "describe_presentation", "describe_slide", "describe_template", "explain_formatting", "explain_text_layout", "export_presentation", "find_text", "get_schema",
                 "lint_presentation", "measure_text", "render_contact_sheet", "render_slide", "undo",
             ],
             names,

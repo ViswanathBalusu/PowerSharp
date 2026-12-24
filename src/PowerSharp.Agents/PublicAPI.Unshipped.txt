@@ -15,6 +15,7 @@ PowerSharp.Agents.AgentHost.Canvas.get -> PowerSharp.Agents.ICanvasService!
 PowerSharp.Agents.AgentHost.CreateCheckpointAsync(PowerSharp.Agents.UserHistoryEdit! edit, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.WorkspaceCheckpoint?>
 PowerSharp.Agents.AgentHost.DisposeAsync() -> System.Threading.Tasks.ValueTask
 PowerSharp.Agents.AgentHost.GetCheckpointsAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.WorkspaceCheckpoint!>!>
+PowerSharp.Agents.AgentHost.GetInteractionAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! interactionId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.Interaction!>
 PowerSharp.Agents.AgentHost.GetSessionProvider(PowerSharp.Agents.ChangeChannel channel) -> PowerSharp.Ai.IPresentationSessionProvider!
 PowerSharp.Agents.AgentHost.GetStateAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.AgentUiState!>
 PowerSharp.Agents.AgentHost.Options.get -> PowerSharp.Agents.AgentHostOptions!
@@ -51,6 +52,8 @@ PowerSharp.Agents.AgentHostLimits.MaxConcurrentUploads.get -> int
 PowerSharp.Agents.AgentHostLimits.MaxConcurrentUploads.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxDeckUploadBytes.get -> long
 PowerSharp.Agents.AgentHostLimits.MaxDeckUploadBytes.init -> void
+PowerSharp.Agents.AgentHostLimits.MaxExportTime.get -> System.TimeSpan
+PowerSharp.Agents.AgentHostLimits.MaxExportTime.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxFileUploadBytes.get -> long
 PowerSharp.Agents.AgentHostLimits.MaxFileUploadBytes.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxJsonArrayItems.get -> int
@@ -89,6 +92,8 @@ PowerSharp.Agents.AgentHostLimits.MaxThreadsPerWorkspace.get -> int
 PowerSharp.Agents.AgentHostLimits.MaxThreadsPerWorkspace.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxUploadsPerWorkspace.get -> int
 PowerSharp.Agents.AgentHostLimits.MaxUploadsPerWorkspace.init -> void
+PowerSharp.Agents.AgentHostLimits.MaxWorkspacesPerPrincipal.get -> int
+PowerSharp.Agents.AgentHostLimits.MaxWorkspacesPerPrincipal.init -> void
 PowerSharp.Agents.AgentHostLimits.SaveDelay.get -> System.TimeSpan
 PowerSharp.Agents.AgentHostLimits.SaveDelay.init -> void
 PowerSharp.Agents.AgentHostLimits.SubscriberTimeout.get -> System.TimeSpan
@@ -106,6 +111,8 @@ PowerSharp.Agents.AgentHostOptions.ChatClientFactory.init -> void
 PowerSharp.Agents.AgentHostOptions.Context.get -> PowerSharp.Agents.ContextBudget!
 PowerSharp.Agents.AgentHostOptions.Context.init -> void
 PowerSharp.Agents.AgentHostOptions.Equals(PowerSharp.Agents.AgentHostOptions? other) -> bool
+PowerSharp.Agents.AgentHostOptions.ExportSecrets.get -> System.Func<PowerSharp.Agents.Principal!, PowerSharp.Ai.Export.IExportSecretResolver!>!
+PowerSharp.Agents.AgentHostOptions.ExportSecrets.init -> void
 PowerSharp.Agents.AgentHostOptions.ExtraTools.get -> System.Collections.Generic.IReadOnlyList<Microsoft.Extensions.AI.AIFunction!>!
 PowerSharp.Agents.AgentHostOptions.ExtraTools.init -> void
 PowerSharp.Agents.AgentHostOptions.IdSource.get -> PowerSharp.Agents.IIdSource!
@@ -130,6 +137,7 @@ PowerSharp.Agents.AgentHostOptions.TrustedTools.get -> System.Collections.Generi
 PowerSharp.Agents.AgentHostOptions.TrustedTools.init -> void
 PowerSharp.Agents.AgentHostOptions.WorkspaceStore.get -> PowerSharp.Agents.IWorkspaceStore!
 PowerSharp.Agents.AgentHostOptions.WorkspaceStore.init -> void
+PowerSharp.Agents.AgentHostSchemas
 PowerSharp.Agents.AgentThread
 PowerSharp.Agents.AgentThread.<Clone>$() -> PowerSharp.Agents.AgentThread!
 PowerSharp.Agents.AgentThread.AgentThread(PowerSharp.Agents.ThreadInfo! Info, System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.ThreadMessage!>! Messages) -> void
@@ -211,6 +219,36 @@ PowerSharp.Agents.ApprovalPolicy.ReviewOutline.init -> void
 PowerSharp.Agents.ArtifactCreated
 PowerSharp.Agents.ArtifactCreated.Artifact.get -> PowerSharp.Agents.ArtifactSummary!
 PowerSharp.Agents.ArtifactCreated.Equals(PowerSharp.Agents.ArtifactCreated? other) -> bool
+PowerSharp.Agents.ArtifactExportResult
+PowerSharp.Agents.ArtifactExportResult.<Clone>$() -> PowerSharp.Agents.ArtifactExportResult!
+PowerSharp.Agents.ArtifactExportResult.Artifact.get -> PowerSharp.Agents.ArtifactRecord?
+PowerSharp.Agents.ArtifactExportResult.Artifact.init -> void
+PowerSharp.Agents.ArtifactExportResult.ArtifactExportResult(System.Text.Json.JsonElement Result, PowerSharp.Agents.ArtifactRecord? Artifact, string? ErrorCode) -> void
+PowerSharp.Agents.ArtifactExportResult.Deconstruct(out System.Text.Json.JsonElement Result, out PowerSharp.Agents.ArtifactRecord? Artifact, out string? ErrorCode) -> void
+PowerSharp.Agents.ArtifactExportResult.Equals(PowerSharp.Agents.ArtifactExportResult? other) -> bool
+PowerSharp.Agents.ArtifactExportResult.ErrorCode.get -> string?
+PowerSharp.Agents.ArtifactExportResult.ErrorCode.init -> void
+PowerSharp.Agents.ArtifactExportResult.Result.get -> System.Text.Json.JsonElement
+PowerSharp.Agents.ArtifactExportResult.Result.init -> void
+PowerSharp.Agents.ArtifactRecord
+PowerSharp.Agents.ArtifactRecord.<Clone>$() -> PowerSharp.Agents.ArtifactRecord!
+PowerSharp.Agents.ArtifactRecord.ArtifactRecord(string! Id, string! Name, string! MediaType, long Size, string! Sha256, System.DateTimeOffset CreatedAt, long? DeckVersion) -> void
+PowerSharp.Agents.ArtifactRecord.CreatedAt.get -> System.DateTimeOffset
+PowerSharp.Agents.ArtifactRecord.CreatedAt.init -> void
+PowerSharp.Agents.ArtifactRecord.DeckVersion.get -> long?
+PowerSharp.Agents.ArtifactRecord.DeckVersion.init -> void
+PowerSharp.Agents.ArtifactRecord.Deconstruct(out string! Id, out string! Name, out string! MediaType, out long Size, out string! Sha256, out System.DateTimeOffset CreatedAt, out long? DeckVersion) -> void
+PowerSharp.Agents.ArtifactRecord.Equals(PowerSharp.Agents.ArtifactRecord? other) -> bool
+PowerSharp.Agents.ArtifactRecord.Id.get -> string!
+PowerSharp.Agents.ArtifactRecord.Id.init -> void
+PowerSharp.Agents.ArtifactRecord.MediaType.get -> string!
+PowerSharp.Agents.ArtifactRecord.MediaType.init -> void
+PowerSharp.Agents.ArtifactRecord.Name.get -> string!
+PowerSharp.Agents.ArtifactRecord.Name.init -> void
+PowerSharp.Agents.ArtifactRecord.Sha256.get -> string!
+PowerSharp.Agents.ArtifactRecord.Sha256.init -> void
+PowerSharp.Agents.ArtifactRecord.Size.get -> long
+PowerSharp.Agents.ArtifactRecord.Size.init -> void
 PowerSharp.Agents.ArtifactSummary
 PowerSharp.Agents.ArtifactSummary.<Clone>$() -> PowerSharp.Agents.ArtifactSummary!
 PowerSharp.Agents.ArtifactSummary.ArtifactSummary(string! Id, string! Name, string! MediaType, long Size) -> void
@@ -382,11 +420,17 @@ PowerSharp.Agents.HitMapEntry.Ref.get -> PowerSharp.AgentInterface.ElementRef!
 PowerSharp.Agents.HitMapEntry.Ref.init -> void
 PowerSharp.Agents.IArtifactCatalog
 PowerSharp.Agents.IArtifactCatalog.DeleteUploadAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! uploadId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+PowerSharp.Agents.IArtifactCatalog.DescribeExportFormats() -> System.Text.Json.JsonElement
+PowerSharp.Agents.IArtifactCatalog.ExportAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Text.Json.JsonElement request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.ArtifactExportResult!>
+PowerSharp.Agents.IArtifactCatalog.GetArtifactAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! artifactId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.ArtifactRecord!>
+PowerSharp.Agents.IArtifactCatalog.ListArtifactsAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.ArtifactRecord!>!>
 PowerSharp.Agents.IArtifactCatalog.ListUploadsAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.UploadRecord!>!>
+PowerSharp.Agents.IArtifactCatalog.OpenArtifactAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! artifactId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.IO.Stream!>
 PowerSharp.Agents.IArtifactCatalog.OpenUploadAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! uploadId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.IO.Stream!>
 PowerSharp.Agents.IArtifactCatalog.UploadAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.IO.Stream! content, string? fileName = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.UploadRecord!>
 PowerSharp.Agents.IArtifactStore
 PowerSharp.Agents.IArtifactStore.CreateAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, PowerSharp.Agents.StoredFile! file, System.Func<System.IO.Stream!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! write, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.StoredFile!>
+PowerSharp.Agents.IArtifactStore.DeleteArtifactsBeforeAsync(System.DateTimeOffset time, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 PowerSharp.Agents.IArtifactStore.DeleteAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
 PowerSharp.Agents.IArtifactStore.DeleteWorkspaceAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 PowerSharp.Agents.IArtifactStore.GetAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.StoredFile?>
@@ -403,11 +447,13 @@ PowerSharp.Agents.IPrincipalAccessor
 PowerSharp.Agents.IPrincipalAccessor.GetPrincipal(System.Security.Claims.ClaimsPrincipal! user) -> PowerSharp.Agents.Principal?
 PowerSharp.Agents.IThreadCatalog
 PowerSharp.Agents.IThreadCatalog.CreateAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string? threadId = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.ThreadInfo!>
+PowerSharp.Agents.IThreadCatalog.DeleteAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! threadId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
 PowerSharp.Agents.IThreadCatalog.FindWorkspaceAsync(PowerSharp.Agents.Principal! principal, string! threadId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
 PowerSharp.Agents.IThreadCatalog.GetAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! threadId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.AgentThread!>
 PowerSharp.Agents.IThreadCatalog.ListAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.ThreadInfo!>!>
 PowerSharp.Agents.IThreadCatalog.RewindAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! threadId, PowerSharp.Agents.ThreadPosition! position, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.AgentThread!>
 PowerSharp.Agents.IThreadStore
+PowerSharp.Agents.IThreadStore.DeleteAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! threadId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
 PowerSharp.Agents.IThreadStore.DeleteWorkspaceAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 PowerSharp.Agents.IThreadStore.FindWorkspaceAsync(PowerSharp.Agents.Principal! principal, string! threadId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
 PowerSharp.Agents.IThreadStore.GetAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! threadId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.AgentThread?>
@@ -434,6 +480,7 @@ PowerSharp.Agents.IWorkspaceStore.UpdateAsync(PowerSharp.Agents.Principal! princ
 PowerSharp.Agents.IWorkspaceStore.WriteLogAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Func<System.IO.Stream!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! writeLog, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
 PowerSharp.Agents.InMemoryArtifactStore
 PowerSharp.Agents.InMemoryArtifactStore.CreateAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, PowerSharp.Agents.StoredFile! file, System.Func<System.IO.Stream!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! write, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.StoredFile!>
+PowerSharp.Agents.InMemoryArtifactStore.DeleteArtifactsBeforeAsync(System.DateTimeOffset time, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 PowerSharp.Agents.InMemoryArtifactStore.DeleteAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
 PowerSharp.Agents.InMemoryArtifactStore.DeleteWorkspaceAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 PowerSharp.Agents.InMemoryArtifactStore.GetAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.StoredFile?>
@@ -441,6 +488,7 @@ PowerSharp.Agents.InMemoryArtifactStore.InMemoryArtifactStore() -> void
 PowerSharp.Agents.InMemoryArtifactStore.ListAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, PowerSharp.Agents.StoredFileKind kind, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.StoredFile!>!>
 PowerSharp.Agents.InMemoryArtifactStore.OpenAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.IO.Stream?>
 PowerSharp.Agents.InMemoryThreadStore
+PowerSharp.Agents.InMemoryThreadStore.DeleteAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! threadId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
 PowerSharp.Agents.InMemoryThreadStore.DeleteWorkspaceAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 PowerSharp.Agents.InMemoryThreadStore.FindWorkspaceAsync(PowerSharp.Agents.Principal! principal, string! threadId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
 PowerSharp.Agents.InMemoryThreadStore.GetAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! threadId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.AgentThread?>
@@ -806,6 +854,8 @@ PowerSharp.Agents.SlideImage
 PowerSharp.Agents.SlideImage.<Clone>$() -> PowerSharp.Agents.SlideImage!
 PowerSharp.Agents.SlideImage.Data.get -> System.ReadOnlyMemory<byte>
 PowerSharp.Agents.SlideImage.Data.init -> void
+PowerSharp.Agents.SlideImage.DeckEtag.get -> string?
+PowerSharp.Agents.SlideImage.DeckEtag.init -> void
 PowerSharp.Agents.SlideImage.DeckVersion.get -> long
 PowerSharp.Agents.SlideImage.DeckVersion.init -> void
 PowerSharp.Agents.SlideImage.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Slide, out long Rev, out long DeckVersion, out int Width, out int Height, out float Scale, out PowerSharp.Rendering.Vision.VisionImageFormat Format, out System.ReadOnlyMemory<byte> Data) -> void
@@ -1297,6 +1347,12 @@ override PowerSharp.Agents.ArtifactCreated.<Clone>$() -> PowerSharp.Agents.Artif
 override PowerSharp.Agents.ArtifactCreated.Equals(object? obj) -> bool
 override PowerSharp.Agents.ArtifactCreated.GetHashCode() -> int
 override PowerSharp.Agents.ArtifactCreated.ToString() -> string!
+override PowerSharp.Agents.ArtifactExportResult.Equals(object? obj) -> bool
+override PowerSharp.Agents.ArtifactExportResult.GetHashCode() -> int
+override PowerSharp.Agents.ArtifactExportResult.ToString() -> string!
+override PowerSharp.Agents.ArtifactRecord.Equals(object? obj) -> bool
+override PowerSharp.Agents.ArtifactRecord.GetHashCode() -> int
+override PowerSharp.Agents.ArtifactRecord.ToString() -> string!
 override PowerSharp.Agents.ArtifactSummary.Equals(object? obj) -> bool
 override PowerSharp.Agents.ArtifactSummary.GetHashCode() -> int
 override PowerSharp.Agents.ArtifactSummary.ToString() -> string!
@@ -1617,6 +1673,7 @@ static PowerSharp.Agents.AgentHostLimits.operator !=(PowerSharp.Agents.AgentHost
 static PowerSharp.Agents.AgentHostLimits.operator ==(PowerSharp.Agents.AgentHostLimits? left, PowerSharp.Agents.AgentHostLimits? right) -> bool
 static PowerSharp.Agents.AgentHostOptions.operator !=(PowerSharp.Agents.AgentHostOptions? left, PowerSharp.Agents.AgentHostOptions? right) -> bool
 static PowerSharp.Agents.AgentHostOptions.operator ==(PowerSharp.Agents.AgentHostOptions? left, PowerSharp.Agents.AgentHostOptions? right) -> bool
+static PowerSharp.Agents.AgentHostSchemas.GetAll() -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, System.Text.Json.JsonElement>>!
 static PowerSharp.Agents.AgentThread.operator !=(PowerSharp.Agents.AgentThread? left, PowerSharp.Agents.AgentThread? right) -> bool
 static PowerSharp.Agents.AgentThread.operator ==(PowerSharp.Agents.AgentThread? left, PowerSharp.Agents.AgentThread? right) -> bool
 static PowerSharp.Agents.AgentUiState.operator !=(PowerSharp.Agents.AgentUiState? left, PowerSharp.Agents.AgentUiState? right) -> bool
@@ -1628,6 +1685,10 @@ static PowerSharp.Agents.ApprovalPolicy.operator !=(PowerSharp.Agents.ApprovalPo
 static PowerSharp.Agents.ApprovalPolicy.operator ==(PowerSharp.Agents.ApprovalPolicy? left, PowerSharp.Agents.ApprovalPolicy? right) -> bool
 static PowerSharp.Agents.ArtifactCreated.operator !=(PowerSharp.Agents.ArtifactCreated? left, PowerSharp.Agents.ArtifactCreated? right) -> bool
 static PowerSharp.Agents.ArtifactCreated.operator ==(PowerSharp.Agents.ArtifactCreated? left, PowerSharp.Agents.ArtifactCreated? right) -> bool
+static PowerSharp.Agents.ArtifactExportResult.operator !=(PowerSharp.Agents.ArtifactExportResult? left, PowerSharp.Agents.ArtifactExportResult? right) -> bool
+static PowerSharp.Agents.ArtifactExportResult.operator ==(PowerSharp.Agents.ArtifactExportResult? left, PowerSharp.Agents.ArtifactExportResult? right) -> bool
+static PowerSharp.Agents.ArtifactRecord.operator !=(PowerSharp.Agents.ArtifactRecord? left, PowerSharp.Agents.ArtifactRecord? right) -> bool
+static PowerSharp.Agents.ArtifactRecord.operator ==(PowerSharp.Agents.ArtifactRecord? left, PowerSharp.Agents.ArtifactRecord? right) -> bool
 static PowerSharp.Agents.ArtifactSummary.operator !=(PowerSharp.Agents.ArtifactSummary? left, PowerSharp.Agents.ArtifactSummary? right) -> bool
 static PowerSharp.Agents.ArtifactSummary.operator ==(PowerSharp.Agents.ArtifactSummary? left, PowerSharp.Agents.ArtifactSummary? right) -> bool
 static PowerSharp.Agents.AssistantMessage.operator !=(PowerSharp.Agents.AssistantMessage? left, PowerSharp.Agents.AssistantMessage? right) -> bool

@@ -12,7 +12,7 @@ namespace PowerSharp.Agents;
 /// Starts the runs of a host and brings each of them to its end (FR-AGT-090, FR-AGT-091, FR-AGT-102). A run ends exactly once, whatever happens in it: its messages go to
 /// the thread, the workspace is saved, the state says how it ended, and its last event is the end.
 /// </summary>
-internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog workspaces, ThreadCatalog threads)
+internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog workspaces, ThreadCatalog threads, ExportService exports)
 {
     private readonly Lock _lock = new();
     private readonly HashSet<AgentRun> _active = [];
@@ -170,7 +170,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         RunState state = RunState.Completed;
         try
         {
-            await new DeckAgentLoop(options, workspaces, run, transcript, gate, telemetry).RunAsync(request.Client, request.Context).ConfigureAwait(false);
+            await new DeckAgentLoop(options, workspaces, exports, run, transcript, gate, telemetry).RunAsync(request.Client, request.Context).ConfigureAwait(false);
         }
         catch (Exception exception)
         {

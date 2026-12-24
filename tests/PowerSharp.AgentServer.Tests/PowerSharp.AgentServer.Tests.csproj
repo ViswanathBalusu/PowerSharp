@@ -1,0 +1,21 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!-- Unit tests of apps/agent-server (T41.08.01). The application grants InternalsVisibleTo to this project. MSTest.Sdk is pinned in global.json. -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.AgentServer.Tests</RootNamespace>
+    <!-- MSTest blocks a thread of the pool for each running test, and the servers of these tests need threads as well. -->
+    <ThreadPoolMinThreads>128</ThreadPoolMinThreads>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\apps\agent-server\PowerSharp.AgentServer.csproj" />
+    <ProjectReference Include="..\PowerSharp.Agents.TestKit\PowerSharp.Agents.TestKit.csproj" />
+    <ProjectReference Include="..\PowerSharp.Ai.TestKit\PowerSharp.Ai.TestKit.csproj" />
+    <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+</Project>

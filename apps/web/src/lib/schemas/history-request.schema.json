@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "properties": {
+    "ifMatchVersion": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "default": null
+    },
+    "steps": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "default": null
+    },
+    "checkpoint": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    }
+  },
+  "additionalProperties": false
+}

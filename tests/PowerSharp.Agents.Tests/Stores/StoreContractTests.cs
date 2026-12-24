@@ -130,6 +130,12 @@ public abstract class StoreContractTests
         Assert.AreEqual(thread.Info, (await store.ListAsync(TestHost.Ann, First, default)).Single());
         Assert.AreEqual(First, await store.FindWorkspaceAsync(TestHost.Ann, "thread", default));
         Assert.IsNull(await store.GetAsync(TestHost.Ann, First, "Thread", default));
+        await store.SaveAsync(TestHost.Ann, Thread(First, "other"), default);
+        Assert.IsFalse(await store.DeleteAsync(TestHost.Bob, First, "other", default));
+        Assert.IsTrue(await store.DeleteAsync(TestHost.Ann, First, "other", default));
+        Assert.IsFalse(await store.DeleteAsync(TestHost.Ann, First, "other", default));
+        Assert.IsNull(await store.GetAsync(TestHost.Ann, First, "other", default));
+        Assert.IsNotNull(await store.GetAsync(TestHost.Ann, First, "thread", default));
         await store.DeleteWorkspaceAsync(TestHost.Ann, First, default);
         await store.DeleteWorkspaceAsync(TestHost.Ann, First, default);
         Assert.IsEmpty(await store.ListAsync(TestHost.Ann, First, default));
@@ -157,6 +163,32 @@ public abstract class StoreContractTests
         Assert.IsNull(await store.OpenAsync(TestHost.Ann, First, Upload, default));
         await store.DeleteWorkspaceAsync(TestHost.Ann, First, default);
         Assert.IsNull(await store.GetAsync(TestHost.Ann, First, Artifact, default));
+    }
+
+    [TestMethod]
+    [Requirement("FR-AGT-167")]
+    public async Task Artifacts_DeleteBefore_TakesOldArtifactsOfEverybodyAndNoUpload()
+    {
+        AgentHostOptions stores = Stores;
+        IArtifactStore store = stores.ArtifactStore;
+        const string Young = "a_00000000000000000000000000000005";
+        foreach (Principal principal in new[] { TestHost.Ann, TestHost.Bob })
+        {
+            await stores.WorkspaceStore.CreateAsync(principal, Record(First, "One"), Write("deck"), default);
+            _ = await store.CreateAsync(principal, First, File(Upload, StoredFileKind.Upload), Write("abc"), default);
+            _ = await store.CreateAsync(principal, First, File(Artifact, StoredFileKind.Artifact), Write("old"), default);
+            _ = await store.CreateAsync(principal, First, File(Young, StoredFileKind.Artifact) with { CreatedAt = s_time.AddTicks(1) }, Write("young"), default);
+        }
+
+        await store.DeleteArtifactsBeforeAsync(s_time, default);
+        Assert.IsNotNull(await store.GetAsync(TestHost.Ann, First, Artifact, default), "Before the time, and not at it.");
+        await store.DeleteArtifactsBeforeAsync(s_time.AddTicks(1), default);
+
+        foreach (Principal principal in new[] { TestHost.Ann, TestHost.Bob })
+        {
+            Assert.AreEqual(Young, (await store.ListAsync(principal, First, StoredFileKind.Artifact, default)).Single().Id);
+            Assert.HasCount(1, await store.ListAsync(principal, First, StoredFileKind.Upload, default));
+        }
     }
 
     [TestMethod]

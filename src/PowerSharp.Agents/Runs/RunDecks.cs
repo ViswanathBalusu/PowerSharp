@@ -20,6 +20,9 @@ internal sealed class RunDecks(WorkspaceCatalog workspaces, AgentRun run, Attach
     /// <summary>Gets or sets the interaction in which a person has approved the change that is being made, or <see langword="null"/>.</summary>
     internal string? ApprovedBy { get; set; }
 
+    /// <summary>Gets whether the deck that a tool has entered last is the one of the workspace, and not one that a person attached.</summary>
+    internal bool IsAtWorkspace { get; private set; }
+
     /// <summary>Gets the deck of the workspace: an outline is built into it.</summary>
     public DeckHandle? BuildTarget => _deck;
 
@@ -40,6 +43,7 @@ internal sealed class RunDecks(WorkspaceCatalog workspaces, AgentRun run, Attach
 
     public async ValueTask<SharedDeckLease> EnterAsync(DeckHandle deck, bool exclusive, CancellationToken cancellationToken)
     {
+        IsAtWorkspace = deck == _deck;
         if (deck != _deck)
         {
             // An attached deck is there to be read. Its versions are its own, so what the run saw of the deck of the workspace does not count for it.

@@ -118,7 +118,8 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T18.11.05` | 13 of the 14 quick styles exist. No file of the corpus declares SunsetScene (`3d8`) and the gallery of PowerPoint 16 does not list it: it needs a file that uses it |
 | `T18.13.03`, `T18.24.04`, `T18.26.04` | Checked layouts, budgets for agents, rule PSL1801 |
 | `T20.13.06`, `T19.20.01`, `T19.21.01` | Edits of charts with chart animations, the deck of equations and the comparison of equations need PowerPoint |
-| `T41.03.03` | The loop and `build_from_outline` are done; `export_presentation` exists since T39.01.06, the host offers it with T41.05.07 |
+| `T41.08.13` | Waits for T39.17.01. `Doors:Mcp=true` and `Doors:A2A=true` are errors at the start of the server until these doors exist |
+| D-165 | A browser cannot sign in to a server with bearer tokens until this is decided; the loopback mode works |
 | `T41.06.08` | Done; the conformance suite ran on macOS arm64 only so far, the other Tier 1 legs wait for CI |
 | `T41.03.07` | Done but for the 200 ms, which nothing measures: the tests avoid real time and show that a run ends while the model or a tool hangs |
 | `T41.03.09` | Golden file of a scripted run and the network guard are there; compared on osx-arm64 only, and the weekly hash job runs only the Conformance project |
