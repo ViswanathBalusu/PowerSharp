@@ -1,0 +1,2 @@
+<div class="ps-stage">
+{{#each slides}}{{{html}}}{{/each}}</div>

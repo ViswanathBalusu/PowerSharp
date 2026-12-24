@@ -12,6 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The XAML export writes its pages with the markup writers of this assembly (FR-WEB-281). -->
+    <InternalsVisibleTo Include="PowerSharp.Export.Web" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Page building and byte counting that the SVG and XPS exporters share. -->
     <Compile Include="..\PowerSharp.Export.Svg\Shared\ExportSupport.cs" Link="Shared\ExportSupport.cs" />
   </ItemGroup>

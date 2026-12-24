@@ -66519,7 +66519,7 @@
     "id": "T30.14.02",
     "title": "HTML5 template set",
     "parent": "S30.14",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -66967,7 +66967,7 @@
     "id": "T30.21.01",
     "title": "Profile writer",
     "parent": "S30.21",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -66982,7 +66982,7 @@
     "id": "T30.21.02",
     "title": "Prefix-stability property test",
     "parent": "S30.21",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -67105,7 +67105,7 @@
     "id": "T30.23.01",
     "title": "GIF container writer",
     "parent": "S30.23",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -67118,7 +67118,7 @@
     "id": "T30.23.02",
     "title": "Frame schedule and delays",
     "parent": "S30.23",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -67133,7 +67133,7 @@
     "id": "T30.23.03",
     "title": "Quantization, palettes and dithering",
     "parent": "S30.23",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -67148,7 +67148,7 @@
     "id": "T30.23.04",
     "title": "Frame optimization and size limit",
     "parent": "S30.23",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -67158,6 +67158,21 @@
     ],
     "file": "E30-web-exports.md",
     "line": 1070
+  },
+  {
+    "kind": "task",
+    "id": "T30.23.05",
+    "title": "MaxExportBytes as a resource limit",
+    "parent": "S30.23",
+    "status": "todo",
+    "milestone": "M6",
+    "priority": "P1",
+    "estimate": "S",
+    "dependsOn": [
+      "T30.23.04"
+    ],
+    "file": "E30-web-exports.md",
+    "line": 1080
   },
   {
     "kind": "story",
@@ -67174,27 +67189,27 @@
       "S28.06"
     ],
     "file": "E30-web-exports.md",
-    "line": 1080
+    "line": 1090
   },
   {
     "kind": "task",
     "id": "T30.24.01",
     "title": "XAML page writer",
     "parent": "S30.24",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "M",
     "dependsOn": [],
     "file": "E30-web-exports.md",
-    "line": 1092
+    "line": 1102
   },
   {
     "kind": "task",
     "id": "T30.24.02",
     "title": "Text, fonts and images",
     "parent": "S30.24",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "S",
@@ -67202,7 +67217,7 @@
       "T30.24.01"
     ],
     "file": "E30-web-exports.md",
-    "line": 1102
+    "line": 1112
   },
   {
     "kind": "task",
@@ -67217,7 +67232,7 @@
       "T30.24.02"
     ],
     "file": "E30-web-exports.md",
-    "line": 1112
+    "line": 1122
   },
   {
     "kind": "story",
@@ -67235,7 +67250,7 @@
       "S30.18"
     ],
     "file": "E30-web-exports.md",
-    "line": 1122
+    "line": 1132
   },
   {
     "kind": "task",
@@ -67248,7 +67263,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E30-web-exports.md",
-    "line": 1134
+    "line": 1144
   },
   {
     "kind": "task",
@@ -67264,7 +67279,7 @@
       "T30.12.03"
     ],
     "file": "E30-web-exports.md",
-    "line": 1144
+    "line": 1154
   },
   {
     "kind": "task",
@@ -67279,7 +67294,7 @@
       "T30.25.01"
     ],
     "file": "E30-web-exports.md",
-    "line": 1154
+    "line": 1164
   },
   {
     "kind": "story",
@@ -67297,7 +67312,7 @@
       "S27.23"
     ],
     "file": "E30-web-exports.md",
-    "line": 1164
+    "line": 1174
   },
   {
     "kind": "task",
@@ -67312,7 +67327,7 @@
       "T30.10.04"
     ],
     "file": "E30-web-exports.md",
-    "line": 1176
+    "line": 1186
   },
   {
     "kind": "task",
@@ -67327,7 +67342,7 @@
       "T30.22.04"
     ],
     "file": "E30-web-exports.md",
-    "line": 1186
+    "line": 1196
   },
   {
     "kind": "task",
@@ -67342,7 +67357,7 @@
       "T27.23.01"
     ],
     "file": "E30-web-exports.md",
-    "line": 1196
+    "line": 1206
   },
   {
     "kind": "story",
@@ -67359,7 +67374,7 @@
       "S36.04"
     ],
     "file": "E30-web-exports.md",
-    "line": 1206
+    "line": 1216
   },
   {
     "kind": "task",
@@ -67372,7 +67387,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E30-web-exports.md",
-    "line": 1218
+    "line": 1228
   },
   {
     "kind": "task",
@@ -67385,7 +67400,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E30-web-exports.md",
-    "line": 1228
+    "line": 1238
   },
   {
     "kind": "task",
@@ -67398,7 +67413,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E30-web-exports.md",
-    "line": 1238
+    "line": 1248
   },
   {
     "kind": "task",
@@ -67411,7 +67426,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E30-web-exports.md",
-    "line": 1248
+    "line": 1258
   },
   {
     "kind": "task",
@@ -67424,7 +67439,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E30-web-exports.md",
-    "line": 1258
+    "line": 1268
   },
   {
     "kind": "story",
@@ -67441,7 +67456,7 @@
       "S30.23"
     ],
     "file": "E30-web-exports.md",
-    "line": 1268
+    "line": 1278
   },
   {
     "kind": "task",
@@ -67454,7 +67469,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E30-web-exports.md",
-    "line": 1280
+    "line": 1290
   },
   {
     "kind": "task",
@@ -67467,7 +67482,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E30-web-exports.md",
-    "line": 1290
+    "line": 1300
   },
   {
     "kind": "task",
@@ -67480,7 +67495,7 @@
     "estimate": "XS",
     "dependsOn": [],
     "file": "E30-web-exports.md",
-    "line": 1300
+    "line": 1310
   },
   {
     "kind": "story",
@@ -67497,7 +67512,7 @@
       "S30.25"
     ],
     "file": "E30-web-exports.md",
-    "line": 1310
+    "line": 1320
   },
   {
     "kind": "task",
@@ -67510,7 +67525,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E30-web-exports.md",
-    "line": 1322
+    "line": 1332
   },
   {
     "kind": "task",
@@ -67523,7 +67538,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E30-web-exports.md",
-    "line": 1332
+    "line": 1342
   },
   {
     "kind": "epic",

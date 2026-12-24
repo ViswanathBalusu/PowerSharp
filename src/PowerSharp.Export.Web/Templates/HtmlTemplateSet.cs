@@ -3,8 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.IO;
-using System.Text;
 
 namespace PowerSharp.Export.Web.Templating;
 
@@ -68,11 +66,11 @@ public sealed class HtmlTemplateSet
     public const string Foot = "html-foot";
 
     private static readonly ImmutableArray<string> s_keys = [Document, SlideShow, Index, Slide, Head, Header, SlideList, Slides, Controls, Steps, Foot];
-    private static readonly Lazy<HtmlTemplateSet> s_default = new(static () => new HtmlTemplateSet(LoadAll()));
+    private static readonly Lazy<HtmlTemplateSet> s_default = new(static () => new HtmlTemplateSet(TemplateTable.Load(s_keys, pages: 4)));
 
-    private readonly ImmutableDictionary<string, (string Text, IWebTemplate Template)> _templates;
+    private readonly TemplateTable _templates;
 
-    private HtmlTemplateSet(ImmutableDictionary<string, (string Text, IWebTemplate Template)> templates)
+    private HtmlTemplateSet(TemplateTable templates)
     {
         _templates = templates;
     }
@@ -90,8 +88,7 @@ public sealed class HtmlTemplateSet
     /// <exception cref="ArgumentException">The set has no template with this key.</exception>
     public string GetText(string key)
     {
-        ArgumentNullException.ThrowIfNull(key);
-        return _templates.TryGetValue(key, out (string Text, IWebTemplate Template) entry) ? entry.Text : throw new ArgumentException("There is no template with this key.", nameof(key));
+        return _templates.GetText(key);
     }
 
     /// <summary>Makes a set in which one template is replaced, or that has one more: a partial that other templates include.</summary>
@@ -103,41 +100,13 @@ public sealed class HtmlTemplateSet
     /// <exception cref="WebTemplateException">The template does not compile (<c>PS3015</c>) or exceeds a limit (<c>PS3016</c>).</exception>
     public HtmlTemplateSet With(string key, string templateText)
     {
-        ArgumentException.ThrowIfNullOrEmpty(key);
-        ArgumentNullException.ThrowIfNull(templateText);
-        return new HtmlTemplateSet(_templates.SetItem(key, (templateText, SafeTemplateEngine.Instance.Compile(key, templateText))));
+        return new HtmlTemplateSet(_templates.With(key, templateText));
     }
 
     /// <summary>Puts the templates into a pipeline.</summary>
     /// <param name="templates">The templates of the pipeline, whose engine is the safe one.</param>
     internal void AddTo(WebTemplateSet templates)
     {
-        foreach ((string key, (string _, IWebTemplate template)) in _templates)
-        {
-            templates.AddCompiled(key, template);
-        }
-    }
-
-    private static ImmutableDictionary<string, (string Text, IWebTemplate Template)> LoadAll()
-    {
-        ImmutableDictionary<string, (string Text, IWebTemplate Template)>.Builder templates = ImmutableDictionary.CreateBuilder<string, (string Text, IWebTemplate Template)>(StringComparer.Ordinal);
-        foreach (string key in s_keys)
-        {
-            string text = Load(key);
-            templates.Add(key, (text, SafeTemplateEngine.Instance.Compile(key, text)));
-        }
-
-        return templates.ToImmutable();
-    }
-
-    private static string Load(string key)
-    {
-        using Stream stream = typeof(HtmlTemplateSet).Assembly.GetManifestResourceStream("PowerSharp.Export.Web.Templates." + key + ".pst")
-            ?? throw new InvalidOperationException("The assembly has no template of this name.");
-        using var reader = new StreamReader(stream, Encoding.UTF8);
-        string text = reader.ReadToEnd().ReplaceLineEndings("\n");
-
-        // Every file ends with a line end; in a partial it would be one in the middle of the page.
-        return key is Document or SlideShow or Index or Slide ? text : text[..^1];
+        _templates.AddTo(templates);
     }
 }

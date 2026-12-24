@@ -136,6 +136,8 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T28.10.03`, `T28.14.02`, `T28.13.03` | XPS schemas; publishing with NativeAOT |
 | `T29.12.02` | Only charts are missing, chart drawing exists now |
 | `T30.03.03`, `T30.11.04`, `T30.19.03` | Chart data table; axe-core (needs an ADR); escaping compared with a reference implementation |
+| `T30.28.03` | The AOT app of the web exports was published and run for osx-arm64 only; the three other Tier 1 RIDs are missing |
+| `T30.28.01`, `T30.28.02`, `T30.24.03` | Benchmarks not begun; browser tests need Playwright; no XAML page was loaded in WPF, which needs Windows |
 | `T31.08.02` | CMYK ICC profiles need FR-IMG-615 (M6) |
 | `T32.06.07` | No signature made by PowerPoint; PowerPoint accepts only XAdES `SigningCertificate` version 1 |
 | `T07.16.07`, `T12.21.04`, `T16.03.01`, `T16.06.05`, `T16.17.06`, `T16.17.08`, `T18.19.06`, `T21.19.05`, `T27.07.04`, `T28.06.04`, `T32.04.02` | Begun, state not recorded: compare "Done when" with the code. Some may be complete |

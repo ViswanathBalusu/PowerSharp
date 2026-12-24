@@ -1,0 +1,9 @@
+<div class="ps-bar" aria-label="Slide show controls" hidden{{#if interfaceLanguage}} lang="{{interfaceLanguage}}"{{/if}} role="group">
+<button aria-label="Previous" data-do="previous" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5 8 12l7 7"/></svg></button>
+<button aria-label="Play" data-do="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg></button>
+<button aria-label="Next" data-do="next" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></button>
+<button aria-label="Restart" data-do="restart" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 12a6 6 0 1 0 2-4.5M8 3v5h5"/></svg></button>
+<span class="ps-counter" aria-hidden="true"></span>
+{{#if panel}}<button aria-label="Notes" data-do="notes" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h14v16H5zM8 9h8M8 13h8"/></svg></button>
+{{/if}}<button aria-label="Full screen" data-do="full" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</div>

@@ -34,6 +34,9 @@ internal sealed record MarkdownComment(int Level, string Author, string? Date, s
 /// <summary>A shape of a slide as the Markdown writer sees it, in reading order.</summary>
 internal abstract record MarkdownShape
 {
+    /// <summary>Gets the comment with the ref of the shape, which is written before its content, or <see langword="null"/> for none.</summary>
+    public string? Ref { get; init; }
+
     /// <summary>Gets the kind of content the shape gives.</summary>
     internal abstract MarkdownContentKind Kind { get; }
 }

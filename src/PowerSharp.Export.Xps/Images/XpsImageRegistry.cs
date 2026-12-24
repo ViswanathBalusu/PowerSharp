@@ -154,6 +154,20 @@ internal sealed class XpsImageRegistry(
     /// <summary>Writes the image parts, each once.</summary>
     public void WriteParts(XpsPackageWriter package, CancellationToken ct)
     {
+        WriteParts(
+            (name, format, write) =>
+            {
+                using Stream part = package.BeginImage(name, format);
+                write(part);
+            },
+            ct);
+    }
+
+    /// <summary>Writes the images, each once.</summary>
+    /// <param name="writePart">Takes the name of a part, its format and what writes its bytes.</param>
+    /// <param name="ct">Cancels the work.</param>
+    public void WriteParts(Action<string, XpsImageFormat, Action<Stream>> writePart, CancellationToken ct)
+    {
         var written = new HashSet<string>(StringComparer.Ordinal);
         foreach (XpsImageRendition rendition in _renditions)
         {
@@ -163,16 +177,15 @@ internal sealed class XpsImageRegistry(
                 continue;
             }
 
-            using Stream part = package.BeginImage(rendition.PartName, rendition.Format);
             if (rendition.Encoded is { } encoded)
             {
-                part.Write(encoded);
+                writePart(rendition.PartName, rendition.Format, part => part.Write(encoded));
                 rendition.Encoded = null;
             }
             else
             {
                 using Stream stream = rendition.Source!.OpenRead();
-                stream.CopyTo(part);
+                writePart(rendition.PartName, rendition.Format, stream.CopyTo);
                 PassedThrough++;
             }
 

@@ -88,6 +88,12 @@ internal static class WuQuantizer
     private static byte[]? ExactPalette(RasterImage source, byte[] row, int maxColors, byte? alphaThreshold, CancellationToken cancellationToken)
     {
         var colours = new HashSet<uint>();
+        return AddColours(source, row, maxColors, alphaThreshold, colours, cancellationToken) ? ToPalette(colours) : null;
+    }
+
+    // Adds the colours of an image; false when there are more than maxColors of them.
+    private static bool AddColours(RasterImage source, byte[] row, int maxColors, byte? alphaThreshold, HashSet<uint> colours, CancellationToken cancellationToken)
+    {
         uint previous = 0;
         bool any = false;
         for (int y = 0; y < source.Height; y++)
@@ -105,11 +111,16 @@ internal static class WuQuantizer
                 (previous, any) = (colour, true);
                 if (colours.Add(colour) && colours.Count > maxColors)
                 {
-                    return null;
+                    return false;
                 }
             }
         }
 
+        return true;
+    }
+
+    private static byte[] ToPalette(HashSet<uint> colours)
+    {
         // Ascending, with the transparent entry last.
         uint[] sorted = [.. colours];
         Array.Sort(sorted, static (a, b) => a == 0 || b == 0 ? (a == 0).CompareTo(b == 0) : a.CompareTo(b));
@@ -125,6 +136,13 @@ internal static class WuQuantizer
     private static byte[] BoxPalette(RasterImage source, byte[] row, int maxColors, byte? alphaThreshold, CancellationToken cancellationToken)
     {
         var moments = new Moments[Cells];
+        bool transparent = AddPixels(source, row, alphaThreshold, moments, cancellationToken);
+        return ChoosePalette(moments, maxColors, transparent);
+    }
+
+    // Adds the pixels of an image to the histogram and tells whether one is transparent.
+    private static bool AddPixels(RasterImage source, byte[] row, byte? alphaThreshold, Moments[] moments, CancellationToken cancellationToken)
+    {
         bool transparent = false;
         for (int y = 0; y < source.Height; y++)
         {
@@ -147,6 +165,11 @@ internal static class WuQuantizer
             }
         }
 
+        return transparent;
+    }
+
+    private static byte[] ChoosePalette(Moments[] moments, int maxColors, bool transparent)
+    {
         Accumulate(moments);
         int colours = transparent ? maxColors - 1 : maxColors;
         List<Box> boxes = Split(moments, colours);
@@ -302,6 +325,41 @@ internal static class WuQuantizer
         double g = m.Green;
         double b = m.Blue;
         return ((r * r) + (g * g) + (b * b)) / m.Count;
+    }
+
+    /// <summary>Chooses one palette for several images, as if they were one (spec 30 FR-WEB-306). It keeps their histogram and not the images.</summary>
+    /// <param name="maxColors">The most entries of the palette, from 2 to 256.</param>
+    /// <param name="alphaThreshold">As for <see cref="Quantize"/>.</param>
+    internal sealed class SharedPalette(int maxColors, byte? alphaThreshold)
+    {
+        private readonly Moments[] _moments = new Moments[Cells];
+        private HashSet<uint>? _colours = [];
+        private bool _transparent;
+
+        /// <summary>Adds the pixels of an image.</summary>
+        internal void Add(RasterImage source, CancellationToken cancellationToken)
+        {
+            byte[] row = ArrayPool<byte>.Shared.Rent(checked(source.Width * 4));
+            try
+            {
+                if (_colours is not null && !AddColours(source, row, maxColors, alphaThreshold, _colours, cancellationToken))
+                {
+                    _colours = null;
+                }
+
+                _transparent |= AddPixels(source, row, alphaThreshold, _moments, cancellationToken);
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(row);
+            }
+        }
+
+        /// <summary>Gets the palette, four bytes per entry (R, G, B, A). Nothing can be added afterwards.</summary>
+        internal byte[] Build()
+        {
+            return _colours is null ? ChoosePalette(_moments, maxColors, _transparent) : ToPalette(_colours);
+        }
     }
 
     // Count and the sums of the channels, of one cell or cumulative.

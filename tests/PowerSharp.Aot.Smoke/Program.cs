@@ -14,7 +14,7 @@ internal static class Program
         try
         {
             ConsoleSmokeHost host = new(temporaryDirectory);
-            bool passed = SmokeScenario.CreateDefault().Run(host) && SecuritySmoke.Run(host) && TextScenario.Run(host) && XpsSmoke.Run(host) && SvgSmoke.Run(host) && ChartDataSmoke.Run(host) && ChartSmoke.Run(host) && AnimationSmoke.Run(host) && AiToolSmoke.Run(host) && McpSmoke.Run(host);
+            bool passed = SmokeScenario.CreateDefault().Run(host) && SecuritySmoke.Run(host) && TextScenario.Run(host) && XpsSmoke.Run(host) && SvgSmoke.Run(host) && WebSmoke.Run(host) && ChartDataSmoke.Run(host) && ChartSmoke.Run(host) && AnimationSmoke.Run(host) && AiToolSmoke.Run(host) && McpSmoke.Run(host);
             return passed ? 0 : 1;
         }
         finally

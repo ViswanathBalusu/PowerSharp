@@ -68,7 +68,7 @@ public static class MarkdownExport
         ct.ThrowIfCancellationRequested();
 
         Document document = RenderDocument(presentation, options, titleOf, ct, out MarkdownDeck deck, bodyOf, imageOf, savesFiles: true);
-        MarkdownExportOptions effective = options ?? new MarkdownExportOptions();
+        MarkdownExportOptions effective = LlmMarkdownProfile.Apply(options ?? new MarkdownExportOptions());
 
         // Everything is complete before the first file is created, so a cancelled or failed export leaves no half document.
         ct.ThrowIfCancellationRequested();
@@ -121,6 +121,7 @@ public static class MarkdownExport
         ArgumentNullException.ThrowIfNull(presentation);
         MarkdownExportOptions effective = options ?? new MarkdownExportOptions();
         effective.Validate();
+        effective = LlmMarkdownProfile.Apply(effective);
 
         var collected = new CollectingDiagnosticsSink();
         var reporter = new DiagnosticsReporter(effective.Runtime.Diagnostics is { } sink ? DiagnosticsSinks.Composite(collected, sink) : collected);
@@ -132,6 +133,11 @@ public static class MarkdownExport
         bool isSeam = bodyOf is not null || imageOf is not null;
         deck = MarkdownDeckReader.Read(presentation, effective, titleOf ?? MarkdownDeckContent.TitleOf, ct, isSeam ? bodyOf : content.BodyOf, isSeam ? imageOf : content.ImageOf, content);
         var writer = new MarkdownWriter(features, escaper, effective.RemoveEmptyLines, effective.NewLine);
+        if (effective.Profile == MarkdownProfile.LlmFriendly)
+        {
+            deck = deck with { Header = LlmMarkdownProfile.HeaderOf(presentation, writer) };
+        }
+
         writer.WriteDeck(deck, effective.Runtime.Progress, ct);
         return new Document(writer.ToText(), [.. content.Files], [.. collected.Diagnostics]);
     }

@@ -74,6 +74,9 @@ public sealed record FrameGenerationOptions : OptionsBase
     /// <summary>Gets how the slides are drawn, and the sink for diagnostics. The layout of the pages and the state of the animations in it are not used.</summary>
     public RenderOptions Rendering { get; init; } = new();
 
+    /// <summary>Gets a value indicating whether what a slide leaves free of the frame has the color of its page and not black, and whether a frame that has the proportion of the slides but for whole pixels is filled (FR-WEB-303).</summary>
+    internal bool ExtendsPage { get; init; }
+
     /// <inheritdoc/>
     public override void Validate()
     {

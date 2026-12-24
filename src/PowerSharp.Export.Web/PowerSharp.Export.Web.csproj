@@ -19,6 +19,7 @@
   <ItemGroup>
     <!-- The templates of the static pages (spec 30 section 3.6). -->
     <EmbeddedResource Include="Templates\Html\*.pst" LogicalName="PowerSharp.Export.Web.Templates.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Templates\Html5\*.pst" LogicalName="PowerSharp.Export.Web.Templates.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

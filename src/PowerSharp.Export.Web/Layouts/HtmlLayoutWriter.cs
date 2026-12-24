@@ -82,7 +82,9 @@ internal sealed class HtmlLayoutWriter
         }
     }
 
-    private static WebValue Markup(Action<HtmlWriter> write)
+    /// <summary>Makes a value of markup that the export itself writes.</summary>
+    /// <param name="write">Writes it.</param>
+    internal static WebValue Markup(Action<HtmlWriter> write)
     {
         using var output = new StringWriter(CultureInfo.InvariantCulture) { NewLine = "\n" };
         using (var writer = new HtmlWriter(output))
@@ -179,12 +181,20 @@ internal sealed class HtmlLayoutWriter
 
     private KeyValuePair<string, WebValue>[] Members(SlideEntry slide)
     {
+        return Members(_session, slide);
+    }
+
+    /// <summary>Gets what every model says about a slide.</summary>
+    /// <param name="session">The export.</param>
+    /// <param name="slide">The slide.</param>
+    internal static KeyValuePair<string, WebValue>[] Members(HtmlExportSession session, SlideEntry slide)
+    {
         return
         [
             new("title", WebValue.From(slide.Title)),
             new("number", WebValue.From(slide.Position)),
             new("ref", WebValue.From(slide.Reference)),
-            new("href", Href(slide.PageIndex)),
+            new("href", WebValue.From(session.Links.GetPageHref(slide.PageIndex))),
         ];
     }
 

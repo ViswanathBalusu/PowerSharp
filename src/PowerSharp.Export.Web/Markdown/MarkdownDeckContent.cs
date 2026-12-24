@@ -34,6 +34,7 @@ internal sealed class MarkdownDeckContent
     private readonly MarkdownImageWriter _images;
     private readonly MarkdownEscaper _escaper;
     private readonly CancellationToken _ct;
+    private readonly bool _writesRefs;
     private bool _reportedMergedCells;
 
     public MarkdownDeckContent(Presentation presentation, MarkdownExportOptions options, MarkdownEscaper escaper, DiagnosticsReporter reporter, bool savesFiles, CancellationToken ct)
@@ -45,6 +46,11 @@ internal sealed class MarkdownDeckContent
         _ct = ct;
         _images = new MarkdownImageWriter(presentation, options, reporter, savesFiles, ct);
         _inline = new MarkdownInlineWriter(escaper, reporter);
+        _writesRefs = options.IncludeRefs && _inline.Features.InlineHtml;
+        if (options.IncludeRefs && !_writesRefs)
+        {
+            reporter.Report(DiagnosticDescriptors.MarkdownFlavorCannotExpressConstruct);
+        }
     }
 
     // The pictures to write, in the order in which the document first names them.
@@ -65,6 +71,11 @@ internal sealed class MarkdownDeckContent
     public MarkdownPicture? ImageOf(Slide slide)
     {
         return _images.GetPicture(slide);
+    }
+
+    public string? RefOf(object node)
+    {
+        return _writesRefs ? LlmMarkdownProfile.RefOf(node) : null;
     }
 
     public string? NumberLineOf(Slide slide)
@@ -121,6 +132,7 @@ internal sealed class MarkdownDeckContent
                 continue;
             }
 
+            int start = shapes.Count;
             switch (shape)
             {
                 case GroupShape group when depth < MaxDepth:
@@ -158,6 +170,12 @@ internal sealed class MarkdownDeckContent
                     break;
                 default:
                     break;
+            }
+
+            // The shapes of a group have their own refs.
+            if (shapes.Count > start && shape is not GroupShape && RefOf(shape) is { } reference)
+            {
+                shapes[start] = shapes[start] with { Ref = reference };
             }
         }
     }

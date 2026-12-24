@@ -112,7 +112,7 @@ public static class FramesExport
         return new FramesExportResult(new ExportSummary("frames", count, bytes, [.. collected.Diagnostics]), files);
     }
 
-    private static bool MoveNext(IEnumerator<RenderedFrame> frames, DiagnosticsReporter reporter)
+    internal static bool MoveNext(IEnumerator<RenderedFrame> frames, DiagnosticsReporter reporter)
     {
         try
         {

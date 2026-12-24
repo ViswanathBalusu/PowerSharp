@@ -28,6 +28,21 @@ public sealed class XpsEmbeddingPolicyTests
         Assert.AreEqual(restricted, policy.IsRestricted(XpsTestExport.Face(fsType)));
     }
 
+    // T30.24.02: without a package a font for preview and print would be a plain file.
+    [TestMethod]
+    [DataRow(0x0000, false)]
+    [DataRow(0x0002, true)]
+    [DataRow(0x0004, true)]
+    [DataRow(0x0008, false)]
+    [DataRow(0x000C, false)]
+    [DataRow(0x0200, true)]
+    public void PolicyOutsideOfAPackage_RefusesPreviewAndPrintToo(int fsType, bool restricted)
+    {
+        var policy = new XpsEmbeddingPolicy(RestrictedFontHandling.Outline, new DiagnosticsReporter(new CollectingDiagnosticsSink()), isPackage: false);
+
+        Assert.AreEqual(restricted, policy.IsRestricted(XpsTestExport.Face(fsType)));
+    }
+
     [TestMethod]
     [DataRow(0x0004, true)]
     [DataRow(0x0008, false)]

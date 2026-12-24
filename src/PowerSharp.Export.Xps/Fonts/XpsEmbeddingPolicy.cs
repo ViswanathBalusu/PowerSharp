@@ -13,7 +13,10 @@ using PowerSharp.Text.Fonts;
 namespace PowerSharp.Export.Xps.Fonts;
 
 /// <summary>Decides from <c>fsType</c> which faces may be embedded, and picks the fallback font of the invisible text of the others (spec 28 FR-XPS-071).</summary>
-internal sealed class XpsEmbeddingPolicy(RestrictedFontHandling restricted, DiagnosticsReporter reporter)
+/// <param name="restricted">What happens to the text of the others.</param>
+/// <param name="reporter">The reporter.</param>
+/// <param name="isPackage">Whether the fonts go into a package. Outside of one, a face for preview and print only is refused too: it would be a plain file (FR-WEB-282).</param>
+internal sealed class XpsEmbeddingPolicy(RestrictedFontHandling restricted, DiagnosticsReporter reporter, bool isPackage = true)
 {
     private readonly Dictionary<IFontFaceRef, (bool Restricted, FontFace? Face)> _faces = new(ReferenceEqualityComparer.Instance);
     private (IFontFaceRef Source, FontFace Face)? _fallback;
@@ -79,7 +82,7 @@ internal sealed class XpsEmbeddingPolicy(RestrictedFontHandling restricted, Diag
         if (face is not null)
         {
             EmbeddingDecision decision = EmbeddingPolicy.Decide(face.EmbeddingPermissions, EmbeddingTarget.Xps);
-            refused = decision.IsBitmapOnly || decision.Usage == FontEmbeddingPermissions.Restricted;
+            refused = decision.IsBitmapOnly || decision.Usage == FontEmbeddingPermissions.Restricted || (!isPackage && decision.RequiresReadOnly);
             if (!refused && _fallback is null && face.TryGetGlyph(' ', out ushort space) && space != 0 && face.TryGetGlyph('A', out ushort letter) && letter != 0)
             {
                 _fallback = (source, face);

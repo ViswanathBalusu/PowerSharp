@@ -39,13 +39,14 @@ internal sealed partial class XpsRendition
         DiagnosticsReporter reporter,
         XpsFontRegistry fonts,
         XpsImageRegistry images,
-        Func<ManagedRasterBackend> createBackend)
+        Func<ManagedRasterBackend> createBackend,
+        bool isPackage = true)
     {
         Options = options;
         Reporter = reporter;
         Fonts = fonts;
         Images = images;
-        Embedding = new XpsEmbeddingPolicy(options.Fonts.Restricted, reporter);
+        Embedding = new XpsEmbeddingPolicy(options.Fonts.Restricted, reporter, isPackage);
         _createBackend = createBackend;
     }
 
@@ -58,6 +59,9 @@ internal sealed partial class XpsRendition
     public XpsImageRegistry Images { get; }
 
     public XpsEmbeddingPolicy Embedding { get; }
+
+    /// <summary>Gets a value that tells whether all text is drawn as outlines and no font is used, not even for text that is not seen.</summary>
+    public bool OutlinesText { get; init; }
 
     public ManagedRasterBackend Backend => _backend ??= _createBackend();
 
@@ -144,17 +148,10 @@ internal sealed partial class XpsRendition
     public void Release(XpsPackageWriter package, int number, XpsHeldPage held, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        string markup;
-        using (var deflate = new DeflateStream(new MemoryStream(held.Markup), CompressionMode.Decompress))
-        using (var reader = new StreamReader(deflate, Encoding.UTF8))
-        {
-            markup = reader.ReadToEnd();
-        }
-
-        markup = Token().Replace(markup, Name);
+        byte[] markup = Resolve(held, static part => part);
         using (Stream entry = package.BeginPage(number))
         {
-            entry.Write(Encoding.UTF8.GetBytes(markup));
+            entry.Write(markup);
         }
 
         var resources = new SortedSet<string>(StringComparer.Ordinal);
@@ -179,21 +176,31 @@ internal sealed partial class XpsRendition
         }
     }
 
+    /// <summary>Gets the markup of a held page with the names of its fonts and images.</summary>
+    /// <param name="held">The page.</param>
+    /// <param name="getUri">Gets the URI that the page has for a part.</param>
+    public byte[] Resolve(XpsHeldPage held, Func<string, string> getUri)
+    {
+        using var deflate = new DeflateStream(new MemoryStream(held.Markup), CompressionMode.Decompress);
+        using var reader = new StreamReader(deflate, Encoding.UTF8);
+        return Encoding.UTF8.GetBytes(Token().Replace(reader.ReadToEnd(), match => Name(match, getUri)));
+    }
+
     // A quotation mark inside an attribute value is written as an entity, so only the writers' own attributes match.
     [GeneratedRegex("(?<name>FontUri|ImageSource|Viewbox)=\"~(?<kind>[fiv])(?<index>[0-9]+)(?::(?<rect>[^\"]*))?\"", RegexOptions.CultureInvariant)]
     private static partial Regex Token();
 
-    private string Name(Match match)
+    private string Name(Match match, Func<string, string> getUri)
     {
         int index = int.Parse(match.Groups["index"].ValueSpan, CultureInfo.InvariantCulture);
         string value;
         switch (match.Groups["kind"].Value)
         {
             case "f":
-                value = Fonts.Fonts[index].PartName;
+                value = getUri(Fonts.Fonts[index].PartName);
                 break;
             case "i":
-                value = Images.Renditions[index].PartName;
+                value = getUri(Images.Renditions[index].PartName);
                 break;
             default:
                 XpsImageRendition image = Images.Renditions[index];

@@ -39,6 +39,16 @@ internal static class GlyphsWriter
         Paint? strokePaint = view.StrokePaint is { } s ? page.Resources[s] : null;
         StrokeStyle? stroke = view.Stroke is { } t ? page.Resources[t] : null;
 
+        if (rendition.OutlinesText)
+        {
+            if (!emitter.IsTextOnly)
+            {
+                GlyphOutlineWriter.WriteRun(emitter, run, fill, stroke, strokePaint);
+            }
+
+            return;
+        }
+
         if (rendition.Embedding.IsRestricted(run.Face))
         {
             if (!emitter.IsTextOnly)

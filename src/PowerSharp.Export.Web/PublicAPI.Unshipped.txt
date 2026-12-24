@@ -729,3 +729,104 @@ override PowerSharp.Export.Web.FramesExportResult.ToString() -> string!
 static PowerSharp.Export.Web.FramesExport.SaveAsFrames(this PowerSharp.Presentation! presentation, PowerSharp.Rendering.Export.IExportOutput! output, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Web.FramesExportResult!
 static PowerSharp.Export.Web.FramesExportResult.operator !=(PowerSharp.Export.Web.FramesExportResult? left, PowerSharp.Export.Web.FramesExportResult? right) -> bool
 static PowerSharp.Export.Web.FramesExportResult.operator ==(PowerSharp.Export.Web.FramesExportResult? left, PowerSharp.Export.Web.FramesExportResult? right) -> bool
+PowerSharp.Export.Web.GifDither
+PowerSharp.Export.Web.GifDither.FloydSteinberg = 1 -> PowerSharp.Export.Web.GifDither
+PowerSharp.Export.Web.GifDither.None = 0 -> PowerSharp.Export.Web.GifDither
+PowerSharp.Export.Web.GifExport
+PowerSharp.Export.Web.GifExportOptions
+PowerSharp.Export.Web.GifExportOptions.<Clone>$() -> PowerSharp.Export.Web.GifExportOptions!
+PowerSharp.Export.Web.GifExportOptions.AnimateShapes.get -> bool
+PowerSharp.Export.Web.GifExportOptions.AnimateShapes.init -> void
+PowerSharp.Export.Web.GifExportOptions.ClickStepDuration.get -> System.TimeSpan
+PowerSharp.Export.Web.GifExportOptions.ClickStepDuration.init -> void
+PowerSharp.Export.Web.GifExportOptions.DefaultSlideDuration.get -> System.TimeSpan
+PowerSharp.Export.Web.GifExportOptions.DefaultSlideDuration.init -> void
+PowerSharp.Export.Web.GifExportOptions.Dither.get -> PowerSharp.Export.Web.GifDither
+PowerSharp.Export.Web.GifExportOptions.Dither.init -> void
+PowerSharp.Export.Web.GifExportOptions.Equals(PowerSharp.Export.Web.GifExportOptions? other) -> bool
+PowerSharp.Export.Web.GifExportOptions.FrameSize.get -> PowerSharp.Imaging.PixelSize?
+PowerSharp.Export.Web.GifExportOptions.FrameSize.init -> void
+PowerSharp.Export.Web.GifExportOptions.GifExportOptions() -> void
+PowerSharp.Export.Web.GifExportOptions.IncludeHiddenSlides.get -> bool
+PowerSharp.Export.Web.GifExportOptions.IncludeHiddenSlides.init -> void
+PowerSharp.Export.Web.GifExportOptions.LoopCount.get -> int
+PowerSharp.Export.Web.GifExportOptions.LoopCount.init -> void
+PowerSharp.Export.Web.GifExportOptions.OptimizeFrames.get -> bool
+PowerSharp.Export.Web.GifExportOptions.OptimizeFrames.init -> void
+PowerSharp.Export.Web.GifExportOptions.Pages.get -> PowerSharp.Rendering.Export.ExportPageSelection!
+PowerSharp.Export.Web.GifExportOptions.Pages.init -> void
+PowerSharp.Export.Web.GifExportOptions.Palette.get -> PowerSharp.Export.Web.GifPalette
+PowerSharp.Export.Web.GifExportOptions.Palette.init -> void
+PowerSharp.Export.Web.GifExportOptions.Rendering.get -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Export.Web.GifExportOptions.Rendering.init -> void
+PowerSharp.Export.Web.GifExportOptions.Runtime.get -> PowerSharp.Rendering.Export.ExportRuntimeOptions!
+PowerSharp.Export.Web.GifExportOptions.Runtime.init -> void
+PowerSharp.Export.Web.GifExportOptions.TransitionFramesPerSecond.get -> int
+PowerSharp.Export.Web.GifExportOptions.TransitionFramesPerSecond.init -> void
+PowerSharp.Export.Web.GifExportOptions.Validate() -> void
+PowerSharp.Export.Web.GifExportResult
+PowerSharp.Export.Web.GifExportResult.<Clone>$() -> PowerSharp.Export.Web.GifExportResult!
+PowerSharp.Export.Web.GifExportResult.Deconstruct(out PowerSharp.Rendering.Export.ExportSummary! Summary, out int FrameCount, out System.TimeSpan TotalDuration) -> void
+PowerSharp.Export.Web.GifExportResult.Equals(PowerSharp.Export.Web.GifExportResult? other) -> bool
+PowerSharp.Export.Web.GifExportResult.FrameCount.get -> int
+PowerSharp.Export.Web.GifExportResult.FrameCount.init -> void
+PowerSharp.Export.Web.GifExportResult.GifExportResult(PowerSharp.Rendering.Export.ExportSummary! Summary, int FrameCount, System.TimeSpan TotalDuration) -> void
+PowerSharp.Export.Web.GifExportResult.Summary.get -> PowerSharp.Rendering.Export.ExportSummary!
+PowerSharp.Export.Web.GifExportResult.Summary.init -> void
+PowerSharp.Export.Web.GifExportResult.TotalDuration.get -> System.TimeSpan
+PowerSharp.Export.Web.GifExportResult.TotalDuration.init -> void
+PowerSharp.Export.Web.GifPalette
+PowerSharp.Export.Web.GifPalette.Global = 0 -> PowerSharp.Export.Web.GifPalette
+PowerSharp.Export.Web.GifPalette.PerFrame = 1 -> PowerSharp.Export.Web.GifPalette
+override PowerSharp.Export.Web.GifExportOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.GifExportOptions.GetHashCode() -> int
+override PowerSharp.Export.Web.GifExportOptions.ToString() -> string!
+override PowerSharp.Export.Web.GifExportResult.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.GifExportResult.GetHashCode() -> int
+override PowerSharp.Export.Web.GifExportResult.ToString() -> string!
+static PowerSharp.Export.Web.GifExport.SaveAsGif(this PowerSharp.Presentation! presentation, System.IO.Stream! output, PowerSharp.Export.Web.GifExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Web.GifExportResult!
+static PowerSharp.Export.Web.GifExportOptions.operator !=(PowerSharp.Export.Web.GifExportOptions? left, PowerSharp.Export.Web.GifExportOptions? right) -> bool
+static PowerSharp.Export.Web.GifExportOptions.operator ==(PowerSharp.Export.Web.GifExportOptions? left, PowerSharp.Export.Web.GifExportOptions? right) -> bool
+static PowerSharp.Export.Web.GifExportResult.operator !=(PowerSharp.Export.Web.GifExportResult? left, PowerSharp.Export.Web.GifExportResult? right) -> bool
+static PowerSharp.Export.Web.GifExportResult.operator ==(PowerSharp.Export.Web.GifExportResult? left, PowerSharp.Export.Web.GifExportResult? right) -> bool
+PowerSharp.Export.Web.Templating.Html5TemplateSet
+const PowerSharp.Export.Web.Templating.Html5TemplateSet.Page = "html5-page" -> string!
+const PowerSharp.Export.Web.Templating.Html5TemplateSet.Head = "html5-head" -> string!
+const PowerSharp.Export.Web.Templating.Html5TemplateSet.Header = "html5-header" -> string!
+const PowerSharp.Export.Web.Templating.Html5TemplateSet.Stage = "html5-stage" -> string!
+const PowerSharp.Export.Web.Templating.Html5TemplateSet.Panel = "html5-panel" -> string!
+const PowerSharp.Export.Web.Templating.Html5TemplateSet.Controls = "html5-controls" -> string!
+const PowerSharp.Export.Web.Templating.Html5TemplateSet.Foot = "html5-foot" -> string!
+PowerSharp.Export.Web.Templating.Html5TemplateSet.GetText(string! key) -> string!
+PowerSharp.Export.Web.Templating.Html5TemplateSet.With(string! key, string! templateText) -> PowerSharp.Export.Web.Templating.Html5TemplateSet!
+static PowerSharp.Export.Web.Templating.Html5TemplateSet.Default.get -> PowerSharp.Export.Web.Templating.Html5TemplateSet!
+static PowerSharp.Export.Web.Templating.Html5TemplateSet.Keys.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Export.Web.Html5ExportOptions.Templates.get -> PowerSharp.Export.Web.Templating.Html5TemplateSet!
+PowerSharp.Export.Web.Html5ExportOptions.Templates.init -> void
+PowerSharp.Export.Web.XamlExport
+PowerSharp.Export.Web.XamlExportOptions
+PowerSharp.Export.Web.XamlExportOptions.<Clone>$() -> PowerSharp.Export.Web.XamlExportOptions!
+PowerSharp.Export.Web.XamlExportOptions.Equals(PowerSharp.Export.Web.XamlExportOptions? other) -> bool
+PowerSharp.Export.Web.XamlExportOptions.FileNamePattern.get -> string!
+PowerSharp.Export.Web.XamlExportOptions.FileNamePattern.init -> void
+PowerSharp.Export.Web.XamlExportOptions.IncludeHiddenSlides.get -> bool
+PowerSharp.Export.Web.XamlExportOptions.IncludeHiddenSlides.init -> void
+PowerSharp.Export.Web.XamlExportOptions.Pages.get -> PowerSharp.Rendering.Export.ExportPageSelection!
+PowerSharp.Export.Web.XamlExportOptions.Pages.init -> void
+PowerSharp.Export.Web.XamlExportOptions.Rendering.get -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Export.Web.XamlExportOptions.Rendering.init -> void
+PowerSharp.Export.Web.XamlExportOptions.Runtime.get -> PowerSharp.Rendering.Export.ExportRuntimeOptions!
+PowerSharp.Export.Web.XamlExportOptions.Runtime.init -> void
+PowerSharp.Export.Web.XamlExportOptions.Text.get -> PowerSharp.Export.Web.XamlTextMode
+PowerSharp.Export.Web.XamlExportOptions.Text.init -> void
+PowerSharp.Export.Web.XamlExportOptions.Validate() -> void
+PowerSharp.Export.Web.XamlExportOptions.XamlExportOptions() -> void
+PowerSharp.Export.Web.XamlTextMode
+PowerSharp.Export.Web.XamlTextMode.Glyphs = 0 -> PowerSharp.Export.Web.XamlTextMode
+PowerSharp.Export.Web.XamlTextMode.Outlines = 1 -> PowerSharp.Export.Web.XamlTextMode
+override PowerSharp.Export.Web.XamlExportOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.XamlExportOptions.GetHashCode() -> int
+override PowerSharp.Export.Web.XamlExportOptions.ToString() -> string!
+static PowerSharp.Export.Web.XamlExport.SaveAsXaml(this PowerSharp.Presentation! presentation, PowerSharp.Rendering.Export.IExportOutput! output, PowerSharp.Export.Web.XamlExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Web.WebExportResult!
+static PowerSharp.Export.Web.XamlExportOptions.operator !=(PowerSharp.Export.Web.XamlExportOptions? left, PowerSharp.Export.Web.XamlExportOptions? right) -> bool
+static PowerSharp.Export.Web.XamlExportOptions.operator ==(PowerSharp.Export.Web.XamlExportOptions? left, PowerSharp.Export.Web.XamlExportOptions? right) -> bool

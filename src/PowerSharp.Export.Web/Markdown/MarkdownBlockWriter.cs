@@ -109,7 +109,12 @@ internal sealed class MarkdownBlockWriter
         ArgumentNullException.ThrowIfNull(shapes);
         foreach (MarkdownShape shape in shapes)
         {
+            int start = _writer.BlockCount;
             WriteShape(shape);
+            if (shape.Ref is { } reference && _writer.BlockCount > start)
+            {
+                _writer.InsertBlock(start, reference);
+            }
         }
     }
 

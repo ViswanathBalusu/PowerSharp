@@ -33,7 +33,7 @@
 | [E27](E27-pdf-export.md) | PDF export | 26 | 144 | 106 | 0 | 0 | 208.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 39 | 0 | 0 | 58.5 |
 | [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 51 | 0 | 0 | 83.5 |
-| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 97 | 69 | 0 | 0 | 140 |
+| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 98 | 78 | 0 | 0 | 141 |
 | [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 140 | 0 | 0 | 330.3 |
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 87 | 60 | 0 | 0 | 105 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 22 | 0 | 0 | 49.8 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 40 | 0 | 0 | 148.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 63 | 0 | 0 | 324 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 146 | 32 | 0 | 0 | 248 |
-| **Total** | | 927 | 4849 | 3505 | 0 | 0 | 7099.5 |
+| **Total** | | 927 | 4850 | 3514 | 0 | 0 | 7100.5 |
 
 Requirements defined in the spec: 8862.
 

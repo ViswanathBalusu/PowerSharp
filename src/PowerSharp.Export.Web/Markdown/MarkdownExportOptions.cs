@@ -17,7 +17,9 @@ namespace PowerSharp.Export.Web;
 /// member) and names the property in the <see cref="ArgumentException"/>; <see cref="MarkdownExport"/> calls it before it writes anything.
 /// </para>
 /// <para>
-/// <b>What takes no effect yet.</b> The <see cref="MarkdownProfile.LlmFriendly"/> profile (T30.21.01).
+/// <b>The profile for language models.</b> <see cref="MarkdownProfile.LlmFriendly"/> writes <see cref="MarkdownFlavor.Default"/> with LF and with refs whatever <see cref="Flavor"/>, <see cref="NewLine"/> and
+/// <see cref="IncludeRefs"/> say, and its headings have the slide numbers instead of a line of <see cref="ShowSlideNumbers"/>. The other options stay in effect. The text up to the end of a slide does not
+/// depend on the slides after it, as long as the title, the author and the language of the deck stay the same and the links of an <see cref="ImageSaving"/> callback depend on the picture only.
 /// </para>
 /// </remarks>
 public sealed record MarkdownExportOptions
@@ -71,7 +73,10 @@ public sealed record MarkdownExportOptions
     /// </summary>
     public string SlideNumberFormat { get; init; } = "Slide {0}";
 
-    /// <summary>Gets a value indicating whether HTML comments with the refs of slides and shapes are written. The default is <see langword="false"/>; the <see cref="MarkdownProfile.LlmFriendly"/> profile forces it.</summary>
+    /// <summary>
+    /// Gets a value indicating whether HTML comments with the refs of slides and shapes are written, such as <c>&lt;!-- ref: slide:256/shape:4 --&gt;</c> before what the shape says. The default is <see langword="false"/>;
+    /// the <see cref="MarkdownProfile.LlmFriendly"/> profile forces it. A flavor without inline HTML has no comments, so nothing is written there (<c>PS3022</c>).
+    /// </summary>
     public bool IncludeRefs { get; init; }
 
     /// <summary>

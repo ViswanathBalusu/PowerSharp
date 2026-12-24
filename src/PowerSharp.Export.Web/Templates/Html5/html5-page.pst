@@ -1,0 +1,10 @@
+{{> html5-head}}{{> html5-header}}
+<main id="main" tabindex="-1">
+<div class="ps-show" aria-label="{{title}}" aria-roledescription="slide show" role="region" tabindex="-1">
+{{> html5-stage}}
+<p class="ps-status ps-hidden" aria-atomic="true" aria-live="polite"></p>
+{{#if panel}}{{> html5-panel}}
+{{/if}}{{#if controls}}{{> html5-controls}}
+{{/if}}</div>
+</main>
+{{> html5-foot}}

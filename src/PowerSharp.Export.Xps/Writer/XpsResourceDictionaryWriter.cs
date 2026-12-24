@@ -131,10 +131,21 @@ internal static class XpsResourceDictionaryWriter
     /// <exception cref="ArgumentNullException"><paramref name="xml"/> or <paramref name="ns"/> is <see langword="null"/>.</exception>
     public static void StartDictionary(XmlWriter xml, XpsVariant variant, string ns, string? source)
     {
+        StartDictionary(xml, KeyNamespace(variant), ns, source);
+    }
+
+    /// <summary>Starts the <c>ResourceDictionary</c> element with the namespace of its keys.</summary>
+    /// <param name="xml">The writer.</param>
+    /// <param name="keyNamespace">The namespace of <c>x:Key</c>.</param>
+    /// <param name="ns">The namespace of the markup.</param>
+    /// <param name="source">The part name of the remote dictionary, or <see langword="null"/> for none.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="xml"/> or <paramref name="ns"/> is <see langword="null"/>.</exception>
+    public static void StartDictionary(XmlWriter xml, string keyNamespace, string ns, string? source)
+    {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(ns);
         xml.WriteStartElement("ResourceDictionary", ns);
-        xml.WriteAttributeString("xmlns", "x", null, KeyNamespace(variant));
+        xml.WriteAttributeString("xmlns", "x", null, keyNamespace);
         if (source is not null)
         {
             xml.WriteAttributeString("Source", source);
@@ -162,13 +173,15 @@ internal static class XpsResourceDictionaryWriter
 /// </remarks>
 internal sealed class XpsPageBrushResources
 {
-    private readonly XpsVariant _variant;
+    private readonly string _element;
+    private readonly string _keyNamespace;
     private readonly List<Paint> _shared = [];
     private readonly Dictionary<Paint, string> _keys = [];
 
-    private XpsPageBrushResources(XpsVariant variant)
+    private XpsPageBrushResources(string element, string keyNamespace)
     {
-        _variant = variant;
+        _element = element;
+        _keyNamespace = keyNamespace;
     }
 
     /// <summary>Gets the number of brushes that are written as resources.</summary>
@@ -186,8 +199,22 @@ internal sealed class XpsPageBrushResources
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="variant"/> is not defined.</exception>
     public static XpsPageBrushResources Scan(DisplayList page, XpsVariant variant, Func<Paint, bool>? drawnOtherwise = null)
     {
+        return Collect(page, drawnOtherwise, new XpsPageBrushResources("FixedPage.Resources", XpsResourceDictionaryWriter.KeyNamespace(variant)));
+    }
+
+    /// <summary>Counts the brushes of a page for WPF, which are resources of its outer canvas (<see cref="FixedPageWriter.BeginXaml"/>).</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="drawnOtherwise">Tells which paints are never written as brushes on this page.</param>
+    /// <returns>The plan.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="page"/> is <see langword="null"/>.</exception>
+    public static XpsPageBrushResources ScanXaml(DisplayList page, Func<Paint, bool>? drawnOtherwise)
+    {
+        return Collect(page, drawnOtherwise, new XpsPageBrushResources("Canvas.Resources", FixedPageWriter.XamlLanguageNamespace));
+    }
+
+    private static XpsPageBrushResources Collect(DisplayList page, Func<Paint, bool>? drawnOtherwise, XpsPageBrushResources resources)
+    {
         ArgumentNullException.ThrowIfNull(page);
-        _ = XpsRelationships.TypeBase(variant);
         var counts = new Dictionary<Paint, int>();
         var order = new List<Paint>();
         XpsContentScanner.Scan(
@@ -211,7 +238,6 @@ internal sealed class XpsPageBrushResources
             },
             onDrawList: null);
 
-        var resources = new XpsPageBrushResources(variant);
         foreach (Paint paint in order)
         {
             if (counts[paint] > 1)
@@ -282,9 +308,8 @@ internal sealed class XpsPageBrushResources
             return false;
         }
 
-        xml.WriteStartElement("FixedPage.Resources", ns);
-        XpsResourceDictionaryWriter.StartDictionary(xml, _variant, ns, remoteSource);
-        string keyNamespace = XpsResourceDictionaryWriter.KeyNamespace(_variant);
+        xml.WriteStartElement(_element, ns);
+        XpsResourceDictionaryWriter.StartDictionary(xml, _keyNamespace, ns, remoteSource);
         var fragment = FixedPageWriter.CreateFragment(xml, ns);
         var entries = new XpsPageEmitter(fragment, content, images: images);
         entries.Attach(display);
@@ -292,7 +317,7 @@ internal sealed class XpsPageBrushResources
         {
             IXpsBrush brush = entries.CreateBrush(paint)
                 ?? throw new InvalidOperationException("The paint " + paint.Kind + " is not a brush; it cannot be a resource.");
-            brush.WriteResource(xml, ns, keyNamespace, _keys[paint]);
+            brush.WriteResource(xml, ns, _keyNamespace, _keys[paint]);
         }
 
         xml.WriteEndElement();

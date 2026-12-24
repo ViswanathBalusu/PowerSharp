@@ -9,7 +9,8 @@ namespace PowerSharp.Export.Web;
 /// <summary>What the Markdown writer needs to know about a deck: the title and the slides that are written, in slide order.</summary>
 /// <param name="Title">The title of the deck (FR-WEB-232): never empty.</param>
 /// <param name="Slides">The slides that are written, in slide order; hidden slides only when the options include them.</param>
-internal sealed record MarkdownDeck(string Title, IReadOnlyList<MarkdownSlide> Slides);
+/// <param name="Header">What follows the title as Markdown, or the empty string.</param>
+internal sealed record MarkdownDeck(string Title, IReadOnlyList<MarkdownSlide> Slides, string Header = "");
 
 /// <summary>What the Markdown writer needs to know about one slide.</summary>
 /// <param name="Number">The number of the slide (<see cref="Slide.Number"/>), which counts hidden slides.</param>
@@ -19,6 +20,12 @@ internal sealed record MarkdownDeck(string Title, IReadOnlyList<MarkdownSlide> S
 /// <param name="Image">The picture of the whole slide that the <see cref="MarkdownExportType.Visual"/> export writes after the heading, or <see langword="null"/>.</param>
 internal sealed record MarkdownSlide(int Number, bool Hidden, string? Title, IReadOnlyList<MarkdownShape>? Body = null, MarkdownPicture? Image = null)
 {
+    /// <summary>Gets the text of the heading, or <see langword="null"/> for the title, else the number.</summary>
+    public string? Heading { get; init; }
+
+    /// <summary>Gets the comment with the ref of the slide, or <see langword="null"/> for none.</summary>
+    public string? Ref { get; init; }
+
     /// <summary>Gets the line with the number of the slide as inline Markdown, or <see langword="null"/> for none.</summary>
     public string? NumberLine { get; init; }
 
@@ -65,8 +72,11 @@ internal static class MarkdownDeckReader
 
             IReadOnlyList<MarkdownShape>? body = MarkdownExportTypes.Select(options.ExportType, bodyOf?.Invoke(slide));
             MarkdownPicture? image = MarkdownExportTypes.HasSlideImage(options.ExportType) ? imageOf?.Invoke(slide) : null;
-            slides.Add(new MarkdownSlide(slide.Number, slide.Hidden, titleOf?.Invoke(slide), body, image) 
+            string? title = titleOf?.Invoke(slide);
+            slides.Add(new MarkdownSlide(slide.Number, slide.Hidden, title, body, image)
             {
+                Heading = options.Profile == MarkdownProfile.LlmFriendly ? LlmMarkdownProfile.HeadingOf(slide, title) : null,
+                Ref = content?.RefOf(slide),
                 NumberLine = content?.NumberLineOf(slide),
                 Notes = content?.NotesOf(slide),
                 Comments = content?.CommentsOf(slide),

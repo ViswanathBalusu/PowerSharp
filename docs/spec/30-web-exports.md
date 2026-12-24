@@ -368,8 +368,15 @@ public static class XamlExport                                                  
 {
     public static WebExportResult SaveAsXaml(this Presentation presentation, IExportOutput output, XamlExportOptions? options = null, CancellationToken ct = default);
 }
-public sealed record XamlExportOptions(bool IncludeHiddenSlides = false, XamlTextMode Text = XamlTextMode.Glyphs,
-    string FileNamePattern = "slide-{0}.xaml", ExportRuntimeOptions? Runtime = null);
+public sealed record XamlExportOptions
+{
+    public bool IncludeHiddenSlides { get; init; }
+    public XamlTextMode Text { get; init; } = XamlTextMode.Glyphs;
+    public string FileNamePattern { get; init; } = "slide-{0}.xaml";
+    public ExportPageSelection Pages { get; init; } = ExportPageSelection.All;
+    public RenderOptions Rendering { get; init; } = new();                       // fonts and diagnostics, as in the other exports
+    public ExportRuntimeOptions Runtime { get; init; } = new();
+}
 public enum XamlTextMode { Glyphs, Outlines }
 
 public static class GifExport
@@ -388,6 +395,7 @@ public sealed record GifExportOptions
     public GifPalette Palette { get; init; } = GifPalette.PerFrame;              // Global, PerFrame
     public GifDither Dither { get; init; } = GifDither.FloydSteinberg;           // None, FloydSteinberg
     public bool OptimizeFrames { get; init; } = true;                            // changed-rectangle frames with transparency
+    public RenderOptions Rendering { get; init; } = new();                       // fonts and diagnostics, as in the other exports
     public ExportPageSelection Pages { get; init; } = ExportPageSelection.All;
     public ExportRuntimeOptions Runtime { get; init; } = new();
 }
@@ -619,7 +627,7 @@ public sealed class SlideAnimationPlayer : IDisposable                          
 | FR-WEB-204 | Paths MUST resolve over `WebValue` objects with dot notation, `this` and `../`; a missing member MUST render as empty (or fail with `PS3014` in strict mode). | P1 | M6 | U |
 | FR-WEB-205 | Models MUST be `WebValue` trees; the engine MUST NOT use reflection; `WebModel.FromPresentation` MUST build the standard model of section 6.10 with source-generated code. | P1 | M6 | U |
 | FR-WEB-206 | `WebTemplateLimits` MUST cap template text (1 MiB), partial depth (16), output per file (256 MiB), loop iterations per render (10,000,000), section nesting (64, at most 256) and render steps (100,000,000), failing with `PS3016` when exceeded. Nesting and steps were added by T30.12.01 and T30.12.03 (open questions 10 and 12). | P1 | M6 | U |
-| FR-WEB-207 | The built-in HTML and HTML5 exports MUST be template sets on this pipeline, and callers MUST be able to replace any built-in template by key. | P1 | M6 | U |
+| FR-WEB-207 | The built-in HTML and HTML5 exports MUST be template sets on this pipeline, and callers MUST be able to replace any built-in template by key. The HTML5 page has a template set of its own (`Html5TemplateSet`, set as `Html5ExportOptions.Templates`); the content security policy of the page does not allow scripts or styles that a template adds. | P1 | M6 | U |
 | FR-WEB-208 | `WebOutput` MUST validate file paths with the rules of [27](27-pdf-export.md) FR-PDF-008, reject duplicate paths, and map model objects to files through `BindResource` and `GetResourcePath`, which templates reach with the `resource` helper. | P1 | M6 | U |
 | FR-WEB-209 | Templates MUST be able to read `@global` and `@local` storage values; only code (hooks, engines, callers) can write storage. | P1 | M6 | U |
 | FR-WEB-210 | `WebOutputSinks.To(IExportOutput)` MUST write each file through the export output; custom sinks MUST receive every file exactly once. | P1 | M6 | U |
@@ -654,16 +662,16 @@ public sealed class SlideAnimationPlayer : IDisposable                          
 | FR-WEB-251 | Charts MUST be data tables (categories by series) preceded by the chart title in bold; SmartArt MUST be nested lists of node text; group shapes MUST write their children in reading order. | P1 | M6 | U |
 | FR-WEB-252 | Subtitles MUST become `###` headings; other placeholder and text-box text MUST become paragraphs and lists in reading order. | P2 | M6 | U |
 | FR-WEB-253 | Output MUST be deterministic and MUST strip trailing whitespace except intentional hard-break spaces. | P1 | M6 | U |
-| FR-WEB-254 | Enhancement: the `LlmFriendly` profile MUST use the Default feature set, force `IncludeRefs`, LF line endings and content-hashed image names, write `## Slide <n>: <title>` headings each followed by `<!-- ref: slide:<id> -->`, put `<!-- ref: … -->` before each shape's content, write charts as data tables, and use no slide count, totals or trailing summaries. | P1 | M6 | U |
-| FR-WEB-255 | Enhancement: `LlmFriendly` output MUST be prefix-stable: when slides 1 to k and the deck title, author and language are unchanged, the output up to the end of slide k MUST be byte-identical whatever follows. | P1 | M6 | U |
+| FR-WEB-254 | Enhancement: the `LlmFriendly` profile MUST use the Default feature set, force `IncludeRefs`, LF line endings and content-hashed image names, write `## Slide <n>: <title>` headings each followed by `<!-- ref: slide:<id> -->`, put `<!-- ref: … -->` before each shape's content, write charts as data tables, and use no slide count, totals or trailing summaries. The header is a list with author and language; `ShowSlideNumbers` is ignored, because the heading has the number, and `ImageSaving` still works. | P1 | M6 | U |
+| FR-WEB-255 | Enhancement: `LlmFriendly` output MUST be prefix-stable: when slides 1 to k and the deck title, author and language are unchanged, the output up to the end of slide k MUST be byte-identical whatever follows. A flavor without inline HTML leaves the refs out and reports `PS3022` once. | P1 | M6 | U |
 
 ### 4.14 XAML export (P2)
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-WEB-280 | XAML export MUST write `slide-<n>.xaml` per page through the output, each a WPF `Canvas` in the presentation namespace (with the `x:` namespace) sized in device-independent units with a points-to-DIP scale transform. | P2 | M6 | U |
-| FR-WEB-281 | Markup MUST reuse the XPS markup writer of [28](28-xps-export.md) for canvases, paths, geometry, brushes, opacity masks, transforms, clips and raster islands, without XPS-only attributes; links MUST be omitted with `PS3018` (info). | P2 | M6 | U |
-| FR-WEB-282 | `XamlTextMode.Glyphs` MUST write `Glyphs` elements with subset font files saved as `fonts/<GUID>.ttf` (not obfuscated; outlines for fonts that may not be embedded); `Outlines` MUST write glyph paths. | P2 | M6 | U |
+| FR-WEB-280 | XAML export MUST write `slide-<n>.xaml` per page through the output, each a WPF `Canvas` in the presentation namespace (with the `x:` namespace) sized in device-independent units with a points-to-DIP scale transform. The outer canvas has `ClipToBounds="True"`, because WPF does not clip a canvas; the canvas in it has the scale. | P2 | M6 | U |
+| FR-WEB-281 | Markup MUST reuse the XPS markup writer of [28](28-xps-export.md) for canvases, paths, geometry, brushes, opacity masks, transforms, clips and raster islands, without XPS-only attributes; links MUST be omitted with `PS3018` (info), reported once for each page that has links. | P2 | M6 | U |
+| FR-WEB-282 | `XamlTextMode.Glyphs` MUST write `Glyphs` elements with subset font files saved as `fonts/<GUID>.ttf` (not obfuscated; outlines for fonts that may not be embedded); `Outlines` MUST write glyph paths and no invisible text. A font for preview and print only is drawn as outlines too, because XPS allows it only obfuscated. | P2 | M6 | U |
 | FR-WEB-283 | Images MUST be saved as files and referenced by relative `ImageSource` URIs with natural-size viewboxes. | P2 | M6 | U |
 | FR-WEB-284 | `IncludeHiddenSlides` MUST control hidden slides, and the export output MUST replace the saver callback. | P2 | M6 | U |
 
@@ -673,12 +681,12 @@ public sealed class SlideAnimationPlayer : IDisposable                          
 |---|---|---|---|---|
 | FR-WEB-300 | GIF export MUST write GIF89a with the logical screen descriptor of the frame size, a global color table in `Global` palette mode, a NETSCAPE2.0 application extension with `LoopCount`, and per frame a graphic control extension, an image descriptor, a local color table in `PerFrame` mode and LZW data, then the trailer. | P1 | M6 | U |
 | FR-WEB-301 | Frames MUST come from the frame generator: transition frames at `TransitionFramesPerSecond`, animation frames when `AnimateShapes`, a hold of `ClickStepDuration` after each click step, and a hold for the slide's advance time or `DefaultSlideDuration`. | P1 | M6 | U |
-| FR-WEB-302 | Delays MUST be centiseconds from exact frame times with cumulative rounding (delay = round(100·t_next) − round(100·t)), so total duration error stays below 1 cs; no delay MUST be below 2 cs. | P1 | M6 | U |
-| FR-WEB-303 | A null `FrameSize` MUST be the slide size at 96 DPI scaled so the long edge is at most 1,280 px; an explicit size MUST fit the slide with letterboxing in the slide background color. | P1 | M6 | U |
-| FR-WEB-304 | Quantization to at most 256 colors (255 plus a transparent index when optimizing) MUST be deterministic, with optional deterministic Floyd–Steinberg dithering. | P1 | M6 | U |
+| FR-WEB-302 | Delays MUST be centiseconds from exact frame times with cumulative rounding (delay = round(100·t_next) − round(100·t)), so total duration error stays below 1 cs; no delay MUST be below 2 cs. A last frame that would be shorter takes the time from the frame before it; a time over 65,535 cs is split, and the next image is one transparent pixel. | P1 | M6 | U |
+| FR-WEB-303 | A null `FrameSize` MUST be the slide size at 96 DPI scaled so the long edge is at most 1,280 px; an explicit size MUST fit the slide with letterboxing in the slide background color, or in white when the background is not one opaque color. Durations are 1 to 600,000 ms, because a frame needs a time. | P1 | M6 | U |
+| FR-WEB-304 | Quantization to at most 256 colors (255 plus a transparent index when optimizing) MUST be deterministic, with optional deterministic Floyd–Steinberg dithering. A palette has at most 255 colors without optimization too, so that a file looks the same with and without it. | P1 | M6 | U |
 | FR-WEB-305 | With `OptimizeFrames`, each frame after the first MUST encode only the bounding rectangle of changed pixels, with unchanged pixels as the transparent index and disposal "do not dispose"; a frame identical to its predecessor (including timeline frames marked `SameAsPrevious`) MUST be merged into the predecessor's delay. | P1 | M6 | U |
 | FR-WEB-306 | `Global` palette mode MUST build one palette from the histograms of all frames; `PerFrame` MUST build a local table per frame. | P2 | M6 | U |
-| FR-WEB-307 | GIF output MUST stay within `ResourceLimits.MaxExportBytes`, failing with `PS3019` otherwise. | P1 | M6 | U |
+| FR-WEB-307 | GIF output MUST stay within `ResourceLimits.MaxExportBytes`, failing with `PS3019` otherwise. The file is streamed, so a failed export leaves a part of it in the stream. Until `ResourceLimits` has the member (T30.23.05), the exports use its default of 256 MiB as a constant. | P1 | M6 | U |
 | FR-WEB-308 | LZW coding MUST come from the GIF encoder of [25](25-raster-backend.md), with clear codes when the 4,096-entry table fills, and MUST be deterministic. | P1 | M6 | U |
 
 ### 4.16 Frame generator and animation player
@@ -1055,7 +1063,7 @@ Web exports add no `DeckView` fields and no `ElementRef` steps; HTML elements ca
 | `html5` | `animateTransitions`, `animateShapes` (boolean); `resources` (`embed`, `link`); `player` (`{ controls, keyboard, hashNavigation, autoPlay, loop, respectReducedMotion, externalScript }`); `semanticLayer`, `notes`, `fonts`, `media`, `images` as for `html` |
 | `markdown` | `flavor` (the 24 names in lower camel case); `profile` (`standard`, `llmFriendly`); `exportType` (`sequential`, `textOnly`, `visual`); `fileName`, `imagesFolder`, `baseUrl` (strings, validated paths); `newLine` (`crlf`, `lf`, `cr`); `repeatedSpaces` (`none`, `alternateToNbsp`, `allButFirstToNbsp`); `removeEmptyLines`, `includeHiddenSlides`, `includeNotes`, `includeComments`, `showSlideNumbers`, `includeRefs` (boolean); `slideNumberFormat` (at most 64 characters); `visualImages` (as `html.slideImages`) |
 | `xaml` | `includeHiddenSlides` (boolean); `text` (`glyphs`, `outlines`); `fileNamePattern` |
-| `gif` | `frameSize` (`{ width: 16–4096, height: 16–4096 }` or null); `includeHiddenSlides`, `animateShapes`, `optimizeFrames` (boolean); `transitionFramesPerSecond` (1–50); `defaultSlideDurationMs`, `clickStepDurationMs` (0–600000); `loopCount` (0–65535); `palette` (`global`, `perFrame`); `dither` (`none`, `floydSteinberg`) |
+| `gif` | `frameSize` (`{ width: 16–4096, height: 16–4096 }` or null); `includeHiddenSlides`, `animateShapes`, `optimizeFrames` (boolean); `transitionFramesPerSecond` (1–50); `defaultSlideDurationMs`, `clickStepDurationMs` (1–600000); `loopCount` (0–65535); `palette` (`global`, `perFrame`); `dither` (`none`, `floydSteinberg`) |
 | `frames` | `framesPerSecond` (1–120); `frameSize`; `includeTransitions`, `animateShapes`, `includeHiddenSlides` (boolean); `defaultSlideDurationMs`, `clickStepDurationMs`; `maxFrames` (1–1,000,000) |
 
 Markdown also accepts `output: { kind: "inline" }` (FR-WEB-346).

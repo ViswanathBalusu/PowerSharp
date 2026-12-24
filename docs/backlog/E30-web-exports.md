@@ -641,7 +641,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.14.02 — HTML5 template set
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.14.01, T30.17.01
 - Spec: FR-WEB-207
@@ -945,7 +945,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.21.01 — Profile writer
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.20.03
 - Spec: FR-WEB-254
@@ -955,7 +955,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.21.02 — Prefix-stability property test
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.21.01
 - Spec: FR-WEB-255, TR-WEB-008
@@ -1039,7 +1039,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.23.01 — GIF container writer
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-WEB-300, SR-WEB-060, SR-WEB-061
@@ -1049,7 +1049,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.23.02 — Frame schedule and delays
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.23.01
 - Spec: FR-WEB-301..303
@@ -1059,7 +1059,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.23.03 — Quantization, palettes and dithering
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T30.23.01
 - Spec: FR-WEB-304, FR-WEB-306, FR-WEB-308
@@ -1069,13 +1069,23 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.23.04 — Frame optimization and size limit
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.23.03, T30.23.02
 - Spec: FR-WEB-305, FR-WEB-307
 - Files: src/PowerSharp.Export.Web/Gif/GifFrameOptimizer.cs, src/PowerSharp.Export.Web/Gif/GifExport.cs
 - Done when: Changed-rectangle frames with transparency and frame merging (including `SameAsPrevious`) are written; output above the export byte limit fails with `PS3019`.
 - Tests: tests/PowerSharp.Export.Web.Tests/Gif/GifFrameOptimizerTests.cs (composited frames equal unoptimized ones).
+
+#### T30.23.05 — MaxExportBytes as a resource limit
+
+- Status: todo
+- Estimate: S
+- Depends on: T30.23.04
+- Spec: FR-WEB-307
+- Files: src/PowerSharp.Primitives/Limits/ResourceLimits.cs, src/PowerSharp.Export.Web/Gif/GifExport.cs, src/PowerSharp.Export.Svg/SvgDocumentWriter.cs
+- Done when: `ResourceLimits.MaxExportBytes` exists with a default of 256 MiB, and the GIF, SVG and EMF exports read it in place of their constants.
+- Tests: tests/PowerSharp.Export.Web.Tests/Gif/GifExportTests.cs and the limit tests of the SVG export set a small limit.
 
 ### S30.24 — XAML export
 
@@ -1091,7 +1101,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.24.01 — XAML page writer
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-WEB-280, FR-WEB-281, FR-WEB-284
@@ -1101,7 +1111,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.24.02 — Text, fonts and images
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.24.01
 - Spec: FR-WEB-282, FR-WEB-283

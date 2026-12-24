@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.Export.Web.Html;
+using PowerSharp.Export.Web.Templating;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
 
@@ -31,6 +32,9 @@ public sealed record Html5ExportOptions
     /// <summary>Gets whether the notes and comments are in the page. The player has a panel for them (key S).</summary>
     public HtmlNotesOptions Notes { get; init; } = new();
 
+    /// <summary>Gets the templates of the page.</summary>
+    public Html5TemplateSet Templates { get; init; } = Html5TemplateSet.Default;
+
     /// <summary>Gets the font options.</summary>
     public HtmlFontOptions Fonts { get; init; } = new();
 
@@ -53,6 +57,7 @@ public sealed record Html5ExportOptions
         WebOptionsValidation.RequireDefined(Resources, nameof(Resources));
         WebOptionsValidation.RequireNotNull(Player, nameof(Player));
         WebOptionsValidation.RequireNotNull(Media, nameof(Media));
+        WebOptionsValidation.RequireNotNull(Templates, nameof(Templates));
         ToHtml().Validate();
     }
 

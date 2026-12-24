@@ -4,6 +4,7 @@ using System.Threading;
 using PowerSharp.Animation;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Transitions;
 
 namespace PowerSharp.Rendering.Animation;
@@ -29,6 +30,9 @@ internal sealed class TransitionFrameRenderer
         _renderer = renderer;
         _reducedMotion = reducedMotion;
     }
+
+    /// <summary>Gets the color of the page of the slide that comes, or <see langword="null"/> when no transition is drawn.</summary>
+    public ColorF? PageColor => _after?.Background;
 
     /// <summary>Composes a frame.</summary>
     /// <param name="outgoing">The slide before, or <see langword="null"/> for the first one, which comes out of black.</param>

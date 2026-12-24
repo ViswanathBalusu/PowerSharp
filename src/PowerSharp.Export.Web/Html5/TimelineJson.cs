@@ -17,20 +17,10 @@ internal sealed record TimelineDocument(int Version, TimelinePlayer Player, IRea
     /// <summary>The version that is written.</summary>
     public const int CurrentVersion = 1;
 
-    /// <summary>The ID of the script element.</summary>
-    public const string ElementId = "ps-timeline";
-
     /// <summary>Gets the JSON text, in which nothing can end the script element that it is in.</summary>
     public string ToJson()
     {
         return HtmlEscaper.HardenJson(JsonSerializer.Serialize(this, TimelineJsonContext.Default.TimelineDocument));
-    }
-
-    /// <summary>Writes the script element. It is data, which no browser runs.</summary>
-    /// <param name="writer">The writer.</param>
-    public void Write(HtmlWriter writer)
-    {
-        _ = writer.JsonScript(ElementId, ToJson()).NewLine();
     }
 
     /// <summary>Rounds a number and leaves no negative zero.</summary>

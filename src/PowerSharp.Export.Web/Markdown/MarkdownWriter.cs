@@ -81,6 +81,12 @@ internal sealed class MarkdownWriter
     /// <summary>Gets the number of blocks written so far.</summary>
     internal int BlockCount => _blocks.Count;
 
+    /// <summary>Puts a block of one line, which is Markdown already, before another block.</summary>
+    internal void InsertBlock(int index, string line)
+    {
+        _blocks.Insert(index, line);
+    }
+
     /// <summary>Tells whether a text has a character that shows in a heading: one that is not a space, a control character or a line separator.</summary>
     /// <param name="text">The text, or <see langword="null"/>.</param>
     /// <returns><see langword="true"/> when the text is not <see langword="null"/> and has such a character.</returns>
@@ -169,13 +175,19 @@ internal sealed class MarkdownWriter
     internal void WriteDeck(MarkdownDeck deck, IProgress<ExportProgress>? progress, CancellationToken ct)
     {
         WriteDeckTitle(deck.Title);
+        WriteBlock(deck.Header);
         var blocks = new MarkdownBlockWriter(this, _features);
         int count = deck.Slides.Count;
         for (int i = 0; i < count; i++)
         {
             ct.ThrowIfCancellationRequested();
             MarkdownSlide slide = deck.Slides[i];
-            WriteSlideHeading(slide.Number, slide.Title, slide.Hidden);
+            WriteSlideHeading(slide.Number, slide.Heading ?? slide.Title, slide.Hidden);
+            if (slide.Ref is { } reference)
+            {
+                WriteBlock(reference);
+            }
+
             if (slide.NumberLine is { } numberLine)
             {
                 WriteBlock(numberLine);

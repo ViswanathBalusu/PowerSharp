@@ -127,6 +127,12 @@ internal sealed class FixedPageWriter : IDisposable
     /// <summary>The language of a page whose deck has none: the BCP 47 tag for an undetermined language.</summary>
     public const string UndeterminedLanguage = "und";
 
+    /// <summary>The namespace of the elements of a WPF page (FR-WEB-280).</summary>
+    public const string XamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+
+    /// <summary>The namespace of <c>x:Key</c> in a WPF page.</summary>
+    public const string XamlLanguageNamespace = "http://schemas.microsoft.com/winfx/2006/xaml";
+
     private const int MaxSubtagLength = 8;
 
     private static readonly byte[] s_declaration = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"u8.ToArray();
@@ -229,6 +235,41 @@ internal sealed class FixedPageWriter : IDisposable
         xml.WriteAttributeString("xml", "lang", null, lang);
         resources?.Invoke(xml, ns);
         page.StartCanvasCore(XpsNumberFormat.PointsToUnitsTransform, clip: null, opacity: null, rootName);
+        return page;
+    }
+
+    /// <summary>
+    /// Starts a page for WPF instead of a FixedPage part (FR-WEB-280): a <c>Canvas</c> with the size of the page, which clips what is outside, and in it the canvas that scales the markup. The two take the places of the
+    /// page element and the root canvas.
+    /// </summary>
+    /// <param name="widthPoints">The width of the page in points, finite and above zero.</param>
+    /// <param name="heightPoints">The height of the page in points, finite and above zero.</param>
+    /// <param name="language">The language of the deck, a well-formed tag, or <see langword="null"/> for none.</param>
+    /// <param name="output">The stream that receives the page; the writer does not close it.</param>
+    /// <param name="resources">Writes the resources of the page (<see cref="XpsPageBrushResources.Write"/>).</param>
+    /// <returns>The writer, inside the canvas that scales.</returns>
+    /// <exception cref="ArgumentException">A size or the language is not valid.</exception>
+    internal static FixedPageWriter BeginXaml(double widthPoints, double heightPoints, string? language, Stream output, Action<XmlWriter, string> resources)
+    {
+        string width = XpsNumberFormat.Units(widthPoints);
+        string height = XpsNumberFormat.Units(heightPoints);
+        string? lang = language is null ? null : NormalizeLanguage(language);
+        XmlWriter xml = SafeXml.CreateWriter(output, new SafeXmlWriterOptions(WriteDeclaration: false));
+        output.Write(s_declaration);
+        var page = new FixedPageWriter(xml, XamlNamespace);
+        xml.WriteStartElement("Canvas", XamlNamespace);
+        xml.WriteAttributeString("xmlns", XamlNamespace);
+        xml.WriteAttributeString("xmlns", "x", null, XamlLanguageNamespace);
+        xml.WriteAttributeString("Width", width);
+        xml.WriteAttributeString("Height", height);
+        xml.WriteAttributeString("ClipToBounds", "True");
+        if (lang is not null)
+        {
+            xml.WriteAttributeString("xml", "lang", null, lang);
+        }
+
+        resources(xml, XamlNamespace);
+        page.StartCanvasCore(XpsNumberFormat.PointsToUnitsTransform, clip: null, opacity: null, name: null);
         return page;
     }
 

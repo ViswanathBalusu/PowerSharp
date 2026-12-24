@@ -86,6 +86,12 @@ public static class FrameGenerator
         ]);
     }
 
+    /// <summary>Gets the slides that the options select, in the order of the show, for the exporters that say how far they are.</summary>
+    internal static IEnumerable<Slide> GetSlides(Presentation presentation, FrameGenerationOptions options)
+    {
+        return FrameSchedule.GetSlides(presentation, options);
+    }
+
     private static FrameGenerationOptions Check(Presentation presentation, FrameGenerationOptions? options)
     {
         ArgumentNullException.ThrowIfNull(presentation);
@@ -123,7 +129,7 @@ public static class FrameGenerator
             }
 
             yield return options.Content == FrameContent.Images
-                ? new RenderedFrame(frame, renderer.Render(list, null, ct), null)
+                ? new RenderedFrame(frame, renderer.Render(list, null, ct, transitions.PageColor), null)
                 : new RenderedFrame(frame, null, list);
         }
     }
