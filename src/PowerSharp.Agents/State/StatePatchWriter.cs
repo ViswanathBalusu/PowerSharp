@@ -85,34 +85,68 @@ internal static class StatePatchWriter
         }
     }
 
+    // What both lists have at their start and at their end stays. Between them, items at the same position are replaced where they differ, and the rest is removed or added there.
     private static bool TryCompareLists(Utf8JsonWriter writer, string path, JsonElement before, JsonElement after)
     {
         JsonElement[] old = [.. before.EnumerateArray()];
         JsonElement[] present = [.. after.EnumerateArray()];
-        if (old.Length == present.Length)
+        int shorter = Math.Min(old.Length, present.Length);
+        int start = 0;
+        while (start < shorter && AreEqual(old[start], present[start]))
         {
-            for (int i = 0; i < old.Length; i++)
+            start++;
+        }
+
+        int end = 0;
+        while (end < shorter - start && AreEqual(old[old.Length - 1 - end], present[present.Length - 1 - end]))
+        {
+            end++;
+        }
+
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var items = new Utf8JsonWriter(buffer, new JsonWriterOptions { Encoder = AgentUiStateJson.Encoder }))
+        {
+            items.WriteStartArray();
+            int position = start;
+            for (; position < shorter - end; position++)
             {
-                if (!AreEqual(old[i], present[i]))
+                if (!AreEqual(old[position], present[position]))
                 {
-                    WriteOperation(writer, "replace", path + "/" + i.ToString(CultureInfo.InvariantCulture), present[i]);
+                    WriteOperation(items, "replace", At(position), present[position]);
                 }
             }
 
-            return true;
+            for (int i = position; i < old.Length - end; i++)
+            {
+                WriteOperation(items, "remove", At(position), null);
+            }
+
+            for (int i = position; i < present.Length - end; i++)
+            {
+                WriteOperation(items, "add", end == 0 ? path + "/-" : At(i), present[i]);
+            }
+
+            items.WriteEndArray();
         }
 
-        if (old.Length > present.Length || old.Where((item, i) => !AreEqual(item, present[i])).Any())
+        // A list of which most items moved is shorter as a whole. Items that only came at the end are always added.
+        if (start < old.Length && old.Length != present.Length && buffer.WrittenCount > JsonMarshal.GetRawUtf8Value(after).Length)
         {
             return false;
         }
 
-        foreach (JsonElement item in present.Skip(old.Length))
+        using var operations = JsonDocument.Parse(buffer.WrittenMemory);
+        foreach (JsonElement operation in operations.RootElement.EnumerateArray())
         {
-            WriteOperation(writer, "add", path + "/-", item);
+            writer.WriteRawValue(JsonMarshal.GetRawUtf8Value(operation), skipInputValidation: true);
         }
 
         return true;
+
+        string At(int index)
+        {
+            return path + "/" + index.ToString(CultureInfo.InvariantCulture);
+        }
     }
 
     private static void WriteOperation(Utf8JsonWriter writer, string operation, string path, JsonElement? value)

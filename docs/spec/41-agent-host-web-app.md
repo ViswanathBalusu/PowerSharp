@@ -623,10 +623,10 @@ The patch from an old state to a new one is computed as follows, and contains on
 
 1. The first operation replaces `/seq`.
 2. Objects are compared member by member in the order of the schema. Equal members produce nothing. Two objects are compared recursively. A member that appears or disappears produces `add` or `remove`. Anything else produces `replace` of the member.
-3. Arrays (`slides`, `interactions`, `artifacts`, `lint.top`, `run.versions`): when the lengths are equal, items are compared by position and a differing item is replaced as a whole. When the new array is the old one with items added at the end, each new item produces `add` with the path ending in `/-`. In every other case the array is replaced as a whole.
+3. Arrays (`slides`, `interactions`, `artifacts`, `lint.top`, `run.versions`): the items that both arrays have at their start and at their end stay. Between them, items are compared by position and a differing item is replaced as a whole; what the old array has more there is removed, and what the new one has more is added at its place, with the path ending in `/-` at the end of the array. When the lengths differ and these operations are longer than the new array, the array is replaced as a whole, except when items were only added at the end.
 4. If the serialized patch is larger than half of the serialized state, a snapshot is sent instead.
 
-The result is deterministic, needs no diff library, and is small for the common cases: one slide changed (one item replaced), a slide appended, the run's usage counters moving. Inserting or deleting a slide in the middle replaces the `slides` array, which FR-AGT-073 keeps small.
+The result is deterministic, needs no diff library, and is small for the common cases: one slide changed (one item replaced), a slide appended, the run's usage counters moving. A finding or an artifact that appears in the middle of its list is one `add`. Inserting or deleting a slide in the middle also changes the number of every later slide, so it mostly replaces the `slides` array, which FR-AGT-073 keeps small.
 
 ### 6.4 Approval by impact
 

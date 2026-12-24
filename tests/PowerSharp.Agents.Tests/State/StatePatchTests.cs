@@ -93,13 +93,42 @@ public sealed class StatePatchTests
     }
 
     [TestMethod]
-    public void OtherList_IsReplacedAsAWhole()
+    public void ItemInTheMiddle_IsAddedOrRemovedAtItsPlace()
     {
-        AgentUiState fewer = s_state with { Lint = s_state.Lint with { Top = [] } };
+        AgentUiState three = s_state with { Lint = s_state.Lint with { Top = [Finding("PSL0001"), Finding("PSL0003"), Finding("PSL0004")] } };
+        AgentUiState four = s_state with { Lint = s_state.Lint with { Top = [Finding("PSL0001"), Finding("PSL0002"), Finding("PSL0003"), Finding("PSL0004")] } };
+        AgentUiState other = s_state with { Lint = s_state.Lint with { Top = [Finding("PSL0001"), Finding("PSL0005"), Finding("PSL0004")] } };
+
+        string added = Patch(three, four)!;
+        Assert.StartsWith("""[{"op":"replace","path":"/seq","value":8},{"op":"add","path":"/lint/top/1","value":{"code":"PSL0002",""", added);
+        Assert.DoesNotContain("PSL0003", added);
+        Assert.AreEqual("""[{"op":"replace","path":"/seq","value":8},{"op":"remove","path":"/lint/top/1"}]""", Patch(four, three));
+
+        // One is replaced and one is removed.
+        string both = Patch(four, other)!;
+        Assert.StartsWith("""[{"op":"replace","path":"/seq","value":8},{"op":"replace","path":"/lint/top/1","value":{"code":"PSL0005",""", both);
+        Assert.EndsWith(""",{"op":"remove","path":"/lint/top/2"}]""", both);
+    }
+
+    [TestMethod]
+    public void ItemInFront_IsAddedThere()
+    {
         AgentUiState inFront = s_state with { Lint = s_state.Lint with { Top = [Finding("PSL0002"), Finding("PSL0001")] } };
 
-        Assert.AreEqual("""[{"op":"replace","path":"/seq","value":8},{"op":"replace","path":"/lint/top","value":[]}]""", Patch(fewer));
-        Assert.StartsWith("""[{"op":"replace","path":"/seq","value":8},{"op":"replace","path":"/lint/top","value":[{"code":"PSL0002",""", Patch(inFront)!);
+        string patch = Patch(inFront)!;
+        Assert.StartsWith("""[{"op":"replace","path":"/seq","value":8},{"op":"add","path":"/lint/top/0","value":{"code":"PSL0002",""", patch);
+        Assert.DoesNotContain("PSL0001", patch);
+    }
+
+    [TestMethod]
+    public void ListOfAnotherLength_IsReplacedAsAWholeWhenThatIsShorter()
+    {
+        AgentUiState none = s_state with { Lint = s_state.Lint with { Top = [] } };
+        AgentUiState many = s_state with { Lint = s_state.Lint with { Top = [Finding("PSL0001"), Finding("PSL0002"), Finding("PSL0003")] } };
+        AgentUiState others = s_state with { Lint = s_state.Lint with { Top = [Finding("PSL0004"), Finding("PSL0005")] } };
+
+        Assert.AreEqual("""[{"op":"replace","path":"/seq","value":8},{"op":"replace","path":"/lint/top","value":[]}]""", Patch(none));
+        Assert.StartsWith("""[{"op":"replace","path":"/seq","value":8},{"op":"replace","path":"/lint/top","value":[{"code":"PSL0004",""", Patch(many, others)!);
     }
 
     [TestMethod]
