@@ -64,7 +64,7 @@ internal static class SetAnimationOperations
 
     public static void Apply(SetAnimationOperation operation, ApplyContext context)
     {
-        AnimationTargetChoice target = Resolve(context.Resolver, context.Presentation, operation.Target)!;
+        AnimationTargetChoice target = Resolve(context.Resolver, context.Presentation, context.Aliases, context.OperationIndex, operation.Target)!;
         var checks = new ValidationContext(context.Presentation, context.OperationIndex, context.Aliases, context.Resolver);
         _ = TryPreset(checks, operation.Effect.Value, operation.Class, "/effect", out EffectPreset? preset, out int? number);
         _ = TryKey(checks, preset!, operation.Subtype ?? operation.Direction, number, "/subtype", out EffectPresetKey key);
@@ -301,7 +301,7 @@ internal static class SetAnimationOperations
 
     internal static AnimationTargetChoice? Target(ValidationContext context, string reference)
     {
-        if (Resolve(context.Resolver, context.Presentation, reference) is { } choice)
+        if (Resolve(context.Resolver, context.Presentation, context.Aliases, context.OperationIndex, reference) is { } choice)
         {
             return choice;
         }
@@ -315,9 +315,9 @@ internal static class SetAnimationOperations
     }
 
     // A series or point ref ends in chart/series:n[/point:m]; the chart is what the steps before name.
-    internal static AnimationTargetChoice? Resolve(RefResolver resolver, Presentation presentation, string reference)
+    internal static AnimationTargetChoice? Resolve(RefResolver resolver, Presentation presentation, BatchAliases aliases, int index, string reference)
     {
-        if (!ElementRef.TryParse(reference, out ElementRef? parsed))
+        if (Text.TextTargets.Parse(presentation, aliases, index, reference) is not { } parsed)
         {
             return null;
         }

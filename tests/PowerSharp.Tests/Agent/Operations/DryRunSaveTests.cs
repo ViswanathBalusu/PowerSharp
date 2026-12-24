@@ -48,7 +48,7 @@ public sealed class DryRunSaveTests
     private const string Box = """{ "x": 100, "y": 100, "width": 914400, "height": 914400 }""";
     private const string Extension = "urn:test:extension";
 
-    private static readonly Dictionary<string, string> s_batches = new(StringComparer.Ordinal)
+    internal static readonly Dictionary<string, string> s_batches = new(StringComparer.Ordinal)
     {
         ["addCaptions"] = """{ "op": "addCaptions", "target": "@Film", "source": { "dataUri": "data:text/vtt;base64,V0VCVlRUCgowMDowMC4wMDAgLS0+IDAwOjAxLjAwMApIaQo=" }, "format": "vtt", "label": "Two" }""",
         ["addComment"] = """{ "op": "addComment", "slide": "@S1", "text": "Look", "author": { "name": "Ada" }, "as": "c" }""",
@@ -280,7 +280,7 @@ public sealed class DryRunSaveTests
 
     // No layout of the library with a definition has a shape for a picture yet, so this operation can only be refused. The font operations need the rendering
     // package or an embedded font; FontOperationMatrixTests covers them there.
-    private static readonly HashSet<string> s_refused = new(StringComparer.Ordinal) { "setSmartArtNodePicture", "compressImages", "refreshSvgFallbacks", "importSlides", "embedFont", "removeEmbeddedFont", "compressEmbeddedFonts", "fitText" };
+    internal static readonly HashSet<string> s_refused = new(StringComparer.Ordinal) { "setSmartArtNodePicture", "compressImages", "refreshSvgFallbacks", "importSlides", "embedFont", "removeEmbeddedFont", "compressEmbeddedFonts", "fitText" };
 
     private static readonly Lazy<byte[]> s_package = new(Package);
 
@@ -392,7 +392,7 @@ public sealed class DryRunSaveTests
         CollectionAssert.AreEqual(expected, actual);
     }
 
-    private static ApplyResult Apply(Presentation deck, string batch, bool dryRun, bool atomic = true)
+    internal static ApplyResult Apply(Presentation deck, string batch, bool dryRun, bool atomic = true)
     {
         var options = new ApplyOptions(DryRun: dryRun) { Resources = new MediaOps.Files(new Dictionary<string, byte[]> { ["cat.png"] = PictureDeck.Png(5, 5) }), Atomic = atomic, SourceDecks = new Dictionary<string, Presentation> { ["brand"] = Presentation.Create() }, Layout = new LayoutServices { TableFit = new Fitter(), SmartArt = new SmartArt.FakeLayoutService() } };
         RequestReadResult read = RequestReader.Read("{ \"ops\": [ " + Resolve(deck, batch) + " ] }", OperationRegistry.Core, null);
@@ -400,19 +400,19 @@ public sealed class DryRunSaveTests
         return deck.Apply(read.Request!.Operations, options);
     }
 
-    private static byte[] Saved(Presentation deck)
+    internal static byte[] Saved(Presentation deck)
     {
         return ObjectDecks.Save(deck);
     }
 
-    private static Presentation Load()
+    internal static Presentation Load()
     {
         Presentation deck = ObjectDecks.Load(s_package.Value);
         deck.CaptionGenerator = new FakeCaptionGenerator(static _ => "WEBVTT\n\n00:00.000 --> 00:01.000\nHello\n");
         return deck;
     }
 
-    private static string Resolve(Presentation deck, string batch)
+    internal static string Resolve(Presentation deck, string batch)
     {
         // Refs are resolved against the deck as loaded; asking for them must not be what makes a part dirty, which the untouched save proves.
         var refs = new List<(string Name, string Ref)>();
@@ -446,6 +446,11 @@ public sealed class DryRunSaveTests
         if (batch.Contains("@M2", StringComparison.Ordinal))
         {
             refs.Add(("@M2", ElementRef.Of(deck.Masters[1]).ToString()));
+        }
+
+        if (batch.Contains("@L\"", StringComparison.Ordinal))
+        {
+            refs.Add(("@L\"", ElementRef.Of(deck.Slides[0].Layout!) + "\""));
         }
 
         if (batch.Contains("@show", StringComparison.Ordinal))

@@ -82,7 +82,7 @@ internal static class SetAnimationTimingOperations
 
     public static void Apply(SetAnimationTimingOperation operation, ApplyContext context)
     {
-        var effect = (AnimationEffect)context.Resolver.Resolve(context.Presentation, ElementRef.Parse(operation.Effect)).Node!;
+        AnimationEffect effect = context.ResolveReference<AnimationEffect>(operation.Effect);
         EffectTiming timing = effect.Timing;
         if (operation.DelayMs is { } delay)
         {

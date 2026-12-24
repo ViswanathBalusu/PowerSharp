@@ -13236,7 +13236,7 @@ Operation error, since 1.0.0
 
 Message: `The operation log version does not match the deck version and AllowRebase is not set.`
 
-Remediation: _not written yet_
+Remediation: The error states the version that the next entry of the log expects and the version of the deck. Replay the log on the deck state it was recorded on, or export the log again from that version. With allowRebase the entries apply to another version, guarded only by their expectText and expectValue; read the conflicts in the result.
 
 Requirements: FR-ENH-262
 
@@ -13248,7 +13248,7 @@ Operation error, since 1.0.0
 
 Message: `Repetition or nesting exceeds the generation bounds.`
 
-Remediation: _not written yet_
+Remediation: The error names the limit (generated paragraphs, generated slides or nesting of blocks) and the ref where it was exceeded; the deck is unchanged. Bind less data at a time, for example by splitting a long list over several calls, or nest fewer blocks. The host can raise the limit.
 
 Requirements: FR-ENH-400
 
@@ -13260,7 +13260,7 @@ Operation error, since 1.0.0
 
 Message: `A binding path cannot be resolved and Unresolved is Error.`
 
-Remediation: _not written yet_
+Remediation: The data has no value for a path of the template, or the expression cannot be used. Add the value to the data, spelled as in the template (extractBindingSchema lists what a template expects), or correct the expression. To accept missing data, bind with unresolved keep or blank instead of error.
 
 Requirements: FR-ENH-050
 
@@ -13282,7 +13282,7 @@ Operation error, since 1.0.0
 
 Message: `The sanitize category is unknown.`
 
-Remediation: _not written yet_
+Remediation: The error names the category that sanitizeDocument does not know. Use the names that the operation's schema lists, written exactly as there; inspectDocument gives with each finding the category that removes it.
 
 <a id="psa4006"></a>
 
@@ -13292,7 +13292,7 @@ Operation error, since 1.0.0
 
 Message: `The brand kit is invalid.`
 
-Remediation: _not written yet_
+Remediation: The JSON pointer names the member of the kit that is wrong and the message says why. Correct it: colors are #RRGGBB or theme color names, sizes and distances are points, and colorTolerance is a CIEDE2000 distance.
 
 <a id="psa4007"></a>
 
@@ -13302,7 +13302,7 @@ Operation error, since 1.0.0
 
 Message: `The reflow left shapes unplaced (a warning).`
 
-Remediation: _not written yet_
+Remediation: The resize was applied, and the warning names each shape that lies outside the slide or covers a placeholder by more than a tenth of its area. Move or resize these shapes with setBounds, or resize the original deck with the mode fit or scale, which keep the shapes in their arrangement.
 
 <a id="psa4008"></a>
 
@@ -13312,7 +13312,7 @@ Operation error, since 1.0.0
 
 Message: `The XLIFF document is malformed.`
 
-Remediation: _not written yet_
+Remediation: The message says what is wrong and where. Correct the file, or export the deck to XLIFF again and translate that file: it must be well-formed XLIFF 2 without a document type declaration, with trgLang set when it has targets, and with the unit IDs and inline codes of the export. The deck is unchanged.
 
 <a id="psa4009"></a>
 
@@ -13322,7 +13322,7 @@ Operation error, since 1.0.0
 
 Message: `No credential is configured for provenance.`
 
-Remediation: _not written yet_
+Remediation: Signing needs a credential that the host registered, and there is none under the handle. Ask the user or the host to configure one, then call the operation again with its handle. Never put a certificate or a private key into the operation.
 
 <a id="psa4010"></a>
 
@@ -13332,7 +13332,7 @@ Operation error, since 1.0.0
 
 Message: `The deck handle is not open.`
 
-Remediation: _not written yet_
+Remediation: No deck is open under this handle: it was closed, or the handle is misspelled. Use the handle that the tool that opened, created or built the deck returned, or open the deck again.
 
 <a id="psa4011"></a>
 
@@ -13342,7 +13342,7 @@ Operation error, since 1.0.0
 
 Message: `The merge has unresolved conflicts and the policy is Fail.`
 
-Remediation: _not written yet_
+Remediation: Both sides changed the same elements, and the policy fail returns no merged deck. The error lists each conflict with its ref and both values. Make the two sides agree on them, or merge again with the policy preferOurs, preferTheirs or keepBoth, which keeps a copy of the shape or slide of theirs beside ours.
 
 <a id="psa4012"></a>
 
@@ -13376,7 +13376,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Font family not in the brand kit.`
 
-Remediation: _not written yet_
+Remediation: Apply the suggested applyBrandKit, which gives the text an allowed font family of the kit, or set one with formatText. If the font is right, add its family to allowedFonts of the kit.
 
 Requirements: FR-ENH-102, FR-ENH-910, TR-ENH-018
 
@@ -13388,7 +13388,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Color outside the palette tolerance.`
 
-Remediation: _not written yet_
+Remediation: Apply the suggested applyBrandKit, which replaces the color with the nearest one of the palette; its kit has the colorTolerance that this color needs. A theme color is never reported, so setFill, setLine or formatText with one also clears the finding. If the color is right, add it to the palette of the kit.
 
 <a id="psl4003"></a>
 
@@ -13398,7 +13398,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Required logo missing or outside allowed bounds.`
 
-Remediation: _not written yet_
+Remediation: No operation is suggested, because the kit holds no image data. Missing logo: add the original image file with addPicture inside the allowed area of the kit, or use a layout that shows it. Logo in a wrong place or size: correct it with setBounds. The logo is known by the hash of its image data, so a recompressed copy does not count.
 
 <a id="psl4004"></a>
 
@@ -13408,7 +13408,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Shape position off the spacing grid beyond tolerance.`
 
-Remediation: _not written yet_
+Remediation: Apply the suggested applyBrandKit, which moves the edges to the nearest grid lines. Without a suggestion the shape is farther from the grid than snapTolerance of the kit, or locked: move it with setBounds so that its edges are at multiples of gridSpacing from the top left corner of the slide.
 
 <a id="psl4005"></a>
 
@@ -13418,7 +13418,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Title position differs from the kit's title rule for its layout.`
 
-Remediation: _not written yet_
+Remediation: Apply the suggested applyBrandKit, which moves the title to the place that the kit has for the layout of the slide, or move it with setBounds. Without a suggestion the title is locked. If all slides of the layout have it there on purpose, change the title rule of the kit.
 
 Requirements: FR-ENH-910
 
@@ -13430,7 +13430,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Pseudo-localized text overflows (translation risk).`
 
-Remediation: _not written yet_
+Remediation: The finding states by how much the text would overflow once a translation makes it longer; the deck is unchanged. Apply the suggested setAutofit or formatText with a smaller size, or make room: enlarge the shape with setBounds or shorten the text.
 
 Requirements: FR-ENH-911
 
@@ -13442,7 +13442,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Manual line breaks inside localizable sentences.`
 
-Remediation: _not written yet_
+Remediation: The finding gives the place of a break that cuts a sentence in two, which translation tools then see as two texts. Replace the break with a space and let the text wrap by itself; set the width of the shape with setBounds if the line should end there.
 
 Requirements: FR-ENH-911
 
@@ -13454,7 +13454,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `AI-generated content without disclosure where policy requires it.`
 
-Remediation: _not written yet_
+Remediation: The disclosure policy of the lint options asks for a disclosure of AI-generated content, and the slide has none. Apply the suggested operation, which adds the disclosure. Do not remove the record of the generation to clear the finding.
 
 Requirements: FR-ENH-165, FR-ENH-914
 
@@ -13466,7 +13466,7 @@ Lint rule, severity error, since 1.0.0
 
 Message: `VBA auto-run entry point present.`
 
-Remediation: _not written yet_
+Remediation: The macro project has a procedure that runs without a click when the file is opened or closed. Do not run it. Apply the suggested sanitizeDocument, which removes the macros, unless the user confirms that the deck needs them and trusts their source.
 
 Requirements: FR-ENH-912, TR-ENH-010
 
@@ -13478,7 +13478,7 @@ Lint rule, severity error, since 1.0.0
 
 Message: `OLE package contains an executable or script.`
 
-Remediation: _not written yet_
+Remediation: An embedded object holds a program or a script, which a double click can start. Do not open it. Apply the suggested sanitizeDocument, which removes the object, unless the user confirms that the deck needs it and trusts its source.
 
 <a id="psl4032"></a>
 
@@ -13488,7 +13488,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `External link uses a non-HTTPS scheme.`
 
-Remediation: _not written yet_
+Remediation: The link leads outside the deck by an address that is not https, so what it returns can be read or changed on the way. Change it to the https address with setHyperlink if there is one, or apply the suggested sanitizeDocument, which removes the link.
 
 <a id="psl4033"></a>
 
@@ -13498,7 +13498,7 @@ Lint rule, severity error, since 1.0.0
 
 Message: `javascript:, vbscript: or file: hyperlink.`
 
-Remediation: _not written yet_
+Remediation: The link runs a script or opens a local file when it is clicked. Apply the suggested sanitizeDocument or remove the link with removeHyperlinks. If a page was meant, set its https address with setHyperlink.
 
 <a id="psl4034"></a>
 
@@ -13508,7 +13508,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Link text domain differs from the target domain.`
 
-Remediation: _not written yet_
+Remediation: The text of the link shows one domain and the link leads to another, as in phishing. Ask the user which one is right, then correct the address with setHyperlink or the text with setText, or apply the suggested sanitizeDocument, which removes the link.
 
 Requirements: FR-ENH-912, TR-ENH-010
 
@@ -13520,7 +13520,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Hidden slide or hidden shape contains content.`
 
-Remediation: _not written yet_
+Remediation: Everyone who gets the file can read hidden slides and shapes. Tell the user what is hidden. Show it with setSlideHidden or setHidden if it belongs to the deck, or apply the suggested sanitizeDocument, which removes it.
 
 Requirements: FR-ENH-913
 
@@ -13532,7 +13532,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Content outside the slide area.`
 
-Remediation: _not written yet_
+Remediation: The content lies outside the slide: the show leaves it out, but everyone who gets the file can read it. Move it onto the slide with setBounds if it belongs there, or apply the suggested sanitizeDocument, which removes it.
 
 <a id="psl4042"></a>
 
@@ -13542,7 +13542,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Personal information in document properties.`
 
-Remediation: _not written yet_
+Remediation: The document properties name a person or an organization (author, last modified by, company or manager). Before the deck leaves the organization, apply the suggested sanitizeDocument, which removes them. Leave them if the user wants to be named.
 
 <a id="psl4043"></a>
 
@@ -13552,7 +13552,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Comments present.`
 
-Remediation: _not written yet_
+Remediation: Everyone who gets the file can read the comments and the names of their authors. Settle the open ones first, then apply the suggested sanitizeDocument, which removes the comments. Leave them while the deck is under review.
 
 <a id="psl4044"></a>
 
@@ -13562,7 +13562,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `PII pattern detected (category and count; values are never echoed).`
 
-Remediation: _not written yet_
+Remediation: The finding gives the kind of personal data and the count, never the value. Read the text at the refs. If the data should not be there, apply the suggested sanitizeDocument, which replaces it with a mask, or rewrite the text with setText. Do not repeat the value in answers or logs.
 
 Requirements: FR-ENH-913, TR-ENH-018
 

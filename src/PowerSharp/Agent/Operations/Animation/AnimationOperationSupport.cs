@@ -195,7 +195,12 @@ internal static class AnimationOperationSupport
 
     public static Shape? ShapeOn(ValidationContext context, Slide slide, string reference, string pointer, string code)
     {
-        if (ElementRef.TryParse(reference, out ElementRef? parsed) && context.Resolver.Resolve(context.Presentation, parsed).Node is Shape shape
+        if (!TryCanonical(context, reference, pointer, out ElementRef? canonical))
+        {
+            return null;
+        }
+
+        if (canonical is not null && context.Resolver.Resolve(context.Presentation, canonical).Node is Shape shape
             && shape.FindAncestor<SlideBase>() == slide)
         {
             return shape;

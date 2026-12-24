@@ -48,7 +48,12 @@ internal static class AnimationErrorCodes
     public static bool TryEffect(ValidationContext context, string? reference, string pointer, [NotNullWhen(true)] out AnimationEffect? effect)
     {
         effect = null;
-        if (reference is not null && ElementRef.TryParse(reference, out ElementRef? parsed) && context.Aliases is var _ && context.Resolver.Resolve(context.Presentation, parsed).Node is AnimationEffect found)
+        if (!TryCanonical(context, reference, pointer, out ElementRef? canonical))
+        {
+            return false;
+        }
+
+        if (canonical is not null && context.Resolver.Resolve(context.Presentation, canonical).Node is AnimationEffect found)
         {
             effect = found;
             return true;
@@ -57,6 +62,28 @@ internal static class AnimationErrorCodes
         Report(context, EffectNotFound, pointer, "The ref names no effect.", ["a ref such as slide:256/timing/main/effect:0"], reference,
             "Take the ref of the effect from a full DeckView; indices count from 0.", reference);
         return false;
+    }
+
+    /// <summary>
+    /// Gives the canonical form of a ref with a batch alias or an input alias, for the operations that report a ref of the wrong kind with a code of their own.
+    /// </summary>
+    /// <returns><see langword="false"/> when the ref starts with an alias that the batch does not have, which is reported; the canonical ref is <see langword="null"/> for a text that is no ref.</returns>
+    public static bool TryCanonical(ValidationContext context, string? reference, string pointer, out ElementRef? canonical)
+    {
+        canonical = null;
+        if (string.IsNullOrEmpty(reference))
+        {
+            return true;
+        }
+
+        if (context.Aliases.Expand(reference, context.OperationIndex, context.JsonPointerFor(pointer), out string expanded) is { } error)
+        {
+            context.Add(error);
+            return false;
+        }
+
+        canonical = RefAliases.Normalize(context.Presentation, expanded).Ref;
+        return true;
     }
 
     /// <summary>Reports a timing tree that the typed API does not edit.</summary>

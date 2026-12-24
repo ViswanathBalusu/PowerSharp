@@ -127,7 +127,7 @@ public sealed record SetSummaryZoomSectionsOperation() : DeckOperation("setSumma
 
 internal static class ZoomTargets
 {
-    internal static Section? FindSection(Presentation presentation, string reference)
+    private static Section? FindSection(Presentation presentation, string reference)
     {
         const string Prefix = "section:";
         return reference.StartsWith(Prefix, StringComparison.Ordinal)
@@ -138,15 +138,25 @@ internal static class ZoomTargets
 
     internal static Section Section(ApplyContext context, string reference)
     {
-        return FindSection(context.Presentation, reference) ?? throw new InvalidOperationException("A validated section is gone.");
+        return context.ResolveReference<Section>(reference);
     }
 
-    internal static void CheckSection(string reference, string pointer, ValidationContext context)
+    /// <summary>Finds the section of a ref, which can start with a batch alias, and reports when there is none.</summary>
+    internal static Section? CheckSection(string reference, string pointer, ValidationContext context)
     {
-        if (FindSection(context.Presentation, reference) is null)
+        if (context.Aliases.Expand(reference, context.OperationIndex, context.JsonPointerFor(pointer), out string expanded) is { } error)
+        {
+            context.Add(error);
+            return null;
+        }
+
+        Section? found = FindSection(context.Presentation, expanded);
+        if (found is null)
         {
             NotFound(context, pointer, reference, context.Presentation.Sections.Select(section => "section:" + ObjectOperationSupport.Number(section.RefNumber)));
         }
+
+        return found;
     }
 
     internal static void CheckSlide(string reference, string pointer, ValidationContext context)
@@ -171,12 +181,11 @@ internal static class ZoomTargets
             return;
         }
 
-        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var seen = new HashSet<object>();
         for (int i = 0; i < sections.Count; i++)
         {
             string at = pointer + "/" + ObjectOperationSupport.Number(i);
-            CheckSection(sections[i], at, context);
-            if (!seen.Add(sections[i]))
+            if (!seen.Add((object?)CheckSection(sections[i], at, context) ?? sections[i]))
             {
                 context.Report(PsaCodes.ValueOutOfRange, at, "A section has one item.", null, null, sections[i], "Name each section once.");
             }
@@ -257,7 +266,7 @@ internal static class AddZoomOperations
         }
         else
         {
-            ZoomTargets.CheckSection(operation.Target.GetString()!, "/target", context);
+            _ = ZoomTargets.CheckSection(operation.Target.GetString()!, "/target", context);
         }
     }
 
@@ -380,9 +389,8 @@ internal static class SetZoomTargetOperations
             }
             else
             {
-                ZoomTargets.CheckSection(given!, "/section", context);
-                if (zoom is SummaryZoomFrame summary && operation.Item is { } index && index >= 0 && index < summary.Items.Count
-                    && ZoomTargets.FindSection(context.Presentation, given!) is { } section && summary.Find(section) is { } other && other != summary.Items[index])
+                if (ZoomTargets.CheckSection(given!, "/section", context) is { } section && zoom is SummaryZoomFrame summary && operation.Item is { } index && index >= 0 && index < summary.Items.Count
+                    && summary.Find(section) is { } other && other != summary.Items[index])
                 {
                     context.Report(PsaCodes.ValueOutOfRange, "/section", "A section has one item.", null, null, given, "Choose a section that has no item.");
                 }

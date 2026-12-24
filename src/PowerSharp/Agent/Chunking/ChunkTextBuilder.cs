@@ -150,7 +150,7 @@ internal sealed class ChunkTextBuilder(Presentation presentation, CancellationTo
 
         var order = VisualReadingOrder.Arrange(
             [.. placed.Select(static shape => shape.GetSlideBounds()).Select(static box => new ReadingBox(box.Left.Emu, box.Top.Emu, box.Right.Emu, box.Bottom.Emu))],
-            presentation.Settings.EffectiveRightToLeft, ReadingOrderRule.DefaultRowOverlapPercent, cancellationToken);
+            presentation.Settings.EffectiveRightToLeft, ReadingOrderRule.DefaultRowOverlapPercent, cancellationToken, Array.FindIndex(placed, ReadingOrderRule.IsTitle));
         (long misordered, long comparable) = order.CountMisorderedPairs(cancellationToken);
         return comparable == 0 || 100.0 * misordered / comparable <= ReadingOrderRule.DefaultMaxMisorderedPercent
             ? shapes

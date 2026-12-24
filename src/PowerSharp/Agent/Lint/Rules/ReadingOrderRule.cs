@@ -25,7 +25,8 @@ namespace PowerSharp.AgentInterface.Lint.Rules;
 /// the shape).
 /// </para>
 /// <para>
-/// <b>Visual order</b> is that of <see cref="VisualReadingOrder"/>: the shapes are grouped into rows, the rows go from top to bottom, and the
+/// <b>Visual order</b> is that of <see cref="VisualReadingOrder"/>: the title placeholder comes first wherever it is (FR-ENH-221), as in the
+/// layout Picture with Caption, whose picture is left of the title; the shapes are grouped into rows, the rows go from top to bottom, and the
 /// shapes of a row go from left to right, or from right to left when the presentation is right to left (<c>p:presentation@rtl</c>,
 /// <see cref="PresentationSettings.EffectiveRightToLeft"/>). The deck setting is the only direction the rule looks at: it does not guess
 /// the direction of a slide from its text.
@@ -121,7 +122,8 @@ internal sealed class ReadingOrderRule : ILintRule
         }
 
         bool rightToLeft = context.Presentation.Settings.EffectiveRightToLeft;
-        var order = VisualReadingOrder.Arrange(boxes.ToArray(), rightToLeft, context.GetThreshold(RowOverlapPercent), context.CancellationToken);
+        int title = shapes.FindIndex(IsTitle);
+        var order = VisualReadingOrder.Arrange(boxes.ToArray(), rightToLeft, context.GetThreshold(RowOverlapPercent), context.CancellationToken, title);
         (long misordered, long comparable) = order.CountMisorderedPairs(context.CancellationToken);
         if (comparable == 0)
         {
@@ -137,7 +139,7 @@ internal sealed class ReadingOrderRule : ILintRule
         context.Report(
             target,
             "Read in the order of the shape tree, {misorderedPairs} of {comparablePairs} pairs of the {shapes} shapes are out of visual order ({misorderedPercent}%, limit {maxMisorderedPercent}%). "
-            + "Visual order is rows from top to bottom, each from {direction}. Suggested reading order, as shape IDs: {suggestedOrder}.",
+            + "Visual order is " + (title < 0 ? "" : "the title, then ") + "rows from top to bottom, each from {direction}. Suggested reading order, as shape IDs: {suggestedOrder}.",
             [
                 new LintValue("shapes", shapes.Count),
                 new LintValue("comparablePairs", comparable),
@@ -146,6 +148,12 @@ internal sealed class ReadingOrderRule : ILintRule
                 new LintValue("direction", rightToLeft ? "right to left" : "left to right"),
                 new LintValue("suggestedOrder", SuggestedOrder(shapes, order.Sequence)),
             ]);
+    }
+
+    /// <summary>Whether a shape is the title placeholder, which is read first.</summary>
+    internal static bool IsTitle(Shape shape)
+    {
+        return shape.Placeholder is { Type: PlaceholderType.Title or PlaceholderType.CenteredTitle };
     }
 
     private static string SuggestedOrder(List<Shape> shapes, int[] sequence)
@@ -338,8 +346,9 @@ internal sealed class VisualReadingOrder
     /// <param name="rightToLeft">Whether a row goes from right to left.</param>
     /// <param name="rowOverlapPercent">The share of the smaller height, in percent, that must overlap the first rectangle of a row, from 1 to 100.</param>
     /// <param name="cancellationToken">The token that stops a long run.</param>
+    /// <param name="first">The index of the rectangle that comes before all others, the title of the slide, or -1 for none. It still takes part in the rows.</param>
     /// <returns>The order.</returns>
-    internal static VisualReadingOrder Arrange(ReadingBox[] boxes, bool rightToLeft, double rowOverlapPercent, CancellationToken cancellationToken)
+    internal static VisualReadingOrder Arrange(ReadingBox[] boxes, bool rightToLeft, double rowOverlapPercent, CancellationToken cancellationToken, int first = -1)
     {
         int count = boxes.Length;
         int[] byTop = Indices(count);
@@ -384,7 +393,8 @@ internal sealed class VisualReadingOrder
             sequence,
             (a, b) =>
             {
-                int result = row[a].CompareTo(row[b]);
+                int result = (b == first).CompareTo(a == first);
+                result = result != 0 ? result : row[a].CompareTo(row[b]);
                 if (result != 0)
                 {
                     return result;
@@ -407,7 +417,7 @@ internal sealed class VisualReadingOrder
             if (k > 0)
             {
                 int previous = sequence[k - 1];
-                if (row[index] != row[previous] || boxes[index] != boxes[previous])
+                if (previous == first || row[index] != row[previous] || boxes[index] != boxes[previous])
                 {
                     rankCount++;
                 }

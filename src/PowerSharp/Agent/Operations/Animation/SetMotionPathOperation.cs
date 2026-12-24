@@ -118,7 +118,7 @@ internal static class SetMotionPathOperations
         }
         else
         {
-            effect = (AnimationEffect)context.Resolver.Resolve(context.Presentation, ElementRef.Parse(operation.Effect!)).Node!;
+            effect = context.ResolveReference<AnimationEffect>(operation.Effect!);
         }
 
         foreach (AnimateMotionBehavior motion in effect.Behaviors.OfType<AnimateMotionBehavior>())

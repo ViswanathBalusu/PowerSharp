@@ -13338,7 +13338,7 @@
       "kind": "operationError",
       "chapter": 40,
       "message": "The operation log version does not match the deck version and AllowRebase is not set.",
-      "remediation": "",
+      "remediation": "The error states the version that the next entry of the log expects and the version of the deck. Replay the log on the deck state it was recorded on, or export the log again from that version. With allowRebase the entries apply to another version, guarded only by their expectText and expectValue; read the conflicts in the result.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -13351,7 +13351,7 @@
       "kind": "operationError",
       "chapter": 40,
       "message": "Repetition or nesting exceeds the generation bounds.",
-      "remediation": "",
+      "remediation": "The error names the limit (generated paragraphs, generated slides or nesting of blocks) and the ref where it was exceeded; the deck is unchanged. Bind less data at a time, for example by splitting a long list over several calls, or nest fewer blocks. The host can raise the limit.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -13364,7 +13364,7 @@
       "kind": "operationError",
       "chapter": 40,
       "message": "A binding path cannot be resolved and Unresolved is Error.",
-      "remediation": "",
+      "remediation": "The data has no value for a path of the template, or the expression cannot be used. Add the value to the data, spelled as in the template (extractBindingSchema lists what a template expects), or correct the expression. To accept missing data, bind with unresolved keep or blank instead of error.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -13388,7 +13388,7 @@
       "kind": "operationError",
       "chapter": 40,
       "message": "The sanitize category is unknown.",
-      "remediation": "",
+      "remediation": "The error names the category that sanitizeDocument does not know. Use the names that the operation's schema lists, written exactly as there; inspectDocument gives with each finding the category that removes it.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -13399,7 +13399,7 @@
       "kind": "operationError",
       "chapter": 40,
       "message": "The brand kit is invalid.",
-      "remediation": "",
+      "remediation": "The JSON pointer names the member of the kit that is wrong and the message says why. Correct it: colors are #RRGGBB or theme color names, sizes and distances are points, and colorTolerance is a CIEDE2000 distance.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -13410,7 +13410,7 @@
       "kind": "operationError",
       "chapter": 40,
       "message": "The reflow left shapes unplaced (a warning).",
-      "remediation": "",
+      "remediation": "The resize was applied, and the warning names each shape that lies outside the slide or covers a placeholder by more than a tenth of its area. Move or resize these shapes with setBounds, or resize the original deck with the mode fit or scale, which keep the shapes in their arrangement.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -13421,7 +13421,7 @@
       "kind": "operationError",
       "chapter": 40,
       "message": "The XLIFF document is malformed.",
-      "remediation": "",
+      "remediation": "The message says what is wrong and where. Correct the file, or export the deck to XLIFF again and translate that file: it must be well-formed XLIFF 2 without a document type declaration, with trgLang set when it has targets, and with the unit IDs and inline codes of the export. The deck is unchanged.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -13432,7 +13432,7 @@
       "kind": "operationError",
       "chapter": 40,
       "message": "No credential is configured for provenance.",
-      "remediation": "",
+      "remediation": "Signing needs a credential that the host registered, and there is none under the handle. Ask the user or the host to configure one, then call the operation again with its handle. Never put a certificate or a private key into the operation.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -13443,7 +13443,7 @@
       "kind": "operationError",
       "chapter": 40,
       "message": "The deck handle is not open.",
-      "remediation": "",
+      "remediation": "No deck is open under this handle: it was closed, or the handle is misspelled. Use the handle that the tool that opened, created or built the deck returned, or open the deck again.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -13454,7 +13454,7 @@
       "kind": "operationError",
       "chapter": 40,
       "message": "The merge has unresolved conflicts and the policy is Fail.",
-      "remediation": "",
+      "remediation": "Both sides changed the same elements, and the policy fail returns no merged deck. The error lists each conflict with its ref and both values. Make the two sides agree on them, or merge again with the policy preferOurs, preferTheirs or keepBoth, which keeps a copy of the shape or slide of theirs beside ours.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -16550,7 +16550,7 @@
       "chapter": 40,
       "severity": "warning",
       "message": "Font family not in the brand kit.",
-      "remediation": "",
+      "remediation": "Apply the suggested applyBrandKit, which gives the text an allowed font family of the kit, or set one with formatText. If the font is right, add its family to allowedFonts of the kit.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -16566,7 +16566,7 @@
       "chapter": 40,
       "severity": "warning",
       "message": "Color outside the palette tolerance.",
-      "remediation": "",
+      "remediation": "Apply the suggested applyBrandKit, which replaces the color with the nearest one of the palette; its kit has the colorTolerance that this color needs. A theme color is never reported, so setFill, setLine or formatText with one also clears the finding. If the color is right, add it to the palette of the kit.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -16578,7 +16578,7 @@
       "chapter": 40,
       "severity": "warning",
       "message": "Required logo missing or outside allowed bounds.",
-      "remediation": "",
+      "remediation": "No operation is suggested, because the kit holds no image data. Missing logo: add the original image file with addPicture inside the allowed area of the kit, or use a layout that shows it. Logo in a wrong place or size: correct it with setBounds. The logo is known by the hash of its image data, so a recompressed copy does not count.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -16590,7 +16590,7 @@
       "chapter": 40,
       "severity": "info",
       "message": "Shape position off the spacing grid beyond tolerance.",
-      "remediation": "",
+      "remediation": "Apply the suggested applyBrandKit, which moves the edges to the nearest grid lines. Without a suggestion the shape is farther from the grid than snapTolerance of the kit, or locked: move it with setBounds so that its edges are at multiples of gridSpacing from the top left corner of the slide.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -16602,7 +16602,7 @@
       "chapter": 40,
       "severity": "info",
       "message": "Title position differs from the kit's title rule for its layout.",
-      "remediation": "",
+      "remediation": "Apply the suggested applyBrandKit, which moves the title to the place that the kit has for the layout of the slide, or move it with setBounds. Without a suggestion the title is locked. If all slides of the layout have it there on purpose, change the title rule of the kit.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -16616,7 +16616,7 @@
       "chapter": 40,
       "severity": "warning",
       "message": "Pseudo-localized text overflows (translation risk).",
-      "remediation": "",
+      "remediation": "The finding states by how much the text would overflow once a translation makes it longer; the deck is unchanged. Apply the suggested setAutofit or formatText with a smaller size, or make room: enlarge the shape with setBounds or shorten the text.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -16630,7 +16630,7 @@
       "chapter": 40,
       "severity": "info",
       "message": "Manual line breaks inside localizable sentences.",
-      "remediation": "",
+      "remediation": "The finding gives the place of a break that cuts a sentence in two, which translation tools then see as two texts. Replace the break with a space and let the text wrap by itself; set the width of the shape with setBounds if the line should end there.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -16644,7 +16644,7 @@
       "chapter": 40,
       "severity": "warning",
       "message": "AI-generated content without disclosure where policy requires it.",
-      "remediation": "",
+      "remediation": "The disclosure policy of the lint options asks for a disclosure of AI-generated content, and the slide has none. Apply the suggested operation, which adds the disclosure. Do not remove the record of the generation to clear the finding.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -16659,7 +16659,7 @@
       "chapter": 40,
       "severity": "error",
       "message": "VBA auto-run entry point present.",
-      "remediation": "",
+      "remediation": "The macro project has a procedure that runs without a click when the file is opened or closed. Do not run it. Apply the suggested sanitizeDocument, which removes the macros, unless the user confirms that the deck needs them and trusts their source.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -16674,7 +16674,7 @@
       "chapter": 40,
       "severity": "error",
       "message": "OLE package contains an executable or script.",
-      "remediation": "",
+      "remediation": "An embedded object holds a program or a script, which a double click can start. Do not open it. Apply the suggested sanitizeDocument, which removes the object, unless the user confirms that the deck needs it and trusts its source.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -16686,7 +16686,7 @@
       "chapter": 40,
       "severity": "warning",
       "message": "External link uses a non-HTTPS scheme.",
-      "remediation": "",
+      "remediation": "The link leads outside the deck by an address that is not https, so what it returns can be read or changed on the way. Change it to the https address with setHyperlink if there is one, or apply the suggested sanitizeDocument, which removes the link.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -16698,7 +16698,7 @@
       "chapter": 40,
       "severity": "error",
       "message": "javascript:, vbscript: or file: hyperlink.",
-      "remediation": "",
+      "remediation": "The link runs a script or opens a local file when it is clicked. Apply the suggested sanitizeDocument or remove the link with removeHyperlinks. If a page was meant, set its https address with setHyperlink.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -16710,7 +16710,7 @@
       "chapter": 40,
       "severity": "warning",
       "message": "Link text domain differs from the target domain.",
-      "remediation": "",
+      "remediation": "The text of the link shows one domain and the link leads to another, as in phishing. Ask the user which one is right, then correct the address with setHyperlink or the text with setText, or apply the suggested sanitizeDocument, which removes the link.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -16725,7 +16725,7 @@
       "chapter": 40,
       "severity": "info",
       "message": "Hidden slide or hidden shape contains content.",
-      "remediation": "",
+      "remediation": "Everyone who gets the file can read hidden slides and shapes. Tell the user what is hidden. Show it with setSlideHidden or setHidden if it belongs to the deck, or apply the suggested sanitizeDocument, which removes it.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -16739,7 +16739,7 @@
       "chapter": 40,
       "severity": "info",
       "message": "Content outside the slide area.",
-      "remediation": "",
+      "remediation": "The content lies outside the slide: the show leaves it out, but everyone who gets the file can read it. Move it onto the slide with setBounds if it belongs there, or apply the suggested sanitizeDocument, which removes it.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -16751,7 +16751,7 @@
       "chapter": 40,
       "severity": "warning",
       "message": "Personal information in document properties.",
-      "remediation": "",
+      "remediation": "The document properties name a person or an organization (author, last modified by, company or manager). Before the deck leaves the organization, apply the suggested sanitizeDocument, which removes them. Leave them if the user wants to be named.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -16763,7 +16763,7 @@
       "chapter": 40,
       "severity": "info",
       "message": "Comments present.",
-      "remediation": "",
+      "remediation": "Everyone who gets the file can read the comments and the names of their authors. Settle the open ones first, then apply the suggested sanitizeDocument, which removes the comments. Leave them while the deck is under review.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -16775,7 +16775,7 @@
       "chapter": 40,
       "severity": "warning",
       "message": "PII pattern detected (category and count; values are never echoed).",
-      "remediation": "",
+      "remediation": "The finding gives the kind of personal data and the count, never the value. Read the text at the refs. If the data should not be there, apply the suggested sanitizeDocument, which replaces it with a mask, or rewrite the text with setText. Do not repeat the value in answers or logs.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [

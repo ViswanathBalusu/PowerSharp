@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.AgentInterface.Builder;
+using PowerSharp.AgentInterface.Lint;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
@@ -65,6 +66,20 @@ public sealed class PictureAndTableContentTests
             DeckOutline.FromJson("""{ "slides": [ { "image": { "source": "x" } } ] }"""), new BuildOptions { ResolveImage = static _ => new byte[] { 1, 2, 3 } });
         Assert.AreEqual("PSA1401", result.Report.Errors.Single().Code);
         Assert.IsNull(result.Presentation);
+    }
+
+    // The layout has the picture left of the title, which is read first all the same.
+    [TestMethod]
+    [Requirement("FR-ENH-221")]
+    public void APictureWithCaption_IsInReadingOrder()
+    {
+        DeckBuildResult result = DeckBuilder.Build(
+            DeckOutline.FromJson("""{ "slides": [ { "kind": "picture", "title": "a", "body": "b", "image": { "source": "x", "altText": "x" } } ] }"""),
+            new BuildOptions { ResolveImage = static _ => TestPng.Create(20, 10) });
+        using Presentation deck = result.Presentation!;
+        Assert.AreEqual("Picture with Caption", deck.Slides[0].Layout!.Name);
+        Assert.HasCount(3, deck.Slides[0].Shapes.Shapes);
+        Assert.DoesNotContain("PSL3811", new DeckLinter().Lint(deck).Findings.Select(static finding => finding.RuleId));
     }
 
     [TestMethod]

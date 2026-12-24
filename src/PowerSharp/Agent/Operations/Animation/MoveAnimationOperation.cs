@@ -77,9 +77,9 @@ internal static class MoveAnimationOperations
 
     public static void Apply(MoveAnimationOperation operation, ApplyContext context)
     {
-        var effect = (AnimationEffect)context.Resolver.Resolve(context.Presentation, ElementRef.Parse(operation.Effect)).Node!;
+        AnimationEffect effect = context.ResolveReference<AnimationEffect>(operation.Effect);
         AnimationEffect? anchor = (operation.Before ?? operation.After) is { } other
-            ? (AnimationEffect)context.Resolver.Resolve(context.Presentation, ElementRef.Parse(other)).Node!
+            ? context.ResolveReference<AnimationEffect>(other)
             : null;
         AnimationSequence destination = operation.ToSequence is not null ? Destination(effect, operation.ToSequence)! : anchor?.Sequence ?? effect.Sequence;
         context.ReportDeleted(RefOf(effect));

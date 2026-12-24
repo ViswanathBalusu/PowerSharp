@@ -63,7 +63,7 @@ internal static class SetTextBuildOperations
 
     public static void Apply(SetTextBuildOperation operation, ApplyContext context)
     {
-        var effect = (AnimationEffect)context.Resolver.Resolve(context.Presentation, ElementRef.Parse(operation.Effect)).Node!;
+        AnimationEffect effect = context.ResolveReference<AnimationEffect>(operation.Effect);
         ShapeTextBuild build = effect.TextBuild!;
         SlideTiming timing = effect.Sequence.Timing;
         int before = AllEffectRefs(timing).Count;

@@ -100,7 +100,7 @@ internal static class SetEffectBehaviorsOperations
 
     public static void Apply(SetEffectBehaviorsOperation operation, ApplyContext context)
     {
-        var effect = (AnimationEffect)context.Resolver.Resolve(context.Presentation, ElementRef.Parse(operation.Effect)).Node!;
+        AnimationEffect effect = context.ResolveReference<AnimationEffect>(operation.Effect);
         BehaviorList behaviors = effect.Behaviors;
         AnimationTarget? target = behaviors.GetEffectiveTarget();
         foreach (BehaviorNode old in behaviors.ToList())

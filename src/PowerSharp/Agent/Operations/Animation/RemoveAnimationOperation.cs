@@ -27,7 +27,12 @@ internal static class RemoveAnimationOperations
 {
     public static void Validate(RemoveAnimationOperation operation, ValidationContext context)
     {
-        object? node = ElementRef.TryParse(operation.Target, out ElementRef? parsed) ? context.Resolver.Resolve(context.Presentation, parsed).Node : null;
+        if (!TryCanonical(context, operation.Target, "/target", out ElementRef? reference))
+        {
+            return;
+        }
+
+        object? node = reference is null ? null : context.Resolver.Resolve(context.Presentation, reference).Node;
         if (node is AnimationEffect effect)
         {
             if (!CheckEditable(context, effect.Sequence.Timing, "/target"))
@@ -40,7 +45,7 @@ internal static class RemoveAnimationOperations
                 context.Report("PSA3802", "/expectPreset", PsaCodes.Format("PSA3802", "The effect is not of this preset."), operation.Target, [preset], effect.PresetInfo?.Name);
             }
 
-            if (operation.ExpectTarget is { } target && TargetRef(effect) != target)
+            if (operation.ExpectTarget is { } target && TryCanonical(context, target, "/expectTarget", out ElementRef? expected) && TargetRef(effect) != (expected?.ToString() ?? target))
             {
                 context.Report("PSA3802", "/expectTarget", PsaCodes.Format("PSA3802", "The effect has another target."), operation.Target, [target], TargetRef(effect));
             }
@@ -50,7 +55,7 @@ internal static class RemoveAnimationOperations
 
         if (node is Shape or Paragraph)
         {
-            Slide? slide = node is Shape shape ? shape.FindAncestor<SlideBase>() as Slide : SlideOfRef(context.Resolver, context.Presentation, parsed!);
+            Slide? slide = node is Shape shape ? shape.FindAncestor<SlideBase>() as Slide : SlideOfRef(context.Resolver, context.Presentation, reference!);
             if (slide?.Timing is { } timing && CheckEditable(context, timing, "/target") && EffectsOf(timing, node).Count > 0)
             {
                 return;
@@ -62,7 +67,8 @@ internal static class RemoveAnimationOperations
 
     public static void Apply(RemoveAnimationOperation operation, ApplyContext context)
     {
-        object? node = context.Resolver.Resolve(context.Presentation, ElementRef.Parse(operation.Target)).Node;
+        ElementRef reference = Text.TextTargets.Parse(context.Presentation, context.Aliases, context.OperationIndex, operation.Target)!;
+        object? node = context.Resolver.Resolve(context.Presentation, reference).Node;
         if (node is AnimationEffect effect)
         {
             context.ReportDeleted(RefOf(effect));
@@ -70,7 +76,7 @@ internal static class RemoveAnimationOperations
             return;
         }
 
-        Slide slide = node is Shape shape ? (Slide)shape.FindAncestor<SlideBase>()! : SlideOfRef(context.Resolver, context.Presentation, ElementRef.Parse(operation.Target))!;
+        Slide slide = node is Shape shape ? (Slide)shape.FindAncestor<SlideBase>()! : SlideOfRef(context.Resolver, context.Presentation, reference)!;
         List<AnimationEffect> effects = EffectsOf(slide.Timing!, node!);
         foreach (AnimationEffect one in effects)
         {
