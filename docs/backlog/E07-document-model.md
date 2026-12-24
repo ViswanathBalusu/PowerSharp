@@ -1557,7 +1557,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Estimate: S
 - Depends on: T07.23.01, T07.23.02, S36.04
 - Spec: RR-DOM-007, RR-DOM-008
-- Files: tests/PowerSharp.Visual/DocumentModel/NotesHandoutVisualTests.cs, corpus/visual/notes-handouts/
+- Files: tests/PowerSharp.Rendering.Tests/Visual/DocumentModel/NotesHandoutVisualTests.cs, corpus/visual/notes-handouts/
 - Done when: Renders match PowerPoint reference images with SSIM ≥ 0.97.
 - Tests: The visual test runs the chapter 36 harness on the fixture set.
 

@@ -300,7 +300,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 - Estimate: M
 - Depends on: T29.06.01
 - Spec: RR-SVG-003
-- Files: src/PowerSharp.Export.Svg/Effects/SvgEffectParameters.cs, tests/PowerSharp.Visual/Svg/SvgEffectTuningTests.cs
+- Files: src/PowerSharp.Export.Svg/Effects/SvgEffectParameters.cs, tests/PowerSharp.Export.Svg.Tests/Visual/SvgEffectTuningTests.cs
 - Done when: Glow and soft-edge morphology radii and blur deviations are calibrated so every effect kind reaches SSIM ≥ 0.97 against the raster backend in all three browsers; kinds that cannot are listed and routed to islands.
 - Tests: The tuning tests over the effect fixture decks in the browser harness.
 
@@ -751,7 +751,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 - Estimate: M
 - Depends on: none
 - Spec: TR-SVG-004, RR-SVG-001
-- Files: tests/PowerSharp.Visual/Svg/BrowserRenderer.cs, tests/PowerSharp.Visual/Svg/SvgVisualTests.cs
+- Files: tests/PowerSharp.Export.Svg.Tests/Visual/BrowserRenderer.cs, tests/PowerSharp.Export.Svg.Tests/Visual/SvgVisualTests.cs
 - Done when: Playwright renders exported SVG in the three engines at 150 DPI and compares with the managed rasterizer through the S36.04 comparison, per profile, preset and text mode.
 - Tests: The visual tests with per-slide reports.
 
@@ -771,7 +771,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 - Estimate: S
 - Depends on: T29.16.01, T29.10.03
 - Spec: TR-SVG-006
-- Files: tests/PowerSharp.Visual/Svg/SvgAccessibilityTests.cs
+- Files: tests/PowerSharp.Export.Svg.Tests/Visual/SvgAccessibilityTests.cs
 - Done when: Accessibility fixtures embedded in a test page pass an automated checker (axe-core) with zero violations and expose the expected accessible names.
 - Tests: The accessibility tests themselves.
 
@@ -781,7 +781,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 - Estimate: S
 - Depends on: T29.09.03
 - Spec: TR-SVG-007, TR-SVG-009, TR-SVG-010
-- Files: tests/PowerSharp.Conformance/Svg/SvgDeterminismTests.cs, tests/PowerSharp.Visual/Svg/SvgTextExtractionTests.cs, fuzz/PowerSharp.Fuzz.Svg/SvgExportFuzzTarget.cs
+- Files: tests/PowerSharp.Conformance/Svg/SvgDeterminismTests.cs, tests/PowerSharp.Export.Svg.Tests/Visual/SvgTextExtractionTests.cs, fuzz/PowerSharp.Fuzz.Svg/SvgExportFuzzTarget.cs
 - Done when: SVG and EMF hashes match across runs, legs and parallelism; browser `textContent` equals source text for the multilingual corpus; random display lists produce well-formed output or documented errors.
 - Tests: The determinism, extraction and fuzz tests themselves.
 

@@ -1152,9 +1152,9 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 - Estimate: M
 - Depends on: none
 - Spec: TR-MTH-008
-- Files: tests/PowerSharp.Visual/Math/MathVisualTests.cs, corpus/reference/math/renders/
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Math/MathVisualTests.cs, corpus/reference/math/renders/
 - Done when: The equation deck has PowerPoint reference renders (D-010) and per-equation crops pass SSIM ≥ 0.95.
-- Tests: tests/PowerSharp.Visual/Math/MathVisualTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Math/MathVisualTests.cs.
 
 #### T19.21.02 — Spacing and letter-style calibration
 
@@ -1164,7 +1164,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 - Spec: FR-MTH-183, FR-MTH-184
 - Files: docs/research/math/calibration.md, src/PowerSharp.Rendering/Equations/Layout/MathCalibration.json, docs/spec/19-math.md
 - Done when: Inter-atom spacing and the upper-case Greek convention are measured on the reference renders, recorded, applied, and open questions 4 and 5 are closed.
-- Tests: tests/PowerSharp.Visual/Math/MathCalibrationTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Math/MathCalibrationTests.cs.
 
 #### T19.21.03 — Fallback picture verification
 
@@ -1172,9 +1172,9 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 - Estimate: S
 - Depends on: T19.21.01
 - Spec: FR-MTH-212
-- Files: tests/PowerSharp.Visual/Math/MathFallbackVisualTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Math/MathFallbackVisualTests.cs
 - Done when: Fallback pictures written by PowerSharp match the normal rendering, and a deck with PowerSharp fallbacks shows them in a reader that ignores `a14`.
-- Tests: tests/PowerSharp.Visual/Math/MathFallbackVisualTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Math/MathFallbackVisualTests.cs.
 
 #### T19.21.04 — Tagged PDF formulas
 

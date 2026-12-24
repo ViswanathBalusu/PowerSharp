@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/raster-image-info/1.0/raster-image-info.schema.json",
+  "title": "RasterImageInfo",
+  "description": "The JSON that RasterImageInfo.ToJson writes: the size, formats and origin of a rendered image, for the results of tools (spec 25 FR-RAS-403).",
+  "type": "object",
+  "properties": {
+    "width": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The width in pixels."
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The height in pixels."
+    },
+    "dpi": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "The dots per inch at which the page has its own size."
+    },
+    "format": {
+      "enum": [
+        "png",
+        "jpeg",
+        "bmp",
+        "gif",
+        "tiff",
+        "webP"
+      ],
+      "description": "The file format that the image was asked for."
+    },
+    "pixelFormat": {
+      "enum": [
+        "indexed1",
+        "indexed4",
+        "indexed8",
+        "gray8",
+        "rgb24",
+        "rgba32"
+      ],
+      "description": "The pixel format of the image."
+    },
+    "backend": {
+      "enum": [
+        "auto",
+        "managed",
+        "native"
+      ],
+      "description": "What drew the page."
+    },
+    "presentationVersion": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The version of the presentation that the image shows, or 0 for an image without one."
+    }
+  },
+  "required": [
+    "width",
+    "height",
+    "dpi",
+    "format",
+    "pixelFormat",
+    "backend",
+    "presentationVersion"
+  ]
+}

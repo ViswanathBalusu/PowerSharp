@@ -50,6 +50,7 @@ internal static class RasterJson
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     GenerationMode = JsonSourceGenerationMode.Metadata,
+    RespectRequiredConstructorParameters = true,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     AllowOutOfOrderMetadataProperties = true,
     AllowDuplicateProperties = false,
@@ -66,4 +67,5 @@ internal static class RasterJson
 [JsonSerializable(typeof(TiffOptionsContract))]
 [JsonSerializable(typeof(RenderOptionsContract))]
 [JsonSerializable(typeof(VisionOptionsContract))]
+[JsonSerializable(typeof(RasterImageInfo))]
 internal sealed partial class RasterJsonContext : JsonSerializerContext;

@@ -2906,3 +2906,30 @@ static PowerSharp.Rendering.Raster.Contracts.RasterParameterValidator.Validate(P
 static PowerSharp.Rendering.Raster.RasterOptions.FromJson(string! json) -> PowerSharp.Rendering.Raster.RasterOptions!
 static PowerSharp.Rendering.Raster.TiffOptions.FromJson(string! json) -> PowerSharp.Rendering.Raster.TiffOptions!
 static PowerSharp.Rendering.Vision.VisionRenderOptions.FromJson(string! json) -> PowerSharp.Rendering.Vision.VisionRenderOptions!
+PowerSharp.Rendering.Raster.RasterImageInfo
+PowerSharp.Rendering.Raster.RasterImageInfo.<Clone>$() -> PowerSharp.Rendering.Raster.RasterImageInfo!
+PowerSharp.Rendering.Raster.RasterImageInfo.Deconstruct(out int Width, out int Height, out float Dpi, out PowerSharp.Rendering.Raster.RasterFormat Format, out PowerSharp.Rendering.Raster.RasterPixelFormat PixelFormat, out PowerSharp.Rendering.Raster.RasterBackendKind Backend, out long PresentationVersion) -> void
+PowerSharp.Rendering.Raster.RasterImageInfo.Equals(PowerSharp.Rendering.Raster.RasterImageInfo? other) -> bool
+PowerSharp.Rendering.Raster.RasterImageInfo.RasterImageInfo(int Width, int Height, float Dpi, PowerSharp.Rendering.Raster.RasterFormat Format, PowerSharp.Rendering.Raster.RasterPixelFormat PixelFormat, PowerSharp.Rendering.Raster.RasterBackendKind Backend, long PresentationVersion) -> void
+PowerSharp.Rendering.Raster.RasterImageInfo.ToJson() -> string!
+static PowerSharp.Rendering.Raster.RasterImageInfo.FromJson(string! json) -> PowerSharp.Rendering.Raster.RasterImageInfo!
+override PowerSharp.Rendering.Raster.RasterImageInfo.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Raster.RasterImageInfo.GetHashCode() -> int
+override PowerSharp.Rendering.Raster.RasterImageInfo.ToString() -> string!
+static PowerSharp.Rendering.Raster.RasterImageInfo.operator !=(PowerSharp.Rendering.Raster.RasterImageInfo? left, PowerSharp.Rendering.Raster.RasterImageInfo? right) -> bool
+static PowerSharp.Rendering.Raster.RasterImageInfo.operator ==(PowerSharp.Rendering.Raster.RasterImageInfo? left, PowerSharp.Rendering.Raster.RasterImageInfo? right) -> bool
+PowerSharp.Rendering.Raster.RenderedImage.Info.get -> PowerSharp.Rendering.Raster.RasterImageInfo!
+PowerSharp.Rendering.Raster.RasterImageInfo.Width.get -> int
+PowerSharp.Rendering.Raster.RasterImageInfo.Width.init -> void
+PowerSharp.Rendering.Raster.RasterImageInfo.Height.get -> int
+PowerSharp.Rendering.Raster.RasterImageInfo.Height.init -> void
+PowerSharp.Rendering.Raster.RasterImageInfo.Dpi.get -> float
+PowerSharp.Rendering.Raster.RasterImageInfo.Dpi.init -> void
+PowerSharp.Rendering.Raster.RasterImageInfo.Format.get -> PowerSharp.Rendering.Raster.RasterFormat
+PowerSharp.Rendering.Raster.RasterImageInfo.Format.init -> void
+PowerSharp.Rendering.Raster.RasterImageInfo.PixelFormat.get -> PowerSharp.Rendering.Raster.RasterPixelFormat
+PowerSharp.Rendering.Raster.RasterImageInfo.PixelFormat.init -> void
+PowerSharp.Rendering.Raster.RasterImageInfo.Backend.get -> PowerSharp.Rendering.Raster.RasterBackendKind
+PowerSharp.Rendering.Raster.RasterImageInfo.Backend.init -> void
+PowerSharp.Rendering.Raster.RasterImageInfo.PresentationVersion.get -> long
+PowerSharp.Rendering.Raster.RasterImageInfo.PresentationVersion.init -> void

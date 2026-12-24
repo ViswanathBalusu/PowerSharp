@@ -738,7 +738,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: S
 - Depends on: T10.09.03, S36.04
 - Spec: TR-FMT-007
-- Files: tests/PowerSharp.Visual/Formatting/ArrowheadVisualTests.cs, corpus/visual/formatting/arrowheads.pptx
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Formatting/ArrowheadVisualTests.cs, corpus/visual/formatting/arrowheads.pptx
 - Done when: Six types × nine sizes × three widths on straight and curved lines meet SSIM ≥ 0.98 against PowerPoint references; size factors are recalibrated if needed and chapter 10 §6.11 updated.
 - Tests: The visual test itself.
 
@@ -810,9 +810,9 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: L
 - Depends on: T10.10.05, S36.04
 - Spec: RR-FMT-032, FR-FMT-133, TR-FMT-008
-- Files: corpus/visual/formatting/effect-combinations.pptx, tests/PowerSharp.Visual/Formatting/EffectCompositionStudy.cs, docs/research/effect-composition-order.md
+- Files: corpus/visual/formatting/effect-combinations.pptx, tests/PowerSharp.Rendering.Tests/Visual/Formatting/EffectCompositionStudy.cs, docs/research/effect-composition-order.md
 - Done when: A team-made deck with every pair and selected triples of effects is rendered by PowerPoint and PowerSharp; the order that maximizes SSIM is recorded with evidence; chapter 10 §6.12 and chapter 03 §4.5 are updated if the order differs.
-- Tests: tests/PowerSharp.Visual/Formatting/EffectCompositionStudy.cs reports SSIM per combination and fails below 0.95.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Formatting/EffectCompositionStudy.cs reports SSIM per combination and fails below 0.95.
 
 #### T10.10.07 — Effect DAG approximation
 
@@ -953,7 +953,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: S
 - Depends on: T10.12.01, S36.04
 - Spec: FR-FMT-171
-- Files: tests/PowerSharp.Visual/Formatting/RecolorVisualTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Formatting/RecolorVisualTests.cs
 - Done when: Each preset applied to three reference pictures meets SSIM ≥ 0.97 against PowerPoint.
 - Tests: The visual test itself.
 
@@ -1057,7 +1057,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: S
 - Depends on: T10.14.03, S36.04
 - Spec: TR-FMT-010
-- Files: tests/PowerSharp.Visual/Formatting/ThreeDLevelATests.cs, corpus/visual/formatting/bevels.pptx
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Formatting/ThreeDLevelATests.cs, corpus/visual/formatting/bevels.pptx
 - Done when: Bevel and contour shapes meet SSIM ≥ 0.90 against PowerPoint.
 - Tests: The visual test itself.
 
@@ -1108,7 +1108,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: S
 - Depends on: T10.15.03, S36.04
 - Spec: TR-FMT-010
-- Files: tests/PowerSharp.Visual/Formatting/ThreeDLevelBTests.cs, corpus/visual/formatting/extrusion.pptx
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Formatting/ThreeDLevelBTests.cs, corpus/visual/formatting/extrusion.pptx
 - Done when: Camera, extrusion and perspective slides meet SSIM ≥ 0.85.
 - Tests: The visual test itself.
 
@@ -1543,7 +1543,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Spec: TR-FMT-003, TR-FMT-005, TR-FMT-006, TR-FMT-008
 - Files: corpus/visual/formatting/gradients.pptx, corpus/visual/formatting/picture-fills.pptx, corpus/visual/formatting/lines.pptx, corpus/visual/formatting/effects.pptx, corpus/visual/formatting/README.md
 - Done when: Team-made decks cover the combinations of TR-FMT-003, TR-FMT-005, TR-FMT-006 and TR-FMT-008, with PowerPoint reference renders captured on the reference runner.
-- Tests: tests/PowerSharp.Visual/Formatting/FormattingReferenceManifestTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Formatting/FormattingReferenceManifestTests.cs.
 
 #### T10.23.02 — Gradient and pattern suite
 
@@ -1551,7 +1551,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: S
 - Depends on: T10.23.01, T10.07.06
 - Spec: TR-FMT-003, TR-FMT-004, RR-FMT-039
-- Files: tests/PowerSharp.Visual/Formatting/GradientPatternVisualTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Formatting/GradientPatternVisualTests.cs
 - Done when: Gradients meet SSIM ≥ 0.98 and patterns ≥ 99% identical pixels at 96 DPI and SSIM ≥ 0.98 at 300 DPI.
 - Tests: The visual test itself.
 
@@ -1561,7 +1561,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: S
 - Depends on: T10.23.01
 - Spec: TR-FMT-005, TR-FMT-006
-- Files: tests/PowerSharp.Visual/Formatting/PictureFillLineVisualTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Formatting/PictureFillLineVisualTests.cs
 - Done when: Picture fills and lines meet SSIM ≥ 0.98.
 - Tests: The visual test itself.
 
@@ -1571,7 +1571,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: S
 - Depends on: T10.23.01, T10.10.06
 - Spec: TR-FMT-008
-- Files: tests/PowerSharp.Visual/Formatting/EffectVisualTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Formatting/EffectVisualTests.cs
 - Done when: Every effect parameter sweep meets SSIM ≥ 0.95.
 - Tests: The visual test itself.
 

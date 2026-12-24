@@ -565,7 +565,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 - Estimate: S
 - Depends on: T17.09.03, S36.04
 - Spec: TR-CHR-024
-- Files: corpus/charts/legend-order/README.md, tests/PowerSharp.Visual/Charts/LegendOrderVisualTests.cs
+- Files: corpus/charts/legend-order/README.md, tests/PowerSharp.Rendering.Tests/Visual/Charts/LegendOrderVisualTests.cs
 - Done when: Team-made combination, stacked and trendline charts with right, top and bottom legends have reference renders, and visual tests confirm entry order and series draw order; deviations update spec 17 §6.4.1 and §6.12.
 - Tests: The visual test file; results recorded in the PR.
 
@@ -2097,7 +2097,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 - Estimate: S
 - Depends on: T17.33.02, T17.33.03
 - Spec: TR-CHR-042
-- Files: tests/PowerSharp.Visual/Charts/ChartModesVisualTests.cs, tests/PowerSharp.Rendering.Tests/Charts/Modes/DefaultOutputGuardTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Charts/ChartModesVisualTests.cs, tests/PowerSharp.Rendering.Tests/Charts/Modes/DefaultOutputGuardTests.cs
 - Done when: Visual baselines exist for both modes on the corpus, and the default rendering hash of every corpus chart is identical with the mode code present and disabled.
 - Tests: The two test files.
 

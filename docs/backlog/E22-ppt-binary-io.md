@@ -1666,7 +1666,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Estimate: M
 - Depends on: T22.26.01
 - Spec: RR-PPT-001, RR-PPT-002, RR-PPT-003, RR-PPT-004, TR-PPT-008
-- Files: tests/PowerSharp.Visual/Ppt/PptVisualTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Ppt/PptVisualTests.cs
 - Done when: Corpus PPT renders are compared with PowerPoint references and PowerPoint renders of PowerSharp-written PPT with the source model, at the thresholds of RR-PPT-003 and RR-PPT-004.
 - Tests: The suite itself with SSIM reports per file.
 

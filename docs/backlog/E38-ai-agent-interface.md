@@ -439,7 +439,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 - Spec: FR-AIX-171
 - Files: src/PowerSharp.Rendering/Agent/Vision/MarkPlacer.cs, src/PowerSharp.Rendering/Agent/Vision/MarkOverlay.cs
 - Done when: Badges are placed by a deterministic candidate search avoiding other badges and image edges, drawn with optional outlines as an overlay layer in high-contrast style.
-- Tests: tests/PowerSharp.Visual/Agent/MarkOverlayVisualTests.cs and placement unit tests on crowded slides.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Agent/MarkOverlayVisualTests.cs and placement unit tests on crowded slides.
 
 #### T38.05.05 — MarkMap
 
@@ -469,7 +469,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 - Spec: FR-AIX-061, FR-AIX-174
 - Files: src/PowerSharp.Rendering/Agent/Vision/ContactSheet.cs
 - Done when: Many slides lay out in a labeled grid within the budget, rendering slides in parallel where allowed.
-- Tests: tests/PowerSharp.Visual/Agent/ContactSheetVisualTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Agent/ContactSheetVisualTests.cs.
 
 #### T38.05.08 — Before/after diffs
 

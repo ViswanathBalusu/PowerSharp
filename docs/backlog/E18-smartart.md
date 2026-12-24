@@ -2058,9 +2058,9 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Estimate: M
 - Depends on: none
 - Spec: TR-SMA-006
-- Files: tests/PowerSharp.Visual/SmartArt/SmartArtVisualTests.cs, corpus/smartart/visual/
+- Files: tests/PowerSharp.Rendering.Tests/Visual/SmartArt/SmartArtVisualTests.cs, corpus/smartart/visual/
 - Done when: The visual set (fresh-drawing and engine paths for every 1.0 layout) has PowerPoint reference renders from the S36.04 pipeline and is compared nightly at median SSIM ≥ 0.97, p05 ≥ 0.93 and fill ΔE2000 ≤ 2.
-- Tests: tests/PowerSharp.Visual/SmartArt/SmartArtVisualTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/SmartArt/SmartArtVisualTests.cs.
 
 #### T18.28.02 — Nightly oracle runs
 
@@ -2078,9 +2078,9 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Estimate: S
 - Depends on: none
 - Spec: TR-SMA-018
-- Files: tests/PowerSharp.Visual/SmartArt/ConvertToShapesVisualTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Visual/SmartArt/ConvertToShapesVisualTests.cs
 - Done when: Each 1.0 layout converted to shapes renders with SSIM ≥ 0.99 against its SmartArt render.
-- Tests: tests/PowerSharp.Visual/SmartArt/ConvertToShapesVisualTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/SmartArt/ConvertToShapesVisualTests.cs.
 
 #### T18.28.04 — Color and quick-style visual matrix
 
@@ -2088,9 +2088,9 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Estimate: S
 - Depends on: T18.28.01
 - Spec: TR-SMA-006
-- Files: tests/PowerSharp.Visual/SmartArt/StyleMatrixVisualTests.cs, corpus/smartart/visual/styles/
+- Files: tests/PowerSharp.Rendering.Tests/Visual/SmartArt/StyleMatrixVisualTests.cs, corpus/smartart/visual/styles/
 - Done when: All 38 color styles and 14 quick styles on Basic Block List and Organization Chart meet the TR-SMA-006 thresholds against PowerPoint renders.
-- Tests: tests/PowerSharp.Visual/SmartArt/StyleMatrixVisualTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/SmartArt/StyleMatrixVisualTests.cs.
 
 ### S18.29 — Performance
 

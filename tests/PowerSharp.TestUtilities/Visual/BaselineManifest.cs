@@ -92,6 +92,11 @@ public sealed record BaselineEntry
     /// <summary>Gets the SHA-256 of the PNG file in the store, in lower-case hexadecimal digits.</summary>
     public required string Sha256 { get; init; }
 
+    /// <summary>
+    /// Gets the SHA-256 of the display list of the approved run, a text file in the store, or <see langword="null"/> when the renderer had none (FR-TST-149). Only a regression baseline has one.
+    /// </summary>
+    public string? DisplayListSha256 { get; init; }
+
     /// <summary>Gets the regions that comparisons leave out.</summary>
     public IReadOnlyList<MaskRegion>? Masks { get; init; }
 
@@ -191,10 +196,12 @@ public sealed partial class BaselineManifest
             Report(string.IsNullOrWhiteSpace(entry.RendererVersion) || string.IsNullOrWhiteSpace(entry.RendererBuild), "the version or build of the renderer is missing");
             Report(entry.Settings.Width < 1 || !(entry.Settings.Dpi > 0) || string.IsNullOrWhiteSpace(entry.Settings.ColorMode), "the settings are incomplete");
             Report(!Sha256Pattern().IsMatch(entry.Sha256), "sha256 is no lower-case SHA-256");
+            Report(entry.DisplayListSha256 is { } list && !Sha256Pattern().IsMatch(list), "displayListSha256 is no lower-case SHA-256");
             Report(!seen.Add((entry.Page, entry.Renderer)), "the page has two baselines of this renderer");
             Report((entry.Masks ?? []).Any(static mask => mask.X < 0 || mask.Y < 0 || mask.Width < 1 || mask.Height < 1 || string.IsNullOrWhiteSpace(mask.Reason)), "a mask has no size or no reason");
             if (entry.Renderer == PowerPoint)
             {
+                Report(entry.DisplayListSha256 is not null, "a truth baseline has no display list");
                 Report(entry.Approval is not null, "a truth baseline cannot be approved; it changes only with the reference tool (FR-TST-173)");
             }
             else if (entry.Approval is not { } approval)

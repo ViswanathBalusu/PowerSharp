@@ -78,6 +78,22 @@ public sealed class BaselineStoreTests
     }
 
     [TestMethod]
+    [Requirement("FR-TST-149")]
+    public void DisplayList_IsKeptBesideTheImage()
+    {
+        using var root = new TestTempDirectory();
+        var store = BaselineStore.Open(root.Path);
+        BaselineEntry without = Entry(BaselineManifest.PowerSharp, store.PutImage(TestPng.Write(new RgbaImage(4, 4))));
+        BaselineEntry with = without with { DisplayListSha256 = store.PutDisplayList("page 960 540\n") };
+
+        store.Record(with);
+
+        Assert.AreEqual("page 960 540\n", BaselineStore.Open(root.Path).ReadDisplayList(store.Find(s_page).Regression!));
+        Assert.IsNull(store.ReadDisplayList(without));
+        Assert.IsNull(store.ReadDisplayList(with with { DisplayListSha256 = new string('c', 64) }));
+    }
+
+    [TestMethod]
     public void DamagedImage_IsRefused()
     {
         using var root = new TestTempDirectory();
@@ -102,6 +118,8 @@ public sealed class BaselineStoreTests
             (good with { RendererBuild = " " }, "build of the renderer"),
             (good with { Settings = new VisualSettings(0, 96, "color") }, "settings"),
             (good with { Sha256 = "ABC" }, "SHA-256"),
+            (good with { DisplayListSha256 = "ABC" }, "displayListSha256"),
+            (good with { Renderer = BaselineManifest.PowerPoint, Approval = null, DisplayListSha256 = hash }, "no display list"),
             (good with { Masks = [new MaskRegion(0, 0, 1, 1, "")] }, "mask"),
             (good with { Approval = null }, "needs an approval"),
             (good with { Approval = good.Approval! with { Justification = "looks better" } }, "justification"),
@@ -157,7 +175,7 @@ public sealed class BaselineStoreTests
     {
         string root = ExternalSuites.FindRepositoryRoot(AppContext.BaseDirectory);
         JsonNode schema = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "corpus", "baselines", "manifest.schema.json")))!;
-        JsonNode entry = JsonNode.Parse(BaselineManifest.Empty.With(Entry(BaselineManifest.PowerSharp, new string('a', 64), null, new MaskRegion(0, 0, 1, 1, "x"))).ToJson())!["entries"]![0]!;
+        JsonNode entry = JsonNode.Parse(BaselineManifest.Empty.With(Entry(BaselineManifest.PowerSharp, new string('a', 64), null, new MaskRegion(0, 0, 1, 1, "x")) with { DisplayListSha256 = new string('b', 64) }).ToJson())!["entries"]![0]!;
 
         void Same(JsonNode definition, JsonNode value)
         {

@@ -101,6 +101,14 @@ public sealed class VisualHarness
 
             // corpus://<group>/<name>/<kind>-<number>: the URI takes the two segments of the corpus ID one by one.
             string part = string.Create(CultureInfo.InvariantCulture, $"{page.Corpus[(page.Group.Length + 1)..]}/{page.PageKind}-{page.PageIndex}");
+            if (result.DisplayListChange is { } change)
+            {
+                // The thresholds decide whether the page fails; a changed scene in a page that passes is a warning.
+                Dictionary<string, double> lines = new() { ["addedLines"] = change.Added, ["removedLines"] = change.Removed };
+                string text = string.Create(CultureInfo.InvariantCulture, $"The display list changed: {change.Added} lines added, {change.Removed} removed.");
+                _ = builder.AddFinding(new HarnessFinding("PSH-VI-005", text, page.Group, part, Level: result.Failed ? null : SarifLevel.Warning, Metrics: lines));
+            }
+
             if (result.Message is { } message)
             {
                 _ = builder.AddFinding(new HarnessFinding(result.Failed ? "PSH-VI-001" : "PSH-VI-004", message, page.Group, part));
@@ -128,9 +136,11 @@ public sealed class VisualHarness
     {
         (BaselineEntry? truth, BaselineEntry? regression) = _baselines.Find(page);
         VisualSettings settings = (truth ?? regression)?.Settings ?? _options.Settings;
+        string? listPath = null;
+        DisplayListChange? change = null;
         PageResult Without(string message, bool failed)
         {
-            return new PageResult { Page = page.ToString(), Settings = settings, Failed = failed, Baselines = [], Message = message };
+            return new PageResult { Page = page.ToString(), Settings = settings, Failed = failed, Baselines = [], DisplayList = listPath, DisplayListChange = change, Message = message };
         }
 
         if (_renderers.FirstOrDefault(renderer => renderer.CanRender(page)) is not { } renderer)
@@ -146,11 +156,26 @@ public sealed class VisualHarness
 
         try
         {
+            // The scene comes before the pixels (FR-TST-149), so its changes are known even when the page cannot be drawn.
+            if (renderer.GetDisplayList(page, regression?.Settings ?? settings) is { } list)
+            {
+                listPath = Save(page, DisplayListDiff.ListFileName, list);
+                if (regression is not null && _baselines.ReadDisplayList(regression) is { } approved && DisplayListDiff.Create(approved, list) is { IsChanged: true } diff)
+                {
+                    change = new DisplayListChange(diff.Added, diff.Removed, Save(page, DisplayListDiff.DiffFileName, diff.Text));
+                }
+            }
+
             RgbaImage actual = Render(settings);
             List<BaselineResult> results = [];
+            DifferenceSignature? difference = null;
             foreach (BaselineEntry entry in new[] { truth, regression }.OfType<BaselineEntry>())
             {
-                results.Add(Compare(page, entry, Render(entry.Settings)));
+                (BaselineResult result, DifferenceSignature? signature) = Compare(page, entry, Render(entry.Settings), renderer);
+                results.Add(result);
+
+                // What fails the page says more about its cause than its distance from PowerPoint.
+                difference = result.Failed ? signature ?? difference : difference ?? signature;
             }
 
             bool failed = results.Exists(static result => result.Failed);
@@ -159,10 +184,14 @@ public sealed class VisualHarness
                 Page = page.ToString(),
                 Settings = settings,
                 Failed = failed,
+                Inconclusive = !failed && !results.Exists(static result => result.Metrics is not null),
+                DisplayList = listPath,
+                DisplayListChange = change,
+                Difference = difference,
                 Baselines = results,
                 // A page that has no approved image yet also needs its picture, for the triage to approve it. So does a page that is far from PowerPoint.
                 Actual = failed || regression is null || results.Exists(static result => result.SideBySide is not null) ? Save(page, "actual", Render(regression?.Settings ?? settings)) : null,
-                Message = truth is null && regression is null ? "The page has no baseline." : null,
+                Message = truth is null && regression is null ? "no reference: the page has no baseline." : null,
             };
         }
         catch (Exception exception) when (exception is not (OutOfMemoryException or InvalidDataException))
@@ -171,25 +200,32 @@ public sealed class VisualHarness
         }
     }
 
-    private BaselineResult Compare(VisualPage page, BaselineEntry entry, RgbaImage actual)
+    private (BaselineResult Result, DifferenceSignature? Difference) Compare(VisualPage page, BaselineEntry entry, RgbaImage actual, IPageRenderer renderer)
     {
         string kind = Name(entry.Kind);
         bool regression = entry.Kind == BaselineKind.Regression;
         if (_baselines.ReadImage(entry) is not { } png)
         {
-            return new BaselineResult { Kind = kind, Failed = false, Message = $"The image {entry.Sha256} is neither in the cache nor in the store." };
+            return (new BaselineResult { Kind = kind, Failed = false, Message = $"no reference: the image {entry.Sha256} is neither in the cache nor in the store." }, null);
+        }
+
+        if (!regression && renderer.GetMissingFonts(page, entry.Settings) is { Count: > 0 } fonts)
+        {
+            return (new BaselineResult { Kind = kind, Failed = false, Message = $"not comparable: the reference has fonts that are not here: {string.Join(", ", fonts)}." }, null);
         }
 
         RgbaImage expected = TestPng.Read(png);
         if (expected.Width != actual.Width || expected.Height != actual.Height)
         {
-            return new BaselineResult
-            {
-                Kind = kind,
-                Failed = true,
-                Message = $"The baseline has {expected.Width} x {expected.Height} pixels, the page {actual.Width} x {actual.Height}.",
-                SideBySide = Save(page, kind + "-side-by-side", SideBySide.Compose(expected, actual)),
-            };
+            return (
+                new BaselineResult
+                {
+                    Kind = kind,
+                    Failed = true,
+                    Message = $"The baseline has {expected.Width} x {expected.Height} pixels, the page {actual.Width} x {actual.Height}.",
+                    SideBySide = Save(page, kind + "-side-by-side", SideBySide.Compose(expected, actual)),
+                },
+                null);
         }
 
         ImageMask? mask = entry.Mask();
@@ -205,7 +241,7 @@ public sealed class VisualHarness
         bool failed = regression && (metrics.Ssim < thresholds.RegressionSsim || metrics.Pixels.ShareAbove2 > thresholds.RegressionShareAbove2);
         bool show = failed || (!regression && metrics.Ssim < thresholds.TruthMedian);
         RgbaImage? heatmap = show ? Heatmap.Draw(expected, actual, mask) : null;
-        return new BaselineResult
+        BaselineResult result = new()
         {
             Kind = kind,
             Failed = failed,
@@ -214,10 +250,21 @@ public sealed class VisualHarness
             Heatmap = heatmap is null ? null : Save(page, kind + "-heatmap", heatmap),
             SideBySide = heatmap is null ? null : Save(page, kind + "-side-by-side", SideBySide.Compose(expected, actual, heatmap)),
         };
+        return (result, show ? DifferenceSignature.Create(expected, actual, renderer.GetElements(page, entry.Settings), mask) : null);
     }
 
     // Returns the path relative to the results file, with slashes.
     private string? Save(VisualPage page, string name, RgbaImage image)
+    {
+        return Save(page, name + ".png", path => File.WriteAllBytes(path, TestPng.Write(image)));
+    }
+
+    private string? Save(VisualPage page, string fileName, string text)
+    {
+        return Save(page, fileName, path => File.WriteAllText(path, text));
+    }
+
+    private string? Save(VisualPage page, string fileName, Action<string> write)
     {
         if (_options.OutputDirectory is not { } root)
         {
@@ -226,7 +273,7 @@ public sealed class VisualHarness
 
         string folder = page.ToString().Replace('/', '_').Replace('#', '_');
         Directory.CreateDirectory(Path.Combine(root, folder));
-        File.WriteAllBytes(Path.Combine(root, folder, name + ".png"), TestPng.Write(image));
-        return $"{folder}/{name}.png";
+        write(Path.Combine(root, folder, fileName));
+        return $"{folder}/{fileName}";
     }
 }

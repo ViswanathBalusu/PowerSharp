@@ -1132,7 +1132,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 - Estimate: M
 - Depends on: S24.01, T25.02.02, T25.02.03, T25.02.04, S25.03, S25.04, T25.09.08, T25.10.02, T25.10.03, T25.10.04
 - Spec: TR-RAS-010
-- Files: tests/PowerSharp.Visual/Raster/ManagedRasterVisualRenderer.cs, tests/PowerSharp.Visual/Raster/RasterVisualSuite.cs
+- Files: tests/PowerSharp.Rendering.Tests/Visual/ManagedRasterVisualRenderer.cs, tests/PowerSharp.Rendering.Tests/Visual/RasterVisualSuite.cs
 - Done when: An adapter implementing the S36.04 harness renderer contract builds each page of each chapter 24 visual-corpus deck through `RenderSession` and rasterizes it with `ManagedRasterBackend` at the harness DPI (`Rgba32`, page background); the harness compares the images with the PowerPoint reference renders using the per-fixture thresholds it owns, and the nightly visual job publishes the report with per-page SSIM and difference images.
 - Tests: The nightly visual job; a locally injected colour change in one fixture fails it with that fixture named.
 
@@ -1148,7 +1148,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.15.03 — Raster fuzz target
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T25.15.02, T25.15.05, T25.02.02, T25.02.03, T25.02.04, S25.03, S25.04, T25.10.02, T25.10.03, T25.10.04
 - Spec: TR-RAS-012, FR-RAS-381, FR-RAS-382
@@ -1344,11 +1344,11 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.18.02 — Published JSON schemas
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T25.18.01, S36.05
 - Spec: FR-RAS-400, FR-AIX-090
-- Files: src/PowerSharp.Rendering/Raster/Contracts/RasterSchemas.cs, docs/schemas/raster-options.schema.json, docs/schemas/tiff-options.schema.json
+- Files: src/PowerSharp.Rendering/Raster/Contracts/RasterSchemas.cs, schemas/agent/raster-options.schema.json, schemas/agent/tiff-options.schema.json
 - Done when: Schemas for both contracts are generated at build time with `JsonSchemaExporter`, versioned with the chapter 38 `$id` scheme, carry the ranges derived from `RasterLimits.Default` and spec §4 (dimensions 1–32,768, `Scale` and `Dpi` above 0, `JpegQuality` 1–100), defaults and enum values, and are shipped in the package and published with the chapter 38 schema set.
 - Tests: tests/PowerSharp.Rendering.Tests/Raster/Contracts/RasterSchemaTests.cs (the committed schema files equal the generated ones; valid and invalid sample documents validate as expected with the S36.05 schema validation harness).
 
@@ -1375,7 +1375,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.18.05 — Raster image metadata for tool results
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T25.12.03, T25.18.01

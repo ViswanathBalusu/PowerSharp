@@ -22,13 +22,14 @@ internal static class Cli
 
         Commands:
           triage --results <dir>
-              List the failing pages of a run of the visual harness with their metrics and pictures, and the pages
-              that have no approved image yet. Exit code 1 when a page or the subset fails.
+              List the failing pages of a run of the visual harness, grouped by their probable cause, with their
+              metrics, pictures and the changes of their display lists; the pages that could not be compared; and
+              the pages that have no approved image yet. Exit code 1 when a page or the subset fails.
           approve --results <dir> --page <page> [--page <page> ...] --approver <name> --reason <text>
                   --justification <FR-…, T…, D-… or #issue>
-              Make the rendered image of each page its regression baseline: store the image and write the entry with
-              the approval into corpus/baselines/<group>.json (FR-TST-147). Masks of the old baseline stay. Truth
-              baselines cannot be approved; only the reference tool changes them (FR-TST-173).
+              Make the rendered image of each page its regression baseline: store the image and the display list and
+              write the entry with the approval into corpus/baselines/<group>.json (FR-TST-147). Masks of the old
+              baseline stay. Truth baselines cannot be approved; only the reference tool changes them (FR-TST-173).
           validate
               Check every manifest in corpus/baselines: complete entries, masks with reasons, an approval with a
               justification for every regression baseline and none for a truth baseline. CI runs this.

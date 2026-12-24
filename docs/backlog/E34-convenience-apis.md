@@ -760,7 +760,7 @@
 - Estimate: S
 - Depends on: T34.04.05, S36.04
 - Spec: TR-LOW-004, RR-LOW-003
-- Files: tests/PowerSharp.Visual/Conversion/CompressionVisualTests.cs
+- Files: tests/PowerSharp.Conversion.Tests/Visual/CompressionVisualTests.cs
 - Done when: Compressed corpus decks are smaller and render within SSIM 0.98 of the originals at 150 DPI.
 - Tests: The visual test.
 

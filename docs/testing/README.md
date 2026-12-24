@@ -17,8 +17,10 @@ Other kinds:
 | `tests/PowerSharp.Conformance` | corpus-driven tests | exists |
 | `tests/PowerSharp.Graphics.Testing` | the scene library, the reference materializer and the parity harness | exists |
 | `tests/PowerSharp.Agent.Scenarios` | JSON scripts of agent work against decks, without a model ([format](../../tests/PowerSharp.Agent.Scenarios/ScenarioFormat.md)) | exists |
-| `tests/PowerSharp.Agent.Tests` | agent task suite (E36) | planned |
-| `fuzz/PowerSharp.Fuzz` | fuzz targets | planned |
+| `tests/PowerSharp.Agent.Tests` | agent task suite: goals with scripts and checks ([format](../../tests/PowerSharp.Agent.Tests/Scenarios/ScenarioFormat.md)) | the format exists |
+| `fuzz/PowerSharp.Fuzz` | fuzz targets ([guide](fuzzing.md)) | exists |
+
+Guides of the harnesses: [round trips](round-trip.md), [visual tests](visual.md) and [their triage](visual-triage.md), [fuzzing](fuzzing.md).
 
 Shared settings live in [tests/Directory.Build.props](../../tests/Directory.Build.props). A test project does not set its target framework, analyzers or `InvariantGlobalization`; it references packages without a version (central package management). New test projects need an entry in `PowerSharp.slnx`.
 

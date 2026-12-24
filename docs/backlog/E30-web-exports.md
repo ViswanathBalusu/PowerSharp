@@ -519,7 +519,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Estimate: S
 - Depends on: T30.11.01, T30.11.02
 - Spec: FR-WEB-038, TR-WEB-004
-- Files: tests/PowerSharp.Visual/Web/AccessibilityTests.cs, corpus/accessibility/README.md
+- Files: tests/PowerSharp.Export.Web.Tests/Visual/AccessibilityTests.cs, corpus/accessibility/README.md
 - Done when: axe-core runs in Playwright over every layout of the accessibility fixtures with WCAG 2.2 A and AA rules and fails on any violation not attributable to deck content.
 - Tests: The accessibility tests themselves.
 
@@ -1125,7 +1125,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Estimate: S
 - Depends on: T30.24.02
 - Spec: RR-WEB-006, TR-WEB-012
-- Files: tests/PowerSharp.Visual/Xaml/XamlWpfTests.cs
+- Files: tests/PowerSharp.Export.Web.Tests/Visual/XamlWpfTests.cs
 - Done when: On the Windows runner (when approved), each exported page loads with `XamlReader` and renders within RR-WEB-006 of the XPS rendering.
 - Tests: The WPF tests themselves.
 
@@ -1241,7 +1241,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Estimate: M
 - Depends on: none
 - Spec: TR-WEB-005, TR-WEB-006, RR-WEB-001..003
-- Files: tests/PowerSharp.Visual/Web/WebVisualTests.cs, tests/PowerSharp.Visual/Web/Html5TimingTests.cs
+- Files: tests/PowerSharp.Export.Web.Tests/Visual/WebVisualTests.cs, tests/PowerSharp.Export.Web.Tests/Visual/Html5TimingTests.cs
 - Done when: Static pages and HTML5 states render in three browsers against the raster and timeline references, using Playwright's virtual clock for timing.
 - Tests: The visual and timing tests with per-slide reports.
 
@@ -1271,7 +1271,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Estimate: M
 - Depends on: none
 - Spec: TR-WEB-013
-- Files: tests/PowerSharp.Visual/Web/WebSecurityTests.cs, corpus/security/web-xss/README.md
+- Files: tests/PowerSharp.Export.Web.Tests/Visual/WebSecurityTests.cs, corpus/security/web-xss/README.md
 - Done when: Decks carrying XSS payloads in text, alternate text, links, notes, comments, names and template models are exported in every web format and opened in three browsers with dialog, console and CSP-violation listeners; any script execution or violation fails the test.
 - Tests: The security tests themselves.
 
@@ -1303,7 +1303,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Estimate: S
 - Depends on: none
 - Spec: NFR-WEB-003
-- Files: tests/PowerSharp.Visual/Web/PlayerPerformanceTests.cs
+- Files: tests/PowerSharp.Export.Web.Tests/Visual/PlayerPerformanceTests.cs
 - Done when: Step latency and frame rate for a 20-layer slide are measured in Chromium through Playwright tracing and gated.
 - Tests: The performance tests themselves.
 

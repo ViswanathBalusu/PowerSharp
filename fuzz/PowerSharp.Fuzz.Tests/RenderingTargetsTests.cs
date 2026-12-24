@@ -35,7 +35,10 @@ public sealed class RenderingTargetsTests
         }
     }
 
-    /// <summary>Each seed after those of the reader has a slide, the picture of a shape, a master and a layout.</summary>
+    /// <summary>
+    /// Each seed after those of the reader has a slide, the picture of a shape, a master and a layout; its notes page from the notes master and with each of three placements of the notes; and a
+    /// handout of each of the nine kinds.
+    /// </summary>
     [TestMethod]
     [Requirement("TR-SCN-018")]
     [Requirement("FR-SCN-511")]
@@ -47,7 +50,7 @@ public sealed class RenderingTargetsTests
         {
             FuzzExecution execution = Engine.RunInput(target, seed.Span);
 
-            Assert.AreEqual(4, execution.Result.Elements);
+            Assert.AreEqual(4 + 4 + 9, execution.Result.Elements);
         }
     }
 }

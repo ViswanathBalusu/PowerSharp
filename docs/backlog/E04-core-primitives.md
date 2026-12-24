@@ -663,7 +663,7 @@
 - Estimate: S
 - Depends on: T04.09.03
 - Spec: TR-CORE-005, FR-CORE-175
-- Files: tests/PowerSharp.Visual/Calibration/ColorCalibrationVisualTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Calibration/ColorCalibrationVisualTests.cs
 - Done when: The visual suite renders the calibration deck with PowerSharp and compares swatch colors with the stored PowerPoint reference within ±1 per channel, failing with a per-swatch report.
 - Tests: The visual test itself, run nightly.
 

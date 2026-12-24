@@ -31,7 +31,7 @@ internal static class Approve
             return Cli.Failed;
         }
 
-        List<(PageResult Result, VisualPage Page, byte[] Png)> approved = [];
+        List<(PageResult Result, VisualPage Page, byte[] Png, string? DisplayList)> approved = [];
         foreach (string text in request.Pages.Distinct(StringComparer.Ordinal))
         {
             string? problem = null;
@@ -62,11 +62,11 @@ internal static class Approve
                 return Cli.Failed;
             }
 
-            approved.Add((result!, VisualPage.Parse(text), png));
+            approved.Add((result!, VisualPage.Parse(text), png, result!.DisplayList is { } list ? File.ReadAllText(Path.Combine(folder, list)) : null));
         }
 
         string date = time.GetUtcNow().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        foreach ((PageResult result, VisualPage page, byte[] png) in approved)
+        foreach ((PageResult result, VisualPage page, byte[] png, string? displayList) in approved)
         {
             BaselineEntry? old = store.Find(page).Regression;
             BaselineEntry entry = new()
@@ -79,6 +79,7 @@ internal static class Approve
                 RendererBuild = results.RendererBuild,
                 Settings = old?.Settings ?? result.Settings,
                 Sha256 = store.PutImage(png),
+                DisplayListSha256 = displayList is null ? null : store.PutDisplayList(displayList),
                 Masks = old?.Masks,
                 Approval = new BaselineApproval(request.Approver, date, request.Reason, request.Justification!),
             };

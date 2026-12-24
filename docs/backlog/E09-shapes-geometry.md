@@ -1630,7 +1630,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Spec: TR-SHP-008
 - Files: corpus/visual/shapes/presets.pptx, corpus/visual/shapes/README.md
 - Done when: A team-authored deck shows each preset at the TR-SHP-001 sizes filled and stroked, with PowerPoint reference renders captured on the Windows reference runner.
-- Tests: tests/PowerSharp.Visual/Shapes/PresetReferenceManifestTests.cs checks that a reference exists for every tile.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Shapes/PresetReferenceManifestTests.cs checks that a reference exists for every tile.
 
 #### T09.23.02 — Preset visual suite
 
@@ -1638,7 +1638,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Estimate: S
 - Depends on: T09.23.01
 - Spec: RR-SHP-019
-- Files: tests/PowerSharp.Visual/Shapes/PresetVisualTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Shapes/PresetVisualTests.cs
 - Done when: Each preset tile is rendered and compared with SSIM ≥ 0.98, failures produce diff images.
 - Tests: The visual test itself in the S36.04 harness.
 
@@ -1648,7 +1648,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Estimate: S
 - Depends on: T09.23.01
 - Spec: TR-SHP-005
-- Files: corpus/visual/shapes/transforms.pptx, tests/PowerSharp.Visual/Shapes/TransformVisualTests.cs
+- Files: corpus/visual/shapes/transforms.pptx, tests/PowerSharp.Rendering.Tests/Visual/Shapes/TransformVisualTests.cs
 - Done when: Slides with nested, rotated, flipped and non-uniformly scaled groups match PowerPoint PDF-measured corners within 0.5 pt and renders by SSIM.
 - Tests: The visual test itself.
 
@@ -1658,7 +1658,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Estimate: S
 - Depends on: T09.11.06, T09.12.06
 - Spec: TR-SHP-006, TR-SHP-010
-- Files: tests/PowerSharp.Visual/Shapes/ConnectorArrangementTests.cs, corpus/visual/shapes/connectors.pptx
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Shapes/ConnectorArrangementTests.cs, corpus/visual/shapes/connectors.pptx
 - Done when: Reroute and alignment results are rendered next to PowerPoint's results for the same commands and compared.
 - Tests: The visual test itself.
 
@@ -1792,7 +1792,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Estimate: S
 - Depends on: T09.25.05, S36.04
 - Spec: NFR-SHP-006, FR-SHP-189
-- Files: tests/PowerSharp.Visual/Shapes/SmartRoutingVisualTests.cs, benchmarks/PowerSharp.Benchmarks/Shapes/RoutingBenchmarks.cs
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Shapes/SmartRoutingVisualTests.cs, benchmarks/PowerSharp.Benchmarks/Shapes/RoutingBenchmarks.cs
 - Done when: A set of 50 diagrams renders without obstacle crossings, and routing stays within 5 ms per connector with 200 obstacles.
 - Tests: The visual test and benchmark job.
 

@@ -24,12 +24,13 @@
         "rendererBuild": { "description": "The build of PowerPoint, or the commit of PowerSharp.", "$ref": "#/$defs/text" },
         "settings": { "$ref": "#/$defs/settings" },
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "displayListSha256": { "description": "The display list of the approved run, a text file in the corpus store (FR-TST-149).", "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "masks": { "type": "array", "items": { "$ref": "#/$defs/mask" } },
         "approval": { "$ref": "#/$defs/approval" }
       },
       "if": { "properties": { "renderer": { "const": "powersharp" } } },
       "then": { "required": ["approval"] },
-      "else": { "properties": { "approval": false } }
+      "else": { "properties": { "approval": false, "displayListSha256": false } }
     },
     "settings": {
       "type": "object",

@@ -25,8 +25,9 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Fuzz.Scene;
 
 /// <summary>
-/// Scene construction (T24.28.01, TR-SCN-018, FR-SCN-511): the input is a presentation package, as for the target <c>pptx-reader</c>. When it loads, the target builds every slide, layout and
-/// master and the picture of a shape of each slide, with tags, element markers and an overlay.
+/// Scene construction (T24.28.01, T24.28.03, TR-SCN-018, FR-SCN-511): the input is a presentation package, as for the target <c>pptx-reader</c>. When it loads, the target builds every slide,
+/// layout and master, the picture of a shape of each slide, the notes pages of both sources with every placement of the notes and the handouts of every kind, with tags, element markers and an
+/// overlay.
 /// </summary>
 /// <remarks>
 /// A load that refuses the package ends the run with an exception that the oracle accepts. After that nothing may throw, not even a <see cref="PowerSharpException"/>: what a reader took has to
@@ -40,6 +41,14 @@ internal sealed class SceneBuildFuzzTarget : IFuzzTarget
 
     /// <summary>The label of a run whose presentation has no page.</summary>
     public const string Empty = "empty";
+
+    // The placement of the notes belongs to the source that puts the slide and its notes on the page.
+    private static readonly PageLayoutOptions[] s_layouts =
+    [
+        new NotesPageLayout { Source = NotesPageSource.NotesMaster },
+        .. Enum.GetValues<NotesPlacement>().Select(static notes => new NotesPageLayout { Source = NotesPageSource.SlideWithNotes, Notes = notes }),
+        .. Enum.GetValues<HandoutKind>().Select(static kind => new HandoutPageLayout { Kind = kind }),
+    ];
 
     private static readonly FontOptions s_fonts = new() { Sources = new FontSources { IncludeSystemFonts = false, MemoryFonts = [FontFuzzFonts.Full] } };
 
@@ -132,6 +141,16 @@ internal sealed class SceneBuildFuzzTarget : IFuzzTarget
             for (int j = 0; j < master.Layouts.Count; j++)
             {
                 Add(session.BuildPage(new PageRef(ScenePageKind.Layout, j, ElementRef.Of(master.Layouts[j])), scope.Cancellation));
+            }
+        }
+
+        // Hidden slides have a notes page and a place on a handout as well.
+        foreach (PageLayoutOptions layout in s_layouts)
+        {
+            using var printed = RenderSession.Create(presentation, options with { PageLayout = layout });
+            foreach (PageRef page in printed.GetPages(PageSelection.AllSlides with { IncludeHidden = true }))
+            {
+                Add(printed.BuildPage(page, scope.Cancellation));
             }
         }
 

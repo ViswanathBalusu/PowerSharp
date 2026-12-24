@@ -49,6 +49,10 @@ public sealed class RenderedImage : IDisposable
     /// <summary>Gets the raster backend that drew the page, <see cref="RasterBackendKind.Managed"/> or <see cref="RasterBackendKind.Native"/>.</summary>
     public RasterBackendKind Backend { get; }
 
+    /// <summary>Gets the size, formats, backend and presentation version of the image in one object, for example for the result of a tool. It stays usable after the image is disposed.</summary>
+    /// <exception cref="ObjectDisposedException">The image was disposed.</exception>
+    public RasterImageInfo Info => new(Width, Height, Dpi, _options.Format, _format, Backend, PresentationVersion);
+
     /// <summary>Gets the pixel format of the output, which <see cref="Pixels"/> holds.</summary>
     internal RasterPixelFormat Format => _format;
 

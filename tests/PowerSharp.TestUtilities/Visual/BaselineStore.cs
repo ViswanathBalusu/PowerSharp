@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Security.Cryptography;
+using System.Text;
 
 namespace PowerSharp.Testing.Visual;
 
@@ -70,17 +71,17 @@ public sealed class BaselineStore
     public byte[]? ReadImage(BaselineEntry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        foreach (string folder in Folders())
-        {
-            string path = BlobPath(folder, entry.Sha256);
-            if (File.Exists(path))
-            {
-                byte[] content = File.ReadAllBytes(path);
-                return Hash(content) == entry.Sha256 ? content : throw new InvalidDataException($"The image of {entry.Page} is damaged: {path} has the hash {Hash(content)}.");
-            }
-        }
+        return Read(entry.Sha256, "The image of " + entry.Page);
+    }
 
-        return null;
+    /// <summary>Reads the display list of the approved run of a baseline.</summary>
+    /// <param name="entry">The baseline.</param>
+    /// <returns>The text, or <see langword="null"/> when the baseline has none or neither the cache nor the store has it.</returns>
+    /// <exception cref="InvalidDataException">The content of the file does not have the recorded hash.</exception>
+    public string? ReadDisplayList(BaselineEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return entry.DisplayListSha256 is { } sha256 && Read(sha256, "The display list of " + entry.Page) is { } content ? Encoding.UTF8.GetString(content) : null;
     }
 
     /// <summary>Stores an image under its hash in the cache and, when there is one, the store.</summary>
@@ -89,7 +90,36 @@ public sealed class BaselineStore
     public string PutImage(byte[] png)
     {
         ArgumentNullException.ThrowIfNull(png);
-        string sha256 = Hash(png);
+        return Put(png);
+    }
+
+    /// <summary>Stores a display list under its hash in the cache and, when there is one, the store. It holds the text of the document, so it is no more public than the document.</summary>
+    /// <param name="text">The text of the debug serializer.</param>
+    /// <returns>The hash.</returns>
+    public string PutDisplayList(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return Put(Encoding.UTF8.GetBytes(text));
+    }
+
+    private byte[]? Read(string sha256, string what)
+    {
+        foreach (string folder in Folders())
+        {
+            string path = BlobPath(folder, sha256);
+            if (File.Exists(path))
+            {
+                byte[] content = File.ReadAllBytes(path);
+                return Hash(content) == sha256 ? content : throw new InvalidDataException($"{what} is damaged: {path} has the hash {Hash(content)}.");
+            }
+        }
+
+        return null;
+    }
+
+    private string Put(byte[] content)
+    {
+        string sha256 = Hash(content);
         foreach (string folder in Folders())
         {
             string path = BlobPath(folder, sha256);
@@ -97,7 +127,7 @@ public sealed class BaselineStore
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 string temporary = path + "." + Path.GetRandomFileName();
-                File.WriteAllBytes(temporary, png);
+                File.WriteAllBytes(temporary, content);
                 File.Move(temporary, path, overwrite: true);
             }
         }

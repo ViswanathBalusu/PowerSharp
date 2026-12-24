@@ -14,6 +14,7 @@ using PowerSharp.Primitives.Imaging;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
+using PowerSharp.Shapes;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Scene.Thumbnails;
@@ -64,6 +65,39 @@ public sealed class ThumbnailTests
         Assert.AreEqual((byte)255, pixels[(4 * 40) + 1], "white");
         Assert.AreEqual((byte)0, pixels[(4 * 120) + 1], "red");
         Assert.AreEqual((byte)255, pixels[4 * 120]);
+    }
+
+    /// <summary>
+    /// A line of three quarters of a point is a fifth of a pixel wide on 256 pixels. Drawn at that size it would be a whole pixel wide, five times too heavy. The slide is drawn on 1,024
+    /// pixels, where the line is one pixel wide, so that a quarter of a pixel is left of it.
+    /// </summary>
+    [TestMethod]
+    [Requirement("FR-SCN-384")]
+    [Requirement("FR-PPTX-211")]
+    public void AThinLine_KeepsItsWeight()
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        Slide slide = scene.Presentation.Slides[0];
+        AutoShape box = TestSceneEnvironment.AddBox(slide.Shapes.Shapes, "outline", 480, -50, 600, 640);
+        box.Format.Fill = Fill.None;
+        box.Format.Line = new LineProperties(Length.FromPoints(0.75), fill: Fill.Solid(ColorSpec.FromSrgb(0, 0, 0)));
+
+        using RenderedImage image = slide.RenderThumbnail();
+
+        Assert.AreEqual((256, 144), (image.Width, image.Height));
+        Assert.AreEqual(256 * 72 / 960f, image.Dpi, 1e-4f);
+        Assert.AreEqual(0.25, Ink(image, 100, 156), 0.01);
+
+        static double Ink(RenderedImage image, int left, int right)
+        {
+            double ink = 0;
+            foreach (int x in Enumerable.Range(left, right - left))
+            {
+                ink += (255 - image.Pixels.GetRowSpan(72)[4 * x]) / 255.0;
+            }
+
+            return ink;
+        }
     }
 
     [TestMethod]

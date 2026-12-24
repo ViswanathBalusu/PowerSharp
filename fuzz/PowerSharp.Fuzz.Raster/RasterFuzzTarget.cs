@@ -11,8 +11,11 @@ namespace PowerSharp.Fuzz.Raster;
 /// </summary>
 internal sealed class RasterFuzzTarget : IFuzzTarget
 {
-    // A render may use the 512 MiB of the memory budget, so what a few of them leave behind would reach the limit of the process, which is for one input.
+    // A render may use the 512 MiB of the memory budget, so what a few of them leave behind would reach the limit of the process, which is for one input. The renderer allocates on several
+    // threads, and many small renders leave as much behind as a large one, so all allocations since the last collection count.
     private const long MostGarbage = 64L << 20;
+
+    private long _collectedAt = GC.GetTotalAllocatedBytes();
 
     /// <inheritdoc />
     public string Name => "raster";
@@ -40,7 +43,6 @@ internal sealed class RasterFuzzTarget : IFuzzTarget
     public FuzzRunResult Run(ReadOnlySpan<byte> input, OperationScope scope)
     {
         ArgumentNullException.ThrowIfNull(scope);
-        long before = GC.GetAllocatedBytesForCurrentThread();
         try
         {
             RasterFuzzOutcome outcome = RasterFuzzCase.Run(input, scope);
@@ -48,9 +50,10 @@ internal sealed class RasterFuzzTarget : IFuzzTarget
         }
         finally
         {
-            if (GC.GetAllocatedBytesForCurrentThread() - before > MostGarbage)
+            if (GC.GetTotalAllocatedBytes() - _collectedAt > MostGarbage)
             {
                 GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+                _collectedAt = GC.GetTotalAllocatedBytes();
             }
         }
     }

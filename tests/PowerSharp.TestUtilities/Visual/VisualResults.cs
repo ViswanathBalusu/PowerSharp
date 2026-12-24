@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using PowerSharp.Testing.Imaging;
 
 namespace PowerSharp.Testing.Visual;
@@ -27,6 +28,12 @@ public sealed record BaselineResult
     public string? Heatmap { get; init; }
 }
 
+/// <summary>How the display list of a page changed since its approved run (FR-TST-149).</summary>
+/// <param name="Added">The number of added lines.</param>
+/// <param name="Removed">The number of removed lines.</param>
+/// <param name="Diff">The path of the unified diff relative to the results file, or <see langword="null"/> when the run wrote no files.</param>
+public sealed record DisplayListChange(int Added, int Removed, string? Diff);
+
 /// <summary>The result of one page.</summary>
 public sealed record PageResult
 {
@@ -38,6 +45,21 @@ public sealed record PageResult
 
     /// <summary>Gets a value that tells whether the page fails.</summary>
     public required bool Failed { get; init; }
+
+    /// <summary>
+    /// Gets a value that tells whether nothing could be compared: the page has no reference, or its reference cannot be read. Such a page neither fails nor passes, and
+    /// <see cref="Message"/> or that of the comparison says why.
+    /// </summary>
+    public bool Inconclusive { get; init; }
+
+    /// <summary>Gets the path of the display list relative to the results file, or <see langword="null"/> when the renderer gave none (FR-TST-149).</summary>
+    public string? DisplayList { get; init; }
+
+    /// <summary>Gets what changed in the display list since the approved run, or <see langword="null"/> when nothing did or there is no approved one.</summary>
+    public DisplayListChange? DisplayListChange { get; init; }
+
+    /// <summary>Gets where the page differs from the baseline that shows it, for the clusters of the triage (FR-TST-151), or <see langword="null"/> when it does not.</summary>
+    public DifferenceSignature? Difference { get; init; }
 
     /// <summary>Gets the comparisons: with the truth baseline and with the regression baseline, as far as they exist.</summary>
     public required IReadOnlyList<BaselineResult> Baselines { get; init; }
@@ -73,9 +95,13 @@ public sealed record VisualResults
     /// <summary>Gets what the subset as a whole misses.</summary>
     public required IReadOnlyList<string> SubsetFailures { get; init; }
 
-    /// <summary>Gets a value that tells whether every page and the subset pass.</summary>
-    [System.Text.Json.Serialization.JsonIgnore]
-    public bool Passed => SubsetFailures.Count == 0 && Pages.All(static page => !page.Failed);
+    /// <summary>Gets a value that tells whether every page was compared and passes, and the subset passes. A page without a reference never passes.</summary>
+    [JsonIgnore]
+    public bool Passed => SubsetFailures.Count == 0 && Pages.All(static page => !page.Failed && !page.Inconclusive);
+
+    /// <summary>Gets a value that tells whether a page or the subset fails. A run that neither passes nor fails is inconclusive.</summary>
+    [JsonIgnore]
+    public bool Failed => SubsetFailures.Count > 0 || Pages.Any(static page => page.Failed);
 
     /// <summary>Reads a results file.</summary>
     /// <param name="json">The text.</param>

@@ -736,11 +736,11 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.10.05 — Thumbnail visual test
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T21.10.03, S36.04
 - Spec: FR-PPTX-211
-- Files: tests/PowerSharp.Visual/Pptx/ThumbnailVisualTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Visual/ThumbnailVisualTests.cs
 - Done when: Thumbnails of the visual corpus match downscaled reference renders with SSIM ≥ 0.95.
 - Tests: The visual test.
 

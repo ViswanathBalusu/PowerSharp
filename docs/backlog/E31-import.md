@@ -2276,7 +2276,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Estimate: M
 - Depends on: T31.29.01, S36.04
 - Spec: TR-IMP-007
-- Files: tests/PowerSharp.Visual/Import/PdfEditableVisualTests.cs
+- Files: tests/PowerSharp.Import.Pdf.Tests/Visual/PdfEditableVisualTests.cs
 - Done when: Editable imports render and compare with reference renders at the median SSIM gate, with per-category reports.
 - Tests: The suite in the nightly visual job.
 

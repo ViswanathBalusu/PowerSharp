@@ -213,9 +213,9 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Estimate: S
 - Depends on: T40.03.03, S36.04
 - Spec: FR-ENH-005, RR-ENH-001
-- Files: tests/PowerSharp.Visual/VisualDiff/VisualDiffVisualTests.cs, tests/PowerSharp.Visual/VisualDiff/Expected/
+- Files: tests/PowerSharp.Rendering.Tests/Visual/VisualDiff/VisualDiffVisualTests.cs, tests/PowerSharp.Rendering.Tests/Visual/VisualDiff/Expected/
 - Done when: Visual tests render the visual diff of four fixture pairs (text edit, shape move, picture replace, slide added) and compare them with committed expected images through the visual harness.
-- Tests: tests/PowerSharp.Visual/VisualDiff/VisualDiffVisualTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/VisualDiff/VisualDiffVisualTests.cs.
 
 ### S40.04 — Three-way merge
 
@@ -1274,9 +1274,9 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Estimate: S
 - Depends on: T40.18.04, S36.04
 - Spec: TR-ENH-016
-- Files: tests/PowerSharp.Visual/Reflow/ReflowVisualTests.cs, tests/PowerSharp.Visual/Reflow/Expected/
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Reflow/ReflowVisualTests.cs, tests/PowerSharp.Rendering.Tests/Visual/Reflow/Expected/
 - Done when: Six fixture decks reflowed from 4:3 to 16:9 and back are compared with committed expected renders through the visual harness.
-- Tests: tests/PowerSharp.Visual/Reflow/ReflowVisualTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Reflow/ReflowVisualTests.cs.
 
 ### S40.19 — XLIFF 2.1 export and import
 
@@ -1463,9 +1463,9 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Estimate: S
 - Depends on: T40.21.04, S36.04
 - Spec: TR-ENH-016
-- Files: tests/PowerSharp.Visual/Rtl/RtlMirrorVisualTests.cs, tests/PowerSharp.Visual/Rtl/Expected/
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Rtl/RtlMirrorVisualTests.cs, tests/PowerSharp.Rendering.Tests/Visual/Rtl/Expected/
 - Done when: Five fixture decks with diagrams, tables, charts and pictures are mirrored and compared with committed expected renders.
-- Tests: tests/PowerSharp.Visual/Rtl/RtlMirrorVisualTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Rtl/RtlMirrorVisualTests.cs.
 
 ### S40.22 — C2PA manifest creation and signing
 
@@ -1650,13 +1650,13 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.24.04 — Visible disclosure text
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.24.03
 - Spec: FR-ENH-163, RR-ENH-003
 - Files: src/PowerSharp/Provenance/DisclosureOptions.cs, src/PowerSharp/Provenance/DisclosureStamper.cs
 - Done when: With `DisclosureOptions` enabled, slides containing AI-generated content get a text shape (default "Contains AI-generated content", bottom-right inside the slide, 8 pt, theme text color at 70% opacity, marked as an artifact for accessibility) that renders through the normal pipeline; the text and placement are configurable and the shape is identifiable for later removal.
-- Tests: tests/PowerSharp.Tests/Provenance/DisclosureStamperTests.cs (shape properties, idempotent re-stamping); a visual fixture in tests/PowerSharp.Visual/Provenance/.
+- Tests: tests/PowerSharp.Tests/Provenance/DisclosureStamperTests.cs (shape properties, idempotent re-stamping); a visual fixture in tests/PowerSharp.Rendering.Tests/Visual/Provenance/.
 
 #### T40.24.05 — PSL4020 and the inspection category
 

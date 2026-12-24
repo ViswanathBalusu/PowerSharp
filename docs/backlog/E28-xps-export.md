@@ -581,7 +581,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 - Estimate: M
 - Depends on: none
 - Spec: TR-XPS-010, RR-XPS-001
-- Files: tests/PowerSharp.Visual/Xps/XpsConsumerRenderers.cs, tests/PowerSharp.Visual/Xps/XpsVisualTests.cs
+- Files: tests/PowerSharp.Export.Xps.Tests/Visual/XpsConsumerRenderers.cs, tests/PowerSharp.Export.Xps.Tests/Visual/XpsVisualTests.cs
 - Done when: Pages are rendered with MuPDF for both variants (and WPF on the Windows runner when approved) and compared with the managed rasterizer using the S36.04 comparison. The scenes include those that T28.04.04, T28.05.01, T28.05.03, T28.06.03, T28.06.04, T28.08.02 and T28.08.03 name in their Tests field, which waited for this harness.
 - Tests: The visual tests with per-page reports.
 

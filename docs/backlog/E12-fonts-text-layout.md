@@ -1630,9 +1630,9 @@ Not in this epic: the text model and effective values (E11); scene construction 
 - Estimate: M
 - Depends on: T12.11.04
 - Spec: TR-LYT-008
-- Files: corpus/reference/text/layout-features.pptx, tests/PowerSharp.Visual/Text/LayoutVisualTests.cs
+- Files: corpus/reference/text/layout-features.pptx, tests/PowerSharp.Rendering.Tests/Visual/Text/LayoutVisualTests.cs
 - Done when: Team decks for vertical text, underline styles, bullets and numbering, columns and overflow modes have PowerPoint references and pass.
-- Tests: tests/PowerSharp.Visual/Text/LayoutVisualTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Text/LayoutVisualTests.cs.
 
 #### T12.23.04 — Visual fixtures for colour, variable fonts and scripts
 
@@ -1640,9 +1640,9 @@ Not in this epic: the text model and effective values (E11); scene construction 
 - Estimate: M
 - Depends on: T12.23.03
 - Spec: TR-LYT-008
-- Files: corpus/reference/text/fonts-and-scripts.pptx, tests/PowerSharp.Visual/Text/FontVisualTests.cs
+- Files: corpus/reference/text/fonts-and-scripts.pptx, tests/PowerSharp.Rendering.Tests/Visual/Text/FontVisualTests.cs
 - Done when: Decks for colour fonts, variable fonts and every shaper's scripts pass against PowerPoint references (colour and variable fixtures join when S12.15 and S12.16 are done).
-- Tests: tests/PowerSharp.Visual/Text/FontVisualTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Text/FontVisualTests.cs.
 
 #### T12.23.05 — Discovery tests and determinism hashes
 

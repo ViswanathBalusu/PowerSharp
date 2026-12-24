@@ -143,12 +143,46 @@ public sealed class VisualHarnessTests
         VisualResults results = fixture.Run(size, none, missing, unknown, throws);
 
         Assert.AreEqual("True False False True True", string.Join(' ', results.Pages.Select(static page => page.Failed)));
+        Assert.AreEqual("False True True False False", string.Join(' ', results.Pages.Select(static page => page.Inconclusive)));
         StringAssert.Contains(results.Pages[0].Baselines[0].Message, "64 x 40");
         StringAssert.Contains(results.Pages[1].Message, "no baseline");
         Assert.IsNotNull(results.Pages[1].Actual);
         StringAssert.Contains(results.Pages[2].Baselines[0].Message, "neither in the cache");
         StringAssert.Contains(results.Pages[3].Message, "No renderer");
         StringAssert.Contains(results.Pages[4].Message, "KeyNotFoundException");
+    }
+
+    // Without a reference there is no comparison: the run is inconclusive, and never a pass.
+    [TestMethod]
+    public void PageWithoutReference_NeitherFailsNorPasses()
+    {
+        using var fixture = new Fixture();
+        VisualPage compared = fixture.Page(1, Picture(), regression: Picture());
+        VisualPage none = fixture.Page(2, Picture());
+
+        VisualResults results = fixture.Run(compared, none);
+
+        Assert.IsFalse(results.Passed);
+        Assert.IsFalse(results.Failed);
+        StringAssert.StartsWith(results.Pages[1].Message, "no reference");
+        Assert.IsTrue(fixture.Run(compared).Passed);
+    }
+
+    [TestMethod]
+    [Requirement("RR-TST-001")]
+    public void MissingFonts_LeaveOnlyTheRegressionComparison()
+    {
+        using var fixture = new Fixture { MissingFonts = ["Calibri"] };
+        RgbaImage other = Picture(static image => Fill(image, 5, 5, 40, 25));
+        VisualPage truth = fixture.Page(1, Picture(), truth: other);
+        VisualPage both = fixture.Page(2, Picture(), truth: other, regression: other);
+
+        VisualResults results = fixture.Run(truth, both);
+
+        Assert.IsNull(results.TruthMedian);
+        Assert.IsTrue(results.Pages[0].Inconclusive);
+        StringAssert.Contains(results.Pages[0].Baselines[0].Message, "Calibri");
+        Assert.IsTrue(results.Pages[1].Failed);
     }
 
     // RR-TST-005: half of a white shape is missing, which a comparison over white cannot see.
@@ -217,6 +251,8 @@ public sealed class VisualHarnessTests
 
         public BaselineStore Store { get; }
 
+        public IReadOnlyList<string> MissingFonts { get; init; } = [];
+
         public string Output => Path.Combine(_root.Path, "output");
 
         public VisualPage Page(int index, RgbaImage actual, RgbaImage? truth = null, RgbaImage? regression = null, MaskRegion[]? masks = null, string kind = "slide")
@@ -252,6 +288,11 @@ public sealed class VisualHarnessTests
         public RgbaImage Render(VisualPage page, VisualSettings settings)
         {
             return _pages[page];
+        }
+
+        public IReadOnlyList<string> GetMissingFonts(VisualPage page, VisualSettings settings)
+        {
+            return MissingFonts;
         }
 
         public void Dispose()

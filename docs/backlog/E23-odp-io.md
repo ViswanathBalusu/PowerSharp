@@ -1497,7 +1497,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 - Estimate: M
 - Depends on: T23.25.01
 - Spec: TR-ODP-008, RR-ODP-001, RR-ODP-002, RR-ODP-003, RR-ODP-004, RR-ODP-005
-- Files: tests/PowerSharp.Visual/Odf/OdpVisualTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Odf/OdpVisualTests.cs
 - Done when: Corpus renders are compared with LibreOffice references and LibreOffice renders of PowerSharp output at the thresholds of RR-ODP-004 and RR-ODP-005.
 - Tests: The suite itself with SSIM reports.
 

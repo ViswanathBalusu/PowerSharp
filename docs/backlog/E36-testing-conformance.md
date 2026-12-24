@@ -599,7 +599,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.09.01 — Goal-level scenario format
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.15.01
 - Spec: FR-TST-410, SR-TST-007
@@ -917,9 +917,9 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Estimate: S
 - Depends on: T36.15.01, T36.04.05
 - Spec: FR-TST-174, FR-TST-175
-- Files: tools/reference-render/LicenseFilter.cs, tests/PowerSharp.Visual/TruthAvailability.cs
+- Files: tools/reference-render/LicenseFilter.cs, tests/PowerSharp.TestUtilities/Visual/TruthAvailability.cs
 - Done when: Only files whose license allows reference rendering are rendered, and visual runs without truth baselines fall back to regression baselines with a "truth skipped" note.
-- Tests: tests/PowerSharp.Visual.Tests/TruthAvailabilityTests.cs.
+- Tests: tests/PowerSharp.TestUtilities.Tests/Visual/TruthAvailabilityTests.cs.
 
 #### T36.15.05 — Opens-without-repair check for round-trip output
 
@@ -1021,7 +1021,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Estimate: S
 - Depends on: T36.17.01, S14.06, T36.04.05
 - Spec: FR-TST-372
-- Files: tests/PowerSharp.Visual/Suites/SvgSuiteTests.cs, tests/PowerSharp.Visual/Suites/svg-expectations.json
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Suites/SvgSuiteTests.cs, tests/PowerSharp.Rendering.Tests/Visual/Suites/svg-expectations.json
 - Done when: Licensed SVG 1.1 test cases render with PowerSharp's SVG interpreter and compare with the suite's reference PNGs at relaxed thresholds, with known failures listed.
 - Tests: The suite test class in the nightly visual run.
 
@@ -1352,7 +1352,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.24.03 — Harness guides
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.03.04, T36.04.05, T36.06.02
 - Spec: FR-TST-090, FR-TST-140, FR-TST-210
@@ -1416,13 +1416,13 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.26.01 — Display-list snapshot comparison
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.04.05, S03.09
 - Spec: FR-TST-149
-- Files: tests/PowerSharp.Visual/DisplayListDiff.cs
+- Files: tests/PowerSharp.TestUtilities/Visual/DisplayListDiff.cs
 - Done when: Visual runs store the debug-serializer text of each page and report its unified diff against the previous approved run before image metrics.
-- Tests: tests/PowerSharp.Visual.Tests/DisplayListDiffTests.cs.
+- Tests: tests/PowerSharp.TestUtilities.Tests/Visual/DisplayListDiffTests.cs.
 
 #### T36.26.02 — Metric trends and alerts
 
@@ -1436,13 +1436,13 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.26.03 — Failure clustering
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.04.06, S38.05
 - Spec: FR-TST-151
-- Files: tools/visual/Cluster.cs
+- Files: tools/visual/Cluster.cs, tests/PowerSharp.TestUtilities/Visual/DifferenceSignature.cs
 - Done when: Failing pages are grouped by heatmap signature and by the element refs under differing regions (from vision mark maps), and triage shows one item per cluster.
-- Tests: tests/PowerSharp.Tools.Tests/VisualClusterTests.cs with synthetic failures sharing a cause.
+- Tests: tests/PowerSharp.Tools.Tests/Visual/VisualClusterTests.cs with synthetic failures sharing a cause.
 
 ### S36.27 — Agent suite completion
 

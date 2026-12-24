@@ -1848,9 +1848,9 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-010..011
-- Files: tests/PowerSharp.Visual/Imaging/MetafileVisualTests.cs, corpus/imaging/metafiles/manifest.json
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Imaging/MetafileVisualTests.cs, corpus/imaging/metafiles/manifest.json
 - Done when: The EMF/WMF/EMF+ corpus has GDI reference renders at 150 DPI captured on the Windows runner, display-list snapshots, and SSIM ≥ 0.98 checks, including the dual and fallback fixtures.
-- Tests: tests/PowerSharp.Visual/Imaging/MetafileVisualTests.cs runs in the S36.04 harness.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Imaging/MetafileVisualTests.cs runs in the S36.04 harness.
 
 #### T14.26.03 — SVG visual and security suites
 
@@ -1858,9 +1858,9 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-012..013
-- Files: tests/PowerSharp.Visual/Imaging/SvgVisualTests.cs, tests/PowerSharp.Imaging.Tests/Svg/SvgSecurityTests.cs, corpus/imaging/svg/manifest.json
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Imaging/SvgVisualTests.cs, tests/PowerSharp.Imaging.Tests/Svg/SvgSecurityTests.cs, corpus/imaging/svg/manifest.json
 - Done when: The static W3C SVG 1.1 subset and the icon corpus have browser references at 2× and SSIM ≥ 0.98 checks; the security fixtures assert limit diagnostics without other exceptions.
-- Tests: tests/PowerSharp.Visual/Imaging/SvgVisualTests.cs and tests/PowerSharp.Imaging.Tests/Svg/SvgSecurityTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Imaging/SvgVisualTests.cs and tests/PowerSharp.Imaging.Tests/Svg/SvgSecurityTests.cs.
 
 #### T14.26.04 — ICC and CCITT suites
 
@@ -1878,9 +1878,9 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-019
-- Files: tests/PowerSharp.Visual/Imaging/ImageEffectVisualTests.cs, corpus/imaging/effects/manifest.json
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Imaging/ImageEffectVisualTests.cs, corpus/imaging/effects/manifest.json
 - Done when: Team-made slides with every image effect at several parameters have PowerPoint reference renders, and per-picture-region SSIM ≥ 0.97 is checked; deviations feed open question 5 of chapter 14.
-- Tests: tests/PowerSharp.Visual/Imaging/ImageEffectVisualTests.cs in the S36.04 harness.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Imaging/ImageEffectVisualTests.cs in the S36.04 harness.
 
 ### S14.27 — Decoder and interpreter fuzzing
 

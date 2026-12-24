@@ -1657,7 +1657,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Estimate: M
 - Depends on: none
 - Spec: TR-PDF-010, RR-PDF-001
-- Files: tests/PowerSharp.Visual/Pdf/PdfViewerRenderers.cs, tests/PowerSharp.Visual/Pdf/PdfVisualTests.cs
+- Files: tests/PowerSharp.Export.Pdf.Tests/Visual/PdfViewerRenderers.cs, tests/PowerSharp.Export.Pdf.Tests/Visual/PdfVisualTests.cs
 - Done when: The harness renders exported pages through each approved viewer CLI at 150 DPI and compares them with the managed rasterizer through the S36.04 comparison with the RR-PDF-001 thresholds.
 - Tests: The visual tests over the visual corpus, with per-page reports.
 

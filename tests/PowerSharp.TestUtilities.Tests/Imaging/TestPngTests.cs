@@ -83,6 +83,27 @@ public sealed class TestPngTests
         Assert.AreEqual(((byte)255, (byte)0, (byte)0, (byte)255), image[2, 1]);
     }
 
+    // 9 x 2 pixels: the entry of a pixel is (x + y) modulo the size of the palette, whose entry i is (10 i, 5 i, 255 - i). The rows have the filters Sub and Up. Made with the zlib module of
+    // Python. PowerPoint exports slides of few colors in this form.
+    [TestMethod]
+    [DataRow(1, "iVBORw0KGgoAAAANSUhEUgAAAAkAAAACAQMAAACwmGSQAAAABlBMVEUAAP8KBf5RhxG2AAAADklEQVR4nGMMXc0U2gAABZEB2VIkS0IAAAAASUVORK5CYII=", DisplayName = "1 bit")]
+    [DataRow(2, "iVBORw0KGgoAAAANSUhEUgAAAAkAAAACAgMAAAD3OB5AAAAADFBMVEUAAP8KBf4UCv0eD/y+8Z8oAAAAEElEQVR4nGOUZnjKFBjoAAAHIwHmuLwAJAAAAABJRU5ErkJggg==", DisplayName = "2 bit")]
+    [DataRow(4, "iVBORw0KGgoAAAANSUhEUgAAAAkAAAACBAMAAAB4eOvgAAAAMFBMVEUAAP8KBf4UCv0eD/woFPsyGfo8HvlGI/hQKPdaLfZkMvVuN/R4PPOCQfKMRvGWS/AdDImnAAAAEklEQVR4nGNkVFJSkmQSBAIBAAVyANifxJ+TAAAAAElFTkSuQmCC", DisplayName = "4 bit")]
+    public void Read_PaletteFileWithPackedPixels(int depth, string file)
+    {
+        RgbaImage image = TestPng.Read(Convert.FromBase64String(file));
+
+        Assert.AreEqual((9, 2), (image.Width, image.Height));
+        for (int y = 0; y < 2; y++)
+        {
+            for (int x = 0; x < 9; x++)
+            {
+                int entry = (x + y) % (1 << depth);
+                Assert.AreEqual(((byte)(entry * 10), (byte)(entry * 5), (byte)(255 - entry), (byte)255), image[x, y]);
+            }
+        }
+    }
+
     [TestMethod]
     public void Read_CutFile_Fails()
     {

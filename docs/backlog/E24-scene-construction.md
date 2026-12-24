@@ -537,9 +537,9 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Estimate: S
 - Depends on: T24.06.07, S36.04
 - Spec: TR-SCN-009
-- Files: corpus/visual/scene/3d-shapes.pptx, tests/PowerSharp.Visual/Scene/ThreeDVisualTests.cs
+- Files: corpus/visual/scene/3d-shapes.pptx, tests/PowerSharp.Rendering.Tests/Visual/Scene/ThreeDVisualTests.cs
 - Done when: A team-made deck with every camera family, extrusion, contour, every bevel preset and 3D text reaches SSIM ≥ 0.85 against PowerPoint references, and the report lists the ten worst shapes.
-- Tests: tests/PowerSharp.Visual/Scene/ThreeDVisualTests.cs in the nightly visual job.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Scene/ThreeDVisualTests.cs in the nightly visual job.
 
 ### S24.07 — Graphic frame hooks and fallbacks
 
@@ -1673,9 +1673,9 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Estimate: S
 - Depends on: T24.23.02, S36.04
 - Spec: FR-SCN-107
-- Files: corpus/visual/scene/sketch-lines.pptx, tests/PowerSharp.Visual/Scene/SketchLineVisualTests.cs
+- Files: corpus/visual/scene/sketch-lines.pptx, tests/PowerSharp.Rendering.Tests/Visual/Scene/SketchLineVisualTests.cs
 - Done when: A team-made deck with the three styles on rectangles, ellipses and freeform lines at three widths is compared with PowerPoint renders; because the noise differs from PowerPoint's, the test requires SSIM ≥ 0.85 after a 4 px Gaussian blur and stroke coverage per shape within 15% of the reference, with both thresholds recorded in the test.
-- Tests: tests/PowerSharp.Visual/Scene/SketchLineVisualTests.cs in the nightly visual job.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Scene/SketchLineVisualTests.cs in the nightly visual job.
 
 ### S24.24 — Effect DAG approximation
 
@@ -1716,9 +1716,9 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Estimate: S
 - Depends on: T24.24.02, S36.04
 - Spec: FR-SCN-183, TR-SCN-009
-- Files: corpus/visual/scene/effect-dag.pptx, tests/PowerSharp.Visual/Scene/EffectDagVisualTests.cs
+- Files: corpus/visual/scene/effect-dag.pptx, tests/PowerSharp.Rendering.Tests/Visual/Scene/EffectDagVisualTests.cs
 - Done when: A team-made deck with chain, tree and unsupported DAGs reaches SSIM ≥ 0.95 per shape for the linearizable cases and reports `PS2404` for the others.
-- Tests: tests/PowerSharp.Visual/Scene/EffectDagVisualTests.cs in the nightly visual job.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Scene/EffectDagVisualTests.cs in the nightly visual job.
 
 ### S24.25 — Display-list snapshot tests
 
@@ -1834,9 +1834,9 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Estimate: M
 - Depends on: none
 - Spec: TR-SCN-002
-- Files: corpus/visual/scene/manifest.json, corpus/visual/scene/README.md, tests/PowerSharp.Visual/Scene/SceneCorpusTests.cs
+- Files: corpus/visual/scene/manifest.json, corpus/visual/scene/README.md, tests/PowerSharp.Rendering.Tests/Visual/Scene/SceneCorpusTests.cs
 - Done when: The scene corpus selects licensed decks from the chapter 36 corpus covering every functional group of chapter 24 §4 (at least 200 slides), with PowerPoint reference renders captured at 150 DPI on the Windows reference runner through the S36.04 capture workflow and recorded with the PowerPoint build and capture date.
-- Tests: tests/PowerSharp.Visual/Scene/SceneCorpusTests.cs (manifest validation: every entry has a reference image, a licence and feature tags; every functional group is tagged on at least five slides).
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Scene/SceneCorpusTests.cs (manifest validation: every entry has a reference image, a licence and feature tags; every functional group is tagged on at least five slides).
 
 #### T24.26.02 — SSIM thresholds and reporting
 
@@ -1844,9 +1844,9 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Estimate: S
 - Depends on: T24.26.01
 - Spec: TR-SCN-002
-- Files: tests/PowerSharp.Visual/Scene/SceneVisualTests.cs, tests/PowerSharp.Visual/Scene/scene-thresholds.json
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Scene/SceneVisualTests.cs, tests/PowerSharp.Rendering.Tests/Visual/Scene/scene-thresholds.json
 - Done when: Each corpus slide is rendered through `Slide.RenderToImage` on the managed backend and compared by SSIM; the run fails when the median is below 0.95 or the 5th percentile below 0.90, the M7 targets 0.97 and 0.92 are stored for later, a per-slide report (SSIM, diff image, feature tags) is written as a CI artifact, and per-slide exceptions are accepted only with a linked issue in the thresholds file.
-- Tests: tests/PowerSharp.Visual/Scene/SceneVisualTests.cs in the nightly visual job.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Scene/SceneVisualTests.cs in the nightly visual job.
 
 #### T24.26.03 — Warp, effect and preset-shadow fixtures
 
@@ -1855,9 +1855,9 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Estimate: M
 - Depends on: T24.26.02, T24.03.08, T24.04.02
 - Spec: TR-SCN-008, TR-SCN-009
-- Files: corpus/visual/scene/warps.pptx, corpus/visual/scene/effects.pptx, tests/PowerSharp.Visual/Scene/FeatureFixtureVisualTests.cs
+- Files: corpus/visual/scene/warps.pptx, corpus/visual/scene/effects.pptx, tests/PowerSharp.Rendering.Tests/Visual/Scene/FeatureFixtureVisualTests.cs
 - Done when: Team-made fixture decks with every warp preset, each effect kind and each preset shadow reach SSIM ≥ 0.90 per warped shape and ≥ 0.95 per effect and preset-shadow shape against PowerPoint references; the 3D-corpus part of TR-SCN-009 is covered by T24.06.08.
-- Tests: tests/PowerSharp.Visual/Scene/FeatureFixtureVisualTests.cs in the nightly visual job.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Scene/FeatureFixtureVisualTests.cs in the nightly visual job.
 
 #### T24.26.04 — Notes, handout and comments golden images
 
@@ -1866,9 +1866,9 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Estimate: M
 - Depends on: T24.26.02, T24.09.05, T24.11.03, T24.10.02
 - Spec: TR-SCN-012
-- Files: corpus/visual/scene/page-layouts.pptx, tests/PowerSharp.Visual/Scene/PageLayoutVisualTests.cs
+- Files: corpus/visual/scene/page-layouts.pptx, tests/PowerSharp.Rendering.Tests/Visual/Scene/PageLayoutVisualTests.cs
 - Done when: Golden images cover notes pages from the notes master, slide-with-notes in both placements, every handout kind in both orders and comments areas in both placements, compared with PowerPoint print output where PowerPoint has an equivalent (notes pages and handouts) and with reviewed PowerSharp goldens otherwise.
-- Tests: tests/PowerSharp.Visual/Scene/PageLayoutVisualTests.cs in the nightly visual job.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Scene/PageLayoutVisualTests.cs in the nightly visual job.
 
 #### T24.26.05 — Black-and-white and tagged-output fixtures
 
@@ -1877,9 +1877,9 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Estimate: M
 - Depends on: T24.26.02, T24.13.04, T24.15.06, T24.15.07
 - Spec: TR-SCN-013, TR-SCN-014
-- Files: corpus/visual/scene/bw-modes.pptx, tests/PowerSharp.Visual/Scene/BlackWhiteVisualTests.cs, tests/PowerSharp.Rendering.Tests/Scene/Structure/StructureGoldenTests.cs, docs/spec/24-scene-construction.md
+- Files: corpus/visual/scene/bw-modes.pptx, tests/PowerSharp.Rendering.Tests/Visual/Scene/BlackWhiteVisualTests.cs, tests/PowerSharp.Rendering.Tests/Scene/Structure/StructureGoldenTests.cs, docs/spec/24-scene-construction.md
 - Done when: A fixture with every `bwMode` value matches PowerPoint's grayscale and black-and-white print previews with SSIM ≥ 0.95, the §6.15 table being adjusted and chapter 24 open question 5 closed when the evidence requires it; structure-tree dumps of the tagged accessibility fixture decks match golden files, and the same decks are published as inputs to the E27 PDF/UA-2 validation.
-- Tests: tests/PowerSharp.Visual/Scene/BlackWhiteVisualTests.cs (nightly); tests/PowerSharp.Rendering.Tests/Scene/Structure/StructureGoldenTests.cs (every pull request).
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Scene/BlackWhiteVisualTests.cs (nightly); tests/PowerSharp.Rendering.Tests/Scene/Structure/StructureGoldenTests.cs (every pull request).
 
 #### T24.26.06 — Calibration study for open questions 1–4
 
@@ -1887,9 +1887,9 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Estimate: L
 - Depends on: T24.26.02, T24.01.05, T24.02.02, T24.02.07, T24.02.08, T24.03.04
 - Spec: TR-SCN-002, TR-SCN-006, TR-SCN-007
-- Files: corpus/visual/scene/calibration.pptx, tests/PowerSharp.Visual/Scene/CalibrationStudy.cs, docs/rendering/calibration-report.md, docs/spec/24-scene-construction.md
+- Files: corpus/visual/scene/calibration.pptx, tests/PowerSharp.Rendering.Tests/Visual/Scene/CalibrationStudy.cs, docs/rendering/calibration-report.md, docs/spec/24-scene-construction.md
 - Done when: A team-made calibration deck is rendered by PowerPoint and PowerSharp; the study observes empty-placeholder visibility in slide show and export (open question 1) and fits the path fill-mode shade and tint amounts (2), the compound-line ratios and arrowhead factors (3) and the underline, strikethrough and wave parameters (4) to maximize SSIM; the report records the method, evidence and chosen values, and chapter 24 §6.4, §6.5, §6.6.3 and its open questions are updated.
-- Tests: tests/PowerSharp.Visual/Scene/CalibrationStudy.cs (reports SSIM per parameter set and fails below 0.95 for the chosen values).
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Scene/CalibrationStudy.cs (reports SSIM per parameter set and fails below 0.95 for the chosen values).
 
 ### S24.27 — Scene performance
 
@@ -2001,7 +2001,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.28.03 — Notes and handout pages in the fuzz target
 
-- Status: todo
+- Status: done
 - Milestone: M3
 - Estimate: S
 - Depends on: T24.28.02, T24.09.05, T24.11.04

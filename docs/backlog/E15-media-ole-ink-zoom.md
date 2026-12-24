@@ -1362,7 +1362,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 - Spec: TR-MED-009
 - Files: corpus/visual/objects/media-ole.pptx, corpus/visual/objects/ink.pptx, corpus/visual/objects/zoom.pptx, corpus/visual/objects/README.md
 - Done when: Team-made decks with posters, previews, placeholders, zooms, pens, highlighters and legacy diagrams have PowerPoint reference renders.
-- Tests: tests/PowerSharp.Visual/Objects/ObjectReferenceManifestTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Visual/Objects/ObjectReferenceManifestTests.cs.
 
 #### T15.22.02 — Ink visual suite
 
