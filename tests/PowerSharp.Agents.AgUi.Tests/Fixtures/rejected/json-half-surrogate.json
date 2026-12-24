@@ -1,0 +1,7 @@
+{
+  "about": "A text that is no Unicode.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": null,
+  "text": "{\"threadId\":\"\\ud800\",\"runId\":\"r\",\"messages\":[]}"
+}

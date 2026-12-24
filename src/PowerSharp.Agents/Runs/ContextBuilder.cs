@@ -73,18 +73,30 @@ internal sealed class ContextBuilder
     /// <param name="access">The workspace, which the caller has the lock of.</param>
     /// <param name="options">The settings of the host.</param>
     /// <param name="client">What the person looks at.</param>
+    /// <param name="clientContext">What the application of the client says.</param>
     /// <param name="uploads">The files of the workspace.</param>
     /// <param name="message">The message of the person.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The JSON, and the version of the deck that it describes.</returns>
     internal static async ValueTask<(string Data, long Version)> ReadDeckAsync(
-        WorkspaceAccess access, AgentHostOptions options, ClientState? client, IReadOnlyList<StoredFile> uploads, UserMessage message, CancellationToken cancellationToken)
+        WorkspaceAccess access,
+        AgentHostOptions options,
+        ClientState? client,
+        IReadOnlyList<ClientContextEntry> clientContext,
+        IReadOnlyList<StoredFile> uploads,
+        UserMessage message,
+        CancellationToken cancellationToken)
     {
-        return await access.ReadAsync(presentation => Describe(presentation, options, client, uploads, message.Uploads), cancellationToken).ConfigureAwait(false);
+        return await access.ReadAsync(presentation => Describe(presentation, options, client, clientContext, uploads, message.Uploads), cancellationToken).ConfigureAwait(false);
     }
 
     private static (string Data, long Version) Describe(
-        Presentation presentation, AgentHostOptions options, ClientState? client, IReadOnlyList<StoredFile> uploads, IReadOnlyList<string> sent)
+        Presentation presentation,
+        AgentHostOptions options,
+        ClientState? client,
+        IReadOnlyList<ClientContextEntry> clientContext,
+        IReadOnlyList<StoredFile> uploads,
+        IReadOnlyList<string> sent)
     {
         (ElementRef? slide, IReadOnlyList<ElementRef> selection) = ClientStateValidator.Resolve(presentation, client);
         ITokenEstimator tokens = options.Tools.Tokens;
@@ -107,6 +119,7 @@ internal sealed class ContextBuilder
                 .. uploads.OrderBy(file => file.CreatedAt).ThenBy(file => file.Id, StringComparer.Ordinal)
                     .Select(file => (JsonNode)Describe(file, sent.Contains(file.Id, StringComparer.Ordinal))),
             ]);
+        ClientContext.AddTo(root, clientContext, options.Context.ClientContextTokens, tokens);
         return (ToolJson.Write(root), presentation.Version);
     }
 
@@ -116,6 +129,12 @@ internal sealed class ContextBuilder
         if (UploadRecord.TypeOf(file.MediaType) == UploadType.Deck)
         {
             facts["deck"] = AttachedDecks.HandleOf(file).ToString();
+            if (file.Check is { WasRepaired: true } check)
+            {
+                // The model should not take what is there for the whole deck.
+                facts["repaired"] = "The file was damaged. Content may be missing.";
+                facts["issues"] = new JsonArray([.. check.Issues.Select(issue => (JsonNode)(issue.Code + " " + issue.Name))]);
+            }
         }
 
         return facts;

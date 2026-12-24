@@ -49,6 +49,7 @@ public sealed class ScenarioRunner : IAsyncDisposable
     private readonly StringBuilder _aside = new();
     private readonly AsyncLocal<bool> _isAside = new();
     private readonly List<Task> _background = [];
+    private readonly Lock _moving = new();
     private AgentHost _host;
     private string _thread = string.Empty;
     private string _run = string.Empty;
@@ -175,6 +176,11 @@ public sealed class ScenarioRunner : IAsyncDisposable
 
         _ = turn.Respond(_ =>
         {
+            // After a wait the host asks again as soon as its timer fires, and then the clock may still be on its way.
+            lock (_moving)
+            {
+            }
+
             PlayAside(answer, "meanwhile");
 
             if (answer.TryGetProperty("fail", out JsonElement reason))
@@ -210,7 +216,10 @@ public sealed class ScenarioRunner : IAsyncDisposable
             await Task.Delay(1);
         }
 
-        _clock.Advance(TimeSpan.FromSeconds(30));
+        lock (_moving)
+        {
+            _clock.Advance(TimeSpan.FromSeconds(30));
+        }
     }
 
     private void Pause()

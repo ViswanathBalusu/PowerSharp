@@ -1,0 +1,21 @@
+{
+  "about": "A part of text has no text.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/messages/0/content/0/text",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": [
+          {
+            "type": "text"
+          }
+        ]
+      }
+    ]
+  }
+}

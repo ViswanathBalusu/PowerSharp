@@ -1,8 +1,8 @@
 # PowerSharp.Agents.AgUi
 
-AG-UI server adapter for the PowerSharp agent host. It needs the ASP.NET Core shared framework.
+The AG-UI 1.0 door of the PowerSharp agent host: any AG-UI client can work on a deck with the agent, see the shared state, and answer its questions. It needs the ASP.NET Core shared framework and no other package.
 
-> **Status: pre-release skeleton.** This package currently contains no public API. Its API is planned for milestone M3; it follows chapter 41 (agent host and web app) of the PowerSharp specification.
+> **Status: pre-release.** The API can still change. It follows chapter 41 (agent host and web app) of the PowerSharp specification.
 
 ## Install
 
@@ -12,7 +12,17 @@ dotnet add package PowerSharp.Agents.AgUi
 
 ## Usage
 
-The endpoint-mapping entry point is specified in chapter 41 and is not named yet. The adapter exposes an `AgentHost` to AG-UI clients.
+```csharp
+app.MapPowerSharpAgUi("/agent", host).RequireAuthorization();
+```
+
+`host` is an `AgentHost`. A client sends a `RunAgentInput` by POST and gets one segment of a run as `text/event-stream`: up to the end of the run, or up to the next question to the person, which is an AG-UI interrupt. The next request answers it with `resume`.
+
+- **Who asks.** The endpoint answers 401 unless the application has authenticated the user. The principal is the name-identifier claim, or what your `AgUiOptions.PrincipalAccessor` says. Authorization, rate limiting and CORS are policies of the application; `MapPowerSharpAgUi` returns the convention builder for them.
+- **Which deck.** `threadId` names a conversation of the principal. A new one belongs to the workspace in `forwardedProps.powersharp.workspaceId`, or to a new, empty one.
+- **History and state.** Both live on the server. From `messages` only new messages of the person count, and how much of the thread the client still has: when it sends less, the conversation goes back to that message. From `state` only the member `client` counts, which says what the person looks at.
+- **Files.** A part of a message with the source `{"type":"file","provider":"powersharp","value":"<upload ID>"}` attaches an uploaded file. Other sources are skipped.
+- **Leaving.** A client that closes the stream cancels its run. What the run changed before stays, and can be undone.
 
 ## License
 

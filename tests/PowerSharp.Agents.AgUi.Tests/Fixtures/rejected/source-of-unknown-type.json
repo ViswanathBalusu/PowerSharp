@@ -1,0 +1,25 @@
+{
+  "about": "The types of a source are a closed set.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/messages/0/content/0/source/type",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": [
+          {
+            "type": "image",
+            "source": {
+              "type": "ftp",
+              "value": "x"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

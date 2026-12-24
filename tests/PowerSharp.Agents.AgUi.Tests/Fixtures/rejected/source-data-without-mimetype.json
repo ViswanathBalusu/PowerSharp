@@ -1,0 +1,25 @@
+{
+  "about": "Data has no media type.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/messages/0/content/0/source/mimeType",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": [
+          {
+            "type": "image",
+            "source": {
+              "type": "data",
+              "value": "AA=="
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

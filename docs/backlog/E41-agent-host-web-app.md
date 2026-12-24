@@ -584,7 +584,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.05.10 — Uploads that the reader repaired
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.05.05
 - Spec: FR-AGT-164
@@ -608,7 +608,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.06.01 — Package setup, endpoint mapping and principal accessor
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T01.01.02
 - Spec: FR-AGT-002, FR-AGT-003, IR-AGT-004, IR-AGT-006
@@ -618,7 +618,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.06.02 — Run input parsing and limits
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.06.01
 - Spec: FR-AGT-201, FR-AGT-504, FR-AGT-219, FR-AGT-220
@@ -628,7 +628,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.06.03 — Event stream writer and event mapping
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.06.02
 - Spec: FR-AGT-200, FR-AGT-202, FR-AGT-212, FR-AGT-213, FR-AGT-214, FR-AGT-510, SR-AGT-001, SR-AGT-003
@@ -638,7 +638,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.06.04 — Segments, threads and reconciliation
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.06.03
 - Spec: FR-AGT-203, FR-AGT-204, FR-AGT-205, FR-AGT-206
@@ -648,7 +648,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.06.05 — State events
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.06.04
 - Spec: FR-AGT-207
@@ -658,7 +658,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.06.06 — Interrupts and resume
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.06.05, T41.04.02
 - Spec: FR-AGT-208, FR-AGT-209, FR-AGT-210, FR-AGT-142, SR-AGT-002
@@ -668,7 +668,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.06.07 — Cancellation and error mapping
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.06.06
 - Spec: FR-AGT-211, SR-AGT-030
@@ -678,7 +678,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.06.08 — AG-UI conformance fixtures
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.06.07, T41.04.10
 - Spec: TR-AGT-003, TR-AGT-001

@@ -1,0 +1,13 @@
+{
+  "about": "A message is a text.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/messages/0",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      "Hi"
+    ]
+  }
+}

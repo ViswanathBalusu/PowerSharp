@@ -3,10 +3,23 @@
   <!-- Unit tests of src/PowerSharp.Agents.AgUi (T01.01.03). The assembly grants InternalsVisibleTo to this project through Directory.Build.targets. MSTest.Sdk is pinned in global.json. -->
   <PropertyGroup>
     <RootNamespace>PowerSharp.Agents.AgUi.Tests</RootNamespace>
+    <!-- MSTest blocks a thread of the pool for each running test, and the hosts and endpoints of these tests need threads as well. -->
+    <ThreadPoolMinThreads>128</ThreadPoolMinThreads>
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The scenarios of the host, which are played through the protocol here (T41.06.08), and the applier of patches of its tests. -->
+    <EmbeddedResource Include="..\PowerSharp.Agents.Tests\Scenarios\Scripts\*.json" LogicalName="Scenarios.%(Filename)%(Extension)" Link="Scenarios\%(Filename)%(Extension)" />
+    <Compile Include="..\PowerSharp.Agents.Tests\State\JsonPatch.cs" Link="JsonPatch.cs" />
+
+    <!-- What the published specification says, and a request for each rejection. -->
+    <EmbeddedResource Include="Fixtures\**\*.json" LogicalName="Fixtures.%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Agents.AgUi\PowerSharp.Agents.AgUi.csproj" />
+    <ProjectReference Include="..\PowerSharp.Agents.TestKit\PowerSharp.Agents.TestKit.csproj" />
+    <ProjectReference Include="..\PowerSharp.Ai.TestKit\PowerSharp.Ai.TestKit.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 

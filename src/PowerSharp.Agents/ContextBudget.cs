@@ -23,6 +23,9 @@ public sealed record ContextBudget : OptionsBase
     /// <summary>The default of <see cref="CurrentSlideTokens"/>.</summary>
     public const int DefaultCurrentSlideTokens = 1_500;
 
+    /// <summary>The default of <see cref="ClientContextTokens"/>.</summary>
+    public const int DefaultClientContextTokens = 2_000;
+
     /// <summary>The default of <see cref="AttachmentTokens"/>.</summary>
     public const int DefaultAttachmentTokens = 16_000;
 
@@ -43,6 +46,11 @@ public sealed record ContextBudget : OptionsBase
 
     /// <summary>Gets the most tokens of the slide that the person looks at.</summary>
     public int CurrentSlideTokens { get; init; } = DefaultCurrentSlideTokens;
+
+    /// <summary>
+    /// Gets the most tokens of <see cref="RunRequest.Context"/> (FR-AGT-220). An entry that does not fit is left out whole, and the model is told how many were.
+    /// </summary>
+    public int ClientContextTokens { get; init; } = DefaultClientContextTokens;
 
     /// <summary>
     /// Gets the most tokens of all texts together that a person sends as files with a message (FR-AGT-165). They never take more than half of what the messages of the thread leave
@@ -68,6 +76,7 @@ public sealed record ContextBudget : OptionsBase
 
         RequireAtLeast(OutlineTokens, 256, nameof(OutlineTokens));
         RequireAtLeast(CurrentSlideTokens, 256, nameof(CurrentSlideTokens));
+        RequireAtLeast(ClientContextTokens, 0, nameof(ClientContextTokens));
         RequireAtLeast(AttachmentTokens, 0, nameof(AttachmentTokens));
         RequireAtLeast(MaxAttachedImages, 0, nameof(MaxAttachedImages));
     }

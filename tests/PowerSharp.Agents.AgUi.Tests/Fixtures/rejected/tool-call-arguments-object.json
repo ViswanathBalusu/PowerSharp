@@ -1,0 +1,26 @@
+{
+  "about": "The arguments of a call are a text of JSON and not JSON.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/messages/0/toolCalls/0/function/arguments",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "c",
+            "type": "function",
+            "function": {
+              "name": "n",
+              "arguments": {}
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

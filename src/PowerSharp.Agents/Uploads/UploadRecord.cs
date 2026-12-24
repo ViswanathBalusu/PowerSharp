@@ -27,9 +27,14 @@ public enum UploadType
 /// <param name="CreatedAt">When it was uploaded.</param>
 public sealed record UploadRecord(string Id, string Name, UploadType Type, string MediaType, long Size, string Sha256, DateTimeOffset CreatedAt)
 {
+    /// <summary>
+    /// Gets what the reader said about a deck, also when it found nothing. It is <see langword="null"/> for a file that is no deck, and for one that was uploaded before the host kept it.
+    /// </summary>
+    public UploadCheck? Check { get; init; }
+
     internal static UploadRecord Of(StoredFile file)
     {
-        return new UploadRecord(file.Id, file.Name, TypeOf(file.MediaType), file.MediaType, file.Size, file.Sha256, file.CreatedAt);
+        return new UploadRecord(file.Id, file.Name, TypeOf(file.MediaType), file.MediaType, file.Size, file.Sha256, file.CreatedAt) { Check = file.Check };
     }
 
     internal static UploadType TypeOf(string mediaType)

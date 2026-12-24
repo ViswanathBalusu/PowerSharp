@@ -1,0 +1,18 @@
+{
+  "about": "The forwarded properties are null and not left out.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/forwardedProps",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": "Hi"
+      }
+    ],
+    "forwardedProps": null
+  }
+}

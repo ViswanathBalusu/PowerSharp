@@ -8,11 +8,12 @@ using System.Text.Json.Nodes;
 namespace PowerSharp.Agents.Tests.State;
 
 /// <summary>
-/// Applies a JSON Patch as RFC 6902 describes it, written from the RFC and without the code of the host (TR-AGT-008). It fails where the RFC says that a patch fails.
+/// Applies a JSON Patch as RFC 6902 describes it, written from the RFC and without the code of the host (TR-AGT-008). It fails where the RFC says that a patch fails. The tests of
+/// the adapters compile this file too; each project says itself how the result is written.
 /// </summary>
-internal static class JsonPatch
+internal static partial class JsonPatch
 {
-    private static readonly JsonSerializerOptions s_options = new() { Encoder = AgentUiStateJson.Encoder };
+    private static readonly JsonSerializerOptions s_options = new() { Encoder = Encoder };
 
     internal static byte[] Apply(ReadOnlyMemory<byte> document, ReadOnlyMemory<byte> patch)
     {

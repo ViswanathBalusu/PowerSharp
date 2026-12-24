@@ -1,0 +1,24 @@
+{
+  "about": "A payload is null and not left out.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/resume/0/payload",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": "Hi"
+      }
+    ],
+    "resume": [
+      {
+        "interruptId": "i",
+        "status": "resolved",
+        "payload": null
+      }
+    ]
+  }
+}

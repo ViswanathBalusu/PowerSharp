@@ -91,6 +91,15 @@ public sealed record AgentHostLimits : OptionsBase
     /// <summary>Gets the deepest nesting of the JSON of a request (FR-AGT-504).</summary>
     public int MaxJsonDepth { get; init; } = 64;
 
+    /// <summary>Gets the most bytes of one text in the JSON of a request, as it is written there (FR-AGT-504).</summary>
+    public int MaxJsonStringBytes { get; init; } = 1024 * 1024;
+
+    /// <summary>Gets the most items of an array, and members of an object, in the JSON of a request (FR-AGT-504).</summary>
+    public int MaxJsonArrayItems { get; init; } = 10_000;
+
+    /// <summary>Gets the most bytes that the descriptions and values of <see cref="RunRequest.Context"/> take together (FR-AGT-220).</summary>
+    public int MaxClientContextBytes { get; init; } = 8 * 1024;
+
     /// <summary>Gets how long after the last change a workspace is saved (FR-AGT-027). The default is 5 seconds.</summary>
     public TimeSpan SaveDelay { get; init; } = TimeSpan.FromSeconds(5);
 
@@ -130,6 +139,9 @@ public sealed record AgentHostLimits : OptionsBase
         RequireAtLeast(MaxRequestBytes, 1, nameof(MaxRequestBytes));
         RequireAtLeast(MaxRequestMessages, 1, nameof(MaxRequestMessages));
         RequireAtLeast(MaxJsonDepth, 1, nameof(MaxJsonDepth));
+        RequireAtLeast(MaxJsonStringBytes, 1, nameof(MaxJsonStringBytes));
+        RequireAtLeast(MaxJsonArrayItems, 1, nameof(MaxJsonArrayItems));
+        RequireAtLeast(MaxClientContextBytes, 0, nameof(MaxClientContextBytes));
         if (SaveDelay == Timeout.InfiniteTimeSpan)
         {
             ThrowInvalid(nameof(SaveDelay), "A workspace must be saved some time after a change.");

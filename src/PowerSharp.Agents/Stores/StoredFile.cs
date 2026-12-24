@@ -31,4 +31,8 @@ public sealed record StoredFile(
     DateTimeOffset CreatedAt,
     long Size = 0,
     string Sha256 = "",
-    long? DeckVersion = null);
+    long? DeckVersion = null)
+{
+    /// <summary>Gets what the reader said about an uploaded deck, or <see langword="null"/>. A store keeps it as it is.</summary>
+    public UploadCheck? Check { get; init; }
+}

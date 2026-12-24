@@ -1,0 +1,22 @@
+{
+  "about": "The workspace is a number.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/forwardedProps/powersharp/workspaceId",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": "Hi"
+      }
+    ],
+    "forwardedProps": {
+      "powersharp": {
+        "workspaceId": 1
+      }
+    }
+  }
+}

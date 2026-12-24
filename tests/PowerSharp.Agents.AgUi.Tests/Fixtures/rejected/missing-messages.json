@@ -1,0 +1,10 @@
+{
+  "about": "There is no messages.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/messages",
+  "body": {
+    "threadId": "t",
+    "runId": "r"
+  }
+}

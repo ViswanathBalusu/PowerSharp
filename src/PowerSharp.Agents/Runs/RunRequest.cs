@@ -17,7 +17,39 @@ public sealed record RunRequest(
     string ThreadId,
     IReadOnlyList<UserInput> Input,
     ClientState? Client = null,
-    ChangeChannel Channel = ChangeChannel.Api);
+    ChangeChannel Channel = ChangeChannel.Api)
+{
+    /// <summary>
+    /// Gets the ID that the client gave its message, or <see langword="null"/>. The message keeps it when it is 1 to 128 letters, digits, <c>-</c>, <c>_</c> and <c>.</c> and the
+    /// thread has no other message with it; otherwise the host gives the message one of its own.
+    /// </summary>
+    public string? MessageId { get; init; }
+
+    /// <summary>Gets messages of the person that come before <see cref="Input"/> and that the thread does not have yet, the oldest first.</summary>
+    public IReadOnlyList<EarlierMessage> EarlierMessages { get; init; } = [];
+
+    /// <summary>
+    /// Gets where the conversation goes on, or <see langword="null"/> for its end. Going back and adding the message are one step: when the run does not start, the thread is as it
+    /// was.
+    /// </summary>
+    public ThreadPosition? Position { get; init; }
+
+    /// <summary>
+    /// Gets what the application of the client says about the situation. Nobody has checked it: the model gets it as data, within <see cref="ContextBudget.ClientContextTokens"/>,
+    /// and it is not kept (FR-AGT-220).
+    /// </summary>
+    public IReadOnlyList<ClientContextEntry> Context { get; init; } = [];
+}
+
+/// <summary>A message of a person that no run has answered.</summary>
+/// <param name="Input">What the person said: at least one text or file.</param>
+/// <param name="MessageId">The ID that the client gave it, or <see langword="null"/>. The rules are those of <see cref="RunRequest.MessageId"/>.</param>
+public sealed record EarlierMessage(IReadOnlyList<UserInput> Input, string? MessageId = null);
+
+/// <summary>Something that an application says about the situation of the person.</summary>
+/// <param name="Description">What it is.</param>
+/// <param name="Value">The text.</param>
+public sealed record ClientContextEntry(string Description, string Value);
 
 /// <summary>A part of what a person says: a <see cref="TextInput"/> or a <see cref="UploadInput"/>.</summary>
 [ModelHierarchy]

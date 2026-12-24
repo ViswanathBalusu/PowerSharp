@@ -1,0 +1,11 @@
+{
+  "about": "No message of the person and no answer.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": null,
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": []
+  }
+}

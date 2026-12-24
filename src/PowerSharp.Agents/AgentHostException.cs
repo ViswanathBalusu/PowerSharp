@@ -43,4 +43,10 @@ public sealed class AgentHostException : PowerSharpException
 
     /// <summary>Gets the JSON Pointer of the member of the request that is wrong, or <see langword="null"/>.</summary>
     public string? RequestPointer { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the request goes beyond a bound of <see cref="AgentHostLimits"/> on sizes and counts. A door that speaks HTTP answers with 413 then, and
+    /// with 400 for every other <c>PSA4110</c>.
+    /// </summary>
+    public bool IsTooLarge { get; init; }
 }

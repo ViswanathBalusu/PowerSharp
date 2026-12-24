@@ -1,0 +1,23 @@
+{
+  "about": "An answer is neither resolved nor cancelled.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/resume/0/status",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": "Hi"
+      }
+    ],
+    "resume": [
+      {
+        "interruptId": "i",
+        "status": "maybe"
+      }
+    ]
+  }
+}

@@ -26,7 +26,8 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
     internal async ValueTask<(AgentRun Run, RunEventLog.Subscription Events)> StartAsync(RunRequest request, CancellationToken cancellationToken)
     {
         ClientStateValidator.Validate(request.Client);
-        (string text, IReadOnlyList<string> uploads) = Read(request.Input);
+        ClientContext.Validate(request.Context, options.Limits);
+        NewMessage[] news = [.. request.EarlierMessages.Select((message, i) => Read(message, i)), Read(request.Input, "/input", request.MessageId)];
         using WorkspaceAccess access = await workspaces.AcquireAsync(request.Principal, request.WorkspaceId, exclusive: true, cancellationToken).ConfigureAwait(false);
         Workspace workspace = access.Workspace;
         if (workspace.Run is { IsActive: true } present)
@@ -34,7 +35,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
             throw present.State == RunState.Waiting ? HostErrors.InteractionPending() : HostErrors.RunInProgress();
         }
 
-        await RequireUploadsAsync(request, uploads, cancellationToken).ConfigureAwait(false);
+        await RequireUploadsAsync(request, [.. news.SelectMany(message => message.Uploads)], cancellationToken).ConfigureAwait(false);
         lock (_lock)
         {
             // Asked before the message is in the thread, and again when the run is there.
@@ -42,8 +43,8 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         }
 
         string id = EntityId.New(options.IdSource, EntityKind.Run);
-        AgentThread thread = await threads.AppendAsync(
-            access, request.ThreadId, (newId, now) => [new UserMessage(newId(), now, id, text, uploads)], cancellationToken).ConfigureAwait(false);
+        AgentThread thread = await threads.ChangeAsync(
+            access, request.ThreadId, request.Position, (present, newId, now) => ToMessages(news, id, present, newId, now), cancellationToken).ConfigureAwait(false);
 
         // From here on the run exists and nothing cancels its start.
         var context = new RunContext(workspace.Owner.Principal, workspace.Id, request.ThreadId, id, request.Channel);
@@ -68,7 +69,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
             // Without the note a restart would not tell the person that the run broke off. That is no reason not to start it, and the next try is scheduled.
         }
 
-        _ = Task.Run(() => ExecuteAsync(run, thread, request.Client), CancellationToken.None);
+        _ = Task.Run(() => ExecuteAsync(run, thread, request), CancellationToken.None);
         return (run, events);
     }
 
@@ -99,13 +100,27 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         await Task.WhenAll(runs.Select(run => run.CancelAsync(CancellationToken.None))).ConfigureAwait(false);
     }
 
-    private static (string Text, IReadOnlyList<string> Uploads) Read(IReadOnlyList<UserInput> input)
+    // An ID of the client is kept when nothing in the thread has it, and nothing before it in the request.
+    private static List<ThreadMessage> ToMessages(NewMessage[] news, string runId, IReadOnlySet<string> present, Func<string> newId, DateTimeOffset now)
+    {
+        var ids = new HashSet<string>(present, StringComparer.Ordinal);
+        return [.. news.Select(message => new UserMessage(
+            HostText.IsName(message.Id) && ids.Add(message.Id!) ? message.Id! : newId(), now, runId, message.Text, message.Uploads))];
+    }
+
+    private static NewMessage Read(EarlierMessage message, int index)
+    {
+        string pointer = "/earlierMessages/" + index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return message is { Input: not null } ? Read(message.Input, pointer + "/input", message.MessageId) : throw HostErrors.Rejected("A message has no content.", pointer);
+    }
+
+    private static NewMessage Read(IReadOnlyList<UserInput> input, string inputPointer, string? id)
     {
         var texts = new List<string>();
         var uploads = new List<string>();
         for (int i = 0; i < input.Count; i++)
         {
-            string pointer = "/input/" + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string pointer = inputPointer + "/" + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
             switch (input[i])
             {
                 case TextInput { Text: { } text } when HostText.IsWellFormed(text):
@@ -125,8 +140,8 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
 
         string all = string.Join("\n\n", texts);
         return string.IsNullOrWhiteSpace(all) && uploads.Count == 0
-            ? throw HostErrors.Rejected("The message is empty.", "/input")
-            : (all, uploads.AsReadOnly());
+            ? throw HostErrors.Rejected("The message is empty.", inputPointer)
+            : new NewMessage(id, all, uploads.AsReadOnly());
     }
 
     private async ValueTask RequireUploadsAsync(RunRequest request, IReadOnlyList<string> uploads, CancellationToken cancellationToken)
@@ -144,7 +159,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         }
     }
 
-    private async Task ExecuteAsync(AgentRun run, AgentThread thread, ClientState? client)
+    private async Task ExecuteAsync(AgentRun run, AgentThread thread, RunRequest request)
     {
         var transcript = new RunTranscript(thread, options.Limits.MaxMessagesPerThread);
         var recorder = new InteractionRecorder(options, run, transcript);
@@ -155,7 +170,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         RunState state = RunState.Completed;
         try
         {
-            await new DeckAgentLoop(options, workspaces, run, transcript, gate, telemetry).RunAsync(client).ConfigureAwait(false);
+            await new DeckAgentLoop(options, workspaces, run, transcript, gate, telemetry).RunAsync(request.Client, request.Context).ConfigureAwait(false);
         }
         catch (Exception exception)
         {
@@ -286,8 +301,9 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
             string result = turn.Messages.OfType<InteractionMessage>().Any(message => message.ToolCallId == call.Id && message.AnsweredBy is null)
                 ? HostResults.Unanswered
                 : turn.IsStarted(call.Id) ? HostResults.Interrupted : HostResults.NotExecuted;
-            turn.Add(new ToolResultMessage(EntityId.New(options.IdSource, EntityKind.Message), options.TimeProvider.GetUtcNow(), run.Id, call.Id, result, IsError: true), []);
-            run.Events.Add(new ToolCallResult(call.Id, call.Name, result, isError: true));
+            string id = EntityId.New(options.IdSource, EntityKind.Message);
+            turn.Add(new ToolResultMessage(id, options.TimeProvider.GetUtcNow(), run.Id, call.Id, result, IsError: true), []);
+            run.Events.Add(new ToolCallResult(id, call.Id, call.Name, result, isError: true));
         }
     }
 
@@ -297,6 +313,8 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
             ? new RunFinished(state == RunState.Cancelled ? RunOutcome.Cancelled : RunOutcome.Completed, [], usage)
             : new RunFailed(failure.Code.ToString(), failure.Message, failure.Hint, usage);
     }
+
+    private sealed record NewMessage(string? Id, string Text, IReadOnlyList<string> Uploads);
 
     private void Tell(AgentRun run, AgentHostException failure)
     {

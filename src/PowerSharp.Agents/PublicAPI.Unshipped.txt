@@ -29,6 +29,8 @@ PowerSharp.Agents.AgentHost.Workspaces.get -> PowerSharp.Agents.IWorkspaceCatalo
 PowerSharp.Agents.AgentHostException
 PowerSharp.Agents.AgentHostException.AgentHostException(string! code, string? detail = null, string? hint = null, string? requestPointer = null, System.Exception? innerException = null) -> void
 PowerSharp.Agents.AgentHostException.Hint.get -> string!
+PowerSharp.Agents.AgentHostException.IsTooLarge.get -> bool
+PowerSharp.Agents.AgentHostException.IsTooLarge.init -> void
 PowerSharp.Agents.AgentHostException.RequestPointer.get -> string?
 PowerSharp.Agents.AgentHostLimits
 PowerSharp.Agents.AgentHostLimits.AgentHostLimits() -> void
@@ -43,14 +45,20 @@ PowerSharp.Agents.AgentHostLimits.MaxArtifactBytesPerWorkspace.get -> long
 PowerSharp.Agents.AgentHostLimits.MaxArtifactBytesPerWorkspace.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxCanvasPixels.get -> long
 PowerSharp.Agents.AgentHostLimits.MaxCanvasPixels.init -> void
+PowerSharp.Agents.AgentHostLimits.MaxClientContextBytes.get -> int
+PowerSharp.Agents.AgentHostLimits.MaxClientContextBytes.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxConcurrentUploads.get -> int
 PowerSharp.Agents.AgentHostLimits.MaxConcurrentUploads.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxDeckUploadBytes.get -> long
 PowerSharp.Agents.AgentHostLimits.MaxDeckUploadBytes.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxFileUploadBytes.get -> long
 PowerSharp.Agents.AgentHostLimits.MaxFileUploadBytes.init -> void
+PowerSharp.Agents.AgentHostLimits.MaxJsonArrayItems.get -> int
+PowerSharp.Agents.AgentHostLimits.MaxJsonArrayItems.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxJsonDepth.get -> int
 PowerSharp.Agents.AgentHostLimits.MaxJsonDepth.init -> void
+PowerSharp.Agents.AgentHostLimits.MaxJsonStringBytes.get -> int
+PowerSharp.Agents.AgentHostLimits.MaxJsonStringBytes.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxLintFindings.get -> int
 PowerSharp.Agents.AgentHostLimits.MaxLintFindings.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxMessagesPerThread.get -> int
@@ -258,6 +266,19 @@ PowerSharp.Agents.ChoicePayload.Deconstruct(out System.Collections.Generic.IRead
 PowerSharp.Agents.ChoicePayload.Equals(PowerSharp.Agents.ChoicePayload? other) -> bool
 PowerSharp.Agents.ChoicePayload.Options.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.ChoiceOption!>!
 PowerSharp.Agents.ChoicePayload.Options.init -> void
+PowerSharp.Agents.ClaimPrincipalAccessor
+PowerSharp.Agents.ClaimPrincipalAccessor.ClaimPrincipalAccessor(string! claimType = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier") -> void
+PowerSharp.Agents.ClaimPrincipalAccessor.ClaimType.get -> string!
+PowerSharp.Agents.ClaimPrincipalAccessor.GetPrincipal(System.Security.Claims.ClaimsPrincipal! user) -> PowerSharp.Agents.Principal?
+PowerSharp.Agents.ClientContextEntry
+PowerSharp.Agents.ClientContextEntry.<Clone>$() -> PowerSharp.Agents.ClientContextEntry!
+PowerSharp.Agents.ClientContextEntry.ClientContextEntry(string! Description, string! Value) -> void
+PowerSharp.Agents.ClientContextEntry.Deconstruct(out string! Description, out string! Value) -> void
+PowerSharp.Agents.ClientContextEntry.Description.get -> string!
+PowerSharp.Agents.ClientContextEntry.Description.init -> void
+PowerSharp.Agents.ClientContextEntry.Equals(PowerSharp.Agents.ClientContextEntry? other) -> bool
+PowerSharp.Agents.ClientContextEntry.Value.get -> string!
+PowerSharp.Agents.ClientContextEntry.Value.init -> void
 PowerSharp.Agents.ClientState
 PowerSharp.Agents.ClientState.<Clone>$() -> PowerSharp.Agents.ClientState!
 PowerSharp.Agents.ClientState.ClientState() -> void
@@ -277,6 +298,8 @@ PowerSharp.Agents.ClientView.Zoom.init -> void
 PowerSharp.Agents.ContextBudget
 PowerSharp.Agents.ContextBudget.AttachmentTokens.get -> int
 PowerSharp.Agents.ContextBudget.AttachmentTokens.init -> void
+PowerSharp.Agents.ContextBudget.ClientContextTokens.get -> int
+PowerSharp.Agents.ContextBudget.ClientContextTokens.init -> void
 PowerSharp.Agents.ContextBudget.ContextBudget() -> void
 PowerSharp.Agents.ContextBudget.CurrentSlideTokens.get -> int
 PowerSharp.Agents.ContextBudget.CurrentSlideTokens.init -> void
@@ -302,6 +325,15 @@ PowerSharp.Agents.DeckChange.Slides.get -> System.Collections.Generic.IReadOnlyL
 PowerSharp.Agents.DeckChange.Time.get -> System.DateTimeOffset
 PowerSharp.Agents.DeckChange.VersionAfter.get -> long
 PowerSharp.Agents.DeckChange.VersionBefore.get -> long
+PowerSharp.Agents.EarlierMessage
+PowerSharp.Agents.EarlierMessage.<Clone>$() -> PowerSharp.Agents.EarlierMessage!
+PowerSharp.Agents.EarlierMessage.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.UserInput!>! Input, out string? MessageId) -> void
+PowerSharp.Agents.EarlierMessage.EarlierMessage(System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.UserInput!>! Input, string? MessageId = null) -> void
+PowerSharp.Agents.EarlierMessage.Equals(PowerSharp.Agents.EarlierMessage? other) -> bool
+PowerSharp.Agents.EarlierMessage.Input.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.UserInput!>!
+PowerSharp.Agents.EarlierMessage.Input.init -> void
+PowerSharp.Agents.EarlierMessage.MessageId.get -> string?
+PowerSharp.Agents.EarlierMessage.MessageId.init -> void
 PowerSharp.Agents.EntityKind
 PowerSharp.Agents.EntityKind.Artifact = 5 -> PowerSharp.Agents.EntityKind
 PowerSharp.Agents.EntityKind.Interaction = 4 -> PowerSharp.Agents.EntityKind
@@ -367,10 +399,14 @@ PowerSharp.Agents.ICanvasService.GetSlideImageAsync(PowerSharp.Agents.Principal!
 PowerSharp.Agents.ICanvasService.GetThumbnailAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, PowerSharp.AgentInterface.ElementRef! slide, int longEdge = 320, PowerSharp.Rendering.Vision.VisionImageFormat format = PowerSharp.Rendering.Vision.VisionImageFormat.Png, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.SlideImage!>
 PowerSharp.Agents.IIdSource
 PowerSharp.Agents.IIdSource.NextValue(PowerSharp.Agents.EntityKind kind) -> System.UInt128
+PowerSharp.Agents.IPrincipalAccessor
+PowerSharp.Agents.IPrincipalAccessor.GetPrincipal(System.Security.Claims.ClaimsPrincipal! user) -> PowerSharp.Agents.Principal?
 PowerSharp.Agents.IThreadCatalog
 PowerSharp.Agents.IThreadCatalog.CreateAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string? threadId = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.ThreadInfo!>
+PowerSharp.Agents.IThreadCatalog.FindWorkspaceAsync(PowerSharp.Agents.Principal! principal, string! threadId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<string?>
 PowerSharp.Agents.IThreadCatalog.GetAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! threadId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.AgentThread!>
 PowerSharp.Agents.IThreadCatalog.ListAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.ThreadInfo!>!>
+PowerSharp.Agents.IThreadCatalog.RewindAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! threadId, PowerSharp.Agents.ThreadPosition! position, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.AgentThread!>
 PowerSharp.Agents.IThreadStore
 PowerSharp.Agents.IThreadStore.DeleteWorkspaceAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 PowerSharp.Agents.IThreadStore.FindWorkspaceAsync(PowerSharp.Agents.Principal! principal, string! threadId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
@@ -535,6 +571,10 @@ PowerSharp.Agents.InteractionSummary.Title.get -> string!
 PowerSharp.Agents.InteractionSummary.Title.init -> void
 PowerSharp.Agents.InteractionSummary.ToolCallId.get -> string?
 PowerSharp.Agents.InteractionSummary.ToolCallId.init -> void
+PowerSharp.Agents.JsonInputGuard
+PowerSharp.Agents.JsonInputGuard.JsonInputGuard(PowerSharp.Agents.AgentHostLimits! limits) -> void
+PowerSharp.Agents.JsonInputGuard.Parse(System.ReadOnlySpan<byte> utf8Json) -> System.Text.Json.JsonElement
+PowerSharp.Agents.JsonInputGuard.ReadAsync(System.IO.Stream! body, long? declaredLength = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Text.Json.JsonElement>
 PowerSharp.Agents.LintCounts
 PowerSharp.Agents.LintCounts.<Clone>$() -> PowerSharp.Agents.LintCounts!
 PowerSharp.Agents.LintCounts.Deconstruct(out int Error, out int Warning, out int Info) -> void
@@ -684,10 +724,18 @@ PowerSharp.Agents.RunRequest.Channel.get -> PowerSharp.Agents.ChangeChannel
 PowerSharp.Agents.RunRequest.Channel.init -> void
 PowerSharp.Agents.RunRequest.Client.get -> PowerSharp.Agents.ClientState?
 PowerSharp.Agents.RunRequest.Client.init -> void
+PowerSharp.Agents.RunRequest.Context.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.ClientContextEntry!>!
+PowerSharp.Agents.RunRequest.Context.init -> void
 PowerSharp.Agents.RunRequest.Deconstruct(out PowerSharp.Agents.Principal! Principal, out string! WorkspaceId, out string! ThreadId, out System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.UserInput!>! Input, out PowerSharp.Agents.ClientState? Client, out PowerSharp.Agents.ChangeChannel Channel) -> void
+PowerSharp.Agents.RunRequest.EarlierMessages.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.EarlierMessage!>!
+PowerSharp.Agents.RunRequest.EarlierMessages.init -> void
 PowerSharp.Agents.RunRequest.Equals(PowerSharp.Agents.RunRequest? other) -> bool
 PowerSharp.Agents.RunRequest.Input.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.UserInput!>!
 PowerSharp.Agents.RunRequest.Input.init -> void
+PowerSharp.Agents.RunRequest.MessageId.get -> string?
+PowerSharp.Agents.RunRequest.MessageId.init -> void
+PowerSharp.Agents.RunRequest.Position.get -> PowerSharp.Agents.ThreadPosition?
+PowerSharp.Agents.RunRequest.Position.init -> void
 PowerSharp.Agents.RunRequest.Principal.get -> PowerSharp.Agents.Principal!
 PowerSharp.Agents.RunRequest.Principal.init -> void
 PowerSharp.Agents.RunRequest.RunRequest(PowerSharp.Agents.Principal! Principal, string! WorkspaceId, string! ThreadId, System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.UserInput!>! Input, PowerSharp.Agents.ClientState? Client = null, PowerSharp.Agents.ChangeChannel Channel = PowerSharp.Agents.ChangeChannel.Api) -> void
@@ -859,6 +907,8 @@ PowerSharp.Agents.StepStarted.Equals(PowerSharp.Agents.StepStarted? other) -> bo
 PowerSharp.Agents.StepStarted.Name.get -> string!
 PowerSharp.Agents.StoredFile
 PowerSharp.Agents.StoredFile.<Clone>$() -> PowerSharp.Agents.StoredFile!
+PowerSharp.Agents.StoredFile.Check.get -> PowerSharp.Agents.UploadCheck?
+PowerSharp.Agents.StoredFile.Check.init -> void
 PowerSharp.Agents.StoredFile.CreatedAt.get -> System.DateTimeOffset
 PowerSharp.Agents.StoredFile.CreatedAt.init -> void
 PowerSharp.Agents.StoredFile.DeckVersion.get -> long?
@@ -937,6 +987,13 @@ PowerSharp.Agents.ThreadMessage.RunId.get -> string?
 PowerSharp.Agents.ThreadMessage.RunId.init -> void
 PowerSharp.Agents.ThreadMessage.ThreadMessage(PowerSharp.Agents.ThreadMessage! original) -> void
 PowerSharp.Agents.ThreadMessage.ThreadMessage(string! Id, System.DateTimeOffset CreatedAt, string? RunId) -> void
+PowerSharp.Agents.ThreadPosition
+PowerSharp.Agents.ThreadPosition.<Clone>$() -> PowerSharp.Agents.ThreadPosition!
+PowerSharp.Agents.ThreadPosition.Deconstruct(out string? LastMessageId) -> void
+PowerSharp.Agents.ThreadPosition.Equals(PowerSharp.Agents.ThreadPosition? other) -> bool
+PowerSharp.Agents.ThreadPosition.LastMessageId.get -> string?
+PowerSharp.Agents.ThreadPosition.LastMessageId.init -> void
+PowerSharp.Agents.ThreadPosition.ThreadPosition(string? LastMessageId) -> void
 PowerSharp.Agents.ThreadToolCall
 PowerSharp.Agents.ThreadToolCall.<Clone>$() -> PowerSharp.Agents.ThreadToolCall!
 PowerSharp.Agents.ThreadToolCall.Arguments.get -> string!
@@ -958,6 +1015,7 @@ PowerSharp.Agents.ToolCallEnded.ToolCallId.get -> string!
 PowerSharp.Agents.ToolCallResult
 PowerSharp.Agents.ToolCallResult.Equals(PowerSharp.Agents.ToolCallResult? other) -> bool
 PowerSharp.Agents.ToolCallResult.IsError.get -> bool
+PowerSharp.Agents.ToolCallResult.MessageId.get -> string!
 PowerSharp.Agents.ToolCallResult.Result.get -> string!
 PowerSharp.Agents.ToolCallResult.ToolCallId.get -> string!
 PowerSharp.Agents.ToolCallResult.ToolName.get -> string!
@@ -976,14 +1034,36 @@ PowerSharp.Agents.ToolResultMessage.Result.init -> void
 PowerSharp.Agents.ToolResultMessage.ToolCallId.get -> string!
 PowerSharp.Agents.ToolResultMessage.ToolCallId.init -> void
 PowerSharp.Agents.ToolResultMessage.ToolResultMessage(string! Id, System.DateTimeOffset CreatedAt, string? RunId, string! ToolCallId, string! Result, bool IsError = false) -> void
+PowerSharp.Agents.UploadCheck
+PowerSharp.Agents.UploadCheck.<Clone>$() -> PowerSharp.Agents.UploadCheck!
+PowerSharp.Agents.UploadCheck.Deconstruct(out bool WasRepaired, out System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.UploadIssue!>! Issues) -> void
+PowerSharp.Agents.UploadCheck.Equals(PowerSharp.Agents.UploadCheck? other) -> bool
+PowerSharp.Agents.UploadCheck.Issues.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.UploadIssue!>!
+PowerSharp.Agents.UploadCheck.Issues.init -> void
+PowerSharp.Agents.UploadCheck.UploadCheck(bool WasRepaired, System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.UploadIssue!>! Issues) -> void
+PowerSharp.Agents.UploadCheck.WasRepaired.get -> bool
+PowerSharp.Agents.UploadCheck.WasRepaired.init -> void
 PowerSharp.Agents.UploadInput
 PowerSharp.Agents.UploadInput.Deconstruct(out string! UploadId) -> void
 PowerSharp.Agents.UploadInput.Equals(PowerSharp.Agents.UploadInput? other) -> bool
 PowerSharp.Agents.UploadInput.UploadId.get -> string!
 PowerSharp.Agents.UploadInput.UploadId.init -> void
 PowerSharp.Agents.UploadInput.UploadInput(string! UploadId) -> void
+PowerSharp.Agents.UploadIssue
+PowerSharp.Agents.UploadIssue.<Clone>$() -> PowerSharp.Agents.UploadIssue!
+PowerSharp.Agents.UploadIssue.Code.get -> string!
+PowerSharp.Agents.UploadIssue.Code.init -> void
+PowerSharp.Agents.UploadIssue.Count.get -> int
+PowerSharp.Agents.UploadIssue.Count.init -> void
+PowerSharp.Agents.UploadIssue.Deconstruct(out string! Code, out string! Name, out int Count) -> void
+PowerSharp.Agents.UploadIssue.Equals(PowerSharp.Agents.UploadIssue? other) -> bool
+PowerSharp.Agents.UploadIssue.Name.get -> string!
+PowerSharp.Agents.UploadIssue.Name.init -> void
+PowerSharp.Agents.UploadIssue.UploadIssue(string! Code, string! Name, int Count) -> void
 PowerSharp.Agents.UploadRecord
 PowerSharp.Agents.UploadRecord.<Clone>$() -> PowerSharp.Agents.UploadRecord!
+PowerSharp.Agents.UploadRecord.Check.get -> PowerSharp.Agents.UploadCheck?
+PowerSharp.Agents.UploadRecord.Check.init -> void
 PowerSharp.Agents.UploadRecord.CreatedAt.get -> System.DateTimeOffset
 PowerSharp.Agents.UploadRecord.CreatedAt.init -> void
 PowerSharp.Agents.UploadRecord.Deconstruct(out string! Id, out string! Name, out PowerSharp.Agents.UploadType Type, out string! MediaType, out long Size, out string! Sha256, out System.DateTimeOffset CreatedAt) -> void
@@ -1171,6 +1251,7 @@ const PowerSharp.Agents.ApprovalPolicy.DefaultMaxPreviewSlides = 6 -> int
 const PowerSharp.Agents.ApprovalPolicy.LargestMaxPreviewSlides = 50 -> int
 const PowerSharp.Agents.ClientState.MaxSelection = 100 -> int
 const PowerSharp.Agents.ContextBudget.DefaultAttachmentTokens = 16000 -> int
+const PowerSharp.Agents.ContextBudget.DefaultClientContextTokens = 2000 -> int
 const PowerSharp.Agents.ContextBudget.DefaultCurrentSlideTokens = 1500 -> int
 const PowerSharp.Agents.ContextBudget.DefaultHistoryShare = 0.6 -> double
 const PowerSharp.Agents.ContextBudget.DefaultMaxAttachedImages = 8 -> int
@@ -1233,6 +1314,9 @@ override PowerSharp.Agents.ChoicePayload.<Clone>$() -> PowerSharp.Agents.ChoiceP
 override PowerSharp.Agents.ChoicePayload.Equals(object? obj) -> bool
 override PowerSharp.Agents.ChoicePayload.GetHashCode() -> int
 override PowerSharp.Agents.ChoicePayload.ToString() -> string!
+override PowerSharp.Agents.ClientContextEntry.Equals(object? obj) -> bool
+override PowerSharp.Agents.ClientContextEntry.GetHashCode() -> int
+override PowerSharp.Agents.ClientContextEntry.ToString() -> string!
 override PowerSharp.Agents.ClientState.Equals(object? obj) -> bool
 override PowerSharp.Agents.ClientState.GetHashCode() -> int
 override PowerSharp.Agents.ClientState.ToString() -> string!
@@ -1247,6 +1331,9 @@ override PowerSharp.Agents.ContextBudget.Validate() -> void
 override PowerSharp.Agents.DeckChange.Equals(object? obj) -> bool
 override PowerSharp.Agents.DeckChange.GetHashCode() -> int
 override PowerSharp.Agents.DeckChange.ToString() -> string!
+override PowerSharp.Agents.EarlierMessage.Equals(object? obj) -> bool
+override PowerSharp.Agents.EarlierMessage.GetHashCode() -> int
+override PowerSharp.Agents.EarlierMessage.ToString() -> string!
 override PowerSharp.Agents.HitMap.Equals(object? obj) -> bool
 override PowerSharp.Agents.HitMap.GetHashCode() -> int
 override PowerSharp.Agents.HitMap.ToString() -> string!
@@ -1407,6 +1494,9 @@ override PowerSharp.Agents.ThreadInfo.ToString() -> string!
 override PowerSharp.Agents.ThreadMessage.Equals(object? obj) -> bool
 override PowerSharp.Agents.ThreadMessage.GetHashCode() -> int
 override PowerSharp.Agents.ThreadMessage.ToString() -> string!
+override PowerSharp.Agents.ThreadPosition.Equals(object? obj) -> bool
+override PowerSharp.Agents.ThreadPosition.GetHashCode() -> int
+override PowerSharp.Agents.ThreadPosition.ToString() -> string!
 override PowerSharp.Agents.ThreadToolCall.Equals(object? obj) -> bool
 override PowerSharp.Agents.ThreadToolCall.GetHashCode() -> int
 override PowerSharp.Agents.ThreadToolCall.ToString() -> string!
@@ -1430,10 +1520,16 @@ override PowerSharp.Agents.ToolResultMessage.<Clone>$() -> PowerSharp.Agents.Too
 override PowerSharp.Agents.ToolResultMessage.Equals(object? obj) -> bool
 override PowerSharp.Agents.ToolResultMessage.GetHashCode() -> int
 override PowerSharp.Agents.ToolResultMessage.ToString() -> string!
+override PowerSharp.Agents.UploadCheck.Equals(object? obj) -> bool
+override PowerSharp.Agents.UploadCheck.GetHashCode() -> int
+override PowerSharp.Agents.UploadCheck.ToString() -> string!
 override PowerSharp.Agents.UploadInput.<Clone>$() -> PowerSharp.Agents.UploadInput!
 override PowerSharp.Agents.UploadInput.Equals(object? obj) -> bool
 override PowerSharp.Agents.UploadInput.GetHashCode() -> int
 override PowerSharp.Agents.UploadInput.ToString() -> string!
+override PowerSharp.Agents.UploadIssue.Equals(object? obj) -> bool
+override PowerSharp.Agents.UploadIssue.GetHashCode() -> int
+override PowerSharp.Agents.UploadIssue.ToString() -> string!
 override PowerSharp.Agents.UploadRecord.Equals(object? obj) -> bool
 override PowerSharp.Agents.UploadRecord.GetHashCode() -> int
 override PowerSharp.Agents.UploadRecord.ToString() -> string!
@@ -1542,6 +1638,9 @@ static PowerSharp.Agents.ChoiceOption.operator !=(PowerSharp.Agents.ChoiceOption
 static PowerSharp.Agents.ChoiceOption.operator ==(PowerSharp.Agents.ChoiceOption? left, PowerSharp.Agents.ChoiceOption? right) -> bool
 static PowerSharp.Agents.ChoicePayload.operator !=(PowerSharp.Agents.ChoicePayload? left, PowerSharp.Agents.ChoicePayload? right) -> bool
 static PowerSharp.Agents.ChoicePayload.operator ==(PowerSharp.Agents.ChoicePayload? left, PowerSharp.Agents.ChoicePayload? right) -> bool
+static PowerSharp.Agents.ClaimPrincipalAccessor.Default.get -> PowerSharp.Agents.ClaimPrincipalAccessor!
+static PowerSharp.Agents.ClientContextEntry.operator !=(PowerSharp.Agents.ClientContextEntry? left, PowerSharp.Agents.ClientContextEntry? right) -> bool
+static PowerSharp.Agents.ClientContextEntry.operator ==(PowerSharp.Agents.ClientContextEntry? left, PowerSharp.Agents.ClientContextEntry? right) -> bool
 static PowerSharp.Agents.ClientState.FromState(System.Text.Json.JsonElement state) -> PowerSharp.Agents.ClientState?
 static PowerSharp.Agents.ClientState.operator !=(PowerSharp.Agents.ClientState? left, PowerSharp.Agents.ClientState? right) -> bool
 static PowerSharp.Agents.ClientState.operator ==(PowerSharp.Agents.ClientState? left, PowerSharp.Agents.ClientState? right) -> bool
@@ -1552,6 +1651,8 @@ static PowerSharp.Agents.ContextBudget.operator !=(PowerSharp.Agents.ContextBudg
 static PowerSharp.Agents.ContextBudget.operator ==(PowerSharp.Agents.ContextBudget? left, PowerSharp.Agents.ContextBudget? right) -> bool
 static PowerSharp.Agents.DeckChange.operator !=(PowerSharp.Agents.DeckChange? left, PowerSharp.Agents.DeckChange? right) -> bool
 static PowerSharp.Agents.DeckChange.operator ==(PowerSharp.Agents.DeckChange? left, PowerSharp.Agents.DeckChange? right) -> bool
+static PowerSharp.Agents.EarlierMessage.operator !=(PowerSharp.Agents.EarlierMessage? left, PowerSharp.Agents.EarlierMessage? right) -> bool
+static PowerSharp.Agents.EarlierMessage.operator ==(PowerSharp.Agents.EarlierMessage? left, PowerSharp.Agents.EarlierMessage? right) -> bool
 static PowerSharp.Agents.FileSystemStores.Open(string! dataRoot) -> PowerSharp.Agents.FileSystemStores!
 static PowerSharp.Agents.HitMap.operator !=(PowerSharp.Agents.HitMap? left, PowerSharp.Agents.HitMap? right) -> bool
 static PowerSharp.Agents.HitMap.operator ==(PowerSharp.Agents.HitMap? left, PowerSharp.Agents.HitMap? right) -> bool
@@ -1649,6 +1750,9 @@ static PowerSharp.Agents.ThreadInfo.operator !=(PowerSharp.Agents.ThreadInfo? le
 static PowerSharp.Agents.ThreadInfo.operator ==(PowerSharp.Agents.ThreadInfo? left, PowerSharp.Agents.ThreadInfo? right) -> bool
 static PowerSharp.Agents.ThreadMessage.operator !=(PowerSharp.Agents.ThreadMessage? left, PowerSharp.Agents.ThreadMessage? right) -> bool
 static PowerSharp.Agents.ThreadMessage.operator ==(PowerSharp.Agents.ThreadMessage? left, PowerSharp.Agents.ThreadMessage? right) -> bool
+static PowerSharp.Agents.ThreadPosition.Beginning.get -> PowerSharp.Agents.ThreadPosition!
+static PowerSharp.Agents.ThreadPosition.operator !=(PowerSharp.Agents.ThreadPosition? left, PowerSharp.Agents.ThreadPosition? right) -> bool
+static PowerSharp.Agents.ThreadPosition.operator ==(PowerSharp.Agents.ThreadPosition? left, PowerSharp.Agents.ThreadPosition? right) -> bool
 static PowerSharp.Agents.ThreadToolCall.operator !=(PowerSharp.Agents.ThreadToolCall? left, PowerSharp.Agents.ThreadToolCall? right) -> bool
 static PowerSharp.Agents.ThreadToolCall.operator ==(PowerSharp.Agents.ThreadToolCall? left, PowerSharp.Agents.ThreadToolCall? right) -> bool
 static PowerSharp.Agents.ToolCallArgs.operator !=(PowerSharp.Agents.ToolCallArgs? left, PowerSharp.Agents.ToolCallArgs? right) -> bool
@@ -1661,8 +1765,12 @@ static PowerSharp.Agents.ToolCallStarted.operator !=(PowerSharp.Agents.ToolCallS
 static PowerSharp.Agents.ToolCallStarted.operator ==(PowerSharp.Agents.ToolCallStarted? left, PowerSharp.Agents.ToolCallStarted? right) -> bool
 static PowerSharp.Agents.ToolResultMessage.operator !=(PowerSharp.Agents.ToolResultMessage? left, PowerSharp.Agents.ToolResultMessage? right) -> bool
 static PowerSharp.Agents.ToolResultMessage.operator ==(PowerSharp.Agents.ToolResultMessage? left, PowerSharp.Agents.ToolResultMessage? right) -> bool
+static PowerSharp.Agents.UploadCheck.operator !=(PowerSharp.Agents.UploadCheck? left, PowerSharp.Agents.UploadCheck? right) -> bool
+static PowerSharp.Agents.UploadCheck.operator ==(PowerSharp.Agents.UploadCheck? left, PowerSharp.Agents.UploadCheck? right) -> bool
 static PowerSharp.Agents.UploadInput.operator !=(PowerSharp.Agents.UploadInput? left, PowerSharp.Agents.UploadInput? right) -> bool
 static PowerSharp.Agents.UploadInput.operator ==(PowerSharp.Agents.UploadInput? left, PowerSharp.Agents.UploadInput? right) -> bool
+static PowerSharp.Agents.UploadIssue.operator !=(PowerSharp.Agents.UploadIssue? left, PowerSharp.Agents.UploadIssue? right) -> bool
+static PowerSharp.Agents.UploadIssue.operator ==(PowerSharp.Agents.UploadIssue? left, PowerSharp.Agents.UploadIssue? right) -> bool
 static PowerSharp.Agents.UploadRecord.operator !=(PowerSharp.Agents.UploadRecord? left, PowerSharp.Agents.UploadRecord? right) -> bool
 static PowerSharp.Agents.UploadRecord.operator ==(PowerSharp.Agents.UploadRecord? left, PowerSharp.Agents.UploadRecord? right) -> bool
 static PowerSharp.Agents.UserEdit.operator !=(PowerSharp.Agents.UserEdit? left, PowerSharp.Agents.UserEdit? right) -> bool

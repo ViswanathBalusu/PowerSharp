@@ -1,0 +1,17 @@
+{
+  "about": "An ID is null.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/runId",
+  "body": {
+    "threadId": "t",
+    "runId": null,
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": "Hi"
+      }
+    ]
+  }
+}

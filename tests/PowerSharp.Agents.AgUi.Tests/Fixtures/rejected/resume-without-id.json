@@ -1,0 +1,22 @@
+{
+  "about": "An answer does not say what it answers.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/resume/0/interruptId",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": "Hi"
+      }
+    ],
+    "resume": [
+      {
+        "status": "cancelled"
+      }
+    ]
+  }
+}

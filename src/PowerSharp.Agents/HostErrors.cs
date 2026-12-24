@@ -28,6 +28,12 @@ internal static class HostErrors
         return new AgentHostException(AgentHostCodes.InputRejected, detail, requestPointer: pointer, innerException: cause);
     }
 
+    /// <summary>The request goes beyond a bound of FR-AGT-504.</summary>
+    internal static AgentHostException TooLarge(string detail, string? pointer = null)
+    {
+        return new AgentHostException(AgentHostCodes.InputRejected, detail, requestPointer: pointer) { IsTooLarge = true };
+    }
+
     internal static AgentHostException UploadRejected(string detail, Exception? cause = null)
     {
         return new AgentHostException(AgentHostCodes.UploadRejected, detail, innerException: cause);

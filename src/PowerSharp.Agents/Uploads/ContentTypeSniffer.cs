@@ -19,6 +19,9 @@ namespace PowerSharp.Agents;
 /// <param name="Extensions">The extensions that a name for it may have; the first one is given to a name without one of them.</param>
 internal sealed record ContentType(UploadType Type, string MediaType, params string[] Extensions)
 {
+    /// <summary>Gets what the reader said about a deck.</summary>
+    internal UploadCheck? Check { get; init; }
+
     /// <summary>Makes a name for people whose extension does not claim another type.</summary>
     internal string NameFor(string? fileName)
     {
@@ -107,7 +110,7 @@ internal sealed class ContentTypeSniffer(ResourceLimits limits)
         {
             using Presentation deck = await Presentation.LoadAsync(content, new LoadOptions { Limits = limits }, cancellationToken).ConfigureAwait(false);
             (string extension, string mediaType) = DeckFormats.Of(deck.SourceFormat);
-            return mediaType == ImageContentTypes.UnknownContentType ? null : new ContentType(UploadType.Deck, mediaType, extension);
+            return mediaType == ImageContentTypes.UnknownContentType ? null : new ContentType(UploadType.Deck, mediaType, extension) { Check = UploadCheck.Of(deck) };
         }
         catch (PowerSharpException)
         {

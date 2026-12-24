@@ -1,0 +1,17 @@
+{
+  "about": "A result does not say which call it belongs to.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/messages/0/toolCallId",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "tool",
+        "content": "{}"
+      }
+    ]
+  }
+}

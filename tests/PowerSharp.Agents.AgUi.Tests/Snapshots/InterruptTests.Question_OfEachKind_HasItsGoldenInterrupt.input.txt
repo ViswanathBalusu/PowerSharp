@@ -1,0 +1,47 @@
+{
+  "id": "i_00000000000000000000000000000004",
+  "reason": "input_required",
+  "message": "About you",
+  "responseSchema": {
+    "type": "object",
+    "properties": {
+      "team": {
+        "type": "string",
+        "title": "Team",
+        "maxLength": 10000
+      },
+      "size": {
+        "type": "integer",
+        "title": "Size"
+      }
+    },
+    "required": [
+      "team"
+    ],
+    "additionalProperties": false
+  },
+  "expiresAt": "2026-01-01T00:30:00Z",
+  "metadata": {
+    "powersharp": {
+      "kind": "input",
+      "title": "About you",
+      "payload": {
+        "type": "input",
+        "fields": [
+          {
+            "name": "team",
+            "label": "Team",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "size",
+            "label": "Size",
+            "type": "integer",
+            "required": false
+          }
+        ]
+      }
+    }
+  }
+}

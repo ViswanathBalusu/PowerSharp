@@ -44,8 +44,8 @@
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 97 | 91 | 0 | 0 | 142.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 46 | 0 | 0 | 148.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 72 | 0 | 0 | 324 |
-| [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 147 | 43 | 0 | 0 | 249 |
-| **Total** | | 927 | 4857 | 3632 | 0 | 0 | 7111.5 |
+| [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 147 | 52 | 0 | 0 | 249 |
+| **Total** | | 927 | 4857 | 3641 | 0 | 0 | 7111.5 |
 
 Requirements defined in the spec: 8862.
 

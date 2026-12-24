@@ -1,11 +1,15 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text;
+using PowerSharp.Agents.Stores.FileSystem;
+using PowerSharp.Agents.TestKit;
+using PowerSharp.Agents.Tests.Runs;
+using PowerSharp.Ai.TestKit;
 using PowerSharp.Imaging;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Corpus;
-using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
 using PowerSharp.Testing.Imaging;
+using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
 
 namespace PowerSharp.Agents.Tests.Uploads;
 
@@ -103,7 +107,50 @@ public sealed class UploadTests
             Assert.AreEqual(DocumentFormat.Pptx, recovered.SourceFormat);
         }
 
-        Assert.AreEqual(UploadType.Deck, (await UploadAsync(host, id, half, "half.pptx")).Type);
+        UploadRecord upload = await UploadAsync(host, id, half, "half.pptx");
+        Assert.AreEqual(UploadType.Deck, upload.Type);
+        Assert.IsTrue(upload.Check!.WasRepaired, "A person learns that something may be missing.");
+        Assert.IsNotEmpty(upload.Check.Issues);
+        Assert.IsTrue(upload.Check.Issues.All(issue => issue.Code.StartsWith("PS", StringComparison.Ordinal) && issue.Name.Length > 0 && issue.Count > 0));
+        Assert.AreEqual(upload.Check, Assert.ContainsSingle(await host.Artifacts.ListUploadsAsync(TestHost.Ann, id)).Check, "It is kept with the file.");
+    }
+
+    [TestMethod]
+    public async Task WholeDeck_SaysThatNothingWasRepaired()
+    {
+        await using var host = new AgentHost(TestHost.Options());
+        string id = await host.CreateAsync(TestHost.Ann, "One");
+        UploadRecord deck = await UploadAsync(host, id, TestHost.Deck(DocumentFormat.Pptx, "Two"), "whole.pptx");
+        Assert.IsFalse(deck.Check!.WasRepaired, string.Join("; ", deck.Check.Issues));
+        UploadRecord text = await UploadAsync(host, id, "Hello."u8.ToArray(), "notes.txt");
+        Assert.IsNull(text.Check, "It is no deck.");
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task Check_IsKeptInFilesAndTheModelLearnsOfARepair(bool isDamaged)
+    {
+        using var folder = new TestTempDirectory();
+        byte[] deck = TestHost.Deck(DocumentFormat.Pptx, "Two");
+        byte[] content = isDamaged ? deck[..(deck.Length / 2)] : deck;
+        string workspace;
+        UploadRecord upload;
+        using (var stores = FileSystemStores.Open(folder.Path))
+        {
+            await using var host = new AgentHost(TestHost.Options().With(stores));
+            workspace = await host.CreateAsync(TestHost.Ann, "One");
+            upload = await UploadAsync(host, workspace, content, "deck.pptx");
+        }
+
+        using var again = FileSystemStores.Open(folder.Path);
+        await using var kit = new AgentTestHost(new ChatScript().Respond("I see."), options => options.With(again));
+        Assert.AreEqual(upload, Assert.ContainsSingle(await kit.Host.Artifacts.ListUploadsAsync(TestHost.Ann, workspace)));
+        string thread = (await kit.Host.Threads.CreateAsync(TestHost.Ann, workspace)).Id;
+        RunTest.AssertCompleted(await RunTest.ReadAsync(kit.Host.StartRunAsync(new RunRequest(TestHost.Ann, workspace, thread, [new TextInput("Look."), new UploadInput(upload.Id)]))));
+        string seen = string.Join('\n', kit.Client.Requests[0].Messages.Select(message => message.Text));
+        Assert.Contains(upload.Id, seen);
+        Assert.AreEqual(isDamaged, seen.Contains("Content may be missing", StringComparison.Ordinal), seen);
     }
 
     [TestMethod]

@@ -1,0 +1,20 @@
+{
+  "about": "The member for PowerSharp is a text.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/forwardedProps/powersharp",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": "Hi"
+      }
+    ],
+    "forwardedProps": {
+      "powersharp": "w"
+    }
+  }
+}

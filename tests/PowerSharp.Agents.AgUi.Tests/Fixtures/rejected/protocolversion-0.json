@@ -1,0 +1,18 @@
+{
+  "about": "So is the one before.",
+  "status": 400,
+  "code": "PSA4113",
+  "pointer": "/protocolVersion",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": "Hi"
+      }
+    ],
+    "protocolVersion": "0.9"
+  }
+}

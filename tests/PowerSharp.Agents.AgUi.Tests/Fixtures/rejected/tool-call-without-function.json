@@ -1,0 +1,22 @@
+{
+  "about": "A call says not what is called.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/messages/0/toolCalls/0/function",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "c",
+            "type": "function"
+          }
+        ]
+      }
+    ]
+  }
+}

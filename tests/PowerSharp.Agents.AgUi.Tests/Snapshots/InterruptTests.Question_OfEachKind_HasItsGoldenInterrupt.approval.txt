@@ -1,0 +1,53 @@
+{
+  "id": "i_00000000000000000000000000000004",
+  "reason": "tool_call",
+  "message": "Deletes 1 slide (number 1).",
+  "toolCallId": "call-1",
+  "responseSchema": {
+    "type": "object",
+    "properties": {
+      "approved": {
+        "type": "boolean"
+      },
+      "comment": {
+        "type": "string",
+        "maxLength": 2000
+      }
+    },
+    "required": [
+      "approved"
+    ],
+    "additionalProperties": false
+  },
+  "expiresAt": "2026-01-01T00:30:00Z",
+  "metadata": {
+    "ag-ui:tool-execution": "server",
+    "powersharp": {
+      "kind": "approval",
+      "title": "Make this change to the deck?",
+      "payload": {
+        "type": "approval",
+        "tool": "apply_operations",
+        "summary": "Deletes 1 slide (number 1).",
+        "slides": [
+          {
+            "slide": "slide:256",
+            "change": "deleted",
+            "index": 1,
+            "created": 0,
+            "changed": 0,
+            "deleted": 0
+          }
+        ],
+        "deckVersion": 500,
+        "digest": "c7de73e7ea728c6a2a77f3d8a9f3c0ed7ccb9492dd7087d938012ddd36ef0402",
+        "previews": [
+          {
+            "slide": "slide:256",
+            "before": 0
+          }
+        ]
+      }
+    }
+  }
+}

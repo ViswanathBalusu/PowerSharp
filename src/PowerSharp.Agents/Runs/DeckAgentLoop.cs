@@ -24,7 +24,7 @@ internal sealed class DeckAgentLoop(
     /// <summary>Works until the model is finished.</summary>
     /// <exception cref="OperationCanceledException">The run was stopped.</exception>
     /// <exception cref="AgentHostException">The run cannot go on.</exception>
-    internal async Task RunAsync(ClientState? client)
+    internal async Task RunAsync(ClientState? client, IReadOnlyList<ClientContextEntry> clientContext)
     {
         _cancellation.Checkpoint("context");
         IReadOnlyList<StoredFile> uploads;
@@ -33,7 +33,8 @@ internal sealed class DeckAgentLoop(
         {
             uploads = await StoreCall.RunAsync(
                 () => options.ArtifactStore.ListAsync(run.Context.Principal, run.Context.WorkspaceId, StoredFileKind.Upload, _cancellation.Token), _cancellation.Token).ConfigureAwait(false);
-            (data, long version) = await ContextBuilder.ReadDeckAsync(access, options, client, uploads, transcript.Current.User!, _cancellation.Token).ConfigureAwait(false);
+            (data, long version) = await ContextBuilder
+                .ReadDeckAsync(access, options, client, clientContext, uploads, transcript.Current.User!, _cancellation.Token).ConfigureAwait(false);
             run.Observed.Observe(version);
         }
 
@@ -232,8 +233,9 @@ internal sealed class DeckAgentLoop(
             {
                 ModelToolCall call = answer.Calls[first + i];
                 ToolOutcome outcome = await calls[i].ConfigureAwait(false);
-                turn.Add(ToMessage(NewMessageId(), options.TimeProvider.GetUtcNow(), run.Id, call.Id, outcome.Json, outcome.IsError), outcome.Images);
-                run.Events.Add(new ToolCallResult(call.Id, call.Name, outcome.Json, outcome.IsError));
+                string id = NewMessageId();
+                turn.Add(ToMessage(id, options.TimeProvider.GetUtcNow(), run.Id, call.Id, outcome.Json, outcome.IsError), outcome.Images);
+                run.Events.Add(new ToolCallResult(id, call.Id, call.Name, outcome.Json, outcome.IsError));
                 if (outcome.IsError)
                 {
                     failures.OnFailure(call.Name, call.Json, version);

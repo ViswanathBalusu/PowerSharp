@@ -37,4 +37,27 @@ public interface IThreadCatalog
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The thread.</returns>
     ValueTask<AgentThread> GetAsync(Principal principal, string workspaceId, string threadId, CancellationToken cancellationToken = default);
+
+    /// <summary>Finds the workspace that a thread belongs to, for a door whose clients name only the thread.</summary>
+    /// <param name="principal">Who asks.</param>
+    /// <param name="threadId">The ID of the thread.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The ID of the workspace, or <see langword="null"/> when the principal has no such thread, whether or not somebody else has.</returns>
+    ValueTask<string?> FindWorkspaceAsync(Principal principal, string threadId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Goes back in a thread: the messages after a position stay for the record, and the model does not see them any more (FR-AGT-206). The deck does not change. A run can
+    /// do the same in one step with its start (<see cref="RunRequest.Position"/>).
+    /// </summary>
+    /// <param name="principal">Who asks.</param>
+    /// <param name="workspaceId">The workspace.</param>
+    /// <param name="threadId">The ID of the thread.</param>
+    /// <param name="position">The position.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The thread, with the messages that were left behind.</returns>
+    /// <exception cref="AgentHostException">
+    /// The thread has no such message, or it was left behind before (<c>PSA4110</c>), or a run of the thread goes on (<c>PSA4102</c>) or waits for a person (<c>PSA4103</c>).
+    /// </exception>
+    ValueTask<AgentThread> RewindAsync(
+        Principal principal, string workspaceId, string threadId, ThreadPosition position, CancellationToken cancellationToken = default);
 }

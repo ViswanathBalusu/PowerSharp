@@ -1,0 +1,41 @@
+{
+  "id": "i_00000000000000000000000000000004",
+  "reason": "confirmation",
+  "message": "It decides the tone.",
+  "responseSchema": {
+    "type": "object",
+    "properties": {
+      "choice": {
+        "type": "string",
+        "enum": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    "required": [
+      "choice"
+    ],
+    "additionalProperties": false
+  },
+  "expiresAt": "2026-01-01T00:30:00Z",
+  "metadata": {
+    "powersharp": {
+      "kind": "choice",
+      "title": "Audience?",
+      "payload": {
+        "type": "choice",
+        "options": [
+          {
+            "id": "a",
+            "label": "The board"
+          },
+          {
+            "id": "b",
+            "label": "The team"
+          }
+        ]
+      }
+    }
+  }
+}

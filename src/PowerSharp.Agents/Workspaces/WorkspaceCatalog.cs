@@ -285,8 +285,8 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         try
         {
             await _loader.OpenDeckAsync(workspace, session => OpenAsync(session, workspace.Handle, title, source, unreadable, cancellationToken), cancellationToken).ConfigureAwait(false);
-            (long version, int slides, DocumentFormat? format) = await access.ReadAsync(
-                deck => (deck.Version, deck.Slides.Count, deck.SourceFormat), cancellationToken).ConfigureAwait(false);
+            (long version, int slides, DocumentFormat? format, UploadCheck check) = await access.ReadAsync(
+                deck => (deck.Version, deck.Slides.Count, deck.SourceFormat, UploadCheck.Of(deck)), cancellationToken).ConfigureAwait(false);
             DateTimeOffset now = _options.TimeProvider.GetUtcNow();
             var record = new WorkspaceRecord(workspace.Id, title, now, now, version, slides);
             SpoolFile? original = format == DocumentFormat.Pptx ? null : source;
@@ -306,7 +306,10 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
             {
                 (string extension, string mediaType) = DeckFormats.Of(format);
                 var upload = new StoredFile(
-                    EntityId.New(_options.IdSource, EntityKind.Upload), StoredFileKind.Upload, fileName ?? title + extension, mediaType, now);
+                    EntityId.New(_options.IdSource, EntityKind.Upload), StoredFileKind.Upload, fileName ?? title + extension, mediaType, now)
+                {
+                    Check = check,
+                };
                 _ = await StoreCall.RunAsync(
                     () => _options.ArtifactStore.CreateAsync(principal, workspace.Id, upload, original.CopyToAsync, cancellationToken), cancellationToken).ConfigureAwait(false);
             }

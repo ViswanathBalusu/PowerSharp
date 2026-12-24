@@ -1,0 +1,41 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System.Collections.Generic;
+
+namespace PowerSharp.Agents.AgUi;
+
+/// <summary>What the adapter takes from the body of a request. Everything else in it was checked, if AG-UI 1.0 defines it, and left there.</summary>
+/// <param name="ThreadId">The thread that the client means.</param>
+/// <param name="RunId">The label that the client gives this segment of a run.</param>
+/// <param name="Messages">The messages that say where the client is, without those that never go back to a server.</param>
+/// <param name="Client">What the person looks at, or <see langword="null"/>.</param>
+/// <param name="Context">What the application of the client says about the situation.</param>
+/// <param name="Resume">The answers to questions; none when the request does not go on with a run.</param>
+/// <param name="WorkspaceId">The workspace that a new thread is for, or <see langword="null"/>.</param>
+internal sealed record RunAgentInput(
+    string ThreadId,
+    string RunId,
+    IReadOnlyList<InputMessage> Messages,
+    ClientState? Client,
+    IReadOnlyList<ClientContextEntry> Context,
+    IReadOnlyList<ResumeEntry> Resume,
+    string? WorkspaceId);
+
+/// <summary>A message of a request.</summary>
+/// <param name="Id">The ID, which says whether the thread has it.</param>
+/// <param name="Role">Who said it, as the client claims.</param>
+/// <param name="Content">What a person said, as far as the host can use it. It is empty for every other role: the server has what they said.</param>
+internal sealed record InputMessage(string Id, InputRole Role, IReadOnlyList<UserInput> Content);
+
+/// <summary>Whom a message claims to be from.</summary>
+internal enum InputRole
+{
+    /// <summary>The person.</summary>
+    User,
+
+    /// <summary>A tool of the client.</summary>
+    Tool,
+
+    /// <summary>Anybody else. The host does not listen to it.</summary>
+    Other,
+}

@@ -1,0 +1,7 @@
+{
+  "about": "Two members of one name: readers do not agree which one counts.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": null,
+  "text": "{\"threadId\":\"t\",\"threadId\":\"u\",\"runId\":\"r\",\"messages\":[]}"
+}

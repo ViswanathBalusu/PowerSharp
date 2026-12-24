@@ -1,0 +1,16 @@
+{
+  "about": "There is no threadId.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/threadId",
+  "body": {
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": "Hi"
+      }
+    ]
+  }
+}

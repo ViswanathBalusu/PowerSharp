@@ -190,13 +190,17 @@ public sealed record ToolCallEnded : AgentEvent
 /// <summary>A tool answered. The state that has the change of the call came before (FR-AGT-074).</summary>
 public sealed record ToolCallResult : AgentEvent
 {
-    internal ToolCallResult(string toolCallId, string toolName, string result, bool isError)
+    internal ToolCallResult(string messageId, string toolCallId, string toolName, string result, bool isError)
     {
+        MessageId = messageId;
         ToolCallId = toolCallId;
         ToolName = toolName;
         Result = result;
         IsError = isError;
     }
+
+    /// <summary>Gets the ID that the result has as a message of the thread.</summary>
+    public string MessageId { get; }
 
     /// <summary>Gets the ID of the call.</summary>
     public string ToolCallId { get; }

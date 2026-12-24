@@ -47,7 +47,10 @@ internal sealed class UploadService(AgentHostOptions options, WorkspaceCatalog w
                 using WorkspaceAccess access = await AcquireAsync(principal, workspaceId, exclusive: true, cancellationToken).ConfigureAwait(false);
                 RequireRoom(await ListAsync(access, cancellationToken).ConfigureAwait(false));
                 var file = new StoredFile(
-                    EntityId.New(options.IdSource, EntityKind.Upload), StoredFileKind.Upload, type.NameFor(fileName), type.MediaType, options.TimeProvider.GetUtcNow());
+                    EntityId.New(options.IdSource, EntityKind.Upload), StoredFileKind.Upload, type.NameFor(fileName), type.MediaType, options.TimeProvider.GetUtcNow())
+                {
+                    Check = type.Check,
+                };
                 return UploadRecord.Of(await StoreCall.RunAsync(
                     () => options.ArtifactStore.CreateAsync(principal, workspaceId, file, spool.CopyToAsync, cancellationToken), cancellationToken).ConfigureAwait(false));
             }

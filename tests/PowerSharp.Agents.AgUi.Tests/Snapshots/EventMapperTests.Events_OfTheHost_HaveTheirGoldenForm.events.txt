@@ -1,0 +1,22 @@
+RunStarted: {"type":"RUN_STARTED","threadId":"client-thread","runId":"client-run","protocolVersion":"1.0"}
+StepStarted: {"type":"STEP_STARTED","stepName":"Plan"}
+TextStarted: {"type":"TEXT_MESSAGE_START","messageId":"m1","role":"assistant"}
+TextDelta: {"type":"TEXT_MESSAGE_CONTENT","messageId":"m1","delta":"Hello, \"wörld\"\n"}
+TextDelta: nothing
+TextEnded: {"type":"TEXT_MESSAGE_END","messageId":"m1"}
+ToolCallStarted: {"type":"TOOL_CALL_START","toolCallId":"c1","toolCallName":"apply_operations","parentMessageId":"m1"}
+ToolCallArgs: {"type":"TOOL_CALL_ARGS","toolCallId":"c1","delta":"{\"ops\":"}
+ToolCallArgs: {"type":"TOOL_CALL_ARGS","toolCallId":"c1","delta":"[]}"}
+ToolCallEnded: {"type":"TOOL_CALL_END","toolCallId":"c1"}
+ToolCallResult: {"type":"TOOL_CALL_RESULT","messageId":"r1","toolCallId":"c1","content":"{\"version\":2}","role":"tool"}
+ToolCallResult: {"type":"TOOL_CALL_RESULT","messageId":"r2","toolCallId":"c2","content":"{\"code\":\"PSA2001\"}","role":"tool","metadata":{"powersharp":{"isError":true}}}
+StepFinished: {"type":"STEP_FINISHED","stepName":"Plan"}
+MessagesSnapshot: {"type":"MESSAGES_SNAPSHOT","messages":[{"id":"message-1","role":"user","content":"Ask me."},{"id":"m_00000000000000000000000000000003","role":"assistant","toolCalls":[{"id":"call-q","type":"function","function":{"name":"ask_user","arguments":"{\"title\":\"Audience?\",\"options\":[{\"id\":\"a\",\"label\":\"The board\"},{\"id\":\"b\",\"label\":\"The team\"}]}"}}]}]}
+ArtifactCreated: {"type":"CUSTOM","name":"powersharp.artifact","value":{"id":"artifact-1","name":"Deck.pdf","mediaType":"application/pdf","size":1234,"version":7}}
+InteractionRequested: nothing
+InteractionResolved: nothing
+RunFinished: {"type":"RUN_FINISHED","threadId":"client-thread","runId":"client-run","outcome":{"type":"success"},"usage":[{"inputTokens":50,"outputTokens":2,"totalTokens":52}]}
+RunFinished: {"type":"RUN_FINISHED","threadId":"client-thread","runId":"client-run","outcome":{"type":"cancelled"}}
+RunFinished: {"type":"RUN_FINISHED","threadId":"client-thread","runId":"client-run","outcome":{"type":"interrupt","interrupts":[{"id":"i_00000000000000000000000000000004","reason":"confirmation","message":"Audience?","responseSchema":{"type":"object","properties":{"choice":{"type":"string","enum":["a","b"]}},"required":["choice"],"additionalProperties":false},"expiresAt":"2026-01-01T00:30:00Z","metadata":{"powersharp":{"kind":"choice","title":"Audience?","payload":{"type":"choice","options":[{"id":"a","label":"The board"},{"id":"b","label":"The team"}]}}}}]},"usage":[{"inputTokens":50,"outputTokens":2,"totalTokens":52}]}
+RunFailed: {"type":"RUN_ERROR","message":"The run has used its budget.","code":"PSA4108","usage":[{"inputTokens":50,"outputTokens":2,"totalTokens":52}],"metadata":{"powersharp":{"hint":"Start another run."}}}
+RunFailed: {"type":"RUN_ERROR","message":"The run has failed.","code":"PSA3809"}

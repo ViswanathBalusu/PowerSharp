@@ -1,0 +1,21 @@
+{
+  "about": "A part of a content has no type.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/messages/0/content/0/type",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": [
+          {
+            "text": "Hi"
+          }
+        ]
+      }
+    ]
+  }
+}

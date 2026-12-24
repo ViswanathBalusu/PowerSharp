@@ -121,7 +121,7 @@ public sealed class AgentEventContractTests
         log.Add(new StateSnapshot(State(1)), State(1));
         for (int i = 0; i < 20; i++)
         {
-            log.Add(new ToolCallResult("a", "find_text", new string('x', 2_000), false));
+            log.Add(new ToolCallResult("m_9", "a", "find_text", new string('x', 2_000), false));
         }
 
         log.End(Finished());
@@ -213,7 +213,7 @@ public sealed class AgentEventContractTests
             new ToolCallStarted("call_1", "apply_operations", "m_1"),
             new ToolCallArgs("call_1", """{"ops":[]}"""),
             new ToolCallEnded("call_1"),
-            new ToolCallResult("call_1", "apply_operations", """{"status":"applied"}""", isError: false),
+            new ToolCallResult("m_3", "call_1", "apply_operations", """{"status":"applied"}""", isError: false),
             new StepStarted("render"),
             new StepFinished("render"),
             new StateSnapshot(State(5)),

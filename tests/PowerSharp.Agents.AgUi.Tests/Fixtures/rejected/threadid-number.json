@@ -1,0 +1,17 @@
+{
+  "about": "An ID is a number.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/threadId",
+  "body": {
+    "threadId": 7,
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": "Hi"
+      }
+    ]
+  }
+}

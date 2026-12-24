@@ -1,0 +1,18 @@
+{
+  "about": "The context is a text.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/context",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": "Hi"
+      }
+    ],
+    "context": "x"
+  }
+}

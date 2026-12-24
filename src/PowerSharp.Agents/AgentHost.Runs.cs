@@ -49,6 +49,8 @@ public sealed partial class AgentHost
         ArgumentNullException.ThrowIfNull(request.WorkspaceId, nameof(request));
         ArgumentNullException.ThrowIfNull(request.ThreadId, nameof(request));
         ArgumentNullException.ThrowIfNull(request.Input, nameof(request));
+        ArgumentNullException.ThrowIfNull(request.EarlierMessages, nameof(request));
+        ArgumentNullException.ThrowIfNull(request.Context, nameof(request));
         return Enum.IsDefined(request.Channel) ? RunAsync(request, cancellationToken) : throw new ArgumentOutOfRangeException(nameof(request));
     }
 

@@ -12,7 +12,7 @@ namespace PowerSharp.Agents;
 /// The threads of a host. Each call holds the lock of the workspace as a reader, so that a workspace is not deleted in between and no thread is left without one.
 /// A change also has the gate of the principal, because an ID is unique among all threads of the principal.
 /// </summary>
-internal sealed class ThreadCatalog(AgentHostOptions options, WorkspaceCatalog workspaces) : IThreadCatalog
+internal sealed partial class ThreadCatalog(AgentHostOptions options, WorkspaceCatalog workspaces) : IThreadCatalog
 {
     public async ValueTask<ThreadInfo> CreateAsync(Principal principal, string workspaceId, string? threadId = null, CancellationToken cancellationToken = default)
     {
@@ -58,6 +58,15 @@ internal sealed class ThreadCatalog(AgentHostOptions options, WorkspaceCatalog w
         return [.. threads.OrderBy(thread => thread.CreatedAt).ThenBy(thread => thread.Id, StringComparer.Ordinal)];
     }
 
+    public ValueTask<string?> FindWorkspaceAsync(Principal principal, string threadId, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(threadId);
+        return HostText.IsName(threadId)
+            ? RunAsync(() => options.ThreadStore.FindWorkspaceAsync(principal, threadId, cancellationToken), cancellationToken)
+            : ValueTask.FromResult<string?>(null);
+    }
+
     public async ValueTask<AgentThread> GetAsync(Principal principal, string workspaceId, string threadId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(threadId);
@@ -82,8 +91,24 @@ internal sealed class ThreadCatalog(AgentHostOptions options, WorkspaceCatalog w
     }
 
     /// <summary>Adds messages to a thread of a workspace whose lock the caller has.</summary>
-    internal async ValueTask<AgentThread> AppendAsync(
+    internal ValueTask<AgentThread> AppendAsync(
         WorkspaceAccess access, string threadId, Func<Func<string>, DateTimeOffset, IReadOnlyList<ThreadMessage>> messages, CancellationToken cancellationToken)
+    {
+        return ChangeAsync(access, threadId, null, (_, newId, now) => messages(newId, now), cancellationToken);
+    }
+
+    /// <summary>Goes back to a position, if there is one, and adds messages, all in one step.</summary>
+    /// <param name="access">The workspace, whose lock the caller has.</param>
+    /// <param name="threadId">The ID of the thread.</param>
+    /// <param name="position">Where to go back to, or <see langword="null"/> to go on at the end.</param>
+    /// <param name="messages">Makes the messages from the IDs that the thread has, the source of new ones and the time.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    internal async ValueTask<AgentThread> ChangeAsync(
+        WorkspaceAccess access,
+        string threadId,
+        ThreadPosition? position,
+        Func<IReadOnlySet<string>, Func<string>, DateTimeOffset, IReadOnlyList<ThreadMessage>> messages,
+        CancellationToken cancellationToken)
     {
         Principal principal = access.Workspace.Owner.Principal;
         string workspaceId = access.Workspace.Id;
@@ -93,20 +118,21 @@ internal sealed class ThreadCatalog(AgentHostOptions options, WorkspaceCatalog w
         {
             AgentThread thread = await ReadAsync(principal, workspaceId, threadId, cancellationToken).ConfigureAwait(false);
             DateTimeOffset now = options.TimeProvider.GetUtcNow();
-            IReadOnlyList<ThreadMessage> added = messages(() => EntityId.New(options.IdSource, EntityKind.Message), now);
+            IReadOnlyList<ThreadMessage> present = position is null ? thread.Messages : Detach(thread.Messages, position);
+            var ids = new HashSet<string>(thread.Messages.Select(message => message.Id), StringComparer.Ordinal);
+            IReadOnlyList<ThreadMessage> added = messages(ids, () => EntityId.New(options.IdSource, EntityKind.Message), now);
             if (added.Count > options.Limits.MaxMessagesPerThread - thread.Messages.Count)
             {
                 throw HostErrors.Rejected("The thread would have more messages than the host allows. Start another thread.");
             }
 
-            var ids = new HashSet<string>(thread.Messages.Select(message => message.Id), StringComparer.Ordinal);
             if (!added.All(message => HostText.IsName(message.Id) && ids.Add(message.Id)))
             {
                 throw HostErrors.Rejected("The ID of a message has 1 to 128 letters, digits, '-', '_' and '.', and is unique in its thread.");
             }
 
             var changed = new AgentThread(
-                thread.Info with { UpdatedAt = now, MessageCount = thread.Messages.Count + added.Count }, Array.AsReadOnly<ThreadMessage>([.. thread.Messages, .. added]));
+                thread.Info with { UpdatedAt = now, MessageCount = thread.Messages.Count + added.Count }, Array.AsReadOnly<ThreadMessage>([.. present, .. added]));
             await StoreCall.RunAsync(() => options.ThreadStore.SaveAsync(principal, changed, cancellationToken), cancellationToken).ConfigureAwait(false);
             return changed;
         }

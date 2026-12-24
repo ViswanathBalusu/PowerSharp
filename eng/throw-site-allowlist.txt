@@ -37,6 +37,7 @@ PowerSharp.Animation.SlideTiming::ThrowIfNotCanonical | A guard of the methods t
 PowerSharp.Charts.ExtendedChartRules::ThrowNotCombinable | A guard of the methods that add series and axes to a chart in memory (FR-CHM-220); no operation and so no reporter reaches it. The rule, the requested type and the group are in the exception.
 
 # The agent host (chapter 41): a request is answered with an exception that carries a code; there is no operation on a file whose diagnostics it could join.
+PowerSharp.Agents.AgUi.AgUiErrors | The one place where the AG-UI door makes the failures of its requests. They go to the client of the request, not into the diagnostics of a deck.
 PowerSharp.Agents.HostErrors | The one place where the host makes the failures of its requests. They go to the client of the request, not into the diagnostics of a deck.
 
 # Operation log (chapter 40): the readers take text or a stream, not a document.

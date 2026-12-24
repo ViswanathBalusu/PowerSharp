@@ -1,0 +1,7 @@
+{
+  "about": "JSON has no comments.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": null,
+  "text": "{/* */\"threadId\":\"t\"}"
+}

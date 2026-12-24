@@ -1,0 +1,18 @@
+{
+  "about": "The answers are no array.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/resume",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": "Hi"
+      }
+    ],
+    "resume": {}
+  }
+}
