@@ -13,7 +13,7 @@ public sealed class KinsokuMapperTests
     private const string Following = "$(";
 
     [TestMethod]
-    [DataRow(0u, null)]
+    [DataRow(0u, false)]
     [DataRow(1u, true)]
     public void Load_LevelsWithoutLists(uint level, bool? strict)
     {
@@ -40,6 +40,33 @@ public sealed class KinsokuMapperTests
     [DataRow(0x80u, "ja-JP")]
     public void Load_Levels9_TakePrecedenceAndNameTheLanguage(uint levels, string language)
     {
+        using Presentation presentation = WithLevels9(levels).Load();
+
+        Assert.AreEqual(language, presentation.Kinsoku!.Language);
+        Assert.AreEqual(Leading, presentation.Kinsoku.InvalidLineStartChars);
+    }
+
+    [TestMethod]
+    [DataRow(0x02u, false)]
+    [DataRow(0x42u, true)]
+    [DataRow(0x80u, null)]
+    public void Load_Levels9_SayWhetherJapaneseIsStrict(uint levels, bool? strict)
+    {
+        using Presentation presentation = WithLevels9(levels).Load();
+
+        Assert.AreEqual(strict, presentation.Settings.StrictFirstAndLastChars);
+    }
+
+    [TestMethod]
+    public void Load_WithoutTheAtom_DeclaresNothing()
+    {
+        using Presentation presentation = Deck(PptRecords.Container(0x0FC8, 2)).Load();
+
+        Assert.IsNull(presentation.Settings.StrictFirstAndLastChars);
+    }
+
+    private static PptDeck WithLevels9(uint levels)
+    {
         PptDeck deck = Deck(Container(0));
         byte[] kinsoku9 = PptRecords.Container(
             0x0FC8, 2, PptRecords.Atom(0x0FD2, PptRecords.U32(levels), 3), PptRecords.CString(0, Leading), PptRecords.CString(1, Following));
@@ -48,11 +75,7 @@ public sealed class KinsokuMapperTests
             0,
             PptRecords.Container(
                 0x1388, 0, PptRecords.Container(0x138A, 0, PptRecords.CString(0, "___PPT9"), PptRecords.Atom(0x138B, kinsoku9)))));
-
-        using Presentation presentation = deck.Load();
-
-        Assert.AreEqual(language, presentation.Kinsoku!.Language);
-        Assert.AreEqual(Leading, presentation.Kinsoku.InvalidLineStartChars);
+        return deck;
     }
 
     private static byte[] Container(uint level, params byte[][] lists)

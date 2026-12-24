@@ -72,6 +72,41 @@ internal sealed record CompObjStream(string? UserType, string? ClipboardFormat, 
         return unicode.Length > 0 ? result with { UserType = unicode } : result;
     }
 
+    /// <summary>Writes the stream as PowerPoint 16.0 does for a package (measured): the texts in the ANSI fields only.</summary>
+    /// <param name="userType">The user type, in ASCII.</param>
+    /// <param name="clipboardFormat">The name of the clipboard format, in ASCII, or <see langword="null"/>.</param>
+    /// <returns>The content of the stream.</returns>
+    internal static byte[] Write(string userType, string? clipboardFormat)
+    {
+        ArgumentNullException.ThrowIfNull(userType);
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(0xFFFE0001u);
+        writer.Write(0x00000A03u);
+        writer.Write(-1);
+        writer.Write(new byte[16]);
+        WriteString(writer, userType);
+        WriteString(writer, clipboardFormat);
+        writer.Write(0);
+        writer.Write(UnicodeMarker);
+        writer.Write(new byte[3 * sizeof(uint)]);
+        writer.Flush();
+        return stream.ToArray();
+    }
+
+    private static void WriteString(BinaryWriter writer, string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            writer.Write(0);
+            return;
+        }
+
+        writer.Write(text.Length + 1);
+        writer.Write(Encoding.ASCII.GetBytes(text));
+        writer.Write((byte)0);
+    }
+
     private static bool TryReadUInt32(ReadOnlySpan<byte> data, ref int position, out uint value)
     {
         value = 0;

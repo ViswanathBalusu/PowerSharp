@@ -99,6 +99,8 @@ internal sealed class PptPersistDecryptor : IPptPersistDecryptor, IPptPictureDec
     private readonly OperationScope _scope;
     private readonly Rc4Cipher _cipher = new([0]);
     private Rc4PasswordVerifier? _verifier;
+    private SecretValue? _password;
+    private int _keyBits;
     private byte[] _key = [];
     private bool _disposed;
 
@@ -127,8 +129,25 @@ internal sealed class PptPersistDecryptor : IPptPersistDecryptor, IPptPictureDec
         _verifier = new Rc4PasswordVerifier(info, _scope);
         _key = new byte[Rc4CryptoApiKeys.KeyLength(info.KeyBits)];
 
-        // The password is only needed to find H0; the verifier keeps that.
-        using SecretValue accepted = PasswordResolution.Unlock(_options, DocumentFormat.Ppt, _scope, _verifier.Verify);
+        // Decrypting needs only H0, which the verifier keeps. The password is for the next save of the presentation (FR-SEC-008).
+        _password = PasswordResolution.Unlock(_options, DocumentFormat.Ppt, _scope, _verifier.Verify);
+        _keyBits = info.KeyBits;
+    }
+
+    /// <summary>
+    /// Records the encryption of the file and the password that opened it in the settings of the presentation, so that a save encrypts it again (FR-SEC-008). Does nothing for a
+    /// file that is not encrypted.
+    /// </summary>
+    /// <param name="security">The settings of the presentation; they copy the password.</param>
+    /// <param name="encryptsDocumentProperties">Whether the document properties were in the encrypted summary stream.</param>
+    internal void RecordIn(SecuritySettings security, bool encryptsDocumentProperties)
+    {
+        ArgumentNullException.ThrowIfNull(security);
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_password is { } password && IsSessionOpen && EncryptionDescriptorSummary.DescribeRc4(_keyBits).ToInfo() is { } encryption)
+        {
+            security.RecordLoaded(encryption, password, encryptsDocumentProperties);
+        }
     }
 
     /// <inheritdoc/>
@@ -271,6 +290,8 @@ internal sealed class PptPersistDecryptor : IPptPersistDecryptor, IPptPictureDec
     {
         _verifier?.Dispose();
         _verifier = null;
+        _password?.Dispose();
+        _password = null;
         CryptographicOperations.ZeroMemory(_key);
     }
 

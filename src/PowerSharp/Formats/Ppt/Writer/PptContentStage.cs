@@ -1,7 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Formatting;
+using PowerSharp.Objects;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Formats.Ppt.Writer;
@@ -11,8 +14,7 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// round-trip records. The writers of those add it by overriding the members.
 /// </summary>
 /// <remarks>
-/// This class writes the least that makes a page whole: a drawing with the placeholders and text boxes (<see cref="PlaceholderDrawing"/>) and nothing else. So a file of this class alone
-/// loses all other shapes, and saving does not use it.
+/// This class writes the shapes of a page with their formatting and text (<see cref="DrawingWriter"/>), but no picture and no link. <see cref="PptDrawingStage"/> adds those.
 /// </remarks>
 internal class PptContentStage
 {
@@ -24,8 +26,37 @@ internal class PptContentStage
         return null;
     }
 
-    /// <summary>Writes the <c>InteractiveInfo</c> container of a link of a text.</summary>
-    /// <param name="writer">The writer, in the client text box.</param>
+    /// <summary>Adds the picture of a frame or fill to the picture store.</summary>
+    /// <param name="blip">The picture.</param>
+    /// <returns>Its index, from 1, or 0 when the file does not get it.</returns>
+    internal virtual uint AddPicture(Blip blip)
+    {
+        return 0;
+    }
+
+    /// <summary>Adds the bitmap of a pattern to the picture store.</summary>
+    /// <param name="pattern">The pattern.</param>
+    /// <returns>Its index, from 1, or 0 when the file does not get it; the fill then has the foreground color.</returns>
+    internal virtual uint AddPattern(PresetPattern pattern)
+    {
+        return 0;
+    }
+
+    /// <summary>Gives the <c>Pictures</c> stream. The writer asks for it when everything else is written.</summary>
+    /// <returns>The stream, or <see langword="null"/> when there are no pictures.</returns>
+    internal virtual IBlobSource? GetPictureStream()
+    {
+        return null;
+    }
+
+    /// <summary>Writes the records of the document that belong to the data of its <c>___PPT9</c> tag: the pictures of bullets and the screen tips of links.</summary>
+    /// <param name="writer">The writer, in the data.</param>
+    internal virtual void WriteDocumentExtensions9(RecordWriter writer)
+    {
+    }
+
+    /// <summary>Writes the <c>InteractiveInfo</c> container of a link of a text or an action of a shape.</summary>
+    /// <param name="writer">The writer, in the client text box or the client data.</param>
     /// <param name="link">The link.</param>
     /// <param name="isHover">Whether the link acts when the pointer is over the text.</param>
     /// <returns><see langword="false"/> when nothing was written; the range is then not written either.</returns>
@@ -40,7 +71,7 @@ internal class PptContentStage
     /// <param name="context">The save.</param>
     internal virtual void WriteDrawing(RecordWriter writer, PptPageEntry page, PptWriteContext context)
     {
-        PlaceholderDrawing.Write(writer, page, context);
+        DrawingWriter.Write(writer, page, context);
     }
 
     /// <summary>Writes further records of a shape. The writer calls it once for each shape of a page.</summary>
@@ -79,6 +110,42 @@ internal class PptContentStage
     /// <param name="writer">The writer, in the page.</param>
     /// <param name="page">The page.</param>
     internal virtual void WritePageRecords(RecordWriter writer, PptPageEntry page)
+    {
+    }
+
+    /// <summary>Adds the media or the OLE object of a shape to the external objects. A shape that is asked for again gives the same answer.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns>The identifier of the object; 0 for a shape without one, and for one that the format has no form for.</returns>
+    internal virtual uint AddObject(Shape shape)
+    {
+        return 0;
+    }
+
+    /// <summary>Adds a control of a slide to the external objects. A control that is asked for again gives the same answer.</summary>
+    /// <param name="control">The control.</param>
+    /// <param name="page">The page of its slide.</param>
+    /// <returns>The identifier of the object; 0 for a control that the format has no form for.</returns>
+    internal virtual uint AddControl(ActiveXControl control, PptPageEntry page)
+    {
+        return 0;
+    }
+
+    /// <summary>Allocates the persist objects of the storages. The writer calls it once, when all pages are written and before the document is.</summary>
+    /// <param name="allocate">Allocates an identifier.</param>
+    internal virtual void AllocateStorages(Func<PersistObjectKind, uint> allocate)
+    {
+    }
+
+    /// <summary>Writes the storages as persist objects. The writer calls it once, behind the pages.</summary>
+    /// <param name="persist">Registers the objects.</param>
+    /// <param name="writer">The writer of the stream.</param>
+    internal virtual void WriteStorages(PersistWriter persist, RecordWriter writer)
+    {
+    }
+
+    /// <summary>Writes further records of the information list of the document.</summary>
+    /// <param name="writer">The writer, in the list.</param>
+    internal virtual void WriteInformation(RecordWriter writer)
     {
     }
 

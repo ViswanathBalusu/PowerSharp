@@ -250,6 +250,94 @@ internal static class AdjustValueMap
 
         return guides;
     }
+    /// <summary>Finds the adjust values that give a shape type the guides of a preset, for the writer: the inverse of <see cref="Convert"/>.</summary>
+    /// <param name="shapeType">The shape type.</param>
+    /// <param name="guides">The value of each guide of the preset, by the names of <see cref="ToGuides"/>.</param>
+    /// <param name="width">The width of the shape in EMU.</param>
+    /// <param name="height">The height of the shape in EMU.</param>
+    /// <param name="values">Receives the adjust values, or <see langword="null"/> for one that has its default.</param>
+    /// <returns><see langword="false"/> when no adjust values give the guides within the precision of the format, so that the shape needs a geometry of its own.</returns>
+    internal static bool TryInvert(ushort shapeType, Func<string, long> guides, double width, double height, out int?[] values)
+    {
+        ArgumentNullException.ThrowIfNull(guides);
+        values = [];
+        if (!TryGet(shapeType, out AdjustRow? row))
+        {
+            return true;
+        }
+
+        GeometryGuide[] names = ToGuides(shapeType, new long[row.Guides.Length]);
+        long[] wanted = new long[names.Length];
+        int?[] found = new int?[row.Defaults.Length];
+        double[] steps = new double[names.Length];
+        for (int pass = 0; pass < 2; pass++)
+        {
+            for (int i = 0; i < names.Length; i++)
+            {
+                AdjustGuide guide = row.Guides[i];
+                wanted[i] = guides(names[i].Name);
+                steps[i] = Ratio / ShapeUnits * ScaleOf(guide.Scale, width, height);
+                double source = wanted[i] / steps[i];
+                switch (guide.Transform)
+                {
+                    case AdjustTransform.Linear when pass == 0:
+                        found[guide.Adjust - 1] ??= ToAdjust((source - guide.Offset) / guide.Factor);
+                        break;
+                    case AdjustTransform.Curve when pass == 1:
+                        found[1] ??= ToAdjust((source + (found[0] ?? row.Defaults[0]) + ShapeUnits) / 2);
+                        break;
+                    case AdjustTransform.Turn when pass == 0:
+                        found[0] ??= FromEllipseAngle(wanted[i], width, height);
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+
+        long[] given = Convert(shapeType, number => found[number - 1], width, height);
+        for (int i = 0; i < given.Length; i++)
+        {
+            // An adjust value is a whole number, so a guide is met within one step of it.
+            double tolerance = row.Guides[i].Transform == AdjustTransform.Turn ? 2 : Math.Max(1, steps[i] + 1);
+            double distance = Math.Abs((double)given[i] - wanted[i]);
+            if (row.Guides[i].Transform == AdjustTransform.Turn)
+            {
+                distance = Math.Min(distance, FullCircle - distance);
+            }
+
+            if (distance > tolerance)
+            {
+                return false;
+            }
+        }
+
+        for (int i = 0; i < found.Length; i++)
+        {
+            found[i] = found[i] == row.Defaults[i] ? null : found[i];
+        }
+
+        values = found;
+        return true;
+    }
+
+    private static int ToAdjust(double value)
+    {
+        return (int)Math.Clamp(Math.Round(value, MidpointRounding.AwayFromZero), int.MinValue, int.MaxValue);
+    }
+
+    private static int FromEllipseAngle(long units, double width, double height)
+    {
+        double degrees = units / (double)Angle.UnitsPerDegree;
+        if (width > 0 && height > 0 && width != height)
+        {
+            (double sin, double cos) = Math.SinCos(degrees * Math.PI / 180);
+            degrees = Math.Atan2(sin / height, cos / width) * 180 / Math.PI;
+        }
+
+        return ToAdjust(degrees * 65536);
+    }
+
     private static int Value(AdjustRow row, Func<int, int?> adjust, int number)
     {
         return adjust(number) ?? row.Defaults[number - 1];

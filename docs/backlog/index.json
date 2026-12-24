@@ -50021,7 +50021,7 @@
     "id": "T22.19.08",
     "title": "Findings of the writer in the reader",
     "parent": "S22.19",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -50054,7 +50054,7 @@
     "id": "T22.20.01",
     "title": "Drawings and shape IDs",
     "parent": "S22.20",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -50069,7 +50069,7 @@
     "id": "T22.20.02",
     "title": "Shape records and property tables",
     "parent": "S22.20",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "L",
@@ -50086,7 +50086,7 @@
     "id": "T22.20.03",
     "title": "BLIP store, MD4 and the Pictures stream",
     "parent": "S22.20",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "M",
@@ -50101,7 +50101,7 @@
     "id": "T22.20.04",
     "title": "Hyperlinks and actions",
     "parent": "S22.20",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -50116,7 +50116,7 @@
     "id": "T22.20.05",
     "title": "Media, OLE objects, controls and VBA",
     "parent": "S22.20",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "M",
@@ -50131,7 +50131,7 @@
     "id": "T22.20.06",
     "title": "Encryption on save",
     "parent": "S22.20",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -50238,6 +50238,24 @@
     "line": 1320
   },
   {
+    "kind": "task",
+    "id": "T22.21.06",
+    "title": "Saving as PPT",
+    "parent": "S22.21",
+    "status": "todo",
+    "milestone": "M5",
+    "priority": "P1",
+    "estimate": "M",
+    "dependsOn": [
+      "T22.21.01",
+      "T22.21.03",
+      "T22.22.05",
+      "T22.19.07"
+    ],
+    "file": "E22-ppt-binary-io.md",
+    "line": 1330
+  },
+  {
     "kind": "story",
     "id": "S22.22",
     "title": "Conversion planner, loss policy and reports",
@@ -50250,7 +50268,7 @@
       "S22.18"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1330
+    "line": 1340
   },
   {
     "kind": "task",
@@ -50265,7 +50283,7 @@
       "T05.01.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1342
+    "line": 1352
   },
   {
     "kind": "task",
@@ -50281,7 +50299,7 @@
       "T22.18.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1352
+    "line": 1362
   },
   {
     "kind": "task",
@@ -50296,7 +50314,7 @@
       "T22.22.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1362
+    "line": 1372
   },
   {
     "kind": "task",
@@ -50311,7 +50329,7 @@
       "T22.22.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1372
+    "line": 1382
   },
   {
     "kind": "task",
@@ -50329,7 +50347,7 @@
       "S16.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1382
+    "line": 1392
   },
   {
     "kind": "task",
@@ -50344,7 +50362,7 @@
       "T22.22.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1392
+    "line": 1402
   },
   {
     "kind": "task",
@@ -50359,7 +50377,7 @@
       "T22.22.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1402
+    "line": 1412
   },
   {
     "kind": "story",
@@ -50375,7 +50393,7 @@
       "S22.21"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1412
+    "line": 1422
   },
   {
     "kind": "task",
@@ -50390,7 +50408,7 @@
       "T22.22.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1424
+    "line": 1434
   },
   {
     "kind": "task",
@@ -50406,7 +50424,7 @@
       "T22.16.03"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1434
+    "line": 1444
   },
   {
     "kind": "task",
@@ -50422,7 +50440,7 @@
       "S36.03"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1444
+    "line": 1454
   },
   {
     "kind": "story",
@@ -50437,7 +50455,7 @@
       "S22.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1454
+    "line": 1464
   },
   {
     "kind": "task",
@@ -50452,7 +50470,7 @@
       "T22.02.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1466
+    "line": 1476
   },
   {
     "kind": "task",
@@ -50467,7 +50485,7 @@
       "T22.02.03"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1476
+    "line": 1486
   },
   {
     "kind": "task",
@@ -50483,7 +50501,7 @@
       "S05.03"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1486
+    "line": 1496
   },
   {
     "kind": "task",
@@ -50498,7 +50516,7 @@
       "T22.15.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1496
+    "line": 1506
   },
   {
     "kind": "story",
@@ -50516,7 +50534,7 @@
       "S38.04"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1506
+    "line": 1516
   },
   {
     "kind": "task",
@@ -50531,7 +50549,7 @@
       "T22.22.07"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1519
+    "line": 1529
   },
   {
     "kind": "task",
@@ -50546,7 +50564,7 @@
       "T22.22.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1529
+    "line": 1539
   },
   {
     "kind": "task",
@@ -50561,7 +50579,7 @@
       "T22.18.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1539
+    "line": 1549
   },
   {
     "kind": "task",
@@ -50577,7 +50595,7 @@
       "T22.22.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1549
+    "line": 1559
   },
   {
     "kind": "task",
@@ -50593,7 +50611,7 @@
       "T22.25.04"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1559
+    "line": 1569
   },
   {
     "kind": "story",
@@ -50610,7 +50628,7 @@
       "S36.03"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1569
+    "line": 1579
   },
   {
     "kind": "task",
@@ -50625,7 +50643,7 @@
       "S36.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1581
+    "line": 1591
   },
   {
     "kind": "task",
@@ -50641,7 +50659,7 @@
       "T22.01.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1591
+    "line": 1601
   },
   {
     "kind": "task",
@@ -50656,7 +50674,7 @@
       "T22.26.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1601
+    "line": 1611
   },
   {
     "kind": "task",
@@ -50671,7 +50689,7 @@
       "T22.26.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1611
+    "line": 1621
   },
   {
     "kind": "task",
@@ -50686,7 +50704,7 @@
       "T22.22.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1621
+    "line": 1631
   },
   {
     "kind": "task",
@@ -50702,7 +50720,7 @@
       "T22.09.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1631
+    "line": 1641
   },
   {
     "kind": "story",
@@ -50719,7 +50737,7 @@
       "S36.06"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1641
+    "line": 1651
   },
   {
     "kind": "task",
@@ -50734,7 +50752,7 @@
       "T22.26.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1653
+    "line": 1663
   },
   {
     "kind": "task",
@@ -50749,7 +50767,7 @@
       "T22.24.03"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1663
+    "line": 1673
   },
   {
     "kind": "task",
@@ -50764,7 +50782,7 @@
       "T22.26.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1673
+    "line": 1683
   },
   {
     "kind": "task",
@@ -50779,7 +50797,7 @@
       "T22.18.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1683
+    "line": 1693
   },
   {
     "kind": "story",
@@ -50794,7 +50812,7 @@
       "S22.24"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1693
+    "line": 1703
   },
   {
     "kind": "task",
@@ -50809,7 +50827,7 @@
       "T22.24.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1705
+    "line": 1715
   },
   {
     "kind": "task",
@@ -50824,7 +50842,7 @@
       "T22.28.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1715
+    "line": 1725
   },
   {
     "kind": "task",
@@ -50839,7 +50857,7 @@
       "T22.08.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1725
+    "line": 1735
   },
   {
     "kind": "story",
@@ -50854,7 +50872,7 @@
       "S22.25"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1735
+    "line": 1745
   },
   {
     "kind": "task",
@@ -50869,7 +50887,7 @@
       "T22.22.06"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1747
+    "line": 1757
   },
   {
     "kind": "task",
@@ -50884,7 +50902,7 @@
       "T22.22.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1757
+    "line": 1767
   },
   {
     "kind": "task",
@@ -50899,7 +50917,7 @@
       "T22.25.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1767
+    "line": 1777
   },
   {
     "kind": "epic",
@@ -71483,6 +71501,21 @@
     "line": 189
   },
   {
+    "kind": "task",
+    "id": "T32.02.07",
+    "title": "RequireStrongEncryption as a save option",
+    "parent": "S32.02",
+    "status": "todo",
+    "milestone": "M5",
+    "priority": "P1",
+    "estimate": "S",
+    "dependsOn": [
+      "T32.02.04"
+    ],
+    "file": "E32-security.md",
+    "line": 199
+  },
+  {
     "kind": "story",
     "id": "S32.03",
     "title": "Encrypted-document detection, secrets and inspection",
@@ -71497,7 +71530,7 @@
       "S01.08"
     ],
     "file": "E32-security.md",
-    "line": 199
+    "line": 210
   },
   {
     "kind": "task",
@@ -71510,7 +71543,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E32-security.md",
-    "line": 211
+    "line": 222
   },
   {
     "kind": "task",
@@ -71525,7 +71558,7 @@
       "T32.03.01"
     ],
     "file": "E32-security.md",
-    "line": 221
+    "line": 232
   },
   {
     "kind": "task",
@@ -71540,7 +71573,7 @@
       "T32.03.02"
     ],
     "file": "E32-security.md",
-    "line": 231
+    "line": 242
   },
   {
     "kind": "task",
@@ -71555,7 +71588,7 @@
       "T32.03.03"
     ],
     "file": "E32-security.md",
-    "line": 241
+    "line": 252
   },
   {
     "kind": "task",
@@ -71570,7 +71603,7 @@
       "T32.03.01"
     ],
     "file": "E32-security.md",
-    "line": 251
+    "line": 262
   },
   {
     "kind": "task",
@@ -71586,7 +71619,7 @@
       "T01.07.02"
     ],
     "file": "E32-security.md",
-    "line": 261
+    "line": 272
   },
   {
     "kind": "story",
@@ -71603,7 +71636,7 @@
       "S07.05"
     ],
     "file": "E32-security.md",
-    "line": 271
+    "line": 282
   },
   {
     "kind": "task",
@@ -71618,7 +71651,7 @@
       "T32.03.05"
     ],
     "file": "E32-security.md",
-    "line": 283
+    "line": 294
   },
   {
     "kind": "task",
@@ -71633,7 +71666,7 @@
       "T32.04.01"
     ],
     "file": "E32-security.md",
-    "line": 293
+    "line": 304
   },
   {
     "kind": "task",
@@ -71649,7 +71682,7 @@
       "T32.03.06"
     ],
     "file": "E32-security.md",
-    "line": 303
+    "line": 314
   },
   {
     "kind": "task",
@@ -71664,7 +71697,7 @@
       "T32.03.05"
     ],
     "file": "E32-security.md",
-    "line": 313
+    "line": 324
   },
   {
     "kind": "task",
@@ -71679,7 +71712,7 @@
       "T22.03.05"
     ],
     "file": "E32-security.md",
-    "line": 323
+    "line": 334
   },
   {
     "kind": "story",
@@ -71695,7 +71728,7 @@
       "S21.01"
     ],
     "file": "E32-security.md",
-    "line": 333
+    "line": 344
   },
   {
     "kind": "task",
@@ -71708,7 +71741,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E32-security.md",
-    "line": 345
+    "line": 356
   },
   {
     "kind": "task",
@@ -71723,7 +71756,7 @@
       "T32.05.01"
     ],
     "file": "E32-security.md",
-    "line": 355
+    "line": 366
   },
   {
     "kind": "task",
@@ -71738,7 +71771,7 @@
       "T32.05.02"
     ],
     "file": "E32-security.md",
-    "line": 365
+    "line": 376
   },
   {
     "kind": "task",
@@ -71753,7 +71786,7 @@
       "T32.05.02"
     ],
     "file": "E32-security.md",
-    "line": 375
+    "line": 386
   },
   {
     "kind": "task",
@@ -71768,7 +71801,7 @@
       "T32.05.03"
     ],
     "file": "E32-security.md",
-    "line": 385
+    "line": 396
   },
   {
     "kind": "task",
@@ -71783,7 +71816,7 @@
       "T32.05.05"
     ],
     "file": "E32-security.md",
-    "line": 395
+    "line": 406
   },
   {
     "kind": "task",
@@ -71798,7 +71831,7 @@
       "T32.05.02"
     ],
     "file": "E32-security.md",
-    "line": 405
+    "line": 416
   },
   {
     "kind": "task",
@@ -71814,7 +71847,7 @@
       "T32.05.07"
     ],
     "file": "E32-security.md",
-    "line": 415
+    "line": 426
   },
   {
     "kind": "story",
@@ -71830,7 +71863,7 @@
       "S21.02"
     ],
     "file": "E32-security.md",
-    "line": 425
+    "line": 436
   },
   {
     "kind": "task",
@@ -71845,7 +71878,7 @@
       "T32.05.05"
     ],
     "file": "E32-security.md",
-    "line": 437
+    "line": 448
   },
   {
     "kind": "task",
@@ -71860,7 +71893,7 @@
       "T32.06.01"
     ],
     "file": "E32-security.md",
-    "line": 447
+    "line": 458
   },
   {
     "kind": "task",
@@ -71876,7 +71909,7 @@
       "T32.05.06"
     ],
     "file": "E32-security.md",
-    "line": 457
+    "line": 468
   },
   {
     "kind": "task",
@@ -71891,7 +71924,7 @@
       "T32.06.03"
     ],
     "file": "E32-security.md",
-    "line": 467
+    "line": 478
   },
   {
     "kind": "task",
@@ -71906,7 +71939,7 @@
       "T32.06.04"
     ],
     "file": "E32-security.md",
-    "line": 477
+    "line": 488
   },
   {
     "kind": "task",
@@ -71921,7 +71954,7 @@
       "T32.06.04"
     ],
     "file": "E32-security.md",
-    "line": 487
+    "line": 498
   },
   {
     "kind": "task",
@@ -71936,7 +71969,7 @@
       "T32.06.05"
     ],
     "file": "E32-security.md",
-    "line": 497
+    "line": 508
   },
   {
     "kind": "story",
@@ -71952,7 +71985,7 @@
       "S21.03"
     ],
     "file": "E32-security.md",
-    "line": 507
+    "line": 518
   },
   {
     "kind": "task",
@@ -71967,7 +72000,7 @@
       "T32.05.06"
     ],
     "file": "E32-security.md",
-    "line": 519
+    "line": 530
   },
   {
     "kind": "task",
@@ -71982,7 +72015,7 @@
       "T32.07.01"
     ],
     "file": "E32-security.md",
-    "line": 529
+    "line": 540
   },
   {
     "kind": "task",
@@ -71997,7 +72030,7 @@
       "T32.07.02"
     ],
     "file": "E32-security.md",
-    "line": 539
+    "line": 550
   },
   {
     "kind": "task",
@@ -72013,7 +72046,7 @@
       "T32.01.07"
     ],
     "file": "E32-security.md",
-    "line": 549
+    "line": 560
   },
   {
     "kind": "story",
@@ -72028,7 +72061,7 @@
       "S32.06"
     ],
     "file": "E32-security.md",
-    "line": 559
+    "line": 570
   },
   {
     "kind": "task",
@@ -72043,7 +72076,7 @@
       "T32.06.06"
     ],
     "file": "E32-security.md",
-    "line": 571
+    "line": 582
   },
   {
     "kind": "task",
@@ -72058,7 +72091,7 @@
       "T32.08.01"
     ],
     "file": "E32-security.md",
-    "line": 581
+    "line": 592
   },
   {
     "kind": "story",
@@ -72074,7 +72107,7 @@
       "S33.07"
     ],
     "file": "E32-security.md",
-    "line": 591
+    "line": 602
   },
   {
     "kind": "task",
@@ -72089,7 +72122,7 @@
       "T32.05.05"
     ],
     "file": "E32-security.md",
-    "line": 603
+    "line": 614
   },
   {
     "kind": "task",
@@ -72104,7 +72137,7 @@
       "T32.05.05"
     ],
     "file": "E32-security.md",
-    "line": 613
+    "line": 624
   },
   {
     "kind": "task",
@@ -72120,7 +72153,7 @@
       "T22.18.03"
     ],
     "file": "E32-security.md",
-    "line": 623
+    "line": 634
   },
   {
     "kind": "task",
@@ -72135,7 +72168,7 @@
       "T32.05.05"
     ],
     "file": "E32-security.md",
-    "line": 633
+    "line": 644
   },
   {
     "kind": "story",
@@ -72151,7 +72184,7 @@
       "S07.05"
     ],
     "file": "E32-security.md",
-    "line": 643
+    "line": 654
   },
   {
     "kind": "task",
@@ -72164,7 +72197,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E32-security.md",
-    "line": 655
+    "line": 666
   },
   {
     "kind": "task",
@@ -72179,7 +72212,7 @@
       "T32.10.01"
     ],
     "file": "E32-security.md",
-    "line": 665
+    "line": 676
   },
   {
     "kind": "task",
@@ -72194,7 +72227,7 @@
       "T32.10.02"
     ],
     "file": "E32-security.md",
-    "line": 675
+    "line": 686
   },
   {
     "kind": "task",
@@ -72210,7 +72243,7 @@
       "T22.03.05"
     ],
     "file": "E32-security.md",
-    "line": 685
+    "line": 696
   },
   {
     "kind": "task",
@@ -72226,7 +72259,7 @@
       "T32.03.04"
     ],
     "file": "E32-security.md",
-    "line": 695
+    "line": 706
   },
   {
     "kind": "story",
@@ -72241,7 +72274,7 @@
       "S32.03"
     ],
     "file": "E32-security.md",
-    "line": 705
+    "line": 716
   },
   {
     "kind": "task",
@@ -72256,7 +72289,7 @@
       "T32.03.02"
     ],
     "file": "E32-security.md",
-    "line": 717
+    "line": 728
   },
   {
     "kind": "task",
@@ -72272,7 +72305,7 @@
       "T32.03.04"
     ],
     "file": "E32-security.md",
-    "line": 727
+    "line": 738
   },
   {
     "kind": "task",
@@ -72287,7 +72320,7 @@
       "T32.01.01"
     ],
     "file": "E32-security.md",
-    "line": 737
+    "line": 748
   },
   {
     "kind": "story",
@@ -72302,7 +72335,7 @@
       "S15.07"
     ],
     "file": "E32-security.md",
-    "line": 747
+    "line": 758
   },
   {
     "kind": "task",
@@ -72315,7 +72348,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E32-security.md",
-    "line": 759
+    "line": 770
   },
   {
     "kind": "task",
@@ -72330,7 +72363,7 @@
       "T32.12.01"
     ],
     "file": "E32-security.md",
-    "line": 769
+    "line": 780
   },
   {
     "kind": "task",
@@ -72345,7 +72378,7 @@
       "T32.12.02"
     ],
     "file": "E32-security.md",
-    "line": 779
+    "line": 790
   },
   {
     "kind": "story",
@@ -72361,7 +72394,7 @@
       "S32.05"
     ],
     "file": "E32-security.md",
-    "line": 789
+    "line": 800
   },
   {
     "kind": "task",
@@ -72376,7 +72409,7 @@
       "T32.01.01"
     ],
     "file": "E32-security.md",
-    "line": 801
+    "line": 812
   },
   {
     "kind": "task",
@@ -72392,7 +72425,7 @@
       "T32.02.04"
     ],
     "file": "E32-security.md",
-    "line": 811
+    "line": 822
   },
   {
     "kind": "task",
@@ -72407,7 +72440,7 @@
       "T32.03.01"
     ],
     "file": "E32-security.md",
-    "line": 821
+    "line": 832
   },
   {
     "kind": "task",
@@ -72423,7 +72456,7 @@
       "T32.12.01"
     ],
     "file": "E32-security.md",
-    "line": 831
+    "line": 842
   },
   {
     "kind": "task",
@@ -72438,7 +72471,7 @@
       "T32.05.07"
     ],
     "file": "E32-security.md",
-    "line": 841
+    "line": 852
   },
   {
     "kind": "story",
@@ -72459,7 +72492,7 @@
       "S39.01"
     ],
     "file": "E32-security.md",
-    "line": 851
+    "line": 862
   },
   {
     "kind": "task",
@@ -72476,7 +72509,7 @@
       "T32.12.03"
     ],
     "file": "E32-security.md",
-    "line": 864
+    "line": 875
   },
   {
     "kind": "task",
@@ -72491,7 +72524,7 @@
       "T32.03.01"
     ],
     "file": "E32-security.md",
-    "line": 874
+    "line": 885
   },
   {
     "kind": "task",
@@ -72507,7 +72540,7 @@
       "T32.04.03"
     ],
     "file": "E32-security.md",
-    "line": 884
+    "line": 895
   },
   {
     "kind": "task",
@@ -72523,7 +72556,7 @@
       "T32.10.01"
     ],
     "file": "E32-security.md",
-    "line": 894
+    "line": 905
   },
   {
     "kind": "task",
@@ -72539,7 +72572,7 @@
       "T32.06.05"
     ],
     "file": "E32-security.md",
-    "line": 904
+    "line": 915
   },
   {
     "kind": "task",
@@ -72555,7 +72588,7 @@
       "T32.14.05"
     ],
     "file": "E32-security.md",
-    "line": 914
+    "line": 925
   },
   {
     "kind": "task",
@@ -72570,7 +72603,7 @@
       "T32.14.06"
     ],
     "file": "E32-security.md",
-    "line": 924
+    "line": 935
   },
   {
     "kind": "story",
@@ -72588,7 +72621,7 @@
       "S36.02"
     ],
     "file": "E32-security.md",
-    "line": 934
+    "line": 945
   },
   {
     "kind": "task",
@@ -72603,7 +72636,7 @@
       "S36.02"
     ],
     "file": "E32-security.md",
-    "line": 946
+    "line": 957
   },
   {
     "kind": "task",
@@ -72619,7 +72652,7 @@
       "T32.06.07"
     ],
     "file": "E32-security.md",
-    "line": 956
+    "line": 967
   },
   {
     "kind": "task",
@@ -72634,7 +72667,7 @@
       "T32.15.01"
     ],
     "file": "E32-security.md",
-    "line": 966
+    "line": 977
   },
   {
     "kind": "task",
@@ -72649,7 +72682,7 @@
       "T32.01.07"
     ],
     "file": "E32-security.md",
-    "line": 976
+    "line": 987
   },
   {
     "kind": "story",
@@ -72664,7 +72697,7 @@
       "S32.14"
     ],
     "file": "E32-security.md",
-    "line": 986
+    "line": 997
   },
   {
     "kind": "task",
@@ -72679,7 +72712,7 @@
       "T32.14.07"
     ],
     "file": "E32-security.md",
-    "line": 998
+    "line": 1009
   },
   {
     "kind": "task",
@@ -72694,7 +72727,7 @@
       "T32.06.05"
     ],
     "file": "E32-security.md",
-    "line": 1008
+    "line": 1019
   },
   {
     "kind": "task",
@@ -72709,7 +72742,7 @@
       "T32.14.07"
     ],
     "file": "E32-security.md",
-    "line": 1018
+    "line": 1029
   },
   {
     "kind": "story",
@@ -72725,7 +72758,7 @@
       "S32.09"
     ],
     "file": "E32-security.md",
-    "line": 1028
+    "line": 1039
   },
   {
     "kind": "task",
@@ -72740,7 +72773,7 @@
       "T32.01.02"
     ],
     "file": "E32-security.md",
-    "line": 1040
+    "line": 1051
   },
   {
     "kind": "task",
@@ -72755,7 +72788,7 @@
       "T32.09.01"
     ],
     "file": "E32-security.md",
-    "line": 1050
+    "line": 1061
   },
   {
     "kind": "task",
@@ -72770,7 +72803,7 @@
       "T32.17.01"
     ],
     "file": "E32-security.md",
-    "line": 1060
+    "line": 1071
   },
   {
     "kind": "story",
@@ -72786,7 +72819,7 @@
       "S32.02"
     ],
     "file": "E32-security.md",
-    "line": 1070
+    "line": 1081
   },
   {
     "kind": "task",
@@ -72801,7 +72834,7 @@
       "T32.01.09"
     ],
     "file": "E32-security.md",
-    "line": 1082
+    "line": 1093
   },
   {
     "kind": "task",
@@ -72816,7 +72849,7 @@
       "T32.02.06"
     ],
     "file": "E32-security.md",
-    "line": 1092
+    "line": 1103
   },
   {
     "kind": "epic",

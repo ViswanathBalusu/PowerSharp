@@ -6,6 +6,7 @@ using System.IO;
 using PowerSharp.Formats.Ppt.Persist;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Security.Rc4;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -15,11 +16,11 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// <remarks>
 /// <para>
 /// <b>Order.</b> The pages are written first, each into a buffer, because the document container in front of them names their fonts and shapes. Then the persist objects go to the stream in the
-/// order of their identifiers.
+/// order of their identifiers. With a password, <see cref="PptEncryptionStage"/> encrypts them at the end.
 /// </para>
 /// <para>
-/// <b>Not connected.</b> <see cref="PptFormat"/> does not call it: with <see cref="PptContentStage"/> alone every shape without text is missing in the file. It is connected when the
-/// drawings, pictures and objects are written.
+/// <b>Not connected.</b> <see cref="PptFormat"/> does not call it yet: tables, charts, diagrams, animations and transitions have no writer, and nothing would tell the user
+/// about all of them.
 /// </para>
 /// </remarks>
 internal static class PptPresentationWriter
@@ -28,7 +29,7 @@ internal static class PptPresentationWriter
     /// <param name="presentation">The presentation; it is not changed.</param>
     /// <param name="options">The options.</param>
     /// <param name="scope">The operation.</param>
-    /// <param name="stage">Writes the content that is not document, page or text, or <see langword="null"/> for the least that the format needs.</param>
+    /// <param name="stage">Writes the content that is not document, page or text, or <see langword="null"/> for the stage of a save.</param>
     /// <returns>The streams, for <see cref="PptPackageWriter"/>.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     internal static PptPackageParts Write(Presentation presentation, PptSaveOptions options, OperationScope scope, PptContentStage? stage = null)
@@ -36,11 +37,12 @@ internal static class PptPresentationWriter
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(scope);
+        using var encryption = PptEncryptionStage.Create(presentation.ExistingSecurity, scope);
         var content = new MemoryStream();
         var writer = new RecordWriter(content, scope.Diagnostics, PptStreamSet.PowerPointDocumentName);
         var persist = new PersistWriter(writer, scope.Diagnostics);
         var plan = PptWritePlan.Create(presentation, options.WriteRoundTripRecords, persist.Allocate);
-        var context = new PptWriteContext(presentation, options, scope, plan, stage ?? new PptContentStage());
+        var context = new PptWriteContext(presentation, options, scope, plan, stage ?? new PptDrawingStage(presentation, options, scope));
         var pages = new List<byte[]>(plan.Pages.Length);
         foreach (PptPageEntry page in plan.Pages)
         {
@@ -48,6 +50,8 @@ internal static class PptPresentationWriter
             pages.Add(WritePage(page, context));
         }
 
+        context.Stage.AllocateStorages(persist.Allocate);
+        encryption?.Allocate(persist);
         _ = persist.BeginObject(PersistWriter.DocumentPersistId);
         DocumentWriter.Write(writer, context);
         uint lastSlide = 0;
@@ -58,15 +62,38 @@ internal static class PptPresentationWriter
             lastSlide = lastSlide == 0 && plan.Pages[i].Role == PptPageRole.Slide ? plan.Pages[i].RecordId : lastSlide;
         }
 
+        context.Stage.WriteStorages(persist, writer);
+        encryption?.WriteSession(persist, writer);
         PersistWriteResult result = persist.Complete(lastSlide, LastViewTable.FromViewType(presentation.ViewPropertiesForReading.EffectiveLastView));
         PropertySetStreams properties = PropertySetBuilder.Build(
             presentation.Properties, PropertySetBuilder.DefaultSourceCodePage, options.WriteThumbnail, null, scope.Diagnostics);
+        string? lastModifiedBy = presentation.Properties.Core.LastModifiedBy;
+        IBlobSource? pictures = context.Stage.GetPictureStream();
+        if (encryption is null)
+        {
+            return new PptPackageParts(
+                new StreamContent(content.ToArray()),
+                PersistWriter.BuildCurrentUser(lastModifiedBy, result.UserEditOffset),
+                pictures,
+                properties.SummaryInformation,
+                properties.DocumentSummaryInformation);
+        }
+
+        encryption.EncryptDocument(content, result);
+        PptSummaryOutput summary = encryption.PrepareProperties(properties);
         return new PptPackageParts(
             new StreamContent(content.ToArray()),
-            PersistWriter.BuildCurrentUser(presentation.Properties.Core.LastModifiedBy, result.UserEditOffset),
-            null,
-            properties.SummaryInformation,
-            properties.DocumentSummaryInformation);
+            PptPersistEncryptor.BuildCurrentUser(lastModifiedBy, result.UserEditOffset),
+            encryption.EncryptPictures(pictures) is { } encrypted ? new StreamContent(encrypted) : null,
+            ToMemory(summary.SummaryInformation),
+            summary.DocumentSummaryInformation,
+            EncryptedSummary: ToMemory(summary.EncryptedSummary));
+    }
+
+    // A null that is converted to the memory gives an empty stream and not none, in a conditional expression too.
+    private static ReadOnlyMemory<byte>? ToMemory(byte[]? content)
+    {
+        return content is null ? default(ReadOnlyMemory<byte>?) : new ReadOnlyMemory<byte>(content);
     }
 
     private static byte[] WritePage(PptPageEntry page, PptWriteContext context)

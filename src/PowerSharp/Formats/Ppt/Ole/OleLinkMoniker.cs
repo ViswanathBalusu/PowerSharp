@@ -2,6 +2,7 @@
 
 using System;
 using System.Buffers.Binary;
+using System.IO;
 using System.Text;
 
 namespace PowerSharp.Formats.Ppt.Ole;
@@ -53,6 +54,128 @@ internal static class OleLinkMoniker
         }
 
         return string.IsNullOrEmpty(absolute) ? string.IsNullOrEmpty(relative) ? null : relative : absolute;
+    }
+
+    /// <summary>Writes the stream of a linked object, in the layout that PowerPoint 16.0 writes (measured).</summary>
+    /// <param name="target">The path or address of the source, with the items behind <c>!</c>.</param>
+    /// <param name="isAutomatic">Whether the link is updated automatically.</param>
+    /// <returns>The content of the stream.</returns>
+    internal static byte[] Write(string target, bool isAutomatic)
+    {
+        const uint Version = 0x0200_0001;
+        const uint LinkFlags = 9;
+        const uint UpdateAlways = 1;
+        const uint UpdateOnCall = 3;
+        const int SourceSize = 20;
+        const int TimesSize = 24;
+        ArgumentNullException.ThrowIfNull(target);
+        byte[] moniker = WriteSource(target);
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(Version);
+        writer.Write(LinkFlags);
+        writer.Write(isAutomatic ? UpdateAlways : UpdateOnCall);
+        writer.Write(0);
+
+        // No reserved and no relative moniker; the size of the absolute one counts itself.
+        writer.Write(0);
+        writer.Write(0);
+        writer.Write(moniker.Length + sizeof(uint));
+        writer.Write(moniker);
+
+        // Neither the class and the display name of the source nor the times of the updates are stated.
+        writer.Write(uint.MaxValue);
+        writer.Write(new byte[SourceSize]);
+        writer.Write(uint.MaxValue);
+        writer.Write(new byte[TimesSize]);
+        writer.Flush();
+        return stream.ToArray();
+    }
+
+    private static byte[] WriteSource(string target)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        string path = Writer.ActionWriter.ToPath(target);
+
+        // An item stands behind the first exclamation mark of the file name.
+        int name = path.AsSpan().LastIndexOfAny('/', '\\') + 1;
+        int mark = path.IndexOf('!', name);
+        string? item = mark > name && mark < path.Length - 1 ? path[(mark + 1)..] : null;
+        string source = item is null ? path : path[..mark];
+        if (item is not null)
+        {
+            string[] items = item.Split('!', StringSplitOptions.RemoveEmptyEntries);
+            writer.Write(s_composite.ToByteArray());
+            writer.Write(items.Length + 1);
+            WriteFileOrUrl(writer, source);
+            foreach (string part in items)
+            {
+                writer.Write(s_item.ToByteArray());
+                WriteAnsi(writer, "!");
+                WriteAnsi(writer, part);
+            }
+        }
+        else
+        {
+            WriteFileOrUrl(writer, source);
+        }
+
+        writer.Flush();
+        return stream.ToArray();
+    }
+
+    private static void WriteFileOrUrl(BinaryWriter writer, string source)
+    {
+        if (source.Contains("://", StringComparison.Ordinal))
+        {
+            byte[] url = Encoding.Unicode.GetBytes(source + "\0");
+            writer.Write(s_url.ToByteArray());
+            writer.Write(url.Length);
+            writer.Write(url);
+            return;
+        }
+
+        const ushort NoServer = 0xFFFF;
+        const ushort FileVersion = 0xDEAD;
+        const int ReservedSize = 20;
+        writer.Write(s_file.ToByteArray());
+        writer.Write((ushort)0);
+        WriteAnsi(writer, source);
+        writer.Write(GetServerLength(source) is > 0 and < NoServer and var server ? (ushort)server : NoServer);
+        writer.Write(FileVersion);
+        writer.Write(new byte[ReservedSize]);
+        if (Ascii.IsValid(source))
+        {
+            writer.Write(0);
+            return;
+        }
+
+        byte[] unicode = Encoding.Unicode.GetBytes(source);
+        writer.Write(unicode.Length + sizeof(uint) + sizeof(ushort));
+        writer.Write(unicode.Length);
+        writer.Write(UnicodePathKey);
+        writer.Write(unicode);
+    }
+
+    // The length of the server and the share of a network path.
+    private static int GetServerLength(string path)
+    {
+        if (!path.StartsWith(@"\\", StringComparison.Ordinal))
+        {
+            return 0;
+        }
+
+        int server = path.IndexOf('\\', 2);
+        int share = server < 0 ? -1 : path.IndexOf('\\', server + 1);
+        return share < 0 ? path.Length : share;
+    }
+
+    private static void WriteAnsi(BinaryWriter writer, string text)
+    {
+        byte[] bytes = Encoding.Latin1.GetBytes(text + "\0");
+        writer.Write(bytes.Length);
+        writer.Write(bytes);
     }
 
     private static string? ReadMoniker(ref Cursor cursor, int depth)

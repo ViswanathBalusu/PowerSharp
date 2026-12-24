@@ -4,6 +4,7 @@ using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Formats.Ppt.Writer;
 using PowerSharp.Formats.Ppt.Writer.Losses;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.RichText;
@@ -15,7 +16,7 @@ namespace PowerSharp.Tests.Formats.Ppt.Writer.Losses;
 /// <summary>
 /// Tests of the text loss rules (T22.22.03, FR-PPT-352, FR-PPT-353, SR-PPT-003): one fixture for the level clamp and for each run property
 /// that PPT cannot hold, with the codes, kinds, severities, feature keys and occurrence counts of spec 22 section 4.16 written out by hand.
-/// The run fill, outline and effect slots are not in the text model yet (T11.28.01), so those fixtures drive the rule with a scripted source.
+/// The fixtures of the fill, outline and effects drive the rule with a scripted source; one more reads the text model.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -231,7 +232,7 @@ public sealed class TextLossRulesTests
     }
 
     [TestMethod]
-    public void Strikethrough_Double_IsApproximatedBySingle_AndSingleIsNot()
+    public void Strikethrough_IsDropped_BecauseTheFormatHasNone()
     {
         PptConversionPlan plan = Plan(body =>
         {
@@ -241,7 +242,72 @@ public sealed class TextLossRulesTests
             Add(body, p => p.SetUnknownStrike("triple"));
         });
 
-        AssertLoss(Single(plan), "PS2250", ConversionLossKind.Approximated, LossSeverity.Minor, "text.strike.double", 1, "written as a single strikethrough");
+        Assert.HasCount(2, plan.Report.Losses);
+        AssertLoss(plan.Report.Losses[0], "PS2250", ConversionLossKind.Dropped, LossSeverity.Minor, "text.strike", 1, "omitted: the format has no strikethrough");
+        AssertLoss(plan.Report.Losses[1], "PS2250", ConversionLossKind.Dropped, LossSeverity.Minor, "text.strike.double", 1, "omitted: the format has no strikethrough");
+    }
+
+    // ---- Margins and tab stops (T22.19.08) ----
+
+    [TestMethod]
+    public void Margins_OtherThanTheFirstOfTheLevel_AreReported()
+    {
+        PptConversionPlan plan = Plan(body =>
+        {
+            body.Paragraphs[0].Properties.MarginLeft = Length.FromPoints(20);
+            body.AddParagraph("the same").Properties.MarginLeft = Length.FromPoints(20);
+            body.AddParagraph("other margin").Properties.MarginLeft = Length.FromPoints(30);
+            Paragraph indented = body.AddParagraph("other indent");
+            (indented.Properties.MarginLeft, indented.Properties.Indent) = (Length.FromPoints(20), Length.FromPoints(-10));
+            Paragraph second = body.AddParagraph("other level");
+            (second.Level, second.Properties.MarginLeft) = (1, Length.FromPoints(50));
+        });
+
+        AssertLoss(
+            Single(plan), "PS2250", ConversionLossKind.Approximated, LossSeverity.Minor, "text.margin", 2, "written with the margin and indent of the first paragraph of the level");
+    }
+
+    [TestMethod]
+    public void TabStops_OtherThanTheFirst_AreReported()
+    {
+        PptConversionPlan plan = Plan(body =>
+        {
+            body.Paragraphs[0].Properties.SetTabStops([new TabStop(Length.FromInches(1), TabAlignment.Left)]);
+            body.AddParagraph("the same").Properties.SetTabStops([new TabStop(Length.FromInches(1), TabAlignment.Left)]);
+            body.AddParagraph("other").Properties.SetTabStops([new TabStop(Length.FromInches(2), TabAlignment.Left)]);
+        });
+
+        AssertLoss(Single(plan), "PS2250", ConversionLossKind.Approximated, LossSeverity.Minor, "text.tabs", 1, "written with the tab stops of the first paragraph that has some");
+    }
+
+    // ---- Fill, outline and effects of the text model (T22.19.08) ----
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void GradientText_IsReported_ExceptInWordArt(bool isWordArt)
+    {
+        Presentation presentation = NewPresentation();
+        TextShape shape = AddTextShape(AddSlide(presentation), "text");
+        TextBody body = shape.EnsureTextBody();
+        _ = Add(body, static p => p.Fill = Fill.LinearGradient(
+            Angle.Zero, new GradientStop(Ratio.Zero, ColorSpec.FromSrgb(255, 0, 0)), new GradientStop(Ratio.One, ColorSpec.FromSrgb(0, 0, 255))));
+        if (isWordArt)
+        {
+            body.Properties.FromWordArt = true;
+            body.Properties.Warp = new TextWarp(TextWarpPreset.Plain);
+        }
+
+        PptConversionPlan plan = new PptConversionPlanner([new TextLossRules()]).Plan(presentation, new PptSaveOptions(), DocumentFormat.Ppt);
+
+        if (isWordArt)
+        {
+            Assert.IsEmpty(plan.Report.Losses);
+        }
+        else
+        {
+            AssertLoss(Single(plan), "PS2250", ConversionLossKind.Approximated, LossSeverity.Minor, "text.fill.gradient", 1, "written as the color of the first stop");
+        }
     }
 
     [TestMethod]
@@ -325,7 +391,7 @@ public sealed class TextLossRulesTests
 
         CollectionAssert.AreEqual(s_mixedOrder, features);
         Assert.AreEqual(PptMapping.Omit, plan.GetMapping(shape, "text.caps"));
-        Assert.AreEqual(PptMapping.Approximate, plan.GetMapping(shape, "text.strike.double"));
+        Assert.AreEqual(PptMapping.Omit, plan.GetMapping(shape, "text.strike.double"));
         Assert.AreEqual(PptMapping.Exact, plan.GetMapping(shape, "text.underline"));
     }
 

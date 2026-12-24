@@ -1,0 +1,493 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Buffers.Binary;
+using System.Collections.Generic;
+using PowerSharp.Formats.Ppt.Drawing;
+using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.Tables;
+using PowerSharp.Formatting;
+using PowerSharp.Media;
+using PowerSharp.Objects;
+using PowerSharp.Pictures;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.RichText;
+using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
+
+namespace PowerSharp.Formats.Ppt.Writer;
+
+/// <summary>
+/// Writes the shapes of a drawing with their type, flags, anchor, properties, client data and text: the inverse of <c>ShapeKindMapper</c> and its mappers (FR-PPT-321, FR-PPT-323,
+/// FR-PPT-324).
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>What is stated.</b> A shape states what differs from the defaults of the format, because a file has no styles: fill, line and text box as they are in effect. A placeholder that follows
+/// one of the master states only what differs from that one.
+/// </para>
+/// <para>
+/// <b>Kept data.</b> Properties and records that the load kept because the model has no place for them are written again when they still fit the shape (FR-PPT-154).
+/// </para>
+/// </remarks>
+/// <param name="context">The save.</param>
+/// <param name="page">The page.</param>
+/// <param name="format">Writes the formatting.</param>
+/// <param name="ids">The identifiers of the shapes in the order of the drawing, a group before its children.</param>
+internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, FormatPropertyWriter format, uint[] ids)
+{
+    private const ushort Rectangle = 1;
+    private const ushort PictureType = 75;
+    private const ushort HostControl = 201;
+    private const ushort TextBox = 202;
+    private const byte HeaderVersion = 2;
+    private const byte PhotoFlag = 4;
+
+    private int _next;
+
+    /// <summary>Writes the <c>OfficeArtFSP</c> of a shape.</summary>
+    /// <param name="writer">The writer, in the container of the shape.</param>
+    /// <param name="type">The shape type.</param>
+    /// <param name="id">The identifier.</param>
+    /// <param name="flags">The flags.</param>
+    internal static void WriteHeader(RecordWriter writer, ushort type, uint id, uint flags)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        Span<byte> body = stackalloc byte[8];
+        BinaryPrimitives.WriteUInt32LittleEndian(body, id);
+        BinaryPrimitives.WriteUInt32LittleEndian(body[4..], flags);
+        writer.WriteAtom((ushort)RecordType.OfficeArtFSP, body, HeaderVersion, type);
+    }
+
+    /// <summary>Writes a shape, a group with its children.</summary>
+    /// <param name="writer">The writer, in the container of the group around it.</param>
+    /// <param name="drawn">The shape.</param>
+    internal void Write(RecordWriter writer, in DrawnShape drawn)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        Write(writer, drawn, false);
+    }
+
+    private void Write(RecordWriter writer, in DrawnShape drawn, bool isChild)
+    {
+        uint id = ids[_next++];
+        if (drawn.Shape is not GroupShape group)
+        {
+            WriteShape(writer, drawn, id, isChild);
+            return;
+        }
+
+        writer.BeginContainer((ushort)RecordType.OfficeArtSpgrContainer);
+        WriteShape(writer, drawn, id, isChild);
+        foreach (Shape child in group.Shapes)
+        {
+            if (DrawingWriter.HasForm(child, context.Stage))
+            {
+                Write(writer, new DrawnShape(child, child.GetEffectiveFrame().Value, 0, 0, 0), true);
+            }
+        }
+
+        writer.EndContainer();
+    }
+
+    private void WriteShape(RecordWriter writer, in DrawnShape drawn, uint id, bool isChild)
+    {
+        var properties = new OfficeArtPropertyWriter();
+        PageKind kind = page.Role == PptPageRole.ContentMaster ? PageKind.Master : page.Page.Kind;
+        PptTextType textType = drawn.Shape is { } source ? PptTextWriter.GetTextType(source, kind) : PptTextType.Other;
+        bool isMaster = page.Role is PptPageRole.MainMaster or PptPageRole.ContentMaster or PptPageRole.TitleMaster;
+        if (drawn is { PlacementId: not 0, Shape: { } placeholder } && isMaster)
+        {
+            context.AddMasterShape(page, textType, id, placeholder);
+        }
+
+        uint masterId = drawn.PlacementId != 0 && page.Role == PptPageRole.Slide ? context.FindMasterShape(page, textType) : 0;
+        Shape? master = masterId == 0 ? null : context.GetMasterShape(masterId);
+        ShapeFrame frame = drawn.Frame;
+        OfficeArtShapeFlags flags = OfficeArtShapeFlags.HaveAnchor
+            | (isChild ? OfficeArtShapeFlags.Child : 0)
+            | (frame.FlipHorizontal ? OfficeArtShapeFlags.FlipHorizontal : 0)
+            | (frame.FlipVertical ? OfficeArtShapeFlags.FlipVertical : 0);
+        uint objectId = drawn.Shape is { } holder ? context.Stage.AddObject(holder) : drawn.Control is { } known ? context.Stage.AddControl(known, page) : 0;
+        ushort type;
+        TextBody? body = (drawn.Shape as ITextBodyOwner)?.TextBody;
+        switch (drawn.Shape)
+        {
+            case GroupShape:
+                type = 0;
+                flags |= OfficeArtShapeFlags.Group;
+                break;
+            case AutoShape shape when body is not null && master is null && TryWriteWordArt(properties, body, frame, out type):
+                flags |= OfficeArtShapeFlags.HaveShapeType;
+                body = null;
+                break;
+            case AutoShape shape:
+                type = WriteAutoShape(properties, shape, frame, master, drawn.PlacementId != 0);
+                flags |= master is not null && type == Rectangle ? 0 : OfficeArtShapeFlags.HaveShapeType;
+                break;
+            case Connector connector:
+                flags |= OfficeArtShapeFlags.Connector | OfficeArtShapeFlags.HaveShapeType;
+                type = WriteGeometry(properties, connector.GetEffectiveGeometry().Value, frame);
+                WriteFormat(properties, connector, type, null, false);
+                break;
+            case PictureFrame picture:
+                flags |= OfficeArtShapeFlags.HaveShapeType;
+                type = WriteGeometry(properties, picture.GetEffectiveGeometry().Value, frame);
+                type = type == Rectangle ? PictureType : type;
+                _ = format.WritePictureFrame(properties, picture.Fill);
+                WriteFormat(properties, picture, type, null, false);
+                break;
+            case null when drawn.Control is { } control:
+                flags |= OfficeArtShapeFlags.HaveShapeType;
+                type = objectId == 0 ? PictureType : HostControl;
+                WriteObjectPicture(properties, control.Fallback, objectId, ref flags);
+                properties.SetString(PropertyIds.ShapeName, control.Name);
+                break;
+            case { } other when objectId != 0 || DrawingWriter.GetPreview(other) is not null:
+                flags |= OfficeArtShapeFlags.HaveShapeType;
+                type = PictureType;
+                WriteObjectPicture(properties, DrawingWriter.GetPreview(other), objectId, ref flags);
+                break;
+            default:
+                // The slide image of a notes page that has none.
+                flags |= OfficeArtShapeFlags.HaveShapeType;
+                type = Rectangle;
+                properties.SetBoolean(PropertyIds.FillBooleans, 4, false);
+                properties.SetBoolean(PropertyIds.LineBooleans, 3, false);
+                break;
+        }
+
+        if (masterId != 0)
+        {
+            flags |= OfficeArtShapeFlags.HaveMaster;
+            properties.Set(PropertyIds.MasterShape, masterId);
+        }
+
+        int rotation = ToRotation(frame);
+        properties.Set(PropertyIds.Rotation, rotation, 0);
+        if (drawn.Shape is { } described)
+        {
+            WriteMetadata(properties, described);
+            AddPreserved(properties, described);
+        }
+
+        PptShapeText? text = body is null ? null : context.Text.Create(body, textType, context.GetStyles(page), kind);
+        writer.BeginContainer((ushort)RecordType.OfficeArtSpContainer);
+        if (drawn.Shape is GroupShape group)
+        {
+            WriteGroupSpace(writer, group, frame);
+        }
+
+        WriteHeader(writer, type, id, (uint)flags);
+        properties.Write(writer);
+        WriteAnchor(writer, frame, rotation, isChild);
+        WriteClientData(writer, drawn, id, objectId, text);
+        text?.WriteTextBox(writer);
+        writer.EndContainer();
+    }
+
+    private ushort WriteAutoShape(OfficeArtPropertyWriter properties, AutoShape shape, ShapeFrame frame, Shape? master, bool isPlaceholder)
+    {
+        ushort type = WriteGeometry(properties, shape.GetEffectiveGeometry().Value, frame);
+        if (type == Rectangle && shape.IsTextBox && !isPlaceholder)
+        {
+            type = TextBox;
+        }
+
+        WriteFormat(properties, shape, type, master, shape.UseBackgroundFill);
+        if (shape.TextBody is { } body)
+        {
+            TextBoxPropertyWriter.Write(properties, body, (master as ITextBodyOwner)?.TextBody?.GetEffective());
+        }
+
+        return type;
+    }
+
+    private ushort WriteGeometry(OfficeArtPropertyWriter properties, ShapeGeometry geometry, ShapeFrame frame)
+    {
+        return GeometryPropertyWriter.Write(properties, geometry, frame.Width, frame.Height, context.Scope.Cancellation);
+    }
+
+    private void WriteFormat(OfficeArtPropertyWriter properties, Shape shape, ushort type, Shape? master, bool usesBackground)
+    {
+        EffectiveShapeFormat own = shape.GetEffectiveFormat();
+        EffectiveShapeFormat? inherited = master is AutoShape ? master.GetEffectiveFormat() : null;
+        if (usesBackground)
+        {
+            FormatPropertyWriter.WriteBackgroundFill(properties);
+        }
+        else if (inherited is null || own.Fill.Value != inherited.Fill.Value)
+        {
+            format.WriteFill(properties, own.Fill.Value);
+        }
+
+        var line = WrittenLine.From(own.Line);
+        if (inherited is null || line != WrittenLine.From(inherited.Line))
+        {
+            format.WriteLine(properties, line, type);
+        }
+
+        bool hasShadow = (inherited is null || own.Effects.Value != inherited.Effects.Value) && format.WriteShadow(properties, own.Effects.Value);
+        if (!hasShadow && inherited?.Effects.Value is EffectList { OuterShadow: not null } && own.Effects.Value != inherited.Effects.Value)
+        {
+            properties.SetBoolean(PropertyIds.ShadowBooleans, 1, false);
+        }
+    }
+
+    // The letters of WordArt have the formatting of the first run; the format has one for all.
+    private bool TryWriteWordArt(OfficeArtPropertyWriter properties, TextBody body, ShapeFrame frame, out ushort type)
+    {
+        type = 0;
+        EffectiveTextBodyProperties text = body.GetEffective();
+        if (!text.FromWordArt || text.Warp is not { } warp || !MsosptMap.TryGetValue(warp.Preset, out type) || MsosptMap.Get(type).Kind != MsosptKind.WordArt)
+        {
+            return false;
+        }
+
+        var guides = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (GeometryGuide guide in warp.Adjustments)
+        {
+            if (guide.Formula is not { Operator: GuideOperator.Value, A: { IsLiteral: true } value })
+            {
+                return false;
+            }
+
+            guides[guide.Name] = value.Literal;
+        }
+
+        // A warp that declares no guides has the defaults of the type.
+        int?[] adjusts = [];
+        if ((guides.Count > 0 && !AdjustValueMap.TryInvert(type, name => guides.GetValueOrDefault(name), frame.Width.Emu, frame.Height.Emu, out adjusts))
+            || !WordArtPropertyWriter.TryWrite(properties, body, text, format, type))
+        {
+            return false;
+        }
+
+        GeometryPropertyWriter.WriteAdjusts(properties, adjusts);
+        return true;
+    }
+
+    private static void WriteMetadata(OfficeArtPropertyWriter properties, Shape shape)
+    {
+        if (!string.IsNullOrEmpty(shape.Name))
+        {
+            properties.SetString(PropertyIds.ShapeName, shape.Name);
+        }
+
+        if (!string.IsNullOrEmpty(shape.AltText))
+        {
+            properties.SetString(PropertyIds.ShapeDescription, shape.AltText);
+        }
+
+        properties.SetBoolean(PropertyIds.GroupShapeBooleans, ShapeMetadataMapper.HiddenBit, shape.IsHidden);
+        foreach ((int bit, ShapeLockFlags flag) in ShapeMetadataMapper.LockBits)
+        {
+            if ((shape.Locks & flag) != 0)
+            {
+                properties.SetBoolean(PropertyIds.ProtectionBooleans, bit, true);
+            }
+        }
+
+        // The numbers of MSOBWMODE are in the order of the model.
+        if (shape.BlackWhiteMode is { } mode and not BlackWhiteMode.Unknown)
+        {
+            properties.Set(PropertyIds.BlackWhiteMode, (uint)mode);
+        }
+    }
+
+    private static void AddPreserved(OfficeArtPropertyWriter properties, Shape shape)
+    {
+        if (PreservedRecords.Find(shape, Drawing.PreservedRecords.UnmappedPropertiesName) is not { } kept)
+        {
+            return;
+        }
+
+        bool isWordArt = properties.Has(PropertyIds.GeometryText);
+        bool hasShadow = properties.Has(PropertyIds.ShadowBooleans);
+        bool is3D = shape is AutoShape or Connector or PictureFrame && shape.GetEffectiveFormat().Scene3D.Value is not null;
+        properties.AddPreserved(
+            kept.Span,
+            id => id switch
+            {
+                // Links to other shapes of the file that was read, the DrawingML of the shape as it was, and what counts formulas that have changed.
+                PropertyIds.TextId or PropertyIds.NextTextShape or PropertyIds.MetroBlob or PropertyIds.AdjustHandles or PropertyIds.LimitX or PropertyIds.LimitY => false,
+                >= PropertyIds.GeometryText and <= PropertyIds.GeometryTextBooleans => isWordArt,
+
+                // Without a shadow in the model, a type that nothing shows would become an ordinary shadow.
+                >= PropertyIds.ShadowType and <= PropertyIds.ShadowBooleans => hasShadow,
+                >= PropertyIds.ThreeDSpecularAmount and <= PropertyIds.ThreeDStyleBooleans => is3D,
+                _ => true,
+            });
+    }
+
+    // The format turns the other way for a shape that is mirrored once.
+    private static int ToRotation(ShapeFrame frame)
+    {
+        long units = ((frame.Rotation.Units % (long)Angle.FullCircleUnits) + Angle.FullCircleUnits) % Angle.FullCircleUnits;
+        long value = ((units << 16) + (Angle.UnitsPerDegree / 2)) / Angle.UnitsPerDegree;
+        return (int)(frame.FlipHorizontal != frame.FlipVertical ? -value : value);
+    }
+
+    // The anchor of a shape that stands more upright than flat is the one of the shape after a quarter turn.
+    private static ShapeFrame ToAnchor(ShapeFrame frame, int rotation)
+    {
+        if (!AnchorMapper.IsSwapped(rotation))
+        {
+            return frame;
+        }
+
+        long x = frame.X.Emu + ((frame.Width.Emu - frame.Height.Emu) / 2);
+        long y = frame.Y.Emu + ((frame.Height.Emu - frame.Width.Emu) / 2);
+        return new ShapeFrame(new Length(x), new Length(y), frame.Height, frame.Width, frame.Rotation, frame.FlipHorizontal, frame.FlipVertical);
+    }
+
+    private static void WriteAnchor(RecordWriter writer, ShapeFrame frame, int rotation, bool isChild)
+    {
+        ShapeFrame anchor = ToAnchor(frame, rotation);
+        if (!isChild)
+        {
+            PlaceholderDrawing.WriteAnchor(writer, anchor);
+            return;
+        }
+
+        writer.BeginAtom((ushort)RecordType.OfficeArtChildAnchor);
+        WriteRectangle(writer, anchor.X, anchor.Y, anchor.Width, anchor.Height);
+        writer.EndAtom();
+    }
+
+    // The space of the children has the units of the model.
+    private static void WriteGroupSpace(RecordWriter writer, GroupShape group, ShapeFrame frame)
+    {
+        DeclaredGroupTransform? transform = group.DeclaredGroupTransform;
+        Point2D offset = transform?.ChildOffset ?? new Point2D(frame.X, frame.Y);
+        Size2D extent = transform?.ChildExtent ?? new Size2D(frame.Width, frame.Height);
+        writer.BeginAtom((ushort)RecordType.OfficeArtFSPGR, version: 1);
+        WriteRectangle(writer, offset.X, offset.Y, extent.Width, extent.Height);
+        writer.EndAtom();
+    }
+
+    private static void WriteRectangle(RecordWriter writer, Length x, Length y, Length width, Length height)
+    {
+        writer.WriteInt32(ToInt32(x.Emu));
+        writer.WriteInt32(ToInt32(y.Emu));
+        writer.WriteInt32(ToInt32((double)x.Emu + width.Emu));
+        writer.WriteInt32(ToInt32((double)y.Emu + height.Emu));
+    }
+
+    private static int ToInt32(double value)
+    {
+        return (int)Math.Clamp(value, int.MinValue, int.MaxValue);
+    }
+
+    private void WriteClientData(RecordWriter writer, in DrawnShape drawn, uint id, uint objectId, PptShapeText? text)
+    {
+        DrawnShape shape = drawn;
+        byte[] records = ProgTagWriter.Capture(context.Scope.Diagnostics, data =>
+        {
+            if (shape.Shape is { } source)
+            {
+                WriteShapeRecords(data, source, objectId);
+            }
+            else if (objectId != 0)
+            {
+                WriteObjectReference(data, objectId);
+            }
+
+            PlaceholderDrawing.WritePlaceholder(data, shape, context);
+            if (shape.Shape is not null)
+            {
+                WritePreservedRecords(data, shape.Shape);
+            }
+
+            PlaceholderDrawing.WriteTags(data, shape.Shape, text);
+            if (context.Plan.WritesRoundTripRecords && shape.Shape is { HasId: true, Id: not 0 } known && known.Id != id)
+            {
+                data.BeginAtom((ushort)RecordType.RoundTripShapeId12Atom);
+                data.WriteUInt32(known.Id);
+                data.EndAtom();
+            }
+        });
+        if (records.Length == 0)
+        {
+            return;
+        }
+
+        writer.BeginContainer((ushort)RecordType.OfficeArtClientData);
+        for (int position = 0; position < records.Length;)
+        {
+            int length = RecordHeader.Size + BinaryPrimitives.ReadInt32LittleEndian(records.AsSpan(position + sizeof(uint)));
+            writer.WriteRecord(records.AsSpan(position, length));
+            position += length;
+        }
+
+        writer.EndContainer();
+    }
+
+    private void WriteShapeRecords(RecordWriter writer, Shape shape, uint objectId)
+    {
+        if (shape.IsPhoto)
+        {
+            writer.WriteAtom((ushort)RecordType.ShapeFlags10Atom, [PhotoFlag]);
+        }
+
+        if (objectId != 0)
+        {
+            WriteObjectReference(writer, objectId);
+        }
+
+        context.Stage.WriteShapeRecords(writer, shape, page);
+
+        // PowerPoint gives every sound and movie the action that plays it (measured).
+        if ((shape.ClickAction ?? (shape is MediaFrame && objectId != 0 ? Hyperlink.StartStopMedia : null)) is { } click)
+        {
+            _ = context.Stage.WriteInteractiveInfo(writer, click, false);
+        }
+
+        if (shape.HoverAction is { } hover)
+        {
+            _ = context.Stage.WriteInteractiveInfo(writer, hover, true);
+        }
+    }
+
+    // The picture that stands for an object, with the number of the object.
+    private void WriteObjectPicture(OfficeArtPropertyWriter properties, PictureFill? picture, uint objectId, ref OfficeArtShapeFlags flags)
+    {
+        if (picture is not null)
+        {
+            _ = format.WritePictureFrame(properties, picture);
+        }
+
+        if (objectId != 0)
+        {
+            flags |= OfficeArtShapeFlags.OleShape;
+            properties.Set(PropertyIds.PictureId, objectId);
+        }
+    }
+
+    private static void WriteObjectReference(RecordWriter writer, uint objectId)
+    {
+        writer.BeginAtom((ushort)RecordType.ExternalObjectRefAtom);
+        writer.WriteUInt32(objectId);
+        writer.EndAtom();
+    }
+
+    // The recoloring of a picture and the records that the reader does not know. Those that describe an object are in the list of the objects.
+    private static void WritePreservedRecords(RecordWriter writer, Shape shape)
+    {
+        if (shape.PreservedOrNull is not { } preserved)
+        {
+            return;
+        }
+
+        foreach (PreservedPayload payload in preserved)
+        {
+            if (payload is { Format: PreservedFormat.Ppt, IsBinary: true } && payload.LocalName != Drawing.PreservedRecords.UnmappedPropertiesName
+                && PreservedRecords.IsWholeRecord(payload.Data.Span) && PreservedRecords.GetType(payload.Data.Span) is var type
+                && (type != RecordType.RecolorInfoAtom || shape is PictureFrame) && type is not (RecordType.OfficeArtSpContainer or RecordType.OfficeArtSpgrContainer or RecordType.ExternalOleObjectAtom or RecordType.ExternalMediaAtom or RecordType.MetaFile or RecordType.CString))
+            {
+                writer.WriteRecord(payload.Data.Span);
+            }
+        }
+    }
+}

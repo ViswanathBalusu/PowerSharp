@@ -12,6 +12,7 @@ namespace PowerSharp.Formats.Ppt.Document;
 /// </summary>
 internal static class KinsokuMapper
 {
+    private const uint Standard = 0;
     private const uint Strict = 1;
     private const uint Custom = 2;
     private const string DefaultLanguage = "ja-JP";
@@ -23,13 +24,15 @@ internal static class KinsokuMapper
     /// <param name="presentation">The presentation.</param>
     internal static void Apply(RecordReader reader, RecordEntry? kinsoku, RecordEntry? kinsoku9, Presentation presentation)
     {
-        uint level = 0;
+        uint? level = null;
+        bool? strict = null;
         string language = DefaultLanguage;
         string? leading = null;
         string? following = null;
         if (kinsoku is { } container)
         {
-            level = ReadLevel(reader, container) ?? 0;
+            level = ReadLevel(reader, container);
+            strict = ToStrict(level);
             ReadLists(reader, container, ref leading, ref following);
         }
 
@@ -38,16 +41,15 @@ internal static class KinsokuMapper
             if (ReadLevel(reader, container9) is { } levels)
             {
                 (level, language) = Combine(levels);
+                strict = ToStrict((levels >> 6) & 3);
             }
 
             ReadLists(reader, container9, ref leading, ref following);
         }
 
-        if (level == Strict)
-        {
-            presentation.Settings.StrictFirstAndLastChars = true;
-        }
-        else if (level == Custom && (leading ?? following) is not null)
+        // The model has strict rules when nothing is declared, so the standard ones have to be stated.
+        presentation.Settings.StrictFirstAndLastChars = strict;
+        if (level == Custom && (leading ?? following) is not null)
         {
             presentation.Kinsoku = new KinsokuSettings
             {
@@ -56,6 +58,17 @@ internal static class KinsokuMapper
                 InvalidLineEndChars = following ?? string.Empty,
             };
         }
+    }
+
+    // KinsokuAtom ([MS-PPT] 2.9.3): 0 has the standard rules, 1 the strict ones for Japanese and 2 those of the lists.
+    private static bool? ToStrict(uint? level)
+    {
+        return level switch
+        {
+            Standard => false,
+            Strict => true,
+            _ => null,
+        };
     }
 
     // Two bits each for Korean, Simplified Chinese, Traditional Chinese and Japanese; at most one language is customized.

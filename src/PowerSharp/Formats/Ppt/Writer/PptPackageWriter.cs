@@ -8,6 +8,7 @@ using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Security.Rc4;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -29,13 +30,15 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// read (FR-PPT-004); empty for a presentation that was not read from a PPT file. Their compound file must stay open until the package is
 /// written.
 /// </param>
+/// <param name="EncryptedSummary">The <c>EncryptedSummary</c> stream of an encrypted presentation, or <see langword="null"/> (FR-SEC-078).</param>
 internal sealed record PptPackageParts(
     IBlobSource PowerPointDocument,
     ReadOnlyMemory<byte> CurrentUser,
     IBlobSource? Pictures = null,
     ReadOnlyMemory<byte>? SummaryInformation = null,
     ReadOnlyMemory<byte>? DocumentSummaryInformation = null,
-    IReadOnlyList<PptPreservedPart>? PreservedParts = null);
+    IReadOnlyList<PptPreservedPart>? PreservedParts = null,
+    ReadOnlyMemory<byte>? EncryptedSummary = null);
 
 /// <summary>
 /// Assembles the compound file of a PowerPoint 97-2003 presentation from the streams of the save pipeline, through the deterministic
@@ -115,6 +118,11 @@ internal static class PptPackageWriter
         if (parts.DocumentSummaryInformation is { } documentSummary)
         {
             root.AddStream(PptStreamSet.DocumentSummaryInformationName).SetContent(documentSummary);
+        }
+
+        if (parts.EncryptedSummary is { } encryptedSummary)
+        {
+            root.AddStream(EncryptedSummaryStream.StreamName).SetContent(encryptedSummary);
         }
 
         if (parts.PreservedParts is { } preserved)

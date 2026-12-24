@@ -271,7 +271,9 @@ internal static class DocumentSettingsWriter
             : language.StartsWith("zh-CN", StringComparison.OrdinalIgnoreCase) ? 2
             : language.StartsWith("zh", StringComparison.OrdinalIgnoreCase) ? 4
             : 6;
-        WriteKinsoku(writer, CustomKinsoku << shift, rules);
+        const int JapaneseShift = 6;
+        uint japanese = shift != JapaneseShift && presentation.Settings.EffectiveStrictFirstAndLastChars ? 1u << JapaneseShift : 0;
+        WriteKinsoku(writer, (CustomKinsoku << shift) | japanese, rules);
     }
 
     private static void WriteKinsoku(RecordWriter writer, uint level, KinsokuSettings? rules)

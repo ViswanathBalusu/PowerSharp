@@ -27,7 +27,7 @@ value,name,kind,version,instance,parents,source
 0x03E9,RT_DocumentAtom,atom,1,0,RT_Document,MS-PPT
 0x03EA,RT_EndDocumentAtom,atom,0,0,RT_Document,MS-PPT
 0x03EE,RT_Slide,container,,0,$root,MS-PPT
-0x03EF,RT_SlideAtom,atom,2,0,RT_Slide,MS-PPT
+0x03EF,RT_SlideAtom,atom,2,0,RT_Slide;RT_MainMaster,MS-PPT
 0x03F0,RT_Notes,container,,0,$root,MS-PPT
 0x03F1,RT_NotesAtom,atom,1,0,RT_Notes,MS-PPT
 0x03F2,RT_Environment,container,,0,RT_Document,MS-PPT

@@ -5738,6 +5738,8 @@ PowerSharp.Formats.Ppt.PptLoadOptions.ReportConversion.get -> bool
 PowerSharp.Formats.Ppt.PptLoadOptions.ReportConversion.init -> void
 PowerSharp.Formats.Ppt.PptLoadOptions.UseRoundTripRecords.get -> bool
 PowerSharp.Formats.Ppt.PptLoadOptions.UseRoundTripRecords.init -> void
+PowerSharp.Formats.Ppt.IMediaLinkHandler
+PowerSharp.Formats.Ppt.IMediaLinkHandler.GetLinkTarget(PowerSharp.Media.MediaAsset! media) -> string?
 PowerSharp.Formats.Ppt.PptSaveOptions
 PowerSharp.Formats.Ppt.PptSaveOptions.CompressEmbeddedStorages.get -> bool
 PowerSharp.Formats.Ppt.PptSaveOptions.CompressEmbeddedStorages.init -> void
@@ -5746,6 +5748,8 @@ PowerSharp.Formats.Ppt.PptSaveOptions.CompressMetafiles.init -> void
 PowerSharp.Formats.Ppt.PptSaveOptions.EmbedFonts.get -> bool
 PowerSharp.Formats.Ppt.PptSaveOptions.EmbedFonts.init -> void
 PowerSharp.Formats.Ppt.PptSaveOptions.Equals(PowerSharp.Formats.Ppt.PptSaveOptions? other) -> bool
+PowerSharp.Formats.Ppt.PptSaveOptions.MediaLinks.get -> PowerSharp.Formats.Ppt.IMediaLinkHandler?
+PowerSharp.Formats.Ppt.PptSaveOptions.MediaLinks.init -> void
 PowerSharp.Formats.Ppt.PptSaveOptions.PptSaveOptions() -> void
 PowerSharp.Formats.Ppt.PptSaveOptions.PreserveDowngradedOoxml.get -> bool
 PowerSharp.Formats.Ppt.PptSaveOptions.PreserveDowngradedOoxml.init -> void

@@ -67,7 +67,7 @@ public sealed class MasterWriterTests
 
         string[] actual = Describe(written.Presentation);
         CollectionAssert.AreEqual(Describe(presentation), actual, string.Join('\n', actual));
-        WrittenRecord.AreEqual(written.ReadCodes, "PS2205");
+        Assert.IsEmpty(written.ReadCodes, string.Join(' ', written.ReadMessages));
     }
 
     [TestMethod]

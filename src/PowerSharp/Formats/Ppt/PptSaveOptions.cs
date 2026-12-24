@@ -25,9 +25,6 @@ public static class PptClassIds
 /// The record is immutable; change a copy with a <c>with</c> expression, and call <see cref="Validate"/> to check it. The shared save settings
 /// (diagnostics, time provider, layout services) are those of <see cref="SaveOptions"/>.
 /// </para>
-/// <para>
-/// The member <c>MediaLinks</c> of spec 22 section 3.3 joins this record when the media-link handler it needs exists (T22.20.05).
-/// </para>
 /// </remarks>
 public sealed record PptSaveOptions : OptionsBase
 {
@@ -76,6 +73,12 @@ public sealed record PptSaveOptions : OptionsBase
     /// that a PowerSharp-to-PowerSharp round trip loses nothing (FR-PPT-370, an enhancement). The default is <see langword="false"/>.
     /// </summary>
     public bool PreserveDowngradedOoxml { get; init; }
+
+    /// <summary>
+    /// Gets the handler that names a file for embedded videos and for embedded sounds that are not WAV, which the format cannot embed (FR-PPT-329), or
+    /// <see langword="null"/> (the default) to keep only their poster pictures.
+    /// </summary>
+    public IMediaLinkHandler? MediaLinks { get; init; }
 
     /// <summary>
     /// Gets what the save does when PPT cannot hold a value exactly (FR-PPT-351). The default is

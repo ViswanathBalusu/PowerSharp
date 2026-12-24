@@ -22,6 +22,7 @@ using PowerSharp.Formats.Ppt.Slides;
 using PowerSharp.Formats.Ppt.Text;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Animation;
+using PowerSharp.Packaging.Cfb;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
@@ -113,10 +114,12 @@ internal sealed class PptPresentationLoader
             using Stream file = source.OpenRead();
             using var decryptor = new PptPersistDecryptor(options, scope);
             var reader = PptReader.Open(file, source.FileName, pptOptions, scope, decryptor);
+            EncryptedSummaryContent? properties = Decrypt(reader, decryptor);
             presentation = new Presentation(new DeterministicIds(options.IdSeed ?? SeedOf(reader.Document)));
             presentation.AdoptBlobStore(blobs);
             presentation.SourceFormat = format;
-            new PptPresentationLoader(options, pptOptions, format, scope, presentation).Run(reader);
+            decryptor.RecordIn(presentation.Security, encryptsDocumentProperties: properties is not null);
+            new PptPresentationLoader(options, pptOptions, format, scope, presentation).Run(reader, properties);
             return presentation;
         }
         catch
@@ -132,7 +135,33 @@ internal sealed class PptPresentationLoader
         return DeterministicIds.SeedFromMainPart(document.Span);
     }
 
-    private void Run(PptReader ppt)
+    // The streams next to the document that are encrypted with it: the pictures (FR-SEC-075) and, if the file has them there, the properties (FR-SEC-076). The size of both is limited when
+    // they are opened.
+    private static EncryptedSummaryContent? Decrypt(PptReader ppt, PptPersistDecryptor decryptor)
+    {
+        ppt.Store.OpenEncryptionSession();
+        if (!ppt.Store.IsSessionOpen)
+        {
+            return null;
+        }
+
+        if (ppt.Streams.Pictures is { } pictures)
+        {
+            ppt.Streams.DecryptedPictures = decryptor.DecryptPicturesStream(new ReadOnlySequence<byte>(ReadAll(pictures)));
+        }
+
+        return ppt.Streams.File.Root.GetStream(EncryptedSummaryStream.StreamName) is { } summary ? decryptor.DecryptEncryptedSummary(ReadAll(summary)) : null;
+    }
+
+    private static byte[] ReadAll(CfbStreamEntry entry)
+    {
+        using Stream stream = entry.OpenRead();
+        byte[] content = new byte[stream.Length];
+        stream.ReadExactly(content);
+        return content;
+    }
+
+    private void Run(PptReader ppt, EncryptedSummaryContent? properties)
     {
         var classifier = new RecordClassifier(_reporter);
         if (ppt.Store.TryGet(ppt.Directory.DocumentPersistId, PersistObjectRecordKind.Document, out PersistObject document) != PersistLookupStatus.Found)
@@ -173,7 +202,9 @@ internal sealed class PptPresentationLoader
         ProgTagMapper.ApplyDocument(document.Reader, info.DocInfo, _presentation, _reporter);
         PreservedHolders.Register(_presentation);
 
-        _ = PropertySetMapper.MapStreams(ppt.Streams, _presentation.Properties, _reporter, ppt.Limits);
+        _ = properties is null
+            ? PropertySetMapper.MapStreams(ppt.Streams, _presentation.Properties, _reporter, ppt.Limits)
+            : EncryptedSummaryStream.MapProperties(properties, _presentation.Properties, _reporter, ppt.Limits);
 
         // The places of the fonts are in what the container was read from, which is the decrypted object and not the stream when the file is encrypted.
         _ = info.Fonts.RegisterEmbeddedFonts(_presentation.Blobs, () => new MemoryStream(ToArray(document.Reader.Tail(0)), writable: false));

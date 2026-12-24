@@ -25,7 +25,7 @@
 | [E19](E19-math.md) | Math (OMML) | 24 | 99 | 75 | 0 | 0 | 152 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 188 | 0 | 0 | 317.3 |
 | [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 95 | 0 | 0 | 153 |
-| [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 140 | 97 | 0 | 0 | 220 |
+| [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 104 | 0 | 0 | 222 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 120 | 83 | 0 | 0 | 188.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 161 | 110 | 0 | 0 | 249.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 89 | 0 | 0 | 172 |
@@ -35,7 +35,7 @@
 | [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 51 | 0 | 0 | 83.5 |
 | [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 97 | 69 | 0 | 0 | 140 |
 | [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 140 | 0 | 0 | 330.3 |
-| [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 86 | 60 | 0 | 0 | 104 |
+| [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 87 | 60 | 0 | 0 | 105 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 22 | 0 | 0 | 49.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 67 | 13 | 0 | 0 | 82.3 |
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 100 | 12 | 0 | 0 | 129.3 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 40 | 0 | 0 | 148.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 63 | 0 | 0 | 324 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 146 | 24 | 0 | 0 | 248 |
-| **Total** | | 927 | 4847 | 3490 | 0 | 0 | 7096.5 |
+| **Total** | | 927 | 4849 | 3497 | 0 | 0 | 7099.5 |
 
 Requirements defined in the spec: 8862.
 

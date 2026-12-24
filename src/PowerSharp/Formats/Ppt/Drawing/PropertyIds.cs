@@ -290,6 +290,9 @@ internal static class PropertyIds
     /// <summary><c>lineEndCapStyle</c> (Line Style).</summary>
     internal const ushort LineEndCapStyle = 0x01D7;
 
+    /// <summary><c>pictureId</c> (Blip): the external object of an OLE object or control.</summary>
+    internal const ushort PictureId = 0x010B;
+
     /// <summary><c>Line Style Boolean Properties</c> (Line Style).</summary>
     internal const ushort LineBooleans = 0x01FF;
 
@@ -299,6 +302,9 @@ internal static class PropertyIds
     /// <summary><c>shadowColor</c> (Shadow Style).</summary>
     internal const ushort ShadowColor = 0x0201;
 
+    /// <summary>The color of the second shadow of a double or embossed one.</summary>
+    internal const ushort ShadowHighlight = 0x0202;
+
     /// <summary><c>shadowOpacity</c> (Shadow Style).</summary>
     internal const ushort ShadowOpacity = 0x0204;
 
@@ -307,6 +313,12 @@ internal static class PropertyIds
 
     /// <summary><c>shadowOffsetY</c> (Shadow Style).</summary>
     internal const ushort ShadowOffsetY = 0x0206;
+
+    /// <summary>The horizontal offset of the second shadow of a double or embossed one.</summary>
+    internal const ushort ShadowSecondOffsetX = 0x0207;
+
+    /// <summary>The vertical offset of the second shadow of a double or embossed one.</summary>
+    internal const ushort ShadowSecondOffsetY = 0x0208;
 
     /// <summary><c>shadowScaleXToX</c> (Shadow Style).</summary>
     internal const ushort ShadowScaleXToX = 0x0209;

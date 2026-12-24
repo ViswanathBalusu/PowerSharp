@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Shapes;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -12,6 +13,7 @@ internal sealed class PptWriteContext
 {
     private readonly Dictionary<PptPageEntry, TextStyleLevels> _styles = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<PptPageEntry, (uint Title, uint Body)> _masterShapes = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<uint, Shape> _shapesOfMasters = [];
     private readonly TextMasterStyleWriter _styleWriter;
 
     /// <summary>Initializes a new instance of the <see cref="PptWriteContext"/> class.</summary>
@@ -109,13 +111,23 @@ internal sealed class PptWriteContext
         };
     }
 
+    /// <summary>Gets the shape that an identifier of <see cref="FindMasterShape"/> belongs to.</summary>
+    /// <param name="shapeId">The identifier.</param>
+    /// <returns>The shape, or <see langword="null"/>.</returns>
+    internal Shape? GetMasterShape(uint shapeId)
+    {
+        return _shapesOfMasters.GetValueOrDefault(shapeId);
+    }
+
     /// <summary>Notes the title and the body of a master, which the placeholders of its slides name.</summary>
     /// <param name="page">The master.</param>
     /// <param name="type">What the text of the shape is.</param>
     /// <param name="shapeId">The identifier of the shape.</param>
-    internal void AddMasterShape(PptPageEntry page, PptTextType type, uint shapeId)
+    /// <param name="shape">The shape.</param>
+    internal void AddMasterShape(PptPageEntry page, PptTextType type, uint shapeId, Shape shape)
     {
         ArgumentNullException.ThrowIfNull(page);
+        _shapesOfMasters[shapeId] = shape;
         (uint title, uint body) = _masterShapes.GetValueOrDefault(page);
         bool isTitle = type is PptTextType.Title or PptTextType.CenterTitle;
         _masterShapes[page] = isTitle ? (title == 0 ? shapeId : title, body) : type == PptTextType.Other ? (title, body) : (title, body == 0 ? shapeId : body);

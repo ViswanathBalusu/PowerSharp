@@ -196,6 +196,7 @@ internal static class DocumentWriter
     {
         Presentation presentation = context.Presentation;
         writer.BeginContainer((ushort)RecordType.List);
+        context.Stage.WriteInformation(writer);
         DocumentSettingsWriter.WriteViews(writer, presentation.ViewPropertiesForReading);
         byte[] tag12 = ProgTagWriter.Capture(context.Scope.Diagnostics, data =>
         {
@@ -216,6 +217,7 @@ internal static class DocumentWriter
         byte[] tag9 = ProgTagWriter.Capture(context.Scope.Diagnostics, data =>
         {
             DocumentSettingsWriter.WriteKinsoku9(data, presentation);
+            context.Stage.WriteDocumentExtensions9(data);
             WritePreserved(data, preserved, RecordType.HtmlPublishInfo9);
             WritePreserved(data, preserved, RecordType.BroadcastDocInfo9);
             WritePreserved(data, preserved, RecordType.EnvelopeFlags9Atom);

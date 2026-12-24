@@ -103,6 +103,14 @@ public sealed partial record PresetGeometry : ShapeGeometry
             : throw new ArgumentException(UnknownNameMessage(program, name), nameof(name));
     }
 
+    /// <summary>Returns whether a name is one of the adjust values that the preset defines.</summary>
+    /// <param name="name">The name, for example <c>adj</c>.</param>
+    /// <returns><see langword="true"/> when the preset defines it.</returns>
+    internal bool HasAdjustment(string name)
+    {
+        return FindAdjust(GuideProgram.ForPreset(Preset), name) >= 0;
+    }
+
     /// <summary>
     /// Returns geometry with one adjust value declared as a number: the first declaration of the name is replaced and later ones
     /// removed, or the value is added at the end.

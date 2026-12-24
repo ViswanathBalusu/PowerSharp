@@ -1185,7 +1185,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.19.08 — Findings of the writer in the reader
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.19.04
 - Spec: FR-PPT-319
@@ -1207,7 +1207,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.20.01 — Drawings and shape IDs
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.19.03
 - Spec: FR-PPT-321, FR-PPT-401
@@ -1217,7 +1217,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.20.02 — Shape records and property tables
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T22.20.01, T22.10.01, T22.10.04
 - Spec: FR-PPT-322, FR-PPT-323, SR-PPT-008
@@ -1227,17 +1227,17 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.20.03 — BLIP store, MD4 and the Pictures stream
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.20.01
 - Spec: FR-PPT-324, FR-PPT-325, TR-PPT-009
-- Files: src/PowerSharp/Formats/Ppt/Writer/BlipStoreWriter.cs, src/PowerSharp.Primitives/Hashing/Md4.cs
+- Files: src/PowerSharp/Formats/Ppt/Writer/BlipStoreWriter.cs, src/PowerSharp/Formats/Ppt/Pictures/Md4.cs
 - Done when: Each distinct image is written once with MD4 UIDs (in-house RFC 1320, passing its test suite), compressed metafiles, correct reference counts, and PNG conversion of unsupported formats with `PS2255`.
 - Tests: tests/PowerSharp.Primitives.Tests/Hashing/Md4Tests.cs runs the RFC 1320 vectors; tests/PowerSharp.Tests/Formats/Ppt/Writer/BlipStoreWriterTests.cs covers dedup, compression and SVG-to-PNG fallback.
 
 #### T22.20.04 — Hyperlinks and actions
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.20.02
 - Spec: FR-PPT-326
@@ -1247,7 +1247,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.20.05 — Media, OLE objects, controls and VBA
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.20.02
 - Spec: FR-PPT-329, FR-PPT-330, FR-PPT-331, FR-PPT-334
@@ -1257,7 +1257,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.20.06 — Encryption on save
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.20.05, T32.02.04
 - Spec: FR-PPT-340
@@ -1326,6 +1326,16 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Files: src/PowerSharp/Formats/Ppt/Writer/MetroBlobWriter.cs
 - Done when: Shapes with DrawingML-only features carry a `metroBlob` ZIP of their DrawingML written by the E21 shape writers, with the gating checksum.
 - Tests: tests/PowerSharp.Tests/Formats/Ppt/Writer/MetroBlobWriterTests.cs writes a shape with glow and bevel, reloads through T22.13.05 and asserts the effects return.
+
+#### T22.21.06 — Saving as PPT
+
+- Status: todo
+- Estimate: M
+- Depends on: T22.21.01, T22.21.03, T22.22.05, T22.19.07
+- Spec: FR-PPT-340
+- Files: src/PowerSharp/Formats/Ppt/PptFormat.cs
+- Done when: `PptFormat.Write` saves with `PptPresentationWriter` and implements `IEncryptingPresentationWriter`; the planner gets the real sources of format and effect losses, so that everything that a PPT file cannot hold is in the conversion report and nothing is lost without one; a deck of each kind of the corpus is saved, loaded and compared.
+- Tests: tests/PowerSharp.Tests/Formats/Ppt/Writer/PptFormatWriteTests.cs saves decks with tables, charts, diagrams, transitions, animations, fonts and a password.
 
 ### S22.22 — Conversion planner, loss policy and reports
 

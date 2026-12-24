@@ -53,6 +53,22 @@ internal sealed class ControlMapper(
         ["WMPlayer.OCX.7"] = ActiveXClassIds.WindowsMediaPlayer,
     };
 
+    /// <summary>Gets the programmatic identifier of a control that is known by its class.</summary>
+    /// <param name="classId">The class.</param>
+    /// <returns>The identifier, or <see langword="null"/>.</returns>
+    internal static string? GetProgId(Guid classId)
+    {
+        foreach ((string progId, Guid known) in s_classIds)
+        {
+            if (known == classId)
+            {
+                return progId;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Finds a control.</summary>
     /// <param name="exObjId">The identifier that the shape names.</param>
     /// <returns>The control; <see langword="null"/> when there is none, or its class is told neither by its name nor by its storage.</returns>

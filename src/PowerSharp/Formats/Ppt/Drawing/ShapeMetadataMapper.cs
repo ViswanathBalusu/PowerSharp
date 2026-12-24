@@ -1,14 +1,16 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Threading;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Formats.Ppt.Drawing;
 
-/// <summary>Maps the name, the alternative text, the hidden flag, the locks and the legacy diagram of a shape (FR-PPT-147, 148, 156, T22.08.06).</summary>
+/// <summary>Maps the name, the alternative text, the hidden flag, the locks, the mode for black and white and the legacy diagram of a shape (FR-PPT-147, 148, 156, T22.08.06).</summary>
 internal static class ShapeMetadataMapper
 {
-    private const int HiddenBit = 1;
+    /// <summary>The Boolean of <see cref="PropertyIds.GroupShapeBooleans"/> that hides a shape.</summary>
+    internal const int HiddenBit = 1;
 
     // The bits of the Protection Boolean Properties with the lock of the model that says the same ([MS-ODRAW] 2.3.20.1).
     private static readonly (int Bit, ShapeLockFlags Lock)[] s_locks =
@@ -24,6 +26,9 @@ internal static class ShapeMetadataMapper
         (8, ShapeLockFlags.Rotate),
         (9, ShapeLockFlags.Ungrouping),
     ];
+
+    /// <summary>Gets the bits of the protection group with the locks of the model, for the writer.</summary>
+    internal static ReadOnlySpan<(int Bit, ShapeLockFlags Lock)> LockBits => s_locks;
 
     /// <summary>Applies the properties to the shape. A lock that the kind of the shape does not have is left out.</summary>
     /// <param name="shape">The shape.</param>
@@ -43,6 +48,12 @@ internal static class ShapeMetadataMapper
         if (properties.GetBoolean(PropertyIds.GroupShapeBooleans, HiddenBit) == true)
         {
             shape.IsHidden = true;
+        }
+
+        // MSOBWMODE has the order of the model ([MS-ODRAW] 2.4.4); 1 is the default of both.
+        if (properties.GetInt32(PropertyIds.BlackWhiteMode, (int)BlackWhiteMode.Automatic) is >= 0 and < (int)BlackWhiteMode.Unknown and not (int)BlackWhiteMode.Automatic and var mode)
+        {
+            shape.BlackWhiteMode = (BlackWhiteMode)mode;
         }
 
         ShapeLockFlags locks = GetLocks(properties) & shape.SupportedLocks;

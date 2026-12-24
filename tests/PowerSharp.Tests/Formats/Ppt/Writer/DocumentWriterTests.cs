@@ -27,8 +27,8 @@ public sealed class DocumentWriterTests
 {
     private static readonly Rect2D s_frame = new(Length.FromInches(1), Length.FromInches(1), Length.FromInches(6), Length.FromInches(3));
 
-    // Records of the document that later stories write: links and objects, sounds, table styles.
-    private static readonly RecordType[] s_later = [RecordType.ExternalObjectList, RecordType.SoundCollection, RecordType.RoundTripCustomTableStyles12Atom];
+    // Records of the document that later stories write: sounds of animations and transitions, table styles.
+    private static readonly RecordType[] s_later = [RecordType.SoundCollection, RecordType.RoundTripCustomTableStyles12Atom];
 
     private static Presentation CreateWithText(string typeface = "Verdana")
     {
@@ -70,7 +70,7 @@ public sealed class DocumentWriterTests
         CollectionAssert.AreEqual(source[RecordType.Environment].ChildTypes, document[RecordType.Environment].ChildTypes);
         CollectionAssert.AreEqual(
             source[RecordType.DrawingGroup][RecordType.OfficeArtDggContainer].ChildTypes.Where(static type => type != RecordType.OfficeArtBStoreContainer).ToArray(),
-            document[RecordType.DrawingGroup][RecordType.OfficeArtDggContainer].ChildTypes);
+            document[RecordType.DrawingGroup][RecordType.OfficeArtDggContainer].ChildTypes.Where(static type => type != RecordType.OfficeArtBStoreContainer).ToArray());
         CollectionAssert.AreEqual(source[RecordType.DocumentAtom].Body, document[RecordType.DocumentAtom].Body.Zip(source[RecordType.DocumentAtom].Body)
             .Select(static (pair, index) => index is >= 24 and < 28 ? pair.Second : pair.First).ToArray());
     }

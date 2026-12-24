@@ -34,6 +34,46 @@ internal static class LineMapper
 
     private static readonly LineEndSize[] s_sizes = [LineEndSize.Small, LineEndSize.Medium, LineEndSize.Large];
 
+    /// <summary>Gives the number of a dash preset, for the writer.</summary>
+    /// <param name="value">The preset.</param>
+    /// <returns>The <c>MSOLINEDASHING</c>.</returns>
+    internal static int FromDash(PresetLineDash value)
+    {
+        return Math.Max(Array.IndexOf(s_dashes, value), 0);
+    }
+
+    /// <summary>Gives the number of a compound line, for the writer.</summary>
+    /// <param name="value">The compound line.</param>
+    /// <returns>The <c>MSOLINESTYLE</c>.</returns>
+    internal static int FromCompound(CompoundLine value)
+    {
+        return Math.Max(Array.IndexOf(s_compounds, value), 0);
+    }
+
+    /// <summary>Gives the number of a line cap, for the writer.</summary>
+    /// <param name="value">The cap.</param>
+    /// <returns>The <c>MSOLINECAP</c>.</returns>
+    internal static int FromCap(LineCap value)
+    {
+        return Math.Max(Array.IndexOf(s_caps, value), 0);
+    }
+
+    /// <summary>Gives the number of an arrowhead, for the writer.</summary>
+    /// <param name="value">The arrowhead.</param>
+    /// <returns>The <c>MSOLINEEND</c>.</returns>
+    internal static int FromEnd(LineEndType value)
+    {
+        return Math.Max(Array.IndexOf(s_ends, value), 0);
+    }
+
+    /// <summary>Gives the number of the width or length of an arrowhead, for the writer.</summary>
+    /// <param name="value">The size.</param>
+    /// <returns>The <c>MSOLINEENDWIDTH</c> or <c>MSOLINEENDLENGTH</c>.</returns>
+    internal static int FromSize(LineEndSize value)
+    {
+        return Array.IndexOf(s_sizes, value) is >= 0 and int index ? index : 1;
+    }
+
     /// <summary>Maps the line of a shape.</summary>
     /// <param name="context">The shape.</param>
     /// <returns>The line; <see langword="null"/> when the shape declares none.</returns>

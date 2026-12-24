@@ -120,6 +120,9 @@ internal sealed class PptStreamSet
     /// <summary>Gets the <c>Pictures</c> stream, or <see langword="null"/> when the presentation has no pictures (FR-PPT-003).</summary>
     internal CfbStreamEntry? Pictures { get; }
 
+    /// <summary>Gets or sets the plaintext of the <c>Pictures</c> stream of an encrypted file, which <see cref="OpenPictures"/> then reads (FR-SEC-075); <see langword="null"/> for a file that is not encrypted.</summary>
+    internal byte[]? DecryptedPictures { get; set; }
+
     /// <summary>Gets the <c>\u0005SummaryInformation</c> property set, or <see langword="null"/> when the file has none (FR-PPT-003).</summary>
     internal CfbStreamEntry? SummaryInformation { get; }
 
@@ -202,7 +205,7 @@ internal sealed class PptStreamSet
     /// <exception cref="ResourceLimitExceededException">The stream is larger than <c>MaxCfbStreamBytes</c> (PS0511).</exception>
     internal Stream OpenPictures()
     {
-        return Pictures is null ? new MemoryStream([], writable: false) : Pictures.OpenRead();
+        return DecryptedPictures is { } plain ? new MemoryStream(plain, writable: false) : Pictures is null ? new MemoryStream([], writable: false) : Pictures.OpenRead();
     }
 
     private static bool IsMapped(

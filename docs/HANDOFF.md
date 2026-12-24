@@ -62,11 +62,11 @@ Everything builds. The first test below always fails, two more fail now and then
 - The interface 1.0 has no field for `MaxRenderDimension`; pages with images, patterns or shape gradients under another limit than 32,768 go to the managed backend. Interface 1.1 needs `uint32_t max_render_dimension` at the end of `PsContextOptions`.
 - The Linux parts of `T26.09.07`, `T26.19.04` and `T25.21.04` were never run.
 
-### S22.19, S22.20, S22.17, PPT writer and tables (not begun)
+### S22.17, S22.21, PPT tables, animations and transitions (not begun)
 
-- S22.19: `docs/research/ppt-writer-record-order.md` has the record order, flags, shape IDs and default values measured from 19 decks. Decide first where placeholder text goes: FR-PPT-319 and FR-PPT-400 say the slide list, the measured PowerPoint keeps it in the client text box. No deck has a title master, and no `.ppt` file of our own was opened in PowerPoint yet.
-- S22.20: build on `RecordWriter`, `PersistWriter`, `PptPackageWriter` and `PptPersistEncryptor`. Connect `PptFormat.Write` only when the story is complete, otherwise drawings are lost without a message. Leave one call per slide, master and shape for S22.21.
-- S22.17: no findings; `T22.17.04` needs `T22.20.02`.
+- `docs/research/ppt-writer-record-order.md` has the record order, flags, shape IDs and default values measured from 19 decks. Placeholder text is in the client text box, as PowerPoint writes it. No deck has a title master.
+- The PPT writer covers everything but tables, graphic frames without a preview, animations, transitions and embedded fonts. `PptFormat.Write` is connected by T22.21.06, not before, because these would be lost without a message. No written file has been opened in PowerPoint yet.
+- S22.17: no findings.
 
 ### S31.22 and S31.23, PDF import (`T31.22.05`, `T31.23.02` to `.04` not begun)
 

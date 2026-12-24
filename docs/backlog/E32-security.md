@@ -196,6 +196,17 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Done when: Fixtures from current PowerPoint cover what it writes (128-bit keys, plain properties; the other key sizes and encrypted properties need PowerPoint 2003, T32.18.02), and PowerSharp-encrypted PPT of every key size opens in PowerPoint in the interop job.
 - Tests: The interop job and fixture tests.
 
+#### T32.02.07 — RequireStrongEncryption as a save option
+
+- Status: todo
+- Priority: P1
+- Estimate: S
+- Depends on: T32.02.04
+- Spec: FR-SEC-079
+- Files: src/PowerSharp/SaveOptions.cs, src/PowerSharp/Formats/Ppt/Writer/PptEncryptionStage.cs
+- Done when: `SaveOptions.Security.RequireStrongEncryption` exists and refuses to save a PPT with a password with `FeatureNotSupportedException`; today only the encryptor has the parameter and nothing sets it.
+- Tests: tests/PowerSharp.Tests/Formats/Ppt/Writer/PptEncryptionStageTests.cs saves with the option on and off.
+
 ### S32.03 — Encrypted-document detection, secrets and inspection
 
 - Status: todo
