@@ -167,14 +167,10 @@ internal sealed class HtmlExportSession : IDisposable
         return drawn.Pictures;
     }
 
-    public void WriteFile(string path, Action<HtmlWriter> write, CancellationToken ct)
+    public void WriteFile(string path, Action<Stream> write, CancellationToken ct)
     {
         using var page = new MemoryStream();
-        using (var writer = new HtmlWriter(page))
-        {
-            write(writer);
-        }
-
+        write(page);
         ct.ThrowIfCancellationRequested();
         WriteFile(path, "text/html", page.GetBuffer().AsSpan(0, (int)page.Length));
     }

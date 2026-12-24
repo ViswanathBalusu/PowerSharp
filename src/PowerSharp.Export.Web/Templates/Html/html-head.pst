@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="{{language}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="{{generator}}">
+<title>{{title}}</title>
+{{#if description}}<meta content="{{description}}" name="description">
+{{/if}}<link href="data:," rel="icon">
+{{{styles}}}
+</head>
+<body class="{{bodyClass}}">
+<a class="ps-skip" href="#main"{{#if interfaceLanguage}} lang="{{interfaceLanguage}}"{{/if}}>Skip to slides</a>
+{{{start}}}

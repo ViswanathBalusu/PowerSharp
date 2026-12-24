@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Threading;
+using PowerSharp.Animation;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 
@@ -32,6 +33,13 @@ internal sealed record PageBuildRequest(SessionSnapshot Snapshot, SessionCaches 
 
     /// <summary>Gets the part of <see cref="Source"/> that the page shows, or <see langword="null"/> for a whole page.</summary>
     internal PagePart? Part { get; init; }
+
+    /// <summary>Gets what the animated shapes of the slide look like: the state of the session, or that of one frame.</summary>
+    internal SlideAnimationState? Animation
+    {
+        get => field ?? Snapshot.Options.AnimationState;
+        init;
+    }
 
     /// <summary>Gets the slides whose zooms led to this one, outermost first, when a zoom draws it live.</summary>
     internal IReadOnlyList<Slide> ZoomPath { get; init; } = [];

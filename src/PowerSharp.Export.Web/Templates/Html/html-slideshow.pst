@@ -1,0 +1,8 @@
+{{> html-head}}{{> html-header}}
+{{> html-list}}
+<main id="main" tabindex="-1">
+<div class="ps-show" aria-label="{{title}}" aria-roledescription="carousel" role="region">
+{{> html-controls}}
+{{> html-slides}}</div>
+</main>
+{{> html-foot}}

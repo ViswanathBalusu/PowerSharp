@@ -631,7 +631,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.14.01 — HTML template set
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T30.13.03
 - Spec: FR-WEB-207
@@ -861,7 +861,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.19.03 — Escaping
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T30.19.02
 - Spec: FR-WEB-238
@@ -893,7 +893,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.20.01 — Tables, charts and SmartArt
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T30.19.03
 - Spec: FR-WEB-239, FR-WEB-251, SR-WEB-022
@@ -903,7 +903,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.20.02 — Pictures and the image-saving callback
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.18.03, T27.02.03
 - Spec: FR-WEB-249, FR-WEB-250, SR-WEB-023
@@ -913,7 +913,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.20.03 — Notes, comments, hidden slides and numbers
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.18.02
 - Spec: FR-WEB-242..245
@@ -923,7 +923,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.20.04 — Spaces, empty lines and line endings
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.18.02
 - Spec: FR-WEB-246..248
@@ -977,7 +977,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.22.01 — Rendered frames over timeline frames
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-WEB-320, FR-WEB-321, FR-WEB-324, FR-WEB-325
@@ -987,7 +987,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.22.02 — Rendering frames lazily
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T30.22.01
 - Spec: FR-WEB-322, FR-WEB-323, FR-WEB-329, FR-WEB-331, RR-WEB-005
@@ -997,7 +997,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.22.03 — Transition frames
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.22.02
 - Spec: FR-WEB-326
@@ -1007,7 +1007,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.22.04 — Slide animation players
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.22.02
 - Spec: FR-WEB-327, FR-WEB-328
@@ -1017,7 +1017,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.22.05 — Frames export format
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.22.02, T27.02.03
 - Spec: FR-WEB-330

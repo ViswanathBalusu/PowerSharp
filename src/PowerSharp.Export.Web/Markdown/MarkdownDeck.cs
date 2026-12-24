@@ -19,11 +19,14 @@ internal sealed record MarkdownDeck(string Title, IReadOnlyList<MarkdownSlide> S
 /// <param name="Image">The picture of the whole slide that the <see cref="MarkdownExportType.Visual"/> export writes after the heading, or <see langword="null"/>.</param>
 internal sealed record MarkdownSlide(int Number, bool Hidden, string? Title, IReadOnlyList<MarkdownShape>? Body = null, MarkdownPicture? Image = null)
 {
-    /// <summary>Gets the paragraphs of the notes as inline Markdown.</summary>
-    public IReadOnlyList<string>? Notes { get; init; }
+    /// <summary>Gets the line with the number of the slide as inline Markdown, or <see langword="null"/> for none.</summary>
+    public string? NumberLine { get; init; }
 
-    /// <summary>Gets the comments that are written.</summary>
-    public IReadOnlyList<MarkdownComment>? Comments { get; init; }
+    /// <summary>Gets the paragraphs of the notes.</summary>
+    public IReadOnlyList<MarkdownParagraph>? Notes { get; init; }
+
+    /// <summary>Gets the threads of comments that are written.</summary>
+    public IReadOnlyList<IReadOnlyList<MarkdownComment>>? Comments { get; init; }
 }
 
 /// <summary>Reads the <see cref="MarkdownDeck"/> of a presentation.</summary>
@@ -46,7 +49,7 @@ internal static class MarkdownDeckReader
     /// <param name="ct">The token that cancels the read.</param>
     /// <param name="bodyOf">Gives the shapes of a slide other than its title, in reading order, or <see langword="null"/> when they cannot be read.</param>
     /// <param name="imageOf">Gives the picture of a whole slide for the <see cref="MarkdownExportType.Visual"/> export, or <see langword="null"/> when slides cannot be rendered.</param>
-    /// <param name="content">What reads the notes and comments, or <see langword="null"/>.</param>
+    /// <param name="content">What reads the notes and comments and writes the slide number, or <see langword="null"/>.</param>
     /// <returns>The deck.</returns>
     /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
     internal static MarkdownDeck Read(Presentation presentation, MarkdownExportOptions options, Func<Slide, string?>? titleOf, CancellationToken ct, Func<Slide, IReadOnlyList<MarkdownShape>?>? bodyOf = null, Func<Slide, MarkdownPicture?>? imageOf = null, MarkdownDeckContent? content = null)
@@ -62,7 +65,12 @@ internal static class MarkdownDeckReader
 
             IReadOnlyList<MarkdownShape>? body = MarkdownExportTypes.Select(options.ExportType, bodyOf?.Invoke(slide));
             MarkdownPicture? image = MarkdownExportTypes.HasSlideImage(options.ExportType) ? imageOf?.Invoke(slide) : null;
-            slides.Add(new MarkdownSlide(slide.Number, slide.Hidden, titleOf?.Invoke(slide), body, image) { Notes = content?.NotesOf(slide), Comments = content?.CommentsOf(slide) });
+            slides.Add(new MarkdownSlide(slide.Number, slide.Hidden, titleOf?.Invoke(slide), body, image) 
+            {
+                NumberLine = content?.NumberLineOf(slide),
+                Notes = content?.NotesOf(slide),
+                Comments = content?.CommentsOf(slide),
+            });
         }
 
         return new MarkdownDeck(ChooseTitle(presentation.Properties.Core.Title, slides), slides);

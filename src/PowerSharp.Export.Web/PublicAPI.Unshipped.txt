@@ -695,3 +695,37 @@ static PowerSharp.Export.Web.Html5ExportOptions.operator !=(PowerSharp.Export.We
 static PowerSharp.Export.Web.Html5ExportOptions.operator ==(PowerSharp.Export.Web.Html5ExportOptions? left, PowerSharp.Export.Web.Html5ExportOptions? right) -> bool
 static PowerSharp.Export.Web.Html5PlayerOptions.operator !=(PowerSharp.Export.Web.Html5PlayerOptions? left, PowerSharp.Export.Web.Html5PlayerOptions? right) -> bool
 static PowerSharp.Export.Web.Html5PlayerOptions.operator ==(PowerSharp.Export.Web.Html5PlayerOptions? left, PowerSharp.Export.Web.Html5PlayerOptions? right) -> bool
+PowerSharp.Export.Web.Templating.HtmlTemplateSet
+PowerSharp.Export.Web.Templating.HtmlTemplateSet.GetText(string! key) -> string!
+PowerSharp.Export.Web.Templating.HtmlTemplateSet.With(string! key, string! templateText) -> PowerSharp.Export.Web.Templating.HtmlTemplateSet!
+static PowerSharp.Export.Web.Templating.HtmlTemplateSet.Default.get -> PowerSharp.Export.Web.Templating.HtmlTemplateSet!
+static PowerSharp.Export.Web.Templating.HtmlTemplateSet.Keys.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Export.Web.HtmlExportOptions.Templates.get -> PowerSharp.Export.Web.Templating.HtmlTemplateSet!
+PowerSharp.Export.Web.HtmlExportOptions.Templates.init -> void
+const PowerSharp.Export.Web.Templating.HtmlTemplateSet.Document = "html-document" -> string!
+const PowerSharp.Export.Web.Templating.HtmlTemplateSet.SlideShow = "html-slideshow" -> string!
+const PowerSharp.Export.Web.Templating.HtmlTemplateSet.Index = "html-index" -> string!
+const PowerSharp.Export.Web.Templating.HtmlTemplateSet.Slide = "html-slide" -> string!
+const PowerSharp.Export.Web.Templating.HtmlTemplateSet.Head = "html-head" -> string!
+const PowerSharp.Export.Web.Templating.HtmlTemplateSet.Header = "html-header" -> string!
+const PowerSharp.Export.Web.Templating.HtmlTemplateSet.SlideList = "html-list" -> string!
+const PowerSharp.Export.Web.Templating.HtmlTemplateSet.Slides = "html-slides" -> string!
+const PowerSharp.Export.Web.Templating.HtmlTemplateSet.Controls = "html-controls" -> string!
+const PowerSharp.Export.Web.Templating.HtmlTemplateSet.Steps = "html-steps" -> string!
+const PowerSharp.Export.Web.Templating.HtmlTemplateSet.Foot = "html-foot" -> string!
+PowerSharp.Export.Web.FramesExport
+PowerSharp.Export.Web.FramesExportResult
+PowerSharp.Export.Web.FramesExportResult.<Clone>$() -> PowerSharp.Export.Web.FramesExportResult!
+PowerSharp.Export.Web.FramesExportResult.Deconstruct(out PowerSharp.Rendering.Export.ExportSummary! Summary, out System.Collections.Generic.IReadOnlyList<string!>! Files) -> void
+PowerSharp.Export.Web.FramesExportResult.Equals(PowerSharp.Export.Web.FramesExportResult? other) -> bool
+PowerSharp.Export.Web.FramesExportResult.Files.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Export.Web.FramesExportResult.Files.init -> void
+PowerSharp.Export.Web.FramesExportResult.FramesExportResult(PowerSharp.Rendering.Export.ExportSummary! Summary, System.Collections.Generic.IReadOnlyList<string!>! Files) -> void
+PowerSharp.Export.Web.FramesExportResult.Summary.get -> PowerSharp.Rendering.Export.ExportSummary!
+PowerSharp.Export.Web.FramesExportResult.Summary.init -> void
+override PowerSharp.Export.Web.FramesExportResult.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.FramesExportResult.GetHashCode() -> int
+override PowerSharp.Export.Web.FramesExportResult.ToString() -> string!
+static PowerSharp.Export.Web.FramesExport.SaveAsFrames(this PowerSharp.Presentation! presentation, PowerSharp.Rendering.Export.IExportOutput! output, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Web.FramesExportResult!
+static PowerSharp.Export.Web.FramesExportResult.operator !=(PowerSharp.Export.Web.FramesExportResult? left, PowerSharp.Export.Web.FramesExportResult? right) -> bool
+static PowerSharp.Export.Web.FramesExportResult.operator ==(PowerSharp.Export.Web.FramesExportResult? left, PowerSharp.Export.Web.FramesExportResult? right) -> bool

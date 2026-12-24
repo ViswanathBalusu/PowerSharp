@@ -1,0 +1,3 @@
+<nav class="ps-nav" aria-label="Slides"><ol>
+{{#each slides}}<li><a href="{{href}}">{{title}}</a></li>
+{{/each}}</ol></nav>

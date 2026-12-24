@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Export.Svg;
 using PowerSharp.Export.Web.Html;
+using PowerSharp.Export.Web.Templating;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Rendering.Raster;
@@ -60,6 +61,9 @@ public sealed record HtmlExportOptions
     /// <summary>Gets what gives the URL of a resource from the resource and the path of the page that refers to it, or <see langword="null"/> for relative URLs.</summary>
     public Func<WebResource, string, string>? ResourceUrl { get; init; }
 
+    /// <summary>Gets the templates of the pages (FR-WEB-207). A fragment of one slide (<c>Slide.ToHtmlFragment</c>) and the HTML5 export do not use them.</summary>
+    public HtmlTemplateSet Templates { get; init; } = HtmlTemplateSet.Default;
+
     /// <summary>Gets the hooks of the caller, or <see langword="null"/>.</summary>
     public HtmlHooks? Hooks { get; init; }
 
@@ -93,6 +97,7 @@ public sealed record HtmlExportOptions
         WebOptionsValidation.RequireNotNull(Fonts, nameof(Fonts));
         WebOptionsValidation.RequireNotNull(Media, nameof(Media));
         WebOptionsValidation.RequireNotNull(Images, nameof(Images));
+        WebOptionsValidation.RequireNotNull(Templates, nameof(Templates));
         WebOptionsValidation.RequireNotNull(Rendering, nameof(Rendering));
         WebOptionsValidation.RequireNotNull(Runtime, nameof(Runtime));
         WebOptionsValidation.RequireDefined(Notes.Notes, nameof(Notes));

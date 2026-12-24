@@ -31,23 +31,24 @@ internal sealed class MarkdownDeckContent
     private readonly MarkdownExportOptions _options;
     private readonly MarkdownInlineWriter _inline;
     private readonly DiagnosticsReporter _reporter;
-    private readonly bool _savesFiles;
+    private readonly MarkdownImageWriter _images;
+    private readonly MarkdownEscaper _escaper;
     private readonly CancellationToken _ct;
-    private readonly Dictionary<string, ReadOnlyMemory<byte>> _files = new(StringComparer.Ordinal);
-    private readonly List<string> _paths = [];
+    private bool _reportedMergedCells;
 
-    public MarkdownDeckContent(Presentation presentation, MarkdownExportOptions options, DiagnosticsReporter reporter, bool savesFiles, CancellationToken ct)
+    public MarkdownDeckContent(Presentation presentation, MarkdownExportOptions options, MarkdownEscaper escaper, DiagnosticsReporter reporter, bool savesFiles, CancellationToken ct)
     {
         _presentation = presentation;
         _options = options;
+        _escaper = escaper;
         _reporter = reporter;
-        _savesFiles = savesFiles;
         _ct = ct;
-        _inline = new MarkdownInlineWriter(MarkdownFlavors.Get(options.Flavor), MarkdownFlavors.IsGruber(options.Flavor), reporter);
+        _images = new MarkdownImageWriter(presentation, options, reporter, savesFiles, ct);
+        _inline = new MarkdownInlineWriter(escaper, reporter);
     }
 
     // The pictures to write, in the order in which the document first names them.
-    public IEnumerable<(string Path, ReadOnlyMemory<byte> Data)> Files => _paths.Select(path => (path, _files[path]));
+    public IEnumerable<(string Path, ReadOnlyMemory<byte> Data)> Files => _images.Files;
 
     public static string? TitleOf(Slide slide)
     {
@@ -63,61 +64,49 @@ internal sealed class MarkdownDeckContent
 
     public MarkdownPicture? ImageOf(Slide slide)
     {
-        // Without a file and without a callback there is nothing to link to, and the heading says what the alternate text would.
-        if (!_savesFiles && _options.ImageSaving is null)
-        {
-            return null;
-        }
-
-        ReadOnlyMemory<byte> data;
-        string mediaType;
-        if (_options.VisualImages is SlideImageFormat.BitmapImage bitmap)
-        {
-            using RenderedImage image = slide.RenderToImage(new RasterOptions { Dpi = 96f * bitmap.Scale, Format = bitmap.Format }, _options.Rendering, _ct);
-            data = image.Encode();
-            mediaType = bitmap.Format == RasterFormat.Jpeg ? "image/jpeg" : "image/png";
-        }
-        else
-        {
-            var svg = (SlideImageFormat.SvgImage)_options.VisualImages;
-            using var output = new System.IO.MemoryStream();
-            _ = slide.SaveAsSvg(output, svg.Options, _ct);
-            data = output.ToArray();
-            mediaType = "image/svg+xml";
-        }
-
-        string alt = HtmlExportSession.OneLine(slide.GetTitle());
-        alt = alt.Length == 0 ? string.Create(CultureInfo.InvariantCulture, $"Slide {slide.Number}") : alt;
-        return new MarkdownPicture(alt, Link(ElementRef.Of(slide), mediaType, data, alt));
+        return _images.GetPicture(slide);
     }
 
-    public IReadOnlyList<string> NotesOf(Slide slide)
+    public string? NumberLineOf(Slide slide)
+    {
+        return _options.ShowSlideNumbers ? MarkdownSlideExtras.NumberLine(_options.SlideNumberFormat, slide.Number, _presentation.Slides.Count, _escaper) : null;
+    }
+
+    public IReadOnlyList<MarkdownParagraph> NotesOf(Slide slide)
     {
         if (!_options.IncludeNotes || slide.Notes?.NotesText is not { } notes)
         {
             return [];
         }
 
-        return [.. notes.Paragraphs.Select(paragraph => string.Join('\n', Lines(paragraph))).Where(static text => text.Length != 0)];
+        MarkdownParagraph[] paragraphs = [.. notes.Paragraphs.Select(ToParagraph)];
+        return paragraphs.Any(static paragraph => paragraph.Lines.Count > 0) ? paragraphs : [];
     }
 
-    public IReadOnlyList<MarkdownComment> CommentsOf(Slide slide)
+    public IReadOnlyList<IReadOnlyList<MarkdownComment>> CommentsOf(Slide slide)
     {
-        return _options.IncludeComments ? [.. slide.Comments.Where(static comment => comment.Parent is null).Select(ToComment)] : [];
+        return _options.IncludeComments ? [.. slide.Comments.Where(static comment => comment.Parent is null).Select(ToThread)] : [];
     }
 
-    private MarkdownComment ToComment(Comment comment)
+    private List<MarkdownComment> ToThread(Comment first)
     {
-        return new MarkdownComment(
-            Escape(HtmlExportSession.OneLine(comment.Author.Name)),
-            comment.Created?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-            Escape(HtmlExportSession.OneLine(comment.Text)),
-            [.. comment.Replies.Select(ToComment)]);
-    }
+        var thread = new List<MarkdownComment>();
+        var open = new Stack<(Comment Comment, int Level)>();
+        open.Push((first, 0));
+        while (open.TryPop(out (Comment Comment, int Level) next))
+        {
+            thread.Add(new MarkdownComment(
+                next.Level,
+                _inline.WriteText(next.Comment.Author.Name.Trim()).Trim(),
+                next.Comment.Created?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                _inline.WriteText(next.Comment.Text)));
+            for (int i = next.Comment.Replies.Count - 1; i >= 0; i--)
+            {
+                open.Push((next.Comment.Replies[i], next.Level + 1));
+            }
+        }
 
-    private string Escape(string text, bool isCell = false)
-    {
-        return MarkdownEscaper.Escape(text, _inline.Features, MarkdownFlavors.IsGruber(_options.Flavor), isCell: isCell);
+        return thread;
     }
 
     private void Read(IEnumerable<Shape> source, Slide slide, List<MarkdownShape> shapes, int depth)
@@ -138,7 +127,11 @@ internal sealed class MarkdownDeckContent
                     Read(group.Shapes, slide, shapes, depth + 1);
                     break;
                 case PictureFrame picture:
-                    AddPicture(picture, shapes);
+                    if (MarkdownExportTypes.Includes(_options.ExportType, MarkdownContentKind.Picture))
+                    {
+                        shapes.Add(new MarkdownPictureShape(_images.GetPicture(picture)));
+                    }
+
                     break;
                 case Table table:
                     AddTable(table, shapes);
@@ -169,62 +162,6 @@ internal sealed class MarkdownDeckContent
         }
     }
 
-    private void AddPicture(PictureFrame frame, List<MarkdownShape> shapes)
-    {
-        if (!MarkdownExportTypes.Includes(_options.ExportType, MarkdownContentKind.Picture))
-        {
-            return;
-        }
-
-        string alt = HtmlExportSession.OneLine(string.IsNullOrWhiteSpace(frame.AltText) ? frame.Name : frame.AltText);
-        string? link = null;
-        if (frame.Image is { } reference && _presentation.Images.Find(reference.Id) is { } image)
-        {
-            link = Link(ElementRef.Of(frame), image.ContentType, image.ReadAllBytes(), alt);
-        }
-
-        Primitives.Geometry.Rect2D bounds = frame.GetSlideBounds();
-        int width = (int)Math.Round(bounds.Width.ToPoints() * 96d / 72d);
-        int height = (int)Math.Round(bounds.Height.ToPoints() * 96d / 72d);
-        shapes.Add(new MarkdownPictureShape(new MarkdownPicture(alt, link) { Width = width > 0 ? width : null, Height = height > 0 ? height : null }));
-    }
-
-    // FR-WEB-249: the link of the callback, or a file whose name is made from its content.
-    private string? Link(ElementRef source, string mediaType, ReadOnlyMemory<byte> data, string alt)
-    {
-        string extension = mediaType switch
-        {
-            "image/png" => "png",
-            "image/jpeg" => "jpg",
-            "image/gif" => "gif",
-            "image/svg+xml" => "svg",
-            "image/bmp" => "bmp",
-            "image/tiff" => "tiff",
-            "image/webp" => "webp",
-            "image/x-emf" or "image/emf" => "emf",
-            "image/x-wmf" or "image/wmf" => "wmf",
-            _ => "bin",
-        };
-        string name = Convert.ToHexStringLower(SHA256.HashData(data.Span))[..12] + "." + extension;
-        string path = _options.ImagesFolder.TrimEnd('/') + "/" + name;
-        if (_options.ImageSaving?.Invoke(new MarkdownImageContext(source, mediaType, mediaType == "image/svg+xml", data, path, alt)) is { } given)
-        {
-            return Html.UrlPolicy.Filter(given, Html.UrlUse.Resource, _reporter);
-        }
-
-        if (!_savesFiles)
-        {
-            return null;
-        }
-
-        if (_files.TryAdd(path, data))
-        {
-            _paths.Add(path);
-        }
-
-        return _options.BaseUrl + string.Join('/', path.Split('/').Select(Uri.EscapeDataString));
-    }
-
     private void AddTable(Table table, List<MarkdownShape> shapes)
     {
         var rows = new List<IReadOnlyList<string>>();
@@ -248,14 +185,15 @@ internal sealed class MarkdownDeckContent
                     });
                 }
 
-                cells.Add(string.Join(_inline.Features.InlineHtml ? "<br>" : " ", paragraphs.SelectMany(paragraph => _inline.Write(Segments(paragraph), isCell: true))));
+                cells.Add(string.Join(_inline.Features.InlineHtml ? "<br>" : " ", paragraphs.SelectMany(CellLines)));
             }
 
             rows.Add(cells);
         }
 
-        if (isMerged)
+        if (isMerged && !_reportedMergedCells)
         {
+            _reportedMergedCells = true;
             _reporter.Report(DiagnosticDescriptors.MergedTableCellsFlattenedInMarkdown);
         }
 
@@ -274,7 +212,7 @@ internal sealed class MarkdownDeckContent
                 continue;
             }
 
-            string[] lines = [.. node.Text.Paragraphs.SelectMany(Lines)];
+            string[] lines = [.. node.Text.Paragraphs.SelectMany(paragraph => _inline.Write(Segments(paragraph)))];
             if (lines.Length > 0)
             {
                 paragraphs.Add(new MarkdownParagraph(lines, MarkdownListKind.Bulleted, level) { IsMarkdown = true });
@@ -287,10 +225,10 @@ internal sealed class MarkdownDeckContent
     // FR-WEB-251: the title in bold, then a table of the categories and the series.
     private void AddChart(Chart chart, List<MarkdownShape> shapes)
     {
-        string title = HtmlExportSession.OneLine(chart.Title?.Text?.PlainText);
+        string title = _inline.WriteText((chart.Title?.Text?.PlainText ?? string.Empty).Trim()).Trim();
         if (title.Length > 0)
         {
-            shapes.Add(new MarkdownTextShape([new MarkdownParagraph(["**" + Escape(title) + "**"]) { IsMarkdown = true }]));
+            shapes.Add(new MarkdownTextShape([new MarkdownParagraph(["**" + title + "**"]) { IsMarkdown = true }]));
         }
 
         ChartCategories categories = chart.Data.Categories;
@@ -302,12 +240,12 @@ internal sealed class MarkdownDeckContent
         int count = Math.Max(categories.Count, chart.Series.Max(static series => series.Values.PointCount));
         var rows = new List<IReadOnlyList<string>>
         {
-            new[] { string.Empty }.Concat(chart.Series.Select(series => Escape(HtmlExportSession.OneLine(series.Name.PlainText), isCell: true))).ToArray(),
+            new[] { string.Empty }.Concat(chart.Series.Select(series => Cell(series.Name.PlainText))).ToArray(),
         };
         for (int i = 0; i < count; i++)
         {
-            var row = new List<string> { i < categories.Count ? Escape(HtmlExportSession.OneLine(Text(categories[i].Value)), isCell: true) : string.Empty };
-            row.AddRange(chart.Series.Select(series => i < series.Values.PointCount ? Escape(Text(series.Values[i]), isCell: true) : string.Empty));
+            var row = new List<string> { i < categories.Count ? Cell(Text(categories[i].Value)) : string.Empty };
+            row.AddRange(chart.Series.Select(series => i < series.Values.PointCount ? Cell(Text(series.Values[i])) : string.Empty));
             rows.Add(row);
         }
 
@@ -319,9 +257,17 @@ internal sealed class MarkdownDeckContent
         return value.Text ?? (value.Kind == ChartValueKind.Number ? value.Number.ToString("R", CultureInfo.InvariantCulture) : string.Empty);
     }
 
-    private IReadOnlyList<string> Lines(Paragraph paragraph)
+    private string Cell(string? text)
     {
-        return _inline.Write(Segments(paragraph));
+        return MarkdownTableWriter.HasHtmlCells(_inline.Features)
+            ? Html.HtmlEscaper.EscapeText(HtmlExportSession.OneLine(text))
+            : _inline.WriteText(text ?? string.Empty, isCell: true);
+    }
+
+    private IReadOnlyList<string> CellLines(Paragraph paragraph)
+    {
+        List<MarkdownSegment> segments = Segments(paragraph);
+        return MarkdownTableWriter.HasHtmlCells(_inline.Features) ? _inline.WriteHtml(segments) : _inline.Write(segments, isCell: true);
     }
 
     private MarkdownParagraph ToParagraph(Paragraph paragraph)
@@ -331,7 +277,8 @@ internal sealed class MarkdownDeckContent
         MarkdownListKind kind = !bullet.IsVisible ? MarkdownListKind.None
             : bullet.Kind == BulletKind.AutoNumber ? MarkdownListKind.Numbered
             : MarkdownListKind.Bulleted;
-        return new MarkdownParagraph(Lines(paragraph), kind, effective.Level, bullet.StartAt, bullet.Scheme?.ToString() ?? string.Empty) { IsMarkdown = true };
+        IReadOnlyList<string> lines = _inline.Write(Segments(paragraph), canHoldBlocks: kind == MarkdownListKind.None);
+        return new MarkdownParagraph(lines, kind, effective.Level, bullet.StartAt, bullet.Scheme?.ToString() ?? string.Empty) { IsMarkdown = true };
     }
 
     private static List<MarkdownSegment> Segments(Paragraph paragraph)

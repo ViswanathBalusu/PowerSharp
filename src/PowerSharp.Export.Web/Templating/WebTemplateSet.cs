@@ -137,6 +137,14 @@ public sealed class WebTemplateSet
         return _templates.GetValueOrDefault(key);
     }
 
+    /// <summary>Registers a template that the safe engine has compiled.</summary>
+    /// <param name="key">The key.</param>
+    /// <param name="template">The template.</param>
+    internal void AddCompiled(string key, IWebTemplate template)
+    {
+        _templates[key] = template;
+    }
+
     private IWebTemplate Compile(string key, string text)
     {
         int max = _limits.MaxTemplateBytes;

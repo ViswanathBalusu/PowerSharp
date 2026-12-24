@@ -121,6 +121,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T25.15.03` | The raster target, its seeds and tests are there. It has one finding: dashed strokes on very long paths take 836 MB for a picture of one pixel; T25.15.05 is the cure |
 | `T07.16.07`, `T32.04.02` | The code and its tests exist; missing are comment decks of PowerPoint 365 and three files of PowerPoint 2007 |
 | `T12.21.04` | Targets, seeds and tests exist; the four CPU hours without a finding are missing |
+| `T30.19.03` | Done, but the escape corpus is read back with our own CommonMark parser; the check with cmark-gfm waits for D-075 |
 | `T40.35.01` | The catalog lists all 29 names of spec 40 section 12; 26 have no operation or tool yet and get their schemas with the task that implements them |
 | `T24.25.08` | The suites are done; the snapshots still have to match on every Tier 1 CI leg |
 | `T21.07.05` | The automated part is done. A new PowerPoint run is open, because the Strict and first-edition output changed after the run of 2026-12-22: [strict-output.md](testing/manual/strict-output.md) |

@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using System.Text;
 using System.Threading;
 using PowerSharp.Rendering.Export;
@@ -17,9 +16,9 @@ namespace PowerSharp.Export.Web;
 /// <remarks>
 /// <para>
 /// <b>Blocks.</b> The document is a list of blocks, each separated from the next by exactly one blank line and the document ends with
-/// one LF. A block is whole lines: leading and trailing blank lines of a block are dropped (indentation of the first line is kept, so an
-/// indented code block stays one), a block that holds nothing is not written, and every line ending is LF. The block writers of the
-/// later tasks (paragraphs, lists, tables, code, quotes) hand their text to <see cref="WriteBlock"/> or <see cref="WriteLiteralBlock"/>.
+/// one line ending. An empty paragraph is an empty block, unless the empty lines are removed (FR-WEB-247). A block is whole lines: leading and trailing blank lines of a block are dropped (indentation of the first line is kept, so an
+/// indented code block stays one), a block that holds nothing is not written, and every line ending is LF until the finished
+/// document gets the line ending of the options (FR-WEB-248). The writers of paragraphs, lists, tables, code and quotes hand their text to <see cref="WriteBlock"/> or <see cref="WriteLiteralBlock"/>.
 /// </para>
 /// <para>
 /// <b>Trailing whitespace</b> (FR-WEB-253). Spaces and tabs at the end of a line are removed, except the two spaces of an intentional
@@ -29,9 +28,7 @@ namespace PowerSharp.Export.Web;
 /// </para>
 /// <para>
 /// <b>Headings</b> are ATX headings only (FR-WEB-232). The text of a heading is one line: line breaks and other control characters
-/// become one space, the ends are trimmed, and the characters that would start inline syntax are escaped (the Gruber set, which every
-/// flavor accepts, plus <c>~</c> when the flavor has strikethrough, and <c>&lt;</c> and <c>&amp;</c> as entities when the flavor
-/// passes HTML through, FR-WEB-238). The complete escaper of all text arrives with T30.19.03 and takes over this method's job.
+/// become one space, the ends are trimmed, and the characters that would start inline syntax are escaped (<see cref="MarkdownEscaper"/>).
 /// </para>
 /// <para>
 /// The writer is culture-invariant and has no state outside its blocks. It is for one document and is not thread-safe.
@@ -43,19 +40,25 @@ internal sealed class MarkdownWriter
 
     private readonly List<string> _blocks = [];
     private readonly MarkdownFeatureSet _features;
+    private readonly bool _removesEmptyLines;
+    private readonly MarkdownNewLine _newLine;
 
     /// <summary>Initializes a writer for a flavor.</summary>
     /// <param name="features">The feature set of the flavor.</param>
-    /// <param name="isGruber">Whether the flavor is of Markdown 1.0.1.</param>
-    internal MarkdownWriter(MarkdownFeatureSet features, bool isGruber = false)
+    /// <param name="escaper">What escapes the text, or <see langword="null"/> for the escapes of the default flavor with this feature set.</param>
+    /// <param name="removesEmptyLines">Whether empty paragraphs are dropped and blank lines are collapsed (FR-WEB-247).</param>
+    /// <param name="newLine">The line ending of the document (FR-WEB-248).</param>
+    internal MarkdownWriter(MarkdownFeatureSet features, MarkdownEscaper? escaper = null, bool removesEmptyLines = true, MarkdownNewLine newLine = MarkdownNewLine.Lf)
     {
         ArgumentNullException.ThrowIfNull(features);
         _features = features;
-        IsGruber = isGruber;
+        Escaper = escaper ?? new MarkdownEscaper(features);
+        _removesEmptyLines = removesEmptyLines;
+        _newLine = newLine;
     }
 
-    /// <summary>Gets a value indicating whether the flavor is of Markdown 1.0.1, which has fewer backslash escapes.</summary>
-    internal bool IsGruber { get; }
+    /// <summary>Gets what escapes the text of the document.</summary>
+    internal MarkdownEscaper Escaper { get; }
 
     /// <summary>Writes a subtitle that is inline Markdown already.</summary>
     internal void WriteMarkdownSubtitle(string markdown)
@@ -66,26 +69,12 @@ internal sealed class MarkdownWriter
         }
     }
 
-    // FR-WEB-242 and FR-WEB-243.
-    private void WriteNotes(IReadOnlyList<string> notes)
+    /// <summary>Writes an empty paragraph, unless the empty lines are removed (FR-WEB-247).</summary>
+    internal void WriteEmptyParagraph()
     {
-        var lines = new List<string> { "> **Notes**" };
-        foreach (string note in notes)
+        if (!_removesEmptyLines)
         {
-            lines.Add(">");
-            lines.AddRange(SplitLines(note).Select(line => "> " + MarkdownEscaper.EscapeLineStart(line, IsGruber)));
-        }
-
-        _blocks.Add(string.Join('\n', lines));
-    }
-
-    private static void WriteComment(MarkdownComment comment, string quote, List<string> lines)
-    {
-        lines.Add(quote + "**" + comment.Author + "**" + (comment.Date is null ? string.Empty : " (" + comment.Date + ")") + ": " + comment.Text);
-        foreach (MarkdownComment reply in comment.Replies)
-        {
-            lines.Add(quote.TrimEnd());
-            WriteComment(reply, quote + "> ", lines);
+            _blocks.Add(string.Empty);
         }
     }
 
@@ -152,7 +141,7 @@ internal sealed class MarkdownWriter
     internal string FormatText(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return Escape(FoldToLine(text), heading: false);
+        return Escape(text, heading: false);
     }
 
     /// <summary>
@@ -187,6 +176,11 @@ internal sealed class MarkdownWriter
             ct.ThrowIfCancellationRequested();
             MarkdownSlide slide = deck.Slides[i];
             WriteSlideHeading(slide.Number, slide.Title, slide.Hidden);
+            if (slide.NumberLine is { } numberLine)
+            {
+                WriteBlock(numberLine);
+            }
+
             if (slide.Image is not null)
             {
                 blocks.WritePicture(slide.Image);
@@ -199,49 +193,42 @@ internal sealed class MarkdownWriter
 
             if (slide.Notes is { Count: > 0 } notes)
             {
-                WriteNotes(notes);
+                WriteBlock(MarkdownSlideExtras.Notes(notes, _features, Escaper, _removesEmptyLines));
             }
 
-            foreach (MarkdownComment comment in slide.Comments ?? [])
+            foreach (IReadOnlyList<MarkdownComment> thread in slide.Comments ?? [])
             {
-                var lines = new List<string>();
-                WriteComment(comment, "> ", lines);
-                _blocks.Add(string.Join('\n', lines));
+                WriteBlock(MarkdownSlideExtras.Comments(thread, Escaper));
             }
 
             progress?.Report(new ExportProgress(i + 1, count, ExportProgress.WritePhase));
         }
     }
 
-    /// <summary>Returns the document: the blocks separated by one blank line and ended by one LF; empty when nothing was written.</summary>
+    /// <summary>Returns the document: the blocks separated by one blank line and ended by one line ending; empty when nothing was written.</summary>
     /// <returns>The text.</returns>
     internal string ToText()
     {
-        if (_blocks.Count == 0)
-        {
-            return string.Empty;
-        }
-
-        return string.Join("\n\n", _blocks) + "\n";
+        return MarkdownTextPostProcessor.Finish(_blocks, _removesEmptyLines, _newLine);
     }
 
     /// <summary>Gets the text of a heading as one escaped line.</summary>
     private string FormatHeadingText(string title)
     {
-        return Escape(FoldToLine(title), heading: true);
+        return Escape(title, heading: true);
     }
 
-    /// <summary>Escapes a folded line; a heading also escapes a trailing <c>#</c>.</summary>
-    private string Escape(string folded, bool heading)
+    /// <summary>Escapes a text as one line; a heading also escapes a trailing <c>#</c>.</summary>
+    private string Escape(string text, bool heading)
     {
-        return MarkdownEscaper.Escape(folded, _features, IsGruber, isHeading: heading);
+        return Escaper.Escape(MarkdownTextPostProcessor.HandleSpaces(FoldToLine(text), Escaper.Spaces), isHeading: heading);
     }
 
     /// <summary>
     /// Turns a text into one line: each run of control characters and line separators, with the spaces around it, becomes one space, a
     /// lone surrogate becomes U+FFFD, and the spaces at both ends are removed.
     /// </summary>
-    private static string FoldToLine(string text)
+    internal static string FoldToLine(string text)
     {
         var builder = new StringBuilder(text.Length);
         bool inBreak = false;

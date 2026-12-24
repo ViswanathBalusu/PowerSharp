@@ -28,6 +28,18 @@ internal static class PageShell
 
         // Without an icon a browser asks the server for one that is not there.
         _ = writer.StartElement("link").Attribute("rel", "icon").Attribute("href", "data:,").EndElement().NewLine();
+        WriteStyles(writer, session, pagePath);
+        _ = writer.NewLine().EndElement().NewLine();
+        _ = writer.StartElement("body").Attribute("class", bodyClass).NewLine();
+        _ = writer.StartElement("a").Attribute("class", "ps-skip").UrlAttribute("href", "#" + MainId);
+        WriteInterfaceLanguage(writer, session);
+        _ = writer.Text("Skip to slides").EndElement().NewLine();
+        session.Hooks.StartDocument(writer, slide);
+    }
+
+    /// <summary>Writes the style sheet of the page or the link to it, and allows it and the empty icon.</summary>
+    public static void WriteStyles(HtmlWriter writer, HtmlExportSession session, string pagePath)
+    {
         session.Csp.Allow(CspDirective.Image, CspSource.Data);
         string styles = StylesheetProvider.GetStyles(session);
         WebResource sheet = session.Registry.Register(WebResourceKind.Stylesheet, "text/css", Encoding.UTF8.GetBytes(styles));
@@ -40,12 +52,6 @@ internal static class PageShell
         {
             _ = writer.StartElement("link").Attribute("rel", "stylesheet").UrlAttribute("href", url).EndElement();
         }
-        _ = writer.NewLine().EndElement().NewLine();
-        _ = writer.StartElement("body").Attribute("class", bodyClass).NewLine();
-        _ = writer.StartElement("a").Attribute("class", "ps-skip").UrlAttribute("href", "#" + MainId);
-        WriteInterfaceLanguage(writer, session);
-        _ = writer.Text("Skip to slides").EndElement().NewLine();
-        session.Hooks.StartDocument(writer, slide);
     }
 
     /// <summary>Writes the fonts of the page, what comes after them, and closes it.</summary>
@@ -64,62 +70,38 @@ internal static class PageShell
         _ = writer.StartElement("h1").Text(session.Title).EndElement().EndElement().NewLine();
     }
 
-    /// <summary>Writes the list of links to all slides.</summary>
-    public static void WriteSlideList(HtmlWriter writer, HtmlExportSession session)
-    {
-        _ = writer.StartElement("nav").Attribute("class", "ps-nav").Attribute("aria-label", "Slides");
-        _ = writer.StartElement("ol").NewLine();
-        foreach (SlideEntry slide in session.Slides)
-        {
-            _ = writer.StartElement("li").StartElement("a").UrlAttribute("href", session.Links.GetPageHref(slide.PageIndex));
-            _ = writer.Text(slide.Title).EndElement().EndElement().NewLine();
-        }
-
-        _ = writer.EndElement().EndElement().NewLine();
-    }
-
     /// <summary>Opens the main content.</summary>
     public static HtmlWriter BeginMain(HtmlWriter writer)
     {
         return writer.StartElement("main").Attribute("id", MainId).Attribute("tabindex", "-1");
     }
 
-    /// <summary>Opens the section of the deck that a slide belongs to, closing that of the slide before it (SR-WEB-001).</summary>
-    /// <param name="writer">The writer.</param>
-    /// <param name="session">The export.</param>
-    /// <param name="slide">The slide that comes next.</param>
-    /// <param name="open">The section that is open, or <see langword="null"/>.</param>
-    /// <returns>The section that is open now, or <see langword="null"/>.</returns>
-    public static Section? EnterSection(HtmlWriter writer, HtmlExportSession session, SlideEntry slide, Section? open)
+    /// <summary>Gets the ID of the heading of a section of the deck.</summary>
+    /// <param name="first">The first slide of the section on the page.</param>
+    public static string GetSectionId(SlideEntry first)
     {
-        if (!session.HasSections || slide.Slide.Section is not { } section || ReferenceEquals(section, open))
-        {
-            return open;
-        }
-
-        LeaveSection(writer, open);
-        string id = FormattableString.Invariant($"section-{slide.Position}");
-        string name = HtmlExportSession.OneLine(section.Name);
-        _ = writer.StartElement("section").Attribute("class", "ps-section").Attribute("aria-labelledby", id);
-        _ = writer.StartElement("h2").Attribute("id", id).Text(name.Length == 0 ? "Untitled section" : name).EndElement().NewLine();
-        return section;
+        return FormattableString.Invariant($"section-{first.Position}");
     }
 
-    /// <summary>Closes the section that is open.</summary>
-    public static void LeaveSection(HtmlWriter writer, Section? open)
+    /// <summary>Gets the name of the section of a slide, on one line.</summary>
+    public static string GetSectionName(SlideEntry slide)
     {
-        if (open is not null)
-        {
-            _ = writer.EndElement().NewLine();
-        }
+        string name = HtmlExportSession.OneLine(slide.Slide.Section?.Name);
+        return name.Length == 0 ? "Untitled section" : name;
+    }
+
+    /// <summary>Gets the language of the words that the export itself writes, or <see langword="null"/> when the page is in that language.</summary>
+    public static string? GetInterfaceLanguage(HtmlExportSession session)
+    {
+        return string.Equals(session.Language.Split('-')[0], InterfaceLanguage, StringComparison.OrdinalIgnoreCase) ? null : InterfaceLanguage;
     }
 
     /// <summary>Says that the text of an element is English when the page is in another language.</summary>
     public static void WriteInterfaceLanguage(HtmlWriter writer, HtmlExportSession session)
     {
-        if (!string.Equals(session.Language.Split('-')[0], InterfaceLanguage, StringComparison.OrdinalIgnoreCase))
+        if (GetInterfaceLanguage(session) is { } language)
         {
-            _ = writer.Attribute("lang", InterfaceLanguage);
+            _ = writer.Attribute("lang", language);
         }
     }
 }

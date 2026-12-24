@@ -92,6 +92,7 @@ public sealed record HtmlExportOptions
     public HtmlImageOptions Images { get; init; } = new();
     public HtmlResourcePolicy? ResourcePolicy { get; init; }                     // link/embed/ignore decisions
     public Func<WebResource, string, string>? ResourceUrl { get; init; }         // (resource, referring page path) → href
+    public HtmlTemplateSet Templates { get; init; } = HtmlTemplateSet.Default;   // the markup of the pages (section 3.6)
     public HtmlHooks? Hooks { get; init; }                                       // developer hooks with a safe builder
     public bool OpenExternalLinksInNewTab { get; init; }                         // target=_blank rel="noopener noreferrer"
     public string Language { get; init; } = "";                                  // BCP 47; "" = deck language
@@ -299,6 +300,8 @@ public interface IWebOutputSink { ValueTask SaveAsync(WebOutputFile file, Cancel
 public static class WebOutputSinks { public static IWebOutputSink To(IExportOutput output); }
 ```
 
+The HTML export is made from templates of the same engine. `HtmlTemplateSet` has `Default`, `Keys`, `GetText(key)` and `With(key, text)`. Its keys are the pages `html-document`, `html-slideshow`, `html-index` and `html-slide`, and the partials `html-head`, `html-header`, `html-list`, `html-slides`, `html-controls`, `html-steps` and `html-foot`.
+
 ### 3.7 Markdown API sketch
 
 ```csharp
@@ -413,7 +416,9 @@ public sealed record FrameGenerationOptions
     public bool ReducedMotion { get; init; }                                     // Enhancement: TimelineOptions.ReducedMotion (chapter 20)
     public FrameContent Content { get; init; } = FrameContent.Images;            // Images, DisplayLists
     public ExportPageSelection Pages { get; init; } = ExportPageSelection.All;
-    public int MaxFrames { get; init; } = 100_000;
+    public int MaxFrames { get; init; } = 100_000;                               // at most LargestMaxFrames
+    public const int LargestMaxFrames = 1_000_000;
+    public RenderOptions Rendering { get; init; } = new();                       // fonts, diagnostics and visibility; page layout and animation state are not used
 }
 public enum FrameContent { Images, DisplayLists }
 public enum FramePhase { Transition, Animation, Hold }
@@ -426,7 +431,7 @@ public sealed class RenderedFrame : IDisposable                                 
     public bool SameAsPrevious { get; }                                          // from the timeline frame; lets encoders merge frames
     public RasterImage? Image { get; } public DisplayList? DisplayList { get; }
 }
-public sealed class SlideAnimationPlayer                                          // per-slide player over SlideTimeline
+public sealed class SlideAnimationPlayer : IDisposable                            // per-slide player over SlideTimeline; keeps a render session
 {
     public Slide Slide { get; } public SlideTimeline Timeline { get; }
     public TimeSpan Duration { get; } public IReadOnlyList<TimeSpan> StepStarts { get; }
@@ -642,7 +647,7 @@ public sealed class SlideAnimationPlayer                                        
 | FR-WEB-244 | Hidden slides MUST be included only with `IncludeHiddenSlides`, with ` (hidden)` appended to their heading. | P1 | M6 | U |
 | FR-WEB-245 | With `ShowSlideNumbers`, an emphasized line formatted by `SlideNumberFormat` (`{0}` number, `{1}` count) MUST follow each slide heading. | P1 | M6 | U |
 | FR-WEB-246 | `RepeatedSpaces` MUST transform each run of two or more spaces: `None` keeps it; `AlternateToNbsp` turns every second space into a no-break space; `AllButFirstToNbsp` turns all but the first into no-break spaces; no-break spaces MUST be written as `&nbsp;` where the flavor supports entities and as U+00A0 otherwise. | P1 | M6 | U |
-| FR-WEB-247 | `RemoveEmptyLines` MUST collapse consecutive blank lines into one and drop empty paragraphs. | P1 | M6 | U |
+| FR-WEB-247 | `RemoveEmptyLines` MUST collapse consecutive blank lines into one and drop empty paragraphs. Without it an empty paragraph is an empty block. | P1 | M6 | U |
 | FR-WEB-248 | `NewLine` MUST apply CR LF, LF or CR to every line ending, including inside code blocks and tables; the default MUST be LF. | P1 | M6 | U |
 | FR-WEB-249 | `ImageSaving` MUST be called for each raster and SVG picture with its context; a non-null result MUST be used as the link (scheme-checked) with no file written; null MUST write `<ImagesFolder>/<sha256-12>.<ext>` and link `BaseUrl` plus the percent-encoded relative path. | P1 | M6 | U |
 | FR-WEB-250 | Image alternate text MUST be the picture's alternate text, else its name, with brackets escaped and line breaks folded to spaces. | P1 | M6 | U |
@@ -680,17 +685,17 @@ public sealed class SlideAnimationPlayer                                        
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-WEB-320 | `FrameGenerator.GenerateAsync` MUST render the frames of `PresentationTimeline.EnumerateFrames` ([20](20-animation-transitions.md)) in time order: for each selected slide, transition frames (when included and present), animation frames through every click step (advance policy `ClickAfterDelay` with `ClickStepDuration`) when `AnimateShapes`, then a hold frame for the rest of the slide duration. | P1 | M6 | U |
-| FR-WEB-321 | Frame times and indices MUST be those of the timeline frames (exact multiples of 1/`FramesPerSecond` without drift, chapter 20), and each rendered frame's `Duration` MUST be the next frame time minus its own. | P1 | M6 | U |
-| FR-WEB-322 | `FrameContent.Images` MUST render each frame with the managed rasterizer at the frame size (slide size at 96 DPI by default) into pooled buffers returned on `Dispose`; `DisplayLists` MUST yield display lists only. | P1 | M6 | U |
+| FR-WEB-320 | `FrameGenerator.GenerateAsync` MUST render the frames of `PresentationTimeline.EnumerateFrames` ([20](20-animation-transitions.md)) in time order: for each selected slide, transition frames (when included and present), animation frames through every click step (advance policy `ClickAfterDelay` with `ClickStepDuration`) when `AnimateShapes`, then one hold frame that stands for the rest of the slide duration. The slide duration is that of its transition plus the longer of (a) its animations, with `ClickStepDuration` after the last click step, and (b) its advance time or `DefaultSlideDuration`; animations are never cut. A slide that is over before its first frame time has no frame, except the last one. | P1 | M6 | U |
+| FR-WEB-321 | Frame times and indices MUST be those of the timeline frames (exact multiples of 1/`FramesPerSecond` without drift, chapter 20), and each rendered frame's `Duration` MUST be the next frame time minus its own. Indices keep counting frame times during a hold, so they are not consecutive. | P1 | M6 | U |
+| FR-WEB-322 | `FrameContent.Images` MUST render each frame with the managed rasterizer at the frame size (slide size at 96 DPI by default) into pooled buffers returned on `Dispose`; `DisplayLists` MUST yield display lists only. Slides of another proportion than the frame are centered on black. | P1 | M6 | U |
 | FR-WEB-323 | Frames MUST be produced lazily, keeping at most the current and the next frame in memory; disposing the enumerator or cancelling the token MUST stop generation. | P1 | M6 | B |
 | FR-WEB-324 | Each rendered frame MUST report index, slide number and ref, phase, global time, slide-relative time, duration, the timeline frame and its `SameAsPrevious` flag. | P1 | M6 | U |
 | FR-WEB-325 | When the computed frame count exceeds `MaxFrames`, generation MUST fail with `PS3020` before the first frame. | P1 | M6 | U |
-| FR-WEB-326 | Transition frames MUST be rendered from `TransitionComposer.Compose` ([20](20-animation-transitions.md)) applied to the outgoing slide's final display list and the incoming slide's initial display list at the frame's transition progress. | P1 | M6 | V |
+| FR-WEB-326 | Transition frames MUST be rendered from `TransitionComposer.Compose` ([20](20-animation-transitions.md)) applied to the outgoing slide's final display list and the incoming slide's initial display list at the frame's transition progress. The transition of the first slide starts from black. | P1 | M6 | V |
 | FR-WEB-327 | `SlideAnimationPlayer` MUST wrap the slide's `SlideTimeline`, report the slide duration and step start times, and make `GetDisplayList` and `RenderFrame` clamp times to [0, duration] and build the display list from the timeline state at that time. | P1 | M6 | U |
 | FR-WEB-328 | `CreatePlayers` MUST return one player per selected slide. | P1 | M6 | U |
 | FR-WEB-329 | `Generate` MUST yield the same frames as `GenerateAsync`, and identical inputs MUST yield identical frames. | P1 | M6 | U |
-| FR-WEB-330 | The `frames` export format MUST write `frames/frame-<index:D6>.png` files and a `frames.json` manifest with index, slide ref, time, duration and phase per frame. | P1 | M6 | U |
+| FR-WEB-330 | The `frames` export format MUST write `frames/frame-<index:D6>.png` files and a `frames.json` manifest, `{ version: 1, framesPerSecond, width, height, frames: [ { index, file, slide, slideNumber, timeMs, durationMs, phase, sameAsPrevious } ], durationMs }`, with exact decimal milliseconds. The manifest is written last, so a folder without it is not complete. | P1 | M6 | U |
 | FR-WEB-331 | Video frames MUST render their poster image in generated frames; no video decoding takes place. | P1 | M6 | U |
 
 ### 4.17 AI surface
@@ -907,7 +912,7 @@ Keyframe reduction uses Ramer–Douglas–Peucker on sampled values with toleran
 
 ### 6.16 Frame schedule
 
-The schedule is chapter 20's: `PresentationTimeline.EnumerateFrames` chains the selected slides with their incoming transitions, steps clicks with `AdvancePolicy.ClickAfterDelay` (delay `ClickStepDuration`) and yields frames at exact multiples of 1/fps. This chapter adds the final hold until the advance-after time or `DefaultSlideDuration`, maps each timeline frame to a phase (transition progress present → Transition; animated targets → Animation; otherwise Hold), builds the display list from the timeline state through scene construction, and rasterizes it when `Content = Images`.
+The schedule is chapter 20's: the frames of each slide are those of `SlideTimeline` with `AdvancePolicy.ClickAfterDelay` (delay `ClickStepDuration`), after its incoming transition, chained at the same times and indices as `PresentationTimeline.EnumerateFrames`, which itself has no place for a hold between slides. Frames are at exact multiples of 1/fps. This chapter adds the final hold until the advance-after time or `DefaultSlideDuration`, maps each timeline frame to a phase (transition progress present → Transition; animated targets → Animation; otherwise Hold), builds the display list from the timeline state through scene construction, and rasterizes it when `Content = Images`.
 
 ### 6.17 Transitions
 

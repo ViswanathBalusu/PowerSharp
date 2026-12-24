@@ -50,7 +50,7 @@ internal sealed class SceneBuilder : ISceneBuilder
             return _parts.Build(request, part, ct);
         }
 
-        return request is { Page.Kind: ScenePageKind.Slide, Slide: { } slide, ZoomPath.Count: 0 } && request.Snapshot is { KeepsSlides: true, Options.AnimationState: null }
+        return request is { Page.Kind: ScenePageKind.Slide, Slide: { } slide, ZoomPath.Count: 0, Animation: null } && request.Snapshot.KeepsSlides
             ? request.Caches.SharedSubLists.GetSlide(slide, request.Output, () => BuildPage(request, ct))
             : BuildPage(request, ct);
     }

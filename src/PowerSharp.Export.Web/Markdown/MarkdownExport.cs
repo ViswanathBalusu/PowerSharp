@@ -17,8 +17,8 @@ namespace PowerSharp.Export.Web;
 /// <para>
 /// <see cref="SaveAsMarkdown"/> writes one UTF-8 file without a byte order mark, named <see cref="MarkdownExportOptions.FileName"/>,
 /// through the export output; <see cref="ToMarkdown"/> returns the same text. Both read the presentation without changing it and write
-/// the same text for the same presentation and options: LF line endings, no trailing white space except the two spaces of a hard
-/// break, one blank line between blocks and one LF at the end.
+/// the same text for the same presentation and options: one kind of line ending, no trailing white space except the two spaces of a hard
+/// break, one blank line between blocks and one line ending at the end.
 /// </para>
 /// <para>
 /// <b>What the document holds.</b> The title of the deck and a heading for each slide, then what the shapes of the slide say in the order of
@@ -124,12 +124,14 @@ public static class MarkdownExport
 
         var collected = new CollectingDiagnosticsSink();
         var reporter = new DiagnosticsReporter(effective.Runtime.Diagnostics is { } sink ? DiagnosticsSinks.Composite(collected, sink) : collected);
-        var content = new MarkdownDeckContent(presentation, effective, reporter, savesFiles, ct);
+        MarkdownFeatureSet features = MarkdownFlavors.Get(effective.Flavor);
+        var escaper = new MarkdownEscaper(features, effective.Flavor, effective.RepeatedSpaces);
+        var content = new MarkdownDeckContent(presentation, effective, escaper, reporter, savesFiles, ct);
 
         // The tests give their own shapes and pictures; then nothing of the slides is read here.
         bool isSeam = bodyOf is not null || imageOf is not null;
         deck = MarkdownDeckReader.Read(presentation, effective, titleOf ?? MarkdownDeckContent.TitleOf, ct, isSeam ? bodyOf : content.BodyOf, isSeam ? imageOf : content.ImageOf, content);
-        var writer = new MarkdownWriter(MarkdownFlavors.Get(effective.Flavor), MarkdownFlavors.IsGruber(effective.Flavor));
+        var writer = new MarkdownWriter(features, escaper, effective.RemoveEmptyLines, effective.NewLine);
         writer.WriteDeck(deck, effective.Runtime.Progress, ct);
         return new Document(writer.ToText(), [.. content.Files], [.. collected.Diagnostics]);
     }

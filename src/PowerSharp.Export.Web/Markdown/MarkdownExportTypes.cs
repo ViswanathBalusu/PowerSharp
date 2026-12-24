@@ -16,7 +16,7 @@ internal enum MarkdownContentKind
 }
 
 /// <summary>A table, or the data of a chart: every export type keeps it.</summary>
-/// <param name="Rows">The cells of each row as inline Markdown; the first row is the header.</param>
+/// <param name="Rows">The cells of each row as inline Markdown, or as HTML where the table is written as HTML (<see cref="MarkdownTableWriter.HasHtmlCells"/>); the first row is the header.</param>
 /// <param name="Alignments">The alignment of each column: <c>left</c>, <c>center</c> or <c>right</c>.</param>
 internal sealed record MarkdownTableShape(IReadOnlyList<IReadOnlyList<string>> Rows, IReadOnlyList<string> Alignments) : MarkdownShape
 {
@@ -24,8 +24,12 @@ internal sealed record MarkdownTableShape(IReadOnlyList<IReadOnlyList<string>> R
     internal override MarkdownContentKind Kind => MarkdownContentKind.Text;
 }
 
-/// <summary>A comment with its replies; the texts are inline Markdown.</summary>
-internal sealed record MarkdownComment(string Author, string? Date, string Text, IReadOnlyList<MarkdownComment> Replies);
+/// <summary>A comment of a thread, which is the comment and its replies in the order in which they are written; the texts are inline Markdown.</summary>
+/// <param name="Level">0 for the comment, 1 for a reply to it, and one more for each reply to a reply.</param>
+/// <param name="Author">The name of the author, or the empty string.</param>
+/// <param name="Date">The date as <c>YYYY-MM-DD</c>, or <see langword="null"/>.</param>
+/// <param name="Text">The text.</param>
+internal sealed record MarkdownComment(int Level, string Author, string? Date, string Text);
 
 /// <summary>A shape of a slide as the Markdown writer sees it, in reading order.</summary>
 internal abstract record MarkdownShape
@@ -39,6 +43,9 @@ internal abstract record MarkdownShape
 /// <param name="Link">The link of the image, or <see langword="null"/> when the image is not saved or linked: only the alternate text is written (FR-WEB-230).</param>
 internal sealed record MarkdownPicture(string AltText, string? Link)
 {
+    /// <summary>Gets the title of the alternate text, or <see langword="null"/> or the empty string for none.</summary>
+    public string? Title { get; init; }
+
     /// <summary>Gets the width in CSS pixels, or <see langword="null"/> when the flavor is not asked to set one.</summary>
     public int? Width { get; init; }
 

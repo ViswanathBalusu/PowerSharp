@@ -61,7 +61,8 @@ internal sealed record MarkdownTextShape(IReadOnlyList<MarkdownParagraph> Paragr
 /// <para>
 /// <b>Paragraphs</b> are blocks of their own, so they are separated by one blank line. A line break inside a paragraph is written in the
 /// hard-break style of the flavor (<see cref="MarkdownFeatureSet.HardBreaks"/>): two spaces, a backslash or <c>&lt;br&gt;</c> at the end of
-/// the line, followed by the next line. A paragraph without text is not written, and it neither closes nor opens a list.
+/// the line, followed by the next line. A paragraph without text is an empty line, or nothing where
+/// empty lines are removed (FR-WEB-247), and it neither closes nor opens a list.
 /// </para>
 /// <para>
 /// <b>Subtitles.</b> A subtitle shape becomes one <c>###</c> heading: its paragraphs and their line breaks are joined with single spaces.
@@ -76,8 +77,7 @@ internal sealed record MarkdownTextShape(IReadOnlyList<MarkdownParagraph> Paragr
 /// adds to an item are indented 4 spaces deeper than the item.
 /// </para>
 /// <para>
-/// The text is escaped by <see cref="MarkdownWriter.FormatText"/>; the complete escaper arrives with T30.19.03. The writer is for one
-/// document and is not thread-safe.
+/// Text that is not Markdown yet is escaped by <see cref="MarkdownWriter.FormatText"/>. The writer is for one document and is not thread-safe.
 /// </para>
 /// </remarks>
 internal sealed class MarkdownBlockWriter
@@ -127,98 +127,21 @@ internal sealed class MarkdownBlockWriter
                 WritePicture(picture.Picture);
                 break;
             case MarkdownTableShape table:
-                WriteTable(table);
+                FlushList();
+                MarkdownTableWriter.Write(_writer, _features, table);
                 break;
             default:
                 throw new ArgumentException("The shape kind has no writer.", nameof(shape));
         }
     }
 
-    /// <summary>
-    /// Writes a picture as a block of its own: <c>![alt](link)</c>, or, when it has no link, its alternate text as a paragraph (FR-WEB-230,
-    /// FR-WEB-250). The alternate text has its brackets escaped and its line breaks folded to spaces; the characters of the link that
-    /// would end the destination (white space, parentheses, angle brackets, backslash and control characters) are written as <c>%XX</c>.
-    /// A picture with neither a link nor alternate text is not written.
-    /// </summary>
+    /// <summary>Writes a picture as a block of its own (<see cref="MarkdownImageWriter.Write"/>); one with neither a link nor alternate text is not written.</summary>
     /// <param name="picture">The picture.</param>
     internal void WritePicture(MarkdownPicture picture)
     {
         ArgumentNullException.ThrowIfNull(picture);
         FlushList();
-        string alt = _writer.FormatText(picture.AltText ?? string.Empty);
-        if (string.IsNullOrEmpty(picture.Link))
-        {
-            _writer.WriteBlock(alt);
-            return;
-        }
-
-        string link = MarkdownInlineWriter.EncodeDestination(picture.Link);
-        if (picture.Width is not { } width || picture.Height is not { } height)
-        {
-            _writer.WriteBlock("![" + alt + "](" + link + ")");
-            return;
-        }
-
-        string image = "![" + alt + "](" + link + ")";
-        _writer.WriteBlock(_features.ImageSize switch
-        {
-            ImageSizeSyntax.Html when _features.InlineHtml => string.Create(CultureInfo.InvariantCulture, $"<img src=\"{Attribute(link)}\" alt=\"{Attribute(picture.AltText ?? string.Empty)}\" width=\"{width}\" height=\"{height}\">"),
-            ImageSizeSyntax.Pandoc => string.Create(CultureInfo.InvariantCulture, $"{image}{{width={width}px height={height}px}}"),
-            ImageSizeSyntax.Kramdown => string.Create(CultureInfo.InvariantCulture, $"{image}{{: width=\"{width}\" height=\"{height}\"}}"),
-            _ => image,
-        });
-    }
-
-    private static string Attribute(string value)
-    {
-        return System.Net.WebUtility.HtmlEncode(value.ReplaceLineEndings(" "));
-    }
-
-    // FR-WEB-239: a pipe table, else an HTML table, else a line for each row.
-    private void WriteTable(MarkdownTableShape table)
-    {
-        FlushList();
-        int columns = table.Rows.Max(static row => row.Count);
-        var lines = new List<string>(table.Rows.Count + 2);
-        if (_features.Tables)
-        {
-            lines.Add(Row(table.Rows[0], columns));
-            lines.Add("|" + string.Concat(Enumerable.Range(0, columns).Select(column => (column < table.Alignments.Count ? table.Alignments[column] : "left") switch
-            {
-                "center" => " :---: |",
-                "right" => " ---: |",
-                _ => " :--- |",
-            })));
-            lines.AddRange(table.Rows.Skip(1).Select(row => Row(row, columns)));
-        }
-        else if (_features.InlineHtml)
-        {
-            // The cells are Markdown, which an HTML block does not read; blank lines around each make most readers do so.
-            lines.Add("<table>");
-            for (int i = 0; i < table.Rows.Count; i++)
-            {
-                string tag = i == 0 ? "th" : "td";
-                lines.Add("<tr>" + string.Concat(table.Rows[i].Select(cell => "<" + tag + ">" + cell + "</" + tag + ">")) + "</tr>");
-            }
-
-            lines.Add("</table>");
-        }
-        else
-        {
-            foreach (IReadOnlyList<string> row in table.Rows)
-            {
-                _writer.WriteBlock(MarkdownEscaper.EscapeLineStart(string.Join(" | ", row), isGruber: false));
-            }
-
-            return;
-        }
-
-        _writer.WriteBlock(string.Join('\n', lines));
-    }
-
-    private static string Row(IReadOnlyList<string> cells, int columns)
-    {
-        return "|" + string.Concat(Enumerable.Range(0, columns).Select(column => " " + (column < cells.Count ? cells[column] : string.Empty) + " |"));
+        _writer.WriteBlock(MarkdownImageWriter.Write(picture, _writer, _features));
     }
 
     private void WriteTextShape(MarkdownTextShape shape)
@@ -272,6 +195,12 @@ internal sealed class MarkdownBlockWriter
         List<string> segments = paragraph.IsMarkdown ? [.. paragraph.Lines.Where(static line => line.Length != 0)] : FormatSegments(paragraph.Lines);
         if (segments.Count == 0)
         {
+            // Inside a list an empty line would tear the items apart.
+            if (_listLines.Count == 0)
+            {
+                _writer.WriteEmptyParagraph();
+            }
+
             return;
         }
 
@@ -371,7 +300,7 @@ internal sealed class MarkdownBlockWriter
         var lines = new List<string>(segments.Count);
         for (int i = 0; i < segments.Count; i++)
         {
-            string line = (i == 0 ? firstPrefix : otherPrefix) + MarkdownEscaper.EscapeLineStart(segments[i], _writer.IsGruber);
+            string line = (i == 0 ? firstPrefix : otherPrefix) + _writer.Escaper.EscapeLineStart(segments[i]);
             lines.Add(i < segments.Count - 1 ? line + breakText : line);
         }
 

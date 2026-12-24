@@ -75,7 +75,16 @@ internal sealed class RasterDispatch : IDisposable
     /// <summary>Draws a page of the session.</summary>
     internal RenderedImage Render(ScenePage page, CancellationToken ct)
     {
-        return RasterPipeline.Render(page.DisplayList, _raster, _engine, _backend, Session.PresentationVersion, ct);
+        return Render(page.DisplayList, null, ct);
+    }
+
+    /// <summary>Renders a display list that has the size of a page.</summary>
+    /// <param name="list">The display list, made from pages of <see cref="Session"/>.</param>
+    /// <param name="options">The options of the output, or <see langword="null"/> for those of the dispatch.</param>
+    /// <param name="ct">A token that cancels the rendering.</param>
+    internal RenderedImage Render(DisplayList list, RasterOptions? options, CancellationToken ct)
+    {
+        return RasterPipeline.Render(list, options ?? _raster, _engine, _backend, Session.PresentationVersion, ct);
     }
 
     /// <summary>Renders a part of a page to an image of a size.</summary>

@@ -1,0 +1,2 @@
+<div class="ps-controls" hidden{{#if interfaceLanguage}} lang="{{interfaceLanguage}}"{{/if}}><button class="ps-previous" aria-label="Previous slide" type="button"><span aria-hidden="true">‹</span></button><span class="ps-position" aria-hidden="true">1 / {{slideCount}}</span><button class="ps-next" aria-label="Next slide" type="button"><span aria-hidden="true">›</span></button></div>
+<p class="ps-status ps-hidden" aria-atomic="true" aria-live="polite"></p>

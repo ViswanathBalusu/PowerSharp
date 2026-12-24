@@ -17,12 +17,7 @@ namespace PowerSharp.Export.Web;
 /// member) and names the property in the <see cref="ArgumentException"/>; <see cref="MarkdownExport"/> calls it before it writes anything.
 /// </para>
 /// <para>
-/// <b>What takes effect today.</b> The skeleton of the document takes effect: the deck title, the slide headings with their fallback
-/// and the hidden-slide rule (<see cref="IncludeHiddenSlides"/>). The remaining members are part of the contract from the start so
-/// that callers need not change when the tasks that implement them land: the flavors and the feature sets (T30.19.01), line endings,
-/// repeated spaces and empty lines (T30.20.04), slide numbers, notes and comments (T30.20.03), pictures (T30.20.02) and the
-/// <see cref="MarkdownProfile.LlmFriendly"/> profile (T30.21.01). The <see cref="ExportType"/> takes effect (T30.18.03). The
-/// (T29.02.02); it is added with the slide renderer that <see cref="MarkdownExportType.Visual"/> needs.
+/// <b>What takes no effect yet.</b> The <see cref="MarkdownProfile.LlmFriendly"/> profile (T30.21.01).
 /// </para>
 /// </remarks>
 public sealed record MarkdownExportOptions

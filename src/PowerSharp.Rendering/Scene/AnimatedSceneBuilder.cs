@@ -42,7 +42,7 @@ internal sealed partial class AnimatedSceneBuilder
     {
         // A part of a slide has a state of its own: the transition begins or ends with the shapes at rest.
         PageBuildRequest request = page.Request;
-        SlideAnimationState? shown = request.Part is { } part ? part.Animation : page.Options.AnimationState;
+        SlideAnimationState? shown = request.Part is { } part ? part.Animation : request.Animation;
         SceneOverrides? overrides = request.Part is null ? page.Options.Overrides : null;
         if (shown is not null && request is { Page.Kind: ScenePageKind.Slide, Source: Slide { Owner: not null } slide, Shape: null, ZoomPath.Count: 0 })
         {

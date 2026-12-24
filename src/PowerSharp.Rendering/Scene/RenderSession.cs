@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.AgentInterface;
+using PowerSharp.Animation;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Blobs;
@@ -204,6 +205,16 @@ public sealed class RenderSession : IDisposable
                 ? CreateRequest(state, page, ct) with { Part = part }
                 : throw new ArgumentException("The slide is not one of the presentation of the session.", nameof(slide)),
             ct);
+    }
+
+    /// <summary>Builds the page of a slide at a moment of its animations, so that one session serves all frames of a show.</summary>
+    /// <param name="slide">The slide, which must be in the presentation of the session.</param>
+    /// <param name="state">What its animated shapes look like.</param>
+    /// <param name="ct">A token that cancels the build.</param>
+    internal ScenePage BuildFrame(Slide slide, SlideAnimationState state, CancellationToken ct)
+    {
+        PageRef page = SlidePages.Find(slide).Page;
+        return Build(current => CreateRequest(current, page, ct) with { Animation = state }, ct);
     }
 
     private ScenePage Build(Func<State, PageBuildRequest> createRequest, CancellationToken ct)

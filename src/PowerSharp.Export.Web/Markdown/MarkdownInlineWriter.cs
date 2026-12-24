@@ -1,8 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
-using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using PowerSharp.Equations;
@@ -36,15 +37,43 @@ internal sealed record MarkdownSegment(string Text)
 }
 
 // Writes the segments of a paragraph as lines of inline Markdown (FR-WEB-237).
-internal sealed partial class MarkdownInlineWriter(MarkdownFeatureSet features, bool isGruber, DiagnosticsReporter? reporter)
+internal sealed partial class MarkdownInlineWriter(MarkdownEscaper escaper, DiagnosticsReporter? reporter)
 {
-    public MarkdownFeatureSet Features { get; } = features;
+    private const char NoBreakSpace = '\u00A0';
 
-    // A line for each stretch between two line breaks of the text.
-    public IReadOnlyList<string> Write(IReadOnlyList<MarkdownSegment> segments, bool isCell = false)
+    public MarkdownFeatureSet Features => escaper.Features;
+
+    // A line for each stretch between two line breaks of the text. A paragraph that can hold blocks writes a formula that is all of it as a fenced block where the flavor has those.
+    public IReadOnlyList<string> Write(IReadOnlyList<MarkdownSegment> segments, bool isCell = false, bool canHoldBlocks = false)
     {
-        var lines = new List<string>();
+        if (canHoldBlocks && segments is [{ Math: { IsDisplay: true } display }] && Features.Math == MathSyntax.DollarBacktick)
+        {
+            return [MarkdownMathWriter.Write(display, Features.Math, isDisplay: true)];
+        }
+
+        return [.. SplitLines(segments).Select(line => WriteLine(line, isCell)).Where(static text => text.Length != 0)];
+    }
+
+    // The same for a cell of an HTML table, in which nothing is read as Markdown.
+    public IReadOnlyList<string> WriteHtml(IReadOnlyList<MarkdownSegment> segments)
+    {
+        return [.. SplitLines(segments).Select(WriteHtmlLine).Where(static text => text.Length != 0)];
+    }
+
+    // Text without any formatting, as one line.
+    public string WriteText(string text, bool isCell = false)
+    {
+        return escaper.Escape(MarkdownTextPostProcessor.HandleSpaces(MarkdownWriter.FoldToLine(text), escaper.Spaces), isCell: isCell);
+    }
+
+    private List<List<MarkdownSegment>> SplitLines(IReadOnlyList<MarkdownSegment> segments)
+    {
+        var lines = new List<List<MarkdownSegment>>();
         var line = new List<MarkdownSegment>();
+
+        // Neighbours of one look are one segment; their text is gathered, so that many short runs cost no more than one long one.
+        MarkdownSegment? look = null;
+        var text = new StringBuilder();
         foreach (MarkdownSegment segment in segments)
         {
             string[] parts = segment.Text.ReplaceLineEndings("\n").Replace('\v', '\n').Split('\n');
@@ -52,41 +81,96 @@ internal sealed partial class MarkdownInlineWriter(MarkdownFeatureSet features, 
             {
                 if (i != 0)
                 {
-                    lines.Add(WriteLine(line, isCell));
-                    line.Clear();
+                    EndSegment();
+                    EndLine();
                 }
 
-                string text = Clean(parts[i]);
-                if (text.Length == 0 && segment.Math is null)
+                if (segment.Math is not null)
+                {
+                    EndSegment();
+                    line.Add(segment);
+                    continue;
+                }
+
+                if (parts[i].Length == 0)
                 {
                     continue;
                 }
 
-                if (line.Count > 0 && segment.Math is null && line[^1] with { Text = text } == segment with { Text = text })
+                MarkdownSegment next = segment with { Text = string.Empty };
+                if (look != next)
                 {
-                    line[^1] = line[^1] with { Text = line[^1].Text + text };
+                    EndSegment();
+                    look = next;
                 }
-                else
-                {
-                    line.Add(segment with { Text = text });
-                }
+
+                AppendClean(text, parts[i]);
             }
         }
 
-        lines.Add(WriteLine(line, isCell));
-        _ = lines.RemoveAll(static text => text.Length == 0);
+        EndSegment();
+        EndLine();
         return lines;
-    }
 
-    private static string Clean(string text)
-    {
-        var clean = new StringBuilder(text.Length);
-        foreach (Rune rune in text.EnumerateRunes())
+        void EndSegment()
         {
-            _ = Rune.IsControl(rune) || rune.Value is 0x2028 or 0x2029 ? clean.Append(' ') : clean.Append(rune.ToString());
+            if (look is not null)
+            {
+                line.Add(look with { Text = text.ToString() });
+                _ = text.Clear();
+                look = null;
+            }
         }
 
-        return clean.ToString();
+        void EndLine()
+        {
+            lines.Add(HandleSpaces(line));
+            line.Clear();
+        }
+    }
+
+    // The spaces at the end of a line are not seen and are dropped; the others are repeated as the options say.
+    private List<MarkdownSegment> HandleSpaces(List<MarkdownSegment> line)
+    {
+        int count = line.Count;
+        string last = string.Empty;
+        while (count > 0 && line[count - 1].Math is null && (last = line[count - 1].Text.TrimEnd(' ')).Length == 0)
+        {
+            count--;
+        }
+
+        var handled = new List<MarkdownSegment>(count);
+        int spaces = 0;
+        for (int i = 0; i < count; i++)
+        {
+            if (line[i].Math is not null)
+            {
+                spaces = 0;
+                handled.Add(line[i]);
+                continue;
+            }
+
+            handled.Add(line[i] with { Text = MarkdownTextPostProcessor.HandleSpaces(i == count - 1 ? last : line[i].Text, escaper.Spaces, ref spaces) });
+        }
+
+        return handled;
+    }
+
+    // Control characters and line separators are spaces, and a surrogate without its partner is U+FFFD.
+    private static void AppendClean(StringBuilder clean, string text)
+    {
+        Span<char> buffer = stackalloc char[2];
+        foreach (Rune rune in text.EnumerateRunes())
+        {
+            if (Rune.IsControl(rune) || rune.Value is 0x2028 or 0x2029)
+            {
+                _ = clean.Append(' ');
+            }
+            else
+            {
+                _ = clean.Append(buffer[..rune.EncodeToUtf16(buffer)]);
+            }
+        }
     }
 
     private string WriteLine(List<MarkdownSegment> segments, bool isCell)
@@ -95,12 +179,7 @@ internal sealed partial class MarkdownInlineWriter(MarkdownFeatureSet features, 
         for (int i = 0; i < segments.Count;)
         {
             MarkdownSegment first = segments[i];
-            int end = i + 1;
-            while (end < segments.Count && first.Url is not null && segments[end].Url == first.Url)
-            {
-                end++;
-            }
-
+            int end = EndOfLink(segments, i);
             string? url = first.Url is null ? null : UrlPolicy.Filter(first.Url, UrlUse.Link, reporter);
             if (url is null)
             {
@@ -112,7 +191,7 @@ internal sealed partial class MarkdownInlineWriter(MarkdownFeatureSet features, 
                 continue;
             }
 
-            if (end == i + 1 && IsPlain(first) && string.Equals(first.Text, first.Url, StringComparison.Ordinal) && AutoLink().Match(first.Text) is { Success: true } match && match.Length == first.Text.Length)
+            if (end == i + 1 && IsPlain(first) && string.Equals(first.Text, first.Url, StringComparison.Ordinal) && IsAddress(first.Text) && !(isCell && first.Text.Contains('|', StringComparison.Ordinal)))
             {
                 _ = output.Append('<').Append(first.Text).Append('>');
                 i = end;
@@ -128,8 +207,7 @@ internal sealed partial class MarkdownInlineWriter(MarkdownFeatureSet features, 
             _ = output.Append('[').Append(inner).Append("](").Append(EncodeDestination(url));
             if (!string.IsNullOrWhiteSpace(first.Title))
             {
-                string title = HtmlExportSession.OneLine(first.Title).Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal);
-                _ = output.Append(" \"").Append(isCell ? title.Replace("|", "\\|", StringComparison.Ordinal) : title).Append('"');
+                _ = output.Append(' ').Append(escaper.QuoteTitle(HtmlExportSession.OneLine(first.Title), isCell));
             }
 
             _ = output.Append(')');
@@ -138,9 +216,84 @@ internal sealed partial class MarkdownInlineWriter(MarkdownFeatureSet features, 
         return output.ToString().Trim(' ');
     }
 
-    private static char Next(List<MarkdownSegment> segments, int index)
+    private string WriteHtmlLine(List<MarkdownSegment> segments)
     {
-        return index < segments.Count && segments[index].Text.Length != 0 ? segments[index].Text[0] : ' ';
+        var output = new StringBuilder();
+        for (int i = 0; i < segments.Count;)
+        {
+            MarkdownSegment first = segments[i];
+            int end = EndOfLink(segments, i);
+            string? url = first.Url is null ? null : UrlPolicy.Filter(first.Url, UrlUse.Link, reporter);
+            if (url is not null)
+            {
+                _ = output.Append("<a href=\"");
+                HtmlEscaper.AppendUrl(output, url);
+                _ = output.Append('"');
+                if (!string.IsNullOrWhiteSpace(first.Title))
+                {
+                    _ = output.Append(" title=\"").Append(HtmlEscaper.EscapeAttribute(HtmlExportSession.OneLine(first.Title))).Append('"');
+                }
+
+                _ = output.Append('>');
+            }
+
+            for (; i < end; i++)
+            {
+                WriteHtmlSegment(output, segments[i]);
+            }
+
+            _ = url is null ? output : output.Append("</a>");
+        }
+
+        return output.ToString().Trim(' ');
+    }
+
+    private static void WriteHtmlSegment(StringBuilder output, MarkdownSegment segment)
+    {
+        string? script = segment.Script == 0 ? null : segment.Script > 0 ? "sup" : "sub";
+        (bool IsUsed, string? Tag)[] tags =
+        [
+            (segment.IsUnderlined, "u"), (segment.IsStruck, "del"), (segment.IsBold, "strong"), (segment.IsItalic, "em"),
+            (script is not null, script), (segment.IsCode || segment.Math is not null, "code"),
+        ];
+        foreach ((bool isUsed, string? tag) in tags)
+        {
+            _ = isUsed ? output.Append('<').Append(tag).Append('>') : output;
+        }
+
+        HtmlEscaper.AppendText(output, segment.Math is { } math ? math.ToUnicodeMath().ReplaceLineEndings(" ") : segment.Text);
+        for (int i = tags.Length - 1; i >= 0; i--)
+        {
+            _ = tags[i].IsUsed ? output.Append("</").Append(tags[i].Tag).Append('>') : output;
+        }
+    }
+
+    // The segments with the address of the first are one link.
+    private static int EndOfLink(List<MarkdownSegment> segments, int start)
+    {
+        int end = start + 1;
+        while (end < segments.Count && segments[start].Url is not null && segments[end].Url == segments[start].Url)
+        {
+            end++;
+        }
+
+        return end;
+    }
+
+    private static Rune Next(List<MarkdownSegment> segments, int index)
+    {
+        return index < segments.Count && Rune.DecodeFromUtf16(segments[index].Text, out Rune rune, out _) == OperationStatus.Done ? rune : new Rune(' ');
+    }
+
+    private static Rune Last(StringBuilder output)
+    {
+        if (output.Length == 0)
+        {
+            return new Rune(' ');
+        }
+
+        char last = output[^1];
+        return char.IsLowSurrogate(last) && output.Length > 1 && char.IsHighSurrogate(output[^2]) ? new Rune(output[^2], last) : Rune.TryCreate(last, out Rune rune) ? rune : Rune.ReplacementChar;
     }
 
     private static bool IsPlain(MarkdownSegment segment)
@@ -148,41 +301,31 @@ internal sealed partial class MarkdownInlineWriter(MarkdownFeatureSet features, 
         return segment is { IsBold: false, IsItalic: false, IsStruck: false, IsUnderlined: false, IsCode: false, Script: 0, Math: null };
     }
 
-    private void WriteSegment(StringBuilder output, MarkdownSegment segment, char next, bool isCell, bool isLink)
+    private void WriteSegment(StringBuilder output, MarkdownSegment segment, Rune next, bool isCell, bool isLink)
     {
         if (segment.Math is { } math)
         {
-            string formula = MarkdownMathWriter.Write(math, Features.Math, math.IsDisplay && output.Length == 0);
-            _ = output.Append(isCell ? formula.ReplaceLineEndings(" ").Replace("|", "\\|", StringComparison.Ordinal) : formula);
+            _ = output.Append(MarkdownMathWriter.WriteInline(math, escaper, isAlone: output.Length == 0, isCell));
             return;
         }
 
         // Delimiters do not work around spaces, so those stay outside.
         string text = segment.Text;
-        string core = text.Trim(' ');
+        string core = text.Trim();
         if (core.Length == 0)
         {
-            _ = output.Append(text);
+            _ = output.Append(escaper.Escape(text));
             return;
         }
 
-        string before = text[..(text.Length - text.TrimStart(' ').Length)];
-        string after = text[text.TrimEnd(' ').Length..];
-        _ = output.Append(before);
-        char previous = output.Length == 0 ? ' ' : output[^1];
-        char following = after.Length == 0 ? next : ' ';
-
-        string body;
-        if (segment.IsCode)
-        {
-            body = MarkdownMathWriter.CodeSpan(core);
-            body = isCell ? body.Replace("|", "\\|", StringComparison.Ordinal) : body;
-        }
-        else
-        {
-            body = isLink ? MarkdownEscaper.Escape(core, Features, isGruber, isCell: isCell) : EscapeAndLink(core, isCell);
-        }
-
+        int start = text.Length - text.TrimStart().Length;
+        string after = text[(start + core.Length)..];
+        _ = output.Append(escaper.Escape(text[..start]));
+        Rune previous = Last(output);
+        Rune following = after.Length == 0 ? next : new Rune(' ');
+        string body = segment.IsCode ? Code(core, isCell)
+            : isLink ? escaper.Escape(core, isCell: isCell)
+            : EscapeAndLink(core, isCell);
         if (segment.Script != 0)
         {
             string tag = segment.Script > 0 ? "sup" : "sub";
@@ -190,7 +333,7 @@ internal sealed partial class MarkdownInlineWriter(MarkdownFeatureSet features, 
             {
                 body = "<" + tag + ">" + body + "</" + tag + ">";
             }
-            else if (Features.Superscript == SuperscriptSyntax.Caret && !core.Contains(' ', StringComparison.Ordinal))
+            else if (Features.Superscript == SuperscriptSyntax.Caret && !core.AsSpan().ContainsAny(' ', NoBreakSpace))
             {
                 string mark = segment.Script > 0 ? "^" : "~";
                 body = mark + body + mark;
@@ -202,16 +345,13 @@ internal sealed partial class MarkdownInlineWriter(MarkdownFeatureSet features, 
         }
 
         // A delimiter run beside punctuation inside and a letter outside does not open or close, and two runs that touch read as one.
-        bool isTight = previous is '*' or '~' || (char.IsLetterOrDigit(previous) && !char.IsLetterOrDigit(core[0]))
-            || (char.IsLetterOrDigit(following) && !char.IsLetterOrDigit(core[^1]));
+        _ = Rune.DecodeFromUtf16(core, out Rune opening, out _);
+        _ = Rune.DecodeLastFromUtf16(core, out Rune closing, out _);
+        bool isTight = previous.Value is '*' or '~' || (IsWordCharacter(previous) && !Rune.IsLetterOrDigit(opening)) || (IsWordCharacter(following) && !Rune.IsLetterOrDigit(closing));
         if (segment.IsItalic || segment.IsBold)
         {
             string marks = segment.IsBold ? segment.IsItalic ? "***" : "**" : "*";
-            if (!isTight)
-            {
-                body = marks + body + marks;
-            }
-            else if (Features.InlineHtml)
+            if (isTight && Features.InlineHtml)
             {
                 body = segment.IsItalic ? "<em>" + body + "</em>" : body;
                 body = segment.IsBold ? "<strong>" + body + "</strong>" : body;
@@ -250,7 +390,22 @@ internal sealed partial class MarkdownInlineWriter(MarkdownFeatureSet features, 
             }
         }
 
-        _ = output.Append(body).Append(after);
+        _ = output.Append(body).Append(escaper.Escape(after));
+    }
+
+    // CommonMark tells white space, punctuation with symbols, and everything else apart.
+    private static bool IsWordCharacter(Rune rune)
+    {
+        return !Rune.IsWhiteSpace(rune) && !Rune.IsPunctuation(rune) && !Rune.IsSymbol(rune);
+    }
+
+    // Whether a vertical bar in a code span ends the cell, and whether a backslash before it is seen, differs between the flavors.
+    private string Code(string text, bool isCell)
+    {
+        return isCell && Features.InlineHtml && text.Contains('|', StringComparison.Ordinal)
+            ? "<code>" + escaper.Escape(text, isCell: true) + "</code>"
+            : isCell ? MarkdownMathWriter.CodeSpan(text).Replace("|", "\\|", StringComparison.Ordinal)
+            : MarkdownMathWriter.CodeSpan(text);
     }
 
     // Addresses in the text become autolinks: backslashes inside them would be a part of the address for some readers.
@@ -261,16 +416,35 @@ internal sealed partial class MarkdownInlineWriter(MarkdownFeatureSet features, 
         foreach (Match match in AutoLink().Matches(text))
         {
             string address = match.Value.TrimEnd('.', ',', ';', ':', '!', '?', ')', '\'', '"');
-            if (UrlPolicy.Filter(address, UrlUse.Link, reporter: null) is null || (isCell && address.Contains('|', StringComparison.Ordinal)))
+            if (!IsAddress(address) || (isCell && address.Contains('|', StringComparison.Ordinal)) || UrlPolicy.Filter(address, UrlUse.Link, reporter: null) is null)
             {
                 continue;
             }
 
-            _ = escaped.Append(MarkdownEscaper.Escape(text[start..match.Index], Features, isGruber, isCell: isCell)).Append('<').Append(address).Append('>');
+            _ = escaped.Append(escaper.Escape(text[start..match.Index], isCell: isCell)).Append('<').Append(address).Append('>');
             start = match.Index + address.Length;
         }
 
-        return escaped.Append(MarkdownEscaper.Escape(text[start..], Features, isGruber, isCell: isCell)).ToString();
+        return escaped.Append(escaper.Escape(text[start..], isCell: isCell)).ToString();
+    }
+
+    // Between < and > stand only characters that no reader takes for something else: a quote or a bracket would make some see the attributes of a tag, or a link in it.
+    private static bool IsAddress(string text)
+    {
+        if (!text.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !text.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        foreach (Rune rune in text.EnumerateRunes())
+        {
+            if (rune.IsAscii ? !Rune.IsLetterOrDigit(rune) && !"-._~:/?#@!&()*+,;=%".Contains((char)rune.Value, StringComparison.Ordinal) : !Rune.IsLetterOrDigit(rune))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private void Report()
@@ -278,15 +452,27 @@ internal sealed partial class MarkdownInlineWriter(MarkdownFeatureSet features, 
         reporter?.Report(DiagnosticDescriptors.MarkdownFlavorCannotExpressConstruct);
     }
 
-    // The characters that would end a destination are written as %XX.
-    public static string EncodeDestination(string link)
+    // The characters that would end a destination, or start something else for some readers, are written as %XX, and a character reference in it is kept from being decoded.
+    public static string EncodeDestination(string link, bool isAttribute = false)
     {
         var encoded = new StringBuilder(link.Length);
-        foreach (char c in link)
+        for (int i = 0; i < link.Length; i++)
         {
-            _ = c <= ' ' || c is '\u007F' or '(' or ')' or '<' or '>' or '\\' or '|' or '"' or '\u0085' or '\u2028' or '\u2029'
-                ? encoded.Append(Uri.EscapeDataString(c.ToString(CultureInfo.InvariantCulture)))
-                : encoded.Append(c);
+            char c = link[i];
+            if (c == '&' && !isAttribute && MarkdownEscaper.StartsReference(link, i + 1))
+            {
+                _ = encoded.Append("&amp;");
+            }
+            else if (char.IsSurrogatePair(link, i))
+            {
+                _ = encoded.Append(c).Append(link[++i]);
+            }
+            else
+            {
+                _ = char.IsWhiteSpace(c) || char.IsControl(c) || char.IsSurrogate(c) || "()<>\\|\"`{}".Contains(c, StringComparison.Ordinal)
+                    ? encoded.Append(Uri.EscapeDataString(char.IsSurrogate(c) ? "\uFFFD" : c.ToString()))
+                    : encoded.Append(c);
+            }
         }
 
         return encoded.ToString();

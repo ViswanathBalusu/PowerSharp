@@ -188,7 +188,8 @@
     "30": {
       "chapter": 30,
       "assemblies": [
-        "PowerSharp.Export.Web"
+        "PowerSharp.Export.Web",
+        "PowerSharp.Rendering"
       ]
     },
     "31": {

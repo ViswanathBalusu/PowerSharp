@@ -24,11 +24,11 @@ internal static class HtmlExporter
         {
             if (options.Layout == HtmlLayout.SlidePerFile)
             {
-                SlidePerFileLayoutWriter.Write(session, ct);
+                new HtmlLayoutWriter(session).WriteFiles(ct);
             }
             else
             {
-                session.WriteFile(IndexPath, writer => WritePage(writer, session, ct), ct);
+                session.WriteFile(IndexPath, page => new HtmlLayoutWriter(session).WritePage(page, ct), ct);
             }
 
             session.Fonts.WriteFiles(ct);
@@ -47,11 +47,7 @@ internal static class HtmlExporter
         return Run(presentation, null, name, options, session =>
         {
             using var page = new MemoryStream();
-            using (var writer = new HtmlWriter(page))
-            {
-                WritePage(writer, session, ct);
-            }
-
+            new HtmlLayoutWriter(session).WritePage(page, ct);
             session.ThrowIfChanged();
             session.Count(page.Length);
             WebExportResult result = session.Complete();
@@ -82,18 +78,6 @@ internal static class HtmlExporter
             _ = session.Complete();
             return output.ToString();
         }, CancellationToken.None);
-    }
-
-    private static void WritePage(HtmlWriter writer, HtmlExportSession session, CancellationToken ct)
-    {
-        if (session.Options.Layout == HtmlLayout.SlideShow)
-        {
-            SlideShowLayoutWriter.Write(writer, session, IndexPath, ct);
-        }
-        else
-        {
-            DocumentLayoutWriter.Write(writer, session, IndexPath, ct);
-        }
     }
 
     internal static T Run<T>(Presentation presentation, IExportOutput? output, string? fileName, HtmlExportOptions options, Func<HtmlExportSession, T> export, CancellationToken ct)

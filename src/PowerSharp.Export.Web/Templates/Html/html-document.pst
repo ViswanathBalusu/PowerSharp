@@ -1,0 +1,5 @@
+{{> html-head}}{{> html-header}}
+{{> html-list}}
+<main id="main" tabindex="-1">
+{{> html-slides}}</main>
+{{> html-foot}}

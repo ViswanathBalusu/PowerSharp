@@ -2684,3 +2684,71 @@ PowerSharp.Rendering.Vision.VisionRenderOptions.MaxSummaryLength.get -> int
 PowerSharp.Rendering.Vision.VisionRenderOptions.MaxSummaryLength.init -> void
 PowerSharp.Rendering.Vision.MarkMapEntry.Summary.get -> string?
 PowerSharp.Rendering.Vision.MarkMapEntry.Summary.init -> void
+PowerSharp.Rendering.Animation.FrameContent
+PowerSharp.Rendering.Animation.FrameContent.DisplayLists = 1 -> PowerSharp.Rendering.Animation.FrameContent
+PowerSharp.Rendering.Animation.FrameContent.Images = 0 -> PowerSharp.Rendering.Animation.FrameContent
+PowerSharp.Rendering.Animation.FrameGenerationOptions
+PowerSharp.Rendering.Animation.FrameGenerationOptions.AnimateShapes.get -> bool
+PowerSharp.Rendering.Animation.FrameGenerationOptions.AnimateShapes.init -> void
+PowerSharp.Rendering.Animation.FrameGenerationOptions.ClickStepDuration.get -> System.TimeSpan
+PowerSharp.Rendering.Animation.FrameGenerationOptions.ClickStepDuration.init -> void
+PowerSharp.Rendering.Animation.FrameGenerationOptions.Content.get -> PowerSharp.Rendering.Animation.FrameContent
+PowerSharp.Rendering.Animation.FrameGenerationOptions.Content.init -> void
+PowerSharp.Rendering.Animation.FrameGenerationOptions.DefaultSlideDuration.get -> System.TimeSpan
+PowerSharp.Rendering.Animation.FrameGenerationOptions.DefaultSlideDuration.init -> void
+PowerSharp.Rendering.Animation.FrameGenerationOptions.Equals(PowerSharp.Rendering.Animation.FrameGenerationOptions? other) -> bool
+PowerSharp.Rendering.Animation.FrameGenerationOptions.FrameGenerationOptions() -> void
+PowerSharp.Rendering.Animation.FrameGenerationOptions.FrameSize.get -> PowerSharp.Imaging.PixelSize?
+PowerSharp.Rendering.Animation.FrameGenerationOptions.FrameSize.init -> void
+PowerSharp.Rendering.Animation.FrameGenerationOptions.FramesPerSecond.get -> double
+PowerSharp.Rendering.Animation.FrameGenerationOptions.FramesPerSecond.init -> void
+PowerSharp.Rendering.Animation.FrameGenerationOptions.IncludeHiddenSlides.get -> bool
+PowerSharp.Rendering.Animation.FrameGenerationOptions.IncludeHiddenSlides.init -> void
+PowerSharp.Rendering.Animation.FrameGenerationOptions.IncludeTransitions.get -> bool
+PowerSharp.Rendering.Animation.FrameGenerationOptions.IncludeTransitions.init -> void
+PowerSharp.Rendering.Animation.FrameGenerationOptions.MaxFrames.get -> int
+PowerSharp.Rendering.Animation.FrameGenerationOptions.MaxFrames.init -> void
+PowerSharp.Rendering.Animation.FrameGenerationOptions.Pages.get -> PowerSharp.Rendering.Export.ExportPageSelection!
+PowerSharp.Rendering.Animation.FrameGenerationOptions.Pages.init -> void
+PowerSharp.Rendering.Animation.FrameGenerationOptions.ReducedMotion.get -> bool
+PowerSharp.Rendering.Animation.FrameGenerationOptions.ReducedMotion.init -> void
+PowerSharp.Rendering.Animation.FrameGenerationOptions.Rendering.get -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Rendering.Animation.FrameGenerationOptions.Rendering.init -> void
+PowerSharp.Rendering.Animation.FrameGenerator
+PowerSharp.Rendering.Animation.FramePhase
+PowerSharp.Rendering.Animation.FramePhase.Animation = 1 -> PowerSharp.Rendering.Animation.FramePhase
+PowerSharp.Rendering.Animation.FramePhase.Hold = 2 -> PowerSharp.Rendering.Animation.FramePhase
+PowerSharp.Rendering.Animation.FramePhase.Transition = 0 -> PowerSharp.Rendering.Animation.FramePhase
+PowerSharp.Rendering.Animation.RenderedFrame
+PowerSharp.Rendering.Animation.RenderedFrame.DisplayList.get -> PowerSharp.Graphics.DisplayList?
+PowerSharp.Rendering.Animation.RenderedFrame.Dispose() -> void
+PowerSharp.Rendering.Animation.RenderedFrame.Duration.get -> System.TimeSpan
+PowerSharp.Rendering.Animation.RenderedFrame.Image.get -> PowerSharp.Imaging.RasterImage?
+PowerSharp.Rendering.Animation.RenderedFrame.Index.get -> long
+PowerSharp.Rendering.Animation.RenderedFrame.Phase.get -> PowerSharp.Rendering.Animation.FramePhase
+PowerSharp.Rendering.Animation.RenderedFrame.SameAsPrevious.get -> bool
+PowerSharp.Rendering.Animation.RenderedFrame.Slide.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Rendering.Animation.RenderedFrame.SlideNumber.get -> int
+PowerSharp.Rendering.Animation.RenderedFrame.SlideTime.get -> System.TimeSpan
+PowerSharp.Rendering.Animation.RenderedFrame.State.get -> PowerSharp.Animation.AnimationFrame!
+PowerSharp.Rendering.Animation.RenderedFrame.Time.get -> System.TimeSpan
+PowerSharp.Rendering.Animation.SlideAnimationPlayer
+PowerSharp.Rendering.Animation.SlideAnimationPlayer.Dispose() -> void
+PowerSharp.Rendering.Animation.SlideAnimationPlayer.Duration.get -> System.TimeSpan
+PowerSharp.Rendering.Animation.SlideAnimationPlayer.GetDisplayList(System.TimeSpan time) -> PowerSharp.Graphics.DisplayList!
+PowerSharp.Rendering.Animation.SlideAnimationPlayer.RenderFrame(System.TimeSpan time, PowerSharp.Rendering.Raster.RasterOptions? options = null) -> PowerSharp.Imaging.RasterImage!
+PowerSharp.Rendering.Animation.SlideAnimationPlayer.Slide.get -> PowerSharp.Slide!
+PowerSharp.Rendering.Animation.SlideAnimationPlayer.StepStarts.get -> System.Collections.Generic.IReadOnlyList<System.TimeSpan>!
+PowerSharp.Rendering.Animation.SlideAnimationPlayer.Timeline.get -> PowerSharp.Animation.SlideTimeline!
+const PowerSharp.Rendering.Animation.FrameGenerationOptions.LargestMaxFrames = 1000000 -> int
+override PowerSharp.Rendering.Animation.FrameGenerationOptions.<Clone>$() -> PowerSharp.Rendering.Animation.FrameGenerationOptions!
+override PowerSharp.Rendering.Animation.FrameGenerationOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Animation.FrameGenerationOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Animation.FrameGenerationOptions.ToString() -> string!
+override PowerSharp.Rendering.Animation.FrameGenerationOptions.Validate() -> void
+override sealed PowerSharp.Rendering.Animation.FrameGenerationOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.Rendering.Animation.FrameGenerationOptions.operator !=(PowerSharp.Rendering.Animation.FrameGenerationOptions? left, PowerSharp.Rendering.Animation.FrameGenerationOptions? right) -> bool
+static PowerSharp.Rendering.Animation.FrameGenerationOptions.operator ==(PowerSharp.Rendering.Animation.FrameGenerationOptions? left, PowerSharp.Rendering.Animation.FrameGenerationOptions? right) -> bool
+static PowerSharp.Rendering.Animation.FrameGenerator.CreatePlayers(PowerSharp.Presentation! presentation, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Animation.SlideAnimationPlayer!>!
+static PowerSharp.Rendering.Animation.FrameGenerator.Generate(PowerSharp.Presentation! presentation, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IEnumerable<PowerSharp.Rendering.Animation.RenderedFrame!>!
+static PowerSharp.Rendering.Animation.FrameGenerator.GenerateAsync(PowerSharp.Presentation! presentation, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<PowerSharp.Rendering.Animation.RenderedFrame!>!

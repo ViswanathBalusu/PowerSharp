@@ -1,0 +1,1 @@
+<nav class="ps-steps" aria-label="Slide navigation"{{#if interfaceLanguage}} lang="{{interfaceLanguage}}"{{/if}}><ul><li><a href="{{first}}">First</a></li>{{#if previous}}<li><a href="{{previous}}" rel="prev">Previous</a></li>{{/if}}{{#if next}}<li><a href="{{next}}" rel="next">Next</a></li>{{/if}}<li><a href="{{index}}">All slides</a></li></ul></nav>
