@@ -328,6 +328,51 @@ public sealed class LatexStructureTests
     }
 
     [TestMethod]
+    public void DisplayStyle_PutsTheLimitsUnderAndOver_ToTheEndOfItsGroup()
+    {
+        Check(@"\displaystyle\int_a^b x", Nary("\u222B", R("a"), R("b"), R("x"), "undOvr"));
+        Check(@"\displaystyle\sum_a x", Nary("\u2211", R("a"), null, R("x")));
+        Check(@"\displaystyle\int\nolimits_a x", Nary("\u222B", R("a"), null, R("x")));
+        Check(@"\int x+\displaystyle\int y", Nary("\u222B", null, null, R("x")) + R("+") + Nary("\u222B", null, null, R("y"), "undOvr"));
+        Check(@"{\displaystyle a}\int x", R("a") + Nary("\u222B", null, null, R("x")));
+        Check(@"\displaystyle\sqrt{\int x}", Tag("m:rad", Tag("m:radPr", Value("m:degHide", "1")) + Tag("m:deg") + Tag("m:e", Nary("\u222B", null, null, R("x"), "undOvr"))));
+
+        // Scripts and the parts of a fraction have a smaller style, and the other switches end the display style.
+        Check(@"\displaystyle\frac{\int x}{2}", Fraction(Nary("\u222B", null, null, R("x")), R("2")));
+        Check(@"\displaystyle a^{\int x}", Sup(R("a"), Nary("\u222B", null, null, R("x"))));
+        Check(@"\displaystyle\textstyle\int x", Nary("\u222B", null, null, R("x")));
+    }
+
+    [TestMethod]
+    [DataRow("displaystyle", 0)]
+    [DataRow("textstyle", 1)]
+    [DataRow("scriptstyle", 1)]
+    [DataRow("scriptscriptstyle", 1)]
+    public void AStyleSwitchWithoutACounterpart_IsDroppedWithAWarning(string command, int warnings)
+    {
+        string latex = "a\\" + command + " b";
+        var mapper = new LatexStructureMapper(latex);
+        Assert.AreEqual(Zone(R("ab")), MathOmmlSketch.Write(mapper.MapFormula(LatexParser.Parse(latex))));
+        Assert.HasCount(warnings, mapper.Warnings);
+        Assert.IsTrue(mapper.Warnings.All(static warning => warning.Position == 1));
+    }
+
+    // ---- Negated relations ----
+
+    [TestMethod]
+    public void Not_TakesTheNegatedRelation_OrAStroke()
+    {
+        Check(@"a \not= b", R("a\u2260b"));
+        Check(@"a \not\in b", R("a\u2209b"));
+        Check(@"a\not\leqq b", R("a\u2266\u0338b"));
+        Check(@"a\not\Rightarrow b", R("a\u21CFb"));
+
+        // It ends the body of a large operator and the argument of a function as the relation does.
+        Check(@"\sum a \not= b", Nary("\u2211", null, null, R("a")) + R("\u2260b"));
+        Check(@"\sin\not= b", Function(R("sin")) + R("\u2260b"));
+    }
+
+    [TestMethod]
     public void LargeOperator_Primes_StartTheUpperLimit()
     {
         Check(@"\sum' x", Nary("\u2211", null, R("\u2032"), R("x")));

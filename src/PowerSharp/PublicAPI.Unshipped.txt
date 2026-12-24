@@ -27492,3 +27492,10 @@ PowerSharp.BrandKit.ToJson() -> string!
 static PowerSharp.BrandKit.TryParse(string! json, out PowerSharp.BrandKit? kit, out PowerSharp.AgentInterface.Operations.OpError? error) -> bool
 PowerSharp.AgentInterface.Builder.OutlineSlide.Layout.get -> string?
 PowerSharp.AgentInterface.Builder.OutlineSlide.Layout.init -> void
+PowerSharp.Animation.MirrorAxis
+PowerSharp.Animation.MirrorAxis.Horizontal = 0 -> PowerSharp.Animation.MirrorAxis
+PowerSharp.Animation.MirrorAxis.Vertical = 1 -> PowerSharp.Animation.MirrorAxis
+PowerSharp.Animation.MotionPath.Mirror(PowerSharp.Animation.MirrorAxis axis) -> PowerSharp.Animation.MotionPath!
+PowerSharp.Animation.SlideTiming.Mirror(PowerSharp.Animation.MirrorAxis axis) -> void
+PowerSharp.Transitions.SlideTransition.Mirror(PowerSharp.Animation.MirrorAxis axis) -> void
+PowerSharp.Transitions.TransitionOptions.Mirror(PowerSharp.Animation.MirrorAxis axis) -> PowerSharp.Transitions.TransitionOptions!

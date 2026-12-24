@@ -22,7 +22,28 @@ internal sealed class TimingWriter
 
     // The groups whose shape got a fill or a line after its effect.
     private readonly HashSet<(uint? Shape, uint? Group)> _shown = [];
-    private HashSet<uint> _references = [];
+    private HashSet<uint>? _references;
+    private TimeNode? _referencesFrom;
+
+    // What is written of a timing that was read from a TimingDocument, or null when all of it is.
+    private readonly TimingPatch? _patch;
+
+    /// <summary>Initializes a writer that makes whole elements.</summary>
+    public TimingWriter()
+    {
+    }
+
+    /// <summary>Initializes a writer that makes the parts of a patch.</summary>
+    /// <param name="patch">The patch, which gives a place for every node of the file.</param>
+    /// <param name="root">The root of the timing.</param>
+    public TimingWriter(TimingPatch patch, TimeNode root)
+    {
+        _patch = patch;
+        _referencesFrom = root;
+    }
+
+    /// <summary>Gets whether a shape got a fill or a line after one of the written effects, which its build entry has to say.</summary>
+    public bool HasShown => _shown.Count > 0;
 
     /// <summary>Makes the element of a timing unless the timing is what was read.</summary>
     /// <param name="timing">The timing.</param>
@@ -40,7 +61,7 @@ internal sealed class TimingWriter
         // Most often the merge gives back what was read, and then the timing need not be read and written again to compare it.
         var writer = new TimingWriter();
         XElement? now = writer.Write(timing);
-        if (now is not null && (TimingXml.IsSameMarkup(now, loaded.Element) || XNode.DeepEquals(now, writer.Write(TimingReader.ReadElement(loaded, TimingReadContext.Again)))))
+        if (now is not null && (TimingXml.IsSameMarkup(now, loaded.Element) || XNode.DeepEquals(now, writer.Write(TimingReader.ReadElement(new LoadedTiming(null, loaded.Element, loaded.Requires), TimingReadContext.Again)))))
         {
             return false;
         }
@@ -83,8 +104,8 @@ internal sealed class TimingWriter
         where T : TimeNode
     {
         // The markup carries the audio and the colors, and what the model does not know.
-        var writer = new TimingWriter { _references = ReferencesOf(node) };
-        return (T)TimeNodeReader.Read(writer.WriteNode(node), TimingReadContext.Again)!;
+        var writer = new TimingWriter { _referencesFrom = node };
+        return (T)TimeNodeReader.Read(new TimingElement(writer.WriteNode(node)), TimingReadContext.Again)!;
     }
 
     /// <summary>Puts the colors and the relationships of the sounds into an element of <see cref="Write"/>.</summary>
@@ -107,14 +128,26 @@ internal sealed class TimingWriter
         }
     }
 
-    private XElement WriteNode(TimeNode node)
+    /// <summary>Writes a node.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The element, or a place of the patch.</returns>
+    public XElement WriteNode(TimeNode node)
     {
-        XElement? common = CommonOf(node.ReadFrom);
+        return _patch?.TryPlace(node) ?? WriteNode(node, node.ReadFrom);
+    }
+
+    /// <summary>Writes a node into the element that it was read from.</summary>
+    /// <param name="node">The node.</param>
+    /// <param name="source">The element, or <see langword="null"/>.</param>
+    /// <returns>The element.</returns>
+    public XElement WriteNode(TimeNode node, XElement? source)
+    {
+        XElement? common = CommonOf(source);
         XElement? children = WriteList(common?.Element(TimingXml.ChildList), TimingXml.ChildList, node.ChildrenOrNull);
         XElement? subNodes = WriteList(common?.Element(TimingXml.SubNodeList), TimingXml.SubNodeList, node.SubNodesOrNull);
 
         // A node that the file has without an ID gets one in the model; it is written only where a condition needs it. PowerPoint gives none to the sounds and the after-effects of an effect.
-        bool hasId = node.Timing.HasId && (common?.Attribute("id") is not null || _references.Contains(node.Timing.Id) || (common is null && (node.Parent as TimeNode)?.SubNodesOrNull?.Contains(node) != true));
+        bool hasId = node.Timing.HasId && (common?.Attribute("id") is not null || IsReferenced(node.Timing.Id) || (common is null && (node.Parent as TimeNode)?.SubNodesOrNull?.Contains(node) != true));
         XElement fresh = TimeNodeWriter.Write(node, hasId, [children, subNodes], NumberOf);
         if (TimingMaintenance.IsMarkOutOfDate(node, out bool hasBackground) && CommonOf(fresh) is { } marked)
         {
@@ -132,12 +165,12 @@ internal sealed class TimingWriter
             }
         }
 
-        if (node.ReadFrom is not { } origin)
+        if (source is not { } origin)
         {
             return fresh;
         }
 
-        TimeNode before = TimeNodeReader.Read(origin, TimingReadContext.Again, deep: false)!;
+        TimeNode before = TimeNodeReader.Read(new TimingElement(origin), TimingReadContext.Again, deep: false)!;
         return WithSource(TimingMerge.Merge(origin, TimeNodeWriter.Write(before, before.Timing.HasId, [], NumberOf), fresh), origin);
     }
 
@@ -148,7 +181,15 @@ internal sealed class TimingWriter
 
     private XElement WriteBuild(BuildEntry entry)
     {
-        XElement? origin = entry.ReadFrom;
+        return WriteBuild(entry, entry.ReadFrom);
+    }
+
+    /// <summary>Writes a build entry into the element that it was read from.</summary>
+    /// <param name="entry">The entry.</param>
+    /// <param name="origin">The element, or <see langword="null"/>.</param>
+    /// <returns>The element.</returns>
+    public XElement WriteBuild(BuildEntry entry, XElement? origin)
+    {
         XElement? templates = entry is ParagraphBuild text
             ? TimingMerge.MergeItems(origin?.Element(TimingXml.TemplateList), TimingXml.TemplateList, [.. text.Templates.Select(WriteTemplate)])
             : null;
@@ -160,7 +201,7 @@ internal sealed class TimingWriter
 
         return origin is null
             ? fresh
-            : WithSource(TimingMerge.Merge(origin, BuildListWriter.Write(BuildListReader.Read(origin, TimingReadContext.Again, deep: false)!, null), fresh), origin);
+            : WithSource(TimingMerge.Merge(origin, BuildListWriter.Write(BuildListReader.Read(new TimingElement(origin), TimingReadContext.Again, deep: false)!, null), fresh), origin);
     }
 
     private XElement WriteTemplate(ParagraphBuildTemplate template)
@@ -170,7 +211,7 @@ internal sealed class TimingWriter
         XElement fresh = TimingXml.Element("tmpl", TimingXml.Attribute("lvl", template.Level), TimingMerge.MergeItems(origin?.Element(TimingXml.NodeList), TimingXml.NodeList, [effect]));
         return origin is null
             ? fresh
-            : WithSource(TimingMerge.Merge(origin, TimingXml.Element("tmpl", TimingXml.Attribute("lvl", TimingReadContext.Again.Unsigned(origin, "lvl"))), fresh), origin);
+            : WithSource(TimingMerge.Merge(origin, TimingXml.Element("tmpl", TimingXml.Attribute("lvl", TimingReadContext.Again.Unsigned(new TimingElement(origin), TimingAttributes.Lvl))), fresh), origin);
     }
 
     private static XElement WithSource(XElement written, XElement origin)
@@ -182,6 +223,12 @@ internal sealed class TimingWriter
     private static XElement? CommonOf(XElement? node)
     {
         return (node?.Element(TimingXml.CommonBehavior) ?? node?.Element(TimingXml.CommonMedia) ?? node)?.Element(TimingXml.CommonNode);
+    }
+
+    private bool IsReferenced(uint id)
+    {
+        _references ??= ReferencesOf(_referencesFrom!);
+        return _references.Contains(id);
     }
 
     private int NumberOf(ColorSpec color)

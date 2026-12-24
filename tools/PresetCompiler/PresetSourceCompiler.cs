@@ -18,6 +18,9 @@ internal static partial class PresetSourceCompiler
     public const string Folder = "src/PowerSharp/Animation/Presets";
     public const string OutputName = "EffectPresets.g.cs";
 
+    /// <summary>The file with the subtypes and presets that change places when a slide is mirrored.</summary>
+    public const string MirrorName = "mirror-table.xml";
+
     private static readonly XNamespace s_ns = "https://powersharp.dev/schemas/effect-presets";
 
     // In the order of the catalog, with the member of EffectClass.
@@ -90,8 +93,8 @@ internal static partial class PresetSourceCompiler
         string text;
         try
         {
-            string[] files = Directory.GetFiles(folder, "*.xml");
-            text = Compile([.. files.Select(static file => (Path.GetFileName(file), File.ReadAllText(file)))], File.ReadAllText(Path.Combine(folder, "presets.xsd")));
+            string[] files = [.. Directory.GetFiles(folder, "*.xml").Where(static file => Path.GetFileName(file) != MirrorName)];
+            text = Compile([.. files.Select(static file => (Path.GetFileName(file), File.ReadAllText(file)))], File.ReadAllText(Path.Combine(folder, "presets.xsd")), File.ReadAllText(Path.Combine(folder, MirrorName)));
         }
         catch (Exception exception) when (exception is PresetSourceException or IOException)
         {
@@ -115,9 +118,10 @@ internal static partial class PresetSourceCompiler
     /// <summary>Compiles sources.</summary>
     /// <param name="sources">The name and the text of each file, in any order.</param>
     /// <param name="schema">The text of <c>presets.xsd</c>.</param>
+    /// <param name="mirrors">The text of <c>mirror-table.xml</c>, or <see langword="null"/> for a catalog in which nothing changes places.</param>
     /// <returns>The C# file.</returns>
     /// <exception cref="PresetSourceException">A source is wrong.</exception>
-    public static string Compile(IReadOnlyList<(string Name, string Text)> sources, string schema)
+    public static string Compile(IReadOnlyList<(string Name, string Text)> sources, string schema, string? mirrors = null)
     {
         var schemas = new XmlSchemaSet();
         using (var reader = XmlReader.Create(new StringReader(schema)))
@@ -169,7 +173,82 @@ internal static partial class PresetSourceCompiler
             _ = output.Append("    }\n");
         }
 
+        WriteMirrors(output, mirrors is null ? null : Load(MirrorName, mirrors, schemas), byClass);
         return output.Append("}\n").ToString();
+    }
+
+    private static void WriteMirrors(StringBuilder output, XElement? mirrors, Dictionary<string, (string File, XElement Root)> byClass)
+    {
+        foreach (string axis in new[] { "horizontal", "vertical" })
+        {
+            XElement? source = mirrors?.Elements().Single(element => Value(element, "name") == axis);
+            var partners = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (XElement element in source?.Elements() ?? [])
+            {
+                if (element.Name.LocalName == "presets")
+                {
+                    CheckMirroredPresets(element, byClass);
+                    continue;
+                }
+
+                foreach ((string name, string partner) in element.Name.LocalName == "same" ? Names(element, "names").Select(static name => (name, name)) : [(Value(element, "first")!, Value(element, "second")!), (Value(element, "second")!, Value(element, "first")!)])
+                {
+                    if (!partners.TryAdd(name, partner))
+                    {
+                        throw Error(MirrorName, element, "The axis " + axis + " has the subtype " + name + " twice.");
+                    }
+                }
+            }
+
+            foreach ((string file, XElement root) in byClass.Values)
+            {
+                foreach (XElement preset in source is null ? [] : root.Elements())
+                {
+                    CheckMirroredSubtypes(file, preset, axis, partners);
+                }
+            }
+
+            string prefix = axis == "horizontal" ? "Horizontal" : "Vertical";
+            _ = output.Append("\n    private static (EffectSubtype First, EffectSubtype Second)[] Create").Append(prefix).Append("Subtypes()\n    {\n        return ")
+                .Append(List((source?.Elements(s_ns + "subtypes") ?? []).Select(static pair => "(EffectSubtype." + Value(pair, "first") + ", EffectSubtype." + Value(pair, "second") + ")"))).Append(";\n    }\n");
+            _ = output.Append("\n    private static (EffectClass Class, int First, int Second)[] Create").Append(prefix).Append("Presets()\n    {\n        return ")
+                .Append(List((source?.Elements(s_ns + "presets") ?? []).Select(static pair => "(EffectClass." + s_classes.Single(known => known.Token == Value(pair, "class")).Member + ", " + Value(pair, "first") + ", " + Value(pair, "second") + ")"))).Append(";\n    }\n");
+        }
+    }
+
+    private static void CheckMirroredPresets(XElement pair, Dictionary<string, (string File, XElement Root)> byClass)
+    {
+        foreach (string id in new[] { Value(pair, "first")!, Value(pair, "second")! })
+        {
+            if (!byClass.TryGetValue(Value(pair, "class")!, out (string File, XElement Root) known) || !known.Root.Elements().Any(preset => Value(preset, "id") == id))
+            {
+                throw Error(MirrorName, pair, "The class " + Value(pair, "class") + " has no preset " + id + ".");
+            }
+        }
+    }
+
+    // Every subtype has a decision, and the other subtype of a pair is one that the preset has and that the same behaviors serve.
+    private static void CheckMirroredSubtypes(string file, XElement preset, string axis, Dictionary<string, string> partners)
+    {
+        foreach (XElement subtype in preset.Elements(s_ns + "subtype"))
+        {
+            string name = Value(subtype, "name")!;
+            if (!partners.TryGetValue(name, out string? partner))
+            {
+                throw Error(file, subtype, "The axis " + axis + " of " + MirrorName + " does not have the subtype " + name + ".");
+            }
+
+            XElement other = preset.Elements(s_ns + "subtype").FirstOrDefault(candidate => Value(candidate, "name") == partner)
+                ?? throw Error(file, subtype, "The preset has the subtype " + name + " but not " + partner + ", which takes its place on the axis " + axis + ".");
+            foreach (XElement behavior in preset.Element(s_ns + "template")?.Elements() ?? [])
+            {
+                string[] when = Names(behavior, "when");
+                if (when.Contains(Value(subtype, "id")) != when.Contains(Value(other, "id")))
+                {
+                    throw Error(file, behavior, "The behavior is for only one of the subtypes " + name + " and " + partner + ", which change places on the axis " + axis + ".");
+                }
+            }
+        }
     }
 
     private static XElement Load(string name, string text, XmlSchemaSet schemas)

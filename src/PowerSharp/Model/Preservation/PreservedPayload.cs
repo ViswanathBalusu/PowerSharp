@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -205,6 +206,10 @@ public sealed class PreservedPayload
     private static readonly PreservedRelationshipReference[] s_noReferences = [];
 
     private readonly byte[]? _data;
+
+    // The XML text of a long element, which is ASCII; _text is null then.
+    private readonly byte[]? _ascii;
+    private readonly string? _text;
     private readonly PreservedNamespace[] _namespaces;
     private readonly PreservedRelationshipReference[] _references;
 
@@ -232,7 +237,7 @@ public sealed class PreservedPayload
         LocalName = localName;
         Prefix = prefix;
         ExtensionUri = extensionUri;
-        Text = text;
+        _text = text;
         _data = data;
         _namespaces = namespaces;
         Mce = mce;
@@ -247,6 +252,14 @@ public sealed class PreservedPayload
         _lineage = source._lineage;
     }
 
+    private PreservedPayload(PreservedPayload source, byte[] ascii)
+        : this(source, source.Anchor)
+    {
+        _text = null;
+        _ascii = ascii;
+        ByteSize = ascii.Length;
+    }
+
     private PreservedPayload(PreservedPayload source, PreservedAnchor anchor)
     {
         Format = source.Format;
@@ -256,7 +269,8 @@ public sealed class PreservedPayload
         LocalName = source.LocalName;
         Prefix = source.Prefix;
         ExtensionUri = source.ExtensionUri;
-        Text = source.Text;
+        _text = source._text;
+        _ascii = source._ascii;
         _data = source._data;
         _namespaces = source._namespaces;
         Mce = source.Mce;
@@ -298,7 +312,33 @@ public sealed class PreservedPayload
     /// Gets the XML text of the element exactly as read (the attribute value for <see cref="PreservedKind.Attribute"/>), or
     /// <see langword="null"/> for a binary payload.
     /// </summary>
-    public string? Text { get; }
+    /// <remarks>The timing of a slide is kept in a more compact form and its text is made anew at each call, so ask once.</remarks>
+    public string? Text => _ascii is null ? _text : Encoding.ASCII.GetString(_ascii);
+
+    /// <summary>Gets the XML text as ASCII when the payload keeps it like that; empty for every other payload.</summary>
+    internal ReadOnlyMemory<byte> AsciiText => _ascii;
+
+    /// <summary>Tells whether the XML text contains some characters, without making the text for it.</summary>
+    /// <param name="value">The characters.</param>
+    /// <returns><see langword="true"/> when it does; <see langword="false"/> for a binary payload.</returns>
+    internal bool TextContains(string value)
+    {
+        if (_ascii is null)
+        {
+            return _text is not null && _text.Contains(value, StringComparison.Ordinal);
+        }
+
+        Span<byte> bytes = value.Length <= 256 ? stackalloc byte[value.Length] : new byte[value.Length];
+        return Ascii.FromUtf16(value, bytes, out _) == OperationStatus.Done && _ascii.AsSpan().IndexOf(bytes) >= 0;
+    }
+
+    /// <summary>Returns the same XML payload with its text kept as ASCII.</summary>
+    /// <param name="ascii">The text, which is not copied.</param>
+    /// <returns>The payload.</returns>
+    internal PreservedPayload WithAscii(byte[] ascii)
+    {
+        return new PreservedPayload(this, ascii);
+    }
 
     /// <summary>Gets the bytes of a binary payload; empty for an XML payload. The bytes must not be modified.</summary>
     public ReadOnlyMemory<byte> Data => _data;

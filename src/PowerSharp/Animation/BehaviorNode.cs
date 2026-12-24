@@ -31,22 +31,18 @@ namespace PowerSharp.Animation;
 [ModelHierarchy]
 public abstract class BehaviorNode : TimeNode
 {
-    private TimingEnumSlot<BehaviorAdditive>? _additive;
-    private TimingEnumSlot<BehaviorAccumulate>? _accumulate;
-    private TimingEnumSlot<BehaviorTransformType>? _transformType;
-    private string? _from;
-    private string? _to;
-    private string? _by;
-    private string? _runtimeContext;
-    private TimingEnumSlot<BehaviorOverride>? _override;
+    private string? _additive;
     private AnimationTarget? _target;
 
     // Allocated on first use: most behaviors are read once and never get a name added.
-    private AttributeNameList? _attributeNames;
+    // It is a string instead of a list while the node still has the only name that a file gave it.
+    private object? _attributeNames;
+
+    // Allocated on first use: few behaviors have one of these values.
+    private Rare? _rare;
 
     /// <summary>Initializes a detached behavior without declared attributes. Only the behavior kinds of this library derive from this class.</summary>
     internal BehaviorNode()
-        : base(isContainer: false)
     {
     }
 
@@ -59,12 +55,12 @@ public abstract class BehaviorNode : TimeNode
     /// <exception cref="ArgumentException">The value is <see cref="BehaviorAdditive.Unknown"/> and the behavior does not have an unknown value.</exception>
     public BehaviorAdditive? Additive
     {
-        get => _additive?.Value;
+        get => BehaviorTokens.Additives.ValueOf(_additive);
         set => SetEnum(ref _additive, BehaviorTokens.Additives, value);
     }
 
     /// <summary>Gets the <c>additive</c> token that is written: the schema token or the raw token of an unknown value; <see langword="null"/> when absent.</summary>
-    public string? AdditiveToken => TokenOf(_additive, BehaviorTokens.Additives);
+    public string? AdditiveToken => _additive;
 
     /// <summary>
     /// Gets or sets whether the end value of an earlier repetition is added to the next one (<c>accumulate</c>), or
@@ -74,12 +70,18 @@ public abstract class BehaviorNode : TimeNode
     /// <exception cref="ArgumentException">The value is <see cref="BehaviorAccumulate.Unknown"/> and the behavior does not have an unknown value.</exception>
     public BehaviorAccumulate? Accumulate
     {
-        get => _accumulate?.Value;
-        set => SetEnum(ref _accumulate, BehaviorTokens.Accumulates, value);
+        get => BehaviorTokens.Accumulates.ValueOf(_rare?.Accumulate);
+        set
+        {
+            if (BehaviorTokens.Accumulates.TryGetToken(_rare?.Accumulate, value, out string? token))
+            {
+                SetRare(static rare => ref rare.Accumulate, token);
+            }
+        }
     }
 
     /// <summary>Gets the <c>accumulate</c> token that is written: the schema token or the raw token of an unknown value; <see langword="null"/> when absent.</summary>
-    public string? AccumulateToken => TokenOf(_accumulate, BehaviorTokens.Accumulates);
+    public string? AccumulateToken => _rare?.Accumulate;
 
     /// <summary>
     /// Gets or sets what a transformation behavior transforms (<c>xfrmType</c>), or <see langword="null"/> when the attribute is
@@ -89,32 +91,38 @@ public abstract class BehaviorNode : TimeNode
     /// <exception cref="ArgumentException">The value is <see cref="BehaviorTransformType.Unknown"/> and the behavior does not have an unknown value.</exception>
     public BehaviorTransformType? TransformType
     {
-        get => _transformType?.Value;
-        set => SetEnum(ref _transformType, BehaviorTokens.TransformTypes, value);
+        get => BehaviorTokens.TransformTypes.ValueOf(_rare?.TransformType);
+        set
+        {
+            if (BehaviorTokens.TransformTypes.TryGetToken(_rare?.TransformType, value, out string? token))
+            {
+                SetRare(static rare => ref rare.TransformType, token);
+            }
+        }
     }
 
     /// <summary>Gets the <c>xfrmType</c> token that is written: the schema token or the raw token of an unknown value; <see langword="null"/> when absent.</summary>
-    public string? TransformTypeToken => TokenOf(_transformType, BehaviorTokens.TransformTypes);
+    public string? TransformTypeToken => _rare?.TransformType;
 
     /// <summary>Gets or sets the raw start value of the behavior (<c>p:cBhvr@from</c>), kept as the file has it; <see langword="null"/> when the attribute is absent.</summary>
     public string? From
     {
-        get => _from;
-        set => ModelProperty.Set(this, ref _from, value);
+        get => _rare?.From;
+        set => SetRare(static rare => ref rare.From, value);
     }
 
     /// <summary>Gets or sets the raw end value of the behavior (<c>p:cBhvr@to</c>), kept as the file has it; <see langword="null"/> when the attribute is absent.</summary>
     public string? To
     {
-        get => _to;
-        set => ModelProperty.Set(this, ref _to, value);
+        get => _rare?.To;
+        set => SetRare(static rare => ref rare.To, value);
     }
 
     /// <summary>Gets or sets the raw offset of the behavior (<c>p:cBhvr@by</c>), kept as the file has it; <see langword="null"/> when the attribute is absent.</summary>
     public string? By
     {
-        get => _by;
-        set => ModelProperty.Set(this, ref _by, value);
+        get => _rare?.By;
+        set => SetRare(static rare => ref rare.By, value);
     }
 
     /// <summary>
@@ -123,8 +131,8 @@ public abstract class BehaviorNode : TimeNode
     /// </summary>
     public string? RuntimeContext
     {
-        get => _runtimeContext;
-        set => ModelProperty.Set(this, ref _runtimeContext, value);
+        get => _rare?.RuntimeContext;
+        set => SetRare(static rare => ref rare.RuntimeContext, value);
     }
 
     /// <summary>
@@ -134,12 +142,18 @@ public abstract class BehaviorNode : TimeNode
     /// <exception cref="ArgumentException">The value is <see cref="BehaviorOverride.Unknown"/> and the behavior does not have an unknown value.</exception>
     public BehaviorOverride? Override
     {
-        get => _override?.Value;
-        set => SetEnum(ref _override, BehaviorTokens.Overrides, value);
+        get => BehaviorTokens.Overrides.ValueOf(_rare?.Override);
+        set
+        {
+            if (BehaviorTokens.Overrides.TryGetToken(_rare?.Override, value, out string? token))
+            {
+                SetRare(static rare => ref rare.Override, token);
+            }
+        }
     }
 
     /// <summary>Gets the <c>override</c> token that is written: the schema token or the raw token of an unknown value; <see langword="null"/> when absent.</summary>
-    public string? OverrideToken => TokenOf(_override, BehaviorTokens.Overrides);
+    public string? OverrideToken => _rare?.Override;
 
     /// <summary>
     /// Gets or sets what the behavior animates (<c>p:tgtEl</c>), or <see langword="null"/> when the behavior animates the target of
@@ -176,15 +190,20 @@ public abstract class BehaviorNode : TimeNode
     {
         get
         {
-            AttributeNameList? existing = Volatile.Read(ref _attributeNames);
-            if (existing is not null)
+            object? existing = Volatile.Read(ref _attributeNames);
+            if (existing is AttributeNameList list)
             {
-                return existing;
+                return list;
             }
 
             var created = new AttributeNameList();
+            if (existing is string only)
+            {
+                created.AddRead(only);
+            }
+
             created.AttachTo(this);
-            return Interlocked.CompareExchange(ref _attributeNames, created, null) ?? created;
+            return Interlocked.CompareExchange(ref _attributeNames, created, existing) as AttributeNameList ?? created;
         }
     }
 
@@ -201,7 +220,7 @@ public abstract class BehaviorNode : TimeNode
     /// <exception cref="ArgumentNullException"><paramref name="token"/> is <see langword="null"/>.</exception>
     internal void SetAccumulateFromToken(string token)
     {
-        SetEnumFromToken(ref _accumulate, BehaviorTokens.Accumulates, token);
+        SetRare(static rare => ref rare.Accumulate, BehaviorTokens.Accumulates.Share(token));
     }
 
     /// <summary>Sets the transform type from the <c>xfrmType</c> attribute of a file; any token that is not in the schema is kept as <see cref="BehaviorTransformType.Unknown"/>.</summary>
@@ -209,7 +228,7 @@ public abstract class BehaviorNode : TimeNode
     /// <exception cref="ArgumentNullException"><paramref name="token"/> is <see langword="null"/>.</exception>
     internal void SetTransformTypeFromToken(string token)
     {
-        SetEnumFromToken(ref _transformType, BehaviorTokens.TransformTypes, token);
+        SetRare(static rare => ref rare.TransformType, BehaviorTokens.TransformTypes.Share(token));
     }
 
     /// <summary>Sets the override from the <c>override</c> attribute of a file; any token that is not in the schema is kept as <see cref="BehaviorOverride.Unknown"/>.</summary>
@@ -217,53 +236,58 @@ public abstract class BehaviorNode : TimeNode
     /// <exception cref="ArgumentNullException"><paramref name="token"/> is <see langword="null"/>.</exception>
     internal void SetOverrideFromToken(string token)
     {
-        SetEnumFromToken(ref _override, BehaviorTokens.Overrides, token);
+        SetRare(static rare => ref rare.Override, BehaviorTokens.Overrides.Share(token));
     }
 
     // The enumeration helpers are shared with the behavior kinds, whose own enumerations (calculation mode, filter transition, ...)
     // follow the same rules as the common behavior data above.
-    private protected static string? TokenOf<TEnum>(TimingEnumSlot<TEnum>? slot, TimingTokenTable<TEnum> table)
+    private protected void SetEnum<TEnum>(ref string? field, TimingTokenTable<TEnum> table, TEnum? value)
         where TEnum : unmanaged, Enum
     {
-        return slot is { } declared ? declared.RawToken ?? table.ToToken(declared.Value) : null;
+        if (table.TryGetToken(field, value, out string? token))
+        {
+            ModelProperty.Set(this, ref field, token);
+        }
     }
 
-    private protected void SetEnum<TEnum>(ref TimingEnumSlot<TEnum>? field, TimingTokenTable<TEnum> table, TEnum? value)
+    private protected void SetEnumFromToken<TEnum>(ref string? field, TimingTokenTable<TEnum> table, string token)
         where TEnum : unmanaged, Enum
     {
-        TimingEnumSlot<TEnum>? slot;
-        if (value is not { } member)
+        ModelProperty.Set(this, ref field, table.Share(token));
+    }
+
+    /// <summary>Sets the only attribute name of a node that a file reader makes.</summary>
+    /// <param name="name">The name as the file has it.</param>
+    internal void SetReadAttributeName(string name)
+    {
+        _attributeNames = name;
+    }
+
+    private delegate ref string? RareField(Rare rare);
+
+    private void SetRare(RareField field, string? value)
+    {
+        if (_rare is null)
         {
-            slot = null;
-        }
-        else if (table.IsKnown(member))
-        {
-            slot = new TimingEnumSlot<TEnum>(member, null);
-        }
-        else if (table.IsUnknown(member))
-        {
-            if (field is { RawToken: not null })
+            if (value is null)
             {
                 return;
             }
 
-            throw new ArgumentException(
-                "The Unknown member cannot be assigned: it only arises from a token that is not in the schema, which a file reader sets.",
-                nameof(value));
-        }
-        else
-        {
-            throw new ArgumentOutOfRangeException(nameof(value), member, "The value is not a member of " + typeof(TEnum).Name + ".");
+            _rare = new Rare();
         }
 
-        ModelProperty.Set(this, ref field, slot);
+        ModelProperty.Set(this, _rare, ref field(_rare), value);
     }
 
-    private protected void SetEnumFromToken<TEnum>(ref TimingEnumSlot<TEnum>? field, TimingTokenTable<TEnum> table, string token)
-        where TEnum : unmanaged, Enum
+    private sealed class Rare
     {
-        TEnum member = table.Parse(token);
-        TimingEnumSlot<TEnum> slot = table.IsKnown(member) ? new TimingEnumSlot<TEnum>(member, null) : new TimingEnumSlot<TEnum>(member, token);
-        ModelProperty.Set(this, ref field, (TimingEnumSlot<TEnum>?)slot);
+        public string? Accumulate;
+        public string? By;
+        public string? From;
+        public string? Override;
+        public string? RuntimeContext;
+        public string? To;
+        public string? TransformType;
     }
 }

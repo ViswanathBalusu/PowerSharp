@@ -50,9 +50,16 @@ public sealed class ConditionList : ModelNode, IReadOnlyList<TimeCondition>
 
     /// <summary>Initializes an empty list.</summary>
     /// <param name="kind">Which list of its node it is.</param>
-    internal ConditionList(ConditionListKind kind)
+    /// <param name="only">The only condition of a list that a file declares, or <see langword="null"/> for a new list.</param>
+    internal ConditionList(ConditionListKind kind, TimeCondition? only = null)
     {
         _kind = kind;
+        if (only is not null)
+        {
+            // The file declares the list, which it stays when the condition is removed.
+            _items.Add(only);
+            _declaredEmpty = true;
+        }
     }
 
     /// <summary>Gets the number of conditions.</summary>
@@ -68,6 +75,12 @@ public sealed class ConditionList : ModelNode, IReadOnlyList<TimeCondition>
     /// is not declared is absent from the file.
     /// </summary>
     public bool IsDeclared => _items.Count > 0 || _declaredEmpty;
+
+    /// <inheritdoc />
+    internal override void BeforeChangeRecorded()
+    {
+        (Parent as CommonTimeNode ?? (Parent as TimeNode)?.Timing)?.MarkChanged();
+    }
 
     /// <inheritdoc/>
     internal override string DiagnosticName => "the " + _kind switch
@@ -244,6 +257,7 @@ public sealed class ConditionList : ModelNode, IReadOnlyList<TimeCondition>
     /// <param name="condition">The new condition.</param>
     internal void RewriteAt(int index, TimeCondition condition)
     {
+        BeforeChangeRecorded();
         ModelJournal.ListChanging(this, _items, recorded: false);
         _items[index] = condition;
     }

@@ -48,9 +48,7 @@ public sealed partial class SlideTiming
             return CanonicalReport.Canonical;
         }
 
-        List<TimeNode> nodes = [];
-        CollectSubtree(_root, nodes);
-        foreach (TimeNode node in nodes)
+        foreach (TimeNode node in Subtree(_root))
         {
             if (node.Timing.NodeType is TimeNodeType.MainSequence or TimeNodeType.InteractiveSequence && CheckSequence(node) is { } report)
             {
@@ -99,9 +97,9 @@ public sealed partial class SlideTiming
             return node.ChildrenOrNull is { } children ? children : [];
         }
 
-        static bool IsLevel(TimeNode node, params TimeNodeType[] types)
+        static bool IsLevel(TimeNode node, params System.ReadOnlySpan<TimeNodeType> types)
         {
-            return node is ParallelTimeNode && (node.Timing.NodeType is not { } type || System.Array.IndexOf(types, type) >= 0);
+            return node is ParallelTimeNode && (node.Timing.NodeType is not { } type || System.MemoryExtensions.Contains(types, type));
         }
     }
 }

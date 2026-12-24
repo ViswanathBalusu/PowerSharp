@@ -261,9 +261,9 @@ internal static class TransitionElements
     /// <param name="text">The text.</param>
     /// <param name="value">The value.</param>
     /// <returns><see langword="true"/> when the text is one.</returns>
-    public static bool TryParseBoolean(string text, out bool value)
+    public static bool TryParseBoolean(ReadOnlySpan<char> text, out bool value)
     {
-        string trimmed = text.Trim();
+        ReadOnlySpan<char> trimmed = text.Trim();
         value = trimmed is "1" or "true";
         return value || trimmed is "0" or "false";
     }

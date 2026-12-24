@@ -113,9 +113,9 @@ internal static partial class TimingMaintenance
                 {
                     added = BuildListMaintenance.NextGroupId(timing, ids[shape]);
                     groups.Add((shape, group), added);
-                    if (source.BuildsOrNull?.Find(shape, group) is { } build && BuildListReader.Read(Renamed(build, ids[shape], added), TimingReadContext.Again, deep: false) is { } entryCopy)
+                    if (source.BuildsOrNull?.Find(shape, group) is { } build && BuildListReader.Read(new TimingElement(Renamed(build, ids[shape], added)), TimingReadContext.Again, deep: false) is { } entryCopy)
                     {
-                        entryCopy.ReadFrom = null;
+                        entryCopy.ReadSource = default;
                         _ = BuildListMaintenance.GetOrAdd(timing, ids[shape], added, (_, _) => entryCopy);
                     }
                 }

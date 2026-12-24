@@ -11,7 +11,9 @@ public sealed class ExclusiveTimeNode : TimeNode
 {
     /// <summary>Initializes a detached exclusive container without children.</summary>
     public ExclusiveTimeNode()
-        : base(isContainer: true)
     {
     }
+
+    /// <inheritdoc />
+    internal override bool IsContainer => true;
 }

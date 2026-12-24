@@ -121,6 +121,14 @@ public sealed class SlideTransition : ModelNode
         SetState(_state with { Kind = kind, Options = options });
     }
 
+    /// <summary>Makes the transition look on a mirrored slide as it did before (<see cref="TransitionOptions.Mirror(Animation.MirrorAxis)"/>). Mirroring it twice gives back what was there.</summary>
+    /// <param name="axis">The axis.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="axis"/> is not a member of the enumeration.</exception>
+    public void Mirror(Animation.MirrorAxis axis)
+    {
+        SetState(_state with { Options = Options.Mirror(axis) });
+    }
+
     /// <summary>Gets the values that apply: the defaults for what is not declared, and the duration of the speed when no duration is declared (FR-ANI-305, FR-ANI-308).</summary>
     /// <returns>The values. Their <see cref="EffectiveTransition.Source"/> is <see cref="SourceLevel.Declared"/>, because this transition declares them.</returns>
     public EffectiveTransition GetEffective()

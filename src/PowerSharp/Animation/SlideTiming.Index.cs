@@ -67,6 +67,7 @@ public sealed partial class SlideTiming : ModelNode
     {
         List<TimeNode> nodes = [];
         CollectSubtree(subtree, nodes);
+        _nodeIds.EnsureCapacity(nodes.Count);
         uint?[] original = new uint?[nodes.Count];
         bool renumbered = false;
         for (int i = 0; i < nodes.Count; i++)
@@ -190,14 +191,25 @@ public sealed partial class SlideTiming : ModelNode
     // Lists the nodes of the subtree in document order: a node, its children, then its sub nodes.
     internal static void CollectSubtree(TimeNode start, List<TimeNode> nodes)
     {
+        foreach (TimeNode node in Subtree(start))
+        {
+            nodes.Add(node);
+        }
+    }
+
+    /// <summary>Goes through a node and everything below it in the order of the document, without a list of the nodes.</summary>
+    /// <param name="start">The node. The nodes may not change meanwhile.</param>
+    /// <returns>The nodes.</returns>
+    internal static IEnumerable<TimeNode> Subtree(TimeNode start)
+    {
         Stack<TimeNode> pending = new();
         pending.Push(start);
         while (pending.Count > 0)
         {
             TimeNode node = pending.Pop();
-            nodes.Add(node);
             Push(pending, node.SubNodesOrNull);
             Push(pending, node.ChildrenOrNull);
+            yield return node;
         }
 
         static void Push(Stack<TimeNode> pending, TimeNodeList? list)

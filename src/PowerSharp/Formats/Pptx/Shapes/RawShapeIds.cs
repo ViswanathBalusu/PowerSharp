@@ -101,7 +101,7 @@ internal static class RawShapeIds
     public static List<RawShapeId> Find(PreservedPayload payload)
     {
         var found = new List<RawShapeId>();
-        if (payload.Text is not { } text || !text.Contains(CommonProperties, StringComparison.Ordinal))
+        if (!payload.TextContains(CommonProperties) || payload.Text is not { } text)
         {
             return found;
         }

@@ -12,7 +12,9 @@ public sealed class ParallelTimeNode : TimeNode
 {
     /// <summary>Initializes a detached parallel container without children.</summary>
     public ParallelTimeNode()
-        : base(isContainer: true)
     {
     }
+
+    /// <inheritdoc />
+    internal override bool IsContainer => true;
 }

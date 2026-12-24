@@ -143,7 +143,7 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
     /// </summary>
     /// <param name="kind"><see cref="PreservedKind.Element"/> or <see cref="PreservedKind.Extension"/>.</param>
     /// <param name="anchor">Where the payload sits; it must fit the kind.</param>
-    /// <param name="rawXml">The element as XML, with the declarations its names need (<see cref="MceXmlReader.ReadRawElement"/>).</param>
+    /// <param name="rawXml">The element as XML, with the declarations its names need (<see cref="MceXmlReader.ReadRawElement(out PowerSharp.Packaging.Mce.MceScope)"/>).</param>
     /// <param name="scope">The markup-compatibility values in scope where the element goes back.</param>
     /// <param name="extensionUri">The URI of an extension, or <see langword="null"/>.</param>
     /// <returns>The payload, which is added to <see cref="Target"/>.</returns>
@@ -155,7 +155,7 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
         return AddElement(kind, anchor, rawXml, scope, extensionUri, isFromReader: false);
     }
 
-    /// <summary>Adds an element like the public method; <paramref name="isFromReader"/> says that the text is just as <see cref="MceXmlReader.ReadRawElement"/> gave it.</summary>
+    /// <summary>Adds an element like the public method; <paramref name="isFromReader"/> says that the text is just as <see cref="MceXmlReader.ReadRawElement(out PowerSharp.Packaging.Mce.MceScope)"/> gave it.</summary>
     internal PreservedPayload AddElement(PreservedKind kind, PreservedAnchor anchor, string rawXml, MceScope scope, string? extensionUri, bool isFromReader)
     {
         ArgumentNullException.ThrowIfNull(rawXml);
@@ -306,7 +306,12 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
     // Counts the size of a payload against MaxPreservedBytesPerPart before anything of it is built.
     private void Count(string text)
     {
-        long next = _bytes + Encoding.UTF8.GetByteCount(text);
+        Count(Encoding.UTF8.GetByteCount(text));
+    }
+
+    private void Count(int bytes)
+    {
+        long next = _bytes + bytes;
         if (next > _maxBytes)
         {
             bool hasLine = _reader.HasLineInfo();
@@ -323,6 +328,25 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
     private PreservedAnchor Anchor(int childIndex)
     {
         return PreservedAnchor.BeforeChild(_childIndexMap is null ? childIndex : _childIndexMap(childIndex));
+    }
+
+    /// <summary>
+    /// Adds an element from its raw XML in UTF-8 when it is plain (<see cref="Preservation.RawXmlScan.TryGetPlainStartTag"/>) and names no relationship and nothing of markup compatibility. The payload keeps the bytes.
+    /// </summary>
+    /// <param name="anchor">Where the element goes.</param>
+    /// <param name="xml">The element as the raw reader wrote it, which is copied.</param>
+    /// <param name="scope">The markup-compatibility values in scope where the element was.</param>
+    /// <param name="startTag">The start tag of the element.</param>
+    /// <returns>The payload, or <see langword="null"/> when the element has to be added as text.</returns>
+    internal PreservedPayload? TryAddPlainElement(PreservedAnchor anchor, ReadOnlySpan<byte> xml, MceScope scope, out string? startTag)
+    {
+        if (!Preservation.RawXmlScan.TryGetPlainStartTag(xml, out startTag) || !TryInspect(startTag, out Fragment fragment))
+        {
+            return null;
+        }
+
+        Count(xml.Length);
+        return Add(PreservedKind.Element, anchor, fragment, startTag, fragment.Needed, selectedChoice: null, scope, ascii: xml.ToArray());
     }
 
     // Without the namespaces of relationships and markup compatibility in the text there is only the name to read.
@@ -593,7 +617,8 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
         int? selectedChoice,
         MceScope scope,
         string? extensionUri = null,
-        Preservation.PreservedPlacement? placement = null)
+        Preservation.PreservedPlacement? placement = null,
+        byte[]? ascii = null)
     {
         var namespaces = new List<PreservedNamespace>(needed);
 
@@ -634,6 +659,11 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
             mce,
             name.References,
             extensionUri);
+        if (ascii is not null)
+        {
+            payload = payload.WithAscii(ascii);
+        }
+
         _target.Preserved.Add(payload);
         return payload;
     }

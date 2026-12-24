@@ -33,6 +33,50 @@
     </xs:unique>
   </xs:element>
 
+  <!-- mirror-table.xml: which subtypes and presets change places when a slide is mirrored (T20.13.07). -->
+  <xs:element name="mirrors">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="axis" minOccurs="2" maxOccurs="2">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="subtypes" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="first" type="xs:NCName" use="required"/>
+                  <xs:attribute name="second" type="xs:NCName" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="same">
+                <xs:complexType>
+                  <xs:attribute name="names" type="Names" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="presets" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="class" type="xs:NCName" use="required"/>
+                  <xs:attribute name="first" type="xs:nonNegativeInteger" use="required"/>
+                  <xs:attribute name="second" type="xs:nonNegativeInteger" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="name" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="horizontal"/>
+                  <xs:enumeration value="vertical"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="AxisName">
+      <xs:selector xpath="*"/>
+      <xs:field xpath="@name"/>
+    </xs:unique>
+  </xs:element>
+
   <xs:complexType name="Preset">
     <xs:sequence>
       <xs:element name="subtype" type="Subtype" maxOccurs="unbounded"/>

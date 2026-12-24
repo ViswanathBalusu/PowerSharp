@@ -14,23 +14,23 @@ public sealed partial class CommonTimeNode
     /// <returns>The effective values.</returns>
     public EffectiveTimeNode GetEffective()
     {
-        TimeValue? duration = _duration ?? _node.DefaultDuration;
+        TimeValue? duration = _duration ?? Node.DefaultDuration;
         return new EffectiveTimeNode(
             new EffectiveProperty<TimeValue?>(duration, _duration is not null),
-            new EffectiveProperty<RepeatCount>(_repeatCount ?? Animation.RepeatCount.One, _repeatCount is not null),
-            new EffectiveProperty<TimeValue?>(_repeatDuration, _repeatDuration is not null),
-            new EffectiveProperty<Ratio>(_speed ?? Ratio.One, _speed is not null),
-            new EffectiveProperty<Ratio>(_accelerate ?? Ratio.Zero, _accelerate is not null),
+            new EffectiveProperty<RepeatCount>(RepeatCount ?? Animation.RepeatCount.One, RepeatCount is not null),
+            new EffectiveProperty<TimeValue?>(RepeatDuration, RepeatDuration is not null),
+            new EffectiveProperty<Ratio>(Speed ?? Ratio.One, Speed is not null),
+            new EffectiveProperty<Ratio>(Accelerate ?? Ratio.Zero, Accelerate is not null),
             new EffectiveProperty<Ratio>(_decelerate ?? Ratio.Zero, _decelerate is not null),
-            new EffectiveProperty<bool>(_autoReverse ?? false, _autoReverse is not null),
-            new EffectiveProperty<TimeNodeRestart>(_restart?.Value ?? (IsRoot ? TimeNodeRestart.Never : TimeNodeRestart.Always), _restart is not null),
-            new EffectiveProperty<TimeNodeFill>(_fill?.Value ?? TimeNodeFill.Remove, _fill is not null),
-            new EffectiveProperty<TimeNodeSync>(_syncBehavior?.Value ?? TimeNodeSync.CanSlip, _syncBehavior is not null),
-            new EffectiveProperty<MasterRelation?>(_masterRelation?.Value, _masterRelation is not null),
-            new EffectiveProperty<bool>(_display ?? true, _display is not null));
+            new EffectiveProperty<bool>(AutoReverse ?? false, AutoReverse is not null),
+            new EffectiveProperty<TimeNodeRestart>(Restart ?? (IsRoot ? TimeNodeRestart.Never : TimeNodeRestart.Always), Restart is not null),
+            new EffectiveProperty<TimeNodeFill>(Fill ?? TimeNodeFill.Remove, Fill is not null),
+            new EffectiveProperty<TimeNodeSync>(SyncBehavior ?? TimeNodeSync.CanSlip, SyncBehavior is not null),
+            new EffectiveProperty<MasterRelation?>(MasterRelation, MasterRelation is not null),
+            new EffectiveProperty<bool>(Display ?? true, Display is not null));
     }
 
     // The root of the timing: the node that holds the root slot, or one that declares nodeType tmRoot (PowerPoint writes
     // restart="never" on it).
-    private bool IsRoot => _nodeType is { Value: TimeNodeType.TimingRoot } || ReferenceEquals(_node.FindTiming()?.RootOrNull, _node);
+    private bool IsRoot => NodeType == TimeNodeType.TimingRoot || ReferenceEquals(Node.FindTiming()?.RootOrNull, Node);
 }

@@ -215,7 +215,7 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
 
     /// <summary>
     /// Tells where the content of this reader stands in the part, for a reader over the raw XML of an element that another reader of the part gave
-    /// (<see cref="ReadRawElement"/>): <see cref="CurrentLocation"/> then gives the line and column of that element and its path, followed by the path inside it.
+    /// (<see cref="ReadRawElement(out PowerSharp.Packaging.Mce.MceScope)"/>): <see cref="CurrentLocation"/> then gives the line and column of that element and its path, followed by the path inside it.
     /// </summary>
     /// <param name="origin">The location of the element in the part.</param>
     /// <param name="depth">How many of the outermost elements of this reader the origin stands for: the element, and a wrapper around it.</param>
@@ -278,7 +278,7 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
     }
 
     /// <summary>
-    /// Reads the element that the reader is on, with all its content, as the raw XML of the input (<see cref="MceXmlReader.ReadRawElement"/>), for
+    /// Reads the element that the reader is on, with all its content, as the raw XML of the input (<see cref="MceXmlReader.ReadRawElement(out PowerSharp.Packaging.Mce.MceScope)"/>), for
     /// the preservation of an element that no mapper reads (FR-PPTX-030, FR-PPTX-100).
     /// </summary>
     /// <param name="scope">The markup-compatibility values in scope where the element goes back.</param>
@@ -293,6 +293,16 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
         string xml = _inner.ReadRawElement(out scope);
         _popPending = true;
         return xml;
+    }
+
+    /// <summary>Reads the element that the reader is on as <see cref="ReadRawElement(out MceScope)"/> does, and writes its raw XML in UTF-8 to a stream, without a string of it.</summary>
+    /// <param name="output">The stream.</param>
+    /// <param name="scope">The markup-compatibility values in scope where the element goes back.</param>
+    /// <exception cref="InvalidOperationException">The reader is not on an element, or on an attribute of one.</exception>
+    public void ReadRawElement(Stream output, out MceScope scope)
+    {
+        _inner.ReadRawElement(output, out scope);
+        _popPending = true;
     }
 
     /// <summary>Reads the element that the reader is on, with all its content, as XML of the processed view.</summary>

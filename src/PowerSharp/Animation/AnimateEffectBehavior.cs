@@ -49,7 +49,7 @@ internal static class EffectTokens
 /// </remarks>
 public sealed class AnimateEffectBehavior : BehaviorNode
 {
-    private TimingEnumSlot<FilterTransition>? _transition;
+    private string? _transition;
     private FilterSpec? _filter;
     private string? _propertyList;
     private AnimVariant? _progress;
@@ -68,12 +68,12 @@ public sealed class AnimateEffectBehavior : BehaviorNode
     /// <exception cref="ArgumentException">The value is <see cref="FilterTransition.Unknown"/> and the behavior does not have an unknown value.</exception>
     public FilterTransition? Transition
     {
-        get => _transition?.Value;
+        get => EffectTokens.Transitions.ValueOf(_transition);
         set => SetEnum(ref _transition, EffectTokens.Transitions, value);
     }
 
     /// <summary>Gets the <c>transition</c> token that is written: the schema token or the raw token of an unknown value; <see langword="null"/> when absent.</summary>
-    public string? TransitionToken => TokenOf(_transition, EffectTokens.Transitions);
+    public string? TransitionToken => _transition;
 
     /// <summary>
     /// Gets or sets the filter (<c>filter</c>), or <see langword="null"/> when the attribute is absent. A filter that was parsed is

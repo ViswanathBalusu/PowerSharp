@@ -22,8 +22,8 @@
 | [E16](E16-charts-model-data.md) | Charts: model, data, workbook | 30 | 203 | 183 | 0 | 0 | 351.3 |
 | [E17](E17-charts-rendering.md) | Charts: layout and rendering | 33 | 165 | 143 | 0 | 0 | 229.5 |
 | [E18](E18-smartart.md) | SmartArt | 32 | 197 | 136 | 0 | 0 | 325 |
-| [E19](E19-math.md) | Math (OMML) | 24 | 99 | 75 | 0 | 0 | 152 |
-| [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 188 | 0 | 0 | 317.3 |
+| [E19](E19-math.md) | Math (OMML) | 24 | 103 | 79 | 0 | 0 | 159 |
+| [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 189 | 0 | 0 | 317.3 |
 | [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 100 | 0 | 0 | 153 |
 | [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 104 | 0 | 0 | 222 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 120 | 83 | 0 | 0 | 188.3 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 40 | 0 | 0 | 148.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 63 | 0 | 0 | 324 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 146 | 32 | 0 | 0 | 248 |
-| **Total** | | 927 | 4850 | 3521 | 0 | 0 | 7100.5 |
+| **Total** | | 927 | 4854 | 3526 | 0 | 0 | 7107.5 |
 
 Requirements defined in the spec: 8862.
 

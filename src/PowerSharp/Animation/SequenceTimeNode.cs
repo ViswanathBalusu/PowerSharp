@@ -32,9 +32,11 @@ public sealed class SequenceTimeNode : TimeNode
 
     /// <summary>Initializes a detached sequence without children and without declared attributes.</summary>
     public SequenceTimeNode()
-        : base(isContainer: true)
     {
     }
+
+    /// <inheritdoc />
+    internal override bool IsContainer => true;
 
     /// <summary>
     /// Gets the conditions that move the sequence back to the previous step (<c>p:prevCondLst</c>, FR-ANI-042). The list is never

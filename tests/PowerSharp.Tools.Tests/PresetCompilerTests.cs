@@ -11,6 +11,8 @@ public sealed class PresetCompilerTests
 {
     private const string Subtype = "<subtype id=\"0\" name=\"None\" source=\"deck\"/>";
 
+    private const string Sides = "<subtype id=\"8\" name=\"Left\" source=\"a\"/><subtype id=\"2\" name=\"Right\" source=\"b\"/>";
+
     [TestMethod]
     public void AValidSource_BecomesTheCatalog()
     {
@@ -117,6 +119,34 @@ public sealed class PresetCompilerTests
     }
 
     [TestMethod]
+    public void TheMirrorTable_BecomesThePairsOfEachAxis()
+    {
+        string code = PresetSourceCompiler.Compile(
+            [("test.xml", Source(Preset("", Sides, null) + Preset("", Subtype, null).Replace("id=\"5\"", "id=\"6\"", StringComparison.Ordinal).Replace("name=\"test\"", "name=\"other\"", StringComparison.Ordinal), "entr"))],
+            Schema(),
+            Mirrors("<subtypes first=\"Left\" second=\"Right\"/><same names=\"None\"/><presets class=\"entr\" first=\"5\" second=\"6\"/>", "<subtypes first=\"Top\" second=\"Bottom\"/><same names=\"None Left Right\"/>"));
+
+        StringAssert.Contains(code, "(EffectSubtype.Left, EffectSubtype.Right)");
+        StringAssert.Contains(code, "(EffectClass.Entrance, 5, 6)");
+        StringAssert.Contains(code, "(EffectSubtype.Top, EffectSubtype.Bottom)");
+        StringAssert.Contains(code, "CreateVerticalPresets()\n    {\n        return [];");
+    }
+
+    [TestMethod]
+    [DataRow(Sides, null, "<subtypes first=\"Top\" second=\"Bottom\"/><same names=\"Left\"/>", "does not have the subtype Right.")]
+    [DataRow(Sides, null, "<subtypes first=\"Left\" second=\"Right\"/><same names=\"Left\"/>", "has the subtype Left twice.")]
+    [DataRow("<subtype id=\"8\" name=\"Left\" source=\"a\"/>", null, "<subtypes first=\"Left\" second=\"Right\"/><same names=\"None\"/>", "The preset has the subtype Left but not Right")]
+    [DataRow(Sides, "<set when=\"8\" attr=\"x\" to=\"1\" dur=\"1\"/>", "<subtypes first=\"Left\" second=\"Right\"/><same names=\"None\"/>", "The behavior is for only one of the subtypes Left and Right")]
+    [DataRow(Sides, null, "<subtypes first=\"Left\" second=\"Right\"/><same names=\"None\"/><presets class=\"entr\" first=\"5\" second=\"9\"/>", "The class entr has no preset 9.")]
+    public void AWrongMirrorTable_IsRefused(string subtypes, string? behaviors, string horizontal, string message)
+    {
+        string source = Source(Preset(" defaultDuration=\"500\"", subtypes, behaviors), "entr");
+        string schema = Schema();
+        string mirrors = Mirrors(horizontal, "<subtypes first=\"Top\" second=\"Bottom\"/><same names=\"Left Right\"/>");
+        StringAssert.Contains(Assert.ThrowsExactly<PresetSourceException>(() => PresetSourceCompiler.Compile([("test.xml", source)], schema, mirrors)).Message, message);
+    }
+
+    [TestMethod]
     public void TheCommittedCatalog_IsCurrent()
     {
         var output = new StringWriter();
@@ -147,6 +177,11 @@ public sealed class PresetCompilerTests
     private static string Source(string presets, string effectClass)
     {
         return "<presets xmlns=\"https://powersharp.dev/schemas/effect-presets\" class=\"" + effectClass + "\" catalogVersion=\"7\" application=\"App 1\" date=\"2026-01-02\" author=\"Team\">\n" + presets + "</presets>";
+    }
+
+    private static string Mirrors(string horizontal, string vertical)
+    {
+        return "<mirrors xmlns=\"https://powersharp.dev/schemas/effect-presets\"><axis name=\"horizontal\">" + horizontal + "</axis><axis name=\"vertical\">" + vertical + "</axis></mirrors>";
     }
 
     private static string Schema()

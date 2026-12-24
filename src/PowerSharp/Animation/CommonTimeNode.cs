@@ -27,8 +27,6 @@ namespace PowerSharp.Animation;
 /// </remarks>
 public sealed partial class CommonTimeNode : ModelNode
 {
-    private readonly TimeNode _node;
-
     private uint _id;
     private bool _hasId;
 
@@ -36,34 +34,22 @@ public sealed partial class CommonTimeNode : ModelNode
     // that no timing has reserved yet.
     private TimeNodeIdAllocator? _idScope;
 
+    // Allocated on first use: a slide has thousands of nodes, of which few have one of these values.
+    private Rare? _rare;
+
     private int? _presetId;
-    private TimingEnumSlot<EffectClass>? _presetClass;
+    private string? _presetClass;
     private int? _presetSubtype;
     private TimeValue? _duration;
-    private RepeatCount? _repeatCount;
-    private TimeValue? _repeatDuration;
-    private Ratio? _speed;
-    private Ratio? _accelerate;
     private Ratio? _decelerate;
-    private bool? _autoReverse;
-    private TimingEnumSlot<TimeNodeRestart>? _restart;
-    private TimingEnumSlot<TimeNodeFill>? _fill;
-    private TimingEnumSlot<TimeNodeSync>? _syncBehavior;
+    private string? _fill;
     private string? _timeFilter;
-    private string? _eventFilter;
-    private bool? _display;
-    private TimingEnumSlot<MasterRelation>? _masterRelation;
-    private int? _buildLevel;
     private uint? _groupId;
-    private bool? _isAfterEffect;
-    private TimingEnumSlot<TimeNodeType>? _nodeType;
-    private bool? _isPlaceholderNode;
+    private string? _nodeType;
 
-    /// <summary>Initializes the common time node of <paramref name="node"/>, without declared attributes and without an ID.</summary>
-    /// <param name="node">The time node that owns it.</param>
-    internal CommonTimeNode(TimeNode node)
+    /// <summary>Initializes the common time node for the node that adopts it, without declared attributes and without an ID.</summary>
+    internal CommonTimeNode()
     {
-        _node = node;
     }
 
     /// <summary>
@@ -75,10 +61,10 @@ public sealed partial class CommonTimeNode : ModelNode
     public uint Id => _id;
 
     /// <summary>Gets the ordered child nodes (<c>p:childTnLst</c>); only a time container accepts nodes (FR-ANI-004, FR-ANI-005).</summary>
-    public TimeNodeList Children => _node.Children;
+    public TimeNodeList Children => Node.Children;
 
     /// <summary>Gets the ordered sub nodes (<c>p:subTnLst</c>), which any kind of node may have (FR-ANI-004).</summary>
-    public TimeNodeList SubNodes => _node.SubNodes;
+    public TimeNodeList SubNodes => Node.SubNodes;
 
     /// <summary>
     /// Gets or sets the ID of the preset that the node was created from (<c>presetID</c>), or <see langword="null"/> when the
@@ -98,12 +84,12 @@ public sealed partial class CommonTimeNode : ModelNode
     /// <exception cref="ArgumentException">The value is <see cref="EffectClass.Unknown"/> and the node does not have an unknown class.</exception>
     public EffectClass? PresetClass
     {
-        get => _presetClass?.Value;
+        get => TimingTokens.EffectClasses.ValueOf(_presetClass);
         set => SetEnum(ref _presetClass, TimingTokens.EffectClasses, value);
     }
 
     /// <summary>Gets the <c>presetClass</c> token that is written: the schema token or the raw token of an unknown class; <see langword="null"/> when absent.</summary>
-    public string? PresetClassToken => TokenOf(_presetClass, TimingTokens.EffectClasses);
+    public string? PresetClassToken => _presetClass;
 
     /// <summary>
     /// Gets or sets the subtype of the preset (<c>presetSubtype</c>), which selects a variant such as a direction, or
@@ -131,8 +117,8 @@ public sealed partial class CommonTimeNode : ModelNode
     /// </summary>
     public RepeatCount? RepeatCount
     {
-        get => _repeatCount;
-        set => ModelProperty.Set(this, ref _repeatCount, value);
+        get => _rare?.RepeatCount;
+        set => SetRare(static rare => ref rare.RepeatCount, value);
     }
 
     /// <summary>
@@ -141,8 +127,8 @@ public sealed partial class CommonTimeNode : ModelNode
     /// </summary>
     public TimeValue? RepeatDuration
     {
-        get => _repeatDuration;
-        set => ModelProperty.Set(this, ref _repeatDuration, value);
+        get => _rare?.RepeatDuration;
+        set => SetRare(static rare => ref rare.RepeatDuration, value);
     }
 
     /// <summary>
@@ -152,7 +138,7 @@ public sealed partial class CommonTimeNode : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is zero, which would stop time.</exception>
     public Ratio? Speed
     {
-        get => _speed;
+        get => _rare?.Speed;
         set
         {
             if (value is { Units: 0 })
@@ -160,7 +146,7 @@ public sealed partial class CommonTimeNode : ModelNode
                 throw new ArgumentOutOfRangeException(nameof(value), value, "Speed cannot be zero: a node that does not advance never ends. Use a negative ratio to play in reverse.");
             }
 
-            ModelProperty.Set(this, ref _speed, value);
+            _ = SetRare(static rare => ref rare.Speed, value);
         }
     }
 
@@ -172,11 +158,11 @@ public sealed partial class CommonTimeNode : ModelNode
     /// <exception cref="ArgumentException">The value plus <see cref="Decelerate"/> is above 1.</exception>
     public Ratio? Accelerate
     {
-        get => _accelerate;
+        get => _rare?.Accelerate;
         set
         {
             CheckEase(value, _decelerate, nameof(Accelerate), nameof(Decelerate), nameof(value));
-            ModelProperty.Set(this, ref _accelerate, value);
+            _ = SetRare(static rare => ref rare.Accelerate, value);
         }
     }
 
@@ -191,7 +177,7 @@ public sealed partial class CommonTimeNode : ModelNode
         get => _decelerate;
         set
         {
-            CheckEase(value, _accelerate, nameof(Decelerate), nameof(Accelerate), nameof(value));
+            CheckEase(value, _rare?.Accelerate, nameof(Decelerate), nameof(Accelerate), nameof(value));
             ModelProperty.Set(this, ref _decelerate, value);
         }
     }
@@ -202,8 +188,8 @@ public sealed partial class CommonTimeNode : ModelNode
     /// </summary>
     public bool? AutoReverse
     {
-        get => _autoReverse;
-        set => ModelProperty.Set(this, ref _autoReverse, value);
+        get => _rare?.AutoReverse;
+        set => SetRare(static rare => ref rare.AutoReverse, value);
     }
 
     /// <summary>
@@ -214,12 +200,12 @@ public sealed partial class CommonTimeNode : ModelNode
     /// <exception cref="ArgumentException">The value is <see cref="TimeNodeRestart.Unknown"/> and the node does not have an unknown value.</exception>
     public TimeNodeRestart? Restart
     {
-        get => _restart?.Value;
-        set => SetEnum(ref _restart, TimingTokens.Restarts, value);
+        get => TimingTokens.Restarts.ValueOf(_rare?.Restart);
+        set => SetRareEnum(static rare => ref rare.Restart, TimingTokens.Restarts, value);
     }
 
     /// <summary>Gets the <c>restart</c> token that is written: the schema token or the raw token of an unknown value; <see langword="null"/> when absent.</summary>
-    public string? RestartToken => TokenOf(_restart, TimingTokens.Restarts);
+    public string? RestartToken => _rare?.Restart;
 
     /// <summary>
     /// Gets or sets what the node does after its active duration (<c>fill</c>); <see langword="null"/> when the attribute is
@@ -229,12 +215,12 @@ public sealed partial class CommonTimeNode : ModelNode
     /// <exception cref="ArgumentException">The value is <see cref="TimeNodeFill.Unknown"/> and the node does not have an unknown value.</exception>
     public TimeNodeFill? Fill
     {
-        get => _fill?.Value;
+        get => TimingTokens.Fills.ValueOf(_fill);
         set => SetEnum(ref _fill, TimingTokens.Fills, value);
     }
 
     /// <summary>Gets the <c>fill</c> token that is written: the schema token or the raw token of an unknown value; <see langword="null"/> when absent.</summary>
-    public string? FillToken => TokenOf(_fill, TimingTokens.Fills);
+    public string? FillToken => _fill;
 
     /// <summary>
     /// Gets or sets how the node is synchronized with its parent (<c>syncBehavior</c>); <see langword="null"/> when the attribute
@@ -244,12 +230,12 @@ public sealed partial class CommonTimeNode : ModelNode
     /// <exception cref="ArgumentException">The value is <see cref="TimeNodeSync.Unknown"/> and the node does not have an unknown value.</exception>
     public TimeNodeSync? SyncBehavior
     {
-        get => _syncBehavior?.Value;
-        set => SetEnum(ref _syncBehavior, TimingTokens.Syncs, value);
+        get => TimingTokens.Syncs.ValueOf(_rare?.SyncBehavior);
+        set => SetRareEnum(static rare => ref rare.SyncBehavior, TimingTokens.Syncs, value);
     }
 
     /// <summary>Gets the <c>syncBehavior</c> token that is written: the schema token or the raw token of an unknown value; <see langword="null"/> when absent.</summary>
-    public string? SyncBehaviorToken => TokenOf(_syncBehavior, TimingTokens.Syncs);
+    public string? SyncBehaviorToken => _rare?.SyncBehavior;
 
     /// <summary>
     /// Gets or sets the filter of the node's time (<c>tmFilter</c>), kept verbatim; <see langword="null"/> when the attribute is
@@ -268,8 +254,8 @@ public sealed partial class CommonTimeNode : ModelNode
     /// </summary>
     public string? EventFilter
     {
-        get => _eventFilter;
-        set => ModelProperty.Set(this, ref _eventFilter, value);
+        get => _rare?.EventFilter;
+        set => SetRare(static rare => ref rare.EventFilter, value);
     }
 
     /// <summary>
@@ -278,8 +264,8 @@ public sealed partial class CommonTimeNode : ModelNode
     /// </summary>
     public bool? Display
     {
-        get => _display;
-        set => ModelProperty.Set(this, ref _display, value);
+        get => _rare?.Display;
+        set => SetRare(static rare => ref rare.Display, value);
     }
 
     /// <summary>
@@ -290,12 +276,12 @@ public sealed partial class CommonTimeNode : ModelNode
     /// <exception cref="ArgumentException">The value is <see cref="Animation.MasterRelation.Unknown"/> and the node does not have an unknown value.</exception>
     public MasterRelation? MasterRelation
     {
-        get => _masterRelation?.Value;
-        set => SetEnum(ref _masterRelation, TimingTokens.MasterRelations, value);
+        get => TimingTokens.MasterRelations.ValueOf(_rare?.MasterRelation);
+        set => SetRareEnum(static rare => ref rare.MasterRelation, TimingTokens.MasterRelations, value);
     }
 
     /// <summary>Gets the <c>masterRel</c> token that is written: the schema token or the raw token of an unknown value; <see langword="null"/> when absent.</summary>
-    public string? MasterRelationToken => TokenOf(_masterRelation, TimingTokens.MasterRelations);
+    public string? MasterRelationToken => _rare?.MasterRelation;
 
     /// <summary>
     /// Gets or sets the build level of the node (<c>bldLvl</c>), the level of the text that a paragraph build animates;
@@ -303,8 +289,8 @@ public sealed partial class CommonTimeNode : ModelNode
     /// </summary>
     public int? BuildLevel
     {
-        get => _buildLevel;
-        set => ModelProperty.Set(this, ref _buildLevel, value);
+        get => _rare?.BuildLevel;
+        set => SetRare(static rare => ref rare.BuildLevel, value);
     }
 
     /// <summary>
@@ -323,8 +309,8 @@ public sealed partial class CommonTimeNode : ModelNode
     /// </summary>
     public bool? IsAfterEffect
     {
-        get => _isAfterEffect;
-        set => ModelProperty.Set(this, ref _isAfterEffect, value);
+        get => _rare?.IsAfterEffect;
+        set => SetRare(static rare => ref rare.IsAfterEffect, value);
     }
 
     /// <summary>
@@ -336,12 +322,12 @@ public sealed partial class CommonTimeNode : ModelNode
     /// <exception cref="ArgumentException">The value is <see cref="TimeNodeType.Unknown"/> and the node does not have an unknown type.</exception>
     public TimeNodeType? NodeType
     {
-        get => _nodeType?.Value;
+        get => TimingTokens.NodeTypes.ValueOf(_nodeType);
         set => SetEnum(ref _nodeType, TimingTokens.NodeTypes, value);
     }
 
     /// <summary>Gets the <c>nodeType</c> token that is written: the schema token or the raw token of an unknown type; <see langword="null"/> when absent.</summary>
-    public string? NodeTypeToken => TokenOf(_nodeType, TimingTokens.NodeTypes);
+    public string? NodeTypeToken => _nodeType;
 
     /// <summary>
     /// Gets or sets whether the node is a placeholder for the content of a shape placeholder (<c>nodePh</c>);
@@ -349,8 +335,8 @@ public sealed partial class CommonTimeNode : ModelNode
     /// </summary>
     public bool? IsPlaceholderNode
     {
-        get => _isPlaceholderNode;
-        set => ModelProperty.Set(this, ref _isPlaceholderNode, value);
+        get => _rare?.IsPlaceholderNode;
+        set => SetRare(static rare => ref rare.IsPlaceholderNode, value);
     }
 
     /// <summary>Gets a value indicating whether the node has an ID: it was read from a file, or it is part of a timing.</summary>
@@ -360,7 +346,19 @@ public sealed partial class CommonTimeNode : ModelNode
     internal TimeNodeIdAllocator? IdScope => _idScope;
 
     /// <inheritdoc/>
-    internal override string DiagnosticName => "the common time node of " + _node.DiagnosticName;
+    internal override string DiagnosticName => "the common time node of " + Node.DiagnosticName;
+
+    /// <summary>Notes that a value of the node or of one of its lists of values was set, for the writer (<see cref="Formats.Pptx.Animation.TimingDocument.IsChanged"/>).</summary>
+    internal void MarkChanged()
+    {
+        Node.ReadSource.MarkChanged();
+    }
+
+    /// <inheritdoc />
+    internal override void BeforeChangeRecorded()
+    {
+        MarkChanged();
+    }
 
     /// <summary>
     /// Sets the ID read from the <c>id</c> attribute of a file. The ID is kept as read when the node joins a timing, unless it is
@@ -370,7 +368,7 @@ public sealed partial class CommonTimeNode : ModelNode
     /// <exception cref="InvalidOperationException">The node is part of a timing, whose allocator owns the IDs of its nodes.</exception>
     internal void SetFileId(uint id)
     {
-        if (_node.FindTiming() is not null)
+        if (Node.FindTiming() is not null)
         {
             throw new InvalidOperationException(
                 "Cannot set the ID of " + DiagnosticName + ": it is part of a timing, which allocates the IDs of its nodes. Set the ID before the node is added.");
@@ -429,7 +427,7 @@ public sealed partial class CommonTimeNode : ModelNode
     /// <exception cref="ArgumentNullException"><paramref name="token"/> is <see langword="null"/>.</exception>
     internal void SetRestartFromToken(string token)
     {
-        SetEnumFromToken(ref _restart, TimingTokens.Restarts, token);
+        _ = SetRare(static rare => ref rare.Restart, TimingTokens.Restarts.Share(token));
     }
 
     /// <summary>Sets the fill from the <c>fill</c> attribute of a file; any token that is not in the schema is kept as <see cref="TimeNodeFill.Unknown"/>.</summary>
@@ -445,7 +443,7 @@ public sealed partial class CommonTimeNode : ModelNode
     /// <exception cref="ArgumentNullException"><paramref name="token"/> is <see langword="null"/>.</exception>
     internal void SetSyncBehaviorFromToken(string token)
     {
-        SetEnumFromToken(ref _syncBehavior, TimingTokens.Syncs, token);
+        _ = SetRare(static rare => ref rare.SyncBehavior, TimingTokens.Syncs.Share(token));
     }
 
     /// <summary>Sets the master relation from the <c>masterRel</c> attribute of a file; any token that is not in the schema is kept as <see cref="Animation.MasterRelation.Unknown"/>.</summary>
@@ -453,7 +451,7 @@ public sealed partial class CommonTimeNode : ModelNode
     /// <exception cref="ArgumentNullException"><paramref name="token"/> is <see langword="null"/>.</exception>
     internal void SetMasterRelationFromToken(string token)
     {
-        SetEnumFromToken(ref _masterRelation, TimingTokens.MasterRelations, token);
+        _ = SetRare(static rare => ref rare.MasterRelation, TimingTokens.MasterRelations.Share(token));
     }
 
     /// <summary>Sets the node type from the <c>nodeType</c> attribute of a file; any token that is not in the schema is kept as <see cref="TimeNodeType.Unknown"/>.</summary>
@@ -491,48 +489,69 @@ public sealed partial class CommonTimeNode : ModelNode
         return ratio.Percent.ToString("0.###", CultureInfo.InvariantCulture) + "%";
     }
 
-    private static string? TokenOf<TEnum>(TimingEnumSlot<TEnum>? slot, TimingTokenTable<TEnum> table)
+    private void SetEnum<TEnum>(ref string? field, TimingTokenTable<TEnum> table, TEnum? value)
         where TEnum : unmanaged, Enum
     {
-        return slot is { } declared ? declared.RawToken ?? table.ToToken(declared.Value) : null;
+        if (table.TryGetToken(field, value, out string? token))
+        {
+            ModelProperty.Set(this, ref field, token);
+        }
     }
 
-    private void SetEnum<TEnum>(ref TimingEnumSlot<TEnum>? field, TimingTokenTable<TEnum> table, TEnum? value)
+    private void SetEnumFromToken<TEnum>(ref string? field, TimingTokenTable<TEnum> table, string token)
         where TEnum : unmanaged, Enum
     {
-        TimingEnumSlot<TEnum>? slot;
-        if (value is not { } member)
+        ModelProperty.Set(this, ref field, table.Share(token));
+    }
+
+    // Refers to a value in the rare ones, so that the setters need not repeat the rules of ModelProperty.
+    private delegate ref T RareField<T>(Rare rare);
+
+    // The node that owns this one from the start.
+    private TimeNode Node => (TimeNode)Parent!;
+
+    private bool SetRare<T>(RareField<T> field, T value)
+    {
+        if (_rare is null)
         {
-            slot = null;
-        }
-        else if (table.IsKnown(member))
-        {
-            slot = new TimingEnumSlot<TEnum>(member, null);
-        }
-        else if (table.IsUnknown(member))
-        {
-            if (field is { RawToken: not null })
+            if (value is null)
             {
-                return;
+                return false;
             }
 
-            throw new ArgumentException(
-                "The Unknown member cannot be assigned: it only arises from a token that is not in the schema, which a file reader sets.",
-                nameof(value));
-        }
-        else
-        {
-            throw new ArgumentOutOfRangeException(nameof(value), member, "The value is not a member of " + typeof(TEnum).Name + ".");
+            _rare = new Rare();
         }
 
-        ModelProperty.Set(this, ref field, slot);
+        return ModelProperty.Set(this, _rare, ref field(_rare), value);
     }
 
-    private void SetEnumFromToken<TEnum>(ref TimingEnumSlot<TEnum>? field, TimingTokenTable<TEnum> table, string token)
+    private void SetRareEnum<TEnum>(RareField<string?> field, TimingTokenTable<TEnum> table, TEnum? value)
         where TEnum : unmanaged, Enum
     {
-        TEnum member = table.Parse(token);
-        TimingEnumSlot<TEnum> slot = table.IsKnown(member) ? new TimingEnumSlot<TEnum>(member, null) : new TimingEnumSlot<TEnum>(member, token);
-        ModelProperty.Set(this, ref field, (TimingEnumSlot<TEnum>?)slot);
+        if (table.TryGetToken(_rare is null ? null : field(_rare), value, out string? token))
+        {
+            _ = SetRare(field, token);
+        }
+    }
+
+    private sealed class Rare
+    {
+        public Ratio? Accelerate;
+        public bool? AutoReverse;
+        public int? BuildLevel;
+        public bool? Display;
+        public string? EventFilter;
+        public bool? IsAfterEffect;
+        public bool? IsPlaceholderNode;
+        public string? MasterRelation;
+        public RepeatCount? RepeatCount;
+        public TimeValue? RepeatDuration;
+        public string? Restart;
+        public Ratio? Speed;
+        public string? SyncBehavior;
+        public BehaviorList? Behaviors;
+        public ConditionList? EndConditions;
+        public TimeCondition? EndSync;
+        public TextIteration? Iterate;
     }
 }

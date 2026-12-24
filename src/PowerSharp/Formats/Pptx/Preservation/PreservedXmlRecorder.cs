@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
+using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Packaging.Mce;
@@ -34,7 +35,7 @@ namespace PowerSharp.Formats.Pptx.Preservation;
 /// </para>
 /// <para>
 /// <b>Unknown children.</b> A child that reaches <see cref="OnUnhandledChild"/> is read as the raw XML of the input
-/// (<see cref="PptxPartReader.ReadRawElement"/>), with every attribute, the markup-compatibility attributes and ignored ones included, and its
+/// (<see cref="PptxPartReader.ReadRawElement(out PowerSharp.Packaging.Mce.MceScope)"/>), with every attribute, the markup-compatibility attributes and ignored ones included, and its
 /// content unprocessed: unknown descendants, ignored content and <c>mc:AlternateContent</c> blocks inside it stay in its text and are not recorded
 /// again. It becomes an <see cref="PreservedKind.Element"/> at <c>BeforeChild(k)</c>, where k counts the children of the container in front of it
 /// that the recorder did not take, which are the children that mappers read: the payload stays in front of the next known child, and a child behind
@@ -471,7 +472,31 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
         }
 
         bool inExtension = _reader.Mce.IsInExtensionElement;
-        string rawXml = _reader.ReadRawElement(out MceScope scope);
+        string rawXml;
+        MceScope scope;
+        if (kind == PreservedKind.Element && _reader.LocalName == PptxNames.Timing)
+        {
+            // A timing has thousands of elements, so it does not become a string when there is no need.
+            using var bytes = new PooledByteStream();
+            _reader.ReadRawElement(bytes, out scope);
+            if (_adapter.TryAddPlainElement(anchor, bytes.Written, scope, out string? startTag) is { } plain)
+            {
+                _report?.AddPreserved(PreservedContentKind.Element);
+                if (!inExtension && !RawXmlScan.DeclaresOnly(startTag!, _isUnderstood) && HasNonIgnorableUnknown(plain, scope))
+                {
+                    ReportNonIgnorable();
+                }
+
+                return plain;
+            }
+
+            rawXml = Encoding.UTF8.GetString(bytes.Written);
+        }
+        else
+        {
+            rawXml = _reader.ReadRawElement(out scope);
+        }
+
         PreservedPayload payload = _adapter.AddElement(kind, anchor, rawXml, scope, extensionUri, isFromReader: true);
         _report?.AddPreserved(kind == PreservedKind.Extension ? PreservedContentKind.Extension : PreservedContentKind.Element);
 

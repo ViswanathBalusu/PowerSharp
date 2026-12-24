@@ -32,11 +32,9 @@ public abstract class TimeNode : ModelNode
     private TimeNodeList? _subNodes;
 
     /// <summary>Initializes a detached node. Only the time node kinds of the model of this library derive from this class.</summary>
-    /// <param name="isContainer"><see langword="true"/> for a time container, whose child list accepts nodes; <see langword="false"/> for a leaf.</param>
-    internal TimeNode(bool isContainer)
+    internal TimeNode()
     {
-        IsContainer = isContainer;
-        Timing = Adopt(new CommonTimeNode(this));
+        Timing = Adopt(new CommonTimeNode());
     }
 
     /// <summary>
@@ -49,10 +47,13 @@ public abstract class TimeNode : ModelNode
     /// Gets a value indicating whether the node is a time container, so that its child list accepts nodes; a leaf (a behavior or a
     /// media node) rejects them (FR-ANI-005). The sub node list is open to every kind of node.
     /// </summary>
-    internal bool IsContainer { get; }
+    internal virtual bool IsContainer => false;
 
     /// <summary>Gets or sets the element that the node was read from, or <see langword="null"/>. It is never changed: the writer takes the text of unchanged values and the content that the model does not know from it.</summary>
-    internal System.Xml.Linq.XElement? ReadFrom { get; set; }
+    internal System.Xml.Linq.XElement? ReadFrom => ReadSource.Source;
+
+    /// <summary>Gets or sets where the item was read from; the default value for one that was made.</summary>
+    internal Formats.Pptx.Animation.TimingElement ReadSource { get; set; }
 
     /// <summary>
     /// Gets the ordered child nodes (<c>p:childTnLst</c>). The list of a leaf node is always empty and throws
@@ -94,6 +95,12 @@ public abstract class TimeNode : ModelNode
 
     /// <summary>Gets the sub node list if it was allocated, without allocating it.</summary>
     internal TimeNodeList? SubNodesOrNull => Volatile.Read(ref _subNodes);
+
+    /// <inheritdoc />
+    internal override void BeforeChangeRecorded()
+    {
+        Timing.MarkChanged();
+    }
 
     /// <summary>Finds the timing whose tree contains this node, or <see langword="null"/> while the node is in no timing.</summary>
     /// <returns>The timing.</returns>

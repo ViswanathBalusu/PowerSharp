@@ -30,7 +30,6 @@ public sealed class MediaTimeNode : TimeNode
     /// <param name="kind">What it plays.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a member of the enumeration.</exception>
     public MediaTimeNode(MediaNodeKind kind)
-        : base(isContainer: false)
     {
         ModelProperty.ThrowIfUndefined(kind, nameof(kind));
         Kind = kind;

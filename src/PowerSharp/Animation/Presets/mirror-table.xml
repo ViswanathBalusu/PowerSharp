@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) PowerSharp contributors. Licensed under the MIT license. The format is in docs/animation/preset-format.md; run tools/PresetCompiler after a change. -->
+<mirrors xmlns="https://powersharp.dev/schemas/effect-presets">
+  <axis name="horizontal">
+    <subtypes first="Left" second="Right"/>
+    <subtypes first="TopLeft" second="TopRight"/>
+    <subtypes first="BottomLeft" second="BottomRight"/>
+    <subtypes first="UpLeft" second="UpRight"/>
+    <subtypes first="DownLeft" second="DownRight"/>
+    <same names="None Across Bottom FontBold FontItalic FontUnderline Gradual GradualAndCycleClockwise GradualAndCycleCounterClockwise Horizontal HorizontalIn HorizontalOut In InBottom InCenter InSlightly Instant Out OutBottom OutCenter OutSlightly Top Vertical VerticalIn VerticalOut Wheel1 Wheel2 Wheel3 Wheel4 Wheel8"/>
+    <presets class="path" first="35" second="63"/>
+    <presets class="path" first="41" second="54"/>
+    <presets class="path" first="46" second="55"/>
+    <presets class="path" first="48" second="61"/>
+    <presets class="path" first="51" second="58"/>
+  </axis>
+  <axis name="vertical">
+    <subtypes first="Top" second="Bottom"/>
+    <subtypes first="TopLeft" second="BottomLeft"/>
+    <subtypes first="TopRight" second="BottomRight"/>
+    <subtypes first="UpLeft" second="DownLeft"/>
+    <subtypes first="UpRight" second="DownRight"/>
+    <!-- A zoom from the bottom of the slide has no counterpart at the top. -->
+    <same names="None Across FontBold FontItalic FontUnderline Gradual GradualAndCycleClockwise GradualAndCycleCounterClockwise Horizontal HorizontalIn HorizontalOut In InBottom InCenter InSlightly Instant Left Out OutBottom OutCenter OutSlightly Right Vertical VerticalIn VerticalOut Wheel1 Wheel2 Wheel3 Wheel4 Wheel8"/>
+    <presets class="path" first="36" second="57"/>
+    <presets class="path" first="37" second="44"/>
+    <presets class="path" first="39" second="59"/>
+    <presets class="path" first="42" second="64"/>
+    <presets class="path" first="43" second="50"/>
+    <presets class="path" first="49" second="56"/>
+  </axis>
+</mirrors>

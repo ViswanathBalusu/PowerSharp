@@ -150,6 +150,14 @@ public sealed class MotionPathSegment : IEquatable<MotionPathSegment>
         return builder.ToString();
     }
 
+    /// <summary>Makes the segment of a mirrored path.</summary>
+    /// <param name="axis">The axis.</param>
+    /// <returns>The mirrored segment.</returns>
+    internal MotionPathSegment Mirror(MirrorAxis axis)
+    {
+        return _points.Length == 0 ? this : new MotionPathSegment(Command, IsRelative, Array.ConvertAll(_points, point => MotionPath.Flip(point, axis)));
+    }
+
     /// <summary>Gets the number of points that a command has in one segment.</summary>
     /// <param name="command">The command.</param>
     /// <returns>1 for a move or a line, 3 for a curve and 0 for a close or the end.</returns>

@@ -10,8 +10,7 @@ namespace PowerSharp.Tests.Animation;
 /// The memory of animations (T20.29.01, NFR-ANI-001 to 003). Allocations are the same on every machine, so they are asserted; times are only reported by the nightly benchmarks.
 /// </summary>
 /// <remarks>
-/// Reading and writing do not meet their budgets of 1.5 MB and 512 KB. A timing is read from and merged into a tree of XML elements, and a copy of that tree alone takes 1.5 MB for the slide of the budgets. That needs a reader and
-/// a writer that work on the stream. Until then their tests only keep what is reached: the limits are the measured values and a tenth, and have to go down with every improvement.
+/// A timing is read from the bytes of its XML (<c>TimingDocument</c>) and a changed one is written from them (<c>TimingPatch</c>); a tree of XML elements for the slide of the budgets alone takes more than the budgets.
 /// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -30,15 +29,19 @@ public sealed class TimingBudgetSmokeTests
     }
 
     [TestMethod]
-    public void Read_MissesItsBudgetButDoesNotGrow()
+    [Requirement("NFR-ANI-001")]
+    public void Read_StaysWithinItsMemory()
     {
-        AssertBytes(TimingReadWriteBenchmarks.Read(runs: 2), 12_000_000);
+        BudgetResult result = TimingReadWriteBenchmarks.Read(runs: 2);
+        AssertBytes(result, result.BudgetBytes);
     }
 
     [TestMethod]
-    public void Write_MissesItsBudgetButDoesNotGrow()
+    [Requirement("NFR-ANI-002")]
+    public void Write_StaysWithinItsMemory()
     {
-        AssertBytes(TimingReadWriteBenchmarks.Write(runs: 2), 54_000_000);
+        BudgetResult result = TimingReadWriteBenchmarks.Write(runs: 2);
+        AssertBytes(result, result.BudgetBytes);
     }
 
     [TestMethod]

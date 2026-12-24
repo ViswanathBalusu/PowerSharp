@@ -45,6 +45,21 @@ internal static class AnimationXml
     /// <returns>The payload with its loaded XML, or <see langword="null"/> when the page has none.</returns>
     public static (PreservedPayload Payload, XElement Xml)? Find(SlideBase page, string localName)
     {
+        return FindPayload(page, localName, out XElement? xml) is { } payload ? (payload, xml ?? GraphicDataXml.Load(payload, null)) : null;
+    }
+
+    /// <summary>Finds the payload of a page that holds one of its two animation elements, without loading an element on its own.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="localName">The local name of the element.</param>
+    /// <returns>The payload, or <see langword="null"/> when the page has none.</returns>
+    public static PreservedPayload? FindPayload(SlideBase page, string localName)
+    {
+        return FindPayload(page, localName, out _);
+    }
+
+    private static PreservedPayload? FindPayload(SlideBase page, string localName, out XElement? xml)
+    {
+        xml = null;
         if (!page.HasPreserved)
         {
             return null;
@@ -59,7 +74,8 @@ internal static class AnimationXml
                 XElement block = GraphicDataXml.Load(payload, null);
                 if (Branches(block).Any(branch => branch.Elements(P + localName).Any()))
                 {
-                    return (payload, block);
+                    xml = block;
+                    return payload;
                 }
             }
             else if (payload.Kind == PreservedKind.Element
@@ -71,7 +87,7 @@ internal static class AnimationXml
             }
         }
 
-        return element is null ? null : (element, GraphicDataXml.Load(element, null));
+        return element;
     }
 
     /// <summary>Gets the element that markup compatibility selected, or the one of the first branch when it selected none.</summary>

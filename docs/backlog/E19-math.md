@@ -1116,13 +1116,23 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.20.04 — LaTeX corpus
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: TR-MTH-004
 - Files: tests/PowerSharp.Tests/Equations/Latex/Corpus/formulas.tsv, tests/PowerSharp.Tests/Equations/Latex/LatexCorpusTests.cs
 - Done when: At least 1,000 team-written formulas across all supported constructs have golden OMML.
 - Tests: tests/PowerSharp.Tests/Equations/Latex/LatexCorpusTests.cs.
+
+#### T19.20.05 — Bold and italic of LaTeX text
+
+- Status: todo
+- Estimate: S
+- Depends on: T19.20.04
+- Spec: FR-MTH-116
+- Files: src/PowerSharp/Equations/Latex/LatexStructureMapper.cs
+- Done when: `\textbf` and `\textit` keep bold and italic in a saved file: `CT_RPR` excludes `m:sty` beside `m:nor`, so they are written as `b` and `i` of the `a:rPr` of the run, read back by the importer, the LaTeX writer and the layout, and section 6.3 says so.
+- Tests: tests/PowerSharp.Tests/Equations/Latex/LatexCorpusTests.cs has them in the round trip through a file.
 
 ### S19.21 — Visual tests and calibration
 
@@ -1231,7 +1241,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.23.01 — Parser and converter benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: NFR-MTH-001, NFR-MTH-004, TR-MTH-011
@@ -1241,7 +1251,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.23.02 — Layout benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: NFR-MTH-002, TR-MTH-011
@@ -1251,13 +1261,43 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.23.03 — I/O, memory and fallback benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: NFR-MTH-003, NFR-MTH-005, NFR-MTH-006, TR-MTH-011
 - Files: benchmarks/PowerSharp.Benchmarks/Math/MathIoBenchmarks.cs
 - Done when: OMML reading and writing, node sizes and fallback picture rendering are benchmarked.
 - Tests: Nightly benchmark report within budget.
+
+#### T19.23.04 — Smaller math nodes
+
+- Status: todo
+- Estimate: M
+- Depends on: T19.23.03
+- Spec: NFR-MTH-005
+- Files: src/PowerSharp/Equations
+- Done when: A math run keeps its drawing properties only when they differ from the declared math font, and a node stays within 120 bytes on average (measured on 2026-12-23: 320 to 331 bytes), or the budget is corrected with the reason.
+- Tests: The benchmark of T19.23.03 reports the size.
+
+#### T19.23.05 — Read equations within the budget
+
+- Status: todo
+- Estimate: M
+- Depends on: T19.23.03
+- Spec: NFR-MTH-003
+- Files: src/PowerSharp/Equations
+- Done when: 1,000 equations are read in 50 ms (measured on 2026-12-23 under load: 169 ms with 131 KB allocated for each equation) with the same model.
+- Tests: The benchmark of T19.23.03 reports the time; a test holds the allocation.
+
+#### T19.23.06 — LaTeX, MathML and layout within their budgets
+
+- Status: todo
+- Estimate: M
+- Depends on: T19.23.01, T19.23.02
+- Spec: NFR-MTH-001, NFR-MTH-002, NFR-MTH-004
+- Files: src/PowerSharp/Equations, src/PowerSharp.Rendering/Equations
+- Done when: Measured first on an idle computer, then brought within the budgets: short LaTeX 0.05 ms (0.09 to 0.16 under load), layout of 50 atoms 0.5 ms (1.4), MathML 0.05 ms (0.09).
+- Tests: The benchmarks of T19.23.01 and T19.23.02 report the times.
 
 ### S19.24 — Documentation and samples
 

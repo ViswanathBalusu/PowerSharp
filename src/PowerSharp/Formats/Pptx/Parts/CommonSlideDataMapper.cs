@@ -657,7 +657,7 @@ internal static class CommonSlideDataMapper
         var session = new PageWriteSession(writer, emitter, save, extensions, layout, shapeTree) { HasContentEdits = options.HasContentEdits };
 
         // Every payload of the part is planned before the root is written, as the root declares what the payloads need.
-        IReadOnlyDictionary<string, XElement> animation = PageAnimationMapper.Plan(page, schema, save, writer, options.AddSound);
+        IReadOnlyDictionary<string, IPageMarkup> animation = PageAnimationMapper.Plan(page, schema, save, writer, options.AddSound);
         _ = save.Plan(emitter, page);
         shapeTree.Plan(session, page.Shapes);
         BackgroundWriter.Plan(session, page.BackgroundOrNull);
@@ -723,7 +723,7 @@ internal static class CommonSlideDataMapper
                 // SR-TXT-141 and SR-TXT-142: the text styles are mapped here unless a table registers another writer for them, as for the color map.
                 PageTextStyleMapper.Write(session, page, options);
             }
-            else if (animation.TryGetValue(child, out XElement? changed))
+            else if (animation.TryGetValue(child, out IPageMarkup? changed))
             {
                 // SR-ANI-001 and SR-ANI-140: the transition and the timing where the model has other values than the file.
                 changed.WriteTo(writer.Writer);

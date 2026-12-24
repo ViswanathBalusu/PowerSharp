@@ -77,21 +77,21 @@ internal sealed class TimingReadContext
     /// <param name="element">The element.</param>
     /// <param name="name">The name.</param>
     /// <returns>The text, or <see langword="null"/> when the element does not declare it.</returns>
-    public static string? Text(XElement element, XName name)
+    public static string? Text(TimingElement element, XName name)
     {
-        return element.Attribute(name)?.Value;
+        return element.Attribute(name);
     }
 
     /// <summary>Reports an attribute whose value is not valid (PS2003). The element keeps it.</summary>
     /// <param name="element">The element.</param>
     /// <param name="name">The name of the attribute.</param>
-    public void Invalid(XElement element, XName name)
+    public void Invalid(TimingElement element, XName name)
     {
         Report?.Invoke(DiagnosticDescriptors.InvalidAttributeValue, element.Name.LocalName + "@" + name.LocalName);
     }
 
     /// <summary>Gets a token, which is not empty.</summary>
-    public string? Token(XElement element, XName name)
+    public string? Token(TimingElement element, XName name)
     {
         if (Text(element, name)?.Trim() is not { } token)
         {
@@ -108,7 +108,7 @@ internal sealed class TimingReadContext
     }
 
     /// <summary>Gets a member of an enumeration whose tokens are listed in the order of its members.</summary>
-    public TEnum? Enum<TEnum>(XElement element, XName name, string[] tokens)
+    public TEnum? Enum<TEnum>(TimingElement element, XName name, string[] tokens)
         where TEnum : struct, Enum
     {
         if (Token(element, name) is not { } token)
@@ -126,44 +126,44 @@ internal sealed class TimingReadContext
         return Unsafe.As<int, TEnum>(ref index);
     }
 
-    public bool? Boolean(XElement element, XName name)
+    public bool? Boolean(TimingElement element, XName name)
     {
-        return Parse(element, name, static (string text, out bool value) => TransitionElements.TryParseBoolean(text, out value));
+        return Parse(element, name, static (ReadOnlySpan<char> text, out bool value) => TransitionElements.TryParseBoolean(text, out value));
     }
 
-    public int? Integer(XElement element, XName name)
+    public int? Integer(TimingElement element, XName name)
     {
-        return Parse(element, name, static (string text, out int value) => int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value));
+        return Parse(element, name, static (ReadOnlySpan<char> text, out int value) => int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value));
     }
 
-    public uint? Unsigned(XElement element, XName name)
+    public uint? Unsigned(TimingElement element, XName name)
     {
-        return Parse(element, name, static (string text, out uint value) => uint.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value));
+        return Parse(element, name, static (ReadOnlySpan<char> text, out uint value) => uint.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value));
     }
 
-    public float? Single(XElement element, XName name)
+    public float? Single(TimingElement element, XName name)
     {
-        return Parse(element, name, static (string text, out float value) => float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) && float.IsFinite(value));
+        return Parse(element, name, static (ReadOnlySpan<char> text, out float value) => float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) && float.IsFinite(value));
     }
 
-    public TimeValue? Time(XElement element, XName name)
+    public TimeValue? Time(TimingElement element, XName name)
     {
-        return Parse(element, name, static (string text, out TimeValue value) => TimeValue.TryParse(text, CultureInfo.InvariantCulture, out value));
+        return Parse(element, name, static (ReadOnlySpan<char> text, out TimeValue value) => TimeValue.TryParse(text, CultureInfo.InvariantCulture, out value));
     }
 
-    public RepeatCount? Repeat(XElement element, XName name)
+    public RepeatCount? Repeat(TimingElement element, XName name)
     {
-        return Parse(element, name, static (string text, out RepeatCount value) => RepeatCount.TryParse(text, CultureInfo.InvariantCulture, out value));
+        return Parse(element, name, static (ReadOnlySpan<char> text, out RepeatCount value) => RepeatCount.TryParse(text, CultureInfo.InvariantCulture, out value));
     }
 
-    public KeyTime? Key(XElement element, XName name)
+    public KeyTime? Key(TimingElement element, XName name)
     {
         return Parse<KeyTime>(element, name, TryParseKeyTime);
     }
 
-    private static bool TryParseKeyTime(string text, out KeyTime value)
+    private static bool TryParseKeyTime(ReadOnlySpan<char> text, out KeyTime value)
     {
-        if (!text.EndsWith('%'))
+        if (text is not [.., '%'])
         {
             return KeyTime.TryParse(text, CultureInfo.InvariantCulture, out value);
         }
@@ -173,28 +173,28 @@ internal sealed class TimingReadContext
         return isValid;
     }
 
-    public Angle? Angle(XElement element, XName name)
+    public Angle? Angle(TimingElement element, XName name)
     {
         return Integer(element, name) is { } units ? new Angle(units) : null;
     }
 
     /// <summary>Gets a percentage, in the integer form of the Transitional class or in the form with a sign of the Strict class (SR-ANI-014).</summary>
-    public Ratio? Percentage(XElement element, XName name)
+    public Ratio? Percentage(TimingElement element, XName name)
     {
         return Parse<Ratio>(element, name, TryParsePercentage);
     }
 
-    private static bool TryParsePercentage(string text, out Ratio value)
+    private static bool TryParsePercentage(ReadOnlySpan<char> text, out Ratio value)
     {
         value = default;
-        if (!text.EndsWith('%'))
+        if (text is not [.., '%'])
         {
             bool isInteger = int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int units);
             value = new Ratio(units);
             return isInteger;
         }
 
-        if (!decimal.TryParse(text.AsSpan(0, text.Length - 1), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal percent) || Math.Abs(percent) > int.MaxValue / 1000)
+        if (!decimal.TryParse(text[..^1], NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal percent) || Math.Abs(percent) > int.MaxValue / 1000)
         {
             return false;
         }
@@ -203,10 +203,10 @@ internal sealed class TimingReadContext
         return true;
     }
 
-    private T? Parse<T>(XElement element, XName name, TryParse<T> parse)
+    private T? Parse<T>(TimingElement element, XName name, TryParse<T> parse)
         where T : struct
     {
-        if (Text(element, name) is not { } text)
+        if (!element.TryGetAttribute(name, out ReadOnlySpan<char> text))
         {
             return null;
         }
@@ -220,5 +220,5 @@ internal sealed class TimingReadContext
         return null;
     }
 
-    private delegate bool TryParse<T>(string text, out T value);
+    private delegate bool TryParse<T>(ReadOnlySpan<char> text, out T value);
 }

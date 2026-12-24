@@ -9,7 +9,7 @@ namespace PowerSharp.Transitions;
 /// from this type.
 /// </summary>
 [ModelHierarchy]
-public abstract record TransitionOptions
+public abstract partial record TransitionOptions
 {
     private protected TransitionOptions()
     {

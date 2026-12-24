@@ -26,11 +26,13 @@ namespace PowerSharp.Animation;
 /// </remarks>
 public sealed class KeyframeList : ModelNode, IReadOnlyList<AnimationKeyframe>
 {
-    private readonly List<AnimationKeyframe> _items = [];
+    private readonly List<AnimationKeyframe> _items;
 
     /// <summary>Initializes an empty list.</summary>
-    internal KeyframeList()
+    /// <param name="items">The keyframes that the list has from the start, whose times are in order.</param>
+    internal KeyframeList(AnimationKeyframe[] items)
     {
+        _items = [.. items];
     }
 
     /// <summary>Gets the number of keyframes.</summary>
@@ -40,6 +42,12 @@ public sealed class KeyframeList : ModelNode, IReadOnlyList<AnimationKeyframe>
     /// <param name="index">The zero-based position.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than <see cref="Count"/>.</exception>
     public AnimationKeyframe this[int index] => _items[index];
+
+    /// <inheritdoc />
+    internal override void BeforeChangeRecorded()
+    {
+        (Parent as TimeNode)?.Timing.MarkChanged();
+    }
 
     /// <inheritdoc/>
     internal override string DiagnosticName => "the keyframes of " + (Parent?.DiagnosticName ?? "a behavior");

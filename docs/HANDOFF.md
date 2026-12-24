@@ -89,7 +89,8 @@ Everything builds. The first test below always fails, two more fail now and then
 ## Limits of finished work that a reader may not expect
 
 - Redaction (S40.13) does not find personal names or postal addresses, and does not examine pictures, media, macros or ink; the report names what was not examined. It has no agent operation yet (`T40.14.06`), no lint rule (`T40.36.03`), and `ChartRedactor` is `T40.40.02`. Its default mask differs from `PiiRedactionOptions.DefaultMask`; make them the same.
-- Animations (S20.29): reading takes 10.8 MB (budget 1.5 MB), writing 48.6 MB (budget 512 KB), compiling 16.6 ms (budget 5 ms). First stop building the tree twice when writing, then use a streaming writer. Tasks: `T20.29.06` to `.08`.
+- Animations (S20.29): the allocation budgets are met. Best times on a busy M2 Max: reading 25 ms (budget 3), writing 9 ms (budget 2), compiling 8 ms (budget 5); without tiered compilation compiling takes 2.1 ms. Measure on an idle computer before more work. Tasks: `T20.29.06` to `.08`.
+- Equations (S19.23): see `T19.23.04` to `.06`.
 - Transitions: Honeycomb, Vortex, Shred, Wind, Prestige, Checker and the random kinds do not match PowerPoint; see `docs/animation/transitions.md`. 3D turns and jumps, font size, fill and line opacity effects are not drawn.
 - MCP over HTTP (S39.05, S39.07) had a security review; its findings are fixed. Still open: on macOS the final path of an opened file is not checked (`Sandbox/OpenedFile.cs`), so a short gap between check and open remains there, test it first on the Mac; destructive tools on network hosts without an approver are not refused yet (D-140, first half); no limit on requests per time; NativeAOT was not published again after the fixes.
 - HTML5 player (S30.15 to S30.17): `transitions.js` repeats numbers of `TransitionComposer`; whoever changes one changes the other and the pinned hash. Sounds of effects are not played, clip fronts are hard, and charts move as a whole. The browser tests need an installed Chrome or Edge and are inconclusive without one.
@@ -112,7 +113,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T17.01.05`, `T17.02.05` | Comparison between platforms in CI; the vector-only guard per chart kind |
 | `T17.17.01` | Label positions of the newer chart kinds |
 | `T18.11.05`, `T18.13.03`, `T18.23.05`, `T18.24.04`, `T18.26.04`, `T18.30.04` | Quick style SunsetScene, checked layouts, 3D styles in scenes, budgets for agents, rule PSL1801, thumbnails of the library page |
-| `T20.13.06` | Edits of charts with chart animations |
+| `T20.13.06`, `T19.20.01`, `T19.21.01` | Edits of charts with chart animations, the deck of equations and the comparison of equations need PowerPoint |
 | `T41.03.03` | The loop and `build_from_outline` are done; the export tool waits for `export_presentation` (T39.01.06) |
 | `T41.04.05` | The summary is done; the pictures before and after (`ApprovalPreviewRenderer`) wait for T41.05.01 |
 | `T41.04.08` | The answer is in the thread and the change carries its ID; the entry in the operation log waits for T41.02.02 |

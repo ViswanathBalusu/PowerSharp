@@ -270,7 +270,18 @@ internal static class ModelJournal
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static void FieldChanging<T>(ModelNode owner, ref T field)
     {
-        PresentationVersion? stamp = Find(owner, out bool versioned);
+        FieldChanging(owner, owner, ref field);
+    }
+
+    /// <summary>Reports the same for a field of an object in which <paramref name="node"/> keeps values that few nodes have.</summary>
+    /// <typeparam name="T">The type of the field.</typeparam>
+    /// <param name="node">The node, whose change is recorded.</param>
+    /// <param name="owner">The object whose instance field <paramref name="field"/> is.</param>
+    /// <param name="field">The field, still holding the old value.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static void FieldChanging<T>(ModelNode node, object owner, ref T field)
+    {
+        PresentationVersion? stamp = Find(node, out bool versioned);
         if (stamp is not null)
         {
             Report(stamp, versioned, owner, ref field);
@@ -286,7 +297,17 @@ internal static class ModelJournal
     /// <param name="field">The field, still holding the old value.</param>
     internal static void UnversionedFieldChanging<T>(ModelNode owner, ref T field)
     {
-        PresentationVersion? stamp = Find(owner, out _);
+        UnversionedFieldChanging(owner, owner, ref field);
+    }
+
+    /// <summary>Reports the same for a field of an object in which <paramref name="node"/> keeps values that few nodes have.</summary>
+    /// <typeparam name="T">The type of the field.</typeparam>
+    /// <param name="node">The node.</param>
+    /// <param name="owner">The object whose instance field <paramref name="field"/> is.</param>
+    /// <param name="field">The field, still holding the old value.</param>
+    internal static void UnversionedFieldChanging<T>(ModelNode node, object owner, ref T field)
+    {
+        PresentationVersion? stamp = Find(node, out _);
         stamp?.Journal!.OnFieldChanging(owner, ref field);
     }
 
@@ -328,7 +349,7 @@ internal static class ModelJournal
         }
     }
 
-    private static void Report<T>(PresentationVersion stamp, bool versioned, ModelNode owner, ref T field)
+    private static void Report<T>(PresentationVersion stamp, bool versioned, object owner, ref T field)
     {
         stamp.Journal!.OnFieldChanging(owner, ref field);
         if (versioned)

@@ -3914,4 +3914,24 @@ public static partial class EffectPresets
             },
         ];
     }
+
+    private static (EffectSubtype First, EffectSubtype Second)[] CreateHorizontalSubtypes()
+    {
+        return [(EffectSubtype.Left, EffectSubtype.Right), (EffectSubtype.TopLeft, EffectSubtype.TopRight), (EffectSubtype.BottomLeft, EffectSubtype.BottomRight), (EffectSubtype.UpLeft, EffectSubtype.UpRight), (EffectSubtype.DownLeft, EffectSubtype.DownRight)];
+    }
+
+    private static (EffectClass Class, int First, int Second)[] CreateHorizontalPresets()
+    {
+        return [(EffectClass.MotionPath, 35, 63), (EffectClass.MotionPath, 41, 54), (EffectClass.MotionPath, 46, 55), (EffectClass.MotionPath, 48, 61), (EffectClass.MotionPath, 51, 58)];
+    }
+
+    private static (EffectSubtype First, EffectSubtype Second)[] CreateVerticalSubtypes()
+    {
+        return [(EffectSubtype.Top, EffectSubtype.Bottom), (EffectSubtype.TopLeft, EffectSubtype.BottomLeft), (EffectSubtype.TopRight, EffectSubtype.BottomRight), (EffectSubtype.UpLeft, EffectSubtype.DownLeft), (EffectSubtype.UpRight, EffectSubtype.DownRight)];
+    }
+
+    private static (EffectClass Class, int First, int Second)[] CreateVerticalPresets()
+    {
+        return [(EffectClass.MotionPath, 36, 57), (EffectClass.MotionPath, 37, 44), (EffectClass.MotionPath, 39, 59), (EffectClass.MotionPath, 42, 64), (EffectClass.MotionPath, 43, 50), (EffectClass.MotionPath, 49, 56)];
+    }
 }

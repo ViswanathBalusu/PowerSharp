@@ -73,6 +73,9 @@ internal sealed class LatexStructureMapper
     private readonly Dictionary<IReadOnlyList<LatexSyntax>, int[]> _partners = new(ReferenceEqualityComparer.Instance);
     private int _depth;
 
+    // Whether \displaystyle holds for what is mapped now.
+    private bool _isDisplay;
+
     /// <summary>Initializes a mapper for one parsed input.</summary>
     /// <param name="input">The text that the tree was parsed from; positions of errors refer to it.</param>
     /// <param name="reporter">The reporter of the operation, which receives the diagnostic of a failure before the exception is thrown, or <see langword="null"/>.</param>
@@ -134,6 +137,7 @@ internal sealed class LatexStructureMapper
         }
 
         Enter(items[start]);
+        bool isDisplay = _isDisplay;
         var sink = new NodeSink();
         int index = start;
         while (index < end)
@@ -141,6 +145,8 @@ internal sealed class LatexStructureMapper
             index = MapTerm(items, index, end, sink);
         }
 
+        // A style switch holds to the end of its group.
+        _isDisplay = isDisplay;
         Leave();
         return sink.Finish();
     }
@@ -148,6 +154,16 @@ internal sealed class LatexStructureMapper
     internal List<MathNode> MapGroup(LatexGroup group)
     {
         return MapRange(group.Items, 0, group.Items.Count);
+    }
+
+    // Maps a script or a part of a fraction, which TeX sets in a smaller style whatever the style around it is.
+    private List<MathNode> MapSmaller(LatexGroup group)
+    {
+        bool isDisplay = _isDisplay;
+        _isDisplay = false;
+        List<MathNode> nodes = MapGroup(group);
+        _isDisplay = isDisplay;
+        return nodes;
     }
 
     // Maps the term at index (an atom with its scripts) and, for a large operator, a function or prescripts, what it takes with it. Returns
@@ -210,7 +226,7 @@ internal sealed class LatexStructureMapper
             Warn(scripts, "a limits modifier only applies to a large operator and was dropped");
         }
 
-        List<MathNode>? subscript = scripts.Subscript is null ? null : MapGroup(scripts.Subscript);
+        List<MathNode>? subscript = scripts.Subscript is null ? null : MapSmaller(scripts.Subscript);
         List<MathNode>? superscript = SuperscriptOf(scripts);
         sink.Add(Scripted(scripts, baseNodes, subscript, superscript));
         return index + 1;
@@ -249,7 +265,7 @@ internal sealed class LatexStructureMapper
 
         if (scripts.Superscript is not null)
         {
-            sink.AddRange(MapGroup(scripts.Superscript));
+            sink.AddRange(MapSmaller(scripts.Superscript));
         }
 
         return sink.Finish();
@@ -284,8 +300,8 @@ internal sealed class LatexStructureMapper
         int next = MapTerm(items, index + 1, end, baseSink);
         Leave();
         List<MathNode> baseNodes = baseSink.Finish();
-        List<MathNode> subscript = scripts.Subscript is null ? [] : MapGroup(scripts.Subscript);
-        List<MathNode> superscript = scripts.Superscript is null ? [] : MapGroup(scripts.Superscript);
+        List<MathNode> subscript = scripts.Subscript is null ? [] : MapSmaller(scripts.Subscript);
+        List<MathNode> superscript = scripts.Superscript is null ? [] : MapSmaller(scripts.Superscript);
         sink.Add(Build(scripts, () => MathBuilder.PreSubSup(Spec(baseNodes), Spec(subscript), Spec(superscript))));
         return next;
     }
@@ -375,10 +391,20 @@ internal sealed class LatexStructureMapper
             case "sqrt":
                 sink.Add(SquareRoot(command));
                 break;
+            case "displaystyle":
+                _isDisplay = true;
+                break;
+            case "textstyle" or "scriptstyle" or "scriptscriptstyle":
+                _isDisplay = false;
+                Warn(command, "the style switch \\" + command.Name + " has no counterpart and was dropped");
+                break;
+            case "not":
+                AddNegated(command, sink);
+                break;
             case "prescript":
                 // \prescript{superscript}{subscript}{base}.
-                List<MathNode> superscript = MapGroup(ArgumentGroup(command, 0));
-                List<MathNode> subscript = MapGroup(ArgumentGroup(command, 1));
+                List<MathNode> superscript = MapSmaller(ArgumentGroup(command, 0));
+                List<MathNode> subscript = MapSmaller(ArgumentGroup(command, 1));
                 List<MathNode> baseNodes = MapGroup(ArgumentGroup(command, 2));
                 sink.Add(Build(command, () => MathBuilder.PreSubSup(Spec(baseNodes), Spec(subscript), Spec(superscript))));
                 break;
@@ -392,10 +418,80 @@ internal sealed class LatexStructureMapper
         }
     }
 
+    // \not before a relation: the character that Unicode has for the negated relation, otherwise the relation with a combining stroke (section 6.3).
+    private void AddNegated(LatexCommand command, NodeSink sink)
+    {
+        int relation = NegatedCodePoint(command);
+        int negated = GetNegated(relation);
+        AddCharacter(command, negated == 0 ? relation : negated, sink);
+        if (negated == 0)
+        {
+            AddCharacter(command, 0x338, sink);
+        }
+    }
+
+    private static int NegatedCodePoint(LatexCommand command)
+    {
+        return command.Arguments[0] is LatexCommand symbol ? symbol.CodePoint : ((LatexCharacter)command.Arguments[0]!).CodePoint;
+    }
+
+    // The characters whose canonical decomposition is the relation with U+0338, but for U+2ADC, which no normalized text has; 0 for others.
+    private static int GetNegated(int relation)
+    {
+        return relation switch
+        {
+            0x2190 => 0x219A,
+            0x2192 => 0x219B,
+            0x2194 => 0x21AE,
+            0x21D0 => 0x21CD,
+            0x21D4 => 0x21CE,
+            0x21D2 => 0x21CF,
+            0x2203 => 0x2204,
+            0x2208 => 0x2209,
+            0x220B => 0x220C,
+            0x2223 => 0x2224,
+            0x2225 => 0x2226,
+            0x223C => 0x2241,
+            0x2243 => 0x2244,
+            0x2245 => 0x2247,
+            0x2248 => 0x2249,
+            0x3D => 0x2260,
+            0x2261 => 0x2262,
+            0x224D => 0x226D,
+            0x3C => 0x226E,
+            0x3E => 0x226F,
+            0x2264 => 0x2270,
+            0x2265 => 0x2271,
+            0x2272 => 0x2274,
+            0x2273 => 0x2275,
+            0x2276 => 0x2278,
+            0x2277 => 0x2279,
+            0x227A => 0x2280,
+            0x227B => 0x2281,
+            0x2282 => 0x2284,
+            0x2283 => 0x2285,
+            0x2286 => 0x2288,
+            0x2287 => 0x2289,
+            0x22A2 => 0x22AC,
+            0x22A8 => 0x22AD,
+            0x22A9 => 0x22AE,
+            0x22AB => 0x22AF,
+            0x227C => 0x22E0,
+            0x227D => 0x22E1,
+            0x2291 => 0x22E2,
+            0x2292 => 0x22E3,
+            0x22B2 => 0x22EA,
+            0x22B3 => 0x22EB,
+            0x22B4 => 0x22EC,
+            0x22B5 => 0x22ED,
+            _ => 0,
+        };
+    }
+
     private MathFraction Fraction(LatexCommand command, int numeratorIndex, int denominatorIndex, MathFractionKind kind)
     {
-        List<MathNode> numerator = MapGroup(ArgumentGroup(command, numeratorIndex));
-        List<MathNode> denominator = MapGroup(ArgumentGroup(command, denominatorIndex));
+        List<MathNode> numerator = MapSmaller(ArgumentGroup(command, numeratorIndex));
+        List<MathNode> denominator = MapSmaller(ArgumentGroup(command, denominatorIndex));
         return Build(command, () => MathBuilder.Fraction(Spec(numerator), Spec(denominator), kind));
     }
 
@@ -478,7 +574,7 @@ internal sealed class LatexStructureMapper
         List<MathNode> radicand = MapGroup(ArgumentGroup(command, 1));
         if (command.Arguments[0] is LatexGroup { Items.Count: > 0 } degreeGroup)
         {
-            List<MathNode> degree = MapGroup(degreeGroup);
+            List<MathNode> degree = MapSmaller(degreeGroup);
             return Build(command, () => MathBuilder.Root(Spec(degree), Spec(radicand)));
         }
 
@@ -501,9 +597,9 @@ internal sealed class LatexStructureMapper
     private int MapNary(IReadOnlyList<LatexSyntax> items, int index, int end, LatexCommand symbol, LatexScripts? scripts, NodeSink sink)
     {
         string character = char.ConvertFromUtf32(symbol.CodePoint);
-        List<MathNode>? lower = scripts?.Subscript is null ? null : MapGroup(scripts.Subscript);
+        List<MathNode>? lower = scripts?.Subscript is null ? null : MapSmaller(scripts.Subscript);
         List<MathNode>? upper = scripts is null ? null : SuperscriptOf(scripts);
-        MathLimitLocation? limits = LimitLocationOf(scripts?.Limits ?? LatexLimitsModifier.None, character);
+        MathLimitLocation? limits = LimitLocationOf(scripts?.Limits ?? LatexLimitsModifier.None, character, _isDisplay);
 
         int bodyStart = index + 1;
         int next = NaryBodyEnd(items, bodyStart, end);
@@ -517,13 +613,14 @@ internal sealed class LatexStructureMapper
         return next;
     }
 
-    // \limits and \nolimits set the location; it is declared only when it differs from the location the operator takes by itself.
-    private static MathLimitLocation? LimitLocationOf(LatexLimitsModifier modifier, string operatorCharacter)
+    // \limits and \nolimits set the location, and without them \displaystyle puts the limits under and over; it is declared only when it differs from the location the operator takes by itself.
+    private static MathLimitLocation? LimitLocationOf(LatexLimitsModifier modifier, string operatorCharacter, bool isDisplay)
     {
         MathLimitLocation? requested = modifier switch
         {
             LatexLimitsModifier.Limits => MathLimitLocation.UnderOver,
             LatexLimitsModifier.NoLimits => MathLimitLocation.SubSuperscript,
+            LatexLimitsModifier.None or LatexLimitsModifier.DisplayLimits when isDisplay => MathLimitLocation.UnderOver,
             _ => null,
         };
         return requested == MathNary.DefaultLimitLocation(operatorCharacter) ? null : requested;
@@ -571,6 +668,7 @@ internal sealed class LatexStructureMapper
         {
             LatexCharacter character => character.CodePoint,
             LatexCommand { Kind: LatexCommandKind.Symbol } symbol => symbol.CodePoint,
+            LatexCommand { Kind: LatexCommandKind.Command, Name: "not" } negated => NegatedCodePoint(negated),
             _ => -1,
         };
         if (codePoint < 0)
@@ -657,7 +755,7 @@ internal sealed class LatexStructureMapper
     // The name with its scripts: a limit below (and above) for the limit-taking names, otherwise a subscript and a superscript.
     private List<MathNode> NameWithScripts(LatexScripts scripts, List<MathNode> name, bool limitsBelow)
     {
-        List<MathNode>? subscript = scripts.Subscript is null ? null : MapGroup(scripts.Subscript);
+        List<MathNode>? subscript = scripts.Subscript is null ? null : MapSmaller(scripts.Subscript);
         List<MathNode>? superscript = SuperscriptOf(scripts);
         if (subscript is null && superscript is null)
         {

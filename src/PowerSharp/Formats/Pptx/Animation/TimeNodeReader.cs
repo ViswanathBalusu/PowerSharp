@@ -15,17 +15,17 @@ internal static class TimeNodeReader
     /// <param name="context">The read. The depth of the tree is within its limits.</param>
     /// <param name="deep">Whether the child nodes are read too.</param>
     /// <returns>The node, or <see langword="null"/> when the element is no time node or lacks its <c>p:cTn</c>; the list keeps such an element.</returns>
-    public static TimeNode? Read(XElement element, TimingReadContext context, bool deep = true)
+    public static TimeNode? Read(TimingElement element, TimingReadContext context, bool deep = true)
     {
-        if (!TimingXml.IsTimeNode(element))
+        if (!TimingXml.IsTimeNode(element.Name))
         {
             return null;
         }
 
         BehaviorNode? behavior = BehaviorReader.Create(element.Name.LocalName);
         bool isMedia = element.Name.LocalName is "audio" or "video";
-        XElement? holder = behavior is not null ? element.Element(TimingXml.CommonBehavior) : isMedia ? element.Element(TimingXml.CommonMedia) : element;
-        if (holder?.Element(TimingXml.CommonNode) is not { } common)
+        TimingElement? place = behavior is not null ? element.Element(TimingXml.CommonBehavior) : isMedia ? element.Element(TimingXml.CommonMedia) : element;
+        if (place is not { } holder || holder.Element(TimingXml.CommonNode) is not { } common)
         {
             context.Report?.Invoke(DiagnosticDescriptors.TimingTreeIsNotCanonical, element.Name.LocalName);
             return null;
@@ -39,8 +39,7 @@ internal static class TimeNodeReader
             "audio" => new MediaTimeNode(MediaNodeKind.Audio),
             _ => (TimeNode)new MediaTimeNode(MediaNodeKind.Video),
         };
-        node.ReadFrom = element;
-        TimingXml.MarkItem(element);
+        element.MarkItem();
         ReadCommon(node.Timing, common, context);
         switch (node)
         {
@@ -57,6 +56,8 @@ internal static class TimeNodeReader
                 break;
         }
 
+        // Not before, so that the values of the file do not count as changes.
+        node.ReadSource = element;
         if (deep)
         {
             if (node.IsContainer && common.Element(TimingXml.ChildList) is { } children)
@@ -73,9 +74,9 @@ internal static class TimeNodeReader
         return node;
     }
 
-    private static void ReadList(XElement list, TimeNodeList nodes, TimingReadContext context)
+    private static void ReadList(TimingElement list, TimeNodeList nodes, TimingReadContext context)
     {
-        foreach (XElement element in list.Elements())
+        foreach (TimingElement element in list.Elements())
         {
             if (Read(element, context) is { } node)
             {
@@ -84,28 +85,28 @@ internal static class TimeNodeReader
         }
     }
 
-    private static void ReadCommon(CommonTimeNode timing, XElement element, TimingReadContext context)
+    private static void ReadCommon(CommonTimeNode timing, TimingElement element, TimingReadContext context)
     {
-        if (context.Unsigned(element, "id") is { } id)
+        if (context.Unsigned(element, TimingAttributes.Id) is { } id)
         {
             timing.SetFileId(id);
         }
 
-        timing.PresetId = context.Integer(element, "presetID");
-        if (context.Token(element, "presetClass") is { } presetClass)
+        timing.PresetId = context.Integer(element, TimingAttributes.PresetID);
+        if (context.Token(element, TimingAttributes.PresetClass) is { } presetClass)
         {
             timing.SetPresetClassFromToken(presetClass);
         }
 
-        timing.PresetSubtype = context.Integer(element, "presetSubtype");
-        timing.Duration = context.Time(element, "dur");
-        timing.RepeatCount = context.Repeat(element, "repeatCount");
-        timing.RepeatDuration = context.Time(element, "repeatDur");
-        if (context.Percentage(element, "spd") is { } speed)
+        timing.PresetSubtype = context.Integer(element, TimingAttributes.PresetSubtype);
+        timing.Duration = context.Time(element, TimingAttributes.Dur);
+        timing.RepeatCount = context.Repeat(element, TimingAttributes.RepeatCount);
+        timing.RepeatDuration = context.Time(element, TimingAttributes.RepeatDur);
+        if (context.Percentage(element, TimingAttributes.Spd) is { } speed)
         {
             if (speed.Units == 0)
             {
-                context.Invalid(element, "spd");
+                context.Invalid(element, TimingAttributes.Spd);
             }
             else
             {
@@ -114,58 +115,65 @@ internal static class TimeNodeReader
         }
 
         ReadEasing(timing, element, context);
-        timing.AutoReverse = context.Boolean(element, "autoRev");
-        if (context.Token(element, "restart") is { } restart)
+        timing.AutoReverse = context.Boolean(element, TimingAttributes.AutoRev);
+        if (context.Token(element, TimingAttributes.Restart) is { } restart)
         {
             timing.SetRestartFromToken(restart);
         }
 
-        if (context.Token(element, "fill") is { } fill)
+        if (context.Token(element, TimingAttributes.Fill) is { } fill)
         {
             timing.SetFillFromToken(fill);
         }
 
-        if (context.Token(element, "syncBehavior") is { } sync)
+        if (context.Token(element, TimingAttributes.SyncBehavior) is { } sync)
         {
             timing.SetSyncBehaviorFromToken(sync);
         }
 
-        timing.TimeFilter = TimingReadContext.Text(element, "tmFilter");
-        timing.EventFilter = TimingReadContext.Text(element, "evtFilter");
-        timing.Display = context.Boolean(element, "display");
-        if (context.Token(element, "masterRel") is { } relation)
+        timing.TimeFilter = TimingReadContext.Text(element, TimingAttributes.TmFilter);
+        timing.EventFilter = TimingReadContext.Text(element, TimingAttributes.EvtFilter);
+        timing.Display = context.Boolean(element, TimingAttributes.Display);
+        if (context.Token(element, TimingAttributes.MasterRel) is { } relation)
         {
             timing.SetMasterRelationFromToken(relation);
         }
 
-        timing.BuildLevel = context.Integer(element, "bldLvl");
-        timing.GroupId = context.Unsigned(element, "grpId");
-        timing.IsAfterEffect = context.Boolean(element, "afterEffect");
-        if (context.Token(element, "nodeType") is { } nodeType)
+        timing.BuildLevel = context.Integer(element, TimingAttributes.BldLvl);
+        timing.GroupId = context.Unsigned(element, TimingAttributes.GrpId);
+        timing.IsAfterEffect = context.Boolean(element, TimingAttributes.AfterEffect);
+        if (context.Token(element, TimingAttributes.NodeType) is { } nodeType)
         {
             timing.SetNodeTypeFromToken(nodeType);
         }
 
-        timing.IsPlaceholderNode = context.Boolean(element, "nodePh");
-        if (element.Element(TimingXml.P + "stCondLst") is { } start)
+        timing.IsPlaceholderNode = context.Boolean(element, TimingAttributes.NodePh);
+        if (element.Element(TimingNames.StCondLst) is { } start)
         {
-            ConditionReader.ReadList(start, timing.StartConditions, context);
+            if (ConditionReader.ReadOnly(start, context) is { } only)
+            {
+                timing.SetReadStartCondition(only);
+            }
+            else
+            {
+                ConditionReader.ReadList(start, timing.StartConditions, context);
+            }
         }
 
-        if (element.Element(TimingXml.P + "endCondLst") is { } end)
+        if (element.Element(TimingNames.EndCondLst) is { } end)
         {
             ConditionReader.ReadList(end, timing.EndConditions, context);
         }
 
-        timing.EndSync = element.Element(TimingXml.P + "endSync") is { } endSync ? ConditionReader.Read(endSync, context) : null;
-        timing.Iterate = ConditionReader.ReadIteration(element.Element(TimingXml.P + "iterate"), context);
+        timing.EndSync = element.Element(TimingNames.EndSync) is { } endSync ? ConditionReader.Read(endSync, context) : null;
+        timing.Iterate = ConditionReader.ReadIteration(element.Element(TimingNames.Iterate), context);
     }
 
     // The two parts of the duration may not be longer than the whole; a file where they are is scaled down (PS2017).
-    private static void ReadEasing(CommonTimeNode timing, XElement element, TimingReadContext context)
+    private static void ReadEasing(CommonTimeNode timing, TimingElement element, TimingReadContext context)
     {
-        Ratio? accelerate = Fraction("accel");
-        Ratio? decelerate = Fraction("decel");
+        Ratio? accelerate = Fraction(TimingAttributes.Accel);
+        Ratio? decelerate = Fraction(TimingAttributes.Decel);
         long sum = (long)(accelerate?.Units ?? 0) + (decelerate?.Units ?? 0);
         if (sum > Ratio.UnitsPerWhole)
         {
@@ -177,7 +185,7 @@ internal static class TimeNodeReader
         timing.Accelerate = accelerate;
         timing.Decelerate = decelerate;
 
-        Ratio? Fraction(string name)
+        Ratio? Fraction(XName name)
         {
             if (context.Percentage(element, name) is not { } value)
             {
@@ -194,34 +202,34 @@ internal static class TimeNodeReader
         }
     }
 
-    private static void ReadSequence(SequenceTimeNode sequence, XElement element, TimingReadContext context)
+    private static void ReadSequence(SequenceTimeNode sequence, TimingElement element, TimingReadContext context)
     {
-        sequence.Concurrent = context.Boolean(element, "concurrent");
-        sequence.PreviousAction = context.Enum<PreviousAction>(element, "prevAc", TimeNodeWriter.PreviousActions);
-        sequence.NextAction = context.Enum<NextAction>(element, "nextAc", TimeNodeWriter.NextActions);
-        if (element.Element(TimingXml.P + "prevCondLst") is { } previous)
+        sequence.Concurrent = context.Boolean(element, TimingAttributes.Concurrent);
+        sequence.PreviousAction = context.Enum<PreviousAction>(element, TimingAttributes.PrevAc, TimeNodeWriter.PreviousActions);
+        sequence.NextAction = context.Enum<NextAction>(element, TimingAttributes.NextAc, TimeNodeWriter.NextActions);
+        if (element.Element(TimingNames.PrevCondLst) is { } previous)
         {
             ConditionReader.ReadList(previous, sequence.PreviousConditions, context);
         }
 
-        if (element.Element(TimingXml.P + "nextCondLst") is { } next)
+        if (element.Element(TimingNames.NextCondLst) is { } next)
         {
             ConditionReader.ReadList(next, sequence.NextConditions, context);
         }
     }
 
-    private static void ReadMedia(MediaTimeNode media, XElement element, XElement common, TimingReadContext context)
+    private static void ReadMedia(MediaTimeNode media, TimingElement element, TimingElement common, TimingReadContext context)
     {
         if (media.Kind == MediaNodeKind.Audio)
         {
-            media.IsNarration = context.Boolean(element, "isNarration");
+            media.IsNarration = context.Boolean(element, TimingAttributes.IsNarration);
         }
         else
         {
-            media.FullScreen = context.Boolean(element, "fullScrn");
+            media.FullScreen = context.Boolean(element, TimingAttributes.FullScrn);
         }
 
-        if (context.Percentage(common, "vol") is { } volume)
+        if (context.Percentage(common, TimingAttributes.Vol) is { } volume)
         {
             if (volume.Units is >= 0 and <= Ratio.UnitsPerWhole)
             {
@@ -229,12 +237,12 @@ internal static class TimeNodeReader
             }
             else
             {
-                context.Invalid(common, "vol");
+                context.Invalid(common, TimingAttributes.Vol);
             }
         }
 
-        media.Mute = context.Boolean(common, "mute");
-        if (context.Unsigned(common, "numSld") is { } slides)
+        media.Mute = context.Boolean(common, TimingAttributes.Mute);
+        if (context.Unsigned(common, TimingAttributes.NumSld) is { } slides)
         {
             if (slides > 0)
             {
@@ -242,11 +250,11 @@ internal static class TimeNodeReader
             }
             else
             {
-                context.Invalid(common, "numSld");
+                context.Invalid(common, TimingAttributes.NumSld);
             }
         }
 
-        media.ShowWhenStopped = context.Boolean(common, "showWhenStopped");
+        media.ShowWhenStopped = context.Boolean(common, TimingAttributes.ShowWhenStopped);
         media.Target = TargetReader.Read(common.Element(TimingXml.Target), context);
     }
 }

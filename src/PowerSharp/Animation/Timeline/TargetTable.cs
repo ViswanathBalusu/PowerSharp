@@ -45,6 +45,12 @@ internal sealed class TargetTable(Slide slide)
             return null;
         }
 
+        if (target is ShapeTarget { Sub: null } known && _entries.ContainsKey(known.ShapeId))
+        {
+            // The behaviors of an effect all have the same shape, which is looked for on the slide once.
+            return new TargetKey(known.ShapeId, SlotKind.Shape);
+        }
+
         TargetResolution resolution = target.Resolve(slide);
         if (resolution is not { IsResolved: true, Shape: { } shape })
         {

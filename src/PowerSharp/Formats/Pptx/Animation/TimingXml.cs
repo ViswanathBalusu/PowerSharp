@@ -51,6 +51,9 @@ internal static class TimingXml
     /// <summary>The element that stands for a color until the part is written; its annotation has the color.</summary>
     public static readonly XName Color = XName.Get("color", "urn:powersharp:timing");
 
+    /// <summary>The element that stands for one of the <see cref="TimingDocument"/> that is written as the file has it, by its place in the attribute <c>n</c> (<see cref="TimingPatch"/>).</summary>
+    public static readonly XName Place = XName.Get("place", "urn:powersharp:timing");
+
     public static readonly string[] IterationUnits = ["el", "wd", "lt"];
     public static readonly string[] OleChartElements = ["gridLegend", "series", "category", "ptInSeries", "ptInCategory"];
     public static readonly string[] DiagramSteps = ["sp", "bg"];
@@ -174,12 +177,12 @@ internal static class TimingXml
     }
 
     /// <summary>Tells whether an element is a time node of the schema.</summary>
-    /// <param name="element">The element.</param>
+    /// <param name="name">The name of the element.</param>
     /// <returns><see langword="true"/> when it is.</returns>
-    public static bool IsTimeNode(XElement element)
+    public static bool IsTimeNode(XName name)
     {
-        return element.Name.Namespace == P
-            && element.Name.LocalName is "par" or "seq" or "excl" or "anim" or "animClr" or "animEffect" or "animMotion" or "animRot" or "animScale" or "cmd" or "set" or "audio" or "video";
+        return name.Namespace == P
+            && name.LocalName is "par" or "seq" or "excl" or "anim" or "animClr" or "animEffect" or "animMotion" or "animRot" or "animScale" or "cmd" or "set" or "audio" or "video";
     }
 
     /// <summary>Makes an attribute, or nothing for a value that is not declared.</summary>
@@ -211,12 +214,13 @@ internal static class TimingXml
         return new XElement(P + name, content);
     }
 
-    /// <summary>Gets the shape that a target or a build entry names.</summary>
-    /// <param name="element">The element.</param>
+    /// <summary>Tells whether an element is a target or a build entry that names a shape.</summary>
+    /// <param name="name">The name of the element.</param>
+    /// <param name="parent">The name of its parent.</param>
     /// <returns><see langword="true"/> for an element that names a shape by <c>spid</c>.</returns>
-    public static bool NamesShape(XElement element)
+    public static bool NamesShape(XName name, XName parent)
     {
-        return element.Name == ShapeTarget || element.Name == InkTarget || element.Name == BookmarkTarget || element.Parent?.Name == BuildList;
+        return name == ShapeTarget || name == InkTarget || name == BookmarkTarget || parent == BuildList;
     }
 
     /// <summary>Gets the namespaces that a <see cref="AnimationXml.RequirementsOf"/> text names.</summary>

@@ -23,22 +23,20 @@ public sealed partial class CommonTimeNode
     private const int LeadingSlotCount = 4;
 
     // Allocated on first use: most nodes have no conditions.
-    private ConditionList? _startConditions;
-    private ConditionList? _endConditions;
-    private TimeCondition? _endSync;
-    private TextIteration? _iterate;
+    // The start conditions are a condition instead of a list while the node still has the only one that a file gave it.
+    private object? _startConditions;
 
     /// <summary>
     /// Gets the conditions that start the node (<c>p:stCondLst</c>, FR-ANI-041): the node starts when any of them holds. The list is
     /// never <see langword="null"/>; a node that has no conditions has an empty list, which is not written.
     /// </summary>
-    public ConditionList StartConditions => GetList(ref _startConditions, ConditionListKind.Start);
+    public ConditionList StartConditions => GetStartConditions();
 
     /// <summary>
     /// Gets the conditions that end the node (<c>p:endCondLst</c>, FR-ANI-041). The list is never <see langword="null"/>; a node
     /// that has no conditions has an empty list, which is not written.
     /// </summary>
-    public ConditionList EndConditions => GetList(ref _endConditions, ConditionListKind.End);
+    public ConditionList EndConditions => GetEndConditions();
 
     /// <summary>
     /// Gets or sets the condition that ends the node when its children end (<c>p:endSync</c>, FR-ANI-041), or <see langword="null"/>
@@ -46,11 +44,11 @@ public sealed partial class CommonTimeNode
     /// </summary>
     public TimeCondition? EndSync
     {
-        get => _endSync;
+        get => _rare?.EndSync;
         set
         {
-            bool wasPresent = _endSync is not null;
-            if (ModelProperty.Set(this, ref _endSync, value) && wasPresent != (value is not null))
+            bool wasPresent = _rare?.EndSync is not null;
+            if (SetRare(static rare => ref rare.EndSync, value) && wasPresent != (value is not null))
             {
                 OnLeadingChildPresenceChanged(EndSyncSlot, value is not null);
             }
@@ -63,11 +61,11 @@ public sealed partial class CommonTimeNode
     /// </summary>
     public TextIteration? Iterate
     {
-        get => _iterate;
+        get => _rare?.Iterate;
         set
         {
-            bool wasPresent = _iterate is not null;
-            if (ModelProperty.Set(this, ref _iterate, value) && wasPresent != (value is not null))
+            bool wasPresent = _rare?.Iterate is not null;
+            if (SetRare(static rare => ref rare.Iterate, value) && wasPresent != (value is not null))
             {
                 OnLeadingChildPresenceChanged(IterateSlot, value is not null);
             }
@@ -75,10 +73,10 @@ public sealed partial class CommonTimeNode
     }
 
     /// <summary>Gets the start conditions if they were allocated, without allocating them.</summary>
-    internal ConditionList? StartConditionsOrNull => Volatile.Read(ref _startConditions);
+    internal ConditionList? StartConditionsOrNull => Volatile.Read(ref _startConditions) is null ? null : GetStartConditions();
 
     /// <summary>Gets the end conditions if they were allocated, without allocating them.</summary>
-    internal ConditionList? EndConditionsOrNull => Volatile.Read(ref _endConditions);
+    internal ConditionList? EndConditionsOrNull => _rare is { } rare ? Volatile.Read(ref rare.EndConditions) : null;
 
     /// <summary>
     /// Gets the number of children of <c>p:cTn</c> in front of the child nodes that the node has: the declared condition lists, the
@@ -90,8 +88,12 @@ public sealed partial class CommonTimeNode
     /// <param name="value">The new condition.</param>
     internal void RewriteEndSync(TimeCondition? value)
     {
-        ModelJournal.UnversionedFieldChanging(this, ref _endSync);
-        _endSync = value;
+        if (_rare is { } rare)
+        {
+            MarkChanged();
+            ModelJournal.UnversionedFieldChanging(this, rare, ref rare.EndSync);
+            rare.EndSync = value;
+        }
     }
 
     /// <summary>
@@ -102,7 +104,7 @@ public sealed partial class CommonTimeNode
     /// <param name="present">Whether the child is present now.</param>
     internal void OnLeadingChildPresenceChanged(int slot, bool present)
     {
-        PreservedContent? preserved = _node.PreservedOrNull;
+        PreservedContent? preserved = Node.PreservedOrNull;
         if (preserved is null)
         {
             return;
@@ -123,22 +125,22 @@ public sealed partial class CommonTimeNode
     private int PresentBefore(int slot)
     {
         int count = 0;
-        if (slot > StartConditionsSlot && _startConditions is { IsDeclared: true })
+        if (slot > StartConditionsSlot && _startConditions is TimeCondition or ConditionList { IsDeclared: true })
         {
             count++;
         }
 
-        if (slot > EndConditionsSlot && _endConditions is { IsDeclared: true })
+        if (slot > EndConditionsSlot && _rare?.EndConditions is { IsDeclared: true })
         {
             count++;
         }
 
-        if (slot > EndSyncSlot && _endSync is not null)
+        if (slot > EndSyncSlot && _rare?.EndSync is not null)
         {
             count++;
         }
 
-        if (slot > IterateSlot && _iterate is not null)
+        if (slot > IterateSlot && _rare?.Iterate is not null)
         {
             count++;
         }
@@ -146,16 +148,42 @@ public sealed partial class CommonTimeNode
         return count;
     }
 
-    private ConditionList GetList(ref ConditionList? field, ConditionListKind kind)
+    /// <summary>Sets the only start condition of a node that a file reader makes.</summary>
+    /// <param name="condition">The condition.</param>
+    internal void SetReadStartCondition(TimeCondition condition)
     {
-        ConditionList? existing = Volatile.Read(ref field);
+        _startConditions = condition;
+    }
+
+    private ConditionList GetStartConditions()
+    {
+        object? existing = Volatile.Read(ref _startConditions);
+        if (existing is ConditionList list)
+        {
+            return list;
+        }
+
+        var created = new ConditionList(ConditionListKind.Start, existing as TimeCondition);
+        created.AttachTo(this);
+        return Interlocked.CompareExchange(ref _startConditions, created, existing) as ConditionList ?? created;
+    }
+
+    private ConditionList GetEndConditions()
+    {
+        Rare rare = GetRare();
+        ConditionList? existing = Volatile.Read(ref rare.EndConditions);
         if (existing is not null)
         {
             return existing;
         }
 
-        var created = new ConditionList(kind);
+        var created = new ConditionList(ConditionListKind.End);
         created.AttachTo(this);
-        return Interlocked.CompareExchange(ref field, created, null) ?? created;
+        return Interlocked.CompareExchange(ref rare.EndConditions, created, null) ?? created;
+    }
+
+    private Rare GetRare()
+    {
+        return Volatile.Read(ref _rare) ?? Interlocked.CompareExchange(ref _rare, new Rare(), null) ?? _rare;
     }
 }

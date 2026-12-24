@@ -358,7 +358,7 @@ public sealed record MathLayoutContext(float FontSizePt, MathStyleLevel Style, I
 | FR-MTH-112 | An unknown command MUST raise `MathParseException` with its position and up to three suggestions within edit distance 2; with `AllowUnknownCommandsAsText` it MUST become a normal-text run instead. | P1 | M4 | U |
 | FR-MTH-113 | Matrix and alignment environments (`matrix`, `pmatrix`, `bmatrix`, `Bmatrix`, `vmatrix`, `Vmatrix`, `smallmatrix`, `array`, `cases`, `dcases`, `aligned`, `align`, `align*`, `gathered`, `gather`, `split`, `equation`, `equation*`) MUST map as section 6.3 says. | P1 | M4 | U |
 | FR-MTH-114 | `\left`, `\middle` and `\right` MUST map to a growing delimiter with separators; `.` MUST mean no delimiter. | P1 | M4 | U |
-| FR-MTH-115 | Font commands (`\mathrm`, `\mathbf`, `\mathit`, `\boldsymbol`, `\bm`, `\mathsf`, `\mathtt`, `\mathcal`, `\mathscr`, `\mathfrak`, `\mathbb`) MUST map to math style and script properties. | P1 | M4 | U |
+| FR-MTH-115 | Font commands (`\mathrm`, `\mathbf`, `\mathit`, `\boldsymbol`, `\bm`, `\mathsf`, `\mathtt`, `\mathcal`, `\mathscr`, `\mathfrak`, `\mathbb`) MUST map to math style and script properties; each command makes a run of its own. | P1 | M4 | U |
 | FR-MTH-116 | `\text`, `\textrm`, `\textbf`, `\textit` and `\mbox` MUST map to normal-text runs with the matching style. | P1 | M4 | U |
 | FR-MTH-117 | Spacing commands MUST map to Unicode spaces (`\,` U+2009, `\:` and `\>` U+205F, `\;` U+2004, `\quad` U+2003, `\qquad` two U+2003, `~` U+00A0); `\!` MUST be dropped with a conversion warning. | P1 | M4 | U |
 | FR-MTH-118 | The body of a large operator without braces MUST extend to the next top-level relation or binary operator, or the end of the group (`NaryBodyRule.UntilRelationOrBinary`). | P1 | M4 | U |
@@ -366,7 +366,7 @@ public sealed record MathLayoutContext(float FontSizePt, MathStyleLevel Style, I
 | FR-MTH-120 | `\color{…}{…}` and `\textcolor{…}{…}` with CSS colour names or `[HTML]{RRGGBB}` MUST set the solid fill of the runs inside. | P2 | M4 | U |
 | FR-MTH-121 | Unicode characters MUST be accepted directly in LaTeX input. | P1 | M4 | U |
 | FR-MTH-122 | `ToLatex` MUST serialize every structure by the canonical rules of section 6.4 deterministically. | P1 | M4 | U |
-| FR-MTH-123 | For any content produced by `ParseLatex`, `ParseLatex(ToLatex(x))` MUST be structurally equal to `x`, and `ToLatex` MUST be idempotent on its own output. | P1 | M4 | U |
+| FR-MTH-123 | For any content produced by `ParseLatex`, `ParseLatex(ToLatex(x))` MUST be structurally equal to `x` (but for letters of the mathematical alphanumeric block, which come back as the plain letter with its style, section 6.4), and `ToLatex` MUST be idempotent on its own output. | P1 | M4 | U |
 | FR-MTH-124 | Constructs without an exact counterpart (partial border boxes, skewed fractions, equation-array distribution flags, style switches) MUST be reported as conversion warnings in a `ConversionReport`. | P1 | M4 | U |
 
 ### 4.7 MathML conversion

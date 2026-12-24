@@ -19,12 +19,24 @@ internal static class ModelProperty
     /// <returns><see langword="true"/> when the value changed and the mutation was recorded.</returns>
     internal static bool Set<T>(ModelNode node, ref T field, T value)
     {
+        return Set(node, node, ref field, value);
+    }
+
+    /// <summary>Sets a value that the node keeps in another object, because few nodes have it.</summary>
+    /// <typeparam name="T">The type of the property.</typeparam>
+    /// <param name="node">The node, whose change is recorded.</param>
+    /// <param name="owner">The object whose instance field <paramref name="field"/> is.</param>
+    /// <param name="field">The field.</param>
+    /// <param name="value">The new value.</param>
+    /// <returns><see langword="true"/> when the value changed.</returns>
+    internal static bool Set<T>(ModelNode node, object owner, ref T field, T value)
+    {
         if (EqualityComparer<T>.Default.Equals(field, value))
         {
             return false;
         }
 
-        ModelJournal.FieldChanging(node, ref field);
+        ModelJournal.FieldChanging(node, owner, ref field);
         field = value;
         node.OnChanged(ChangeKind.Property);
         return true;

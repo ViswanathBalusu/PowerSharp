@@ -33,6 +33,13 @@ internal sealed class TimeNodeIdAllocator
         return _ids.IsUsed(id);
     }
 
+    /// <summary>Makes room for the IDs of a subtree that is about to be added.</summary>
+    /// <param name="added">The number of nodes.</param>
+    internal void EnsureCapacity(int added)
+    {
+        _ids.EnsureCapacity(added);
+    }
+
     /// <summary>Marks an ID read from a file as used; the ID keeps its value, and so does 0.</summary>
     /// <param name="id">The ID.</param>
     /// <param name="journal">The journal of the open transaction, or <see langword="null"/>.</param>

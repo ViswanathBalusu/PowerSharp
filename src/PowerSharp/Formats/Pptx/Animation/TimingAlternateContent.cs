@@ -56,7 +56,7 @@ internal static class TimingAlternateContent
         {
             // A trigger that is not known leaves nothing to do for its sequence.
             XElement? sequence = element.Ancestors(TimingXml.P + "cond").Any()
-                ? element.Ancestors(TimingXml.P + "seq").FirstOrDefault(static node => node.Element(TimingXml.CommonNode)?.Attribute("nodeType")?.Value == "interactiveSeq") ?? element.Ancestors().FirstOrDefault(static node => TimingXml.IsTimeNode(node) && node.Parent?.Name != TimingXml.NodeList)
+                ? element.Ancestors(TimingXml.P + "seq").FirstOrDefault(static node => node.Element(TimingXml.CommonNode)?.Attribute("nodeType")?.Value == "interactiveSeq") ?? element.Ancestors().FirstOrDefault(static node => TimingXml.IsTimeNode(node.Name) && node.Parent?.Name != TimingXml.NodeList)
                 : null;
             if (sequence?.Parent is { } list)
             {

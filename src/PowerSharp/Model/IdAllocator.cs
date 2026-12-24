@@ -118,6 +118,13 @@ internal sealed class IdAllocator
         return _used.Contains(id);
     }
 
+    /// <summary>Makes room for IDs that are about to be reserved.</summary>
+    /// <param name="added">How many there are.</param>
+    internal void EnsureCapacity(int added)
+    {
+        _ = _used.EnsureCapacity(_used.Count + added);
+    }
+
     /// <summary>Marks an ID read from a file as used; the ID keeps its value.</summary>
     /// <param name="id">The ID.</param>
     /// <param name="journal">The journal of the open transaction, which makes the ID unused again when it rolls back, or <see langword="null"/>.</param>

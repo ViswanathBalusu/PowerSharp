@@ -17,7 +17,12 @@ public sealed partial class MceXmlReader
     // Longer texts are rare, and their buffer is not worth keeping.
     private const int MaxKeptRawText = 64 * 1024;
 
+    private const int RawValueSize = 512;
+
+    private static readonly UTF8Encoding s_utf8 = new(encoderShouldEmitUTF8Identifier: false);
+
     private StringBuilder? _rawText;
+    private char[]? _rawValue;
     private XmlWriter? _rawWriter;
 
     /// <summary>
@@ -46,23 +51,7 @@ public sealed partial class MceXmlReader
     /// <exception cref="InvalidOperationException">The reader is not on an element, or on an attribute of one.</exception>
     public string ReadRawElement(out MceScope scope)
     {
-        _ = MoveToElement();
-        if (_inner.NodeType != XmlNodeType.Element)
-        {
-            throw new InvalidOperationException("The reader must be on the start tag of an element to read it as raw XML.");
-        }
-
-        _deliveringElement = true;
-        try
-        {
-            scope = GetPreservationScope();
-        }
-        finally
-        {
-            _deliveringElement = false;
-        }
-
-        bool empty = _inner.IsEmptyElement;
+        bool empty = BeginRawElement(out scope);
 
         // A page has several such elements, each of a few characters, while a writer brings large buffers: one writer serves them all. An exception leaves it in the middle
         // of an element, so it is only put back after success.
@@ -80,6 +69,55 @@ public sealed partial class MceXmlReader
             _rawWriter = writer;
         }
 
+        EndRawElement(empty);
+        return raw;
+    }
+
+    /// <summary>
+    /// Reads the element that the processed view is on as <see cref="ReadRawElement(out MceScope)"/> does, and writes the same XML in UTF-8 to a stream. It is for an element that can be long, such as the
+    /// timing of a slide: no part of it becomes a string.
+    /// </summary>
+    /// <param name="output">The stream, which gets the element without a declaration or a byte order mark.</param>
+    /// <param name="scope">The markup-compatibility values in scope where the element goes back.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The reader is not on an element, or on an attribute of one.</exception>
+    public void ReadRawElement(Stream output, out MceScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+        bool empty = BeginRawElement(out scope);
+        XmlWriterSettings settings = CreateRawSettings();
+        settings.Encoding = s_utf8;
+        settings.OmitXmlDeclaration = true;
+        settings.CloseOutput = false;
+        var writer = XmlWriter.Create(output, settings);
+        Consume(writer);
+        writer.Flush();
+        EndRawElement(empty);
+    }
+
+    private bool BeginRawElement(out MceScope scope)
+    {
+        _ = MoveToElement();
+        if (_inner.NodeType != XmlNodeType.Element)
+        {
+            throw new InvalidOperationException("The reader must be on the start tag of an element to read it as raw XML.");
+        }
+
+        _deliveringElement = true;
+        try
+        {
+            scope = GetPreservationScope();
+        }
+        finally
+        {
+            _deliveringElement = false;
+        }
+
+        return _inner.IsEmptyElement;
+    }
+
+    private void EndRawElement(bool empty)
+    {
         if (!empty)
         {
             // The reader is on the end tag, which the processed view shows: what PresentEndElement does for an end tag it shows.
@@ -91,6 +129,53 @@ public sealed partial class MceXmlReader
         }
 
         _popPending = true;
-        return raw;
+    }
+
+    // Copies the attributes of the element that the wrapped reader is on. A value goes through a buffer, because its string would be garbage at once.
+    private void CopyAttributes(XmlWriter writer)
+    {
+        if (!_inner.CanReadValueChunk)
+        {
+            writer.WriteAttributes(_inner, defattr: false);
+            return;
+        }
+
+        char[] buffer = _rawValue ??= new char[RawValueSize];
+        while (_inner.MoveToNextAttribute())
+        {
+            if (_inner.IsDefault)
+            {
+                continue;
+            }
+
+            writer.WriteStartAttribute(_inner.Prefix, _inner.LocalName, _inner.NamespaceURI);
+            if (_inner.NamespaceURI == XmlnsUri)
+            {
+                // A reader below may give another name for a namespace, which only the whole value shows.
+                writer.WriteString(_inner.Value);
+                writer.WriteEndAttribute();
+                continue;
+            }
+
+            int kept = 0;
+            for (int read = _inner.ReadValueChunk(buffer, 0, RawValueSize); read > 0; read = _inner.ReadValueChunk(buffer, kept, RawValueSize - kept))
+            {
+                // The two halves of a surrogate pair have to be written together.
+                int length = kept + read;
+                kept = length == RawValueSize && char.IsHighSurrogate(buffer[length - 1]) ? 1 : 0;
+                writer.WriteChars(buffer, 0, length - kept);
+                if (kept > 0)
+                {
+                    buffer[0] = buffer[length - 1];
+                }
+            }
+
+            if (kept > 0)
+            {
+                writer.WriteChars(buffer, 0, kept);
+            }
+
+            writer.WriteEndAttribute();
+        }
     }
 }

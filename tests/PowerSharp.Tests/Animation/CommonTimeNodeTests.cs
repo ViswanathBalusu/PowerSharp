@@ -624,11 +624,5 @@ public sealed class CommonTimeNodeTests
         Assert.IsNull(second.NodeType);
     }
 
-    private sealed class LeafTimeNode : TimeNode
-    {
-        public LeafTimeNode()
-            : base(isContainer: false)
-        {
-        }
-    }
+    private sealed class LeafTimeNode : TimeNode;
 }

@@ -9,81 +9,100 @@ namespace PowerSharp.Formats.Pptx.Animation;
 internal static class ConditionReader
 {
     /// <summary>Reads a condition list into the list of a node.</summary>
-    /// <param name="list">The element, or <see langword="null"/> when there is none.</param>
+    /// <param name="source">The element, or <see langword="null"/> when there is none.</param>
     /// <param name="target">The list of the node.</param>
     /// <param name="context">The read.</param>
-    public static void ReadList(XElement? list, ConditionList target, TimingReadContext context)
+    public static void ReadList(TimingElement? source, ConditionList target, TimingReadContext context)
     {
-        if (list is null)
+        if (source is not { } list)
         {
             return;
         }
 
         target.DeclareEmpty();
-        foreach (XElement condition in list.Elements(TimingXml.P + "cond"))
+        foreach (TimingElement condition in list.Elements(TimingNames.Cond))
         {
-            TimingXml.MarkItem(condition);
+            condition.MarkItem();
             target.Add(Read(condition, context));
         }
+    }
+
+    /// <summary>Reads the condition of a list that has one, as nearly all lists do.</summary>
+    /// <param name="list">The element of the list.</param>
+    /// <param name="context">The read.</param>
+    /// <returns>The condition, or <see langword="null"/> when there are none or several.</returns>
+    public static TimeCondition? ReadOnly(TimingElement list, TimingReadContext context)
+    {
+        if (list.FirstChild is not { } condition || condition.Name != TimingNames.Cond || condition.Next is not null)
+        {
+            return null;
+        }
+
+        condition.MarkItem();
+        return Read(condition, context);
     }
 
     /// <summary>Reads a <c>p:cond</c> or a <c>p:endSync</c>.</summary>
     /// <param name="element">The element.</param>
     /// <param name="context">The read.</param>
     /// <returns>The condition. A target that is not known stays in the element.</returns>
-    public static TimeCondition Read(XElement element, TimingReadContext context)
+    public static TimeCondition Read(TimingElement element, TimingReadContext context)
     {
-        return TimeCondition.FromFile(context.Token(element, "evt"), context.Time(element, "delay"), ReadTarget(element, context));
+        string? trigger = context.Token(element, TimingAttributes.Evt);
+        TimeValue? delay = context.Time(element, TimingAttributes.Delay);
+        return ReadTarget(element, context) is { } target ? TimeCondition.FromFile(trigger, delay, target)
+            : element.Document is { } document ? document.Values.Condition(trigger, delay)
+            : TimeCondition.FromFile(trigger, delay, null);
     }
 
     /// <summary>Reads a <c>p:iterate</c>.</summary>
-    /// <param name="element">The element, or <see langword="null"/> when there is none.</param>
+    /// <param name="source">The element, or <see langword="null"/> when there is none.</param>
     /// <param name="context">The read.</param>
     /// <returns>The iteration.</returns>
-    public static TextIteration? ReadIteration(XElement? element, TimingReadContext context)
+    public static TextIteration? ReadIteration(TimingElement? source, TimingReadContext context)
     {
-        if (element is null)
+        if (source is not { } element)
         {
             return null;
         }
 
-        IterationUnit unit = context.Enum<IterationUnit>(element, "type", TimingXml.IterationUnits) ?? IterationUnit.Element;
-        bool backwards = context.Boolean(element, "backwards") ?? false;
-        if (element.Element(TimingXml.P + "tmAbs") is { } absolute && context.Time(absolute, "val") is { } time)
+        IterationUnit unit = context.Enum<IterationUnit>(element, TimingAttributes.Type, TimingXml.IterationUnits) ?? IterationUnit.Element;
+        bool backwards = context.Boolean(element, TimingAttributes.Backwards) ?? false;
+        if (element.Element(TimingNames.TmAbs) is { } absolute && context.Time(absolute, TimingAttributes.Val) is { } time)
         {
             return new TextIteration(unit, backwards, time);
         }
 
-        if (element.Element(TimingXml.P + "tmPct") is { } relative && context.Percentage(relative, "val") is { } fraction)
+        if (element.Element(TimingNames.TmPct) is { } relative && context.Percentage(relative, TimingAttributes.Val) is { } fraction)
         {
             if (fraction.Units >= 0)
             {
                 return new TextIteration(unit, backwards, fraction);
             }
 
-            context.Invalid(relative, "val");
+            context.Invalid(relative, TimingAttributes.Val);
         }
 
         return TextIteration.WithDefaultInterval(unit, backwards);
     }
 
-    private static ConditionTarget? ReadTarget(XElement element, TimingReadContext context)
+    private static ConditionTarget? ReadTarget(TimingElement element, TimingReadContext context)
     {
-        if (element.Element(TimingXml.P + "tn") is { } node)
+        if (element.Element(TimingNames.Tn) is { } node)
         {
-            return context.Unsigned(node, "val") is { } id ? new TimeNodeReference(id) : null;
+            return context.Unsigned(node, TimingAttributes.Val) is { } id ? new TimeNodeReference(id) : null;
         }
 
-        if (element.Element(TimingXml.P + "rtn") is { } runtime)
+        if (element.Element(TimingNames.Rtn) is { } runtime)
         {
-            if (context.Token(runtime, "val") is { } token)
+            if (context.Token(runtime, TimingAttributes.Val) is { } token)
             {
                 if (ConditionTokens.TryParseRuntimeNode(token, out RuntimeNode value))
                 {
                     return new RuntimeNodeReference(value);
                 }
 
-                context.Invalid(runtime, "val");
+                context.Invalid(runtime, TimingAttributes.Val);
             }
 
             return null;
@@ -94,7 +113,7 @@ internal static class ConditionReader
             return null;
         }
 
-        if (target.Element(TimingXml.P + "sldTgt") is not null)
+        if (target.Element(TimingNames.SldTgt) is not null)
         {
             return ElementReference.ForSlide();
         }
@@ -111,7 +130,7 @@ internal static class ConditionReader
 
         return target.Element(TimingXml.BookmarkTarget) is { } bookmark
             && context.Unsigned(bookmark, TimingXml.ShapeId) is { } media
-            && TimingReadContext.Text(bookmark, "bmkName") is { Length: > 0 } name
+            && TimingReadContext.Text(bookmark, TimingAttributes.BmkName) is { Length: > 0 } name
                 ? ElementReference.ForShape(media, name)
                 : null;
     }

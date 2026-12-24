@@ -69,6 +69,10 @@ A value is a literal, or text that ends with one placeholder.
 
 The target of every behavior is that of the effect. The IDs are given when the effect joins a timing, and the order of the attributes is that of the writer, which is the one of the schema.
 
+## The mirror table
+
+`mirror-table.xml` says what `SlideTiming.Mirror` puts in place of what when the slide is mirrored. Each `axis` (`horizontal` when left and right change places, `vertical` when top and bottom do) has `subtypes` pairs by name, the names of the subtypes that stay the `same`, and `presets` pairs by `presetID` for motion paths that are the mirror image of each other. A new name of a subtype must be added to both axes. Both subtypes of a pair must be in every preset that has one of them, with the same behaviors.
+
 ## What the compiler refuses
 
 Anything that breaks the schema; an unknown placeholder; a parameter without its default on the preset; a variable that a subtype served by the behavior lacks; an attribute that the element does not take or needs and lacks; an `anim` with none or two of its forms; a scale that is no width and height; keyframes of another element than `anim`; a default subtype that is none of the subtypes; two subtypes with one number or name; a template without `defaultDuration`; a subtype without a source; two files of one class; and files with different versions. The message has the file and the line, and the exit code is 2.

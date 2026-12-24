@@ -60,6 +60,59 @@ internal sealed class TimingTokenTable<TEnum>
         return FromIndex(index < 0 ? _tokens.Length : index);
     }
 
+    /// <summary>
+    /// Gets the member of a declared token. An enumeration property stores its token, or <see langword="null"/> when the attribute is absent, so that the member and the raw token of an unknown one change in one mutation.
+    /// </summary>
+    /// <param name="token">The token, or <see langword="null"/>.</param>
+    /// <returns>The member, which is <c>Unknown</c> for a token that is not in the schema, or <see langword="null"/>.</returns>
+    internal TEnum? ValueOf(string? token)
+    {
+        return token is null ? null : Parse(token);
+    }
+
+    /// <summary>Gets the string of the table for a token of the schema, so that nodes do not keep a copy of it each.</summary>
+    /// <param name="token">The token.</param>
+    /// <returns>The equal string of the table, or <paramref name="token"/>.</returns>
+    internal string Share(string token)
+    {
+        int index = ModelProperty.IndexOfToken(_tokens, token);
+        return index < 0 ? token : _tokens[index];
+    }
+
+    /// <summary>Gets the token that a property stores for a value.</summary>
+    /// <param name="current">The token that it has.</param>
+    /// <param name="value">The new value.</param>
+    /// <param name="token">The new token, or <see langword="null"/> for none.</param>
+    /// <returns><see langword="false"/> when the value is <c>Unknown</c> and the property has such a token already, which it keeps.</returns>
+    /// <exception cref="ArgumentException">The value is <c>Unknown</c>, which only a file reader can set.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The value is no member.</exception>
+    internal bool TryGetToken(string? current, TEnum? value, out string? token)
+    {
+        token = null;
+        if (value is not { } member)
+        {
+            return true;
+        }
+
+        if (IsKnown(member))
+        {
+            token = ToToken(member);
+            return true;
+        }
+
+        if (!IsUnknown(member))
+        {
+            throw new ArgumentOutOfRangeException(nameof(value), member, "The value is not a member of " + typeof(TEnum).Name + ".");
+        }
+
+        if (current is not null && IsUnknown(Parse(current)))
+        {
+            return false;
+        }
+
+        throw new ArgumentException("The Unknown member cannot be assigned: it only arises from a token that is not in the schema, which a file reader sets.", nameof(value));
+    }
+
     private static int ToIndex(TEnum value)
     {
         return Unsafe.As<TEnum, int>(ref value);
@@ -70,17 +123,6 @@ internal sealed class TimingTokenTable<TEnum>
         return Unsafe.As<int, TEnum>(ref index);
     }
 }
-
-/// <summary>
-/// The declared value of an enumeration property of the common time node, with the raw token when the value is <c>Unknown</c>.
-/// The property stores a slot, or <see langword="null"/> when the attribute is absent, so that the member and its token change in
-/// one mutation.
-/// </summary>
-/// <typeparam name="TEnum">The enumeration.</typeparam>
-/// <param name="Value">The member, which is <c>Unknown</c> exactly when <paramref name="RawToken"/> is not <see langword="null"/>.</param>
-/// <param name="RawToken">The token of an unknown value, or <see langword="null"/> for a schema member.</param>
-internal readonly record struct TimingEnumSlot<TEnum>(TEnum Value, string? RawToken)
-    where TEnum : unmanaged, Enum;
 
 /// <summary>The token tables of the enumerations of the common time node (SR-ANI-012, SR-ANI-015, SR-ANI-017).</summary>
 internal static class TimingTokens

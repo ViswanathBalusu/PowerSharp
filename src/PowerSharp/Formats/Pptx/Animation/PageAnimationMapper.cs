@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Xml;
 using System.Xml.Linq;
 using PowerSharp.Animation;
 using PowerSharp.Diagnostics;
@@ -72,13 +73,13 @@ internal static class PageAnimationMapper
     /// <param name="writer">The writer of the part.</param>
     /// <param name="addSound">Gives the relationship of an audio.</param>
     /// <returns>The markup to write in place of the children of the root, by local name.</returns>
-    public static IReadOnlyDictionary<string, XElement> Plan(SlideBase page, PageSchema schema, AlternateContentSave save, PptxXmlWriter writer, Func<BlobId, string>? addSound)
+    public static IReadOnlyDictionary<string, IPageMarkup> Plan(SlideBase page, PageSchema schema, AlternateContentSave save, PptxXmlWriter writer, Func<BlobId, string>? addSound)
     {
-        var written = new Dictionary<string, XElement>(StringComparer.Ordinal);
+        var written = new Dictionary<string, IPageMarkup>(StringComparer.Ordinal);
         if (schema.GapOf(PptxNames.Transition) >= 0)
         {
             SlideTransition? transition = TransitionOf(page);
-            PreservedPayload? payload = AnimationXml.Find(page, PptxNames.Transition)?.Payload;
+            PreservedPayload? payload = AnimationXml.FindPayload(page, PptxNames.Transition);
             bool isUnchanged = payload is not null && transition?.Loaded is { } loaded && loaded.Payload.IsSameEntryAs(payload) && loaded.State == transition.State;
             if (!isUnchanged)
             {
@@ -89,7 +90,7 @@ internal static class PageAnimationMapper
 
                 if (transition is not null && TransitionWriter.Write(transition.State, addSound) is { } element)
                 {
-                    written.Add(PptxNames.Transition, element);
+                    written.Add(PptxNames.Transition, new ElementMarkup(element));
                 }
             }
         }
@@ -102,11 +103,21 @@ internal static class PageAnimationMapper
         return written;
     }
 
-    private static XElement? WriteTiming(SlideBase page, SlideTiming timing, AlternateContentSave save, PptxXmlWriter writer, Func<BlobId, string>? addSound)
+    private static IPageMarkup? WriteTiming(SlideBase page, SlideTiming timing, AlternateContentSave save, PptxXmlWriter writer, Func<BlobId, string>? addSound)
     {
-        PreservedPayload? payload = AnimationXml.Find(page, PptxNames.Timing)?.Payload;
+        PreservedPayload? payload = AnimationXml.FindPayload(page, PptxNames.Timing);
         XElement? element = null;
         bool isRead = payload is not null && timing.Loaded?.Payload is { } read && read.IsSameEntryAs(payload);
+        if (isRead && TimingPatch.TryMake(timing, payload!, writer, addSound, out TimingPatch? patch))
+        {
+            if (patch is not null)
+            {
+                save.Skip(payload!);
+            }
+
+            return patch;
+        }
+
         if (isRead && !TimingWriter.TryWriteChanged(timing, timing.Loaded!, out element))
         {
             return null;
@@ -134,7 +145,7 @@ internal static class PageAnimationMapper
             }
         }
 
-        return element;
+        return element is null ? null : new ElementMarkup(element);
     }
 
     /// <summary>Gives the copy of a page the animation of its original.</summary>
@@ -243,9 +254,28 @@ internal static class PageAnimationMapper
     // The copy is written from the model, so it does not keep the markup of the original as well.
     private static void RemovePayload(SlideBase page, string localName)
     {
-        while (AnimationXml.Find(page, localName) is { } found)
+        while (AnimationXml.FindPayload(page, localName) is { } found)
         {
-            _ = page.Preserved.Remove(found.Payload);
+            _ = page.Preserved.Remove(found);
         }
+    }
+}
+
+/// <summary>Markup that a page is written with in place of a child of its root.</summary>
+internal interface IPageMarkup
+{
+    /// <summary>Writes it.</summary>
+    /// <param name="writer">The writer of the part.</param>
+    void WriteTo(XmlWriter writer);
+}
+
+/// <summary>Markup that is there as an element.</summary>
+/// <param name="element">The element.</param>
+internal sealed class ElementMarkup(XElement element) : IPageMarkup
+{
+    /// <inheritdoc />
+    public void WriteTo(XmlWriter writer)
+    {
+        element.WriteTo(writer);
     }
 }

@@ -12,6 +12,8 @@ namespace PowerSharp.Architecture.Tests;
 /// so every call that reports a field to the journal must pass <c>this</c> (or the <c>node</c> parameter of a helper that forwards it)
 /// and <c>ref _field</c> of that object, or the <c>ref field</c> parameter of a forwarding helper: never a field reached through
 /// another object, an element of an array or a static field.
+/// The one other form names the object that holds the field between the two, <c>(this, rare, ref rare.Field)</c>: the offset is then that in
+/// this object, in which the node keeps values that few nodes have.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -22,7 +24,7 @@ public sealed partial class JournaledFieldTests
 
     /// <summary>A call that reports a field to the journal, up to its first two arguments.</summary>
     [GeneratedRegex(
-        @"\b(?<call>ModelProperty\.Set|ModelProperty\.WillSet|ModelJournal\.FieldChanging|ModelJournal\.UnversionedFieldChanging|MathProperties\.SetEnum|MathProperties\.SetEnumFromToken)\((?<owner>[^,()]+),\s*(?:[^,()]+,\s*)?(?<field>ref\s+[^,)]+)[,)]",
+        @"\b(?<call>ModelProperty\.Set|ModelProperty\.WillSet|ModelJournal\.FieldChanging|ModelJournal\.UnversionedFieldChanging|MathProperties\.SetEnum|MathProperties\.SetEnumFromToken)\((?<owner>[^,()]+),\s*(?:(?<holder>[^,()]+),\s*)?(?<field>ref\s+[^,)]+)[,)]",
         RegexOptions.CultureInvariant,
         matchTimeoutMilliseconds: 2000)]
     private static partial Regex JournaledCall();
@@ -34,6 +36,21 @@ public sealed partial class JournaledFieldTests
     /// <summary>An instance field of the owner (<c>ref _name</c>) or a forwarded <c>ref field</c> parameter.</summary>
     [GeneratedRegex(@"^ref\s+(_[a-z][A-Za-z0-9]*|field)$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 2000)]
     private static partial Regex OwnField();
+
+    /// <summary>A setter that chooses a field of the held object by a function, and that function.</summary>
+    [GeneratedRegex(@"\bSetRare(?:Enum)?\((?<field>[^,]+),", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 2000)]
+    private static partial Regex HeldSetterCall();
+
+    /// <summary>A function that refers to an instance field of its argument, or a forwarded one.</summary>
+    [GeneratedRegex(@"^(static rare => ref rare\.[A-Z][A-Za-z0-9]*|field)$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 2000)]
+    private static partial Regex HeldFieldFunction();
+
+    // The object that the call names holds the field: "rare, ref rare.Field", or "_rare, ref field(_rare)" with a function that HeldSetterCall checks.
+    private static bool IsFieldOfTheHolder(string holder, string field)
+    {
+        return holder is "rare" or "_rare"
+            && (field == "ref field(" + holder || Regex.IsMatch(field, "^ref " + holder + @"\.[A-Z][A-Za-z0-9]*$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2)));
+    }
 
     [TestMethod]
     public void JournaledFields_AreInstanceFieldsOfTheNodeTheCallNames()
@@ -62,7 +79,16 @@ public sealed partial class JournaledFieldTests
                     calls++;
                     string owner = match.Groups["owner"].Value.Trim();
                     string field = match.Groups["field"].Value.Trim();
-                    if (owner is not ("this" or "node") || !OwnField().IsMatch(field))
+                    if (owner is not ("this" or "node") || (!OwnField().IsMatch(field) && !IsFieldOfTheHolder(match.Groups["holder"].Value.Trim(), field)))
+                    {
+                        violations.Add(relative + ":" + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + ": " + match.Value);
+                    }
+                }
+
+                foreach (Match match in HeldSetterCall().Matches(lines[i]))
+                {
+                    string field = match.Groups["field"].Value.Trim();
+                    if (!HeldFieldFunction().IsMatch(field) && !field.StartsWith("RareField<", StringComparison.Ordinal) && !field.StartsWith("RareField ", StringComparison.Ordinal))
                     {
                         violations.Add(relative + ":" + (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + ": " + match.Value);
                     }
@@ -95,5 +121,19 @@ public sealed partial class JournaledFieldTests
         Assert.AreEqual("parent", match.Groups["owner"].Value);
         Match helper = JournaledCall().Match("MathProperties.SetEnum(this, MathTokens.Scripts, ref _script, value, nameof(value));");
         Assert.AreEqual("ref _script", helper.Groups["field"].Value);
+    }
+
+    [TestMethod]
+    public void AHolder_HasToHoldTheField()
+    {
+        Match held = JournaledCall().Match("ModelProperty.Set(this, _rare, ref field(_rare), value);");
+        Assert.IsTrue(IsFieldOfTheHolder(held.Groups["holder"].Value, held.Groups["field"].Value));
+        Assert.IsTrue(IsFieldOfTheHolder("rare", "ref rare.EndSync"));
+        Assert.IsFalse(IsFieldOfTheHolder("rare", "ref other.EndSync"));
+        Assert.IsFalse(IsFieldOfTheHolder("_rare", "ref field(other"));
+        Assert.IsFalse(IsFieldOfTheHolder("this", "ref this.EndSync"));
+        Assert.IsFalse(IsFieldOfTheHolder(string.Empty, "ref rare.EndSync"));
+        Assert.IsTrue(HeldFieldFunction().IsMatch(HeldSetterCall().Match("SetRare(static rare => ref rare.Speed, value);").Groups["field"].Value));
+        Assert.IsFalse(HeldFieldFunction().IsMatch(HeldSetterCall().Match("SetRare(rare => ref _speed, value);").Groups["field"].Value));
     }
 }

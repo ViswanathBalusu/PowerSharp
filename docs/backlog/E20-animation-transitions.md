@@ -1015,7 +1015,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.13.07 — Direction mirroring for right-to-left decks
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T20.13.05, T20.07.02, T20.15.06
 - Spec: FR-ANI-237

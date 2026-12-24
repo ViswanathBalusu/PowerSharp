@@ -44,6 +44,8 @@ namespace PowerSharp.Packaging.Xml;
 /// </remarks>
 internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceResolver
 {
+    private const int ChunkSize = 256;
+
     private readonly InvalidCharacterRecovery? _recovery;
     private readonly IDisposable? _input;
     private readonly DiagnosticsReporter _diagnostics;
@@ -53,6 +55,7 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
     private readonly long _maxNameLength;
     private readonly long _maxAttributeValueLength;
     private XmlReader _inner;
+    private char[]? _chunk;
     private long _nodes;
     private XmlNodeType _lastType;
     private int _lastDepth;
@@ -454,7 +457,7 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
         {
             _inner.MoveToAttribute(i);
             CheckName(NameLength());
-            int length = _inner.Value.Length;
+            long length = ValueLength();
             if (length > _maxAttributeValueLength)
             {
                 Fail(LimitIds.MaxXmlAttributeValueLength, _maxAttributeValueLength, length);
@@ -462,6 +465,25 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
         }
 
         _ = _inner.MoveToElement();
+    }
+
+    // The length of the value of the attribute that the wrapped reader is on. Asking for the value would make a string of every attribute of a part, whether somebody reads it or not.
+    private long ValueLength()
+    {
+        if (!_inner.CanReadValueChunk)
+        {
+            return _inner.Value.Length;
+        }
+
+        _chunk ??= new char[ChunkSize];
+        long length = 0;
+        for (int read = ChunkSize; read == ChunkSize;)
+        {
+            read = _inner.ReadValueChunk(_chunk, 0, ChunkSize);
+            length += read;
+        }
+
+        return length;
     }
 
     // The length of the qualified name of an element or attribute. Asking for the name itself would make a string for every element of a part.

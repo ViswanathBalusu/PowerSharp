@@ -50,7 +50,7 @@ internal static class CommandTokens
 /// </remarks>
 public sealed class CommandBehavior : BehaviorNode
 {
-    private TimingEnumSlot<CommandKind>? _kind;
+    private string? _kind;
     private string? _command;
 
     /// <summary>Initializes a detached command behavior without declared attributes.</summary>
@@ -66,12 +66,12 @@ public sealed class CommandBehavior : BehaviorNode
     /// <exception cref="ArgumentException">The value is <see cref="CommandKind.Unknown"/> and the behavior does not have an unknown value.</exception>
     public CommandKind? Kind
     {
-        get => _kind?.Value;
+        get => CommandTokens.Kinds.ValueOf(_kind);
         set => SetEnum(ref _kind, CommandTokens.Kinds, value);
     }
 
     /// <summary>Gets the <c>type</c> token that is written: the schema token or the raw token of an unknown value; <see langword="null"/> when absent.</summary>
-    public string? KindToken => TokenOf(_kind, CommandTokens.Kinds);
+    public string? KindToken => _kind;
 
     /// <summary>
     /// Gets or sets the command text (<c>cmd</c>), kept as the file has it, or <see langword="null"/> when the attribute is absent. For
@@ -92,7 +92,7 @@ public sealed class CommandBehavior : BehaviorNode
     {
         get
         {
-            if (_kind is { Value: CommandKind.Verb } && _command is { Length: > 0 } text && IsDigits(text)
+            if (Kind == CommandKind.Verb && _command is { Length: > 0 } text && IsDigits(text)
                 && int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int index))
             {
                 return index;
@@ -110,7 +110,7 @@ public sealed class CommandBehavior : BehaviorNode
     /// <returns><see langword="true"/> when the kind is <see cref="CommandKind.Call"/> and the text is a media command (FR-ANI-072).</returns>
     public bool TryGetMediaCommand(out MediaCommand command)
     {
-        if (_kind is { Value: CommandKind.Call })
+        if (Kind == CommandKind.Call)
         {
             return MediaCommand.TryParse(_command, out command);
         }

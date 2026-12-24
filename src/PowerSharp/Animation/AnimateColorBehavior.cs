@@ -70,8 +70,8 @@ internal static class ColorTokens
 /// </remarks>
 public sealed class AnimateColorBehavior : BehaviorNode
 {
-    private TimingEnumSlot<ColorAnimationSpace>? _colorSpace;
-    private TimingEnumSlot<ColorAnimationDirection>? _direction;
+    private string? _colorSpace;
+    private string? _direction;
     private ColorSpec? _fromColor;
     private ColorSpec? _toColor;
     private ColorOffset? _byOffset;
@@ -89,12 +89,12 @@ public sealed class AnimateColorBehavior : BehaviorNode
     /// <exception cref="ArgumentException">The value is <see cref="ColorAnimationSpace.Unknown"/> and the behavior does not have an unknown value.</exception>
     public ColorAnimationSpace? ColorSpace
     {
-        get => _colorSpace?.Value;
+        get => ColorTokens.Spaces.ValueOf(_colorSpace);
         set => SetEnum(ref _colorSpace, ColorTokens.Spaces, value);
     }
 
     /// <summary>Gets the <c>clrSpc</c> token that is written: the schema token or the raw token of an unknown value; <see langword="null"/> when absent.</summary>
-    public string? ColorSpaceToken => TokenOf(_colorSpace, ColorTokens.Spaces);
+    public string? ColorSpaceToken => _colorSpace;
 
     /// <summary>
     /// Gets or sets the way that the hue turns in the HSL color space (<c>dir</c>), or <see langword="null"/> when the attribute is
@@ -105,12 +105,12 @@ public sealed class AnimateColorBehavior : BehaviorNode
     /// <exception cref="ArgumentException">The value is <see cref="ColorAnimationDirection.Unknown"/> and the behavior does not have an unknown value.</exception>
     public ColorAnimationDirection? Direction
     {
-        get => _direction?.Value;
+        get => ColorTokens.Directions.ValueOf(_direction);
         set => SetEnum(ref _direction, ColorTokens.Directions, value);
     }
 
     /// <summary>Gets the <c>dir</c> token that is written: the schema token or the raw token of an unknown value; <see langword="null"/> when absent.</summary>
-    public string? DirectionToken => TokenOf(_direction, ColorTokens.Directions);
+    public string? DirectionToken => _direction;
 
     /// <summary>Gets or sets the color that the animation starts from (<c>p:from</c>), unresolved, or <see langword="null"/> when the element is absent.</summary>
     public ColorSpec? FromColor

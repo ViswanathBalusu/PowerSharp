@@ -28,5 +28,14 @@ public abstract class BuildEntry : ModelNode
     }
 
     /// <summary>Gets or sets the element that the entry was read from, or <see langword="null"/>. It is never changed.</summary>
-    internal System.Xml.Linq.XElement? ReadFrom { get; set; }
+    internal System.Xml.Linq.XElement? ReadFrom => ReadSource.Source;
+
+    /// <summary>Gets or sets where the item was read from; the default value for one that was made.</summary>
+    internal Formats.Pptx.Animation.TimingElement ReadSource { get; set; }
+
+    /// <inheritdoc />
+    internal override void BeforeChangeRecorded()
+    {
+        ReadSource.MarkChanged();
+    }
 }

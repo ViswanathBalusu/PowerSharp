@@ -966,6 +966,7 @@ override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.XmlLang.get -> s
 override PowerSharp.Packaging.Namespaces.NamespaceMappingWriter.XmlSpace.get -> System.Xml.XmlSpace
 static PowerSharp.Packaging.Opc.RelationshipsWriter.Write(PowerSharp.Packaging.Opc.RelationshipCollection! relationships, System.IO.Stream! output, PowerSharp.Packaging.Opc.ConformanceClass conformance) -> bool
 PowerSharp.Packaging.Mce.MceXmlReader.ReadRawElement(out PowerSharp.Packaging.Mce.MceScope! scope) -> string!
+PowerSharp.Packaging.Mce.MceXmlReader.ReadRawElement(System.IO.Stream! output, out PowerSharp.Packaging.Mce.MceScope! scope) -> void
 PowerSharp.Packaging.Namespaces.TransitionalOnlyContent
 PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.FindContentTypeKind(string! contentType) -> string?
 PowerSharp.Packaging.Namespaces.TransitionalOnlyContent.FindElementKind(string? namespaceUri, string! localName) -> string?

@@ -94,10 +94,10 @@ internal static class TimingFixtures
 
         foreach (BuildEntry entry in timing.Builds)
         {
-            entry.ReadFrom = null;
+            entry.ReadSource = default;
             foreach (ParagraphBuildTemplate template in (entry as ParagraphBuild)?.Templates ?? Enumerable.Empty<ParagraphBuildTemplate>())
             {
-                template.ReadFrom = null;
+                template.ReadSource = default;
                 Forget(template.Effect);
             }
         }
@@ -105,7 +105,7 @@ internal static class TimingFixtures
 
     public static void Forget(TimeNode node)
     {
-        node.ReadFrom = null;
+        node.ReadSource = default;
         foreach (TimeNode child in (node.ChildrenOrNull ?? Enumerable.Empty<TimeNode>()).Concat(node.SubNodesOrNull ?? Enumerable.Empty<TimeNode>()))
         {
             Forget(child);

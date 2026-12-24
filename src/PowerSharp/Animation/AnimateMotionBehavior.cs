@@ -69,9 +69,9 @@ internal static class MotionTokens
 /// </remarks>
 public sealed class AnimateMotionBehavior : BehaviorNode
 {
-    private TimingEnumSlot<MotionOrigin>? _origin;
+    private string? _origin;
     private MotionPath? _path;
-    private TimingEnumSlot<MotionPathEditMode>? _pathEditMode;
+    private string? _pathEditMode;
     private Angle? _pathRotation;
     private string? _pointTypes;
     private SlidePoint? _byPoint;
@@ -92,12 +92,12 @@ public sealed class AnimateMotionBehavior : BehaviorNode
     /// <exception cref="ArgumentException">The value is <see cref="MotionOrigin.Unknown"/> and the behavior does not have an unknown value.</exception>
     public MotionOrigin? Origin
     {
-        get => _origin?.Value;
+        get => MotionTokens.Origins.ValueOf(_origin);
         set => SetEnum(ref _origin, MotionTokens.Origins, value);
     }
 
     /// <summary>Gets the <c>origin</c> token that is written: the schema token or the raw token of an unknown value; <see langword="null"/> when absent.</summary>
-    public string? OriginToken => TokenOf(_origin, MotionTokens.Origins);
+    public string? OriginToken => _origin;
 
     /// <summary>
     /// Gets or sets the path (<c>path</c>), or <see langword="null"/> when the attribute is absent. A path that was parsed is written
@@ -128,12 +128,12 @@ public sealed class AnimateMotionBehavior : BehaviorNode
     /// <exception cref="ArgumentException">The value is <see cref="MotionPathEditMode.Unknown"/> and the behavior does not have an unknown value.</exception>
     public MotionPathEditMode? PathEditMode
     {
-        get => _pathEditMode?.Value;
+        get => MotionTokens.EditModes.ValueOf(_pathEditMode);
         set => SetEnum(ref _pathEditMode, MotionTokens.EditModes, value);
     }
 
     /// <summary>Gets the <c>pathEditMode</c> token that is written: the schema token or the raw token of an unknown value; <see langword="null"/> when absent.</summary>
-    public string? PathEditModeToken => TokenOf(_pathEditMode, MotionTokens.EditModes);
+    public string? PathEditModeToken => _pathEditMode;
 
     /// <summary>Gets or sets the angle by which the path is rotated about <see cref="RotationCenter"/> (<c>rAng</c>); <see langword="null"/> when the attribute is absent. Multiple turns are allowed.</summary>
     public Angle? PathRotation

@@ -273,7 +273,7 @@ public sealed partial class MceXmlReader
             writer.WriteStartElement(_inner.Prefix, _inner.LocalName, _inner.NamespaceURI);
             if (_inner.AttributeCount > 0)
             {
-                writer.WriteAttributes(_inner, defattr: false);
+                CopyAttributes(writer);
                 _ = _inner.MoveToElement();
             }
         }

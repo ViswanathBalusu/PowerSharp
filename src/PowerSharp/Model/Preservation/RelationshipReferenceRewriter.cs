@@ -55,9 +55,8 @@ internal static class RelationshipReferenceRewriter
     {
         ArgumentNullException.ThrowIfNull(payload);
         ArgumentNullException.ThrowIfNull(map);
-        string? text = payload.Text;
         IReadOnlyList<PreservedRelationshipReference> references = payload.RelationshipReferences;
-        if (text is null || references.Count == 0)
+        if (references.Count == 0 || payload.Text is not { } text)
         {
             return payload;
         }

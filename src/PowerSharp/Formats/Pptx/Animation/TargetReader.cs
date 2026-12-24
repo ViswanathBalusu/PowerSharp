@@ -15,21 +15,21 @@ internal static class TargetReader
     /// <param name="target">The <c>p:tgtEl</c>, or <see langword="null"/> when there is none.</param>
     /// <param name="context">The read.</param>
     /// <returns>The target, or <see langword="null"/> when there is none or it is not known.</returns>
-    public static AnimationTarget? Read(XElement? target, TimingReadContext context)
+    public static AnimationTarget? Read(TimingElement? target, TimingReadContext context)
     {
-        if (target?.Elements().FirstOrDefault() is not { } choice)
+        if (target?.FirstChild is not { } choice)
         {
             return null;
         }
 
-        if (choice.Name == TimingXml.P + "sldTgt")
+        if (choice.Name == TimingNames.SldTgt)
         {
             return new SlideTarget();
         }
 
         if (choice.Name == TimingXml.SoundTarget)
         {
-            return choice.Annotation<TimingValue>()?.Value is BlobId sound ? new SoundTarget(sound, TimingReadContext.Text(choice, "name"), context.Boolean(choice, "builtIn")) : null;
+            return choice.GetNote() is BlobId sound ? new SoundTarget(sound, TimingReadContext.Text(choice, TimingAttributes.Name), context.Boolean(choice, TimingAttributes.BuiltIn)) : null;
         }
 
         if (choice.Name == TimingXml.InkTarget)
@@ -42,15 +42,15 @@ internal static class TargetReader
             return null;
         }
 
-        if (choice.Elements().FirstOrDefault() is not { } part)
+        if (choice.FirstChild is not { } part)
         {
-            return new ShapeTarget(id);
+            return choice.Document?.Values.Shape(id) ?? new ShapeTarget(id);
         }
 
         return ReadPart(part, context) is { } sub ? new ShapeTarget(id, sub) : null;
     }
 
-    private static ShapeSubTarget? ReadPart(XElement part, TimingReadContext context)
+    private static ShapeSubTarget? ReadPart(TimingElement part, TimingReadContext context)
     {
         if (part.Name.Namespace != TimingXml.P)
         {
@@ -61,32 +61,32 @@ internal static class TargetReader
         {
             "bg" => new BackgroundSubTarget(),
             "subSp" => context.Unsigned(part, TimingXml.ShapeId) is { } id ? new SubShapeSubTarget(id) : null,
-            "oleChartEl" => context.Enum<OleChartElementKind>(part, "type", TimingXml.OleChartElements) is { } kind ? new OleChartSubTarget(kind, context.Unsigned(part, "lvl")) : null,
-            "txEl" => ReadText(part.Elements().FirstOrDefault(), context),
-            "graphicEl" => ReadGraphic(part.Elements().FirstOrDefault(), context),
+            "oleChartEl" => context.Enum<OleChartElementKind>(part, TimingAttributes.Type, TimingXml.OleChartElements) is { } kind ? new OleChartSubTarget(kind, context.Unsigned(part, TimingAttributes.Lvl)) : null,
+            "txEl" => ReadText(part.FirstChild, context),
+            "graphicEl" => ReadGraphic(part.FirstChild, context),
             _ => null,
         };
     }
 
-    private static ShapeSubTarget? ReadText(XElement? range, TimingReadContext context)
+    private static ShapeSubTarget? ReadText(TimingElement? element, TimingReadContext context)
     {
-        if (range is null || (range.Name != TimingXml.P + "pRg" && range.Name != TimingXml.P + "charRg") || context.Unsigned(range, "st") is not { } start || context.Unsigned(range, "end") is not { } end)
+        if (element is not { } range || (range.Name != TimingNames.PRg && range.Name != TimingNames.CharRg) || context.Unsigned(range, TimingAttributes.St) is not { } start || context.Unsigned(range, TimingAttributes.End) is not { } end)
         {
             return null;
         }
 
         if (end < start)
         {
-            context.Invalid(range, "end");
+            context.Invalid(range, TimingAttributes.End);
             return null;
         }
 
         return range.Name.LocalName == "pRg" ? new ParagraphRangeSubTarget(start, end) : new CharacterRangeSubTarget(start, end);
     }
 
-    private static ShapeSubTarget? ReadGraphic(XElement? element, TimingReadContext context)
+    private static ShapeSubTarget? ReadGraphic(TimingElement? choice, TimingReadContext context)
     {
-        if (element is null)
+        if (choice is not { } element)
         {
             return null;
         }
@@ -94,21 +94,21 @@ internal static class TargetReader
         if (element.Name == TimingXml.A + "dgm")
         {
             Guid id = Guid.Empty;
-            if (context.Token(element, "id") is { } text && !Guid.TryParse(text, out id))
+            if (context.Token(element, TimingAttributes.Id) is { } text && !Guid.TryParse(text, out id))
             {
-                context.Invalid(element, "id");
+                context.Invalid(element, TimingAttributes.Id);
                 return null;
             }
 
-            return new DiagramElementSubTarget(id, context.Enum<DiagramBuildStep>(element, "bldStep", TimingXml.DiagramSteps));
+            return new DiagramElementSubTarget(id, context.Enum<DiagramBuildStep>(element, TimingAttributes.BldStep, TimingXml.DiagramSteps));
         }
 
         // Every negative index means that the index does not apply; the element keeps the one that the file has.
         return element.Name == TimingXml.A + "chart"
-            ? new ChartElementSubTarget(Index("seriesIdx"), Index("categoryIdx"), context.Enum<ChartBuildStep>(element, "bldStep", TimingXml.ChartSteps))
+            ? new ChartElementSubTarget(Index(TimingAttributes.SeriesIdx), Index(TimingAttributes.CategoryIdx), context.Enum<ChartBuildStep>(element, TimingAttributes.BldStep, TimingXml.ChartSteps))
             : null;
 
-        int? Index(string name)
+        int? Index(XName name)
         {
             return context.Integer(element, name) is { } index and >= 0 ? index : null;
         }

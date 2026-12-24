@@ -81,11 +81,12 @@ public sealed class AnimateBehavior : BehaviorNode
     private string? _byValue;
     private string? _fromValue;
     private string? _toValue;
-    private TimingEnumSlot<AnimateCalcMode>? _calcMode;
-    private TimingEnumSlot<AnimateValueType>? _valueType;
+    private string? _calcMode;
+    private string? _valueType;
 
     // Allocated on first use: most animate behaviors are plain from/to behaviors without keyframes.
-    private KeyframeList? _keyframes;
+    // It is an array instead of a list while the node still has the keyframes that a file gave it.
+    private object? _keyframes;
 
     /// <summary>Initializes a detached animate behavior without declared attributes and without keyframes.</summary>
     public AnimateBehavior()
@@ -121,12 +122,12 @@ public sealed class AnimateBehavior : BehaviorNode
     /// <exception cref="ArgumentException">The value is <see cref="AnimateCalcMode.Unknown"/> and the behavior does not have an unknown value.</exception>
     public AnimateCalcMode? CalcMode
     {
-        get => _calcMode?.Value;
+        get => AnimateTokens.CalcModes.ValueOf(_calcMode);
         set => SetEnum(ref _calcMode, AnimateTokens.CalcModes, value);
     }
 
     /// <summary>Gets the <c>calcmode</c> token that is written: the schema token or the raw token of an unknown value; <see langword="null"/> when absent.</summary>
-    public string? CalcModeToken => TokenOf(_calcMode, AnimateTokens.CalcModes);
+    public string? CalcModeToken => _calcMode;
 
     /// <summary>
     /// Gets or sets the kind of the values (<c>valueType</c>), or <see langword="null"/> when the attribute is absent. A token that
@@ -136,12 +137,12 @@ public sealed class AnimateBehavior : BehaviorNode
     /// <exception cref="ArgumentException">The value is <see cref="AnimateValueType.Unknown"/> and the behavior does not have an unknown value.</exception>
     public AnimateValueType? ValueType
     {
-        get => _valueType?.Value;
+        get => AnimateTokens.ValueTypes.ValueOf(_valueType);
         set => SetEnum(ref _valueType, AnimateTokens.ValueTypes, value);
     }
 
     /// <summary>Gets the <c>valueType</c> token that is written: the schema token or the raw token of an unknown value; <see langword="null"/> when absent.</summary>
-    public string? ValueTypeToken => TokenOf(_valueType, AnimateTokens.ValueTypes);
+    public string? ValueTypeToken => _valueType;
 
     /// <summary>
     /// Gets the ordered keyframes of the animation (<c>p:tavLst</c>, FR-ANI-063). The list is never <see langword="null"/>; a behavior
@@ -151,16 +152,23 @@ public sealed class AnimateBehavior : BehaviorNode
     {
         get
         {
-            KeyframeList? existing = Volatile.Read(ref _keyframes);
-            if (existing is not null)
+            object? existing = Volatile.Read(ref _keyframes);
+            if (existing is KeyframeList list)
             {
-                return existing;
+                return list;
             }
 
-            var created = new KeyframeList();
+            var created = new KeyframeList(existing as AnimationKeyframe[] ?? []);
             created.AttachTo(this);
-            return Interlocked.CompareExchange(ref _keyframes, created, null) ?? created;
+            return Interlocked.CompareExchange(ref _keyframes, created, existing) as KeyframeList ?? created;
         }
+    }
+
+    /// <summary>Sets the keyframes of a node that a file reader makes.</summary>
+    /// <param name="keyframes">The keyframes, whose times are in order. The node keeps the array.</param>
+    internal void SetReadKeyframes(AnimationKeyframe[] keyframes)
+    {
+        _keyframes = keyframes;
     }
 
     /// <summary>Sets the calculation mode from the <c>calcmode</c> attribute of a file; any token that is not in the schema is kept as <see cref="AnimateCalcMode.Unknown"/>.</summary>

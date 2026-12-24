@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Packaging.Mce;
 using PowerSharp.Packaging.Opc;
@@ -28,7 +29,7 @@ internal static class RelationshipUse
     /// relationships namespace only, which are certain to be references.
     /// </param>
     /// <returns>The identifiers that are named; all of them when the XML is damaged, because then nobody can tell.</returns>
-    public static HashSet<string> Find(PptxReadContext context, Stream content, string partName, IReadOnlySet<string> ids, bool anyAttribute)
+    public static HashSet<string> Find(PptxReadContext context, Stream content, string partName, HashSet<string> ids, bool anyAttribute)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(content);
@@ -39,10 +40,12 @@ internal static class RelationshipUse
             return found;
         }
 
+        HashSet<string>.AlternateLookup<ReadOnlySpan<char>> lookup = ids.GetAlternateLookup<ReadOnlySpan<char>>();
+        char[] buffer = new char[ids.Max(static id => id.Length) + 1];
         try
         {
             using XmlReader reader = context.OpenUninterpreted(content, partName);
-            while (reader.Read())
+            while (found.Count < ids.Count && reader.Read())
             {
                 if (reader.NodeType != XmlNodeType.Element || !reader.MoveToFirstAttribute())
                 {
@@ -51,9 +54,9 @@ internal static class RelationshipUse
 
                 do
                 {
-                    if ((anyAttribute || IsRelationshipsNamespace(reader.NamespaceURI)) && ids.Contains(reader.Value))
+                    if ((anyAttribute || IsRelationshipsNamespace(reader.NamespaceURI)) && lookup.TryGetValue(ReadValue(reader, buffer), out string? id))
                     {
-                        _ = found.Add(reader.Value);
+                        _ = found.Add(id);
                     }
                 }
                 while (reader.MoveToNextAttribute());
@@ -93,6 +96,23 @@ internal static class RelationshipUse
         }
 
         return null;
+    }
+
+    // The value of the attribute as far as it goes into the buffer, which has room for one character more than the longest identifier. A part has thousands of attributes, so none becomes a string.
+    private static ReadOnlySpan<char> ReadValue(XmlReader reader, char[] buffer)
+    {
+        if (!reader.CanReadValueChunk)
+        {
+            return reader.Value;
+        }
+
+        int length = 0;
+        while (length < buffer.Length && reader.ReadValueChunk(buffer, length, buffer.Length - length) is > 0 and int read)
+        {
+            length += read;
+        }
+
+        return buffer.AsSpan(0, length);
     }
 
     private static bool IsRelationshipsNamespace(string namespaceUri)

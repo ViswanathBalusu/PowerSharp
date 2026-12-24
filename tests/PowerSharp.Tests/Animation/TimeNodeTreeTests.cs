@@ -578,11 +578,5 @@ public sealed class TimeNodeTreeTests
     }
 
     /// <summary>A leaf time node standing in for the behaviors and the media node, which later tasks add.</summary>
-    private sealed class LeafTimeNode : TimeNode
-    {
-        public LeafTimeNode()
-            : base(isContainer: false)
-        {
-        }
-    }
+    private sealed class LeafTimeNode : TimeNode;
 }

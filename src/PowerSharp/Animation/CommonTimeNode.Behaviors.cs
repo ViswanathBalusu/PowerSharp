@@ -7,9 +7,6 @@ namespace PowerSharp.Animation;
 // The typed view of the behaviors among the child nodes (T20.05.06, FR-ANI-073).
 public sealed partial class CommonTimeNode
 {
-    // Allocated on first use: a view holds only the node, so that the one instance can be handed out for the life of the node.
-    private BehaviorList? _behaviors;
-
     /// <summary>
     /// Gets the behaviors among the child nodes of the node, with the methods that create them (FR-ANI-073). The view is never
     /// <see langword="null"/>; it is the same object on every call and follows the child nodes. Only a time container accepts
@@ -19,14 +16,16 @@ public sealed partial class CommonTimeNode
     {
         get
         {
-            BehaviorList? existing = Volatile.Read(ref _behaviors);
+            // Allocated on first use: a view holds only the node, so that the one instance can be handed out for the life of the node.
+            Rare rare = GetRare();
+            BehaviorList? existing = Volatile.Read(ref rare.Behaviors);
             if (existing is not null)
             {
                 return existing;
             }
 
-            var created = new BehaviorList(_node);
-            return Interlocked.CompareExchange(ref _behaviors, created, null) ?? created;
+            var created = new BehaviorList(Node);
+            return Interlocked.CompareExchange(ref rare.Behaviors, created, null) ?? created;
         }
     }
 }

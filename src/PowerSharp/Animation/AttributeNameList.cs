@@ -35,6 +35,12 @@ public sealed class AttributeNameList : ModelNode, IReadOnlyList<AnimatedAttribu
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than <see cref="Count"/>.</exception>
     public AnimatedAttribute this[int index] => _items[index];
 
+    /// <inheritdoc />
+    internal override void BeforeChangeRecorded()
+    {
+        (Parent as TimeNode)?.Timing.MarkChanged();
+    }
+
     /// <inheritdoc/>
     internal override string DiagnosticName => "the attribute names of " + (Parent?.DiagnosticName ?? "a behavior");
 

@@ -42403,13 +42403,28 @@
     "id": "T19.20.04",
     "title": "LaTeX corpus",
     "parent": "S19.20",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [],
     "file": "E19-math.md",
     "line": 1117
+  },
+  {
+    "kind": "task",
+    "id": "T19.20.05",
+    "title": "Bold and italic of LaTeX text",
+    "parent": "S19.20",
+    "status": "todo",
+    "milestone": "M4",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T19.20.04"
+    ],
+    "file": "E19-math.md",
+    "line": 1127
   },
   {
     "kind": "story",
@@ -42426,7 +42441,7 @@
       "S36.04"
     ],
     "file": "E19-math.md",
-    "line": 1127
+    "line": 1137
   },
   {
     "kind": "task",
@@ -42439,7 +42454,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E19-math.md",
-    "line": 1139
+    "line": 1149
   },
   {
     "kind": "task",
@@ -42454,7 +42469,7 @@
       "T19.21.01"
     ],
     "file": "E19-math.md",
-    "line": 1149
+    "line": 1159
   },
   {
     "kind": "task",
@@ -42469,7 +42484,7 @@
       "T19.21.01"
     ],
     "file": "E19-math.md",
-    "line": 1159
+    "line": 1169
   },
   {
     "kind": "task",
@@ -42485,7 +42500,7 @@
       "S27.01"
     ],
     "file": "E19-math.md",
-    "line": 1169
+    "line": 1179
   },
   {
     "kind": "story",
@@ -42503,7 +42518,7 @@
       "S19.06"
     ],
     "file": "E19-math.md",
-    "line": 1179
+    "line": 1189
   },
   {
     "kind": "task",
@@ -42516,7 +42531,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E19-math.md",
-    "line": 1191
+    "line": 1201
   },
   {
     "kind": "task",
@@ -42531,7 +42546,7 @@
       "T19.22.01"
     ],
     "file": "E19-math.md",
-    "line": 1201
+    "line": 1211
   },
   {
     "kind": "task",
@@ -42546,7 +42561,7 @@
       "T19.22.01"
     ],
     "file": "E19-math.md",
-    "line": 1211
+    "line": 1221
   },
   {
     "kind": "story",
@@ -42563,27 +42578,14 @@
       "S19.04"
     ],
     "file": "E19-math.md",
-    "line": 1221
+    "line": 1231
   },
   {
     "kind": "task",
     "id": "T19.23.01",
     "title": "Parser and converter benchmarks",
     "parent": "S19.23",
-    "status": "todo",
-    "milestone": "M4",
-    "priority": "P2",
-    "estimate": "S",
-    "dependsOn": [],
-    "file": "E19-math.md",
-    "line": 1232
-  },
-  {
-    "kind": "task",
-    "id": "T19.23.02",
-    "title": "Layout benchmarks",
-    "parent": "S19.23",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P2",
     "estimate": "S",
@@ -42593,16 +42595,75 @@
   },
   {
     "kind": "task",
-    "id": "T19.23.03",
-    "title": "I/O, memory and fallback benchmarks",
+    "id": "T19.23.02",
+    "title": "Layout benchmarks",
     "parent": "S19.23",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P2",
     "estimate": "S",
     "dependsOn": [],
     "file": "E19-math.md",
     "line": 1252
+  },
+  {
+    "kind": "task",
+    "id": "T19.23.03",
+    "title": "I/O, memory and fallback benchmarks",
+    "parent": "S19.23",
+    "status": "done",
+    "milestone": "M4",
+    "priority": "P2",
+    "estimate": "S",
+    "dependsOn": [],
+    "file": "E19-math.md",
+    "line": 1262
+  },
+  {
+    "kind": "task",
+    "id": "T19.23.04",
+    "title": "Smaller math nodes",
+    "parent": "S19.23",
+    "status": "todo",
+    "milestone": "M4",
+    "priority": "P2",
+    "estimate": "M",
+    "dependsOn": [
+      "T19.23.03"
+    ],
+    "file": "E19-math.md",
+    "line": 1272
+  },
+  {
+    "kind": "task",
+    "id": "T19.23.05",
+    "title": "Read equations within the budget",
+    "parent": "S19.23",
+    "status": "todo",
+    "milestone": "M4",
+    "priority": "P2",
+    "estimate": "M",
+    "dependsOn": [
+      "T19.23.03"
+    ],
+    "file": "E19-math.md",
+    "line": 1282
+  },
+  {
+    "kind": "task",
+    "id": "T19.23.06",
+    "title": "LaTeX, MathML and layout within their budgets",
+    "parent": "S19.23",
+    "status": "todo",
+    "milestone": "M4",
+    "priority": "P2",
+    "estimate": "M",
+    "dependsOn": [
+      "T19.23.01",
+      "T19.23.02"
+    ],
+    "file": "E19-math.md",
+    "line": 1292
   },
   {
     "kind": "story",
@@ -42617,7 +42678,7 @@
       "S19.18"
     ],
     "file": "E19-math.md",
-    "line": 1262
+    "line": 1302
   },
   {
     "kind": "task",
@@ -42630,7 +42691,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E19-math.md",
-    "line": 1274
+    "line": 1314
   },
   {
     "kind": "task",
@@ -42645,7 +42706,7 @@
       "T19.24.01"
     ],
     "file": "E19-math.md",
-    "line": 1284
+    "line": 1324
   },
   {
     "kind": "task",
@@ -42658,7 +42719,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E19-math.md",
-    "line": 1294
+    "line": 1334
   },
   {
     "kind": "epic",
@@ -44127,7 +44188,7 @@
     "id": "T20.13.07",
     "title": "Direction mirroring for right-to-left decks",
     "parent": "S20.13",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "M",

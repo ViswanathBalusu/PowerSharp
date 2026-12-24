@@ -3,12 +3,13 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Text;
 
 namespace PowerSharp.Formats.Pptx.Preservation;
 
 /// <summary>
 /// Answers from the text itself what a reader over a small fragment would, for the usual fragments: opening an XML reader costs many times what the few
-/// characters of a fragment do. The text must come from <see cref="Packaging.Mce.MceXmlReader.ReadRawElement"/>, which writes well-formed XML with one space
+/// characters of a fragment do. The text must come from <see cref="Packaging.Mce.MceXmlReader.ReadRawElement(out PowerSharp.Packaging.Mce.MceScope)"/>, which writes well-formed XML with one space
 /// before an attribute, double quotes around values and escaped markup in them. A method that cannot answer says so, and the caller opens a reader.
 /// </summary>
 internal static class RawXmlScan
@@ -117,6 +118,23 @@ internal static class RawXmlScan
         }
 
         return false;
+    }
+
+    /// <summary>Tells whether XML in UTF-8 is plain: ASCII, with namespace declarations on its root element only.</summary>
+    /// <param name="xml">The element as the raw reader wrote it.</param>
+    /// <param name="startTag">The start tag of the root, which says everything about the names in the XML.</param>
+    /// <returns><see langword="true"/> when it is. The bytes and the characters of the XML have the same places then.</returns>
+    internal static bool TryGetPlainStartTag(ReadOnlySpan<byte> xml, [NotNullWhen(true)] out string? startTag)
+    {
+        startTag = null;
+        int close = xml.IndexOf((byte)'>');
+        if (close < 0 || !Ascii.IsValid(xml) || xml[close..].IndexOf("xmlns"u8) >= 0)
+        {
+            return false;
+        }
+
+        startTag = Encoding.ASCII.GetString(xml[..(close + 1)]);
+        return true;
     }
 
     private static bool? IsDeclaredAs(ReadOnlySpan<char> attributes, ReadOnlySpan<char> prefix, string namespaceUri)

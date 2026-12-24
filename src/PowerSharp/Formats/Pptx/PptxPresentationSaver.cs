@@ -85,6 +85,10 @@ internal sealed class PptxPresentationSaver
     private const string WaveContentType = "audio/x-wav";
     private const string UnknownContentType = "application/octet-stream";
 
+    // How much written XML waits in buffers of the shared pool until the archive is written: for one part, and for all of them.
+    private const long MaxKeptPart = 2 * 1024 * 1024;
+    private const long MaxKeptBytes = 16 * 1024 * 1024;
+
     private static readonly LoadedParts s_nothing = new(null);
 
     private readonly Presentation _presentation;
@@ -105,6 +109,7 @@ internal sealed class PptxPresentationSaver
     private readonly HashSet<PartName> _removedPages = [];
     private readonly HashSet<SlideBase> _relinkedPages = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<Slide> _commentedSlides = new(ReferenceEqualityComparer.Instance);
+    private long _keptBytes;
     private PptxSaveSettings _settings = null!;
     private ImagePartWriter _images = null!;
 
@@ -923,7 +928,7 @@ internal sealed class PptxPresentationSaver
             HasContentEdits = canonical.HasContentEdits,
             AddSound = audio => Animation.TransitionSoundMapping.AddRelationship(_presentation, relationships, _shapeParts, audio),
         };
-        using var content = new MemoryStream();
+        PooledByteStream content = _scope.Register(new PooledByteStream());
         switch (page)
         {
             case SlideMaster master:
@@ -961,19 +966,28 @@ internal sealed class PptxPresentationSaver
     }
 
     // Adds a part whose XML is complete, with the relationships that are still in use.
-    private void AddWritten(PartName name, PartKind kind, bool isLoaded, ImmutableArray<Relationship> relationships, MemoryStream content)
+    private void AddWritten(PartName name, PartKind kind, bool isLoaded, ImmutableArray<Relationship> relationships, PooledByteStream content)
     {
         ImmutableArray<Relationship> used = isLoaded ? DropUnused(_loaded.FindPart(name)!, relationships, content) : relationships;
-        _ = content.TryGetBuffer(out ArraySegment<byte> bytes);
+
+        // The bytes stay where they are when that takes little memory. The store copies them, and moves large ones out of the memory.
+        bool isKept = content.Length <= MaxKeptPart && _keptBytes + content.Length <= MaxKeptBytes;
+        _keptBytes += isKept ? content.Length : 0;
+        IBlobSource blob = isKept ? content : _blobs.Get(_blobs.Add(content.Written));
+        if (!isKept)
+        {
+            content.Dispose();
+        }
+
         _drafts[name] = new PartDraft(name, kind, isLoaded ? _loaded.ContentTypeOf(name) : PptxPartTable.Get(kind).WriteContentType!, used)
         {
             Source = isLoaded ? name : null,
-            Blob = _blobs.Get(_blobs.Add(bytes)),
+            Blob = blob,
         };
     }
 
     // A relationship goes when the XML of the source named it and the XML that replaces it does not. One that no XML ever named, such as the one to the layout, is the planner's concern.
-    private ImmutableArray<Relationship> DropUnused(OpcPart original, ImmutableArray<Relationship> relationships, MemoryStream content)
+    private ImmutableArray<Relationship> DropUnused(OpcPart original, ImmutableArray<Relationship> relationships, PooledByteStream content)
     {
         var ids = relationships.Select(static relationship => relationship.Id).ToHashSet(StringComparer.Ordinal);
         HashSet<string> unused;
@@ -982,10 +996,14 @@ internal sealed class PptxPresentationSaver
             unused = RelationshipUse.Find(_xml, source, original.Name.Value, ids, anyAttribute: false);
         }
 
-        _ = content.TryGetBuffer(out ArraySegment<byte> bytes);
-        using (var written = new MemoryStream(bytes.Array!, bytes.Offset, bytes.Count, writable: false))
+        if (unused.Count == 0)
         {
-            unused.ExceptWith(RelationshipUse.Find(_xml, written, original.Name.Value, ids, anyAttribute: true));
+            return relationships;
+        }
+
+        using (Stream written = content.OpenRead())
+        {
+            unused.ExceptWith(RelationshipUse.Find(_xml, written, original.Name.Value, unused, anyAttribute: true));
         }
 
         if (unused.Count == 0)
@@ -1185,7 +1203,7 @@ internal sealed class PptxPresentationSaver
             Overlay(part);
         }
 
-        using var content = new MemoryStream();
+        PooledByteStream content = _scope.Register(new PooledByteStream());
         new PresentationPartWriter(_presentation, planned, MapperClass, _loaded.Content?.MainResult?.ExtensionLists, _loaded.Content?.MainMce, subset: _subset, fonts: fonts).Write(content, _scope);
         AddWritten(name, PartKind.Presentation, !IsNew, RestorePreserved(name, _customXml.RelateAll(name, planned.Relationships), null), content);
         SetMain(name, _drafts[name].Relationships);
@@ -1246,7 +1264,7 @@ internal sealed class PptxPresentationSaver
                     _viewChanged = isLoaded;
                     RelationshipCollection relationships = ToCollection(name, existing);
                     var links = new RelationshipHyperlinkHost(relationships, _links);
-                    using var content = new MemoryStream();
+                    PooledByteStream content = _scope.Register(new PooledByteStream());
                     WriteSettings(content, name, (writer, emitter) => ViewPropsPartMapper.Write(writer, emitter, _presentation, links.AddSlideRelationship));
                     AddWritten(name, kind, isLoaded, [.. relationships], content);
                 }
