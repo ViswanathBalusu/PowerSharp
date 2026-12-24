@@ -228,11 +228,13 @@ internal sealed class DrawingReader(DrawingGroup group)
                 ? TableGroupReader.Read(reader, cells, source, depth > 0, limits, Reporter)
                 : null;
             Table? named = null;
+            bool isRefused = false;
             if (grid is not null && modern is Table known && !grid.Agrees(reader, known))
             {
                 DocumentReports.Report(Reporter, DiagnosticDescriptors.RoundTripRecordOrMetroBlobChecksum, source.Container.Offset, "metroBlob");
                 named = known;
                 modern = null;
+                isRefused = true;
             }
 
             shape = modern is null && grid is not null ? grid.CreateTable() : shape;
@@ -245,6 +247,7 @@ internal sealed class DrawingReader(DrawingGroup group)
                     && (grid is null || modern is not Table styled || grid.HasFills(styled, page, Group.Blips, Reporter)))
                 {
                     shape = modern;
+                    owner.RoundTrip.Accept(modern);
                     originalId = own == 0 ? originalId : own;
                 }
                 else
@@ -253,6 +256,7 @@ internal sealed class DrawingReader(DrawingGroup group)
                     named = modern as Table;
                     shape = grid?.CreateTable() ?? shape;
                     modern = null;
+                    isRefused = true;
                 }
             }
 
@@ -261,6 +265,10 @@ internal sealed class DrawingReader(DrawingGroup group)
                 SetId(source, shape);
                 shapes.Add(shape);
                 owner._kinds.Complete(reader, source, contents, shape);
+                if (isRefused)
+                {
+                    owner.RoundTrip!.Refuse(shape);
+                }
             }
             else
             {

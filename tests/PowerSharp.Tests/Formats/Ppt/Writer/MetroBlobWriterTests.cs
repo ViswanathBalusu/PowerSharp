@@ -6,6 +6,7 @@ using PowerSharp.Formats.Ppt;
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formatting;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.RichText;
@@ -98,6 +99,113 @@ public sealed class MetroBlobWriterTests
 
         CollectionAssert.AreEqual(FindBlob(first), again);
         CollectionAssert.AreNotEqual(again, changed);
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-333")]
+    public void Package_HasThePicturesOfItsShapeOnly()
+    {
+        using Presentation presentation = Create(out AutoShape shape);
+        shape.Format.Effects = new EffectList(SoftEdge: new SoftEdge(new Length(63_500)));
+        ShapeCollection shapes = presentation.Slides[0].Shapes.Shapes;
+        PictureFrame picture = shapes.AddPicture(presentation.Images.Add(PictureDeck.Png(1, 1)).Reference, PictureDeck.Box(0, 0, 914_400, 914_400));
+        picture.Format.Effects = new EffectList(SoftEdge: new SoftEdge(new Length(63_500)));
+        _ = shapes.AddPicture(presentation.Images.Add(PictureDeck.Png(2, 1)).Reference, PictureDeck.Box(0, 0, 914_400, 914_400));
+
+        byte[][] blobs = [.. WrittenPpt.Write(presentation).Slides.SelectMany(FindBlobs)];
+
+        Assert.HasCount(2, blobs);
+        Assert.IsEmpty(Pictures(blobs[0]));
+        CollectionAssert.AreEqual(PictureDeck.Png(1, 1), Pictures(blobs[1]).Single());
+
+        static byte[][] Pictures(byte[] blob)
+        {
+            using var package = new ZipArchive(new MemoryStream(blob), ZipArchiveMode.Read);
+            return [.. package.Entries.Where(static entry => entry.FullName.Contains("media/", StringComparison.Ordinal)).Select(static entry =>
+            {
+                using Stream input = entry.Open();
+                using var copy = new MemoryStream();
+                input.CopyTo(copy);
+                return copy.ToArray();
+            })];
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-290")]
+    [DataRow("text")]
+    [DataRow("detached")]
+    [DataRow("clear")]
+    [DataRow("batch")]
+    [DataRow("copy")]
+    public void ShapeThatWasRead_CountsAsChangedAfterEveryKindOfEdit(string edit)
+    {
+        using Presentation presentation = Create(out AutoShape shape);
+        shape.Format.Effects = new EffectList(SoftEdge: new SoftEdge(new Length(63_500)));
+        Presentation read = WrittenPpt.Write(presentation).Presentation;
+        ShapeCollection shapes = read.Slides[0].Shapes.Shapes;
+        var loaded = (AutoShape)shapes[0];
+        Assert.IsTrue(read.PptShapePackages!.IsCurrent(loaded));
+
+        switch (edit)
+        {
+            case "text":
+                ((Run)loaded.TextBody!.Paragraphs[0].Items[0]).Properties.Highlight = ColorSpec.FromHex("FFFF00");
+                break;
+            case "detached":
+                // Nobody hears of a change to a shape that is out of the presentation.
+                _ = shapes.Remove(loaded);
+                loaded.Format.Effects = new EffectList(SoftEdge: new SoftEdge(new Length(12_700)));
+                shapes.Add(loaded);
+                break;
+            case "clear":
+                shapes.Clear();
+                break;
+            case "batch":
+                using (ChangeBatch.Begin(loaded))
+                {
+                    loaded.Format.Effects = new EffectList(SoftEdge: new SoftEdge(new Length(12_700)));
+                }
+
+                break;
+            default:
+                loaded = (AutoShape)read.Slides.AddClone(read.Slides[0]).Shapes.Shapes[0];
+                break;
+        }
+
+        Assert.IsFalse(read.PptShapePackages.IsCurrent(loaded));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-290")]
+    public void BlobThatWasRead_StaysWhenAnotherShapeChanges()
+    {
+        using Presentation presentation = Create(out AutoShape shape);
+        shape.Format.Effects = new EffectList(SoftEdge: new SoftEdge(new Length(63_500)));
+        Presentation read = WrittenPpt.Write(presentation).Presentation;
+        ShapeCollection shapes = read.Slides[0].Shapes.Shapes;
+
+        shapes.AddAutoShape(PresetShape.Cloud, PictureDeck.Box(0, 0, 914_400, 914_400)).Name = "Other";
+
+        Assert.IsTrue(read.PptShapePackages!.IsCurrent(shapes[0]));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-290")]
+    public void BlobThatWasRead_IsNewWhenAPictureChanges()
+    {
+        using Presentation presentation = Create(out AutoShape shape);
+        PictureFrame picture = presentation.Slides[0].Shapes.Shapes.AddPicture(presentation.Images.Add(PictureDeck.Png(1, 1)).Reference, PictureDeck.Box(0, 0, 914_400, 914_400));
+        picture.Format.Effects = new EffectList(SoftEdge: new SoftEdge(new Length(63_500)));
+        Presentation first = WrittenPpt.Write(presentation).Presentation;
+        PictureFrame read = first.Slides[0].Shapes.Shapes.OfType<PictureFrame>().Single();
+
+        read.Fill = read.Fill with { Blip = read.Fill.Blip with { Image = first.Images.Add(PictureDeck.Png(2, 1)).Reference } };
+        Presentation second = WrittenPpt.Write(first).Presentation;
+        PictureFrame again = second.Slides[0].Shapes.Shapes.OfType<PictureFrame>().Single();
+
+        CollectionAssert.AreEqual(PictureDeck.Png(2, 1), second.Images.FindForUse(again.Image!.Value)!.ReadAllBytes().ToArray());
+        Assert.AreEqual(picture.Format.Effects, again.Format.Effects);
     }
 
     [TestMethod]

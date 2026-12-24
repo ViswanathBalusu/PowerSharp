@@ -34,6 +34,14 @@ internal class PptContentStage
         return 0;
     }
 
+    /// <summary>Adds a picture that no image of the presentation has to the picture store.</summary>
+    /// <param name="picture">The bytes of the picture.</param>
+    /// <returns>Its index, from 1, or 0 when the file does not get it.</returns>
+    internal virtual uint AddPicture(ReadOnlyMemory<byte> picture)
+    {
+        return 0;
+    }
+
     /// <summary>Adds the bitmap of a pattern to the picture store.</summary>
     /// <param name="pattern">The pattern.</param>
     /// <returns>Its index, from 1, or 0 when the file does not get it; the fill then has the foreground color.</returns>

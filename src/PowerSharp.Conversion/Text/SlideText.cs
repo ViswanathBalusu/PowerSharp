@@ -13,10 +13,8 @@ namespace PowerSharp.Conversion;
 /// Unicode NFC when <see cref="TextExtractionOptions.NormalizeToNfc"/> was set (FR-LOW-129).
 /// </para>
 /// <para>
-/// <b>What is filled today.</b> <see cref="Text"/> follows the document-order rules of spec 34 section 6.5 rules 1, 2 and 5
-/// (T34.07.01). <see cref="MasterText"/>, <see cref="LayoutText"/>, <see cref="NotesText"/> and <see cref="CommentsText"/> are filled
-/// by T34.07.03 (FR-LOW-124, FR-LOW-125) unless the options switch them off; tables, SmartArt, chart text and alternative text join
-/// <see cref="Text"/> with T34.07.04.
+/// <see cref="Text"/> follows the rules of spec 34 section 6.5, or 6.6 for the reading order. <see cref="MasterText"/>, <see cref="LayoutText"/>,
+/// <see cref="NotesText"/> and <see cref="CommentsText"/> are filled unless the options switch them off (FR-LOW-124, FR-LOW-125).
 /// </para>
 /// </remarks>
 /// <param name="Index">The zero-based position of the slide in <see cref="Presentation.Slides"/>.</param>

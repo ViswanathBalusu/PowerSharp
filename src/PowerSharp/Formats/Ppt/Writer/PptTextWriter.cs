@@ -4,6 +4,7 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Text;
+using PowerSharp.Equations;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Formats.Ppt.Text;
@@ -40,16 +41,20 @@ internal sealed class PptTextWriter
 
     private readonly TextValueConverter _converter;
     private readonly PptContentStage _stage;
+    private readonly Func<MathItem, string> _math;
 
     /// <summary>Initializes a new instance of the <see cref="PptTextWriter"/> class.</summary>
     /// <param name="converter">Converts the formatting.</param>
     /// <param name="stage">Writes the actions of links.</param>
-    internal PptTextWriter(TextValueConverter converter, PptContentStage stage)
+    /// <param name="math">Gives the text of an equation.</param>
+    internal PptTextWriter(TextValueConverter converter, PptContentStage stage, Func<MathItem, string> math)
     {
         ArgumentNullException.ThrowIfNull(converter);
         ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(math);
         _converter = converter;
         _stage = stage;
+        _math = math;
     }
 
     /// <summary>Gives the type of the text of a shape.</summary>
@@ -98,7 +103,7 @@ internal sealed class PptTextWriter
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(styles);
-        var builder = new Builder(_converter, body, styles[type].ToArray(), page);
+        var builder = new Builder(_converter, body, styles[type].ToArray(), page, _math);
         builder.Read();
         return builder.ToText(type, _stage);
     }
@@ -120,6 +125,7 @@ internal sealed class PptTextWriter
         private readonly TextBody _body;
         private readonly (ParagraphValues Paragraph, CharacterValues Characters)[] _styles;
         private readonly PageKind _page;
+        private readonly Func<MathItem, string> _math;
         private readonly StringBuilder _text = new();
         private readonly List<ParagraphRun> _paragraphs = [];
         private readonly List<CharacterRun> _characters = [];
@@ -130,12 +136,13 @@ internal sealed class PptTextWriter
         private ushort? _defaultTabSize;
         private PptTabStop[]? _tabStops;
 
-        internal Builder(TextValueConverter converter, TextBody body, (ParagraphValues Paragraph, CharacterValues Characters)[] styles, PageKind page)
+        internal Builder(TextValueConverter converter, TextBody body, (ParagraphValues Paragraph, CharacterValues Characters)[] styles, PageKind page, Func<MathItem, string> math)
         {
             _converter = converter;
             _body = body;
             _styles = styles;
             _page = page;
+            _math = math;
         }
 
         internal void Read()
@@ -326,6 +333,9 @@ internal sealed class PptTextWriter
                     break;
                 case TextField field:
                     _ = _text.Append(TextBodyFiller.ToRunText(field.CachedText));
+                    break;
+                case MathItem math:
+                    _ = _text.Append(TextBodyFiller.ToRunText(_math(math)));
                     break;
                 default:
                     var text = new StringBuilder();

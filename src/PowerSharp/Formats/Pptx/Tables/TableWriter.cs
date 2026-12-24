@@ -150,24 +150,30 @@ internal sealed class TableWriter
         ArgumentNullException.ThrowIfNull(tree);
         foreach (Shape shape in tree.Descendants())
         {
-            if (shape is not Table table)
+            if (shape is Table table)
             {
-                continue;
+                RegisterTableNamespaces(namespaces, table);
             }
+        }
+    }
 
-            _ = TablePreservation.TryGet(table, out TablePreservation? kept);
-            _ = namespaces.UseKnown(Prefix);
-            FillWriter.RegisterNamespaces(namespaces, table.Background, kept?.BackgroundDetails);
-            EffectListWriter.RegisterNamespaces(namespaces, table.Effects as EffectList, kept?.EffectDetails);
-            foreach (TableRow row in table.Rows)
+    /// <summary>Registers the namespaces that one table uses.</summary>
+    /// <param name="namespaces">The namespace set of the part.</param>
+    /// <param name="table">The table.</param>
+    public void RegisterTableNamespaces(NamespaceOrder namespaces, Table table)
+    {
+        _ = TablePreservation.TryGet(table, out TablePreservation? kept);
+        _ = namespaces.UseKnown(Prefix);
+        FillWriter.RegisterNamespaces(namespaces, table.Background, kept?.BackgroundDetails);
+        EffectListWriter.RegisterNamespaces(namespaces, table.Effects as EffectList, kept?.EffectDetails);
+        foreach (TableRow row in table.Rows)
+        {
+            foreach (TableCell cell in row.CellList)
             {
-                foreach (TableCell cell in row.CellList)
+                CellPropertiesMapping.RegisterNamespaces(namespaces, cell.FormatOrNull);
+                if (TextBodies is { } textBodies && textBodies.HasTextBody(cell))
                 {
-                    CellPropertiesMapping.RegisterNamespaces(namespaces, cell.FormatOrNull);
-                    if (TextBodies is { } textBodies && textBodies.HasTextBody(cell))
-                    {
-                        textBodies.RegisterNamespaces(namespaces, cell);
-                    }
+                    textBodies.RegisterNamespaces(namespaces, cell);
                 }
             }
         }
@@ -270,7 +276,10 @@ internal sealed class TableWriter
         return height;
     }
 
-    private void PlanTable(PreservedXmlEmitter emitter, Table table)
+    /// <summary>Plans the preserved content of one table.</summary>
+    /// <param name="emitter">The emitter of the part.</param>
+    /// <param name="table">The table.</param>
+    public void PlanTable(PreservedXmlEmitter emitter, Table table)
     {
         if (TablePreservation.TryGet(table, out TablePreservation? kept))
         {

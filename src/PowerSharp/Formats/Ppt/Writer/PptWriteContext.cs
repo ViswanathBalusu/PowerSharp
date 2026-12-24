@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Shapes;
@@ -25,7 +26,9 @@ internal sealed class PptWriteContext : IDisposable
     /// <param name="plan">The pages.</param>
     /// <param name="stage">Writes the content that is not document, page or text.</param>
     /// <param name="services">The services of the other packages, or <see langword="null"/> for none.</param>
-    internal PptWriteContext(Presentation presentation, PptSaveOptions options, OperationScope scope, PptWritePlan plan, PptContentStage stage, LayoutServices? services = null)
+    /// <param name="losses">Receives what the writers cannot write, or <see langword="null"/> for the diagnostics of the scope.</param>
+    /// <param name="forms">What stands for the shapes without records, or <see langword="null"/> to find it here.</param>
+    internal PptWriteContext(Presentation presentation, PptSaveOptions options, OperationScope scope, PptWritePlan plan, PptContentStage stage, LayoutServices? services = null, PptWriteLosses? losses = null, FrameForms? forms = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(options);
@@ -38,9 +41,11 @@ internal sealed class PptWriteContext : IDisposable
         Plan = plan;
         Stage = stage;
         Services = services ?? LayoutServices.None;
+        Losses = losses ?? new PptWriteLosses(scope.Diagnostics);
+        Forms = forms ?? new FrameForms(presentation, services, options.LossPolicy, scope.Cancellation);
         Keeper = new RoundTripKeeper(scope);
-        var converter = new TextValueConverter(Fonts, stage.GetBulletPicture);
-        Text = new PptTextWriter(converter, stage);
+        var converter = new TextValueConverter(Fonts, stage.GetBulletPicture, options.LossPolicy == ConversionLossPolicy.DropAndReport);
+        Text = new PptTextWriter(converter, stage, Forms.GetText);
         _styleWriter = new TextMasterStyleWriter(presentation, converter);
         foreach (PptPageEntry page in plan.Of(PptPageRole.MainMaster, PptPageRole.HandoutMaster))
         {
@@ -68,6 +73,15 @@ internal sealed class PptWriteContext : IDisposable
 
     /// <summary>Gets the services of the other packages.</summary>
     internal LayoutServices Services { get; }
+
+    /// <summary>Gets the receiver of the losses that the writers find.</summary>
+    internal PptWriteLosses Losses { get; }
+
+    /// <summary>Gets what stands for the shapes that the format has no records for.</summary>
+    internal FrameForms Forms { get; }
+
+    /// <summary>Gets the shapes of groups that the file does not get.</summary>
+    internal HashSet<Shape> Omitted { get; } = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Gets what keeps the round-trip payloads that were read.</summary>
     internal RoundTripKeeper Keeper { get; }

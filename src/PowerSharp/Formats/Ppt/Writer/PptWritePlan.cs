@@ -154,9 +154,10 @@ internal sealed class PptWritePlan
     /// <param name="presentation">The presentation.</param>
     /// <param name="writesRoundTripRecords">Whether the file gets the round-trip records.</param>
     /// <param name="allocate">Allocates the persist identifiers, in the order of the kinds.</param>
+    /// <param name="slides">The slides of the file in their order, or <see langword="null"/> for all of the presentation.</param>
     /// <returns>The plan.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    internal static PptWritePlan Create(Presentation presentation, bool writesRoundTripRecords, Func<PersistObjectKind, uint> allocate)
+    internal static PptWritePlan Create(Presentation presentation, bool writesRoundTripRecords, Func<PersistObjectKind, uint> allocate, IReadOnlyList<Slide>? slides = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(allocate);
@@ -194,12 +195,12 @@ internal sealed class PptWritePlan
             _ = builder.Add(PptPageRole.HandoutMaster, handoutMaster, first, 0, 0);
         }
 
-        foreach (Slide slide in presentation.Slides)
+        foreach (Slide slide in slides ?? presentation.Slides)
         {
             _ = builder.Add(PptPageRole.Slide, slide, slide.Layout?.Master is { } master ? masters.GetValueOrDefault(master, first!) : first, 0, 0);
         }
 
-        foreach (Slide slide in presentation.Slides)
+        foreach (Slide slide in slides ?? presentation.Slides)
         {
             if (slide.Notes is { } notes)
             {

@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Globalization;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ole;
 using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Primitives.Diagnostics;
@@ -144,6 +145,7 @@ internal static class PropertySetBuilder
     /// <param name="thumbnail">The rendered thumbnail, or <see langword="null"/> when no thumbnail service rendered one.</param>
     /// <param name="reporter">The reporter of the save operation, for PS2224, PS0102 and PS0511.</param>
     /// <param name="limits">The limits; <see cref="PptLimits.Default"/> when <see langword="null"/>.</param>
+    /// <param name="losses">Receives the sections that have no place, or <see langword="null"/> for <paramref name="reporter"/>.</param>
     /// <returns>The two streams.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="properties"/> or <paramref name="reporter"/> is <see langword="null"/>.</exception>
     /// <exception cref="ResourceLimitExceededException">A section has more properties than <see cref="PptLimits.MaxPropertiesPerPropertySet"/> or a stream is too large.</exception>
@@ -153,11 +155,12 @@ internal static class PropertySetBuilder
         bool writeThumbnail,
         PropertySetThumbnail? thumbnail,
         DiagnosticsReporter reporter,
-        PptLimits? limits = null)
+        PptLimits? limits = null,
+        PptWriteLosses? losses = null)
     {
         ArgumentNullException.ThrowIfNull(properties);
         ArgumentNullException.ThrowIfNull(reporter);
-        var context = new BuildContext(reporter, limits ?? PptLimits.Default, sourceCodePage);
+        var context = new BuildContext(reporter, limits ?? PptLimits.Default, sourceCodePage, losses ?? new PptWriteLosses(reporter));
         return context.Build(properties, writeThumbnail, thumbnail);
     }
 
@@ -196,11 +199,13 @@ internal static class PropertySetBuilder
         private readonly DiagnosticsReporter _reporter;
         private readonly DiagnosticsReporter _silent = new(DiagnosticsSinks.Null);
         private readonly PptLimits _limits;
+        private readonly PptWriteLosses _losses;
         private readonly int _sourceCodePage;
         private string _partName = PptStreamSet.SummaryInformationName;
 
-        internal BuildContext(DiagnosticsReporter reporter, PptLimits limits, int sourceCodePage)
+        internal BuildContext(DiagnosticsReporter reporter, PptLimits limits, int sourceCodePage, PptWriteLosses losses)
         {
+            _losses = losses;
             _reporter = reporter;
             _limits = limits;
             _sourceCodePage = sourceCodePage;
@@ -538,14 +543,16 @@ internal static class PropertySetBuilder
 
         private void DropPreserved(Guid formatId)
         {
-            if (_reporter.IsEnabled(DiagnosticDescriptors.ContentNotConvertible))
-            {
-                _reporter.Report(
-                    DiagnosticDescriptors.ContentNotConvertible,
-                    new DiagnosticLocation(PartName: PptStreamSet.DocumentSummaryInformationName),
-                    [new("kind", "PropertySection"), new("name", formatId.ToString("D", CultureInfo.InvariantCulture))],
-                    PptStreamSet.DocumentSummaryInformationName + ":section:" + formatId.ToString("D", CultureInfo.InvariantCulture));
-            }
+            string name = formatId.ToString("D", CultureInfo.InvariantCulture);
+            _ = _losses.Report(
+                DiagnosticDescriptors.ContentNotConvertible,
+                ConversionLossKind.Dropped,
+                LossSeverity.Minor,
+                "properties.section",
+                "omitted: the property set has a fixed number of sections",
+                stream: PptStreamSet.DocumentSummaryInformationName,
+                arguments: [new("kind", "PropertySection"), new("name", name)],
+                key: PptStreamSet.DocumentSummaryInformationName + ":section:" + name);
         }
 
         // Decodes a preserved raw value with the code page of the section it came from, through the reader that read it; null for a value

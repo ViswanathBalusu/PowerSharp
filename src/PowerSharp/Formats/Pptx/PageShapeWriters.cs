@@ -22,11 +22,13 @@ using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Effective;
 using PowerSharp.SmartArt;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -150,28 +152,33 @@ internal sealed class PageShapeWriters
     // Collects what the readers kept for the shapes that the tree holds now. The tables belong to this write, so that nothing that a save finds out changes the presentation.
     private void CollectReadState(PageWriteSession session, ShapeTree tree)
     {
-        PptxSourcePackage? package = tree.Presentation?.SourcePackage;
         foreach (Shape shape in tree.Descendants())
         {
-            if (_isCanonical)
-            {
-                CollectForHash(shape, tree.Presentation);
-            }
-            else if (_source is not null && (_source.Holds(shape) || package is null))
-            {
-                Func<string, string?>? copy = MapOwnParts(session.Writer.Scope, _source, shape, isElsewhere: false);
-                _source.CopyForWrite(shape, _read, session.Layout, WriteOwnPart(shape, _source, tree, copy));
-            }
-            else if (tree.Presentation is { } presentation && PageShapeReaders.FindHome(presentation, shape) is { } home)
-            {
-                IBlipReadHost images = home.Readers.Blips;
-                Func<string, string?> map = home.Imported is { } imported ? MapImports(images, imported) : MapOwnParts(session.Writer.Scope, home.Readers, shape, isElsewhere: true) ?? (id => RawXmlRelationships.Carry(id, images, _part));
-                home.Readers.CopyForWrite(shape, _read, home.Layout, WriteOwnPart(shape, home.Readers, tree, map));
-            }
-            else
-            {
-                _ = WriteOwnPart(shape, home: null, tree, map: null);
-            }
+            CollectReadState(session, tree, shape);
+        }
+    }
+
+    private void CollectReadState(PageWriteSession session, ShapeTree tree, Shape shape)
+    {
+        PptxSourcePackage? package = tree.Presentation?.SourcePackage;
+        if (_isCanonical)
+        {
+            CollectForHash(shape, tree.Presentation);
+        }
+        else if (_source is not null && (_source.Holds(shape) || package is null))
+        {
+            Func<string, string?>? copy = MapOwnParts(session.Writer.Scope, _source, shape, isElsewhere: false);
+            _source.CopyForWrite(shape, _read, session.Layout, WriteOwnPart(shape, _source, tree, copy));
+        }
+        else if (tree.Presentation is { } presentation && PageShapeReaders.FindHome(presentation, shape) is { } home)
+        {
+            IBlipReadHost images = home.Readers.Blips;
+            Func<string, string?> map = home.Imported is { } imported ? MapImports(images, imported) : MapOwnParts(session.Writer.Scope, home.Readers, shape, isElsewhere: true) ?? (id => RawXmlRelationships.Carry(id, images, _part));
+            home.Readers.CopyForWrite(shape, _read, home.Layout, WriteOwnPart(shape, home.Readers, tree, map));
+        }
+        else
+        {
+            _ = WriteOwnPart(shape, home: null, tree, map: null);
         }
     }
 
@@ -381,6 +388,24 @@ internal sealed class PageShapeWriters
         return true;
     }
 
+    /// <summary>
+    /// Plans one shape and registers its namespaces, for a part that holds this shape and nothing else of its tree: the work does not grow with the shapes beside it. The kinds that
+    /// need no part of their own are served: automatic shapes, connectors, pictures and tables.
+    /// </summary>
+    /// <param name="session">The write.</param>
+    /// <param name="namespaces">The namespace set of the part.</param>
+    /// <param name="tree">The tree of the shape.</param>
+    /// <param name="shape">The shape.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public void PlanShape(PageWriteSession session, NamespaceOrder namespaces, ShapeTree tree, Shape shape)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(namespaces);
+        ArgumentNullException.ThrowIfNull(tree);
+        ArgumentNullException.ThrowIfNull(shape);
+        ((TreeWriter)ShapeTree).PlanShape(session, namespaces, tree, shape);
+    }
+
     // The shape-tree writer, with the steps before the root that the text, the tables and the pictures need.
     private sealed class TreeWriter : PageShapeTreeWriter
     {
@@ -427,6 +452,31 @@ internal sealed class PageShapeWriters
                 {
                     TextBodyWriter.Plan(session.Emitter, body);
                 }
+            }
+        }
+
+        public void PlanShape(PageWriteSession session, NamespaceOrder namespaces, ShapeTree tree, Shape shape)
+        {
+            _owner._blips.Emitter = session.Emitter;
+            session.Emitter.FieldText = _owner.FieldText;
+            _owner.CollectReadState(session, tree, shape);
+            _tree.PlanShape(session, shape);
+            _tree.RegisterShapeNamespaces(namespaces, shape);
+            ShapeStyleMapper.Plan(session.Emitter, shape);
+            if (shape is PictureFrame picture)
+            {
+                _owner._pictures.RegisterPictureNamespaces(namespaces, picture);
+            }
+            else if (shape is Table table)
+            {
+                _owner._tables.PlanTable(session.Emitter, table);
+                _owner._tables.RegisterTableNamespaces(namespaces, table);
+            }
+
+            if (shape is ITextBodyOwner { TextBody: { } body })
+            {
+                TextBodyWriter.Plan(session.Emitter, body);
+                TextBodyWriter.RegisterNamespaces(namespaces, body);
             }
         }
 

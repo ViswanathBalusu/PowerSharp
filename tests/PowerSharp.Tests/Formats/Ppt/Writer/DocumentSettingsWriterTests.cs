@@ -67,20 +67,25 @@ public sealed class DocumentSettingsWriterTests
         var position = new Point2D(Length.FromInches(1), Length.FromInches(2));
         Comment comment = presentation.Slides[0].Comments.Add(first, "Two\nlines", new CommentOptions { Created = created, Position = position });
         _ = comment.AddReply(second, "An answer", created);
+        Comment legacy = presentation.Slides[1].Comments.Add(first, "Legacy", new CommentOptions { Created = created, Position = position, Storage = CommentStorage.Legacy });
+        _ = legacy.AddReply(second, "Another answer", created);
         _ = presentation.Slides[1].Comments.Add(second, "On the second slide");
 
         var written = WrittenPpt.Write(presentation);
 
         Comment[] read = [.. written.Presentation.Slides[0].Comments];
-        Assert.HasCount(2, read);
-        Assert.AreEqual("Two\nlines", read[0].Text);
+        Assert.HasCount(1, read);
+
+        // The replies to a modern comment are quoted below it (FR-PPT-364).
+        Assert.AreEqual("Two\nlines\n> Second Reviewer: An answer", read[0].Text);
         Assert.AreEqual(("First Reviewer", "FR"), (read[0].Author.Name, read[0].Author.Initials));
         Assert.AreEqual(created, read[0].Created);
         Assert.AreEqual(position, read[0].Position);
 
-        // The format has no replies: an answer is a comment of its own at the place of the question.
-        Assert.AreEqual(("Second Reviewer", "An answer", (Point2D?)position), (read[1].Author.Name, read[1].Text, read[1].Position));
-        Assert.AreEqual("On the second slide", written.Presentation.Slides[1].Comments.Single().Text);
+        // The answer to a legacy comment, which is a comment in a PPTX file too, is a comment of its own at the place of the question.
+        read = [.. written.Presentation.Slides[1].Comments];
+        CollectionAssert.AreEqual((string[])["Legacy", "Another answer", "On the second slide"], read.Select(static item => item.Text).ToArray());
+        Assert.AreEqual(("Second Reviewer", (Point2D?)position), (read[1].Author.Name, read[1].Position));
         Assert.AreEqual(2, written.Document.Tag("___PPT10").Count(static record => record.Type == RecordType.CommentIndex10));
     }
 

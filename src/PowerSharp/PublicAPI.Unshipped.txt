@@ -9,6 +9,35 @@ PowerSharp.AgentInterface.Tools.ScanSecurityResult.ErrorCode.get -> string?
 PowerSharp.AgentInterface.Tools.ScanSecurityResult.ErrorMessage.get -> string?
 PowerSharp.AgentInterface.Tools.ScanSecurityResult.JsonPointer.get -> string?
 PowerSharp.AgentInterface.Tools.ScanSecurityResult.Report.get -> string?
+PowerSharp.AgentInterface.Operations.PreviewConversionOperation
+PowerSharp.AgentInterface.Operations.PreviewConversionOperation.Equals(PowerSharp.AgentInterface.Operations.PreviewConversionOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.PreviewConversionOperation.Format.get -> string!
+PowerSharp.AgentInterface.Operations.PreviewConversionOperation.Format.init -> void
+PowerSharp.AgentInterface.Operations.PreviewConversionOperation.Options.get -> PowerSharp.AgentInterface.Operations.PreviewConversionOptions?
+PowerSharp.AgentInterface.Operations.PreviewConversionOperation.Options.init -> void
+PowerSharp.AgentInterface.Operations.PreviewConversionOperation.PreviewConversionOperation() -> void
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.<Clone>$() -> PowerSharp.AgentInterface.Operations.PreviewConversionOptions!
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.CompressEmbeddedStorages.get -> bool?
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.CompressEmbeddedStorages.init -> void
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.CompressMetafiles.get -> bool?
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.CompressMetafiles.init -> void
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.EmbedFonts.get -> bool?
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.EmbedFonts.init -> void
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.Equals(PowerSharp.AgentInterface.Operations.PreviewConversionOptions? other) -> bool
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.LossPolicy.get -> string?
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.LossPolicy.init -> void
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.PreserveDowngradedOoxml.get -> bool?
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.PreserveDowngradedOoxml.init -> void
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.PreviewConversionOptions() -> void
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.RootStorageClassId.get -> string?
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.RootStorageClassId.init -> void
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.WriteLegacyAnimation.get -> bool?
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.WriteLegacyAnimation.init -> void
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.WriteRoundTripRecords.get -> bool?
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.WriteRoundTripRecords.init -> void
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.WriteThumbnail.get -> bool?
+PowerSharp.AgentInterface.Operations.PreviewConversionOptions.WriteThumbnail.init -> void
 PowerSharp.Animation.CommonTimeNode
 PowerSharp.Animation.CommonTimeNode.Accelerate.get -> PowerSharp.Primitives.Ratio?
 PowerSharp.Animation.CommonTimeNode.Accelerate.set -> void
@@ -2235,6 +2264,13 @@ const PowerSharp.Diagnostics.Sarif.DiagnosticSarifMapper.ToolName = "PowerSharp"
 const PowerSharp.Placeholder.NoLayoutCounterpart = 4294967295 -> uint
 const PowerSharp.PreservedMceContext.FallbackChoice = -1 -> int
 const PowerSharp.PreservedMceContext.NoChoice = -2 -> int
+override PowerSharp.AgentInterface.Operations.PreviewConversionOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.PreviewConversionOperation!
+override PowerSharp.AgentInterface.Operations.PreviewConversionOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.PreviewConversionOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.PreviewConversionOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.PreviewConversionOptions.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.PreviewConversionOptions.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.PreviewConversionOptions.ToString() -> string!
 override PowerSharp.Animation.ConditionResolution.GetHashCode() -> int
 override PowerSharp.Animation.ConditionTarget.Equals(object? obj) -> bool
 override PowerSharp.Animation.ConditionTarget.GetHashCode() -> int
@@ -2470,6 +2506,7 @@ override PowerSharp.Vba.VbaReadOptions.ToString() -> string!
 override PowerSharp.Vba.VbaWriteOptions.Equals(object? obj) -> bool
 override PowerSharp.Vba.VbaWriteOptions.GetHashCode() -> int
 override PowerSharp.Vba.VbaWriteOptions.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.PreviewConversionOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
 override sealed PowerSharp.Animation.ElementReference.Equals(PowerSharp.Animation.ConditionTarget? other) -> bool
 override sealed PowerSharp.Animation.RuntimeNodeReference.Equals(PowerSharp.Animation.ConditionTarget? other) -> bool
 override sealed PowerSharp.Animation.TimeNodeReference.Equals(PowerSharp.Animation.ConditionTarget? other) -> bool
@@ -2496,6 +2533,10 @@ override sealed PowerSharp.ShapeAnchor.Equals(PowerSharp.CommentAnchor? other) -
 override sealed PowerSharp.SlideAnchor.Equals(PowerSharp.CommentAnchor? other) -> bool
 override sealed PowerSharp.TextRangeAnchor.Equals(PowerSharp.CommentAnchor? other) -> bool
 override sealed PowerSharp.UnknownAnchor.Equals(PowerSharp.CommentAnchor? other) -> bool
+static PowerSharp.AgentInterface.Operations.PreviewConversionOperation.operator !=(PowerSharp.AgentInterface.Operations.PreviewConversionOperation? left, PowerSharp.AgentInterface.Operations.PreviewConversionOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.PreviewConversionOperation.operator ==(PowerSharp.AgentInterface.Operations.PreviewConversionOperation? left, PowerSharp.AgentInterface.Operations.PreviewConversionOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.PreviewConversionOptions.operator !=(PowerSharp.AgentInterface.Operations.PreviewConversionOptions? left, PowerSharp.AgentInterface.Operations.PreviewConversionOptions? right) -> bool
+static PowerSharp.AgentInterface.Operations.PreviewConversionOptions.operator ==(PowerSharp.AgentInterface.Operations.PreviewConversionOptions? left, PowerSharp.AgentInterface.Operations.PreviewConversionOptions? right) -> bool
 static PowerSharp.Animation.ConditionResolution.operator !=(PowerSharp.Animation.ConditionResolution left, PowerSharp.Animation.ConditionResolution right) -> bool
 static PowerSharp.Animation.ConditionResolution.operator ==(PowerSharp.Animation.ConditionResolution left, PowerSharp.Animation.ConditionResolution right) -> bool
 static PowerSharp.Animation.ConditionTarget.operator !=(PowerSharp.Animation.ConditionTarget? left, PowerSharp.Animation.ConditionTarget? right) -> bool
@@ -7000,6 +7041,8 @@ PowerSharp.SaveOptions.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits
 PowerSharp.SaveOptions.Limits.init -> void
 PowerSharp.SaveOptions.Odp.get -> PowerSharp.Formats.Odf.OdpSaveOptions!
 PowerSharp.SaveOptions.Odp.init -> void
+PowerSharp.SaveOptions.Ppt.get -> PowerSharp.Formats.Ppt.PptSaveOptions!
+PowerSharp.SaveOptions.Ppt.init -> void
 PowerSharp.SaveOptions.Pptx.get -> PowerSharp.Formats.Pptx.PptxSaveOptions!
 PowerSharp.SaveOptions.Pptx.init -> void
 PowerSharp.SaveOptions.Progress.get -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>?

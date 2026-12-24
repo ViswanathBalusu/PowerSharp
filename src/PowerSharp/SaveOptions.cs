@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using PowerSharp.Charts;
 using PowerSharp.Formats;
 using PowerSharp.Formats.Odf;
+using PowerSharp.Formats.Ppt;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
@@ -125,6 +126,13 @@ public sealed record SaveOptions : OptionsBase
     public OdpSaveOptions Odp { get; init; } = new();
 
     /// <summary>
+    /// Gets the options of saving to the binary formats of PowerPoint 97 to 2003, <c>.ppt</c>, <c>.pps</c> and <c>.pot</c> (spec 22 section 3.3, IR-PPT-002): what happens to
+    /// content that the format cannot hold, the report of it, and what is written for PowerPoint 2007 and later. The default is <c>new PptSaveOptions()</c>. Saving to
+    /// another format ignores them.
+    /// </summary>
+    public PptSaveOptions Ppt { get; init; } = new();
+
+    /// <summary>
     /// Gets the handler that receives the progress of the save (spec 05 section 3.4, IR-DIA-002, FR-PPTX-007), or <see langword="null"/>
     /// (the default) for none. Reports are throttled and delivered on the thread that saves; an exception of the handler ends the save.
     /// </summary>
@@ -152,7 +160,7 @@ public sealed record SaveOptions : OptionsBase
 
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Charts"/>, <see cref="Pptx"/>, <see cref="Odp"/>, <see cref="Fonts"/> or <see cref="Limits"/> is <see langword="null"/>,
+    /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Charts"/>, <see cref="Pptx"/>, <see cref="Odp"/>, <see cref="Ppt"/>, <see cref="Fonts"/> or <see cref="Limits"/> is <see langword="null"/>,
     /// <see cref="Statistics"/> is not a member of <see cref="StatisticsPolicy"/>, <see cref="LinkedResources"/> is not a member of
     /// <see cref="LinkedResourceSavePolicy"/>, <see cref="Slides"/> holds <see langword="null"/> or a slide twice, or a composed options value
     /// is invalid; for <see cref="Diagnostics"/> the <see cref="ArgumentException.ParamName"/> is <c>Diagnostics</c>, for <see cref="Resources"/>
@@ -226,6 +234,16 @@ public sealed record SaveOptions : OptionsBase
         catch (ArgumentException exception)
         {
             ThrowInvalid(nameof(Odp), "Odp is invalid: " + exception.Message);
+        }
+
+        RequireNotNull(Ppt, nameof(Ppt));
+        try
+        {
+            Ppt.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Ppt), "Ppt is invalid: " + exception.Message);
         }
 
         try

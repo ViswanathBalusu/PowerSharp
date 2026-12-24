@@ -3,9 +3,12 @@
 using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
+using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Tables;
+using PowerSharp.Formats.Ppt.Writer.Losses;
 using PowerSharp.Formatting;
 using PowerSharp.Media;
 using PowerSharp.Objects;
@@ -80,7 +83,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
             return;
         }
 
-        if (drawn.Shape is not GroupShape group)
+        if ((drawn.Shape is { } shape ? context.Forms.Get(shape)?.Group ?? shape as GroupShape : null) is not { } group)
         {
             WriteShape(writer, drawn, id, isChild);
             return;
@@ -90,7 +93,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         WriteShape(writer, drawn, id, isChild);
         foreach (Shape child in group.Shapes)
         {
-            if (DrawingWriter.HasForm(child, context.Stage))
+            if (!context.Omitted.Contains(child))
             {
                 Write(writer, new DrawnShape(child, child.GetEffectiveFrame().Value, 0, 0, 0), true);
             }
@@ -154,11 +157,18 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         writer.EndContainer();
     }
 
-    private void WriteShape(RecordWriter writer, in DrawnShape drawn, uint id, bool isChild)
+    private void WriteShape(RecordWriter writer, in DrawnShape source, uint id, bool isChild)
     {
+        // The picture of a text with math is no title or body, because it has no text.
+        DrawnShape drawn = source.Shape is AutoShape standing && context.Forms.Get(standing)?.Picture is { } equations
+            ? source with { PlacementId = 0, HeaderFooterId = 0, Frame = equations.Area is { } area ? ToPictureFrame(source.Frame, area) : source.Frame }
+            : source;
+        context.Losses.Element = (object?)drawn.Shape ?? drawn.Control ?? (object)page.Page;
+        FrameForm? form = drawn.Shape is { } shown ? context.Forms.Get(shown) : null;
+        GroupShape? group = form?.Group ?? drawn.Shape as GroupShape;
         var properties = new OfficeArtPropertyWriter();
         PageKind kind = page.Role == PptPageRole.ContentMaster ? PageKind.Master : page.Page.Kind;
-        PptTextType textType = drawn.Shape is { } source ? PptTextWriter.GetTextType(source, kind) : PptTextType.Other;
+        PptTextType textType = drawn.Shape is { } typed ? PptTextWriter.GetTextType(typed, kind) : PptTextType.Other;
         bool isMaster = page.Role is PptPageRole.MainMaster or PptPageRole.ContentMaster or PptPageRole.TitleMaster;
         if (drawn is { PlacementId: not 0, Shape: { } placeholder } && isMaster)
         {
@@ -177,9 +187,15 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         TextBody? body = (drawn.Shape as ITextBodyOwner)?.TextBody;
         switch (drawn.Shape)
         {
-            case GroupShape:
+            case not null when group is not null:
                 type = 0;
                 flags |= OfficeArtShapeFlags.Group;
+                break;
+            case not null when form?.Picture is { } standIn:
+                type = PictureType;
+                flags |= OfficeArtShapeFlags.HaveShapeType;
+                WriteFramePicture(properties, standIn);
+                body = null;
                 break;
             case Table table:
                 type = 0;
@@ -238,12 +254,15 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         {
             WriteMetadata(properties, described);
             AddPreserved(properties, described);
-            MetroBlobWriter.Write(properties, described, context);
+            if (form?.Picture?.Area is null)
+            {
+                MetroBlobWriter.Write(properties, described, context);
+            }
         }
 
         PptShapeText? text = body is null ? null : context.Text.Create(body, textType, context.GetStyles(page), kind);
         writer.BeginContainer((ushort)RecordType.OfficeArtSpContainer);
-        if (drawn.Shape is GroupShape group)
+        if (group is not null)
         {
             WriteGroupSpace(writer, group, frame);
         }
@@ -273,6 +292,11 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         WriteFormat(properties, shape, type, master, shape.UseBackgroundFill);
         if (shape.TextBody is { } body)
         {
+            if (context.Losses.IsPlanned)
+            {
+                ReportText(shape, body.GetEffective());
+            }
+
             TextBoxPropertyWriter.Write(properties, body, (master as ITextBodyOwner)?.TextBody?.GetEffective());
         }
 
@@ -294,19 +318,65 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         }
         else if (inherited is null || own.Fill.Value != inherited.Fill.Value)
         {
-            format.WriteFill(properties, own.Fill.Value);
+            format.WriteFill(properties, OmitsFill(shape) ? Fill.None : own.Fill.Value);
         }
 
         var line = WrittenLine.From(own.Line);
+        if (context.Losses.IsOmitted(shape, FormattingLossRules.LineGradientFeature))
+        {
+            line = line with { IsVisible = false };
+        }
+
+        if (context.Losses.IsOmitted(shape, FormattingLossRules.LineDashFeature))
+        {
+            line = line with { Dash = LineDash.Solid };
+        }
+
         if (inherited is null || line != WrittenLine.From(inherited.Line))
         {
             format.WriteLine(properties, line, type);
         }
 
-        bool hasShadow = (inherited is null || own.Effects.Value != inherited.Effects.Value) && format.WriteShadow(properties, own.Effects.Value);
+        bool hasShadow = (inherited is null || own.Effects.Value != inherited.Effects.Value) 
+            && !context.Losses.IsOmitted(shape, "shadow.preset") && !context.Losses.IsOmitted(shape, "shadow.perspective") && format.WriteShadow(properties, own.Effects.Value);
         if (!hasShadow && inherited?.Effects.Value is EffectList { OuterShadow: not null } && own.Effects.Value != inherited.Effects.Value)
         {
             properties.SetBoolean(PropertyIds.ShadowBooleans, 1, false);
+        }
+    }
+
+    private bool OmitsFill(Shape shape)
+    {
+        return context.Losses.IsOmitted(shape, FormattingLossRules.FillAlphaFeature) || context.Losses.IsOmitted(shape, FormattingLossRules.FillStopsFeature)
+            || context.Losses.IsOmitted(shape, FormattingLossRules.FillPathFeature);
+    }
+
+    // What the text box of the format has no property for. Only here it is known whether a warped text is WordArt.
+    private void ReportText(Shape shape, EffectiveTextBodyProperties text)
+    {
+        if (text.Warp is { Preset: not TextWarpPreset.NoShape } warp)
+        {
+            Report("text.warp", ConversionLossKind.Dropped, LossSeverity.Major, "omitted: " + warp.Preset.ToString());
+        }
+
+        if (text.ColumnCount > 1)
+        {
+            Report("text.columns", ConversionLossKind.Dropped, LossSeverity.Major, "omitted; the text runs in one column");
+        }
+
+        if (text.Rotation.Normalize().Units % Angle.Quarter.Units != 0)
+        {
+            Report("text.rotation", ConversionLossKind.Dropped, LossSeverity.Major, "omitted; the format turns text by quarters only");
+        }
+
+        if (text.Autofit is Autofit.Normal { FontScale: var scale } && scale < Ratio.One)
+        {
+            Report("text.autofit", ConversionLossKind.Dropped, LossSeverity.Major, "omitted; the text has its size without the fit");
+        }
+
+        void Report(string feature, ConversionLossKind kind, LossSeverity severity, string action)
+        {
+            _ = context.Losses.Report(DiagnosticDescriptors.TextPropertyDroppedOrApproximated, kind, severity, feature, action, shape);
         }
     }
 
@@ -538,6 +608,43 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
             flags |= OfficeArtShapeFlags.OleShape;
             properties.Set(PropertyIds.PictureId, objectId);
         }
+    }
+
+    // The picture that stands for a shape without records.
+    private void WriteFramePicture(OfficeArtPropertyWriter properties, FramePicture picture)
+    {
+        if (picture.Fill is { } fill)
+        {
+            _ = format.WritePictureFrame(properties, fill);
+        }
+        else if (context.Stage.AddPicture(picture.Data) is not 0 and var index)
+        {
+            properties.SetBlip(PropertyIds.Picture, index);
+        }
+    }
+
+    // A picture can reach beyond the frame of its shape. The center of a turned shape moves in its own direction.
+    private static ShapeFrame ToPictureFrame(ShapeFrame frame, RelativeRect area)
+    {
+        double left = area.Left.ToFraction() * frame.Width.Emu;
+        double top = area.Top.ToFraction() * frame.Height.Emu;
+        double width = frame.Width.Emu - left - (area.Right.ToFraction() * frame.Width.Emu);
+        double height = frame.Height.Emu - top - (area.Bottom.ToFraction() * frame.Height.Emu);
+        double x = left + ((width - frame.Width.Emu) / 2);
+        double y = top + ((height - frame.Height.Emu) / 2);
+        x = frame.FlipHorizontal ? -x : x;
+        y = frame.FlipVertical ? -y : y;
+        (double sin, double cos) = Math.SinCos(frame.Rotation.Radians);
+        double centerX = frame.X.Emu + (frame.Width.Emu / 2d) + (x * cos) - (y * sin);
+        double centerY = frame.Y.Emu + (frame.Height.Emu / 2d) + (x * sin) + (y * cos);
+        return new ShapeFrame(
+            new Length((long)Math.Round(centerX - (width / 2))),
+            new Length((long)Math.Round(centerY - (height / 2))),
+            new Length((long)Math.Round(width)),
+            new Length((long)Math.Round(height)),
+            frame.Rotation,
+            frame.FlipHorizontal,
+            frame.FlipVertical);
     }
 
     private static void WriteObjectReference(RecordWriter writer, uint objectId)

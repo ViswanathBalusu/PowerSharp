@@ -22,7 +22,7 @@ namespace PowerSharp.Tests;
 [Requirement("IR-ARC-007")]
 public sealed class PresentationEntryPointTests
 {
-    private static readonly DocumentFormat[] s_pendingFormats =
+    private static readonly DocumentFormat[] s_formats =
     [
         DocumentFormat.Pptx, DocumentFormat.Pptm, DocumentFormat.Ppsx, DocumentFormat.Ppsm, DocumentFormat.Potx,
         DocumentFormat.Potm, DocumentFormat.PptxFlatXml, DocumentFormat.Ppt, DocumentFormat.Pps, DocumentFormat.Pot,
@@ -483,20 +483,20 @@ public sealed class PresentationEntryPointTests
     [TestMethod]
     public void BuiltIn_HasAReaderAndAWriterForEveryNativeFormatExceptPowerPoint95()
     {
-        foreach (DocumentFormat format in s_pendingFormats)
+        foreach (DocumentFormat format in s_formats)
         {
             Assert.IsNotNull(FormatTable.BuiltIn.GetReader(format), format.ToString());
             Assert.IsNotNull(FormatTable.BuiltIn.GetWriter(format), format.ToString());
         }
 
         DocumentFormat[] expected = [.. Enum.GetValues<DocumentFormat>().Where(format => format is not (DocumentFormat.Unknown or DocumentFormat.Ppt95))];
-        CollectionAssert.AreEquivalent(expected, s_pendingFormats);
+        CollectionAssert.AreEquivalent(expected, s_formats);
     }
 
     [TestMethod]
     public void BuiltIn_LoadOfEveryFormat_HasAReaderThatFindsTheFileCorrupt()
     {
-        foreach (DocumentFormat format in s_pendingFormats)
+        foreach (DocumentFormat format in s_formats)
         {
             using MemoryStream stream = Utf8("x");
             if (format is DocumentFormat.Pptx or DocumentFormat.Pptm or DocumentFormat.Ppsx or DocumentFormat.Ppsm or DocumentFormat.Potx or DocumentFormat.Potm or DocumentFormat.PptxFlatXml)
@@ -529,24 +529,14 @@ public sealed class PresentationEntryPointTests
     }
 
     [TestMethod]
-    public async Task BuiltIn_SaveOfEveryFormat_ThrowsFeatureNotSupportedUntilItsEpicRegistersAWriter()
+    public async Task BuiltIn_SaveOfEveryFormat_RefusesAPresentationWithoutASlideMaster()
     {
         using var presentation = new Presentation();
-        foreach (DocumentFormat format in s_pendingFormats)
+        foreach (DocumentFormat format in s_formats)
         {
             using var stream = new MemoryStream();
-            if (format is DocumentFormat.Pptx or DocumentFormat.Pptm or DocumentFormat.Ppsx or DocumentFormat.Ppsm or DocumentFormat.Potx or DocumentFormat.Potm or DocumentFormat.PptxFlatXml
-                or DocumentFormat.Odp or DocumentFormat.Otp or DocumentFormat.Fodp)
-            {
-                // The writers of the PPTX family (T21.22.02) and of the ODP family (S23.16) exist: they refuse a presentation without a slide master.
-                _ = Assert.ThrowsExactly<InvalidOperationException>(() => presentation.Save(stream, format), format.ToString());
-                _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () => await presentation.SaveAsync(stream, format), format.ToString());
-                Assert.AreEqual(0L, stream.Length);
-                continue;
-            }
-
-            Assert.ThrowsExactly<FeatureNotSupportedException>(() => presentation.Save(stream, format), format.ToString());
-            await Assert.ThrowsExactlyAsync<FeatureNotSupportedException>(async () => await presentation.SaveAsync(stream, format), format.ToString());
+            _ = Assert.ThrowsExactly<InvalidOperationException>(() => presentation.Save(stream, format), format.ToString());
+            _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () => await presentation.SaveAsync(stream, format), format.ToString());
             Assert.AreEqual(0L, stream.Length);
         }
     }

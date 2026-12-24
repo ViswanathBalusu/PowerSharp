@@ -135,6 +135,9 @@ internal sealed class FormattingLossRules : IPptLossRule
     /// <summary>The feature of a preset geometry without a binary shape type.</summary>
     internal const string GeometryPresetFeature = "geometry.preset";
 
+    /// <summary>The feature key of the handles that adjust a custom geometry, which the format does not get.</summary>
+    internal const string GeometryHandlesFeature = "geometry.handles";
+
     /// <summary>
     /// The default for <see cref="MaxShadeStops"/>. Spec 22 says "more stops than the binary shade arrays allow" without a number; this is the
     /// default until the decision is made (reported as a spec gap).
@@ -311,6 +314,11 @@ internal sealed class FormattingLossRules : IPptLossRule
             PlanLine(line, recorder);
         }
 
+        if (_source.GetGeometry(shape) is CustomGeometry { Handles.Count: > 0 } custom)
+        {
+            recorder.Report("PS2251", ConversionLossKind.Dropped, LossSeverity.Info, GeometryHandlesFeature, "omitted; the outline stays as it is", custom.Handles.Count);
+        }
+
         if (_source.GetGeometry(shape) is PresetGeometry geometry && geometry.Preset != PresetShape.Unknown && !HasBinaryShapeType(geometry.Preset))
         {
             recorder.Report(
@@ -323,7 +331,7 @@ internal sealed class FormattingLossRules : IPptLossRule
     }
 
     // The order of spec 22 section 6.3: alpha, then the shade array, then the path type.
-    private void PlanFill(PptGradientFacts gradient, PptLossRecorder recorder)
+    internal void PlanFill(PptGradientFacts gradient, PptLossRecorder recorder)
     {
         IReadOnlyList<PptGradientStopFacts> stops = gradient.Stops;
         if (stops.Count > 0)

@@ -1125,6 +1125,16 @@ The Animation operation normalizeTiming: idempotent.
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/normalizeTiming/1.0/normalizeTiming.schema.json","title":"normalizeTiming","description":"The Animation operation normalizeTiming: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"normalizeTiming","slide":"slide:256"}],"properties":{"op":{"type":"string","const":"normalizeTiming","description":"The operation name."},"slide":{"type":"string"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","slide"]}
 ```
 
+### operations/previewConversion 1.0
+
+`https://schemas.powersharp.dev/agent/operations/previewConversion/1.0/previewConversion.schema.json`
+
+The Deck operation previewConversion: read-only, idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/previewConversion/1.0/previewConversion.schema.json","title":"previewConversion","description":"The Deck operation previewConversion: read-only, idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"previewConversion","format":"ppt","options":{"lossPolicy":"dropAndReport"}}],"properties":{"op":{"type":"string","const":"previewConversion","description":"The operation name."},"format":{"type":"string","description":"ppt, pps, pot, odp, otp or fodp. The data of the result is the conversion report: what a save in the format would lose or approximate, with refs."},"options":{"type":["object","null"],"properties":{"rootStorageClassId":{"type":["string","null"],"description":"A GUID."},"writeRoundTripRecords":{"type":["boolean","null"]},"writeLegacyAnimation":{"type":["boolean","null"]},"compressMetafiles":{"type":["boolean","null"]},"compressEmbeddedStorages":{"type":["boolean","null"]},"writeThumbnail":{"type":["boolean","null"]},"embedFonts":{"type":["boolean","null"]},"preserveDowngradedOoxml":{"type":["boolean","null"]},"lossPolicy":{"type":["string","null"],"description":"approximateAndReport (default), dropAndReport or fail. The OpenDocument formats take only this option."}},"additionalProperties":false},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","format"]}
+```
+
 ### operations/promoteSmartArtNode 1.0
 
 `https://schemas.powersharp.dev/agent/operations/promoteSmartArtNode/1.0/promoteSmartArtNode.schema.json`
@@ -2623,6 +2633,7 @@ The operation named by the `op` member; its schema is the document `operations/{
 - [moveSmartArtNode](https://schemas.powersharp.dev/agent/operations/moveSmartArtNode/1.0/moveSmartArtNode.schema.json): The SmartArt operation moveSmartArtNode: it changes the presentation and is not idempotent.
 - [normalizeRuns](https://schemas.powersharp.dev/agent/operations/normalizeRuns/1.0/normalizeRuns.schema.json): The Text operation normalizeRuns: idempotent.
 - [normalizeTiming](https://schemas.powersharp.dev/agent/operations/normalizeTiming/1.0/normalizeTiming.schema.json): The Animation operation normalizeTiming: idempotent.
+- [previewConversion](https://schemas.powersharp.dev/agent/operations/previewConversion/1.0/previewConversion.schema.json): The Deck operation previewConversion: read-only, idempotent.
 - [promoteSmartArtNode](https://schemas.powersharp.dev/agent/operations/promoteSmartArtNode/1.0/promoteSmartArtNode.schema.json): The SmartArt operation promoteSmartArtNode: it changes the presentation and is not idempotent.
 - [refreshChartData](https://schemas.powersharp.dev/agent/operations/refreshChartData/1.0/refreshChartData.schema.json): The Charts operation refreshChartData: it changes the presentation and is not idempotent.
 - [refreshSmartArtDrawing](https://schemas.powersharp.dev/agent/operations/refreshSmartArtDrawing/1.0/refreshSmartArtDrawing.schema.json): The SmartArt operation refreshSmartArtDrawing: idempotent.
@@ -4296,6 +4307,31 @@ static CheckExpectValue(this ValidationContext context, GuardValue? expectValue,
 ```text
 static Apply(this PowerSharp.Presentation presentation, System.Collections.Generic.IReadOnlyList<DeckOperation> ops, ApplyOptions? options = null) -> ApplyResult
 static Apply(this PowerSharp.Presentation presentation, System.Collections.Generic.IReadOnlyList<DeckOperation> ops, ApplyOptions? options, System.Threading.CancellationToken cancellationToken) -> ApplyResult
+```
+
+#### PreviewConversionOperation
+
+```text
+Format { get; init; } -> string
+Options { get; init; } -> PreviewConversionOptions?
+PreviewConversionOperation() -> void
+override ToString() -> string
+```
+
+#### PreviewConversionOptions
+
+```text
+CompressEmbeddedStorages { get; init; } -> bool?
+CompressMetafiles { get; init; } -> bool?
+EmbedFonts { get; init; } -> bool?
+LossPolicy { get; init; } -> string?
+PreserveDowngradedOoxml { get; init; } -> bool?
+PreviewConversionOptions() -> void
+RootStorageClassId { get; init; } -> string?
+WriteLegacyAnimation { get; init; } -> bool?
+WriteRoundTripRecords { get; init; } -> bool?
+WriteThumbnail { get; init; } -> bool?
+override ToString() -> string
 ```
 
 #### PsaCodes

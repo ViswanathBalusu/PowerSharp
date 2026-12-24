@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Primitives;
@@ -25,8 +26,8 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// </para>
 /// </remarks>
 /// <param name="objects">Gives the identifiers of external hyperlinks and sounds.</param>
-/// <param name="reporter">Receives what the format has no action for.</param>
-internal sealed class ActionWriter(ExternalObjectWriter objects, DiagnosticsReporter reporter)
+/// <param name="losses">Receives what the format has no action for.</param>
+internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses losses)
 {
     private const ushort FriendlyNameInstance = 0;
     private const ushort TargetInstance = 1;
@@ -56,13 +57,16 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, DiagnosticsRepo
         bool hasEffect = link.Sound is not null || link.EndSounds || link.HighlightClick;
         if (ToAction(link) is not { } action)
         {
-            if (link.ActionType != HyperlinkActionType.NoAction && reporter.IsEnabled(DiagnosticDescriptors.ContentNotConvertible))
+            if (link.ActionType != HyperlinkActionType.NoAction)
             {
-                reporter.Report(
+                _ = losses.Report(
                     DiagnosticDescriptors.ContentNotConvertible,
-                    new DiagnosticLocation(PptStreamSet.PowerPointDocumentName),
-                    [new KeyValuePair<string, string>("kind", "action"), new KeyValuePair<string, string>("name", MessageText.Sanitize(link.RawAction ?? link.ActionType.ToString()))],
-                    "action");
+                    ConversionLossKind.Dropped,
+                    LossSeverity.Major,
+                    "action." + link.ActionType.ToString(),
+                    "omitted: the format has no such action, or its target is not in the presentation",
+                    arguments: [new KeyValuePair<string, string>("kind", "action"), new KeyValuePair<string, string>("name", MessageText.Sanitize(link.RawAction ?? link.ActionType.ToString()))],
+                    key: "action");
             }
 
             if (!hasEffect)

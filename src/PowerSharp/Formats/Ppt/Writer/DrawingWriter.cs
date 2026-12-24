@@ -4,6 +4,7 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formatting;
@@ -113,22 +114,22 @@ internal static class DrawingWriter
 
     /// <summary>Gets whether a shape has a form in the file.</summary>
     /// <param name="shape">The shape.</param>
-    /// <param name="stage">Has the external objects.</param>
+    /// <param name="context">The save, which has the external objects and what stands for other shapes.</param>
     /// <returns><see langword="false"/> for a graphic frame without a preview picture and without an object.</returns>
-    internal static bool HasForm(Shape shape, PptContentStage stage)
+    internal static bool HasForm(Shape shape, PptWriteContext context)
     {
-        ArgumentNullException.ThrowIfNull(stage);
-        return stage.AddObject(shape) != 0 || shape is AutoShape or Connector or PictureFrame or GroupShape or Table || GetPreview(shape) is not null;
+        ArgumentNullException.ThrowIfNull(context);
+        return context.Forms.Get(shape) is { } form ? form.HasForm : context.Stage.AddObject(shape) != 0 || shape is AutoShape or Connector or PictureFrame or GroupShape or Table || GetPreview(shape) is not null;
     }
 
     private static bool CanWrite(Shape shape, PptWriteContext context)
     {
-        bool hasForm = HasForm(shape, context.Stage);
+        bool hasForm = HasForm(shape, context);
 
-        // Media that become a picture have a report of their own.
-        if (!hasForm || (shape is OleObjectFrame && context.Stage.AddObject(shape) == 0))
+        // Media that become a picture have a report of their own, and a plan has the shapes without records.
+        if (shape is OleObjectFrame ? context.Stage.AddObject(shape) == 0 : !hasForm && !context.Losses.IsPlanned)
         {
-            Report(shape.Kind.ToString(), shape.Name, context);
+            return Report(shape.Kind.ToString(), shape.Name, shape, hasForm, context) && hasForm;
         }
 
         return hasForm;
@@ -141,21 +142,21 @@ internal static class DrawingWriter
             return true;
         }
 
-        Report("Control", control.Name, context);
-        return control.Fallback is not null;
+        return Report("Control", control.Name, control, control.Fallback is not null, context);
     }
 
-    private static void Report(string kind, string name, PptWriteContext context)
+    // Tells whether the picture is written.
+    private static bool Report(string kind, string name, object element, bool hasPicture, PptWriteContext context)
     {
-        DiagnosticsReporter reporter = context.Scope.Diagnostics;
-        if (reporter.IsEnabled(DiagnosticDescriptors.ContentNotConvertible))
-        {
-            reporter.Report(
-                DiagnosticDescriptors.ContentNotConvertible,
-                new DiagnosticLocation(PptStreamSet.PowerPointDocumentName),
-                [new KeyValuePair<string, string>("kind", kind), new KeyValuePair<string, string>("name", MessageText.Sanitize(name))],
-                kind);
-        }
+        return context.Losses.Report(
+            DiagnosticDescriptors.ContentNotConvertible,
+            hasPicture ? ConversionLossKind.Rasterized : ConversionLossKind.Dropped,
+            hasPicture ? LossSeverity.Major : LossSeverity.DataLoss,
+            "object." + kind,
+            hasPicture ? "written as its picture: the format has no form for the object" : "omitted: the format has no form for the object, and it has no picture",
+            element,
+            arguments: [new KeyValuePair<string, string>("kind", kind), new KeyValuePair<string, string>("name", MessageText.Sanitize(name))],
+            key: kind);
     }
 
     // The order in which ShapeWriter takes the identifiers: a group before its children.
@@ -167,13 +168,17 @@ internal static class DrawingWriter
             order.AddRange(new Shape?[context.GetTable(table).Parts.Count]);
         }
 
-        if (shape is GroupShape group)
+        if ((shape is null ? null : context.Forms.Get(shape)?.Group ?? shape as GroupShape) is { } group)
         {
             foreach (Shape child in group.Shapes)
             {
                 if (CanWrite(child, context))
                 {
                     AddTree(order, child, context);
+                }
+                else
+                {
+                    _ = context.Omitted.Add(child);
                 }
             }
         }

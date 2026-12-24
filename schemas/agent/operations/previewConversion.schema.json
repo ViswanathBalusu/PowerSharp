@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/previewConversion/1.0/previewConversion.schema.json",
+  "title": "previewConversion",
+  "description": "The Deck operation previewConversion: read-only, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "previewConversion",
+      "format": "ppt",
+      "options": {
+        "lossPolicy": "dropAndReport"
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "previewConversion",
+      "description": "The operation name."
+    },
+    "format": {
+      "type": "string",
+      "description": "ppt, pps, pot, odp, otp or fodp. The data of the result is the conversion report: what a save in the format would lose or approximate, with refs."
+    },
+    "options": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "rootStorageClassId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A GUID."
+        },
+        "writeRoundTripRecords": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "writeLegacyAnimation": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "compressMetafiles": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "compressEmbeddedStorages": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "writeThumbnail": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "embedFonts": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "preserveDowngradedOoxml": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lossPolicy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "approximateAndReport (default), dropAndReport or fail. The OpenDocument formats take only this option."
+        }
+      },
+      "additionalProperties": false
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "format"
+  ]
+}

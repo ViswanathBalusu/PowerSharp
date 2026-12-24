@@ -5,27 +5,26 @@ using System.Collections.Generic;
 using System.Text;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
-using PowerSharp.SmartArt;
 
 namespace PowerSharp.Conversion;
 
 /// <summary>
-/// Extracts the text of a slide in document order (spec 34 section 6.5 rules 1, 2 and 5, FR-LOW-122): the model path of
+/// Extracts the text of a slide in document order (spec 34 section 6.5, FR-LOW-122): the model path of
 /// <see cref="PresentationText"/>.
 /// </summary>
 /// <remarks>
 /// <para>
 /// Shapes are visited with <see cref="PresentationTraversal.Shapes(SlideBase, TraversalOptions?)"/>: z-order, a group before its
 /// children and the children depth first. A shape contributes its paragraphs joined by LF; a shape without any character in its
-/// paragraphs (no text body, only empty paragraphs, an empty placeholder) contributes nothing. The shape texts are joined by LF
+/// paragraphs (no text body, only empty paragraphs, an empty placeholder) contributes nothing. Tables, diagrams, charts and
+/// alternative text are those of <see cref="StructuredContentText"/>. The shape texts are joined by LF
 /// and the slide text ends without LF.
 /// </para>
 /// <para>
 /// The text of a paragraph is the concatenation of its runs (<see cref="Run.Text"/>), its fields (their cached text) and its line
 /// breaks (LF). Formulas and preserved inline content have no text and contribute nothing, unlike in the agent text of
 /// <see cref="AgentText"/>, where each is U+FFFC. The text bodies of shapes are read through <see cref="TraversalSources"/>, the one
-/// seam that also feeds <see cref="PresentationTraversal"/>; until the shape kinds that hold text expose their body, a deck read
-/// through the public model has no shape text.
+/// seam that also feeds <see cref="PresentationTraversal"/>.
 /// </para>
 /// </remarks>
 internal static class DocumentOrderExtractor
@@ -77,9 +76,9 @@ internal static class DocumentOrderExtractor
             SlideText.ComputeContentHash(slide.Number, slide.Id, text, auxiliary.NotesText, auxiliary.CommentsText));
     }
 
-    /// <summary>Gets the document-order text of the shapes of a page: rules 1, 2 and 5 of spec 34 section 6.5.</summary>
+    /// <summary>Gets the document-order text of the shapes of a page.</summary>
     /// <param name="page">The page.</param>
-    /// <param name="options">Whether diagrams are included, and their hidden nodes.</param>
+    /// <param name="options">Which text is included.</param>
     /// <param name="sources">Where the text bodies of the shapes are read.</param>
     /// <param name="include">Chooses the shapes whose text is taken, or <see langword="null"/> for every shape; a shape that is not chosen is still walked, so its children are visited.</param>
     /// <returns>The text, without a trailing LF; empty when no shape has text.</returns>
@@ -104,24 +103,14 @@ internal static class DocumentOrderExtractor
         return joiner.Build();
     }
 
-    /// <summary>Gets the text of a shape's paragraphs joined by LF, or <see langword="null"/> when no paragraph has a character.</summary>
-    // The text a shape contributes, or null when it has none. A diagram gives one indented line per node, in pre-order (FR-SMA-240).
+    // The text a shape contributes, or null when it has none: its paragraphs, or the text of its table, diagram or chart, and its alternative text.
     internal static string? GetShapeText(Shape shape, TextExtractionOptions options, TraversalSources sources)
     {
-        if (shape is SmartArtFrame frame)
-        {
-            if (!options.IncludeSmartArt)
-            {
-                return null;
-            }
-
-            string lines = SmartArtTextScope.GetText(frame.Diagram, options.IncludeHiddenSmartArtNodes);
-            return string.IsNullOrWhiteSpace(lines) ? null : lines;
-        }
-
-        return sources.ParagraphsOf(shape) is { } paragraphs ? GetShapeText(paragraphs) : null;
+        string? text = sources.ParagraphsOf(shape) is { } paragraphs ? GetShapeText(paragraphs) : StructuredContentText.Get(shape, options);
+        return StructuredContentText.WithAltText(shape, text, options);
     }
 
+    /// <summary>Gets the text of paragraphs joined by LF, or <see langword="null"/> when no paragraph has a character.</summary>
     internal static string? GetShapeText(IReadOnlyList<Paragraph> paragraphs)
     {
         var builder = new StringBuilder();

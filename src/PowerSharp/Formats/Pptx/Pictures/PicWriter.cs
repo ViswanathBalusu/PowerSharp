@@ -103,9 +103,17 @@ internal sealed class PicWriter
         {
             if (shape is PictureFrame frame)
             {
-                BlipWriter.RegisterNamespaces(namespaces, frame.Fill, GetPreservation(frame)?.FillDetails);
+                RegisterPictureNamespaces(namespaces, frame);
             }
         }
+    }
+
+    /// <summary>Registers the namespaces of one picture.</summary>
+    /// <param name="namespaces">The namespace set of the part.</param>
+    /// <param name="frame">The picture.</param>
+    public void RegisterPictureNamespaces(NamespaceOrder namespaces, PictureFrame frame)
+    {
+        BlipWriter.RegisterNamespaces(namespaces, frame.Fill, GetPreservation(frame)?.FillDetails);
     }
 
     /// <summary>Writes a picture where the writer is.</summary>

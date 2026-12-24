@@ -171,10 +171,32 @@ public sealed class StructureLossRulesTests
         Presentation presentation = NewPresentation();
         Slide slide = AddSlide(presentation);
         Comment legacy = AddComment(slide, CommentStorage.Legacy);
-        _ = legacy.AddReply(legacy.Author, "legacy reply");
         _ = AddComment(slide, CommentStorage.Modern, "plain modern");
 
         Assert.IsEmpty(Plan(presentation).Report.Losses);
+
+        // The reply is written as a comment, but not that it is a reply.
+        _ = legacy.AddReply(legacy.Author, "legacy reply");
+        ConversionLoss loss = Only(Plan(presentation));
+        Assert.AreEqual(("PS2253", "comment.replyLink", ConversionLossKind.Approximated, LossSeverity.Minor), (loss.Code, loss.Feature, loss.Kind, loss.Severity));
+    }
+
+    [TestMethod]
+    [DataRow(ConversionLossPolicy.ApproximateAndReport, "Question\n> A: one\n> A: two\n> lines")]
+    [DataRow(ConversionLossPolicy.DropAndReport, "Question")]
+    public void ThreadedComments_AreWrittenAsOneCommentWithQuotedReplies(ConversionLossPolicy policy, string expected)
+    {
+        using var presentation = Presentation.Create();
+        Comment thread = AddComment(presentation.Slides.Add(presentation.Masters[0].Layouts[0]), CommentStorage.Modern, "Question");
+        _ = thread.AddReply(thread.Author, "one");
+        _ = thread.AddReply(thread.Author, "two\nlines");
+        using var output = new MemoryStream();
+
+        presentation.Save(output, DocumentFormat.Ppt, new SaveOptions { Ppt = new PptSaveOptions { LossPolicy = policy } });
+        output.Position = 0;
+        using var loaded = Presentation.Load(output);
+
+        Assert.AreEqual(expected.Replace("A:", thread.Author.Name + ":", StringComparison.Ordinal), loaded.Slides[0].Comments.Single().Text);
     }
 
     [TestMethod]

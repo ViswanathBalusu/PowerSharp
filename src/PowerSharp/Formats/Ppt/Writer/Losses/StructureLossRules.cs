@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Shapes;
 
@@ -41,7 +42,7 @@ internal interface IPptStructureSource
 }
 
 /// <summary>
-/// The structure source of the model. It does not look for theme features yet, so the rules report none.
+/// The structure source of the model.
 /// </summary>
 internal sealed class PptModelStructureSource : IPptStructureSource
 {
@@ -62,7 +63,8 @@ internal sealed class PptModelStructureSource : IPptStructureSource
     /// <inheritdoc/>
     public int GetSectionCount(Presentation presentation)
     {
-        return 0;
+        ArgumentNullException.ThrowIfNull(presentation);
+        return presentation.SectionsOrNull?.Count ?? 0;
     }
 
     /// <inheritdoc/>
@@ -87,6 +89,17 @@ internal sealed class PptModelStructureSource : IPptStructureSource
     /// <inheritdoc/>
     public bool HasThemeFeaturesBeyondSchemeColorsAndFonts(Presentation presentation)
     {
+        ArgumentNullException.ThrowIfNull(presentation);
+        foreach (SlideMaster master in presentation.Masters)
+        {
+            if (master.Theme is { } theme
+                && (theme.ExtraColorSchemes.Count > 0 || theme.CustomColors.Count > 0 || theme.ObjectDefaults is { Shape: not null } or { Line: not null } or { Text: not null }
+                    || theme.Formats is { FillStyles.Count: > 0 } or { LineStyles.Count: > 0 } or { EffectStyles.Count: > 0 } or { BackgroundFillStyles.Count: > 0 }))
+            {
+                return true;
+            }
+        }
+
         return false;
     }
 }
@@ -108,6 +121,7 @@ internal sealed class PptModelStructureSource : IPptStructureSource
 /// <listheader><term>Code and feature</term><description>What it plans</description></listheader>
 /// <item><term>PS2254 <c>section</c></term><description>Sections are dropped: no structure of [MS-PPT] holds them.</description></item>
 /// <item><term>PS2253 <c>comment.threaded</c></term><description>Modern comments with replies are written as legacy comments with the replies appended as quoted text.</description></item>
+/// <item><term>PS2253 <c>comment.replyLink</c></term><description>Legacy comments with replies: the replies are comments of their own, and nothing says what they answer.</description></item>
 /// <item><term>PS2253 <c>comment.modernProperties</c></term><description>The status, anchor and task fields of modern comments have no legacy equivalent and are dropped.</description></item>
 /// <item><term>PS2259 <c>customXml</c></term><description>Custom XML parts are dropped: the structure of <c>MsoDataStore</c> is not confirmed, so the writer only preserves what it loaded (FR-PPT-006, open question 4).</description></item>
 /// <item><term>PS2258 <c>font.embedded</c></term><description>Embedded fonts are dropped unless <see cref="PptSaveOptions.EmbedFonts"/> is set and the permissions of the font allow embedding.</description></item>
@@ -118,11 +132,10 @@ internal sealed class PptModelStructureSource : IPptStructureSource
 /// </remarks>
 internal sealed class StructureLossRules : IPptLossRule
 {
-    private readonly IPptStructureSource _source;
+    private readonly IPptStructureSource? _source;
 
     /// <summary>Initializes the rules for the model as it is.</summary>
     internal StructureLossRules()
-        : this(PptModelStructureSource.Instance)
     {
     }
 
@@ -147,6 +160,7 @@ internal sealed class StructureLossRules : IPptLossRule
                 PlanCustomXml(presentation, recorder);
                 PlanEmbeddedFonts(presentation, recorder);
                 PlanRoundTripTheme(presentation, recorder);
+                PlanProtection(presentation, recorder);
                 break;
             case Slide slide:
                 PlanComments(slide, recorder);
@@ -160,10 +174,16 @@ internal sealed class StructureLossRules : IPptLossRule
         }
     }
 
+    // Whether a font can be embedded depends on the services of the save.
+    private IPptStructureSource SourceOf(PptLossRecorder recorder)
+    {
+        return _source ?? new PptModelStructureSource(recorder.Forms.Services);
+    }
+
     // FR-PPT-363: the latest [MS-PPT] revision has no structure for sections (the record table of this build has none), so they are dropped.
     private void PlanSections(Presentation presentation, PptLossRecorder recorder)
     {
-        int sections = _source.GetSectionCount(presentation);
+        int sections = SourceOf(recorder).GetSectionCount(presentation);
         if (sections > 0)
         {
             recorder.Report("PS2254", ConversionLossKind.Dropped, LossSeverity.Major, "section", "omitted", sections);
@@ -186,7 +206,7 @@ internal sealed class StructureLossRules : IPptLossRule
     {
         bool embed = recorder.Options.EmbedFonts;
         int dropped = 0;
-        foreach (PptEmbeddedFontFact font in _source.GetEmbeddedFonts(presentation))
+        foreach (PptEmbeddedFontFact font in SourceOf(recorder).GetEmbeddedFonts(presentation))
         {
             if (!embed || !font.EmbeddingAllowed)
             {
@@ -200,10 +220,24 @@ internal sealed class StructureLossRules : IPptLossRule
         }
     }
 
+    // A save writes other bytes than those that were signed, and the format has no form for the hash of the password to modify.
+    private static void PlanProtection(Presentation presentation, PptLossRecorder recorder)
+    {
+        if (presentation.PptSource is { HasSignatures: true })
+        {
+            recorder.Report(DiagnosticDescriptors.SignaturesRemovedOrKeptInvalidBecause.Code.ToString(), ConversionLossKind.Dropped, LossSeverity.Major, "signature", "omitted, because the content of the file is new");
+        }
+
+        if (presentation.ExistingSecurity?.WriteProtection is not null)
+        {
+            recorder.Report(DiagnosticDescriptors.ContentNotConvertible.Code.ToString(), ConversionLossKind.Dropped, LossSeverity.Minor, "security.writeProtection", "omitted");
+        }
+    }
+
     // FR-PPT-369: without the round-trip records only the scheme colors and the two fonts of the theme survive.
     private void PlanRoundTripTheme(Presentation presentation, PptLossRecorder recorder)
     {
-        if (!recorder.Options.WriteRoundTripRecords && _source.HasThemeFeaturesBeyondSchemeColorsAndFonts(presentation))
+        if (!recorder.Options.WriteRoundTripRecords && SourceOf(recorder).HasThemeFeaturesBeyondSchemeColorsAndFonts(presentation))
         {
             recorder.Report(
                 "PS2264",
@@ -225,11 +259,13 @@ internal sealed class StructureLossRules : IPptLossRule
         }
 
         int threads = 0;
+        int legacyThreads = 0;
         int withModernProperties = 0;
         foreach (Comment comment in comments)
         {
             if (comment.Storage != CommentStorage.Modern)
             {
+                legacyThreads += comment.Replies.Count > 0 ? 1 : 0;
                 continue;
             }
 
@@ -247,6 +283,11 @@ internal sealed class StructureLossRules : IPptLossRule
         if (threads > 0)
         {
             recorder.Report("PS2253", ConversionLossKind.Flattened, LossSeverity.Major, "comment.threaded", "replies appended as quoted text", threads);
+        }
+
+        if (legacyThreads > 0)
+        {
+            recorder.Report("PS2253", ConversionLossKind.Approximated, LossSeverity.Minor, "comment.replyLink", "replies written as comments of their own", legacyThreads);
         }
 
         if (withModernProperties > 0)

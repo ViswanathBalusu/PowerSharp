@@ -41,7 +41,7 @@ public static partial class Converter
     /// <exception cref="ArgumentException">A path is empty, or an option or a name is not valid.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The selection names a slide that the presentation does not have.</exception>
     /// <exception cref="UnsupportedFormatException">No format is read or written with the extension.</exception>
-    /// <exception cref="FeatureNotSupportedException">The format is out of scope, or its writer is not there yet.</exception>
+    /// <exception cref="FeatureNotSupportedException">The format is out of scope, or it cannot hold the presentation and the loss policy of its options is to fail.</exception>
     /// <exception cref="IOException">An output exists and <see cref="ConvertOptions.Overwrite"/> is not set, or a file cannot be read or written.</exception>
     /// <exception cref="InvalidOperationException">No slide is selected that is not hidden.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was cancelled.</exception>
@@ -61,7 +61,7 @@ public static partial class Converter
     /// <param name="ct">The token that cancels the conversion.</param>
     /// <returns>What was written.</returns>
     /// <exception cref="ArgumentException">An option is not valid, or names another format.</exception>
-    /// <exception cref="FeatureNotSupportedException">The writer of the format is not there yet.</exception>
+    /// <exception cref="FeatureNotSupportedException">The format cannot hold the presentation, and the loss policy of its options is to fail.</exception>
     /// <exception cref="InvalidOperationException">No slide is selected that is not hidden, or the format has several files for what is selected.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was cancelled.</exception>
     public static ConversionResult Convert(Stream input, Stream output, ExportFormat format, ConvertOptions? options = null, CancellationToken ct = default)

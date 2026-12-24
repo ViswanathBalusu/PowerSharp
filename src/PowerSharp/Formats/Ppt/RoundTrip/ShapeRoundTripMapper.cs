@@ -31,12 +31,15 @@ namespace PowerSharp.Formats.Ppt.RoundTrip;
 /// <param name="payloads">The reader of payloads.</param>
 /// <param name="presentation">The presentation.</param>
 /// <param name="reporter">The reporter of the load.</param>
-internal sealed class ShapeRoundTripMapper(RoundTripPayloads payloads, Presentation presentation, DiagnosticsReporter reporter)
+/// <param name="packages">Gets what becomes of the packages.</param>
+internal sealed class ShapeRoundTripMapper(RoundTripPayloads payloads, Presentation presentation, DiagnosticsReporter reporter, ShapePackageStates packages)
 {
     // Colors of the binary format are whole bytes, and a transformed theme color is rounded more than once on its way there.
     private const int ColorTolerance = 8;
 
     private static readonly DiagnosticsReporter s_silent = new(DiagnosticsSinks.Null);
+
+    private bool _keeps;
 
     /// <summary>Reads the DrawingML of a shape.</summary>
     /// <param name="source">The binary shape.</param>
@@ -53,6 +56,7 @@ internal sealed class ShapeRoundTripMapper(RoundTripPayloads payloads, Presentat
             return null;
         }
 
+        DeclaredTransform? described = shape.DeclaredTransform;
         switch (binary, shape)
         {
             case (GroupShape before, GroupShape after):
@@ -74,7 +78,26 @@ internal sealed class ShapeRoundTripMapper(RoundTripPayloads payloads, Presentat
                 break;
         }
 
+        // With an overhang, the package describes a binary shape that is a larger picture, which a save does not write again.
+        _keeps = overhang is null && IsNear(described, shape.DeclaredTransform);
         return shape;
+    }
+
+    /// <summary>Notes that the shape of the last <see cref="Read"/> is part of the page now, so that a save can keep its package while nobody changes it.</summary>
+    /// <param name="shape">The shape.</param>
+    internal void Accept(Shape shape)
+    {
+        if (_keeps)
+        {
+            packages.Accept(shape);
+        }
+    }
+
+    /// <summary>Notes that the binary shape counts instead of the one of the last <see cref="Read"/>.</summary>
+    /// <param name="shape">What the binary shape became.</param>
+    internal void Refuse(Shape shape)
+    {
+        packages.Refuse(shape);
     }
 
     /// <summary>Reads the DrawingML of a background.</summary>
@@ -251,6 +274,17 @@ internal sealed class ShapeRoundTripMapper(RoundTripPayloads payloads, Presentat
 
         double inner = size.Emu / part;
         return (new Length((long)Math.Round(start.Emu - (before * inner))), new Length((long)Math.Round(inner)));
+    }
+
+    private static bool IsNear(DeclaredTransform? described, DeclaredTransform? used)
+    {
+        return described is { Offset: { } offset, Extent: { } extent } && used is { Offset: { } usedOffset, Extent: { } usedExtent }
+            ? offset == usedOffset
+                && extent == usedExtent
+                && (described.Rotation ?? default) == (used.Rotation ?? default)
+                && (described.FlipHorizontal ?? false) == (used.FlipHorizontal ?? false)
+                && (described.FlipVertical ?? false) == (used.FlipVertical ?? false)
+            : described is null && used is null;
     }
 
     // Two master units.

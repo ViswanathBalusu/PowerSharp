@@ -64,13 +64,24 @@ internal static class MetroBlobWriter
             return;
         }
 
-        ReadOnlyMemory<byte>? kept = FindKept(shape);
-        if ((kept is null && !IsNeeded(shape, context)) || CreateXml(shape, tree, context.Presentation, context.Scope) is not { } now)
+        ShapePackageStates? states = context.Presentation.PptShapePackages;
+        ReadOnlyMemory<byte>? kept = states?.IsRefused(shape) == true ? null : FindKept(shape);
+        if (kept is null && !IsNeeded(shape, context))
         {
             return;
         }
 
-        properties.SetComplex(PropertyIds.MetroBlob, kept is { } read && IsUnchanged(read, now, context.Keeper) ? read : now.Package);
+        if (kept is { } same && states?.IsCurrent(shape) == true)
+        {
+            properties.SetComplex(PropertyIds.MetroBlob, same);
+            return;
+        }
+
+        using RoundTripPackageWriter package = CreatePackage(shape, context.Presentation, context.Scope);
+        if (Write(shape, tree, package, context.Scope) is { } element)
+        {
+            properties.SetComplex(PropertyIds.MetroBlob, kept is { } read && IsUnchanged(read, Compare(element, package), context.Keeper) ? read : Finish(element, package));
+        }
     }
 
     /// <summary>Gets whether the binary shape loses something of a shape.</summary>
@@ -80,7 +91,7 @@ internal static class MetroBlobWriter
     internal static bool IsNeeded(Shape shape, PptWriteContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (shape is Table)
+        if (shape is Table || context.Forms.Get(shape) is not null)
         {
             return true;
         }
@@ -99,35 +110,29 @@ internal static class MetroBlobWriter
         return false;
     }
 
-    // The package of a shape, and its XML for comparisons.
-    private static (string Xml, string? Frame, ReadOnlyMemory<byte> Package)? CreateXml(Shape shape, ShapeTree tree, Presentation presentation, OperationScope scope)
+    private static RoundTripPackageWriter CreatePackage(Shape shape, Presentation presentation, OperationScope scope)
     {
         bool isFrame = shape is GraphicFrame;
-        XElement? element = null;
-        ReadOnlyMemory<byte> package = RoundTripWriter.CreatePackage(
-            PartName.Parse(isFrame ? FramePart : ShapePart),
-            isFrame ? FrameContentType : ShapeContentType,
-            isFrame ? FrameRelationship : ShapeRelationship,
-            presentation,
-            scope,
-            (output, name, hyperlinks, images) =>
-            {
-                element = Write(shape, tree, name, hyperlinks, images, scope);
-                if (element is null)
-                {
-                    return;
-                }
+        return new RoundTripPackageWriter(
+            PartName.Parse(isFrame ? FramePart : ShapePart), isFrame ? FrameContentType : ShapeContentType, isFrame ? FrameRelationship : ShapeRelationship, presentation, scope);
+    }
 
-                using var writer = XmlWriter.Create(output, new XmlWriterSettings { Encoding = new System.Text.UTF8Encoding(false), CloseOutput = false });
-                writer.WriteStartDocument(true);
-                element.WriteTo(writer);
-                writer.WriteEndDocument();
-            });
-        if (element is null)
+    private static ReadOnlyMemory<byte> Finish(XElement element, RoundTripPackageWriter package)
+    {
+        using (Stream output = package.Part.OpenWrite())
+        using (var writer = XmlWriter.Create(output, new XmlWriterSettings { Encoding = new System.Text.UTF8Encoding(false), CloseOutput = false }))
         {
-            return null;
+            writer.WriteStartDocument(true);
+            element.WriteTo(writer);
+            writer.WriteEndDocument();
         }
 
+        return package.Finish();
+    }
+
+    // What two packages of a shape are compared by: the XML with the pictures, and the frame.
+    private static (string Content, string? Frame) Compare(XElement element, RoundTripPackageWriter package)
+    {
         // The number of the shape and its placeholder are in records of their own, and only layouts have the mark of a shape that a person drew.
         XElement plain = new(element);
         plain.Descendants(s_presentation + "cNvPr").FirstOrDefault()?.SetAttributeValue("id", null);
@@ -136,18 +141,19 @@ internal static class MetroBlobWriter
         properties?.Element(s_presentation + "ph")?.Remove();
         XElement? frame = plain.Descendants().FirstOrDefault(static item => item.Name.LocalName == "xfrm");
         frame?.Remove();
-        return (plain.ToString(System.Xml.Linq.SaveOptions.DisableFormatting), frame?.ToString(System.Xml.Linq.SaveOptions.DisableFormatting), package);
+        return (plain.ToString(System.Xml.Linq.SaveOptions.DisableFormatting) + package.DescribePictures(), frame?.ToString(System.Xml.Linq.SaveOptions.DisableFormatting));
     }
 
-    private static XElement? Write(Shape shape, ShapeTree tree, string partName, IHyperlinkWriteHost hyperlinks, IBlipWriteHost images, OperationScope owner)
+    private static XElement? Write(Shape shape, ShapeTree tree, RoundTripPackageWriter package, OperationScope owner)
     {
+        string partName = package.Part.Name.Value;
         using var output = new MemoryStream();
 
         // What the writers of the page report about the shape is in the report of this save already.
         using (var scope = new OperationScope(owner.Limits, new DiagnosticsReporter(DiagnosticsSinks.Null), cancellation: owner.Cancellation))
         using (var xml = new PptxXmlWriter(output, scope, partName))
         {
-            var writers = new PageShapeWriters(images, hyperlinks);
+            var writers = new PageShapeWriters(package.Images, package.Hyperlinks);
             PageShapeTreeWriter shapes = writers.ShapeTree;
             var emitter = new PreservedXmlEmitter(scope, readContext: null, partName);
             var session = new PageWriteSession(
@@ -157,11 +163,10 @@ internal static class MetroBlobWriter
                 ExtensionListHandler.Default,
                 PagePartLayout.Empty,
                 shapes);
-            shapes.Plan(session, tree);
             var namespaces = new NamespaceOrder("p", PptxNames.PresentationMl);
             _ = namespaces.UseKnown("a");
             _ = namespaces.UseKnown("r");
-            shapes.RegisterNamespaces(namespaces, tree);
+            writers.PlanShape(session, namespaces, tree, shape);
             emitter.StartRoot(xml, PptxNames.SpTree, namespaces);
             session.WriteNode(xml.Writer, shape);
             xml.EndElement();
@@ -205,7 +210,7 @@ internal static class MetroBlobWriter
         return properties.GetComplex(PropertyIds.MetroBlob);
     }
 
-    private static bool IsUnchanged(ReadOnlyMemory<byte> kept, (string Xml, string? Frame, ReadOnlyMemory<byte> Package) now, RoundTripKeeper keeper)
+    private static bool IsUnchanged(ReadOnlyMemory<byte> kept, (string Content, string? Frame) now, RoundTripKeeper keeper)
     {
         (RoundTripPayloads payloads, Presentation presentation, OperationScope scope) = keeper.Open();
 
@@ -219,10 +224,15 @@ internal static class MetroBlobWriter
         tree.Shapes.Add(shape);
         try
         {
+            using RoundTripPackageWriter package = CreatePackage(shape, presentation, scope);
+            if (Write(shape, tree, package, scope) is not { } element)
+            {
+                return false;
+            }
+
             // The frame of the binary shape counts for a reader. A placeholder with the frame of its master has none in the model.
-            return CreateXml(shape, tree, presentation, scope) is { } again
-                && again.Xml == now.Xml
-                && (again.Frame is null || now.Frame is null || again.Frame == now.Frame);
+            (string content, string? frame) = Compare(element, package);
+            return content == now.Content && (frame is null || now.Frame is null || frame == now.Frame);
         }
         finally
         {

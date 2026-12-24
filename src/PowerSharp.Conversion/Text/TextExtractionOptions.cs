@@ -20,11 +20,7 @@ public enum TextArrangement
 /// FR-LOW-120 to FR-LOW-129).
 /// </summary>
 /// <remarks>
-/// <see cref="Arrangement"/> (document order), <see cref="IncludeHidden"/> and the four auxiliary texts (<see cref="IncludeNotes"/>,
-/// <see cref="IncludeComments"/>, <see cref="IncludeMasterText"/> and <see cref="IncludeLayoutText"/>, T34.07.03) and
-/// <see cref="NormalizeToNfc"/> (T34.07.05) take effect today. The other members are part of the contract from the start so that
-/// callers and the scanner benchmark need not change when the tasks that implement them land: tables, chart text and
-/// alternative text (T34.07.04) and the fast path (T34.07.06).
+/// The text of a table, diagram or chart, and the alternative text, also apply to the master, layout and notes text.
 /// </remarks>
 /// <param name="Arrangement">The order of the text of a slide's shapes. The default is <see cref="TextArrangement.DocumentOrder"/>.</param>
 /// <param name="IncludeNotes">Extract the notes text of each slide. The default is <see langword="true"/>.</param>
@@ -35,10 +31,10 @@ public enum TextArrangement
 /// Return hidden slides. With <see langword="false"/> a hidden slide has no <see cref="SlideText"/>; the others keep their
 /// <see cref="SlideText.Index"/> and <see cref="SlideText.Number"/>. The default is <see langword="true"/>.
 /// </param>
-/// <param name="IncludeTables">Include the text of tables (rows by line feed, cells by tab). The default is <see langword="true"/>.</param>
+/// <param name="IncludeTables">Include the text of tables (rows by line feed, cells by tab; a line break inside a cell becomes a space). The default is <see langword="true"/>.</param>
 /// <param name="IncludeSmartArt">Include the text of SmartArt nodes in node order. The default is <see langword="true"/>.</param>
 /// <param name="IncludeChartText">Include chart titles, axis titles, series names and category labels. The default is <see langword="false"/>.</param>
-/// <param name="IncludeAltText">Include the alternative text of shapes as <c>[alt: ...]</c>. The default is <see langword="false"/>.</param>
+/// <param name="IncludeAltText">Include the alternative text of shapes as <c>[alt: ...]</c>, on a line after their text; shapes that are marked as decorative have none. The default is <see langword="false"/>.</param>
 /// <param name="NormalizeToNfc">Normalize the extracted text to Unicode NFC (UAX #15). The default is <see langword="false"/>.</param>
 /// <param name="AllowFastPath">
 /// Allow extraction from a PPTX stream or path without building the model when no option needs the model (FR-LOW-127). The default

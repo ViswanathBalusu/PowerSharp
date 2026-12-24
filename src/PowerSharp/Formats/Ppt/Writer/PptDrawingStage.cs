@@ -28,13 +28,15 @@ internal class PptDrawingStage : PptContentStage
     /// <param name="options">The options of the save.</param>
     /// <param name="scope">The operation.</param>
     /// <param name="services">Converts the pictures that the format has no form for, or <see langword="null"/> for nothing.</param>
-    internal PptDrawingStage(Presentation presentation, PptSaveOptions options, OperationScope scope, LayoutServices? services = null)
+    /// <param name="losses">Receives what the writers cannot write, or <see langword="null"/> for the diagnostics of the scope.</param>
+    internal PptDrawingStage(Presentation presentation, PptSaveOptions options, OperationScope scope, LayoutServices? services = null, PptWriteLosses? losses = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(scope);
-        _pictures = new BlipStoreWriter(presentation, options, scope, services ?? LayoutServices.None);
-        _actions = new ActionWriter(_objects, scope.Diagnostics);
-        _media = new MediaWriter(_objects, options.MediaLinks, scope.Diagnostics);
+        losses ??= new PptWriteLosses(scope.Diagnostics);
+        _pictures = new BlipStoreWriter(presentation, options, scope, services ?? LayoutServices.None, losses);
+        _actions = new ActionWriter(_objects, losses);
+        _media = new MediaWriter(_objects, options.MediaLinks, losses);
         _ole = new OleWriter(presentation, _objects, options, scope);
         _animation = new PageAnimationWriter(presentation, options, _objects, scope.Diagnostics);
     }
@@ -49,6 +51,12 @@ internal class PptDrawingStage : PptContentStage
     internal override uint AddPicture(Blip blip)
     {
         return _pictures.Add(blip);
+    }
+
+    /// <inheritdoc />
+    internal override uint AddPicture(ReadOnlyMemory<byte> picture)
+    {
+        return _pictures.Add(picture);
     }
 
     /// <inheritdoc />

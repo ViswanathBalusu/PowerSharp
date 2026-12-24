@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Formats.Ppt.Writer;
 
 namespace PowerSharp.Formats.Ppt;
 
@@ -19,12 +19,11 @@ namespace PowerSharp.Formats.Ppt;
 /// class directly, so nothing is found by reflection and the registration is trim and NativeAOT safe.
 /// </para>
 /// <para>
-/// The class owns the entry points of the binary formats and routes them to the stages of chapter 22. A stage that has not landed yet
-/// makes the entry point throw <see cref="FeatureNotSupportedException"/> naming the format, as the stub of the table did before; the load
-/// pipeline (S22.02 onward) and the save pipeline (S22.19 onward) replace those throws one by one without touching the table.
+/// The class owns the entry points of the binary formats and routes them to <see cref="PptPresentationLoader"/> and <see cref="PptPresentationSaver"/>. A presentation
+/// with a password is written encrypted.
 /// </para>
 /// </remarks>
-internal sealed class PptFormat : IPresentationReader, IPresentationWriter
+internal sealed class PptFormat : IPresentationReader, IEncryptingPresentationWriter
 {
     private static readonly DocumentFormat[] s_formats = [DocumentFormat.Ppt, DocumentFormat.Pps, DocumentFormat.Pot];
 
@@ -64,7 +63,7 @@ internal sealed class PptFormat : IPresentationReader, IPresentationWriter
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentNullException.ThrowIfNull(options);
         RequireMember(format);
-        throw NotYet("Writing", format, FormatErrorCodes.Write);
+        PptPresentationSaver.Save(presentation, stream, format, options);
     }
 
     /// <inheritdoc/>
@@ -75,7 +74,7 @@ internal sealed class PptFormat : IPresentationReader, IPresentationWriter
         ArgumentNullException.ThrowIfNull(options);
         RequireMember(format);
         cancellationToken.ThrowIfCancellationRequested();
-        return ValueTask.FromException(NotYet("Writing", format, FormatErrorCodes.Write));
+        return new ValueTask(Task.Run(() => PptPresentationSaver.Save(presentation, stream, format, options, cancellationToken), cancellationToken));
     }
 
     private static void RequireMember(DocumentFormat format)
@@ -86,12 +85,5 @@ internal sealed class PptFormat : IPresentationReader, IPresentationWriter
                 FormattableString.Invariant($"The format {format} is not a PowerPoint 97-2003 binary format; the formats are Ppt, Pps and Pot."),
                 nameof(format));
         }
-    }
-
-    private static FeatureNotSupportedException NotYet(string operation, DocumentFormat format, DiagnosticCode code)
-    {
-        return new FeatureNotSupportedException(
-            code,
-            FormattableString.Invariant($"{operation} the format {format} is not implemented yet; the stages of E22 (spec 22) that bring it have not landed."));
     }
 }

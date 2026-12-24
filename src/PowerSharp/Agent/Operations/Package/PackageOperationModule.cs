@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Package;
 
-/// <summary>The operations on what a presentation keeps of its file (spec 21 section 12.3).</summary>
+/// <summary>The operations on what a presentation keeps of its file (spec 21 section 12.3) and on what a file of another format would keep of it (spec 22 section 12.2).</summary>
 internal sealed class PackageOperationModule : IOperationModule
 {
     private PackageOperationModule()
@@ -26,6 +26,9 @@ internal sealed class PackageOperationModule : IOperationModule
         new OperationDescriptor<SanitizeDocumentOperation>(
             "sanitizeDocument", "Deck", OperationFlags.Destructive | OperationFlags.Idempotent, PackageOperationJsonContext.Default.SanitizeDocumentOperation,
             static () => Schema("sanitizeDocument"), SanitizeDocumentOperations.Validate, SanitizeDocumentOperations.Apply),
+        new OperationDescriptor<PreviewConversionOperation>(
+            "previewConversion", "Deck", OperationFlags.ReadOnly | OperationFlags.Idempotent, PackageOperationJsonContext.Default.PreviewConversionOperation,
+            static () => Schema("previewConversion"), PreviewConversionOperations.Validate, PreviewConversionOperations.Apply),
     ];
 
     private static JsonElement Schema(string name)
@@ -39,6 +42,7 @@ internal sealed class PackageOperationModule : IOperationModule
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(RemovePreservedContentOperation))]
 [JsonSerializable(typeof(SanitizeDocumentOperation))]
+[JsonSerializable(typeof(PreviewConversionOperation))]
 internal sealed partial class PackageOperationJsonContext : JsonSerializerContext;
 
 /// <summary>What the schemas of the operations on the file say beyond their types.</summary>
@@ -71,6 +75,10 @@ internal static class PackageSchemaConstraints
             new(typeof(SanitizeDocumentOperation), "categories", $$"""{ "minItems": 1, "description": "What to remove: {{string.Join(", ", SanitizeDocumentOperations.Names)}}. inspectDocument and scanSecurity name the category of each finding." }"""),
             new(typeof(SanitizeDocumentOperation), "piiPatterns", """{ "description": "Regular expressions that piiRedaction redacts besides the built-in kinds; no backreferences or lookarounds." }"""),
             new(typeof(SanitizeDocumentOperation), "mask", """{ "minLength": 1, "maxLength": 64, "description": "The text for a redacted value; [redacted] when absent." }"""),
+            new(typeof(PreviewConversionOperation), null, """{ "examples": [ { "op": "previewConversion", "format": "ppt", "options": { "lossPolicy": "dropAndReport" } } ] }"""),
+            new(typeof(PreviewConversionOperation), "format", """{ "description": "ppt, pps, pot, odp, otp or fodp. The data of the result is the conversion report: what a save in the format would lose or approximate, with refs." }"""),
+            new(typeof(PreviewConversionOptions), "rootStorageClassId", """{ "description": "A GUID." }"""),
+            new(typeof(PreviewConversionOptions), "lossPolicy", """{ "description": "approximateAndReport (default), dropAndReport or fail. The OpenDocument formats take only this option." }"""),
         ];
 
         return SchemaConstraints.Create([.. core.Definitions, .. definitions], [.. core.Constraints, .. constraints]);

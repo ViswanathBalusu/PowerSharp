@@ -18,7 +18,6 @@ PowerSharp.Binding.Expressions.BindingFilters+Scalar | Pure filter evaluator wit
 # Format plumbing of Presentation (chapter 06): the checks run before the operation creates its reporter, or in a table that has none.
 PowerSharp.Formats.FormatTable::GetReader | The format table is shared and has no operation reporter; the entry points that call it have not created one at that point.
 PowerSharp.Formats.FormatTable::GetWriter | The format table is shared and has no operation reporter; the entry points that call it have not created one at that point.
-PowerSharp.Formats.Ppt.PptFormat::NotYet | Until the stages of chapter 22 land the binary reader and writer only report that they are not implemented; like the placeholder above it is reached through the format table before any operation reporter exists, and the throw is replaced when the pipelines are built.
 PowerSharp.Presentation::FormatFromPath | The extension check runs before the entry point creates the operation reporter from the options.
 PowerSharp.Conversion.ExportFormats::FromExtension | A lookup of an extension in a table, which callers use outside a conversion; it takes no options, so no reporter reaches it.
 

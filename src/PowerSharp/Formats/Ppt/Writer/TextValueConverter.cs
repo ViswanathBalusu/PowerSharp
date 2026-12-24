@@ -82,15 +82,18 @@ internal sealed class TextValueConverter
 
     private readonly FontTableBuilder _fonts;
     private readonly Func<ImageReference, int?>? _pictures;
+    private readonly bool _dropsApproximations;
 
     /// <summary>Initializes a new instance of the <see cref="TextValueConverter"/> class.</summary>
     /// <param name="fonts">The fonts of the file.</param>
     /// <param name="pictures">Gives the index of a bullet picture in the file, or <see langword="null"/> for one that the file does not get.</param>
-    internal TextValueConverter(FontTableBuilder fonts, Func<ImageReference, int?>? pictures)
+    /// <param name="dropsApproximations">Whether a fill or underline that the format has only something like is left out.</param>
+    internal TextValueConverter(FontTableBuilder fonts, Func<ImageReference, int?>? pictures, bool dropsApproximations = false)
     {
         ArgumentNullException.ThrowIfNull(fonts);
         _fonts = fonts;
         _pictures = pictures;
+        _dropsApproximations = dropsApproximations;
     }
 
     /// <summary>Converts the formatting of a paragraph.</summary>
@@ -141,7 +144,7 @@ internal sealed class TextValueConverter
         ushort latin = _fonts.GetIndex(source.Latin.Typeface, source.Latin.Declared);
         CFMasks style = (source.Bold ? CFMasks.Bold : CFMasks.None)
             | (source.Italic ? CFMasks.Italic : CFMasks.None)
-            | (source.Underline == TextUnderline.None ? CFMasks.None : CFMasks.Underline)
+            | (source.Underline == TextUnderline.None || (_dropsApproximations && source.Underline != TextUnderline.Single) ? CFMasks.None : CFMasks.Underline)
             | (source.Effects is EffectList { OuterShadow: not null } ? CFMasks.Shadow : CFMasks.None)
             | (source.Kumimoji ? CFMasks.Kumi : CFMasks.None)
             | (emboss ? CFMasks.Emboss : CFMasks.None);
@@ -309,11 +312,12 @@ internal sealed class TextValueConverter
             : (short)Math.Clamp(RoundPercent(value.Percent), 0, 13_200);
     }
 
-    private static ColorIndexStruct ToColor(Fill fill, EffectiveTheme? theme)
+    private ColorIndexStruct ToColor(Fill fill, EffectiveTheme? theme)
     {
         ColorSpec? color = fill switch
         {
             SolidFill solid => solid.Color,
+            not SolidFill when _dropsApproximations => null,
             GradientFill { Stops: { Count: > 0 } stops } => stops[0].Color,
             PatternFill pattern => pattern.Foreground,
             _ => null,

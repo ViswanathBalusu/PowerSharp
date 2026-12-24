@@ -19,8 +19,7 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// order of their identifiers. With a password, <see cref="PptEncryptionStage"/> encrypts them at the end.
 /// </para>
 /// <para>
-/// <b>Not connected.</b> <see cref="PptFormat"/> does not call it yet: tables, charts, diagrams, animations and transitions have no writer, and nothing would tell the user
-/// about all of them.
+/// <b>Losses.</b> <see cref="PptConversionPlanner"/> calls it for a save and for a preview, with a <see cref="PptWriteRequest"/> that puts what only the writers find into the report of the plan.
 /// </para>
 /// </remarks>
 internal static class PptPresentationWriter
@@ -31,19 +30,22 @@ internal static class PptPresentationWriter
     /// <param name="scope">The operation.</param>
     /// <param name="stage">Writes the content that is not document, page or text, or <see langword="null"/> for the stage of a save.</param>
     /// <param name="services">Renders and converts what the core cannot, or <see langword="null"/> for none.</param>
+    /// <param name="request">What a planned save adds, or <see langword="null"/> for the whole presentation with its password.</param>
     /// <returns>The streams, for <see cref="PptPackageWriter"/>.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    internal static PptPackageParts Write(Presentation presentation, PptSaveOptions options, OperationScope scope, PptContentStage? stage = null, LayoutServices? services = null)
+    internal static PptPackageParts Write(Presentation presentation, PptSaveOptions options, OperationScope scope, PptContentStage? stage = null, LayoutServices? services = null, PptWriteRequest? request = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(scope);
-        using var encryption = PptEncryptionStage.Create(presentation.ExistingSecurity, scope);
+        PptWriteLosses? losses = request?.Losses;
+        DocumentProperties source = request?.Properties ?? presentation.Properties;
+        using PptEncryptionStage? encryption = request is { Encrypts: false } ? null : PptEncryptionStage.Create(presentation.ExistingSecurity, scope);
         var content = new MemoryStream();
         var writer = new RecordWriter(content, scope.Diagnostics, PptStreamSet.PowerPointDocumentName);
         var persist = new PersistWriter(writer, scope.Diagnostics);
-        var plan = PptWritePlan.Create(presentation, options.WriteRoundTripRecords, persist.Allocate);
-        using var context = new PptWriteContext(presentation, options, scope, plan, stage ?? new PptDrawingStage(presentation, options, scope, services), services);
+        var plan = PptWritePlan.Create(presentation, options.WriteRoundTripRecords, persist.Allocate, request?.Slides);
+        using var context = new PptWriteContext(presentation, options, scope, plan, stage ?? new PptDrawingStage(presentation, options, scope, services, losses), services, losses, request?.Forms);
         var pages = new List<byte[]>(plan.Pages.Length);
         foreach (PptPageEntry page in plan.Pages)
         {
@@ -67,8 +69,8 @@ internal static class PptPresentationWriter
         encryption?.WriteSession(persist, writer);
         PersistWriteResult result = persist.Complete(lastSlide, LastViewTable.FromViewType(presentation.ViewPropertiesForReading.EffectiveLastView));
         PropertySetStreams properties = PropertySetBuilder.Build(
-            presentation.Properties, PropertySetBuilder.DefaultSourceCodePage, options.WriteThumbnail, null, scope.Diagnostics);
-        string? lastModifiedBy = presentation.Properties.Core.LastModifiedBy;
+            source, PropertySetBuilder.DefaultSourceCodePage, options.WriteThumbnail, null, scope.Diagnostics, losses: losses);
+        string? lastModifiedBy = source.Core.LastModifiedBy;
         IBlobSource? pictures = context.Stage.GetPictureStream();
         if (encryption is null)
         {
@@ -77,7 +79,8 @@ internal static class PptPresentationWriter
                 PersistWriter.BuildCurrentUser(lastModifiedBy, result.UserEditOffset),
                 pictures,
                 properties.SummaryInformation,
-                properties.DocumentSummaryInformation);
+                properties.DocumentSummaryInformation,
+                presentation.PptSource?.Parts);
         }
 
         encryption.EncryptDocument(content, result);
@@ -88,6 +91,7 @@ internal static class PptPresentationWriter
             encryption.EncryptPictures(pictures) is { } encrypted ? new StreamContent(encrypted) : null,
             ToMemory(summary.SummaryInformation),
             summary.DocumentSummaryInformation,
+            presentation.PptSource?.Parts,
             EncryptedSummary: ToMemory(summary.EncryptedSummary));
     }
 
@@ -126,4 +130,19 @@ internal static class PptPresentationWriter
             return new MemoryStream(content, writable: false);
         }
     }
+}
+
+/// <summary>What a planned save adds to the options of the format.</summary>
+/// <param name="Losses">Receives what the writers cannot write.</param>
+/// <param name="Forms">What stands for the shapes without records.</param>
+internal sealed record PptWriteRequest(PptWriteLosses Losses, FrameForms Forms)
+{
+    /// <summary>Gets the slides to write, in their order, or <see langword="null"/> for all.</summary>
+    internal IReadOnlyList<Slide>? Slides { get; init; }
+
+    /// <summary>Gets the properties to write, or <see langword="null"/> for those of the presentation.</summary>
+    internal DocumentProperties? Properties { get; init; }
+
+    /// <summary>Gets a value indicating whether the password of the presentation encrypts the parts. A preview has no use for that.</summary>
+    internal bool Encrypts { get; init; } = true;
 }

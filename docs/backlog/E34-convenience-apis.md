@@ -64,7 +64,7 @@
 
 #### T34.01.04 — Dispatch for the remaining formats
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.01.03, S22.19, S23.16, S28.02, S29.02, S29.13, S30.02, S30.17, S30.18, S30.23, S30.24
 - Spec: FR-LOW-005
@@ -427,7 +427,7 @@
 
 #### T34.07.04 — Tables, SmartArt, charts and alternative text
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.07.01, S13.01, S18.01, S16.01
 - Spec: FR-LOW-126

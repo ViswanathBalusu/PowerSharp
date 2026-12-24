@@ -148,6 +148,7 @@ internal sealed class PageShapeSink : IPptShapeSink
             if (!ShapeRoundTripMapper.TryMergeText(text, binary))
             {
                 DocumentReports.Report(_context.Reporter, DiagnosticDescriptors.RoundTripRecordOrMetroBlobChecksum, source.Offset, "text");
+                _context.Presentation.PptShapePackages?.Doubt(shape);
                 _context.Filler.Fill(text, source, _page, _styles.Table, extensions);
             }
 

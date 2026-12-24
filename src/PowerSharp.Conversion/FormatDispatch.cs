@@ -46,6 +46,8 @@ internal static class FormatDispatch
     // Fonts that were embedded or subset since the presentation was loaded need the font service; the other services would lay the document out again.
     private static readonly SaveOptions s_save = new() { Layout = new LayoutServices { FontEmbedding = RenderingLayoutServices.Default.FontEmbedding } };
 
+    private static readonly SaveOptions s_convert = new() { Layout = RenderingLayoutServices.Default };
+
     /// <summary>Finds the slides that a conversion takes (FR-LOW-022, FR-LOW-023).</summary>
     /// <returns>The positions from 1, in the order of the presentation.</returns>
     public static IReadOnlyList<int> Select(Presentation presentation, ExportFormat format, ConvertOptions options)
@@ -97,7 +99,7 @@ internal static class FormatDispatch
     /// <param name="options">The options.</param>
     /// <param name="ct">The token that cancels the export.</param>
     /// <returns>What was written.</returns>
-    /// <exception cref="FeatureNotSupportedException">The writer of the format is not there yet; the message names its package.</exception>
+    /// <exception cref="FeatureNotSupportedException">The format cannot hold the presentation, and the loss policy of its options is to fail.</exception>
     /// <exception cref="InvalidOperationException">No slide is selected.</exception>
     public static DispatchResult Write(Presentation presentation, ExportFormat format, IReadOnlyList<int> positions, DispatchTarget target, ConvertOptions options, CancellationToken ct)
     {
@@ -220,32 +222,24 @@ internal static class FormatDispatch
 
     private static DispatchResult WriteDocument(Presentation presentation, ExportFormat format, IReadOnlyList<int> positions, DispatchTarget target, ConvertOptions options, CancellationToken ct)
     {
-        SaveOptions save = options.Save ?? s_save;
+        SaveOptions save = options.Save ?? (IsConverted(format) ? s_convert : s_save);
         save = save with
         {
             Slides = options.Slides.IsAll ? save.Slides : [.. positions.Select(position => presentation.Slides[position - 1])],
             Diagnostics = save.Diagnostics with { Sink = DiagnosticsSinks.Composite(save.Diagnostics.Sink, target.Sink) },
             Progress = save.Progress ?? target.Progress,
         };
-        try
+        using (Stream file = Create(target, format))
         {
-            using Stream file = Create(target, format);
             Save(presentation, file, ExportFormats.ToDocumentFormat(format), save, ct);
             file.Flush();
-        }
-        catch (FeatureNotSupportedException exception) when (!exception.Message.Contains(ExportFormats.GetPackageName(format), StringComparison.Ordinal) && IsPending(format))
-        {
-            string message = "The package " + ExportFormats.GetPackageName(format) + " cannot write the format " + format + " yet. " + exception.Message;
-            save.Diagnostics.CreateReporter().ReportAndThrow(
-                new Diagnostic { Code = exception.Code, Severity = DiagnosticSeverity.Error, Category = DiagnosticCategory.Compatibility, Message = message },
-                new FeatureNotSupportedException(exception.Code, message, exception.Location, exception));
         }
 
         return new DispatchResult(save.Slides?.Count ?? presentation.Slides.Count);
     }
 
-    // The writers of these formats come with chapters 22 and 23.
-    private static bool IsPending(ExportFormat format)
+    // PowerPoint 97-2003 and OpenDocument have no SmartArt, and no charts or equations of their own: these are laid out or drawn (spec 22 section 6.8, spec 23 section 6.10).
+    private static bool IsConverted(ExportFormat format)
     {
         return format is ExportFormat.Ppt or ExportFormat.Pps or ExportFormat.Pot or ExportFormat.Odp or ExportFormat.Otp or ExportFormat.Fodp;
     }

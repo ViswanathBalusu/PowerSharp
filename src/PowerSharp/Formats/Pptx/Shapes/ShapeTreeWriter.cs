@@ -584,35 +584,46 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
 
         foreach (Shape shape in tree.Descendants())
         {
-            if (State.Carried is { } shapes && shapes.TryGet(shape, out _))
-            {
-                _ = session.Emitter.Plan(shape);
-            }
-            else
-            {
-                _ = session.Save.Plan(session.Emitter, shape);
-            }
-
-            if (shape.AlternateContent is { } alternate && AlternateContentShapeWriter.FindBlock(session, State, shape) is not null)
-            {
-                // For what its text needs on the root, when it is written for this shape (AlternateContentShapeWriter.TryWriteBlock).
-                _ = session.Emitter.Plan(alternate.Block);
-            }
-
-            ShapeFormatWriter.Plan(session, shape);
-            PreservedPayload? whole = shape switch
-            {
-                UnknownShape or UnknownContentPart => GetKeptElement(_keptElements, shape, RawShapeIds.GetElement(shape)!),
-                UnknownGraphicFrame frame => frame.GraphicData,
-                _ => null,
-            };
-            if (whole is not null)
-            {
-                _ = session.Emitter.Plan(whole);
-            }
+            PlanShape(session, shape);
         }
 
         _ = AlternateContentShapeWriter.Plan(new ShapeWriteServices(session, Seams, State) { KeptElements = _keptElements });
+    }
+
+    /// <summary>Plans what one shape writes, for a part that holds nothing else.</summary>
+    /// <param name="session">The write.</param>
+    /// <param name="shape">The shape.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public void PlanShape(PageWriteSession session, Shape shape)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(shape);
+        if (State.Carried is { } shapes && shapes.TryGet(shape, out _))
+        {
+            _ = session.Emitter.Plan(shape);
+        }
+        else
+        {
+            _ = session.Save.Plan(session.Emitter, shape);
+        }
+
+        if (shape.AlternateContent is { } alternate && AlternateContentShapeWriter.FindBlock(session, State, shape) is not null)
+        {
+            // For what its text needs on the root, when it is written for this shape (AlternateContentShapeWriter.TryWriteBlock).
+            _ = session.Emitter.Plan(alternate.Block);
+        }
+
+        ShapeFormatWriter.Plan(session, shape);
+        PreservedPayload? whole = shape switch
+        {
+            UnknownShape or UnknownContentPart => GetKeptElement(_keptElements, shape, RawShapeIds.GetElement(shape)!),
+            UnknownGraphicFrame frame => frame.GraphicData,
+            _ => null,
+        };
+        if (whole is not null)
+        {
+            _ = session.Emitter.Plan(whole);
+        }
     }
 
     /// <inheritdoc/>
@@ -622,29 +633,40 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
         ArgumentNullException.ThrowIfNull(tree);
         foreach (Shape shape in tree.Descendants())
         {
-            ShapeFormatWriter.RegisterNamespaces(namespaces, shape);
+            RegisterShapeNamespaces(namespaces, shape);
+        }
+    }
 
-            // A content part that is not kept verbatim is written by a seam, with p14:nvContentPartPr and a14:cpLocks.
-            if (shape is ContentPart and not UnknownContentPart)
-            {
-                _ = namespaces.UseKnown("p14");
-                _ = namespaces.UseKnown("a14");
-            }
+    /// <summary>Registers the namespaces of one shape.</summary>
+    /// <param name="namespaces">The namespace set of the part.</param>
+    /// <param name="shape">The shape.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public void RegisterShapeNamespaces(NamespaceOrder namespaces, Shape shape)
+    {
+        ArgumentNullException.ThrowIfNull(namespaces);
+        ArgumentNullException.ThrowIfNull(shape);
+        ShapeFormatWriter.RegisterNamespaces(namespaces, shape);
 
-            // A block that the save regenerates keeps the Requires of its mc:Choice, whose prefixes the file may have declared only on an ancestor (spec 21 section 6.3).
-            if (shape.AlternateContent is { } alternate)
-            {
-                foreach (PreservedNamespace required in alternate.RequiredNamespaces)
-                {
-                    _ = namespaces.Use(required.Prefix, required.NamespaceUri);
-                }
-            }
+        // A content part that is not kept verbatim is written by a seam, with p14:nvContentPartPr and a14:cpLocks.
+        if (shape is ContentPart and not UnknownContentPart)
+        {
+            _ = namespaces.UseKnown("p14");
+            _ = namespaces.UseKnown("a14");
+        }
 
-            if (Seams.Hyperlinks is not null)
+        // A block that the save regenerates keeps the Requires of its mc:Choice, whose prefixes the file may have declared only on an ancestor (spec 21 section 6.3).
+        if (shape.AlternateContent is { } alternate)
+        {
+            foreach (PreservedNamespace required in alternate.RequiredNamespaces)
             {
-                HyperlinkMapper.RegisterNamespaces(namespaces, shape.ClickAction);
-                HyperlinkMapper.RegisterNamespaces(namespaces, shape.HoverAction);
+                _ = namespaces.Use(required.Prefix, required.NamespaceUri);
             }
+        }
+
+        if (Seams.Hyperlinks is not null)
+        {
+            HyperlinkMapper.RegisterNamespaces(namespaces, shape.ClickAction);
+            HyperlinkMapper.RegisterNamespaces(namespaces, shape.HoverAction);
         }
     }
 

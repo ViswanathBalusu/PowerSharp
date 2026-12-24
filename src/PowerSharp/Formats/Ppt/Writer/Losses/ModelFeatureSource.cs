@@ -26,6 +26,11 @@ internal sealed class ModelFeatureSource : IPptFormattingSource, IPptEffectSourc
     /// <inheritdoc />
     public PptGradientFacts? GetFillGradient(object element)
     {
+        if (element is SlideBase owner)
+        {
+            return owner.BackgroundOrNull is { HasContent: true } && owner.GetEffectiveBackground().Fill.Value is GradientFill { Stops.Count: > 0 } background ? ToFacts(background, owner) : null;
+        }
+
         return HasFormat(element) && ((Shape)element).GetEffectiveFormat().Fill.Value is GradientFill { Stops.Count: > 0 } gradient
             ? ToFacts(gradient, ((Shape)element).Tree?.Parent as SlideBase)
             : null;
@@ -81,6 +86,8 @@ internal sealed class ModelFeatureSource : IPptFormattingSource, IPptEffectSourc
 
         EffectiveShapeFormat format = shape.GetEffectiveFormat();
         var result = new List<PptShapeEffect>();
+        Add(result, PptShapeEffect.Other, format.Effects.Value is not (null or EffectList) or EffectList { Blur: not null } or EffectList { FillOverlay: not null });
+        Add(result, PptShapeEffect.Recoloring, HasLostRecoloring(shape, format.Fill.Value));
         if (format.Effects.Value is EffectList effects)
         {
             Add(result, PptShapeEffect.Glow, effects.Glow is not null);
@@ -105,6 +112,34 @@ internal sealed class ModelFeatureSource : IPptFormattingSource, IPptEffectSourc
         return result;
     }
 
+    // The effects that FormatPropertyWriter has a property for: brightness, contrast, gray, black and white and one transparent color of a picture, and the opacity of a fill.
+    private static bool HasLostRecoloring(Shape shape, Fill? fill)
+    {
+        if (shape is PictureFrame picture)
+        {
+            foreach (ImageEffect effect in picture.Fill.Blip.Effects)
+            {
+                if (effect is not (LuminanceEffect or GrayscaleEffect or BiLevelEffect or ColorChangeEffect))
+                {
+                    return true;
+                }
+            }
+        }
+
+        if (fill is PictureFill { Blip.Effects: { } effects })
+        {
+            foreach (ImageEffect effect in effects)
+            {
+                if (effect is not AlphaModulateFixedEffect)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static bool HasFormat(object element)
     {
         return element is AutoShape or Connector or PictureFrame;
@@ -118,7 +153,7 @@ internal sealed class ModelFeatureSource : IPptFormattingSource, IPptEffectSourc
         }
     }
 
-    private static PptGradientFacts ToFacts(GradientFill gradient, SlideBase? page)
+    internal static PptGradientFacts ToFacts(GradientFill gradient, SlideBase? page)
     {
         EffectiveTheme? theme = page?.GetEffectiveTheme();
         var stops = new List<PptGradientStopFacts>(gradient.Stops.Count);

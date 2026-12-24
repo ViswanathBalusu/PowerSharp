@@ -3,11 +3,13 @@
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Formats.Ppt.Drawing;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
+using PowerSharp.Testing;
 using PowerSharp.Tests.Formats.Ppt.Document;
 using PowerSharp.Tests.Formats.Ppt.Drawing;
 using PowerSharp.Tests.Formats.Ppt.Text;
@@ -72,6 +74,22 @@ public sealed class MetroBlobReaderTests
         Assert.IsNull((shape.Format.Effects as EffectList)?.Glow);
         Assert.AreEqual(ColorSpec.FromSrgb(0xFF, 0, 0), ((SolidFill)shape.Format.Fill!).Color);
         CollectionAssert.Contains(codes, "PS2211");
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-290")]
+    [DataRow(Green, "Hello", 400, true, false, DisplayName = "As described")]
+    [DataRow(Green, "Hello", 500, false, false, DisplayName = "Moved by an older program")]
+    [DataRow(Green, "Changed", 400, false, false, DisplayName = "Other text")]
+    [DataRow(0x0000FF, "Hello", 400, false, true, DisplayName = "Other fill")]
+    public void Load_TellsTheSaveWhatThePackageIsWorth(int fill, string text, int left, bool isCurrent, bool isRefused)
+    {
+        using Presentation presentation = Load(Metro("Hello"), fill, text, out _, left: left, right: left + 800);
+
+        Shape shape = presentation.Slides[0].Shapes.Shapes.Single();
+        ShapePackageStates states = presentation.PptShapePackages!;
+        Assert.AreEqual(isCurrent, states.IsCurrent(shape));
+        Assert.AreEqual(isRefused, states.IsRefused(shape));
     }
 
     [TestMethod]

@@ -9,6 +9,8 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf;
 using PowerSharp.Formats.Odf.Scripts;
 using PowerSharp.Formats.Odf.Signatures;
+using PowerSharp.Formats.Ppt;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Opc;
@@ -29,6 +31,12 @@ public sealed partial class Presentation
 
     /// <summary>Gets or sets what is kept of the ODF file that the presentation was loaded from, or <see langword="null"/>; the loader sets it once.</summary>
     internal OdfSourceDocument? OdfSource { get; set; }
+
+    /// <summary>Gets or sets what is kept of the binary file that the presentation was loaded from, or <see langword="null"/>; the loader sets it once.</summary>
+    internal PptSourceDocument? PptSource { get; set; }
+
+    /// <summary>Gets or sets what is known of the DrawingML packages in the binary file, or <see langword="null"/>; the loader sets it once.</summary>
+    internal ShapePackageStates? PptShapePackages { get; set; }
 
     private ImmutableHashSet<PartName> _removedPreservedParts = [];
     private ImmutableDictionary<PartName, BlobId> _replacedParts = ImmutableDictionary<PartName, BlobId>.Empty;
@@ -70,7 +78,8 @@ public sealed partial class Presentation
         }
 
         OdfSourceDocument? odf = OdfSource;
-        if (holders.Length == 0 && parts is null && odf is null)
+        PptSourceDocument? ppt = PptSource;
+        if (holders.Length == 0 && parts is null && odf is null && ppt is null)
         {
             return;
         }
@@ -103,6 +112,15 @@ public sealed partial class Presentation
             if (odf.SignatureFiles > 0 && ExistingSecurity?.Signatures.LeavesOdfSignatures != false)
             {
                 reporter.Report(DiagnosticDescriptors.DocumentSignaturesRemovedBecauseContentChanged, new DiagnosticLocation(PartName: OdfSignatureReader.SignaturePath));
+            }
+        }
+
+        // The streams and storages that a binary file had besides those that are read.
+        if (ppt is not null && family != PreservedFormat.Ppt)
+        {
+            foreach (PptPreservedPart part in ppt.Parts)
+            {
+                policy.DropPart(part.Entry.Name, new DiagnosticLocation(PartName: part.Entry.Name));
             }
         }
 

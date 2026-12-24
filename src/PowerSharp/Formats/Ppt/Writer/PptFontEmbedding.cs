@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Conversion;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -59,13 +60,13 @@ internal static class PptFontEmbedding
     /// <summary>Gives the fonts to write and reports those that are left out.</summary>
     /// <param name="presentation">The presentation.</param>
     /// <param name="services">Has the service of the text package.</param>
-    /// <param name="reporter">Receives PS2258.</param>
+    /// <param name="losses">Receives PS2258.</param>
     /// <returns>The fonts, in the order of the presentation.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    internal static IReadOnlyList<EmbeddedFont> Select(Presentation presentation, LayoutServices services, DiagnosticsReporter reporter)
+    internal static IReadOnlyList<EmbeddedFont> Select(Presentation presentation, LayoutServices services, PptWriteLosses losses)
     {
         ArgumentNullException.ThrowIfNull(presentation);
-        ArgumentNullException.ThrowIfNull(reporter);
+        ArgumentNullException.ThrowIfNull(losses);
         var result = new List<EmbeddedFont>();
         foreach (EmbeddedFont font in presentation.FontsForReading.EmbeddedFonts)
         {
@@ -73,9 +74,17 @@ internal static class PptFontEmbedding
             {
                 result.Add(converted);
             }
-            else
+            else if (!losses.IsPlanned)
             {
-                reporter.Report(DiagnosticDescriptors.EmbeddedFontDropped, deduplicationKey: "PS2258:" + font.Typeface);
+                // The rules of a plan have it already.
+                _ = losses.Report(
+                    DiagnosticDescriptors.EmbeddedFontDropped,
+                    ConversionLossKind.Dropped,
+                    LossSeverity.Minor,
+                    "font.embedded",
+                    "omitted: the font cannot be embedded in this format, or its license does not allow it",
+                    presentation,
+                    key: "PS2258:" + font.Typeface);
             }
         }
 

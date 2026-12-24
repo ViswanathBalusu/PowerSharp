@@ -353,56 +353,19 @@ internal static class RoundTripWriter
         OperationScope scope,
         Action<Stream, string, RelationshipHyperlinkHost, RelationshipBlipWriteHost, (OpcPackage Package, OpcPart Part)> write)
     {
-        using var package = OpcPackage.Create();
-        OpcPart part = package.AddPart(name, contentType);
-        var pictures = new ImagePartWriter(presentation, new PartNameAllocator(), ImageDeduplication.Full, scope.Diagnostics);
-        RelationshipBlipWriteHost images = pictures.CreateHost(part.Relationships);
-        var sounds = new Dictionary<HyperlinkSound, PartName>();
-        using (Stream output = part.OpenWrite())
+        using var package = new RoundTripPackageWriter(name, contentType, relationship, presentation, scope);
+        using (Stream output = package.Part.OpenWrite())
         {
-            var bindings = new HyperlinkPartBindings { AddAudio = sound => AddSoundPart(package, sounds, sound) };
-            write(output, name.Value, new RelationshipHyperlinkHost(part.Relationships, bindings), images, (package, part));
+            write(output, name.Value, package.Hyperlinks, package.Images, (package.Package, package.Part));
         }
 
-        foreach (PartPlanEntry entry in pictures.Entries)
-        {
-            if (pictures.TryGetContent(entry.Part.Name, out IBlobSource? source))
-            {
-                using Stream output = package.AddPart(entry.Part.Name, entry.Part.ContentType).OpenWrite();
-                using Stream input = source.OpenRead();
-                input.CopyTo(output);
-            }
-        }
-
-        _ = package.Relationships.AddInternal(relationship, name, "rId1");
-        using var content = new MemoryStream();
-
-        // The package reports progress of its own, which must not count as progress of the save.
-        using (OperationScope nested = scope.BeginNested())
-        {
-            package.Save(content, new PackageWriteOptions(), null, nested);
-        }
-
-        return content.ToArray();
+        return package.Finish();
     }
 
     private static ReadOnlyMemory<byte> CreatePresentationPart(
         string kind, Presentation presentation, OperationScope scope, Action<Stream, string, RelationshipHyperlinkHost, RelationshipBlipWriteHost> write)
     {
         return CreatePackage(PartName.Parse("/drs/" + kind + "s/" + kind + "1.xml"), ContentTypeBase + kind + "+xml", RelationshipBase + kind, presentation, scope, write);
-    }
-
-    private static PartName AddSoundPart(OpcPackage package, Dictionary<HyperlinkSound, PartName> sounds, HyperlinkSound sound)
-    {
-        if (!sounds.TryGetValue(sound, out PartName name))
-        {
-            name = PartName.Parse(string.Create(CultureInfo.InvariantCulture, $"/drs/media/audio{sounds.Count + 1}.wav"));
-            using Stream output = package.AddPart(name, "audio/wav").OpenWrite();
-            output.Write(sound.Data.Span);
-            sounds.Add(sound, name);
-        }
-
-        return name;
     }
 
     private static string AddSound((OpcPackage Package, OpcPart Part) target, Presentation presentation, BlobId sound)

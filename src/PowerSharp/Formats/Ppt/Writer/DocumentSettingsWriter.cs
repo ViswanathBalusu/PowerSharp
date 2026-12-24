@@ -79,10 +79,14 @@ internal static class DocumentSettingsWriter
         writer.EndContainer();
     }
 
-    /// <summary>Writes the comments of a slide, replies behind the comment that they answer.</summary>
+    /// <summary>
+    /// Writes the comments of a slide. The replies to a modern comment are quoted below its text (FR-PPT-364); the replies to a legacy comment, which are comments of the
+    /// file too, and those that have no room below the text follow as comments of their own.
+    /// </summary>
     /// <param name="writer">The writer, in the data of the <c>___PPT10</c> tag of the slide.</param>
     /// <param name="slide">The slide.</param>
-    internal static void WriteComments(RecordWriter writer, Slide slide)
+    /// <param name="omitsReplies">Whether the replies to modern comments are left out.</param>
+    internal static void WriteComments(RecordWriter writer, Slide slide, bool omitsReplies)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(slide);
@@ -93,10 +97,18 @@ internal static class DocumentSettingsWriter
 
         foreach (Comment comment in comments)
         {
-            WriteComment(writer, comment, comment.Position ?? default);
+            bool isModern = comment.Storage == CommentStorage.Modern;
+            string text = isModern && !omitsReplies ? Quote(comment) : comment.Text;
+            bool isQuoted = isModern && text.Length <= MaxCommentLength;
+            WriteComment(writer, comment, isQuoted ? text : comment.Text, comment.Position ?? default);
+            if (isQuoted)
+            {
+                continue;
+            }
+
             foreach (Comment reply in comment.Replies)
             {
-                WriteComment(writer, reply, comment.Position ?? default);
+                WriteComment(writer, reply, reply.Text, comment.Position ?? default);
             }
         }
     }
@@ -307,11 +319,23 @@ internal static class DocumentSettingsWriter
         }
     }
 
-    private static void WriteComment(RecordWriter writer, Comment comment, Point2D position)
+    // The text of a comment with each reply on lines of its own that begin with "> ", as in a mail.
+    private static string Quote(Comment comment)
+    {
+        var text = new StringBuilder(comment.Text);
+        foreach (Comment reply in comment.Replies)
+        {
+            _ = text.Append("\n> ").Append(reply.Author.Name).Append(": ").Append(reply.Text.Replace("\n", "\n> ", StringComparison.Ordinal));
+        }
+
+        return text.ToString();
+    }
+
+    private static void WriteComment(RecordWriter writer, Comment comment, string text, Point2D position)
     {
         writer.BeginContainer((ushort)RecordType.Comment10);
         ProgTagWriter.WriteString(writer, 0, Cut(comment.Author.Name, MaxAuthorLength));
-        ProgTagWriter.WriteString(writer, 1, Cut(comment.Text.Replace('\n', '\r'), MaxCommentLength));
+        ProgTagWriter.WriteString(writer, 1, Cut(text.Replace('\n', '\r'), MaxCommentLength));
         ProgTagWriter.WriteString(writer, 2, Cut(comment.Author.Initials, MaxInitialsLength));
         writer.BeginAtom((ushort)RecordType.Comment10Atom);
         writer.WriteInt32(comment.RefNumber);

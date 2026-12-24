@@ -53,6 +53,7 @@ internal sealed class PptPresentationLoader
     private readonly OperationScope _scope;
     private readonly DiagnosticsReporter _reporter;
     private readonly Presentation _presentation;
+    private readonly ShapePackageStates _packages = new();
     private readonly DocumentFormat _format;
 
     private PptPresentationLoader(LoadOptions options, PptLoadOptions pptOptions, DocumentFormat format, OperationScope scope, Presentation presentation)
@@ -63,6 +64,7 @@ internal sealed class PptPresentationLoader
         _scope = scope;
         _reporter = scope.Diagnostics;
         _presentation = presentation;
+        _presentation.PptShapePackages = _packages;
     }
 
     /// <summary>Loads a presentation.</summary>
@@ -197,6 +199,7 @@ internal sealed class PptPresentationLoader
         context.Media.ApplyPlayback();
         context.Sounds.RegisterAll();
         AttachBinaries(ppt, info);
+        _presentation.PptSource = PptSourceDocument.Read(ppt.Streams, _presentation.Blobs);
         SlideShowSettingsMapper.Apply(document.Reader, document.Record, _presentation);
         ViewSettingsMapper.Apply(document.Reader, info.DocInfo, ppt.Store.LastViewType, _presentation);
         ProgTagMapper.ApplyDocument(document.Reader, info.DocInfo, _presentation, _reporter);
@@ -211,6 +214,7 @@ internal sealed class PptPresentationLoader
             _presentation.Blobs, () => new MemoryStream(ToArray(document.Reader.Tail(0)), writable: false));
         LoadEmbeddedFonts(info.Fonts, fonts);
         Finish(report, progress);
+        _packages.Watch(_presentation);
     }
 
     // The styles of one entry follow each other.
@@ -377,7 +381,7 @@ internal sealed class PptPresentationLoader
             Sounds = sounds,
             Comments = new CommentMapper(reader, info.DocInfo, _presentation, _reporter),
             Media = group.Media,
-            Drawings = new DrawingReader(group) { RoundTrip = payloads is null ? null : new ShapeRoundTripMapper(payloads, _presentation, _reporter) },
+            Drawings = new DrawingReader(group) { RoundTrip = payloads is null ? null : new ShapeRoundTripMapper(payloads, _presentation, _reporter, _packages) },
             RoundTrip = payloads,
             MaxLayoutsPerMaster = _scope.Limits.MaxLayoutsPerMaster,
             LegacyAnimation = _pptOptions.LegacyAnimation,

@@ -7,6 +7,7 @@ using System.IO;
 using System.IO.Compression;
 using System.IO.Hashing;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Pictures;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formatting;
@@ -54,6 +55,7 @@ internal sealed class BlipStoreWriter
     private readonly OperationScope _scope;
     private readonly bool _compress;
     private readonly LayoutServices _services;
+    private readonly PptWriteLosses _losses;
     private readonly List<Entry> _entries = [];
     private readonly Dictionary<BlobId, int> _byImage = [];
     private readonly Dictionary<PresetPattern, int> _byPattern = [];
@@ -66,7 +68,8 @@ internal sealed class BlipStoreWriter
     /// <param name="options">The options of the save.</param>
     /// <param name="scope">The operation.</param>
     /// <param name="services">Converts the pictures that the format has no form for.</param>
-    internal BlipStoreWriter(Presentation presentation, PptSaveOptions options, OperationScope scope, LayoutServices services)
+    /// <param name="losses">Receives what is converted and what cannot be.</param>
+    internal BlipStoreWriter(Presentation presentation, PptSaveOptions options, OperationScope scope, LayoutServices services, PptWriteLosses losses)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(options);
@@ -76,6 +79,8 @@ internal sealed class BlipStoreWriter
         _compress = options.CompressMetafiles;
         _scope = scope;
         _services = services;
+        ArgumentNullException.ThrowIfNull(losses);
+        _losses = losses;
     }
 
     /// <summary>Gets the number of pictures in the store.</summary>
@@ -322,6 +327,64 @@ internal sealed class BlipStoreWriter
         return (uint)index;
     }
 
+    /// <summary>Adds a picture that no image of the presentation has, such as one that a service drew.</summary>
+    /// <param name="picture">The bytes; PNG, JPEG, TIFF, EMF and WMF are stored as they are, and others as a bitmap when a service can convert them.</param>
+    /// <returns>The index of the picture, from 1; 0 when it cannot be written.</returns>
+    internal uint Add(ReadOnlyMemory<byte> picture)
+    {
+        var key = BlobId.Compute(picture.Span);
+        if (!_byImage.TryGetValue(key, out int index))
+        {
+            index = Store(Create(picture));
+            _byImage.Add(key, index);
+        }
+
+        return Use(index);
+    }
+
+    private StoredBlip? Create(ReadOnlyMemory<byte> picture)
+    {
+        ReadOnlyMemory<byte> data = picture;
+        ImageFormat format = ImageSniffer.DetectFormat(data.Span);
+        if (format is not (ImageFormat.Png or ImageFormat.Jpeg or ImageFormat.Tiff or ImageFormat.Emf or ImageFormat.Wmf))
+        {
+            try
+            {
+                data = _services.ImageTranscoder?.Transcode(data, _scope.Cancellation) ?? default;
+            }
+            catch (PowerSharpException exception) when (exception is not ResourceLimitExceededException)
+            {
+                data = default;
+            }
+
+            format = ImageSniffer.DetectFormat(data.Span);
+        }
+
+        byte[] content = data.ToArray();
+        Func<Stream> open = () => new MemoryStream(content, writable: false);
+        switch (format)
+        {
+            case ImageFormat.Png:
+                return CreatePng(content);
+            case ImageFormat.Jpeg:
+                return CreateBitmap(5, RecordType.OfficeArtBlipJPEG, 0x46A, content.Length, open);
+            case ImageFormat.Tiff:
+                return CreateBitmap(0x11, RecordType.OfficeArtBlipTIFF, 0x6E4, content.Length, open);
+            case ImageFormat.Emf or ImageFormat.Wmf when ImageSniffer.TryIdentify(new MemoryStream(content, writable: false), out ImageInfo? info):
+                return CreateMetafile(content, info!, ImageNaturalSize.FromInfo(info!) ?? default, format == ImageFormat.Wmf);
+            default:
+                _ = _losses.Report(
+                    DiagnosticDescriptors.ContentNotConvertible,
+                    ConversionLossKind.Dropped,
+                    LossSeverity.DataLoss,
+                    "image.fallback",
+                    "omitted: nothing can convert the image",
+                    stream: BlipStoreReader.PicturesName,
+                    arguments: [new KeyValuePair<string, string>("kind", "image"), new KeyValuePair<string, string>("name", "fallback")]);
+                return null;
+        }
+    }
+
     private int Store(StoredBlip? blip)
     {
         if (blip is null)
@@ -361,9 +424,9 @@ internal sealed class BlipStoreWriter
             case ImageFormat.Bmp when image.ByteLength > BitmapBlip.FileHeaderSize:
                 return CreateBitmap(7, RecordType.OfficeArtBlipDIB, 0x7A8, image.ByteLength - BitmapBlip.FileHeaderSize, () => Skip(image.OpenRead(), BitmapBlip.FileHeaderSize));
             case ImageFormat.Emf:
-                return CreateMetafile(image, isWindows: false);
+                return CreateMetafile(image.ReadAllBytes(), image.Info, image.NaturalSize ?? default, isWindows: false);
             case ImageFormat.Wmf:
-                return CreateMetafile(image, isWindows: true);
+                return CreateMetafile(image.ReadAllBytes(), image.Info, image.NaturalSize ?? default, isWindows: true);
             default:
                 return Convert(image);
         }
@@ -390,27 +453,35 @@ internal sealed class BlipStoreWriter
             converted = null;
         }
 
-        DiagnosticsReporter reporter = _scope.Diagnostics;
         if (converted is { Length: > 0 } bytes && ImageSniffer.DetectFormat(bytes.Span) is var format and (ImageFormat.Png or ImageFormat.Jpeg))
         {
-            if (reporter.IsEnabled(DiagnosticDescriptors.ImageConvertedToPNG))
+            if (!_losses.Report(
+                DiagnosticDescriptors.ImageConvertedToPNG,
+                ConversionLossKind.Rasterized,
+                LossSeverity.Minor,
+                "image",
+                "written as a bitmap",
+                image,
+                BlipStoreReader.PicturesName,
+                key: image.Ref))
             {
-                reporter.Report(DiagnosticDescriptors.ImageConvertedToPNG, new DiagnosticLocation(BlipStoreReader.PicturesName), default, image.Ref);
+                return null;
             }
 
             byte[] content = bytes.ToArray();
             return format == ImageFormat.Png ? CreatePng(content) : CreateBitmap(5, RecordType.OfficeArtBlipJPEG, 0x46A, content.Length, () => new MemoryStream(content, writable: false));
         }
 
-        if (reporter.IsEnabled(DiagnosticDescriptors.ContentNotConvertible))
-        {
-            reporter.Report(
-                DiagnosticDescriptors.ContentNotConvertible,
-                new DiagnosticLocation(BlipStoreReader.PicturesName),
-                [new KeyValuePair<string, string>("kind", "image"), new KeyValuePair<string, string>("name", MessageText.Sanitize(image.ContentType))],
-                image.ContentType);
-        }
-
+        _ = _losses.Report(
+            DiagnosticDescriptors.ContentNotConvertible,
+            ConversionLossKind.Dropped,
+            LossSeverity.DataLoss,
+            "image." + image.Format.ToString(),
+            "omitted: nothing can convert the image",
+            image,
+            BlipStoreReader.PicturesName,
+            [new KeyValuePair<string, string>("kind", "image"), new KeyValuePair<string, string>("name", MessageText.Sanitize(image.ContentType))],
+            image.ContentType);
         return null;
     }
 
@@ -453,11 +524,8 @@ internal sealed class BlipStoreWriter
     }
 
     // OfficeArtMetafileHeader ([MS-ODRAW] 2.2.31): the size, the bounds in units of the metafile, the size in EMU, and how the bytes are stored.
-    private StoredBlip? CreateMetafile(PresentationImage image, bool isWindows)
+    private StoredBlip? CreateMetafile(ReadOnlyMemory<byte> file, ImageInfo info, Size2D size, bool isWindows)
     {
-        ReadOnlyMemory<byte> file = image.ReadAllBytes();
-        ImageInfo info = image.Info;
-        Size2D size = image.NaturalSize ?? default;
         var bounds = new MetafileHeader(0, 0, 0, info.PixelWidth, info.PixelHeight, ToInt32(size.Width), ToInt32(size.Height), 0, MetafileCompression.None);
         if (isWindows && file.Length > PlaceableHeaderSize && BinaryPrimitives.ReadUInt32LittleEndian(file.Span) == PlaceableKey)
         {

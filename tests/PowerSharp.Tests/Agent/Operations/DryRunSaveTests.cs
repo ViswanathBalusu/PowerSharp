@@ -32,7 +32,7 @@ namespace PowerSharp.Tests.Agent.Operations;
 
 /// <summary>
 /// After a dry run a deck is saved byte for byte as if nothing had happened (FR-AIX-032), for every registered operation: a new operation needs a row
-/// in <see cref="s_batches"/>. Each row also runs for real, so that a row that changes nothing does not pass unnoticed.
+/// in <see cref="s_batches"/>. Each row also runs for real, so that a row that changes nothing does not pass unnoticed; an operation that only reads changes nothing then either.
 /// </summary>
 /// <remarks>
 /// <c>@name</c> in a row is the ref of the shape of that name, <c>@n:text</c> of the SmartArt node with that text, <c>@S1</c> and <c>@S2</c> of the slides
@@ -73,6 +73,7 @@ public sealed class DryRunSaveTests
         ["removeUnusedLayouts"] = """{ "op": "removeUnusedLayouts" }""",
         ["removeUnusedMasters"] = """{ "op": "removeUnusedMasters" }""",
         ["deleteMaster"] = """{ "op": "deleteMaster", "master": "@M2" }""",
+        ["previewConversion"] = """{ "op": "previewConversion", "format": "ppt" }""",
         ["removeHyperlinks"] = """{ "op": "setHyperlink", "target": "@A", "event": "click", "link": { "action": "nextSlide" } }, { "op": "removeHyperlinks", "scope": "deck" }""",
         ["applyTheme"] = """{ "op": "applyTheme", "theme": { "builtIn": "@theme" } }""",
         ["applyDesign"] = """{ "op": "applyDesign", "template": { "deck": "brand" } }""",
@@ -313,8 +314,11 @@ public sealed class DryRunSaveTests
         Presentation real = Load();
         ApplyResult applied = Apply(real, batch!, dryRun: false);
         Assert.AreEqual(ApplyStatus.Applied, applied.Status, string.Join("; ", applied.Errors));
-        // Timing that is canonical stays as it is; CustomBehaviorOperationTests covers the operation.
-        if (name != "normalizeTiming")
+        if (OperationRegistry.Core.Operations.Single(descriptor => descriptor.Name == name).IsReadOnly)
+        {
+            AssertSameParts(untouched, Saved(real));
+        }
+        else if (name != "normalizeTiming") // Timing that is canonical stays as it is; CustomBehaviorOperationTests covers the operation.
         {
             CollectionAssert.AreNotEqual(untouched, Saved(real), "The row changes nothing, so it proves nothing.");
         }

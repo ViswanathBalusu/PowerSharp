@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Media;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Media;
@@ -31,8 +32,8 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// </remarks>
 /// <param name="objects">Gives the identifiers.</param>
 /// <param name="links">Names the files of media that the format cannot embed, or <see langword="null"/>.</param>
-/// <param name="reporter">Receives what becomes a link or a picture.</param>
-internal sealed class MediaWriter(ExternalObjectWriter objects, IMediaLinkHandler? links, DiagnosticsReporter reporter)
+/// <param name="losses">Receives what becomes a link or a picture.</param>
+internal sealed class MediaWriter(ExternalObjectWriter objects, IMediaLinkHandler? links, PptWriteLosses losses)
 {
     // What PowerPoint writes for a sound whose length it does not know (measured).
     private const int UnknownLength = int.MaxValue;
@@ -62,10 +63,9 @@ internal sealed class MediaWriter(ExternalObjectWriter objects, IMediaLinkHandle
             case MissingMedia { Target: { Length: > 0 } target }:
                 return AddLink(frame, target, flags);
             case { EmbeddedAsset: { } asset } when links?.GetLinkTarget(asset) is { Length: > 0 } target:
-                Report(frame);
-                return AddLink(frame, target, flags);
+                return Report(frame, ConversionLossKind.Linked, "written as a link to a file") ? AddLink(frame, target, flags) : 0;
             default:
-                Report(frame);
+                _ = Report(frame, ConversionLossKind.Dropped, "written as its poster picture");
                 return 0;
         }
     }
@@ -217,11 +217,15 @@ internal sealed class MediaWriter(ExternalObjectWriter objects, IMediaLinkHandle
         writer.EndAtom();
     }
 
-    private void Report(MediaFrame frame)
+    private bool Report(MediaFrame frame, ConversionLossKind kind, string action)
     {
-        if (reporter.IsEnabled(DiagnosticDescriptors.MediaLinkedOrReducedToPoster))
-        {
-            reporter.Report(DiagnosticDescriptors.MediaLinkedOrReducedToPoster, new DiagnosticLocation(PptStreamSet.PowerPointDocumentName), default, frame.Name);
-        }
+        return losses.Report(
+            DiagnosticDescriptors.MediaLinkedOrReducedToPoster,
+            kind,
+            kind == ConversionLossKind.Linked ? LossSeverity.Major : LossSeverity.DataLoss,
+            "media",
+            action,
+            frame,
+            key: frame.Name);
     }
 }

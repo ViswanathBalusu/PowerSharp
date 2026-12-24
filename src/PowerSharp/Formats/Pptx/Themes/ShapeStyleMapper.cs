@@ -51,10 +51,16 @@ internal static class ShapeStyleMapper
         ArgumentNullException.ThrowIfNull(tree);
         foreach (Shape shape in tree.Descendants())
         {
-            if (ShapeStyleReference.Of(shape) is { HasPreserved: true } style)
-            {
-                _ = emitter.Plan(style);
-            }
+            Plan(emitter, shape);
+        }
+    }
+
+    // Plans the preserved content of the style of one shape.
+    public static void Plan(PreservedXmlEmitter emitter, Shape shape)
+    {
+        if (ShapeStyleReference.Of(shape) is { HasPreserved: true } style)
+        {
+            _ = emitter.Plan(style);
         }
     }
 

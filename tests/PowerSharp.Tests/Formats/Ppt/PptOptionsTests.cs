@@ -254,7 +254,7 @@ public sealed class PptOptionsTests
     [DataRow(DocumentFormat.Ppt)]
     [DataRow(DocumentFormat.Pps)]
     [DataRow(DocumentFormat.Pot)]
-    public void TheEntryPointsReadTheFormatAndReportThatTheWriterHasNotLanded(DocumentFormat format)
+    public void TheEntryPointsReadAndWriteTheFormat(DocumentFormat format)
     {
         using var input = new MemoryStream(new Slides.PptDeck().ToFile());
         using (var loaded = Presentation.Load(input, new LoadOptions { Format = format }))
@@ -267,9 +267,10 @@ public sealed class PptOptionsTests
 
         using var presentation = Presentation.Create();
         using var output = new MemoryStream();
-        FeatureNotSupportedException write = Assert.ThrowsExactly<FeatureNotSupportedException>(() => presentation.Save(output, format));
-        StringAssert.Contains(write.Message, format.ToString(), StringComparison.Ordinal);
-        Assert.AreEqual(0L, output.Length);
+        presentation.Save(output, format);
+        output.Position = 0;
+        using var written = Presentation.Load(output, new LoadOptions { Format = format });
+        Assert.AreEqual(format, written.SourceFormat);
     }
 
     [TestMethod]
@@ -284,8 +285,8 @@ public sealed class PptOptionsTests
 
         await Assert.ThrowsExactlyAsync<CorruptDocumentException>(
             async () => await reader.ReadAsync(input, DocumentFormat.Pps, new LoadOptions(), CancellationToken.None));
-        await Assert.ThrowsExactlyAsync<FeatureNotSupportedException>(
-            async () => await writer.WriteAsync(presentation, output, DocumentFormat.Pps, new SaveOptions(), CancellationToken.None));
+        await writer.WriteAsync(presentation, output, DocumentFormat.Pps, new SaveOptions(), CancellationToken.None);
+        Assert.IsGreaterThan(0L, output.Length);
 
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();

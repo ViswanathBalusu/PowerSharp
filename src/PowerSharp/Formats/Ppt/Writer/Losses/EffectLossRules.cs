@@ -39,6 +39,12 @@ internal enum PptShapeEffect
 
     /// <summary>An artistic effect of a picture (<c>a:artisticXxx</c>).</summary>
     ArtisticEffect = 9,
+
+    /// <summary>A blur (<c>a:blur</c>), a fill overlay (<c>a:fillOverlay</c>) or an effect graph (<c>a:effectDag</c>).</summary>
+    Other = 10,
+
+    /// <summary>A recoloring of a picture that no picture property of the format has, such as a duotone.</summary>
+    Recoloring = 11,
 }
 
 /// <summary>
@@ -90,6 +96,8 @@ internal sealed class EffectLossRules : IPptLossRule
         new(ConversionLossKind.Dropped, LossSeverity.Minor, "effect.material", "omitted"),
         new(ConversionLossKind.Dropped, LossSeverity.Minor, "effect.lighting", "omitted"),
         new(ConversionLossKind.Dropped, LossSeverity.Major, "effect.artistic", "omitted"),
+        new(ConversionLossKind.Dropped, LossSeverity.Major, "effect.other", "omitted"),
+        new(ConversionLossKind.Dropped, LossSeverity.Major, "picture.recoloring", "omitted"),
     ];
 
     private readonly IPptEffectSource _source;

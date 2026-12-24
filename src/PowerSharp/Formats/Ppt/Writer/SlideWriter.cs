@@ -231,7 +231,7 @@ internal static class SlideWriter
 
             if (page.Page is Slide slide)
             {
-                DocumentSettingsWriter.WriteComments(writer, slide);
+                DocumentSettingsWriter.WriteComments(writer, slide, context.Losses.IsOmitted(slide, "comment.threaded"));
             }
 
             if (context.Stage.HasPageExtensions(page))

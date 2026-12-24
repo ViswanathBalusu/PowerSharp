@@ -10,6 +10,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Writer.Losses;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Shapes;
 
@@ -71,8 +72,9 @@ internal sealed class PptLossRecorder
     private bool _referenceKnown;
     private PptPlanFailure? _failure;
 
-    internal PptLossRecorder(Presentation presentation, PptSaveOptions options, DocumentFormat targetFormat)
+    internal PptLossRecorder(Presentation presentation, PptSaveOptions options, DocumentFormat targetFormat, FrameForms? forms = null)
     {
+        Forms = forms ?? new FrameForms(presentation, null, options.LossPolicy, CancellationToken.None);
         Presentation = presentation;
         Options = options;
         TargetFormat = targetFormat;
@@ -109,6 +111,19 @@ internal sealed class PptLossRecorder
         }
     }
 
+    /// <summary>Gets what stands for the shapes that the format has no records for.</summary>
+    internal FrameForms Forms { get; }
+
+    /// <summary>Tells whether the options ask to leave out a feature of an element that can only be approximated.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="feature">The feature key.</param>
+    /// <returns><see langword="true"/> when the writers have to leave it out.</returns>
+    internal bool IsOmitted(object element, string feature)
+    {
+        return Options.LossPolicy == ConversionLossPolicy.DropAndReport && _byElement.TryGetValue(element, out List<PptElementLoss>? losses)
+            && losses.Exists(loss => loss.Mapping == PptMapping.Omit && string.Equals(loss.Loss.Feature, feature, StringComparison.Ordinal));
+    }
+
     internal int Count => _builder.Count;
 
     internal void Begin(object element)
@@ -133,7 +148,8 @@ internal sealed class PptLossRecorder
     /// <param name="occurrences">How many elements, runs or values the call stands for; at least 1.</param>
     /// <exception cref="ArgumentException">The code or the feature is not valid for a loss.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A kind or severity is not defined, or <paramref name="occurrences"/> is below 1.</exception>
-    public void Report(string code, ConversionLossKind kind, LossSeverity severity, string feature, string action, int occurrences = 1)
+    /// <returns>How the element is written.</returns>
+    public PptMapping Report(string code, ConversionLossKind kind, LossSeverity severity, string feature, string action, int occurrences = 1)
     {
         object element = Element;
         ConversionLossKind plannedKind = kind;
@@ -167,6 +183,8 @@ internal sealed class PptLossRecorder
         {
             _failure = new PptPlanFailure(loss, loss.Target);
         }
+
+        return mapping;
     }
 
     internal ConversionReport BuildReport(DocumentFormat sourceFormat)
@@ -244,6 +262,9 @@ internal sealed class PptConversionPlan
     /// the policy is another one or nothing above <see cref="LossSeverity.Info"/> was planned.
     /// </summary>
     public PptPlanFailure? Failure { get; }
+
+    /// <summary>Gets the parts of the file that a save has to write; <see langword="null"/> for a preview and for a plan that failed.</summary>
+    internal PptPackageParts? Parts { get; init; }
 
     /// <summary>Returns the losses that the plan recorded for an element, in the order the rules reported them.</summary>
     /// <param name="element">The element: the presentation, a page or a shape of the presentation that was planned.</param>
@@ -353,21 +374,24 @@ internal sealed class PptConversionPlanner
     internal const string ElementRefDataKey = "PowerSharp.ElementRef";
 
     private readonly IReadOnlyList<IPptLossRule> _rules;
+    private readonly bool _writes;
 
     /// <summary>Initializes a planner with the rules it applies.</summary>
     /// <param name="rules">The rules, called in this order for every element.</param>
+    /// <param name="writes">Whether the plan writes the document in memory to find what only the writers know.</param>
     /// <exception cref="ArgumentNullException"><paramref name="rules"/> is <see langword="null"/>.</exception>
-    internal PptConversionPlanner(IReadOnlyList<IPptLossRule> rules)
+    internal PptConversionPlanner(IReadOnlyList<IPptLossRule> rules, bool writes = false)
     {
         ArgumentNullException.ThrowIfNull(rules);
         _rules = rules;
+        _writes = writes;
     }
 
     /// <summary>
     /// Gets the planner of the library, with the loss rules of E22: text (T22.22.03), fill, line and geometry (T22.22.04), graphic frames
     /// (T22.22.05) and structure (T22.22.06) add their rules to the list.
     /// </summary>
-    internal static PptConversionPlanner Default { get; } = new([new TextLossRules(), new EffectLossRules(ModelFeatureSource.Instance), new FormattingLossRules(ModelFeatureSource.Instance), new StructureLossRules(), new GraphicFrameLossRules(), new TimingLossRules()]);
+    internal static PptConversionPlanner Default { get; } = new([new TextLossRules(), new EffectLossRules(ModelFeatureSource.Instance), new FormattingLossRules(ModelFeatureSource.Instance), new StructureLossRules(), new GraphicFrameLossRules(), new TimingLossRules()], writes: true);
 
     /// <summary>Plans a conversion without delivering anything: the report is in the plan, and the presentation and the options are not changed.</summary>
     /// <param name="presentation">The presentation.</param>
@@ -380,6 +404,19 @@ internal sealed class PptConversionPlanner
     /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
     internal PptConversionPlan Plan(Presentation presentation, PptSaveOptions options, DocumentFormat targetFormat, CancellationToken cancellationToken = default)
     {
+        return Plan(presentation, options, targetFormat, null, null, cancellationToken);
+    }
+
+    /// <summary>Plans a save with all of its options.</summary>
+    /// <param name="presentation">The presentation to save.</param>
+    /// <param name="options">The options of the format.</param>
+    /// <param name="targetFormat">Ppt, Pps or Pot.</param>
+    /// <param name="save">The options of the save, which have the services and the slides, or <see langword="null"/> for none.</param>
+    /// <param name="scope">The save that writes the parts of the plan, or <see langword="null"/> for a preview.</param>
+    /// <param name="cancellationToken">Cancels the plan.</param>
+    /// <returns>The plan.</returns>
+    internal PptConversionPlan Plan(Presentation presentation, PptSaveOptions options, DocumentFormat targetFormat, SaveOptions? save, OperationScope? scope, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(options);
         if (!PptFormatDetection.IsPptFamily(targetFormat))
@@ -391,7 +428,9 @@ internal sealed class PptConversionPlanner
 
         options.Validate();
         long version = presentation.Version;
-        var recorder = new PptLossRecorder(presentation, options, targetFormat);
+        IReadOnlyList<Slide> slides = Select(presentation, save?.Slides);
+        var forms = new FrameForms(presentation, save?.Layout, options.LossPolicy, cancellationToken);
+        var recorder = new PptLossRecorder(presentation, options, targetFormat, forms);
         int elements = 0;
 
         VisitElement(presentation, recorder, ref elements);
@@ -414,13 +453,34 @@ internal sealed class PptConversionPlanner
             VisitPage(handoutMaster, recorder, ref elements, cancellationToken);
         }
 
-        foreach (Slide slide in presentation.Slides)
+        foreach (Slide slide in slides)
         {
             VisitPage(slide, recorder, ref elements, cancellationToken);
+            if (slide.Notes is { } notes)
+            {
+                VisitPage(notes, recorder, ref elements, cancellationToken);
+            }
+        }
+
+        // What only the writers find is known when they have written: the document is made in memory, and a save that fails for a loss has written no byte (FR-PPT-351).
+        PptPackageParts? parts = null;
+        if (_writes && recorder.Failure is null)
+        {
+            using OperationScope? preview = scope is null ? new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null), cancellation: cancellationToken) : null;
+            var request = new PptWriteRequest(new PptWriteLosses((scope ?? preview!).Diagnostics, recorder), forms)
+            {
+                Slides = slides,
+                Properties = save is null ? null : PropertyUpdatePolicy.Prepare(presentation, save),
+                Encrypts = scope is not null,
+            };
+            parts = PptPresentationWriter.Write(presentation, options, scope ?? preview!, null, forms.Services, request);
         }
 
         ConversionReport report = recorder.BuildReport(presentation.SourceFormat ?? DocumentFormat.Unknown);
-        return new PptConversionPlan(targetFormat, options.LossPolicy, version, elements, report, recorder.Elements, recorder.Failure);
+        return new PptConversionPlan(targetFormat, options.LossPolicy, version, elements, report, recorder.Elements, recorder.Failure)
+        {
+            Parts = scope is null ? null : parts,
+        };
     }
 
     /// <summary>
@@ -432,19 +492,42 @@ internal sealed class PptConversionPlanner
     /// <param name="options">The save options.</param>
     /// <param name="targetFormat">The PPT format.</param>
     /// <param name="scope">The operation scope of the save: its reporter receives the diagnostics and its token cancels the walk.</param>
+    /// <param name="save">The options of the save, or <see langword="null"/> for the defaults.</param>
     /// <returns>The plan, for the writer to read the mapping of every element from.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="targetFormat"/> is not a PPT format, or <paramref name="options"/> is invalid.</exception>
     /// <exception cref="FeatureNotSupportedException">The policy is <see cref="ConversionLossPolicy.Fail"/> and the plan has a loss above information level (carrying its code, the PPT format and the ref of the element).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    internal PptConversionPlan PlanForSave(Presentation presentation, PptSaveOptions options, DocumentFormat targetFormat, OperationScope scope)
+    internal PptConversionPlan PlanForSave(Presentation presentation, PptSaveOptions options, DocumentFormat targetFormat, OperationScope scope, SaveOptions? save = null)
     {
         ArgumentNullException.ThrowIfNull(scope);
-        PptConversionPlan plan = Plan(presentation, options, targetFormat, scope.Cancellation);
+        PptConversionPlan plan = Plan(presentation, options, targetFormat, save, scope, scope.Cancellation);
         options.ReportCollector?.Deliver(plan.Report);
         plan.ThrowIfFailed(scope.Diagnostics);
         plan.Report.ReportDiagnostics(scope.Diagnostics);
         return plan;
+    }
+
+    private static IReadOnlyList<Slide> Select(Presentation presentation, IReadOnlyList<Slide>? requested)
+    {
+        if (requested is null)
+        {
+            return presentation.Slides;
+        }
+
+        var wanted = new HashSet<Slide>(requested, ReferenceEqualityComparer.Instance);
+        var slides = new List<Slide>(wanted.Count);
+        foreach (Slide slide in presentation.Slides)
+        {
+            if (wanted.Contains(slide))
+            {
+                slides.Add(slide);
+            }
+        }
+
+        return slides.Count == wanted.Count
+            ? slides
+            : throw new ArgumentException("SaveOptions.Slides holds a slide that is not a slide of the presentation that is saved.", nameof(requested));
     }
 
     private void VisitPage(SlideBase page, PptLossRecorder recorder, ref int elements, CancellationToken cancellationToken)

@@ -2,8 +2,12 @@
 
 using System.IO.Compression;
 using System.Text;
+using PowerSharp.Charts;
 using PowerSharp.Conversion.Tests.Queries;
+using PowerSharp.Pictures;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Testing;
 
@@ -15,7 +19,7 @@ public sealed class FormatDispatchTests
 {
     [TestMethod]
     [Requirement("FR-LOW-005")]
-    public void EveryFormat_IsWrittenByItsWriter_OrNamesThePackageThatWillWriteIt()
+    public void EveryFormat_IsWrittenByItsWriter()
     {
         using Presentation presentation = Deck(slides: 2);
         foreach (ExportFormat format in Enum.GetValues<ExportFormat>())
@@ -25,22 +29,48 @@ public sealed class FormatDispatchTests
             {
                 NameOf = (_, position) => $"slide{position}{ExportFormats.GetDefaultExtension(format)}",
             };
-            try
-            {
-                DispatchResult result = FormatDispatch.Write(presentation, format, [1, 2], target, new ConvertOptions(), CancellationToken.None);
+            DispatchResult result = FormatDispatch.Write(presentation, format, [1, 2], target, new ConvertOptions(), CancellationToken.None);
 
-                Assert.AreEqual(2, result.PageCount, format.ToString());
-                byte[][] files = [.. output.Files.Select(static file => file.Value.ToArray())];
-                int expected = ExportFormats.GetKind(format) == ExportFormatKind.PerSlide ? 2 : 1;
-                Assert.IsGreaterThanOrEqualTo(expected, files.Length, format.ToString());
-                Assert.IsTrue(StartsAsItsFormat(format, files[0]), format.ToString());
-            }
-            catch (FeatureNotSupportedException exception)
+            Assert.AreEqual(2, result.PageCount, format.ToString());
+            byte[][] files = [.. output.Files.Select(static file => file.Value.ToArray())];
+            int expected = ExportFormats.GetKind(format) == ExportFormatKind.PerSlide ? 2 : 1;
+            Assert.IsGreaterThanOrEqualTo(expected, files.Length, format.ToString());
+            Assert.IsTrue(StartsAsItsFormat(format, files[0]), format.ToString());
+            if (ExportFormats.GetKind(format) == ExportFormatKind.Document)
             {
-                Assert.IsTrue(format is ExportFormat.Ppt or ExportFormat.Pps or ExportFormat.Pot, format + ": " + exception.Message);
-                Assert.Contains("The package PowerSharp cannot write the format " + format, exception.Message);
+                using var loaded = Presentation.Load(new MemoryStream(files[0], writable: false));
+
+                // A slide show and a template of the binary format differ from a presentation in the name of the file only.
+                DocumentFormat expectedFormat = format is ExportFormat.Pps or ExportFormat.Pot ? DocumentFormat.Ppt : ExportFormats.ToDocumentFormat(format);
+                Assert.AreEqual(expectedFormat, loaded.SourceFormat);
+                Assert.HasCount(2, loaded.Slides);
+                Assert.Contains("text of slide 2", TextFormatters.ToPlainText([.. PresentationText.Extract(loaded).Slides]));
             }
         }
+    }
+
+    [TestMethod]
+    [DataRow(ExportFormat.Ppt)]
+    [DataRow(ExportFormat.Odp)]
+    [Requirement("FR-LOW-005")]
+    public void AChart_InAFormatWithoutCharts_IsALossThatIsSaid(ExportFormat format)
+    {
+        using Presentation presentation = Deck(slides: 2);
+        _ = presentation.Slides[1].Shapes.Shapes.AddChart(
+            ChartType.Funnel, new Rect2D(Length.FromCentimeters(2), Length.FromCentimeters(6), Length.FromCentimeters(8), Length.FromCentimeters(5)));
+        var output = new MemoryExportOutput();
+        var sink = new CollectingDiagnosticsSink();
+
+        _ = FormatDispatch.Write(presentation, format, [2], new DispatchTarget(output, "a" + ExportFormats.GetDefaultExtension(format), sink), new ConvertOptions { Slides = SlideSelection.Range(2, 2) }, CancellationToken.None);
+
+        using var loaded = Presentation.Load(new MemoryStream(output.Files.Single().Value.ToArray(), writable: false));
+        Assert.HasCount(1, loaded.Slides);
+        if (format == ExportFormat.Ppt)
+        {
+            Assert.HasCount(1, loaded.Slides[0].Shapes.Shapes.OfType<PictureFrame>());
+        }
+
+        Assert.IsTrue(sink.Diagnostics.Any(diagnostic => diagnostic.Code.ToString() == (format == ExportFormat.Ppt ? "PS2245" : "PS2348")), string.Join('\n', sink.Diagnostics));
     }
 
     [TestMethod]
@@ -122,6 +152,7 @@ public sealed class FormatDispatchTests
             ExportFormat.Svg => text.Contains("<svg", StringComparison.Ordinal),
             ExportFormat.Emf => text.StartsWith("\u0001\0\0\0", StringComparison.Ordinal),
             ExportFormat.Text => text.Contains("text of slide 1", StringComparison.Ordinal),
+            ExportFormat.Ppt or ExportFormat.Pps or ExportFormat.Pot => bytes.AsSpan().StartsWith((ReadOnlySpan<byte>)[0xD0, 0xCF, 0x11, 0xE0]),
             _ => Entries(bytes).Contains("ppt/presentation.xml"),
         };
     }

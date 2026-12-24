@@ -120,6 +120,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/moveSmartArtNode` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/moveSmartArtNode/1.0/moveSmartArtNode.schema.json` |
 | `operations/normalizeRuns` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/normalizeRuns/1.0/normalizeRuns.schema.json` |
 | `operations/normalizeTiming` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/normalizeTiming/1.0/normalizeTiming.schema.json` |
+| `operations/previewConversion` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/previewConversion/1.0/previewConversion.schema.json` |
 | `operations/promoteSmartArtNode` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/promoteSmartArtNode/1.0/promoteSmartArtNode.schema.json` |
 | `operations/refreshChartData` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/refreshChartData/1.0/refreshChartData.schema.json` |
 | `operations/refreshSmartArtDrawing` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/refreshSmartArtDrawing/1.0/refreshSmartArtDrawing.schema.json` |
@@ -373,6 +374,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/moveSmartArtNode`: The SmartArt operation moveSmartArtNode: it changes the presentation and is not idempotent.
 - `operations/normalizeRuns`: The Text operation normalizeRuns: idempotent.
 - `operations/normalizeTiming`: The Animation operation normalizeTiming: idempotent.
+- `operations/previewConversion`: The Deck operation previewConversion: read-only, idempotent.
 - `operations/promoteSmartArtNode`: The SmartArt operation promoteSmartArtNode: it changes the presentation and is not idempotent.
 - `operations/refreshChartData`: The Charts operation refreshChartData: it changes the presentation and is not idempotent.
 - `operations/refreshSmartArtDrawing`: The SmartArt operation refreshSmartArtDrawing: idempotent.

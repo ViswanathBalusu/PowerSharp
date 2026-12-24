@@ -294,12 +294,16 @@ public sealed class DocumentWriterTests
     }
 
     [TestMethod]
-    public void Format_DoesNotWriteYet()
+    public void Save_WritesWhatTheWriterWrites()
     {
         using Presentation presentation = CreateWithText();
         using var output = new MemoryStream();
 
-        _ = Assert.Throws<FeatureNotSupportedException>(() => presentation.Save(output, DocumentFormat.Ppt));
+        presentation.Save(output, DocumentFormat.Ppt);
+
+        output.Position = 0;
+        using var loaded = Presentation.Load(output);
+        CollectionAssert.AreEqual(TextSnapshot.Of(WrittenPpt.Write(presentation).Presentation), TextSnapshot.Of(loaded));
     }
 
     private sealed class Content(byte[] data) : IBlobSource

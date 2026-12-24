@@ -130,7 +130,7 @@ internal static class DocumentWriter
     {
         writer.BeginContainer((ushort)RecordType.Environment);
         DocumentSettingsWriter.WriteKinsoku(writer, context.Presentation);
-        context.Fonts.Write(writer, context.Options.EmbedFonts ? PptFontEmbedding.Select(context.Presentation, context.Services, context.Scope.Diagnostics) : []);
+        context.Fonts.Write(writer, context.Options.EmbedFonts ? PptFontEmbedding.Select(context.Presentation, context.Services, context.Losses) : []);
         context.WriteEnvironmentText(writer);
         writer.EndContainer();
     }

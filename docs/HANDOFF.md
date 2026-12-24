@@ -44,7 +44,7 @@ Everything builds. The first test below always fails, two more fail now and then
 
 ## Known open points
 
-- `T39.03.05`: exports, contact sheets and outline builds run as tasks; the server has no import tool yet. `T34.01.04`: PPT is refused by the converter until `T22.21.06`; ODP, OTP and FODP are converted since `T23.16.07`. `T27.22.01`: only the `pdf` slot of an export request has a contract. `T27.22.05`: `preflight` is empty until S27.23.
+- `T39.03.05`: exports, contact sheets and outline builds run as tasks; the server has no import tool yet. The converter writes every format, PPT, PPS and POT included. `T27.22.01`: only the `pdf` slot of an export request has a contract. `T27.22.05`: `preflight` is empty until S27.23.
 - Command line program: `T34.09.05` (`validate --schema`) waits for D-087. `T34.10.01` (describe) waits for `T38.02.06` and `T38.07.05`, and `T34.10.06` for it. The number of hidden slides of a PPTX is known only after loading. Ctrl+C, SIGTERM and `--timeout` were tried on macOS only.
 - Tasks that need an idle computer: `T07.26.02`, `T11.26.01`, `T08.13.01`, `T11.26.03`.
 - Waiting for a decision or another story: `T31.15.06` (D-123), `T31.18.05` (S36.02), `T27.16.07` (veraPDF).
@@ -63,10 +63,14 @@ Everything builds. The first test below always fails, two more fail now and then
 - The interface 1.0 has no field for `MaxRenderDimension`; pages with images, patterns or shape gradients under another limit than 32,768 go to the managed backend. Interface 1.1 needs `uint32_t max_render_dimension` at the end of `PsContextOptions`.
 - The Linux parts of `T26.09.07`, `T26.19.04` and `T25.21.04` were never run.
 
-### Saving as PPT (`T22.21.06`, `T22.22.05`)
+### Saving as PPT
 
 - `docs/research/ppt-writer-record-order.md` has the record order, flags, shape IDs and default values measured from 19 decks. Placeholder text is in the client text box, as PowerPoint writes it. No deck has a title master.
-- The PPT writer covers everything but charts, SmartArt, math, ink, zoom and 3D models, which need pictures or shapes in their place (T22.22.05). `PptFormat.Write` is connected by T22.21.06, not before, because these would be lost without a message. No written file has been opened in PowerPoint yet: tables, animations and transitions, a `metroBlob` without `downrev.xml` and `RoundTripAnimationAtom12Atom`, which no deck of the corpus has, are to be checked there.
+- `PptFormat.Write` saves everything. Charts and math become pictures from the services of the caller, else the fallback pictures of the file; SmartArt becomes its shapes; ink, zoom and 3D models their fallback pictures; what has none is reported as dropped. An equation that is taller than its text box is cut off at the bottom.
+- No written file has been opened in PowerPoint yet. To check there: tables, charts, math, SmartArt, media, animations and transitions, embedded fonts, comments, shape formats, a file with a password, a `metroBlob` without `downrev.xml`, and `RoundTripAnimationAtom12Atom`, which no deck of the corpus has. LibreOffice opens all of them.
+- `T22.24.04`: the architecture test is there; `MacPptTests` needs two files saved by PowerPoint 2004 for Mac, which the corpus does not have.
+- `T23.24.02`: `PptConversion.Preview` does not take the services of a save. Let it call `PptConversionPlanner.Default.Plan(presentation, options, format, save, null, cancellationToken)`, so that a preview says the same about charts and math as a save.
+- The ODF saver does not use `FallbackPictureReader` yet, so an ODP file has no picture for a chart that it cannot write (PS2348, FR-ODP-406).
 
 ### S31.22 and S31.23, PDF import (`T31.22.05`, `T31.23.02` to `.04` not begun)
 

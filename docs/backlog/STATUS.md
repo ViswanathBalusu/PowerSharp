@@ -25,7 +25,7 @@
 | [E19](E19-math.md) | Math (OMML) | 24 | 103 | 79 | 0 | 0 | 159 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 189 | 0 | 0 | 317.3 |
 | [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 100 | 0 | 0 | 153 |
-| [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 114 | 0 | 0 | 222 |
+| [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 117 | 0 | 0 | 222 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 122 | 105 | 0 | 0 | 196.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 162 | 126 | 0 | 0 | 250.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 93 | 0 | 0 | 172 |
@@ -37,7 +37,7 @@
 | [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 140 | 0 | 0 | 330.3 |
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 87 | 65 | 0 | 0 | 105 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 24 | 0 | 0 | 49.8 |
-| [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 68 | 48 | 0 | 0 | 84.3 |
+| [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 68 | 50 | 0 | 0 | 84.3 |
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 100 | 16 | 0 | 0 | 129.3 |
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 67 | 0 | 0 | 179 |
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 14 | 0 | 0 | 51.5 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 49 | 0 | 0 | 148.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 217 | 101 | 0 | 0 | 326 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 148 | 91 | 0 | 0 | 250 |
-| **Total** | | 928 | 4866 | 3782 | 0 | 0 | 7130.5 |
+| **Total** | | 928 | 4866 | 3787 | 0 | 0 | 7130.5 |
 
 Requirements defined in the spec: 8863.
 

@@ -73,6 +73,7 @@ internal sealed class ImagePartWriter
     /// <param name="diagnostics">The reporter of the save.</param>
     /// <param name="writesLayers">Whether image layers and their original images are written; <see langword="false"/> when the save discards editing data (SR-IMG-016).</param>
     /// <param name="compressed">What the compression of the save writes in place of what the presentation holds (<see cref="PictureCompressionStep"/>), or <see langword="null"/> for none.</param>
+    /// <param name="plansUsedImages">Whether every image that the document uses is planned now; <see langword="false"/> for a small package, which gets the images that its part asks for.</param>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/>, <paramref name="names"/> or <paramref name="diagnostics"/> is <see langword="null"/>.</exception>
     /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
     public ImagePartWriter(
@@ -81,7 +82,8 @@ internal sealed class ImagePartWriter
         ImageDeduplication mode,
         DiagnosticsReporter diagnostics,
         bool writesLayers = true,
-        CompressedOutput? compressed = null)
+        CompressedOutput? compressed = null,
+        bool plansUsedImages = true)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(names);
@@ -93,6 +95,11 @@ internal sealed class ImagePartWriter
         _writesLayers = writesLayers;
         _recompressed = (compressed ?? CompressedOutput.None).Images;
         _recropped = (compressed ?? CompressedOutput.None).Frames;
+
+        if (!plansUsedImages)
+        {
+            return;
+        }
 
         IReadOnlyList<(ImageReference Reference, PresentationImage Image)> handles = presentation.Images.ListUsedHandles(includeLayers: writesLayers);
         foreach ((ImageReference reference, PresentationImage image) in handles)
