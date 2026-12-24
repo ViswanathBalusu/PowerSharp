@@ -1,0 +1,145 @@
+{
+  "name": "PowerSharp deck agent",
+  "description": "Makes, changes, reviews and converts presentations. It asks before it does something that cannot be undone easily.",
+  "supportedInterfaces": [
+    {
+      "url": "http://localhost/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    },
+    {
+      "url": "http://localhost/a2a",
+      "protocolBinding": "HTTP\u002BJSON",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "version": "VERSION",
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false,
+    "extendedAgentCard": false
+  },
+  "securitySchemes": {
+    "bearer": {
+      "httpAuthSecurityScheme": {
+        "scheme": "Bearer"
+      }
+    }
+  },
+  "securityRequirements": [
+    {
+      "schemes": {
+        "bearer": {
+          "list": []
+        }
+      }
+    }
+  ],
+  "defaultInputModes": [
+    "text/plain",
+    "text/markdown",
+    "text/csv",
+    "application/json",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "application/vnd.ms-powerpoint",
+    "application/vnd.oasis.opendocument.presentation",
+    "image/png",
+    "image/jpeg",
+    "image/gif",
+    "image/webp",
+    "image/svg\u002Bxml",
+    "application/vnd.powersharp.interaction-response\u002Bjson"
+  ],
+  "defaultOutputModes": [
+    "text/plain",
+    "application/vnd.powersharp.interaction\u002Bjson",
+    "application/pdf",
+    "application/oxps",
+    "image/svg\u002Bxml",
+    "image/emf",
+    "image/png",
+    "image/jpeg",
+    "image/tiff",
+    "image/gif",
+    "text/html",
+    "text/markdown",
+    "application/xaml\u002Bxml",
+    "application/zip"
+  ],
+  "skills": [
+    {
+      "id": "create-deck",
+      "name": "Create a deck",
+      "description": "Makes a presentation from a prompt, an outline or attached documents. It shows the outline first and builds the slides when it is approved.",
+      "tags": [
+        "presentation",
+        "slides",
+        "pptx",
+        "outline"
+      ],
+      "examples": [
+        "Make a deck of six slides about our results in the third quarter for the board.",
+        "Turn the attached notes into slides."
+      ]
+    },
+    {
+      "id": "edit-deck",
+      "name": "Edit a deck",
+      "description": "Changes the presentation of the context by request: texts, slides, pictures, tables, charts and the design.",
+      "tags": [
+        "presentation",
+        "slides",
+        "pptx",
+        "editing"
+      ],
+      "examples": [
+        "Make the title of slide 3 shorter.",
+        "Add a chart with the numbers of the table on slide 5."
+      ]
+    },
+    {
+      "id": "review-deck",
+      "name": "Review a deck",
+      "description": "Looks for problems of layout, accessibility and content in a presentation and mends them on request.",
+      "tags": [
+        "presentation",
+        "slides",
+        "accessibility",
+        "review"
+      ],
+      "examples": [
+        "Check the deck for accessibility problems.",
+        "Which slides have too much text?"
+      ]
+    },
+    {
+      "id": "convert-deck",
+      "name": "Convert a deck",
+      "description": "Exports the presentation to PDF, pictures and other formats. The files are artifacts of the task.",
+      "tags": [
+        "presentation",
+        "conversion",
+        "pdf",
+        "export"
+      ],
+      "examples": [
+        "Export the deck as PDF.",
+        "Give me slide 2 as a PNG."
+      ],
+      "outputModes": [
+        "application/pdf",
+        "application/oxps",
+        "image/svg\u002Bxml",
+        "image/emf",
+        "image/png",
+        "image/jpeg",
+        "image/tiff",
+        "image/gif",
+        "text/html",
+        "text/markdown",
+        "application/xaml\u002Bxml",
+        "application/zip"
+      ]
+    }
+  ]
+}

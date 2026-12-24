@@ -28,12 +28,12 @@ npm run dev               # Vite development server
 npm run check             # npm policy: allow-list, licenses, install scripts, advisories, import graph
 npm run test:policy       # tests of the policy checks and of the lint rules against HTML (node --test)
 npm run test:e2e          # Playwright: the built app against the agent server, in Chromium, Firefox and WebKit
-npm run test:interop      # the official AG-UI client against the agent server
+npm run test:interop      # the official AG-UI and A2A clients against the agent server
 ```
 
 The last two start the agent server themselves, on loopback, with a scripted model (`tests/support/scriptedModel.ts`: a small server that speaks the chat-completions format, so no model and no key is needed). Before them, build the server in Release (`dotnet build apps/agent-server -c Release`, or set `AGENT_SERVER_DLL` to a published `PowerSharp.AgentServer.dll`), run `npm run build`, and once `npx --no-install playwright install chromium firefox webkit`. One engine: `npm run test:e2e -- --project=webkit`.
 
-To look at the app without a model, start `node tests/support/scriptedModel.ts --port 5301` and the agent server with `--web dist` and the settings `POWERSHARP_AGENT_SERVER_Model__Address=http://127.0.0.1:5301/v1`, `POWERSHARP_AGENT_SERVER_Model__Name=scripted` and any text as `POWERSHARP_AGENT_SERVER_Model__Key`, then open the address that the server prints. "Make me a deck", "shorter", "delete", "who is it for", "ask me", "long answer", "what would you change" and "fail" have scripts.
+To look at the app without a model, start `node tests/support/scriptedModel.ts --port 5301` and the agent server with `--web dist` and the settings `POWERSHARP_AGENT_SERVER_Model__Address=http://127.0.0.1:5301/v1`, `POWERSHARP_AGENT_SERVER_Model__Name=scripted` and any text as `POWERSHARP_AGENT_SERVER_Model__Key`, then open the address that the server prints. "Make me a deck", "shorter", "delete", "who is it for", "ask me", "export", "long answer", "what would you change" and "fail" have scripts.
 
 `policy/allowlist.json` is the machine-readable form of spec 02 section 2.4. `npm run check:policy` computes the production and development closures from `package-lock.json` and fails on a package outside the allow-list, a license outside the list (MPL-2.0 and BlueOak-1.0.0 are allowed in the development closure only, D-152), an install script, a version that is not exact, a package that is not from registry.npmjs.org, or a high or critical `npm audit` advisory (it needs network access; `--no-audit` skips it). `npm run check:imports` walks the imports from the shipped entry points and fails when shipped code imports a development package.
 

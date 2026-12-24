@@ -161,6 +161,12 @@
           "PowerSharp.Conversion": "[0.1.0-dev, )"
         }
       },
+      "powersharp.agents.a2a": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Agents": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.agents.agui": {
         "type": "Project",
         "dependencies": {
@@ -180,6 +186,7 @@
         "type": "Project",
         "dependencies": {
           "PowerSharp.Agents": "[0.1.0-dev, )",
+          "PowerSharp.Agents.A2A": "[0.1.0-dev, )",
           "PowerSharp.Agents.AgUi": "[0.1.0-dev, )",
           "PowerSharp.Mcp": "[0.1.0-dev, )"
         }

@@ -89148,7 +89148,7 @@
     "id": "T41.07.01",
     "title": "Package setup, bindings and version header",
     "parent": "S41.07",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -89176,7 +89176,7 @@
     "id": "T41.07.03",
     "title": "Tasks, contexts and state mapping",
     "parent": "S41.07",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -89192,7 +89192,7 @@
     "id": "T41.07.04",
     "title": "Operations in both bindings",
     "parent": "S41.07",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -89207,7 +89207,7 @@
     "id": "T41.07.05",
     "title": "Streaming",
     "parent": "S41.07",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -89222,7 +89222,7 @@
     "id": "T41.07.06",
     "title": "Parts, uploads and artifacts",
     "parent": "S41.07",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -89237,7 +89237,7 @@
     "id": "T41.07.07",
     "title": "Interactions over A2A",
     "parent": "S41.07",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -89253,7 +89253,7 @@
     "id": "T41.07.08",
     "title": "Agent Card",
     "parent": "S41.07",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -89268,7 +89268,7 @@
     "id": "T41.07.09",
     "title": "History length and reference tasks",
     "parent": "S41.07",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "S",
@@ -89283,7 +89283,7 @@
     "id": "T41.07.10",
     "title": "Error mapping and A2A conformance fixtures",
     "parent": "S41.07",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -89299,7 +89299,7 @@
     "id": "T41.07.11",
     "title": "A2A in the agent server and client interoperability",
     "parent": "S41.07",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -89310,6 +89310,21 @@
     ],
     "file": "E41-agent-host-web-app.md",
     "line": 804
+  },
+  {
+    "kind": "task",
+    "id": "T41.07.12",
+    "title": "Runs after the token has ended",
+    "parent": "S41.07",
+    "status": "todo",
+    "milestone": "M6",
+    "priority": "P1",
+    "estimate": "S",
+    "dependsOn": [
+      "T41.07.11"
+    ],
+    "file": "E41-agent-host-web-app.md",
+    "line": 814
   },
   {
     "kind": "story",
@@ -89329,7 +89344,7 @@
       "T41.06.07"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 814
+    "line": 824
   },
   {
     "kind": "task",
@@ -89342,7 +89357,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 828
+    "line": 838
   },
   {
     "kind": "task",
@@ -89358,7 +89373,7 @@
       "T39.05.05"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 838
+    "line": 848
   },
   {
     "kind": "task",
@@ -89374,7 +89389,7 @@
       "T39.05.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 848
+    "line": 858
   },
   {
     "kind": "task",
@@ -89389,7 +89404,7 @@
       "T41.08.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 859
+    "line": 869
   },
   {
     "kind": "task",
@@ -89404,7 +89419,7 @@
       "T41.08.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 869
+    "line": 879
   },
   {
     "kind": "task",
@@ -89419,7 +89434,7 @@
       "T41.08.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 879
+    "line": 889
   },
   {
     "kind": "task",
@@ -89434,7 +89449,7 @@
       "T41.08.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 889
+    "line": 899
   },
   {
     "kind": "task",
@@ -89450,7 +89465,7 @@
       "T41.08.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 899
+    "line": 909
   },
   {
     "kind": "task",
@@ -89465,7 +89480,7 @@
       "T41.08.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 909
+    "line": 919
   },
   {
     "kind": "task",
@@ -89480,7 +89495,7 @@
       "T41.08.09"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 919
+    "line": 929
   },
   {
     "kind": "task",
@@ -89497,7 +89512,7 @@
       "T41.09.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 929
+    "line": 939
   },
   {
     "kind": "task",
@@ -89512,7 +89527,7 @@
       "T41.08.09"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 939
+    "line": 949
   },
   {
     "kind": "task",
@@ -89532,7 +89547,7 @@
       "T39.17.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 949
+    "line": 959
   },
   {
     "kind": "task",
@@ -89549,7 +89564,7 @@
       "T41.08.08"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 960
+    "line": 970
   },
   {
     "kind": "story",
@@ -89565,7 +89580,7 @@
       "T02.02.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 970
+    "line": 980
   },
   {
     "kind": "task",
@@ -89578,7 +89593,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 983
+    "line": 993
   },
   {
     "kind": "task",
@@ -89593,7 +89608,7 @@
       "T41.09.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 993
+    "line": 1003
   },
   {
     "kind": "task",
@@ -89608,7 +89623,7 @@
       "T41.09.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1003
+    "line": 1013
   },
   {
     "kind": "task",
@@ -89623,7 +89638,7 @@
       "T41.09.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1013
+    "line": 1023
   },
   {
     "kind": "task",
@@ -89639,7 +89654,7 @@
       "T02.03.07"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1024
+    "line": 1034
   },
   {
     "kind": "story",
@@ -89657,7 +89672,7 @@
       "T41.09.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1035
+    "line": 1045
   },
   {
     "kind": "task",
@@ -89670,7 +89685,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1049
+    "line": 1059
   },
   {
     "kind": "task",
@@ -89685,7 +89700,7 @@
       "T41.10.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1059
+    "line": 1069
   },
   {
     "kind": "task",
@@ -89700,7 +89715,7 @@
       "T41.10.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1069
+    "line": 1079
   },
   {
     "kind": "task",
@@ -89715,7 +89730,7 @@
       "T41.10.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1079
+    "line": 1089
   },
   {
     "kind": "task",
@@ -89730,7 +89745,7 @@
       "T41.10.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1089
+    "line": 1099
   },
   {
     "kind": "task",
@@ -89745,7 +89760,7 @@
       "T41.10.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1099
+    "line": 1109
   },
   {
     "kind": "task",
@@ -89760,7 +89775,7 @@
       "T41.10.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1109
+    "line": 1119
   },
   {
     "kind": "task",
@@ -89775,7 +89790,7 @@
       "T41.10.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1119
+    "line": 1129
   },
   {
     "kind": "task",
@@ -89790,7 +89805,7 @@
       "T41.10.08"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1129
+    "line": 1139
   },
   {
     "kind": "task",
@@ -89806,7 +89821,7 @@
       "T41.10.08"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1139
+    "line": 1149
   },
   {
     "kind": "task",
@@ -89821,7 +89836,7 @@
       "T41.10.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1149
+    "line": 1159
   },
   {
     "kind": "task",
@@ -89840,7 +89855,7 @@
       "T41.10.11"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1159
+    "line": 1169
   },
   {
     "kind": "task",
@@ -89855,7 +89870,7 @@
       "T41.10.12"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1169
+    "line": 1179
   },
   {
     "kind": "story",
@@ -89870,7 +89885,7 @@
       "S41.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1179
+    "line": 1189
   },
   {
     "kind": "task",
@@ -89883,7 +89898,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1193
+    "line": 1203
   },
   {
     "kind": "task",
@@ -89898,7 +89913,7 @@
       "T41.11.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1203
+    "line": 1213
   },
   {
     "kind": "task",
@@ -89913,7 +89928,7 @@
       "T41.11.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1213
+    "line": 1223
   },
   {
     "kind": "task",
@@ -89929,7 +89944,7 @@
       "T41.11.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1223
+    "line": 1233
   },
   {
     "kind": "task",
@@ -89946,7 +89961,7 @@
       "T41.07.08"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1233
+    "line": 1243
   },
   {
     "kind": "task",
@@ -89962,7 +89977,7 @@
       "T41.06.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1243
+    "line": 1253
   },
   {
     "kind": "task",
@@ -89978,7 +89993,7 @@
       "T41.10.10"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1254
+    "line": 1264
   },
   {
     "kind": "story",
@@ -89994,7 +90009,7 @@
       "T41.09.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1265
+    "line": 1275
   },
   {
     "kind": "task",
@@ -90007,7 +90022,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1279
+    "line": 1289
   },
   {
     "kind": "task",
@@ -90022,7 +90037,7 @@
       "T41.12.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1289
+    "line": 1299
   },
   {
     "kind": "task",
@@ -90037,7 +90052,7 @@
       "T41.12.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1299
+    "line": 1309
   },
   {
     "kind": "task",
@@ -90052,7 +90067,7 @@
       "T41.12.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1309
+    "line": 1319
   },
   {
     "kind": "task",
@@ -90067,7 +90082,7 @@
       "T41.12.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1319
+    "line": 1329
   },
   {
     "kind": "task",
@@ -90083,7 +90098,7 @@
       "T41.12.05"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1329
+    "line": 1339
   },
   {
     "kind": "task",
@@ -90098,7 +90113,7 @@
       "T41.12.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1339
+    "line": 1349
   },
   {
     "kind": "story",
@@ -90113,7 +90128,7 @@
       "S41.10"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1349
+    "line": 1359
   },
   {
     "kind": "task",
@@ -90126,7 +90141,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1363
+    "line": 1373
   },
   {
     "kind": "task",
@@ -90141,7 +90156,7 @@
       "T41.13.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1373
+    "line": 1383
   },
   {
     "kind": "task",
@@ -90156,7 +90171,7 @@
       "T41.13.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1383
+    "line": 1393
   },
   {
     "kind": "task",
@@ -90171,7 +90186,7 @@
       "T41.13.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1393
+    "line": 1403
   },
   {
     "kind": "task",
@@ -90186,7 +90201,7 @@
       "T41.13.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1403
+    "line": 1413
   },
   {
     "kind": "task",
@@ -90201,7 +90216,7 @@
       "T41.13.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1413
+    "line": 1423
   },
   {
     "kind": "task",
@@ -90214,7 +90229,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1423
+    "line": 1433
   },
   {
     "kind": "task",
@@ -90227,7 +90242,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1433
+    "line": 1443
   },
   {
     "kind": "task",
@@ -90246,7 +90261,7 @@
       "T41.13.08"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1443
+    "line": 1453
   },
   {
     "kind": "task",
@@ -90259,7 +90274,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1453
+    "line": 1463
   },
   {
     "kind": "story",
@@ -90278,7 +90293,7 @@
       "S39.12"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1464
+    "line": 1474
   },
   {
     "kind": "task",
@@ -90291,7 +90306,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1477
+    "line": 1487
   },
   {
     "kind": "task",
@@ -90307,7 +90322,7 @@
       "T39.06.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1487
+    "line": 1497
   },
   {
     "kind": "task",
@@ -90322,7 +90337,7 @@
       "T39.14.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1497
+    "line": 1507
   },
   {
     "kind": "task",
@@ -90338,7 +90353,7 @@
       "T41.13.09"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1507
+    "line": 1517
   },
   {
     "kind": "story",
@@ -90354,7 +90369,7 @@
       "S41.10"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1517
+    "line": 1527
   },
   {
     "kind": "task",
@@ -90367,7 +90382,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1530
+    "line": 1540
   },
   {
     "kind": "task",
@@ -90382,7 +90397,7 @@
       "T41.15.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1540
+    "line": 1550
   },
   {
     "kind": "task",
@@ -90395,7 +90410,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1550
+    "line": 1560
   },
   {
     "kind": "task",
@@ -90408,7 +90423,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1560
+    "line": 1570
   },
   {
     "kind": "task",
@@ -90421,7 +90436,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1570
+    "line": 1580
   },
   {
     "kind": "story",
@@ -90438,7 +90453,7 @@
       "T41.06.07"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1580
+    "line": 1590
   },
   {
     "kind": "task",
@@ -90453,7 +90468,7 @@
       "T39.15.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1593
+    "line": 1603
   },
   {
     "kind": "task",
@@ -90469,7 +90484,7 @@
       "T41.16.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1603
+    "line": 1613
   },
   {
     "kind": "task",
@@ -90485,7 +90500,7 @@
       "T41.07.07"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1613
+    "line": 1623
   },
   {
     "kind": "task",
@@ -90503,7 +90518,7 @@
       "T41.08.08"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1624
+    "line": 1634
   },
   {
     "kind": "task",
@@ -90519,7 +90534,7 @@
       "T36.23.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1635
+    "line": 1645
   },
   {
     "kind": "story",
@@ -90535,7 +90550,7 @@
       "S41.10"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1646
+    "line": 1656
   },
   {
     "kind": "task",
@@ -90550,7 +90565,7 @@
       "T35.10.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1659
+    "line": 1669
   },
   {
     "kind": "task",
@@ -90565,7 +90580,7 @@
       "T35.02.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1669
+    "line": 1679
   },
   {
     "kind": "task",
@@ -90578,7 +90593,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1680
+    "line": 1690
   },
   {
     "kind": "task",
@@ -90593,7 +90608,7 @@
       "T02.04.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1690
+    "line": 1700
   },
   {
     "kind": "task",
@@ -90610,7 +90625,7 @@
       "T02.08.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1700
+    "line": 1710
   },
   {
     "kind": "task",
@@ -90625,7 +90640,7 @@
       "T41.17.05"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1710
+    "line": 1720
   },
   {
     "kind": "task",
@@ -90638,7 +90653,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1720
+    "line": 1730
   },
   {
     "kind": "story",
@@ -90653,7 +90668,7 @@
       "S41.10"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1731
+    "line": 1741
   },
   {
     "kind": "task",
@@ -90666,7 +90681,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1743
+    "line": 1753
   },
   {
     "kind": "task",
@@ -90681,6 +90696,6 @@
       "T41.18.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1753
+    "line": 1763
   }
 ]

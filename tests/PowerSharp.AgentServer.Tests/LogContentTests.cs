@@ -88,6 +88,8 @@ public sealed class LogContentTests
             Assert.AreEqual(HttpStatusCode.Unauthorized, answer.StatusCode);
         }
 
+        // The host tells the operator of a failure after the last event of the run, so the client can have its answer first.
+        await TestWait.UntilAsync(() => server.Log.Lines.Any(line => line.Contains("failed because of", StringComparison.Ordinal)));
         string log = string.Join('\n', server.Log.Lines);
         Assert.Contains("failed because of HttpRequestException", log, "The failure of the run is there, by its type.");
         Assert.Contains(workspace, log);

@@ -16,6 +16,24 @@ namespace PowerSharp.Agents.Tests.Runs;
 public sealed partial class RunCancellationTests
 {
     [TestMethod]
+    [DataRow(ChangeChannel.AgUi, RunState.Cancelled)]
+    [DataRow(ChangeChannel.Api, RunState.Completed)]
+    public async Task Reader_StuckWithAnEvent_IsTooSlowAtOnce(ChangeChannel channel, RunState expected)
+    {
+        // Between two events the reader does something that never ends, as a stream does whose client does not read. It asks for no event, so it cannot learn that it is too slow.
+        string[] chunks = [.. Enumerable.Range(0, 2_000).Select(i => "word " + i + " ")];
+        await using var kit = new AgentTestHost(
+            new ChatScript().Turn(turn => turn.StreamText(chunks)),
+            options => options with { Limits = options.Limits with { MaxQueuedEvents = 20 } });
+        RunTest test = await RunTest.CreateAsync(kit);
+        await using IAsyncEnumerator<AgentEvent> events = test.Host.StartRunAsync(test.Request(channel: channel)).GetAsyncEnumerator();
+        Assert.IsTrue(await events.MoveNextAsync().AsTask().WaitAsync(RunTest.Patience));
+        await test.Host.Runs.Find(TestHost.Ann, events.Current.RunId).End.WaitAsync(RunTest.Patience);
+        Assert.AreEqual(expected, (await test.StateAsync()).Run!.State);
+        await test.AssertFreeAsync();
+    }
+
+    [TestMethod]
     [Timeout(TestTimeouts.Slow)]
     [TestCategory(TestCategories.Slow)]
     public async Task Cancel_AtEveryPoint_LeavesEverythingInOrder()

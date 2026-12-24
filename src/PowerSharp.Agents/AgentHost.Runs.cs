@@ -54,6 +54,50 @@ public sealed partial class AgentHost
         return Enum.IsDefined(request.Channel) ? RunAsync(request, cancellationToken) : throw new ArgumentOutOfRangeException(nameof(request));
     }
 
+    /// <summary>Finds what the host remembers of a run, whether it goes on or has ended.</summary>
+    /// <remarks>
+    /// The host remembers the last 1,000 runs of a principal, and 10,000 in all, in memory only: a restart forgets them, and so does the deletion of the workspace. The events of a
+    /// run are gone earlier, as <see cref="AttachAsync"/> says.
+    /// </remarks>
+    /// <param name="principal">Who asks.</param>
+    /// <param name="runId">The run.</param>
+    /// <returns>The run as it is now, or <see langword="null"/> when the principal has no such run.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public RunRecord? FindRun(Principal principal, string runId)
+    {
+        ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(runId);
+        return _workspaces.RunLedger.FindRecord(principal, runId);
+    }
+
+    /// <summary>Gets the runs of a principal that the host remembers (<see cref="FindRun"/>), in the order in which they were started.</summary>
+    /// <param name="principal">Who asks.</param>
+    /// <returns>The runs as they are now.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="principal"/> is <see langword="null"/>.</exception>
+    public IReadOnlyList<RunRecord> GetRuns(Principal principal)
+    {
+        ArgumentNullException.ThrowIfNull(principal);
+        return _workspaces.RunLedger.List(principal);
+    }
+
+    /// <summary>
+    /// Waits until a run works no more: it has ended, or it waits for the answer of a person. Whoever waits is no reader of the run, so one that nobody attends still ends after
+    /// <see cref="AgentHostLimits.SubscriberTimeout"/>.
+    /// </summary>
+    /// <param name="principal">Who asks.</param>
+    /// <param name="runId">The run.</param>
+    /// <param name="cancellationToken">Ends the wait and does nothing to the run.</param>
+    /// <returns>A task that ends when the run works no more.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="AgentHostException">The principal has no such run, or it has ended and is gone (<c>PSA4101</c>).</exception>
+    /// <exception cref="ObjectDisposedException">The host was disposed.</exception>
+    public async ValueTask WaitForRunAsync(Principal principal, string runId, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(runId);
+        await Runs.Find(principal, runId).Pause.WaitAsync(cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Delivers the events of a run, from any point of it that the host still has (FR-AGT-104).</summary>
     /// <remarks>
     /// <para>
@@ -113,10 +157,17 @@ public sealed partial class AgentHost
         AgentRun run, RunEventLog.Subscription events, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         bool isGone = true;
+        int hasLeft = 0;
         try
         {
             using (events)
             {
+                if (run.Context.Channel == ChangeChannel.AgUi)
+                {
+                    // A reader that is stuck with an event does not come here to learn that it is too slow. The run must not go on for it until then (FR-AGT-510).
+                    events.WhenTooSlow(() => Leave(true));
+                }
+
                 while (await events.Queue.TakeAsync(cancellationToken).ConfigureAwait(false) is { } item)
                 {
                     // Whoever has got the last event may leave.
@@ -130,7 +181,15 @@ public sealed partial class AgentHost
         }
         finally
         {
-            run.Leave(isGone && run.Context.Channel != ChangeChannel.A2A);
+            Leave(isGone && run.Context.Channel != ChangeChannel.A2A);
+        }
+
+        void Leave(bool isRunLeft)
+        {
+            if (Interlocked.Exchange(ref hasLeft, 1) == 0)
+            {
+                run.Leave(isRunLeft);
+            }
         }
     }
 

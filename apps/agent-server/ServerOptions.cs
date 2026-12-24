@@ -136,6 +136,9 @@ internal sealed record ServerOptions
     /// <summary>Gets a value indicating whether logs and traces may have what people and models wrote.</summary>
     public bool LogContent { get; init; }
 
+    /// <summary>Gets a value indicating whether other agents can give work to this one over A2A.</summary>
+    public bool HasA2A { get; init; }
+
     /// <summary>Gets how long runs may go on when the server stops.</summary>
     public TimeSpan ShutdownTimeout { get; init; } = TimeSpan.FromSeconds(20);
 }

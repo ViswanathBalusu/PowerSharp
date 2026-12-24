@@ -1,0 +1,61 @@
+{
+  "state": "TASK_STATE_INPUT_REQUIRED",
+  "timestamp": "2026-01-01T00:00:00.000Z",
+  "message": {
+    "messageId": "i_00000000000000000000000000000005",
+    "contextId": "t_00000000000000000000000000000002",
+    "taskId": "r_00000000000000000000000000000003",
+    "role": "ROLE_AGENT",
+    "parts": [
+      {
+        "text": "About you"
+      },
+      {
+        "data": {
+          "id": "i_00000000000000000000000000000005",
+          "kind": "input",
+          "title": "About you",
+          "message": null,
+          "responseSchema": {
+            "type": "object",
+            "properties": {
+              "team": {
+                "type": "string",
+                "title": "Team",
+                "maxLength": 10000
+              },
+              "size": {
+                "type": "integer",
+                "title": "Size"
+              }
+            },
+            "required": [
+              "team"
+            ],
+            "additionalProperties": false
+          },
+          "expiresAt": "2026-01-01T00:30:00Z",
+          "payload": {
+            "type": "input",
+            "fields": [
+              {
+                "name": "team",
+                "label": "Team",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "size",
+                "label": "Size",
+                "type": "integer",
+                "required": false
+              }
+            ]
+          },
+          "toolCallId": "call-1"
+        },
+        "mediaType": "application/vnd.powersharp.interaction\u002Bjson"
+      }
+    ]
+  }
+}

@@ -1,0 +1,474 @@
+{
+  "state": "TASK_STATE_INPUT_REQUIRED",
+  "timestamp": "2026-01-01T00:00:00.000Z",
+  "message": {
+    "messageId": "i_00000000000000000000000000000005",
+    "contextId": "t_00000000000000000000000000000002",
+    "taskId": "r_00000000000000000000000000000003",
+    "role": "ROLE_AGENT",
+    "parts": [
+      {
+        "text": "Build the deck from this outline?\n\nThe agent wants to build the deck from this outline. It takes the place of all 2 slides that the deck has now."
+      },
+      {
+        "data": {
+          "id": "i_00000000000000000000000000000005",
+          "kind": "outlineReview",
+          "title": "Build the deck from this outline?",
+          "message": "The agent wants to build the deck from this outline. It takes the place of all 2 slides that the deck has now.",
+          "responseSchema": {
+            "type": "object",
+            "properties": {
+              "approved": {
+                "type": "boolean"
+              },
+              "comment": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "editedArgs": {
+                "type": "object",
+                "properties": {
+                  "outline": {
+                    "title": "DeckOutline",
+                    "description": "The JSON that DeckOutline.FromJson reads: the slides of a new deck by kind and content (spec 38 section 9).",
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "template": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "theme": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "slides": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "enum": [
+                                "title",
+                                "section",
+                                "bullets",
+                                "twoColumn",
+                                "comparison",
+                                "picture",
+                                "chart",
+                                "table",
+                                "quote",
+                                "blank",
+                                "closing",
+                                null
+                              ]
+                            },
+                            "layout": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "title": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "subtitle": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "bullets": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "text": {
+                                    "type": "string"
+                                  },
+                                  "items": {
+                                    "type": "array",
+                                    "items": {
+                                      "$ref": "#/properties/editedArgs/properties/outline/properties/slides/items/properties/bullets/items"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "body": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "notes": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "image": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "properties": {
+                                "source": {
+                                  "type": "string"
+                                },
+                                "altText": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "fit": {
+                                  "enum": [
+                                    "cover",
+                                    "contain"
+                                  ]
+                                },
+                                "focalPoint": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "x": {
+                                      "type": "number"
+                                    },
+                                    "y": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "x",
+                                    "y"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "source"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "table": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "properties": {
+                                "rows": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "headerRow": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "chart": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "properties": {
+                                "type": {
+                                  "enum": [
+                                    "clusteredColumn",
+                                    "stackedColumn",
+                                    "percentStackedColumn",
+                                    "clusteredColumn3D",
+                                    "stackedColumn3D",
+                                    "percentStackedColumn3D",
+                                    "column3D",
+                                    "clusteredCylinder",
+                                    "stackedCylinder",
+                                    "percentStackedCylinder",
+                                    "cylinder3D",
+                                    "clusteredCone",
+                                    "stackedCone",
+                                    "percentStackedCone",
+                                    "cone3D",
+                                    "clusteredPyramid",
+                                    "stackedPyramid",
+                                    "percentStackedPyramid",
+                                    "pyramid3D",
+                                    "line",
+                                    "stackedLine",
+                                    "percentStackedLine",
+                                    "lineWithMarkers",
+                                    "stackedLineWithMarkers",
+                                    "percentStackedLineWithMarkers",
+                                    "line3D",
+                                    "pie",
+                                    "pie3D",
+                                    "pieOfPie",
+                                    "barOfPie",
+                                    "explodedPie",
+                                    "explodedPie3D",
+                                    "clusteredBar",
+                                    "stackedBar",
+                                    "percentStackedBar",
+                                    "clusteredBar3D",
+                                    "stackedBar3D",
+                                    "percentStackedBar3D",
+                                    "clusteredHorizontalCylinder",
+                                    "stackedHorizontalCylinder",
+                                    "percentStackedHorizontalCylinder",
+                                    "clusteredHorizontalCone",
+                                    "stackedHorizontalCone",
+                                    "percentStackedHorizontalCone",
+                                    "clusteredHorizontalPyramid",
+                                    "stackedHorizontalPyramid",
+                                    "percentStackedHorizontalPyramid",
+                                    "area",
+                                    "stackedArea",
+                                    "percentStackedArea",
+                                    "area3D",
+                                    "stackedArea3D",
+                                    "percentStackedArea3D",
+                                    "scatterWithMarkers",
+                                    "scatterWithStraightLinesAndMarkers",
+                                    "scatterWithStraightLines",
+                                    "scatterWithSmoothLinesAndMarkers",
+                                    "scatterWithSmoothLines",
+                                    "highLowClose",
+                                    "openHighLowClose",
+                                    "volumeHighLowClose",
+                                    "volumeOpenHighLowClose",
+                                    "surface3D",
+                                    "wireframeSurface3D",
+                                    "contour",
+                                    "wireframeContour",
+                                    "doughnut",
+                                    "explodedDoughnut",
+                                    "bubble",
+                                    "bubbleWith3D",
+                                    "radar",
+                                    "radarWithMarkers",
+                                    "filledRadar",
+                                    "treemap",
+                                    "sunburst",
+                                    "histogram",
+                                    "pareto",
+                                    "boxAndWhisker",
+                                    "waterfall",
+                                    "funnel",
+                                    "regionMap",
+                                    "combination",
+                                    "unknown"
+                                  ]
+                                },
+                                "title": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "categories": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "series": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "values": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": [
+                                            "number",
+                                            "null"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "left": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "properties": {
+                                "heading": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "bullets": {
+                                  "type": "array",
+                                  "items": {
+                                    "$ref": "#/properties/editedArgs/properties/outline/properties/slides/items/properties/bullets/items"
+                                  }
+                                },
+                                "body": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "image": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "source": {
+                                      "type": "string"
+                                    },
+                                    "altText": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "fit": {
+                                      "enum": [
+                                        "cover",
+                                        "contain"
+                                      ]
+                                    },
+                                    "focalPoint": {
+                                      "$ref": "#/properties/editedArgs/properties/outline/properties/slides/items/properties/image/properties/focalPoint"
+                                    }
+                                  },
+                                  "required": [
+                                    "source"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "additionalProperties": false
+                            },
+                            "right": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "properties": {
+                                "heading": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "bullets": {
+                                  "$ref": "#/properties/editedArgs/properties/outline/properties/slides/items/properties/left/properties/bullets"
+                                },
+                                "body": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "image": {
+                                  "$ref": "#/properties/editedArgs/properties/outline/properties/slides/items/properties/left/properties/image"
+                                }
+                              },
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "sections": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "slides": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/properties/editedArgs/properties/outline/properties/slides/items"
+                              }
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "outline"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "approved"
+            ],
+            "additionalProperties": false
+          },
+          "expiresAt": "2026-01-01T00:30:00Z",
+          "payload": {
+            "type": "outlineReview",
+            "outline": {
+              "slides": [
+                {
+                  "kind": "title",
+                  "title": "Plan"
+                }
+              ]
+            },
+            "replacedSlides": 2,
+            "deckVersion": 500,
+            "digest": "0cb74328ba35b7baa369dc65e24d3bcb7dc857c5e6853bcef8441b7fccf24fb5"
+          },
+          "toolCallId": "call-1"
+        },
+        "mediaType": "application/vnd.powersharp.interaction\u002Bjson"
+      }
+    ]
+  }
+}

@@ -7,13 +7,14 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>PowerSharp.AgentServer</RootNamespace>
-    <Description>The PowerSharp agent server: the deck agent behind AG-UI, a REST API and the web app.</Description>
+    <Description>The PowerSharp agent server: the deck agent behind AG-UI, A2A, a REST API and the web app.</Description>
     <InvariantGlobalization>true</InvariantGlobalization>
     <EnableRequestDelegateGenerator>false</EnableRequestDelegateGenerator>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Agents\PowerSharp.Agents.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Agents.A2A\PowerSharp.Agents.A2A.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Agents.AgUi\PowerSharp.Agents.AgUi.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Mcp\PowerSharp.Mcp.csproj" />
   </ItemGroup>

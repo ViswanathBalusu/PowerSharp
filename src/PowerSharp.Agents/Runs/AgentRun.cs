@@ -16,16 +16,23 @@ namespace PowerSharp.Agents;
 internal sealed class AgentRun : IStateObserver
 {
     private readonly Lock _lock = new();
+    private readonly TimeProvider _clock;
     private readonly List<long> _versions = [];
+    private readonly List<ArtifactSummary> _artifacts = [];
     private readonly TaskCompletionSource _end = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private TaskCompletionSource _pause = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private WorkspaceState? _followed;
     private int _state = (int)RunState.Running;
     private int _listeners = 1;
+    private long _changedAt;
+    private AgentEvent? _last;
 
     internal AgentRun(RunContext context, AgentHostOptions options, Action<string>? hook)
     {
         Context = context;
-        StartedAt = options.TimeProvider.GetUtcNow();
+        _clock = options.TimeProvider;
+        StartedAt = _clock.GetUtcNow();
+        _changedAt = StartedAt.UtcTicks;
         Events = new RunEventLog(context.RunId, options.Limits, options.TimeProvider, () => Cancellation!.Stop(RunStop.Cancelled));
         Cancellation = new RunCancellation(hook);
         Interactions = new InteractionRegistry(options.TimeProvider, () => Cancellation.Stop(RunStop.Cancelled));
@@ -78,6 +85,9 @@ internal sealed class AgentRun : IStateObserver
 
     /// <summary>Gets what ends when the run has ended and has let go of its workspace.</summary>
     internal Task End => _end.Task;
+
+    /// <summary>Gets what ends when the run waits for a person or has ended. A run that goes on after an answer has another one.</summary>
+    internal Task Pause => Volatile.Read(ref _pause).Task;
 
     /// <summary>Cancels the run, if it goes on, and waits for its end.</summary>
     internal Task CancelAsync(CancellationToken cancellationToken)
@@ -151,17 +161,21 @@ internal sealed class AgentRun : IStateObserver
     internal void Wait(WorkspaceAccess access, Interaction interaction)
     {
         State = RunState.Waiting;
+        MarkChange();
         Budget.Pause();
         Report(access, Usage);
         Events.Add(new InteractionRequested(interaction));
         Unfollow();
         Events.EndSegment(new RunFinished(RunOutcome.Waiting, [interaction], Usage));
+        _ = _pause.TrySetResult();
     }
 
     /// <summary>Lets the run go on, which begins a segment. The caller has the workspace alone.</summary>
     internal void Resume(WorkspaceAccess access, IReadOnlyList<InteractionResponse> responses)
     {
         State = RunState.Running;
+        MarkChange();
+        Volatile.Write(ref _pause, new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));
         Events.BeginSegment();
         Events.Add(new RunStarted(Context.ThreadId, Context.Channel, isResumed: true));
         Report(access, Usage);
@@ -207,7 +221,43 @@ internal sealed class AgentRun : IStateObserver
     internal void Finish(AgentEvent last)
     {
         Unfollow();
+        MarkChange();
+        Volatile.Write(ref _last, last);
         Events.End(last);
+        _ = _pause.TrySetResult();
+    }
+
+    /// <summary>Tells of a file that the run has made.</summary>
+    internal void AddArtifact(ArtifactSummary artifact)
+    {
+        lock (_lock)
+        {
+            _artifacts.Add(artifact);
+        }
+
+        Events.Add(new ArtifactCreated(artifact));
+    }
+
+    /// <summary>
+    /// Makes the picture of this moment. What comes after the number of the last event can be in it as well, and never the other way round. A run has ended when its last event is
+    /// known: before that, the store can still make another end of it.
+    /// </summary>
+    internal RunRecord ToRecord()
+    {
+        long sequence = Events.Last;
+        AgentEvent? last = Volatile.Read(ref _last);
+        RunState state = State;
+        state = last is not null || state == RunState.Waiting ? state : RunState.Running;
+        lock (_lock)
+        {
+            return new RunRecord(Id, Context.WorkspaceId, Context.ThreadId, Context.Channel, state, StartedAt, new DateTimeOffset(Interlocked.Read(ref _changedAt), TimeSpan.Zero))
+            {
+                Sequence = sequence,
+                Interactions = state == RunState.Waiting ? Array.AsReadOnly<Interaction>([.. Interactions.GetOpen()]) : [],
+                Artifacts = Array.AsReadOnly<ArtifactSummary>([.. _artifacts]),
+                Failure = last as RunFailed,
+            };
+        }
     }
 
     /// <summary>Tells who waits for the end that it is there.</summary>
@@ -217,6 +267,11 @@ internal sealed class AgentRun : IStateObserver
         Interactions.Dispose();
         Cancellation.Dispose();
         _ = _end.TrySetResult();
+    }
+
+    private void MarkChange()
+    {
+        _ = Interlocked.Exchange(ref _changedAt, _clock.GetUtcNow().UtcTicks);
     }
 
     private void Unfollow()

@@ -126,7 +126,7 @@ internal sealed class RunExporter(ExportService service, Workspace workspace, Ag
     /// <summary>Gets what the export tool gets of the host.</summary>
     internal ExportHostServices CreateServices()
     {
-        _outputs = new WorkspaceExportOutputResolver(service, workspace, file => run.Events.Add(new ArtifactCreated(ArtifactRecord.Summarize(file))));
+        _outputs = new WorkspaceExportOutputResolver(service, workspace, file => run.AddArtifact(ArtifactRecord.Summarize(file)));
         return service.CreateServices(run.Context.Principal, _outputs);
     }
 

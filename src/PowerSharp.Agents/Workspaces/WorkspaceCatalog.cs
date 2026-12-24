@@ -38,6 +38,9 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
     /// <summary>Gets the number of principals that have something in memory.</summary>
     internal int OwnerCount => _loader.OwnerCount;
 
+    /// <summary>Gets the runs that the host remembers.</summary>
+    internal RunLedger RunLedger { get; } = new();
+
     public ValueTask<WorkspaceInfo> CreateAsync(Principal principal, string? title = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(principal);
@@ -150,6 +153,7 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         await StoreCall.RunAsync(() => _options.ThreadStore.DeleteWorkspaceAsync(principal, workspaceId, CancellationToken.None), CancellationToken.None).ConfigureAwait(false);
         _ = await StoreCall.RunAsync(() => _options.WorkspaceStore.DeleteAsync(principal, workspaceId, CancellationToken.None), CancellationToken.None).ConfigureAwait(false);
         await _loader.DropAsync(access.Workspace).ConfigureAwait(false);
+        RunLedger.Drop(principal, workspaceId);
         _loader.TellListChanged(principal);
     }
 

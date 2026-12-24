@@ -148,6 +148,13 @@ const scripts: Script[] = [
       (turn) => ({ text: /cancelled/.test(turn.result) ? 'Then I leave it open.' : 'Thank you, I have what I need.' }),
     ],
   },
+  {
+    asks: /export/i,
+    answers: [
+      () => ({ calls: [{ tool: 'export_presentation', arguments: { format: 'markdown', output: { target: 'deck.md' } } }] }),
+      (turn) => ({ text: /PSA3901|declined/i.test(turn.result) ? 'I exported nothing.' : 'The file is ready.' }),
+    ],
+  },
   { asks: /long answer/i, answers: [() => ({ text: long, pace: 40 })] },
   { asks: /what would you change/i, answers: [() => ({ text: markdown })] },
   { asks: /fail/i, answers: [() => ({ status: 400 })] },

@@ -10,7 +10,7 @@
 #   check        npm ci --ignore-scripts on the Node.js version of apps/web/.nvmrc, then the npm policy checks (allow-list, licenses,
 #                install scripts, advisories, import graph), the tests of those checks, the type check, lint, the unit tests and the build.
 #   e2e          the web app against the agent server with the scripted model in Chromium, Firefox and WebKit (TR-AGT-012, TR-AGT-013).
-#   interop      the official AG-UI client (and, from M6, the official A2A client SDK) against the agent server (TR-AGT-004, TR-AGT-006).
+#   interop      the official AG-UI client and the official A2A client SDK against the agent server (TR-AGT-004, TR-AGT-006).
 #   web-success  the aggregate check. It runs always, so a pull request that matches no path still gets a result: the heavy jobs are
 #                then skipped, and a skipped job is a pass. Branch protection requires it next to `ci-success` (FR-PLT-085); a new job
 #                of this workflow MUST be added to its `needs`.
@@ -232,7 +232,7 @@ jobs:
           retention-days: 7
 
   # The official protocol clients against the agent server with the scripted model: the AG-UI JavaScript client completes the
-  # scripted scenarios (TR-AGT-004); the official A2A client SDK joins at M6 (TR-AGT-006, T41.07.11), in the same script.
+  # scripted scenarios (TR-AGT-004), and the official A2A client SDK in both of its HTTP bindings (TR-AGT-006).
   interop:
     name: interop
     needs: changes

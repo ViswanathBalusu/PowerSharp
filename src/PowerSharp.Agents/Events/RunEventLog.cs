@@ -123,6 +123,7 @@ internal sealed class RunEventLog(string runId, AgentHostLimits limits, TimeProv
             foreach (Subscription subscription in _subscriptions.Where(subscription => !subscription.Queue.TryAdd(item)).ToArray())
             {
                 _ = _subscriptions.Remove(subscription);
+                subscription.Drop();
             }
 
             Watch();
@@ -235,10 +236,37 @@ internal sealed class RunEventLog(string runId, AgentHostLimits limits, TimeProv
     /// <summary>One subscriber.</summary>
     internal sealed class Subscription(RunEventLog owner, AgentHostLimits limits) : IDisposable
     {
+        private Action? _whenTooSlow;
+        private bool _isTooSlow;
+
         internal BoundedSendQueue<AgentEvent> Queue { get; } = new(limits.MaxQueuedEvents, limits.MaxQueuedBytes, static item => item.Size);
 
         /// <summary>Gets or sets whether the subscription ends when the run begins to wait.</summary>
         internal bool IsForSegment { get; set; }
+
+        /// <summary>
+        /// Says what happens at the moment when the subscriber has fallen too far behind, or now when it has already. The subscriber itself may learn of it much later: it can be
+        /// busy with an event that it cannot get rid of.
+        /// </summary>
+        /// <param name="action">Is called once, under the lock of the events, so it must not wait.</param>
+        internal void WhenTooSlow(Action action)
+        {
+            lock (owner._lock)
+            {
+                _whenTooSlow = action;
+                if (_isTooSlow)
+                {
+                    action();
+                }
+            }
+        }
+
+        /// <summary>Notes that the subscriber is too slow. The caller has the lock.</summary>
+        internal void Drop()
+        {
+            _isTooSlow = true;
+            _whenTooSlow?.Invoke();
+        }
 
         public void Dispose()
         {

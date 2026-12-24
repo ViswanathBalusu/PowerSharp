@@ -55,6 +55,8 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
             _ = _active.Add(run);
         }
 
+        workspaces.RunLedger.Begin(run);
+
         workspace.Run = run;
         RunEventLog.Subscription events = run.Events.SubscribeToSegment(0);
         run.Budget.Start();
@@ -196,6 +198,8 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         {
             Tell(run, failure);
         }
+
+        workspaces.RunLedger.End(run);
 
         lock (_lock)
         {

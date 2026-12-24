@@ -45,7 +45,7 @@ internal sealed class EventStreamEndpoint(ApiServices services)
         _ = await services.Host.Workspaces.GetAsync(identity.Principal, workspace, context.RequestAborted);
 
         using var ends = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
-        using ITimer? expiry = identity.ExpiresAt is { } end ? EndAt(ends, end) : null;
+        using ITimer? expiry = identity.CancelAtEnd(ends, Clock);
         try
         {
             await StreamAsync(context, identity.Principal, workspace, after, ends.Token);
@@ -228,24 +228,5 @@ internal sealed class EventStreamEndpoint(ApiServices services)
         return header.Count == 0 ? 0
             : header.Count == 1 && long.TryParse(header[0], NumberStyles.None, CultureInfo.InvariantCulture, out long value) ? value
             : throw ApiServices.Rejected("Last-Event-ID is the number of an event of this stream.", null);
-    }
-
-    private ITimer EndAt(CancellationTokenSource source, DateTimeOffset end)
-    {
-        TimeSpan left = end - Clock.GetUtcNow();
-        TimeSpan wait = left < TimeSpan.Zero ? TimeSpan.Zero : left > TimeSpan.FromDays(24) ? TimeSpan.FromDays(24) : left;
-        return Clock.CreateTimer(static state => Cancel((CancellationTokenSource)state!), source, wait, Timeout.InfiniteTimeSpan);
-
-        static void Cancel(CancellationTokenSource source)
-        {
-            try
-            {
-                source.Cancel();
-            }
-            catch (ObjectDisposedException)
-            {
-                // The stream ended at the same time.
-            }
-        }
     }
 }

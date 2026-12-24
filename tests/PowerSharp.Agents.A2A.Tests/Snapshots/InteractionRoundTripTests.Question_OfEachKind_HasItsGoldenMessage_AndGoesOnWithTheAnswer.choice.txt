@@ -1,0 +1,55 @@
+{
+  "state": "TASK_STATE_INPUT_REQUIRED",
+  "timestamp": "2026-01-01T00:00:00.000Z",
+  "message": {
+    "messageId": "i_00000000000000000000000000000005",
+    "contextId": "t_00000000000000000000000000000002",
+    "taskId": "r_00000000000000000000000000000003",
+    "role": "ROLE_AGENT",
+    "parts": [
+      {
+        "text": "Audience?\n\nIt decides the tone."
+      },
+      {
+        "data": {
+          "id": "i_00000000000000000000000000000005",
+          "kind": "choice",
+          "title": "Audience?",
+          "message": "It decides the tone.",
+          "responseSchema": {
+            "type": "object",
+            "properties": {
+              "choice": {
+                "type": "string",
+                "enum": [
+                  "a",
+                  "b"
+                ]
+              }
+            },
+            "required": [
+              "choice"
+            ],
+            "additionalProperties": false
+          },
+          "expiresAt": "2026-01-01T00:30:00Z",
+          "payload": {
+            "type": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "The board"
+              },
+              {
+                "id": "b",
+                "label": "The team"
+              }
+            ]
+          },
+          "toolCallId": "call-1"
+        },
+        "mediaType": "application/vnd.powersharp.interaction\u002Bjson"
+      }
+    ]
+  }
+}

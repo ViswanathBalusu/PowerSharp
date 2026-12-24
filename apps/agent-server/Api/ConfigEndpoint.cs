@@ -36,7 +36,7 @@ internal static class ConfigEndpoint
             new AuthenticationResource(
                 options.Mode, options.Bearer?.Authority.OriginalString, options.Bearer?.ClientId, [.. new ScopePolicy(options).ScopesOf(AccessGroups.Read | AccessGroups.Write | AccessGroups.Export)]),
             modelName is null ? null : new ModelResource(modelName),
-            new DoorsResource(AgUi: true, Mcp: false, A2A: false),
+            new DoorsResource(AgUi: true, Mcp: false, A2A: options.HasA2A),
             new LimitsResource(
                 host.MaxRequestBytes,
                 host.MaxDeckUploadBytes,

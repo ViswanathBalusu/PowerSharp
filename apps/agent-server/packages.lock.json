@@ -32,6 +32,12 @@
           "PowerSharp.Conversion": "[0.1.0-dev, )"
         }
       },
+      "powersharp.agents.a2a": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Agents": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.agents.agui": {
         "type": "Project",
         "dependencies": {

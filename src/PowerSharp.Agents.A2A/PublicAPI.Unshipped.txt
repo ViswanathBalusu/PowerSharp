@@ -1,1 +1,65 @@
 #nullable enable
+PowerSharp.Agents.A2A.A2AActivity
+PowerSharp.Agents.A2A.A2AActivity.Run = 0 -> PowerSharp.Agents.A2A.A2AActivity
+PowerSharp.Agents.A2A.A2AActivity.Stream = 1 -> PowerSharp.Agents.A2A.A2AActivity
+PowerSharp.Agents.A2A.A2AAdmission
+PowerSharp.Agents.A2A.A2AArtifactUrl
+PowerSharp.Agents.A2A.A2AEndpointRouteBuilderExtensions
+PowerSharp.Agents.A2A.A2AOptions
+PowerSharp.Agents.A2A.A2AOptions.A2AOptions() -> void
+PowerSharp.Agents.A2A.A2AOptions.Admission.get -> PowerSharp.Agents.A2A.A2AAdmission?
+PowerSharp.Agents.A2A.A2AOptions.Admission.init -> void
+PowerSharp.Agents.A2A.A2AOptions.ArtifactUrl.get -> PowerSharp.Agents.A2A.A2AArtifactUrl!
+PowerSharp.Agents.A2A.A2AOptions.ArtifactUrl.init -> void
+PowerSharp.Agents.A2A.A2AOptions.Description.get -> string!
+PowerSharp.Agents.A2A.A2AOptions.Description.init -> void
+PowerSharp.Agents.A2A.A2AOptions.Equals(PowerSharp.Agents.A2A.A2AOptions? other) -> bool
+PowerSharp.Agents.A2A.A2AOptions.HeartbeatInterval.get -> System.TimeSpan
+PowerSharp.Agents.A2A.A2AOptions.HeartbeatInterval.init -> void
+PowerSharp.Agents.A2A.A2AOptions.MaxInlineArtifactBytes.get -> long
+PowerSharp.Agents.A2A.A2AOptions.MaxInlineArtifactBytes.init -> void
+PowerSharp.Agents.A2A.A2AOptions.Name.get -> string!
+PowerSharp.Agents.A2A.A2AOptions.Name.init -> void
+PowerSharp.Agents.A2A.A2AOptions.PrincipalAccessor.get -> PowerSharp.Agents.IPrincipalAccessor!
+PowerSharp.Agents.A2A.A2AOptions.PrincipalAccessor.init -> void
+PowerSharp.Agents.A2A.A2AOptions.PublicUrl.get -> System.Uri?
+PowerSharp.Agents.A2A.A2AOptions.PublicUrl.init -> void
+PowerSharp.Agents.A2A.A2AOptions.SecuritySchemes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, PowerSharp.Agents.A2A.A2ASecurityScheme!>!
+PowerSharp.Agents.A2A.A2AOptions.SecuritySchemes.init -> void
+PowerSharp.Agents.A2A.A2AOptions.TextUpdatesPerSecond.get -> int
+PowerSharp.Agents.A2A.A2AOptions.TextUpdatesPerSecond.init -> void
+PowerSharp.Agents.A2A.A2AOptions.UrlPartResolver.get -> PowerSharp.Agents.A2A.IA2AUrlPartResolver?
+PowerSharp.Agents.A2A.A2AOptions.UrlPartResolver.init -> void
+PowerSharp.Agents.A2A.A2ASecurityScheme
+PowerSharp.Agents.A2A.A2ASecurityScheme.<Clone>$() -> PowerSharp.Agents.A2A.A2ASecurityScheme!
+PowerSharp.Agents.A2A.A2ASecurityScheme.Description.get -> string?
+PowerSharp.Agents.A2A.A2ASecurityScheme.Description.init -> void
+PowerSharp.Agents.A2A.A2ASecurityScheme.Equals(PowerSharp.Agents.A2A.A2ASecurityScheme? other) -> bool
+PowerSharp.Agents.A2A.A2ASecurityScheme.Scopes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Agents.A2A.A2ASecurityScheme.Scopes.init -> void
+PowerSharp.Agents.A2A.IA2AUrlPartResolver
+PowerSharp.Agents.A2A.IA2AUrlPartResolver.OpenAsync(PowerSharp.Agents.Principal! principal, System.Uri! url, string? mediaType, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.IO.Stream?>
+const PowerSharp.Agents.A2A.A2AOptions.DefaultMaxInlineArtifactBytes = 1048576 -> long
+const PowerSharp.Agents.A2A.A2AOptions.DefaultTextUpdatesPerSecond = 4 -> int
+override PowerSharp.Agents.A2A.A2AOptions.<Clone>$() -> PowerSharp.Agents.A2A.A2AOptions!
+override PowerSharp.Agents.A2A.A2AOptions.Equals(object? obj) -> bool
+override PowerSharp.Agents.A2A.A2AOptions.GetHashCode() -> int
+override PowerSharp.Agents.A2A.A2AOptions.ToString() -> string!
+override PowerSharp.Agents.A2A.A2AOptions.Validate() -> void
+override PowerSharp.Agents.A2A.A2ASecurityScheme.Equals(object? obj) -> bool
+override PowerSharp.Agents.A2A.A2ASecurityScheme.GetHashCode() -> int
+override PowerSharp.Agents.A2A.A2ASecurityScheme.ToString() -> string!
+override sealed PowerSharp.Agents.A2A.A2AOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.Agents.A2A.A2AEndpointRouteBuilderExtensions.MapPowerSharpA2A(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! basePath, PowerSharp.Agents.AgentHost! host, PowerSharp.Agents.A2A.A2AOptions! options) -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!
+static PowerSharp.Agents.A2A.A2AOptions.operator !=(PowerSharp.Agents.A2A.A2AOptions? left, PowerSharp.Agents.A2A.A2AOptions? right) -> bool
+static PowerSharp.Agents.A2A.A2AOptions.operator ==(PowerSharp.Agents.A2A.A2AOptions? left, PowerSharp.Agents.A2A.A2AOptions? right) -> bool
+static PowerSharp.Agents.A2A.A2ASecurityScheme.Bearer(string? format = null) -> PowerSharp.Agents.A2A.A2ASecurityScheme!
+static PowerSharp.Agents.A2A.A2ASecurityScheme.Http(string! scheme) -> PowerSharp.Agents.A2A.A2ASecurityScheme!
+static PowerSharp.Agents.A2A.A2ASecurityScheme.KeyInHeader(string! header) -> PowerSharp.Agents.A2A.A2ASecurityScheme!
+static PowerSharp.Agents.A2A.A2ASecurityScheme.MutualTls() -> PowerSharp.Agents.A2A.A2ASecurityScheme!
+static PowerSharp.Agents.A2A.A2ASecurityScheme.OpenIdConnect(System.Uri! discoveryUrl) -> PowerSharp.Agents.A2A.A2ASecurityScheme!
+static PowerSharp.Agents.A2A.A2ASecurityScheme.operator !=(PowerSharp.Agents.A2A.A2ASecurityScheme? left, PowerSharp.Agents.A2A.A2ASecurityScheme? right) -> bool
+static PowerSharp.Agents.A2A.A2ASecurityScheme.operator ==(PowerSharp.Agents.A2A.A2ASecurityScheme? left, PowerSharp.Agents.A2A.A2ASecurityScheme? right) -> bool
+static readonly PowerSharp.Agents.A2A.A2AOptions.MaxHeartbeatInterval -> System.TimeSpan
+virtual PowerSharp.Agents.A2A.A2AAdmission.Invoke(Microsoft.AspNetCore.Http.HttpContext! context, PowerSharp.Agents.A2A.A2AActivity activity) -> System.IDisposable!
+virtual PowerSharp.Agents.A2A.A2AArtifactUrl.Invoke(Microsoft.AspNetCore.Http.HttpRequest! request, string! workspaceId, string! artifactId) -> System.Uri!

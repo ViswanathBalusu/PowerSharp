@@ -15,6 +15,7 @@ using PowerSharp.Agents.AgUi;
 using PowerSharp.AgentServer.Api;
 using PowerSharp.AgentServer.Auth;
 using PowerSharp.AgentServer.Composition;
+using PowerSharp.AgentServer.Doors;
 using PowerSharp.AgentServer.Http;
 using PowerSharp.AgentServer.Lifetime;
 using PowerSharp.AgentServer.Logging;
@@ -146,6 +147,11 @@ public static class AgentServerApplication
             Effect = DeckEffect.Deck,
             IsRun = true,
         });
+        if (services.Options.HasA2A)
+        {
+            A2ADoor.Map(endpoints, services);
+        }
+
         RouteGroupBuilder api = endpoints.MapGroup("/api/v1");
         ConfigEndpoint.Map(api, services, composition.Models?.DisplayName);
         TemplateEndpoints.Map(api, services);

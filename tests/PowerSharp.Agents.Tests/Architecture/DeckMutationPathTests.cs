@@ -82,6 +82,21 @@ public sealed partial class DeckMutationPathTests
             (List<AgentEvent> asked, _) = await test.AskAsync();
             await test.Host.CancelRunAsync(TestHost.Ann, asked[0].RunId);
         },
+        ["AgentHost.FindRun"] = async test =>
+        {
+            (List<AgentEvent> asked, _) = await test.AskAsync();
+            Assert.IsNotNull(test.Host.FindRun(TestHost.Ann, asked[0].RunId));
+        },
+        ["AgentHost.GetRuns"] = async test =>
+        {
+            _ = await test.AskAsync();
+            Assert.HasCount(1, test.Host.GetRuns(TestHost.Ann));
+        },
+        ["AgentHost.WaitForRunAsync"] = async test =>
+        {
+            (List<AgentEvent> asked, _) = await test.AskAsync();
+            await test.Host.WaitForRunAsync(TestHost.Ann, asked[0].RunId);
+        },
         ["AgentHost.CreateCheckpointAsync"] = async test => Assert.IsNotNull(await test.Host.CreateCheckpointAsync(await HistoryAsync(test), "Here")),
         ["AgentHost.GetCheckpointsAsync"] = async test => _ = await test.Host.GetCheckpointsAsync(TestHost.Ann, test.Workspace),
         ["AgentHost.GetStateAsync"] = async test => _ = await test.StateAsync(),
@@ -271,7 +286,8 @@ public sealed partial class DeckMutationPathTests
                 .Turn(turn => turn.RespondWithFunctionCalls(RunTest.Call("call_2", "undo")))
                 .Turn(turn => turn.RespondWithFunctionCalls(RunTest.Apply("call_3", RunTest.SetTitle("slide:257", "By the agent"))))
                 .Respond("Done."),
-            "AgentHost.ResumeRunAsync" or "AgentHost.CancelRunAsync" or "AgentHost.GetInteractionAsync" or "ICanvasService.GetApprovalPreviewAsync" => new ChatScript()
+            "AgentHost.ResumeRunAsync" or "AgentHost.CancelRunAsync" or "AgentHost.FindRun" or "AgentHost.GetRuns" or "AgentHost.WaitForRunAsync"
+                or "AgentHost.GetInteractionAsync" or "ICanvasService.GetApprovalPreviewAsync" => new ChatScript()
                 .Turn(turn => turn.RespondWithFunctionCalls(RunTest.Apply("call_1", InteractionSteps.DeleteFirst)))
                 .Respond("Done."),
             "build" => new ChatScript()

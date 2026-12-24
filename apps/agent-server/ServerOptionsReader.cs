@@ -61,16 +61,12 @@ internal sealed class ServerOptionsReader
             Limits = ReadLimits(),
             HostLimits = ReadHostLimits(),
             LogContent = Flag("LogContent"),
+            HasA2A = Flag("Doors:A2A"),
             ShutdownTimeout = TimeSpan.FromSeconds(Number("ShutdownTimeoutSeconds", 20, 1, 600)),
         };
         if (Flag("Doors:Mcp"))
         {
             throw new ServerConfigurationException("'Doors:Mcp' cannot be on: this version of the server has no MCP endpoint.");
-        }
-
-        if (Flag("Doors:A2A"))
-        {
-            throw new ServerConfigurationException("'Doors:A2A' cannot be on: this version of the server has no A2A endpoint.");
         }
 
         foreach (string key in _values.Keys)

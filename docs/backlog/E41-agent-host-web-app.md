@@ -702,7 +702,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.07.01 — Package setup, bindings and version header
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.06.02
 - Spec: FR-AGT-002, FR-AGT-250, FR-AGT-257, FR-AGT-258, FR-AGT-264, IR-AGT-004, IR-AGT-006
@@ -722,7 +722,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.07.03 — Tasks, contexts and state mapping
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.07.01, T41.07.02
 - Spec: FR-AGT-253, FR-AGT-254, FR-AGT-256, SR-AGT-020, SR-AGT-021
@@ -732,7 +732,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.07.04 — Operations in both bindings
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.07.03
 - Spec: FR-AGT-252, FR-AGT-262, FR-AGT-263, FR-AGT-265
@@ -742,7 +742,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.07.05 — Streaming
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.07.04
 - Spec: FR-AGT-255, FR-AGT-510
@@ -752,7 +752,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.07.06 — Parts, uploads and artifacts
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.07.04
 - Spec: FR-AGT-259, FR-AGT-260, SR-AGT-021
@@ -762,7 +762,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.07.07 — Interactions over A2A
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.07.05, T41.07.06
 - Spec: FR-AGT-261, FR-AGT-142, SR-AGT-022
@@ -772,7 +772,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.07.08 — Agent Card
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.07.04
 - Spec: FR-AGT-251, FR-AGT-264, FR-AGT-265
@@ -782,7 +782,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.07.09 — History length and reference tasks
 
-- Status: todo
+- Status: done
 - Priority: P2
 - Estimate: S
 - Depends on: T41.07.04
@@ -793,7 +793,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.07.10 — Error mapping and A2A conformance fixtures
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.07.07, T41.07.08
 - Spec: SR-AGT-030, TR-AGT-005
@@ -803,13 +803,23 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.07.11 — A2A in the agent server and client interoperability
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.07.10, T41.08.02, T41.09.03
 - Spec: TR-AGT-006, FR-AGT-264
 - Files: apps/agent-server/Doors/A2ADoor.cs, apps/web/tests/interop/a2a.interop.ts, .github/workflows/web.yml
 - Done when: The agent server maps the A2A endpoints and the Agent Card when its configuration enables them, with its own authentication, and the card declares that scheme; and an official A2A client SDK, a development dependency of `apps/web` that passes the npm policy, completes send, stream, an input-required round trip, cancel and an artifact download against the agent server with the scripted chat client in the `web` workflow.
 - Tests: tests/PowerSharp.AgentServer.Tests/A2ADoorTests.cs (off by default, on by configuration, 401 without a token); the interoperability job.
+
+#### T41.07.12 — Runs after the token has ended
+
+- Status: todo
+- Estimate: S
+- Depends on: T41.07.11
+- Spec: FR-AGT-104, FR-AGT-256
+- Files: apps/agent-server/Auth/ServerIdentity.cs, apps/agent-server/Doors/
+- Done when: The rule of D-149 holds in every door: the `/agui` stream of a run and a run that was started over A2A end, or continue unattended, at the end of the bearer token as the decision says, and the client learns why.
+- Tests: tests/PowerSharp.AgentServer.Tests/A2ADoorTests.cs and AgUiDoorTests.cs with a token that ends during a run.
 
 ### S41.08 — Agent server application
 
