@@ -28,4 +28,9 @@
     <ProjectReference Include="..\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The prompts of the features (T39.06.02). -->
+    <EmbeddedResource Include="Prompts\Templates\*.md" LogicalName="PowerSharp.Ai.Prompts.%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

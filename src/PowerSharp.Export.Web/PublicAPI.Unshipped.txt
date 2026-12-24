@@ -37,6 +37,8 @@ PowerSharp.Export.Web.MarkdownExportOptions.IncludeComments.get -> bool
 PowerSharp.Export.Web.MarkdownExportOptions.IncludeComments.init -> void
 PowerSharp.Export.Web.MarkdownExportOptions.IncludeHiddenSlides.get -> bool
 PowerSharp.Export.Web.MarkdownExportOptions.IncludeHiddenSlides.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.Pages.get -> PowerSharp.Rendering.Export.ExportPageSelection!
+PowerSharp.Export.Web.MarkdownExportOptions.Pages.init -> void
 PowerSharp.Export.Web.MarkdownExportOptions.IncludeNotes.get -> bool
 PowerSharp.Export.Web.MarkdownExportOptions.IncludeNotes.init -> void
 PowerSharp.Export.Web.MarkdownExportOptions.IncludeRefs.get -> bool

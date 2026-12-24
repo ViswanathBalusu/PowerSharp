@@ -27,7 +27,7 @@ public sealed class SessionToolSchemaTests
         JsonElement[] tools = [.. (await client.RequestAsync("tools/list")).GetProperty("tools").EnumerateArray()];
         using var session = new PresentationSession();
         CollectionAssert.AreEquivalent(
-            PowerSharpTools.Create(new ToolsetOptions { Session = session }).Select(static tool => tool.Name).Concat(contracts.Select(static item => item.Tool)).ToArray(),
+            PowerSharpTools.Create(new ToolsetOptions { Session = session }).Select(static tool => tool.Name).Concat(contracts.Select(static item => item.Tool)).Append("export_presentation").ToArray(),
             tools.Select(static tool => tool.GetProperty("name").GetString()).ToArray(),
             "Every tool of the server has a test of its defaults.");
 

@@ -17,7 +17,7 @@ public sealed class ResourceHandlerTests
         await using var client = TestClient.Create();
         JsonElement templates = (await client.RequestAsync("resources/templates/list")).GetProperty("resourceTemplates");
         CollectionAssert.AreEqual(
-            (string?[])["powersharp://decks/{handle}/view{?detail}", "powersharp://decks/{handle}/slides/{slideId}/image", "powersharp://schemas/{name}"],
+            (string?[])["powersharp://decks/{handle}/view{?detail}", "powersharp://decks/{handle}/slides/{slideId}/image", "powersharp://schemas/{name}", "powersharp://exports/{id}"],
             templates.EnumerateArray().Select(static item => item.GetProperty("uriTemplate").GetString()).ToArray());
     }
 

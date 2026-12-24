@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Microsoft.Extensions.AI;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Views;
+using PowerSharp.Ai.Export;
 using PowerSharp.Primitives;
 
 namespace PowerSharp.Ai;
@@ -66,9 +67,23 @@ public sealed record ToolsetOptions : OptionsBase
     /// </summary>
     public Action<Exception, string>? UnexpectedError { get; init; }
 
+    /// <summary>
+    /// Gets what exports decks, which <c>PowerSharp.Conversion</c> implements as <c>ExportOperations.Default</c>, or <see langword="null"/> (the default) for no tool <c>export_presentation</c>
+    /// (spec 39 section 4.1).
+    /// </summary>
+    public IPresentationExporter? Exporter { get; init; }
+
+    /// <summary>Gets where exports may write and where their secrets come from. <see cref="Exporter"/> needs it.</summary>
+    public ExportHostServices? ExportHost { get; init; }
+
     /// <inheritdoc/>
     public override void Validate()
     {
+        if (Exporter is not null && ExportHost is null)
+        {
+            ThrowInvalid(nameof(ExportHost), "An exporter needs ExportHost, which says where exports may write.");
+        }
+
         if (!Enum.IsDefined(ApprovalScope))
         {
             ThrowInvalid(nameof(ApprovalScope), "ApprovalScope is not a defined value.");

@@ -600,6 +600,23 @@ public sealed class PresentationSession : IDisposable
         }
     }
 
+    /// <summary>Runs an asynchronous function on a deck while its lock is held: until it ends, nobody changes the deck.</summary>
+    internal async ValueTask<TResult> UseWhileAsync<TResult>(DeckHandle deck, Func<OpenDeck, ValueTask<TResult>> use, CancellationToken cancellationToken)
+    {
+        if (_shared is not null)
+        {
+            using SharedDeckLease lease = await EnterSharedAsync(deck, exclusive: false, cancellationToken).ConfigureAwait(false);
+            return await lease.Session.UseWhileAsync(deck, use, cancellationToken).ConfigureAwait(false);
+        }
+
+        OpenDeck open = Find(deck);
+        using (await DeckLease.TakeAsync([open], cancellationToken).ConfigureAwait(false))
+        {
+            ThrowIfClosed(open);
+            return await use(open).ConfigureAwait(false);
+        }
+    }
+
     /// <summary>Runs a function on a deck while its lock is held.</summary>
     internal async ValueTask<TResult> UseAsync<TResult>(DeckHandle deck, Func<OpenDeck, TResult> use, CancellationToken cancellationToken)
     {

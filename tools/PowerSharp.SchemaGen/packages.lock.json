@@ -36,6 +36,7 @@
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Ai": "[0.1.0-dev, )",
           "PowerSharp.Export.Pdf": "[0.1.0-dev, )",
           "PowerSharp.Export.Svg": "[0.1.0-dev, )",
           "PowerSharp.Export.Web": "[0.1.0-dev, )",

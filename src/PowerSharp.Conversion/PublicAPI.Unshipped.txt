@@ -237,3 +237,233 @@ static PowerSharp.Conversion.TextBodyQuery.operator !=(PowerSharp.Conversion.Tex
 static PowerSharp.Conversion.TextBodyQuery.operator ==(PowerSharp.Conversion.TextBodyQuery? left, PowerSharp.Conversion.TextBodyQuery? right) -> bool
 PowerSharp.Conversion.TextExtractionOptions.IncludeHiddenSmartArtNodes.get -> bool
 PowerSharp.Conversion.TextExtractionOptions.IncludeHiddenSmartArtNodes.init -> void
+PowerSharp.Conversion.BatchConversionResult
+PowerSharp.Conversion.BatchConversionResult.<Clone>$() -> PowerSharp.Conversion.BatchConversionResult!
+PowerSharp.Conversion.BatchConversionResult.BatchConversionResult(System.Collections.Generic.IReadOnlyList<PowerSharp.Conversion.BatchItemResult!>! Items) -> void
+PowerSharp.Conversion.BatchConversionResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Conversion.BatchItemResult!>! Items) -> void
+PowerSharp.Conversion.BatchConversionResult.Equals(PowerSharp.Conversion.BatchConversionResult? other) -> bool
+PowerSharp.Conversion.BatchConversionResult.Items.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Conversion.BatchItemResult!>!
+PowerSharp.Conversion.BatchConversionResult.Items.init -> void
+PowerSharp.Conversion.BatchItemResult
+PowerSharp.Conversion.BatchItemResult.<Clone>$() -> PowerSharp.Conversion.BatchItemResult!
+PowerSharp.Conversion.BatchItemResult.BatchItemResult(string! InputPath, PowerSharp.Conversion.ConversionResult? Result, string? ErrorCode, string? ErrorMessage) -> void
+PowerSharp.Conversion.BatchItemResult.Deconstruct(out string! InputPath, out PowerSharp.Conversion.ConversionResult? Result, out string? ErrorCode, out string? ErrorMessage) -> void
+PowerSharp.Conversion.BatchItemResult.Equals(PowerSharp.Conversion.BatchItemResult? other) -> bool
+PowerSharp.Conversion.BatchItemResult.ErrorCode.get -> string?
+PowerSharp.Conversion.BatchItemResult.ErrorCode.init -> void
+PowerSharp.Conversion.BatchItemResult.ErrorMessage.get -> string?
+PowerSharp.Conversion.BatchItemResult.ErrorMessage.init -> void
+PowerSharp.Conversion.BatchItemResult.InputPath.get -> string!
+PowerSharp.Conversion.BatchItemResult.InputPath.init -> void
+PowerSharp.Conversion.BatchItemResult.Result.get -> PowerSharp.Conversion.ConversionResult?
+PowerSharp.Conversion.BatchItemResult.Result.init -> void
+PowerSharp.Conversion.BatchItemResult.Succeeded.get -> bool
+PowerSharp.Conversion.ConversionResult
+PowerSharp.Conversion.ConversionResult.<Clone>$() -> PowerSharp.Conversion.ConversionResult!
+PowerSharp.Conversion.ConversionResult.ConversionResult(System.Collections.Generic.IReadOnlyList<string!>! Outputs, int PageCount, System.TimeSpan Elapsed, PowerSharp.Primitives.Diagnostics.DiagnosticSummary! Diagnostics) -> void
+PowerSharp.Conversion.ConversionResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Outputs, out int PageCount, out System.TimeSpan Elapsed, out PowerSharp.Primitives.Diagnostics.DiagnosticSummary! Diagnostics) -> void
+PowerSharp.Conversion.ConversionResult.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSummary!
+PowerSharp.Conversion.ConversionResult.Diagnostics.init -> void
+PowerSharp.Conversion.ConversionResult.Elapsed.get -> System.TimeSpan
+PowerSharp.Conversion.ConversionResult.Elapsed.init -> void
+PowerSharp.Conversion.ConversionResult.Equals(PowerSharp.Conversion.ConversionResult? other) -> bool
+PowerSharp.Conversion.ConversionResult.Outputs.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Conversion.ConversionResult.Outputs.init -> void
+PowerSharp.Conversion.ConversionResult.PageCount.get -> int
+PowerSharp.Conversion.ConversionResult.PageCount.init -> void
+PowerSharp.Conversion.ConvertOptions
+PowerSharp.Conversion.ConvertOptions.<Clone>$() -> PowerSharp.Conversion.ConvertOptions!
+PowerSharp.Conversion.ConvertOptions.ConvertOptions() -> void
+PowerSharp.Conversion.ConvertOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Conversion.ConvertOptions.Diagnostics.init -> void
+PowerSharp.Conversion.ConvertOptions.Emf.get -> PowerSharp.Export.Svg.EmfExportOptions?
+PowerSharp.Conversion.ConvertOptions.Emf.init -> void
+PowerSharp.Conversion.ConvertOptions.Equals(PowerSharp.Conversion.ConvertOptions? other) -> bool
+PowerSharp.Conversion.ConvertOptions.Format.get -> PowerSharp.Conversion.ExportFormat?
+PowerSharp.Conversion.ConvertOptions.Format.init -> void
+PowerSharp.Conversion.ConvertOptions.Gif.get -> PowerSharp.Export.Web.GifExportOptions?
+PowerSharp.Conversion.ConvertOptions.Gif.init -> void
+PowerSharp.Conversion.ConvertOptions.Html.get -> PowerSharp.Export.Web.HtmlExportOptions?
+PowerSharp.Conversion.ConvertOptions.Html.init -> void
+PowerSharp.Conversion.ConvertOptions.Html5.get -> PowerSharp.Export.Web.Html5ExportOptions?
+PowerSharp.Conversion.ConvertOptions.Html5.init -> void
+PowerSharp.Conversion.ConvertOptions.IncludeHidden.get -> bool
+PowerSharp.Conversion.ConvertOptions.IncludeHidden.init -> void
+PowerSharp.Conversion.ConvertOptions.Load.get -> PowerSharp.LoadOptions?
+PowerSharp.Conversion.ConvertOptions.Load.init -> void
+PowerSharp.Conversion.ConvertOptions.Markdown.get -> PowerSharp.Export.Web.MarkdownExportOptions?
+PowerSharp.Conversion.ConvertOptions.Markdown.init -> void
+PowerSharp.Conversion.ConvertOptions.MaxDegreeOfParallelism.get -> int
+PowerSharp.Conversion.ConvertOptions.MaxDegreeOfParallelism.init -> void
+PowerSharp.Conversion.ConvertOptions.NamePattern.get -> string!
+PowerSharp.Conversion.ConvertOptions.NamePattern.init -> void
+PowerSharp.Conversion.ConvertOptions.Overwrite.get -> bool
+PowerSharp.Conversion.ConvertOptions.Overwrite.init -> void
+PowerSharp.Conversion.ConvertOptions.Pdf.get -> PowerSharp.Export.Pdf.PdfExportOptions?
+PowerSharp.Conversion.ConvertOptions.Pdf.init -> void
+PowerSharp.Conversion.ConvertOptions.Raster.get -> PowerSharp.Rendering.Raster.RasterOptions?
+PowerSharp.Conversion.ConvertOptions.Raster.init -> void
+PowerSharp.Conversion.ConvertOptions.Rendering.get -> PowerSharp.Rendering.RenderOptions?
+PowerSharp.Conversion.ConvertOptions.Rendering.init -> void
+PowerSharp.Conversion.ConvertOptions.Save.get -> PowerSharp.SaveOptions?
+PowerSharp.Conversion.ConvertOptions.Save.init -> void
+PowerSharp.Conversion.ConvertOptions.Slides.get -> PowerSharp.Conversion.SlideSelection
+PowerSharp.Conversion.ConvertOptions.Slides.init -> void
+PowerSharp.Conversion.ConvertOptions.Svg.get -> PowerSharp.Export.Svg.SvgExportOptions?
+PowerSharp.Conversion.ConvertOptions.Svg.init -> void
+PowerSharp.Conversion.ConvertOptions.Text.get -> PowerSharp.Conversion.TextExtractionOptions?
+PowerSharp.Conversion.ConvertOptions.Text.init -> void
+PowerSharp.Conversion.ConvertOptions.Tiff.get -> PowerSharp.Rendering.Raster.TiffOptions?
+PowerSharp.Conversion.ConvertOptions.Tiff.init -> void
+PowerSharp.Conversion.ConvertOptions.Validate() -> void
+PowerSharp.Conversion.ConvertOptions.Xaml.get -> PowerSharp.Export.Web.XamlExportOptions?
+PowerSharp.Conversion.ConvertOptions.Xaml.init -> void
+PowerSharp.Conversion.ConvertOptions.Xps.get -> PowerSharp.Export.Xps.XpsExportOptions?
+PowerSharp.Conversion.ConvertOptions.Xps.init -> void
+PowerSharp.Conversion.Converter
+PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Bmp = 23 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Emf = 25 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Fodp = 12 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Gif = 16 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.GifPerSlide = 27 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Html = 17 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Html5 = 18 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Jpeg = 22 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Markdown = 19 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Odp = 10 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Otp = 11 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Pdf = 13 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Png = 21 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Pot = 9 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Potm = 5 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Potx = 4 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Pps = 8 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Ppsm = 3 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Ppsx = 2 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Ppt = 7 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Pptm = 1 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Pptx = 0 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.PptxFlatXml = 6 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Svg = 24 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Text = 28 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Tiff = 15 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.TiffPerSlide = 26 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Xaml = 20 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormat.Xps = 14 -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.ExportFormatKind
+PowerSharp.Conversion.ExportFormatKind.Document = 0 -> PowerSharp.Conversion.ExportFormatKind
+PowerSharp.Conversion.ExportFormatKind.FixedLayout = 1 -> PowerSharp.Conversion.ExportFormatKind
+PowerSharp.Conversion.ExportFormatKind.PerSlide = 2 -> PowerSharp.Conversion.ExportFormatKind
+PowerSharp.Conversion.ExportFormatKind.Text = 3 -> PowerSharp.Conversion.ExportFormatKind
+PowerSharp.Conversion.ExportFormats
+PowerSharp.Conversion.ExportOperations
+PowerSharp.Conversion.ExportOperations.DescribeFormats() -> System.Text.Json.JsonElement
+PowerSharp.Conversion.ExportOperations.ExecuteAsync(PowerSharp.Presentation! presentation, System.Text.Json.JsonElement request, PowerSharp.Ai.Export.ExportHostServices! host, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Text.Json.JsonElement>
+PowerSharp.Conversion.OutputNamer
+PowerSharp.Conversion.ReplaceEverywhereOptions
+PowerSharp.Conversion.ReplaceEverywhereOptions.<Clone>$() -> PowerSharp.Conversion.ReplaceEverywhereOptions!
+PowerSharp.Conversion.ReplaceEverywhereOptions.Equals(PowerSharp.Conversion.ReplaceEverywhereOptions? other) -> bool
+PowerSharp.Conversion.ReplaceEverywhereOptions.Format.get -> PowerSharp.RichText.RunFormatPatch?
+PowerSharp.Conversion.ReplaceEverywhereOptions.Format.init -> void
+PowerSharp.Conversion.ReplaceEverywhereOptions.IncludeMasters.get -> bool
+PowerSharp.Conversion.ReplaceEverywhereOptions.IncludeMasters.init -> void
+PowerSharp.Conversion.ReplaceEverywhereOptions.PreserveCase.get -> bool
+PowerSharp.Conversion.ReplaceEverywhereOptions.PreserveCase.init -> void
+PowerSharp.Conversion.ReplaceEverywhereOptions.ReplaceEverywhereOptions() -> void
+PowerSharp.Conversion.ReplaceEverywhereOptions.Search.get -> PowerSharp.RichText.TextSearchOptions?
+PowerSharp.Conversion.ReplaceEverywhereOptions.Search.init -> void
+PowerSharp.Conversion.ReplaceResult
+PowerSharp.Conversion.ReplaceResult.<Clone>$() -> PowerSharp.Conversion.ReplaceResult!
+PowerSharp.Conversion.ReplaceResult.Deconstruct(out int Replaced, out System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>! Matches, out System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.SkippedMatch!>! Skipped) -> void
+PowerSharp.Conversion.ReplaceResult.Equals(PowerSharp.Conversion.ReplaceResult? other) -> bool
+PowerSharp.Conversion.ReplaceResult.Matches.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>!
+PowerSharp.Conversion.ReplaceResult.Matches.init -> void
+PowerSharp.Conversion.ReplaceResult.ReplaceResult(int Replaced, System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>! Matches, System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.SkippedMatch!>! Skipped) -> void
+PowerSharp.Conversion.ReplaceResult.Replaced.get -> int
+PowerSharp.Conversion.ReplaceResult.Replaced.init -> void
+PowerSharp.Conversion.ReplaceResult.Skipped.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.SkippedMatch!>!
+PowerSharp.Conversion.ReplaceResult.Skipped.init -> void
+PowerSharp.Conversion.SlideOutputContext
+PowerSharp.Conversion.SlideOutputContext.BaseName.get -> string!
+PowerSharp.Conversion.SlideOutputContext.BaseName.init -> void
+PowerSharp.Conversion.SlideOutputContext.Deconstruct(out PowerSharp.Slide! Slide, out int Index, out int Number, out PowerSharp.Conversion.ExportFormat Format, out string! BaseName, out string! Extension) -> void
+PowerSharp.Conversion.SlideOutputContext.Equals(PowerSharp.Conversion.SlideOutputContext other) -> bool
+PowerSharp.Conversion.SlideOutputContext.Extension.get -> string!
+PowerSharp.Conversion.SlideOutputContext.Extension.init -> void
+PowerSharp.Conversion.SlideOutputContext.Format.get -> PowerSharp.Conversion.ExportFormat
+PowerSharp.Conversion.SlideOutputContext.Format.init -> void
+PowerSharp.Conversion.SlideOutputContext.Index.get -> int
+PowerSharp.Conversion.SlideOutputContext.Index.init -> void
+PowerSharp.Conversion.SlideOutputContext.Number.get -> int
+PowerSharp.Conversion.SlideOutputContext.Number.init -> void
+PowerSharp.Conversion.SlideOutputContext.Slide.get -> PowerSharp.Slide!
+PowerSharp.Conversion.SlideOutputContext.Slide.init -> void
+PowerSharp.Conversion.SlideOutputContext.SlideOutputContext() -> void
+PowerSharp.Conversion.SlideOutputContext.SlideOutputContext(PowerSharp.Slide! Slide, int Index, int Number, PowerSharp.Conversion.ExportFormat Format, string! BaseName, string! Extension) -> void
+PowerSharp.Conversion.SlideSelection
+PowerSharp.Conversion.SlideSelection.Equals(PowerSharp.Conversion.SlideSelection other) -> bool
+PowerSharp.Conversion.SlideSelection.IsAll.get -> bool
+PowerSharp.Conversion.SlideSelection.SlideSelection() -> void
+const PowerSharp.Conversion.Converter.MaxBatchInputs = 100000 -> int
+override PowerSharp.Conversion.BatchConversionResult.Equals(object? obj) -> bool
+override PowerSharp.Conversion.BatchConversionResult.GetHashCode() -> int
+override PowerSharp.Conversion.BatchConversionResult.ToString() -> string!
+override PowerSharp.Conversion.BatchItemResult.Equals(object? obj) -> bool
+override PowerSharp.Conversion.BatchItemResult.GetHashCode() -> int
+override PowerSharp.Conversion.BatchItemResult.ToString() -> string!
+override PowerSharp.Conversion.ConversionResult.Equals(object? obj) -> bool
+override PowerSharp.Conversion.ConversionResult.GetHashCode() -> int
+override PowerSharp.Conversion.ConversionResult.ToString() -> string!
+override PowerSharp.Conversion.ConvertOptions.Equals(object? obj) -> bool
+override PowerSharp.Conversion.ConvertOptions.GetHashCode() -> int
+override PowerSharp.Conversion.ConvertOptions.ToString() -> string!
+override PowerSharp.Conversion.ReplaceEverywhereOptions.Equals(object? obj) -> bool
+override PowerSharp.Conversion.ReplaceEverywhereOptions.GetHashCode() -> int
+override PowerSharp.Conversion.ReplaceEverywhereOptions.ToString() -> string!
+override PowerSharp.Conversion.ReplaceResult.Equals(object? obj) -> bool
+override PowerSharp.Conversion.ReplaceResult.GetHashCode() -> int
+override PowerSharp.Conversion.ReplaceResult.ToString() -> string!
+override PowerSharp.Conversion.SlideOutputContext.GetHashCode() -> int
+override PowerSharp.Conversion.SlideSelection.GetHashCode() -> int
+override PowerSharp.Conversion.SlideSelection.ToString() -> string!
+static PowerSharp.Conversion.BatchConversionResult.operator !=(PowerSharp.Conversion.BatchConversionResult? left, PowerSharp.Conversion.BatchConversionResult? right) -> bool
+static PowerSharp.Conversion.BatchConversionResult.operator ==(PowerSharp.Conversion.BatchConversionResult? left, PowerSharp.Conversion.BatchConversionResult? right) -> bool
+static PowerSharp.Conversion.BatchItemResult.operator !=(PowerSharp.Conversion.BatchItemResult? left, PowerSharp.Conversion.BatchItemResult? right) -> bool
+static PowerSharp.Conversion.BatchItemResult.operator ==(PowerSharp.Conversion.BatchItemResult? left, PowerSharp.Conversion.BatchItemResult? right) -> bool
+static PowerSharp.Conversion.ConversionResult.operator !=(PowerSharp.Conversion.ConversionResult? left, PowerSharp.Conversion.ConversionResult? right) -> bool
+static PowerSharp.Conversion.ConversionResult.operator ==(PowerSharp.Conversion.ConversionResult? left, PowerSharp.Conversion.ConversionResult? right) -> bool
+static PowerSharp.Conversion.ConvertOptions.operator !=(PowerSharp.Conversion.ConvertOptions? left, PowerSharp.Conversion.ConvertOptions? right) -> bool
+static PowerSharp.Conversion.ConvertOptions.operator ==(PowerSharp.Conversion.ConvertOptions? left, PowerSharp.Conversion.ConvertOptions? right) -> bool
+static PowerSharp.Conversion.Converter.Convert(PowerSharp.Presentation! presentation, System.IO.Stream! output, PowerSharp.Conversion.ExportFormat format, PowerSharp.Conversion.ConvertOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Conversion.ConversionResult!
+static PowerSharp.Conversion.Converter.Convert(PowerSharp.Presentation! presentation, string! outputPath, PowerSharp.Conversion.ConvertOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Conversion.ConversionResult!
+static PowerSharp.Conversion.Converter.Convert(System.IO.Stream! input, System.IO.Stream! output, PowerSharp.Conversion.ExportFormat format, PowerSharp.Conversion.ConvertOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Conversion.ConversionResult!
+static PowerSharp.Conversion.Converter.Convert(string! inputPath, string! outputPath, PowerSharp.Conversion.ConvertOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Conversion.ConversionResult!
+static PowerSharp.Conversion.Converter.ConvertAsync(System.IO.Stream! input, System.IO.Stream! output, PowerSharp.Conversion.ExportFormat format, PowerSharp.Conversion.ConvertOptions? options = null, System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>? progress = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Conversion.ConversionResult!>
+static PowerSharp.Conversion.Converter.ConvertAsync(string! inputPath, string! outputPath, PowerSharp.Conversion.ConvertOptions? options = null, System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>? progress = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Conversion.ConversionResult!>
+static PowerSharp.Conversion.Converter.ConvertBatch(System.Collections.Generic.IReadOnlyList<string!>! inputPaths, string! outputDirectory, PowerSharp.Conversion.ConvertOptions! options, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Conversion.BatchConversionResult!
+static PowerSharp.Conversion.Converter.ConvertPerSlide(PowerSharp.Presentation! presentation, PowerSharp.Conversion.ExportFormat format, string! outputDirectory, PowerSharp.Conversion.OutputNamer! namer, PowerSharp.Conversion.ConvertOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Conversion.ConversionResult!
+static PowerSharp.Conversion.ExportFormats.FromExtension(string! extension) -> PowerSharp.Conversion.ExportFormat
+static PowerSharp.Conversion.ExportFormats.GetDefaultExtension(PowerSharp.Conversion.ExportFormat format) -> string!
+static PowerSharp.Conversion.ExportFormats.GetKind(PowerSharp.Conversion.ExportFormat format) -> PowerSharp.Conversion.ExportFormatKind
+static PowerSharp.Conversion.ExportFormats.GetPackageName(PowerSharp.Conversion.ExportFormat format) -> string!
+static PowerSharp.Conversion.ExportFormats.ToExportFormat(this PowerSharp.DocumentFormat format) -> PowerSharp.Conversion.ExportFormat
+static PowerSharp.Conversion.ExportFormats.TryFromExtension(string! extension, out PowerSharp.Conversion.ExportFormat format) -> bool
+static PowerSharp.Conversion.ExportOperations.Default.get -> PowerSharp.Conversion.ExportOperations!
+static PowerSharp.Conversion.PresentationQueries.ReplaceTextEverywhere(this PowerSharp.Presentation! presentation, string! find, string! replace, PowerSharp.Conversion.ReplaceEverywhereOptions? options = null) -> PowerSharp.Conversion.ReplaceResult!
+static PowerSharp.Conversion.ReplaceEverywhereOptions.operator !=(PowerSharp.Conversion.ReplaceEverywhereOptions? left, PowerSharp.Conversion.ReplaceEverywhereOptions? right) -> bool
+static PowerSharp.Conversion.ReplaceEverywhereOptions.operator ==(PowerSharp.Conversion.ReplaceEverywhereOptions? left, PowerSharp.Conversion.ReplaceEverywhereOptions? right) -> bool
+static PowerSharp.Conversion.ReplaceResult.operator !=(PowerSharp.Conversion.ReplaceResult? left, PowerSharp.Conversion.ReplaceResult? right) -> bool
+static PowerSharp.Conversion.ReplaceResult.operator ==(PowerSharp.Conversion.ReplaceResult? left, PowerSharp.Conversion.ReplaceResult? right) -> bool
+static PowerSharp.Conversion.SlideOutputContext.operator !=(PowerSharp.Conversion.SlideOutputContext left, PowerSharp.Conversion.SlideOutputContext right) -> bool
+static PowerSharp.Conversion.SlideOutputContext.operator ==(PowerSharp.Conversion.SlideOutputContext left, PowerSharp.Conversion.SlideOutputContext right) -> bool
+static PowerSharp.Conversion.SlideSelection.All.get -> PowerSharp.Conversion.SlideSelection
+static PowerSharp.Conversion.SlideSelection.Numbers(params int[]! numbers) -> PowerSharp.Conversion.SlideSelection
+static PowerSharp.Conversion.SlideSelection.Parse(string! text) -> PowerSharp.Conversion.SlideSelection
+static PowerSharp.Conversion.SlideSelection.Range(int first, int? last) -> PowerSharp.Conversion.SlideSelection
+static PowerSharp.Conversion.SlideSelection.operator !=(PowerSharp.Conversion.SlideSelection left, PowerSharp.Conversion.SlideSelection right) -> bool
+static PowerSharp.Conversion.SlideSelection.operator ==(PowerSharp.Conversion.SlideSelection left, PowerSharp.Conversion.SlideSelection right) -> bool
+virtual PowerSharp.Conversion.OutputNamer.Invoke(PowerSharp.Conversion.SlideOutputContext context) -> string!
+~override PowerSharp.Conversion.SlideOutputContext.Equals(object obj) -> bool
+~override PowerSharp.Conversion.SlideOutputContext.ToString() -> string
+~override PowerSharp.Conversion.SlideSelection.Equals(object obj) -> bool

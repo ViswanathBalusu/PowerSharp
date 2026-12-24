@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/export-request/1.0/export-request.schema.json",
+  "title": "ExportRequest",
+  "description": "The request of exportPresentation: the format, the slides, what is on a page and where the file goes (spec 27 section 12.2). A member that is missing keeps its default.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "enum": [
+        "pdf",
+        "xps",
+        "svg",
+        "emf",
+        "png",
+        "jpeg",
+        "tiff",
+        "gif",
+        "html",
+        "html5",
+        "markdown",
+        "xaml",
+        "frames"
+      ],
+      "description": "The format of the file."
+    },
+    "slides": {
+      "type": [
+        "array",
+        "string"
+      ],
+      "description": "The slides, in order: refs of slides in an array, or positions from 1 in a text such as 1-3,5,8-. All when left out."
+    },
+    "includeHidden": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether hidden slides are exported too; the default is false."
+    },
+    "layout": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "slides",
+            "notes",
+            "handout",
+            null
+          ],
+          "description": "What a page shows: a slide, a slide with its notes, or several slides. The default is slides."
+        },
+        "handout": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "slidesPerPage": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "enum": [
+                1,
+                2,
+                3,
+                4,
+                6,
+                9
+              ],
+              "description": "The number of slides on a page; the default is 6."
+            },
+            "order": {
+              "enum": [
+                "horizontal",
+                "vertical",
+                null
+              ],
+              "description": "Whether the slides go along the rows or down the columns."
+            },
+            "frameSlides": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Whether each slide has a frame."
+            },
+            "slideNumbers": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Whether each slide has its number."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The arrangement of a handout."
+        },
+        "notes": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "position": {
+              "enum": [
+                "none",
+                "full",
+                "truncated",
+                null
+              ],
+              "description": "Whether notes that are too long go on to another page (full) or are cut (truncated)."
+            }
+          },
+          "additionalProperties": false,
+          "description": "How notes are shown."
+        },
+        "comments": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "position": {
+              "enum": [
+                "none",
+                "bottom",
+                "right",
+                null
+              ],
+              "description": "Where the comments are; the default is none."
+            },
+            "includeNoAuthor": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Whether comments without an author are shown."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Whether and where comments are shown."
+        }
+      },
+      "additionalProperties": false,
+      "description": "What is on a page; the default is one slide."
+    },
+    "slideFrame": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether a thin frame is drawn around the slides (pdf and xps)."
+    },
+    "output": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "The name of the file. The host decides whether and where it is written."
+        },
+        "overwrite": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether a file that exists is replaced; the default is false."
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false,
+      "description": "Where the file goes. Needed unless dryRun is set."
+    },
+    "ifMatchVersion": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Export only when the deck still has this version."
+    },
+    "dryRun": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether to check the request and count the pages without writing."
+    },
+    "pdf": {
+      "type": "object",
+      "description": "The options of a PDF file: the schema pdf-export-request."
+    }
+  },
+  "required": [
+    "format"
+  ],
+  "additionalProperties": false
+}

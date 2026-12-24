@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Ai;
@@ -21,6 +22,7 @@ internal sealed class ResourceHandler(ToolsetOptions options, SessionLimits limi
     private const string Slides = "/slides/";
     private const string Image = "/image";
     private const string View = "/view";
+    private const long MaxExportBytes = 64L * 1024 * 1024;
     private const string DetailQuery = "?detail=";
 
     /// <summary>Lists the views of the open decks, then the schemas. The list depends on the principal.</summary>
@@ -87,6 +89,47 @@ internal sealed class ResourceHandler(ToolsetOptions options, SessionLimits limi
         return outcome.Images.Count == 0
             ? new McpResourceContent(uri, "application/json", outcome.Json, default, CacheMetadata.Deck)
             : new McpResourceContent(uri, outcome.Images[0].MediaType, null, outcome.Images[0].Data, CacheMetadata.Deck);
+    }
+
+    /// <summary>Gets the link to a file that was exported.</summary>
+    internal static McpResource ExportLink(string uri, ExportedFile file)
+    {
+        return Catalog.Templates[3] with { Uri = uri, Description = "The exported file.", MediaType = file.MediaType };
+    }
+
+    /// <summary>Reads a file that was exported, through the sandbox, as long as it is the one that was written.</summary>
+    /// <param name="sandbox">The allowed directories of the principal.</param>
+    /// <param name="file">The file, or <see langword="null"/> when the session has no such link.</param>
+    /// <param name="uri">The address.</param>
+    /// <param name="cancellationToken">Cancels the read.</param>
+    /// <returns>The content.</returns>
+    internal static async ValueTask<McpResourceContent> ReadExportAsync(PathSandbox sandbox, ExportedFile? file, string uri, CancellationToken cancellationToken)
+    {
+        // The answer is one message in memory; a greater file is read from the directory.
+        if (file is null || file.Length > MaxExportBytes)
+        {
+            throw ErrorMapping.UnknownResource(uri);
+        }
+
+        try
+        {
+            FileStream stream = await sandbox.OpenInputAsync(file.Path, cancellationToken).ConfigureAwait(false);
+            await using (stream.ConfigureAwait(false))
+            {
+                if (stream.Length != file.Length || File.GetLastWriteTimeUtc(stream.SafeFileHandle) != file.Written)
+                {
+                    throw ErrorMapping.UnknownResource(uri);
+                }
+
+                byte[] content = new byte[file.Length];
+                await stream.ReadExactlyAsync(content, cancellationToken).ConfigureAwait(false);
+                return new McpResourceContent(uri, file.MediaType, null, content, CacheMetadata.Deck);
+            }
+        }
+        catch (Exception exception) when (exception is ToolFailureException or IOException or UnauthorizedAccessException)
+        {
+            throw ErrorMapping.UnknownResource(uri);
+        }
     }
 
     // Exactly the forms of the templates; anything else is unknown.

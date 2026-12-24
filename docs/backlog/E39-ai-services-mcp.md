@@ -87,7 +87,7 @@
 
 #### T39.01.06 — export_presentation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.01.05, T27.22.03, T27.22.04
 - Spec: FR-AIS-106, FR-AIS-211
@@ -307,7 +307,7 @@
 
 #### T39.03.03 — Progress notifications
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.02.03, T38.11.05
 - Spec: FR-AIS-116
@@ -483,7 +483,7 @@
 
 #### T39.06.01 — Feature options, budgets and usage
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.01.01
 - Spec: FR-AIS-152, FR-AIS-153
@@ -493,7 +493,7 @@
 
 #### T39.06.02 — Prompt templates
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.06.01
 - Spec: FR-AIS-150
@@ -503,7 +503,7 @@
 
 #### T39.06.03 — Structured output and seeds
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.06.02, T38.03.04
 - Spec: FR-AIS-070, FR-AIS-153
@@ -513,7 +513,7 @@
 
 #### T39.06.04 — Repair loop
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.06.03
 - Spec: FR-AIS-070

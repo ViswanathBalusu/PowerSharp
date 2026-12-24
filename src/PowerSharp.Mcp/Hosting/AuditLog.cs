@@ -45,7 +45,7 @@ internal sealed class AuditLog : IDisposable
     /// <summary>Gets whether a call belongs into the log: it can change something, and it is no dry run. Nobody knows what a tool of the host does, so it belongs there.</summary>
     internal static bool Covers(AIFunction tool, IReadOnlyDictionary<string, JsonElement> arguments)
     {
-        return tool is not PowerSharpToolFunction { Annotations.ReadOnly: true } && !(tool.Name == ApplyOperations && arguments.TryGetValue("dryRun", out JsonElement dryRun) && dryRun.ValueKind == JsonValueKind.True);
+        return tool is not PowerSharpToolFunction { Annotations.ReadOnly: true } && !(tool.Name is ApplyOperations or ExportTool.ToolName && arguments.TryGetValue("dryRun", out JsonElement dryRun) && dryRun.ValueKind == JsonValueKind.True);
     }
 
     /// <summary>Adds the line of a call.</summary>
@@ -109,7 +109,20 @@ internal sealed class AuditLog : IDisposable
                 : [];
         }
 
+        if (tool == ExportTool.ToolName && HasPassword(arguments))
+        {
+            // A short password could be found from the hash of the request.
+            arguments = arguments.Where(static item => item.Key != "pdf").ToDictionary(StringComparer.Ordinal);
+        }
+
         return [Convert.ToHexStringLower(CanonicalJson.Hash(tool, arguments, without: "deck"))];
+    }
+
+    private static bool HasPassword(IReadOnlyDictionary<string, JsonElement> arguments)
+    {
+        return arguments.TryGetValue("pdf", out JsonElement pdf) && pdf.ValueKind == JsonValueKind.Object
+            && pdf.TryGetProperty("encryption", out JsonElement encryption) && encryption.ValueKind == JsonValueKind.Object
+            && (encryption.TryGetProperty("userPassword", out _) || encryption.TryGetProperty("ownerPassword", out _));
     }
 
     // The code of an error object, or of the first error of a rejected batch. Only a code gets into the log, whatever is in the place of one.

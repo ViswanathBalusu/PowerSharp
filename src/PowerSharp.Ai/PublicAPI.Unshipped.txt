@@ -224,3 +224,126 @@ static PowerSharp.Ai.ToolsetOptions.Default.get -> PowerSharp.Ai.ToolsetOptions!
 static PowerSharp.Ai.ToolsetOptions.operator !=(PowerSharp.Ai.ToolsetOptions? left, PowerSharp.Ai.ToolsetOptions? right) -> bool
 static PowerSharp.Ai.ToolsetOptions.operator ==(PowerSharp.Ai.ToolsetOptions? left, PowerSharp.Ai.ToolsetOptions? right) -> bool
 ~override PowerSharp.Ai.DeckHandle.Equals(object obj) -> bool
+PowerSharp.Ai.AiBudget
+PowerSharp.Ai.AiBudget.AiBudget() -> void
+PowerSharp.Ai.AiBudget.Equals(PowerSharp.Ai.AiBudget? other) -> bool
+PowerSharp.Ai.AiBudget.MaxCalls.get -> int
+PowerSharp.Ai.AiBudget.MaxCalls.init -> void
+PowerSharp.Ai.AiBudget.MaxDuration.get -> System.TimeSpan
+PowerSharp.Ai.AiBudget.MaxDuration.init -> void
+PowerSharp.Ai.AiBudget.MaxInputTokens.get -> long
+PowerSharp.Ai.AiBudget.MaxInputTokens.init -> void
+PowerSharp.Ai.AiBudget.MaxOutputTokens.get -> long
+PowerSharp.Ai.AiBudget.MaxOutputTokens.init -> void
+PowerSharp.Ai.AiBudgetLimit
+PowerSharp.Ai.AiBudgetLimit.Calls = 0 -> PowerSharp.Ai.AiBudgetLimit
+PowerSharp.Ai.AiBudgetLimit.Duration = 3 -> PowerSharp.Ai.AiBudgetLimit
+PowerSharp.Ai.AiBudgetLimit.InputTokens = 1 -> PowerSharp.Ai.AiBudgetLimit
+PowerSharp.Ai.AiBudgetLimit.OutputTokens = 2 -> PowerSharp.Ai.AiBudgetLimit
+PowerSharp.Ai.AiFeatureOptions
+PowerSharp.Ai.AiFeatureOptions.AiFeatureOptions(PowerSharp.Ai.AiFeatureOptions! original) -> void
+PowerSharp.Ai.AiFeatureOptions.Budget.get -> PowerSharp.Ai.AiBudget!
+PowerSharp.Ai.AiFeatureOptions.Budget.init -> void
+PowerSharp.Ai.AiFeatureOptions.ChatOptions.get -> Microsoft.Extensions.AI.ChatOptions?
+PowerSharp.Ai.AiFeatureOptions.ChatOptions.init -> void
+PowerSharp.Ai.AiFeatureOptions.Client.get -> Microsoft.Extensions.AI.IChatClient?
+PowerSharp.Ai.AiFeatureOptions.Client.init -> void
+PowerSharp.Ai.AiFeatureOptions.MaxRepairs.get -> int
+PowerSharp.Ai.AiFeatureOptions.MaxRepairs.init -> void
+PowerSharp.Ai.AiFeatureOptions.ModelId.get -> string?
+PowerSharp.Ai.AiFeatureOptions.ModelId.init -> void
+PowerSharp.Ai.AiFeatureOptions.Seed.get -> long?
+PowerSharp.Ai.AiFeatureOptions.Seed.init -> void
+PowerSharp.Ai.AiFeatureOptions.SendResponseFormat.get -> bool
+PowerSharp.Ai.AiFeatureOptions.SendResponseFormat.init -> void
+PowerSharp.Ai.AiFeatureOptions.TimeProvider.get -> System.TimeProvider!
+PowerSharp.Ai.AiFeatureOptions.TimeProvider.init -> void
+PowerSharp.Ai.AiFeatureOptions.Tokens.get -> PowerSharp.AgentInterface.Views.ITokenEstimator!
+PowerSharp.Ai.AiFeatureOptions.Tokens.init -> void
+PowerSharp.Ai.Export.ExportHostServices
+PowerSharp.Ai.Export.ExportHostServices.<Clone>$() -> PowerSharp.Ai.Export.ExportHostServices!
+PowerSharp.Ai.Export.ExportHostServices.AllowInlineSecrets.get -> bool
+PowerSharp.Ai.Export.ExportHostServices.AllowInlineSecrets.init -> void
+PowerSharp.Ai.Export.ExportHostServices.Deconstruct(out PowerSharp.Ai.Export.IExportOutputResolver! Outputs, out PowerSharp.Ai.Export.IExportSecretResolver! Secrets) -> void
+PowerSharp.Ai.Export.ExportHostServices.Equals(PowerSharp.Ai.Export.ExportHostServices? other) -> bool
+PowerSharp.Ai.Export.ExportHostServices.ExportHostServices(PowerSharp.Ai.Export.IExportOutputResolver! Outputs, PowerSharp.Ai.Export.IExportSecretResolver! Secrets) -> void
+PowerSharp.Ai.Export.ExportHostServices.MaxDuration.get -> System.TimeSpan?
+PowerSharp.Ai.Export.ExportHostServices.MaxDuration.init -> void
+PowerSharp.Ai.Export.ExportHostServices.MaxOutputBytes.get -> long
+PowerSharp.Ai.Export.ExportHostServices.MaxOutputBytes.init -> void
+PowerSharp.Ai.Export.ExportHostServices.Outputs.get -> PowerSharp.Ai.Export.IExportOutputResolver!
+PowerSharp.Ai.Export.ExportHostServices.Outputs.init -> void
+PowerSharp.Ai.Export.ExportHostServices.Progress.get -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>?
+PowerSharp.Ai.Export.ExportHostServices.Progress.init -> void
+PowerSharp.Ai.Export.ExportHostServices.Secrets.get -> PowerSharp.Ai.Export.IExportSecretResolver!
+PowerSharp.Ai.Export.ExportHostServices.Secrets.init -> void
+PowerSharp.Ai.Export.ExportOutputTarget
+PowerSharp.Ai.Export.ExportOutputTarget.ExportOutputTarget() -> void
+PowerSharp.Ai.Export.ExportSecretResolvers
+PowerSharp.Ai.Export.IExportOutputResolver
+PowerSharp.Ai.Export.IExportOutputResolver.ResolveAsync(string! target, bool overwrite, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<PowerSharp.Ai.Export.ExportOutputTarget?>
+PowerSharp.Ai.Export.IExportSecretResolver
+PowerSharp.Ai.Export.IExportSecretResolver.Resolve(string! reference) -> PowerSharp.Security.SecretValue?
+PowerSharp.Ai.Export.IPresentationExporter
+PowerSharp.Ai.Export.IPresentationExporter.DescribeFormats() -> System.Text.Json.JsonElement
+PowerSharp.Ai.Export.IPresentationExporter.ExecuteAsync(PowerSharp.Presentation! presentation, System.Text.Json.JsonElement request, PowerSharp.Ai.Export.ExportHostServices! host, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Text.Json.JsonElement>
+PowerSharp.Ai.ToolsetOptions.ExportHost.get -> PowerSharp.Ai.Export.ExportHostServices?
+PowerSharp.Ai.ToolsetOptions.ExportHost.init -> void
+PowerSharp.Ai.ToolsetOptions.Exporter.get -> PowerSharp.Ai.Export.IPresentationExporter?
+PowerSharp.Ai.ToolsetOptions.Exporter.init -> void
+PowerSharp.Ai.UsageSummary
+PowerSharp.Ai.UsageSummary.<Clone>$() -> PowerSharp.Ai.UsageSummary!
+PowerSharp.Ai.UsageSummary.Calls.get -> int
+PowerSharp.Ai.UsageSummary.Calls.init -> void
+PowerSharp.Ai.UsageSummary.Duration.get -> System.TimeSpan
+PowerSharp.Ai.UsageSummary.Duration.init -> void
+PowerSharp.Ai.UsageSummary.Equals(PowerSharp.Ai.UsageSummary? other) -> bool
+PowerSharp.Ai.UsageSummary.EstimatedCalls.get -> int
+PowerSharp.Ai.UsageSummary.EstimatedCalls.init -> void
+PowerSharp.Ai.UsageSummary.ExceededLimit.get -> PowerSharp.Ai.AiBudgetLimit?
+PowerSharp.Ai.UsageSummary.ExceededLimit.init -> void
+PowerSharp.Ai.UsageSummary.InputTokens.get -> long
+PowerSharp.Ai.UsageSummary.InputTokens.init -> void
+PowerSharp.Ai.UsageSummary.OutputTokens.get -> long
+PowerSharp.Ai.UsageSummary.OutputTokens.init -> void
+PowerSharp.Ai.UsageSummary.Retries.get -> int
+PowerSharp.Ai.UsageSummary.Retries.init -> void
+PowerSharp.Ai.UsageSummary.UsageSummary() -> void
+abstract PowerSharp.Ai.Export.ExportOutputTarget.CommitAsync(System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask
+abstract PowerSharp.Ai.Export.ExportOutputTarget.OpenAsync(string! mediaType, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.IO.Stream!>
+const PowerSharp.Ai.Export.ExportHostServices.DefaultMaxOutputBytes = 1073741824 -> long
+override PowerSharp.Ai.AiBudget.<Clone>$() -> PowerSharp.Ai.AiBudget!
+override PowerSharp.Ai.AiBudget.Equals(object? obj) -> bool
+override PowerSharp.Ai.AiBudget.GetHashCode() -> int
+override PowerSharp.Ai.AiBudget.ToString() -> string!
+override PowerSharp.Ai.AiBudget.Validate() -> void
+override PowerSharp.Ai.AiFeatureOptions.EqualityContract.get -> System.Type!
+override PowerSharp.Ai.AiFeatureOptions.Equals(object? obj) -> bool
+override PowerSharp.Ai.AiFeatureOptions.GetHashCode() -> int
+override PowerSharp.Ai.AiFeatureOptions.PrintMembers(System.Text.StringBuilder! builder) -> bool
+override PowerSharp.Ai.AiFeatureOptions.ToString() -> string!
+override PowerSharp.Ai.AiFeatureOptions.Validate() -> void
+override PowerSharp.Ai.Export.ExportHostServices.Equals(object? obj) -> bool
+override PowerSharp.Ai.Export.ExportHostServices.GetHashCode() -> int
+override PowerSharp.Ai.Export.ExportHostServices.ToString() -> string!
+override PowerSharp.Ai.UsageSummary.Equals(object? obj) -> bool
+override PowerSharp.Ai.UsageSummary.GetHashCode() -> int
+override PowerSharp.Ai.UsageSummary.ToString() -> string!
+override abstract PowerSharp.Ai.AiFeatureOptions.<Clone>$() -> PowerSharp.Ai.AiFeatureOptions!
+override sealed PowerSharp.Ai.AiBudget.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.Ai.AiFeatureOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.Ai.AiBudget.Default.get -> PowerSharp.Ai.AiBudget!
+static PowerSharp.Ai.AiBudget.operator !=(PowerSharp.Ai.AiBudget? left, PowerSharp.Ai.AiBudget? right) -> bool
+static PowerSharp.Ai.AiBudget.operator ==(PowerSharp.Ai.AiBudget? left, PowerSharp.Ai.AiBudget? right) -> bool
+static PowerSharp.Ai.AiFeatureOptions.operator !=(PowerSharp.Ai.AiFeatureOptions? left, PowerSharp.Ai.AiFeatureOptions? right) -> bool
+static PowerSharp.Ai.AiFeatureOptions.operator ==(PowerSharp.Ai.AiFeatureOptions? left, PowerSharp.Ai.AiFeatureOptions? right) -> bool
+static PowerSharp.Ai.Export.ExportHostServices.operator !=(PowerSharp.Ai.Export.ExportHostServices? left, PowerSharp.Ai.Export.ExportHostServices? right) -> bool
+static PowerSharp.Ai.Export.ExportHostServices.operator ==(PowerSharp.Ai.Export.ExportHostServices? left, PowerSharp.Ai.Export.ExportHostServices? right) -> bool
+static PowerSharp.Ai.Export.ExportSecretResolvers.None.get -> PowerSharp.Ai.Export.IExportSecretResolver!
+static PowerSharp.Ai.UsageSummary.Empty.get -> PowerSharp.Ai.UsageSummary!
+static PowerSharp.Ai.UsageSummary.operator !=(PowerSharp.Ai.UsageSummary? left, PowerSharp.Ai.UsageSummary? right) -> bool
+static PowerSharp.Ai.UsageSummary.operator ==(PowerSharp.Ai.UsageSummary? left, PowerSharp.Ai.UsageSummary? right) -> bool
+virtual PowerSharp.Ai.AiFeatureOptions.Equals(PowerSharp.Ai.AiFeatureOptions? other) -> bool
+virtual PowerSharp.Ai.Export.ExportOutputTarget.DisposeAsync() -> System.Threading.Tasks.ValueTask
+virtual PowerSharp.Ai.Export.ExportOutputTarget.Link.get -> System.Uri?
+virtual PowerSharp.Ai.Export.ExportOutputTarget.Replaces.get -> bool

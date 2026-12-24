@@ -66,6 +66,11 @@ public static class PowerSharpTools
             all.Add(create(options));
         }
 
+        if (options.Exporter is not null)
+        {
+            all.Add(new ExportTool(options));
+        }
+
         all.AddRange(options.AdditionalTools);
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (AIFunction tool in all)

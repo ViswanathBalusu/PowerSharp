@@ -34,7 +34,7 @@
 
 #### T34.01.01 — ExportFormat and ExportFormats
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-LOW-001, FR-LOW-003, FR-LOW-007
@@ -44,7 +44,7 @@
 
 #### T34.01.02 — Extension and source-format mapping
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T34.01.01, T01.09.01
 - Spec: FR-LOW-002, FR-LOW-004
@@ -54,7 +54,7 @@
 
 #### T34.01.03 — Dispatch for document formats, PDF and raster
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T34.01.02, S21.02, S27.01, S25.07
 - Spec: FR-LOW-005, FR-LOW-006, IR-LOW-004
@@ -87,7 +87,7 @@
 
 #### T34.02.01 — ConvertOptions and SlideSelection
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.01.01
 - Spec: FR-LOW-022, FR-LOW-026
@@ -97,7 +97,7 @@
 
 #### T34.02.02 — Document and fixed-layout conversion
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T34.02.01, T34.01.03
 - Spec: FR-LOW-020, FR-LOW-021, FR-LOW-023, FR-LOW-027, FR-LOW-030, FR-LOW-031
@@ -107,7 +107,7 @@
 
 #### T34.02.03 — Per-slide outputs and naming
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T34.02.02
 - Spec: FR-LOW-024, FR-LOW-025, FR-LOW-033
@@ -117,27 +117,27 @@
 
 #### T34.02.04 — Parallel per-slide rendering
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.02.03
 - Spec: FR-LOW-028
 - Files: src/PowerSharp.Conversion/Converter.cs
 - Done when: Raster per-slide outputs render in parallel up to `MaxDegreeOfParallelism` with byte-identical results, falling back to sequential on browser-wasm.
-- Tests: tests/PowerSharp.Conversion.Tests/ParallelConversionTests.cs hashes outputs of sequential and parallel runs.
+- Tests: tests/PowerSharp.Conversion.Tests/ConverterTests.cs hashes outputs of sequential and parallel runs.
 
 #### T34.02.05 — Async, cancellation and progress
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.02.02
 - Spec: FR-LOW-029
 - Files: src/PowerSharp.Conversion/Converter.Async.cs
 - Done when: Async overloads honour cancellation (leaving no outputs) and report progress per page.
-- Tests: tests/PowerSharp.Conversion.Tests/AsyncConversionTests.cs cancels mid-conversion.
+- Tests: tests/PowerSharp.Conversion.Tests/ConverterTests.cs cancels mid-conversion.
 
 #### T34.02.06 — Batch conversion
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T34.02.03
 - Spec: FR-LOW-032
@@ -355,7 +355,7 @@
 
 #### T34.06.03 — Replace everywhere
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.06.02, S11.15
 - Spec: FR-LOW-105

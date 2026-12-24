@@ -22,6 +22,7 @@ internal sealed class McpApplication : IMcpApplication, IDisposable
     private readonly SessionManager _sessions;
     private readonly AuditLog? _audit;
     private readonly TaskManager _tasks;
+    private readonly SandboxProvider _sandboxes;
     private readonly ToolHandler _tools;
     private readonly SubscriptionHandler _subscriptions = new();
     private readonly Action<Exception, string>? _unexpected;
@@ -32,7 +33,8 @@ internal sealed class McpApplication : IMcpApplication, IDisposable
         _audit = options.Audit is { } audit ? new AuditLog(audit, options.TimeProvider, options.Tools.UnexpectedError!) : null;
         var limits = new SessionLimits(options.CallTimeout, options.TimeProvider);
         _tasks = new TaskManager(options.TimeProvider, ReportUnexpected);
-        _tools = new ToolHandler(options.Tools, new SandboxProvider(options.AllowedRoots, options.RootsOfPrincipal, options.AllowOverwriteWithoutApproval), limits, _audit, new RequestStateProtector(options.TimeProvider));
+        _sandboxes = new SandboxProvider(options.AllowedRoots, options.RootsOfPrincipal, options.AllowOverwriteWithoutApproval);
+        _tools = new ToolHandler(options.Tools, _sandboxes, limits, _audit, new RequestStateProtector(options.TimeProvider));
         _sessions = new SessionManager(options.Sessions, options.Session, options.DeckIdleTimeout, options.TimeProvider);
         Info = new McpServerInfo(Catalog.ServerName, Catalog.ServerTitle, VersionOf(typeof(McpApplication).Assembly), Catalog.Instructions, options.AcceptLegacyClients);
         Resources = new ResourceHandler(options.Tools, limits);
@@ -59,7 +61,7 @@ internal sealed class McpApplication : IMcpApplication, IDisposable
     public async ValueTask<McpToolResult> CallToolAsync(
         McpCaller caller, string name, IEnumerable<KeyValuePair<string, JsonElement>> arguments, CancellationToken cancellationToken)
     {
-        if (caller.CanRunTasks && _tools.RunsAsTask(name, caller))
+        if (caller.CanRunTasks && _tools.RunsAsTask(name, caller, arguments.Any(static item => item.Key == "output" && Overwrites(item.Value))))
         {
             // The message that the arguments are part of is gone when the task reads them.
             KeyValuePair<string, JsonElement>[] kept = [.. arguments.Select(static item => KeyValuePair.Create(item.Key, item.Value.Clone()))];
@@ -74,6 +76,11 @@ internal sealed class McpApplication : IMcpApplication, IDisposable
 
         using SessionLease lease = await _sessions.AcquireAsync(caller.Principal, cancellationToken).ConfigureAwait(false);
         return await _tools.CallAsync(lease, caller, name, arguments, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static bool Overwrites(JsonElement output)
+    {
+        return output.ValueKind == JsonValueKind.Object && output.TryGetProperty("overwrite", out JsonElement value) && value.ValueKind == JsonValueKind.True;
     }
 
     public McpTask GetTask(McpCaller caller, string id)
@@ -120,6 +127,11 @@ internal sealed class McpApplication : IMcpApplication, IDisposable
     public async ValueTask<McpResourceContent> ReadResourceAsync(McpCaller caller, string uri, CancellationToken cancellationToken)
     {
         using SessionLease lease = await _sessions.AcquireAsync(caller.Principal, cancellationToken).ConfigureAwait(false);
+        if (uri.StartsWith(ExportLinks.Prefix, StringComparison.Ordinal))
+        {
+            return await ResourceHandler.ReadExportAsync(_sandboxes.For(caller.Principal), _tools.FindExport(lease.Session, uri), uri, cancellationToken).ConfigureAwait(false);
+        }
+
         return await Resources.ReadAsync(lease.Session, uri, cancellationToken).ConfigureAwait(false);
     }
 

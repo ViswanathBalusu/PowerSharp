@@ -20,6 +20,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `deck-operation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-operation/1.0/deck-operation.schema.json` |
 | `deck-outline` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-outline/1.0/deck-outline.schema.json` |
 | `deck-view` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json` |
+| `export-request` | 1.0 | generated | `https://schemas.powersharp.dev/agent/export-request/1.0/export-request.schema.json` |
 | `inspection-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/inspection-report/1.0/inspection-report.schema.json` |
 | `lint-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/lint-report/1.0/lint-report.schema.json` |
 | `mark-map` | 1.0 | generated | `https://schemas.powersharp.dev/agent/mark-map/1.0/mark-map.schema.json` |
@@ -251,6 +252,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/tagLanguages` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/tagLanguages/1.0/tagLanguages.schema.json` |
 | `operations/ungroup` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/ungroup/1.0/ungroup.schema.json` |
 | `operations/updateCustomShow` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/updateCustomShow/1.0/updateCustomShow.schema.json` |
+| `pdf-export-request` | 1.0 | generated | `https://schemas.powersharp.dev/agent/pdf-export-request/1.0/pdf-export-request.schema.json` |
 | `pptx-save-request` | 1.0 | generated | `https://schemas.powersharp.dev/agent/pptx-save-request/1.0/pptx-save-request.schema.json` |
 | `presentation-text` | 1.0 | written by hand | `https://schemas.powersharp.dev/agent/presentation-text/1.0/presentation-text.schema.json` |
 | `template-view` | 1.0 | generated | `https://schemas.powersharp.dev/agent/template-view/1.0/template-view.schema.json` |
@@ -267,6 +269,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `deck-operation`: One operation of a batch: an object whose op member names the operation and selects its schema.
 - `deck-outline`: The JSON that DeckOutline.FromJson reads: the slides of a new deck by kind and content (spec 38 section 9).
 - `deck-view`: The JSON that DeckView.ToJson writes: a deterministic description of a presentation at one detail level (spec 38 section 5.1).
+- `export-request`: The request of exportPresentation: the format, the slides, what is on a page and where the file goes (spec 27 section 12.2). A member that is missing keeps its default.
 - `inspection-report`: The JSON that the tool inspectDocument answers: what a deck carries besides its visible content, by category (spec 40 section 12).
 - `lint-report`: The JSON that LintReport.ToJson writes: the findings of the linter with operations that correct them (spec 38 section 7).
 - `mark-map`: The JSON that MarkMap.ToJson writes: where the elements of a slide are in an image for a vision model, back to front (spec 38 section 8).
@@ -498,6 +501,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/tagLanguages`: The Text operation tagLanguages: idempotent.
 - `operations/ungroup`: The Shapes operation ungroup: it changes the presentation and is not idempotent.
 - `operations/updateCustomShow`: The Deck operation updateCustomShow: idempotent.
+- `pdf-export-request`: The member pdf of an export request: the options of a PDF file (spec 27 section 12.2). A member that is missing keeps its default. Passwords are only references to secrets of the host.
 - `pptx-save-request`: A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.
 - `presentation-text`: The text of a presentation as PowerSharp.Conversion.PresentationText.ToJson writes it: one object per slide, in slide order (spec 34 section 6.7, FR-LOW-128). Every text uses LF as its only line break, has no white space at the end of a line and no LF at the end of the text; a part that is not extracted is the empty string.
 - `template-view`: The JSON of a TemplateView: the slide size, themes and layouts that a deck offers for new slides (FR-AIX-122).

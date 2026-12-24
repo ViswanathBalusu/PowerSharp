@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using PowerSharp.Rendering.Export;
 
 namespace PowerSharp.Export.Web;
 
@@ -61,15 +62,13 @@ internal static class MarkdownDeckReader
     /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
     internal static MarkdownDeck Read(Presentation presentation, MarkdownExportOptions options, Func<Slide, string?>? titleOf, CancellationToken ct, Func<Slide, IReadOnlyList<MarkdownShape>?>? bodyOf = null, Func<Slide, MarkdownPicture?>? imageOf = null, MarkdownDeckContent? content = null)
     {
-        var slides = new List<MarkdownSlide>(presentation.Slides.Count);
-        foreach (Slide slide in presentation.Slides)
+        ExportPageSelection pages = options.IncludeHiddenSlides ? options.Pages with { IncludeHidden = true } : options.Pages;
+        IReadOnlyList<int> positions = pages.Resolve(presentation);
+        var slides = new List<MarkdownSlide>(positions.Count);
+        foreach (int position in positions)
         {
             ct.ThrowIfCancellationRequested();
-            if (slide.Hidden && !options.IncludeHiddenSlides)
-            {
-                continue;
-            }
-
+            Slide slide = presentation.Slides[position - 1];
             IReadOnlyList<MarkdownShape>? body = MarkdownExportTypes.Select(options.ExportType, bodyOf?.Invoke(slide));
             MarkdownPicture? image = MarkdownExportTypes.HasSlideImage(options.ExportType) ? imageOf?.Invoke(slide) : null;
             string? title = titleOf?.Invoke(slide);

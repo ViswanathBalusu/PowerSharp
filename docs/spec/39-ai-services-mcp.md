@@ -105,6 +105,8 @@ Prompting rules:
 - Every structured response is validated against its schema. On failure, a bounded repair loop (default two retries) feeds the validation error back to the model.
 - Requests set `ChatOptions.ResponseFormat` to the JSON schema when the client supports it, and pass a seed when supported, to reduce variance.
 
+`AiFeatureOptions` has `Client`, `ModelId`, `ChatOptions`, `Budget`, `MaxRepairs` (2), `SendResponseFormat` (true), `Seed` (0), `Tokens` and `TimeProvider`. `Microsoft.Extensions.AI` cannot ask a client what it supports, so `SendResponseFormat` and `Seed` can be switched off for clients that refuse a call instead of ignoring a setting.
+
 ## 6. Safety
 
 | ID | Measure |
@@ -123,7 +125,7 @@ Prompting rules:
 
 - **Discovery:** `server/discover` returns the supported protocol versions, the capabilities (tools, resources, prompts, subscriptions), the extensions (`io.modelcontextprotocol/tasks`, `io.modelcontextprotocol/ui`) and short instructions: open or create a deck, describe it, change it with `apply_operations`, check with `lint_presentation` and `render_slide`, then save or export.
 - **Tools:** the tool set from section 4, plus `open_presentation`, `create_presentation`, `save_presentation`, `close_presentation` and `list_open_presentations`. Each tool declares input and output schemas and MCP tool annotations. Model-powered feature tools are listed only when the host configured a chat client (FR-AIS-113).
-- **Resources:** `powersharp://decks/{handle}/view{?detail}`, `powersharp://decks/{handle}/slides/{slideId}/image`, `powersharp://schemas/{name}`, and the MCP Apps resource `ui://powersharp/deck-viewer` (section 7.4).
+- **Resources:** `powersharp://exports/{id}` (a finished export: random ID, bound to the session, at most 64 MiB, unknown after the file was changed), `powersharp://decks/{handle}/view{?detail}`, `powersharp://decks/{handle}/slides/{slideId}/image`, `powersharp://schemas/{name}`, and the MCP Apps resource `ui://powersharp/deck-viewer` (section 7.4).
 - **Prompts:** `create_deck_from_outline`, `review_deck`, `make_accessible`, `translate_deck`. They let the client's own model do this work through the deterministic tools, so no model has to be configured in the server.
 - **Subscriptions:** `subscriptions/listen` for list changes and for updates of deck views and slide images (FR-AIS-221).
 

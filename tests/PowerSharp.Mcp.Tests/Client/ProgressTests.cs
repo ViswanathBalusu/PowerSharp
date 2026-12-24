@@ -45,9 +45,11 @@ public sealed class ProgressTests
     [Requirement("FR-AIX-143")]
     [DataRow("render_contact_sheet", "{}", "Compressing")]
     [DataRow("build_from_outline", """{"outline":{"title":"Plan","slides":[{"kind":"title","title":"Plan"}]}}""", "Linting")]
+    [DataRow("export_presentation", """{"format":"pdf","output":{"target":"plan.pdf"}}""", "Exporting")]
     public async Task LongTool_WithAToken_ReportsItsOwnProgressUpToTheEnd(string tool, string arguments, string lastPhase)
     {
-        await using var client = TestClient.Create();
+        using var folder = new TestFolder();
+        await using var client = TestClient.Create(new PowerSharpMcpServerOptions { AllowedRoots = [folder.Path] });
         _ = await client.BuildAsync();
         await client.WriteAsync(WithToken(tool, arguments, "\"p-1\""));
         _ = await client.ResponseAsync(500);

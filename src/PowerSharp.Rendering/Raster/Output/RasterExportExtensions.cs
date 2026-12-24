@@ -26,6 +26,7 @@ public static class RasterExportExtensions
     /// <param name="output">Gives the stream for a page. The stream is written and flushed and stays open: it belongs to the caller.</param>
     /// <param name="options">The size, format and colours of the images, or <see langword="null"/> for PNG files at 96 dots per inch.</param>
     /// <param name="render">How the pages are built, or <see langword="null"/> for the defaults.</param>
+    /// <param name="pages">The slides, or <see langword="null"/> for all of them.</param>
     /// <param name="ct">The token that stops the export between pages and between the commands of a page.</param>
     /// <example>
     /// <code>presentation.SaveAsImages(page => File.Create($"slide{page.Index + 1}.png"));</code>
@@ -35,7 +36,7 @@ public static class RasterExportExtensions
     /// <exception cref="FeatureNotSupportedException">The file format cannot be written yet; nothing was rendered.</exception>
     /// <exception cref="InvalidOperationException">The presentation changed during the call, or <paramref name="output"/> gave no stream.</exception>
     /// <exception cref="OperationCanceledException">The token was canceled.</exception>
-    public static void SaveAsImages(this Presentation presentation, Func<PageRef, Stream> output, RasterOptions? options = null, RenderOptions? render = null, CancellationToken ct = default)
+    public static void SaveAsImages(this Presentation presentation, Func<PageRef, Stream> output, RasterOptions? options = null, RenderOptions? render = null, PageSelection? pages = null, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(output);
@@ -43,17 +44,17 @@ public static class RasterExportExtensions
         raster.Validate();
         ct.ThrowIfCancellationRequested();
         using var export = new RasterDispatch(presentation, raster, render ?? new RenderOptions());
-        IReadOnlyList<PageRef> pages = export.Session.ListPages(PageSelection.AllSlides, ct);
+        IReadOnlyList<PageRef> selected = export.Session.ListPages(pages ?? PageSelection.AllSlides, ct);
         PageScheduler.Run(
-            pages.Count,
+            selected.Count,
             export.Session.Options.MaxDegreeOfParallelism,
-            index => export.Render(pages[index], ct),
+            index => export.Render(selected[index], ct),
             (index, image) =>
             {
                 using (image)
                 {
-                    Stream stream = output(pages[index])
-                        ?? throw new InvalidOperationException(FormattableString.Invariant($"No stream was given for page {pages[index].Index}."));
+                    Stream stream = output(selected[index])
+                        ?? throw new InvalidOperationException(FormattableString.Invariant($"No stream was given for page {selected[index].Index}."));
                     image.Save(stream, raster.Format);
                     stream.Flush();
                 }

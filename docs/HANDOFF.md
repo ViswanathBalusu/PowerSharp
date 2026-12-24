@@ -44,7 +44,7 @@ Everything builds. The first test below always fails, two more fail now and then
 
 ## Known open points
 
-- `T39.03.03` and `T39.03.05` wait for the export tools of `T39.01.06`: export progress, and tasks for export. Everything else of `T39.03.03` is done.
+- `T39.03.05`: exports, contact sheets and outline builds run as tasks; the server has no import tool yet. `T34.01.04`: PPT and ODP are refused by the converter until `T22.21.06` and the ODP writer are connected. `T27.22.01`: only the `pdf` slot of an export request has a contract. `T27.22.05`: `preflight` is empty until S27.23.
 - Tasks that need an idle computer: `T07.26.02`, `T11.26.01`, `T08.13.01`, `T11.26.03`.
 - Waiting for a decision or another story: `T31.15.06` (D-123), `T17.21.05` (D-037), `T31.18.05` (S36.02), `T27.16.07` (veraPDF).
 - The corpus deck `ole-embedded` shows a product icon and must be remade with an own icon. Privacy and licence reviews of the team decks are pending.
@@ -116,7 +116,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T18.11.05` | 13 of the 14 quick styles exist. No file of the corpus declares SunsetScene (`3d8`) and the gallery of PowerPoint 16 does not list it: it needs a file that uses it |
 | `T18.13.03`, `T18.24.04`, `T18.26.04` | Checked layouts, budgets for agents, rule PSL1801 |
 | `T20.13.06`, `T19.20.01`, `T19.21.01` | Edits of charts with chart animations, the deck of equations and the comparison of equations need PowerPoint |
-| `T41.03.03` | The loop and `build_from_outline` are done; the export tool waits for `export_presentation` (T39.01.06) |
+| `T41.03.03` | The loop and `build_from_outline` are done; `export_presentation` exists since T39.01.06, the host offers it with T41.05.07 |
 | `T41.03.07` | Done but for the 200 ms, which nothing measures: the tests avoid real time and show that a run ends while the model or a tool hangs |
 | `T41.03.09` | Golden file of a scripted run and the network guard are there; compared on osx-arm64 only, and the weekly hash job runs only the Conformance project |
 | `T25.15.03` | The raster target, its seeds and tests are there. It has one finding: dashed strokes on very long paths take 836 MB for a picture of one pixel; T25.15.05 cured it in the managed renderer, the native stroker still has it |

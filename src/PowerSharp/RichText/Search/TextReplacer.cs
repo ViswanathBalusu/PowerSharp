@@ -15,12 +15,24 @@ internal static class TextReplacer
         string pattern,
         string replacement,
         TextSearchOptions options,
-        ReplaceOptions? replaceOptions)
+        ReplaceOptions? replaceOptions,
+        RunFormatPatch? format = null)
     {
         ArgumentNullException.ThrowIfNull(replacement);
         _ = TextEditing.SplitParagraphs(replacement, nameof(replacement));
         bool preserveCase = replaceOptions?.PreserveCase == true && !options.UseRegex;
-        return Change(owner, scope, pattern, options, Text, static (range, text) => range.SetText(text), checkRoom: true);
+        return Change(owner, scope, pattern, options, Text, Write, checkRoom: true);
+
+        void Write(TextRange range, string text)
+        {
+            TextBody body = range.Body;
+            int start = range.Start;
+            range.SetText(text);
+            if (format is not null && text.Length > 0)
+            {
+                body.GetRange(start, text.Length).ApplyRunFormat(format);
+            }
+        }
 
         string Text(FoundText match, string value)
         {

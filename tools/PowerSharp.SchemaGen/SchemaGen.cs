@@ -550,6 +550,20 @@ internal static class SchemaSources
         "A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.",
         PptxSaveRequestJsonContext.Default.PptxSaveRequest);
 
+    /// <summary>Gets the contract of <see cref="PowerSharp.Rendering.Export.Requests.ExportRequest"/> (T27.22.01).</summary>
+    public static SchemaContract ExportRequest { get; } = new(
+        PowerSharp.Rendering.Export.Requests.ExportRequest.SchemaName,
+        "ExportRequest",
+        "The request of exportPresentation: the format, the slides, what is on a page and where the file goes (spec 27 section 12.2). A member that is missing keeps its default.",
+        PowerSharp.Rendering.Export.Requests.ExportJsonContext.Default.ExportRequest);
+
+    /// <summary>Gets the contract of <see cref="PowerSharp.Export.Pdf.Requests.PdfExportRequest"/> (T27.22.02).</summary>
+    public static SchemaContract PdfExportRequest { get; } = new(
+        PowerSharp.Export.Pdf.Requests.PdfExportRequest.SchemaName,
+        "PdfExportRequest",
+        "The member pdf of an export request: the options of a PDF file (spec 27 section 12.2). A member that is missing keeps its default. Passwords are only references to secrets of the host.",
+        PowerSharp.Export.Pdf.Requests.PdfExportRequestJsonContext.Default.PdfExportRequest);
+
     /// <summary>Gets the contract of <see cref="PowerSharp.Rendering.Vision.MarkMap"/> (T38.05.05).</summary>
     public static SchemaContract MarkMap { get; } = new(
         "mark-map",
@@ -629,9 +643,9 @@ internal static class SchemaSources
 
     public static SchemaInput Default { get; } = new()
     {
-        Contracts = [DeckView, ApplyResult, PptxSaveRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, AccessibilityReport, TemplateView, InspectionReport, BrandKit, AgentUiState, AgentClientState],
+        Contracts = [DeckView, ApplyResult, PptxSaveRequest, ExportRequest, PdfExportRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, AccessibilityReport, TemplateView, InspectionReport, BrandKit, AgentUiState, AgentClientState],
         Modules = OperationRegistry.Core.Modules,
-        Constraints = PowerSharp.Agents.AgentUiStateJson.AddTo(PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Localization.LocalizationSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(BrandKitSchema.AddTo(PowerSharp.Accessibility.AccessibilityReportJson.AddTo(InspectionReportContract.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))))))))))))))))),
+        Constraints = PowerSharp.Export.Pdf.Requests.PdfExportRequestSchema.AddTo(PowerSharp.Rendering.Export.Requests.ExportRequestSchema.AddTo(PowerSharp.Agents.AgentUiStateJson.AddTo(PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Localization.LocalizationSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(BrandKitSchema.AddTo(PowerSharp.Accessibility.AccessibilityReportJson.AddTo(InspectionReportContract.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))))))))))))))))))),
         HandWritten = ["operation-log-entry.schema.json", "presentation-text.schema.json"],
     };
 }

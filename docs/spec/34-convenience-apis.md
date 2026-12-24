@@ -72,9 +72,9 @@ public static class Converter
     public static ConversionResult Convert(Stream input, Stream output, ExportFormat format, ConvertOptions? options = null, CancellationToken ct = default);
     public static ConversionResult Convert(Presentation presentation, string outputPath, ConvertOptions? options = null, CancellationToken ct = default);
     public static ConversionResult Convert(Presentation presentation, Stream output, ExportFormat format, ConvertOptions? options = null, CancellationToken ct = default);
-    public static ConversionResult ConvertPerSlide(Presentation presentation, ExportFormat format, OutputNamer namer, ConvertOptions? options = null, CancellationToken ct = default);
+    public static ConversionResult ConvertPerSlide(Presentation presentation, ExportFormat format, string outputDirectory, OutputNamer namer, ConvertOptions? options = null, CancellationToken ct = default);
     public static BatchConversionResult ConvertBatch(IReadOnlyList<string> inputPaths, string outputDirectory, ConvertOptions options, CancellationToken ct = default);
-    public static ValueTask<ConversionResult> ConvertAsync(Stream input, Stream output, ExportFormat format, ConvertOptions? options = null, CancellationToken ct = default);
+    public static ValueTask<ConversionResult> ConvertAsync(Stream input, Stream output, ExportFormat format, ConvertOptions? options = null, IProgress<ProgressInfo>? progress = null, CancellationToken ct = default);   // and an overload for paths
 }
 public delegate string OutputNamer(SlideOutputContext context);
 public readonly record struct SlideOutputContext(Slide Slide, int Index, int Number, ExportFormat Format, string BaseName, string Extension);
@@ -86,7 +86,7 @@ public sealed record ConvertOptions
     public bool IncludeHidden { get; init; }
     public LoadOptions? Load { get; init; }
     public SaveOptions? Save { get; init; }                    // document formats (chapter 01, 21–23)
-    public PdfExportOptions? Pdf { get; init; }                // chapter 27; likewise Xps, Raster, Svg, Html, Markdown, Xaml, Gif, Tiff
+    public PdfExportOptions? Pdf { get; init; }                // chapter 27; likewise Xps, Svg, Html, Html5, Markdown, Xaml, Gif, Tiff, Emf, Text, and Rendering and Diagnostics. The slides come from Slides only
     public RasterOptions? Raster { get; init; }
     public string NamePattern { get; init; } = "{name}_{number:000}.{ext}";
     public bool Overwrite { get; init; }
@@ -102,6 +102,7 @@ public readonly record struct SlideSelection
 }
 public sealed record ConversionResult(IReadOnlyList<string> Outputs, int PageCount, TimeSpan Elapsed, DiagnosticSummary Diagnostics);
 public sealed record BatchConversionResult(IReadOnlyList<BatchItemResult> Items);
+public sealed record BatchItemResult(string InputPath, ConversionResult? Result, string? ErrorCode, string? ErrorMessage);   // PS3405 when the error has no code of its own; of two inputs with the same name the second fails
 
 public static class PresentationMerger
 {
@@ -211,9 +212,9 @@ public sealed record TextExtractionOptions(TextArrangement Arrangement = TextArr
 |---|---|---|---|---|
 | FR-LOW-020 | `Convert(inputPath, outputPath)` MUST detect the input format (chapter 06) and take the output format from `ConvertOptions.Format` or the output extension. | P0 | M6 | U |
 | FR-LOW-021 | Stream and loaded-presentation overloads MUST produce the same bytes as the path overload for the same options. | P0 | M6 | U |
-| FR-LOW-022 | `SlideSelection` MUST accept slide numbers and ranges (`1-3,5,8-`, open-ended ranges allowed), reject numbers outside the deck with `ArgumentOutOfRangeException`, and keep the deck's slide order regardless of the order given. | P0 | M6 | U |
-| FR-LOW-023 | Fixed-layout and per-slide outputs MUST skip hidden slides unless `IncludeHidden` is true; document outputs MUST keep hidden slides unless the selection excludes them. | P0 | M6 | U |
-| FR-LOW-024 | Per-slide outputs MUST be named by `NamePattern` with tokens `{name}` (input file name without extension), `{index}`, `{number}`, `{id}` (slide ID) and `{ext}`, each with optional .NET numeric format (`{number:000}`), or by an `OutputNamer`; names MUST NOT contain directory separators or `..` segments (section 8.3). | P0 | M6 | U |
+| FR-LOW-022 | `SlideSelection` MUST accept slide numbers and ranges (`1-3,5,8-`, open-ended ranges allowed), reject numbers outside the deck with `ArgumentOutOfRangeException`, and keep the deck's slide order regardless of the order given. A slide number is the position of the slide from 1, not `Presentation.FirstSlideNumber` plus the index. | P0 | M6 | U |
+| FR-LOW-023 | Fixed-layout and per-slide outputs MUST skip hidden slides unless `IncludeHidden` is true; document outputs MUST keep hidden slides unless the selection excludes them. `Text` leaves them out like the fixed-layout formats. | P0 | M6 | U |
+| FR-LOW-024 | Per-slide outputs MUST be named by `NamePattern` with tokens `{name}` (input file name without extension), `{index}`, `{number}`, `{id}` (slide ID) and `{ext}`, each with optional .NET numeric format (`{number:000}`), or by an `OutputNamer`; `{number}` is the position from 1; for an open presentation `{name}` is the name of the output path, and the outputs go into its folder; names MUST NOT contain directory separators or `..` segments (section 8.3). | P0 | M6 | U |
 | FR-LOW-025 | Existing output files MUST cause `IOException` before any output is written, unless `Overwrite` is true. | P0 | M6 | U |
 | FR-LOW-026 | Format-specific options MUST be taken from the member matching the target format; options for other formats MUST be ignored with `PS3401` (info). | P1 | M6 | U |
 | FR-LOW-027 | Password-protected inputs MUST use `LoadOptions.Password`; encrypted outputs MUST use the target writer's options. | P0 | M6 | U |
@@ -346,7 +347,7 @@ Not applicable: this chapter defines no file-format mapping. Files are written b
 | `.gif` | `Gif` (animated); `GifPerSlide` only when requested explicitly |
 | `.html`, `.htm` | `Html` (`Html5` only when requested explicitly) |
 | `.md`, `.markdown` | `Markdown` |
-| `.xaml` | `Xaml` |
+| `.xaml` | `Xaml` (one file for each slide, `{stem}-{n}.xaml`) |
 | `.png`, `.jpg`, `.jpeg`, `.bmp`, `.svg`, `.emf` | `Png`, `Jpeg`, `Jpeg`, `Bmp`, `Svg`, `Emf` |
 | `.txt` | `Text` |
 

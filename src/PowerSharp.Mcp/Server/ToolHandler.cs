@@ -11,6 +11,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.AI;
 using PowerSharp.Ai;
+using PowerSharp.Ai.Export;
+using PowerSharp.Conversion;
 using PowerSharp.Mcp.Auth;
 using PowerSharp.Mcp.Client;
 using PowerSharp.Mcp.Hosting;
@@ -21,11 +23,11 @@ namespace PowerSharp.Mcp.Server;
 /// <summary><c>tools/list</c> and <c>tools/call</c> (FR-AIS-111): the tools of <see cref="PowerSharpTools"/> and the session tools.</summary>
 internal sealed class ToolHandler
 {
-    // The tools that write files. An export tool belongs in here as well.
-    private static readonly HashSet<string> s_exports = new(StringComparer.Ordinal) { "save_presentation" };
+    // The tools that write files.
+    private static readonly HashSet<string> s_exports = new(StringComparer.Ordinal) { "save_presentation", ExportTool.ToolName };
 
-    // The tools that can take long (FR-AIS-117). Exports and imports belong in here as well.
-    private static readonly HashSet<string> s_long = new(StringComparer.Ordinal) { "render_contact_sheet", "build_from_outline" };
+    // The tools that can take long (FR-AIS-117). Imports belong in here as well.
+    private static readonly HashSet<string> s_long = new(StringComparer.Ordinal) { "render_contact_sheet", "build_from_outline", ExportTool.ToolName };
 
     private readonly RequestStateProtector _protector;
     private readonly Dictionary<string, ToolGroup> _groups;
@@ -59,10 +61,19 @@ internal sealed class ToolHandler
         return _groups.GetValueOrDefault(name, ToolGroup.Write);
     }
 
-    /// <summary>Gets whether a call becomes a task. A call that may have a question for the client does not: questions come before a task.</summary>
-    internal bool RunsAsTask(string name, McpCaller caller)
+    /// <summary>Finds a file that the session exported.</summary>
+    internal ExportedFile? FindExport(PresentationSession session, string uri)
     {
-        bool asks = caller.CanElicit && _options.ApprovalScope == ApprovalScope.EveryChange && GroupOf(name) != ToolGroup.Read;
+        return ToolsOf(session).Exports.Find(uri);
+    }
+
+    /// <summary>Gets whether a call becomes a task. A call that may have a question for the client does not: questions come before a task.</summary>
+    /// <param name="name">The name of the tool.</param>
+    /// <param name="caller">The caller.</param>
+    /// <param name="overwrites">Whether the call may replace a file.</param>
+    internal bool RunsAsTask(string name, McpCaller caller, bool overwrites = false)
+    {
+        bool asks = caller.CanElicit && GroupOf(name) != ToolGroup.Read && (overwrites || _options.ApprovalScope == ApprovalScope.EveryChange);
         return s_long.Contains(name) && _groups.ContainsKey(name) && caller.RequestState is null && !asks;
     }
 
@@ -123,7 +134,7 @@ internal sealed class ToolHandler
                 return ErrorMapping.ToResult(outcome) with
                 {
                     Images = [.. outcome.Images.Select(static image => new McpImage(image.Data, image.MediaType))],
-                    Links = caller.KnowsResourceLinks ? LinksOf(outcome) : [],
+                    Links = caller.KnowsResourceLinks ? LinksOf(outcome, ToolsOf(lease.Session).Exports) : [],
                 };
             },
             cancellationToken).ConfigureAwait(false);
@@ -151,7 +162,7 @@ internal sealed class ToolHandler
         return result;
     }
 
-    private static List<McpResource> LinksOf(ToolOutcome outcome)
+    private static List<McpResource> LinksOf(ToolOutcome outcome, ExportLinks exports)
     {
         var links = new List<McpResource>();
         if (outcome.Deck is not { } deck)
@@ -164,6 +175,11 @@ internal sealed class ToolHandler
             links.Add(ResourceHandler.ImageLink(deck, slide.Scope.Id));
         }
 
+        if (LinkOf(outcome) is { } export && exports.Find(export) is { } file)
+        {
+            links.Add(ResourceHandler.ExportLink(export, file));
+        }
+
         // What did not fit into the result is in the resource, which has no budget.
         if (outcome.Images.Count == 0 && outcome.IsStructured && JsonElement.Parse(outcome.Json, new JsonDocumentOptions { MaxDepth = 1024 }).TryGetProperty("truncated", out JsonElement cut) && cut.ValueKind == JsonValueKind.True)
         {
@@ -171,6 +187,16 @@ internal sealed class ToolHandler
         }
 
         return links;
+    }
+
+    // The link in the result of an export, or null.
+    private static string? LinkOf(ToolOutcome outcome)
+    {
+        return outcome.IsStructured
+            && JsonElement.Parse(outcome.Json, new JsonDocumentOptions { MaxDepth = 1024 }).TryGetProperty("output", out JsonElement output)
+            && output.ValueKind == JsonValueKind.Object && output.TryGetProperty("link", out JsonElement link) && link.ValueKind == JsonValueKind.String
+            ? link.GetString()
+            : null;
     }
 
     // A tool of the host: its result is whatever a function returns.
@@ -233,14 +259,26 @@ internal sealed class ToolHandler
     private Toolset Create(PresentationSession session)
     {
         ToolsetOptions withSession = _options with { Session = session };
+        var links = new ExportLinks();
+        if (_options.ExportHost is null)
+        {
+            // Without services of the host, exports go into the allowed directories, and no reference to a secret resolves.
+            withSession = withSession with
+            {
+                ExportHost = new ExportHostServices(new ExportOutputs(_sandboxes, _options.Approval, links), ExportSecretResolvers.None) { MaxOutputBytes = SessionLimits.MaxFileBytes },
+            };
+        }
+
+        withSession = withSession with { Exporter = _options.Exporter ?? ExportOperations.Default };
         IReadOnlyList<AIFunction> tools = PowerSharpTools.Create(withSession with { AdditionalTools = [.. SessionTools.Create(withSession, _sandboxes), .. _options.AdditionalTools] });
-        return new Toolset(tools);
+        return new Toolset(tools, links);
     }
 
     private sealed class Toolset
     {
-        internal Toolset(IReadOnlyList<AIFunction> tools)
+        internal Toolset(IReadOnlyList<AIFunction> tools, ExportLinks exports)
         {
+            Exports = exports;
             ByName = tools.ToDictionary(static tool => tool.Name, StringComparer.Ordinal);
             Descriptions = [.. tools.Select(Describe)];
         }
@@ -248,6 +286,8 @@ internal sealed class ToolHandler
         internal Dictionary<string, AIFunction> ByName { get; }
 
         internal IReadOnlyList<McpTool> Descriptions { get; }
+
+        internal ExportLinks Exports { get; }
 
         private static McpTool Describe(AIFunction tool)
         {

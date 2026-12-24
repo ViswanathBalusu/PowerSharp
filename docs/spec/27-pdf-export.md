@@ -733,7 +733,7 @@ public sealed record PdfExportStatistics(
 | FR-PDF-482 | The `pdf` parameter object MUST cover every `PdfExportOptions` capability that is not a callback (section 12.2), so an agent can do everything the typed API can (AI1). | P0 | M3 | U |
 | FR-PDF-483 | Passwords and signing keys MUST be passed only as references resolved by the host's `IExportSecretResolver` (`PowerSharp.Ai.Export`, section 12.7); inline secret values MUST be rejected with `PSA2705` unless the host sets `AllowInlineSecrets`, and secrets MUST NOT appear in results, errors, diagnostics or history. | P0 | M3 | U |
 | FR-PDF-484 | Output targets MUST be resolved by the host's `IExportOutputResolver` (`PowerSharp.Ai.Export`, section 12.7; in the MCP server the sandbox of [39](39-ai-services-mcp.md)); the operation MUST NOT open paths itself, and a refused target MUST fail with `PSA2704`. | P0 | M3 | U |
-| FR-PDF-485 | `dryRun` MUST resolve the profile, run export preflight lint and count pages without rendering or writing, and MUST return the normal result shape with `written: false`. | P0 | M3 | U |
+| FR-PDF-485 | `dryRun` MUST resolve the profile, run export preflight lint and count pages without rendering or writing, and MUST return the normal result shape with `written: false`. Notes that go on to another page count as one page. | P0 | M3 | U |
 | FR-PDF-486 | `ExportResult` JSON MUST contain format, page count, bytes written, output descriptor (target, media type, SHA-256), effective compliance token, adjustments, diagnostics (code, severity, message, ref), statistics and preflight findings. | P0 | M3 | U |
 | FR-PDF-487 | `describeExportFormats` MUST list the available formats with media types, option schema IDs, compliance tokens, layout kinds and defaults. | P1 | M3 | U |
 | FR-PDF-488 | Export preflight rules PSL2701–PSL2709 (section 12.5) MUST run in `DeckLinter` under the profile `export:<format>[:<compliance>]` and MUST return the suggested operations section 12.5 lists. | P1 | M3 | U |
@@ -1239,6 +1239,8 @@ PDF parameters (`pdf` object):
 
 Callbacks (signing keys, time-stamp and validation-data services, extension hooks) are configured by the host, never sent in requests. Inline secret values are refused (FR-PDF-483).
 
+A request makes one file. When a format writes several (images of several slides, XAML, Markdown with pictures, frames), the target ends in `.zip` and the file is a ZIP file whose entry names do not come from the deck; another target is refused with `PSA2704` and a hint.
+
 Semantic validation, in order: format available → selection resolves to at least one page → layout valid for the format → compliance token parses → option combination fits the profile (section 6.1) → secrets resolve → output target accepted → accessibility prerequisites (language, alternate text, title) for accessibility profiles.
 
 ### 12.3 `describeExportFormats`
@@ -1290,6 +1292,8 @@ Preflight runs `DeckLinter` with profile `export:<format>[:<compliance>]` (for e
 }
 ```
 
+`output.link` is the address that the host gives, and a missing `output` leaves the member out. `diagnosticsOmitted` counts what is over 100 diagnostics. `preflight` stays empty until S27.23.
+
 ### 12.7 Interface and wiring (`PowerSharp.Ai.Export`)
 
 `PowerSharp.Ai` (L5) offers the `export_presentation` tool but cannot reference `PowerSharp.Conversion` (L6), where the all-format dispatch lives (01 §3). The contract therefore sits in `PowerSharp.Ai`, in the namespace `PowerSharp.Ai.Export`, and `PowerSharp.Conversion` implements it:
@@ -1307,7 +1311,11 @@ public interface IPresentationExporter
 public sealed record ExportHostServices(IExportOutputResolver Outputs, IExportSecretResolver Secrets)
 {
     public bool AllowInlineSecrets { get; init; }                     // FR-PDF-483; default false
+    public long MaxOutputBytes { get; init; }                         // default 1 GiB
+    public TimeSpan? MaxDuration { get; init; }
+    public IProgress<ProgressInfo>? Progress { get; init; }
 }
+// ExportOutputTarget is an abstract class: Link, Replaces, OpenAsync(mediaType, ct), CommitAsync(ct), DisposeAsync()
 public interface IExportOutputResolver        // refuses with null (PSA2704); the MCP sandbox of 39 §7.3 or the artifact store of 41 implements it
 {
     ValueTask<ExportOutputTarget?> ResolveAsync(string target, bool overwrite, CancellationToken ct);

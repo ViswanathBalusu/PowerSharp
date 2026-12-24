@@ -795,7 +795,7 @@ PowerSharp.Rendering.Raster.ManagedRasterBackend.Rasterize(PowerSharp.Graphics.D
 static PowerSharp.Rendering.Raster.RasterSimulation.RequiresGrayscaleScene(PowerSharp.Rendering.Raster.RasterOptions! options) -> bool
 PowerSharp.Rendering.Raster.RasterOptions.BackendOptions.get -> PowerSharp.Rendering.Raster.RasterBackendOptions?
 PowerSharp.Rendering.Raster.RasterOptions.BackendOptions.init -> void
-static PowerSharp.Rendering.Raster.RasterExportExtensions.SaveAsImages(this PowerSharp.Presentation! presentation, System.Func<PowerSharp.Rendering.PageRef, System.IO.Stream!>! output, PowerSharp.Rendering.Raster.RasterOptions? options = null, PowerSharp.Rendering.RenderOptions? render = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> void
+static PowerSharp.Rendering.Raster.RasterExportExtensions.SaveAsImages(this PowerSharp.Presentation! presentation, System.Func<PowerSharp.Rendering.PageRef, System.IO.Stream!>! output, PowerSharp.Rendering.Raster.RasterOptions? options = null, PowerSharp.Rendering.RenderOptions? render = null, PowerSharp.Rendering.PageSelection? pages = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> void
 PowerSharp.Rendering.Raster.RasterBackendOptions.Backends.get -> PowerSharp.Rendering.Raster.RasterBackendRegistry!
 PowerSharp.Rendering.Raster.RasterBackendOptions.PageOptions.get -> PowerSharp.Rendering.Raster.RasterOptions!
 PowerSharp.Rendering.Raster.RasterBackendOptions.PageOptions.init -> void
@@ -2779,6 +2779,119 @@ static PowerSharp.Rendering.Animation.FrameGenerationOptions.operator ==(PowerSh
 static PowerSharp.Rendering.Animation.FrameGenerator.CreatePlayers(PowerSharp.Presentation! presentation, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Animation.SlideAnimationPlayer!>!
 static PowerSharp.Rendering.Animation.FrameGenerator.Generate(PowerSharp.Presentation! presentation, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IEnumerable<PowerSharp.Rendering.Animation.RenderedFrame!>!
 static PowerSharp.Rendering.Animation.FrameGenerator.GenerateAsync(PowerSharp.Presentation! presentation, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<PowerSharp.Rendering.Animation.RenderedFrame!>!
+PowerSharp.Rendering.Export.Requests.ExportCommentsPosition
+PowerSharp.Rendering.Export.Requests.ExportCommentsPosition.Bottom = 1 -> PowerSharp.Rendering.Export.Requests.ExportCommentsPosition
+PowerSharp.Rendering.Export.Requests.ExportCommentsPosition.None = 0 -> PowerSharp.Rendering.Export.Requests.ExportCommentsPosition
+PowerSharp.Rendering.Export.Requests.ExportCommentsPosition.Right = 2 -> PowerSharp.Rendering.Export.Requests.ExportCommentsPosition
+PowerSharp.Rendering.Export.Requests.ExportCommentsRequest
+PowerSharp.Rendering.Export.Requests.ExportCommentsRequest.<Clone>$() -> PowerSharp.Rendering.Export.Requests.ExportCommentsRequest!
+PowerSharp.Rendering.Export.Requests.ExportCommentsRequest.Equals(PowerSharp.Rendering.Export.Requests.ExportCommentsRequest? other) -> bool
+PowerSharp.Rendering.Export.Requests.ExportCommentsRequest.ExportCommentsRequest() -> void
+PowerSharp.Rendering.Export.Requests.ExportCommentsRequest.IncludeNoAuthor.get -> bool?
+PowerSharp.Rendering.Export.Requests.ExportCommentsRequest.IncludeNoAuthor.init -> void
+PowerSharp.Rendering.Export.Requests.ExportCommentsRequest.Position.get -> PowerSharp.Rendering.Export.Requests.ExportCommentsPosition?
+PowerSharp.Rendering.Export.Requests.ExportCommentsRequest.Position.init -> void
+PowerSharp.Rendering.Export.Requests.ExportHandoutOrder
+PowerSharp.Rendering.Export.Requests.ExportHandoutOrder.Horizontal = 0 -> PowerSharp.Rendering.Export.Requests.ExportHandoutOrder
+PowerSharp.Rendering.Export.Requests.ExportHandoutOrder.Vertical = 1 -> PowerSharp.Rendering.Export.Requests.ExportHandoutOrder
+PowerSharp.Rendering.Export.Requests.ExportHandoutRequest
+PowerSharp.Rendering.Export.Requests.ExportHandoutRequest.<Clone>$() -> PowerSharp.Rendering.Export.Requests.ExportHandoutRequest!
+PowerSharp.Rendering.Export.Requests.ExportHandoutRequest.Equals(PowerSharp.Rendering.Export.Requests.ExportHandoutRequest? other) -> bool
+PowerSharp.Rendering.Export.Requests.ExportHandoutRequest.ExportHandoutRequest() -> void
+PowerSharp.Rendering.Export.Requests.ExportHandoutRequest.FrameSlides.get -> bool?
+PowerSharp.Rendering.Export.Requests.ExportHandoutRequest.FrameSlides.init -> void
+PowerSharp.Rendering.Export.Requests.ExportHandoutRequest.Order.get -> PowerSharp.Rendering.Export.Requests.ExportHandoutOrder?
+PowerSharp.Rendering.Export.Requests.ExportHandoutRequest.Order.init -> void
+PowerSharp.Rendering.Export.Requests.ExportHandoutRequest.SlideNumbers.get -> bool?
+PowerSharp.Rendering.Export.Requests.ExportHandoutRequest.SlideNumbers.init -> void
+PowerSharp.Rendering.Export.Requests.ExportHandoutRequest.SlidesPerPage.get -> int?
+PowerSharp.Rendering.Export.Requests.ExportHandoutRequest.SlidesPerPage.init -> void
+PowerSharp.Rendering.Export.Requests.ExportLayoutKind
+PowerSharp.Rendering.Export.Requests.ExportLayoutKind.Handout = 2 -> PowerSharp.Rendering.Export.Requests.ExportLayoutKind
+PowerSharp.Rendering.Export.Requests.ExportLayoutKind.Notes = 1 -> PowerSharp.Rendering.Export.Requests.ExportLayoutKind
+PowerSharp.Rendering.Export.Requests.ExportLayoutKind.Slides = 0 -> PowerSharp.Rendering.Export.Requests.ExportLayoutKind
+PowerSharp.Rendering.Export.Requests.ExportLayoutRequest
+PowerSharp.Rendering.Export.Requests.ExportLayoutRequest.<Clone>$() -> PowerSharp.Rendering.Export.Requests.ExportLayoutRequest!
+PowerSharp.Rendering.Export.Requests.ExportLayoutRequest.Comments.get -> PowerSharp.Rendering.Export.Requests.ExportCommentsRequest?
+PowerSharp.Rendering.Export.Requests.ExportLayoutRequest.Comments.init -> void
+PowerSharp.Rendering.Export.Requests.ExportLayoutRequest.Equals(PowerSharp.Rendering.Export.Requests.ExportLayoutRequest? other) -> bool
+PowerSharp.Rendering.Export.Requests.ExportLayoutRequest.ExportLayoutRequest() -> void
+PowerSharp.Rendering.Export.Requests.ExportLayoutRequest.Handout.get -> PowerSharp.Rendering.Export.Requests.ExportHandoutRequest?
+PowerSharp.Rendering.Export.Requests.ExportLayoutRequest.Handout.init -> void
+PowerSharp.Rendering.Export.Requests.ExportLayoutRequest.Kind.get -> PowerSharp.Rendering.Export.Requests.ExportLayoutKind?
+PowerSharp.Rendering.Export.Requests.ExportLayoutRequest.Kind.init -> void
+PowerSharp.Rendering.Export.Requests.ExportLayoutRequest.Notes.get -> PowerSharp.Rendering.Export.Requests.ExportNotesRequest?
+PowerSharp.Rendering.Export.Requests.ExportLayoutRequest.Notes.init -> void
+PowerSharp.Rendering.Export.Requests.ExportNotesPosition
+PowerSharp.Rendering.Export.Requests.ExportNotesPosition.Full = 1 -> PowerSharp.Rendering.Export.Requests.ExportNotesPosition
+PowerSharp.Rendering.Export.Requests.ExportNotesPosition.None = 0 -> PowerSharp.Rendering.Export.Requests.ExportNotesPosition
+PowerSharp.Rendering.Export.Requests.ExportNotesPosition.Truncated = 2 -> PowerSharp.Rendering.Export.Requests.ExportNotesPosition
+PowerSharp.Rendering.Export.Requests.ExportNotesRequest
+PowerSharp.Rendering.Export.Requests.ExportNotesRequest.<Clone>$() -> PowerSharp.Rendering.Export.Requests.ExportNotesRequest!
+PowerSharp.Rendering.Export.Requests.ExportNotesRequest.Equals(PowerSharp.Rendering.Export.Requests.ExportNotesRequest? other) -> bool
+PowerSharp.Rendering.Export.Requests.ExportNotesRequest.ExportNotesRequest() -> void
+PowerSharp.Rendering.Export.Requests.ExportNotesRequest.Position.get -> PowerSharp.Rendering.Export.Requests.ExportNotesPosition?
+PowerSharp.Rendering.Export.Requests.ExportNotesRequest.Position.init -> void
+PowerSharp.Rendering.Export.Requests.ExportOutputRequest
+PowerSharp.Rendering.Export.Requests.ExportOutputRequest.<Clone>$() -> PowerSharp.Rendering.Export.Requests.ExportOutputRequest!
+PowerSharp.Rendering.Export.Requests.ExportOutputRequest.Equals(PowerSharp.Rendering.Export.Requests.ExportOutputRequest? other) -> bool
+PowerSharp.Rendering.Export.Requests.ExportOutputRequest.ExportOutputRequest() -> void
+PowerSharp.Rendering.Export.Requests.ExportOutputRequest.Overwrite.get -> bool?
+PowerSharp.Rendering.Export.Requests.ExportOutputRequest.Overwrite.init -> void
+PowerSharp.Rendering.Export.Requests.ExportOutputRequest.Target.get -> string!
+PowerSharp.Rendering.Export.Requests.ExportOutputRequest.Target.init -> void
+PowerSharp.Rendering.Export.Requests.ExportRequest
+PowerSharp.Rendering.Export.Requests.ExportRequest.<Clone>$() -> PowerSharp.Rendering.Export.Requests.ExportRequest!
+PowerSharp.Rendering.Export.Requests.ExportRequest.DryRun.get -> bool?
+PowerSharp.Rendering.Export.Requests.ExportRequest.DryRun.init -> void
+PowerSharp.Rendering.Export.Requests.ExportRequest.Equals(PowerSharp.Rendering.Export.Requests.ExportRequest? other) -> bool
+PowerSharp.Rendering.Export.Requests.ExportRequest.ExportRequest() -> void
+PowerSharp.Rendering.Export.Requests.ExportRequest.Format.get -> string!
+PowerSharp.Rendering.Export.Requests.ExportRequest.Format.init -> void
+PowerSharp.Rendering.Export.Requests.ExportRequest.IfMatchVersion.get -> long?
+PowerSharp.Rendering.Export.Requests.ExportRequest.IfMatchVersion.init -> void
+PowerSharp.Rendering.Export.Requests.ExportRequest.IncludeHidden.get -> bool?
+PowerSharp.Rendering.Export.Requests.ExportRequest.IncludeHidden.init -> void
+PowerSharp.Rendering.Export.Requests.ExportRequest.Layout.get -> PowerSharp.Rendering.Export.Requests.ExportLayoutRequest?
+PowerSharp.Rendering.Export.Requests.ExportRequest.Layout.init -> void
+PowerSharp.Rendering.Export.Requests.ExportRequest.Output.get -> PowerSharp.Rendering.Export.Requests.ExportOutputRequest?
+PowerSharp.Rendering.Export.Requests.ExportRequest.Output.init -> void
+PowerSharp.Rendering.Export.Requests.ExportRequest.Pdf.get -> System.Text.Json.JsonElement?
+PowerSharp.Rendering.Export.Requests.ExportRequest.Pdf.init -> void
+PowerSharp.Rendering.Export.Requests.ExportRequest.SlideFrame.get -> bool?
+PowerSharp.Rendering.Export.Requests.ExportRequest.SlideFrame.init -> void
+PowerSharp.Rendering.Export.Requests.ExportRequest.Slides.get -> System.Text.Json.JsonElement?
+PowerSharp.Rendering.Export.Requests.ExportRequest.Slides.init -> void
+override PowerSharp.Rendering.Export.Requests.ExportCommentsRequest.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Export.Requests.ExportCommentsRequest.GetHashCode() -> int
+override PowerSharp.Rendering.Export.Requests.ExportCommentsRequest.ToString() -> string!
+override PowerSharp.Rendering.Export.Requests.ExportHandoutRequest.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Export.Requests.ExportHandoutRequest.GetHashCode() -> int
+override PowerSharp.Rendering.Export.Requests.ExportHandoutRequest.ToString() -> string!
+override PowerSharp.Rendering.Export.Requests.ExportLayoutRequest.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Export.Requests.ExportLayoutRequest.GetHashCode() -> int
+override PowerSharp.Rendering.Export.Requests.ExportLayoutRequest.ToString() -> string!
+override PowerSharp.Rendering.Export.Requests.ExportNotesRequest.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Export.Requests.ExportNotesRequest.GetHashCode() -> int
+override PowerSharp.Rendering.Export.Requests.ExportNotesRequest.ToString() -> string!
+override PowerSharp.Rendering.Export.Requests.ExportOutputRequest.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Export.Requests.ExportOutputRequest.GetHashCode() -> int
+override PowerSharp.Rendering.Export.Requests.ExportOutputRequest.ToString() -> string!
+override PowerSharp.Rendering.Export.Requests.ExportRequest.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Export.Requests.ExportRequest.GetHashCode() -> int
+override PowerSharp.Rendering.Export.Requests.ExportRequest.ToString() -> string!
+static PowerSharp.Rendering.Export.Requests.ExportCommentsRequest.operator !=(PowerSharp.Rendering.Export.Requests.ExportCommentsRequest? left, PowerSharp.Rendering.Export.Requests.ExportCommentsRequest? right) -> bool
+static PowerSharp.Rendering.Export.Requests.ExportCommentsRequest.operator ==(PowerSharp.Rendering.Export.Requests.ExportCommentsRequest? left, PowerSharp.Rendering.Export.Requests.ExportCommentsRequest? right) -> bool
+static PowerSharp.Rendering.Export.Requests.ExportHandoutRequest.operator !=(PowerSharp.Rendering.Export.Requests.ExportHandoutRequest? left, PowerSharp.Rendering.Export.Requests.ExportHandoutRequest? right) -> bool
+static PowerSharp.Rendering.Export.Requests.ExportHandoutRequest.operator ==(PowerSharp.Rendering.Export.Requests.ExportHandoutRequest? left, PowerSharp.Rendering.Export.Requests.ExportHandoutRequest? right) -> bool
+static PowerSharp.Rendering.Export.Requests.ExportLayoutRequest.operator !=(PowerSharp.Rendering.Export.Requests.ExportLayoutRequest? left, PowerSharp.Rendering.Export.Requests.ExportLayoutRequest? right) -> bool
+static PowerSharp.Rendering.Export.Requests.ExportLayoutRequest.operator ==(PowerSharp.Rendering.Export.Requests.ExportLayoutRequest? left, PowerSharp.Rendering.Export.Requests.ExportLayoutRequest? right) -> bool
+static PowerSharp.Rendering.Export.Requests.ExportNotesRequest.operator !=(PowerSharp.Rendering.Export.Requests.ExportNotesRequest? left, PowerSharp.Rendering.Export.Requests.ExportNotesRequest? right) -> bool
+static PowerSharp.Rendering.Export.Requests.ExportNotesRequest.operator ==(PowerSharp.Rendering.Export.Requests.ExportNotesRequest? left, PowerSharp.Rendering.Export.Requests.ExportNotesRequest? right) -> bool
+static PowerSharp.Rendering.Export.Requests.ExportOutputRequest.operator !=(PowerSharp.Rendering.Export.Requests.ExportOutputRequest? left, PowerSharp.Rendering.Export.Requests.ExportOutputRequest? right) -> bool
+static PowerSharp.Rendering.Export.Requests.ExportOutputRequest.operator ==(PowerSharp.Rendering.Export.Requests.ExportOutputRequest? left, PowerSharp.Rendering.Export.Requests.ExportOutputRequest? right) -> bool
+static PowerSharp.Rendering.Export.Requests.ExportRequest.operator !=(PowerSharp.Rendering.Export.Requests.ExportRequest? left, PowerSharp.Rendering.Export.Requests.ExportRequest? right) -> bool
+static PowerSharp.Rendering.Export.Requests.ExportRequest.operator ==(PowerSharp.Rendering.Export.Requests.ExportRequest? left, PowerSharp.Rendering.Export.Requests.ExportRequest? right) -> bool
 PowerSharp.Rendering.Images.NearDuplicateFinder
 const PowerSharp.Rendering.Images.NearDuplicateFinder.DefaultMaxDistance = 6 -> int
 static PowerSharp.Rendering.Images.NearDuplicateFinder.FindNearDuplicates(this PowerSharp.Pictures.ImageCollection! images, int maxDistance = 6, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<PowerSharp.Pictures.PresentationImage!>!>!

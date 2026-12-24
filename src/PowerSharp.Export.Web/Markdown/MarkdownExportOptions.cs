@@ -57,6 +57,9 @@ public sealed record MarkdownExportOptions
     /// </summary>
     public bool IncludeHiddenSlides { get; init; }
 
+    /// <summary>Gets the slides to write, in the order of the selection. A hidden slide is written when this or <see cref="IncludeHiddenSlides"/> includes hidden slides.</summary>
+    public ExportPageSelection Pages { get; init; } = ExportPageSelection.All;
+
     /// <summary>Gets a value indicating whether the notes of a slide are written after its content (FR-WEB-242). The default is <see langword="true"/>.</summary>
     public bool IncludeNotes { get; init; } = true;
 
@@ -108,6 +111,7 @@ public sealed record MarkdownExportOptions
         WebOptionsValidation.RequireDefined(RepeatedSpaces, nameof(RepeatedSpaces));
         WebOptionsValidation.RequireRelativePath(FileName, nameof(FileName));
         WebOptionsValidation.RequireRelativePath(ImagesFolder, nameof(ImagesFolder));
+        WebOptionsValidation.RequireNotNull(Pages, nameof(Pages));
         WebOptionsValidation.RequireNotNull(VisualImages, nameof(VisualImages));
         WebOptionsValidation.RequireNotNull(Rendering, nameof(Rendering));
         WebOptionsValidation.RequireSlideNumberFormat(SlideNumberFormat, nameof(SlideNumberFormat));

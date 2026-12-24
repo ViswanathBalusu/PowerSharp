@@ -12,6 +12,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- ExportOperations maps the member pdf of a request and checks what an accessible file needs (T27.22.03). -->
+    <InternalsVisibleTo Include="PowerSharp.Conversion" />
+    <!-- tools/PowerSharp.SchemaGen exports the schema of the request (T27.22.02). -->
+    <InternalsVisibleTo Include="PowerSharp.SchemaGen" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Include="..\PowerSharp.Export.Svg\Shared\ExportSupport.cs" Link="Shared\ExportSupport.cs" />
   </ItemGroup>
 

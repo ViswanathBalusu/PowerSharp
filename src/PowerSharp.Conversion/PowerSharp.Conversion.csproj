@@ -7,6 +7,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PowerSharp\PowerSharp.csproj" />
+    <!-- ExportOperations implements the exporter interface of the tools (FR-PDF-494). -->
+    <ProjectReference Include="..\PowerSharp.Ai\PowerSharp.Ai.csproj" />
     <ProjectReference Include="..\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
     <ProjectReference Include="..\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />
     <ProjectReference Include="..\PowerSharp.Export.Xps\PowerSharp.Export.Xps.csproj" />

@@ -74,6 +74,9 @@ public abstract class PowerSharpToolFunction : AIFunction
     /// <summary>Gets who hears of the progress of this call, or <see langword="null"/>.</summary>
     private protected static IProgress<ProgressInfo>? Progress => s_context.Value?.Progress;
 
+    /// <summary>Gets what a server gave with the call that is running, for the services that it hands to the tools, or <see langword="null"/>.</summary>
+    internal static ToolCallContext? CurrentCall => s_context.Value;
+
     /// <summary>Gets for whom a server makes this call, or <see langword="null"/>.</summary>
     private protected static string? Principal => s_context.Value?.Principal;
 
