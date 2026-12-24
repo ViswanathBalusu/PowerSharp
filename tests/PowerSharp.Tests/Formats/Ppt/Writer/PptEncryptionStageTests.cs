@@ -117,15 +117,16 @@ public sealed class PptEncryptionStageTests
 
             byte[] ppt = Write(read, out string[] codes);
             Assert.Contains("PS3201", codes);
-            _ = Assert.Throws<PowerSharpException>(() => Load(ppt, null), fixture.File);
-            using Presentation again = Load(ppt, fixture.Password);
-            Assert.AreEqual(read.Properties.Core.Title, again.Properties.Core.Title);
-            Assert.IsTrue(again.Security.HasPassword);
-
-            // A format whose writer does not encrypt yet refuses the deck; it never writes it in plaintext.
-            using var refused = new MemoryStream();
-            _ = Assert.ThrowsExactly<FeatureNotSupportedException>(() => read.Save(refused, DocumentFormat.Pptx), fixture.File);
-            Assert.AreEqual(0, refused.Length);
+            using var pptx = new MemoryStream();
+            read.Save(pptx, DocumentFormat.Pptx);
+            foreach (byte[] saved in (byte[][])[ppt, pptx.ToArray()])
+            {
+                _ = Assert.Throws<PowerSharpException>(() => Load(saved, null), fixture.File);
+                using Presentation again = Load(saved, fixture.Password);
+                Assert.AreEqual(read.Properties.Core.Title, again.Properties.Core.Title);
+                Assert.IsTrue(again.Security.HasPassword);
+                Assert.AreEqual(ReferenceEquals(saved, ppt) ? EncryptionKind.Rc4CryptoApi : EncryptionKind.Agile, again.Security.Encryption!.Kind);
+            }
 
             read.Security.RemovePassword();
             using var plain = new MemoryStream();

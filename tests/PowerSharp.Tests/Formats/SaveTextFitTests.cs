@@ -87,7 +87,7 @@ public sealed class SaveTextFitTests
         presentation.Security.SetPassword(password);
 
         Assert.ThrowsExactly<FeatureNotSupportedException>(
-            () => presentation.Save(new MemoryStream(), DocumentFormat.Pptx, new SaveOptions { Layout = new LayoutServices { TextFit = new Fit(log) } }));
+            () => presentation.Save(new MemoryStream(), DocumentFormat.PptxFlatXml, new SaveOptions { Layout = new LayoutServices { TextFit = new Fit(log) } }));
 
         Assert.IsEmpty(log);
     }

@@ -26,9 +26,10 @@ namespace PowerSharp.Formats.Pptx;
 /// <para>
 /// <b>Writing.</b> <see cref="PptxPresentationSaver"/> plans the parts and writes them. <c>WriteAsync</c> runs the same save on the thread pool; a stream that cannot seek, such as the
 /// body of a web response, gets asynchronous writes only. What a failed or cancelled save wrote to a stream is incomplete; a save to a path replaces the target only when it succeeds.
+/// A presentation with a password is written as an encrypted package (FR-PPTX-008); the flat form has no encrypted form and is refused.
 /// </para>
 /// </remarks>
-internal sealed class PptxFormat : IPresentationReader, ISigningPresentationWriter
+internal sealed class PptxFormat : IPresentationReader, ISigningPresentationWriter, IEncryptingPresentationWriter
 {
     private const int WriteBufferSize = 81920;
 

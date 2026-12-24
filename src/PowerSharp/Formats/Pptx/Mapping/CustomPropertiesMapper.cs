@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Preservation;
@@ -99,6 +100,9 @@ internal static class CustomPropertiesMapper
             }
 
             target.Custom.MaxCount = context.Scope.Limits.MaxCustomProperties;
+
+            // What markup compatibility leaves out between the properties has the number of properties in front of it.
+            using PreservedXmlRecorder.FrameScope frame = recorder.Enter(target, _ => target.Custom.Count);
             _ = recorder.RecordUnknownAttributes(static (_, _) => false);
             new PartReader(reader, recorder, target).ReadChildren();
         }
@@ -169,6 +173,11 @@ internal static class CustomPropertiesMapper
             string? rawLink = _reader.GetAttribute("linkTarget");
             string? linkTarget = rawLink is null ? null : OoxmlValues.DecodeXstring(rawLink).Value;
 
+            // The property exists once its value is known, so what is kept of it goes to a node of its own first.
+            var kept = new KeptContent();
+            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(kept);
+            _ = _recorder.RecordUnknownAttributes((ns, local) => ns.Length == 0 && (local is "name" or "pid" or "linkTarget" || (local == "fmtid" && HasUsualFormat())));
+
             int depth = _reader.Depth;
             PropertyValue? value = null;
             if (!_reader.IsEmptyElement)
@@ -209,6 +218,15 @@ internal static class CustomPropertiesMapper
 
             CustomProperty added = _target.Custom.AddLoaded(name, value.Value, pid, linkTarget);
             _ = _usedPids.Add(added.Pid);
+            foreach (PreservedPayload payload in (IEnumerable<PreservedPayload>?)kept.PreservedOrNull ?? [])
+            {
+                added.Preserved.Add(payload);
+            }
+        }
+
+        private bool HasUsualFormat()
+        {
+            return Guid.TryParse(_reader.Value, out Guid format) && format == Guid.Parse(FormatId);
         }
 
         private int? ReadPid()
@@ -266,6 +284,11 @@ internal static class CustomPropertiesMapper
         {
             _reader.Report(DiagnosticDescriptors.PropertyValueKept, deduplicationKey: PropertyKeptKey);
         }
+    }
+
+    // Holds the unknown content of a property while it is read.
+    private sealed class KeptContent : ModelNode
+    {
     }
 
     private static bool IsSimple(string local)
@@ -488,12 +511,25 @@ internal static class CustomPropertiesMapper
                 _ = emitter.Plan(payload);
             }
 
+            foreach (PreservedPayload payload in preserved.Where(static payload => payload.Anchor.IsChildRelative))
+            {
+                _ = emitter.Plan(payload);
+            }
+
             foreach (PreservedPayload payload in preserved.GetOfKind(PreservedAnchorKind.PartLevel))
             {
                 if (payload is { Format: PreservedFormat.Ooxml, Kind: PreservedKind.Element, Text: not null } && emitter.Plan(payload))
                 {
                     kept.Add(payload);
                 }
+            }
+        }
+
+        foreach (CustomProperty property in source.Custom)
+        {
+            if (property.PreservedOrNull is not null)
+            {
+                _ = emitter.Plan(property);
             }
         }
 
@@ -510,9 +546,19 @@ internal static class CustomPropertiesMapper
             _ = emitter.WriteAttributes(writer.Writer, source);
         }
 
-        foreach (CustomProperty property in source.Custom)
+        for (int i = 0; i < source.Custom.Count; i++)
         {
-            WriteProperty(writer, property);
+            if (preserved is not null)
+            {
+                _ = emitter.WriteGap(writer.Writer, source, i);
+            }
+
+            WriteProperty(writer, source.Custom[i], emitter);
+        }
+
+        if (preserved is not null)
+        {
+            _ = emitter.WriteGapsFrom(writer.Writer, source, source.Custom.Count);
         }
 
         foreach (PreservedPayload payload in kept)
@@ -524,7 +570,7 @@ internal static class CustomPropertiesMapper
         writer.Complete();
     }
 
-    private static void WriteProperty(PptxXmlWriter writer, CustomProperty property)
+    private static void WriteProperty(PptxXmlWriter writer, CustomProperty property, PreservedXmlEmitter emitter)
     {
         PropertyValue value = property.Value;
         string? raw = null;
@@ -534,12 +580,26 @@ internal static class CustomPropertiesMapper
         }
 
         writer.StartElement(string.Empty, PropertyName, s_propertyOrder);
-        writer.WriteAttribute("fmtid", FormatId);
+        PreservedContent? preserved = property.PreservedOrNull;
+        if (preserved?.Any(static payload => payload.Kind == PreservedKind.Attribute && payload.NamespaceUri is null && payload.LocalName == "fmtid") != true)
+        {
+            writer.WriteAttribute("fmtid", FormatId);
+        }
+
         writer.WriteInt32("pid", property.Pid);
         writer.WriteAttribute("name", OoxmlValues.EncodeXstring(property.Name));
         if (property.LinkTarget is { } link)
         {
             writer.WriteAttribute("linkTarget", OoxmlValues.EncodeXstring(link));
+        }
+
+        if (preserved is not null)
+        {
+            // The value is the only known child, and the content that markup compatibility left out goes to its place around or in it.
+            _ = emitter.WriteAttributes(writer.Writer, property);
+            emitter.IsAhead = true;
+            _ = emitter.WriteGapsFrom(writer.Writer, property, 0);
+            emitter.IsAhead = false;
         }
 
         if (raw is not null)

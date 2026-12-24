@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Values;
@@ -447,6 +448,8 @@ internal static class ExtendedPropertiesMapper
             }
         }
 
+        // What markup compatibility left out of the part stands between the elements of the model.
+        PreservedPayload[] ignored = [.. ((IEnumerable<PreservedPayload>?)preserved ?? []).Where(payload => payload.Anchor.IsChildRelative && emitter.Plan(payload))];
         foreach (PreservedPayload payload in unknown)
         {
             _ = emitter.Plan(payload);
@@ -470,6 +473,13 @@ internal static class ExtendedPropertiesMapper
             _ = emitter.WriteAttributes(writer.Writer, source);
         }
 
+        emitter.IsAhead = true;
+        foreach (PreservedPayload payload in ignored)
+        {
+            _ = emitter.WritePayload(writer.Writer, payload);
+        }
+
+        emitter.IsAhead = false;
         WriteString(writer, "Template", source.Template);
         WriteInt(writer, "TotalTime", source.TotalEditingTime is { } time ? ToMinutes(time) : null);
         WriteInt(writer, "Pages", source.Pages);

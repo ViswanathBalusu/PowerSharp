@@ -924,7 +924,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.14.02 — Write then encrypt
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T21.14.01
 - Spec: FR-PPTX-008
@@ -934,7 +934,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.14.03 — Inspect and update encrypted inputs
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T21.14.01, T21.12.02
 - Spec: FR-DOM-308
@@ -1068,7 +1068,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.16.05 — Preservation injection on real part kinds
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T21.03.07, S21.04
 - Spec: TR-PPTX-005
@@ -1082,7 +1082,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Estimate: M
 - Depends on: T21.16.02
 - Spec: TR-PPTX-011, FR-PPTX-109
-- Files: corpus/fixtures/m365/, tests/PowerSharp.Conformance/Pptx/Microsoft365ContentTests.cs
+- Files: tests/PowerSharp.Conformance/Pptx/Microsoft365/, tests/PowerSharp.Conformance/Pptx/Microsoft365ContentTests.cs
 - Done when: Team-authored decks with modern comments, creation IDs, decorative shapes, 3D models, cameo, narration and recordings, designer metadata, Loop components and sensitivity labels round-trip without semantic diff.
 - Tests: The fixture test.
 
@@ -1203,7 +1203,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.19.02 — Save and verbatim benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T21.02.06, T21.22.02
 - Spec: NFR-PPTX-002
@@ -1213,7 +1213,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.19.03 — Large media memory test
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T21.01.06, T21.02.08, T21.22.02
 - Spec: NFR-PPTX-003

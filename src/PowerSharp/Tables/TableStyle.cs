@@ -13,7 +13,11 @@ internal sealed record TableStyleSource(
     ImmutableArray<TableStylePart?> Parts,
     ImmutableArray<string?> PartXml,
     ImmutableArray<string> ExtraXml,
-    ImmutableArray<(string Namespace, string Name, string Value)> Attributes);
+    ImmutableArray<(string Namespace, string Name, string Value)> Attributes)
+{
+    // The markup-compatibility values that applied to the XML, which the root of the part that is written has to state again.
+    public Packaging.Mce.MceScope? Scope { get; init; }
+}
 
 /// <summary>
 /// A table style (<c>a:tblStyle</c>, or <c>a:tableStyle</c> inside a table): a background and the formatting of the 13 regions (spec 13 section 3.3,

@@ -1166,7 +1166,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.18.06 — Typed document and text members through the operations engine
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: S07.20, T11.18.01, T11.18.02, T11.18.03, T11.18.04
 - Spec: IR-DOM-006, FR-TXT-250, FR-ARC-090

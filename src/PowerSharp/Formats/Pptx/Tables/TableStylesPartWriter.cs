@@ -11,6 +11,8 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Formats.Pptx.Drawing;
 using PowerSharp.Formats.Pptx.DrawingML;
+using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Packaging.Mce;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Colors;
@@ -53,12 +55,17 @@ internal static class TableStylesPartWriter
     {
         TableStyleCollection styles = presentation.TableStyles;
         var namespaces = new NamespaceOrder(Prefix, PptxNames.DrawingMl);
-        writer.StartRoot("tblStyleLst", namespaces, s_listOrder);
+        PreservedXmlEmitter emitter = Plan(writer, styles, namespaces);
+        emitter.StartRoot(writer, "tblStyleLst", namespaces, s_listOrder);
         writer.WriteGuid("def", styles.DefaultStyleId);
-        foreach (TableStyle style in styles)
+        _ = emitter.WriteAttributes(writer.Writer, styles.Root);
+        for (int i = 0; i < styles.Count; i++)
         {
-            WriteStyle(writer, "tblStyle", style, NoImages.Instance);
+            _ = emitter.WriteGap(writer.Writer, styles.Root, i);
+            WriteStyle(writer, "tblStyle", styles[i], NoImages.Instance, emitter);
         }
+
+        _ = emitter.WriteGapsFrom(writer.Writer, styles.Root, styles.Count);
 
         // PowerPoint, too, writes the definition of a built-in style when a table gets it (FR-TBL-064).
         foreach (TableStyle style in styles.FindMissingBuiltIns())
@@ -74,13 +81,56 @@ internal static class TableStylesPartWriter
         writer.EndElement();
     }
 
+    // Plans what is kept around the styles and in them, and the markup-compatibility values for the XML that goes back as it was read.
+    private static PreservedXmlEmitter Plan(PptxXmlWriter writer, TableStyleCollection styles, NamespaceOrder namespaces)
+    {
+        var emitter = new PreservedXmlEmitter(writer.Scope, null, writer.PartName);
+        _ = emitter.Plan(styles.Root);
+        UseScope(emitter, namespaces, styles.Scope, styles.ExtraXml);
+        foreach (TableStyle style in styles)
+        {
+            if (style.PreservedOrNull is not null)
+            {
+                _ = emitter.Plan(style);
+            }
+
+            if (style.Source is { Scope.IsEmpty: false } source)
+            {
+                UseScope(emitter, namespaces, source.Scope, [.. source.ExtraXml, .. source.PartXml.Append(source.BackgroundXml).OfType<string>()]);
+            }
+        }
+
+        return emitter;
+    }
+
+    private static void UseScope(PreservedXmlEmitter emitter, NamespaceOrder namespaces, MceScope? scope, IReadOnlyList<string> xml)
+    {
+        Use(scope?.Ignorable, static token => token, emitter.UseIgnorable);
+        Use(scope?.ProcessContent, static token => token.Contains(':', StringComparison.Ordinal) ? token[..token.IndexOf(':', StringComparison.Ordinal)] : null, emitter.Mce.UseProcessContent);
+
+        void Use(IReadOnlyList<KeyValuePair<string, string>>? tokens, Func<string, string?> prefixOf, Action<string, string> use)
+        {
+            foreach ((string token, string ns) in tokens ?? [])
+            {
+                // The XML declares the namespaces that it uses.
+                if (prefixOf(token) is { } prefix && xml.Any(text => text.Contains("\"" + ns + "\"", StringComparison.Ordinal)) && namespaces.Use(prefix, ns))
+                {
+                    use(token, ns);
+                }
+            }
+        }
+    }
+
     /// <summary>Writes a style element.</summary>
     /// <param name="writer">The part writer.</param>
     /// <param name="elementName"><c>tblStyle</c> or <c>tableStyle</c>.</param>
     /// <param name="style">The style.</param>
     /// <param name="blipHost">The part that is written, for picture fills.</param>
-    public static void WriteStyle(PptxXmlWriter writer, string elementName, TableStyle style, IBlipWriteHost blipHost)
+    /// <param name="emitter">The emitter of the part, which has planned what the style keeps, or <see langword="null"/>.</param>
+    public static void WriteStyle(PptxXmlWriter writer, string elementName, TableStyle style, IBlipWriteHost blipHost, PreservedXmlEmitter? emitter = null)
     {
+        emitter = style.PreservedOrNull is null ? null : emitter;
+        int known = 0;
         writer.StartElement(Prefix, elementName, s_styleOrder);
         writer.WriteGuid("styleId", style.StyleId);
         writer.WriteAttribute("styleName", style.Name);
@@ -90,7 +140,13 @@ internal static class TableStylesPartWriter
             writer.Writer.WriteAttributeString(name, ns, value);
         }
 
+        _ = emitter?.WriteAttributes(writer.Writer, style);
         TableBackgroundStyle? background = style.Background;
+        if (background is not null)
+        {
+            _ = emitter?.WriteGap(writer.Writer, style, known++);
+        }
+
         if (background is not null && source?.BackgroundXml is { } kept && ReferenceEquals(source.Background, background) && Fits(writer, kept))
         {
             writer.Writer.WriteRaw(kept);
@@ -104,6 +160,11 @@ internal static class TableStylesPartWriter
         {
             TableStylePart? part = style[region];
             string? xml = source?.PartXml[(int)region];
+            if (part is not null)
+            {
+                _ = emitter?.WriteGap(writer.Writer, style, known++);
+            }
+
             if (part is not null && xml is not null && ReferenceEquals(source!.Parts[(int)region], part) && Fits(writer, xml))
             {
                 writer.Writer.WriteRaw(xml);
@@ -115,6 +176,7 @@ internal static class TableStylesPartWriter
             }
         }
 
+        _ = emitter?.WriteGapsFrom(writer.Writer, style, known);
         foreach (string xml in source?.ExtraXml ?? [])
         {
             WriteAsRead(writer, xml);
@@ -232,7 +294,12 @@ internal static class TableStylesPartWriter
             int index = seen.GetValueOrDefault(child.Name);
             seen[child.Name] = index + 1;
             XElement? match = target.Elements(child.Name).ElementAtOrDefault(index);
-            if (IsForeign(child.Name))
+            if (child.Name.LocalName == PptxNames.AlternateContent && child.Name.NamespaceName == PptxNames.MarkupCompatibility)
+            {
+                // The model has the content of the branch that was read, which is written already.
+                complete = false;
+            }
+            else if (IsForeign(child.Name))
             {
                 target.Add(new XElement(child));
             }

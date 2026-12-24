@@ -6,6 +6,7 @@ using System.Collections.Immutable;
 using System.IO;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
@@ -68,6 +69,10 @@ internal sealed class TagsSources
 /// cannot be written as it is; it is written with the <c>_xHHHH_</c> escapes of <c>ST_Xstring</c> instead of failing the save, which is how Office writes such text elsewhere.
 /// </para>
 /// <para>
+/// <b>Unknown content.</b> What the part holds beside its tags is kept on the collection (FR-PPTX-100, FR-PPTX-101): elements between the tags with the number of tags in front of them, and the unknown
+/// attributes and content of a tag with the position of the tag. What belongs to a tag is written only while the tag at that position has the name it was read with.
+/// </para>
+/// <para>
 /// <b>Verbatim copy.</b> A collection that was read from a part and still holds the tags it was read with keeps the name of the part and is not marked changed,
 /// so the planner copies the entry from the source; any other collection gets a new part with the next free name of <c>/ppt/tags/tag{n}.xml</c>.
 /// </para>
@@ -97,13 +102,23 @@ internal static class TagsMapper
         try
         {
             using PptxPartReader reader = context.OpenPart(part);
-            if (reader.MoveToContent() != XmlNodeType.Element || !IsTagList(reader))
+
+            // Before the root is read: the attributes that markup compatibility leaves out of it arrive with it.
+            var recorder = new PreservedXmlRecorder(reader, target, context.Scope);
+            try
             {
-                reader.Report(DiagnosticDescriptors.UnexpectedRootElement);
+                if (reader.MoveToContent() != XmlNodeType.Element || !IsTagList(reader))
+                {
+                    reader.Report(DiagnosticDescriptors.UnexpectedRootElement);
+                }
+                else
+                {
+                    ReadTags(context, reader, target, recorder);
+                }
             }
-            else
+            finally
             {
-                ReadTags(context, reader, target);
+                recorder.Complete();
             }
         }
         catch (XmlException exception)
@@ -135,7 +150,8 @@ internal static class TagsMapper
         }
 
         LoadedTags? loaded = null;
-        if (sources is not null && sources.TryGet(tags, out LoadedTags? found) && found is { Shared: false })
+        LoadedTags? found = null;
+        if (sources is not null && sources.TryGet(tags, out found) && found is { Shared: false })
         {
             loaded = found;
         }
@@ -152,6 +168,7 @@ internal static class TagsMapper
         }
 
         PptxPartRow row = PptxPartTable.Get(PartKind.Tags);
+        ImmutableArray<Tag> read = loaded?.Tags ?? (found?.Tags ?? []);
         bool changed = loaded is null || !loaded.Tags.AsSpan().SequenceEqual(SnapshotOf(tags).AsSpan());
         var planned = new PlannedPart(name, row.WriteContentType!, [])
         {
@@ -161,7 +178,7 @@ internal static class TagsMapper
         string partName = name.Value;
         return new CustomDataPartContent(
             new PartPlanEntry(planned, PartKind.Tags),
-            (output, scope, conformance) => WritePart(tags, output, scope, partName, conformance));
+            (output, scope, conformance) => WritePart(tags, output, scope, partName, conformance, read));
     }
 
     /// <summary>Writes a tags part: <c>p:tagLst</c> with one <c>p:tag</c> for each tag, in order (SR-DOM-071).</summary>
@@ -170,55 +187,102 @@ internal static class TagsMapper
     /// <param name="scope">The operation of the save.</param>
     /// <param name="partName">The name of the part, for diagnostics.</param>
     /// <param name="conformance">The conformance class of the save; not <see cref="OoxmlConformance.AsLoaded"/>.</param>
+    /// <param name="read">The tags as they were read, which tell whether the unknown content of a tag still has its tag; empty for a collection that was not read.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="conformance"/> is <see cref="OoxmlConformance.AsLoaded"/> or not a member.</exception>
-    public static void WritePart(TagCollection tags, Stream output, OperationScope scope, string partName, OoxmlConformance conformance = OoxmlConformance.Transitional)
+    public static void WritePart(
+        TagCollection tags,
+        Stream output,
+        OperationScope scope,
+        string partName,
+        OoxmlConformance conformance = OoxmlConformance.Transitional,
+        ImmutableArray<Tag> read = default)
     {
         ArgumentNullException.ThrowIfNull(tags);
+        var emitter = new PreservedXmlEmitter(scope, null, partName);
+        var attributes = new List<PreservedPayload>();
+        var elements = new List<PreservedPayload>();
+        foreach (PreservedPayload payload in (IEnumerable<PreservedPayload>?)tags.PreservedOrNull ?? [])
+        {
+            if (HasItsTag(payload, tags, read) && emitter.Plan(payload))
+            {
+                (payload.Kind == PreservedKind.Attribute ? attributes : elements).Add(payload);
+            }
+        }
+
         using var writer = new PptxXmlWriter(output, scope, partName, conformance);
-        writer.StartRoot(TagListName, new NamespaceOrder("p", PptxNames.PresentationMl));
+        emitter.StartRoot(writer, TagListName, new NamespaceOrder("p", PptxNames.PresentationMl));
+        foreach (PreservedPayload payload in attributes)
+        {
+            _ = emitter.WritePayload(writer.Writer, payload);
+        }
+
+        int next = 0;
+        int written = 0;
         foreach (Tag tag in tags)
         {
+            // The payloads are in the order of the part, so their places rise.
+            for (; next < elements.Count && elements[next].Anchor.ChildIndex <= written; next++)
+            {
+                _ = emitter.WritePayload(writer.Writer, elements[next]);
+            }
+
+            written++;
             writer.StartElement("p", TagName, s_tagOrder);
             writer.WriteAttribute(NameAttribute, EscapeUnrepresentable(tag.Name));
             writer.WriteAttribute(ValueAttribute, EscapeUnrepresentable(tag.Value));
             writer.EndElement();
         }
 
+        for (; next < elements.Count; next++)
+        {
+            _ = emitter.WritePayload(writer.Writer, elements[next]);
+        }
+
         writer.EndElement();
         writer.Complete();
     }
 
-    private static void ReadTags(PptxReadContext context, PptxPartReader reader, TagCollection target)
+    // Whether a payload belongs to the list itself or to a tag that is still at its position.
+    private static bool HasItsTag(PreservedPayload payload, TagCollection tags, ImmutableArray<Tag> read)
     {
+        if (payload.Mce?.Placement is not { Path.Length: > 1 } placement)
+        {
+            return true;
+        }
+
+        int index = placement.Path[1].Index - 1;
+        return !read.IsDefault && index < read.Length && index < tags.Count && string.Equals(tags[index].Name, read[index].Name, StringComparison.Ordinal);
+    }
+
+    private static void ReadTags(PptxReadContext context, PptxPartReader reader, TagCollection target, PreservedXmlRecorder recorder)
+    {
+        using PreservedXmlRecorder.FrameScope frame = recorder.Enter(target, _ => target.Count);
+        _ = recorder.RecordUnknownAttributes(static (_, _) => false);
         if (reader.IsEmptyElement)
         {
             return;
         }
 
         int depth = reader.Depth;
-        bool onNext = false;
-        while (onNext || reader.Read())
+        while (DocPropertiesXml.NextChild(reader, depth))
         {
-            onNext = false;
-            if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth)
+            if (!IsTag(reader))
             {
-                break;
-            }
-
-            if (reader.NodeType != XmlNodeType.Element)
-            {
+                _ = recorder.RecordElement(PreservedAnchor.BeforeChild(target.Count));
                 continue;
             }
 
-            if (reader.Depth == depth + 1 && IsTag(reader))
+            string? name = reader.GetAttribute(NameAttribute);
+            string? value = reader.GetAttribute(ValueAttribute);
+            _ = recorder.RecordUnknownAttributes(static (ns, local) => ns.Length == 0 && local is NameAttribute or ValueAttribute);
+
+            // The tag is added behind its content, so that what is kept of the content stands in front of the tag and is placed into it.
+            while (!reader.IsEmptyElement && reader.Read() && !(reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth + 1))
             {
-                _ = target.AddLoaded(reader.GetAttribute(NameAttribute), reader.GetAttribute(ValueAttribute), context.Scope.Diagnostics);
             }
 
-            // Skip moves to the node after the element, which the next turn of the loop looks at before it reads on.
-            reader.Skip();
-            onNext = true;
+            _ = target.AddLoaded(name, value, context.Scope.Diagnostics);
         }
     }
 

@@ -89,6 +89,9 @@ public static class Dasher
     /// <summary>The largest number of dashes one subpath is split into; a finer split returns the subpath solid.</summary>
     public const int MaxDashesPerSubpath = 1_000_000;
 
+    /// <summary>The number of dashes up to which a subpath keeps all its dashes under a clip: their outlines are small, and a whole outline can be used again at another place of the page.</summary>
+    internal const int MinDashesToClip = 1024;
+
     /// <summary>Flattens a path in its own space and splits every subpath into dashes.</summary>
     /// <param name="path">The path to dash.</param>
     /// <param name="dashArray">Alternating dash and gap lengths in the path's space, starting with a dash: an even number of positive finite entries, or empty for a solid result.</param>
@@ -111,7 +114,7 @@ public static class Dasher
         try
         {
             Flattener.Flatten(path, tolerance, flatPoints, flatSubpaths);
-            DashCore(flatPoints.WrittenSpan, flatSubpaths.WrittenSpan, dashArray, period, offset, points, dashes);
+            _ = DashCore(flatPoints.WrittenSpan, flatSubpaths.WrittenSpan, dashArray, period, offset, null, points, dashes);
         }
         finally
         {
@@ -148,7 +151,26 @@ public static class Dasher
         ArgumentNullException.ThrowIfNull(points);
         ArgumentNullException.ThrowIfNull(dashes);
         double period = ValidatePattern(dashArray, offset);
-        DashCore(flatPoints, subpaths, dashArray, period, offset, points, dashes);
+        _ = DashCore(flatPoints, subpaths, dashArray, period, offset, null, points, dashes);
+    }
+
+    /// <summary>
+    /// Dashes flattened polylines and leaves out, of each one with more than <see cref="MinDashesToClip"/> dashes, the dashes that lie outside a rectangle. The dashes
+    /// that are kept are those of the call without a rectangle, point for point.
+    /// </summary>
+    /// <param name="flatPoints">The points of all polylines.</param>
+    /// <param name="subpaths">The polylines, as ranges of <paramref name="flatPoints"/>.</param>
+    /// <param name="dashArray">The dash pattern.</param>
+    /// <param name="offset">The dash offset.</param>
+    /// <param name="clip">The rectangle, grown by the reach of the stroke; <see langword="null"/> to keep every dash.</param>
+    /// <param name="points">Receives the points of the dashes.</param>
+    /// <param name="dashes">Receives the dashes.</param>
+    /// <returns><see langword="true"/> when a dash was left out.</returns>
+    /// <exception cref="ArgumentException">The pattern, the offset or a range is invalid.</exception>
+    internal static bool Dash(ReadOnlySpan<Vector2> flatPoints, ReadOnlySpan<FlatSubpath> subpaths, ReadOnlySpan<float> dashArray, float offset, DashClip? clip, IBufferWriter<Vector2> points, IBufferWriter<DashRun> dashes)
+    {
+        double period = ValidatePattern(dashArray, offset);
+        return DashCore(flatPoints, subpaths, dashArray, period, offset, clip, points, dashes);
     }
 
     private static double ValidatePattern(ReadOnlySpan<float> dashArray, float offset)
@@ -187,12 +209,13 @@ public static class Dasher
         return period;
     }
 
-    private static void DashCore(
+    private static bool DashCore(
         ReadOnlySpan<Vector2> flatPoints,
         ReadOnlySpan<FlatSubpath> subpaths,
         ReadOnlySpan<float> pattern,
         double period,
         float offset,
+        DashClip? clip,
         IBufferWriter<Vector2> points,
         IBufferWriter<DashRun> dashes)
     {
@@ -207,17 +230,24 @@ public static class Dasher
         }
 
         ArrayBufferWriter<Vector2> head = PathScratch.RentHead();
+        ArrayBufferWriter<Vector2>? held = clip is null ? null : PathScratch.RentDash();
         try
         {
-            var walker = new Walker(pattern, period, Phase(offset, period), points, dashes, head);
+            var walker = new Walker(pattern, period, Phase(offset, period), points, dashes, head, clip.GetValueOrDefault(), held);
             foreach (FlatSubpath subpath in subpaths)
             {
                 walker.DashSubpath(flatPoints.Slice(subpath.Start, subpath.Count), subpath.IsClosed);
             }
+
+            return walker.HasLeftOut;
         }
         finally
         {
             PathScratch.ReturnHead(head);
+            if (held is not null)
+            {
+                PathScratch.ReturnDash(held);
+            }
         }
     }
 
@@ -258,6 +288,11 @@ public static class Dasher
         private readonly IBufferWriter<DashRun>? _runs;
         private readonly ArrayBufferWriter<Vector2>? _head;
 
+        // Under a clip the points of a dash wait in _held until the dash ends and its bounds are known; _clipping says so for the current subpath.
+        private readonly DashClip _clip;
+        private readonly ArrayBufferWriter<Vector2>? _held;
+        private bool _clipping;
+
         // The number of points written to _points so far in this call.
         private int _written;
 
@@ -284,7 +319,7 @@ public static class Dasher
         private bool _headDone;
         private bool _openAtEnd;
 
-        internal Walker(ReadOnlySpan<float> pattern, double period, double phase, IBufferWriter<Vector2>? points, IBufferWriter<DashRun>? runs, ArrayBufferWriter<Vector2>? head)
+        internal Walker(ReadOnlySpan<float> pattern, double period, double phase, IBufferWriter<Vector2>? points, IBufferWriter<DashRun>? runs, ArrayBufferWriter<Vector2>? head, DashClip clip, ArrayBufferWriter<Vector2>? held)
         {
             _pattern = pattern;
             _period = period;
@@ -292,6 +327,10 @@ public static class Dasher
             _points = points;
             _runs = runs;
             _head = head;
+            _clip = clip;
+            _held = held;
+            _clipping = false;
+            HasLeftOut = false;
             _written = 0;
             _index = 0;
             _remaining = 0.0;
@@ -309,6 +348,9 @@ public static class Dasher
             _headDone = false;
             _openAtEnd = false;
         }
+
+        // Whether a dash was left out because it lies outside the clip.
+        internal bool HasLeftOut { get; private set; }
 
         internal void DashSubpath(ReadOnlySpan<Vector2> pts, bool closed)
         {
@@ -328,7 +370,9 @@ public static class Dasher
                 }
             }
 
-            if (_pattern.Length == 0 || (total / _period * (_pattern.Length / 2.0)) > MaxDashesPerSubpath)
+            double dashes = _pattern.Length == 0 ? 0.0 : total / _period * (_pattern.Length / 2.0);
+            _clipping = false;
+            if (_pattern.Length == 0 || dashes > MaxDashesPerSubpath)
             {
                 EmitSolid(pts, closed);
                 return;
@@ -347,13 +391,14 @@ public static class Dasher
                 return;
             }
 
+            _clipping = _held is not null && dashes > MinDashesToClip;
             bool mergeHead = false;
             InitPattern();
             if (closed && _on)
             {
                 // A counting pass finds out whether the first dash ends before the walk does and whether the walk then ends
                 // inside a dash, which continues into the first dash.
-                var probe = new Walker(_pattern, _period, _phase, null, null, null);
+                var probe = new Walker(_pattern, _period, _phase, null, null, null, default, null);
                 probe.Walk(pts, closed: true, lastSegment, mergeHead: false);
                 if (!probe._firstDashEndedBeforeEnd)
                 {
@@ -575,7 +620,12 @@ public static class Dasher
 
         private void WritePoint(Vector2 point)
         {
-            if (_points is not null)
+            if (_clipping)
+            {
+                _held!.GetSpan(1)[0] = point;
+                _held.Advance(1);
+            }
+            else if (_points is not null)
             {
                 _points.GetSpan(1)[0] = point;
                 _points.Advance(1);
@@ -586,6 +636,25 @@ public static class Dasher
 
         private void EmitRun(DashRun run)
         {
+            if (_clipping)
+            {
+                // Every point since the last run belongs to this one.
+                ReadOnlySpan<Vector2> held = _held!.WrittenSpan;
+                bool outside = _clip.IsOutside(held);
+                if (!outside)
+                {
+                    _points!.Write(held);
+                }
+
+                _held.ResetWrittenCount();
+                if (outside)
+                {
+                    _written -= run.Count;
+                    HasLeftOut = true;
+                    return;
+                }
+            }
+
             if (_runs is not null)
             {
                 _runs.GetSpan(1)[0] = run;

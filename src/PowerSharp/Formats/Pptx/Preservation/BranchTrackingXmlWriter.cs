@@ -45,6 +45,11 @@ namespace PowerSharp.Formats.Pptx.Preservation;
 /// their order and compared like the rest.
 /// </para>
 /// <para>
+/// <b>Attributes of deeper elements.</b> An attribute that a mapper did not read, on an element without a node of its own, is handed over in the start tag of the element of the node
+/// (<see cref="PlaceAttribute"/>). It is written at the end of the start tag of the element at the same path: the one with the same position among those of its name at every step. When there is none, the
+/// attribute is left out, because the model has no longer what carried it.
+/// </para>
+/// <para>
 /// <b>Start tags.</b> The writer knows the attributes and declarations of the open start tag (<see cref="HasAttribute"/>), so that the emitter leaves out a preserved attribute that the element
 /// already has.
 /// </para>
@@ -71,6 +76,9 @@ internal sealed class BranchTrackingXmlWriter : XmlWriter
     private StringBuilder? _declaredValue;
     private string _declaredPrefix = string.Empty;
     private bool _inAttribute;
+
+    // The attributes that wait for the end of the open start tag.
+    private List<Action<XmlWriter>>? _waiting;
 
     /// <summary>Initializes a writer.</summary>
     /// <param name="target">The framework writer of the part, which this writer disposes.</param>
@@ -127,6 +135,31 @@ internal sealed class BranchTrackingXmlWriter : XmlWriter
         return _attributes.Contains((namespaceUri, localName));
     }
 
+    /// <summary>Keeps an attribute for an element below the open one.</summary>
+    /// <param name="placement">Where the attribute stood; its path ends with the element that carried it.</param>
+    /// <param name="write">Writes the attribute into the start tag that is open.</param>
+    /// <returns><see langword="false"/> when the open element is the one that carried the attribute, or is not on the path.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public bool PlaceAttribute(PreservedPlacement placement, Action<XmlWriter> write)
+    {
+        ArgumentNullException.ThrowIfNull(placement);
+        ArgumentNullException.ThrowIfNull(write);
+        ImmutableArray<ElementStep> steps = StepsFromHere(placement);
+        if (steps.IsEmpty)
+        {
+            return false;
+        }
+
+        AttributePlace place = _open[_depth - 1].Attributes ??= new AttributePlace();
+        foreach (ElementStep step in steps)
+        {
+            place = place.Step(step);
+        }
+
+        place.Attributes.Add(write);
+        return true;
+    }
+
     /// <summary>Writes a block and the content of its selected branch, which the mappers write next, once; see the remarks of the class.</summary>
     /// <param name="block">The block.</param>
     /// <param name="placement">Where the block stood, or <see langword="null"/> when the reader did not keep it.</param>
@@ -137,6 +170,7 @@ internal sealed class BranchTrackingXmlWriter : XmlWriter
     public void WriteBlock(InPlaceBlock block, PreservedPlacement? placement, bool isAhead = false)
     {
         ArgumentNullException.ThrowIfNull(block);
+        WriteWaiting();
         Take(null);
         ImmutableArray<ElementStep> steps = StepsFromHere(placement);
         if (steps.IsEmpty && _depth > 0 && placement is not null && (block.FirstElement is not null || (isAhead && _open[_depth - 1].Weight < placement.ChildIndex)))
@@ -165,6 +199,7 @@ internal sealed class BranchTrackingXmlWriter : XmlWriter
     public void WriteElement(string text, int weight, PreservedPlacement? placement, bool isAhead = false)
     {
         ArgumentNullException.ThrowIfNull(text);
+        WriteWaiting();
         ImmutableArray<ElementStep> steps = StepsFromHere(placement);
         if (isAhead && steps.IsEmpty && _depth > 0 && placement is not null && _open[_depth - 1].Weight < placement.ChildIndex)
         {
@@ -193,6 +228,7 @@ internal sealed class BranchTrackingXmlWriter : XmlWriter
     public override void WriteStartElement(string? prefix, string localName, string? ns)
     {
         string namespaceUri = ns ?? LookupNamespace(prefix ?? string.Empty) ?? string.Empty;
+        WriteWaiting();
         if (_placed.Count > 0)
         {
             Take(XName.Get(localName, namespaceUri));
@@ -206,7 +242,9 @@ internal sealed class BranchTrackingXmlWriter : XmlWriter
             Array.Resize(ref _open, _depth * 2);
         }
 
-        _open[_depth++] = new Element(namespaceUri, localName, _declarations.Count);
+        AttributePlace? place = _depth == 0 ? null : _open[_depth - 1].Attributes?.Enter(namespaceUri, localName);
+        _open[_depth++] = new Element(namespaceUri, localName, _declarations.Count) { Attributes = place };
+        _waiting = place is { Attributes.Count: > 0 } ? place.Attributes : null;
         if (ns is not null)
         {
             DeclareImplicitly(prefix, ns);
@@ -418,12 +456,27 @@ internal sealed class BranchTrackingXmlWriter : XmlWriter
     {
         if (!_inAttribute)
         {
+            WriteWaiting();
             _attributes.Clear();
+        }
+    }
+
+    // The open start tag gets no more attributes from the mappers: those that wait for the element are written.
+    private void WriteWaiting()
+    {
+        if (_waiting is { } waiting)
+        {
+            _waiting = null;
+            foreach (Action<XmlWriter> write in waiting)
+            {
+                write(this);
+            }
         }
     }
 
     private void EndElement(bool full)
     {
+        WriteWaiting();
         if (_depth > 0)
         {
             TakeAtEnd();
@@ -865,6 +918,42 @@ internal sealed class BranchTrackingXmlWriter : XmlWriter
         public readonly string LocalName = localName;
         public readonly int FirstDeclaration = firstDeclaration;
         public int Weight;
+
+        // The attributes that wait for elements below this one.
+        public AttributePlace? Attributes;
+    }
+
+    // An element that an attribute waits for or that is on the way to one, by its name and its position among the siblings of its name.
+    private sealed class AttributePlace
+    {
+        private readonly Dictionary<ElementStep, AttributePlace> _children = [];
+        private readonly Dictionary<(string NamespaceUri, string LocalName), int> _seen = [];
+
+        public List<Action<XmlWriter>> Attributes { get; } = [];
+
+        public AttributePlace Step(ElementStep step)
+        {
+            if (!_children.TryGetValue(step, out AttributePlace? child))
+            {
+                child = new AttributePlace();
+                _children.Add(step, child);
+                _ = _seen.TryAdd((step.NamespaceUri, step.LocalName), 0);
+            }
+
+            return child;
+        }
+
+        public AttributePlace? Enter(string namespaceUri, string localName)
+        {
+            // Only the names that something waits for are counted.
+            if (!_seen.TryGetValue((namespaceUri, localName), out int seen))
+            {
+                return null;
+            }
+
+            _seen[(namespaceUri, localName)] = ++seen;
+            return _children.GetValueOrDefault(new ElementStep(namespaceUri, localName, seen));
+        }
     }
 
     // A payload that waits for the element it stood in.

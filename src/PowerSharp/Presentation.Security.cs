@@ -38,12 +38,13 @@ public sealed partial class Presentation
     // only handed to a writer that declares that it encrypts. It runs before a target file is created and before any byte is written.
     private void RequireEncryption(IPresentationWriter writer, DocumentFormat format, SaveOptions options)
     {
-        if (ExistingSecurity is not { HasPassword: true } || writer is IEncryptingPresentationWriter)
+        // The PPTX writer encrypts, but the flat XML form of a package has no encrypted form.
+        if (ExistingSecurity is not { HasPassword: true } || (writer is IEncryptingPresentationWriter && format != DocumentFormat.PptxFlatXml))
         {
             return;
         }
 
-        Refuse(options, FormattableString.Invariant($"Encrypting a document is not implemented yet for the format {format} (spec 32). Nothing was written. Call Security.RemovePassword to write a plain document."));
+        Refuse(options, FormattableString.Invariant($"Encrypting a document is not implemented for the format {format} (spec 32). Nothing was written. Call Security.RemovePassword to write a plain document."));
     }
 
     // The same guard for queued signatures: only a writer that declares that it signs gets a presentation with a request, so that no document that

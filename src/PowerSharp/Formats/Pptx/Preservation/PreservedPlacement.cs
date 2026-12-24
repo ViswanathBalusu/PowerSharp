@@ -12,6 +12,10 @@ namespace PowerSharp.Formats.Pptx.Preservation;
 /// <remarks>
 /// The anchor counts the known children of the element that the model node of the recorder's frame stands for. A mapper may read a descendant of that element without a frame of its
 /// own (a gradient stop list inside run properties, for example); <see cref="Path"/> then leads from the element of the frame to the parent of the payload.
+/// <para>
+/// An attribute in an ignored namespace has a placement when it sits on such a descendant: <see cref="Path"/> then ends with the element that carries it, and the writer puts it on the element
+/// at the same place (<see cref="BranchTrackingXmlWriter.PlaceAttribute"/>).
+/// </para>
 /// </remarks>
 internal sealed class PreservedPlacement
 {

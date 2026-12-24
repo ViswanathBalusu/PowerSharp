@@ -59,20 +59,11 @@ public sealed partial class PartKindPreservationTests
     // is safe. The test fails for a loss at any other element, and Gaps_AreAllReal fails for a gap that is closed and still listed.
     private static readonly Dictionary<string, string[]> s_lost = new(StringComparer.Ordinal)
     {
-        // Elements that the model reads into a value, which has no node to keep an attribute.
-        ["attribute"] =
-        [
-            "a:buChar", "a:buFont", "a:chExt", "a:chOff", "a:effectLst", "a:ext", "a:gradFill", "a:graphic", "a:gs", "a:gsLst", "a:headEnd", "a:latin", "a:lin", "a:ln", "a:lnSpc", "a:lumMod",
-            "a:off", "a:outerShdw", "a:prstClr", "a:prstDash", "a:round", "a:schemeClr", "a:solidFill", "a:spcPct", "a:srgbClr", "a:stCxn", "a:t", "a:tblStyle", "a:tblStyleLst", "p:bgPr",
-            "p:cSldViewPr", "p:cViewPr", "p:ext", "p:extLst", "p:handoutMasterId", "p:handoutMasterIdLst", "p:notesMasterId", "p:notesMasterIdLst", "p:notesSz", "p:penClr", "p:pos", "p:present",
-            "p:sldAll", "p:sldId", "p:sldIdLst", "p:sldLayoutId", "p:sldLayoutIdLst", "p:sldMasterId", "p:sldMasterIdLst", "p:sldSz", "p:tag", "p:tagLst", "p:text", "Company", "TotalTime", "lpwstr", "property",
-        ],
-        ["element"] = ["a:tblStyle", "a:tblStyleLst", "p:tagLst", "Properties", "property"],
+        // Extension lists and their entries, elements that the model reads into a value, and the root of the table styles, whose attributes are read before its reader begins.
+        ["attribute"] = ["a:graphic", "a:tblStyleLst", "p:cSldViewPr", "p:cViewPr", "p:ext", "p:extLst", "lpwstr"],
+        ["element"] = [],
         ["extension"] = [],
-        ["alternateContent"] =
-        [
-            "a:graphic", "a:tblStyle", "a:tblStyleLst", "a:xfrm", "p:cNvGraphicFramePr", "p:graphicFrame", "p:nvGraphicFramePr", "p:tagLst", "p:xfrm", "Properties", "property",
-        ],
+        ["alternateContent"] = ["a:graphic", "a:xfrm", "p:cNvGraphicFramePr", "p:graphicFrame", "p:nvGraphicFramePr", "p:xfrm"],
     };
 
     // Elements whose content keeps the payload and not its place among the known children.
@@ -138,15 +129,12 @@ public sealed partial class PartKindPreservationTests
     {
         (string Kind, Outcome Outcome)[] outcomes = [.. Cases().Select(static c => (c.Kind, Rewrite(c.Part, c.Kind)))];
 
-        foreach (string kind in s_kinds)
-        {
-            CollectionAssert.AreEquivalent(
-                s_lost[kind],
-                outcomes.Where(o => o.Kind == kind).SelectMany(static o => o.Outcome.Lost).Select(static a => a.Owner).Distinct().ToArray(),
-                kind);
-        }
-
-        CollectionAssert.AreEquivalent(s_moved, outcomes.SelectMany(static o => o.Outcome.Moved).Select(static a => a.Owner).Distinct().ToArray());
+        string[] closed =
+        [
+            .. s_kinds.SelectMany(kind => s_lost[kind].Except(outcomes.Where(o => o.Kind == kind).SelectMany(static o => o.Outcome.Lost).Select(static a => a.Owner)).Select(owner => kind + " " + owner)),
+            .. s_moved.Except(outcomes.SelectMany(static o => o.Outcome.Moved).Select(static a => a.Owner)).Select(static owner => "place " + owner),
+        ];
+        Assert.IsEmpty(closed, "Closed and still listed: " + string.Join(", ", closed));
     }
 
     [TestMethod]

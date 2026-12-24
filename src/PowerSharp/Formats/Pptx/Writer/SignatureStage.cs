@@ -6,6 +6,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using PowerSharp.Packaging.Zip;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security;
 using PowerSharp.Security.Signatures;
@@ -25,7 +26,7 @@ internal interface ISignatureSigner
 }
 
 /// <summary>
-/// The last stage of a save with queued signatures (T32.06.01, FR-SEC-140, FR-SEC-164): the package is written completely to a temporary file,
+/// The last stage of a save with queued signatures (T32.06.01, FR-SEC-140, FR-SEC-164): the package is written completely to a <see cref="PackageSpool"/>,
 /// with every other save-time change made, and the signer reads those final bytes. Nothing is written to the output before the signer runs.
 /// </summary>
 internal static class SignatureStage
@@ -75,13 +76,14 @@ internal static class SignatureStage
     /// <param name="requests">The requests.</param>
     /// <param name="writePackage">Writes the complete unsigned package.</param>
     /// <param name="options">The options of the archive.</param>
+    /// <param name="blobs">The store whose policy says where the unsigned package may wait (FR-SEC-009).</param>
     /// <param name="output">The output of the save.</param>
     /// <param name="scope">The operation of the save.</param>
-    internal static void Run(ISignatureSigner signer, IReadOnlyList<SignatureRequest> requests, Action<Stream> writePackage, ZipWriteOptions options, Stream output, OperationScope scope)
+    internal static void Run(ISignatureSigner signer, IReadOnlyList<SignatureRequest> requests, Action<Stream> writePackage, ZipWriteOptions options, BlobStore blobs, Stream output, OperationScope scope)
     {
-        using FileStream complete = scope.TemporaryFiles.Create();
-        writePackage(complete);
-        complete.Position = 0;
+        using var spool = new PackageSpool(blobs);
+        writePackage(spool);
+        using Stream complete = spool.OpenRead();
         signer.Sign(complete, requests, options, output, scope);
     }
 }

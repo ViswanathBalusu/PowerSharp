@@ -14,7 +14,7 @@
 | [E08](E08-themes-styles.md) | Themes, color mapping and style matrix | 14 | 68 | 61 | 0 | 0 | 75.5 |
 | [E09](E09-shapes-geometry.md) | Shapes and geometry | 29 | 160 | 146 | 0 | 0 | 186 |
 | [E10](E10-fill-line-effects-3d.md) | Fill, line, effects and 3D | 26 | 141 | 118 | 0 | 0 | 170 |
-| [E11](E11-text-model.md) | Text model | 29 | 136 | 133 | 0 | 0 | 188.5 |
+| [E11](E11-text-model.md) | Text model | 29 | 136 | 134 | 0 | 0 | 188.5 |
 | [E12](E12-fonts-text-layout.md) | Fonts and text layout engine | 28 | 157 | 134 | 0 | 0 | 301 |
 | [E13](E13-tables.md) | Tables | 19 | 92 | 86 | 0 | 0 | 103.5 |
 | [E14](E14-pictures-imaging.md) | Pictures and imaging | 30 | 166 | 136 | 0 | 0 | 280.8 |
@@ -24,11 +24,11 @@
 | [E18](E18-smartart.md) | SmartArt | 32 | 197 | 136 | 0 | 0 | 325 |
 | [E19](E19-math.md) | Math (OMML) | 24 | 99 | 75 | 0 | 0 | 152 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 188 | 0 | 0 | 317.3 |
-| [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 95 | 0 | 0 | 153 |
+| [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 100 | 0 | 0 | 153 |
 | [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 104 | 0 | 0 | 222 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 120 | 83 | 0 | 0 | 188.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 161 | 110 | 0 | 0 | 249.8 |
-| [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 89 | 0 | 0 | 172 |
+| [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 90 | 0 | 0 | 172 |
 | [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 62 | 0 | 0 | 180 |
 | [E27](E27-pdf-export.md) | PDF export | 26 | 144 | 106 | 0 | 0 | 208.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 39 | 0 | 0 | 58.5 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 40 | 0 | 0 | 148.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 63 | 0 | 0 | 324 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 146 | 32 | 0 | 0 | 248 |
-| **Total** | | 927 | 4850 | 3514 | 0 | 0 | 7100.5 |
+| **Total** | | 927 | 4850 | 3521 | 0 | 0 | 7100.5 |
 
 Requirements defined in the spec: 8862.
 
@@ -56,8 +56,8 @@ Requirements defined in the spec: 8862.
 - T04.12.02 (M1, P0, S) — Color round-trip fixtures
 - T07.12.05 (M1, P0, S) — PowerPoint and LibreOffice acceptance
 - T07.16.07 (M1, P0, S) — Comment round-trip and unit fixtures
-- T11.18.06 (M1, P0, M) — Typed document and text members through the operations engine
 - T21.16.04 (M1, P0, S) — Verbatim copy and determinism
-- T21.16.05 (M1, P0, M) — Preservation injection on real part kinds
 - T21.16.06 (M1, P0, M) — Microsoft 365 content fixtures
 - T21.16.07 (M1, P0, S) — LibreOffice cross-check
+- T06.08.04 (M1, P1, M) — Strict corpus comparison
+- T07.26.02 (M1, P1, S) — Placeholder, clone and import benchmarks

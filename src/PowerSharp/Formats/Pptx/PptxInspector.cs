@@ -126,7 +126,7 @@ internal sealed class PptxInspector : IPresentationInspector
         return false;
     }
 
-    private static bool IsSigned(OpcPackage package)
+    internal static bool IsSigned(OpcPackage package)
     {
         foreach (Relationship origin in package.Relationships.GetByType(PackageSignatureInfo.OriginRelationshipType))
         {

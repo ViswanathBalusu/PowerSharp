@@ -619,7 +619,7 @@ internal sealed class PptxSaveSettings
         ArgumentNullException.ThrowIfNull(presentation);
         SaveOptions effective = options ?? new SaveOptions();
         effective.Validate();
-        ZipWriteOptions zip = PptxWriter.CreateZipOptions(effective.Pptx);
+        ZipWriteOptions zip = PptxWriter.CreateZipOptions(effective.Pptx) with { TemporaryStorage = presentation.Blobs.Options };
         ImmutableArray<Slide> slides = SelectSlides(presentation, effective);
         DocumentProperties properties = PropertyUpdatePolicy.Prepare(presentation, effective);
         bool discardsImageEditingData = effective.Pptx.DiscardImageEditingData || presentation.ImageSettings.DiscardEditingData;

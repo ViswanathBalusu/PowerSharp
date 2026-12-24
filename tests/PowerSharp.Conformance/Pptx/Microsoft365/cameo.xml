@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fixture spec="[MS-PPTX] 2.22; [MS-ODRAWXML] 2.42" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">
+  <insert at="shapes">
+    <p:sp><p:nvSpPr><p:cNvPr id="10" name="Cameo"></p:cNvPr><p:cNvSpPr/><p:nvPr><p:ph type="pic" idx="10"><p:extLst><p:ext uri="{00000000-0000-0000-0000-000000000232}"><p232:phTypeExt xmlns:p232="http://schemas.microsoft.com/office/powerpoint/2023/02/main"><p232:type><p232:cameo/></p232:type></p232:phTypeExt></p:ext></p:extLst></p:ph></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="100000" y="100000"/><a:ext cx="900000" cy="900000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:sp>
+    <p:sp><p:nvSpPr><p:cNvPr id="11" name="Live feed"><a:extLst><a:ext uri="{00000000-0000-0000-0000-000000000242}"><lf:liveFeedProps xmlns:lf="http://schemas.microsoft.com/office/drawing/2021/livefeed"><lf:backgroundProps><lf:Blur/></lf:backgroundProps></lf:liveFeedProps></a:ext></a:extLst></p:cNvPr><p:cNvSpPr/><p:nvPr></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="2000000" y="100000"/><a:ext cx="900000" cy="900000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:sp>
+  </insert>
+</fixture>

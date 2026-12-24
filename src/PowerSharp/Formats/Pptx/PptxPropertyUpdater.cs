@@ -6,9 +6,14 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.Writer;
+using PowerSharp.Packaging.Detection;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Zip;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Security;
+using PowerSharp.Security.Encryption;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -35,7 +40,8 @@ internal sealed class PptxPropertyUpdater : IPropertyUpdater
         ArgumentNullException.ThrowIfNull(output);
         if (context.Encryption.IsEncrypted)
         {
-            ThrowEncryptedNotYet(context);
+            UpdateEncrypted(context, properties, output);
+            return;
         }
 
         var replaced = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
@@ -57,6 +63,41 @@ internal sealed class PptxPropertyUpdater : IPropertyUpdater
             [.. added.Select(static entry => KeyValuePair.Create(entry.Item, new ReadOnlyMemory<byte>(entry.Content)))],
             PropertiesFolder,
             context.Scope);
+    }
+
+    // FR-DOM-308: the package is decrypted with the password that the dispatcher verified, updated like any other, and encrypted again with the kind and the parameters it had (FR-SEC-008). The plain
+    // package follows the policy of a blob store (FR-SEC-009).
+    private void UpdateEncrypted(InspectionContext context, DocumentProperties properties, Stream output)
+    {
+        SecretValue password = context.Password ?? throw new ArgumentException("The context of an encrypted document has no password.", nameof(context));
+        using var blobs = new BlobStore(BlobStoreOptions.Default, context.Scope.Diagnostics);
+        using DecryptedPackage decrypted = EncryptedPackageOpener.TryDecrypt(context.Source, new LoadOptions { Password = password }, context.Format, blobs, context.Scope)
+            ?? throw new ArgumentException("The document is not an encrypted OOXML package.", nameof(context));
+        using Stream plain = blobs.Get(decrypted.Package).OpenRead();
+        var format = PresentationInspection.ToDocumentFormat(FormatDetector.Detect(plain, fileName: null, context.Scope).Format, EncryptedContainerInfo.NotEncrypted);
+        plain.Position = 0;
+        InspectionContext inner = context with { Source = plain, Format = format, Encryption = EncryptedContainerInfo.NotEncrypted, Password = null };
+        using (OpcPackage package = PptxInspector.Open(inner))
+        {
+            if (PptxInspector.IsSigned(package))
+            {
+                PropertyUpdater.ReportSignatureInvalidated(context.Scope.Diagnostics);
+            }
+        }
+
+        plain.Position = 0;
+        using var updated = new PackageSpool(blobs);
+        Update(inner, properties, updated);
+        var security = new SecuritySettings();
+        security.RecordLoaded(decrypted.Encryption, decrypted.Password);
+        try
+        {
+            EncryptedContainerWriter.Write(updated, format, security, output, context.Scope);
+        }
+        finally
+        {
+            security.Release();
+        }
     }
 
     // Serializes each property part as the document has it and as the edit left it; only a part whose two forms differ is written. The package
@@ -176,20 +217,5 @@ internal sealed class PptxPropertyUpdater : IPropertyUpdater
         }
 
         package.Save(output, new PackageWriteOptions { Conformance = ConformanceDetector.ToClass(ConformanceDetector.Detect(package)) }, null, context.Scope);
-    }
-
-    private static void ThrowEncryptedNotYet(InspectionContext context)
-    {
-        const string Message = "Updating the properties of an encrypted document is not implemented yet; it arrives with story S32.01 (spec 32).";
-        var exception = new FeatureNotSupportedException(FormatErrorCodes.Write, Message);
-        context.Scope.Diagnostics.ReportAndThrow(
-            new Diagnostic
-            {
-                Code = FormatErrorCodes.Write,
-                Severity = DiagnosticSeverity.Error,
-                Category = DiagnosticCategory.NotImplemented,
-                Message = Message,
-            },
-            exception);
     }
 }

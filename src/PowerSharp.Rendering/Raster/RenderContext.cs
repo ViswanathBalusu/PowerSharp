@@ -157,6 +157,12 @@ internal sealed class RenderContext
     internal long StrokeOutlineCacheBytes { get; init; } = StrokeOutlineCache.DefaultCapacityBytes;
 
     /// <summary>
+    /// Gets whether the dashes of a long path that cannot reach the drawn pixels are outlined all the same (T25.15.05); the default is <see langword="false"/>. The pixels are the same, which the tests
+    /// show with it.
+    /// </summary>
+    internal bool OutlinesEveryDash { get; init; }
+
+    /// <summary>
     /// Gets the renderer of glyph runs and glyph clips, created with the first glyph command of a page and disposed when the page ends, so
     /// that its buffers and the glyph outlines of the page are kept from run to run and released at the end (T25.10.01).
     /// </summary>

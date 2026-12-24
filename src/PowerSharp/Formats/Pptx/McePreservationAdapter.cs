@@ -179,10 +179,11 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
     /// <param name="prefix">The prefix the attribute was written with, empty for none.</param>
     /// <param name="value">The attribute's value.</param>
     /// <param name="scope">The markup-compatibility values in scope at the element the attribute sits on.</param>
+    /// <param name="placement">The element that the attribute sits on, when it is below the element of the target, or <see langword="null"/>.</param>
     /// <returns>The payload, which is added to <see cref="Target"/>.</returns>
-    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="placement"/> is <see langword="null"/>.</exception>
     /// <exception cref="ResourceLimitExceededException">The payload exceeds <see cref="ResourceLimits.MaxPreservedBytesPerPart"/> (PS0511).</exception>
-    public PreservedPayload AddAttribute(string namespaceUri, string localName, string prefix, string value, MceScope scope)
+    public PreservedPayload AddAttribute(string namespaceUri, string localName, string prefix, string value, MceScope scope, Preservation.PreservedPlacement? placement = null)
     {
         ArgumentNullException.ThrowIfNull(namespaceUri);
         ArgumentNullException.ThrowIfNull(localName);
@@ -203,7 +204,7 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
         }
 
         var name = new Fragment(namespaceUri, localName, prefix, needed, references);
-        return Add(PreservedKind.Attribute, PreservedAnchor.Attributes, name, value, needed, selectedChoice: null, scope);
+        return Add(PreservedKind.Attribute, PreservedAnchor.Attributes, name, value, needed, selectedChoice: null, scope, placement: placement);
     }
 
     /// <inheritdoc />
@@ -618,7 +619,7 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
         List<string> preserveAttributes = Keep(scope.PreserveAttributes, isPrefixKind: false, bindings, namespaces, declared);
 
         bool hasContext = ignorable.Count + processContent.Count + mustUnderstand.Count + preserveElements.Count + preserveAttributes.Count > 0;
-        PreservedMceContext? mce = hasContext || selectedChoice is not null
+        PreservedMceContext? mce = hasContext || selectedChoice is not null || placement is not null
             ? new PreservedMceContext(ignorable, processContent, mustUnderstand, preserveElements, preserveAttributes, selectedChoice) { Placement = placement }
             : null;
         var payload = PreservedPayload.CreateXml(

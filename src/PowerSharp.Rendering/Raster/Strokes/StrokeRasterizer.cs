@@ -59,6 +59,11 @@ namespace PowerSharp.Rendering.Raster.Strokes;
 /// the cache is used. Hairlines and thin strokes bypass it. The cache is dropped with the rasterizer when the page ends.
 /// </para>
 /// <para>
+/// <b>Long dashed paths.</b> Of a subpath with more than <see cref="Dasher.MinDashesToClip"/> dashes only those are outlined that can reach the
+/// pixels of the draw (FR-RAS-381, T25.15.05). The pattern still runs over the whole path, so the phase and the pixels are the same; an
+/// outline that misses dashes is not cached.
+/// </para>
+/// <para>
 /// <b>Allocation.</b> The outline buffers are rented from the memory budget and kept from stroke to stroke, and the one-pixel style of
 /// the last thin stroke is kept for the next, so a page allocates no managed memory per stroke once the buffers have grown to the
 /// largest outline (NFR-RAS-003); a cache entry is two rented arrays. A renderer belongs to one render on one thread.
@@ -182,17 +187,18 @@ internal sealed class StrokeRasterizer : IDisposable
         {
             _points.Clear();
             _contours.Clear();
+            bool leftOut = false;
             try
             {
                 if (style.IsHairline)
                 {
                     // The hairline outline is built in device space.
-                    _hairlines.Outline(path, style, in transform, tolerance, _points, _contours);
+                    _hairlines.Outline(path, style, in transform, tolerance, _points, _contours, context.OutlinesEveryDash ? null : box);
                     outlineTransform = Matrix3x2.Identity;
                 }
                 else
                 {
-                    Stroker.Stroke(path, outlineStyle, Matrix3x2.Identity, tolerance, _points, _contours);
+                    leftOut = Stroker.StrokeWithin(path, outlineStyle, tolerance, style.IsDashed && !context.OutlinesEveryDash ? ClipFor(box, 0.0, in transform) : null, _points, _contours);
                 }
             }
             catch (ArgumentException)
@@ -209,8 +215,9 @@ internal sealed class StrokeRasterizer : IDisposable
 
             points = _points.WrittenSpan;
             contours = _contours.WrittenSpan;
-            if (cacheable)
+            if (cacheable && !leftOut)
             {
+                // An outline without the dashes outside this clip does not hold for another place of the page.
                 _cache.Add(key, points, contours);
             }
         }
@@ -226,6 +233,20 @@ internal sealed class StrokeRasterizer : IDisposable
         _hairlines.Dispose();
         _contours.Dispose();
         _points.Dispose();
+    }
+
+    /// <summary>
+    /// Gets the rectangle in user space outside which dashes cannot reach the pixels of a box (FR-RAS-381), without the reach of a stroke that is outlined in user space.
+    /// </summary>
+    /// <param name="box">The pixels that are drawn.</param>
+    /// <param name="deviceReach">How far, in pixels, an outline that is built in device space reaches from its centreline.</param>
+    /// <param name="transform">The transform from user space to device space.</param>
+    /// <returns>The rectangle, or <see langword="null"/> when the transform has no finite inverse.</returns>
+    internal static DashClip? ClipFor(HandlerGuards.PixelBox box, double deviceReach, in Matrix3x2 transform)
+    {
+        // Two more pixels for the rounding of the coordinates to the grid of the coverage.
+        DashClip device = new DashClip(box.Left, box.Top, box.Right, box.Bottom).Grow(deviceReach + 2.0);
+        return DashClip.TryFromDevice(device, in transform, out DashClip clip) ? clip : null;
     }
 
     // The style of a thin stroke with the width of one device pixel and everything else of its own style; kept for the next thin stroke

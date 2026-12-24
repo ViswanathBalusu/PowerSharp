@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fixture spec="[MS-OWEXML] 2.1, 2.2; [MS-PPTX] 2.1.3, 2.1.7, 2.7" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">
+  <part id="rIdM1" relationship="http://schemas.microsoft.com/office/2011/relationships/webextensiontaskpanes" name="/ppt/webextensions/taskpanes.xml" contentType="application/vnd.ms-office.webextensiontaskpanes+xml">
+    <wetp:taskpanes xmlns:wetp="http://schemas.microsoft.com/office/webextensions/taskpanes/2010/11"><wetp:taskpane dockstate="right" visibility="0" width="350" row="1"><wetp:webextensionref r:id="rId1"/></wetp:taskpane></wetp:taskpanes>
+  </part>
+  <part source="/ppt/webextensions/taskpanes.xml" id="rId1" relationship="http://schemas.microsoft.com/office/2011/relationships/webextension" name="/ppt/webextensions/webextension1.xml" contentType="application/vnd.ms-office.webextension+xml">
+    <we:webextension xmlns:we="http://schemas.microsoft.com/office/webextensions/webextension/2010/11" id="{5C0A0D01-3E2B-4A59-9C61-7D3E1F00F001}"><we:reference id="wa000000001" version="1.0.0.0" store="en-US" storeType="OMEX"/><we:alternateReferences/><we:properties/><we:bindings/></we:webextension>
+  </part>
+  <part source="/ppt/presentation.xml" id="rIdM2" relationship="http://schemas.microsoft.com/office/2015/10/relationships/revisionInfo" name="/ppt/revisionInfo.xml" contentType="application/vnd.ms-powerpoint.revisioninfo+xml">
+    <p1510:revInfo xmlns:p1510="http://schemas.microsoft.com/office/powerpoint/2015/10/main"><p1510:revLst><p1510:client id="{5C0A0D01-3E2B-4A59-9C61-7D3E1F00F002}" v="3" dt="2026-01-02T03:04:05.000"/></p1510:revLst></p1510:revInfo>
+  </part>
+</fixture>

@@ -484,6 +484,14 @@ internal sealed class PresentationPartWriter
             _ = emitter.Plan(planned.Show);
         }
 
+        foreach (SlideBase page in ListedPages())
+        {
+            if (page.ListEntryContent is { } content)
+            {
+                _ = emitter.Plan(content);
+            }
+        }
+
         PhotoAlbumSettings? album = _presentation.PhotoAlbum;
         if (album is not null)
         {
@@ -644,23 +652,23 @@ internal sealed class PresentationPartWriter
         switch (slot)
         {
             case SlotSlideMasters:
-                WriteIdList(writer, "sldMasterIdLst", "sldMasterId", _presentation.Masters, withId: true);
+                WriteIdList(writer, emitter, "sldMasterIdLst", "sldMasterId", _presentation.Masters, withId: true);
                 break;
             case SlotNotesMasters:
                 if (_presentation.NotesMaster is { } notes)
                 {
-                    WriteIdList(writer, "notesMasterIdLst", "notesMasterId", OneOrNone(notes), withId: false);
+                    WriteIdList(writer, emitter, "notesMasterIdLst", "notesMasterId", OneOrNone(notes), withId: false);
                 }
                 break;
             case SlotHandoutMasters:
                 if (_presentation.HandoutMaster is { } handout)
                 {
-                    WriteIdList(writer, "handoutMasterIdLst", "handoutMasterId", OneOrNone(handout), withId: false);
+                    WriteIdList(writer, emitter, "handoutMasterIdLst", "handoutMasterId", OneOrNone(handout), withId: false);
                 }
 
                 break;
             case SlotSlides:
-                WriteIdList(writer, "sldIdLst", "sldId", _subset is null ? _presentation.Slides : (IEnumerable<SlideBase>)_subset.Slides, withId: true);
+                WriteIdList(writer, emitter, "sldIdLst", "sldId", WrittenSlides(), withId: true);
                 break;
             case SlotSlideSize:
                 WriteSlideSize(writer, _presentation.SlideSize);
@@ -720,7 +728,7 @@ internal sealed class PresentationPartWriter
     }
 
     // SR-DOM-002 to SR-DOM-004, SR-PPTX-021.
-    private void WriteIdList(PptxXmlWriter writer, string listName, string entryName, IEnumerable<SlideBase> pages, bool withId)
+    private void WriteIdList(PptxXmlWriter writer, PreservedXmlEmitter emitter, string listName, string entryName, IEnumerable<SlideBase> pages, bool withId)
     {
         writer.StartElement(PrefixP, listName);
         foreach (SlideBase page in pages)
@@ -732,10 +740,27 @@ internal sealed class PresentationPartWriter
             }
 
             writer.WriteAttribute(RelationshipId, IdOf(page));
+            if (page.ListEntryContent is { HasPreserved: true } content)
+            {
+                WriteGap(writer, emitter, content, 0, null);
+                _ = _extensions.Write(writer, PrefixP, P, entryName, page, content.Preserved, LayoutOf(content), emitter.WritePreserved);
+            }
+
             writer.EndElement();
         }
 
         writer.EndElement();
+    }
+
+    private IEnumerable<SlideBase> WrittenSlides()
+    {
+        return _subset is null ? _presentation.Slides : _subset.Slides;
+    }
+
+    // The pages that the lists of the part name.
+    private IEnumerable<SlideBase> ListedPages()
+    {
+        return [.. _presentation.Masters, .. OneOrNone(_presentation.NotesMaster), .. OneOrNone(_presentation.HandoutMaster), .. WrittenSlides()];
     }
 
     private static SlideBase[] OneOrNone(SlideBase? page)

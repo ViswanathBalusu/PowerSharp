@@ -68,6 +68,12 @@ public abstract partial class SlideBase : ModelNode
     internal CustomData? ExistingCustomData => Volatile.Read(ref _customData);
 
     /// <summary>
+    /// Gets or sets what the entry of the page in the list of the presentation holds beside its identifiers, such as the <c>p:extLst</c> of <c>p:sldId</c> in which PowerPoint Designer keeps its tags;
+    /// <see langword="null"/> when it holds nothing. It is set by the load and goes with the page, but not into a copy of it.
+    /// </summary>
+    internal ModelNode? ListEntryContent { get; set; }
+
+    /// <summary>
     /// Gets the query over the hyperlinks of the page: the click and hover actions of its shapes and the hyperlinks of their text
     /// (FR-DOM-224). It reads the model whenever it is enumerated.
     /// </summary>

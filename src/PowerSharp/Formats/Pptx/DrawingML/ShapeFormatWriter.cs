@@ -182,7 +182,8 @@ internal sealed class ShapeFormatWriter
         var attributes = new List<PreservedPayload>();
         foreach (PreservedPayload payload in node.Preserved)
         {
-            if (payload.Kind == PreservedKind.Attribute && names.Add((payload.NamespaceUri, payload.LocalName)))
+            // One with a place belongs to an element inside this one, which can have an attribute of the same name.
+            if (payload.Kind == PreservedKind.Attribute && (payload.Mce?.Placement is not null || names.Add((payload.NamespaceUri, payload.LocalName))))
             {
                 attributes.Add(payload);
             }

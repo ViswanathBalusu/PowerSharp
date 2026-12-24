@@ -41,6 +41,12 @@ namespace PowerSharp.Tables
         // Elements of the part that are not styles of the model, written back after the styles.
         internal ImmutableArray<string> ExtraXml { get; set; } = [];
 
+        // The markup-compatibility values of the root of the part.
+        internal Packaging.Mce.MceScope? Scope { get; set; }
+
+        // The node of the root of the part, which keeps what the part holds between the styles.
+        internal ModelNode Root => _settings;
+
         private Guid _readDefault = BuiltInTableStyleIds.IdOf(BuiltInTableStyle.MediumStyle2Accent1);
         private ImmutableArray<TableStyle> _read = [];
 

@@ -4,6 +4,7 @@ using System;
 using System.Numerics;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Rendering.Raster.Execution;
 using PowerSharp.Rendering.Raster.Geometry;
 
 namespace PowerSharp.Rendering.Raster.Strokes;
@@ -87,9 +88,10 @@ internal sealed class HairlineRasterizer : IDisposable
     /// <param name="userTolerance">The user-space flattening tolerance of a dashed centreline, 0.1 ÷ s_max.</param>
     /// <param name="points">Receives the device-space points of the outline.</param>
     /// <param name="contours">Receives the contours of the outline.</param>
+    /// <param name="box">The pixels that are drawn, outside which dashes of a long path are left out; <see langword="null"/> to keep every dash.</param>
     /// <exception cref="ArgumentException">The outline leaves the range of a <see cref="float"/>.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The buffers do not fit in the memory budget.</exception>
-    internal void Outline(Path path, StrokeStyle style, in Matrix3x2 transform, float userTolerance, OutlineBuffer<Vector2> points, OutlineBuffer<FlatSubpath> contours)
+    internal void Outline(Path path, StrokeStyle style, in Matrix3x2 transform, float userTolerance, OutlineBuffer<Vector2> points, OutlineBuffer<FlatSubpath> contours, HandlerGuards.PixelBox? box = null)
     {
         StrokeStyle band = DeviceStyle(style);
         _centreline.Clear();
@@ -104,7 +106,10 @@ internal sealed class HairlineRasterizer : IDisposable
         _dashPoints.Clear();
         _dashes.Clear();
         Flattener.Flatten(path, userTolerance, _centreline, _subpaths);
-        Dasher.Dash(_centreline.WrittenSpan, _subpaths.WrittenSpan, style.DashArray, style.DashOffset, _dashPoints, _dashes);
+
+        // The band reaches half a pixel from the centreline, and further at a miter.
+        DashClip? clip = box is not { } drawn ? null : StrokeRasterizer.ClipFor(drawn, 0.5 * Hairline.DeviceWidth * Math.Max(style.MiterLimit, 1.5f), in transform);
+        _ = Dasher.Dash(_centreline.WrittenSpan, _subpaths.WrittenSpan, style.DashArray, style.DashOffset, clip, _dashPoints, _dashes);
         if (_dashes.Count == 0)
         {
             return;

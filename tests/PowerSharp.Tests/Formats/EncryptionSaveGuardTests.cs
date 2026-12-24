@@ -76,13 +76,16 @@ public sealed class EncryptionSaveGuardTests
     }
 
     [TestMethod]
-    public void ThePptxWriter_RefusesToo()
+    public void ThePptxWriter_EncryptsButNotTheFlatForm()
     {
         using Presentation presentation = Protected();
         using var stream = new MemoryStream();
 
-        Assert.ThrowsExactly<FeatureNotSupportedException>(() => presentation.Save(stream, DocumentFormat.Pptx));
+        Assert.ThrowsExactly<FeatureNotSupportedException>(() => presentation.Save(stream, DocumentFormat.PptxFlatXml));
         Assert.AreEqual(0L, stream.Length);
+
+        presentation.Save(stream, DocumentFormat.Pptx);
+        CollectionAssert.AreEqual(new byte[] { 0xD0, 0xCF, 0x11, 0xE0 }, stream.ToArray()[..4]);
     }
 
     [TestMethod]

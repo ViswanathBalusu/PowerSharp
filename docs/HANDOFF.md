@@ -101,7 +101,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 
 | Tasks | What is missing |
 |---|---|
-| `T07.26.02`, `T08.13.01`, `T11.26.01`, `T11.26.03`, `T13.17.01` to `.03`, `T15.22.04`, `T21.19.01` to `.03`, `T28.13.01` | Benchmarks or budgets that were missed or need an idle computer. Measured under load: removing a slide 29 ms (budget 1), scheme colors 436 ms (20) |
+| `T07.26.02`, `T08.13.01`, `T11.26.01`, `T11.26.03`, `T13.17.01` to `.03`, `T15.22.04`, `T28.13.01` | Benchmarks or budgets that were missed or need an idle computer. Measured under load: removing a slide 29 ms (budget 1), scheme colors 436 ms (20) |
 | `T16.29.06`, `T16.29.07` | Chart budgets, measured/budget in ms: load 400/15, write 239/10, workbook 83/30, refresh 82/40, recalculation 214/50 |
 | `T14.12.04` | Lanczos takes 77.8 ms, budget 25 ms (NFR-IMG-005); measure again |
 | `T18.04.06` | 50 nodes take 1.35 MB, budget 1 MB; 0.59 MB of it is the text reader of chapter 11 |
@@ -120,7 +120,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T41.03.09` | Golden file of a scripted run and the network guard are there; compared on osx-arm64 only, and the weekly hash job runs only the Conformance project |
 | `T40.25.01` | `Finding` with adapters for lint, inspection, macro, model and diagnostic findings; security findings have no type before T40.26.01 |
 | `T40.12.07` | `Inspect` and `inspectDocument` are done; `AiContentWithoutDisclosure` has no detector before S40.24, so the seeded decks have 21 of 22 categories |
-| `T25.15.03` | The raster target, its seeds and tests are there. It has one finding: dashed strokes on very long paths take 836 MB for a picture of one pixel; T25.15.05 is the cure |
+| `T25.15.03` | The raster target, its seeds and tests are there. It has one finding: dashed strokes on very long paths take 836 MB for a picture of one pixel; T25.15.05 cured it in the managed renderer, the native stroker still has it |
 | `T07.16.07`, `T32.04.02` | The code and its tests exist; missing are comment decks of PowerPoint 365 and three files of PowerPoint 2007 |
 | `T12.21.04` | Targets, seeds and tests exist; the four CPU hours without a finding are missing |
 | `T30.19.03` | Done, but the escape corpus is read back with our own CommonMark parser; the check with cmark-gfm waits for D-075 |
@@ -128,7 +128,12 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T40.35.01` | The catalog lists all 29 names of spec 40 section 12; 26 have no operation or tool yet and get their schemas with the task that implements them |
 | `T24.25.08` | The suites are done; the snapshots still have to match on every Tier 1 CI leg |
 | `T21.07.05` | The automated part is done. A new PowerPoint run is open, because the Strict and first-edition output changed after the run of 2026-12-22: [strict-output.md](testing/manual/strict-output.md) |
-| `T21.16.05`, `T21.21.02` | Unknown content is lost when some parts are rewritten (a test lists the gaps); deferred slide parsing gave different results and was not kept |
+| `T21.16.04` | The tests are done; the comparison between Windows and Linux is in `weekly.yml` and was never run |
+| `T21.16.05` | Done but for the losses that `PartKindPreservationTests` still lists: marks and alternate content inside some frames, and the place of kept content among its siblings in some lists |
+| `T21.16.06` | The Microsoft 365 fixtures are made by hand; parts that only PowerPoint makes (Loop, cameo, live feed) are missing |
+| `T21.19.01` | Loading 100 slides allocates 63.2 MB, budget 62.9 MB (0.43 % over); the time is met. Not profiled |
+| `T21.14.04` | Encrypted round trips are tested, with PowerPoint's files too; the output was not opened in PowerPoint |
+| `T21.21.02` | Deferred slide parsing gave different results and was not kept |
 | `T24.06.02`, `T24.06.03` | Drawing uses `BevelProfiles`, the task names `BevelPresets`; nothing calls the camera map yet |
 | `T26.04.06` | The factory waited for `T25.12.01` |
 | `T27.15.06`, `T27.16.07`, `T18.32.03` | veraPDF was never run |

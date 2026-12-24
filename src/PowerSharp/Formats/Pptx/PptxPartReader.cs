@@ -99,6 +99,11 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
     /// <summary>Gets the name table of the load.</summary>
     public PptxNameTable Names => _names;
 
+    /// <summary>
+    /// Gets or sets what is called once, when the element that the reader moves to is open in <see cref="Path"/>: a preservation sink gets the attributes of an element before that. It is reset by the call.
+    /// </summary>
+    internal Action? ElementOpened { get; set; }
+
     /// <summary>Gets the number of nodes that <see cref="Read"/> has returned.</summary>
     public long NodesRead => _nodes;
 
@@ -255,6 +260,12 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
             case XmlNodeType.Element:
                 Path.Push(NamespaceURI, LocalName, Prefix);
                 _popPending = _inner.IsEmptyElement;
+                if (ElementOpened is { } opened)
+                {
+                    ElementOpened = null;
+                    opened();
+                }
+
                 break;
             case XmlNodeType.EndElement:
                 _popPending = true;

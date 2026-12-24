@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fixture spec="[MS-PPTX] 2.2.6, 2.2.14" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">
+  <insert at="shapes">
+    <p:sp><p:nvSpPr><p:cNvPr id="10" name="Narrated"></p:cNvPr><p:cNvSpPr/><p:nvPr><p:extLst><p:ext uri="{42D2F446-02D8-4167-A562-619A0277C38B}"><p15:isNarration xmlns:p15="http://schemas.microsoft.com/office/powerpoint/2012/main" val="1"/></p:ext></p:extLst></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="100000" y="100000"/><a:ext cx="900000" cy="900000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:sp>
+  </insert>
+  <insert at="slide"><p:extLst><p:ext uri="{3A86A75C-4F4B-4683-9AE1-C65F6400EC91}"><p14:laserTraceLst xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main"><p14:tracePtLst><p14:tracePt t="100" x="10" y="20"/><p14:tracePt t="116" x="12" y="24"/></p14:tracePtLst></p14:laserTraceLst></p:ext><p:ext uri="{E180D4A7-C9FB-4DFB-919C-405C955672EB}"><p14:showEvtLst xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main"><p14:playEvt time="0" objId="10"/><p14:stopEvt time="900" objId="10"/></p14:showEvtLst></p:ext></p:extLst></insert>
+</fixture>

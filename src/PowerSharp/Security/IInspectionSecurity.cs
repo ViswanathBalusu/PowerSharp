@@ -4,7 +4,9 @@ using System;
 using System.Globalization;
 using System.IO;
 using PowerSharp.Formats;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Security.Encryption;
 
 namespace PowerSharp.Security;
 
@@ -123,8 +125,8 @@ internal sealed record InspectionSecurityFacts(
 
 /// <summary>
 /// The built-in security half, registered in <see cref="InspectorTable.BuiltIn"/>: the facts and the open-password check come from
-/// <see cref="SecurityInspector"/> (task T32.03.04) with <see cref="EncryptionServices.BuiltIn"/>; the write-protection check (story S32.04) and the
-/// decryption of a package (story S32.01) throw <see cref="FeatureNotSupportedException"/> until those land.
+/// <see cref="SecurityInspector"/> (task T32.03.04) with <see cref="EncryptionServices.BuiltIn"/>; a package is decrypted by
+/// <see cref="EncryptedPackageOpener"/> (T21.14.03); the write-protection check (story S32.04) throws <see cref="FeatureNotSupportedException"/> until it lands.
 /// </summary>
 internal sealed class BuiltInInspectionSecurity : IInspectionSecurity
 {
@@ -154,7 +156,15 @@ internal sealed class BuiltInInspectionSecurity : IInspectionSecurity
     /// <inheritdoc/>
     public Stream OpenDecryptedPackage(InspectionContext context)
     {
-        throw NotYet(context, "Decrypting an encrypted package", "story S32.01 (spec 32 sections 4.2 and 4.3)");
+        ArgumentNullException.ThrowIfNull(context);
+        SecretValue password = context.Password ?? throw new ArgumentException("The context has no password.", nameof(context));
+
+        // The store, and with it the plain package, lives as long as the operation (FR-SEC-009).
+        BlobStore blobs = context.Scope.Register(new BlobStore(BlobStoreOptions.Default, context.Scope.Diagnostics));
+        using DecryptedPackage? decrypted = EncryptedPackageOpener.TryDecrypt(context.Source, new LoadOptions { Password = password }, context.Format, blobs, context.Scope);
+        return decrypted is null
+            ? throw NotYet(context, "Decrypting this kind of container", "epic E32")
+            : blobs.Get(decrypted.Package).OpenRead();
     }
 
     private static FeatureNotSupportedException NotYet(InspectionContext context, string operation, string owner)

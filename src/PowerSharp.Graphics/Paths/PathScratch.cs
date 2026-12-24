@@ -25,6 +25,9 @@ internal static class PathScratch
     [ThreadStatic]
     private static ArrayBufferWriter<Vector2>? s_head;
 
+    [ThreadStatic]
+    private static ArrayBufferWriter<Vector2>? s_dash;
+
     internal static ArrayBufferWriter<Vector2> RentPoints()
     {
         return Take(ref s_points);
@@ -53,6 +56,20 @@ internal static class PathScratch
     internal static void ReturnHead(ArrayBufferWriter<Vector2> writer)
     {
         Give(ref s_head, writer);
+    }
+
+    /// <summary>Takes the buffer for the points of the dash that is built under a clip.</summary>
+    /// <returns>An empty buffer.</returns>
+    internal static ArrayBufferWriter<Vector2> RentDash()
+    {
+        return Take(ref s_dash);
+    }
+
+    /// <summary>Gives the buffer of <see cref="RentDash"/> back.</summary>
+    /// <param name="writer">The buffer.</param>
+    internal static void ReturnDash(ArrayBufferWriter<Vector2> writer)
+    {
+        Give(ref s_dash, writer);
     }
 
     private static ArrayBufferWriter<T> Take<T>(ref ArrayBufferWriter<T>? slot)

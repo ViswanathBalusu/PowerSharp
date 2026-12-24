@@ -7,6 +7,7 @@ using System.IO;
 using System.Text;
 using PowerSharp.Formats.Pptx.Drawing;
 using PowerSharp.Formats.Pptx.DrawingML;
+using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Colors;
@@ -35,6 +36,22 @@ internal static class TableStylesPartReader
     public static void Read(PptxReadContext context, PptxPartReader reader, Presentation presentation)
     {
         TableStyleCollection styles = presentation.TableStyles;
+        var recorder = new PreservedXmlRecorder(reader, styles.Root, context.Scope);
+        try
+        {
+            using PreservedXmlRecorder.FrameScope frame = recorder.Enter(styles.Root, _ => styles.Count);
+            _ = recorder.RecordUnknownAttributes(static (ns, local) => ns.Length == 0 && local == "def");
+            styles.Scope = reader.Mce.GetPreservationScope();
+            ReadList(context, reader, styles, recorder);
+        }
+        finally
+        {
+            recorder.Complete();
+        }
+    }
+
+    private static void ReadList(PptxReadContext context, PptxPartReader reader, TableStyleCollection styles, PreservedXmlRecorder recorder)
+    {
         if (Guid.TryParse(reader.GetAttribute("def"), out Guid defaultId))
         {
             styles.DefaultStyleId = defaultId;
@@ -53,7 +70,7 @@ internal static class TableStylesPartReader
             bool isStyle = IsDrawingMl(reader) && reader.LocalName == "tblStyle" && Guid.TryParse(reader.GetAttribute("styleId"), out _);
             if (isStyle)
             {
-                styles.AttachLastForRead(ReadStyle(context, reader, NoImages.Instance));
+                styles.AttachLastForRead(ReadStyle(context, reader, NoImages.Instance, recorder));
             }
             else
             {
@@ -69,8 +86,9 @@ internal static class TableStylesPartReader
     /// <param name="context">The read context.</param>
     /// <param name="reader">The reader, on the start tag of <c>a:tblStyle</c> or <c>a:tableStyle</c>; on return on its end.</param>
     /// <param name="blipHost">The part that holds the style, for picture fills.</param>
+    /// <param name="recorder">The recorder of the part, which keeps what markup compatibility leaves out of the style element, or <see langword="null"/>.</param>
     /// <returns>The style.</returns>
-    public static TableStyle ReadStyle(PptxReadContext context, PptxPartReader reader, IBlipReadHost blipHost)
+    public static TableStyle ReadStyle(PptxReadContext context, PptxPartReader reader, IBlipReadHost blipHost, PreservedXmlRecorder? recorder = null)
     {
         _ = Guid.TryParse(reader.GetAttribute("styleId"), out Guid id);
         string name = reader.GetAttribute("styleName") ?? string.Empty;
@@ -80,6 +98,10 @@ internal static class TableStylesPartReader
         var parts = new TableStylePart?[TableStyle.RegionCount];
         string?[] partXml = new string?[TableStyle.RegionCount];
         ImmutableArray<string>.Builder extra = ImmutableArray.CreateBuilder<string>();
+        var style = new TableStyle(id, name);
+        int known = 0;
+        using PreservedXmlRecorder.FrameScope? frame = recorder?.Enter(style, _ => known);
+        Packaging.Mce.MceScope scope = reader.Mce.GetPreservationScope();
         if (!reader.IsEmptyElement)
         {
             int depth = reader.Depth;
@@ -90,11 +112,13 @@ internal static class TableStylesPartReader
                 string xml = reader.ReadRawElement(out _);
                 if (region >= 0 && parts[region] is null)
                 {
+                    known++;
                     parts[region] = Map(context, xml, sub => ReadPart(context, sub, blipHost));
                     partXml[region] = Reusable(xml);
                 }
                 else if (isBackground)
                 {
+                    known++;
                     background = Map(context, xml, sub => ReadBackground(context, sub, blipHost));
                     backgroundXml = Reusable(xml);
                 }
@@ -105,8 +129,7 @@ internal static class TableStylesPartReader
             }
         }
 
-        var style = new TableStyle(id, name);
-        style.Load(new TableStyleSource(name, background, backgroundXml, [.. parts], [.. partXml], extra.ToImmutable(), attributes));
+        style.Load(new TableStyleSource(name, background, backgroundXml, [.. parts], [.. partXml], extra.ToImmutable(), attributes) { Scope = scope });
         return style;
     }
 

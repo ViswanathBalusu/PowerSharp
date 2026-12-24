@@ -102,16 +102,7 @@ public sealed class EncryptedLoadTests
         using var presentation = Presentation.Load(new MemoryStream(Encrypt(Deck(), s_agile)), Options(Password));
         using var output = new MemoryStream();
 
-        try
-        {
-            presentation.Save(output, DocumentFormat.Pptx);
-        }
-        catch (FeatureNotSupportedException)
-        {
-            // Until T21.14.02 encrypts the output, the save is refused.
-            Assert.AreEqual(0, output.Length);
-            return;
-        }
+        presentation.Save(output, DocumentFormat.Pptx);
 
         CollectionAssert.AreEqual(new byte[] { 0xD0, 0xCF, 0x11, 0xE0 }, output.ToArray()[..4]);
     }

@@ -29,6 +29,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Security;
+using PowerSharp.Security.Encryption;
 using PowerSharp.Security.Signatures;
 using PowerSharp.Shapes;
 using PowerSharp.Vba;
@@ -56,12 +57,16 @@ namespace PowerSharp.Formats.Pptx;
 /// of them; every other part is written when the archive reaches it.
 /// </para>
 /// <para>
+/// <b>Encryption.</b> A presentation with a password is written to a <see cref="PackageSpool"/> and encrypted from there with its settings (<see cref="EncryptedContainerWriter"/>, FR-SEC-008). What was
+/// loaded from an RC4-encrypted PPT gets agile encryption with the default parameters. Every copy of plain content that a save makes follows the policy of the blob store (FR-SEC-009).
+/// </para>
+/// <para>
 /// <b>Conformance.</b> The mappers write Transitional; <see cref="ConformanceTranslator"/> turns what they wrote into the class of the save. When that is another class than that of the source,
 /// every part is written.
 /// </para>
 /// <para>
 /// <b>Not implemented.</b> An option that the writer does not carry out fails with <see cref="FeatureNotSupportedException"/> before anything is written: a thumbnail service (T21.10.02),
-/// what a new or edited chart has without a writer yet (E16), and encryption (E32).
+/// and what a new or edited chart has without a writer yet (E16).
 /// </para>
 /// <para>
 /// <b>The model.</b> A save reads the model. It changes it in two documented ways: <see cref="SaveOptions.LinkedResources"/> can embed linked pictures, and comments get the keys and the
@@ -292,7 +297,7 @@ internal sealed class PptxPresentationSaver
         // Flat XML has no encrypted form, so a presentation that asks for a password is never written as it (FR-SEC-058).
         if (_format == DocumentFormat.PptxFlatXml && _presentation.ExistingSecurity is { HasPassword: true })
         {
-            ThrowNotSupported("Writing a password-protected presentation (call Security.RemovePassword first)", "E32");
+            ThrowNotSupported("Writing a password-protected presentation as flat XML (call Security.RemovePassword first)", "E32");
         }
 
         if (Signatures is { Queued.Count: > 0 } signatures)
@@ -1694,26 +1699,41 @@ internal sealed class PptxPresentationSaver
 
     private void WriteTo(Stream output, PartPlan plan, DraftContent content, IRawEntrySource? source)
     {
+        // A plan keeps no output, so there is nothing to encrypt.
+        if (_trackChanges || _presentation.ExistingSecurity is not { HasPassword: true } security)
+        {
+            WritePlain(output, plan, content, source);
+            return;
+        }
+
+        // Encryption is the last stage, after the signatures: it reads the finished package, and only its result reaches the output (FR-PPTX-008, FR-SEC-058).
+        using var package = new PackageSpool(_blobs);
+        WritePlain(package, plan, content, source);
+        EncryptedContainerWriter.Write(package, _format, security, output, _scope);
+    }
+
+    private void WritePlain(Stream output, PartPlan plan, DraftContent content, IRawEntrySource? source)
+    {
         if (Signatures is { Queued.Count: > 0, Signer: { } signer } signatures)
         {
             // Signing is the last stage: the signer reads the finished package (FR-SEC-164).
-            SignatureStage.Run(signer, signatures.Queued, complete => _ = PptxWriter.WritePackage(complete, plan, content, source, _settings, _scope), _settings.Zip, output, _scope);
+            SignatureStage.Run(signer, signatures.Queued, complete => _ = PptxWriter.WritePackage(complete, plan, content, source, _settings, _scope), _settings.Zip, _blobs, output, _scope);
             return;
         }
 
         if (_format != DocumentFormat.PptxFlatXml && _conformance == OoxmlConformance.Strict && _options.Pptx.StrictContent == StrictContentPolicy.Fail)
         {
             // Content that Strict cannot hold is found while the parts are written, and then nothing may have reached the output.
-            using FileStream complete = _scope.TemporaryFiles.Create();
+            using var complete = new PackageSpool(_blobs);
             _ = PptxWriter.WritePackage(complete, plan, content, source, _settings, _scope);
-            complete.Position = 0;
-            complete.CopyTo(output);
+            using Stream finished = complete.OpenRead();
+            finished.CopyTo(output);
             return;
         }
 
         if (_format == DocumentFormat.PptxFlatXml)
         {
-            FlatOpcPptxWriter.Write(output, plan, content, source, _settings, _scope);
+            FlatOpcPptxWriter.Write(output, plan, content, source, _settings, _blobs, _scope);
             return;
         }
 
@@ -1923,10 +1943,10 @@ internal sealed class PptxPresentationSaver
                 return saver._presentation.Blobs.Get(saver._loaded.Content.Binaries.GetBlobId(registered!));
             }
 
-            using FileStream copy = saver._scope.TemporaryFiles.Create();
+            using var copy = new PackageSpool(saver._blobs);
             WritePart(entry, copy);
-            copy.Position = 0;
-            return saver._blobs.Get(saver._blobs.Add(copy, saver._scope.Cancellation));
+            using Stream part = copy.OpenRead();
+            return saver._blobs.Get(saver._blobs.Add(part, saver._scope.Cancellation));
         }
     }
 }

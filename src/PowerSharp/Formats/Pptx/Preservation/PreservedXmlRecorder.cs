@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.IO;
 using System.Xml;
 using PowerSharp.Diagnostics;
@@ -52,7 +53,8 @@ namespace PowerSharp.Formats.Pptx.Preservation;
 /// <para>
 /// <b>Attributes in ignored namespaces.</b> The markup-compatibility reader gives them to the sink while it moves to their element, before anyone
 /// knows which node owns the element. The recorder holds them until the next event: when the element turns out to be an unknown child they are
-/// in its raw XML and are dropped; when a frame is entered on the element they go to its node; otherwise they go to the current target.
+/// in its raw XML and are dropped; when a frame is entered on the element they go to its node; otherwise they go to the current target, with the
+/// path to their element when a mapper reads it without a frame of its own (<see cref="PreservedPlacement"/>), such as the color of a fill.
 /// </para>
 /// <para>
 /// <b>Other anchors.</b> <see cref="RecordElement"/> keeps an element at an anchor its mapper chooses (an <c>AfterChild</c> or a
@@ -90,6 +92,9 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
 
     private static readonly char[] s_whiteSpace = [' ', '\t', '\r', '\n'];
 
+    // An attribute has no position among siblings.
+    private static readonly ElementTally s_noSiblings = new();
+
     // The raw XML of a payload is well-formed and has no document type declaration; it is read again only to look at its names.
     private static readonly XmlReaderSettings s_rawSettings = new()
     {
@@ -106,6 +111,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     private readonly McePreservationAdapter _adapter;
     private readonly Func<string, bool> _isUnderstood;
     private readonly LoadReportBuilder? _report;
+    private readonly Action _keepPath;
     private readonly List<Frame> _frames = [];
 
     // The frames that ended, for the next ones: a mapper enters one for every shape, paragraph and run (NFR of chapter 21, memory of a load).
@@ -114,6 +120,9 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     // The attributes in ignored namespaces of the element the reader moved to last, and the number of nodes read when they arrived.
     private readonly List<PendingAttribute> _pending = [];
     private long _pendingStamp = -1;
+
+    // The path of their element from the root, known once the reader has opened it.
+    private ImmutableArray<ElementStep> _pendingPath = [];
     private bool _completed;
     private bool _nonIgnorableReported;
 
@@ -131,6 +140,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
         _reader = reader;
         _report = report;
         _isUnderstood = IsUnderstood;
+        _keepPath = () => _pendingPath = _reader.Path.GetSteps(1);
         _adapter = new McePreservationAdapter(reader.Mce, target, scope, reader.PartName);
         Frame frame = Rent(target, null, 1);
         _frames.Add(frame);
@@ -352,6 +362,12 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
             FlushPending();
         }
 
+        if (_pending.Count == 0)
+        {
+            _pendingPath = [];
+            _reader.ElementOpened = _keepPath;
+        }
+
         _pending.Add(new PendingAttribute(namespaceUri, localName, prefix, value, _reader.Mce.GetPreservationScope()));
         _pendingStamp = stamp;
     }
@@ -472,7 +488,9 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     private PreservedPayload AddAttribute(MceScope scope)
     {
         string namespaceUri = _reader.NamespaceURI;
-        PreservedPayload payload = _adapter.AddAttribute(namespaceUri, _reader.LocalName, _reader.Prefix, _reader.Value, scope);
+        ElementPath path = _reader.Path;
+        PreservedPlacement? placement = path.Depth > Current.Level ? new PreservedPlacement { Path = path.GetSteps(Current.Level), ChildIndex = 0, Siblings = s_noSiblings } : null;
+        PreservedPayload payload = _adapter.AddAttribute(namespaceUri, _reader.LocalName, _reader.Prefix, _reader.Value, scope, placement);
         _report?.AddPreserved(PreservedContentKind.Attribute);
         if (!IsUnderstood(namespaceUri) && !_reader.Mce.IsInExtensionElement)
         {
@@ -708,9 +726,12 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
             return;
         }
 
+        PreservedPlacement? placement = _pendingPath.Length > Current.Level
+            ? new PreservedPlacement { Path = _pendingPath[(Current.Level - 1)..], ChildIndex = 0, Siblings = s_noSiblings }
+            : null;
         foreach (PendingAttribute attribute in _pending)
         {
-            _ = _adapter.AddAttribute(attribute.NamespaceUri, attribute.LocalName, attribute.Prefix, attribute.Value, attribute.Scope);
+            _ = _adapter.AddAttribute(attribute.NamespaceUri, attribute.LocalName, attribute.Prefix, attribute.Value, attribute.Scope, placement);
             _report?.AddPreserved(PreservedContentKind.Attribute);
         }
 

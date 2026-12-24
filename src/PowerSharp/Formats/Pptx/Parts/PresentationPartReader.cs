@@ -499,8 +499,7 @@ internal sealed class PresentationPartReader
 
     // ---- ID lists ---------------------------------------------------------------------------------------------------------------------------------------------------
 
-    // Reads the entries of the ID list the reader is on, up to its end tag (or on its start tag when it is empty). Other elements, and the content of the entries,
-    // are passed over: no model node owns them.
+    // Reads the entries of the ID list the reader is on, up to its end tag (or on its start tag when it is empty). Other elements are passed over: no model node owns them.
     private void ReadIdList(PptxPartReader reader, string entryName, PartKind kind, LimitId? limit, List<ListEntry> entries)
     {
         if (reader.IsEmptyElement)
@@ -562,8 +561,45 @@ internal sealed class PresentationPartReader
                 fileId = 0;
             }
 
-            entries.Add(new ListEntry(edge.Target, edge.Relationship.Id, hasId, fileId, location));
+            entries.Add(new ListEntry(edge.Target, edge.Relationship.Id, hasId, fileId, location, ReadEntryContent(reader, entryName)));
         }
+    }
+
+    // Keeps the children of the entry the reader is on, which are p:extLst and unknown ones, for the page (SR-DOM-004, FR-PPTX-102). It ends on the end of the entry, or on its start tag when it is empty.
+    private ListEntryContent? ReadEntryContent(PptxPartReader reader, string entryName)
+    {
+        if (reader.IsEmptyElement)
+        {
+            return null;
+        }
+
+        ListEntryContent? content = null;
+        int depth = reader.Depth;
+        while (reader.Read() && !(reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth))
+        {
+            if (reader.NodeType != XmlNodeType.Element || reader.Depth != depth + 1)
+            {
+                continue;
+            }
+
+            content ??= new ListEntryContent();
+            using PreservedXmlRecorder.FrameScope frame = _recorder!.Enter(content, static _ => 0, isForParent: true);
+            if (string.Equals(reader.NamespaceURI, P, StringComparison.Ordinal) && string.Equals(reader.LocalName, PptxNames.ExtLst, StringComparison.Ordinal) && !_extensionLists.ContainsKey(content))
+            {
+                _extensionLists[content] = _extensions.Read(_context, reader, _recorder, P, entryName, content);
+            }
+            else
+            {
+                _ = _recorder.RecordElement(PreservedAnchor.BeforeChild(0));
+            }
+        }
+
+        if (content is not null)
+        {
+            _holders.Add(content);
+        }
+
+        return content;
     }
 
     // Resolves the r:id of the entry the reader is on to an edge of the part graph that leads to a part of the kind.
@@ -935,7 +971,7 @@ internal sealed class PresentationPartReader
         var withoutIds = new List<SlideMaster>();
         foreach (ListEntry entry in _masterEntries)
         {
-            var master = new SlideMaster(_presentation);
+            var master = new SlideMaster(_presentation) { ListEntryContent = entry.Content };
             if (entry.HasId)
             {
                 master.PageId = entry.FileId;
@@ -958,7 +994,7 @@ internal sealed class PresentationPartReader
         var slidePages = new List<Slide>(_slideEntries.Count);
         foreach (ListEntry entry in _slideEntries)
         {
-            var slide = new Slide(_presentation) { PageId = entry.FileId };
+            var slide = new Slide(_presentation) { PageId = entry.FileId, ListEntryContent = entry.Content };
             slidePages.Add(slide);
             _slidePages.Add(new PresentationPagePart<Slide>(slide, entry.Part, entry.RelationshipId));
         }
@@ -978,7 +1014,7 @@ internal sealed class PresentationPartReader
         PresentationPagePart<NotesMaster>? notesMaster = null;
         if (TakeFirst(_notesMasterEntries, extras) is { } notesEntry)
         {
-            var page = new NotesMaster(_presentation);
+            var page = new NotesMaster(_presentation) { ListEntryContent = notesEntry.Content };
             _ = _presentation.SetNotesMaster(page);
             notesMaster = new PresentationPagePart<NotesMaster>(page, notesEntry.Part, notesEntry.RelationshipId);
         }
@@ -986,7 +1022,7 @@ internal sealed class PresentationPartReader
         PresentationPagePart<HandoutMaster>? handoutMaster = null;
         if (TakeFirst(_handoutMasterEntries, extras) is { } handoutEntry)
         {
-            var page = new HandoutMaster(_presentation);
+            var page = new HandoutMaster(_presentation) { ListEntryContent = handoutEntry.Content };
             _ = _presentation.SetHandoutMaster(page);
             handoutMaster = new PresentationPagePart<HandoutMaster>(page, handoutEntry.Part, handoutEntry.RelationshipId);
         }
@@ -1052,8 +1088,13 @@ internal sealed class PresentationPartReader
 
     // ---- state ------------------------------------------------------------------------------------------------------------------------------------------------------
 
-    // One entry of an ID list: the part it names, the r:id, and the id attribute as read (0 when it is missing or not a number).
-    private readonly record struct ListEntry(PartGraphNode Part, string RelationshipId, bool HasId, uint FileId, DiagnosticLocation Location);
+    // One entry of an ID list: the part it names, the r:id, the id attribute as read (0 when it is missing or not a number), and its content.
+    private readonly record struct ListEntry(PartGraphNode Part, string RelationshipId, bool HasId, uint FileId, DiagnosticLocation Location, ListEntryContent? Content);
+
+    // Holds the payloads of the content of an entry.
+    private sealed class ListEntryContent : ModelNode
+    {
+    }
 
     // A custom show whose slide references wait for the slide list.
     private sealed class PendingShow

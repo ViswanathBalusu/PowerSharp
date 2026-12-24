@@ -73,6 +73,10 @@ namespace PowerSharp.Formats.Pptx.Preservation;
 /// writes. An element has an attribute once: the first one written is kept, as the first of duplicate relationships is (spec 21 section 6.10, PS2106), and the others are left out. The same holds for
 /// the declarations that the payloads need.
 /// </para>
+/// <para>
+/// <b>Attributes below the element of the node.</b> An attribute whose <see cref="PreservedPlacement"/> leads below the open element waits in the <see cref="BranchTrackingXmlWriter"/> for the
+/// element that carried it. When the model no longer writes that element, the attribute goes with it.
+/// </para>
 /// <para>One emitter serves one part and one thread. It neither starts a process nor uses the network.</para>
 /// </remarks>
 internal sealed class PreservedXmlEmitter
@@ -373,7 +377,11 @@ internal sealed class PreservedXmlEmitter
         {
             if (IsWritten(payload) && (include is null || include(payload)))
             {
-                plans.Add(GetPlan(payload));
+                PlannedPayload plan = GetPlan(payload);
+                if (!TryPlace(writer, plan))
+                {
+                    plans.Add(plan);
+                }
             }
         }
 
@@ -405,6 +413,36 @@ internal sealed class PreservedXmlEmitter
         ArgumentOutOfRangeException.ThrowIfNegative(gap);
         ThrowIfRootNotWritten();
         return WriteElements(writer, node.Preserved.GetInGap(gap));
+    }
+
+    /// <summary>
+    /// Writes the payloads of the gap in front of the known child at <paramref name="gap"/> and of every gap behind it, for a node whose collection has fewer children than when its payloads were read.
+    /// </summary>
+    /// <param name="writer">The writer, in the content of the node's element, behind its last known child.</param>
+    /// <param name="node">The node.</param>
+    /// <param name="gap">The first gap.</param>
+    /// <returns>The number of payloads written.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="gap"/> is negative.</exception>
+    /// <exception cref="InvalidOperationException">The root has not been written by this emitter, or a payload was not planned.</exception>
+    public int WriteGapsFrom(XmlWriter writer, ModelNode node, int gap)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(node);
+        ArgumentOutOfRangeException.ThrowIfNegative(gap);
+        ThrowIfRootNotWritten();
+        var rest = new List<(int Gap, PreservedPayload Payload)>();
+        foreach (PreservedPayload payload in node.Preserved)
+        {
+            int own = payload.Anchor.Kind == PreservedAnchorKind.AfterChild ? payload.Anchor.ChildIndex + 1 : payload.Anchor.ChildIndex;
+            if (payload.Anchor.IsChildRelative && own >= gap)
+            {
+                rest.Add((own, payload));
+            }
+        }
+
+        // The sort is stable, so the payloads of a gap keep their order.
+        return WriteElements(writer, [.. System.Linq.Enumerable.Select(System.Linq.Enumerable.OrderBy(rest, static item => item.Gap), static item => item.Payload)]);
     }
 
     /// <summary>
@@ -463,15 +501,7 @@ internal sealed class PreservedXmlEmitter
         PlannedPayload plan = GetPlan(payload);
         if (payload.Kind == PreservedKind.Attribute)
         {
-            List<PlannedPayload> plans = [plan];
-            RemoveDuplicates(writer, plans);
-            if (plans.Count == 0)
-            {
-                return false;
-            }
-
-            WriteLocalDeclarations(writer, plans);
-            WriteAttribute(writer, plan);
+            return TryPlace(writer, plan) || WriteOneAttribute(writer, plan);
         }
         else
         {
@@ -583,6 +613,28 @@ internal sealed class PreservedXmlEmitter
                 DiagnosticDescriptors.AlternateContentFallbackDropped,
                 new DiagnosticLocation(PartName: _partName),
                 deduplicationKey: string.Create(CultureInfo.InvariantCulture, $"PS2112:payload:{_order.IndexOf(plan.Origin)}")));
+    }
+
+    // Hands an attribute that belongs to an element below the open one to the writer, which puts it there.
+    private static bool TryPlace(XmlWriter writer, PlannedPayload plan)
+    {
+        return plan.Payload.Mce?.Placement is { } placement
+            && writer is BranchTrackingXmlWriter tracking
+            && tracking.PlaceAttribute(placement, output => _ = WriteOneAttribute(output, plan));
+    }
+
+    private static bool WriteOneAttribute(XmlWriter writer, PlannedPayload plan)
+    {
+        List<PlannedPayload> plans = [plan];
+        RemoveDuplicates(writer, plans);
+        if (plans.Count == 0)
+        {
+            return false;
+        }
+
+        WriteLocalDeclarations(writer, plans);
+        WriteAttribute(writer, plan);
+        return true;
     }
 
     // Leaves out the attributes that the open element or an attribute in front of them in the list has already. Attributes of one name differ in their prefix at most, which is
