@@ -12,7 +12,7 @@ namespace PowerSharp.Eng.Tests.Build;
 [TestClass]
 public sealed class BuildPlanTests
 {
-    private static readonly string[] s_commandNames = ["restore", "format", "build", "test", "layering", "spec", "audit", "pack", "aot", "all"];
+    private static readonly string[] s_commandNames = ["restore", "format", "build", "test", "layering", "spec", "audit", "pack", "package", "aot", "all"];
 
     private static BuildOptions Options(string rid = "linux-x64", string configuration = "Release", bool ci = false, bool coverage = false, BuildHostOs hostOs = BuildHostOs.Linux)
     {
@@ -56,13 +56,21 @@ public sealed class BuildPlanTests
                   dotnet run --project tools/PowerSharp.Eng -c Release -- audit-deps
             10. pack: pack the packable projects into artifacts/packages
                   dotnet pack PowerSharp.slnx -c Release --no-build -o artifacts/packages
-            11. verify-packages: verify the package contents against eng/package-layouts.json (powersharp-eng verify-packages)
+            11. pack-again: pack a second time into artifacts/packages-again
+                  dotnet pack PowerSharp.slnx -c Release --no-build -o artifacts/packages-again
+            12. compare-packages: require identical package contents from both pack runs (powersharp-eng compare-packages)
+                  dotnet run --project tools/PowerSharp.Eng -c Release -- compare-packages artifacts/packages artifacts/packages-again
+            13. verify-packages: verify the package contents against eng/package-layouts.json (powersharp-eng verify-packages)
                   dotnet run --project tools/PowerSharp.Eng -c Release -- verify-packages artifacts/packages
-            12. aot-restore: restore the AOT smoke app for linux-x64
+            14. sbom: validate the SBOM of every package and derive CycloneDX (powersharp-eng sbom-convert)
+                  dotnet run --project tools/PowerSharp.Eng -c Release -- sbom-convert artifacts/packages --output artifacts/sbom --skip PowerSharp.SpecTool
+            15. verify-tools: install every packed .NET tool and run its --version (powersharp-eng verify-tools)
+                  dotnet run --project tools/PowerSharp.Eng -c Release -- verify-tools artifacts/packages
+            16. aot-restore: restore the AOT smoke app for linux-x64
                   dotnet restore tests/PowerSharp.Aot.Smoke -r linux-x64
-            13. aot-publish: publish the AOT smoke app for linux-x64
+            17. aot-publish: publish the AOT smoke app for linux-x64
                   dotnet publish tests/PowerSharp.Aot.Smoke -c Release -r linux-x64 --no-restore -o artifacts/aot/linux-x64
-            14. aot-run: run the AOT smoke app and require SMOKE DONE PASS
+            18. aot-run: run the AOT smoke app and require SMOKE DONE PASS
                   artifacts/aot/linux-x64/PowerSharp.Aot.Smoke
                   expect line: SMOKE DONE PASS
 
@@ -154,8 +162,9 @@ public sealed class BuildPlanTests
     [DataRow("spec", "spec-validate,backlog-validate")]
     [DataRow("audit", "restore,audit-deps")]
     [DataRow("pack", "restore,build,pack,verify-packages")]
+    [DataRow("package", "restore,build,pack,pack-again,compare-packages,verify-packages,sbom,verify-tools")]
     [DataRow("aot", "aot-restore,aot-publish,aot-run")]
-    [DataRow("all", "restore,format,check-sources,lint-workflows,spec-validate,backlog-validate,build,test,audit-deps,pack,verify-packages,aot-restore,aot-publish,aot-run")]
+    [DataRow("all", "restore,format,check-sources,lint-workflows,spec-validate,backlog-validate,build,test,audit-deps,pack,pack-again,compare-packages,verify-packages,sbom,verify-tools,aot-restore,aot-publish,aot-run")]
     public void Create_SelectsTheStepsOfTheCommandInOrder(string command, string expectedIds)
     {
         var plan = BuildPlan.Create(command, Options());

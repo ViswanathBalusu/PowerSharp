@@ -29,6 +29,12 @@
           "System.Security.Cryptography.Xml": "[11.0.1, )"
         }
       },
+      "powersharp-bench": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Rendering.Native": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.export.pdf": {
         "type": "Project",
         "dependencies": {
@@ -85,6 +91,13 @@
           "PowerSharp.Graphics": "[0.1.0-dev, )",
           "PowerSharp.Imaging": "[0.1.0-dev, )",
           "PowerSharp.Text": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.rendering.native": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Graphics": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
         }
       },
       "powersharp.testutilities": {

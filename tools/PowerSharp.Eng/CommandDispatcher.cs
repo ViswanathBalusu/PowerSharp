@@ -37,6 +37,9 @@ internal sealed class CommandDispatcher
             new ComparePackagesCommand(),
             new RunSamplesCommand(),
             new SbomConvertCommand(),
+            new ReleaseVersionCommand(),
+            new ReleaseNotesCommand(),
+            new VerifyToolsCommand(),
             new NotImplementedCommand("measure", "write build-time and size measurements", "T02.09.01"),
         ]);
     }

@@ -35,7 +35,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.01.01 — Methodology and machine profiles
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-NFR-001, FR-NFR-002, FR-NFR-003, FR-NFR-008, FR-NFR-009
@@ -77,7 +77,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.02.01 — Runner core
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: FR-NFR-002, FR-NFR-021
@@ -87,7 +87,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.02.02 — Allocation and memory measurement
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.02.01
 - Spec: FR-NFR-004, FR-NFR-005
@@ -97,7 +97,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.02.03 — Cold-process and AOT start-up mode
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T35.02.01, T02.04.01
 - Spec: FR-NFR-003, FR-NFR-026
@@ -107,7 +107,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.02.04 — Result schema and summaries
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.02.02
 - Spec: FR-NFR-022
@@ -117,7 +117,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.02.05 — Statistics and comparison
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T35.02.04
 - Spec: FR-NFR-023, TR-NFR-002
@@ -127,7 +127,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.02.06 — Filters, quick mode and budget metadata
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.02.04
 - Spec: FR-NFR-024, FR-NFR-027
@@ -137,7 +137,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.02.07 — Runner abstraction and optional BenchmarkDotNet adapter
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.02.01
 - Spec: FR-NFR-020

@@ -1,0 +1,49 @@
+# Build provenance (T02.08.05, FR-PLT-072, NFR-NFR-201), called by the release workflow after the artifacts of the release were uploaded.
+# Creates one SLSA build-provenance attestation over every package, symbol package, binary archive, checksum file and SBOM.
+# Verification: docs/dev/release.md.
+name: attest
+
+on:
+  workflow_call:
+    inputs:
+      artifacts:
+        description: Pattern of the names of the uploaded artifacts that hold the release files
+        type: string
+        default: "release-*"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  attest:
+    name: attest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Asks the CI host for the identity token that signs the attestation.
+      id-token: write
+      # Stores the attestation with the repository.
+      attestations: write
+    steps:
+      - name: Download the release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ${{ inputs.artifacts }}
+          path: release
+          merge-multiple: true
+      - name: Attest the build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            release/**/*.nupkg
+            release/**/*.snupkg
+            release/**/*.zip
+            release/**/*.tar.gz
+            release/**/SHA256SUMS
+            release/**/*.spdx.json
+            release/**/*.cdx.json

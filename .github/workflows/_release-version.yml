@@ -1,0 +1,104 @@
+# Release version and baseline (T02.08.02, FR-PLT-029, FR-PLT-041, FR-PLT-076), called by the release workflow.
+#
+# The `version` job validates the tag with `powersharp-eng release-version` (SemVer 2: v1.2.3, v1.2.3-preview.4, v1.2.3-rc.1; the commit must be
+# on main or a release/* branch) and hands version, prerelease flag and channel to the caller. After a stable release the caller calls again
+# with `update-baseline: true`, which opens a pull request that sets eng/ReleaseBaseline.props to the released version.
+name: release-version
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release tag
+        type: string
+        required: true
+      update-baseline:
+        description: Open the pull request that sets the package-validation baseline (stable releases only)
+        type: boolean
+        default: false
+    outputs:
+      version:
+        value: ${{ jobs.version.outputs.version }}
+      prerelease:
+        value: ${{ jobs.version.outputs.prerelease }}
+      channel:
+        value: ${{ jobs.version.outputs.channel }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  RELEASE_TAG: ${{ inputs.tag }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  version:
+    name: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+      prerelease: ${{ steps.tag.outputs.prerelease }}
+      channel: ${{ steps.tag.outputs.channel }}
+    steps:
+      - name: Check out the repository with its branches and tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Validate the tag
+        id: tag
+        run: |
+          dotnet build tools/PowerSharp.Eng -c Release
+          dotnet tools/PowerSharp.Eng/bin/Release/net10.0/powersharp-eng.dll release-version "$RELEASE_TAG" | tee -a "$GITHUB_OUTPUT"
+
+  baseline:
+    name: baseline pull request
+    needs: version
+    if: ${{ inputs.update-baseline && needs.version.outputs.prerelease == 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      # Pushes the branch of the baseline pull request.
+      contents: write
+      # Opens the pull request.
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Set the baseline and open the pull request
+        run: |
+          dotnet build tools/PowerSharp.Eng -c Release
+          dotnet tools/PowerSharp.Eng/bin/Release/net10.0/powersharp-eng.dll release-version "$RELEASE_TAG" --set-baseline eng/ReleaseBaseline.props
+          if git diff --quiet; then
+            echo "The baseline is already $RELEASE_TAG."
+            exit 0
+          fi
+          branch="release-baseline/$RELEASE_TAG"
+          git switch -c "$branch"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -am "E02: Package-validation baseline $RELEASE_TAG"
+          gh auth setup-git
+          git push origin "$branch"
+          gh pr create --head "$branch" --base "${{ github.event.repository.default_branch }}" \
+            --title "E02: Package-validation baseline $RELEASE_TAG" \
+            --body "Sets eng/ReleaseBaseline.props to the released version (FR-PLT-041)."

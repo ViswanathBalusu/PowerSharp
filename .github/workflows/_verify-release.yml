@@ -1,0 +1,86 @@
+# Verification of a published release (T02.08.08, FR-PLT-078), called by the release workflow after publishing. It uses only what a user
+# gets: the packages from nuget.org, the assets of the GitHub release and the attestations. It does not check out the repository.
+name: verify-release
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release tag
+        type: string
+        required: true
+      version:
+        description: The package version
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  RELEASE_TAG: ${{ inputs.tag }}
+  RELEASE_VERSION: ${{ inputs.version }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      # gh attestation verify reads the attestations of the repository.
+      attestations: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      # nuget.org lists a new package some minutes after the push.
+      - name: Restore PowerSharp.All into a fresh project
+        working-directory: ${{ runner.temp }}
+        run: |
+          dotnet new console --framework net10.0 -o verify
+          for attempt in $(seq 1 20); do
+            dotnet add verify package PowerSharp.All --version "$RELEASE_VERSION" && break
+            if [ "$attempt" = 20 ]; then exit 1; fi
+            sleep 60
+            dotnet nuget locals http-cache --clear
+          done
+          dotnet build verify -c Release
+      - name: Install both tools
+        working-directory: ${{ runner.temp }}
+        run: |
+          dotnet tool install PowerSharp.Cli --version "$RELEASE_VERSION" --tool-path tools
+          dotnet tool install PowerSharp.Mcp.Tool --version "$RELEASE_VERSION" --tool-path tools
+          tools/powersharp --version
+      - name: Download a binary and check it
+        working-directory: ${{ runner.temp }}
+        run: |
+          gh release download "$RELEASE_TAG" --pattern "powersharp-mcp-$RELEASE_VERSION-linux-x64.tar.gz" --pattern SHA256SUMS
+          sha256sum --check --ignore-missing --strict SHA256SUMS
+          mkdir mcp
+          tar -xzf "powersharp-mcp-$RELEASE_VERSION-linux-x64.tar.gz" -C mcp
+      - name: Ask the binary what it serves (server/discover over stdio)
+        working-directory: ${{ runner.temp }}
+        run: |
+          request='{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"verify","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}}'
+          printf '%s\n' "$request" | timeout 60 mcp/powersharp-mcp --transport stdio | head -n 1 > discover.json
+          cat discover.json
+          jq -e '.result' discover.json
+      - name: Verify the provenance of a package and of the binary
+        working-directory: ${{ runner.temp }}
+        run: |
+          gh release download "$RELEASE_TAG" --pattern "PowerSharp.$RELEASE_VERSION.nupkg" --dir packages
+          gh attestation verify "packages/PowerSharp.$RELEASE_VERSION.nupkg" --repo "$GITHUB_REPOSITORY"
+          gh attestation verify "powersharp-mcp-$RELEASE_VERSION-linux-x64.tar.gz" --repo "$GITHUB_REPOSITORY"

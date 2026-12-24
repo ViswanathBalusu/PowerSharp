@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The start-up scenarios of FR-NFR-026 (T35.02.03). powersharp-bench startup publishes this app as JIT and as NativeAOT and times process
+    start to the marker line. PowerSharpStartupAot=true selects NativeAOT: a global PublishAot would also reach the analyzer projects, which
+    cannot be compiled ahead of time. That mode has its own lock file under obj/, so the committed one does not change. Never packed.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.Startup</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RuntimeIdentifiers>win-x64;linux-x64;linux-arm64;osx-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(PowerSharpStartupAot)' == 'true'">
+    <PublishAot>true</PublishAot>
+    <NuGetLockFilePath>$(MSBuildProjectDirectory)/obj/aot.packages.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+  </ItemGroup>
+
+</Project>

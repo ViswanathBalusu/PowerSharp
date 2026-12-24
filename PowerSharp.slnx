@@ -89,6 +89,7 @@
   </Folder>
   <Folder Name="/benchmarks/">
     <Project Path="benchmarks/PowerSharp.Benchmarks/PowerSharp.Benchmarks.csproj" />
+    <Project Path="benchmarks/PowerSharp.Startup/PowerSharp.Startup.csproj" />
   </Folder>
   <Folder Name="/fuzz/">
     <Project Path="fuzz/PowerSharp.Fuzz.Tests/PowerSharp.Fuzz.Tests.csproj" />
@@ -145,6 +146,8 @@
     <Project Path="tools/OutOfScope.Tests/OutOfScope.Tests.csproj" />
     <Project Path="tools/OutOfScope/OutOfScope.csproj" />
     <Project Path="tools/PowerSharp.Analyzers/PowerSharp.Analyzers.csproj" />
+    <Project Path="tools/PowerSharp.Bench.Tests/PowerSharp.Bench.Tests.csproj" />
+    <Project Path="tools/PowerSharp.Bench/PowerSharp.Bench.csproj" />
     <Project Path="tools/PowerSharp.Eng/PowerSharp.Eng.csproj" />
     <Project Path="tools/PowerSharp.SchemaGen.Tests/PowerSharp.SchemaGen.Tests.csproj" />
     <Project Path="tools/PowerSharp.SchemaGen/PowerSharp.SchemaGen.csproj" />

@@ -13,6 +13,16 @@ namespace PowerSharp.Tools.Tests;
 public sealed class SpecToolTests
 {
     [TestMethod]
+    public void Version_PrintsTheNameAndExitsZero()
+    {
+        using StringWriter output = new() { NewLine = "\n" };
+        using StringWriter error = new() { NewLine = "\n" };
+
+        Assert.AreEqual(0, Cli.Run(["--version"], output, error, Path.GetTempPath()));
+        Assert.StartsWith("powersharp-spec ", output.ToString());
+    }
+
+    [TestMethod]
     public void SpecValidate_ValidFixture_IsClean()
     {
         using var repo = FixtureRepository.Create();

@@ -9,7 +9,7 @@ using PowerSharp.Eng.Sbom;
 namespace PowerSharp.Eng.Commands;
 
 /// <summary>
-/// <c>powersharp-eng sbom-convert &lt;folder|package...&gt; --output &lt;dir&gt;</c>: for every <c>.nupkg</c> writes the embedded SPDX
+/// <c>powersharp-eng sbom-convert &lt;folder|package...&gt; --output &lt;dir&gt; [--skip &lt;packageId&gt;]</c>: for every <c>.nupkg</c> writes the embedded SPDX
 /// manifest as <c>&lt;package&gt;.spdx.json</c> and the CycloneDX 1.6 SBOM derived from it as <c>&lt;package&gt;.cdx.json</c>, and
 /// validates both against the pinned JSON schemas (FR-PLT-044, T02.06.04). Exit code 1 when a package has no manifest or a document
 /// is invalid.
@@ -27,6 +27,7 @@ internal sealed class SbomConvertCommand : Command
         List<string> inputs = [];
         string? destination = null;
         string? packageFolder = null;
+        List<string> skipped = [];
         for (int i = 0; i < args.Count; i++)
         {
             string? value = i + 1 < args.Count ? args[i + 1] : null;
@@ -41,6 +42,10 @@ internal sealed class SbomConvertCommand : Command
                     break;
                 case "--nuget-packages" when value is not null:
                     packageFolder = value;
+                    i++;
+                    break;
+                case "--skip" when value is not null:
+                    skipped.Add(value);
                     i++;
                     break;
                 case var option when option.StartsWith("--", StringComparison.Ordinal):
@@ -71,6 +76,16 @@ internal sealed class SbomConvertCommand : Command
                 packages.AddRange(Directory.Exists(input) ? Directory.EnumerateFiles(input, "*.nupkg").Order(StringComparer.Ordinal) : [input]);
             }
 
+            // A package that is never published carries no SBOM (eng/package-layouts.json, "unpublished").
+            foreach (string id in skipped)
+            {
+                foreach (string package in packages.Where(path => IsPackageOf(path, id)).ToArray())
+                {
+                    output.WriteLine($"note: {Path.GetFileName(package)} is skipped");
+                    packages.Remove(package);
+                }
+            }
+
             if (packages.Count == 0)
             {
                 error.WriteLine("powersharp-eng sbom-convert: no .nupkg files found");
@@ -98,6 +113,13 @@ internal sealed class SbomConvertCommand : Command
             error.WriteLine($"powersharp-eng sbom-convert: {exception.Message}");
             return ExitUsage;
         }
+    }
+
+    // "<id>.<version>.nupkg": the version starts with a digit, so PowerSharp does not match PowerSharp.Cli.
+    private static bool IsPackageOf(string path, string id)
+    {
+        string name = Path.GetFileName(path);
+        return name.Length > id.Length + 1 && name.StartsWith(id + ".", StringComparison.OrdinalIgnoreCase) && char.IsAsciiDigit(name[id.Length + 1]);
     }
 
     private static int ConvertPackage(SpdxToCycloneDx converter, string package, string destination, TextWriter output)

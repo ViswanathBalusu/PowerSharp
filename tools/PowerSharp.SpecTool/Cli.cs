@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Reflection;
 using System.Text.Json;
 
 namespace PowerSharp.SpecTool;
@@ -33,6 +34,7 @@ internal static class Cli
           backlog ready [--top N]     List ready tasks ordered by milestone, priority and ID.
           backlog status              Regenerate docs/backlog/STATUS.md and docs/backlog/index.json.
           help                        Show this text.
+          --version                   Show the version.
 
         Options:
           --root <dir>   Repository root. Default: the nearest ancestor of the current directory that holds
@@ -87,6 +89,9 @@ internal static class Cli
                     top = count;
                     i++;
                     break;
+                case "--version":
+                    output.WriteLine("powersharp-spec " + typeof(Cli).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion);
+                    return Success;
                 case "-h" or "--help":
                     positional.Insert(0, "help");
                     break;

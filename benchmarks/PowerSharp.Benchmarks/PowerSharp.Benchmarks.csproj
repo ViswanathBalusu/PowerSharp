@@ -1,17 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
+    Run the benchmarks of the harness: dotnet run (this project) -c Release, then the arguments of powersharp-bench (docs/perf/methodology.md).
     The benchmarks of spec 35 (benchmarks/PowerSharp.Benchmarks, spec 02 section 4). Benchmarks reach the library through its public API only
-    (FR-TST-010: InternalsVisibleTo is granted to the test project of an assembly and to no one else). The runner and the IBenchmark shape of
-    T35.02.01 do not exist yet, so a benchmark is a public static class with a method that measures and returns its result; the runner
-    adapts them when it lands. TargetFramework, LangVersion, Nullable, analyzers and versions come from the repository root. Never packed.
+    (FR-TST-010: InternalsVisibleTo is granted to the test project of an assembly and to no one else). A benchmark is a public static class that the test projects also
+    compile; Harness/ adapts it to the IBenchmark of tools/PowerSharp.Bench (T35.02.01). TargetFramework, LangVersion, Nullable, analyzers and versions come from the repository root. Never packed.
   -->
   <PropertyGroup>
+    <OutputType>Exe</OutputType>
     <RootNamespace>PowerSharp.Benchmarks</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\tools\PowerSharp.Bench\PowerSharp.Bench.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Graphics\PowerSharp.Graphics.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Imaging\PowerSharp.Imaging.csproj" />

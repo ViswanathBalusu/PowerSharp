@@ -115,6 +115,11 @@ Code for most of these exists; look for it first and finish what is named here. 
 |---|---|
 | `T07.26.02`, `T08.13.01`, `T11.26.01`, `T11.26.03`, `T13.17.01` to `.03`, `T15.22.04`, `T28.13.01` | Benchmarks or budgets that were missed or need an idle computer. Measured under load: removing a slide 29 ms (budget 1), scheme colors 436 ms (20) |
 | `T16.29.06`, `T16.29.07` | Chart budgets, measured/budget in ms: load 400/15, write 239/10, workbook 83/30, refresh 82/40, recalculation 214/50 |
+| `T02.06.07` | `Build.cs -- package` does all steps of the job; the `pack` job in `ci.yml` and its first green run are missing |
+| `T02.08.05`, `T02.08.08` | The workflows `_attest.yml` and `_verify-release.yml` and the command `release-notes` are there and never ran: they need a first prerelease. The check of `server/discover` needs the real `powersharp-mcp` (T39.08.02) |
+| `T02.08.07` | Not begun: docfx (D-020) is not on the allow-list of spec 02 section 2.2, so the owner has to add it there or choose the generator of our own |
+| `T35.01.02` | The capture and its test are there; the run on the CI legs is missing |
+| `T35.02.08` | `--trace` is there; a recorded run with `dotnet-trace` is missing in `docs/perf/tracing.md` |
 | `T14.12.04` | The kernels, the switch and the harness are done, also for Arm. Lanczos takes 52.5 ms on a busy M2 Max; the budget of 25 ms (NFR-IMG-005) is for 256-bit vectors: run `ResampleBenchmarks.Measure()` on x64. |
 | `T14.27.04` | The nightly job is there (16 targets, 60 minutes each) and the cancellation is tested; its test, a planted crash that opens an issue, needs GitHub |
 | `T24.28.04` | The seeds are in `fuzz/regressions/`; the clean run of 24 hours is missing |

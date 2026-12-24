@@ -673,7 +673,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.08.02 — Release versioning and baseline update
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-PLT-029, FR-PLT-041, FR-PLT-076

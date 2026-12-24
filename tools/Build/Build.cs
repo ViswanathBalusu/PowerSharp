@@ -3,7 +3,7 @@
 //
 //   dotnet run tools/Build/Build.cs -- <command> [--rid <rid>] [--configuration <c>] [--coverage] [--ci] [--dry-run]
 //
-// Commands: restore, format, build, test, layering, spec, audit, pack, aot (alias smoke), all.
+// Commands: restore, format, build, test, layering, spec, audit, pack, package, aot (alias smoke), all.
 // With --ci (or CI=true) the test step runs through powersharp-flaky, which retries failed tests once and writes
 // artifacts/test-results (TRX, dumps, outcomes.json, flaky.md); GITHUB_RUN_ID and GITHUB_SHA are stored in outcomes.json.
 // Run it with `-- help` for the list, or with `--dry-run` to print the plan of a command without running it.

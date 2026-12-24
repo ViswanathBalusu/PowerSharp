@@ -1,0 +1,21 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Tests of powersharp-bench (story S35.02). MSTest.Sdk is pinned in global.json. The result schema is validated with the draft-07 validator of
+    powersharp-eng, compiled into this project.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Bench.Tests</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.Bench\PowerSharp.Bench.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Eng\Sbom\Draft7SchemaValidator.cs" Link="Draft7SchemaValidator.cs" />
+    <None Include="..\..\schemas\perf\benchmark-result.schema.json" Link="benchmark-result.schema.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

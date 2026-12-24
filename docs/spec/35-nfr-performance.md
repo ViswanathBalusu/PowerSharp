@@ -69,7 +69,7 @@ Budgets in section 9 are for R1, single-threaded and warm unless a row says othe
 
 ### 3.4 Methodology
 
-Warm runs repeat the operation until the last five iterations vary by at most 2% (coefficient of variation), with at most 50 warm-up iterations, then measure at least 15 iterations and at least 1 second in total. Cold runs use one fresh process per sample, at least 10 samples. Per-iteration setup (opening the input, allocating the output stream) is excluded from timing. Budgets are medians; the 95th percentile may be at most twice the median budget.
+Warm runs repeat the operation until the last five iterations vary by at most 2% (coefficient of variation), with at most 50 warm-up iterations, then measure at least 15 iterations and at least 1 second in total. An iteration repeats the operation until 100 ms of measured time have passed, at least once, and records the mean time of one operation. Warm-up does not end as stable before 5 seconds of measured time, because until then the code can still run with the counters of the tiered JIT and read several times slower. Cold runs use one fresh process per sample, at least 10 samples. Per-iteration setup (opening the input, allocating the output stream) is excluded from timing. Budgets are medians; the 95th percentile may be at most twice the median budget.
 
 ### 3.5 Result format
 
@@ -83,14 +83,16 @@ public sealed record BenchmarkResult(
     long AllocatedBytesPerOp, long PeakManagedBytes, long PeakWorkingSetBytes,
     int Gen0, int Gen1, int Gen2,
     string Backend,                  // "managed" or "native"
-    string CommitSha, DateTimeOffset Timestamp);
+    string CommitSha, DateTimeOffset Timestamp,
+    IReadOnlyList<double> SampleMs,  // for the statistics of section 6.1
+    int WarmupIterations, string WarmupEnd, int DegreeOfParallelism);
 
 public sealed record EnvironmentInfo(
     string Machine, string Cpu, int PhysicalCores, int LogicalCores, long MemoryBytes, string Os, string Rid,
     string DotNetVersion, string GcMode, bool ServerGc, bool TieredPgo, bool NativeAot, bool NativeCoreAvailable);
 ```
 
-Results are written as JSON (one file per run) with a published schema, plus a Markdown summary.
+Results are written as JSON (one file per run, `{ "schemaVersion": "1.0", "results": [...] }`) with a published schema, plus a Markdown summary. `Machine` is the profile ID of the variable `POWERSHARP_BENCH_MACHINE` and never the host name, which can name a person. The state of the frequency boost (FR-NFR-008) has no field and is recorded with the machine profile.
 
 ## 4. Functional requirements
 

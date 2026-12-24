@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    powersharp-bench: the in-house benchmark harness of spec 35 section 4.2 (T35.02.01, ADR-0004 option B). Benchmarks implement IBenchmark and
+    are registered by the program that hosts them (benchmarks/PowerSharp.Benchmarks), which calls BenchmarkCli.Run. Never packed or published
+    (IsPackable stays false). TargetFramework, LangVersion, Nullable, analyzers and versions come from the repository root.
+    Single-threaded benchmarks run with workstation concurrent GC (FR-NFR-007); parallel runs are started again with server GC.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>powersharp-bench</AssemblyName>
+    <RootNamespace>PowerSharp.Bench</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Only for NativeRenderCore.IsAvailable, a field of EnvironmentInfo (spec 35 section 3.5). -->
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering.Native\PowerSharp.Rendering.Native.csproj" />
+  </ItemGroup>
+
+</Project>
