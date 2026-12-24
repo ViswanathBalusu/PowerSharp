@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Security.Cryptography;
 using System.Threading;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Blobs;
@@ -438,7 +439,8 @@ internal sealed class FontIndexBuilder
 
     private int AddFile(FontFileEntry file)
     {
-        var blob = new FontFileBlob(file.Path, file.Length);
+        var hash = new FontFileHash();
+        var blob = new FontFileBlob(file.Path, file.Length, hash);
         IDisposable? held = null;
         try
         {
@@ -465,7 +467,7 @@ internal sealed class FontIndexBuilder
                 length,
                 file.LastWriteTimeUtc,
                 _sequence++,
-                () => LoadFile(new FontFileBlob(path, length), path, faceIndex, reporter) is [{ } reopened] ? reopened : null));
+                () => LoadFile(new FontFileBlob(path, length, hash), path, faceIndex, reporter) is [{ } reopened] ? reopened : null));
         }
 
         return faces.Count;
@@ -511,14 +513,17 @@ internal sealed class FontIndexBuilder
 internal sealed class FontFileBlob : IBlobSource
 {
     private readonly string _path;
+    private readonly FontFileHash _hash;
     private FileStream? _held;
 
     /// <summary>Initializes a blob over a file.</summary>
     /// <param name="path">The full path of the file.</param>
     /// <param name="length">The length of the file that was seen.</param>
-    internal FontFileBlob(string path, long length)
+    /// <param name="hash">The hash that all blobs over the file share, or <see langword="null"/> for one of its own.</param>
+    internal FontFileBlob(string path, long length, FontFileHash? hash = null)
     {
         _path = path;
+        _hash = hash ?? new FontFileHash();
         Length = length;
     }
 
@@ -559,6 +564,13 @@ internal sealed class FontFileBlob : IBlobSource
         }
     }
 
+    /// <summary>Gets the SHA-256 hash of the file, which is computed again only when the file was written since.</summary>
+    /// <exception cref="IOException">The file cannot be opened or has another length than <see cref="Length"/>.</exception>
+    internal byte[] ComputeSha256()
+    {
+        return _hash.Get(_path, OpenRead);
+    }
+
     /// <inheritdoc/>
     /// <exception cref="IOException">The file cannot be opened or has another length than <see cref="Length"/>.</exception>
     public Stream OpenRead()
@@ -584,6 +596,38 @@ internal sealed class FontFileBlob : IBlobSource
         {
             blob._held?.Dispose();
             blob._held = null;
+        }
+    }
+}
+
+/// <summary>
+/// The SHA-256 hash of a font file, kept as long as its index entries are. A face larger than the face cache pushes the others out and is pushed out by them
+/// (FR-LYT-410), so it is opened again and again: the emoji font of macOS has 192 MB, and hashing it took most of the time of an edit.
+/// </summary>
+internal sealed class FontFileHash
+{
+    private readonly Lock _gate = new();
+    private byte[]? _hash;
+    private DateTime _writtenUtc;
+
+    /// <summary>Gets how often a file was read to hash it.</summary>
+    internal int Computations { get; private set; }
+
+    /// <summary>Gets the hash of a file. The write time is read before the file is opened: a file that is written in between is hashed once more, and never taken for the older one.</summary>
+    internal byte[] Get(string path, Func<Stream> open)
+    {
+        lock (_gate)
+        {
+            DateTime writtenUtc = File.GetLastWriteTimeUtc(path);
+            if (_hash is null || writtenUtc != _writtenUtc)
+            {
+                using Stream stream = open();
+                _hash = SHA256.HashData(stream);
+                _writtenUtc = writtenUtc;
+                Computations++;
+            }
+
+            return _hash;
         }
     }
 }

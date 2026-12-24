@@ -164,6 +164,11 @@ internal sealed class TableSource
             return SHA256.HashData(_memory.Span);
         }
 
+        if (_blob is FontFileBlob file)
+        {
+            return file.ComputeSha256();
+        }
+
         using Stream stream = _blob.OpenRead();
         return SHA256.HashData(stream);
     }

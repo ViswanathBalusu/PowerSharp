@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Buffers.Binary;
+using System.Security.Cryptography;
 using System.Text;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Diagnostics;
@@ -329,6 +330,41 @@ public sealed class FontIndexTests
         Assert.IsNull(entry.OpenFace());
         Assert.AreEqual(1, SfntTestFonts.Of(sink, "PS1201").Count, Describe(sink));
         Assert.AreEqual("Changing", entry.FamilyName);
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-410")]
+    public void FontFileBlob_HashesTheFileOnceUntilItIsWritten()
+    {
+        byte[] first = Font("Hashed");
+        byte[] second = Font("Hushed");
+        Assert.HasCount(first.Length, second);
+        string path = WriteFont("hash/a.ttf", first);
+        var hash = new FontFileHash();
+
+        CollectionAssert.AreEqual(SHA256.HashData(first), new FontFileBlob(path, first.Length, hash).ComputeSha256());
+        CollectionAssert.AreEqual(SHA256.HashData(first), new FontFileBlob(path, first.Length, hash).ComputeSha256());
+        Assert.AreEqual(1, hash.Computations);
+
+        File.WriteAllBytes(path, second);
+        File.SetLastWriteTimeUtc(path, File.GetLastWriteTimeUtc(path).AddSeconds(2));
+        CollectionAssert.AreEqual(SHA256.HashData(second), new FontFileBlob(path, first.Length, hash).ComputeSha256());
+        Assert.AreEqual(2, hash.Computations);
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-410")]
+    public void OpenFace_OfAFileEntryAgain_KeepsTheHashOfTheFile()
+    {
+        string path = WriteFont("again/a.ttf", Font("Again"));
+        (DiagnosticsReporter reporter, _) = SfntTestFonts.NewReporter();
+        FontIndexEntry entry = Assert.ContainsSingle(FontIndex.Create(Sources(files: [path]), reporter, Host(FontHostPlatform.None)).Entries);
+
+        FontFace first = entry.OpenFace()!;
+        FontFace again = entry.OpenFace()!;
+
+        Assert.AreNotSame(first, again);
+        Assert.IsTrue(first.Id.ContentHash == again.Id.ContentHash, "Both spans are over one array, so the file was hashed once.");
     }
 
     [TestMethod]

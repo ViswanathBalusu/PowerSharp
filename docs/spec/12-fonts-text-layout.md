@@ -1137,6 +1137,7 @@ At save with `IFontEmbeddingService` (`RenderingLayoutServices.Default`): for ea
 | Cache | Key | Invalidated by |
 |---|---|---|
 | Face data | `FontFaceId` | `ClearCaches`, LRU |
+| Hash of a font file | font file | a later write time of the file. It is kept with the index, because a face larger than the face cache is opened again and again |
 | Glyph outlines | face, instance, glyph | `ClearCaches`, LRU |
 | Shaping | text span, face, instance, script, language, direction, features | `ClearCaches`, LRU |
 | Font resolution | typeface, style, slot, script, language, provider version | provider version change |
