@@ -1,0 +1,75 @@
+/* The design tokens (FR-AGT-422). Every colour, space, size and duration of the app comes from here. The colours follow the light or dark preference of the system. */
+:root {
+  color-scheme: light dark;
+
+  --bg: #f3f4f1;
+  --surface: #ffffff;
+  --sunken: #e7e9e5;
+  --line: #d6d9d3;
+  --edge: #7f877f;
+  --text: #1c201d;
+  --muted: #555c56;
+  --accent: #0c6350;
+  --accent-strong: #084b3c;
+  --on-accent: #ffffff;
+  --accent-soft: #dfece7;
+  --danger: #a1261c;
+  --on-danger: #ffffff;
+  --danger-soft: #fbe9e6;
+  --veil: rgb(20 24 21 / 45%);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+  --space-7: 4rem;
+
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --font-title: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Noto Serif', Georgia, serif;
+  --font-code: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  --size-small: 0.8125rem;
+  --size-body: 0.9375rem;
+  --size-large: 1.125rem;
+  --size-title: 1.375rem;
+  --size-page: clamp(1.875rem, 1.5rem + 1.6vw, 2.5rem);
+  --leading: 1.5;
+
+  --radius: 6px;
+  --target: 2.25rem;
+  --quick: 120ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141715;
+    --surface: #1c201d;
+    --sunken: #0f1210;
+    --line: #333934;
+    --edge: #79827a;
+    --text: #e8ebe7;
+    --muted: #a8b0a9;
+    --accent: #7ccfb5;
+    --accent-strong: #a3e2ce;
+    --on-accent: #07261d;
+    --accent-soft: #1e372f;
+    --danger: #ffa094;
+    --on-danger: #3a0d08;
+    --danger-soft: #3b1f1b;
+    --veil: rgb(0 0 0 / 60%);
+  }
+}
+
+/* Fingers need more room than a pointer. */
+@media (pointer: coarse) {
+  :root {
+    --target: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --quick: 0ms;
+  }
+}

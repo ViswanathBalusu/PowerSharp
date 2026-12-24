@@ -3,6 +3,8 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using PowerSharp.Ai.TestKit;
 using PowerSharp.Testing;
 
@@ -68,6 +70,21 @@ public sealed class StartupTests
         Assert.Contains("RUN_STARTED", stream);
         Assert.Contains("RUN_FINISHED", stream);
         Assert.Contains("From the agent", (await server.StateAsync(workspace)).GetRawText());
+    }
+
+    [TestMethod]
+    public async Task Log_SaysThatTheServerHasStarted_OnlyWhenItTakesRequests()
+    {
+        using var root = new TestTempDirectory();
+        var log = new LineLog();
+        await using WebApplication server = AgentServerApplication.Build(
+            TestServer.OptionsFor(root.GetPath("data")) with { Addresses = [new ListenAddress(IPAddress.Loopback, false, 0, false)] },
+            services => services.AddSingleton<ILoggerFactory>(log));
+        Assert.IsFalse(log.Lines.Any(line => line.Contains("has started", StringComparison.Ordinal)));
+
+        await server.StartAsync();
+        Assert.AreEqual(1, log.Lines.Count(line => line.Contains("has started", StringComparison.Ordinal)));
+        await server.StopAsync();
     }
 
     [TestMethod]

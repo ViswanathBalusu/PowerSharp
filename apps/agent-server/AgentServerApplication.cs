@@ -125,7 +125,9 @@ public static class AgentServerApplication
 #pragma warning disable ASP0014
         _ = app.UseEndpoints(endpoints => MapEndpoints(endpoints, new ApiServices(host, options, limiter), composition, app.Services.GetRequiredService<TimeProvider>(), logger));
 #pragma warning restore ASP0014
-        ServerLog.Started(logger, ConfigEndpoint.Version, options.Mode, composition.Models is not null);
+
+        // Only now does the server take requests. Who waits for this line, such as a script that starts it, must not find a closed door.
+        _ = app.Lifetime.ApplicationStarted.Register(() => ServerLog.Started(logger, ConfigEndpoint.Version, options.Mode, composition.Models is not null));
         if (!WebAppFiles.Exists(options))
         {
             ServerLog.NoWebApp(logger);

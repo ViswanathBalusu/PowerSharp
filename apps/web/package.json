@@ -15,16 +15,21 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:interop": "node --test tests/interop/agui.interop.ts",
     "test:policy": "node --test scripts/*.test.mjs",
     "check:policy": "node scripts/check-policy.mjs",
     "check:imports": "node scripts/check-imports.mjs",
     "check": "npm run check:policy && npm run check:imports"
   },
   "dependencies": {
+    "@ag-ui/client": "1.0.7",
     "svelte": "5.60.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "eslint": "10.16.0",
     "eslint-plugin-svelte": "3.24.1",

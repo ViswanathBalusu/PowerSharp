@@ -1,0 +1,173 @@
+<script lang="ts">
+  import { tick, untrack } from 'svelte';
+  import type { AgentUiState } from '../api/types';
+  import InteractionPanel from '../interactions/InteractionPanel.svelte';
+  import { notices } from '../shell/noticeList.svelte';
+  import type { DeckView } from '../workspaces/deckView.svelte';
+  import type { ChatSession } from './chatSession.svelte';
+  import Composer from './Composer.svelte';
+  import Message from './Message.svelte';
+  import RunStatus from './RunStatus.svelte';
+
+  let { workspace, state: deck, chat, view }: { workspace: string; state: AgentUiState; chat: ChatSession; view: DeckView } = $props();
+
+  let composer = $state<Composer>();
+  let end = $state<HTMLElement>();
+  let drags = $state(0);
+  let isAtEnd = true;
+
+  const isWaiting = $derived(deck.interactions.length > 0);
+  const isWorking = $derived(chat.isStreaming || deck.run?.state === 'running');
+  const order = $derived(deck.slides.map((slide) => slide.ref).join());
+
+  // The end stays in sight while the person is there, and nowhere else does the page move by itself.
+  $effect(() => {
+    if (end === undefined) return;
+    const observer = new IntersectionObserver((entries) => (isAtEnd = entries.at(-1)?.isIntersecting ?? isAtEnd), { rootMargin: '0px 0px 120px 0px' });
+    observer.observe(end);
+    return () => observer.disconnect();
+  });
+
+  $effect(() => {
+    const last = chat.items.at(-1);
+    void [chat.items.length, deck.interactions.length, last?.kind === 'text' ? last.text.length : 0];
+    const isOwn = last?.kind === 'user' && chat.isStreaming;
+    untrack(() => {
+      if (isAtEnd || isOwn) void tick().then(() => end?.scrollIntoView({ block: 'nearest' }));
+    });
+  });
+
+  const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') === true;
+</script>
+
+<section
+  aria-labelledby="chat-title"
+  class:drop={drags > 0}
+  ondragenter={(event) => {
+    if (hasFiles(event)) drags++;
+  }}
+  ondragleave={(event) => {
+    if (hasFiles(event)) drags = Math.max(0, drags - 1);
+  }}
+  ondragover={(event) => {
+    if (hasFiles(event)) event.preventDefault();
+  }}
+  ondrop={(event) => {
+    drags = 0;
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    composer?.add([...(event.dataTransfer?.files ?? [])]);
+  }}
+>
+  <header>
+    <h2 id="chat-title">Conversation</h2>
+    <button type="button" class="button plain" disabled={chat.items.length === 0 || isWorking || isWaiting} onclick={() => chat.startNew()}>Start anew</button>
+  </header>
+
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <div class="log" role="region" aria-label="Messages" tabindex="0">
+    {#if chat.isLoaded && chat.items.length === 0}
+      <p class="empty">
+        {deck.slides.length === 0
+          ? 'Say what the deck is about, who will see it and how long it may be. The agent plans it, and you see the plan before anything is built.'
+          : 'Ask for a change. Select something on the slide first, and the agent knows what you mean.'}
+      </p>
+    {/if}
+    {#each chat.items as item (item.kind + item.id)}
+      <Message {item} {view} {order} names={chat.names} />
+    {/each}
+    {#if isWaiting}
+      <InteractionPanel {workspace} state={deck} {view} isSending={chat.isStreaming} onanswer={(answers) => chat.resume(answers)} />
+    {/if}
+    <div class="end" bind:this={end}></div>
+  </div>
+
+  <footer>
+    <RunStatus
+      run={deck.run}
+      isStreaming={chat.isStreaming}
+      isStopping={chat.isStopping}
+      onstop={() => chat.stop().catch((error: unknown) => notices.add('The run could not be stopped', error))}
+    />
+    <Composer bind:this={composer} {workspace} {chat} {view} {isWorking} isAsked={isWaiting} invitation={deck.slides.length === 0 ? 'What is the deck about?' : 'What should change?'} />
+  </footer>
+</section>
+
+<style>
+  section {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-block-size: 0;
+    min-inline-size: 0;
+    background: var(--surface);
+  }
+
+  .drop {
+    outline: 2px dashed var(--accent);
+    outline-offset: -4px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4) 0;
+  }
+
+  h2 {
+    font-size: var(--size-large);
+  }
+
+  .log {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .log:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .log :global(.tool + .tool) {
+    margin-block-start: calc(var(--space-3) * -1);
+  }
+
+  .empty {
+    max-inline-size: 34rem;
+    color: var(--muted);
+  }
+
+  .end {
+    block-size: 1px;
+    margin-block-start: calc(var(--space-4) * -1);
+    scroll-margin-block-end: var(--space-4);
+  }
+
+  footer {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4) var(--space-4);
+    background: var(--surface);
+  }
+
+  @media (max-width: 47.99rem) {
+    .log {
+      overflow-y: visible;
+    }
+
+    .end {
+      scroll-margin-block-end: 14rem;
+    }
+
+    footer {
+      position: sticky;
+      inset-block-end: 0;
+      border-block-start: 1px solid var(--line);
+      padding-block-end: max(var(--space-3), env(safe-area-inset-bottom));
+    }
+  }
+</style>

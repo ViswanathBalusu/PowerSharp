@@ -1,0 +1,46 @@
+<script lang="ts">
+  import { ApiError } from '../api/problem';
+  import type { UploadInfo } from '../api/types';
+  import { getApp } from '../shell/context';
+  import Icon from '../shell/Icon.svelte';
+  import { notices } from '../shell/noticeList.svelte';
+  import { bytes } from '../shell/words';
+
+  let { workspace, disabled, onattached }: { workspace: string; disabled: boolean; onattached: (file: UploadInfo) => void } = $props();
+
+  const { api, config } = getApp();
+  let input = $state<HTMLInputElement>();
+  let sending = $state(0);
+
+  /** Takes files from the button, from a drop and from the clipboard. */
+  export async function add(files: Iterable<File>): Promise<void> {
+    for (const file of files) {
+      sending++;
+      try {
+        // The server says the same, but only after all of the file has gone there.
+        const most = config.limits.fileUploadBytes;
+        if (file.size > most) throw new ApiError(`The file has ${bytes(file.size)}, and ${bytes(most)} are allowed.`, { code: 'TOO-LARGE' });
+        onattached(await api.upload(workspace, file));
+      } catch (error) {
+        notices.add(`“${file.name}” was not attached`, error);
+      } finally {
+        sending--;
+      }
+    }
+  }
+</script>
+
+<input
+  bind:this={input}
+  type="file"
+  multiple
+  hidden
+  data-testid="attach-input"
+  onchange={(event) => {
+    const files = [...(event.currentTarget.files ?? [])];
+    event.currentTarget.value = '';
+    void add(files);
+  }}
+/>
+<button type="button" class="button plain icon" {disabled} onclick={() => input?.click()} aria-label="Attach files" title="Attach files"><Icon name="attach" /></button>
+{#if sending > 0}<span class="hint" role="status">Uploading…</span>{/if}

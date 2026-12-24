@@ -42,6 +42,8 @@ Thumbs.db
 # Web app (apps/web): npm packages and build output are never committed (FR-PLT-081)
 node_modules/
 apps/web/dist/
+apps/web/playwright-report/
+apps/web/test-results/
 
 # Display-list snapshot failures (DisplayListSnapshot, FR-DLS-093) leave the received text beside the snapshot
 *.received.dl.txt

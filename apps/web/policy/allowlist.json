@@ -32,9 +32,26 @@
           "magic-string",
           "zimmerframe"
         ]
+      },
+      "@ag-ui/client": {
+        "usedFor": "Official AG-UI client behind the transport interface of the web app (FR-AGT-402)",
+        "closure": [
+          "@ag-ui/core",
+          "@ag-ui/encoder",
+          "@ag-ui/proto",
+          "@bufbuild/protobuf",
+          "@types/uuid",
+          "compare-versions",
+          "fast-json-patch",
+          "rxjs",
+          "tslib",
+          "untruncate-json",
+          "uuid",
+          "zod"
+        ]
       }
     },
-    "notYetAdded": "@ag-ui/client (FR-AGT-402) and @a2ui/lit with @a2ui/web_core (FR-AGT-435) are allowed by spec 02 section 2.4 once their closure passes the checks; add each as a root, with its closure, in the change that installs it."
+    "notYetAdded": "@a2ui/lit with @a2ui/web_core (FR-AGT-435) is allowed by spec 02 section 2.4 once its closure passes the checks; add it as a root, with its closure, in the change that installs it."
   },
   "development": {
     "description": "Tools named in spec 02 section 2.4. Their transitive closure is unrestricted by name but passes the license, install-script and advisory checks, and none of it may be imported by shipped code.",

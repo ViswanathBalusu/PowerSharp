@@ -1048,27 +1048,27 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.10.01 — Design tokens, shell and themes
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-AGT-422, FR-AGT-420
 - Files: apps/web/src/styles/tokens.css, apps/web/src/styles/base.css, apps/web/src/lib/shell/Shell.svelte, apps/web/src/lib/shell/Dialog.svelte, apps/web/src/lib/shell/LiveRegion.svelte
 - Done when: The shell (workspace list, chat, canvas, slide strip) takes every colour, space and type size from design tokens defined as CSS custom properties, follows the system's light or dark preference, stacks its panels from 360 CSS pixels wide and uses a large desktop window; it reflows at 320 CSS pixels and 200% zoom and honours reduced motion; layout uses logical properties; and the shared dialog keeps focus inside and returns it afterwards.
-- Tests: apps/web/src/lib/shell/Shell.test.ts and Dialog.test.ts; viewport checks at 320, 360, 768 and 1920 CSS pixels in both themes in the suite of T41.10.12.
+- Tests: apps/web/tests/e2e/flows/layout.spec.ts in the browser (the npm allow-list has no DOM for unit tests, so the components of this story are tested in the browser and their logic by unit tests): the dialog keeps and returns the focus; viewport checks at 320, 360, 768 and 1920 CSS pixels in both themes in the suite of T41.10.12.
 
 #### T41.10.02 — API client, sign-in and tokens
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.10.01
 - Spec: FR-AGT-413, FR-AGT-414, FR-AGT-415
 - Files: apps/web/src/lib/api/client.ts, apps/web/src/lib/api/problem.ts, apps/web/src/lib/auth/oidc.ts, apps/web/src/lib/auth/loopback.ts, apps/web/src/lib/auth/tokenStore.ts, apps/web/src/lib/api/blobImage.ts
 - Done when: The app reads `GET /api/v1/config` and signs in as it says: in bearer-token mode with the OpenID Connect authorization-code flow with PKCE, `state` and `nonce` against the configured authority, written in the repository on Web Crypto, with tokens kept in memory only and never in `localStorage`, `sessionStorage` or cookies; in loopback mode by reading the token from the URL fragment once, removing it from the address bar and history, and keeping it at most in `sessionStorage` for that tab; every request carries the token in the `Authorization` header and no URL contains one; slide images, thumbnails, previews and artifacts are fetched with the header and shown through `blob:` URLs that are revoked when replaced; and a failed request is always shown with its code.
-- Tests: apps/web/src/lib/auth/oidc.test.ts (PKCE vectors, a `state` and a `nonce` that do not match, an error response), loopback.test.ts (the fragment is gone from the address and the history), tokenStore.test.ts (nothing in persistent storage), client.test.ts (no token in any URL, problem documents, revoked `blob:` URLs).
+- Tests: apps/web/src/lib/auth/oidc.test.ts (PKCE vectors, a `state` and a `nonce` that do not match, an error response), loopback.test.ts (the fragment is gone from the address and the history), tokenStore.test.ts (nothing in persistent storage), client.test.ts (no token in any URL, problem documents, revoked `blob:` URLs); apps/web/tests/e2e/flows/signIn.spec.ts and oidc.spec.ts against a provider on loopback.
 
 #### T41.10.03 — State store and workspace event stream
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.10.02
 - Spec: FR-AGT-410, FR-AGT-415, TR-AGT-011
@@ -1078,37 +1078,37 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.10.04 — Agent transport on the AG-UI client
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.10.03
 - Spec: FR-AGT-402, FR-AGT-411, TR-AGT-004, TR-AGT-011
-- Files: apps/web/src/lib/transport/AgentTransport.ts, apps/web/src/lib/transport/AgUiClientTransport.ts, apps/web/src/lib/transport/FetchSseTransport.ts, apps/web/tests/interop/agui.interop.ts, tests/PowerSharp.AgentServer.E2EHost/PowerSharp.AgentServer.E2EHost.csproj, tests/PowerSharp.AgentServer.E2EHost/Program.cs
-- Done when: The app talks to the deck agent only through the internal `AgentTransport` interface; the default implementation wraps the official AG-UI client (`@ag-ui/client`), and an implementation written in the repository (a streaming `fetch` with an SSE parser) passes the same contract tests and takes its place, with no change to the rest of the app, when that package fails the npm policy; the current slide, the selection and the view are sent as the `client` member with every run request; a test host composes the agent server with the scripted chat client for the `web` workflow; and the official AG-UI JavaScript client completes the scripted scenarios against it: text, tool calls, state, interrupt and resume, cancel and failure.
+- Files: apps/web/src/lib/transport/AgentTransport.ts, apps/web/src/lib/transport/AgUiClientTransport.ts, apps/web/src/lib/transport/FetchSseTransport.ts, apps/web/tests/interop/agui.interop.ts, apps/web/tests/support/scriptedModel.ts, apps/web/tests/support/agentServer.ts
+- Done when: The app talks to the deck agent only through the internal `AgentTransport` interface; the default implementation wraps the official AG-UI client (`@ag-ui/client`), and an implementation written in the repository (a streaming `fetch` with an SSE parser) passes the same contract tests and takes its place, with no change to the rest of the app, when that package fails the npm policy; the current slide, the selection and the view are sent as the `client` member with every run request; for the `web` workflow a scripted model server on loopback speaks the chat-completions format, and the published agent server runs unchanged with it; and the official AG-UI JavaScript client completes the scripted scenarios against it: text, tool calls, state, interrupt and resume, cancel and failure.
 - Tests: apps/web/src/lib/transport/transport.contract.test.ts runs both implementations against recorded streams (split chunks, comment lines, an error in the middle); the interoperability job in the `web` workflow.
 
 #### T41.10.05 — Workspace list
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.10.02
 - Spec: FR-AGT-403
-- Files: apps/web/src/routes/Workspaces.svelte, apps/web/src/lib/workspaces/CreateWorkspace.svelte, apps/web/src/lib/workspaces/DeleteWorkspace.svelte
+- Files: apps/web/src/routes/Workspaces.svelte, apps/web/src/lib/workspaces/CreateWorkspace.svelte, apps/web/src/lib/workspaces/RenameWorkspace.svelte, apps/web/src/lib/workspaces/DeleteWorkspace.svelte
 - Done when: The app lists the principal's workspaces and lets a person create one (empty, from a template, from an uploaded deck), rename it, download its deck and delete it after an explicit confirmation that names the workspace.
-- Tests: apps/web/src/routes/Workspaces.test.ts (each way to create, rename, the confirmation, a failed upload shown with its code).
+- Tests: apps/web/tests/e2e/flows/workspaces.spec.ts (each way to create, rename, the confirmation, a failed upload shown with its code).
 
 #### T41.10.06 — Chat
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.10.04
 - Spec: FR-AGT-404, FR-AGT-411, FR-AGT-420
 - Files: apps/web/src/lib/chat/Chat.svelte, apps/web/src/lib/chat/Message.svelte, apps/web/src/lib/chat/ToolStep.svelte, apps/web/src/lib/chat/Composer.svelte, apps/web/src/lib/chat/RunStatus.svelte, apps/web/src/lib/chat/toolSummaries.ts
 - Done when: The chat shows streamed assistant text, tool activity as collapsed steps with a summary in words, failures with their code and hint, the run's state and usage, and a stop control that cancels the run; the composer shows the current slide and the selection as removable chips, so that a person sees what the agent is told they are pointing at; and streamed text and run status are announced through polite live regions without flooding.
-- Tests: apps/web/src/lib/chat/Chat.test.ts with recorded event streams (text, steps, a failure, stop, chips removed before sending, the number of live-region updates for a long answer).
+- Tests: chatSession.test.ts and toolSummaries.test.ts in apps/web/src/lib/chat, and apps/web/tests/e2e/flows/chat.spec.ts (text, steps, a failure, stop, chips removed before sending, the number of live-region updates for a long answer).
 
 #### T41.10.07 — Markdown renderer
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.10.01
 - Spec: FR-AGT-412, FR-AGT-511, TR-AGT-011
@@ -1118,57 +1118,57 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.10.08 — Canvas, hit testing and selection
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T41.10.03
 - Spec: FR-AGT-405, FR-AGT-511, RR-AGT-007, TR-AGT-011
 - Files: apps/web/src/lib/canvas/Canvas.svelte, apps/web/src/lib/canvas/hitTest.ts, apps/web/src/lib/canvas/imageSizing.ts, apps/web/src/lib/canvas/SelectionOverlay.svelte, apps/web/src/lib/canvas/ElementList.svelte
 - Done when: The canvas shows the current slide as a raster image fetched at the size it is displayed times the device pixel ratio, rounded up to a multiple of 64 pixels on the long edge, with zoom and fit; a person selects elements by pointer through the hit map, where the topmost entry that contains the point wins and repeated clicks at one point cycle through the entries under it from the top down, and by keyboard through a list of the slide's elements; the selection is drawn over the image as an outline that keeps a contrast of at least 3:1 against light and dark slide content and does not rely on colour alone; and slide content appears only as raster images and plain text, never as a deck's SVG, HTML or embedded objects.
-- Tests: apps/web/src/lib/canvas/hitTest.test.ts (overlaps, cycling, group members, scale and rounding), imageSizing.test.ts, Canvas.test.ts (keyboard selection, zoom, a new image only for a new `rev` or size).
+- Tests: apps/web/src/lib/canvas/hitTest.test.ts (overlaps, cycling, group members, scale and rounding), imageSizing.test.ts, apps/web/tests/e2e/flows/canvas.spec.ts (keyboard selection, zoom, a new image only for a new `rev` or size).
 
 #### T41.10.09 — Slide strip
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.10.08
 - Spec: FR-AGT-406
-- Files: apps/web/src/lib/strip/SlideStrip.svelte, apps/web/src/lib/strip/thumbnailCache.ts
-- Done when: The strip shows a thumbnail, index, title and hidden mark per slide, marks the current slide, follows `focus` while a run is active unless the person has navigated away, and fetches an image again only when the slide's `rev` changes.
-- Tests: apps/web/src/lib/strip/SlideStrip.test.ts (following and not following `focus`, the number of fetches across state updates, keyboard navigation).
+- Files: apps/web/src/lib/strip/SlideStrip.svelte
+- Done when: The strip shows a thumbnail, index, title and hidden mark per slide, marks the current slide, follows `focus` while a run is active unless the person has navigated away, and fetches an image again only when the slide's `rev` changes; the address of a picture contains the `rev` and its answer never changes, so the HTTP cache of the browser keeps it.
+- Tests: apps/web/tests/e2e/flows/canvas.spec.ts and chat.spec.ts (following and not following `focus`, the number of fetches across state updates, keyboard navigation).
 
 #### T41.10.10 — Interaction components
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T41.10.06, T41.10.08
 - Spec: FR-AGT-407, TR-AGT-011
 - Files: apps/web/src/lib/interactions/Approval.svelte, apps/web/src/lib/interactions/OutlineReview.svelte, apps/web/src/lib/interactions/InputForm.svelte, apps/web/src/lib/interactions/Choice.svelte, apps/web/src/lib/interactions/schemaForm.ts, apps/web/src/lib/interactions/ExpiryTimer.svelte
 - Done when: Each interaction kind has its own Svelte component: an approval with the host's summary, the agent's explanation marked as such and the before and after images; an outline review in which titles and bullets can be edited and slides removed or reordered, by keyboard too; input as a form generated from the flat schema; and a choice; a person can approve, decline with a comment or cancel; the time left before expiry is visible; and each response has the shape of SR-AGT-011 and is checked against the response schema before it is sent as a resume.
-- Tests: apps/web/src/lib/interactions/*.test.ts (a component test per kind, the response each control produces, expiry); schemaForm.test.ts (each field type, required members, enumerations, a schema that is not flat).
+- Tests: apps/web/tests/e2e/flows/interactions.spec.ts (each kind, the response each control produces, expiry); schemaForm.test.ts (each field type, required members, enumerations, a schema that is not flat).
 
 #### T41.10.11 — Undo, redo, attachments, exports and downloads
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.10.06
 - Spec: FR-AGT-408, FR-AGT-409
 - Files: apps/web/src/lib/toolbar/HistoryControls.svelte, apps/web/src/lib/files/Attach.svelte, apps/web/src/lib/exports/ExportMenu.svelte, apps/web/src/lib/exports/ArtifactList.svelte
 - Done when: Undo and redo are offered while the state allows them and go through the host as user edits with the version guard; and a person can attach files by button and by drag and drop, start an export in every format the server reports, and download artifacts and the deck.
-- Tests: apps/web/src/lib/toolbar/HistoryControls.test.ts (enabled and disabled by the state, a refused edit shown), Attach.test.ts (button, drop, a rejected file with its code), ExportMenu.test.ts.
+- Tests: apps/web/tests/e2e/flows/files.spec.ts (undo and redo enabled and disabled by the state, a refused edit shown; attaching by button and drop, a rejected file with its code; exports).
 
 #### T41.10.12 — End-to-end tests in three browser engines
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T41.10.05, T41.10.07, T41.10.09, T41.10.10, T41.10.11
 - Spec: TR-AGT-012, FR-AGT-415, FR-AGT-511
 - Files: apps/web/playwright.config.ts, apps/web/tests/e2e/journey.spec.ts, apps/web/tests/e2e/flows/*.spec.ts, apps/web/tests/e2e/fixtures/cspGuard.ts, .github/workflows/web.yml
-- Done when: End-to-end tests drive the web app against the agent server with the scripted chat client in Chromium, Firefox and WebKit through the flows of FR-AGT-403 to FR-AGT-415, including the whole journey of exit criterion 1, a lost and restored connection and a failed run shown with its code; and a Content-Security-Policy violation in any test fails it.
+- Done when: End-to-end tests drive the web app against the agent server with a scripted model on loopback in Chromium, Firefox and WebKit through the flows of FR-AGT-403 to FR-AGT-415, including the whole journey of exit criterion 1, a lost and restored connection and a failed run shown with its code; and a Content-Security-Policy violation in any test fails it.
 - Tests: The suite itself, in the `web` workflow.
 
 #### T41.10.13 — Accessibility checks and keyboard scripts
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.10.12
 - Spec: FR-AGT-420, TR-AGT-013
