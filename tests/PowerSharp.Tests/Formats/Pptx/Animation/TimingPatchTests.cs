@@ -115,6 +115,27 @@ public sealed class TimingPatchTests
         Assert.DoesNotContain("<!-- a note -->", saved);
     }
 
+    // What is between the changed elements is copied from the file. That may not show in the bytes when the file says something in another way than a writer does.
+    [TestMethod]
+    [DataRow("attributeName=\"&gt;\"", " custom=\"a&gt;b\"")]
+    [DataRow("a line break", " custom=\"a&#xA;b\"")]
+    [DataRow("a declaration below", " xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" custom=\"1\"")]
+    [DataRow("nothing", " custom=\"1\"")]
+    public void WhatIsBetweenTheChanges_IsWrittenAsTheWholeTreeWouldBe(string what, string attribute)
+    {
+        Assert.IsNotNull(what);
+        string timing = s_timing.Replace(" custom=\"1\"", attribute, StringComparison.Ordinal);
+        Assert.AreEqual(attribute == " custom=\"1\"", timing == s_timing);
+        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(timing, shapes: ShapeXml));
+        presentation.Slides[0].Timing!.FindNode(6)!.Timing.Duration = TimeValue.FromMilliseconds(750);
+
+        string expected = s_timing.Replace("<p:cTn id=\"6\" dur=\"500\"", "<p:cTn id=\"6\" dur=\"750\"", StringComparison.Ordinal);
+        string saved = AnimationDeck.Tail(AnimationDeck.Save(presentation), RepairDeck.Slide1);
+        Assert.IsTrue(TimingWriter.TryWriteChanged(presentation.Slides[0].Timing!, presentation.Slides[0].Timing!.Loaded!, out XElement? whole));
+        Assert.AreEqual(Text(whole!).Replace(" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"", string.Empty, StringComparison.Ordinal), saved);
+        Assert.HasCount(expected.Split('<').Length, saved.Split('<'));
+    }
+
     [TestMethod]
     public void ASecondSave_WritesTheSame()
     {

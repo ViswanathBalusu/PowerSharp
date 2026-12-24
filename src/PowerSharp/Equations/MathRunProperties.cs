@@ -23,6 +23,9 @@ public sealed class MathRunProperties : ModelNode
     /// <summary>The alphabet of a run without <c>m:scr</c>: Roman (spec 19 FR-MTH-050).</summary>
     internal const MathScript DefaultScript = MathScript.Roman;
 
+    /// <summary>What a run without properties of its own declares: nothing. It is shared, so nothing may be set on it.</summary>
+    internal static readonly MathRunProperties None = new();
+
     private bool? _literal;
     private bool? _normalText;
     private MathEnumSlot<MathScript>? _script;

@@ -40,8 +40,15 @@ public sealed class LatexRunTests
 
     private static string Normal(string text, string? style = null)
     {
-        string properties = "<m:nor m:val=\"1\"/>" + (style is null ? string.Empty : "<m:sty m:val=\"" + style + "\"/>");
-        return "<m:r><m:rPr>" + properties + "</m:rPr><m:t>" + text + "</m:t></m:r>";
+        // The schema has no m:sty beside m:nor.
+        string drawing = style switch
+        {
+            null => string.Empty,
+            "b" => "<a:rPr b=\"1\"/>",
+            "i" => "<a:rPr i=\"1\"/>",
+            _ => "<a:rPr b=\"1\" i=\"1\"/>",
+        };
+        return "<m:r><m:rPr><m:nor m:val=\"1\"/></m:rPr>" + drawing + "<m:t>" + text + "</m:t></m:r>";
     }
 
     private static string Tag(string name, string content = "")
@@ -311,6 +318,51 @@ public sealed class LatexRunTests
         Assert.AreEqual("a=FF0000|b=00FF00", Colours(@"\color{red} a \color{lime} b"));
         Assert.AreEqual("x=FF0000|y=FF0000", Colours(@"\color{red}{x^y}"));
         Assert.AreEqual("a|x=0000FF", Colours(@"a\color[HTML]{0000ff}x"));
+    }
+
+    [TestMethod]
+    public void ARowOfColorSwitches_CostsWhatItsTextCosts()
+    {
+        // Each switch coloured the whole rest of the group again; found by the fuzz target "latex".
+        static string Row(int count)
+        {
+            return string.Concat(Enumerable.Repeat(@"\color{red} a \color{lime} b ", count));
+        }
+
+        Assert.AreEqual(string.Join('|', Enumerable.Repeat("a=FF0000|b=00FF00", 60)), Colours(Row(60)));
+
+        _ = MathConverter.ParseLatex(Row(6), false);
+        long start = GC.GetAllocatedBytesForCurrentThread();
+        _ = MathConverter.ParseLatex(Row(6), false);
+        long few = GC.GetAllocatedBytesForCurrentThread() - start;
+        start = GC.GetAllocatedBytesForCurrentThread();
+        _ = MathConverter.ParseLatex(Row(60), false);
+        long many = GC.GetAllocatedBytesForCurrentThread() - start;
+
+        Assert.IsLessThan(few * 12, many);
+    }
+
+    [TestMethod]
+    public void OperatorsInsideOperators_CostWhatTheirTextCosts()
+    {
+        // Every structure walked and counted all nodes it holds, once for each level; found by the fuzz target "latex".
+        static long Allocated(int count)
+        {
+            string row = string.Concat(Enumerable.Repeat(@"\sum \mathbf{a}\mathbf{b}\mathbf{c}\mathbf{d}", count));
+            _ = MathConverter.ParseLatex(row, false);
+            long start = GC.GetAllocatedBytesForCurrentThread();
+            _ = MathConverter.ParseLatex(row, false);
+            return GC.GetAllocatedBytesForCurrentThread() - start;
+        }
+
+        Assert.IsLessThan(Allocated(6) * 12, Allocated(60));
+    }
+
+    [TestMethod]
+    public void AColorSwitchInOperatorsInsideOperators_KeepsTheInnermostColour()
+    {
+        Assert.AreEqual("a|b=FF0000|c=FF0000|d=0000FF|e=0000FF", Colours(@"\sum a \color{red} b \sum c \color{blue} d \sum e"));
+        Assert.AreEqual("a=FF0000|b=0000FF|c=FF0000", Colours(@"\color{red} a \sum {\color{blue} b} c"));
     }
 
     [TestMethod]

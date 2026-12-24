@@ -7,6 +7,7 @@ using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using PowerSharp.Animation;
+using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives.Blobs;
 
 namespace PowerSharp.Formats.Pptx.Animation;
@@ -25,6 +26,9 @@ internal sealed class TimingPatch : IPageMarkup
     private readonly Dictionary<int, XElement> _places = [];
     private readonly TimingWriter _writer;
     private bool _isSupported = true;
+
+    // The places of the pieces in their order, when what is between them is copied as it is.
+    private int[]? _copiedAround;
 
     private TimingPatch(TimingDocument document, TimingDocument loaded, TimeNode root)
     {
@@ -81,6 +85,12 @@ internal sealed class TimingPatch : IPageMarkup
     {
         try
         {
+            // A writer that counts or compares the elements has to see each of them.
+            if (writer is BranchTrackingXmlWriter { IsCounting: false } && _document.CanCopy(writer))
+            {
+                _copiedAround = [.. _pieces.Keys.Order()];
+            }
+
             Write(0, writer);
         }
         finally
@@ -320,6 +330,12 @@ internal sealed class TimingPatch : IPageMarkup
             return;
         }
 
+        if (index > 0 && IsCopied(index, out int from, out int to))
+        {
+            _document.Copy(from, to, writer);
+            return;
+        }
+
         _document.WriteStart(index, writer);
         int child = _document.FirstChildOf(index);
         if (child < 0)
@@ -327,12 +343,49 @@ internal sealed class TimingPatch : IPageMarkup
             _document.WriteText(index, writer);
         }
 
+        // Elements without a piece that follow each other are copied together.
+        int start = -1;
+        int end = -1;
         for (; child >= 0; child = _document.NextOf(child))
         {
+            if (IsCopied(child, out from, out to))
+            {
+                start = start < 0 ? from : start;
+                end = to;
+                continue;
+            }
+
+            CopyRun();
             Write(child, writer);
         }
 
+        CopyRun();
         writer.WriteEndElement();
+
+        void CopyRun()
+        {
+            if (start >= 0)
+            {
+                _document.Copy(start, end, writer);
+                start = -1;
+            }
+        }
+    }
+
+    // Tells whether an element has no piece in it and may be copied, and where its XML is.
+    private bool IsCopied(int index, out int start, out int end)
+    {
+        start = -1;
+        end = -1;
+        if (_copiedAround is not { } pieces)
+        {
+            return false;
+        }
+
+        (start, end) = _document.RangeOf(index);
+        int next = Array.BinarySearch(pieces, index);
+        next = next < 0 ? ~next : next;
+        return next == pieces.Length || _document.RangeOf(pieces[next]).Start >= end;
     }
 
     private void Write(XElement element, XmlWriter writer)

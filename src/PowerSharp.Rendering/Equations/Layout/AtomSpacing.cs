@@ -138,7 +138,7 @@ internal static class AtomSpacing
     {
         ArgumentNullException.ThrowIfNull(run);
         string text = run.Text;
-        if (text.Length == 0 || run.Properties.EffectiveNormalText)
+        if (text.Length == 0 || run.DeclaredProperties.EffectiveNormalText)
         {
             return MathAtomClass.Ord;
         }

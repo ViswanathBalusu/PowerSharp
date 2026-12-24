@@ -1,0 +1,46 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System.Text;
+using PowerSharp.Formats.Pptx;
+using PowerSharp.Testing;
+
+namespace PowerSharp.Tests.Formats.Pptx;
+
+/// <summary>The look at the bytes of a part that says which relationships its XML can name (NFR-ANI-002): it may give too many, never too few.</summary>
+[TestClass]
+[TestCategory(TestCategories.Unit)]
+[Requirement("NFR-ANI-002")]
+public sealed class RelationshipUseTests
+{
+    private static readonly string[] s_ids = ["rId1", "rId2", "rId10"];
+
+    [TestMethod]
+    [DataRow("<a r:id=\"rId1\"/>", "rId1")]
+    [DataRow("<a r:id='rId2'/>", "rId2")]
+    [DataRow("<a r:id = \"rId10\" b=\"rId1\"/>", "rId1,rId10")]
+    [DataRow("<a r:id=\"rId100\" b=\"rId\" c=\"\" d=\"xrId1\"/>", "")]
+    [DataRow("<a>it's \"rId2</a>", "")]
+    [DataRow("<a>it's</a><b id='rId2'/>", "rId2")]
+    [DataRow("<a b=\"\u00e4\" id=\"rId2\"/>", "rId2")]
+    [DataRow("<a b=\"rId1", "")]
+    public void FindQuoted_FindsWhatStandsBetweenQuotes(string xml, string expected)
+    {
+        Assert.AreEqual(expected, Find(Encoding.UTF8.GetBytes(xml)));
+    }
+
+    [TestMethod]
+    public void FindQuoted_GivesAll_WhereTheBytesDoNotTell()
+    {
+        const string All = "rId1,rId10,rId2";
+        Assert.AreEqual(All, Find(Encoding.UTF8.GetBytes("<a r:id=\"rId&#49;\"/>")));
+        Assert.AreEqual(All, Find([.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes("<a r:id=\"rId1\"/>")]));
+        Assert.AreEqual(All, Find(Encoding.BigEndianUnicode.GetBytes("<a r:id=\"rId1\"/>")));
+        Assert.AreEqual(All, Find(Encoding.Unicode.GetBytes("<a r:id=\"rId1\"/>")));
+        Assert.HasCount(1, RelationshipUse.FindQuoted("<a b=\"1\"/>"u8, new HashSet<string>(StringComparer.Ordinal) { "\u00e4" }));
+    }
+
+    private static string Find(byte[] xml)
+    {
+        return string.Join(',', RelationshipUse.FindQuoted(xml, new HashSet<string>(s_ids, StringComparer.Ordinal)).Order(StringComparer.Ordinal));
+    }
+}

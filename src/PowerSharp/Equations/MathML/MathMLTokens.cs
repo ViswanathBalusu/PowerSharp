@@ -70,7 +70,7 @@ internal static class MathMLTokens
             return;
         }
 
-        MathRunProperties properties = run.Properties;
+        MathRunProperties properties = run.DeclaredProperties;
         if (properties.EffectiveNormalText)
         {
             TokenizeNormalText(text, tokens);

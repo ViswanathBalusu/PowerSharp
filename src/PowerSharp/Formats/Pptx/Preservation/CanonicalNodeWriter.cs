@@ -1,13 +1,15 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Xml;
-using System.Xml.Linq;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Parts;
@@ -17,7 +19,6 @@ using PowerSharp.Packaging.Opc;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
-using PowerSharp.Primitives.Values;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Formats.Pptx.Preservation;
@@ -46,14 +47,26 @@ internal sealed class CanonicalNodeWriter : IDisposable
     private static readonly string[] s_commonAttributes = ["name", "descr", "title", "hidden"];
     private static readonly XmlReaderSettings s_settings = new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, CheckCharacters = false };
 
+    // XML has none of these characters, so that no name or value can stand for another.
+    private const char ElementMark = '\u0001';
+    private const char AttributeMark = '\u0002';
+    private const char ValueMark = '\u0003';
+    private const char EndMark = '\u0004';
+    private const char OtherMark = '\u0005';
+
+    private readonly StringBuilder _content = new();
+    private readonly List<OpenElement> _open = [];
+    private readonly char[] _chunk = new char[256];
     private readonly PageShapeReaders? _readers;
     private readonly OperationScope _owner;
     private readonly bool _isRead;
-    private readonly MemoryStream _output = new();
+    private readonly PooledByteStream _output = new();
     private PptxXmlWriter? _writer;
     private OperationScope? _scope;
-    private string? _root;
+    private byte[]? _root;
     private PageWriteSession? _session;
+
+    private static ReadOnlySpan<byte> RootEnd => "</p:spTree>"u8;
 
     private CanonicalNodeWriter(PageShapeReaders? readers, OperationScope owner, bool isRead)
     {
@@ -96,15 +109,16 @@ internal sealed class CanonicalNodeWriter : IDisposable
             return;
         }
 
-        string text = Serialize(page, tree, shape);
+        ReadOnlySpan<byte> xml = Serialize(page, tree, shape);
         if (_isRead)
         {
-            s_read.AddOrUpdate(shape, ContentHash(text));
+            s_read.AddOrUpdate(shape, ContentHash(xml));
         }
 
-        writer.WriteStartElement("node");
-        writer.WriteString(OoxmlValues.EncodeXstring(text));
-        writer.WriteEndElement();
+        // The text goes into a hash, for which its own hash is as good; the text of a shape with equations is long.
+        Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
+        _ = SHA256.HashData(xml, hash);
+        writer.WriteElementString("node", Convert.ToHexString(hash));
     }
 
     /// <summary>
@@ -143,7 +157,7 @@ internal sealed class CanonicalNodeWriter : IDisposable
         _output.Dispose();
     }
 
-    private string Serialize(SlideBase page, ShapeTree tree, Shape shape)
+    private ReadOnlySpan<byte> Serialize(SlideBase page, ShapeTree tree, Shape shape)
     {
         PageWriteSession session = _session ?? Start(page, tree);
         XmlWriter output = _writer!.Writer;
@@ -152,61 +166,180 @@ internal sealed class CanonicalNodeWriter : IDisposable
         output.WriteRaw("\n");
         output.Flush();
         int start = (int)_output.Length;
-        _root ??= Encoding.UTF8.GetString(_output.GetBuffer(), 0, start);
+        _root ??= _output.Written[..start].ToArray();
         session.WriteNode(output, shape);
         output.Flush();
-        return Encoding.UTF8.GetString(_output.GetBuffer(), start, (int)_output.Length - start);
+        return _output.Written[start..];
     }
 
-    // The hash of the text of a node without the edits of SR-SHP-072 and the identifiers that differ between a shape and its clone.
-    private byte[] ContentHash(string text)
+    // The hash of the text of a node without the edits of SR-SHP-072 and the identifiers that differ between a shape and its clone. The names and values go into one buffer as
+    // they are read, and what is left out is cut off its end again, so that no tree is built.
+    private byte[] ContentHash(ReadOnlySpan<byte> xml)
     {
-        XElement root;
-        using (var reader = XmlReader.Create(new StringReader(_root + text + "</p:" + PptxNames.SpTree + ">"), s_settings))
-        {
-            root = XElement.Load(reader, System.Xml.Linq.LoadOptions.PreserveWhitespace);
-        }
+        _content.Clear();
+        _open.Clear();
 
-        foreach (XElement element in root.Descendants().ToArray())
+        // The node between the tags of the root, which has the declarations.
+        int length = _root!.Length + xml.Length + RootEnd.Length;
+        byte[] bytes = ArrayPool<byte>.Shared.Rent(length);
+        _root.CopyTo(bytes, 0);
+        xml.CopyTo(bytes.AsSpan(_root.Length));
+        RootEnd.CopyTo(bytes.AsSpan(_root.Length + xml.Length));
+        using (var stream = new MemoryStream(bytes, 0, length, writable: false))
+        using (var reader = XmlReader.Create(stream, s_settings))
         {
-            switch (element.Name.LocalName)
+            bool isRead = reader.Read();
+            while (isRead)
             {
-                case "cNvPr":
-                    element.SetAttributeValue("id", null);
-                    if (element.Ancestors().Count() == 3)
-                    {
-                        foreach (string name in s_commonAttributes)
-                        {
-                            element.SetAttributeValue(name, null);
-                        }
-                    }
+                if (reader.NodeType == XmlNodeType.Element && IsLeftOut(reader))
+                {
+                    reader.Skip();
+                    isRead = !reader.EOF;
+                    continue;
+                }
 
-                    break;
-                case "creationId" or "decorative" when element.Parent is { Parent: { Name.LocalName: PptxNames.ExtLst } list } extension:
-                    extension.Remove();
-                    if (!list.HasElements)
-                    {
-                        list.Remove();
-                    }
-
-                    break;
-                case "xfrm" when element.Ancestors().Count() == (element.Parent!.Name.LocalName is "spPr" or "grpSpPr" ? 3 : 2):
-                    element.Remove();
-                    break;
-                case "fld":
-                    element.SetAttributeValue("id", null);
-                    break;
-                case "stCxn" or "endCxn":
-                    element.Remove();
-                    break;
-                default:
-                    break;
+                AppendContent(reader);
+                isRead = reader.Read();
             }
         }
 
-        // What the root declares depends on the other shapes of the page.
-        root.DescendantsAndSelf().Attributes().Where(static attribute => attribute.IsNamespaceDeclaration).Remove();
-        return SHA256.HashData(Encoding.UTF8.GetBytes(root.ToString(System.Xml.Linq.SaveOptions.DisableFormatting)));
+        ArrayPool<byte>.Shared.Return(bytes);
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (ReadOnlyMemory<char> chunk in _content.GetChunks())
+        {
+            hash.AppendData(MemoryMarshal.AsBytes(chunk.Span));
+        }
+
+        return hash.GetHashAndReset();
+    }
+
+    // The place of the shape itself, and the ends of a connector.
+    private bool IsLeftOut(XmlReader reader)
+    {
+        return reader.LocalName switch
+        {
+            "xfrm" => reader.Depth == (_open.Count > 0 && _open[^1].Name is "spPr" or "grpSpPr" ? 3 : 2),
+            "stCxn" or "endCxn" => true,
+            _ => false,
+        };
+    }
+
+    private void AppendContent(XmlReader reader)
+    {
+        switch (reader.NodeType)
+        {
+            case XmlNodeType.Element:
+                AppendElement(reader);
+                break;
+            case XmlNodeType.EndElement:
+                CloseElement();
+                break;
+            case XmlNodeType.Text or XmlNodeType.CDATA or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace:
+                _content.Append(ValueMark);
+                AppendValue(reader);
+                break;
+            case XmlNodeType.Comment or XmlNodeType.ProcessingInstruction:
+                _content.Append(OtherMark).Append(reader.Name).Append(ValueMark).Append(reader.Value);
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void AppendElement(XmlReader reader)
+    {
+        string name = reader.LocalName;
+        int depth = reader.Depth;
+
+        // An extension with the identifier of the shape or its mark as decoration goes as a whole.
+        if (name is "creationId" or "decorative" && _open.Count >= 2 && _open[^2].Name is PptxNames.ExtLst)
+        {
+            _open[^1] = _open[^1] with { IsLeftOut = true };
+        }
+
+        int start = _content.Length;
+        AppendName(ElementMark, reader);
+        while (reader.MoveToNextAttribute())
+        {
+            // What the root declares depends on the other shapes of the page.
+            if (reader.Prefix is "xmlns" || (reader.Prefix.Length == 0 && reader.LocalName is "xmlns") || IsLeftOut(name, depth, reader))
+            {
+                continue;
+            }
+
+            AppendName(AttributeMark, reader);
+            _content.Append(ValueMark);
+            AppendValue(reader);
+        }
+
+        _ = reader.MoveToElement();
+        _open.Add(new OpenElement(name, start, Children: 0, IsLeftOut: false, HasLess: false));
+        if (reader.IsEmptyElement)
+        {
+            CloseElement();
+        }
+    }
+
+    private static bool IsLeftOut(string element, int depth, XmlReader attribute)
+    {
+        if (attribute.NamespaceURI.Length != 0)
+        {
+            return false;
+        }
+
+        string name = attribute.LocalName;
+        return element switch
+        {
+            "cNvPr" => name is "id" || (depth == 3 && s_commonAttributes.Contains(name)),
+            "fld" => name is "id",
+            _ => false,
+        };
+    }
+
+    private void CloseElement()
+    {
+        OpenElement closed = _open[^1];
+        _open.RemoveAt(_open.Count - 1);
+        bool isLeftOut = closed.IsLeftOut || (closed.HasLess && closed.Children == 0);
+        if (isLeftOut)
+        {
+            _content.Length = closed.Start;
+        }
+        else
+        {
+            _content.Append(EndMark);
+        }
+
+        if (_open.Count > 0)
+        {
+            // A list that has lost its last extension goes too.
+            OpenElement parent = _open[^1];
+            _open[^1] = isLeftOut ? parent with { HasLess = parent.HasLess || closed.IsLeftOut } : parent with { Children = parent.Children + 1 };
+        }
+    }
+
+    private void AppendName(char mark, XmlReader reader)
+    {
+        string namespaceUri = reader.NamespaceURI;
+        _content.Append(mark);
+        if (PptxNameTable.GetCanonicalPrefix(namespaceUri) is { } prefix)
+        {
+            _content.Append(prefix).Append(':');
+        }
+        else if (namespaceUri.Length != 0)
+        {
+            _content.Append('{').Append(namespaceUri).Append('}');
+        }
+
+        _content.Append(reader.LocalName);
+    }
+
+    private void AppendValue(XmlReader reader)
+    {
+        while (reader.ReadValueChunk(_chunk, 0, _chunk.Length) is > 0 and int read)
+        {
+            _content.Append(_chunk, 0, read);
+        }
     }
 
     private PageWriteSession Start(SlideBase page, ShapeTree tree)
@@ -280,4 +413,7 @@ internal sealed class CanonicalNodeWriter : IDisposable
             return string.Concat("t:", relationship.Target);
         }
     }
+
+    // An element whose end was not read: where its text starts, how many child elements it keeps, whether it goes, and whether a child went.
+    private readonly record struct OpenElement(string Name, int Start, int Children, bool IsLeftOut, bool HasLess);
 }

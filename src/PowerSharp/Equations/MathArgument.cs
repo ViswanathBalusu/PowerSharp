@@ -161,6 +161,13 @@ public sealed class MathArgument : ModelNode
         return copy;
     }
 
+    /// <summary>Appends a node to an argument that a reader fills and that no equation holds yet (<see cref="MathNodeList.AddForRead"/>).</summary>
+    /// <param name="node">The node.</param>
+    internal void AddForRead(MathNode node)
+    {
+        _nodes.AddForRead(node);
+    }
+
     /// <summary>
     /// Copies the size, a clone of every node and the preserved content of <paramref name="source"/> into this argument. For the clone of
     /// a structure, whose arguments are created with it: the argument must be empty and outside any presentation, so that nothing is recorded.

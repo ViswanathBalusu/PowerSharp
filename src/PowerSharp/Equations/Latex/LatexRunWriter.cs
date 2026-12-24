@@ -111,7 +111,7 @@ internal static class LatexRunWriter
     public static void Write(MathRun run, LatexOutput output, bool useUnicodeSymbols, LatexLosses losses, bool colors = true)
     {
         string text = run.Text;
-        MathRunProperties properties = run.Properties;
+        MathRunProperties properties = run.DeclaredProperties;
         if (properties.Literal == true)
         {
             losses.Add("literal flag", "the literal flag of a run was dropped");
@@ -138,7 +138,7 @@ internal static class LatexRunWriter
 
         if (properties.EffectiveNormalText)
         {
-            WriteNormalText(text, properties, output, losses);
+            WriteNormalText(text, properties.Script, run.NormalTextStyle, output, losses);
         }
         else
         {
@@ -160,7 +160,7 @@ internal static class LatexRunWriter
             return false;
         }
 
-        MathRunProperties properties = run.Properties;
+        MathRunProperties properties = run.DeclaredProperties;
         bool single = Rune.DecodeFromUtf16(text, out Rune rune, out int length) == System.Buffers.OperationStatus.Done && length == text.Length;
         if (properties.EffectiveNormalText)
         {
@@ -445,14 +445,13 @@ internal static class LatexRunWriter
     }
 
     // \text, \textbf, \textit: the reader collapses white space, so a second space in a row stands in its own group.
-    private static void WriteNormalText(string text, MathRunProperties properties, LatexOutput output, LatexLosses losses)
+    private static void WriteNormalText(string text, MathScript? script, MathStyle? style, LatexOutput output, LatexLosses losses)
     {
-        if (properties.Script is not null)
+        if (script is not null)
         {
             losses.Add("style switch", "the script of a normal-text run was dropped");
         }
 
-        MathStyle? style = properties.Style;
         output.Command(style switch
         {
             MathStyle.Bold or MathStyle.BoldItalic => "textbf",

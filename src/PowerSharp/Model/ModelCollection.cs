@@ -53,6 +53,13 @@ public abstract class ModelCollection<T> : IReadOnlyList<T>, IJournaledCollectio
         _owner = owner;
     }
 
+    /// <summary>Sets the number of items to make room for, in a collection whose size is known.</summary>
+    /// <param name="capacity">The number of items, not below <see cref="Count"/>.</param>
+    private protected void SetCapacity(int capacity)
+    {
+        _items.Capacity = capacity;
+    }
+
     /// <summary>Gets the number of items.</summary>
     public int Count => _items.Count;
 

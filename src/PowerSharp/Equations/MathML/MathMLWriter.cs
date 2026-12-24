@@ -221,7 +221,7 @@ internal sealed partial class MathMLWriter
 
     private static bool IsAlignmentPoint(MathNode node)
     {
-        return node is MathRun run && run.Properties.EffectiveAlignmentPoint;
+        return node is MathRun run && run.DeclaredProperties.EffectiveAlignmentPoint;
     }
 
     private static int CountSegments(IReadOnlyList<MathNode> nodes)

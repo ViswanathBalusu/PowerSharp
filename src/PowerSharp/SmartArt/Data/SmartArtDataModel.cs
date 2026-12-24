@@ -312,7 +312,8 @@ public sealed class SmartArtDataModel : ModelNode
         {
             if (!map.TryGetValue(id, out List<T>? list))
             {
-                map.Add(id, list = []);
+                // Most points have one connection of a kind.
+                map.Add(id, list = new List<T>(1));
             }
 
             list.Add(item);

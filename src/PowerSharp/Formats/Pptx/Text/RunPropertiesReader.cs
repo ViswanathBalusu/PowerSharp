@@ -346,7 +346,8 @@ internal static class RunPropertiesReader
         private readonly TextReadSupport.ParentElement _parent;
         private readonly TextReadSupport.ChildTracker _tracker;
 
-        private readonly bool[] _hasFormatting = new bool[5];
+        // One bit for each slot.
+        private int _hasFormatting;
         private bool _hasHighlight;
         private bool _hasLatin;
         private bool _hasEastAsian;
@@ -450,7 +451,9 @@ internal static class RunPropertiesReader
 
         private void ReadFormatting(int index, RunFormattingSlot slot)
         {
-            if (!Claim(ref _hasFormatting[(int)slot]))
+            bool taken = (_hasFormatting & (1 << (int)slot)) != 0;
+            _hasFormatting |= 1 << (int)slot;
+            if (!Claim(ref taken))
             {
                 return;
             }

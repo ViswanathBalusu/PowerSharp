@@ -9,6 +9,7 @@ using PowerSharp.Animation;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Formats.Pptx.Animation;
 
@@ -103,13 +104,7 @@ internal static class TimingReader
             context.Report?.Invoke(DiagnosticDescriptors.TimingTreeIsNotCanonical, "tnLst");
         }
 
-        bool isBeyondLimit = IsBeyondLimit(element, context.Limits);
-        if (isBeyondLimit)
-        {
-            context.Report?.Invoke(DiagnosticDescriptors.TimingTreeExceedsLimitOfSection, PptxNames.Timing);
-        }
-
-        ResolveReferences(element, context);
+        bool isBeyondLimit = CheckElements(element, context);
         if (isBeyondLimit || (roots > 0 && rootElement is null))
         {
             return new SlideTiming { IsReadOnly = true, Loaded = loaded };
@@ -161,49 +156,61 @@ internal static class TimingReader
         }
     }
 
-    private static bool IsBeyondLimit(TimingElement timing, TimingLimits limits)
+    // Goes through all elements once, for the limits and for what the elements refer to. Tells whether the timing exceeds a limit, which is reported before what the references lead to.
+    private static bool CheckElements(TimingElement timing, TimingReadContext context)
     {
+        ReferenceCheck? references = context.Report is null && context.FindSound is null ? null : new ReferenceCheck(context);
         long nodes = 0;
+        bool isBeyondLimit = false;
         var walk = new TimingWalk(timing);
         while (walk.MoveNext())
         {
-            TimingElement element = walk.Current;
-            XName name = element.Name;
-            if (name == TimingXml.CommonNode)
+            XName name = walk.Current.Name;
+            if (!isBeyondLimit && IsBeyondLimit(walk, name, context.Limits, ref nodes))
             {
-                if (++nodes > limits.MaxNodes || IsDeeperThan(walk, limits.MaxDepth))
+                isBeyondLimit = true;
+                if (references is null)
                 {
-                    return true;
+                    break;
                 }
             }
-            else if (name == TimingXml.KeyframeList)
-            {
-                if (HasMoreThan(element, limits.MaxKeyframes))
-                {
-                    return true;
-                }
-            }
-            else if (name == TimingNames.Tav)
-            {
-                if (element.TryGetAttribute(TimingAttributes.Fmla, out ReadOnlySpan<char> formula) && formula.Length > limits.MaxFormulaLength)
-                {
-                    return true;
-                }
-            }
-            else if (name == TimingNames.AnimMotion)
-            {
-                if (element.Attribute(TimingAttributes.Path) is { } path && !MotionPath.TryParse(path, limits.MaxPathPoints, out _, out MotionPathParseError error) && error.IsLimitExceeded)
-                {
-                    return true;
-                }
-            }
-            else if (name == TimingXml.BuildList && HasMoreThan(element, limits.MaxBuildEntries))
-            {
-                return true;
-            }
+
+            references?.Check(walk, name);
         }
 
-        return false;
+        if (isBeyondLimit)
+        {
+            context.Report?.Invoke(DiagnosticDescriptors.TimingTreeExceedsLimitOfSection, PptxNames.Timing);
+        }
+
+        references?.Finish();
+        return isBeyondLimit;
+    }
+
+    private static bool IsBeyondLimit(TimingWalk walk, XName name, TimingLimits limits, ref long nodes)
+    {
+        TimingElement element = walk.Current;
+        if (name == TimingXml.CommonNode)
+        {
+            return ++nodes > limits.MaxNodes || IsDeeperThan(walk, limits.MaxDepth);
+        }
+
+        if (name == TimingXml.KeyframeList)
+        {
+            return HasMoreThan(element, limits.MaxKeyframes);
+        }
+
+        if (name == TimingNames.Tav)
+        {
+            return element.TryGetAttribute(TimingAttributes.Fmla, out ReadOnlySpan<char> formula) && formula.Length > limits.MaxFormulaLength;
+        }
+
+        if (name == TimingNames.AnimMotion)
+        {
+            return element.Attribute(TimingAttributes.Path) is { } path && !MotionPath.TryParse(path, limits.MaxPathPoints, out _, out MotionPathParseError error) && error.IsLimitExceeded;
+        }
+
+        return name == TimingXml.BuildList && HasMoreThan(element, limits.MaxBuildEntries);
     }
 
     private static bool IsDeeperThan(TimingWalk walk, int depth)
@@ -233,74 +240,6 @@ internal static class TimingReader
         return item is not null;
     }
 
-    // Notes the audio of every sound target, and reports what leads nowhere: sounds (PS2012), shapes (PS2001) and time nodes (PS2011), and IDs that two nodes have (PS2002).
-    private static void ResolveReferences(TimingElement timing, TimingReadContext context)
-    {
-        if (context.Report is null && context.FindSound is null)
-        {
-            return;
-        }
-
-        var ids = new TimeNodeIdSet();
-        var references = new HashSet<uint>();
-        var walk = new TimingWalk(timing);
-        while (walk.MoveNext())
-        {
-            TimingElement element = walk.Current;
-            XName name = element.Name;
-            if (name == TimingXml.SoundTarget)
-            {
-                if (element.GetNote() is null && context.FindSound is { } findSound)
-                {
-                    if (element.Attribute(TimingXml.Embed) is { Length: > 0 } relationship && findSound(relationship) is { } sound && sound != default)
-                    {
-                        element.SetNote(sound);
-                    }
-                    else
-                    {
-                        context.Report?.Invoke(DiagnosticDescriptors.SoundOrMediaRelationshipMissing, "sndTgt");
-                    }
-                }
-            }
-            else if (context.Report is null)
-            {
-                continue;
-            }
-            else if (name == TimingXml.CommonNode)
-            {
-                if (IdOf(element, TimingAttributes.Id) is { } id && !ids.Add(id))
-                {
-                    context.Report(DiagnosticDescriptors.DuplicateTimeNodeIDs, "cTn " + id.ToString(CultureInfo.InvariantCulture));
-                }
-            }
-            else if (name == TimingNames.Tn)
-            {
-                if (IdOf(element, TimingAttributes.Val) is { } reference)
-                {
-                    _ = references.Add(reference);
-                }
-            }
-            else if (context.HasShape is { } hasShape && TimingXml.NamesShape(name, walk.Parent.Name) && IdOf(element, TimingXml.ShapeId) is { } shape && !hasShape(shape))
-            {
-                context.Report(DiagnosticDescriptors.TargetNamesShapeIDThatDoes, "spid " + shape.ToString(CultureInfo.InvariantCulture));
-            }
-            else if (context.IsMediaFrame is { } isMediaFrame && name == TimingXml.ShapeTarget && walk.Around.Count > 1 && walk.Around[^2].Name == TimingXml.CommonMedia && IdOf(element, TimingXml.ShapeId) is { } frame && !isMediaFrame(frame))
-            {
-                context.Report(DiagnosticDescriptors.TargetNamesShapeIDThatDoes, "media " + frame.ToString(CultureInfo.InvariantCulture));
-            }
-        }
-
-        foreach (uint missing in references.Where(reference => !ids.Contains(reference)).Order())
-        {
-            context.Report?.Invoke(DiagnosticDescriptors.ConditionReferencesMissingTimeNode, "tn " + missing.ToString(CultureInfo.InvariantCulture));
-        }
-    }
-
-    private static uint? IdOf(TimingElement element, XName name)
-    {
-        return element.TryGetAttribute(name, out ReadOnlySpan<char> text) && uint.TryParse(text, NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out uint id) ? id : null;
-    }
-
     /// <summary>Gets the audio that the sounds of a timing need.</summary>
     /// <param name="timing">The timing.</param>
     /// <returns>The identities of the audio.</returns>
@@ -308,6 +247,89 @@ internal static class TimingReader
     {
         XElement? element = timing.IsReadOnly ? timing.Loaded?.Element : new TimingWriter().Write(timing);
         return element?.Descendants(TimingXml.SoundTarget).Select(static target => target.Annotation<TimingValue>()?.Value).OfType<BlobId>() ?? [];
+    }
+}
+
+/// <summary>
+/// Notes the audio of every sound target of a timing, and reports what leads nowhere: sounds (PS2012), shapes (PS2001) and time nodes (PS2011), and IDs that two nodes have (PS2002).
+/// </summary>
+/// <param name="context">The read, which wants reports or sounds.</param>
+internal sealed class ReferenceCheck(TimingReadContext context)
+{
+    private readonly TimeNodeIdSet _ids = new();
+    private readonly HashSet<uint> _references = [];
+    private List<(DiagnosticDescriptor Descriptor, string Detail)>? _findings;
+
+    /// <summary>Looks at an element.</summary>
+    /// <param name="walk">The walk that is on it.</param>
+    /// <param name="name">Its name.</param>
+    public void Check(TimingWalk walk, XName name)
+    {
+        TimingElement element = walk.Current;
+        if (name == TimingXml.SoundTarget)
+        {
+            if (element.GetNote() is null && context.FindSound is { } findSound)
+            {
+                if (element.Attribute(TimingXml.Embed) is { Length: > 0 } relationship && findSound(relationship) is { } sound && sound != default)
+                {
+                    element.SetNote(sound);
+                }
+                else
+                {
+                    Add(DiagnosticDescriptors.SoundOrMediaRelationshipMissing, "sndTgt");
+                }
+            }
+        }
+        else if (context.Report is null)
+        {
+            return;
+        }
+        else if (name == TimingXml.CommonNode)
+        {
+            if (IdOf(element, TimingAttributes.Id) is { } id && !_ids.Add(id))
+            {
+                Add(DiagnosticDescriptors.DuplicateTimeNodeIDs, "cTn " + id.ToString(CultureInfo.InvariantCulture));
+            }
+        }
+        else if (name == TimingNames.Tn)
+        {
+            if (IdOf(element, TimingAttributes.Val) is { } reference)
+            {
+                _ = _references.Add(reference);
+            }
+        }
+        else if (context.HasShape is { } hasShape && TimingXml.NamesShape(name, walk.Parent.Name) && IdOf(element, TimingXml.ShapeId) is { } shape && !hasShape(shape))
+        {
+            Add(DiagnosticDescriptors.TargetNamesShapeIDThatDoes, "spid " + shape.ToString(CultureInfo.InvariantCulture));
+        }
+        else if (context.IsMediaFrame is { } isMediaFrame && name == TimingXml.ShapeTarget && walk.Around.Count > 1 && walk.Around[^2].Name == TimingXml.CommonMedia && IdOf(element, TimingXml.ShapeId) is { } frame && !isMediaFrame(frame))
+        {
+            Add(DiagnosticDescriptors.TargetNamesShapeIDThatDoes, "media " + frame.ToString(CultureInfo.InvariantCulture));
+        }
+    }
+
+    /// <summary>Reports what was found, in the order of the document, and then the nodes that conditions refer to and that are not there.</summary>
+    public void Finish()
+    {
+        foreach ((DiagnosticDescriptor descriptor, string detail) in _findings ?? [])
+        {
+            context.Report?.Invoke(descriptor, detail);
+        }
+
+        foreach (uint missing in _references.Where(reference => !_ids.Contains(reference)).Order())
+        {
+            context.Report?.Invoke(DiagnosticDescriptors.ConditionReferencesMissingTimeNode, "tn " + missing.ToString(CultureInfo.InvariantCulture));
+        }
+    }
+
+    private void Add(DiagnosticDescriptor descriptor, string detail)
+    {
+        (_findings ??= []).Add((descriptor, detail));
+    }
+
+    private static uint? IdOf(TimingElement element, XName name)
+    {
+        return element.TryGetAttribute(name, out ReadOnlySpan<char> text) && uint.TryParse(text, NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out uint id) ? id : null;
     }
 }
 

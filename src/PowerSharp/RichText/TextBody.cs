@@ -47,13 +47,39 @@ public sealed partial class TextBody : ModelNode
     /// table cells that own them (T11.01.08) and by the format readers.
     /// </summary>
     internal TextBody()
+        : this(isRead: false)
+    {
+    }
+
+    /// <summary>Initializes a detached body that is not layout-dirty.</summary>
+    /// <param name="isRead">Whether a reader gives the body its paragraphs with <see cref="SetReadParagraphs"/>, so that it gets no empty one, which would go at once.</param>
+    internal TextBody(bool isRead)
     {
         Properties = Adopt(new TextBodyProperties());
         ListStyle = Adopt(new ListStyle());
         _paragraphs = new ParagraphList(this);
+        if (!isRead)
+        {
+            // The body is detached, so building it records nothing.
+            _paragraphs.AttachLast(new Paragraph());
+        }
+    }
 
-        // The body is detached, so building it records nothing.
-        _paragraphs.AttachLast(new Paragraph());
+    /// <summary>Gives a body that a reader made the paragraphs that it read, or an empty one when there are none, because a body always has one (FR-TXT-001).</summary>
+    /// <param name="paragraphs">The paragraphs, which are detached.</param>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">There are more than <c>Text.MaxParagraphsPerBody</c>.</exception>
+    internal void SetReadParagraphs(List<Paragraph> paragraphs)
+    {
+        foreach (Paragraph paragraph in paragraphs)
+        {
+            TextLimits.RequireParagraphRoom(this);
+            _paragraphs.AttachLastForRead(paragraph);
+        }
+
+        if (paragraphs.Count == 0)
+        {
+            _paragraphs.AttachLastForRead(new Paragraph());
+        }
     }
 
     /// <summary>

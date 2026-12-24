@@ -85,6 +85,17 @@ internal static class MathNodeCount
         }
     }
 
+    /// <summary>
+    /// Finds out whether an equation counts what enters <paramref name="owner"/>. An argument that is in no zone yet is not counted, and then its nodes need no walk: a structure that is built from the
+    /// inside out would otherwise walk everything it holds once for each of its levels.
+    /// </summary>
+    /// <param name="owner">The zone, argument or paragraph that receives nodes.</param>
+    /// <returns><see langword="true"/> when the owner is in a zone or paragraph, or is one.</returns>
+    internal static bool IsCounted(ModelNode owner)
+    {
+        return ContentOf(owner) is not null;
+    }
+
     private static MathContent? ContentOf(ModelNode owner)
     {
         ModelNode? current = owner;

@@ -1004,10 +1004,23 @@ internal sealed class PptxPresentationSaver
     private ImmutableArray<Relationship> DropUnused(OpcPart original, ImmutableArray<Relationship> relationships, PooledByteStream content)
     {
         var ids = relationships.Select(static relationship => relationship.Id).ToHashSet(StringComparer.Ordinal);
-        HashSet<string> unused;
-        using (Stream source = original.OpenRead())
+        if (ids.Count == 0)
         {
-            unused = RelationshipUse.Find(_xml, source, original.Name.Value, ids, anyAttribute: false);
+            return relationships;
+        }
+
+        HashSet<string> unused;
+        using (var bytes = new PooledByteStream())
+        {
+            using (Stream source = original.OpenRead())
+            {
+                source.CopyTo(bytes);
+            }
+
+            // A slide has thousands of elements of animation behind the few that can name a relationship.
+            HashSet<string> quoted = RelationshipUse.FindQuoted(bytes.Written, ids);
+            using Stream before = bytes.OpenRead();
+            unused = RelationshipUse.Find(_xml, before, original.Name.Value, quoted, anyAttribute: false);
         }
 
         if (unused.Count == 0)

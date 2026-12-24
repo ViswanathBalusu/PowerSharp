@@ -114,15 +114,14 @@ public abstract class MathNode : ModelNode
 /// </remarks>
 internal sealed class MathNodeList : ModelCollection<MathNode>
 {
-    private readonly ModelNode _owner;
-
     /// <summary>Initializes the empty list of <paramref name="owner"/>.</summary>
     /// <param name="owner">The zone or argument that holds the nodes.</param>
     internal MathNodeList(ModelNode owner)
         : base(owner)
     {
-        _owner = owner;
     }
+
+    private ModelNode OwnerNode => (ModelNode)Owner;
 
     /// <summary>Appends a detached node.</summary>
     /// <param name="node">The node.</param>
@@ -150,11 +149,33 @@ internal sealed class MathNodeList : ModelCollection<MathNode>
         ArgumentNullException.ThrowIfNull(node);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
-        node.ThrowIfCannotAttachTo(_owner);
-        MathNesting.ThrowIfTooDeep(_owner, node);
-        MathNodeCount.Reserve(_owner, MathNodeCount.Of(node));
-        TextBody.MarkLayoutDirty(_owner);
+        node.ThrowIfCannotAttachTo(OwnerNode);
+        MathNesting.ThrowIfTooDeep(OwnerNode, node);
+        if (MathNodeCount.IsCounted(OwnerNode))
+        {
+            MathNodeCount.Reserve(OwnerNode, MathNodeCount.Of(node));
+        }
+
+        TextBody.MarkLayoutDirty(OwnerNode);
+        if (Count == 0)
+        {
+            // Most arguments hold one node (NFR-MTH-005).
+            SetCapacity(1);
+        }
+
         AttachAt(index, node);
+    }
+
+    /// <summary>Appends a detached node that a reader made. The reader counts nodes and levels itself, and the zone checks the whole when it takes it, so that a tree is not walked again for each of its levels.</summary>
+    /// <param name="node">The node.</param>
+    internal void AddForRead(MathNode node)
+    {
+        if (Count == 0)
+        {
+            SetCapacity(1);
+        }
+
+        AttachLastForRead(node);
     }
 
     /// <summary>Removes the node at <paramref name="index"/>; it is detached and keeps its subtree.</summary>
@@ -164,7 +185,7 @@ internal sealed class MathNodeList : ModelCollection<MathNode>
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Count);
-        TextBody.MarkLayoutDirty(_owner);
+        TextBody.MarkLayoutDirty(OwnerNode);
         _ = DetachAt(index);
     }
 
@@ -176,7 +197,7 @@ internal sealed class MathNodeList : ModelCollection<MathNode>
             return;
         }
 
-        TextBody.MarkLayoutDirty(_owner);
+        TextBody.MarkLayoutDirty(OwnerNode);
         DetachAll();
     }
 
@@ -194,17 +215,17 @@ internal sealed class MathNodeList : ModelCollection<MathNode>
         }
 
         // A zone never lies inside the nodes of another zone, so the detached nodes cannot contain this list's owner.
-        MathNesting.ThrowIfTooDeep(_owner, source);
+        MathNesting.ThrowIfTooDeep(OwnerNode, source);
         int added = 0;
         foreach (MathNode node in source)
         {
             added += MathNodeCount.Of(node);
         }
 
-        MathNodeCount.Reserve(_owner, added);
+        MathNodeCount.Reserve(OwnerNode, added);
         var nodes = new List<MathNode>(source);
         source.DetachAll();
-        TextBody.MarkLayoutDirty(_owner);
+        TextBody.MarkLayoutDirty(OwnerNode);
         AttachRangeAt(Count, nodes);
     }
 
@@ -216,6 +237,11 @@ internal sealed class MathNodeList : ModelCollection<MathNode>
     internal void AppendClonesOf(MathNodeList source)
     {
         ArgumentNullException.ThrowIfNull(source);
+        if (Count == 0 && source.Count > 0)
+        {
+            SetCapacity(source.Count);
+        }
+
         foreach (MathNode node in source)
         {
             AttachLast(node.Clone());

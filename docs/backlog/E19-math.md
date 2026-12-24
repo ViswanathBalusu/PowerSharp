@@ -1126,7 +1126,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.20.05 — Bold and italic of LaTeX text
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T19.20.04
 - Spec: FR-MTH-116
@@ -1224,7 +1224,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 - Estimate: S
 - Depends on: T19.22.01
 - Spec: FR-MTH-231, FR-MTH-233, TR-MTH-009
-- Files: fuzz/Math/LatexFuzzTarget.cs
+- Files: fuzz/PowerSharp.Fuzz/Targets/LatexTarget.cs
 - Done when: A target feeds mutated formulas through the parser and writer, checks linear time, and has run one CPU-hour clean.
 - Tests: Fuzz run report attached to the PR.
 
@@ -1291,7 +1291,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.23.06 — LaTeX, MathML and layout within their budgets
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T19.23.01, T19.23.02
 - Spec: NFR-MTH-001, NFR-MTH-002, NFR-MTH-004

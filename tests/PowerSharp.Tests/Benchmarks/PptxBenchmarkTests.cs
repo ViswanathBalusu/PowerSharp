@@ -49,4 +49,14 @@ public sealed class PptxBenchmarkTests
             Assert.IsGreaterThan(0, result.Milliseconds);
         }
     }
+
+    // The bytes do not depend on the load of the machine, so the budget of a diagram with 50 nodes is held here.
+    [TestMethod]
+    [Requirement("NFR-SMA-001")]
+    public void ADiagram_IsLoadedWithinItsBudgetOfMemory()
+    {
+        PowerSharp.Benchmarks.SmartArt.DiagramLoadResult result = PowerSharp.Benchmarks.SmartArt.LoadBenchmarks.Measure(3, 5);
+        TestContext.WriteLine(result.ToString());
+        Assert.IsLessThan(PowerSharp.Benchmarks.SmartArt.LoadBenchmarks.BudgetAllocatedBytes, result.AllocatedBytes);
+    }
 }

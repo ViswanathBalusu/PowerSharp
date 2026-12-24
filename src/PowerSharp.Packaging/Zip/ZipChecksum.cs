@@ -2,13 +2,14 @@
 
 using System;
 using System.Buffers.Binary;
+using System.Runtime.Intrinsics.Arm;
 
 namespace PowerSharp.Packaging.Zip;
 
 /// <summary>
 /// The CRC-32 of ZIP entries (PKWARE APPNOTE 4.4.7): the reflected polynomial 0xEDB88320, the register preset to all ones and the result
 /// inverted, over the uncompressed data. The implementation is table driven with eight tables ("slicing by 8"), which reads eight bytes per
-/// step and gives the same value on every platform.
+/// step and gives the same value on every platform; an Arm processor with instructions for this polynomial computes it with them.
 /// </summary>
 /// <remarks>
 /// <see cref="Update"/> is incremental: the CRC of data that arrives in pieces is <c>Finish(Update(Update(Start, first), second))</c>.
@@ -30,9 +31,18 @@ internal static class ZipChecksum
     /// <returns>The register after the bytes.</returns>
     internal static uint Update(uint register, ReadOnlySpan<byte> data)
     {
-        uint[] tables = s_tables;
         uint crc = register;
         int index = 0;
+        if (Crc32.Arm64.IsSupported)
+        {
+            // The instructions of the processor compute this polynomial.
+            for (; data.Length - index >= 8; index += 8)
+            {
+                crc = Crc32.Arm64.ComputeCrc32(crc, BinaryPrimitives.ReadUInt64LittleEndian(data[index..]));
+            }
+        }
+
+        uint[] tables = s_tables;
         while (data.Length - index >= 8)
         {
             uint low = BinaryPrimitives.ReadUInt32LittleEndian(data[index..]) ^ crc;

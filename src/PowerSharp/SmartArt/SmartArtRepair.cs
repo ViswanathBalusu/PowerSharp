@@ -26,14 +26,24 @@ internal static class SmartArtRepair
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(ids);
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var seen = new HashSet<string>(data.Points.Count + data.Connections.Count, StringComparer.OrdinalIgnoreCase);
         SmartArtPoint[] points = [.. data.Points.Where(point => !seen.Add(point.ModelId))];
         var connections = new List<(SmartArtConnection Connection, SmartArtPoint[] Followers)>();
-        var connectionIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (SmartArtConnection connection in data.Connections)
+
+        // The IDs of the connections in front of the current one, from the first one on that has to have another.
+        HashSet<string>? connectionIds = null;
+        for (int i = 0; i < data.Connections.Count; i++)
         {
-            bool first = connectionIds.Add(connection.ModelId);
-            if (seen.Add(connection.ModelId))
+            SmartArtConnection connection = data.Connections[i];
+            bool isFree = seen.Add(connection.ModelId);
+            if (!isFree && connectionIds is null)
+            {
+                connectionIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                connectionIds.UnionWith(data.Connections.Take(i).Select(static other => other.ModelId));
+            }
+
+            bool first = connectionIds?.Add(connection.ModelId) ?? true;
+            if (isFree)
             {
                 continue;
             }
@@ -84,9 +94,6 @@ internal static class SmartArtRepair
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(ids);
         var affected = new List<string>();
-        var used = new HashSet<string>(data.Points.Select(static point => point.ModelId), StringComparer.OrdinalIgnoreCase);
-        used.UnionWith(data.Connections.Select(static connection => connection.ModelId));
-
         // Everything is found before anything changes, because a change throws the index of the model away.
         var resolved = new List<(SmartArtConnection Connection, SmartArtPoint? Source, SmartArtPoint? Destination)>(data.Connections.Count);
         resolved.AddRange(data.Connections.Select(static connection => (connection, connection.Source, connection.Destination)));
@@ -166,6 +173,8 @@ internal static class SmartArtRepair
         var created = new List<SmartArtPoint>();
         if (missing.Count > 0)
         {
+            var used = new HashSet<string>(data.Points.Select(static point => point.ModelId), StringComparer.OrdinalIgnoreCase);
+            used.UnionWith(data.Connections.Select(static connection => connection.ModelId));
             string kind = ModelIdAllocator.Kind(data);
             foreach ((SmartArtConnection connection, PointType type) in missing)
             {
@@ -271,7 +280,7 @@ internal static class SmartArtRepair
         SmartArtPoint document = RepairDocument(data, affected);
 
         // The index of the model is built again after a change, so everything is found and every ID made before anything changes.
-        var order = new Dictionary<SmartArtConnection, int>(ReferenceEqualityComparer.Instance);
+        var order = new Dictionary<SmartArtConnection, int>(data.Connections.Count, ReferenceEqualityComparer.Instance);
         var incoming = new Dictionary<SmartArtPoint, List<SmartArtConnection>>(ReferenceEqualityComparer.Instance);
         foreach (SmartArtConnection connection in data.Connections)
         {

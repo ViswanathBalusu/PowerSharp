@@ -246,7 +246,7 @@ internal static class UnicodeMathWriter
                         switch (node)
                         {
                             case MathRun run:
-                                AddChild(top, WriteRun(run), run.Properties.EffectiveAlignmentPoint);
+                                AddChild(top, WriteRun(run), run.DeclaredProperties.EffectiveAlignmentPoint);
                                 break;
                             case PreservedMathNode:
                                 PreservedDropped++;
@@ -374,13 +374,13 @@ internal static class UnicodeMathWriter
             }
 
             var builder = new StringBuilder(text.Length + 4);
-            if (run.Properties.EffectiveNormalText)
+            if (run.DeclaredProperties.EffectiveNormalText)
             {
                 UnicodeMathCharacters.AppendQuoted(builder, text);
                 return new Fragment(builder.ToString(), FragmentKind.Operand);
             }
 
-            string mapped = UnicodeMathCharacters.MapStyledLetters(text, run.Properties.Script, run.Properties.Style);
+            string mapped = UnicodeMathCharacters.MapStyledLetters(text, run.DeclaredProperties.Script, run.DeclaredProperties.Style);
             UnicodeMathCharacters.AppendLiteral(builder, mapped);
             FragmentKind kind = UnicodeMathCharacters.IsAtomText(mapped) ? FragmentKind.Atom : FragmentKind.Other;
             return new Fragment(builder.ToString(), kind);

@@ -545,7 +545,7 @@ row         = formula { "&" formula } ;
 | `\boxed`, `\fbox` | `m:borderBox` |
 | `\cancel`, `\bcancel`, `\xcancel` | `m:borderBox` with all sides hidden and `strikeBLTR`, `strikeTLBR`, or both |
 | `\phantom`, `\hphantom`, `\vphantom`, `\smash` | `m:phant` (show off; show off with zero ascent and descent; show off with zero width; show on with zero ascent and descent) |
-| `\text`, `\textrm`, `\textbf`, `\textit`, `\mbox` | runs with `m:nor` (and `m:sty`) |
+| `\text`, `\textrm`, `\textbf`, `\textit`, `\mbox` | runs with `m:nor`; bold and italic are `b` and `i` of the `a:rPr` of the run, because `CT_RPR` has no `m:sty` beside `m:nor` |
 | Font commands (FR-MTH-115) | `m:sty` and `m:scr` on the runs inside |
 | `matrix`; `pmatrix`, `bmatrix`, `Bmatrix`, `vmatrix`, `Vmatrix` | `m:m`; the same inside `m:d` with `( )`, `[ ]`, `{ }`, `\| \|`, `‖ ‖` |
 | `smallmatrix` | `m:m` with `m:argSz` −1 in every cell |

@@ -1449,7 +1449,7 @@ internal static class AlternateContentHash
                     throw new InvalidOperationException("The block " + block + " produced the model node " + node.DiagnosticName + "; its canonical content hash needs the canonical writer of the part.");
                 }
 
-                AppendFramed(hash, NodeMark, Serialize(node, canonical));
+                AppendNode(hash, node, canonical);
             }
             else if (item.Payload is { } payload)
             {
@@ -1464,7 +1464,7 @@ internal static class AlternateContentHash
         }
     }
 
-    private static void AppendFramed(IncrementalHash hash, byte mark, byte[] data)
+    private static void AppendFramed(IncrementalHash hash, byte mark, ReadOnlySpan<byte> data)
     {
         Span<byte> head = stackalloc byte[5];
         head[0] = mark;
@@ -1473,7 +1473,7 @@ internal static class AlternateContentHash
         hash.AppendData(data);
     }
 
-    private static byte[] Serialize(ModelNode node, PptxNodeContentWriter canonical)
+    private static void AppendNode(IncrementalHash hash, ModelNode node, PptxNodeContentWriter canonical)
     {
         using var stream = new MemoryStream();
         using (var writer = XmlWriter.Create(stream, s_canonicalSettings))
@@ -1481,6 +1481,6 @@ internal static class AlternateContentHash
             canonical(writer, node);
         }
 
-        return stream.ToArray();
+        AppendFramed(hash, NodeMark, stream.GetBuffer().AsSpan(0, (int)stream.Length));
     }
 }

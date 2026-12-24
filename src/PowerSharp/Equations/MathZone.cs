@@ -42,6 +42,13 @@ public sealed partial class MathZone : MathContent
         _nodes.Add(node);
     }
 
+    /// <summary>Appends a node to a zone that only carries nodes to a builder, which checks them all when it takes them (<see cref="MathNodeList.AddForRead"/>). The nodes are not counted.</summary>
+    /// <param name="node">The node.</param>
+    internal void AddForRead(MathNode node)
+    {
+        _nodes.AddForRead(node);
+    }
+
     /// <summary>Inserts a detached node at <paramref name="index"/>; the nodes from that position on move one step back.</summary>
     /// <param name="index">The position, from 0 to the number of nodes inclusive.</param>
     /// <param name="node">The node; it must have no owner.</param>

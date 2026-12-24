@@ -172,7 +172,7 @@ internal static class TextBodyReader
         }
 
         var state = new ReadState(context, reader, host, recorder, imageHost);
-        var body = new TextBody();
+        var body = new TextBody(isRead: true);
         var paragraphs = new List<Paragraph>();
 
         // The payloads of the body are kept on a holder until the paragraphs are in place: attaching a paragraph would move the anchors of payloads recorded behind it.
@@ -243,18 +243,8 @@ internal static class TextBodyReader
                 default,
                 string.Concat(reader.LocalName, ":", ParagraphName));
         }
-        else
-        {
-            // The body was created with one empty paragraph; the paragraphs read take its place.
-            // The first paragraph read takes the place of the empty one before the others come in, so that a body at the limit never holds one paragraph more.
-            _ = body.AddParagraph(paragraphs[0]);
-            body.RemoveParagraphAt(0);
-            for (int i = 1; i < paragraphs.Count; i++)
-            {
-                _ = body.AddParagraph(paragraphs[i]);
-            }
-        }
 
+        body.SetReadParagraphs(paragraphs);
         MovePayloads(holder, body);
         body.MarkLayoutClean();
         details = new TextBodyReadResult(state.Present, state.HyperlinkExtensions);

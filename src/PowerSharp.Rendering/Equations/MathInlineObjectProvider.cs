@@ -139,7 +139,7 @@ internal sealed class MathInlineObjectProvider : IInlineObjectMeasurer
         {
             if (node is MathRun run)
             {
-                if (run.DrawingProperties?.Latin?.Typeface is { Length: > 0 } typeface && typeface[0] != '+')
+                if (run.DeclaredDrawingProperties?.Latin?.Typeface is { Length: > 0 } typeface && typeface[0] != '+')
                 {
                     return typeface;
                 }

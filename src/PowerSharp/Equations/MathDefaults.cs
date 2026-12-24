@@ -116,7 +116,7 @@ internal static class MathDefaults
     internal static MathRunFormatting ResolveRunFormatting(MathRun run, InheritedRunFormatting inherited)
     {
         ArgumentNullException.ThrowIfNull(run);
-        RunProperties? declared = run.DrawingProperties;
+        RunProperties? declared = run.DeclaredDrawingProperties;
 
         // A typeface that a file declares as empty (SR-TXT-100) names no font, so it does not stop the walk.
         string typeface = declared?.Latin?.Typeface is { Length: > 0 } own ? own

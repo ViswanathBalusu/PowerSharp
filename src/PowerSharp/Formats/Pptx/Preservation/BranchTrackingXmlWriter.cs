@@ -336,6 +336,13 @@ internal sealed class BranchTrackingXmlWriter : XmlWriter
     /// <inheritdoc />
     public override void WriteRaw(char[] buffer, int index, int count)
     {
+        if (_declaredValue is null && (_inAttribute || !IsCounting))
+        {
+            BeforeText();
+            _current.WriteRaw(buffer, index, count);
+            return;
+        }
+
         WriteRaw(new string(buffer, index, count));
     }
 

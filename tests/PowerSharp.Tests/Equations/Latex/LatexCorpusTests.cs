@@ -179,4 +179,27 @@ public sealed class LatexCorpusTests
 
         Assert.AreEqual(string.Empty, differences.ToString());
     }
+
+    // What a file cannot hold must not be in the model that the importer makes: bold and italic of normal text once were (T19.20.05).
+    [TestMethod]
+    [Requirement("FR-MTH-123")]
+    public void EveryFormula_IsTheSameAfterAFile()
+    {
+        var differences = new StringBuilder();
+        foreach ((_, string latex, _) in s_formulas.Value)
+        {
+            MathContent content = MathConverter.ParseLatex(latex, display: false);
+            string omml = OmmlWriteHarness.Write(content);
+            var read = (MathItem)OmmlReadHarness.Read(omml, out _);
+            string before = MathConverter.ToLatex(content);
+            string after = MathConverter.ToLatex(read.Content);
+            if (!string.Equals(before, after, StringComparison.Ordinal))
+            {
+                differences.Append(latex).Append("  ->  ").Append(before).Append("  ->  ").Append(after).Append('\n');
+            }
+        }
+
+        Assert.AreEqual(string.Empty, differences.ToString());
+        Assert.AreEqual(@"\textbf{a }\textbf{\textit{b}}\textit{c}\text{d}", MathConverter.ToLatex(((MathItem)OmmlReadHarness.Read(OmmlWriteHarness.Write(MathConverter.ParseLatex(@"\textbf{a \textit{b}}\textit{c}\text{d}", display: false)), out _)).Content));
+    }
 }

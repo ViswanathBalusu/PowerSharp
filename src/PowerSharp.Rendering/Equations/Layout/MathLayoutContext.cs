@@ -68,7 +68,7 @@ internal sealed class MathLayoutContext
     /// <returns>The size in points.</returns>
     public float SizeOf(MathNode node, MathStyleLevel style)
     {
-        Length? declared = node.ControlPropertiesOrNull?.Size ?? (FirstRun(node)?.DrawingProperties)?.Size;
+        Length? declared = node.ControlPropertiesOrNull?.Size ?? (FirstRun(node)?.DeclaredDrawingProperties)?.Size;
         return SizeAt(declared, style);
     }
 
@@ -78,7 +78,7 @@ internal sealed class MathLayoutContext
     /// <returns>The size in points.</returns>
     public float SizeOf(MathRun run, MathStyleLevel style)
     {
-        return SizeAt(run.DrawingProperties?.Size, style);
+        return SizeAt(run.DeclaredDrawingProperties?.Size, style);
     }
 
     /// <summary>Gets the formatting of the glyphs and rules of a structure: its control properties, else those of its first run (RR-MTH-003).</summary>

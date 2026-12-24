@@ -33,9 +33,9 @@ internal static class MathRunWriter
         ArgumentNullException.ThrowIfNull(run);
         context.Start("r", run);
         context.WriteGap(run, 0);
-        WriteProperties(context, run.Properties);
+        WriteProperties(context, run.DeclaredProperties);
         context.WriteGap(run, MathRunReader.DrawingPropertiesChild);
-        if (run.DrawingProperties is { } drawing)
+        if (run.DeclaredDrawingProperties is { } drawing)
         {
             WriteRunProperties(context, drawing);
         }

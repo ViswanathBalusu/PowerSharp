@@ -242,6 +242,11 @@ internal static class MathOmmlSketch
             Flag("m:nor", properties.NormalText),
             properties.Script is { } script ? Value("m:scr", ScriptToken(script)) : null,
             properties.Style is { } style ? Value("m:sty", StyleToken(style)) : null);
+        if (run.DrawingProperties is { } drawing && (drawing.Bold is not null || drawing.Italic is not null))
+        {
+            text.Append("<a:rPr").Append(drawing.Bold == true ? " b=\"1\"" : string.Empty).Append(drawing.Italic == true ? " i=\"1\"" : string.Empty).Append("/>");
+        }
+
         text.Append("<m:t>").Append(run.Text).Append("</m:t></m:r>");
     }
 

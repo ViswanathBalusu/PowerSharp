@@ -316,7 +316,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.04.06 — Load cost and lazy definition parsing
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T18.04.03
 - Spec: NFR-SMA-001

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Xml;
 using PowerSharp.Packaging.Mce;
 using PowerSharp.Packaging.Opc;
@@ -18,6 +19,8 @@ internal static class RelationshipUse
 {
     private const string TransitionalNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     private const string StrictNamespace = "http://purl.oclc.org/ooxml/officeDocument/relationships";
+
+    private const int MaxQuotedLength = 128;
 
     /// <summary>Finds the identifiers that the attributes of a part name.</summary>
     /// <param name="context">The context that the XML is read in.</param>
@@ -96,6 +99,59 @@ internal static class RelationshipUse
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Finds the identifiers that stand between quotes somewhere in the XML of a part, without reading the XML. Any that the part names is among them, so that a part that names none, such as a slide
+    /// with nothing but the relationship to its layout, need not be parsed.
+    /// </summary>
+    /// <param name="xml">The content of the part.</param>
+    /// <param name="ids">The identifiers to look for.</param>
+    /// <returns>A subset of the identifiers; all of them when the encoding or an identifier is one that a look at the bytes cannot serve.</returns>
+    public static HashSet<string> FindQuoted(ReadOnlySpan<byte> xml, HashSet<string> ids)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+
+        // Not in an encoding with more than a byte for a letter, and not when a reference to a character may stand for a letter of an identifier.
+        if (xml.Length < 4 || xml[0] is not ((byte)'<' or 0xEF) || xml[..4].Contains((byte)0) || xml.IndexOf("&#"u8) >= 0)
+        {
+            return ids;
+        }
+
+        int longest = 0;
+        Span<bool> firsts = stackalloc bool[128];
+        firsts.Clear();
+        foreach (string id in ids)
+        {
+            if (id.Length is 0 or > MaxQuotedLength || id.AsSpan().ContainsAnyExceptInRange('!', '~') || id.AsSpan().ContainsAny("&<\"'"))
+            {
+                return ids;
+            }
+
+            longest = Math.Max(longest, id.Length);
+            firsts[id[0]] = true;
+        }
+
+        var found = new HashSet<string>(StringComparer.Ordinal);
+        HashSet<string>.AlternateLookup<ReadOnlySpan<char>> lookup = ids.GetAlternateLookup<ReadOnlySpan<char>>();
+        Span<char> text = stackalloc char[MaxQuotedLength];
+        for (int quote = xml.IndexOfAny((byte)'"', (byte)'\''); quote >= 0 && found.Count < ids.Count; quote = xml.IndexOfAny((byte)'"', (byte)'\''))
+        {
+            byte mark = xml[quote];
+            xml = xml[(quote + 1)..];
+            if (xml.IsEmpty || xml[0] >= firsts.Length || !firsts[xml[0]])
+            {
+                continue;
+            }
+
+            int length = xml[..Math.Min(xml.Length, longest + 1)].IndexOf(mark);
+            if (length > 0 && Encoding.Latin1.GetChars(xml[..length], text) == length && lookup.TryGetValue(text[..length], out string? id))
+            {
+                _ = found.Add(id);
+            }
+        }
+
+        return found;
     }
 
     // The value of the attribute as far as it goes into the buffer, which has room for one character more than the longest identifier. A part has thousands of attributes, so none becomes a string.

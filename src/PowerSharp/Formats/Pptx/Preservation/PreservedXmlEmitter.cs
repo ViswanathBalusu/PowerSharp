@@ -779,6 +779,11 @@ internal sealed class PreservedXmlEmitter
             return;
         }
 
+        if (TryInspectPlain(plan))
+        {
+            return;
+        }
+
         try
         {
             using var reader = XmlReader.Create(new StringReader(payload.Text!), s_textSettings, CreateParserContext(payload));
@@ -836,6 +841,36 @@ internal sealed class PreservedXmlEmitter
         {
             throw new ArgumentException("The preserved text is not well-formed XML (" + payload + "): " + exception.Message, nameof(plan), exception);
         }
+    }
+
+    // Most payloads are elements, attributes and characters whose names are found without a reader.
+    private static bool TryInspectPlain(PlannedPayload plan)
+    {
+        var names = new List<PreservedNamespace>();
+        var declared = new List<string>();
+        var required = new List<string>();
+        if (!RawXmlScan.TryGetNames(plan.Payload.Text!, plan.Payload.Namespaces, names, declared, required))
+        {
+            return false;
+        }
+
+        foreach (PreservedNamespace name in names)
+        {
+            plan.Use(name.Prefix, name.NamespaceUri);
+            plan.Need(name.Prefix);
+        }
+
+        foreach (string prefix in required)
+        {
+            plan.Need(prefix);
+        }
+
+        foreach (string prefix in declared)
+        {
+            plan.DeclaredInText(prefix);
+        }
+
+        return true;
     }
 
     // A parser context in which the declarations that the payload needs from outside its text are in scope, so that a text that uses a prefix

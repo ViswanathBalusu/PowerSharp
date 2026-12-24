@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using PowerSharp.Equations;
+using PowerSharp.RichText;
 using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Rendering.Equations.Layout;
@@ -154,7 +155,7 @@ internal sealed class MathRow
 
     private void AddRun(MathLayoutContext context, MathRun run, MathStyleLevel style, bool isFunctionName, bool hasMarks)
     {
-        MathRunProperties properties = run.Properties;
+        MathRunProperties properties = run.DeclaredProperties;
         string text = run.Text;
         bool marks = hasMarks && !properties.EffectiveLiteral && !properties.EffectiveNormalText;
         bool isFirst = true;
@@ -181,14 +182,17 @@ internal sealed class MathRow
 
     private void AddText(MathLayoutContext context, MathRun run, string text, MathStyleLevel style, bool isFunctionName, bool isFirst)
     {
-        MathRunProperties properties = run.Properties;
+        MathRunProperties properties = run.DeclaredProperties;
         float size = context.SizeOf(run, style);
         var tokens = new List<AtomToken>();
         AtomSpacing.Tokenize(text, properties.EffectiveNormalText, isFunctionName, _atoms.Count > 0 ? _atoms[^1].Right : null, tokens);
+
+        // The scene joins the glyphs of one run, which it knows by this object, so that the one that all runs share is not taken.
+        RunProperties? format = run.DrawingProperties;
         foreach (AtomToken token in tokens)
         {
             MathRunLayoutResult result = MathRunLayout.Layout(
-                text.Substring(token.Start, token.Length),
+                MathRunLayout.GetNormalText(text.Substring(token.Start, token.Length), run.NormalTextStyle),
                 properties.Script,
                 properties.Style,
                 properties.EffectiveNormalText,
@@ -200,7 +204,7 @@ internal sealed class MathRow
             MathLayoutBox box = result.Box;
             Add(new MathRowAtom
             {
-                Box = new MathLayoutBox(box.Width, box.Ascent, box.Descent, box.ItalicCorrection, content: new MathGlyphContent(result.Text, result.Glyphs, run.DrawingProperties)),
+                Box = new MathLayoutBox(box.Width, box.Ascent, box.Descent, box.ItalicCorrection, content: new MathGlyphContent(result.Text, result.Glyphs, format)),
                 Left = token.AtomClass,
                 Right = token.AtomClass,
                 Size = size,

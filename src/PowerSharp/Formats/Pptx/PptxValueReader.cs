@@ -460,7 +460,8 @@ internal sealed class PptxValueReader
             return false;
         }
 
-        value = OoxmlValues.DecodeXstring(text).Value;
+        // An escape has two underscores. Without one the text is the value, which needs no copy.
+        value = text.Contains('_', StringComparison.Ordinal) ? OoxmlValues.DecodeXstring(text).Value : text;
         return true;
     }
 

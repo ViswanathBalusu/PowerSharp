@@ -26,10 +26,7 @@ public sealed class SecurityArchitectureTests
     /// Parsers whose fuzz target is scheduled but does not exist yet: simple type name to the backlog task that adds the target. An entry
     /// disappears when the target lands (the test fails for a stale entry).
     /// </summary>
-    private static readonly Dictionary<string, string> s_pendingFuzzTargets = new(StringComparer.Ordinal)
-    {
-        ["LatexParser"] = "T19.22.03",
-    };
+    private static readonly Dictionary<string, string> s_pendingFuzzTargets = new(StringComparer.Ordinal);
 
     private static readonly Lazy<IReadOnlyList<MetadataFacts>> s_libraries = new(ReadLibraries);
 

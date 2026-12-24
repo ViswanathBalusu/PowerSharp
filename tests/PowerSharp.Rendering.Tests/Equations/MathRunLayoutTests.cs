@@ -564,4 +564,23 @@ public sealed class MathRunLayoutTests
             }
         }
     }
+
+    // A file has bold and italic of normal text in a:rPr, beside m:nor.
+    [TestMethod]
+    [Requirement("FR-MTH-054")]
+    public void NormalText_IsDrawnWithTheBoldAndItalicOfItsFormatting()
+    {
+        Assert.AreEqual("a-b", MathRunLayout.GetNormalText("a-b", null));
+        Assert.AreEqual("\U0001D41A-\U0001D41B", MathRunLayout.GetNormalText("a-b", MathStyle.Bold));
+        Assert.AreEqual("\U0001D44E \U0001D44F", MathRunLayout.GetNormalText("a b", MathStyle.Italic));
+
+        MathRun run = MathBuilder.Normal("x");
+        Assert.IsNull(run.NormalTextStyle);
+        run.DrawingProperties!.Bold = true;
+        Assert.AreEqual(MathStyle.Bold, run.NormalTextStyle);
+        run.DrawingProperties.Italic = true;
+        Assert.AreEqual(MathStyle.BoldItalic, run.NormalTextStyle);
+        run.Properties.NormalText = null;
+        Assert.IsNull(run.NormalTextStyle, "The letters of math have m:sty.");
+    }
 }

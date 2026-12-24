@@ -81,6 +81,7 @@ public sealed class TargetRegistry
             .Register(new ChartStyleTarget())
             .Register(new OmmlTarget())
             .Register(new MathMLTarget())
+            .Register(new LatexTarget())
             .Register(new UnicodeMathTarget())
             .Register(new MarkdownSubsetTarget())
             .Register(new PptxReaderTarget())

@@ -54,6 +54,7 @@ internal sealed class PptxReadContext
     private static readonly MceOptions s_defaultMceOptions = Preservation.PptxUnderstoodNamespaces.MceOptions;
 
     private readonly SafeXmlReaderResources _xmlResources;
+    private PptxReadContext? _nested;
 
     /// <summary>Initializes the context of a load.</summary>
     /// <param name="scope">The operation, which gives the limits, the diagnostics and the cancellation.</param>
@@ -97,6 +98,24 @@ internal sealed class PptxReadContext
     /// </summary>
     public OoxmlValueSyntax ValueSyntax { get; }
 
+    /// <summary>
+    /// Gets the context that reads kept XML of the part with other markup-compatibility options: the same operation, names and conformance. The last one is kept, so that
+    /// a part with many pieces of kept XML (an equation is one) makes it once.
+    /// </summary>
+    /// <param name="mceOptions">The options.</param>
+    /// <returns>The context.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="mceOptions"/> is <see langword="null"/>.</exception>
+    public PptxReadContext WithMce(MceOptions mceOptions)
+    {
+        ArgumentNullException.ThrowIfNull(mceOptions);
+        if (_nested is null || !ReferenceEquals(_nested.Mce, mceOptions))
+        {
+            _nested = new PptxReadContext(Scope, Names, mceOptions, Conformance);
+        }
+
+        return _nested;
+    }
+
     /// <summary>Opens the content of a part as a streaming reader.</summary>
     /// <param name="part">The part. Its content must be XML.</param>
     /// <param name="sink">The sink of the content that markup compatibility leaves out, or <see langword="null"/>; see <see cref="MceXmlReader.SetPreservationSink"/> for one that needs the reader first.</param>
@@ -114,14 +133,15 @@ internal sealed class PptxReadContext
     /// <param name="partName">The part name that diagnostics and limit failures name.</param>
     /// <param name="sink">The sink of the content that markup compatibility leaves out, or <see langword="null"/>.</param>
     /// <param name="ownsStream"><see langword="true"/> when the reader disposes the stream with itself.</param>
+    /// <param name="length">The number of bytes of the stream when it is known, so that the reader takes buffers of that size, or <see langword="null"/>.</param>
     /// <returns>The reader, positioned before the first node.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> or <paramref name="partName"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="stream"/> cannot be read.</exception>
-    public PptxPartReader OpenStream(Stream stream, string partName, IMcePreservationSink? sink = null, bool ownsStream = false)
+    public PptxPartReader OpenStream(Stream stream, string partName, IMcePreservationSink? sink = null, bool ownsStream = false, long? length = null)
     {
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentNullException.ThrowIfNull(partName);
-        return Open(stream, partName, sink, ownsStream, null);
+        return Open(stream, partName, sink, ownsStream, length);
     }
 
     /// <summary>

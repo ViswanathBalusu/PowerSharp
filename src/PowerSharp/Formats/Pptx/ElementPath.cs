@@ -212,9 +212,10 @@ internal sealed class ElementPath
     // Counts the children of one element by expanded name. A few names are kept in arrays and searched in order; more move to a dictionary.
     private sealed class SiblingCounter
     {
-        private string[] _namespaces = new string[4];
-        private string[] _names = new string[4];
-        private int[] _counts = new int[4];
+        // Most elements have no child, so the arrays are made for the first one.
+        private string[] _namespaces = [];
+        private string[] _names = [];
+        private int[] _counts = [];
         private int _size;
         private Dictionary<(string Namespace, string Name), int>? _many;
 
@@ -247,9 +248,10 @@ internal sealed class ElementPath
 
             if (_size == _names.Length)
             {
-                Array.Resize(ref _namespaces, _size * 2);
-                Array.Resize(ref _names, _size * 2);
-                Array.Resize(ref _counts, _size * 2);
+                int size = Math.Max(_size * 2, 4);
+                Array.Resize(ref _namespaces, size);
+                Array.Resize(ref _names, size);
+                Array.Resize(ref _counts, size);
             }
 
             _namespaces[_size] = namespaceUri;

@@ -18,7 +18,7 @@ namespace PowerSharp.Equations;
 /// U+1D7FF) are kept exactly as given (FR-MTH-053).
 /// </para>
 /// <para>
-/// <see cref="Properties"/> is owned by the run from its creation and never replaced; it declares nothing until a value is set.
+/// <see cref="Properties"/> is owned by the run and never replaced; it declares nothing until a value is set.
 /// <see cref="DrawingProperties"/> (<c>a:rPr</c>) holds the font, size and color. A run that the application creates declares
 /// the math font <c>Cambria Math</c> there unless the caller names another Latin font (FR-MTH-054); a run that a file reader
 /// creates declares only what the file holds, and has no drawing properties when the file has none (<see cref="GetOrCreateDrawingProperties"/>
@@ -31,7 +31,14 @@ public sealed class MathRun : MathNode
     internal const string DefaultMathFont = MathDefaults.MathFont;
 
     private string _text;
+    private MathRunProperties? _properties;
     private RunProperties? _drawingProperties;
+
+    // Whether the run declares the math font and no more, for which it needs no object of its own (NFR-MTH-005).
+    private readonly bool _declaresMathFontOnly;
+
+    // What such runs declare, for readers that leave it as it is.
+    private static readonly RunProperties s_mathFontOnly = DeclareMathFont(null);
 
     /// <summary>Initializes a detached run.</summary>
     /// <param name="text">The text; it may be empty.</param>
@@ -46,15 +53,16 @@ public sealed class MathRun : MathNode
     /// surrogate; the message names the code point and its index.
     /// </exception>
     public MathRun(string text, RunProperties? drawingProperties = null)
-        : this(text, DeclareMathFont(drawingProperties), new MathRunProperties())
+        : this(text, drawingProperties is null ? null : DeclareMathFont(drawingProperties), properties: null, declaresMathFontOnly: drawingProperties is null)
     {
     }
 
-    private MathRun(string text, RunProperties? drawingProperties, MathRunProperties properties)
+    private MathRun(string text, RunProperties? drawingProperties, MathRunProperties? properties, bool declaresMathFontOnly)
     {
         TextValidation.ThrowIfInvalidRunText(text, nameof(text));
         _text = text;
-        Properties = Adopt(properties);
+        _properties = properties is null ? null : Adopt(properties);
+        _declaresMathFontOnly = declaresMathFontOnly;
         _drawingProperties = drawingProperties is null ? null : Adopt(drawingProperties);
     }
 
@@ -78,14 +86,61 @@ public sealed class MathRun : MathNode
     }
 
     /// <summary>Gets the math run properties (<c>m:rPr</c>): literal, normal text, alphabet, style, manual break and alignment point.</summary>
-    public MathRunProperties Properties { get; }
+    public MathRunProperties Properties
+    {
+        get
+        {
+            MathRunProperties? existing = Volatile.Read(ref _properties);
+            if (existing is not null)
+            {
+                return existing;
+            }
+
+            // The loser of a race discards its instance, which is attached to this run but referenced by nothing else.
+            MathRunProperties created = Adopt(new MathRunProperties());
+            return Interlocked.CompareExchange(ref _properties, created, null) ?? created;
+        }
+    }
 
     /// <summary>
     /// Gets the DrawingML character formatting of the run (<c>a:rPr</c>): font, size, color, bold, italic and language (FR-MTH-051),
     /// or <see langword="null"/> for a run read from a file that holds none. The effective Latin typeface of the run is its math font
     /// (FR-MTH-054).
     /// </summary>
-    public RunProperties? DrawingProperties => Volatile.Read(ref _drawingProperties);
+    public RunProperties? DrawingProperties => Volatile.Read(ref _drawingProperties) ?? (_declaresMathFontOnly ? GetOrCreateDrawingProperties() : null);
+
+    /// <summary>Gets the math run properties for a reader that changes nothing: those of the run, or a shared instance that declares nothing. It makes no object for the run.</summary>
+    internal MathRunProperties DeclaredProperties => Volatile.Read(ref _properties) ?? MathRunProperties.None;
+
+    /// <summary>Gets <see cref="DrawingProperties"/> for a reader that changes nothing. It makes no object for the run.</summary>
+    internal RunProperties? DeclaredDrawingProperties => Volatile.Read(ref _drawingProperties) ?? (_declaresMathFontOnly ? s_mathFontOnly : null);
+
+    /// <summary>
+    /// Gets the bold and italic of normal text (<c>m:nor</c>), <see langword="null"/> for neither and for a run of math letters. A file has them in <c>b</c> and <c>i</c> of <c>a:rPr</c>, because
+    /// <c>CT_RPR</c> of ECMA-376-1 has no room for <c>m:sty</c> beside <c>m:nor</c>; a style that a model sets counts too.
+    /// </summary>
+    internal MathStyle? NormalTextStyle
+    {
+        get
+        {
+            MathRunProperties properties = DeclaredProperties;
+            if (!properties.EffectiveNormalText)
+            {
+                return null;
+            }
+
+            RunProperties? drawing = DeclaredDrawingProperties;
+            bool isBold = drawing?.Bold ?? properties.Style is MathStyle.Bold or MathStyle.BoldItalic;
+            bool isItalic = drawing?.Italic ?? properties.Style is MathStyle.Italic or MathStyle.BoldItalic;
+            return (isBold, isItalic) switch
+            {
+                (true, true) => MathStyle.BoldItalic,
+                (true, false) => MathStyle.Bold,
+                (false, true) => MathStyle.Italic,
+                _ => null,
+            };
+        }
+    }
 
     /// <inheritdoc/>
     internal override string DiagnosticName => "MathRun";
@@ -112,7 +167,7 @@ public sealed class MathRun : MathNode
         }
 
         // The loser of a race discards its instance, which is attached to this run but referenced by nothing else.
-        RunProperties created = Adopt(new RunProperties());
+        RunProperties created = Adopt(_declaresMathFontOnly ? DeclareMathFont(null) : new RunProperties());
         return Interlocked.CompareExchange(ref _drawingProperties, created, null) ?? created;
     }
 
@@ -120,7 +175,7 @@ public sealed class MathRun : MathNode
     /// <returns>The copy, which has no owner.</returns>
     public override MathRun Clone()
     {
-        var copy = new MathRun(_text, Volatile.Read(ref _drawingProperties)?.Clone(), Properties.Clone());
+        var copy = new MathRun(_text, Volatile.Read(ref _drawingProperties)?.Clone(), Volatile.Read(ref _properties)?.Clone(), _declaresMathFontOnly);
         CopyCommonTo(copy);
         return copy;
     }
@@ -136,7 +191,7 @@ public sealed class MathRun : MathNode
     /// <exception cref="ArgumentException"><paramref name="text"/> breaks the rules of <see cref="Text"/>.</exception>
     internal static MathRun CreateFromFile(string text, RunProperties? drawingProperties)
     {
-        return new MathRun(text, drawingProperties?.Clone(), new MathRunProperties());
+        return new MathRun(text, drawingProperties?.Clone(), properties: null, declaresMathFontOnly: false);
     }
 
     private static RunProperties DeclareMathFont(RunProperties? drawingProperties)

@@ -3,6 +3,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Xml;
@@ -21,6 +22,7 @@ internal sealed class TimingDocument
 {
     private const int NameSlots = 512;
     private const int StringSlots = 512;
+    private const int CopySize = 4096;
 
     // An item has the place of the name in the XML, whether the element has child elements, and the number of its name.
     private const int MaxLength = 1 << 23;
@@ -30,14 +32,20 @@ internal sealed class TimingDocument
     private readonly PreservedPayload _payload;
     private readonly byte[] _names = new byte[NameSlots];
     private readonly List<Name> _nameList = [];
-    private readonly List<Attribute> _attributes = [];
     private readonly string?[] _strings = new string?[StringSlots];
     private uint[] _items = [];
     private int[] _next = [];
+
+    // The attributes of all elements in the order of the document, and where those of each element begin. The readers ask for them many times, so that the start tags are read only once.
+    private Attribute[] _attributes = [];
+    private int[] _firstAttribute = [];
+    private int _attributeCount;
+
+    // The place behind the end tag of each element, and whether the XML has nothing that a writer writes in another way.
+    private int[] _ends = [];
+    private bool _isAsWritten = true;
     private char[] _chars = new char[256];
     private int _count;
-    private int _attributesOf = -1;
-    private int _tagEnd;
     private uint[] _marks = [];
     private uint[]? _changed;
     private Dictionary<int, object>? _notes;
@@ -92,9 +100,9 @@ internal sealed class TimingDocument
     {
         Return(ref _items);
         Return(ref _next);
-        _attributes.Clear();
-        _attributes.Capacity = 0;
-        _attributesOf = -1;
+        Return(ref _attributes);
+        Return(ref _firstAttribute);
+        Return(ref _ends);
         _nameList.Clear();
         _nameList.Capacity = 0;
         Array.Clear(_names);
@@ -257,10 +265,12 @@ internal sealed class TimingDocument
     public XElement ToTree(int index, bool withChildren = true)
     {
         var element = new XElement(NameOf(index));
-        LoadAttributes(index);
-        foreach (Attribute attribute in _attributes)
+        foreach (Attribute attribute in AttributesOf(index))
         {
-            element.Add(new XAttribute(_nameList[attribute.Name].Value!, StringOf(attribute.Start, attribute.Length)));
+            if (_nameList[attribute.Name].Value is { } name)
+            {
+                element.Add(new XAttribute(name, StringOf(attribute.Start, attribute.Length)));
+            }
         }
 
         int child = FirstChildOf(index);
@@ -284,13 +294,71 @@ internal sealed class TimingDocument
     {
         XName name = NameOf(index);
         writer.WriteStartElement(null, name.LocalName, name.NamespaceName);
-        LoadAttributes(index);
-        foreach (Attribute attribute in _attributes)
+        foreach (Attribute attribute in AttributesOf(index))
         {
-            writer.WriteStartAttribute(null, _nameList[attribute.Name].Value!.LocalName, null);
+            if (_nameList[attribute.Name].Value is not { } attributeName)
+            {
+                continue;
+            }
+
+            writer.WriteStartAttribute(null, attributeName.LocalName, null);
             WriteChars(attribute.Start, attribute.Length, writer);
             writer.WriteEndAttribute();
         }
+    }
+
+    /// <summary>
+    /// Tells whether <see cref="Copy"/> writes what writing the elements one by one gives: the XML is as a writer makes it, and the writer has the same prefixes for the namespaces.
+    /// </summary>
+    /// <param name="writer">The writer, in whose open element the timing is written.</param>
+    /// <returns><see langword="true"/> when it does.</returns>
+    public bool CanCopy(XmlWriter writer)
+    {
+        if (!IsCompact || !_isAsWritten || !HasOnlyKnownNamespaces || _payload.AsciiText.Span.IndexOfAnyInRange((byte)0, (byte)31) >= 0)
+        {
+            return false;
+        }
+
+        foreach (Name name in _nameList)
+        {
+            if (!name.IsAttribute && name.Value is { } value)
+            {
+                int colon = Math.Max(name.Text.IndexOf(':', StringComparison.Ordinal), 0);
+                if (writer.LookupPrefix(value.NamespaceName) is not { } prefix || !name.Text.AsSpan(0, colon).SequenceEqual(prefix))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Gets where the XML of an element begins and ends.</summary>
+    /// <param name="index">The place of the element.</param>
+    /// <returns>The characters.</returns>
+    public (int Start, int End) RangeOf(int index)
+    {
+        return (PlaceOf(index) - 1, _ends[index]);
+    }
+
+    /// <summary>Writes a part of the XML as it is (<see cref="CanCopy"/>).</summary>
+    /// <param name="start">Where it begins.</param>
+    /// <param name="end">Where it ends.</param>
+    /// <param name="writer">The writer.</param>
+    public void Copy(int start, int end, XmlWriter writer)
+    {
+        ReadOnlySpan<byte> bytes = _payload.AsciiText.Span[start..end];
+        char[] chars = ArrayPool<char>.Shared.Rent(CopySize);
+        while (bytes.Length > 0)
+        {
+            int count = Math.Min(bytes.Length, CopySize);
+            _ = Ascii.ToUtf16(bytes[..count], chars, out _);
+            writer.WriteRaw(chars, 0, count);
+            bytes = bytes[count..];
+        }
+
+        ArrayPool<char>.Shared.Return(chars);
     }
 
     /// <summary>Writes the text of an element without child elements.</summary>
@@ -327,9 +395,11 @@ internal sealed class TimingDocument
     private bool TryFindText(int index, out int start, out int length)
     {
         ReadOnlySpan<byte> xml = _payload.AsciiText.Span;
-        LoadAttributes(index);
-        start = _tagEnd + 1;
-        length = xml[_tagEnd] == (byte)'/' ? 0 : xml[start..].IndexOf((byte)'<');
+        ReadOnlySpan<Attribute> attributes = AttributesOf(index);
+        int end = attributes.IsEmpty ? PlaceOf(index) : attributes[^1].Start + attributes[^1].Length + 1;
+        end += xml[end..].IndexOf((byte)'>');
+        start = end + 1;
+        length = xml[end - 1] == (byte)'/' ? 0 : xml[start..].IndexOf((byte)'<');
         return length > 0;
     }
 
@@ -352,10 +422,10 @@ internal sealed class TimingDocument
 
     private bool TryFind(int index, XName name, out Attribute attribute)
     {
-        LoadAttributes(index);
-        foreach (Attribute candidate in _attributes)
+        ReadOnlySpan<Name> names = CollectionsMarshal.AsSpan(_nameList);
+        foreach (Attribute candidate in AttributesOf(index))
         {
-            if (ReferenceEquals(_nameList[candidate.Name].Value, name))
+            if (ReferenceEquals(names[candidate.Name].Value, name))
             {
                 attribute = candidate;
                 return true;
@@ -366,28 +436,12 @@ internal sealed class TimingDocument
         return false;
     }
 
-    // Reads the start tag of an element again, whose attributes TryRead found to be in order.
-    private void LoadAttributes(int index)
+    // The attributes of an element with its namespace declarations, whose names have no value.
+    private ReadOnlySpan<Attribute> AttributesOf(int index)
     {
-        if (_attributesOf == index)
-        {
-            return;
-        }
-
-        _attributesOf = index;
-        _attributes.Clear();
-        ReadOnlySpan<byte> xml = _payload.AsciiText.Span;
-        int at = PlaceOf(index);
-        at += xml[at..].IndexOfAny((byte)' ', (byte)'/', (byte)'>');
-        while (TryReadAttribute(xml, ref at, null, out Attribute attribute))
-        {
-            if (_nameList[attribute.Name].Value is not null)
-            {
-                _attributes.Add(attribute);
-            }
-        }
-
-        _tagEnd = at;
+        int first = _firstAttribute[index];
+        int end = index + 1 < _count ? _firstAttribute[index + 1] : _attributeCount;
+        return _attributes.AsSpan(first, end - first);
     }
 
     // The same few values stand in a timing hundreds of times, so equal ones become one string.
@@ -439,6 +493,7 @@ internal sealed class TimingDocument
                 }
 
                 IsCompact &= isLeaf;
+                _isAsWritten &= !xml.Slice(at, length).Contains((byte)'>');
                 at += length;
                 isAfterStartTag = false;
                 continue;
@@ -460,6 +515,7 @@ internal sealed class TimingDocument
                 }
 
                 at += close + 1;
+                _ends[previous] = at;
                 continue;
             }
 
@@ -480,6 +536,7 @@ internal sealed class TimingDocument
             }
 
             previous = index;
+            _ends[index] = at;
             if (!isEmpty)
             {
                 open.Push(index);
@@ -502,11 +559,31 @@ internal sealed class TimingDocument
         }
 
         at += length;
+        int firstAttribute = _attributeCount;
         while (TryReadAttribute(xml, ref at, declarations, out Attribute attribute))
         {
-            if (_nameList[attribute.Name].Value is not null && xml.Slice(attribute.Start, attribute.Length).Contains((byte)'&'))
+            if (_attributeCount == _attributes.Length)
             {
-                return false;
+                GrowAttributes();
+            }
+
+            _attributes[_attributeCount++] = attribute;
+            if (_nameList[attribute.Name].Value is null)
+            {
+                // Only the outermost element, which is never copied, may declare something.
+                _isAsWritten &= _count == 0;
+                continue;
+            }
+
+            int special = xml.Slice(attribute.Start, attribute.Length).IndexOfAny((byte)'&', (byte)'>');
+            if (special >= 0)
+            {
+                if (xml.Slice(attribute.Start, attribute.Length).Contains((byte)'&'))
+                {
+                    return false;
+                }
+
+                _isAsWritten = false;
             }
         }
 
@@ -525,11 +602,12 @@ internal sealed class TimingDocument
         }
 
         _items[_count] = ((uint)start << PlaceShift) | name;
+        _firstAttribute[_count] = firstAttribute;
         _next[_count++] = -1;
         return true;
     }
 
-    private bool TryReadAttribute(ReadOnlySpan<byte> xml, ref int at, List<(string Prefix, string Uri)>? declarations, out Attribute attribute)
+    private bool TryReadAttribute(ReadOnlySpan<byte> xml, ref int at, List<(string Prefix, string Uri)> declarations, out Attribute attribute)
     {
         attribute = default;
         while (at < xml.Length && xml[at] == (byte)' ')
@@ -566,14 +644,28 @@ internal sealed class TimingDocument
         int size = _count == 0 ? Math.Max(64, _payload.AsciiText.Length / 24) : _count * 2;
         uint[] items = ArrayPool<uint>.Shared.Rent(size);
         int[] next = ArrayPool<int>.Shared.Rent(items.Length);
+        int[] firstAttribute = ArrayPool<int>.Shared.Rent(items.Length);
+        int[] ends = ArrayPool<int>.Shared.Rent(items.Length);
         _items.AsSpan(0, _count).CopyTo(items);
         _next.AsSpan(0, _count).CopyTo(next);
+        _firstAttribute.AsSpan(0, _count).CopyTo(firstAttribute);
+        _ends.AsSpan(0, _count).CopyTo(ends);
         Return(ref _items);
         Return(ref _next);
-        (_items, _next) = (items, next);
+        Return(ref _firstAttribute);
+        Return(ref _ends);
+        (_items, _next, _firstAttribute, _ends) = (items, next, firstAttribute, ends);
     }
 
-    private bool TryGetName(ReadOnlySpan<byte> text, bool isAttribute, List<(string Prefix, string Uri)>? declarations, out byte index)
+    private void GrowAttributes()
+    {
+        Attribute[] attributes = ArrayPool<Attribute>.Shared.Rent(_attributeCount == 0 ? Math.Max(64, _payload.AsciiText.Length / 24) : _attributeCount * 2);
+        _attributes.AsSpan(0, _attributeCount).CopyTo(attributes);
+        Return(ref _attributes);
+        _attributes = attributes;
+    }
+
+    private bool TryGetName(ReadOnlySpan<byte> text, bool isAttribute, List<(string Prefix, string Uri)> declarations, out byte index)
     {
         uint slot = (HashOf(text) + (isAttribute ? 1u : 0u)) % NameSlots;
         while (_names[slot] != 0)
@@ -589,7 +681,7 @@ internal sealed class TimingDocument
         }
 
         index = (byte)_nameList.Count;
-        if (declarations is null || _nameList.Count == byte.MaxValue - 1 || !TryMakeName(Encoding.ASCII.GetString(text), isAttribute, declarations, out Name name))
+        if (_nameList.Count == byte.MaxValue - 1 || !TryMakeName(Encoding.ASCII.GetString(text), isAttribute, declarations, out Name name))
         {
             return false;
         }

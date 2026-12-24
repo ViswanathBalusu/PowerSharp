@@ -168,7 +168,7 @@ internal sealed class LatexStructureMapper
 
     // Maps the term at index (an atom with its scripts) and, for a large operator, a function or prescripts, what it takes with it. Returns
     // the index of the first item that the term did not use; items from end on are not available to the term.
-    private int MapTerm(IReadOnlyList<LatexSyntax> items, int index, int end, NodeSink sink)
+    internal int MapTerm(IReadOnlyList<LatexSyntax> items, int index, int end, NodeSink sink)
     {
         LatexSyntax item = items[index];
         if (item is not LatexScripts scripts)
@@ -897,7 +897,7 @@ internal sealed class LatexStructureMapper
                 var zone = new MathZone();
                 foreach (MathNode node in nodes)
                 {
-                    zone.Add(node);
+                    zone.AddForRead(node);
                 }
 
                 return MathSpec.FromZone(zone);
@@ -923,7 +923,7 @@ internal sealed class LatexStructureMapper
         }
     }
 
-    private void Enter(LatexSyntax at)
+    internal void Enter(LatexSyntax at)
     {
         if (++_depth > s_maxMappingDepth)
         {
@@ -935,7 +935,7 @@ internal sealed class LatexStructureMapper
         }
     }
 
-    private void Leave()
+    internal void Leave()
     {
         _depth--;
     }
@@ -998,7 +998,7 @@ internal sealed class LatexStructureMapper
 
         private static bool IsPlain(MathRun run)
         {
-            MathRunProperties properties = run.Properties;
+            MathRunProperties properties = run.DeclaredProperties;
             return properties.Literal is null
                 && properties.NormalText is null
                 && properties.Script is null

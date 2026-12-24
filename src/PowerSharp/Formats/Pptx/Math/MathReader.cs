@@ -141,7 +141,7 @@ internal static class MathReader
         }
 
         MceOptions options = ReferenceEquals(context.Mce, PptxUnderstoodNamespaces.MceOptions) ? s_defaultOptions : WithMathNamespaces(context.Mce);
-        var payloadContext = new PptxReadContext(context.Scope, context.Names, options, context.Conformance);
+        PptxReadContext payloadContext = context.WithMce(options);
         MathContent? content = null;
         MathReadOutcome outcome = MathReadOutcome.OtherContent;
         using (PptxPartReader reader = OpenPayload(payloadContext, element, partName))
@@ -289,7 +289,7 @@ internal static class MathReader
             }
             else if (ReadNode(current) is { } node)
             {
-                target.Add(node);
+                target.AddForRead(node);
             }
         });
     }
@@ -619,14 +619,8 @@ internal static class MathReader
     private static PptxPartReader OpenPayload(PptxReadContext context, PreservedPayload element, string partName)
     {
         string text = element.Text!;
-        var declared = new HashSet<string>(StringComparer.Ordinal);
-        foreach (PreservedNamespace declaration in element.Namespaces)
-        {
-            _ = declared.Add(declaration.Prefix);
-        }
-
-        string wrapper = UnusedPrefix(declared, "psw");
-        var builder = new StringBuilder(text.Length + 256);
+        string wrapper = UnusedPrefix(element.Namespaces, "psw", null);
+        var builder = new StringBuilder(256);
         builder.Append('<').Append(wrapper).Append(":p");
         AppendDeclaration(builder, wrapper, PptxNames.DrawingMl);
         foreach (PreservedNamespace declaration in element.Namespaces)
@@ -638,28 +632,33 @@ internal static class MathReader
         }
 
         // The prefixes that were ignorable where the element was read, and that resolve through its declarations, stay ignorable.
-        var ignorable = new List<string>();
+        List<string>? ignorable = null;
         if (element.Mce is { } mce)
         {
             foreach (string prefix in mce.Ignorable)
             {
-                if (prefix.Length > 0 && declared.Contains(prefix) && !string.Equals(prefix, wrapper, StringComparison.Ordinal))
+                if (prefix.Length > 0 && IsDeclared(element.Namespaces, prefix) && !string.Equals(prefix, wrapper, StringComparison.Ordinal))
                 {
-                    ignorable.Add(prefix);
+                    (ignorable ??= []).Add(prefix);
                 }
             }
         }
 
-        if (ignorable.Count > 0)
+        if (ignorable is not null)
         {
-            _ = declared.Add(wrapper);
-            string mcPrefix = UnusedPrefix(declared, "psmc");
+            string mcPrefix = UnusedPrefix(element.Namespaces, "psmc", wrapper);
             AppendDeclaration(builder, mcPrefix, MceNamespace);
             builder.Append(' ').Append(mcPrefix).Append(":Ignorable=\"").Append(string.Join(' ', ignorable)).Append('"');
         }
 
-        builder.Append('>').Append(text).Append("</").Append(wrapper).Append(":p>");
-        PptxPartReader reader = context.OpenStream(new MemoryStream(Encoding.UTF8.GetBytes(builder.ToString())), partName, ownsStream: true);
+        // The text of the element goes from its string to the bytes that the reader takes, without a longer string in between.
+        string start = builder.Append('>').ToString();
+        string end = string.Concat("</", wrapper, ":p>");
+        byte[] bytes = new byte[Encoding.UTF8.GetByteCount(start) + Encoding.UTF8.GetByteCount(text) + Encoding.UTF8.GetByteCount(end)];
+        int length = Encoding.UTF8.GetBytes(start, bytes);
+        length += Encoding.UTF8.GetBytes(text, bytes.AsSpan(length));
+        length += Encoding.UTF8.GetBytes(end, bytes.AsSpan(length));
+        PptxPartReader reader = context.OpenStream(new MemoryStream(bytes), partName, ownsStream: true, length: length);
         try
         {
             // The wrapper, then the element.
@@ -683,7 +682,13 @@ internal static class MathReader
 
     private static void AppendDeclaration(StringBuilder builder, string prefix, string namespaceUri)
     {
-        builder.Append(prefix.Length == 0 ? " xmlns" : " xmlns:" + prefix).Append("=\"");
+        builder.Append(" xmlns");
+        if (prefix.Length != 0)
+        {
+            builder.Append(':').Append(prefix);
+        }
+
+        builder.Append("=\"");
         foreach (char c in namespaceUri)
         {
             _ = c switch
@@ -698,10 +703,23 @@ internal static class MathReader
         builder.Append('"');
     }
 
-    private static string UnusedPrefix(HashSet<string> declared, string stem)
+    private static bool IsDeclared(IReadOnlyList<PreservedNamespace> declarations, string prefix)
+    {
+        for (int i = 0; i < declarations.Count; i++)
+        {
+            if (string.Equals(declarations[i].Prefix, prefix, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static string UnusedPrefix(IReadOnlyList<PreservedNamespace> declarations, string stem, string? other)
     {
         string prefix = stem;
-        for (int i = 1; declared.Contains(prefix); i++)
+        for (int i = 1; IsDeclared(declarations, prefix) || string.Equals(prefix, other, StringComparison.Ordinal); i++)
         {
             prefix = stem + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }

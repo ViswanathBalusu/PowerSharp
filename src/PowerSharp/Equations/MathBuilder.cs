@@ -576,8 +576,11 @@ public static class MathBuilder
             if (slot.Spec.Node is { } node)
             {
                 CheckNode(slot.Target, node, seen, slot.ParameterName);
-                added += MathNodeCount.Of(node);
-                MathNodeCount.ThrowIfTooMany(slot.Target, added);
+                if (MathNodeCount.IsCounted(slot.Target))
+                {
+                    added += MathNodeCount.Of(node);
+                    MathNodeCount.ThrowIfTooMany(slot.Target, added);
+                }
             }
             else if (slot.Spec.Zone is { } zone)
             {
@@ -592,8 +595,11 @@ public static class MathBuilder
                     MathNesting.ThrowIfTooDeep(slot.Target, member);
                 }
 
-                added += MathNodeCount.Of(zone);
-                MathNodeCount.ThrowIfTooMany(slot.Target, added);
+                if (MathNodeCount.IsCounted(slot.Target))
+                {
+                    added += MathNodeCount.Of(zone);
+                    MathNodeCount.ThrowIfTooMany(slot.Target, added);
+                }
             }
         }
 

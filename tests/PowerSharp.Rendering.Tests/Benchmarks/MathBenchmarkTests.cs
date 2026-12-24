@@ -2,6 +2,7 @@
 
 using PowerSharp.Benchmarks.DocumentModel;
 using PowerSharp.Benchmarks.Equations;
+using PowerSharp.Equations;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Benchmarks;
@@ -44,6 +45,39 @@ public sealed class MathBenchmarkTests
         }
 
         Assert.HasCount(10, results);
+    }
+
+    // The bytes do not depend on the load of the machine, so they are held here; the time follows them. One equation took 131 KB before, and 61 KB when this test was made.
+    [TestMethod]
+    [Requirement("NFR-MTH-003")]
+    public void AnEquation_IsReadWithinItsShareOfMemory()
+    {
+        const int Equations = 200;
+        long bytes = MathIoBenchmarks.Read(Equations, 3).Bytes / Equations;
+        TestContext.WriteLine(FormattableString.Invariant($"{bytes} bytes for each equation"));
+        Assert.IsLessThan(80 * 1024, bytes);
+    }
+
+    // What a run and an equation take, counted as they are made: a run is within the 120 bytes of the budget, and an equation is mostly the arguments of its structures, each a node with a list.
+    [TestMethod]
+    [Requirement("NFR-MTH-005")]
+    public void ARunAndAnEquation_TakeNoMoreThanTheyNeed()
+    {
+        MathContent equation = MathConverter.ParseLatex(MathBenchmarkFormulas.FiftyAtoms, display: false);
+        GC.KeepAlive(new MathRun("x"));
+        GC.KeepAlive(equation.Clone());
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        var run = new MathRun("x");
+        long afterRun = GC.GetAllocatedBytesForCurrentThread();
+        MathContent copy = equation.Clone();
+        long afterEquation = GC.GetAllocatedBytesForCurrentThread();
+        GC.KeepAlive(run);
+        GC.KeepAlive(copy);
+
+        TestContext.WriteLine(FormattableString.Invariant($"{afterRun - before} bytes for a run, {(afterEquation - afterRun) / MathBenchmarkFormulas.FiftyAtomsNodes} for each node of an equation"));
+        Assert.IsLessThan(120, afterRun - before);
+        Assert.IsLessThan(240, (afterEquation - afterRun) / MathBenchmarkFormulas.FiftyAtomsNodes);
     }
 
     [TestMethod]

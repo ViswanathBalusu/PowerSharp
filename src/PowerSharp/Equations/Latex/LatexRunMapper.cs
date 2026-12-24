@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Text;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.RichText;
 
 namespace PowerSharp.Equations;
 
@@ -43,6 +44,9 @@ internal sealed class LatexRunMapper
 
     private readonly LatexStructureMapper _owner;
 
+    // The nodes in which every run has a colour. An outer colour passes them, so that switches in operators inside operators do not walk the same nodes once for each level.
+    private HashSet<MathNode>? _coloured;
+
     /// <summary>Initializes the mapper of one structure mapper.</summary>
     /// <param name="owner">The structure mapper that hands over the commands and takes the nodes.</param>
     internal LatexRunMapper(LatexStructureMapper owner)
@@ -57,7 +61,7 @@ internal sealed class LatexRunMapper
     internal static ColorSpec? FillOf(MathRun run)
     {
         ArgumentNullException.ThrowIfNull(run);
-        return (run.DrawingProperties?.Fill as SolidFill)?.Color;
+        return (run.DeclaredDrawingProperties?.Fill as SolidFill)?.Color;
     }
 
     /// <summary>Finds out whether a colour command gave a run a solid fill; such a run is never merged into the plain text around it.</summary>
@@ -65,7 +69,7 @@ internal sealed class LatexRunMapper
     /// <returns><see langword="true"/> when the run has a fill.</returns>
     internal static bool HasFill(MathRun run)
     {
-        return run.DrawingProperties?.Fill is not null;
+        return run.DeclaredDrawingProperties?.Fill is not null;
     }
 
     /// <summary>Maps a command of the font, text, spacing or colour family and adds its node to the sequence under construction.</summary>
@@ -153,11 +157,50 @@ internal sealed class LatexRunMapper
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(sink);
+
+        // The next switch of the group ends the colour of this one. Each stretch is mapped and coloured once, not again for every switch before it. A
+        // switch still counts as a level of the rest of its group, so a chain of them stays bounded by the nesting limit.
         ColorSpec color = ParseColor(command);
-        List<MathNode> rest = _owner.MapRange(items, index + 1, end);
-        ApplyColor(rest, color);
-        AddAll(rest, sink);
-        return end;
+        index++;
+        int levels = 0;
+        while (true)
+        {
+            if (index < end)
+            {
+                _owner.Enter(items[index]);
+                levels++;
+            }
+
+            LatexCommand? next = null;
+            var stretch = new LatexStructureMapper.NodeSink();
+            while (index < end)
+            {
+                next = items[index] as LatexCommand;
+                if (next is { Kind: LatexCommandKind.Command, Name: "color" })
+                {
+                    break;
+                }
+
+                next = null;
+                index = _owner.MapTerm(items, index, end, stretch);
+            }
+
+            List<MathNode> nodes = stretch.Finish();
+            ApplyColor(nodes, color);
+            AddAll(nodes, sink);
+            if (next is null)
+            {
+                for (; levels > 0; levels--)
+                {
+                    _owner.Leave();
+                }
+
+                return end;
+            }
+
+            color = ParseColor(next);
+            index++;
+        }
     }
 
     /// <summary>Maps the text argument of a text command to normal-text runs, with the math inside <c>$…$</c> mapped as math.</summary>
@@ -177,7 +220,7 @@ internal sealed class LatexRunMapper
         foreach (MathRun run in RunsOf(content))
         {
             // The innermost font command has set its runs already; a normal-text run keeps the font of the text around the equation.
-            if (run.Properties.NormalText != true && run.Properties.Style is null && run.Properties.Script is null)
+            if (run.DeclaredProperties is { Style: null, Script: null } declared && declared.NormalText != true)
             {
                 run.Properties.Style = style;
                 if (script is not null)
@@ -285,7 +328,10 @@ internal sealed class LatexRunMapper
             MathRun run = MathBuilder.Normal(_text.ToString());
             if (_style is { } style)
             {
-                run.Properties.Style = style;
+                // A file has no m:sty beside m:nor (section 6.3), so that bold and italic are formatting of the characters.
+                RunProperties drawing = run.GetOrCreateDrawingProperties();
+                drawing.Bold = style is MathStyle.Bold or MathStyle.BoldItalic ? true : null;
+                drawing.Italic = style is MathStyle.Italic or MathStyle.BoldItalic ? true : null;
             }
 
             Sink.Add(run);
@@ -313,15 +359,18 @@ internal sealed class LatexRunMapper
     }
 
     // Colours the runs inside that no inner colour command has coloured, which is the innermost colour of LaTeX.
-    private static void ApplyColor(List<MathNode> nodes, ColorSpec color)
+    private void ApplyColor(List<MathNode> nodes, ColorSpec color)
     {
-        foreach (MathRun run in RunsOf(nodes))
+        _coloured ??= new HashSet<MathNode>(ReferenceEqualityComparer.Instance);
+        foreach (MathRun run in RunsOf(nodes, _coloured))
         {
             if (!HasFill(run))
             {
                 run.GetOrCreateDrawingProperties().Fill = Fill.Solid(color);
             }
         }
+
+        _coloured.UnionWith(nodes);
     }
 
     // \color{red}, \color[HTML]{FF0000}, \textcolor{red}{x}: the optional model and the colour are the first two arguments.
@@ -395,7 +444,7 @@ internal sealed class LatexRunMapper
 
     // Every run in the nodes and in the arguments of their structures, depth first and in document order. The tree is at most
     // MathMaxNestingDepth deep, and a stack keeps the walk from recursing.
-    private static List<MathRun> RunsOf(List<MathNode> nodes)
+    private static List<MathRun> RunsOf(List<MathNode> nodes, HashSet<MathNode>? except = null)
     {
         var runs = new List<MathRun>();
         var pending = new Stack<MathNode>();
@@ -408,6 +457,11 @@ internal sealed class LatexRunMapper
         while (pending.Count > 0)
         {
             MathNode node = pending.Pop();
+            if (except?.Contains(node) == true)
+            {
+                continue;
+            }
+
             if (node is MathRun run)
             {
                 runs.Add(run);

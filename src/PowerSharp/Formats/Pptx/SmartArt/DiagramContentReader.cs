@@ -121,12 +121,22 @@ internal sealed class DiagramContentReader
     /// <param name="countBefore">Gives the number of counted items in front of a child, or <see langword="null"/> to count the children that were read.</param>
     public void ReadElement(ModelNode node, Func<string, string, bool> isKnownAttribute, ChildReader readChild, Func<int, int>? countBefore = null)
     {
-        // Nearly every element of a diagram is empty, and has nothing that is not read (NFR-SMA-001).
-        if (Reader.IsEmptyElement && Recorder.HasNothingToKeep(isKnownAttribute))
+        if (!IsBare(isKnownAttribute))
         {
-            return;
+            ReadContent(node, isKnownAttribute, readChild, countBefore);
         }
+    }
 
+    /// <summary>Tells whether the element that the reader is on has nothing to read or keep but attributes that were read. Nearly every element of a diagram is like that (NFR-SMA-001).</summary>
+    /// <param name="isKnownAttribute">Tells the attributes that were read.</param>
+    /// <returns><see langword="true"/> when <see cref="ReadElement"/> has nothing to do.</returns>
+    public bool IsBare(Func<string, string, bool> isKnownAttribute)
+    {
+        return Reader.IsEmptyElement && Recorder.HasNothingToKeep(isKnownAttribute);
+    }
+
+    private void ReadContent(ModelNode node, Func<string, string, bool> isKnownAttribute, ChildReader readChild, Func<int, int>? countBefore)
+    {
         var tracker = new ShapeChildTracker();
         using (Recorder.Enter(node, countBefore ?? tracker.KnownBefore))
         {

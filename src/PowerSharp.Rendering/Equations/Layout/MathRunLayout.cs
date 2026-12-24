@@ -89,8 +89,8 @@ internal static class MathRunLayout
     public static MathRunLayoutResult Layout(MathRun run, MathFontSelection font, float fontSize, MathItalicConvention convention = MathItalicConvention.TeX, bool isFunctionName = false)
     {
         ArgumentNullException.ThrowIfNull(run);
-        MathRunProperties properties = run.Properties;
-        return Layout(run.Text, properties.Script, properties.Style, properties.EffectiveNormalText, font, fontSize, convention, isFunctionName);
+        MathRunProperties properties = run.DeclaredProperties;
+        return Layout(GetNormalText(run.Text, run.NormalTextStyle), properties.Script, properties.Style, properties.EffectiveNormalText, font, fontSize, convention, isFunctionName);
     }
 
     /// <summary>Lays out the text of a run with the properties that decide its letter forms.</summary>
@@ -181,6 +181,20 @@ internal static class MathRunLayout
 
         // The hyphen of a formula is a minus sign (MathML Core section 3.2.1.1; PowerPoint draws it so).
         return MathAlphanumerics.MapText(text, script, style, convention).Replace('-', Minus);
+    }
+
+    /// <summary>
+    /// Returns the characters that show bold or italic normal text (<c>b</c> and <c>i</c> of <c>a:rPr</c> beside <c>m:nor</c>). The faces of an equation have no bold or italic of their own, but the font
+    /// of an equation has these letters as characters, and a font without them draws the plain letter.
+    /// </summary>
+    /// <param name="text">The text.</param>
+    /// <param name="style">The style of the normal text (<see cref="MathRun.NormalTextStyle"/>), or <see langword="null"/> for plain text and for math letters.</param>
+    /// <returns>The characters to draw.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    public static string GetNormalText(string text, MathStyle? style)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return style is null ? text : MathAlphanumerics.MapText(text, MathScript.Roman, style);
     }
 
     private const char Minus = '\u2212';

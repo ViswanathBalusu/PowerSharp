@@ -166,6 +166,17 @@ internal sealed class DataModelReader
             SiblingTransitionId = values.String("sibTransId"),
             PresentationId = values.String("presId"),
         };
+        if (!_content.IsBare(values.IsRead))
+        {
+            ReadConnectionContent(connection, values);
+        }
+
+        _model.ConnectionList.Items.AttachLastForRead(connection);
+        return ChildResult.Read;
+    }
+
+    private void ReadConnectionContent(SmartArtConnection connection, DiagramAttributes values)
+    {
         bool hasExtensions = false;
         _content.ReadElement(connection, values.IsRead, (childNamespace, child) =>
         {
@@ -178,8 +189,6 @@ internal sealed class DataModelReader
             _content.ReadExtensions(connection, Dgm, "cxn");
             return ChildResult.Uncounted;
         });
-        _model.ConnectionList.Items.AttachLastForRead(connection);
-        return ChildResult.Read;
     }
 
     // Behind a limit nothing is read any more: the caller discards the model.
