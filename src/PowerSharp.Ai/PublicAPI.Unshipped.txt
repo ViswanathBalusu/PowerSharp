@@ -404,3 +404,7 @@ static PowerSharp.Ai.AiPromptProfile.Compact.get -> PowerSharp.Ai.AiPromptProfil
 static PowerSharp.Ai.AiPromptProfile.Standard.get -> PowerSharp.Ai.AiPromptProfile!
 static PowerSharp.Ai.AiPromptProfile.operator !=(PowerSharp.Ai.AiPromptProfile? left, PowerSharp.Ai.AiPromptProfile? right) -> bool
 static PowerSharp.Ai.AiPromptProfile.operator ==(PowerSharp.Ai.AiPromptProfile? left, PowerSharp.Ai.AiPromptProfile? right) -> bool
+PowerSharp.Ai.AgentSkill
+const PowerSharp.Ai.AgentSkill.MainFile = "SKILL.md" -> string!
+static PowerSharp.Ai.AgentSkill.Files.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static PowerSharp.Ai.AgentSkill.Read(string! path) -> string!

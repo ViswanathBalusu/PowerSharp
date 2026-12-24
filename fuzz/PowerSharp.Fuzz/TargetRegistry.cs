@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Fuzz.AgentDoors;
 using PowerSharp.Fuzz.Raster;
 using PowerSharp.Fuzz.Scene;
 using PowerSharp.Fuzz.Seeds;
@@ -60,6 +61,11 @@ public sealed class TargetRegistry
             // PowerSharp
             .Register(new ElementRefTarget())
             .Register(new AgentRequestTarget())
+            .Register(new AgUiInputTarget())
+            .Register(new A2ARequestTarget())
+            .Register(new OperationsEnvelopeTarget())
+            .Register(new InteractionResponseTarget())
+            .Register(new A2uiActionTarget())
             .Register(new AnimationFormulaTarget())
             .Register(new MotionPathTarget())
             .Register(new AnimationFilterTarget())

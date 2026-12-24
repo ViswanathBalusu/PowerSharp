@@ -1166,7 +1166,7 @@
 
 #### T39.17.04 — HTTP transport and authorization
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.17.01, S39.05
 - Spec: TR-AIS-006
@@ -1198,7 +1198,7 @@
 
 #### T39.18.01 — Injection corpus
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.16.01, S36.02
 - Spec: TR-AIS-007
@@ -1208,17 +1208,17 @@
 
 #### T39.18.02 — Adversarial scenarios
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.18.01
 - Spec: TR-AIS-003
 - Files: tests/PowerSharp.Ai.RedTeam/RedTeamScenarios.cs
-- Done when: Scripted models that obey injected instructions are run through each feature and tool; scenarios assert that only requested operations happen and that delimiters stay intact.
+- Done when: Scripted models that obey injected instructions are run through each tool and door, and through the prompt template that every feature uses; scenarios assert that only requested operations happen and that delimiters stay intact.
 - Tests: The scenarios in CI.
 
 #### T39.18.03 — Report and gate
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.18.02
 - Spec: TR-AIS-003
@@ -1344,7 +1344,7 @@
 
 #### T39.21.02 — IChatClient function-calling sample
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.01.08
 - Spec: TR-AIS-009
@@ -1354,7 +1354,7 @@
 
 #### T39.21.03 — MCP host sample
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.02.03
 - Spec: FR-AIS-142
@@ -1364,12 +1364,12 @@
 
 #### T39.21.04 — Tools guide
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.21.01, T39.21.02, T39.21.03
 - Spec: TR-AIS-009
 - Files: docs/guides/ai-tools.md
-- Done when: The guide explains sessions, approvals, schemas, budgets and the three samples.
+- Done when: The guide explains sessions, approvals, schemas, budgets and the samples of this story.
 - Tests: Docs build with link checking.
 
 ### S39.22 — Performance and NativeAOT

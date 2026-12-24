@@ -2,7 +2,7 @@
 
 C2PA manifest creation, signing, embedding and verification. Signing keys are always supplied by the caller through `IProvenanceSigner`; PowerSharp never generates, stores or logs private keys.
 
-> **Status: pre-release skeleton.** This package currently contains no public API. Its API is planned for milestone M6; it follows chapter 40 (enhancements, C2PA provenance) of the PowerSharp specification.
+> **Status: pre-release skeleton.** The package has C2PA manifests, signing and verification; its API can still change. It follows chapter 40 (enhancements, C2PA provenance) of the PowerSharp specification.
 
 ## Install
 

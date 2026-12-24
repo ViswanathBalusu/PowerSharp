@@ -3,17 +3,24 @@
   <!--
     The agent task suite (S36.09, FR-TST-410): goal-level scenarios with a task kind, a starting deck, a script for each level and checks of the resulting deck. Scenarios/ScenarioFormat.md
     describes the files, which are copied next to the test assembly. The steps are those of tests/PowerSharp.Agent.Scenarios, whose reader is compiled here, because one test application does not
-    reference another; the turns are those of a chat recording of PowerSharp.Ai.TestKit. Namespace: PowerSharp.Agent.Tests (docs/api/namespaces.md).
+    reference another; the turns are those of a chat recording of PowerSharp.Ai.TestKit. Suite runs the scenarios with the runner of that project, which is compiled here too, and with the driver
+    of each other level. Namespace: PowerSharp.Agent.Tests (docs/api/namespaces.md).
   -->
   <PropertyGroup>
     <RootNamespace>PowerSharp.Agent.Tests</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
     <ProjectReference Include="..\PowerSharp.Ai.TestKit\PowerSharp.Ai.TestKit.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
     <Compile Include="..\PowerSharp.Agent.Scenarios\Scenario.cs" Link="Shared\Scenario.cs" />
     <Compile Include="..\PowerSharp.Agent.Scenarios\ScenarioAssertion.cs" Link="Shared\ScenarioAssertion.cs" />
+    <Compile Include="..\PowerSharp.Agent.Scenarios\ScenarioRunner.cs" Link="Shared\ScenarioRunner.cs" />
+    <Compile Include="..\PowerSharp.Agent.Scenarios\ScenarioReport.cs" Link="Shared\ScenarioReport.cs" />
+    <Compile Include="..\PowerSharp.Agent.Scenarios\ScenarioDecks.cs" Link="Shared\ScenarioDecks.cs" />
+    <Compile Include="..\PowerSharp.Agent.Scenarios\ScenarioResources.cs" Link="Shared\ScenarioResources.cs" />
+    <Compile Include="..\PowerSharp.Rendering.Tests\Text\FitTestDeck.cs" Link="Shared\FitTestDeck.cs" />
     <Compile Include="..\..\tools\PowerSharp.SchemaGen.Tests\JsonSchemaCheck.cs" Link="Shared\JsonSchemaCheck.cs" />
     <None Update="Scenarios\**\*.json;Scenarios\*.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

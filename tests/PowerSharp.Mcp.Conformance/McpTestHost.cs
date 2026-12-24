@@ -27,6 +27,9 @@ internal sealed class McpTestHost : IAsyncDisposable
 
     internal PowerSharpMcpServer Server { get; }
 
+    /// <summary>Gets what sends requests to the endpoint, for tests over HTTP.</summary>
+    internal HttpClient Http => _http!.Client;
+
     internal static async Task<McpTestHost> StartAsync(bool isHttp, PowerSharpMcpServerOptions? options = null, McpHttpOptions? http = null)
     {
         var server = new PowerSharpMcpServer(options);
@@ -51,9 +54,9 @@ internal sealed class McpTestHost : IAsyncDisposable
         Server.Dispose();
     }
 
-    internal Task<McpTestClient> ConnectAsync(McpTestFeatures? features = null)
+    internal Task<McpTestClient> ConnectAsync(McpTestFeatures? features = null, string? token = null)
     {
-        return _http is null ? McpTestClient.OverStreamsAsync(Server, features) : McpTestClient.OverHttpAsync(_http.Client, Path, features);
+        return _http is null ? McpTestClient.OverStreamsAsync(Server, features) : McpTestClient.OverHttpAsync(_http.Client, Path, features, token);
     }
 
     /// <summary>Makes a deck of two slides and gives its handle.</summary>

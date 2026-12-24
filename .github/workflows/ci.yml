@@ -205,7 +205,10 @@ jobs:
       # `dotnet test --solution` into artifacts/test-results/attempt1 with TRX, crash and hang dumps and, because CI=true,
       # Cobertura coverage (tests/Directory.Build.props, tests/coverage.runsettings); the failed tests run once more into
       # attempt2. A test that passes on the retry is reported as flaky (outcomes.json, flaky.md) and does not fail the job;
-      # a test that fails twice, or a crash, does.
+      # a test that fails twice, or a crash, does. The workflow has no path filter, so two suites that a change must not get
+      # around run here on every pull request, and in the legs of nightly.yml: tests/PowerSharp.Mcp.Conformance (T39.17.05,
+      # TR-AIS-002) and tests/PowerSharp.Ai.RedTeam (T39.18.03, TR-AIS-003, TR-AGT-010), whose test Gate_WholeSuite_HasNoViolation
+      # fails with every violation. SuiteWiringTests of tests/PowerSharp.Eng.Tests holds both.
       - name: Test
         env:
           RID: ${{ matrix.rid }}
@@ -220,6 +223,9 @@ jobs:
         run: |
           dotnet run --project tools/PowerSharp.Eng -c Release -- summarize-trx --html artifacts/test-summary --title "Test results $RID"
           if [ -f artifacts/test-results/flaky.md ]; then cat artifacts/test-results/flaky.md >> "$GITHUB_STEP_SUMMARY"; fi
+          # T39.18.03: what each class of the red-team corpus came to.
+          report=$(find artifacts/test-results -name redteam-report.md -print -quit)
+          if [ -n "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; fi
       # Pull requests only, on one leg (linux-x64): the two reports below are the same on every leg, so one summary is enough.
       # FR-TST-303: the golden files (folders named Snapshots) that the pull request adds, changes, deletes or renames,
       # for the reviewer of the job summary. The base branch comes in through the environment, not into the script text.

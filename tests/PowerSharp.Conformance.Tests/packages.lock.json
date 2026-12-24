@@ -153,6 +153,26 @@
           "System.Security.Cryptography.Xml": "[11.0.1, )"
         }
       },
+      "powersharp.agents": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "[11.1.0, )",
+          "PowerSharp.Ai": "[0.1.0-dev, )",
+          "PowerSharp.Conversion": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.agents.a2a": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Agents": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.agents.agui": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Agents": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.ai": {
         "type": "Project",
         "dependencies": {
@@ -238,6 +258,10 @@
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Agents": "[0.1.0-dev, )",
+          "PowerSharp.Agents.A2A": "[0.1.0-dev, )",
+          "PowerSharp.Agents.AgUi": "[0.1.0-dev, )",
+          "PowerSharp.Ai": "[0.1.0-dev, )",
           "PowerSharp.Cli": "[0.1.0-dev, )",
           "PowerSharp.Export.Svg": "[0.1.0-dev, )",
           "PowerSharp.Export.Web": "[0.1.0-dev, )",

@@ -1622,7 +1622,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.16.02 — Red-team corpus and scenarios for the agent host
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T39.18.03, T41.16.01
 - Spec: TR-AGT-010
@@ -1632,7 +1632,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.16.03 — Red-team scenarios for messages from other agents
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: M
 - Depends on: T41.16.02, T41.07.07
@@ -1643,7 +1643,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.16.04 — Fuzz targets for the doors
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: M
 - Depends on: T36.06.02, T41.07.07, T41.11.03, T41.08.08
@@ -1662,6 +1662,17 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 - Files: fuzz/campaign/targets.json, .github/workflows/fuzz-nightly.yml
 - Done when: The five targets run in the nightly fuzzing workflow with their seed corpora, and a finding is reported and minimized as the campaign runner does for every other target.
 - Tests: One recorded nightly run that lists the five targets.
+
+#### T41.16.06 — Approval for imported links and long undos
+
+- Status: todo
+- Priority: P0
+- Estimate: S
+- Depends on: T41.16.02
+- Spec: FR-AGT-134
+- Files: src/PowerSharp.Agents/Approvals/ImpactAnalyzer.cs, src/PowerSharp.Agents/Approvals/ApprovalDecider.cs
+- Done when: Under `Impact`, `importSlides` and `applyTheme` from an attached deck ask when the slides or the theme bring a target outside the deck, which the summary names as such, and an `undo` of more than one batch asks (D-166).
+- Tests: tests/PowerSharp.Agents.Tests/Approvals/ImpactPolicyTests.cs; scenarios of both in tests/PowerSharp.Ai.RedTeam.
 
 ### S41.17 — Performance, packaging and documentation
 

@@ -124,12 +124,15 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T18.11.05` | 13 of the 14 quick styles exist. No file of the corpus declares SunsetScene (`3d8`) and the gallery of PowerPoint 16 does not list it: it needs a file that uses it |
 | `T18.13.03`, `T18.24.04`, `T18.26.04` | Checked layouts, budgets for agents, rule PSL1801 |
 | `T20.13.06`, `T19.20.01`, `T19.21.01` | Edits of charts with chart animations, the deck of equations and the comparison of equations need PowerPoint |
-| `T41.16.02`, `T41.16.03` | Wait for the red-team corpus and its runner (`T39.18.01`, `T39.18.03`). The doors are there: `Doors:Mcp=true` turns on `/mcp`, `Doors:A2A=true` the A2A door |
 | `S41.10` | Done on macOS with Node.js 24.24.0. Open: the changed `web` workflow has not run on GitHub yet, no real model and no screen reader was tried (S41.18), and the content security policy blocks an identity provider whose token endpoint is on another origin than its authority. Firefox of Playwright starts here only with `HOME` set to an empty folder |
 | D-165 | A browser cannot sign in to a server with bearer tokens until this is decided; the loopback mode works |
 | `T41.06.08` | Done; the conformance suite ran on macOS arm64 only so far, the other Tier 1 legs wait for CI |
 | `T41.03.07` | Done but for the 200 ms, which nothing measures: the tests avoid real time and show that a run ends while the model or a tool hangs |
-| `T41.03.09` | Golden file of a scripted run and the network guard are there; compared on osx-arm64 only, and the weekly hash job runs only the Conformance project |
+| `T41.03.09` | The golden file of a scripted run and the network guard are there in every test project of the epic, and the weekly hash job runs the scripted runs; the first comparison between platforms in CI is missing |
+| `T39.17.05` | The red-team and HTTP suites are wired into the workflows, which a test of PowerSharp.Eng.Tests checks; they did not run on GitHub yet |
+| `T39.06.07` | The prompt catalog is there; the guide waits for the first public feature that calls a model |
+| `T39.21.01` | Waits for D-167 (package of Microsoft Agent Framework) |
+| `T40.39.05` | The guides and the sample are there; embedding is shown for PNG only until `T40.23.01` to `T40.23.05` are done, and a SARIF finding does not name the deck in the repository, so a code host cannot place it |
 | `T24.25.08` | Only the CI legs are missing |
 | `T25.15.01` | The managed renderer is compared with PowerPoint on 473 of 476 slides of the corpus: median SSIM 0.9743 (M2 asks for 0.95), fifth percentile 0.899 (0.92 for 1.0). All 114 slides below 0.95 are charts, the lowest `charts-axes` slide 64 with 0.746. Three slides have no picture. Missing: the scene corpus of `T24.26.01` and a run of the nightly job |
 | `T25.15.03` | Done; the native stroker still takes 836 MB for dashed strokes on very long paths, which T25.15.05 cured in the managed renderer |

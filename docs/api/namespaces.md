@@ -190,6 +190,7 @@ Every namespace appears once, with its single owning assembly. This index is the
 | `PowerSharp.Agent.Scenarios` | `PowerSharp.Agent.Scenarios` (test) |
 | `PowerSharp.Agent.TestKit` | `PowerSharp.Agent.TestKit` (test) |
 | `PowerSharp.Agent.Tests` | `PowerSharp.Agent.Tests` (test) |
+| `PowerSharp.Ai.RedTeam` | `PowerSharp.Ai.RedTeam` (test) |
 | `PowerSharp.Ai.TestKit` | `PowerSharp.Ai.TestKit` (test) |
 | `PowerSharp.Agents.TestKit` | `PowerSharp.Agents.TestKit` (test) |
 

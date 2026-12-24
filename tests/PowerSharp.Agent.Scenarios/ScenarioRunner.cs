@@ -81,6 +81,15 @@ internal sealed class ScenarioRun : IDisposable
     // The rules that the steps lint and fix run: those of the library and of the rendering package.
     internal static IReadOnlyList<LintRuleDescriptor> LintRules { get; } = ReadRules();
 
+    // What the last step gave, the result of the last batch and what was wrong with its request, for the agent task suite, which runs the steps itself (T36.09.02).
+    internal JsonNode? LastResult { get; private set; }
+
+    internal JsonNode? LastBatch => _lastBatch is { } batch ? JsonNode.Parse(batch.ToJson(_engine.Registry)) : null;
+
+    internal JsonArray LastOperations { get; private set; } = [];
+
+    internal IReadOnlyList<RequestError> LastRequestErrors { get; private set; } = [];
+
     private Presentation Deck => _deck ?? throw new InvalidOperationException("The scenario has no deck yet.");
 
     public void Dispose()
@@ -95,7 +104,9 @@ internal sealed class ScenarioRun : IDisposable
         JsonNode? result;
         try
         {
+            LastRequestErrors = [];
             result = Do(step, ScenarioJson.Object(Substitute(WithoutChecks(step.Body), step.Place), step.Place));
+            LastResult = result;
         }
         catch (StepFailedException failed)
         {
@@ -131,6 +142,17 @@ internal sealed class ScenarioRun : IDisposable
         }
 
         return messages.Count == 0 ? null : Failure(step, messages, diffs.ToString());
+    }
+
+    // Begins with a deck that is there as a file.
+    internal void Open(byte[] file)
+    {
+        Load(file);
+    }
+
+    internal byte[] Save()
+    {
+        return ScenarioDecks.Save(Deck);
     }
 
     internal LintReport LintAll()
@@ -337,6 +359,8 @@ internal sealed class ScenarioRun : IDisposable
     {
         string json = request.ToJsonString();
         RequestReadResult read = RequestReader.Read(json, _engine.Registry);
+        LastOperations = request["ops"]!.AsArray();
+        LastRequestErrors = read.Errors;
         _lastBatch = read.Request is { } parsed
             ? _engine.Apply(Deck, parsed.Operations, parsed.Options with { Layout = ScenarioFonts.Layout, Resources = ScenarioImages.Resolver })
             : _engine.ApplyJson(Deck, json);

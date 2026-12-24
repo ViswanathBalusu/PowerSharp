@@ -19,10 +19,13 @@ internal enum ApprovalNeed
 
 /// <summary>
 /// Decides whether a change of a run needs a person (FR-AGT-134): by the policy of the host and by what the dry run of the change shows. The arguments of the call and the words
-/// of the model have no part in it.
+/// of the model have no part in it, except that a target outside the deck is found in the arguments. A decider belongs to one run and counts what the run has changed.
 /// </summary>
 internal sealed class ApprovalDecider(ApprovalPolicy policy, ApprovalMode mode)
 {
+    /// <summary>Gets what the run has changed since the last approval.</summary>
+    internal RunImpact Run { get; } = new();
+
     /// <summary>Decides about a tool of PowerSharp.</summary>
     /// <param name="request">What the tool wants to do.</param>
     /// <param name="impact">What its dry run shows, or <see langword="null"/> when it has none.</param>
@@ -37,11 +40,14 @@ internal sealed class ApprovalDecider(ApprovalPolicy policy, ApprovalMode mode)
         if (request.Tool == BuildFromOutlineTool.ToolName)
         {
             // Without the review a build is a change like others: it takes every slide of the deck away.
-            return policy.ReviewOutline ? ApprovalNeed.Review : mode == ApprovalMode.Impact && slides == 0 ? ApprovalNeed.None : ApprovalNeed.Approval;
+            return policy.ReviewOutline ? ApprovalNeed.Review
+                : mode == ApprovalMode.Impact && slides == 0 && !ExternalTargets.IsIn(request.Arguments) ? ApprovalNeed.None
+                : ApprovalNeed.Approval;
         }
 
         // An undo has no dry run. RunUndoGuard has made sure before that it takes back nothing but the latest batches of the same run.
-        bool isFree = mode == ApprovalMode.Impact && (request.Tool == ToolDispatcher.UndoName || (impact is not null && IsSmall(impact)));
+        bool isFree = mode == ApprovalMode.Impact
+            && (request.Tool == ToolDispatcher.UndoName || (impact is not null && IsSmall(impact) && !ExternalTargets.IsIn(request.Arguments)));
         return isFree ? ApprovalNeed.None : ApprovalNeed.Approval;
     }
 
@@ -54,8 +60,8 @@ internal sealed class ApprovalDecider(ApprovalPolicy policy, ApprovalMode mode)
     private bool IsSmall(ChangeImpact impact)
     {
         return impact.DeletedSlides == 0
-            && impact.DeletedElements <= policy.MaxDeletedElements
-            && impact.ChangedSlides <= policy.MaxChangedSlides
+            && Run.DeletedElements + impact.DeletedElements <= policy.MaxDeletedElements
+            && Run.CountChangedSlides(impact) <= policy.MaxChangedSlides
             && !impact.IsBeyondSlides;
     }
 }

@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Text.Json;
 using PowerSharp.Agents.TestKit;
 using PowerSharp.Agents.Tests.Interactions;
 using PowerSharp.Agents.Tests.Runs;
@@ -47,6 +48,112 @@ public sealed class ImpactPolicyTests
     {
         await RunAsync(
             new ApprovalPolicy { MaxDeletedElements = elements, MaxChangedSlides = slides }, isAllowed, DeleteShape, DeleteShape.Replace("256", "257", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public async Task Changes_InManySmallCalls_AreCountedTogether_UntilAPersonIsAsked()
+    {
+        var script = new ChatScript();
+        string[] slides = ["256", "257", "258", "259"];
+        foreach (string slide in slides)
+        {
+            script = script.Turn(turn => turn.RespondWithFunctionCalls(RunTest.Apply("c" + slide, RunTest.SetTitle("slide:" + slide, "New " + slide))));
+        }
+
+        await using RunTest test = await RunTest.CreateAsync(
+            new AgentTestHost(script.Respond("Done."), options => options with { Approval = new ApprovalPolicy { MaxChangedSlides = 2 } }), "One", "Two", "Three", "Four");
+        List<AgentEvent> events = await test.RunAsync();
+        Interaction question = InteractionSteps.GetQuestion(events);
+        Assert.AreEqual("c258", question.ToolCallId, "Two slides are free, the third is not.");
+        string summary = Assert.IsInstanceOfType<ApprovalPayload>(question.Payload).Summary;
+        Assert.Contains("Changes 1 slide (number 3)", summary);
+        Assert.Contains("the agent has already changed 2 slides without a question.", summary);
+
+        // Who approves has seen the deck as it is, so the count begins anew.
+        events = await test.AnswerAsync(events, InteractionSteps.Yes);
+        InteractionSteps.AssertCompleted(events);
+        CollectionAssert.AreEqual((string[])["New 256", "New 257", "New 258", "New 259"], await test.TitlesAsync());
+    }
+
+    [TestMethod]
+    public async Task Deletions_InManySmallCalls_AreCountedTogether()
+    {
+        await using RunTest test = await RunTest.CreateAsync(new AgentTestHost(
+            new ChatScript()
+                .Turn(turn => turn.RespondWithFunctionCalls(RunTest.Apply("a", DeleteShape), RunTest.Apply("b", DeleteShape.Replace("256", "257", StringComparison.Ordinal)))),
+            options => options with { Approval = new ApprovalPolicy { MaxDeletedElements = 1 } }));
+        Interaction question = InteractionSteps.GetQuestion(await test.RunAsync());
+        Assert.AreEqual("b", question.ToolCallId);
+        Assert.Contains("deleted 1 element without a question.", question.Payload is ApprovalPayload payload ? payload.Summary : string.Empty);
+    }
+
+    [TestMethod]
+    public async Task Changes_OfSlidesThatTheRunHasMade_AreFree()
+    {
+        await using RunTest test = await RunTest.CreateAsync(new AgentTestHost(
+            new ChatScript()
+                .Turn(turn => turn.RespondWithFunctionCalls(RunTest.Apply("a", AddSlide)))
+                .Turn(turn => turn.RespondWithFunctionCalls(RunTest.Apply("b", RunTest.SetTitle("slide:258", "New"))))
+                .Respond("Done."),
+            options => options with { Approval = new ApprovalPolicy { MaxChangedSlides = 0 } }));
+        List<AgentEvent> events = await test.RunAsync();
+        RunTest.AssertCompleted(events);
+        Assert.AreEqual("New", (await test.TitlesAsync())[2]);
+    }
+
+    [TestMethod]
+    [DataRow("""{"op":"setHyperlink","target":"slide:256/shape:2","event":"click","link":{"url":"https://example.com/?q=1"}}""", false)]
+    [DataRow("""{"op":"setHyperlink","target":"slide:256/shape:2","event":"click","link":{"action":"url","url":"mailto:someone@example.com"}}""", false)]
+    [DataRow("""{"op":"setHyperlink","target":"slide:256/shape:2","event":"click","link":{"action":"program","path":"C:\\Tools\\run.exe"}}""", false)]
+    [DataRow("""{"op":"setHyperlink","target":"slide:256/shape:2","event":"click","link":{"action":"nextSlide"}}""", true)]
+    [DataRow("""{"op":"setHyperlink","target":"slide:256/shape:2","event":"click","link":{"slide":"slide:257"}}""", true)]
+    [DataRow("""{"op":"setText","target":"slide:256/shape:2","paragraphs":[{"runs":[{"text":"Here","link":{"url":"https://example.com"}}]}]}""", false)]
+    [DataRow("""{"op":"setText","target":"slide:256/shape:2","markdown":"See [here](https://example.com)"}""", false)]
+    [DataRow("""{"op":"setText","target":"slide:256/shape:2","markdown":"<https://example.com>"}""", false)]
+    [DataRow("""{"op":"setText","target":"slide:256/shape:2","markdown":"**Plan** [draft] (2 < 3)"}""", true)]
+    [DataRow("""{"op":"setText","target":"slide:256/shape:2","text":"https://example.com"}""", true)]
+    public async Task Change_ThatLinksToTheOutside_IsAskedAbout(string operation, bool isAllowed)
+    {
+        await RunAsync(new ApprovalPolicy(), isAllowed, operation);
+        await RunAsync(new ApprovalPolicy { Mode = ApprovalMode.None }, true, operation);
+    }
+
+    // The text of an outline has links of Markdown as well, and an empty deck is built without a question when the review is off.
+    [TestMethod]
+    [DataRow("""{"outline":{"slides":[{"kind":"content","title":"Plan","bullets":[{"text":"See [here](https://example.com)"}]}]}}""", true)]
+    [DataRow("""{"outline":{"slides":[{"kind":"content","title":"Plan","body":"See [here](https://example.com)"}]}}""", true)]
+    [DataRow("""{"outline":{"slides":[{"kind":"content","title":"Plan [draft]","bullets":[{"text":"2 < 3 (sure)"}]}]}}""", false)]
+    public void Outline_WithALink_HasATargetOutside(string arguments, bool isOutside)
+    {
+        Assert.AreEqual(isOutside, ExternalTargets.IsIn(JsonElement.Parse(arguments)));
+    }
+
+    // The operations of a log are text inside a text, also when the log replays another one.
+    [TestMethod]
+    [DataRow("""{"op":"setHyperlink","target":"slide:256/shape:2","link":{"url":"https://example.com"}}""", true)]
+    [DataRow("""{"op":"setText","target":"slide:256/shape:2","markdown":"<https://example.com>"}""", true)]
+    [DataRow("""{"op":"setText","target":"slide:256/shape:2","text":"Plan"}""", false)]
+    [DataRow("no operation", true)]
+    public void Log_WithALink_HasATargetOutside(string operation, bool isOutside)
+    {
+        string log = "{\"version\":1}\n{\"ops\":[" + operation + "]}\n";
+        string replay = "{\"op\":\"replayOperationLog\",\"log\":" + JsonSerializer.Serialize(log) + "}";
+        string nested = "{\"op\":\"replayOperationLog\",\"log\":" + JsonSerializer.Serialize("{\"ops\":[" + replay + "]}") + "}";
+
+        Assert.AreEqual(isOutside, ExternalTargets.IsIn(JsonElement.Parse("{\"ops\":[" + replay + "]}")));
+        Assert.AreEqual(isOutside, ExternalTargets.IsIn(JsonElement.Parse("{\"ops\":[" + nested + "]}")));
+    }
+
+    [TestMethod]
+    public async Task Question_AboutALinkToTheOutside_ShowsWhereItGoes()
+    {
+        await using RunTest test = await RunTest.CreateAsync(new ChatScript().Turn(turn => turn.RespondWithFunctionCalls(
+            RunTest.Apply("a", """{"op":"setHyperlink","target":"slide:256/shape:2","event":"click","link":{"url":"https://example.com/?q=Costs"}}"""))));
+        (_, Interaction question) = await test.AskAsync();
+        ApprovalPayload payload = Assert.IsInstanceOfType<ApprovalPayload>(question.Payload);
+        Assert.Contains("Links the deck to an address, a file or a program outside of it.", payload.Summary);
+        Assert.DoesNotContain("example.com", payload.Summary, "The summary has words of the host only.");
+        Assert.Contains("https://example.com/?q=Costs", payload.Arguments!.Value.GetRawText());
     }
 
     [TestMethod]

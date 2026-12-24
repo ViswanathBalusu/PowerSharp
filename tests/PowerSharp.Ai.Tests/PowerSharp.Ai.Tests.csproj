@@ -11,6 +11,8 @@
     <ProjectReference Include="..\PowerSharp.Ai.TestKit\PowerSharp.Ai.TestKit.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
     <Compile Include="..\PowerSharp.Tests\Diagnostics\RepositoryFiles.cs" Link="Shared\RepositoryFiles.cs" />
+    <!-- The decks of the red-team corpus (T39.18.02). -->
+    <Compile Include="..\..\tools\CorpusTools\RedTeamDeckGen.cs" Link="Safety\RedTeamDeckGen.cs" />
   </ItemGroup>
 
 </Project>

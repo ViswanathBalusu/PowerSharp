@@ -13,4 +13,9 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The fuzz targets of the doors feed the internal parsers of this assembly (T41.16.04, FR-AGT-509). -->
+    <InternalsVisibleTo Include="PowerSharp.Fuzz" />
+  </ItemGroup>
+
 </Project>

@@ -343,6 +343,48 @@ public sealed partial class AgentDocsTests
         Assert.Contains("[Schema versioning](../schema-versioning.md)", text);
     }
 
+    // ------------------------------------------------------------------ the references of the agent skill
+
+    [TestMethod]
+    public void SkillOperations_ListEveryMemberWithItsType()
+    {
+        const string Schema = """
+            {
+              "$id": "https://schemas.powersharp.dev/agent/operations/paint/1.2/paint.schema.json", "title": "paint", "description": "The Shapes operation paint: idempotent.", "type": "object",
+              "required": ["op", "target"],
+              "properties": {
+                "op": { "type": "string", "const": "paint" }, "color": { "$ref": "#/$defs/colorValue" }, "mode": { "enum": ["fill", "line", null] }, "target": { "type": "string" },
+                "points": { "type": ["array", "null"], "items": { "type": "number" } }, "size": { "anyOf": [{ "type": "integer" }, { "type": "string" }, { "type": "null" }] }, "id": { "type": "string" }
+              },
+              "examples": [{ "op": "paint", "target": "slide:256/shape:2" }]
+            }
+            """;
+        var content = new AgentDocsContent([SchemaEntry.FromText("operations/paint.schema.json", Schema, handWritten: false)], [], []);
+
+        string text = SkillReferencesWriter.WriteOperations(content);
+
+        Assert.EndsWith(
+            "\n## Shapes\n\n### paint\n\n`target`* string, `color` colorValue, `mode` (fill | line), `points` list of number, `size` integer or string.\n"
+            + "\n```json\n{\"op\":\"paint\",\"target\":\"slide:256/shape:2\"}\n```\n",
+            text,
+            StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public void SkillCodes_HaveRulesAndErrorsWithWhatToDo_ButNoRetiredOnes()
+    {
+        var content = new AgentDocsContent([], [],
+        [
+            new CatalogCode("PSA3801", "Stale", false, null, "Old.", "Describe again.", false),
+            new CatalogCode("PSL1301", "Small", true, "warning", "The text is small.", string.Empty, false),
+            new CatalogCode("PSL1302", "Gone", true, "info", "Gone.", "Nothing.", true),
+        ]);
+
+        string text = SkillReferencesWriter.WriteCodes(content);
+
+        Assert.EndsWith("\n## Lint rules\n\n- `PSL1301` Small (warning): The text is small.\n\n## Operation errors\n\n- `PSA3801` Stale: Describe again.\n", text, StringComparison.Ordinal);
+    }
+
     // ------------------------------------------------------------------ generate and --check of the documents
 
     [TestMethod]
@@ -363,10 +405,14 @@ public sealed partial class AgentDocsTests
         Assert.Contains("- `PSA3801` Stale: The deck version differs from IfMatchVersion.\n  Remediation: Describe the deck again and retry with its version.\n", File.ReadAllText(Path.Combine(docs, "llms-full.txt")));
         Assert.Contains("| `presentation-text` | 1.0 | written by hand |", File.ReadAllText(Path.Combine(docs, "agents", "schemas", "README.md")));
 
+        string references = Path.Combine(root.Path, "agents", "skills", "powersharp", "references");
+        Assert.Contains("- `PSA3801` Stale: Describe the deck again and retry with its version.\n", File.ReadAllText(Path.Combine(references, "lint-codes.md")));
+        Assert.StartsWith("# Operations\n", File.ReadAllText(Path.Combine(references, "operations.md")), StringComparison.Ordinal);
+
         (int check, string checkOutput, string checkError) = Run(root.Path, "generate", "--check");
 
         Assert.AreEqual(Cli.Success, check, checkError);
-        Assert.Contains("The agent documents in " + docs + " are up to date: 3 files.\n", checkOutput);
+        Assert.Contains("The agent documents in " + docs + " are up to date: 5 files.\n", checkOutput);
         Assert.AreEqual(string.Empty, checkError);
     }
 
@@ -471,7 +517,7 @@ public sealed partial class AgentDocsTests
         int exit = Cli.Run(["generate", "--check"], SchemaSources.Default, output, error, root);
 
         Assert.AreEqual(Cli.Success, exit, error.ToString());
-        Assert.Contains("The agent documents in " + Path.Combine(root, "docs") + " are up to date: 3 files.", output.ToString());
+        Assert.Contains("The agent documents in " + Path.Combine(root, "docs") + " are up to date: 5 files.", output.ToString());
     }
 
     [TestMethod]

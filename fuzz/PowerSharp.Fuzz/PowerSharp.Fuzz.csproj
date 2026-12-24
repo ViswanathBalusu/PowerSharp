@@ -33,6 +33,10 @@
     <ProjectReference Include="..\..\src\PowerSharp.Export.Svg\PowerSharp.Export.Svg.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Export.Xps\PowerSharp.Export.Xps.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Provenance\PowerSharp.Provenance.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Ai\PowerSharp.Ai.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Agents\PowerSharp.Agents.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Agents.AgUi\PowerSharp.Agents.AgUi.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Agents.A2A\PowerSharp.Agents.A2A.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -50,6 +54,8 @@
     <Compile Include="..\Security\*.cs" LinkBase="Security" />
     <!-- T23.26.01: the targets of the OpenDocument reader, with their regression seeds under fuzz/Odf/seeds. -->
     <Compile Include="..\Odf\*.cs" LinkBase="Odf" />
+    <!-- T41.16.04: the targets of the doors of the agent host. -->
+    <Compile Include="..\AgentDoors\*.cs" LinkBase="AgentDoors" />
     <!-- T07.24.04: the operation sequences of the document model, which the tests of the library also compile to replay the seeds. -->
     <Compile Include="..\DocumentModelOperations\*.cs" LinkBase="DocumentModel" />
     <!-- T24.28.01: the target of scene construction. -->

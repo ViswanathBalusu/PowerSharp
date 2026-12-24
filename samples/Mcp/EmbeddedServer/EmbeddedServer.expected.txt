@@ -1,0 +1,6 @@
+tools: close_presentation, create_presentation, describe_presentation, export_presentation, lint_presentation, list_open_presentations, open_presentation, save_presentation
+open_presentation: done
+apply_operations: done
+save_presentation: done
+open_presentation: refused, PSA0503
+saved: Plan

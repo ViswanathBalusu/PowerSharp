@@ -112,6 +112,12 @@ public sealed class AgentScenario
     /// <summary>Gets the turns of the scripted model for the tool and MCP levels, or <see langword="null"/>.</summary>
     public ChatScript? Turns { get; }
 
+    /// <summary>
+    /// Gets the arguments of every tool call of <see cref="Turns"/> that has operations, with its place in the file, so that a script that no longer fits the operation schemas is found before
+    /// it runs (FR-TST-415).
+    /// </summary>
+    internal IReadOnlyList<(string Place, JsonObject Arguments)> ScriptedRequests { get; private init; } = [];
+
     /// <summary>Gets the criteria of success, the same for every level.</summary>
     public IReadOnlyList<AgentCheck> Checks { get; }
 
@@ -189,7 +195,10 @@ public sealed class AgentScenario
         RequireScript(script, "steps", levels.Contains(AgentScenarioLevel.Operation), "operation");
         RequireScript(script, "turns", levels.Contains(AgentScenarioLevel.Tool) || levels.Contains(AgentScenarioLevel.Mcp), "tool or mcp");
         Scenario? operations = script["steps"] is { } steps ? ReadSteps(id, goal, start, steps) : null;
-        return new AgentScenario(id, kind, goal, start, levels, operations, script["turns"] is { } turns ? ReadTurns(turns) : null, ReadChecks(root["checks"]!.AsArray(), operations));
+        return new AgentScenario(id, kind, goal, start, levels, operations, script["turns"] is { } turns ? ReadTurns(turns) : null, ReadChecks(root["checks"]!.AsArray(), operations))
+        {
+            ScriptedRequests = [.. FindRequests(script["turns"], "/script/turns")],
+        };
     }
 
     // A script that no level uses would never be tested, and a level without one could not run.
@@ -231,6 +240,21 @@ public sealed class AgentScenario
         catch (FormatException exception)
         {
             throw new ScenarioFormatException("/script/turns", exception.Message);
+        }
+    }
+
+    private static IEnumerable<(string Place, JsonObject Arguments)> FindRequests(JsonNode? node, string place)
+    {
+        switch (node)
+        {
+            case JsonObject call when (string?)(call["type"] as JsonValue) == "functionCall" && call["arguments"] is JsonObject arguments:
+                return arguments["ops"] is JsonArray ? [(place + "/arguments", arguments)] : [];
+            case JsonObject members:
+                return members.SelectMany(member => FindRequests(member.Value, place + "/" + member.Key));
+            case JsonArray items:
+                return items.SelectMany((item, index) => FindRequests(item, place + "/" + index.ToString(CultureInfo.InvariantCulture)));
+            default:
+                return [];
         }
     }
 

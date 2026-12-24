@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <Compile Include="..\PowerSharp.Ai.Tests\Schemas.cs" Link="Schemas.cs" />
+    <Compile Include="..\PowerSharp.Mcp.Tests\TestIssuer.cs" Link="TestIssuer.cs" />
   </ItemGroup>
 
 </Project>

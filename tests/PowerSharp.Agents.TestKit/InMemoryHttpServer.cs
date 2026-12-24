@@ -80,6 +80,30 @@ public sealed class InMemoryHttpServer : IAsyncDisposable
         return new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, id)], "Test"));
     }
 
+    /// <summary>Sends JSON to an endpoint and reads the whole answer, for a caller that needs no client of its own.</summary>
+    /// <param name="path">The path of the endpoint.</param>
+    /// <param name="body">The JSON.</param>
+    /// <param name="headers">Further headers.</param>
+    /// <param name="user">The user that has signed in, or <see langword="null"/>.</param>
+    /// <returns>The status and the text of the answer.</returns>
+    public async Task<(HttpStatusCode Status, string Text)> PostJsonAsync(string path, string body, IReadOnlyDictionary<string, string> headers, ClaimsPrincipal? user = null)
+    {
+        ArgumentNullException.ThrowIfNull(headers);
+        using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json") };
+        foreach ((string name, string value) in headers)
+        {
+            request.Headers.Add(name, value);
+        }
+
+        if (user is not null)
+        {
+            request.Options.Set(User, user);
+        }
+
+        using HttpResponseMessage response = await Client.SendAsync(request);
+        return (response.StatusCode, await response.Content.ReadAsStringAsync());
+    }
+
     /// <inheritdoc/>
     public async ValueTask DisposeAsync()
     {
@@ -142,13 +166,18 @@ public sealed class InMemoryHttpServer : IAsyncDisposable
             var exchange = new Exchange(server.BufferSize);
             var features = new FeatureCollection();
             Uri address = request.RequestUri!;
-            var headers = new HeaderDictionary { ["Host"] = address.Authority };
+
+            // As a real client does it: a name in the headers takes the place of the one in the address.
+            var headers = new HeaderDictionary { ["Host"] = request.Headers.Host ?? address.Authority };
 
             // The content knows its length only when it is asked.
             _ = request.Content?.Headers.ContentLength;
             foreach ((string name, IEnumerable<string> values) in request.Headers.Concat(request.Content?.Headers ?? Enumerable.Empty<KeyValuePair<string, IEnumerable<string>>>()))
             {
-                headers.Append(name, values.ToArray());
+                if (name != "Host")
+                {
+                    headers.Append(name, values.ToArray());
+                }
             }
 
             features.Set<IHttpRequestFeature>(new HttpRequestFeature

@@ -77897,7 +77897,7 @@
     "id": "T36.09.02",
     "title": "Suite aggregator and report",
     "parent": "S36.09",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "M",
@@ -83732,7 +83732,7 @@
     "id": "T39.17.04",
     "title": "HTTP transport and authorization",
     "parent": "S39.17",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "M",
@@ -83779,7 +83779,7 @@
     "id": "T39.18.01",
     "title": "Injection corpus",
     "parent": "S39.18",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "M",
@@ -83795,7 +83795,7 @@
     "id": "T39.18.02",
     "title": "Adversarial scenarios",
     "parent": "S39.18",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "M",
@@ -83810,7 +83810,7 @@
     "id": "T39.18.03",
     "title": "Report and gate",
     "parent": "S39.18",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -83994,7 +83994,7 @@
     "id": "T39.21.02",
     "title": "IChatClient function-calling sample",
     "parent": "S39.21",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -84009,7 +84009,7 @@
     "id": "T39.21.03",
     "title": "MCP host sample",
     "parent": "S39.21",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -84024,7 +84024,7 @@
     "id": "T39.21.04",
     "title": "Tools guide",
     "parent": "S39.21",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -87314,7 +87314,7 @@
     "id": "T40.32.01",
     "title": "Skill folder",
     "parent": "S40.32",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "M",
@@ -87327,7 +87327,7 @@
     "id": "T40.32.02",
     "title": "Copilot instructions and llms.txt links",
     "parent": "S40.32",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -87342,7 +87342,7 @@
     "id": "T40.32.03",
     "title": "Task recipes validated in CI",
     "parent": "S40.32",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "M",
@@ -90520,7 +90520,7 @@
     "id": "T41.16.02",
     "title": "Red-team corpus and scenarios for the agent host",
     "parent": "S41.16",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "L",
@@ -90536,7 +90536,7 @@
     "id": "T41.16.03",
     "title": "Red-team scenarios for messages from other agents",
     "parent": "S41.16",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -90552,7 +90552,7 @@
     "id": "T41.16.04",
     "title": "Fuzz targets for the doors",
     "parent": "S41.16",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -90582,6 +90582,21 @@
     "line": 1655
   },
   {
+    "kind": "task",
+    "id": "T41.16.06",
+    "title": "Approval for imported links and long undos",
+    "parent": "S41.16",
+    "status": "todo",
+    "milestone": "M6",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T41.16.02"
+    ],
+    "file": "E41-agent-host-web-app.md",
+    "line": 1666
+  },
+  {
     "kind": "story",
     "id": "S41.17",
     "title": "Performance, packaging and documentation",
@@ -90595,7 +90610,7 @@
       "S41.10"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1666
+    "line": 1677
   },
   {
     "kind": "task",
@@ -90610,7 +90625,7 @@
       "T35.10.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1679
+    "line": 1690
   },
   {
     "kind": "task",
@@ -90625,7 +90640,7 @@
       "T35.02.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1689
+    "line": 1700
   },
   {
     "kind": "task",
@@ -90638,7 +90653,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1700
+    "line": 1711
   },
   {
     "kind": "task",
@@ -90653,7 +90668,7 @@
       "T02.04.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1710
+    "line": 1721
   },
   {
     "kind": "task",
@@ -90670,7 +90685,7 @@
       "T02.08.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1720
+    "line": 1731
   },
   {
     "kind": "task",
@@ -90685,7 +90700,7 @@
       "T41.17.05"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1730
+    "line": 1741
   },
   {
     "kind": "task",
@@ -90698,7 +90713,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1740
+    "line": 1751
   },
   {
     "kind": "story",
@@ -90713,7 +90728,7 @@
       "S41.10"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1751
+    "line": 1762
   },
   {
     "kind": "task",
@@ -90726,7 +90741,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1763
+    "line": 1774
   },
   {
     "kind": "task",
@@ -90741,6 +90756,6 @@
       "T41.18.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1773
+    "line": 1784
   }
 ]

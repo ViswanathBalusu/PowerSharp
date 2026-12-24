@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sample for TR-AIS-009 (T39.21.02), the code of docs/guides/ai-tools.md. Kind sample (Directory.Build.props). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>FunctionCalling</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PowerSharp.Ai\PowerSharp.Ai.csproj" />
+  </ItemGroup>
+
+</Project>

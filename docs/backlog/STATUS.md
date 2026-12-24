@@ -39,13 +39,13 @@
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 25 | 0 | 0 | 49.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 68 | 52 | 0 | 0 | 84.3 |
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 100 | 16 | 0 | 0 | 129.3 |
-| [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 71 | 0 | 0 | 179 |
+| [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 72 | 0 | 0 | 179 |
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 14 | 0 | 0 | 51.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 97 | 91 | 0 | 0 | 142.3 |
-| [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 53 | 0 | 0 | 148.5 |
-| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 218 | 127 | 0 | 0 | 327 |
-| [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 149 | 110 | 0 | 0 | 252 |
-| **Total** | | 928 | 4868 | 3867 | 0 | 0 | 7133.5 |
+| [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 60 | 0 | 0 | 148.5 |
+| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 218 | 130 | 0 | 0 | 327 |
+| [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 113 | 0 | 0 | 253 |
+| **Total** | | 928 | 4869 | 3881 | 0 | 0 | 7134.5 |
 
 Requirements defined in the spec: 8863.
 

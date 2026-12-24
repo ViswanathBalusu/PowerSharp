@@ -73,7 +73,9 @@ internal sealed class ExternalDoorPolicy(WorkspaceCatalog workspaces, ApprovalPo
         long after = await access.ReadAsync(static open => open.Version, cancellationToken).ConfigureAwait(false);
         return (null, request with
         {
-            Summary = impact is null ? request.Summary : ImpactSummaryWriter.Write(ImpactSummaryWriter.Order(impact.Slides, slides), impact),
+            Summary = impact is null
+                ? request.Summary
+                : ImpactSummaryWriter.Write(ImpactSummaryWriter.Order(impact.Slides, slides), impact, ExternalTargets.IsIn(request.Arguments)),
             DeckVersion = request.DeckVersion == before ? after : request.DeckVersion,
         });
     }

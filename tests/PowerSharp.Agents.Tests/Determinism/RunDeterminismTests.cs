@@ -17,7 +17,8 @@ namespace PowerSharp.Agents.Tests.Determinism;
 
 /// <summary>
 /// With a script, IDs that count and a clock that stands still, a run gives the same bytes each time. The hashes are in a golden file, and the test matrix runs this test on
-/// every Tier 1 RID, so the same file is compared on each of them (TR-AGT-018). The golden file has the parts of the deck unpacked, because what the Deflate encoder gives
+/// every Tier 1 RID, so the same file is compared on each of them (TR-AGT-018). The weekly job, whose legs also have other time zones, compares the hashes with each other
+/// (T36.16.03): when <c>POWERSHARP_DETERMINISM_HASHES</c> names a file, they are added to it. The golden file has the parts of the deck unpacked, because what the Deflate encoder gives
 /// can differ between runtimes (D-034), and the run lays out no text, because the fonts of a machine are its own.
 /// </summary>
 [TestClass]
@@ -38,7 +39,22 @@ public sealed class RunDeterminismTests
             CollectionAssert.AreEqual(deck, other);
         }
 
+        if (Environment.GetEnvironmentVariable("POWERSHARP_DETERMINISM_HASHES") is { Length: > 0 } file)
+        {
+            // The conformance tests write the file first; see .github/workflows/weekly.yml.
+            await File.AppendAllLinesAsync(file, HashLines(first), CancellationToken.None);
+        }
+
         Snapshot.Match(first);
+    }
+
+    // The comparison needs a different input for every line, and two files of the stores can have the same name.
+    [TestMethod]
+    public void HashLines_AreWhatTheComparisonReads()
+    {
+        CollectionAssert.AreEqual(
+            (string[])["agent-run\t0 events\tab12", "agent-run\t1 thread.json\tcd34", "agent-run\t2 thread.json\tef56"],
+            HashLines("events ab12\nthread.json cd34\nthread.json ef56\n").ToArray());
     }
 
     [TestMethod]
@@ -76,6 +92,12 @@ public sealed class RunDeterminismTests
         _ = await System.Net.Dns.GetHostAddressesAsync("localhost");
         Assert.IsGreaterThan(0, guard.Seen);
         guard.Verify();
+    }
+
+    private static IEnumerable<string> HashLines(string hashes)
+    {
+        return hashes.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Select(static (line, index) => "agent-run\t" + index.ToString(CultureInfo.InvariantCulture) + " " + line.Replace(' ', '\t'));
     }
 
     private static async Task<(string Hashes, byte[] Deck)> RunAsync()

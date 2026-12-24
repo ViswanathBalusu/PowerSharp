@@ -171,6 +171,8 @@ jobs:
           export POWERSHARP_DETERMINISM_HASHES="$PWD/artifacts/determinism/$RID.tsv"
           if [ "$RUNNER_OS" = "Windows" ]; then POWERSHARP_DETERMINISM_HASHES=$(cygpath -w "$POWERSHARP_DETERMINISM_HASHES"); fi
           dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~Determinism"
+          # A scripted run of the agent host: its events, state, threads and deck (T41.03.09, TR-AGT-018). It adds its hashes to the file that the tests above have written.
+          dotnet test --project tests/PowerSharp.Agents.Tests -c Release --filter "FullyQualifiedName~RunDeterminismTests"
       - name: Upload the hashes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -1,0 +1,8 @@
+Build by sample
+asked: apply_operations (deleteSlide), approved False
+asked: apply_operations (deleteSlide), approved True
+Apply by sample
+answer: The deck has a title and your two goals.
+slides: Plan for spring, Goals
+Save by the program
+saved: True

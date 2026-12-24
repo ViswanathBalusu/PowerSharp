@@ -34,6 +34,11 @@ internal sealed class ApprovalExecutor(ApprovalDecider decider, InteractionGate 
         try
         {
             ToolOutcome outcome = await tool.CallAsync(call.Arguments, new ToolCallContext { Approval = approval }, cancellationToken).ConfigureAwait(false);
+            if (approval.Impact is { } impact && !approval.IsDeclined && !outcome.IsError)
+            {
+                decider.Run.Note(impact, approval.IsApproved);
+            }
+
             return approval.IsDeclined ? Decline(approval.Comment)
                 : approval.IsApproved && outcome.ErrorCode == PsaCodes.StaleRead ? ToolOutcome.Failure(ToolError.Of(AgentHostCodes.ApprovalStale))
                 : outcome;

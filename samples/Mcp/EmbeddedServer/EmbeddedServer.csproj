@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sample for FR-AIS-142 (T39.21.03), the code of docs/guides/ai-tools.md. Kind sample (Directory.Build.props). The client comes with the MCP package that PowerSharp.Mcp uses. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>EmbeddedServer</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PowerSharp.Mcp\PowerSharp.Mcp.csproj" />
+  </ItemGroup>
+
+</Project>

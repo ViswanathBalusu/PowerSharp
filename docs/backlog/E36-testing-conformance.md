@@ -609,7 +609,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.09.02 — Suite aggregator and report
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.09.01
 - Spec: FR-TST-410, FR-TST-413, FR-TST-415, TR-TST-009

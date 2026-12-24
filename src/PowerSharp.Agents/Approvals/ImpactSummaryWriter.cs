@@ -41,7 +41,9 @@ internal static class ImpactSummaryWriter
     /// <summary>Writes the summary, one sentence for each kind of effect.</summary>
     /// <param name="slides">The slides from <see cref="Order"/>.</param>
     /// <param name="impact">The impact that they are from.</param>
-    internal static string Write(IReadOnlyList<SlideImpact> slides, ChangeImpact impact)
+    /// <param name="isOutside">Whether the change asks for something outside the deck.</param>
+    /// <param name="before">What the run has changed before without a question, or <see langword="null"/>.</param>
+    internal static string Write(IReadOnlyList<SlideImpact> slides, ChangeImpact impact, bool isOutside = false, RunImpact? before = null)
     {
         var sentences = new List<string>();
         SlideImpact[] deleted = [.. slides.Where(slide => slide.Change == SlideChangeKind.Deleted)];
@@ -76,7 +78,30 @@ internal static class ImpactSummaryWriter
             sentences.Add("Changes the deck beyond single slides: its masters, layouts, theme, slide size or properties.");
         }
 
-        return sentences.Count == 0 ? "Changes the deck." : string.Join(' ', sentences);
+        if (isOutside)
+        {
+            sentences.Add("Links the deck to an address, a file or a program outside of it.");
+        }
+
+        if (sentences.Count == 0)
+        {
+            sentences.Add("Changes the deck.");
+        }
+
+        if (before is { ChangedSlides: > 0 } or { DeletedElements: > 0 })
+        {
+            string[] earlier =
+            [
+                .. new[]
+                {
+                    before.ChangedSlides == 0 ? null : "changed " + Count(before.ChangedSlides, "slide"),
+                    before.DeletedElements == 0 ? null : "deleted " + Count(before.DeletedElements, "element"),
+                }.OfType<string>(),
+            ];
+            sentences.Add("Before that, the agent has already " + string.Join(" and ", earlier) + " without a question.");
+        }
+
+        return string.Join(' ', sentences);
     }
 
     private static string? Detail(int count, string what)

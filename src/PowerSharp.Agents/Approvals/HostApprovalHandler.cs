@@ -38,6 +38,9 @@ internal sealed class ClosedApprovalHandler : IApprovalHandler
 internal sealed class HostApprovalHandler(
     ApprovalDecider decider, InteractionGate gate, AgentRun run, RunDecks decks, PowerSharpToolFunction tool, string callId, string? explanation, ApprovalPreviewRenderer previews) : IApprovalHandler
 {
+    /// <summary>Gets what the change does, or <see langword="null"/> when it has no dry run or was not made ready.</summary>
+    internal ChangeImpact? Impact { get; private set; }
+
     /// <summary>Gets whether a person has approved the change.</summary>
     internal bool IsApproved { get; private set; }
 
@@ -57,6 +60,7 @@ internal sealed class HostApprovalHandler(
         {
             ElementRef[] slides = await decks.ReadAsync(static deck => deck.Slides.Select(ElementRef.Of).ToArray(), cancellationToken).ConfigureAwait(false);
             ChangeImpact? impact = request.DryRun is { } dryRun ? ImpactAnalyzer.Analyze(dryRun) : null;
+            Impact = impact;
             ApprovalNeed need = decider.Decide(request, impact, slides.Length);
             if (need == ApprovalNeed.None)
             {
@@ -99,7 +103,8 @@ internal sealed class HostApprovalHandler(
     {
         bool isExport = tool is ExportTool;
         SlideImpact[] slides = impact is null ? [] : ImpactSummaryWriter.Order(impact.Slides, deck);
-        string summary = impact is null ? request.Summary : ImpactSummaryWriter.Write(slides, impact);
+        bool isOutside = !isExport && ExternalTargets.IsIn(request.Arguments);
+        string summary = impact is null ? request.Summary : ImpactSummaryWriter.Write(slides, impact, isOutside, decider.Run);
         var payload = new ApprovalPayload(
             tool.Name,
             summary,
@@ -110,8 +115,8 @@ internal sealed class HostApprovalHandler(
             MoreSlides = Math.Max(0, slides.Length - ImpactSummaryWriter.MaxSlides),
             Explanation = explanation,
 
-            // An export leaves the deck as it is: what matters is what is asked for.
-            Arguments = isExport ? request.Arguments : null,
+            // An export leaves the deck as it is: what matters is what is asked for. Of an address outside the deck only the arguments tell which one it is.
+            Arguments = isExport || isOutside ? request.Arguments : null,
         };
         return new Question(InteractionKind.Approval, isExport ? "Export the deck?" : "Make this change to the deck?", summary, ResponseSchemas.Approval, payload)
         {

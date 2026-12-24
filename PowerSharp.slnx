@@ -43,6 +43,7 @@
     <Project Path="tests/PowerSharp.Agents.TestKit/PowerSharp.Agents.TestKit.csproj" />
     <Project Path="tests/PowerSharp.Agents.Tests/PowerSharp.Agents.Tests.csproj" />
     <Project Path="tests/PowerSharp.Ai.TestKit.Tests/PowerSharp.Ai.TestKit.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Ai.RedTeam/PowerSharp.Ai.RedTeam.csproj" />
     <Project Path="tests/PowerSharp.Ai.TestKit/PowerSharp.Ai.TestKit.csproj" />
     <Project Path="tests/PowerSharp.Ai.Tests/PowerSharp.Ai.Tests.csproj" />
     <Project Path="tests/PowerSharp.Ai.Tokenizers.Tests/PowerSharp.Ai.Tokenizers.Tests.csproj" />
@@ -95,6 +96,7 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Agents/AgentLoop/AgentLoop.csproj" />
+    <Project Path="samples/Ai/FunctionCalling/FunctionCalling.csproj" />
     <Project Path="samples/Animation/BuildBullets/BuildBullets.csproj" />
     <Project Path="samples/Animation/ChartBySeries/ChartBySeries.csproj" />
     <Project Path="samples/Animation/DeckTransitions/DeckTransitions.csproj" />
@@ -109,9 +111,11 @@
     <Project Path="samples/Fonts/DeterministicRendering/DeterministicRendering.csproj" />
     <Project Path="samples/Fonts/EmbedFonts/EmbedFonts.csproj" />
     <Project Path="samples/Fonts/MeasureAndFit/MeasureAndFit.csproj" />
+    <Project Path="samples/Mcp/EmbeddedServer/EmbeddedServer.csproj" />
     <Project Path="samples/Media/EmbedWorkbookSample/EmbedWorkbookSample.csproj" />
     <Project Path="samples/Media/VideoWithCaptionsSample/VideoWithCaptionsSample.csproj" />
     <Project Path="samples/PowerSharp.Samples.DistributedRenderCache/PowerSharp.Samples.DistributedRenderCache.csproj" />
+    <Project Path="samples/PowerSharp.Samples.Provenance/PowerSharp.Samples.Provenance.csproj" />
     <Project Path="samples/DocumentModel/BuildFromTemplate/BuildFromTemplate.csproj" />
     <Project Path="samples/DocumentModel/MergeDecks/MergeDecks.csproj" />
     <Project Path="samples/DocumentModel/ReviewComments/ReviewComments.csproj" />
