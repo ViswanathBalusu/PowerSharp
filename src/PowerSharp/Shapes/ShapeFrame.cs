@@ -25,6 +25,7 @@ namespace PowerSharp.Shapes;
 /// validates the numbers like the public setters of the model (IR-SHP-011): the offset must be within <c>ST_Coordinate</c> and
 /// the extent within <c>ST_PositiveCoordinate</c>, so a frame is never negative-sized.
 /// </para>
+/// The offset, extent, rotation and flips of <c>a:xfrm</c> (ECMA-376 Part 1, section 20.1.7.6), in the coordinates of the parent.
 /// </remarks>
 public readonly record struct ShapeFrame
 {

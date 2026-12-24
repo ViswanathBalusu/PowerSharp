@@ -15,6 +15,7 @@ namespace PowerSharp.Shapes.Geometry;
 /// <remarks>
 /// The defaults are points and three fractional digits, which keeps every coordinate of a shape within 0.0005 pt of its value. The record
 /// is immutable; a property rejects an invalid value when it is set.
+/// How the paths of an <c>a:custGeom</c> or <c>a:prstGeom</c> (ECMA-376 Part 1, section 20.1.9) are written as SVG path data.
 /// </remarks>
 public sealed record SvgPathExportOptions
 {
@@ -95,6 +96,7 @@ public sealed record SvgPathExportOptions
 /// separator: the result does not depend on the culture, and is the same on every platform. Geometry without a segment gives an empty
 /// string.
 /// </para>
+/// Writes the paths of a geometry of <c>a:pathLst</c> (ECMA-376 Part 1, section 20.1.9) as SVG path data.
 /// </remarks>
 public static class SvgPathWriter
 {

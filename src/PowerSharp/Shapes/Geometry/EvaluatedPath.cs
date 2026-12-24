@@ -8,6 +8,7 @@ namespace PowerSharp.Shapes.Geometry;
 /// One evaluated path of a geometry: a renderable outline in shape-local EMU with its fill source and stroke flag (spec 09
 /// section 3.6, FR-SHP-131 and FR-SHP-134). This is PowerSharp's equivalent of a "shape element".
 /// </summary>
+/// <remarks>One <c>a:path</c> of <c>a:pathLst</c> (ECMA-376 Part 1, section 20.1.9.15) with its values computed.</remarks>
 /// <param name="Fill">How the path is filled (<c>a:path@fill</c>, default <see cref="PathFillMode.Normal"/>).</param>
 /// <param name="Stroke">Whether the shape outline is drawn along the path (<c>a:path@stroke</c>, default <see langword="true"/>).</param>
 /// <param name="ExtrusionOk">Whether a 3-D extrusion may use the path (<c>a:path@extrusionOk</c>, default <see langword="true"/>).</param>
@@ -24,6 +25,7 @@ public sealed record EvaluatedPath(PathFillMode Fill, bool Stroke, bool Extrusio
 /// control point 1 and the end point 2; <see cref="SegmentKind.CubicTo"/> the control points 1 and 2 and the end point 3;
 /// <see cref="SegmentKind.Close"/> none. The coordinates a kind does not use are 0.
 /// </summary>
+/// <remarks>One command of an <c>a:path</c> (ECMA-376 Part 1, section 20.1.9.15) with its points computed; arcs of <c>a:arcTo</c> are Bézier segments.</remarks>
 /// <param name="Kind">The kind of segment.</param>
 /// <param name="X1">The x of the first point.</param>
 /// <param name="Y1">The y of the first point.</param>
@@ -34,6 +36,7 @@ public sealed record EvaluatedPath(PathFillMode Fill, bool Stroke, bool Extrusio
 public readonly record struct EvaluatedSegment(SegmentKind Kind, double X1, double Y1, double X2, double Y2, double X3, double Y3);
 
 /// <summary>The kind of an <see cref="EvaluatedSegment"/>.</summary>
+/// <remarks>The commands of <c>a:path</c> (ECMA-376 Part 1, section 20.1.9.15) that are left after arcs became Bézier segments.</remarks>
 public enum SegmentKind
 {
     /// <summary>Starts a figure at point 1.</summary>

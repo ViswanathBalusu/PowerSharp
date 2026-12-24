@@ -8,6 +8,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Text\PowerSharp.Text.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+    <!-- T12.24.03 and T12.24.04: the benchmarks of layout and of the font pipeline, compiled in so that the tests keep them working. -->
+    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\DocumentModel\BudgetResult.cs;..\..\benchmarks\PowerSharp.Benchmarks\Text\LayoutBenchmarks.cs;..\..\benchmarks\PowerSharp.Benchmarks\Text\FontPipelineBenchmarks.cs" Link="Benchmarks\Sources\%(Filename).cs" />
   </ItemGroup>
 
   <!--

@@ -8,6 +8,7 @@ namespace PowerSharp.Shapes;
 /// An element of a shape tree that is not recognized (spec 09 section 3.3, FR-SHP-007). It keeps its z position among
 /// the other shapes and is written back verbatim from <see cref="Element"/>; it supports no locks.
 /// </summary>
+/// <remarks>A child of <c>p:spTree</c> that the model does not read (ECMA-376 Part 1, PresentationML); it is kept and written back.</remarks>
 public sealed class UnknownShape : Shape
 {
     private PreservedPayload _element;

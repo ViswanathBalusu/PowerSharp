@@ -3,6 +3,7 @@
 namespace PowerSharp.Shapes;
 
 /// <summary>What a copy of a shape brings with it.</summary>
+/// <remarks>How the elements of a shape of <c>p:spTree</c> are copied (ECMA-376 Part 1, PresentationML); the options themselves are not stored.</remarks>
 public sealed record ShapeCopyOptions
 {
     /// <summary>

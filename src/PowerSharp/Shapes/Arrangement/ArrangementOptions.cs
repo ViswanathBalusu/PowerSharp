@@ -3,6 +3,7 @@
 namespace PowerSharp.Shapes;
 
 /// <summary>The edge or center line that <see cref="ShapeTree.Align"/> brings the shapes to (FR-SHP-230).</summary>
+/// <remarks>The edge or center of the frame of <c>a:xfrm</c> (ECMA-376 Part 1, section 20.1.7.6) that alignment sets.</remarks>
 public enum ShapeAlignment
 {
     /// <summary>The left edges.</summary>
@@ -25,6 +26,7 @@ public enum ShapeAlignment
 }
 
 /// <summary>The axis along which <see cref="ShapeTree.Distribute"/> spaces the shapes (FR-SHP-233).</summary>
+/// <remarks>The axis of the offsets of <c>a:xfrm</c> (ECMA-376 Part 1, section 20.1.7.6) that distribution rewrites.</remarks>
 public enum DistributeDirection
 {
     /// <summary>From left to right.</summary>
@@ -35,6 +37,7 @@ public enum DistributeDirection
 }
 
 /// <summary>What shapes are aligned or distributed against (FR-SHP-231).</summary>
+/// <remarks>What the offsets of <c>a:xfrm</c> (ECMA-376 Part 1, section 20.1.7.6) are aligned to; the choice is not stored.</remarks>
 public enum AlignReference
 {
     /// <summary>The union of the bounds of the shapes that are arranged.</summary>
@@ -48,6 +51,7 @@ public enum AlignReference
 }
 
 /// <summary>Options of <see cref="ShapeTree.Align"/>.</summary>
+/// <remarks>Alignment rewrites the offsets of <c>a:xfrm</c> (ECMA-376 Part 1, section 20.1.7.6); the options themselves are not stored.</remarks>
 public sealed record AlignOptions
 {
     /// <summary>Gets what the shapes are aligned against; the union of their bounds by default.</summary>
@@ -61,6 +65,7 @@ public sealed record AlignOptions
 }
 
 /// <summary>Options of <see cref="ShapeTree.Distribute"/>.</summary>
+/// <remarks>Distribution rewrites the offsets of <c>a:xfrm</c> (ECMA-376 Part 1, section 20.1.7.6); the options themselves are not stored.</remarks>
 public sealed record DistributeOptions
 {
     /// <summary>Gets what the shapes are distributed against: <see cref="AlignReference.Selection"/> (the default) or <see cref="AlignReference.Slide"/>.</summary>

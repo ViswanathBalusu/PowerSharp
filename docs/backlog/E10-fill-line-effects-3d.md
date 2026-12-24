@@ -1588,7 +1588,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.24.01 — Resolution benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T10.05.07
 - Spec: NFR-FMT-001, NFR-FMT-006, TR-FMT-017
@@ -1598,7 +1598,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.24.02 — Paint and stroke construction benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T10.09.03
 - Spec: NFR-FMT-002, NFR-FMT-004, NFR-FMT-005, TR-FMT-017
@@ -1608,7 +1608,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.24.03 — Image-effect benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T10.11.07
 - Spec: NFR-FMT-003, TR-FMT-017
@@ -1618,13 +1618,24 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.24.04 — 3D approximation benchmark
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T10.14.03
 - Spec: NFR-FMT-008, TR-FMT-017
 - Files: benchmarks/PowerSharp.Benchmarks/Formatting/ThreeDBenchmarks.cs
 - Done when: Level A approximation of one shape at 300 DPI is measured.
 - Tests: The benchmark job output.
+
+#### T10.24.05 — Formatting budgets that are missed
+
+- Status: todo
+- Priority: P1
+- Estimate: L
+- Depends on: T10.24.01, T10.24.02, T10.24.03, T10.24.04
+- Spec: NFR-FMT-002, NFR-FMT-003, NFR-FMT-005, NFR-FMT-006, NFR-FMT-008
+- Files: src/PowerSharp.Rendering, src/PowerSharp/Formatting
+- Done when: The benchmarks of S10.24 are within budget. Measured on 2026-12-23 on a loaded Apple M2 Max: 492 bytes per shape for shared references (budget 64), paints of 1,000 shapes 15.6 ms (5), most of 17 image effects 26 to 150 ms (30), blur with sigma 20 220 ms (120), 3D approximation 20 ms (3).
+- Tests: tests/PowerSharp.Tests/Benchmarks/ShapeBenchmarkTests.cs and tests/PowerSharp.Rendering.Tests/Benchmarks/FormattingBenchmarkTests.cs with the budgets on; the reference pictures stay the same.
 
 ### S10.25 — Documentation and samples
 
@@ -1650,7 +1661,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.25.02 — Formatting and inheritance guide
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T10.25.01
 - Spec: FR-FMT-200
@@ -1670,7 +1681,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.25.04 — Agent documentation
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T10.18.02
 - Spec: FR-FMT-400, FR-AIX-092

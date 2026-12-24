@@ -22,6 +22,7 @@ namespace PowerSharp.Shapes.Geometry;
 /// the handles are computed the first time they are read, so a renderer that reads only the paths does not pay for them; the
 /// values never change.
 /// </para>
+/// The values of the guides, paths, connection sites, adjust handles and text rectangle of <c>a:prstGeom</c> or <c>a:custGeom</c> (ECMA-376 Part 1, section 20.1.9) for one size.
 /// </remarks>
 public sealed class EvaluatedGeometry
 {
@@ -129,6 +130,7 @@ public sealed class EvaluatedGeometry
 #pragma warning disable PSR003 // Evaluated geometry is in fractional shape-local EMU as doubles (spec 09 section 3.6), not Length values.
 
 /// <summary>A rectangle in shape-local EMU, from <see cref="Left"/> to <see cref="Right"/> and <see cref="Top"/> to <see cref="Bottom"/>.</summary>
+/// <remarks>A rectangle with computed edges, such as the <c>a:rect</c> text rectangle (ECMA-376 Part 1, section 20.1.9) or the bounds of the paths.</remarks>
 /// <param name="Left">The smallest x.</param>
 /// <param name="Top">The smallest y.</param>
 /// <param name="Right">The largest x.</param>

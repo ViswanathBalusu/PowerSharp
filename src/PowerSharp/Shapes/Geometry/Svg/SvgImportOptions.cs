@@ -15,6 +15,7 @@ namespace PowerSharp.Shapes.Geometry;
 /// The width and the height are above zero: SVG disables the rendering of an element whose <c>viewBox</c> has a zero or negative extent, and
 /// the import has nothing to scale from, so the constructor refuses one. A value made with <see langword="default"/> has no extent and
 /// is refused when it is used.
+/// The SVG view box that maps to the width and height of an <c>a:path</c> (ECMA-376 Part 1, section 20.1.9.15).
 /// </remarks>
 public readonly record struct SvgViewBox
 {
@@ -85,6 +86,7 @@ public readonly record struct SvgViewBox
 /// geometry follows a resize of the shape and is exact within half an EMU at the size it was made for. The record is immutable; a property
 /// rejects an invalid value when it is set.
 /// </para>
+/// How SVG path data becomes an <c>a:custGeom</c> (ECMA-376 Part 1, section 20.1.9).
 /// </remarks>
 public sealed record SvgImportOptions
 {

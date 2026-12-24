@@ -1690,7 +1690,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 - Status: todo
 - Estimate: S
-- Depends on: T12.10.02
+- Depends on: T12.10.02, T12.24.06
 - Spec: NFR-LYT-005, NFR-LYT-007, TR-LYT-013
 - Files: benchmarks/PowerSharp.Benchmarks/Text/LayoutBenchmarks.cs
 - Done when: Typical-slide layout time and allocations and autofit recompute are benchmarked.
@@ -1701,7 +1701,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 - Status: todo
 - Milestone: M3
 - Estimate: S
-- Depends on: T12.06.07, T12.06.05
+- Depends on: T12.06.07, T12.06.05, T12.24.06
 - Spec: NFR-LYT-006, NFR-LYT-008, NFR-LYT-011, TR-LYT-013
 - Files: benchmarks/PowerSharp.Benchmarks/Text/FontPipelineBenchmarks.cs
 - Done when: Discovery of 500 files, subsetting, WOFF2 and MicroType Express decoding and generated table sizes are measured.
@@ -1716,6 +1716,17 @@ Not in this epic: the text model and effective values (E11); scene construction 
 - Files: tests/PowerSharp.Text.Tests/Stress/LayoutSoakTests.cs, benchmarks/PowerSharp.Benchmarks/Text/ConcurrencyBenchmarks.cs
 - Done when: A 10,000-slide soak keeps caches within bounds, eight-thread layout scales at least 0.8 × N, and a ten-minute stress run shows no failures or result differences.
 - Tests: Both files in the nightly job.
+
+#### T12.24.06 — Text budgets that are missed
+
+- Status: todo
+- Priority: P1
+- Estimate: L
+- Depends on: T12.24.01
+- Spec: NFR-LYT-005, NFR-LYT-006, NFR-LYT-007, NFR-LYT-008
+- Files: src/PowerSharp.Text
+- Done when: The benchmarks of T12.24.03 and T12.24.04 are within budget. Measured on 2026-12-23 on a loaded Apple M2 Max: 158,544 bytes for the layout of a typical slide (budget 65,536), autofit 2.5 to 5.7 ms (3), discovery with an index 58 ms (50), MicroType Express 26 ms (5.6).
+- Tests: tests/PowerSharp.Text.Tests/Benchmarks with the budgets on; the layout snapshots stay the same.
 
 ### S12.25 — PowerPoint compatibility calibration
 
@@ -1803,7 +1814,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.26.01 — Font configuration guide
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-LYT-401
@@ -1813,7 +1824,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.26.02 — Layout and fitting guide
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-LYT-310, FR-LYT-314

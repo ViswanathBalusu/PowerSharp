@@ -122,6 +122,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T07.16.07`, `T32.04.02` | The code and its tests exist; missing are comment decks of PowerPoint 365 and three files of PowerPoint 2007 |
 | `T12.21.04` | Targets, seeds and tests exist; the four CPU hours without a finding are missing |
 | `T30.19.03` | Done, but the escape corpus is read back with our own CommonMark parser; the check with cmark-gfm waits for D-075 |
+| `T12.24.03`, `T12.24.04` | The benchmarks are there; four budgets are missed, T12.24.06 is the cure. The nightly job fails until T09.24.05, T10.24.05 and T12.24.06 are done |
 | `T40.35.01` | The catalog lists all 29 names of spec 40 section 12; 26 have no operation or tool yet and get their schemas with the task that implements them |
 | `T24.25.08` | The suites are done; the snapshots still have to match on every Tier 1 CI leg |
 | `T21.07.05` | The automated part is done. A new PowerPoint run is open, because the Strict and first-edition output changed after the run of 2026-12-22: [strict-output.md](testing/manual/strict-output.md) |

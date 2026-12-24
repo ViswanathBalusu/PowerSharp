@@ -1675,7 +1675,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.24.01 — Geometry evaluation benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T09.03.07
 - Spec: NFR-SHP-001, NFR-SHP-002, NFR-SHP-003, TR-SHP-016
@@ -1685,7 +1685,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.24.02 — Generated table size check
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T09.03.01
 - Spec: NFR-SHP-005
@@ -1695,7 +1695,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.24.03 — Model and arrangement benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T09.12.04, T09.07.02
 - Spec: NFR-SHP-004, NFR-SHP-007, NFR-SHP-009, TR-SHP-016
@@ -1705,13 +1705,24 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.24.04 — Concurrency stress test
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T09.06.04
 - Spec: NFR-SHP-008
 - Files: tests/PowerSharp.Tests/Shapes/ShapeConcurrencyTests.cs
 - Done when: Eight threads evaluate geometry, transforms and bounds of the same unmodified deck concurrently with identical results and no exceptions.
 - Tests: The stress test itself.
+
+#### T09.24.05 — Shape budgets that are missed
+
+- Status: todo
+- Priority: P1
+- Estimate: M
+- Depends on: T09.24.01, T09.24.03
+- Spec: NFR-SHP-001, NFR-SHP-003, NFR-SHP-004, NFR-SHP-007
+- Files: src/PowerSharp/Shapes/Geometry/GeometryEvaluator.cs, src/PowerSharp/Shapes/Arrangement
+- Done when: The benchmarks of T09.24.01 and T09.24.03 are within budget. Measured on 2026-12-23 on a loaded Apple M2 Max: up to 11,720 bytes per evaluation beyond the segments (budget 1,024) for 183 presets, 3.6 MB for the tree of 1,000 shapes (2 MB), distribution of 500 shapes 2.8 ms (2) and smart guides 3.3 ms (1).
+- Tests: tests/PowerSharp.Tests/Benchmarks/ShapeBenchmarkTests.cs with the budgets on; the values of all presets stay the same.
 
 ### S09.25 — Smart connector routing
 
@@ -1841,7 +1852,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.27.01 — API documentation remarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T09.04.04
 - Spec: IR-SHP-012
@@ -1871,7 +1882,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.27.04 — Agent documentation
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T09.14.06
 - Spec: FR-SHP-400, FR-AIX-092

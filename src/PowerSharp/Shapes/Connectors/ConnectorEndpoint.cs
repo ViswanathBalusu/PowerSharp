@@ -9,6 +9,7 @@ namespace PowerSharp.Shapes;
 /// Where one end of a connector that <see cref="ShapeCollection.AddConnector"/> adds is: at a point, or glued to a connection site of a shape (spec 09 section 3.4, FR-SHP-183). The default
 /// value is the point (0, 0).
 /// </summary>
+/// <remarks>One end of a connector: a connection site of a shape, written as <c>a:stCxn</c> or <c>a:endCxn</c> (ECMA-376 Part 1, DrawingML), or a free point of <c>a:xfrm</c>.</remarks>
 public readonly record struct ConnectorEndpoint
 {
     private ConnectorEndpoint(Point2D point, Shape? shape, int siteIndex)

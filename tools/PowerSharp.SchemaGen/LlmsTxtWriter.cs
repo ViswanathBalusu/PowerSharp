@@ -163,6 +163,8 @@ internal static class LlmsTxtWriter
         text.Add("- [Schema versioning](agents/schema-versioning.md): how schema versions change and how CI checks it.");
         text.Add("- [Published schemas](agents/schemas/README.md): every schema with its versioned address.");
         text.Add("- [Document model operations](agents/document-model-operations.md): every operation on the deck, slides, sections, layouts, comments and links with a request and its result.");
+        text.Add("- [Shape operations](agents/operations/shapes.md): every shape operation with an example, its value types, error codes and lint rules.");
+        text.Add("- [Formatting operations](agents/operations/formatting.md): every formatting operation with an example, its value types, error codes and lint rules.");
         text.Add("- [Table operations](agents/operations/tables.md): every table operation with an example, its value types, error codes and lint rules.");
         text.Add("- [Animation and transition operations](agents/operations/animation.md): every animation and transition operation with an example, the requests that are refused, the error codes and the lint rules.");
         text.Add("- [Media and object operations](agents/operations/media-and-objects.md): every media, OLE, control, zoom, ink and 3D operation with an example, the error codes and the lint rules.");

@@ -27,6 +27,7 @@ public abstract record AdjustHandle
 /// A handle that moves two adjust values along the horizontal and vertical axes (<c>a:ahXY</c>). Each axis is bound to the name
 /// of an adjust value and limited by a minimum and a maximum; an axis without a name does not change an adjust value.
 /// </summary>
+/// <remarks><c>a:ahXY</c> (ECMA-376 Part 1, section 20.1.9).</remarks>
 /// <param name="Position">The position of the handle (<c>a:pos</c>).</param>
 /// <param name="GuideX">The name of the adjust value the horizontal movement changes (<c>gdRefX</c>), or <see langword="null"/>.</param>
 /// <param name="MinX">The smallest value of the horizontal axis (<c>minX</c>), or <see langword="null"/> when not declared.</param>
@@ -47,6 +48,7 @@ public sealed record XYHandle(
 /// A handle that moves two adjust values along a radius and an angle around the center of the shape (<c>a:ahPolar</c>). Each
 /// part is bound to the name of an adjust value and limited by a minimum and a maximum.
 /// </summary>
+/// <remarks><c>a:ahPolar</c> (ECMA-376 Part 1, section 20.1.9).</remarks>
 /// <param name="Position">The position of the handle (<c>a:pos</c>).</param>
 /// <param name="GuideRadius">The name of the adjust value the radial movement changes (<c>gdRefR</c>), or <see langword="null"/>.</param>
 /// <param name="MinRadius">The smallest radius (<c>minR</c>), or <see langword="null"/> when not declared.</param>

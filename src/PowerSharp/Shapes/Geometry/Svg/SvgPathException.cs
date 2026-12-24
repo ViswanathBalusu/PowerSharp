@@ -17,6 +17,7 @@ namespace PowerSharp.Shapes.Geometry;
 /// FR-SHP-306 (longer than 1 MiB, or with more than 100,000 commands), which <see cref="IsLimitExceeded"/> tells apart. Offsets count UTF-16 code
 /// units from 0, as <see cref="string"/> indexes do; <see cref="PowerSharpException.Location"/> holds the same place as a one-based line and column.
 /// Text quoted from the data is truncated and escaped.
+/// Thrown when SVG path data cannot become the <c>a:pathLst</c> of an <c>a:custGeom</c> (ECMA-376 Part 1, section 20.1.9).
 /// </remarks>
 public sealed class SvgPathException : PowerSharpException
 {

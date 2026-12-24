@@ -3,6 +3,7 @@
 namespace PowerSharp.Shapes;
 
 /// <summary>How far <see cref="ShapeCollection.BringForward(Shape, ZOrderStep)"/> and <see cref="ShapeCollection.SendBackward(Shape, ZOrderStep)"/> move a shape (spec 09 section 6.12, FR-SHP-221, FR-SHP-222).</summary>
+/// <remarks>A step in the order of the children of <c>p:spTree</c> or <c>p:grpSp</c>, which is the order of drawing (ECMA-376 Part 1, PresentationML).</remarks>
 public enum ZOrderStep
 {
     /// <summary>

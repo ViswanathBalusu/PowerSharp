@@ -17,6 +17,7 @@ namespace PowerSharp.Shapes.Geometry;
 /// The axis a role names (<c>X</c>, <c>Y</c>, horizontal, vertical) is the axis of the shape's own coordinate system, before
 /// rotation and flips.
 /// </para>
+/// What a guide of <c>a:avLst</c> (ECMA-376 Part 1, section 20.1.9) changes in the outline; the role is not stored.
 /// </remarks>
 public enum AdjustmentRole
 {

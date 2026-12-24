@@ -5,6 +5,7 @@ using System;
 namespace PowerSharp.Shapes;
 
 /// <summary>Options of <see cref="Connector.Reroute"/>.</summary>
+/// <remarks>Rerouting rewrites the <c>a:xfrm</c>, <c>a:prstGeom</c>, <c>a:stCxn</c> and <c>a:endCxn</c> of a <c>p:cxnSp</c> (ECMA-376 Part 1); the options themselves are not stored.</remarks>
 public sealed record RerouteOptions
 {
     private readonly ConnectorRouting? _routing;

@@ -29,6 +29,7 @@ namespace PowerSharp.Shapes.Geometry;
 /// <b>Validation.</b> The methods do not check the content of a command, so that a mistake is reported once, with the path and
 /// command index, by <see cref="Build"/>, which runs <see cref="CustomGeometry.Validate"/> (FR-SHP-162).
 /// </para>
+/// Builds the content of <c>a:custGeom</c> (ECMA-376 Part 1, section 20.1.9).
 /// </remarks>
 public sealed class CustomGeometryBuilder
 {

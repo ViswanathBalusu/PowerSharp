@@ -34,6 +34,8 @@
   <!-- T17.28.01: the chart benchmarks are compiled in, so that a test keeps them working. -->
   <ItemGroup>
     <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Animation\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\Charts\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\DocumentModel\BudgetResult.cs" Link="Benchmarks\Sources\%(Filename).cs" />
+    <!-- T10.24.02 to T10.24.04: the benchmarks of paints, image effects and 3D. -->
+    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Formatting\PaintConstructionBenchmarks.cs;..\..\benchmarks\PowerSharp.Benchmarks\Formatting\ImageEffectBenchmarks.cs;..\..\benchmarks\PowerSharp.Benchmarks\Formatting\ThreeDBenchmarks.cs" Link="Benchmarks\Sources\%(Filename).cs" />
   </ItemGroup>
 
 </Project>

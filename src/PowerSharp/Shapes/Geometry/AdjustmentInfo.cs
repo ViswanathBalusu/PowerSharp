@@ -26,6 +26,7 @@ namespace PowerSharp.Shapes.Geometry;
 /// <remarks>
 /// The limits are those the handle offers in an editor; evaluation does not apply them. A value outside them is limited only where
 /// the preset's own <c>pin</c> guides limit it (FR-SHP-084).
+/// Describes one guide of <c>a:avLst</c> of a preset of <c>a:prstGeom</c> (ECMA-376 Part 1, section 20.1.9); the description is not stored.
 /// </remarks>
 public sealed record AdjustmentInfo(string Name, long DefaultValue, long Value, long? Minimum, long? Maximum, AdjustmentUnit Unit, AdjustmentRole Role, int? HandleIndex);
 
@@ -34,6 +35,7 @@ public sealed record AdjustmentInfo(string Name, long DefaultValue, long Value, 
 /// The unit of a preset adjust value is derived from its definition: <see cref="Angle"/> when a polar handle binds it as its angle
 /// or the preset uses it (or a guide that only pins or copies it) as an angle; else the side of the shape it first scales, in
 /// thousandths of a percent (100,000 is the whole side); else <see cref="Ratio"/>.
+/// The unit of the value of a guide of <c>a:avLst</c> (ECMA-376 Part 1, section 20.1.9).
 /// </remarks>
 public enum AdjustmentUnit
 {

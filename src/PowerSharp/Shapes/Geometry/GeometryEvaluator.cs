@@ -65,6 +65,7 @@ namespace PowerSharp.Shapes.Geometry;
 /// the compiled program cached per definition (<see cref="GuideProgram"/>) an evaluation without diagnostics allocates nothing
 /// (NFR-SHP-003). Evaluation is pure and safe to run concurrently (NFR-SHP-008).
 /// </para>
+/// Evaluates <c>a:avLst</c>, <c>a:gdLst</c> and <c>a:pathLst</c> of a geometry in the order that ECMA-376 Part 1, section 20.1.9 gives.
 /// </remarks>
 public static class GeometryEvaluator
 {

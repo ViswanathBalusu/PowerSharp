@@ -11,6 +11,7 @@ using PowerSharp.Primitives.Imaging;
 namespace PowerSharp.Shapes;
 
 /// <content>The factory of picture frames (spec 14 FR-IMG-118, T14.09.04).</content>
+/// <remarks>The child shapes of <c>p:spTree</c> or <c>p:grpSp</c> in document order, which is the order of drawing (ECMA-376 Part 1, PresentationML).</remarks>
 public sealed partial class ShapeCollection
 {
     /// <summary>Adds a picture in front of the other shapes, as one change.</summary>

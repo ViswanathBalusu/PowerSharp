@@ -11,7 +11,7 @@ namespace PowerSharp.Shapes;
 /// The display names that the default names of new shapes are made of (spec 09 section 6.16): a new shape is called <c>"&lt;display name&gt; &lt;ID - 1&gt;"</c>, for example
 /// <c>Rectangle 4</c>. The defaults are the English names of PowerPoint; set <see cref="Presentation.ShapeNaming"/> to use names in another language or in the terms of a team.
 /// </summary>
-/// <remarks>The object is immutable and can be shared by any number of presentations.</remarks>
+/// <remarks>The object is immutable and can be shared by any number of presentations. How the <c>name</c> attribute of <c>p:cNvPr</c> (ECMA-376 Part 1) of a new shape is chosen.</remarks>
 /// <example>
 /// <code>
 /// presentation.ShapeNaming = new ShapeNamingOptions

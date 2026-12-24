@@ -34,6 +34,7 @@ public abstract class ContentPart : Shape
 /// stay editable; its element is kept verbatim in <see cref="Element"/>, and its relationship and target part are kept so
 /// that the content part is written back unchanged.
 /// </summary>
+/// <remarks>A <c>p:contentPart</c> (ECMA-376 Part 1, PresentationML) of which the model reads the frame and keeps the rest.</remarks>
 public sealed class UnknownContentPart : ContentPart
 {
     private PreservedPayload _element;

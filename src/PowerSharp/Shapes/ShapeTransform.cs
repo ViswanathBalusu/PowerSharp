@@ -26,6 +26,7 @@ namespace PowerSharp.Shapes;
 /// section 3.2), computed in a fixed order without fused multiply-add, so they are identical on every platform; scene
 /// construction converts them to points. <see langword="default"/> is the all-zero matrix of an empty box, which is not rigid.
 /// </para>
+/// The mapping that the <c>a:xfrm</c> of a shape and of its groups give, with <c>a:chOff</c> and <c>a:chExt</c> (ECMA-376 Part 1, section 20.1.7).
 /// </remarks>
 public readonly record struct ShapeTransform
 {

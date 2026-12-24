@@ -31,6 +31,7 @@ public sealed record EvaluatedHandle(HandleKind Kind, double X, double Y, Evalua
 /// The adjust value one coordinate of an <see cref="EvaluatedHandle"/> is bound to, and the limits of that value (<c>gdRefX</c> with
 /// <c>minX</c> and <c>maxX</c>, and the like).
 /// </summary>
+/// <remarks>The guide that an <c>a:ahXY</c> or <c>a:ahPolar</c> handle changes, with its range (ECMA-376 Part 1, section 20.1.9).</remarks>
 /// <param name="Guide">The name of the adjust value, for example <c>adj1</c>, or <see langword="null"/> when the coordinate is not bound.</param>
 /// <param name="Minimum">
 /// The lower limit, evaluated for the shape size (EMU, or 60,000ths of a degree for an angle), or <see langword="null"/> when the
@@ -40,6 +41,7 @@ public sealed record EvaluatedHandle(HandleKind Kind, double X, double Y, Evalua
 public readonly record struct EvaluatedHandleBinding(string? Guide, double? Minimum, double? Maximum);
 
 /// <summary>The kind of an <see cref="EvaluatedHandle"/>.</summary>
+/// <remarks>Whether a handle is an <c>a:ahXY</c> or an <c>a:ahPolar</c> (ECMA-376 Part 1, section 20.1.9).</remarks>
 public enum HandleKind
 {
     /// <summary>A handle that moves along x and y (<c>a:ahXY</c>).</summary>

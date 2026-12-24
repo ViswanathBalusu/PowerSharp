@@ -7,6 +7,7 @@ using System.Collections.Generic;
 namespace PowerSharp.Shapes;
 
 /// <summary>What a group itself had that its shapes cannot hold, and that ungrouping therefore dropped (spec 09 FR-SHP-204).</summary>
+/// <remarks>What a <c>p:grpSp</c> has that its children cannot keep, for example the properties of <c>p:grpSpPr</c> (ECMA-376 Part 1, PresentationML).</remarks>
 [Flags]
 public enum UngroupDrops
 {
@@ -27,6 +28,7 @@ public enum UngroupDrops
 }
 
 /// <summary>The result of <see cref="ShapeTree.Ungroup"/>: the shapes that were in the group, from the backmost to the frontmost, and what was dropped with the group.</summary>
+/// <remarks>The outcome of replacing a <c>p:grpSp</c> by its children, whose <c>a:xfrm</c> moves into the coordinates of the parent (ECMA-376 Part 1).</remarks>
 public sealed class UngroupResult : IReadOnlyList<Shape>
 {
     private readonly Shape[] _shapes;

@@ -5,6 +5,7 @@ using PowerSharp.Primitives;
 namespace PowerSharp.Shapes;
 
 /// <summary>How <see cref="Shape.HitTest"/> tells whether a point is on a shape (FR-SHP-057).</summary>
+/// <remarks>Hit testing reads the frame of <c>a:xfrm</c> and the paths of <c>a:prstGeom</c> or <c>a:custGeom</c> (ECMA-376 Part 1, DrawingML); it stores nothing.</remarks>
 public sealed record HitTestOptions
 {
     /// <summary>Gets the options that apply when none are given.</summary>

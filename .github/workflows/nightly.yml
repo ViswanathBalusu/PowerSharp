@@ -585,10 +585,14 @@ jobs:
         run: |
           mkdir -p artifacts/benchmarks
           export POWERSHARP_BENCHMARK="$PWD/artifacts/benchmarks/results.txt"
-          dotnet test --project tests/PowerSharp.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Tests.Benchmarks"
-          dotnet test --project tests/PowerSharp.Rendering.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Rendering.Tests.Benchmarks"
-          dotnet test --project tests/PowerSharp.Export.Svg.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Svg.Tests.Benchmarks"
+          # A budget that is exceeded fails the step after every project has run and the results are in the summary.
+          status=0
+          dotnet test --project tests/PowerSharp.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Tests.Benchmarks" || status=1
+          dotnet test --project tests/PowerSharp.Rendering.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Rendering.Tests.Benchmarks" || status=1
+          dotnet test --project tests/PowerSharp.Text.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Text.Tests.Benchmarks" || status=1
+          dotnet test --project tests/PowerSharp.Export.Svg.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Svg.Tests.Benchmarks" || status=1
           cat "$POWERSHARP_BENCHMARK" >> "$GITHUB_STEP_SUMMARY"
+          exit $status
       # The newest earlier night that has results, as the dashboard job below finds its previous dashboard. Without one the gate has nothing to compare with and passes.
       - name: Download the results of the previous night
         env:
