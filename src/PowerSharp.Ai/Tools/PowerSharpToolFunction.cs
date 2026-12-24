@@ -210,18 +210,17 @@ public abstract class PowerSharpToolFunction : AIFunction
     }
 
     /// <summary>Asks for approval when the settings demand it, and ends the call when it is refused.</summary>
-    private protected async ValueTask RequireApprovalAsync(ApprovalRequest request, CancellationToken cancellationToken)
+    private protected async ValueTask<ApprovalDecision> RequireApprovalAsync(ApprovalRequest request, CancellationToken cancellationToken)
     {
         if (Approval is not { } handler)
         {
-            return;
+            return ApprovalDecision.Approved;
         }
 
         ApprovalDecision decision = await handler.RequestApprovalAsync(request, cancellationToken).ConfigureAwait(false);
-        if (decision is not { IsApproved: true })
-        {
-            throw new ToolFailureException(ToolError.Of(ToolError.ApprovalRefused) with { Found = decision?.Reason is { Length: > 0 } reason ? MessageText.Sanitize(reason) : null });
-        }
+        return decision is { IsApproved: true }
+            ? decision
+            : throw new ToolFailureException(ToolError.Of(ToolError.ApprovalRefused) with { Found = decision?.Reason is { Length: > 0 } reason ? MessageText.Sanitize(reason) : null });
     }
 }
 
@@ -260,6 +259,9 @@ internal sealed record ToolOutcome(string Json)
     /// <summary>Gets whether the tool did not do what it was asked.</summary>
     internal bool IsError { get; init; }
 
+    /// <summary>Gets the code of the first error, or <see langword="null"/>.</summary>
+    internal string? ErrorCode { get; init; }
+
     /// <summary>Gets whether <see cref="Json"/> has the form of the output schema. An <c>error</c> object does not; the report of a rejected batch does.</summary>
     internal bool IsStructured { get; init; } = true;
 
@@ -271,6 +273,6 @@ internal sealed record ToolOutcome(string Json)
 
     internal static ToolOutcome Failure(ToolError error)
     {
-        return new ToolOutcome(ToolJson.Write(error)) { IsError = true, IsStructured = false };
+        return new ToolOutcome(ToolJson.Write(error)) { IsError = true, IsStructured = false, ErrorCode = error.Code };
     }
 }

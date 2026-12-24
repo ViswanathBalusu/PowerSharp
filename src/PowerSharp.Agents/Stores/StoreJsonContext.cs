@@ -35,7 +35,7 @@ internal sealed record StoredFileFile(int SchemaVersion, StoredFile File);
     RespectNullableAnnotations = true,
     RespectRequiredConstructorParameters = true,
     AllowOutOfOrderMetadataProperties = true,
-    Converters = [typeof(UtcTimeConverter), typeof(StoredFileKindConverter), typeof(InteractionKindConverter), typeof(InteractionStatusConverter)])]
+    Converters = [typeof(UtcTimeConverter), typeof(StoredFileKindConverter), typeof(InteractionKindConverter), typeof(InteractionStatusConverter), typeof(ChangeChannelConverter)])]
 [JsonSerializable(typeof(StoreFileHeader))]
 [JsonSerializable(typeof(PrincipalFile))]
 [JsonSerializable(typeof(WorkspaceFile))]
@@ -47,6 +47,8 @@ internal sealed partial class StoreJsonContext : JsonSerializerContext
     internal sealed class StoredFileKindConverter() : JsonStringEnumConverter<StoredFileKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
     internal sealed class InteractionKindConverter() : JsonStringEnumConverter<InteractionKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+    internal sealed class ChangeChannelConverter() : JsonStringEnumConverter<ChangeChannel>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
     internal sealed class InteractionStatusConverter() : JsonStringEnumConverter<InteractionStatus>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 }

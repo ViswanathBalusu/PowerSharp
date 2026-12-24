@@ -24,8 +24,14 @@ internal sealed class WorkspaceSaver(IWorkspaceStore store, TimeProvider clock, 
     /// <exception cref="AgentHostException">The deck was not saved. It stays in memory, and the next try is scheduled.</exception>
     internal async ValueTask SaveAsync(Workspace workspace, CancellationToken cancellationToken)
     {
-        if (workspace.Deck is not { } deck || workspace.Record is not { } record || !workspace.HasUnsavedChanges)
+        if (workspace.Record is not { } record)
         {
+            return;
+        }
+
+        if (workspace.Deck is not { } deck || !workspace.HasUnsavedChanges)
+        {
+            await SaveRunAsync(workspace, cancellationToken).ConfigureAwait(false);
             return;
         }
 
@@ -36,7 +42,7 @@ internal sealed class WorkspaceSaver(IWorkspaceStore store, TimeProvider clock, 
         {
             (long present, int slides) = await workspace.Owner.Session.ReadAsync(
                 deck.Handle, presentation => (presentation.Version, presentation.Slides.Count), cancellationToken).ConfigureAwait(false);
-            record = record with { UpdatedAt = clock.GetUtcNow(), DeckVersion = present, SlideCount = slides };
+            record = record with { UpdatedAt = clock.GetUtcNow(), DeckVersion = present, SlideCount = slides, Run = StoredRunOf(workspace) };
             await UpdateAsync(
                 principal,
                 record,
@@ -61,6 +67,39 @@ internal sealed class WorkspaceSaver(IWorkspaceStore store, TimeProvider clock, 
             Schedule(workspace);
             throw;
         }
+    }
+
+    /// <summary>Notes in the store which run is active, if that is not there yet. The deck is left as it is. The caller has the lock of the workspace alone.</summary>
+    /// <exception cref="AgentHostException">The store failed. The next try is scheduled.</exception>
+    internal async ValueTask SaveRunAsync(Workspace workspace, CancellationToken cancellationToken)
+    {
+        StoredRun? run = StoredRunOf(workspace);
+        if (workspace.Record is not { } record || record.Run == run)
+        {
+            return;
+        }
+
+        try
+        {
+            record = record with { Run = run };
+            await UpdateAsync(workspace.Owner.Principal, record, null, cancellationToken).ConfigureAwait(false);
+            workspace.Record = record;
+            if (workspace.FailedSaves > 0 && !workspace.HasUnsavedChanges)
+            {
+                workspace.MarkSaved(workspace.Changes);
+            }
+        }
+        catch (AgentHostException)
+        {
+            workspace.MarkSaveFailed();
+            Schedule(workspace);
+            throw;
+        }
+    }
+
+    private static StoredRun? StoredRunOf(Workspace workspace)
+    {
+        return workspace.Run is { IsActive: true } run ? run.Stored : null;
     }
 
     private static ValueTask<long> VersionAsync(Workspace workspace, Workspace.OpenHandle deck, CancellationToken cancellationToken)

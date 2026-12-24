@@ -73,16 +73,7 @@ internal static class ToolSchemas
     /// <summary>A published schema with the members that a tool adds to the root of the document.</summary>
     internal static JsonElement Published(string name, string properties = "", string[]? required = null)
     {
-        if (!AgentSchemas.TryGetText(name, out string? text))
-        {
-            throw new InvalidOperationException("The schema '" + name + "' is not part of the library.");
-        }
-
-        JsonObject schema = JsonNode.Parse(text)!.AsObject();
-
-        // The changed document must not go by the identity of the published one.
-        _ = schema.Remove("$id");
-        _ = schema.Remove("$schema");
+        JsonObject schema = Document(name);
         JsonObject members = schema["properties"]!.AsObject();
         foreach ((string key, JsonNode? value) in JsonNode.Parse("{" + (properties.Length == 0 ? string.Empty : properties + ",") + BudgetProperties + "}")!.AsObject())
         {
@@ -95,5 +86,19 @@ internal static class ToolSchemas
         }
 
         return JsonElement.Parse(schema.ToJsonString());
+    }
+
+    /// <summary>A published schema as a part for another document. It does not go by the identity of the published one, because its user changes it.</summary>
+    internal static JsonObject Document(string name)
+    {
+        if (!AgentSchemas.TryGetText(name, out string? text))
+        {
+            throw new InvalidOperationException("The schema '" + name + "' is not part of the library.");
+        }
+
+        JsonObject schema = JsonNode.Parse(text)!.AsObject();
+        _ = schema.Remove("$id");
+        _ = schema.Remove("$schema");
+        return schema;
     }
 }

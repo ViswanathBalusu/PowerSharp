@@ -14,11 +14,9 @@ namespace PowerSharp.Agents;
 /// </summary>
 internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog workspaces, ThreadCatalog threads)
 {
-    private const string NotExecuted = """{"status":"notExecuted","note":"The run ended before the tool was called."}""";
-    private const string Interrupted = """{"status":"interrupted","note":"The run ended while the tool was at work. Look at the deck before you rely on what it did."}""";
-
     private readonly Lock _lock = new();
     private readonly HashSet<AgentRun> _active = [];
+    private readonly ResumeHandler _resume = new(options, workspaces);
     private bool _isClosed;
 
     /// <summary>Gets or sets what is called at each point where a run can be stopped. It is for tests.</summary>
@@ -57,10 +55,19 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         }
 
         workspace.Run = run;
-        RunEventLog.Subscription events = run.Events.Subscribe(0);
+        RunEventLog.Subscription events = run.Events.SubscribeToSegment(0);
         run.Budget.Start();
         run.Events.Add(new RunStarted(request.ThreadId, request.Channel, isResumed: false));
         run.Report(access, run.Budget.Usage);
+        try
+        {
+            await workspaces.SaveRunAsync(access).ConfigureAwait(false);
+        }
+        catch (AgentHostException)
+        {
+            // Without the note a restart would not tell the person that the run broke off. That is no reason not to start it, and the next try is scheduled.
+        }
+
         _ = Task.Run(() => ExecuteAsync(run, thread, request.Client), CancellationToken.None);
         return (run, events);
     }
@@ -70,6 +77,13 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
     internal AgentRun Find(Principal principal, string runId)
     {
         return workspaces.FindRun(principal, runId) ?? throw HostErrors.NotFound();
+    }
+
+    /// <summary>Lets a run go on that waits, and subscribes the caller to what follows.</summary>
+    internal async ValueTask<(AgentRun Run, RunEventLog.Subscription Events)> ResumeAsync(ResumeRequest request, CancellationToken cancellationToken)
+    {
+        AgentRun run = Find(request.Principal, request.RunId);
+        return (run, await _resume.ResumeAsync(run, request, cancellationToken).ConfigureAwait(false));
     }
 
     /// <summary>Lets no run start any more, cancels those that go on and waits for their end.</summary>
@@ -133,13 +147,15 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
     private async Task ExecuteAsync(AgentRun run, AgentThread thread, ClientState? client)
     {
         var transcript = new RunTranscript(thread, options.Limits.MaxMessagesPerThread);
+        var recorder = new InteractionRecorder(options, run, transcript);
+        var gate = new InteractionGate(options, workspaces, threads, run, transcript, recorder);
         var telemetry = new AgentTelemetry(options, run.Context);
         using AgentTelemetry.RunSpan span = telemetry.StartRun();
         AgentHostException? failure = null;
         RunState state = RunState.Completed;
         try
         {
-            await new DeckAgentLoop(options, workspaces, run, transcript, telemetry).RunAsync(client).ConfigureAwait(false);
+            await new DeckAgentLoop(options, workspaces, run, transcript, gate, telemetry).RunAsync(client).ConfigureAwait(false);
         }
         catch (Exception exception)
         {
@@ -149,7 +165,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         run.Budget.Pause();
         try
         {
-            (state, failure) = await FinishAsync(run, transcript, state, failure).ConfigureAwait(false);
+            (state, failure) = await FinishAsync(run, transcript, recorder, span, state, failure).ConfigureAwait(false);
         }
         catch (Exception exception)
         {
@@ -157,13 +173,12 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
             state = RunState.Failed;
             failure = exception as AgentHostException ?? HostErrors.Defect(exception);
             run.State = state;
-            run.Finish(ToEvent(state, failure, GetUsage(run)));
+            EndSpan(span, run, state, failure);
+            run.Finish(ToEvent(state, failure, run.Usage));
         }
 
-        span.End(state, run.Budget.Usage);
         if (failure is not null)
         {
-            span.Fail(failure);
             Tell(run, failure);
         }
 
@@ -187,11 +202,13 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
     }
 
     // Nothing cancels the end of a run: it is what makes a cancelled run leave everything in order.
-    private async ValueTask<(RunState State, AgentHostException? Failure)> FinishAsync(AgentRun run, RunTranscript transcript, RunState state, AgentHostException? failure)
+    private async ValueTask<(RunState State, AgentHostException? Failure)> FinishAsync(
+        AgentRun run, RunTranscript transcript, InteractionRecorder recorder, AgentTelemetry.RunSpan span, RunState state, AgentHostException? failure)
     {
         using WorkspaceAccess access = await workspaces.AcquireAsync(run.Context.Principal, run.Context.WorkspaceId, exclusive: true, CancellationToken.None).ConfigureAwait(false);
+        CloseInteractions(run, recorder);
         AnswerOpenCalls(run, transcript);
-        List<ThreadMessage> messages = transcript.GetNewMessages();
+        List<ThreadMessage> messages = transcript.GetUnsaved();
         try
         {
             if (messages.Count > 0)
@@ -204,6 +221,8 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
             Note(exception);
         }
 
+        // The run is over before the save, which takes the note of an active run out of the store.
+        run.State = state;
         try
         {
             await workspaces.SaveAsync(access).ConfigureAwait(false);
@@ -214,8 +233,9 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         }
 
         run.State = state;
-        RunUsage usage = GetUsage(run);
+        RunUsage usage = run.Usage;
         run.Report(access, usage);
+        EndSpan(span, run, state, failure);
         run.Finish(ToEvent(state, failure, usage));
         return (state, failure);
 
@@ -230,6 +250,29 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         }
     }
 
+    // Before the last event, so that who has read the run to its end finds its span.
+    private static void EndSpan(AgentTelemetry.RunSpan span, AgentRun run, RunState state, AgentHostException? failure)
+    {
+        span.End(state, run.Budget.Usage);
+        if (failure is not null)
+        {
+            span.Fail(failure);
+        }
+
+        span.Dispose();
+    }
+
+    // A question that nobody has answered ends with the run, and the thread says how.
+    private static void CloseInteractions(AgentRun run, InteractionRecorder recorder)
+    {
+        IReadOnlyList<(Interaction Interaction, bool IsExpired)> unanswered = run.Interactions.Close();
+        recorder.RecordEnd(unanswered);
+        foreach ((Interaction interaction, _) in unanswered)
+        {
+            run.Events.Add(new InteractionResolved(interaction.Id, InteractionStatus.Cancelled));
+        }
+    }
+
     // Every call in a thread has a result: a model does not take a conversation in which one is missing, and a person sees that nothing more comes.
     private void AnswerOpenCalls(AgentRun run, RunTranscript transcript)
     {
@@ -240,15 +283,12 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
 
         foreach (ThreadToolCall call in answer.ToolCalls.Where(call => turn.ResultOf(call.Id) is null))
         {
-            string result = turn.IsStarted(call.Id) ? Interrupted : NotExecuted;
+            string result = turn.Messages.OfType<InteractionMessage>().Any(message => message.ToolCallId == call.Id && message.AnsweredBy is null)
+                ? HostResults.Unanswered
+                : turn.IsStarted(call.Id) ? HostResults.Interrupted : HostResults.NotExecuted;
             turn.Add(new ToolResultMessage(EntityId.New(options.IdSource, EntityKind.Message), options.TimeProvider.GetUtcNow(), run.Id, call.Id, result, IsError: true), []);
             run.Events.Add(new ToolCallResult(call.Id, call.Name, result, isError: true));
         }
-    }
-
-    private static RunUsage GetUsage(AgentRun run)
-    {
-        return run.Budget.Usage with { DurationMs = (long)run.Budget.Elapsed.TotalMilliseconds };
     }
 
     private static AgentEvent ToEvent(RunState state, AgentHostException? failure, RunUsage usage)

@@ -64,7 +64,7 @@ internal sealed class ApplyOperationsTool(ToolsetOptions options) : PowerSharpTo
             }
 
             string count = MessageText.Invariant(request.Operations.Count) + (request.Operations.Count == 1 ? " operation" : " operations");
-            await RequireApprovalAsync(
+            ApprovalDecision decision = await RequireApprovalAsync(
                 new ApprovalRequest
                 {
                     Tool = Name,
@@ -78,7 +78,7 @@ internal sealed class ApplyOperationsTool(ToolsetOptions options) : PowerSharpTo
                     DryRun = dryRun,
                 },
                 cancellationToken).ConfigureAwait(false);
-            request = new ApplyRequest(request.Operations, request.Options with { IfMatchVersion = dryRun.VersionBefore });
+            request = new ApplyRequest(request.Operations, request.Options with { IfMatchVersion = decision.DeckVersion ?? dryRun.VersionBefore });
         }
 
         if (Progress is { } progress)
@@ -159,6 +159,6 @@ internal sealed class ApplyOperationsTool(ToolsetOptions options) : PowerSharpTo
     private ToolOutcome Outcome(DeckHandle deck, ApplyResult result, OperationRegistry registry)
     {
         string json = new ResultBudget(Options.MaxResultTokens, Options.Tokens).Fit(result.ToJson(registry), s_lists);
-        return new ToolOutcome(json) { Deck = deck, IsError = result.Status == ApplyStatus.Rejected };
+        return new ToolOutcome(json) { Deck = deck, IsError = result.Status == ApplyStatus.Rejected, ErrorCode = result.Errors.Count == 0 ? null : result.Errors[0].Code };
     }
 }

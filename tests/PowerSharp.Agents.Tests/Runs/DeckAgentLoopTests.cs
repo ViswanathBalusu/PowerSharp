@@ -52,7 +52,6 @@ public sealed class DeckAgentLoopTests
     [TestMethod]
     [DataRow("delete_everything", "delete_everything")]
     [DataRow("run a shell; now", "unknown_tool")]
-    [DataRow("build_from_outline", "build_from_outline")]
     public async Task Call_UnknownTool_IsAnsweredAndNotExecuted(string name, string shown)
     {
         await using RunTest test = await RunTest.CreateAsync(
@@ -126,7 +125,7 @@ public sealed class DeckAgentLoopTests
         CollectionAssert.AreEqual(
             (string[])
             [
-                "apply_operations", "describe_presentation", "describe_slide", "describe_template", "explain_formatting", "explain_text_layout", "find_text", "get_schema",
+                "apply_operations", "ask_user", "build_from_outline", "describe_presentation", "describe_slide", "describe_template", "explain_formatting", "explain_text_layout", "find_text", "get_schema",
                 "lint_presentation", "measure_text", "render_contact_sheet", "render_slide", "undo",
             ],
             names,
@@ -148,7 +147,7 @@ public sealed class DeckAgentLoopTests
     {
         await using var kit = new AgentTestHost(
             new ChatScript()
-                .Turn(turn => turn.ExpectTools("describe_presentation", "find_text").RespondWithFunctionCalls(RunTest.Apply("a", RunTest.SetTitle("slide:256", "New"))))
+                .Turn(turn => turn.ExpectTools("ask_user", "describe_presentation", "find_text").RespondWithFunctionCalls(RunTest.Apply("a", RunTest.SetTitle("slide:256", "New"))))
                 .Respond("Done."),
             options => options with { Tools = options.Tools with { Include = ["describe_presentation", "find_text"] } });
         RunTest test = await RunTest.CreateAsync(kit);
@@ -216,19 +215,6 @@ public sealed class DeckAgentLoopTests
 
             Assert.IsTrue(change is null || change.Origin.RunId == events[0].RunId);
         }
-    }
-
-    [TestMethod]
-    public async Task ExtraTool_NeedsApproval_IsRefusedUntilSomebodyCanBeAsked()
-    {
-        int calls = 0;
-        AIFunction extra = AIFunctionFactory.Create(() => ++calls, "count_calls");
-        await using RunTest test = await RunTest.CreateAsync(new AgentTestHost(
-            new ChatScript().Turn(turn => turn.RespondWithFunctionCalls(RunTest.Call("a", "count_calls"))).Respond("Done."), options => options with { ExtraTools = [extra] }));
-        List<AgentEvent> events = await test.RunAsync();
-        RunTest.AssertCompleted(events);
-        Assert.Contains("PSA3901", events.OfType<ToolCallResult>().Single().Result);
-        Assert.AreEqual(0, calls);
     }
 
     [TestMethod]

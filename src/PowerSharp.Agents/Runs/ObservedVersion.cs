@@ -46,7 +46,7 @@ internal sealed class ObservedVersion
     /// <summary>Takes the version that the result of a tool names.</summary>
     internal void Observe(PowerSharpToolFunction tool, ToolOutcome outcome)
     {
-        if (!outcome.IsError && ReadVersion(outcome.Json, tool.Annotations.ReadOnly ? "version"u8 : "versionAfter"u8) is { } version)
+        if (!outcome.IsError && ReadVersion(outcome.Json, tool.Annotations.ReadOnly || tool.Name == BuildFromOutlineTool.ToolName ? "version"u8 : "versionAfter"u8) is { } version)
         {
             Observe(version);
         }

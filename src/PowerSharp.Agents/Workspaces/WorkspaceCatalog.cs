@@ -187,6 +187,12 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         return _saver.SaveAsync(access.Workspace, CancellationToken.None);
     }
 
+    /// <summary>Notes in the store which run is active in a workspace that the caller has alone.</summary>
+    internal ValueTask SaveRunAsync(WorkspaceAccess access)
+    {
+        return _saver.SaveRunAsync(access.Workspace, CancellationToken.None);
+    }
+
     /// <summary>Finds a run of a principal in the workspaces that are in memory.</summary>
     internal AgentRun? FindRun(Principal principal, string runId)
     {

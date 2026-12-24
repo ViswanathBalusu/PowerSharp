@@ -194,7 +194,15 @@ public sealed class AgentEventContractTests
 
     private static AgentEvent[] Samples()
     {
-        var question = new InteractionSummary("i_1", InteractionKind.Approval, "Delete slide 3?", s_time.AddMinutes(30)) { ToolCallId = "call_1" };
+        var question = new Interaction(
+            "i_1",
+            InteractionKind.Approval,
+            "Make this change to the deck?",
+            "Deletes 1 slide (number 3).",
+            ResponseSchemas.Approval,
+            s_time.AddMinutes(30),
+            new ApprovalPayload("apply_operations", "Deletes 1 slide (number 3).", [new SlideImpact(ElementRef.Parse("slide:258"), SlideChangeKind.Deleted, 3, 0, 0, 0)], 7, "00ff"),
+            "call_1");
         var usage = new RunUsage(3, 7, 18234, 912);
         return
         [

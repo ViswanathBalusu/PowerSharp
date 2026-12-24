@@ -16,6 +16,7 @@ internal sealed class RunEventLog(string runId, AgentHostLimits limits, TimeProv
     private readonly Lock _lock = new();
     private readonly Queue<AgentEvent> _events = new();
     private readonly List<Subscription> _subscriptions = [];
+    private readonly List<Segment> _segments = [new(0)];
     private AgentUiState? _state;
     private long _last;
     private long _bytes;
@@ -30,6 +31,67 @@ internal sealed class RunEventLog(string runId, AgentHostLimits limits, TimeProv
             {
                 return _last;
             }
+        }
+    }
+
+    /// <summary>Gets the number of the segment that begins next. The first segment has the number 0.</summary>
+    internal int NextSegment
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _segments.Count;
+            }
+        }
+    }
+
+    /// <summary>Begins another segment: the run goes on after a person has answered.</summary>
+    internal void BeginSegment()
+    {
+        lock (_lock)
+        {
+            _segments.Add(new Segment(_last));
+        }
+    }
+
+    /// <summary>Adds the last event of a segment, and ends the subscriptions that are for the segment only. Those for the whole run go on.</summary>
+    internal void EndSegment(AgentEvent last)
+    {
+        lock (_lock)
+        {
+            Add(last);
+            Close();
+        }
+    }
+
+    /// <summary>Delivers a segment from its beginning, up to its end.</summary>
+    internal Subscription SubscribeToSegment(int number)
+    {
+        lock (_lock)
+        {
+            Segment segment = _segments[number];
+            if (segment.End is not { } end)
+            {
+                Subscription live = Subscribe(segment.After);
+                live.IsForSegment = true;
+                return live;
+            }
+
+            var subscription = new Subscription(this, limits);
+            long first = _last - _events.Count;
+            if (segment.After >= first)
+            {
+                subscription.Queue.Replay(_events.Where(item => item.Sequence > segment.After && item.Sequence <= end.Sequence));
+            }
+            else
+            {
+                // A part of it is gone. How it ended is what the caller needs most.
+                subscription.Queue.Replay([end]);
+            }
+
+            subscription.Queue.End();
+            return subscription;
         }
     }
 
@@ -68,7 +130,13 @@ internal sealed class RunEventLog(string runId, AgentHostLimits limits, TimeProv
     {
         lock (_lock)
         {
+            if (_isEnded)
+            {
+                return;
+            }
+
             Add(last);
+            Close();
             _isEnded = true;
             foreach (Subscription subscription in _subscriptions)
             {
@@ -121,6 +189,17 @@ internal sealed class RunEventLog(string runId, AgentHostLimits limits, TimeProv
         }
     }
 
+    // Ends the present segment with the event that was added last.
+    private void Close()
+    {
+        _segments[^1].End ??= _events.Last();
+        foreach (Subscription subscription in _subscriptions.Where(subscription => subscription.IsForSegment).ToArray())
+        {
+            subscription.Queue.End();
+            _ = _subscriptions.Remove(subscription);
+        }
+    }
+
     private void Remove(Subscription subscription)
     {
         lock (_lock)
@@ -129,10 +208,22 @@ internal sealed class RunEventLog(string runId, AgentHostLimits limits, TimeProv
         }
     }
 
+    /// <summary>A part of the run between two questions to a person.</summary>
+    /// <param name="after">The number of the last event before it.</param>
+    private sealed class Segment(long after)
+    {
+        internal long After { get; } = after;
+
+        internal AgentEvent? End { get; set; }
+    }
+
     /// <summary>One subscriber.</summary>
     internal sealed class Subscription(RunEventLog owner, AgentHostLimits limits) : IDisposable
     {
         internal BoundedSendQueue<AgentEvent> Queue { get; } = new(limits.MaxQueuedEvents, limits.MaxQueuedBytes, static item => item.Size);
+
+        /// <summary>Gets or sets whether the subscription ends when the run begins to wait.</summary>
+        internal bool IsForSegment { get; set; }
 
         public void Dispose()
         {

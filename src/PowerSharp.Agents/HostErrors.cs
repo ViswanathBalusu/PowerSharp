@@ -47,6 +47,21 @@ internal static class HostErrors
         return new AgentHostException(AgentHostCodes.InteractionPending, "Answer the open questions of the run, or cancel it, before you start another.");
     }
 
+    internal static AgentHostException InteractionUnknown()
+    {
+        return new AgentHostException(AgentHostCodes.InteractionUnknown);
+    }
+
+    internal static AgentHostException InteractionExpired()
+    {
+        return new AgentHostException(AgentHostCodes.InteractionExpired);
+    }
+
+    internal static AgentHostException InvalidResponse(string detail, string pointer)
+    {
+        return new AgentHostException(AgentHostCodes.InteractionResponseInvalid, detail, requestPointer: pointer);
+    }
+
     internal static AgentHostException Budget(string detail)
     {
         return new AgentHostException(AgentHostCodes.BudgetExceeded, detail);

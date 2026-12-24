@@ -113,7 +113,9 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T17.17.01` | Label positions of the newer chart kinds |
 | `T18.11.05`, `T18.13.03`, `T18.23.05`, `T18.24.04`, `T18.26.04`, `T18.30.04` | Quick style SunsetScene, checked layouts, 3D styles in scenes, budgets for agents, rule PSL1801, thumbnails of the library page |
 | `T20.13.06` | Edits of charts with chart animations |
-| `T41.03.03` | The loop is done; `build_from_outline` waits for T41.04.06, and there is no export tool because `ToolsetOptions.Exporter` does not exist |
+| `T41.03.03` | The loop and `build_from_outline` are done; the export tool waits for `export_presentation` (T39.01.06) |
+| `T41.04.05` | The summary is done; the pictures before and after (`ApprovalPreviewRenderer`) wait for T41.05.01 |
+| `T41.04.08` | The answer is in the thread and the change carries its ID; the entry in the operation log waits for T41.02.02 |
 | `T41.03.07` | Done but for the 200 ms, which nothing measures: the tests avoid real time and show that a run ends while the model or a tool hangs |
 | `T41.03.09` | Golden file of a scripted run and the network guard are there; compared on osx-arm64 only, and the weekly hash job runs only the Conformance project |
 | `T40.25.01` | `Finding` with adapters for lint, inspection, macro, model and diagnostic findings; security findings have no type before T40.26.01 |

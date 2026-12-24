@@ -13,6 +13,7 @@ PowerSharp.Agents.AgentHost.DisposeAsync() -> System.Threading.Tasks.ValueTask
 PowerSharp.Agents.AgentHost.GetSessionProvider(PowerSharp.Agents.ChangeChannel channel) -> PowerSharp.Ai.IPresentationSessionProvider!
 PowerSharp.Agents.AgentHost.GetStateAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.AgentUiState!>
 PowerSharp.Agents.AgentHost.Options.get -> PowerSharp.Agents.AgentHostOptions!
+PowerSharp.Agents.AgentHost.ResumeRunAsync(PowerSharp.Agents.ResumeRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<PowerSharp.Agents.AgentEvent!>!
 PowerSharp.Agents.AgentHost.StartRunAsync(PowerSharp.Agents.RunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<PowerSharp.Agents.AgentEvent!>!
 PowerSharp.Agents.AgentHost.Threads.get -> PowerSharp.Agents.IThreadCatalog!
 PowerSharp.Agents.AgentHost.WatchAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, long afterSequence = 0, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<PowerSharp.Agents.WorkspaceEvent!>!
@@ -105,6 +106,8 @@ PowerSharp.Agents.AgentHostOptions.TimeProvider.get -> System.TimeProvider!
 PowerSharp.Agents.AgentHostOptions.TimeProvider.init -> void
 PowerSharp.Agents.AgentHostOptions.Tools.get -> PowerSharp.Ai.ToolsetOptions!
 PowerSharp.Agents.AgentHostOptions.Tools.init -> void
+PowerSharp.Agents.AgentHostOptions.TrustedTools.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Agents.AgentHostOptions.TrustedTools.init -> void
 PowerSharp.Agents.AgentHostOptions.WorkspaceStore.get -> PowerSharp.Agents.IWorkspaceStore!
 PowerSharp.Agents.AgentHostOptions.WorkspaceStore.init -> void
 PowerSharp.Agents.AgentThread
@@ -145,6 +148,26 @@ PowerSharp.Agents.ApprovalMode
 PowerSharp.Agents.ApprovalMode.Always = 2 -> PowerSharp.Agents.ApprovalMode
 PowerSharp.Agents.ApprovalMode.Impact = 1 -> PowerSharp.Agents.ApprovalMode
 PowerSharp.Agents.ApprovalMode.None = 0 -> PowerSharp.Agents.ApprovalMode
+PowerSharp.Agents.ApprovalPayload
+PowerSharp.Agents.ApprovalPayload.ApprovalPayload(string! Tool, string! Summary, System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.SlideImpact!>! Slides, long DeckVersion, string! Digest) -> void
+PowerSharp.Agents.ApprovalPayload.Arguments.get -> System.Text.Json.JsonElement?
+PowerSharp.Agents.ApprovalPayload.Arguments.init -> void
+PowerSharp.Agents.ApprovalPayload.DeckVersion.get -> long
+PowerSharp.Agents.ApprovalPayload.DeckVersion.init -> void
+PowerSharp.Agents.ApprovalPayload.Deconstruct(out string! Tool, out string! Summary, out System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.SlideImpact!>! Slides, out long DeckVersion, out string! Digest) -> void
+PowerSharp.Agents.ApprovalPayload.Digest.get -> string!
+PowerSharp.Agents.ApprovalPayload.Digest.init -> void
+PowerSharp.Agents.ApprovalPayload.Equals(PowerSharp.Agents.ApprovalPayload? other) -> bool
+PowerSharp.Agents.ApprovalPayload.Explanation.get -> string?
+PowerSharp.Agents.ApprovalPayload.Explanation.init -> void
+PowerSharp.Agents.ApprovalPayload.MoreSlides.get -> int
+PowerSharp.Agents.ApprovalPayload.MoreSlides.init -> void
+PowerSharp.Agents.ApprovalPayload.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.SlideImpact!>!
+PowerSharp.Agents.ApprovalPayload.Slides.init -> void
+PowerSharp.Agents.ApprovalPayload.Summary.get -> string!
+PowerSharp.Agents.ApprovalPayload.Summary.init -> void
+PowerSharp.Agents.ApprovalPayload.Tool.get -> string!
+PowerSharp.Agents.ApprovalPayload.Tool.init -> void
 PowerSharp.Agents.ApprovalPolicy
 PowerSharp.Agents.ApprovalPolicy.ApprovalPolicy() -> void
 PowerSharp.Agents.ApprovalPolicy.ChannelModes.get -> System.Collections.Generic.IReadOnlyDictionary<PowerSharp.Agents.ChangeChannel, PowerSharp.Agents.ApprovalMode>!
@@ -202,6 +225,21 @@ PowerSharp.Agents.ChangeOriginKind
 PowerSharp.Agents.ChangeOriginKind.Agent = 1 -> PowerSharp.Agents.ChangeOriginKind
 PowerSharp.Agents.ChangeOriginKind.System = 2 -> PowerSharp.Agents.ChangeOriginKind
 PowerSharp.Agents.ChangeOriginKind.User = 0 -> PowerSharp.Agents.ChangeOriginKind
+PowerSharp.Agents.ChoiceOption
+PowerSharp.Agents.ChoiceOption.<Clone>$() -> PowerSharp.Agents.ChoiceOption!
+PowerSharp.Agents.ChoiceOption.ChoiceOption(string! Id, string! Label) -> void
+PowerSharp.Agents.ChoiceOption.Deconstruct(out string! Id, out string! Label) -> void
+PowerSharp.Agents.ChoiceOption.Equals(PowerSharp.Agents.ChoiceOption? other) -> bool
+PowerSharp.Agents.ChoiceOption.Id.get -> string!
+PowerSharp.Agents.ChoiceOption.Id.init -> void
+PowerSharp.Agents.ChoiceOption.Label.get -> string!
+PowerSharp.Agents.ChoiceOption.Label.init -> void
+PowerSharp.Agents.ChoicePayload
+PowerSharp.Agents.ChoicePayload.ChoicePayload(System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.ChoiceOption!>! Options) -> void
+PowerSharp.Agents.ChoicePayload.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.ChoiceOption!>! Options) -> void
+PowerSharp.Agents.ChoicePayload.Equals(PowerSharp.Agents.ChoicePayload? other) -> bool
+PowerSharp.Agents.ChoicePayload.Options.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.ChoiceOption!>!
+PowerSharp.Agents.ChoicePayload.Options.init -> void
 PowerSharp.Agents.ClientState
 PowerSharp.Agents.ClientState.<Clone>$() -> PowerSharp.Agents.ClientState!
 PowerSharp.Agents.ClientState.ClientState() -> void
@@ -314,17 +352,72 @@ PowerSharp.Agents.InMemoryWorkspaceStore.InMemoryWorkspaceStore() -> void
 PowerSharp.Agents.InMemoryWorkspaceStore.ListAsync(PowerSharp.Agents.Principal! principal, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
 PowerSharp.Agents.InMemoryWorkspaceStore.OpenDeckAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.IO.Stream?>
 PowerSharp.Agents.InMemoryWorkspaceStore.UpdateAsync(PowerSharp.Agents.Principal! principal, PowerSharp.Agents.WorkspaceRecord! workspace, System.Func<System.IO.Stream!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>? writeDeck, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
+PowerSharp.Agents.InputField
+PowerSharp.Agents.InputField.<Clone>$() -> PowerSharp.Agents.InputField!
+PowerSharp.Agents.InputField.Deconstruct(out string! Name, out string! Label, out PowerSharp.Agents.InputFieldType Type, out bool Required) -> void
+PowerSharp.Agents.InputField.Equals(PowerSharp.Agents.InputField? other) -> bool
+PowerSharp.Agents.InputField.Format.get -> string?
+PowerSharp.Agents.InputField.Format.init -> void
+PowerSharp.Agents.InputField.InputField(string! Name, string! Label, PowerSharp.Agents.InputFieldType Type, bool Required) -> void
+PowerSharp.Agents.InputField.Label.get -> string!
+PowerSharp.Agents.InputField.Label.init -> void
+PowerSharp.Agents.InputField.Name.get -> string!
+PowerSharp.Agents.InputField.Name.init -> void
+PowerSharp.Agents.InputField.Required.get -> bool
+PowerSharp.Agents.InputField.Required.init -> void
+PowerSharp.Agents.InputField.Type.get -> PowerSharp.Agents.InputFieldType
+PowerSharp.Agents.InputField.Type.init -> void
+PowerSharp.Agents.InputField.Values.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.Agents.InputField.Values.init -> void
+PowerSharp.Agents.InputFieldType
+PowerSharp.Agents.InputFieldType.Boolean = 3 -> PowerSharp.Agents.InputFieldType
+PowerSharp.Agents.InputFieldType.Enum = 4 -> PowerSharp.Agents.InputFieldType
+PowerSharp.Agents.InputFieldType.Integer = 2 -> PowerSharp.Agents.InputFieldType
+PowerSharp.Agents.InputFieldType.Number = 1 -> PowerSharp.Agents.InputFieldType
+PowerSharp.Agents.InputFieldType.String = 0 -> PowerSharp.Agents.InputFieldType
+PowerSharp.Agents.InputPayload
+PowerSharp.Agents.InputPayload.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.InputField!>! Fields) -> void
+PowerSharp.Agents.InputPayload.Equals(PowerSharp.Agents.InputPayload? other) -> bool
+PowerSharp.Agents.InputPayload.Fields.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.InputField!>!
+PowerSharp.Agents.InputPayload.Fields.init -> void
+PowerSharp.Agents.InputPayload.InputPayload(System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.InputField!>! Fields) -> void
+PowerSharp.Agents.Interaction
+PowerSharp.Agents.Interaction.<Clone>$() -> PowerSharp.Agents.Interaction!
+PowerSharp.Agents.Interaction.Deconstruct(out string! Id, out PowerSharp.Agents.InteractionKind Kind, out string! Title, out string? Message, out System.Text.Json.JsonElement ResponseSchema, out System.DateTimeOffset ExpiresAt, out PowerSharp.Agents.InteractionPayload! Payload, out string? ToolCallId) -> void
+PowerSharp.Agents.Interaction.Equals(PowerSharp.Agents.Interaction? other) -> bool
+PowerSharp.Agents.Interaction.ExpiresAt.get -> System.DateTimeOffset
+PowerSharp.Agents.Interaction.ExpiresAt.init -> void
+PowerSharp.Agents.Interaction.Id.get -> string!
+PowerSharp.Agents.Interaction.Id.init -> void
+PowerSharp.Agents.Interaction.Interaction(string! Id, PowerSharp.Agents.InteractionKind Kind, string! Title, string? Message, System.Text.Json.JsonElement ResponseSchema, System.DateTimeOffset ExpiresAt, PowerSharp.Agents.InteractionPayload! Payload, string? ToolCallId) -> void
+PowerSharp.Agents.Interaction.Kind.get -> PowerSharp.Agents.InteractionKind
+PowerSharp.Agents.Interaction.Kind.init -> void
+PowerSharp.Agents.Interaction.Message.get -> string?
+PowerSharp.Agents.Interaction.Message.init -> void
+PowerSharp.Agents.Interaction.Payload.get -> PowerSharp.Agents.InteractionPayload!
+PowerSharp.Agents.Interaction.Payload.init -> void
+PowerSharp.Agents.Interaction.ResponseSchema.get -> System.Text.Json.JsonElement
+PowerSharp.Agents.Interaction.ResponseSchema.init -> void
+PowerSharp.Agents.Interaction.Title.get -> string!
+PowerSharp.Agents.Interaction.Title.init -> void
+PowerSharp.Agents.Interaction.ToJson() -> string!
+PowerSharp.Agents.Interaction.ToolCallId.get -> string?
+PowerSharp.Agents.Interaction.ToolCallId.init -> void
 PowerSharp.Agents.InteractionKind
 PowerSharp.Agents.InteractionKind.Approval = 0 -> PowerSharp.Agents.InteractionKind
 PowerSharp.Agents.InteractionKind.Choice = 3 -> PowerSharp.Agents.InteractionKind
 PowerSharp.Agents.InteractionKind.Input = 2 -> PowerSharp.Agents.InteractionKind
 PowerSharp.Agents.InteractionKind.OutlineReview = 1 -> PowerSharp.Agents.InteractionKind
 PowerSharp.Agents.InteractionMessage
+PowerSharp.Agents.InteractionMessage.AnsweredBy.get -> string?
+PowerSharp.Agents.InteractionMessage.AnsweredBy.init -> void
 PowerSharp.Agents.InteractionMessage.Deconstruct(out string! Id, out System.DateTimeOffset CreatedAt, out string? RunId, out string! InteractionId, out PowerSharp.Agents.InteractionKind Kind, out string! Title, out PowerSharp.Agents.InteractionStatus Status, out string? Response) -> void
 PowerSharp.Agents.InteractionMessage.Equals(PowerSharp.Agents.InteractionMessage? other) -> bool
 PowerSharp.Agents.InteractionMessage.InteractionId.get -> string!
 PowerSharp.Agents.InteractionMessage.InteractionId.init -> void
 PowerSharp.Agents.InteractionMessage.InteractionMessage(string! Id, System.DateTimeOffset CreatedAt, string? RunId, string! InteractionId, PowerSharp.Agents.InteractionKind Kind, string! Title, PowerSharp.Agents.InteractionStatus Status, string? Response = null) -> void
+PowerSharp.Agents.InteractionMessage.IsExpired.get -> bool
+PowerSharp.Agents.InteractionMessage.IsExpired.init -> void
 PowerSharp.Agents.InteractionMessage.Kind.get -> PowerSharp.Agents.InteractionKind
 PowerSharp.Agents.InteractionMessage.Kind.init -> void
 PowerSharp.Agents.InteractionMessage.Response.get -> string?
@@ -333,13 +426,28 @@ PowerSharp.Agents.InteractionMessage.Status.get -> PowerSharp.Agents.Interaction
 PowerSharp.Agents.InteractionMessage.Status.init -> void
 PowerSharp.Agents.InteractionMessage.Title.get -> string!
 PowerSharp.Agents.InteractionMessage.Title.init -> void
+PowerSharp.Agents.InteractionMessage.ToolCallId.get -> string?
+PowerSharp.Agents.InteractionMessage.ToolCallId.init -> void
+PowerSharp.Agents.InteractionPayload
+PowerSharp.Agents.InteractionPayload.InteractionPayload(PowerSharp.Agents.InteractionPayload! original) -> void
 PowerSharp.Agents.InteractionRequested
 PowerSharp.Agents.InteractionRequested.Equals(PowerSharp.Agents.InteractionRequested? other) -> bool
-PowerSharp.Agents.InteractionRequested.Interaction.get -> PowerSharp.Agents.InteractionSummary!
+PowerSharp.Agents.InteractionRequested.Interaction.get -> PowerSharp.Agents.Interaction!
 PowerSharp.Agents.InteractionResolved
 PowerSharp.Agents.InteractionResolved.Equals(PowerSharp.Agents.InteractionResolved? other) -> bool
 PowerSharp.Agents.InteractionResolved.InteractionId.get -> string!
 PowerSharp.Agents.InteractionResolved.Status.get -> PowerSharp.Agents.InteractionStatus
+PowerSharp.Agents.InteractionResponse
+PowerSharp.Agents.InteractionResponse.<Clone>$() -> PowerSharp.Agents.InteractionResponse!
+PowerSharp.Agents.InteractionResponse.Deconstruct(out string! InteractionId, out PowerSharp.Agents.InteractionStatus Status, out System.Text.Json.JsonElement? Payload) -> void
+PowerSharp.Agents.InteractionResponse.Equals(PowerSharp.Agents.InteractionResponse? other) -> bool
+PowerSharp.Agents.InteractionResponse.InteractionId.get -> string!
+PowerSharp.Agents.InteractionResponse.InteractionId.init -> void
+PowerSharp.Agents.InteractionResponse.InteractionResponse(string! InteractionId, PowerSharp.Agents.InteractionStatus Status, System.Text.Json.JsonElement? Payload = null) -> void
+PowerSharp.Agents.InteractionResponse.Payload.get -> System.Text.Json.JsonElement?
+PowerSharp.Agents.InteractionResponse.Payload.init -> void
+PowerSharp.Agents.InteractionResponse.Status.get -> PowerSharp.Agents.InteractionStatus
+PowerSharp.Agents.InteractionResponse.Status.init -> void
 PowerSharp.Agents.InteractionStatus
 PowerSharp.Agents.InteractionStatus.Cancelled = 1 -> PowerSharp.Agents.InteractionStatus
 PowerSharp.Agents.InteractionStatus.Resolved = 0 -> PowerSharp.Agents.InteractionStatus
@@ -396,6 +504,20 @@ PowerSharp.Agents.LintSummary.Truncated.init -> void
 PowerSharp.Agents.MessagesSnapshot
 PowerSharp.Agents.MessagesSnapshot.Equals(PowerSharp.Agents.MessagesSnapshot? other) -> bool
 PowerSharp.Agents.MessagesSnapshot.Messages.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.ThreadMessage!>!
+PowerSharp.Agents.OutlineReviewPayload
+PowerSharp.Agents.OutlineReviewPayload.DeckVersion.get -> long
+PowerSharp.Agents.OutlineReviewPayload.DeckVersion.init -> void
+PowerSharp.Agents.OutlineReviewPayload.Deconstruct(out System.Text.Json.JsonElement Outline, out int ReplacedSlides, out long DeckVersion, out string! Digest) -> void
+PowerSharp.Agents.OutlineReviewPayload.Digest.get -> string!
+PowerSharp.Agents.OutlineReviewPayload.Digest.init -> void
+PowerSharp.Agents.OutlineReviewPayload.Equals(PowerSharp.Agents.OutlineReviewPayload? other) -> bool
+PowerSharp.Agents.OutlineReviewPayload.Explanation.get -> string?
+PowerSharp.Agents.OutlineReviewPayload.Explanation.init -> void
+PowerSharp.Agents.OutlineReviewPayload.Outline.get -> System.Text.Json.JsonElement
+PowerSharp.Agents.OutlineReviewPayload.Outline.init -> void
+PowerSharp.Agents.OutlineReviewPayload.OutlineReviewPayload(System.Text.Json.JsonElement Outline, int ReplacedSlides, long DeckVersion, string! Digest) -> void
+PowerSharp.Agents.OutlineReviewPayload.ReplacedSlides.get -> int
+PowerSharp.Agents.OutlineReviewPayload.ReplacedSlides.init -> void
 PowerSharp.Agents.PlanStep
 PowerSharp.Agents.PlanStep.<Clone>$() -> PowerSharp.Agents.PlanStep!
 PowerSharp.Agents.PlanStep.Deconstruct(out string! Text, out PowerSharp.Agents.PlanStepStatus Status) -> void
@@ -427,6 +549,19 @@ PowerSharp.Agents.Principal.Id.init -> void
 PowerSharp.Agents.Principal.Principal(string! Id, string? DisplayName = null) -> void
 PowerSharp.Agents.RandomIdSource
 PowerSharp.Agents.RandomIdSource.NextValue(PowerSharp.Agents.EntityKind kind) -> System.UInt128
+PowerSharp.Agents.ResumeRequest
+PowerSharp.Agents.ResumeRequest.<Clone>$() -> PowerSharp.Agents.ResumeRequest!
+PowerSharp.Agents.ResumeRequest.Client.get -> PowerSharp.Agents.ClientState?
+PowerSharp.Agents.ResumeRequest.Client.init -> void
+PowerSharp.Agents.ResumeRequest.Deconstruct(out PowerSharp.Agents.Principal! Principal, out string! RunId, out System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.InteractionResponse!>! Responses, out PowerSharp.Agents.ClientState? Client) -> void
+PowerSharp.Agents.ResumeRequest.Equals(PowerSharp.Agents.ResumeRequest? other) -> bool
+PowerSharp.Agents.ResumeRequest.Principal.get -> PowerSharp.Agents.Principal!
+PowerSharp.Agents.ResumeRequest.Principal.init -> void
+PowerSharp.Agents.ResumeRequest.Responses.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.InteractionResponse!>!
+PowerSharp.Agents.ResumeRequest.Responses.init -> void
+PowerSharp.Agents.ResumeRequest.ResumeRequest(PowerSharp.Agents.Principal! Principal, string! RunId, System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.InteractionResponse!>! Responses, PowerSharp.Agents.ClientState? Client = null) -> void
+PowerSharp.Agents.ResumeRequest.RunId.get -> string!
+PowerSharp.Agents.ResumeRequest.RunId.init -> void
 PowerSharp.Agents.RunBudget
 PowerSharp.Agents.RunBudget.Equals(PowerSharp.Agents.RunBudget? other) -> bool
 PowerSharp.Agents.RunBudget.MaxDuration.get -> System.TimeSpan
@@ -467,7 +602,7 @@ PowerSharp.Agents.RunFailed.Message.get -> string!
 PowerSharp.Agents.RunFailed.Usage.get -> PowerSharp.Agents.RunUsage!
 PowerSharp.Agents.RunFinished
 PowerSharp.Agents.RunFinished.Equals(PowerSharp.Agents.RunFinished? other) -> bool
-PowerSharp.Agents.RunFinished.Interactions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.InteractionSummary!>!
+PowerSharp.Agents.RunFinished.Interactions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.Interaction!>!
 PowerSharp.Agents.RunFinished.Outcome.get -> PowerSharp.Agents.RunOutcome
 PowerSharp.Agents.RunFinished.Usage.get -> PowerSharp.Agents.RunUsage!
 PowerSharp.Agents.RunOutcome
@@ -537,6 +672,10 @@ PowerSharp.Agents.RunUsage.OutputTokens.init -> void
 PowerSharp.Agents.RunUsage.RunUsage(int ModelCalls = 0, int ToolCalls = 0, long InputTokens = 0, long OutputTokens = 0) -> void
 PowerSharp.Agents.RunUsage.ToolCalls.get -> int
 PowerSharp.Agents.RunUsage.ToolCalls.init -> void
+PowerSharp.Agents.SlideChangeKind
+PowerSharp.Agents.SlideChangeKind.Changed = 1 -> PowerSharp.Agents.SlideChangeKind
+PowerSharp.Agents.SlideChangeKind.Created = 0 -> PowerSharp.Agents.SlideChangeKind
+PowerSharp.Agents.SlideChangeKind.Deleted = 2 -> PowerSharp.Agents.SlideChangeKind
 PowerSharp.Agents.SlideDimensions
 PowerSharp.Agents.SlideDimensions.<Clone>$() -> PowerSharp.Agents.SlideDimensions!
 PowerSharp.Agents.SlideDimensions.Deconstruct(out long WidthEmu, out long HeightEmu) -> void
@@ -546,6 +685,23 @@ PowerSharp.Agents.SlideDimensions.HeightEmu.init -> void
 PowerSharp.Agents.SlideDimensions.SlideDimensions(long WidthEmu, long HeightEmu) -> void
 PowerSharp.Agents.SlideDimensions.WidthEmu.get -> long
 PowerSharp.Agents.SlideDimensions.WidthEmu.init -> void
+PowerSharp.Agents.SlideImpact
+PowerSharp.Agents.SlideImpact.<Clone>$() -> PowerSharp.Agents.SlideImpact!
+PowerSharp.Agents.SlideImpact.Change.get -> PowerSharp.Agents.SlideChangeKind
+PowerSharp.Agents.SlideImpact.Change.init -> void
+PowerSharp.Agents.SlideImpact.Changed.get -> int
+PowerSharp.Agents.SlideImpact.Changed.init -> void
+PowerSharp.Agents.SlideImpact.Created.get -> int
+PowerSharp.Agents.SlideImpact.Created.init -> void
+PowerSharp.Agents.SlideImpact.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Slide, out PowerSharp.Agents.SlideChangeKind Change, out int? Index, out int Created, out int Changed, out int Deleted) -> void
+PowerSharp.Agents.SlideImpact.Deleted.get -> int
+PowerSharp.Agents.SlideImpact.Deleted.init -> void
+PowerSharp.Agents.SlideImpact.Equals(PowerSharp.Agents.SlideImpact? other) -> bool
+PowerSharp.Agents.SlideImpact.Index.get -> int?
+PowerSharp.Agents.SlideImpact.Index.init -> void
+PowerSharp.Agents.SlideImpact.Slide.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Agents.SlideImpact.Slide.init -> void
+PowerSharp.Agents.SlideImpact.SlideImpact(PowerSharp.AgentInterface.ElementRef! Slide, PowerSharp.Agents.SlideChangeKind Change, int? Index, int Created, int Changed, int Deleted) -> void
 PowerSharp.Agents.SlideSummary
 PowerSharp.Agents.SlideSummary.<Clone>$() -> PowerSharp.Agents.SlideSummary!
 PowerSharp.Agents.SlideSummary.Equals(PowerSharp.Agents.SlideSummary? other) -> bool
@@ -612,6 +768,19 @@ PowerSharp.Agents.StoredFile.StoredFile(string! Id, PowerSharp.Agents.StoredFile
 PowerSharp.Agents.StoredFileKind
 PowerSharp.Agents.StoredFileKind.Artifact = 1 -> PowerSharp.Agents.StoredFileKind
 PowerSharp.Agents.StoredFileKind.Upload = 0 -> PowerSharp.Agents.StoredFileKind
+PowerSharp.Agents.StoredRun
+PowerSharp.Agents.StoredRun.<Clone>$() -> PowerSharp.Agents.StoredRun!
+PowerSharp.Agents.StoredRun.Channel.get -> PowerSharp.Agents.ChangeChannel
+PowerSharp.Agents.StoredRun.Channel.init -> void
+PowerSharp.Agents.StoredRun.Deconstruct(out string! Id, out string! ThreadId, out PowerSharp.Agents.ChangeChannel Channel, out System.DateTimeOffset StartedAt) -> void
+PowerSharp.Agents.StoredRun.Equals(PowerSharp.Agents.StoredRun? other) -> bool
+PowerSharp.Agents.StoredRun.Id.get -> string!
+PowerSharp.Agents.StoredRun.Id.init -> void
+PowerSharp.Agents.StoredRun.StartedAt.get -> System.DateTimeOffset
+PowerSharp.Agents.StoredRun.StartedAt.init -> void
+PowerSharp.Agents.StoredRun.StoredRun(string! Id, string! ThreadId, PowerSharp.Agents.ChangeChannel Channel, System.DateTimeOffset StartedAt) -> void
+PowerSharp.Agents.StoredRun.ThreadId.get -> string!
+PowerSharp.Agents.StoredRun.ThreadId.init -> void
 PowerSharp.Agents.TextDelta
 PowerSharp.Agents.TextDelta.Equals(PowerSharp.Agents.TextDelta? other) -> bool
 PowerSharp.Agents.TextDelta.MessageId.get -> string!
@@ -751,6 +920,8 @@ PowerSharp.Agents.WorkspaceRecord.Deconstruct(out string! Id, out string! Title,
 PowerSharp.Agents.WorkspaceRecord.Equals(PowerSharp.Agents.WorkspaceRecord? other) -> bool
 PowerSharp.Agents.WorkspaceRecord.Id.get -> string!
 PowerSharp.Agents.WorkspaceRecord.Id.init -> void
+PowerSharp.Agents.WorkspaceRecord.Run.get -> PowerSharp.Agents.StoredRun?
+PowerSharp.Agents.WorkspaceRecord.Run.init -> void
 PowerSharp.Agents.WorkspaceRecord.SlideCount.get -> int
 PowerSharp.Agents.WorkspaceRecord.SlideCount.init -> void
 PowerSharp.Agents.WorkspaceRecord.Title.get -> string!
@@ -801,6 +972,7 @@ PowerSharp.Agents.WorkspaceUpdate.Equals(PowerSharp.Agents.WorkspaceUpdate? othe
 PowerSharp.Agents.WorkspaceUpdate.Patch.get -> PowerSharp.Agents.StatePatch?
 PowerSharp.Agents.WorkspaceUpdate.Snapshot.get -> PowerSharp.Agents.AgentUiState?
 abstract PowerSharp.Agents.AgentEvent.<Clone>$() -> PowerSharp.Agents.AgentEvent!
+abstract PowerSharp.Agents.InteractionPayload.<Clone>$() -> PowerSharp.Agents.InteractionPayload!
 abstract PowerSharp.Agents.ThreadMessage.<Clone>$() -> PowerSharp.Agents.ThreadMessage!
 abstract PowerSharp.Agents.UserInput.<Clone>$() -> PowerSharp.Agents.UserInput!
 abstract PowerSharp.Agents.WorkspaceEvent.<Clone>$() -> PowerSharp.Agents.WorkspaceEvent!
@@ -838,6 +1010,10 @@ override PowerSharp.Agents.AgentThread.ToString() -> string!
 override PowerSharp.Agents.AgentUiState.Equals(object? obj) -> bool
 override PowerSharp.Agents.AgentUiState.GetHashCode() -> int
 override PowerSharp.Agents.AgentUiState.ToString() -> string!
+override PowerSharp.Agents.ApprovalPayload.<Clone>$() -> PowerSharp.Agents.ApprovalPayload!
+override PowerSharp.Agents.ApprovalPayload.Equals(object? obj) -> bool
+override PowerSharp.Agents.ApprovalPayload.GetHashCode() -> int
+override PowerSharp.Agents.ApprovalPayload.ToString() -> string!
 override PowerSharp.Agents.ApprovalPolicy.<Clone>$() -> PowerSharp.Agents.ApprovalPolicy!
 override PowerSharp.Agents.ApprovalPolicy.Equals(object? obj) -> bool
 override PowerSharp.Agents.ApprovalPolicy.GetHashCode() -> int
@@ -857,6 +1033,13 @@ override PowerSharp.Agents.AssistantMessage.ToString() -> string!
 override PowerSharp.Agents.ChangeOrigin.Equals(object? obj) -> bool
 override PowerSharp.Agents.ChangeOrigin.GetHashCode() -> int
 override PowerSharp.Agents.ChangeOrigin.ToString() -> string!
+override PowerSharp.Agents.ChoiceOption.Equals(object? obj) -> bool
+override PowerSharp.Agents.ChoiceOption.GetHashCode() -> int
+override PowerSharp.Agents.ChoiceOption.ToString() -> string!
+override PowerSharp.Agents.ChoicePayload.<Clone>$() -> PowerSharp.Agents.ChoicePayload!
+override PowerSharp.Agents.ChoicePayload.Equals(object? obj) -> bool
+override PowerSharp.Agents.ChoicePayload.GetHashCode() -> int
+override PowerSharp.Agents.ChoicePayload.ToString() -> string!
 override PowerSharp.Agents.ClientState.Equals(object? obj) -> bool
 override PowerSharp.Agents.ClientState.GetHashCode() -> int
 override PowerSharp.Agents.ClientState.ToString() -> string!
@@ -871,10 +1054,23 @@ override PowerSharp.Agents.ContextBudget.Validate() -> void
 override PowerSharp.Agents.DeckChange.Equals(object? obj) -> bool
 override PowerSharp.Agents.DeckChange.GetHashCode() -> int
 override PowerSharp.Agents.DeckChange.ToString() -> string!
+override PowerSharp.Agents.InputField.Equals(object? obj) -> bool
+override PowerSharp.Agents.InputField.GetHashCode() -> int
+override PowerSharp.Agents.InputField.ToString() -> string!
+override PowerSharp.Agents.InputPayload.<Clone>$() -> PowerSharp.Agents.InputPayload!
+override PowerSharp.Agents.InputPayload.Equals(object? obj) -> bool
+override PowerSharp.Agents.InputPayload.GetHashCode() -> int
+override PowerSharp.Agents.InputPayload.ToString() -> string!
+override PowerSharp.Agents.Interaction.Equals(object? obj) -> bool
+override PowerSharp.Agents.Interaction.GetHashCode() -> int
+override PowerSharp.Agents.Interaction.ToString() -> string!
 override PowerSharp.Agents.InteractionMessage.<Clone>$() -> PowerSharp.Agents.InteractionMessage!
 override PowerSharp.Agents.InteractionMessage.Equals(object? obj) -> bool
 override PowerSharp.Agents.InteractionMessage.GetHashCode() -> int
 override PowerSharp.Agents.InteractionMessage.ToString() -> string!
+override PowerSharp.Agents.InteractionPayload.Equals(object? obj) -> bool
+override PowerSharp.Agents.InteractionPayload.GetHashCode() -> int
+override PowerSharp.Agents.InteractionPayload.ToString() -> string!
 override PowerSharp.Agents.InteractionRequested.<Clone>$() -> PowerSharp.Agents.InteractionRequested!
 override PowerSharp.Agents.InteractionRequested.Equals(object? obj) -> bool
 override PowerSharp.Agents.InteractionRequested.GetHashCode() -> int
@@ -883,6 +1079,9 @@ override PowerSharp.Agents.InteractionResolved.<Clone>$() -> PowerSharp.Agents.I
 override PowerSharp.Agents.InteractionResolved.Equals(object? obj) -> bool
 override PowerSharp.Agents.InteractionResolved.GetHashCode() -> int
 override PowerSharp.Agents.InteractionResolved.ToString() -> string!
+override PowerSharp.Agents.InteractionResponse.Equals(object? obj) -> bool
+override PowerSharp.Agents.InteractionResponse.GetHashCode() -> int
+override PowerSharp.Agents.InteractionResponse.ToString() -> string!
 override PowerSharp.Agents.InteractionSummary.Equals(object? obj) -> bool
 override PowerSharp.Agents.InteractionSummary.GetHashCode() -> int
 override PowerSharp.Agents.InteractionSummary.ToString() -> string!
@@ -899,6 +1098,10 @@ override PowerSharp.Agents.MessagesSnapshot.<Clone>$() -> PowerSharp.Agents.Mess
 override PowerSharp.Agents.MessagesSnapshot.Equals(object? obj) -> bool
 override PowerSharp.Agents.MessagesSnapshot.GetHashCode() -> int
 override PowerSharp.Agents.MessagesSnapshot.ToString() -> string!
+override PowerSharp.Agents.OutlineReviewPayload.<Clone>$() -> PowerSharp.Agents.OutlineReviewPayload!
+override PowerSharp.Agents.OutlineReviewPayload.Equals(object? obj) -> bool
+override PowerSharp.Agents.OutlineReviewPayload.GetHashCode() -> int
+override PowerSharp.Agents.OutlineReviewPayload.ToString() -> string!
 override PowerSharp.Agents.PlanStep.Equals(object? obj) -> bool
 override PowerSharp.Agents.PlanStep.GetHashCode() -> int
 override PowerSharp.Agents.PlanStep.ToString() -> string!
@@ -908,6 +1111,9 @@ override PowerSharp.Agents.PlanSummary.ToString() -> string!
 override PowerSharp.Agents.Principal.Equals(object? obj) -> bool
 override PowerSharp.Agents.Principal.GetHashCode() -> int
 override PowerSharp.Agents.Principal.ToString() -> string!
+override PowerSharp.Agents.ResumeRequest.Equals(object? obj) -> bool
+override PowerSharp.Agents.ResumeRequest.GetHashCode() -> int
+override PowerSharp.Agents.ResumeRequest.ToString() -> string!
 override PowerSharp.Agents.RunBudget.<Clone>$() -> PowerSharp.Agents.RunBudget!
 override PowerSharp.Agents.RunBudget.Equals(object? obj) -> bool
 override PowerSharp.Agents.RunBudget.GetHashCode() -> int
@@ -940,6 +1146,9 @@ override PowerSharp.Agents.RunUsage.ToString() -> string!
 override PowerSharp.Agents.SlideDimensions.Equals(object? obj) -> bool
 override PowerSharp.Agents.SlideDimensions.GetHashCode() -> int
 override PowerSharp.Agents.SlideDimensions.ToString() -> string!
+override PowerSharp.Agents.SlideImpact.Equals(object? obj) -> bool
+override PowerSharp.Agents.SlideImpact.GetHashCode() -> int
+override PowerSharp.Agents.SlideImpact.ToString() -> string!
 override PowerSharp.Agents.SlideSummary.Equals(object? obj) -> bool
 override PowerSharp.Agents.SlideSummary.GetHashCode() -> int
 override PowerSharp.Agents.SlideSummary.ToString() -> string!
@@ -965,6 +1174,9 @@ override PowerSharp.Agents.StepStarted.ToString() -> string!
 override PowerSharp.Agents.StoredFile.Equals(object? obj) -> bool
 override PowerSharp.Agents.StoredFile.GetHashCode() -> int
 override PowerSharp.Agents.StoredFile.ToString() -> string!
+override PowerSharp.Agents.StoredRun.Equals(object? obj) -> bool
+override PowerSharp.Agents.StoredRun.GetHashCode() -> int
+override PowerSharp.Agents.StoredRun.ToString() -> string!
 override PowerSharp.Agents.TextDelta.<Clone>$() -> PowerSharp.Agents.TextDelta!
 override PowerSharp.Agents.TextDelta.Equals(object? obj) -> bool
 override PowerSharp.Agents.TextDelta.GetHashCode() -> int
@@ -1046,14 +1258,18 @@ override PowerSharp.Agents.WorkspaceUpdate.GetHashCode() -> int
 override PowerSharp.Agents.WorkspaceUpdate.ToString() -> string!
 override sealed PowerSharp.Agents.AgentHostLimits.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 override sealed PowerSharp.Agents.AgentHostOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.Agents.ApprovalPayload.Equals(PowerSharp.Agents.InteractionPayload? other) -> bool
 override sealed PowerSharp.Agents.ApprovalPolicy.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 override sealed PowerSharp.Agents.ArtifactCreated.Equals(PowerSharp.Agents.AgentEvent? other) -> bool
 override sealed PowerSharp.Agents.AssistantMessage.Equals(PowerSharp.Agents.ThreadMessage? other) -> bool
+override sealed PowerSharp.Agents.ChoicePayload.Equals(PowerSharp.Agents.InteractionPayload? other) -> bool
 override sealed PowerSharp.Agents.ContextBudget.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.Agents.InputPayload.Equals(PowerSharp.Agents.InteractionPayload? other) -> bool
 override sealed PowerSharp.Agents.InteractionMessage.Equals(PowerSharp.Agents.ThreadMessage? other) -> bool
 override sealed PowerSharp.Agents.InteractionRequested.Equals(PowerSharp.Agents.AgentEvent? other) -> bool
 override sealed PowerSharp.Agents.InteractionResolved.Equals(PowerSharp.Agents.AgentEvent? other) -> bool
 override sealed PowerSharp.Agents.MessagesSnapshot.Equals(PowerSharp.Agents.AgentEvent? other) -> bool
+override sealed PowerSharp.Agents.OutlineReviewPayload.Equals(PowerSharp.Agents.InteractionPayload? other) -> bool
 override sealed PowerSharp.Agents.RunBudget.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 override sealed PowerSharp.Agents.RunFailed.Equals(PowerSharp.Agents.AgentEvent? other) -> bool
 override sealed PowerSharp.Agents.RunFinished.Equals(PowerSharp.Agents.AgentEvent? other) -> bool
@@ -1086,6 +1302,8 @@ static PowerSharp.Agents.AgentThread.operator !=(PowerSharp.Agents.AgentThread? 
 static PowerSharp.Agents.AgentThread.operator ==(PowerSharp.Agents.AgentThread? left, PowerSharp.Agents.AgentThread? right) -> bool
 static PowerSharp.Agents.AgentUiState.operator !=(PowerSharp.Agents.AgentUiState? left, PowerSharp.Agents.AgentUiState? right) -> bool
 static PowerSharp.Agents.AgentUiState.operator ==(PowerSharp.Agents.AgentUiState? left, PowerSharp.Agents.AgentUiState? right) -> bool
+static PowerSharp.Agents.ApprovalPayload.operator !=(PowerSharp.Agents.ApprovalPayload? left, PowerSharp.Agents.ApprovalPayload? right) -> bool
+static PowerSharp.Agents.ApprovalPayload.operator ==(PowerSharp.Agents.ApprovalPayload? left, PowerSharp.Agents.ApprovalPayload? right) -> bool
 static PowerSharp.Agents.ApprovalPolicy.Default.get -> PowerSharp.Agents.ApprovalPolicy!
 static PowerSharp.Agents.ApprovalPolicy.operator !=(PowerSharp.Agents.ApprovalPolicy? left, PowerSharp.Agents.ApprovalPolicy? right) -> bool
 static PowerSharp.Agents.ApprovalPolicy.operator ==(PowerSharp.Agents.ApprovalPolicy? left, PowerSharp.Agents.ApprovalPolicy? right) -> bool
@@ -1097,6 +1315,10 @@ static PowerSharp.Agents.AssistantMessage.operator !=(PowerSharp.Agents.Assistan
 static PowerSharp.Agents.AssistantMessage.operator ==(PowerSharp.Agents.AssistantMessage? left, PowerSharp.Agents.AssistantMessage? right) -> bool
 static PowerSharp.Agents.ChangeOrigin.operator !=(PowerSharp.Agents.ChangeOrigin? left, PowerSharp.Agents.ChangeOrigin? right) -> bool
 static PowerSharp.Agents.ChangeOrigin.operator ==(PowerSharp.Agents.ChangeOrigin? left, PowerSharp.Agents.ChangeOrigin? right) -> bool
+static PowerSharp.Agents.ChoiceOption.operator !=(PowerSharp.Agents.ChoiceOption? left, PowerSharp.Agents.ChoiceOption? right) -> bool
+static PowerSharp.Agents.ChoiceOption.operator ==(PowerSharp.Agents.ChoiceOption? left, PowerSharp.Agents.ChoiceOption? right) -> bool
+static PowerSharp.Agents.ChoicePayload.operator !=(PowerSharp.Agents.ChoicePayload? left, PowerSharp.Agents.ChoicePayload? right) -> bool
+static PowerSharp.Agents.ChoicePayload.operator ==(PowerSharp.Agents.ChoicePayload? left, PowerSharp.Agents.ChoicePayload? right) -> bool
 static PowerSharp.Agents.ClientState.FromState(System.Text.Json.JsonElement state) -> PowerSharp.Agents.ClientState?
 static PowerSharp.Agents.ClientState.operator !=(PowerSharp.Agents.ClientState? left, PowerSharp.Agents.ClientState? right) -> bool
 static PowerSharp.Agents.ClientState.operator ==(PowerSharp.Agents.ClientState? left, PowerSharp.Agents.ClientState? right) -> bool
@@ -1108,12 +1330,22 @@ static PowerSharp.Agents.ContextBudget.operator ==(PowerSharp.Agents.ContextBudg
 static PowerSharp.Agents.DeckChange.operator !=(PowerSharp.Agents.DeckChange? left, PowerSharp.Agents.DeckChange? right) -> bool
 static PowerSharp.Agents.DeckChange.operator ==(PowerSharp.Agents.DeckChange? left, PowerSharp.Agents.DeckChange? right) -> bool
 static PowerSharp.Agents.FileSystemStores.Open(string! dataRoot) -> PowerSharp.Agents.FileSystemStores!
+static PowerSharp.Agents.InputField.operator !=(PowerSharp.Agents.InputField? left, PowerSharp.Agents.InputField? right) -> bool
+static PowerSharp.Agents.InputField.operator ==(PowerSharp.Agents.InputField? left, PowerSharp.Agents.InputField? right) -> bool
+static PowerSharp.Agents.InputPayload.operator !=(PowerSharp.Agents.InputPayload? left, PowerSharp.Agents.InputPayload? right) -> bool
+static PowerSharp.Agents.InputPayload.operator ==(PowerSharp.Agents.InputPayload? left, PowerSharp.Agents.InputPayload? right) -> bool
+static PowerSharp.Agents.Interaction.operator !=(PowerSharp.Agents.Interaction? left, PowerSharp.Agents.Interaction? right) -> bool
+static PowerSharp.Agents.Interaction.operator ==(PowerSharp.Agents.Interaction? left, PowerSharp.Agents.Interaction? right) -> bool
 static PowerSharp.Agents.InteractionMessage.operator !=(PowerSharp.Agents.InteractionMessage? left, PowerSharp.Agents.InteractionMessage? right) -> bool
 static PowerSharp.Agents.InteractionMessage.operator ==(PowerSharp.Agents.InteractionMessage? left, PowerSharp.Agents.InteractionMessage? right) -> bool
+static PowerSharp.Agents.InteractionPayload.operator !=(PowerSharp.Agents.InteractionPayload? left, PowerSharp.Agents.InteractionPayload? right) -> bool
+static PowerSharp.Agents.InteractionPayload.operator ==(PowerSharp.Agents.InteractionPayload? left, PowerSharp.Agents.InteractionPayload? right) -> bool
 static PowerSharp.Agents.InteractionRequested.operator !=(PowerSharp.Agents.InteractionRequested? left, PowerSharp.Agents.InteractionRequested? right) -> bool
 static PowerSharp.Agents.InteractionRequested.operator ==(PowerSharp.Agents.InteractionRequested? left, PowerSharp.Agents.InteractionRequested? right) -> bool
 static PowerSharp.Agents.InteractionResolved.operator !=(PowerSharp.Agents.InteractionResolved? left, PowerSharp.Agents.InteractionResolved? right) -> bool
 static PowerSharp.Agents.InteractionResolved.operator ==(PowerSharp.Agents.InteractionResolved? left, PowerSharp.Agents.InteractionResolved? right) -> bool
+static PowerSharp.Agents.InteractionResponse.operator !=(PowerSharp.Agents.InteractionResponse? left, PowerSharp.Agents.InteractionResponse? right) -> bool
+static PowerSharp.Agents.InteractionResponse.operator ==(PowerSharp.Agents.InteractionResponse? left, PowerSharp.Agents.InteractionResponse? right) -> bool
 static PowerSharp.Agents.InteractionSummary.operator !=(PowerSharp.Agents.InteractionSummary? left, PowerSharp.Agents.InteractionSummary? right) -> bool
 static PowerSharp.Agents.InteractionSummary.operator ==(PowerSharp.Agents.InteractionSummary? left, PowerSharp.Agents.InteractionSummary? right) -> bool
 static PowerSharp.Agents.LintCounts.operator !=(PowerSharp.Agents.LintCounts? left, PowerSharp.Agents.LintCounts? right) -> bool
@@ -1124,6 +1356,8 @@ static PowerSharp.Agents.LintSummary.operator !=(PowerSharp.Agents.LintSummary? 
 static PowerSharp.Agents.LintSummary.operator ==(PowerSharp.Agents.LintSummary? left, PowerSharp.Agents.LintSummary? right) -> bool
 static PowerSharp.Agents.MessagesSnapshot.operator !=(PowerSharp.Agents.MessagesSnapshot? left, PowerSharp.Agents.MessagesSnapshot? right) -> bool
 static PowerSharp.Agents.MessagesSnapshot.operator ==(PowerSharp.Agents.MessagesSnapshot? left, PowerSharp.Agents.MessagesSnapshot? right) -> bool
+static PowerSharp.Agents.OutlineReviewPayload.operator !=(PowerSharp.Agents.OutlineReviewPayload? left, PowerSharp.Agents.OutlineReviewPayload? right) -> bool
+static PowerSharp.Agents.OutlineReviewPayload.operator ==(PowerSharp.Agents.OutlineReviewPayload? left, PowerSharp.Agents.OutlineReviewPayload? right) -> bool
 static PowerSharp.Agents.PlanStep.operator !=(PowerSharp.Agents.PlanStep? left, PowerSharp.Agents.PlanStep? right) -> bool
 static PowerSharp.Agents.PlanStep.operator ==(PowerSharp.Agents.PlanStep? left, PowerSharp.Agents.PlanStep? right) -> bool
 static PowerSharp.Agents.PlanSummary.operator !=(PowerSharp.Agents.PlanSummary? left, PowerSharp.Agents.PlanSummary? right) -> bool
@@ -1131,6 +1365,8 @@ static PowerSharp.Agents.PlanSummary.operator ==(PowerSharp.Agents.PlanSummary? 
 static PowerSharp.Agents.Principal.operator !=(PowerSharp.Agents.Principal? left, PowerSharp.Agents.Principal? right) -> bool
 static PowerSharp.Agents.Principal.operator ==(PowerSharp.Agents.Principal? left, PowerSharp.Agents.Principal? right) -> bool
 static PowerSharp.Agents.RandomIdSource.Instance.get -> PowerSharp.Agents.RandomIdSource!
+static PowerSharp.Agents.ResumeRequest.operator !=(PowerSharp.Agents.ResumeRequest? left, PowerSharp.Agents.ResumeRequest? right) -> bool
+static PowerSharp.Agents.ResumeRequest.operator ==(PowerSharp.Agents.ResumeRequest? left, PowerSharp.Agents.ResumeRequest? right) -> bool
 static PowerSharp.Agents.RunBudget.Default.get -> PowerSharp.Agents.RunBudget!
 static PowerSharp.Agents.RunBudget.operator !=(PowerSharp.Agents.RunBudget? left, PowerSharp.Agents.RunBudget? right) -> bool
 static PowerSharp.Agents.RunBudget.operator ==(PowerSharp.Agents.RunBudget? left, PowerSharp.Agents.RunBudget? right) -> bool
@@ -1150,6 +1386,8 @@ static PowerSharp.Agents.RunUsage.operator !=(PowerSharp.Agents.RunUsage? left, 
 static PowerSharp.Agents.RunUsage.operator ==(PowerSharp.Agents.RunUsage? left, PowerSharp.Agents.RunUsage? right) -> bool
 static PowerSharp.Agents.SlideDimensions.operator !=(PowerSharp.Agents.SlideDimensions? left, PowerSharp.Agents.SlideDimensions? right) -> bool
 static PowerSharp.Agents.SlideDimensions.operator ==(PowerSharp.Agents.SlideDimensions? left, PowerSharp.Agents.SlideDimensions? right) -> bool
+static PowerSharp.Agents.SlideImpact.operator !=(PowerSharp.Agents.SlideImpact? left, PowerSharp.Agents.SlideImpact? right) -> bool
+static PowerSharp.Agents.SlideImpact.operator ==(PowerSharp.Agents.SlideImpact? left, PowerSharp.Agents.SlideImpact? right) -> bool
 static PowerSharp.Agents.SlideSummary.operator !=(PowerSharp.Agents.SlideSummary? left, PowerSharp.Agents.SlideSummary? right) -> bool
 static PowerSharp.Agents.SlideSummary.operator ==(PowerSharp.Agents.SlideSummary? left, PowerSharp.Agents.SlideSummary? right) -> bool
 static PowerSharp.Agents.StateDelta.operator !=(PowerSharp.Agents.StateDelta? left, PowerSharp.Agents.StateDelta? right) -> bool
@@ -1164,6 +1402,8 @@ static PowerSharp.Agents.StepStarted.operator !=(PowerSharp.Agents.StepStarted? 
 static PowerSharp.Agents.StepStarted.operator ==(PowerSharp.Agents.StepStarted? left, PowerSharp.Agents.StepStarted? right) -> bool
 static PowerSharp.Agents.StoredFile.operator !=(PowerSharp.Agents.StoredFile? left, PowerSharp.Agents.StoredFile? right) -> bool
 static PowerSharp.Agents.StoredFile.operator ==(PowerSharp.Agents.StoredFile? left, PowerSharp.Agents.StoredFile? right) -> bool
+static PowerSharp.Agents.StoredRun.operator !=(PowerSharp.Agents.StoredRun? left, PowerSharp.Agents.StoredRun? right) -> bool
+static PowerSharp.Agents.StoredRun.operator ==(PowerSharp.Agents.StoredRun? left, PowerSharp.Agents.StoredRun? right) -> bool
 static PowerSharp.Agents.TextDelta.operator !=(PowerSharp.Agents.TextDelta? left, PowerSharp.Agents.TextDelta? right) -> bool
 static PowerSharp.Agents.TextDelta.operator ==(PowerSharp.Agents.TextDelta? left, PowerSharp.Agents.TextDelta? right) -> bool
 static PowerSharp.Agents.TextEnded.operator !=(PowerSharp.Agents.TextEnded? left, PowerSharp.Agents.TextEnded? right) -> bool
@@ -1211,6 +1451,9 @@ static PowerSharp.Agents.WorkspaceUpdate.operator ==(PowerSharp.Agents.Workspace
 virtual PowerSharp.Agents.AgentEvent.EqualityContract.get -> System.Type!
 virtual PowerSharp.Agents.AgentEvent.Equals(PowerSharp.Agents.AgentEvent? other) -> bool
 virtual PowerSharp.Agents.AgentEvent.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.Agents.InteractionPayload.EqualityContract.get -> System.Type!
+virtual PowerSharp.Agents.InteractionPayload.Equals(PowerSharp.Agents.InteractionPayload? other) -> bool
+virtual PowerSharp.Agents.InteractionPayload.PrintMembers(System.Text.StringBuilder! builder) -> bool
 virtual PowerSharp.Agents.ThreadMessage.EqualityContract.get -> System.Type!
 virtual PowerSharp.Agents.ThreadMessage.Equals(PowerSharp.Agents.ThreadMessage? other) -> bool
 virtual PowerSharp.Agents.ThreadMessage.PrintMembers(System.Text.StringBuilder! builder) -> bool

@@ -12,11 +12,12 @@ internal readonly record struct OriginScope
 {
     private const char Separator = ':';
 
-    private OriginScope(ChangeOriginKind kind, ChangeChannel channel, string? runId)
+    private OriginScope(ChangeOriginKind kind, ChangeChannel channel, string? runId, string? interactionId = null)
     {
         Kind = kind;
         Channel = channel;
         RunId = runId;
+        InteractionId = interactionId;
     }
 
     /// <summary>Gets the origin of what the host does by itself.</summary>
@@ -28,6 +29,9 @@ internal readonly record struct OriginScope
 
     internal string? RunId { get; }
 
+    /// <summary>Gets the interaction in which a person has approved the change, or <see langword="null"/> (FR-AGT-141).</summary>
+    internal string? InteractionId { get; }
+
     /// <summary>Makes the origin of what a person does through a front end.</summary>
     internal static OriginScope User(ChangeChannel channel)
     {
@@ -35,32 +39,41 @@ internal readonly record struct OriginScope
     }
 
     /// <summary>Makes the origin of what an agent does: in a run of the host, or through a door that has no runs.</summary>
-    internal static OriginScope Agent(ChangeChannel channel, string? runId = null)
+    internal static OriginScope Agent(ChangeChannel channel, string? runId = null, string? interactionId = null)
     {
-        return runId is null || EntityId.Is(runId, EntityKind.Run)
-            ? new OriginScope(ChangeOriginKind.Agent, channel, runId)
-            : throw new ArgumentException("The value is not the ID of a run.", nameof(runId));
+        if (runId is not null && !EntityId.Is(runId, EntityKind.Run))
+        {
+            throw new ArgumentException("The value is not the ID of a run.", nameof(runId));
+        }
+
+        return interactionId is null || (runId is not null && EntityId.Is(interactionId, EntityKind.Interaction))
+            ? new OriginScope(ChangeOriginKind.Agent, channel, runId, interactionId)
+            : throw new ArgumentException("The value is not the ID of an interaction of a run.", nameof(interactionId));
     }
 
     /// <summary>Reads a tag. A change with a tag that the host did not write is one of the host itself: nobody else may name a person or a run.</summary>
     internal static OriginScope Parse(string? tag)
     {
         string[] parts = tag?.Split(Separator) ?? [];
-        if (parts.Length is not (2 or 3) || Read<ChangeOriginKind>(parts[0]) is not { } kind || Read<ChangeChannel>(parts[1]) is not { } channel)
+        if (parts.Length is not (2 or 3 or 4) || Read<ChangeOriginKind>(parts[0]) is not { } kind || Read<ChangeChannel>(parts[1]) is not { } channel)
         {
             return System;
         }
 
-        return parts.Length == 2
-            ? new OriginScope(kind, channel, null)
-            : kind == ChangeOriginKind.Agent && EntityId.Is(parts[2], EntityKind.Run) ? new OriginScope(kind, channel, parts[2]) : System;
+        if (parts.Length == 2)
+        {
+            return new OriginScope(kind, channel, null);
+        }
+
+        bool isValid = kind == ChangeOriginKind.Agent && EntityId.Is(parts[2], EntityKind.Run) && (parts.Length == 3 || EntityId.Is(parts[3], EntityKind.Interaction));
+        return isValid ? new OriginScope(kind, channel, parts[2], parts.Length == 4 ? parts[3] : null) : System;
     }
 
-    /// <summary>Returns the tag: the kind, the channel and the run, if any. It has no name of a person.</summary>
+    /// <summary>Returns the tag: the kind, the channel, the run, if any, and the interaction that allowed the change, if any. It has no name of a person.</summary>
     internal string ToTag()
     {
         string tag = StateNames.Of(Kind) + Separator + StateNames.Of(Channel);
-        return RunId is null ? tag : tag + Separator + RunId;
+        return RunId is null ? tag : tag + Separator + RunId + (InteractionId is null ? string.Empty : Separator + InteractionId);
     }
 
     internal ChangeOrigin ToOrigin(Principal principal)

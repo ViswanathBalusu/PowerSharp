@@ -261,6 +261,20 @@ internal sealed class WorkspaceLoader
         Principal principal = workspace.Owner.Principal;
         workspace.Record ??= await StoreCall.RunAsync(() => _store.GetAsync(principal, workspace.Id, cancellationToken), cancellationToken).ConfigureAwait(false)
             ?? throw HostErrors.NotFound();
+        if (workspace is { Record.Run: { } broken, Run: null })
+        {
+            // A run that is active is in memory with its workspace, so this one belonged to a host that is gone.
+            workspace.Run = await new RunRecovery(_options).BreakOffAsync(workspace, broken).ConfigureAwait(false);
+            try
+            {
+                await _saver.SaveRunAsync(workspace, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (AgentHostException)
+            {
+                // The next try is scheduled. Until then another host would find the run once more, which does no harm.
+            }
+        }
+
         if (part >= WorkspacePart.Deck && workspace.Deck is null)
         {
             await LoadDeckAsync(workspace, cancellationToken).ConfigureAwait(false);
@@ -295,6 +309,7 @@ internal sealed class WorkspaceLoader
             {
                 Seq = FirstSequence(),
                 Workspace = new WorkspaceSummary(workspace.Id, workspace.Record!.Title, 0, string.Empty, facts.SlideSize, false, false, true, null),
+                Run = workspace.Run?.Summarize(),
                 Lint = facts.Lint,
                 Artifacts = Array.AsReadOnly<ArtifactSummary>(
                     [.. files.OrderBy(file => file.CreatedAt).ThenBy(file => file.Id, StringComparer.Ordinal)

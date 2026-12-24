@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Extensions.AI;
 using PowerSharp.Ai;
 using PowerSharp.Primitives;
@@ -66,6 +67,16 @@ public sealed record AgentHostOptions : OptionsBase
     {
         get;
         init => field = value is null ? null! : Array.AsReadOnly<AIFunction>([.. value]);
+    } = [];
+
+    /// <summary>
+    /// Gets the names of those <see cref="ExtraTools"/> that a run may call without an approval, although they are not marked as read-only (FR-AGT-110). A tool is marked with the
+    /// additional property <c>readOnlyHint</c> set to <see langword="true"/>. The value is a copy that no caller can change.
+    /// </summary>
+    public IReadOnlyList<string> TrustedTools
+    {
+        get;
+        init => field = value is null ? null! : Array.AsReadOnly<string>([.. value]);
     } = [];
 
     /// <summary>Gets the decks that a workspace can start from. The value is a copy that no caller can change.</summary>
@@ -165,6 +176,15 @@ public sealed record AgentHostOptions : OptionsBase
         if (Tools.AdditionalTools.Count > 0)
         {
             ThrowInvalid(nameof(Tools), "Give further tools in ExtraTools instead of Tools.AdditionalTools.");
+        }
+
+        RequireNotNull(TrustedTools, nameof(TrustedTools));
+        foreach (string name in TrustedTools)
+        {
+            if (!ExtraTools.Any(tool => tool?.Name == name))
+            {
+                ThrowInvalid(nameof(TrustedTools), "TrustedTools names a tool that is not one of ExtraTools.");
+            }
         }
 
         using var session = new PresentationSession(Session);

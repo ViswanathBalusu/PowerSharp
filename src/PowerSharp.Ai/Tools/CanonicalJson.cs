@@ -9,7 +9,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 
-namespace PowerSharp.Mcp.Server;
+namespace PowerSharp.Ai;
 
 /// <summary>
 /// Hashes JSON by what it says: the order of the members and the white space make no difference. JSON that says nothing clear, such as half a character, is

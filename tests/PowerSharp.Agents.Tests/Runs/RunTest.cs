@@ -185,6 +185,17 @@ internal sealed class RunTest : IAsyncDisposable
         AssertOrder(events);
     }
 
+    /// <summary>Checks how the events of a run begin.</summary>
+    internal static void AssertStarted(IReadOnlyList<AgentEvent> events)
+    {
+        Assert.IsInstanceOfType<RunStarted>(events[0]);
+        Assert.IsInstanceOfType<StateSnapshot>(events[1]);
+        for (int i = 0; i < events.Count; i++)
+        {
+            Assert.AreEqual(i + 1, events[i].Sequence);
+        }
+    }
+
     /// <summary>Checks what holds for the events of every run: numbers without gaps, one end, and nothing that begins and does not end.</summary>
     internal static void AssertOrder(IReadOnlyList<AgentEvent> events)
     {

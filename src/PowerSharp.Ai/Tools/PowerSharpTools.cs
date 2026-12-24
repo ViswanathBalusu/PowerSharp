@@ -47,7 +47,8 @@ public static class PowerSharpTools
     /// <returns>The tools, always in the same order: the built-in ones, then those of <see cref="ToolsetOptions.AdditionalTools"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
-    /// The options are invalid or have no session, two tools have the same name, or <see cref="ToolsetOptions.Include"/> or
+    /// The options are invalid or have no session, two tools have the same name, a tool has the name of one that only an agent host offers (<c>ask_user</c>,
+    /// <c>update_plan</c>), or <see cref="ToolsetOptions.Include"/> or
     /// <see cref="ToolsetOptions.Exclude"/> names a tool that does not exist.
     /// </exception>
     public static IReadOnlyList<AIFunction> Create(ToolsetOptions options)
@@ -72,6 +73,11 @@ public static class PowerSharpTools
             if (tool is null)
             {
                 throw new ArgumentException("AdditionalTools must not contain null.", nameof(options));
+            }
+
+            if (ReservedToolNames.Contains(tool.Name))
+            {
+                throw new ArgumentException("The name '" + MessageText.Sanitize(tool.Name) + "' belongs to a tool of the agent host.", nameof(options));
             }
 
             if (!names.Add(tool.Name))

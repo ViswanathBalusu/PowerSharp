@@ -14,7 +14,8 @@ namespace PowerSharp.Agents;
 /// The deck agent (FR-AGT-093): it calls the model, tells the subscribers what the model says while it says it, executes the tool calls and begins again, until the model
 /// answers without a call. The model decides what to call; everything else is decided here.
 /// </summary>
-internal sealed class DeckAgentLoop(AgentHostOptions options, WorkspaceCatalog workspaces, AgentRun run, RunTranscript transcript, AgentTelemetry telemetry)
+internal sealed class DeckAgentLoop(
+    AgentHostOptions options, WorkspaceCatalog workspaces, AgentRun run, RunTranscript transcript, InteractionGate gate, AgentTelemetry telemetry)
 {
     private readonly ITokenEstimator _tokens = options.Tools.Tokens;
     private readonly RunCancellation _cancellation = run.Cancellation;
@@ -34,9 +35,10 @@ internal sealed class DeckAgentLoop(AgentHostOptions options, WorkspaceCatalog w
             context = new ContextBuilder(transcript, options.Context, _tokens, data);
         }
 
-        var approval = new HostApprovalHandler(options.Approval, options.Approval.ModeFor(run.Context.Channel));
-        using var tools = new RunToolSet(options, new RunDecks(workspaces, run), approval);
-        var dispatcher = new ToolDispatcher(options, tools, run, approval, telemetry);
+        var decks = new RunDecks(workspaces, run);
+        using var tools = new RunToolSet(options, decks, run, gate);
+        var decider = new ApprovalDecider(options.Approval, options.Approval.ModeFor(run.Context.Channel));
+        var dispatcher = new ToolDispatcher(tools, run, new ApprovalExecutor(decider, gate, run, decks, transcript), telemetry);
         var failures = new RepeatedFailureGuard(options.Budget.MaxRepeatedFailures);
         IChatClient chat = CreateClient();
         while (true)

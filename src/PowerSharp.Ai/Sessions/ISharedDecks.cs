@@ -19,6 +19,9 @@ internal interface ISharedDecks
 
     bool Contains(DeckHandle deck);
 
+    /// <summary>Gets the deck that a build goes into, in the place of its slides, or <see langword="null"/> when the owner lets nobody build.</summary>
+    DeckHandle? BuildTarget => null;
+
     /// <summary>Waits until the caller may use a deck, and has it in memory from then on until the lease ends.</summary>
     /// <param name="deck">The handle.</param>
     /// <param name="exclusive">Whether the caller is going to change the deck.</param>

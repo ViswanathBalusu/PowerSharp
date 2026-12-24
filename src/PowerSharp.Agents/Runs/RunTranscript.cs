@@ -7,7 +7,7 @@ namespace PowerSharp.Agents;
 
 /// <summary>
 /// The conversation of a run: the thread as it was, the message of the person that began the run, and what the model and the tools said since then. The thread in the
-/// store gets the new messages at the end of the run, all of them or none.
+/// store gets the new messages when the run begins to wait for a person and at its end.
 /// </summary>
 internal sealed class RunTranscript
 {
@@ -17,6 +17,7 @@ internal sealed class RunTranscript
     private readonly List<ConversationTurn> _turns;
     private readonly List<ConversationTurn> _added = [];
     private int _nextCall;
+    private int _saved;
 
     /// <summary>Makes the conversation from the thread, whose last message is the one that begins the run.</summary>
     internal RunTranscript(AgentThread thread, int maxMessages)
@@ -68,13 +69,24 @@ internal sealed class RunTranscript
     }
 
     /// <summary>Gets the messages that the thread in the store does not have yet.</summary>
-    internal List<ThreadMessage> GetNewMessages()
+    internal List<ThreadMessage> GetUnsaved()
+    {
+        return GetNewMessages()[_saved..];
+    }
+
+    /// <summary>Notes that the store has all messages up to now.</summary>
+    internal void MarkSaved()
+    {
+        _saved = GetNewMessages().Count;
+    }
+
+    private List<ThreadMessage> GetNewMessages()
     {
         var messages = new List<ThreadMessage>();
         foreach (ConversationTurn turn in _added)
         {
             messages.Add(turn.Assistant!);
-            messages.AddRange(turn.Results);
+            messages.AddRange(turn.Messages);
         }
 
         return messages;

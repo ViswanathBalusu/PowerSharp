@@ -20,6 +20,7 @@ namespace PowerSharp.Agents;
     [
         typeof(UtcTimeConverter), typeof(StatePatchConverter), typeof(StateNameConverter<RunState>), typeof(StateNameConverter<RunOutcome>),
         typeof(StateNameConverter<ChangeChannel>), typeof(StateNameConverter<InteractionKind>), typeof(StateNameConverter<InteractionStatus>),
+        typeof(StateNameConverter<SlideChangeKind>), typeof(StateNameConverter<InputFieldType>),
         typeof(StateNameConverter<PlanStepStatus>), typeof(StateNameConverter<DiagnosticSeverity>),
     ])]
 [JsonSerializable(typeof(AgentEvent))]
@@ -53,7 +54,7 @@ internal static class AgentEventJson
     private static JsonTypeInfo<AgentEvent> CreateOutput()
     {
         // The state and its patches are written as they are for the subscribers of a workspace.
-        var options = new JsonSerializerOptions(AgentEventJsonContext.Default.Options) { Encoder = AgentUiStateJson.Encoder };
+        var options = new JsonSerializerOptions(AgentEventJsonContext.Default.Options) { Encoder = AgentUiStateJson.Encoder, MaxDepth = InteractionJson.MaxDepth };
         options.MakeReadOnly();
         return (JsonTypeInfo<AgentEvent>)options.GetTypeInfo(typeof(AgentEvent));
     }

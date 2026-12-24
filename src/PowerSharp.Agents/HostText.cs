@@ -2,7 +2,9 @@
 
 using System;
 using System.Globalization;
+using System.Linq;
 using System.Text;
+using System.Text.Json;
 
 namespace PowerSharp.Agents;
 
@@ -72,7 +74,25 @@ internal static class HostText
         return Clean(text?[(text.LastIndexOfAny(['/', '\\']) + 1)..], MaxFileNameLength);
     }
 
-    private static string? Clean(string? text, int maxLength)
+    /// <summary>Makes plain text for a person of what a model wrote: line ends stay, everything else that is not for display goes, and it is cut at the length. It is <see langword="null"/> when there is nothing to see.</summary>
+    internal static string? ToPlainText(string? text, int maxLength)
+    {
+        string? clean = Clean(text?.ReplaceLineEndings("\n"), maxLength, hasLines: true);
+        return clean?.Any(static c => !char.IsWhiteSpace(c) && char.GetUnicodeCategory(c) != UnicodeCategory.Format) == true ? clean : null;
+    }
+
+    /// <summary>Tells whether a value nests no deeper than a limit. A value without members has the depth 1.</summary>
+    internal static bool IsWithinDepth(JsonElement value, int limit)
+    {
+        return limit > 0 && value.ValueKind switch
+        {
+            JsonValueKind.Object => value.EnumerateObject().All(member => IsWithinDepth(member.Value, limit - 1)),
+            JsonValueKind.Array => value.EnumerateArray().All(item => IsWithinDepth(item, limit - 1)),
+            _ => true,
+        };
+    }
+
+    private static string? Clean(string? text, int maxLength, bool hasLines = false)
     {
         if (text is null)
         {
@@ -83,7 +103,7 @@ internal static class HostText
         foreach (Rune rune in text.EnumerateRunes())
         {
             // The runes of text that is not well-formed are replacement characters.
-            if (IsDisplayable(rune) && clean.Length + rune.Utf16SequenceLength <= maxLength)
+            if ((IsDisplayable(rune) || (hasLines && rune.Value == '\n')) && clean.Length + rune.Utf16SequenceLength <= maxLength)
             {
                 _ = clean.Append(rune);
             }

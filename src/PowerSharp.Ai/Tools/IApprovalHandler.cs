@@ -49,6 +49,15 @@ public sealed record ApprovalRequest
 /// <param name="Reason">What to tell the model when it may not, or <see langword="null"/>.</param>
 public sealed record ApprovalDecision(bool IsApproved, string? Reason = null)
 {
+    /// <summary>
+    /// Gets the version of the deck at which the approved change is made, or <see langword="null"/> for the one of the request. A host that saves the deck while it asks sets
+    /// it, because a save can fit text and so give the deck another version without a change by anybody.
+    /// </summary>
+    internal long? DeckVersion { get; init; }
+
+    /// <summary>Gets the outline that the person put in the place of the one of the model, or <see langword="null"/>. Only <c>build_from_outline</c> takes one.</summary>
+    internal JsonElement? Outline { get; init; }
+
     /// <summary>Gets the decision that lets the tool go on.</summary>
     public static ApprovalDecision Approved { get; } = new(true);
 

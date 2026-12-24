@@ -62,9 +62,9 @@ public static class DeckBuilder
             return Failed(BuildProblems.Create(PsaCodes.ValueOutOfRange, "/template", "The template '" + unknown + "' was not found.", "Give BuildOptions.Template, or a ResolveTemplate that knows the name."));
         }
 
-        if (outline.Theme is { } theme && !BuiltInThemes.Names.Contains(theme, StringComparer.Ordinal))
+        if (CheckTheme(outline) is { } problem)
         {
-            return Failed(BuildProblems.Create(PsaCodes.ValueOutOfRange, "/theme", "There is no built-in theme '" + theme + "'.", "Use one of: " + string.Join(", ", BuiltInThemes.Names) + "."));
+            return Failed(problem);
         }
 
         Presentation presentation = Start(outline, template);
@@ -99,6 +99,43 @@ public static class DeckBuilder
                 presentation.Dispose();
             }
         }
+    }
+
+    /// <summary>
+    /// Builds an outline into a deck that is there already: its slides and sections make room for those of the outline, and its masters and layouts serve as the template. It is
+    /// one batch of the engine, so it is made as a whole or not at all, and it can be undone.
+    /// </summary>
+    /// <param name="presentation">The deck.</param>
+    /// <param name="outline">The outline. Its template is not looked at.</param>
+    /// <param name="options">How to build. The template of it is not looked at.</param>
+    /// <param name="apply">The version guard and the actor.</param>
+    /// <param name="cancellationToken">Cancels the build, which leaves the deck as it was.</param>
+    /// <returns>The report, and the result of the batch, or <see langword="null"/> when the outline cannot be built.</returns>
+    internal static (BuildReport Report, ApplyResult? Result) Rebuild(
+        Presentation presentation, DeckOutline outline, BuildOptions options, ApplyOptions apply, CancellationToken cancellationToken)
+    {
+        if (CheckTheme(outline) is { } problem)
+        {
+            return (new BuildReport { Errors = [problem] }, null);
+        }
+
+        var session = new BuildSession(outline, options, presentation, presentation, cancellationToken, isRebuild: true);
+        ApplyResult result = new OperationEngine(BuilderOperationModule.Registry).Apply(
+            presentation,
+            session.Operations(),
+            apply with { DryRun = false, Atomic = true, ReturnDiff = false, Lint = false, Layout = options.Layout, TimeProvider = options.TimeProvider },
+            cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        return result.Succeeded
+            ? (new BuildReport { Slides = session.Reports, Warnings = session.Warnings, Lint = options.Linter.Lint(presentation, null, cancellationToken) }, result)
+            : (new BuildReport { Errors = [.. session.Errors.Count > 0 ? session.Errors : result.Errors] }, result);
+    }
+
+    private static OpError? CheckTheme(DeckOutline outline)
+    {
+        return outline.Theme is { } theme && !BuiltInThemes.Names.Contains(theme, StringComparer.Ordinal)
+            ? BuildProblems.Create(PsaCodes.ValueOutOfRange, "/theme", "There is no built-in theme '" + theme + "'.", "Use one of: " + string.Join(", ", BuiltInThemes.Names) + ".")
+            : null;
     }
 
     private static DeckBuildResult Failed(params OpError[] errors)
@@ -171,6 +208,15 @@ internal sealed record BuildSlideOperation() : DeckOperation("buildSlide")
     public BuildSession? Session { get; init; }
 }
 
+/// <summary>Prepares a deck that has slides already for the ones of an outline.</summary>
+internal sealed record StartDeckOperation() : DeckOperation("startDeck")
+{
+    public string? Theme { get; init; }
+
+    [JsonIgnore]
+    public BuildSession? Session { get; init; }
+}
+
 /// <summary>Sets the theme, the title and the sections of the deck, after its slides.</summary>
 internal sealed record FinishDeckOperation() : DeckOperation("finishDeck")
 {
@@ -185,6 +231,7 @@ internal sealed record FinishDeckOperation() : DeckOperation("finishDeck")
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSerializable(typeof(StartDeckOperation))]
 [JsonSerializable(typeof(BuildSlideOperation))]
 [JsonSerializable(typeof(FinishDeckOperation))]
 internal sealed partial class BuilderOperationJsonContext : JsonSerializerContext;
@@ -200,12 +247,15 @@ internal sealed class BuilderOperationModule : IOperationModule
 
     public IReadOnlyList<OperationDescriptor> Operations { get; } =
     [
+        new OperationDescriptor<StartDeckOperation>(
+            "startDeck", "Builder", OperationFlags.None, BuilderOperationJsonContext.Default.StartDeckOperation,
+            static () => s_schema, static (_, _) => { }, static (operation, context) => operation.Session!.Start(context)),
         new OperationDescriptor<BuildSlideOperation>(
             "buildSlide", "Builder", OperationFlags.None, BuilderOperationJsonContext.Default.BuildSlideOperation,
             static () => s_schema, static (_, _) => { }, static (operation, context) => operation.Session!.BuildSlide(operation.Item, operation.Slide, context)),
         new OperationDescriptor<FinishDeckOperation>(
             "finishDeck", "Builder", OperationFlags.None, BuilderOperationJsonContext.Default.FinishDeckOperation,
-            static () => s_schema, static (_, _) => { }, static (operation, _) => operation.Session!.Finish(operation)),
+            static () => s_schema, static (_, _) => { }, static (operation, context) => operation.Session!.Finish(operation, context)),
     ];
 }
 
@@ -237,25 +287,26 @@ internal sealed class BuildSession
     private readonly Presentation? _template;
     private readonly CancellationToken _cancellationToken;
     private readonly TextFiller _filler;
-    private readonly SlideLayout[] _layouts;
-    private readonly TemplateView _view;
+    private readonly bool _isRebuild;
     private readonly List<Slide?> _firstSlides = [];
+    private SlideLayout[] _layouts = [];
+    private TemplateView _view = null!;
+    private Slide[] _former = [];
 
-    internal BuildSession(DeckOutline outline, BuildOptions options, Presentation presentation, Presentation? template, CancellationToken cancellationToken)
+    internal BuildSession(
+        DeckOutline outline, BuildOptions options, Presentation presentation, Presentation? template, CancellationToken cancellationToken, bool isRebuild = false)
     {
+        _isRebuild = isRebuild;
         _outline = outline;
         _options = options;
         _presentation = presentation;
         _template = template;
         _cancellationToken = cancellationToken;
         _filler = new TextFiller(options.Overflow, options.Layout.TextFit, cancellationToken);
-        if (outline.Theme is { } theme)
+        if (!isRebuild)
         {
-            presentation.ApplyTheme(BuiltInThemes.Get(theme));
+            ReadTemplate();
         }
-
-        _layouts = [.. presentation.Masters.SelectMany(static master => master.Layouts)];
-        _view = presentation.DescribeTemplate(options.Capacity, cancellationToken);
     }
 
     internal List<SlideBuildReport> Reports { get; } = [];
@@ -267,6 +318,11 @@ internal sealed class BuildSession
     internal DeckOperation[] Operations()
     {
         var operations = new List<DeckOperation>();
+        if (_isRebuild)
+        {
+            operations.Add(new StartDeckOperation { Theme = _outline.Theme, Session = this });
+        }
+
         Add(_outline.Slides, string.Empty);
         for (int i = 0; i < _outline.Sections.Count; i++)
         {
@@ -283,6 +339,27 @@ internal sealed class BuildSession
                 operations.Add(new BuildSlideOperation { Item = parent + "/slides/" + Number(i), Slide = slides[i], Session = this });
             }
         }
+    }
+
+    /// <summary>Begins to build into a deck that is there already. Its slides stay until the new ones are made, because the outline can use their images.</summary>
+    internal void Start(ApplyContext context)
+    {
+        context.ReportChanging(ElementRef.Deck);
+        _former = [.. _presentation.Slides];
+        _presentation.Sections.Clear();
+        ReadTemplate();
+        context.ReportChanged(ElementRef.Deck);
+    }
+
+    private void ReadTemplate()
+    {
+        if (_outline.Theme is { } theme)
+        {
+            _presentation.ApplyTheme(BuiltInThemes.Get(theme));
+        }
+
+        _layouts = [.. _presentation.Masters.SelectMany(static master => master.Layouts)];
+        _view = _presentation.DescribeTemplate(_options.Capacity, _cancellationToken);
     }
 
     internal void BuildSlide(string item, OutlineSlide source, ApplyContext context)
@@ -358,11 +435,23 @@ internal sealed class BuildSession
         return null;
     }
 
-    internal void Finish(FinishDeckOperation operation)
+    internal void Finish(FinishDeckOperation operation, ApplyContext context)
     {
         if (Errors.Count > 0)
         {
+            // A new deck is thrown away. One that was there before must not keep a part of the outline: an operation that fails takes the whole batch back.
+            if (_isRebuild)
+            {
+                throw new InvalidOperationException("The outline cannot be built.");
+            }
+
             return;
+        }
+
+        foreach (Slide former in _former)
+        {
+            context.ReportDeleted(ElementRef.Of(former));
+            _presentation.Slides.Remove(former);
         }
 
         if (!string.IsNullOrWhiteSpace(operation.Title))

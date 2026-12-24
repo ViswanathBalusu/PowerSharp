@@ -78,4 +78,17 @@ public sealed record InteractionMessage(
     string Title,
     InteractionStatus Status,
     string? Response = null)
-    : ThreadMessage(Id, CreatedAt, RunId);
+    : ThreadMessage(Id, CreatedAt, RunId)
+{
+    /// <summary>Gets the call that the question was about, or <see langword="null"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ToolCallId { get; init; }
+
+    /// <summary>Gets the ID of the principal who answered, or <see langword="null"/> when nobody did.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AnsweredBy { get; init; }
+
+    /// <summary>Gets whether the question was closed because its time was over.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsExpired { get; init; }
+}

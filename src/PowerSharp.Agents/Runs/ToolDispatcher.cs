@@ -22,9 +22,9 @@ internal sealed record ModelToolCall(string Id, string Name, string Json, IReadO
 
 /// <summary>
 /// Executes the tool calls of a run. It is the only place that does: a call that names no tool of the run is not executed (<c>PSA4111</c>), and whatever goes wrong in a
-/// tool becomes the result that the model gets. Only a cancellation throws.
+/// tool becomes the result that the model gets. Only a cancellation and a failure of the host itself throw.
 /// </summary>
-internal sealed class ToolDispatcher(AgentHostOptions options, RunToolSet tools, AgentRun run, HostApprovalHandler approval, AgentTelemetry telemetry)
+internal sealed class ToolDispatcher(RunToolSet tools, AgentRun run, ApprovalExecutor executor, AgentTelemetry telemetry)
 {
     internal const string UndoName = "undo";
 
@@ -36,12 +36,17 @@ internal sealed class ToolDispatcher(AgentHostOptions options, RunToolSet tools,
 
     internal async Task<ToolOutcome> CallAsync(ModelToolCall call, CancellationToken cancellationToken)
     {
-        AIFunction? tool = tools.Find(call.Name);
+        AIFunctionDeclaration? tool = tools.Find(call.Name);
         using AgentTelemetry.ToolSpan span = telemetry.StartTool(tool?.Name, call);
         ToolOutcome outcome;
         try
         {
             outcome = await ExecuteAsync(call, tool, cancellationToken).ConfigureAwait(false);
+        }
+        catch (RunBrokenException exception)
+        {
+            span.Fail(exception.Failure);
+            throw exception.Failure;
         }
         catch (Exception exception)
         {
@@ -53,7 +58,7 @@ internal sealed class ToolDispatcher(AgentHostOptions options, RunToolSet tools,
         return outcome;
     }
 
-    private async ValueTask<ToolOutcome> ExecuteAsync(ModelToolCall call, AIFunction? tool, CancellationToken cancellationToken)
+    private async ValueTask<ToolOutcome> ExecuteAsync(ModelToolCall call, AIFunctionDeclaration? tool, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (tool is null)
@@ -66,11 +71,26 @@ internal sealed class ToolDispatcher(AgentHostOptions options, RunToolSet tools,
             return ToolOutcome.Failure(error);
         }
 
-        if (tool is not PowerSharpToolFunction own)
+        // The person who answers a question of the model decides about no change, so it can be asked after a decline.
+        if (tool is HostTool host)
         {
-            return approval.AllowsUnknownEffect
-                ? await CallExtraAsync(call, tool, cancellationToken).ConfigureAwait(false)
-                : ToolOutcome.Failure(ToolError.Of(ToolError.ApprovalRefused) with { Found = HostApprovalHandler.Refusal });
+            return await host.CallAsync(call, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (tools.FindExtra(call.Name) is { } extra)
+        {
+            return (extra.IsReadOnly ? null : executor.GetDecline()) ?? await executor.CallAsync(extra, call, cancellationToken).ConfigureAwait(false);
+        }
+
+        var own = (PowerSharpToolFunction)tool;
+        if (own.Annotations.ReadOnly)
+        {
+            return Observe(own, await own.CallAsync(call.Arguments, cancellationToken).ConfigureAwait(false));
+        }
+
+        if (executor.GetDecline() is { } decline)
+        {
+            return decline;
         }
 
         if (own.Name == UndoName && await RefuseUndoAsync(call, cancellationToken).ConfigureAwait(false) is { } refusal)
@@ -78,8 +98,12 @@ internal sealed class ToolDispatcher(AgentHostOptions options, RunToolSet tools,
             return refusal;
         }
 
-        ToolOutcome outcome = await own.CallAsync(call.Arguments, cancellationToken).ConfigureAwait(false);
-        run.Observed.Observe(own, outcome);
+        return Observe(own, await executor.CallAsync(own, call, cancellationToken).ConfigureAwait(false));
+    }
+
+    private ToolOutcome Observe(PowerSharpToolFunction tool, ToolOutcome outcome)
+    {
+        run.Observed.Observe(tool, outcome);
         return outcome;
     }
 
@@ -111,51 +135,5 @@ internal sealed class ToolDispatcher(AgentHostOptions options, RunToolSet tools,
         {
             return ToolOutcome.Failure(new ToolError(exception.Code.ToString(), exception.Message));
         }
-    }
-
-    // An extra tool is code of the application. It may neither hold up the end of a run nor tell the model, by an exception, what only the operator may know.
-    private async ValueTask<ToolOutcome> CallExtraAsync(ModelToolCall call, AIFunction tool, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var arguments = new AIFunctionArguments(call.Arguments.ToDictionary(StringComparer.Ordinal));
-            object? result = await Task.Run(() => tool.InvokeAsync(arguments, cancellationToken).AsTask(), cancellationToken).WaitAsync(cancellationToken).ConfigureAwait(false);
-            return ToOutcome(result);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (ToolFailureException failure)
-        {
-            return ToolOutcome.Failure(failure.Error);
-        }
-        catch (Exception exception)
-        {
-            // The ID of the call links what the model sees with what the operator gets.
-            string id = run.Id + "/" + call.Id;
-            options.Tools.UnexpectedError?.Invoke(exception, id);
-            return ToolOutcome.Failure(new ToolError(PsaCodes.InternalError, "The tool failed unexpectedly.")
-            {
-                Hint = "Try another way, or report the correlation ID to the operator.",
-                CorrelationId = id,
-            });
-        }
-    }
-
-    private ToolOutcome ToOutcome(object? result)
-    {
-        IReadOnlyList<AIContent> contents = result switch
-        {
-            AIContent one => [one],
-            IEnumerable<AIContent> many => [.. many],
-            _ => [],
-        };
-        DataContent[] images = [.. contents.OfType<DataContent>().Where(content => content.HasTopLevelMediaType("image"))];
-        object? value = contents.Count == 0 ? result : string.Concat(contents.OfType<TextContent>().Select(content => content.Text));
-        string json = ToolJson.ReadArguments([new KeyValuePair<string, object?>("result", value)], options.Limits.MaxModelAnswerBytes).GetRawText();
-        return options.Tools.Tokens.Count(json) <= options.Tools.MaxResultTokens
-            ? new ToolOutcome(json) { Images = images }
-            : ToolOutcome.Failure(ToolError.Of(ToolError.LimitExceeded, "The result of the tool is larger than the host allows.") with { Hint = "Ask the tool for less." });
     }
 }

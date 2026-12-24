@@ -1,45 +1,112 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using PowerSharp.AgentInterface;
 using PowerSharp.Ai;
 
 namespace PowerSharp.Agents;
 
-/// <summary>
-/// Decides whether a change of a run may be made (FR-AGT-134): by the policy of the host and the dry run of the change, never by what the model says about it.
-/// </summary>
-/// <remarks>Until a run can ask a person (story S41.04), a change that needs an approval is refused. It is never made without one.</remarks>
-internal sealed class HostApprovalHandler(ApprovalPolicy policy, ApprovalMode mode) : IApprovalHandler
+/// <summary>Refuses every change. It is what a tool of a run gets that is not called through the dispatcher, which should not happen.</summary>
+internal sealed class ClosedApprovalHandler : IApprovalHandler
 {
-    internal const string Refusal = "This change needs the approval of a person, and nobody can be asked in this run. Do not try it in another way; tell the person what you wanted to change.";
-
-    /// <summary>Gets whether a tool may be called whose effect the host cannot compute, such as an extra tool.</summary>
-    internal bool AllowsUnknownEffect => mode == ApprovalMode.None;
+    internal static ClosedApprovalHandler Instance { get; } = new();
 
     public ValueTask<ApprovalDecision> RequestApprovalAsync(ApprovalRequest request, CancellationToken cancellationToken)
     {
-        return ValueTask.FromResult(IsAllowed(request) ? ApprovalDecision.Approved : ApprovalDecision.Refuse(Refusal));
+        return ValueTask.FromResult(ApprovalDecision.Refuse());
     }
+}
 
-    private bool IsAllowed(ApprovalRequest request)
+/// <summary>
+/// Approves or refuses the change of one tool call (FR-AGT-134, FR-AGT-140): the decider says whether a person has to be asked, and the answer of the person counts for this
+/// call, these arguments and this version of the deck only.
+/// </summary>
+/// <param name="decider">Decides whether somebody is asked.</param>
+/// <param name="gate">Asks.</param>
+/// <param name="run">The run.</param>
+/// <param name="decks">The deck of the run.</param>
+/// <param name="tool">The tool that is called.</param>
+/// <param name="callId">The ID of the call.</param>
+/// <param name="explanation">What the model said with the call, or <see langword="null"/>.</param>
+internal sealed class HostApprovalHandler(
+    ApprovalDecider decider, InteractionGate gate, AgentRun run, RunDecks decks, PowerSharpToolFunction tool, string callId, string? explanation) : IApprovalHandler
+{
+    /// <summary>Gets whether a person has approved the change.</summary>
+    internal bool IsApproved { get; private set; }
+
+    /// <summary>Gets whether a person has declined it.</summary>
+    internal bool IsDeclined { get; private set; }
+
+    /// <summary>Gets what the person said with a decline, or <see langword="null"/>.</summary>
+    internal string? Comment { get; private set; }
+
+    public async ValueTask<ApprovalDecision> RequestApprovalAsync(ApprovalRequest request, CancellationToken cancellationToken)
     {
-        return mode switch
+        // Followed from here on: a save on the way to the question can give the deck another version, too.
+        var proposed = new ObservedVersion();
+        proposed.Observe(request.DeckVersion);
+        run.Proposed = proposed;
+        try
         {
-            ApprovalMode.None => true,
+            ElementRef[] slides = await decks.ReadAsync(static deck => deck.Slides.Select(ElementRef.Of).ToArray(), cancellationToken).ConfigureAwait(false);
+            ChangeImpact? impact = request.DryRun is { } dryRun ? ImpactAnalyzer.Analyze(dryRun) : null;
+            ApprovalNeed need = decider.Decide(request, impact, slides.Length);
+            if (need == ApprovalNeed.None)
+            {
+                return ApprovalDecision.Approved with { DeckVersion = proposed.Value };
+            }
 
-            // An undo has no dry run. RunUndoGuard has made sure before that it takes back nothing but the latest batches of the same run.
-            ApprovalMode.Impact when request.Tool == ToolDispatcher.UndoName => true,
-            ApprovalMode.Impact => request.DryRun is { } dryRun && IsSmall(ImpactAnalyzer.Analyze(dryRun)),
-            _ => false,
-        };
+            Question question = need == ApprovalNeed.Review
+                ? OutlineReview.Ask((BuildFromOutlineTool)tool, request, slides.Length, explanation)
+                : Ask(request, impact, slides);
+            (Interaction interaction, InteractionResponse response) = await gate.AskAsync(question, callId, cancellationToken).ConfigureAwait(false);
+            (IsApproved, Comment) = ReadDecision(response);
+            IsDeclined = !IsApproved;
+            if (IsDeclined)
+            {
+                return ApprovalDecision.Refuse();
+            }
+
+            decks.ApprovedBy = interaction.Id;
+            return ApprovalDecision.Approved with
+            {
+                DeckVersion = proposed.Value,
+                Outline = need == ApprovalNeed.Review ? OutlineReview.GetEdited(response.Payload!.Value) : null,
+            };
+        }
+        finally
+        {
+            run.Proposed = null;
+        }
     }
 
-    private bool IsSmall(ChangeImpact impact)
+    /// <summary>Reads an answer that matches the schema of a decision. No answer counts as a decline.</summary>
+    internal static (bool IsApproved, string? Comment) ReadDecision(InteractionResponse response)
     {
-        return impact.DeletedSlides.Count == 0
-            && impact.DeletedElements <= policy.MaxDeletedElements
-            && impact.ChangedSlides.Count <= policy.MaxChangedSlides
-            && !impact.IsBeyondSlides;
+        return response is { Status: InteractionStatus.Resolved, Payload: { } payload }
+            ? (payload.GetProperty("approved"u8).ValueKind == JsonValueKind.True, payload.TryGetProperty("comment"u8, out JsonElement comment) ? comment.GetString() : null)
+            : (false, null);
+    }
+
+    private Question Ask(ApprovalRequest request, ChangeImpact? impact, IReadOnlyList<ElementRef> deck)
+    {
+        SlideImpact[] slides = impact is null ? [] : ImpactSummaryWriter.Order(impact.Slides, deck);
+        string summary = impact is null ? request.Summary : ImpactSummaryWriter.Write(slides, impact);
+        var payload = new ApprovalPayload(
+            tool.Name,
+            summary,
+            Array.AsReadOnly(slides.Length > ImpactSummaryWriter.MaxSlides ? slides[..ImpactSummaryWriter.MaxSlides] : slides),
+            request.DeckVersion,
+            ApprovalDigest.Compute(request.Arguments, request.DeckVersion))
+        {
+            MoreSlides = Math.Max(0, slides.Length - ImpactSummaryWriter.MaxSlides),
+            Explanation = explanation,
+        };
+        return new Question(InteractionKind.Approval, "Make this change to the deck?", summary, ResponseSchemas.Approval, payload);
     }
 }

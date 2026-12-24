@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json.Serialization;
 
 namespace PowerSharp.Agents;
@@ -281,13 +282,15 @@ public sealed record MessagesSnapshot : AgentEvent
 /// <summary>The host asks a person.</summary>
 public sealed record InteractionRequested : AgentEvent
 {
-    internal InteractionRequested(InteractionSummary interaction)
+    internal InteractionRequested(Interaction interaction)
     {
         Interaction = interaction;
     }
 
     /// <summary>Gets the question.</summary>
-    public InteractionSummary Interaction { get; }
+    public Interaction Interaction { get; }
+
+    internal override int Size => Overhead + (2 * Interaction.Size);
 }
 
 /// <summary>A question to a person is closed.</summary>
@@ -321,7 +324,7 @@ public sealed record ArtifactCreated : AgentEvent
 /// <summary>The run, or a segment of it, ended without an error. It is the last event of the segment.</summary>
 public sealed record RunFinished : AgentEvent
 {
-    internal RunFinished(RunOutcome outcome, IReadOnlyList<InteractionSummary> interactions, RunUsage usage)
+    internal RunFinished(RunOutcome outcome, IReadOnlyList<Interaction> interactions, RunUsage usage)
     {
         Outcome = outcome;
         Interactions = interactions;
@@ -332,10 +335,12 @@ public sealed record RunFinished : AgentEvent
     public RunOutcome Outcome { get; }
 
     /// <summary>Gets the open questions when the run waits.</summary>
-    public IReadOnlyList<InteractionSummary> Interactions { get; }
+    public IReadOnlyList<Interaction> Interactions { get; }
 
     /// <summary>Gets what the run has used so far.</summary>
     public RunUsage Usage { get; }
+
+    internal override int Size => Overhead + (2 * Interactions.Sum(item => item.Size));
 
     internal override bool IsLast => true;
 }

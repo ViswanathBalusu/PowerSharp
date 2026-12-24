@@ -293,6 +293,11 @@ public sealed class PresentationSession : IDisposable
     public async ValueTask<SessionBuildResult> BuildAsync(
         DeckOutline outline, DeckHandle? template = null, BuildOptions? options = null, string? name = null, string? origin = null, CancellationToken cancellationToken = default)
     {
+        if (_shared?.BuildTarget is { } target)
+        {
+            return await RebuildAsync(target, outline, options, null, cancellationToken).ConfigureAwait(false);
+        }
+
         using Reservation place = Reserve();
         DeckBuildResult built = await BuildCoreAsync(outline, template, options, cancellationToken).ConfigureAwait(false);
         if (built.Presentation is not { } presentation)
@@ -316,6 +321,69 @@ public sealed class PresentationSession : IDisposable
             isModified: true,
             opened => _publisher.Enqueue(new SessionCommit(opened, SessionCommitKind.Build, 0, version, CommitRefs.OfCreated(slides), origin)));
         return new SessionBuildResult(handle, built.Report);
+    }
+
+    /// <summary>Gets the deck that a build goes into, or <see langword="null"/> when a build makes a new deck.</summary>
+    internal DeckHandle? BuildTarget => _shared?.BuildTarget;
+
+    /// <summary>Gets the version of a deck, and whether a change that the caller planned from what it saw last can still be made.</summary>
+    internal async ValueTask<(long Version, bool IsCurrent)> CheckVersionAsync(DeckHandle deck, CancellationToken cancellationToken)
+    {
+        if (_shared is null)
+        {
+            return (await ReadAsync(deck, static presentation => presentation.Version, cancellationToken).ConfigureAwait(false), true);
+        }
+
+        using SharedDeckLease lease = await EnterSharedAsync(deck, exclusive: false, cancellationToken).ConfigureAwait(false);
+        long version = await lease.Session.ReadAsync(deck, static presentation => presentation.Version, cancellationToken).ConfigureAwait(false);
+        return (version, lease.RequiredVersion is not { } required || required == version);
+    }
+
+    /// <summary>Builds an outline into an open deck, in the place of its slides, as one change that can be undone.</summary>
+    /// <param name="deck">The handle.</param>
+    /// <param name="outline">The outline.</param>
+    /// <param name="options">How to build, or <see langword="null"/>.</param>
+    /// <param name="ifVersion">The version that the deck must have, or <see langword="null"/>.</param>
+    /// <param name="cancellationToken">Cancels the build, which leaves the deck as it was.</param>
+    /// <returns>The handle and the report. Without a handle the deck is as it was.</returns>
+    internal async ValueTask<SessionBuildResult> RebuildAsync(
+        DeckHandle deck, DeckOutline outline, BuildOptions? options, long? ifVersion, CancellationToken cancellationToken)
+    {
+        using SharedDeckLease lease = await EnterSharedAsync(deck, exclusive: true, cancellationToken).ConfigureAwait(false);
+        return await lease.Session.RebuildCoreAsync(deck, outline, options, lease.GuardWith(ifVersion), lease.Origin, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async ValueTask<SessionBuildResult> RebuildCoreAsync(
+        DeckHandle deck, DeckOutline outline, BuildOptions? options, long? ifVersion, string? origin, CancellationToken cancellationToken)
+    {
+        BuildOptions build = options ?? new BuildOptions { Layout = Options.Layout, Capacity = new LayoutCapacityEstimator() };
+        SessionBuildResult built;
+        OpenDeck target = Find(deck);
+        using (await DeckLease.TakeAsync([target], cancellationToken).ConfigureAwait(false))
+        {
+            ThrowIfClosed(target);
+            long version = target.Presentation.Version;
+            if (ifVersion is { } expected && expected != version)
+            {
+                return new SessionBuildResult(null, new BuildReport()) { StaleVersion = version };
+            }
+
+            (BuildReport report, ApplyResult? result) = DeckBuilder.Rebuild(target.Presentation, outline, build, ApplyOptions.Default with { Actor = origin }, cancellationToken);
+            if (result is { Succeeded: true })
+            {
+                var refs = CommitRefs.Of(result);
+                target.Remember(refs);
+                _publisher.Enqueue(new SessionCommit(deck, SessionCommitKind.Apply, result.VersionBefore, result.VersionAfter, refs, origin));
+                built = new SessionBuildResult(deck, report);
+            }
+            else
+            {
+                built = new SessionBuildResult(null, report);
+            }
+        }
+
+        _publisher.Deliver();
+        return built;
     }
 
     /// <summary>Takes the newest change of a deck back.</summary>
@@ -839,7 +907,11 @@ public sealed class PresentationSession : IDisposable
 /// <summary>The result of <see cref="PresentationSession.BuildAsync"/>.</summary>
 /// <param name="Deck">The handle of the new deck, or <see langword="null"/> when the outline could not be built.</param>
 /// <param name="Report">What was built, and what was wrong with the outline.</param>
-public sealed record SessionBuildResult(DeckHandle? Deck, BuildReport Report);
+public sealed record SessionBuildResult(DeckHandle? Deck, BuildReport Report)
+{
+    /// <summary>Gets the version that the deck has when it was not the one that it had to have, or <see langword="null"/>. Nothing was built then.</summary>
+    internal long? StaleVersion { get; init; }
+}
 
 /// <summary>The session has no room for another deck; the tools tell the model the limit.</summary>
 internal sealed class TooManyDecksException(int limit)

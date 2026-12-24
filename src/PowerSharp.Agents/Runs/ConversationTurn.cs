@@ -14,6 +14,7 @@ internal sealed class ConversationTurn
 {
     private readonly List<ToolResultMessage> _results;
     private readonly HashSet<string> _started = [];
+    private readonly List<ThreadMessage> _messages = [];
 
     internal ConversationTurn(UserMessage message)
     {
@@ -35,6 +36,9 @@ internal sealed class ConversationTurn
     /// <summary>Gets the results, in the order of the calls. A call without one was not executed.</summary>
     internal IReadOnlyList<ToolResultMessage> Results => _results;
 
+    /// <summary>Gets the results and the questions to the person that were added in the run, in their order.</summary>
+    internal IReadOnlyList<ThreadMessage> Messages => _messages;
+
     /// <summary>Gets what the model needs back of its own reasoning to go on. It lives as long as the run.</summary>
     internal IReadOnlyList<AIContent> Reasoning { get; } = [];
 
@@ -44,10 +48,17 @@ internal sealed class ConversationTurn
     internal void Add(ToolResultMessage result, IReadOnlyList<DataContent> images)
     {
         _results.Add(result);
+        _messages.Add(result);
         if (images.Count > 0)
         {
             Images[result.ToolCallId] = images;
         }
+    }
+
+    /// <summary>Notes a question to the person and how it ended.</summary>
+    internal void Add(InteractionMessage interaction)
+    {
+        _messages.Add(interaction);
     }
 
     /// <summary>Notes that a call is about to be executed.</summary>

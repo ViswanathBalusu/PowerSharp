@@ -1,4 +1,6 @@
 tool apply_operations
+tool ask_user
+tool build_from_outline
 tool describe_presentation
 tool describe_slide
 tool describe_template

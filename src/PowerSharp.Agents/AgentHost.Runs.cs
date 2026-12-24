@@ -20,7 +20,8 @@ public sealed partial class AgentHost
     /// <remarks>
     /// <para>
     /// The run starts when the first event is asked for. The events begin with <see cref="RunStarted"/> and a <see cref="StateSnapshot"/> and end with
-    /// <see cref="RunFinished"/> or <see cref="RunFailed"/>. By then the messages are in the thread and the workspace is saved.
+    /// <see cref="RunFinished"/> or <see cref="RunFailed"/>. By then the messages are in the thread and the workspace is saved. When the outcome is
+    /// <see cref="RunOutcome.Waiting"/>, the run has a question to a person and goes on with <see cref="ResumeRunAsync"/>.
     /// </para>
     /// <para>
     /// Ending the enumeration, or cancelling it, cancels the run, except for a run that came through <see cref="ChangeChannel.A2A"/>, which goes on. What the run
@@ -99,6 +100,16 @@ public sealed partial class AgentHost
     private async IAsyncEnumerable<AgentEvent> RunAsync(RunRequest request, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         (AgentRun run, RunEventLog.Subscription events) = await Runs.StartAsync(request, cancellationToken).ConfigureAwait(false);
+        await foreach (AgentEvent item in ReadSegmentAsync(run, events, cancellationToken).ConfigureAwait(false))
+        {
+            yield return item;
+        }
+    }
+
+    // Reads up to the end of a segment. A reader who goes away before that takes the run with it, unless the run goes on without readers or has another one.
+    private static async IAsyncEnumerable<AgentEvent> ReadSegmentAsync(
+        AgentRun run, RunEventLog.Subscription events, [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
         bool isGone = true;
         try
         {
@@ -112,15 +123,12 @@ public sealed partial class AgentHost
                 }
 
                 // The reader was too slow. A door that can bring it back lets the run go on.
-                isGone = isGone && request.Channel == ChangeChannel.AgUi;
+                isGone = isGone && run.Context.Channel == ChangeChannel.AgUi;
             }
         }
         finally
         {
-            if (isGone && request.Channel != ChangeChannel.A2A)
-            {
-                run.Cancellation.Stop(RunStop.Cancelled);
-            }
+            run.Leave(isGone && run.Context.Channel != ChangeChannel.A2A);
         }
     }
 

@@ -122,6 +122,7 @@ internal sealed class AgentTelemetry(AgentHostOptions options, RunContext contex
     internal abstract class Span(AgentTelemetry owner, Activity? activity) : IDisposable
     {
         private readonly long _start = owner.Clock.GetTimestamp();
+        private bool _isEnded;
 
         private protected Activity? Activity { get; } = activity;
 
@@ -141,8 +142,15 @@ internal sealed class AgentTelemetry(AgentHostOptions options, RunContext contex
             _ = Activity?.SetTag(ErrorKey, error).SetStatus(ActivityStatusCode.Error);
         }
 
+        /// <summary>Ends the span. Only the first call counts.</summary>
         public void Dispose()
         {
+            if (_isEnded)
+            {
+                return;
+            }
+
+            _isEnded = true;
             if (s_duration.Enabled)
             {
                 TagList tags = GetTags();

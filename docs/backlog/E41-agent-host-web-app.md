@@ -353,7 +353,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.03.11 — Runs that a restart broke off
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.03.06
 - Spec: FR-AGT-091
@@ -377,7 +377,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.04.01 — Interaction model and response schemas
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.03.04
 - Spec: FR-AGT-130, SR-AGT-011
@@ -387,7 +387,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.04.02 — Waiting, resume, idempotency and expiry
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.04.01
 - Spec: FR-AGT-131, FR-AGT-132, FR-AGT-133, FR-AGT-142, FR-AGT-098, IR-AGT-001
@@ -397,7 +397,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.04.03 — Impact policy from a dry run
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.04.02, T39.01.05
 - Spec: FR-AGT-134, FR-AGT-140, IR-AGT-007
@@ -407,7 +407,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.04.04 — Approval binding and application
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.04.03
 - Spec: FR-AGT-135, FR-AGT-137
@@ -427,7 +427,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.04.06 — Outline review
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.04.04, T38.08.01
 - Spec: FR-AGT-138
@@ -437,7 +437,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.04.07 — The ask_user host tool
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.04.02
 - Spec: FR-AGT-139, FR-AGT-900, FR-AGT-904
@@ -458,7 +458,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.04.09 — Extra tools under the policy
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T41.04.03

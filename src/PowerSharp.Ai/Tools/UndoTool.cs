@@ -64,7 +64,7 @@ internal sealed class UndoTool(ToolsetOptions options) : Tool<UndoArguments>(s_d
             return Outcome(deck, planned, version, version, total, arguments.DryRun);
         }
 
-        await RequireApprovalAsync(
+        ApprovalDecision decision = await RequireApprovalAsync(
             new ApprovalRequest
             {
                 Tool = Name,
@@ -75,7 +75,7 @@ internal sealed class UndoTool(ToolsetOptions options) : Tool<UndoArguments>(s_d
             },
             cancellationToken).ConfigureAwait(false);
         (List<ChangeSet>? undone, long before, long after) = await Session.ReplayAsync(
-            deck, isUndo: true, planned.Length, version, Options.Origin, cancellationToken).ConfigureAwait(false);
+            deck, isUndo: true, planned.Length, decision.DeckVersion ?? version, Options.Origin, cancellationToken).ConfigureAwait(false);
         if (undone is null)
         {
             throw new ToolFailureException(ToolError.Of(PsaCodes.StaleRead) with

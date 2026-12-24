@@ -6,6 +6,7 @@ using Microsoft.Extensions.AI;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Agents.TestKit;
+using PowerSharp.Agents.Tests.Interactions;
 using PowerSharp.Ai.TestKit;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Snapshots;
@@ -45,7 +46,7 @@ public sealed class ContextBuilderTests
     [TestMethod]
     public void Instructions_HaveAVersionAndNoPlaceholder()
     {
-        Assert.AreEqual(1, RunInstructions.Version);
+        Assert.AreEqual(2, RunInstructions.Version);
         Assert.DoesNotContain('\r', RunInstructions.Text);
         Assert.DoesNotContain('{', RunInstructions.Text);
         Assert.StartsWith("You are the deck agent", RunInstructions.Text);
@@ -119,7 +120,8 @@ public sealed class ContextBuilderTests
             Order,
             "Two");
         List<AgentEvent> events = await test.RunAsync(Order);
-        RunTest.AssertCompleted(events);
+        Assert.AreEqual("Deletes 1 slide (number 1).", InteractionSteps.GetQuestion(events).Message);
+        InteractionSteps.AssertCompleted(await test.AnswerAsync(events, InteractionSteps.No));
         test.Model.VerifyAllConsumed();
         CollectionAssert.AreEqual((string[])[Order, "Two"], await test.TitlesAsync());
         CollectionAssert.AreEqual(test.Model.Requests[0].ToolNames.ToArray(), test.Model.Requests[1].ToolNames.ToArray());

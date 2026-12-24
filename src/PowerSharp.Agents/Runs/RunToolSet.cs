@@ -10,22 +10,31 @@ using PowerSharp.Ai;
 namespace PowerSharp.Agents;
 
 /// <summary>
-/// The tools of a run (FR-AGT-094): those of PowerSharp on the deck of the workspace, filtered by the settings of the host, and the extra tools of the host. None of
+/// The tools of a run (FR-AGT-094): those of PowerSharp on the deck of the workspace, filtered by the settings of the host, the extra tools of the host and the host tools. None of
 /// PowerSharp's tools reads or writes files, uses the network, runs code or starts a process (FR-AGT-108).
 /// </summary>
 internal sealed class RunToolSet : IDisposable
 {
-    // It makes another deck, which a workspace does not take yet, so every call of it would fail.
-    private const string BuildName = "build_from_outline";
-
     private readonly PresentationSession _session;
-    private readonly Dictionary<string, AIFunction> _tools = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, AIFunctionDeclaration> _tools = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ExtraToolAdapter> _extra = new(StringComparer.Ordinal);
 
-    internal RunToolSet(AgentHostOptions options, ISharedDecks decks, HostApprovalHandler approval)
+    internal RunToolSet(AgentHostOptions options, ISharedDecks decks, AgentRun run, InteractionGate gate)
     {
         _session = new PresentationSession(options.Session, decks);
-        ToolsetOptions tools = options.Tools with { Session = _session, Approval = approval, ApprovalScope = ApprovalScope.EveryChange };
-        foreach (AIFunction tool in PowerSharpTools.Create(tools).Where(tool => tool.Name != BuildName).Concat(options.ExtraTools))
+        ToolsetOptions tools = options.Tools with { Session = _session, Approval = ClosedApprovalHandler.Instance, ApprovalScope = ApprovalScope.EveryChange };
+        foreach (AIFunction tool in PowerSharpTools.Create(tools).Concat(options.ExtraTools))
+        {
+            _tools.Add(tool.Name, tool);
+        }
+
+        foreach (AIFunction tool in options.ExtraTools)
+        {
+            _extra.Add(tool.Name, new ExtraToolAdapter(options, run, tool));
+        }
+
+        // The settings of the application filter its tools and those of PowerSharp. These belong to every run (FR-AGT-900).
+        foreach (HostTool tool in HostToolRegistry.Create(gate))
         {
             _tools.Add(tool.Name, tool);
         }
@@ -39,9 +48,15 @@ internal sealed class RunToolSet : IDisposable
 
     internal PresentationSession Session => _session;
 
-    internal AIFunction? Find(string name)
+    internal AIFunctionDeclaration? Find(string name)
     {
         return _tools.GetValueOrDefault(name);
+    }
+
+    /// <summary>Finds a tool of the application.</summary>
+    internal ExtraToolAdapter? FindExtra(string name)
+    {
+        return _extra.GetValueOrDefault(name);
     }
 
     public void Dispose()
@@ -49,7 +64,7 @@ internal sealed class RunToolSet : IDisposable
         _session.Dispose();
     }
 
-    private sealed class Declaration(AIFunction tool) : AIFunctionDeclaration
+    private sealed class Declaration(AIFunctionDeclaration tool) : AIFunctionDeclaration
     {
         // Copies: the tool itself is not reachable from here.
         public override string Name { get; } = tool.Name;
