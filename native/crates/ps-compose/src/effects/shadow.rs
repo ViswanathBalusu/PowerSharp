@@ -1,6 +1,7 @@
 //! The outer shadow (T26.09.05): the blurred alpha of the content, transformed and colored.
 
 use ps_image::blur::{blur_plane, half_width};
+use ps_raster::bands::{HEAVY, LIGHT};
 use ps_raster::{PixelBox, Plane, RasterError};
 
 use super::frame::{Placement, Projection, Sampler};
@@ -53,16 +54,25 @@ impl Shadow {
             return Ok(());
         }
         let mut alpha = Plane::new(steps.budget, *content.pixels(), [0])?;
-        for (value, &[.., content]) in alpha.values_mut().iter_mut().zip(content.values()) {
-            *value = [content];
-        }
+        let (pixels, threads) = (*content.pixels(), (steps.crew, LIGHT));
+        alpha.each_row(&pixels, threads, steps.cancel, |y, row| {
+            for (value, &[.., content]) in row.iter_mut().zip(content.row(y)) {
+                *value = [content];
+            }
+        })?;
         if blurred != *content.pixels() {
-            alpha = blur_plane(&alpha, blurred, (sigma, sigma), steps.budget, steps.cancel)?;
+            alpha = blur_plane(
+                &alpha,
+                blurred,
+                (sigma, sigma),
+                steps.budget,
+                steps.crew,
+                steps.cancel,
+            )?;
         }
         let sampler = Sampler(&alpha);
-        for y in output.top..output.bottom {
-            steps.cancel.check_row(y.abs_diff(output.top))?;
-            let row = target.cut_mut(y, output.left, output.right);
+        let threads = (steps.crew, HEAVY);
+        target.each_row(&output, threads, steps.cancel, |y, row| {
             for (x, pixel) in (output.left..).zip(row) {
                 if let Some([alpha]) = sampler.sample(projection.source(x, y))
                     && alpha != 0
@@ -70,7 +80,7 @@ impl Shadow {
                     draw_over(pixel, color.map(|value| divide(value * u32::from(alpha))));
                 }
             }
-        }
+        })?;
         Ok(())
     }
 }

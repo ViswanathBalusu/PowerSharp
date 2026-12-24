@@ -1,6 +1,7 @@
 //! Masks of the pixels at a distance from the content, as the managed `AlphaMorphology`: 65,535 inside and 0 outside.
 
 use ps_image::edt::{DistanceTransform, INFINITY};
+use ps_raster::bands::LIGHT;
 use ps_raster::{PixelBox, Plane, RasterError};
 
 use super::{Content, Steps};
@@ -23,35 +24,35 @@ fn mask<'a>(
     content: &Content<'_>,
     area: &PixelBox,
     output: &PixelBox,
-    is_source: impl Fn(u8) -> bool,
-    is_inside: impl Fn(i64) -> bool,
+    is_source: impl Fn(u8) -> bool + Sync,
+    is_inside: impl Fn(i64) -> bool + Sync,
     steps: &Steps<'a>,
 ) -> Result<Mask16<'a>, RasterError> {
     let (budget, cancel) = (steps.budget, steps.cancel);
+    let threads = (steps.crew, LIGHT);
     let outside = if is_source(0) { 0 } else { INFINITY };
     let mut grid = Plane::new(budget, *area, outside)?;
     let pixels = content.pixels().intersect(area);
-    for y in pixels.top..pixels.bottom {
+    grid.each_row(&pixels, threads, cancel, |y, distances| {
         let row = content.cut(y, pixels.left, pixels.right);
-        let distances = grid.cut_mut(y, pixels.left, pixels.right);
         for (&[.., alpha], distance) in row.iter().zip(distances) {
             *distance = if is_source(alpha) { 0 } else { INFINITY };
         }
-    }
+    })?;
     let mut transform = DistanceTransform::new();
     let width = area.width();
-    let done = transform.grid(grid.values_mut(), width, budget, cancel);
+    let done = transform.grid(grid.values_mut(), width, budget, steps.crew, cancel);
     transform.release(budget);
     done?;
     let mut mask = Plane::new(budget, *output, [0])?;
-    for (y, row) in mask.rows_mut() {
+    mask.each_row(output, threads, cancel, |y, row| {
         let distances = grid.cut(y, output.left, output.right);
         for (value, &distance) in row.iter_mut().zip(distances) {
             if is_inside(distance) {
                 *value = [u16::MAX];
             }
         }
-    }
+    })?;
     Ok(mask)
 }
 

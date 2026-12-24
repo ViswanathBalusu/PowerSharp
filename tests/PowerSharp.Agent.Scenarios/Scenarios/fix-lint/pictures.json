@@ -59,6 +59,15 @@
         { "op": "addPicture", "target": "$s", "source": { "path": "photo-400x300.png" }, "bounds": { "x": "1in", "y": "2in", "width": "6in", "height": "2in" }, "altText": "Stripes", "as": "p", "fit": "stretch" }
       ]
     },
-    { "do": "fix", "rule": "PSL3826" }
+    { "do": "fix", "rule": "PSL3826" },
+    {
+      "do": "apply",
+      "note": "Millions of pixels on a square inch, however small the file is",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Too many pixels" }, "as": "s" },
+        { "op": "addPicture", "target": "$s", "source": { "path": "photo-2400x1800.png" }, "bounds": { "x": "1in", "y": "2in", "width": "1in", "height": "0.75in" }, "altText": "Stripes", "as": "p" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL3502" }
   ]
 }

@@ -21,7 +21,7 @@ pub(crate) mod soft_edge;
 pub(crate) mod stack;
 
 use ps_geom::matrix::Matrix;
-use ps_raster::{Budget, Cancel, PixelColor, Plane};
+use ps_raster::{Budget, Cancel, Crew, PixelColor, Plane};
 
 use frame::Frame;
 
@@ -62,6 +62,7 @@ pub(crate) fn radius(points: f32, scale: f64, most: f64) -> f64 {
 #[derive(Clone, Copy)]
 pub(crate) struct Steps<'a> {
     pub(crate) budget: &'a Budget,
+    pub(crate) crew: &'a dyn Crew,
     pub(crate) cancel: Cancel<'a>,
     /// The pixels of a point.
     pub(crate) scale: f64,

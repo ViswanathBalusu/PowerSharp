@@ -54,12 +54,12 @@ internal static class HostText
 
     /// <summary>Checks a title that a person gave.</summary>
     /// <exception cref="AgentHostException">It is empty, too long, or has characters that are not for display (<c>PSA4110</c>).</exception>
-    internal static string RequireTitle(string title)
+    internal static string RequireTitle(string title, string pointer = "/title")
     {
         title = title.Trim();
         return title.Length is > 0 and <= WorkspaceInfo.MaxTitleLength && IsDisplayable(title)
             ? title
-            : throw HostErrors.Rejected("A title has 1 to 200 characters and no control characters.", "/title");
+            : throw HostErrors.Rejected("A title has 1 to 200 characters and no control characters.", pointer);
     }
 
     /// <summary>Makes a title of a text that was not meant as one, or gives <see langword="null"/> when nothing of it is left.</summary>
@@ -72,6 +72,12 @@ internal static class HostText
     internal static string? ToFileName(string? text)
     {
         return Clean(text?[(text.LastIndexOfAny(['/', '\\']) + 1)..], MaxFileNameLength);
+    }
+
+    /// <summary>Cuts a clean text without tearing a character apart, or gives <see langword="null"/> when nothing of it is left.</summary>
+    internal static string? Truncate(string text, int maxLength)
+    {
+        return Clean(text, maxLength);
     }
 
     /// <summary>Makes plain text for a person of what a model wrote: line ends stay, everything else that is not for display goes, and it is cut at the length. It is <see langword="null"/> when there is nothing to see.</summary>

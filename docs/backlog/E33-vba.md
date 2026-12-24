@@ -298,7 +298,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.07.01 — Signature stream recognition and preservation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T33.01.01
 - Spec: FR-VBA-120, FR-VBA-121, FR-VBA-124
@@ -318,13 +318,13 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.07.03 — Invalidation on edit
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T33.07.01, T33.04.03
 - Spec: FR-VBA-125
 - Files: src/PowerSharp/Vba/Signatures/VbaSignatureInvalidation.cs
 - Done when: Any project edit drops all signature streams and parts on write with `PS3308`.
-- Tests: tests/PowerSharp.Tests/Vba/Signatures/VbaSignatureInvalidationTests.cs edits a module and asserts no signatures remain.
+- Tests: tests/PowerSharp.Tests/Vba/Signatures/VbaSignatureLocatorTests.cs edits a module and asserts no signatures remain.
 
 ### S33.08 — Macro risk report
 

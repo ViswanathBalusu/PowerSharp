@@ -232,6 +232,12 @@ public sealed partial class Presentation
         get => _vbaProjectReader is { } reader ? reader.GetProject() : _vbaProject;
         set
         {
+            if (_vbaProjectReader?.Holds(value) == true)
+            {
+                // The project still reads from the file that the reader holds open.
+                return;
+            }
+
             _vbaProject = value;
             DropVbaProjectReader();
         }
@@ -254,6 +260,9 @@ public sealed partial class Presentation
     /// Gets a value that tells whether the loaded VBA project has not been opened, so that it is as it was in the file. A save then copies its part, or drops it, without parsing it.
     /// </summary>
     internal bool IsVbaProjectUntouched => _vbaProjectReader is { ParseCount: 0 };
+
+    /// <summary>Gets a value that tells whether the VBA project is the one the presentation was loaded with, edited or not, and no other one was assigned.</summary>
+    internal bool IsVbaProjectLoaded => _vbaProjectReader is not null;
 
     private void DropVbaProjectReader()
     {

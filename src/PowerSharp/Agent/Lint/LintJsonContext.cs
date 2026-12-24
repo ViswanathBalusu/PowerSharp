@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
+using PowerSharp.Accessibility;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Primitives.Diagnostics;
@@ -44,6 +45,7 @@ namespace PowerSharp.AgentInterface.Lint;
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, GenerationMode = JsonSourceGenerationMode.Metadata)]
 [JsonSerializable(typeof(LintReportJson))]
 [JsonSerializable(typeof(LintFindingJson))]
+[JsonSerializable(typeof(AccessibilityReportJson))]
 internal sealed partial class LintJsonContext : JsonSerializerContext
 {
     /// <summary>Writes a <see cref="DiagnosticSeverity"/> as its camelCase name.</summary>
@@ -143,6 +145,17 @@ internal static class LintJsonWriter
         return JsonSerializer.Serialize(LintReportJson.From(report, registry), writer.Report);
     }
 
+    /// <summary>Writes an accessibility report as compact JSON.</summary>
+    /// <param name="report">The report.</param>
+    /// <param name="registry">The registry that knows the suggested operations.</param>
+    /// <param name="standard">The standard whose numbers name the criteria.</param>
+    /// <returns>The JSON text.</returns>
+    internal static string Write(AccessibilityReport report, OperationRegistry registry, AccessibilityStandard standard)
+    {
+        Writer writer = WriterFor(registry);
+        return JsonSerializer.Serialize(AccessibilityReportJson.From(report, registry, standard), writer.Accessibility);
+    }
+
     private static Writer WriterFor(OperationRegistry registry)
     {
         return s_writers.GetValue(registry, static key => new Writer(key));
@@ -162,11 +175,14 @@ internal static class LintJsonWriter
             options.MakeReadOnly();
             Finding = (JsonTypeInfo<LintFindingJson>)options.GetTypeInfo(typeof(LintFindingJson));
             Report = (JsonTypeInfo<LintReportJson>)options.GetTypeInfo(typeof(LintReportJson));
+            Accessibility = (JsonTypeInfo<AccessibilityReportJson>)options.GetTypeInfo(typeof(AccessibilityReportJson));
         }
 
         internal JsonTypeInfo<LintFindingJson> Finding { get; }
 
         internal JsonTypeInfo<LintReportJson> Report { get; }
+
+        internal JsonTypeInfo<AccessibilityReportJson> Accessibility { get; }
     }
 }
 

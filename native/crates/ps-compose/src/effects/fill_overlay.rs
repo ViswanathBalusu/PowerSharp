@@ -2,7 +2,8 @@
 //! colors that are recovered from the 16-bit content, as in the managed `FillOverlay`.
 
 use ps_dl::BlendMode;
-use ps_raster::{Cancel, RasterError, Source};
+use ps_raster::bands::HEAVY;
+use ps_raster::{Cancel, Crew, RasterError, Source};
 
 use super::Content16;
 use crate::blend::{evaluate, has_function, straight};
@@ -41,27 +42,28 @@ pub(crate) fn apply(
     content: &mut Content16<'_>,
     source: &Source<'_>,
     blend: BlendMode,
+    crew: &dyn Crew,
     cancel: Cancel<'_>,
 ) -> Result<(), RasterError> {
     let pixels = *content.pixels();
-    let mut paint = [[0; 4]; SEGMENT];
-    if let Source::Solid(color) = source {
-        paint = [color.bytes(); SEGMENT];
-    }
-    for (y, row) in content.rows_mut() {
-        cancel.check_row(y.abs_diff(pixels.top))?;
+    let kernels = crew.kernels();
+    content.each_row(&pixels, (crew, HEAVY), cancel, |y, row| {
+        let mut paint = [[0; 4]; SEGMENT];
+        if let Source::Solid(color) = source {
+            paint = [color.bytes(); SEGMENT];
+        }
         let mut x = pixels.left;
         for segment in row.chunks_mut(SEGMENT) {
             if let Source::Shader(shader) = source
                 && let Some(paint) = paint.get_mut(..segment.len())
             {
-                shader.shade(x, y, paint);
+                shader.shade(kernels, x, y, paint);
             }
             for (pixel, &paint) in segment.iter_mut().zip(&paint) {
                 blend_atop(blend, pixel, paint);
             }
             x = x.saturating_add(SEGMENT as i32);
         }
-    }
+    })?;
     Ok(())
 }

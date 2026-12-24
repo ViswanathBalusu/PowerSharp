@@ -28,8 +28,11 @@ mod json;
 mod pack;
 mod repro;
 mod rids;
+mod simd_scan;
+mod source;
 mod test;
 mod tool;
+mod unsafe_report;
 
 use cli::Command;
 use tool::{EXIT_USAGE, Outcome};

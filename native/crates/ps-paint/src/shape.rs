@@ -11,6 +11,8 @@ use ps_geom::flatten::flatten;
 use ps_geom::matrix::Matrix;
 use ps_geom::path::Segment;
 use ps_image::edt::{DistanceTransform, INFINITY};
+use ps_raster::bands::{Crew, HEAVY, each_row};
+use ps_raster::simd::Kernels;
 use ps_raster::{
     Budget, BudgetError, Buffer, Cancel, FillOptions, FillRule, PathCoverage, PixelBox,
     RasterError, Shader, Span,
@@ -232,7 +234,7 @@ impl ShapeMap {
         pixels: &PixelBox,
         surface: &PixelBox,
         scratch: &mut ShapeScratch,
-        (budget, cancel): (&Budget, Cancel<'_>),
+        (budget, crew, cancel): (&Budget, &dyn Crew, Cancel<'_>),
     ) -> Result<Option<Self>, RasterError> {
         let Some(focus) = Focus::new(focus, to_device) else {
             return Ok(None);
@@ -256,7 +258,7 @@ impl ShapeMap {
             return Ok(None);
         }
         if !map.window.is_empty() {
-            let done = map.write(pixels, scratch, budget, cancel);
+            let done = map.write(pixels, scratch, (budget, crew, cancel));
             if done.is_err() {
                 map.release(budget);
                 return done.map(|()| None);
@@ -269,8 +271,7 @@ impl ShapeMap {
         &mut self,
         pixels: &PixelBox,
         scratch: &mut ShapeScratch,
-        budget: &Budget,
-        cancel: Cancel<'_>,
+        (budget, crew, cancel): (&Budget, &dyn Crew, Cancel<'_>),
     ) -> Result<(), RasterError> {
         let ShapeScratch {
             coverage,
@@ -320,29 +321,32 @@ impl ShapeMap {
             }
             Ok(())
         })?;
-        transform.columns(distances, columns, budget, cancel)?;
+        transform.columns(distances, columns, budget, crew, cancel)?;
 
         let count = columns
             .checked_mul(window.height())
             .ok_or(BudgetError::Overflow)?;
         self.indices.fill(budget, count, 0)?;
         let above = usize::try_from(top - band_top).unwrap_or(0);
-        let distances = distances.chunks(columns.max(1)).skip(above);
-        let rows = self.indices.chunks_mut(columns.max(1));
-        for ((y, row), distances) in (window.top..).zip(rows).zip(distances) {
-            cancel.check_row(y.abs_diff(window.top))?;
+        let skipped = above.saturating_mul(columns);
+        let distances = distances.get(skipped..).unwrap_or_default();
+        let focus = self.focus;
+        let threads = (crew, HEAVY);
+        let indices = &mut *self.indices;
+        each_row(threads, indices, columns, window.top, cancel, |y, row| {
+            let line = usize::try_from(y - window.top).unwrap_or(usize::MAX);
+            let start = line.saturating_mul(columns);
+            let distances = distances.get(start..).unwrap_or_default();
             for ((x, entry), &squared) in (window.left..).zip(row).zip(distances) {
                 let to_boundary = if squared == INFINITY {
                     f64::INFINITY
                 } else {
                     (squared as f64).sqrt()
                 };
-                let to_focus = self
-                    .focus
-                    .distance([f64::from(x) + 0.5, f64::from(y) + 0.5]);
+                let to_focus = focus.distance([f64::from(x) + 0.5, f64::from(y) + 0.5]);
                 *entry = index(to_focus, to_boundary);
             }
-        }
+        })?;
         Ok(())
     }
 
@@ -396,7 +400,7 @@ pub struct ShapeShader<'a> {
 }
 
 impl Shader for ShapeShader<'_> {
-    fn shade(&self, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
+    fn shade(&self, _: &Kernels, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
         for (x, pixel) in (x..).zip(pixels) {
             *pixel = self.table.at(self.map.index_at(x, y));
         }

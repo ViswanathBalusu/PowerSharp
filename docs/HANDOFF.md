@@ -54,11 +54,11 @@ Everything builds. The first test below always fails, two more fail now and then
 
 ## Stories that were stopped for the move
 
-### S26.10, native rasterizer: threads and tiles (`T26.10.03`, `.04`, `.05` not begun)
+### Native rasterizer (E26)
 
-- Bands (`.03`): edges are cut at the clip before rounding, so a band must keep the full clip and limit only the rows it writes. `Execution` holds closures that are not `Sync`. For an equal `PS_ERR_LIMIT` on every thread count: take a snapshot of the target, and on a budget error restore it and draw again on one thread.
-- Tiles (`.04`): the effects do not depend on which pixels are asked for, so blur and distance transform can be cut into tiles with borders. Layers that are not isolated need the finished backdrop first.
-- Equivalence (`.05`) needs both. `native.yml` should also build the library with `test-disable-sweep,test-disable-operators`, which two skipped tests need.
+- Threads, NEON, parity and the ABI checks are done and were run on osx-arm64 only. The other platforms, ThreadSanitizer and the 32-bit layouts are jobs of `.github/workflows/native.yml` that have never run (`T26.10.05`, `T26.11.04`, `T26.13.01`, `T26.17.01`, `T26.17.02`, `T26.17.04`): look at their first run.
+- Open: the kernels for x64 (`T26.11.02`, `T26.11.03`, then `T26.11.05` and `T26.17.06`), the nightly job that opens an issue (`T26.13.04`), the release guard (`T26.14.06`), `T26.08.06` (D-063).
+- NFR-NAT-002 (2.8 times with 4 threads) is not shown; measure on a quiet computer. Pages of many small drawings gain nothing from threads.
 - The interface 1.0 has no field for `MaxRenderDimension`; pages with images, patterns or shape gradients under another limit than 32,768 go to the managed backend. Interface 1.1 needs `uint32_t max_render_dimension` at the end of `PsContextOptions`.
 - The Linux parts of `T26.09.07`, `T26.19.04` and `T25.21.04` were never run.
 
@@ -114,17 +114,14 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T18.11.05`, `T18.13.03`, `T18.23.05`, `T18.24.04`, `T18.26.04`, `T18.30.04` | Quick style SunsetScene, checked layouts, 3D styles in scenes, budgets for agents, rule PSL1801, thumbnails of the library page |
 | `T20.13.06`, `T19.20.01`, `T19.21.01` | Edits of charts with chart animations, the deck of equations and the comparison of equations need PowerPoint |
 | `T41.03.03` | The loop and `build_from_outline` are done; the export tool waits for `export_presentation` (T39.01.06) |
-| `T41.04.05` | The summary is done; the pictures before and after (`ApprovalPreviewRenderer`) wait for T41.05.01 |
-| `T41.04.08` | The answer is in the thread and the change carries its ID; the entry in the operation log waits for T41.02.02 |
 | `T41.03.07` | Done but for the 200 ms, which nothing measures: the tests avoid real time and show that a run ends while the model or a tool hangs |
 | `T41.03.09` | Golden file of a scripted run and the network guard are there; compared on osx-arm64 only, and the weekly hash job runs only the Conformance project |
-| `T40.25.01` | `Finding` with adapters for lint, inspection, macro, model and diagnostic findings; security findings have no type before T40.26.01 |
-| `T40.12.07` | `Inspect` and `inspectDocument` are done; `AiContentWithoutDisclosure` has no detector before S40.24, so the seeded decks have 21 of 22 categories |
 | `T25.15.03` | The raster target, its seeds and tests are there. It has one finding: dashed strokes on very long paths take 836 MB for a picture of one pixel; T25.15.05 cured it in the managed renderer, the native stroker still has it |
 | `T07.16.07`, `T32.04.02` | The code and its tests exist; missing are comment decks of PowerPoint 365 and three files of PowerPoint 2007 |
 | `T12.21.04` | Targets, seeds and tests exist; the four CPU hours without a finding are missing |
 | `T30.19.03` | Done, but the escape corpus is read back with our own CommonMark parser; the check with cmark-gfm waits for D-075 |
 | `T12.24.03`, `T12.24.04` | The benchmarks are there; four budgets are missed, T12.24.06 is the cure. The nightly job fails until T09.24.05, T10.24.05 and T12.24.06 are done |
+| `T40.19.06` | `exportXliff` and `importXliff` are there; the schema test needs the XLIFF 2.1 core schema in the standards cache (a download with its hash in `tests/external-suites.json`) |
 | `T40.35.01` | The catalog lists all 29 names of spec 40 section 12; 26 have no operation or tool yet and get their schemas with the task that implements them |
 | `T24.25.08` | The suites are done; the snapshots still have to match on every Tier 1 CI leg |
 | `T21.07.05` | The automated part is done. A new PowerPoint run is open, because the Strict and first-edition output changed after the run of 2026-12-22: [strict-output.md](testing/manual/strict-output.md) |
@@ -135,7 +132,6 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T21.14.04` | Encrypted round trips are tested, with PowerPoint's files too; the output was not opened in PowerPoint |
 | `T21.21.02` | Deferred slide parsing gave different results and was not kept |
 | `T10.13.01`, `T10.13.03` | Picture corrections and sketched lines are drawn and tested; the comparison with PowerPoint (SSIM) needs reference pictures, `docs/research/picture-corrections.md` says how to make them |
-| `T26.04.06` | The factory waited for `T25.12.01` |
 | `T27.15.06`, `T27.16.07`, `T18.32.03` | veraPDF was never run |
 | `T27.19.06` | A page per build step; possible now that animations are drawn |
 | `T28.10.03`, `T28.14.02`, `T28.13.03` | XPS schemas; publishing with NativeAOT |
@@ -145,6 +141,8 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T30.28.01`, `T30.28.02`, `T30.24.03` | Benchmarks not begun; browser tests need Playwright; no XAML page was loaded in WPF, which needs Windows |
 | `T31.08.02` | CMYK ICC profiles need FR-IMG-615 (M6) |
 | `T32.06.07` | No signature made by PowerPoint; PowerPoint accepts only XAdES `SigningCertificate` version 1 |
+| `T23.15.01`, `T23.15.03` | `OdfSignatureReader` and `OdfMacroPreserver` are done and tested alone; the loader and the writer of ODP have to call them (`SignatureCollection.OdfSignatures`), and no file signed by LibreOffice was read yet |
+| `T33.07.01` | The part types of the agile and V3 signatures were never compared with a signed PPTM of PowerPoint |
 | `T07.16.07`, `T12.21.04`, `T16.03.01`, `T16.06.05`, `T16.17.06`, `T16.17.08`, `T18.19.06`, `T21.19.05`, `T27.07.04`, `T28.06.04`, `T32.04.02` | Begun, state not recorded: compare "Done when" with the code. Some may be complete |
 
 Other follow-ups without a task: 58 number formats, `POWER(-8,1/3)` and `COUNTIF` with text differ from Excel; `setZoomOptions.refreshImage` does nothing; some media limits are constants and not in `eng/limits/limits.json`; six corpus files show PowerPoint's own icons (`ole-embedded` and five with the audio icon).

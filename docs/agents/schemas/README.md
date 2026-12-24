@@ -10,6 +10,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 
 | Document | Version | Source | Address |
 |---|---|---|---|
+| `accessibility-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/accessibility-report/1.0/accessibility-report.schema.json` |
 | `agent-client-state` | 1.0 | generated | `https://schemas.powersharp.dev/agent/agent-client-state/1.0/agent-client-state.schema.json` |
 | `agent-ui-state` | 1.0 | generated | `https://schemas.powersharp.dev/agent/agent-ui-state/1.0/agent-ui-state.schema.json` |
 | `animation-explanation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/animation-explanation/1.0/animation-explanation.schema.json` |
@@ -97,6 +98,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/group` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/group/1.0/group.schema.json` |
 | `operations/highlightText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/highlightText/1.0/highlightText.schema.json` |
 | `operations/importSlides` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/importSlides/1.0/importSlides.schema.json` |
+| `operations/importXliff` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/importXliff/1.0/importXliff.schema.json` |
 | `operations/insertColumns` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/insertColumns/1.0/insertColumns.schema.json` |
 | `operations/insertField` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/insertField/1.0/insertField.schema.json` |
 | `operations/insertParagraph` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/insertParagraph/1.0/insertParagraph.schema.json` |
@@ -255,6 +257,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 
 ## What each document describes
 
+- `accessibility-report`: The JSON that AccessibilityReport.ToJson writes: how a deck meets each criterion of WCAG 2.2 or EN 301 549, with the lint findings and the operations that correct them (spec 40 FR-ENH-220).
 - `agent-client-state`: The client member that a front end sends to the agent host: what the person looks at (spec 41 section 5.2).
 - `agent-ui-state`: The shared state of a workspace, which the agent host sends to every front end (spec 41 section 5.2). Only the host changes it.
 - `animation-explanation`: The JSON that AnimationExplanation.ToJson writes: why a shape looks as it does at a moment of the show, with every behavior that takes part (spec 20, FR-ANI-428).
@@ -342,6 +345,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/group`: The Shapes operation group: it changes the presentation and is not idempotent.
 - `operations/highlightText`: The Text operation highlightText: idempotent.
 - `operations/importSlides`: The Slides operation importSlides: it changes the presentation and is not idempotent.
+- `operations/importXliff`: The Deck operation importXliff: destructive, idempotent.
 - `operations/insertColumns`: The Tables operation insertColumns: it changes the presentation and is not idempotent.
 - `operations/insertField`: The Text operation insertField: it changes the presentation and is not idempotent.
 - `operations/insertParagraph`: The Text operation insertParagraph: it changes the presentation and is not idempotent.

@@ -48,6 +48,18 @@ public sealed record ApprovalPayload(string Tool, string Summary, IReadOnlyList<
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public JsonElement? Arguments { get; init; }
+
+    /// <summary>
+    /// Gets the pictures of the change (RR-AGT-005), in the order of <see cref="Slides"/>, or <see langword="null"/> when there are none: the call is no batch of operations, or
+    /// the deck has changed since it was looked at, so that an approval cannot count any more. <see cref="ICanvasService.GetApprovalPreviewAsync"/> gives them while the question
+    /// is open.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<SlidePreview>? Previews { get; init; }
+
+    /// <summary>Gets how many further slides the change can touch, of which there are no pictures.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int MoreSlidesWithoutPreview { get; init; }
 }
 
 /// <summary>What a change does to a slide.</summary>
@@ -64,6 +76,15 @@ public sealed record SlideImpact(
     int Created,
     int Changed,
     int Deleted);
+
+/// <summary>The pictures of a slide that a change touches, by their numbers.</summary>
+/// <param name="Slide">The slide.</param>
+/// <param name="Before">The slide as it is, or <see langword="null"/> when the change makes it.</param>
+/// <param name="After">The slide as it would be, with an outline around what is different, or <see langword="null"/> when the change deletes it.</param>
+public sealed record SlidePreview(
+    ElementRef Slide,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Before,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? After);
 
 /// <summary>What happens to a slide as a whole.</summary>
 public enum SlideChangeKind

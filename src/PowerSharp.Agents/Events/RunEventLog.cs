@@ -11,8 +11,9 @@ namespace PowerSharp.Agents;
 /// The events of one run in their one order, the last of them for subscribers that come back, and the subscribers (FR-AGT-092, FR-AGT-104). Who adds an event never
 /// waits for a subscriber.
 /// </summary>
-internal sealed class RunEventLog(string runId, AgentHostLimits limits, TimeProvider clock)
+internal sealed class RunEventLog(string runId, AgentHostLimits limits, TimeProvider clock, Action? stop = null)
 {
+    private readonly UnattendedRunWatcher? _watcher = stop is null ? null : new UnattendedRunWatcher(limits.SubscriberTimeout, clock, stop);
     private readonly Lock _lock = new();
     private readonly Queue<AgentEvent> _events = new();
     private readonly List<Subscription> _subscriptions = [];
@@ -52,6 +53,7 @@ internal sealed class RunEventLog(string runId, AgentHostLimits limits, TimeProv
         lock (_lock)
         {
             _segments.Add(new Segment(_last));
+            Watch();
         }
     }
 
@@ -122,6 +124,8 @@ internal sealed class RunEventLog(string runId, AgentHostLimits limits, TimeProv
             {
                 _ = _subscriptions.Remove(subscription);
             }
+
+            Watch();
         }
     }
 
@@ -144,6 +148,7 @@ internal sealed class RunEventLog(string runId, AgentHostLimits limits, TimeProv
             }
 
             _subscriptions.Clear();
+            Watch();
         }
     }
 
@@ -183,6 +188,7 @@ internal sealed class RunEventLog(string runId, AgentHostLimits limits, TimeProv
             else
             {
                 _subscriptions.Add(subscription);
+                Watch();
             }
 
             return subscription;
@@ -198,6 +204,8 @@ internal sealed class RunEventLog(string runId, AgentHostLimits limits, TimeProv
             subscription.Queue.End();
             _ = _subscriptions.Remove(subscription);
         }
+
+        Watch();
     }
 
     private void Remove(Subscription subscription)
@@ -205,7 +213,14 @@ internal sealed class RunEventLog(string runId, AgentHostLimits limits, TimeProv
         lock (_lock)
         {
             _ = _subscriptions.Remove(subscription);
+            Watch();
         }
+    }
+
+    // Between two segments the run waits for a person, and at its end for nobody.
+    private void Watch()
+    {
+        _watcher?.Update(!_isEnded && _segments[^1].End is null && _subscriptions.Count == 0);
     }
 
     /// <summary>A part of the run between two questions to a person.</summary>

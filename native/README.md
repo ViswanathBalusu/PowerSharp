@@ -12,12 +12,13 @@ code. Specs: [02 platform, build, packaging](../docs/spec/02-platform-build-pack
 | `Cargo.toml` | Workspace root: members `crates/*` and `xtask`, `fuzz` excluded, resolver 3, edition 2024, shared lints, the release profile |
 | `rust-toolchain.toml` | Exact stable toolchain, components and targets |
 | `.cargo/config.toml` | Cargo settings shared by every build: static C runtime and `/Brepro` on Windows MSVC, `--build-id=sha1` on Linux and Android |
-| `clippy.toml`, `xtask/clippy.toml` | Disallowed methods and types of the core crates (file system, network, processes, environment, clock, platform libm); the xtask file lifts them for the build tool |
+| `clippy.toml`, `xtask/clippy.toml`, `crates/ps-abi-tests/clippy.toml` | Disallowed methods and types of the core crates (file system, network, processes, environment, clock, platform libm); the other two lift them for the build tool and for the test-only crate, whose build script writes a header |
+| `UNSAFE.md` | Every `unsafe` of the shipped code with its reason; `cargo xtask test` writes it and fails when the committed file is out of date (T26.14.06) |
 | `Cargo.lock` | Committed; every build and test uses `--locked` |
 | `deny.toml`, `about.toml`, `about.hbs`, `THIRD-PARTY-NOTICES.txt` | cargo-deny policy; cargo-about configuration, template and the generated notices |
 | `DEPENDENCIES.md` | The zero-runtime-dependency policy and the list of build-, test- and fuzz-only crates |
 | `crates/powersharp-render` | `cdylib` + `staticlib` (+ `rlib` for in-workspace tests only), the C ABI facade; the only crate that builds a library for the host |
-| `crates/ps-simd`, `crates/ps-geom` | Bottom of the crate graph: no workspace dependencies |
+| `crates/ps-simd`, `crates/ps-geom` | Bottom of the crate graph: no workspace dependencies. `ps-simd` has the pixel kernels: the scalar reference, the NEON path and the choice between them |
 | `crates/ps-dl`, `crates/ps-raster`, `crates/ps-image` | Display-list decoder, coverage and compositing, image sampling; depend on the bottom two |
 | `crates/ps-paint`, `crates/ps-compose` | Paints; layers, blend modes and effects |
 | `crates/ps-abi-tests` | Test-only: C ABI conformance (T26.01.05) |
@@ -26,9 +27,9 @@ code. Specs: [02 platform, build, packaging](../docs/spec/02-platform-build-pack
 | `target/` | Build output, git-ignored |
 
 Crate graph (an arrow is "depends on"; acyclic, and `tests/PowerSharp.Eng.Tests/Native` checks the layers):
-`ps-dl` -> `ps-geom`; `ps-raster` -> `ps-geom`, `ps-simd` (it also holds the surface views, T26.03.01; the memory `Budget` of T26.03.05 is in `ps-geom`, because the stroker needs it); `ps-image` -> `ps-simd`; `ps-paint` -> `ps-geom`, `ps-image`,
+`ps-dl` -> `ps-geom`; `ps-raster` -> `ps-geom`, `ps-simd` (it also holds the surface views, T26.03.01; the memory `Budget` of T26.03.05 is in `ps-geom`, because the stroker needs it); `ps-image` -> `ps-geom`, `ps-raster`, `ps-simd`; `ps-paint` -> `ps-geom`, `ps-image`,
 `ps-raster`; `ps-compose` -> `ps-dl`, `ps-geom`, `ps-image`, `ps-paint`, `ps-raster`, `ps-simd`; `powersharp-render` -> `ps-dl`,
-`ps-compose`, `ps-geom`, `ps-raster`.
+`ps-compose`, `ps-geom`, `ps-image`, `ps-paint`, `ps-raster`.
 
 ## Build contract (FR-PLT-032, FR-NAT-001, FR-NAT-002, FR-NAT-004, FR-NAT-005)
 
@@ -51,6 +52,29 @@ Crate graph (an arrow is "depends on"; acyclic, and `tests/PowerSharp.Eng.Tests/
   Add them with a nightly `-Zbuild-std` job if the decision enables them.
 - Linux glibc 2.17 and musl linking, Android/Apple/WebAssembly builds, sanitizers and the parity job are added by the later
   S02.07 tasks.
+
+## Threads and SIMD paths (FR-NAT-068, FR-NAT-150..152)
+
+- The commands of a page run one after the other on the calling thread. Each step with many pixels (a fill, a clip mask, a layer, a
+  pass of an effect) is cut into bands of 64 rows, or into strips of 16 columns for the vertical passes, which the threads of the
+  context take one by one (`ps_raster::bands`, `ps_compose::pool`). A step with few pixels stays on one thread (`LIGHT`, `HEAVY`).
+- A kernel exists once as the scalar reference (`ps_simd::scalar`) and once per instruction set. Every path gives the bytes of the
+  reference: integer arithmetic, or float operations in the same order. `cargo xtask test` refuses fused multiply-add and
+  approximate reciprocals in `ps-simd` (`xtask/src/simd_scan.rs`).
+- `PsContextOptions.simd_override` forces a path for tests. The binding sets it from `PS_NATIVE_FORCE_SIMD` only while the AppContext
+  switch `PowerSharp.Rendering.Native.AllowForcedSimd` is set.
+- `cargo test --release -p powersharp-render --test speed -- --ignored --nocapture` prints the times by path and threads.
+
+## Libraries for tests
+
+Some tests of the binding need a library that is wrong on purpose. Each is built beside the regular one with
+`cargo build --release --locked -p powersharp-render --target-dir target/<name> --features <features>`:
+
+| Name | Features | For |
+|---|---|---|
+| `unsupported` | `test-disable-sweep,test-disable-operators,test-disable-blur` | Pages that go back to the managed rasterizer (T26.09.06, T26.17.04) |
+| `abi2` | `test-abi-major-2` | A library that the binding refuses (T26.17.04) |
+| `perturb` | `parity-perturb` | The parity suite has to fail (T26.13.01) |
 
 ## Reproducible builds (FR-PLT-030, FR-PLT-033)
 

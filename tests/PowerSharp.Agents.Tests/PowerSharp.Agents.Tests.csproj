@@ -6,6 +6,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The scenarios of TR-AGT-002, one file each. PowerSharp.Agents.TestKit plays them (T41.04.10). -->
+    <EmbeddedResource Include="Scenarios\Scripts\*.json" LogicalName="Scenarios.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Agents\PowerSharp.Agents.csproj" />
     <ProjectReference Include="..\PowerSharp.Agents.TestKit\PowerSharp.Agents.TestKit.csproj" />
     <ProjectReference Include="..\PowerSharp.Ai.TestKit\PowerSharp.Ai.TestKit.csproj" />

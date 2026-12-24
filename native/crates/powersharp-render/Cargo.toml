@@ -12,9 +12,12 @@ publish.workspace = true
 [lib]
 crate-type = ["cdylib", "staticlib", "rlib"]
 
-# For tests only: each takes one entry out of the table of src/support.rs, so that a list with it is handed back to the caller. No
+# For tests only. `parity-perturb` changes a pixel in a thousand of each page, which the parity suite has to notice (T26.13.01), and
+# `test-abi-major-2` gives the library another ABI version, which the binding has to refuse (T26.17.04). Each `test-disable-*` takes one entry out of the table of src/support.rs, so that a list with it is handed back to the caller. No
 # shipped build has one (FR-NAT-073).
 [features]
+parity-perturb = []
+test-abi-major-2 = []
 test-disable-alpha-mask = []
 test-disable-begin-artifact = []
 test-disable-begin-element = []

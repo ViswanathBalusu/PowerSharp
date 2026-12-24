@@ -4,10 +4,13 @@
 use ps_geom::matrix::Matrix;
 use ps_geom::path::Segment;
 use ps_raster::div255::div255;
+use ps_raster::simd::{Kernels, scalar};
 use ps_raster::span::draw_spans;
 use ps_raster::{
-    Budget, Cancel, ClipStack, FillRule, PathCoverage, PixelColor, Shader, Source, Span,
+    Alone, Budget, Cancel, ClipStack, FillRule, PathCoverage, PixelColor, Shader, Source, Span,
 };
+
+const KERNELS: &Kernels = &scalar::KERNELS;
 
 /// A premultiplied color with the given bytes, or `None` when no straight color gives them.
 fn color(value: u8, alpha: u8) -> Option<PixelColor> {
@@ -35,9 +38,9 @@ fn source_over_is_the_formula_for_every_premultiplied_byte_pair() {
         for source in 0..=alpha {
             let color = color(source, alpha).unwrap();
             let mut blended = every.clone();
-            color.blend(&mut blended);
+            (KERNELS.color_over)(blended.as_chunks_mut().0, color.bytes());
             let mut drawn = every.clone();
-            color.draw(&mut drawn);
+            color.draw(KERNELS, &mut drawn);
             assert_eq!(drawn, blended, "the short cuts, {source} of {alpha}");
             for (d, pixel) in blended.chunks(4).enumerate() {
                 let rest = (2 * d * (255 - usize::from(alpha)) + 255) / 510;
@@ -74,7 +77,7 @@ fn spans_change_only_their_pixels_and_those_of_the_row() {
         span(4, 9, 51),
         span(40, 2, 255),
     ];
-    draw_spans(&mut row, 0, &spans, None, &red.into());
+    draw_spans(&mut row, 0, &spans, None, &red.into(), KERNELS);
 
     let pixels: Vec<u8> = row.chunks(4).map(|pixel| pixel[3]).collect();
     assert_eq!(pixels, [0, 255, 255, 0, 51, 51]);
@@ -94,7 +97,7 @@ fn a_mask_multiplies_the_coverage_of_each_pixel() {
     ];
     clip.push_path(path, &Matrix::IDENTITY, FillRule::NonZero, true)
         .unwrap();
-    let resolved = clip.resolve(&mut PathCoverage::new(), true, Cancel::NEVER);
+    let resolved = clip.resolve(&mut PathCoverage::new(), true, &Alone, Cancel::NEVER);
     assert!(resolved.unwrap());
     let half = clip.mask().unwrap().row(0).unwrap()[0];
     assert!((127..=128).contains(&half));
@@ -106,7 +109,7 @@ fn a_mask_multiplies_the_coverage_of_each_pixel() {
     };
 
     let mut row = [0; 4 * 4];
-    draw_spans(&mut row, 0, &[span], clip.mask(), &white.into());
+    draw_spans(&mut row, 0, &[span], clip.mask(), &white.into(), KERNELS);
 
     let product = div255(100 * u32::from(half)) as u8;
     let pixels: Vec<u8> = row.chunks(4).map(|pixel| pixel[0]).collect();
@@ -117,7 +120,7 @@ fn a_mask_multiplies_the_coverage_of_each_pixel() {
 struct Places;
 
 impl Shader for Places {
-    fn shade(&self, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
+    fn shade(&self, _: &Kernels, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
         for (x, pixel) in (x..).zip(pixels) {
             let alpha = if x % 2 == 0 { 255 } else { 128 };
             *pixel = [(x % 100) as u8, y as u8, 0, alpha];
@@ -138,13 +141,20 @@ fn a_shader_gives_each_pixel_of_a_span_its_color() {
         };
         let mut row = vec![50; WIDTH * 4];
 
-        draw_spans(&mut row, 7, &[span], None, &Source::Shader(&Places));
+        draw_spans(
+            &mut row,
+            7,
+            &[span],
+            None,
+            &Source::Shader(&Places),
+            KERNELS,
+        );
 
         for (x, pixel) in (0_i32..).zip(row.as_chunks::<4>().0) {
             let expected = if (first..first + length as i32).contains(&x) {
                 // The formula of the managed code: the color by the coverage, then source over.
                 let mut color = [[0; 4]];
-                Places.shade(x, 7, &mut color);
+                Places.shade(KERNELS, x, 7, &mut color);
                 let color = color[0].map(|value| div255(u32::from(value) * u32::from(coverage)));
                 color.map(|value| (value + div255(50 * (255 - color[3]))) as u8)
             } else {

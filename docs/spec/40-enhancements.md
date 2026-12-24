@@ -68,7 +68,7 @@ public static void WriteSarif(this IEnumerable<Finding> findings, Stream output,
 
 // EN-14
 public IReadOnlyList<OperationLogEntry> OperationLog { get; } // on Presentation when logging is enabled
-public static ApplyResult Replay(this Presentation p, IEnumerable<OperationLogEntry> log, ReplayOptions? options = null);
+public static ReplayResult Replay(this Presentation p, IEnumerable<OperationLogEntry> log, ReplayOptions? options = null, CancellationToken cancellationToken = default);
 ```
 
 Every enhancement is reachable through operations or read-only tools ([38](38-ai-agent-interface.md)); section 12 lists them.
@@ -127,7 +127,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 |---|---|---|---|---|
 | FR-ENH-060 | A CommonMark 0.31.2 parser with GFM tables, strikethrough, task lists and autolinks MUST be implemented in `PowerSharp.Import.Markdown`. | P1 | M3 | U |
 | FR-ENH-061 | Slides MUST be split on thematic breaks (`---`) or on level-1/level-2 headings (configurable). | P1 | M3 | U |
-| FR-ENH-062 | YAML-style front matter (a documented key subset: title, template, theme, size, footer, paginate) MUST be parsed with a minimal built-in parser. | P1 | M3 | U |
+| FR-ENH-062 | YAML-style front matter (a documented key subset: title, template, theme, size, footer, paginate) MUST be parsed with a minimal built-in parser. A broken front matter fails the import with `PSA4004`; an unknown key or value is a note of the report. `size` is one of 16:9, 16:10, 4:3, A4, A3 and letter. | P1 | M3 | U |
 | FR-ENH-063 | Content MUST map to the outline model of `DeckBuilder` ([38](38-ai-agent-interface.md) section 9): headings to titles, lists to bullets with levels, tables to tables, images to pictures, blockquotes to quote layouts, fenced code to monospace text with optional team-authored syntax highlighting (P2), `$$…$$` to equations via the LaTeX converter ([19](19-math.md)). | P1 | M3 | U |
 | FR-ENH-064 | HTML comments of the form `<!-- notes: … -->` MUST become speaker notes; `<!-- layout: name -->` MUST select a layout. | P1 | M3 | U |
 | FR-ENH-065 | Exporting a deck built from Markdown with the Markdown exporter ([30](30-web-exports.md)) in `PowerSharpRoundTrip` mode MUST re-import to an equivalent deck. | P2 | M6 | R |
@@ -230,7 +230,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 |---|---|---|---|---|
 | FR-ENH-260 | With `EnableOperationLog`, every applied operation batch MUST be recorded with timestamp (from `TimeProvider`), actor (caller-supplied), versions before and after, and the operations. | P1 | M2 | U |
 | FR-ENH-261 | The log MUST export and import as JSON Lines with a published schema. | P1 | M2 | U |
-| FR-ENH-262 | `Replay` MUST re-apply a log to a deck at the matching version and fail with `PSA4001` on version mismatch unless `AllowRebase` is set. | P1 | M2 | U |
+| FR-ENH-262 | `Replay` MUST re-apply a log to a deck at the matching version and fail with `PSA4001` on version mismatch unless `AllowRebase` is set. Without `AllowRebase` the versions of the whole log are checked before anything is applied. Each entry is atomic; the entries before one that fails stay applied, and the `ReplayResult` lists applied and conflicting entries. | P1 | M2 | U |
 | FR-ENH-263 | The log MAY be embedded in the deck (custom part) when `EmbedOperationLog` is set, and is otherwise kept outside the file. | P2 | M4 | R |
 
 ### 4.15 EN-15 Rehearsal estimates

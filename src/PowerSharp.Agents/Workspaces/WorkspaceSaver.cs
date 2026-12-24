@@ -7,15 +7,18 @@ using System.Threading.Tasks;
 namespace PowerSharp.Agents;
 
 /// <summary>Brings decks to the store (FR-AGT-027): some time after the last change by itself, and at the other save points when it is called.</summary>
-internal sealed class WorkspaceSaver(IWorkspaceStore store, TimeProvider clock, TimeSpan delay, BackgroundTasks tasks)
+internal sealed class WorkspaceSaver(IWorkspaceStore store, TimeProvider clock, AgentHostLimits limits, BackgroundTasks tasks)
 {
     private static readonly TimeSpan s_longestDelay = TimeSpan.FromMinutes(5);
+
+    private readonly OperationLogBinding _log = new(store, limits.MaxOperationLogBytes);
 
     /// <summary>Starts the time to the save anew after a change.</summary>
     internal void Schedule(Workspace workspace)
     {
         // After failures the time doubles, up to five minutes, so that a store that is down is not asked every few seconds.
         double factor = Math.Pow(2, Math.Min(workspace.FailedSaves, 16));
+        TimeSpan delay = limits.SaveDelay;
         TimeSpan wait = delay >= s_longestDelay ? delay : TimeSpan.FromTicks((long)Math.Min(delay.Ticks * factor, s_longestDelay.Ticks));
         workspace.StartSaveTimer(clock, wait, due => tasks.Start(() => SaveLaterAsync(due)));
     }
@@ -40,6 +43,7 @@ internal sealed class WorkspaceSaver(IWorkspaceStore store, TimeProvider clock, 
         Principal principal = workspace.Owner.Principal;
         try
         {
+            AgentHostException? failure = await TrySaveLogAsync(workspace, cancellationToken).ConfigureAwait(false);
             (long present, int slides) = await workspace.Owner.Session.ReadAsync(
                 deck.Handle, presentation => (presentation.Version, presentation.Slides.Count), cancellationToken).ConfigureAwait(false);
             record = record with { UpdatedAt = clock.GetUtcNow(), DeckVersion = present, SlideCount = slides, Run = StoredRunOf(workspace) };
@@ -59,6 +63,11 @@ internal sealed class WorkspaceSaver(IWorkspaceStore store, TimeProvider clock, 
                 workspace.Record = record;
             }
 
+            if (failure is not null)
+            {
+                throw HostErrors.Store("The deck was saved, and the log of its changes was not.", failure);
+            }
+
             workspace.MarkSaved(changes);
         }
         catch (AgentHostException)
@@ -66,6 +75,21 @@ internal sealed class WorkspaceSaver(IWorkspaceStore store, TimeProvider clock, 
             workspace.MarkSaveFailed();
             Schedule(workspace);
             throw;
+        }
+    }
+
+    // The log comes first: when the process ends between the two, it has a change too many rather than one too few. A log that cannot be written does not keep the deck from
+    // being saved.
+    private async ValueTask<AgentHostException?> TrySaveLogAsync(Workspace workspace, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _log.SaveAsync(workspace, cancellationToken).ConfigureAwait(false);
+            return null;
+        }
+        catch (AgentHostException exception)
+        {
+            return exception;
         }
     }
 

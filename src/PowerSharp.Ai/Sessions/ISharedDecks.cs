@@ -1,9 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using PowerSharp.AgentInterface.Operations;
 
 namespace PowerSharp.Ai;
 
@@ -28,6 +30,15 @@ internal interface ISharedDecks
     /// <param name="cancellationToken">Cancels the wait.</param>
     /// <exception cref="DeckNotOpenException">There is no such deck.</exception>
     ValueTask<SharedDeckLease> EnterAsync(DeckHandle deck, bool exclusive, CancellationToken cancellationToken);
+
+    /// <summary>Opens the decks that operations take something from and that the owner lets the caller read, such as files that came with a request (FR-AGT-165).</summary>
+    /// <param name="operations">The operations of a batch.</param>
+    /// <param name="cancellationToken">Cancels the loading.</param>
+    /// <returns>The decks by the handles that the operations name. There are none unless the owner gives some.</returns>
+    ValueTask<IReadOnlyDictionary<string, Presentation>> OpenSourcesAsync(IReadOnlyList<DeckOperation> operations, CancellationToken cancellationToken)
+    {
+        return ValueTask.FromResult<IReadOnlyDictionary<string, Presentation>>(FrozenDictionary<string, Presentation>.Empty);
+    }
 }
 
 /// <summary>The use of a deck of somebody else.</summary>
@@ -46,7 +57,7 @@ internal sealed class SharedDeckLease(PresentationSession session, string? origi
     /// </summary>
     internal long? RequiredVersion { get; init; }
 
-    /// <summary>Gets whether the caller may use this deck only: a batch then cannot copy slides from another deck of the owner, whatever handle it names.</summary>
+    /// <summary>Gets whether the caller may use this deck only: a batch then cannot copy slides from another deck of the owner, whatever handle it names, but from <see cref="ISharedDecks.OpenSourcesAsync"/> only.</summary>
     internal bool IsAlone { get; init; }
 
     /// <summary>Gets the version that a change is guarded with: the older one of what the call and the owner of the deck ask for.</summary>

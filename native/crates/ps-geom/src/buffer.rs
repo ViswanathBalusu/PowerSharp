@@ -69,6 +69,18 @@ impl<T> Buffer<T> {
         Ok(())
     }
 
+    /// Makes room for `count` items in all.
+    ///
+    /// # Errors
+    ///
+    /// As [`Buffer::push`].
+    pub fn reserve(&mut self, budget: &Budget, count: usize) -> Result<(), BudgetError> {
+        if count > self.items.capacity() {
+            self.grow(budget, count)?;
+        }
+        Ok(())
+    }
+
     /// Removes the last item.
     pub fn pop(&mut self) -> Option<T> {
         self.items.pop()

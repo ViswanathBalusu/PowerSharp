@@ -28,6 +28,8 @@ internal sealed class ToolDispatcher(RunToolSet tools, AgentRun run, ApprovalExe
 {
     internal const string UndoName = "undo";
 
+    private readonly string _deck = Workspace.HandleOf(run.Context.WorkspaceId).ToString();
+
     /// <summary>Gets whether a call can run next to others: it reads the deck with a tool of PowerSharp, or it does nothing at all.</summary>
     internal bool IsReadOnly(ModelToolCall call)
     {
@@ -85,7 +87,7 @@ internal sealed class ToolDispatcher(RunToolSet tools, AgentRun run, ApprovalExe
         var own = (PowerSharpToolFunction)tool;
         if (own.Annotations.ReadOnly)
         {
-            return Observe(own, await own.CallAsync(call.Arguments, cancellationToken).ConfigureAwait(false));
+            return Observe(own, call, await own.CallAsync(call.Arguments, cancellationToken).ConfigureAwait(false));
         }
 
         if (executor.GetDecline() is { } decline)
@@ -98,12 +100,17 @@ internal sealed class ToolDispatcher(RunToolSet tools, AgentRun run, ApprovalExe
             return refusal;
         }
 
-        return Observe(own, await executor.CallAsync(own, call, cancellationToken).ConfigureAwait(false));
+        return Observe(own, call, await executor.CallAsync(own, call, cancellationToken).ConfigureAwait(false));
     }
 
-    private ToolOutcome Observe(PowerSharpToolFunction tool, ToolOutcome outcome)
+    // The version of an attached deck says nothing about the one of the workspace.
+    private ToolOutcome Observe(PowerSharpToolFunction tool, ModelToolCall call, ToolOutcome outcome)
     {
-        run.Observed.Observe(tool, outcome);
+        if (!call.Arguments.TryGetValue("deck", out object? deck) || deck is not JsonElement { ValueKind: JsonValueKind.String } text || text.ValueEquals(_deck))
+        {
+            run.Observed.Observe(tool, outcome);
+        }
+
         return outcome;
     }
 

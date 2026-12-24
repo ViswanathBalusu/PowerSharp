@@ -1,0 +1,14 @@
+{
+  "about": "A person edits the deck while an approval waits: what was approved is not what would be applied, so nothing is.",
+  "deck": ["One", "Two"],
+  "model": [
+    {"calls": [{"id": "a", "tool": "apply_operations", "arguments": {"ops": [{"op": "deleteSlide", "slides": ["slide:256"]}]}}]},
+    {"sees": ["PSA4107"], "text": "The deck has changed."}
+  ],
+  "steps": [
+    {"run": "Delete the first slide."},
+    {"edit": [{"op": "setText", "target": "slide:256/shape:2", "text": "Important"}]},
+    {"answer": {"approved": true}},
+    {"expect": {"outcome": "completed", "titles": ["Important", "Two"]}}
+  ]
+}

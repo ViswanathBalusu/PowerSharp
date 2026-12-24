@@ -13,6 +13,8 @@ namespace PowerSharp.Security.Signatures;
 /// </remarks>
 internal static class SignatureXml
 {
+    private const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
+
     /// <summary>The value of the <c>Id</c> of the signature (SR-SEC-010).</summary>
     internal const string SignatureId = "idPackageSignature";
 
@@ -119,5 +121,31 @@ internal static class SignatureXml
         {
             return false;
         }
+    }
+
+    /// <summary>
+    /// Copies a signature out of a file that holds several into a document of its own, with the namespace declarations and <c>xml:</c> attributes that it
+    /// inherits. Canonical XML writes those in scope on the apex element, wherever they were declared, so the copy has the canonical forms of the original.
+    /// </summary>
+    /// <param name="signature">The <c>Signature</c> element.</param>
+    /// <returns>The document, whose root is the copy. It resolves nothing.</returns>
+    internal static XmlDocument Detach(XmlElement signature)
+    {
+        ArgumentNullException.ThrowIfNull(signature);
+        var document = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
+        var copy = (XmlElement)document.ImportNode(signature, deep: true);
+        for (XmlNode? node = signature.ParentNode; node is XmlElement ancestor; node = ancestor.ParentNode)
+        {
+            foreach (XmlAttribute attribute in ancestor.Attributes)
+            {
+                if (attribute.NamespaceURI is XmlnsNamespace or XmlNamespace && !copy.HasAttribute(attribute.LocalName, attribute.NamespaceURI))
+                {
+                    _ = copy.SetAttributeNode((XmlAttribute)document.ImportNode(attribute, deep: true));
+                }
+            }
+        }
+
+        _ = document.AppendChild(copy);
+        return document;
     }
 }

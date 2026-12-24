@@ -109,6 +109,7 @@ internal sealed class ContextPool : IDisposable
             options.MaxThreads = 1;
         }
 
+        options.SimdOverride = ForcedSimd.Current;
         PsStatus status = _store.CreateContext(options, out nint handle);
         lock (_gate)
         {

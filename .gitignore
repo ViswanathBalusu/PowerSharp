@@ -6,6 +6,9 @@ Aspose.Slides/
 bin/
 obj/
 artifacts/
+# Source folders of that name (T41.05.07): where file names ignore case, the line above would hide them.
+!/src/PowerSharp.Agents/Artifacts/
+!/tests/PowerSharp.Agents.Tests/Artifacts/
 TestResults/
 
 # IDE and user files

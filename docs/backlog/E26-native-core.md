@@ -330,12 +330,12 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.04.06 — NativeRenderCore, options and status
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T26.04.02, T26.04.03
 - Spec: FR-NAT-098, FR-NAT-099
 - Files: src/PowerSharp.Rendering.Native/NativeRenderCore.cs, src/PowerSharp.Rendering.Native/NativeBackendOptions.cs, src/PowerSharp.Rendering.Native/NativeCoreStatus.cs, src/PowerSharp.Rendering.Native/NativeMode.cs, src/PowerSharp.Rendering.Native/Gate/GateTable.cs, src/PowerSharp.Rendering.Native/PublicAPI.Unshipped.txt, tests/PowerSharp.Rendering.Native.Tests/NativeRenderCoreTests.cs
-- Done when: `NativeRenderCore.Status` and `IsAvailable` load at most once per process, thread-safely, and return the cached result afterwards; `NativeBackendOptions.Validate()` rejects `MaxThreads` outside 1–64 and a non-positive `MemoryBudgetBytes`; `NativeRenderCore.Enable(NativeBackendOptions? options = null)` registers the backend with the S25.12 selection point (spec 26 §3.3 shows no registration member; gap reported); `Disabled` never calls the loader, `Prefer` uses the core whenever it is loaded, and `Auto` uses it only when `GateTable` enables the current RID and CPU level, the table staying empty until S26.15 so `Auto` reports PS2605 and stays managed; `RasterOptions.Backend = Managed` never loads the core, `Native` behaves as `Prefer`, and `Auto` defers to `NativeMode` (precedence not stated in spec 26 or 25; gap reported); public members are XML-documented and recorded in `PublicAPI.Unshipped.txt`.
+- Done when: `NativeRenderCore.Status` and `IsAvailable` load at most once per process, thread-safely, and return the cached result afterwards; `NativeBackendOptions.Validate()` rejects `MaxThreads` outside 1–64 and a non-positive `MemoryBudgetBytes`; `NativeRenderCore.CreateFactory(NativeBackendOptions? options = null)` gives the factory that `RasterBackendRegistry.WithNative` of S25.12 takes; `Disabled` never calls the loader, `Prefer` uses the core whenever it is loaded, and `Auto` uses it only when `GateTable` enables the current RID and CPU level, the table staying empty until S26.15 so `Auto` reports PS2605 and stays managed; `RasterOptions.Backend = Managed` never loads the core, `Native` behaves as `Prefer`, and `Auto` defers to `NativeMode` (precedence not stated in spec 26 or 25; gap reported); public members are XML-documented and recorded in `PublicAPI.Unshipped.txt`.
 - Tests: NativeRenderCoreTests.cs (the `NativeMode` × `RasterBackendKind` matrix with a counting fake loader; status contents after a successful load, a missing library and an ABI mismatch; concurrent first access from 8 threads loads once).
 
 #### T26.04.07 — Context pooling and disposal
@@ -774,27 +774,27 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.10.03 — Band scheduler
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T26.10.02, T26.09.07
 - Spec: FR-NAT-068, RR-NAT-004
 - Files: native/crates/ps-compose/src/bands.rs, native/crates/ps-compose/src/executor.rs, native/crates/ps-raster/src/scratch.rs, native/crates/ps-compose/tests/bands.rs
-- Done when: With `max_threads` above 1 the target is split into bands of 64 rows; each band replays the command stream with its own scratch state (cell buffers, span buffers, clip-mask rows) and writes only its rows, with the calling thread acting as one worker; cancellation is polled per band; band scratch memory is budget-accounted and checked for the worst case before the workers start, so whether `PS_ERR_LIMIT` occurs does not depend on the thread count.
+- Done when: With `max_threads` above 1 each step of the command stream with many pixels is split into bands of 64 rows (spec 26 §6.3); each band has its own scratch state (cell buffers, span buffers, clip-mask rows) and writes only its rows, with the calling thread acting as one worker; cancellation is polled per band; band scratch memory is budget-accounted and checked for the worst case before the workers start, so whether `PS_ERR_LIMIT` occurs does not depend on the thread count.
 - Tests: native/crates/ps-compose/tests/bands.rs (content crossing band boundaries at every row offset 0–63 renders identically with 1 and 4 threads; each band writes only its rows, checked with guard rows between bands).
 
 #### T26.10.04 — Tiled layers and effects across bands
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T26.10.03
 - Spec: FR-NAT-068, RR-NAT-004
 - Files: native/crates/ps-compose/src/tiles.rs, native/crates/ps-compose/src/layer.rs, native/crates/ps-compose/src/effects/stack.rs, native/crates/ps-compose/tests/tiles.rs
-- Done when: Layers and effects that span bands are rendered in 256 × 256 tiles with effect borders into a layer surface first, the tiles distributed over the workers, and then composited band by band (spec 26 §6.3), with results identical to untiled processing.
+- Done when: Layers and effects that span bands are drawn into a layer surface first, their passes cut into bands of 64 rows and strips of 16 columns that the workers take (spec 26 §6.3), with results identical to processing in one piece.
 - Tests: native/crates/ps-compose/tests/tiles.rs (blur, glow and shadow layers larger than one tile and crossing bands render identically tiled and untiled and with 1, 3 and 8 threads).
 
 #### T26.10.05 — Thread-count equivalence
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T26.10.04, T26.10.01
 - Spec: RR-NAT-004, FR-NAT-068, TR-NAT-011
@@ -818,12 +818,12 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.11.01 — CPU detection and kernel dispatch
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T26.05.06
 - Spec: FR-NAT-150, FR-NAT-033
 - Files: native/crates/ps-simd/src/lib.rs, native/crates/ps-simd/src/detect.rs, native/crates/ps-simd/src/dispatch.rs, native/crates/ps-simd/src/kernels.rs, native/crates/powersharp-render/src/api.rs, native/include/powersharp_render.h
-- Done when: Detection uses `is_x86_feature_detected!` and `is_aarch64_feature_detected!` once per process into an immutable `OnceLock`, the CPU feature set that FR-NAT-033 allows; `cpu_features()` returns the bits `PS_CPU_SSE2` (bit 0), `PS_CPU_SSE41` (1), `PS_CPU_AVX2` (2), `PS_CPU_AVX512` (3, meaning F, BW and VL), `PS_CPU_NEON` (16) and `PS_CPU_SIMD128` (24), declared in the header (spec 26 assigns no bits; gap reported); a `Kernels` table of function pointers (span composite, coverage to alpha, mask multiply, gradient span fill, bilinear and bicubic rows, blur passes, blend rows) is chosen for the highest available level, `#[target_feature(enable = …)]` implementations being called through `unsafe` blocks whose `SAFETY:` comments cite the detection result; the scalar table is the reference implementation.
+- Done when: Detection uses `is_x86_feature_detected!` and `is_aarch64_feature_detected!` once per process into an immutable `OnceLock`, the CPU feature set that FR-NAT-033 allows; `cpu_features()` returns the bits `PS_CPU_SSE2` (bit 0), `PS_CPU_SSE41` (1), `PS_CPU_AVX2` (2), `PS_CPU_AVX512` (3, meaning F, BW and VL), `PS_CPU_NEON` (16) and `PS_CPU_SIMD128` (24), declared in the header (spec 26 assigns no bits; gap reported); a `Kernels` table of function pointers (span composite, mask multiply, gradient span fill, bilinear and bicubic rows, blur passes, blend rows) is chosen for the highest available level, `#[target_feature(enable = …)]` implementations being called through `unsafe` blocks whose `SAFETY:` comments cite the detection result; the scalar table is the reference implementation.
 - Tests: native/crates/ps-simd/tests/detect.rs (the bits match the standard detection macros; the chosen level is the highest available; the scalar table is always selectable).
 
 #### T26.11.02 — SSE4.1 and AVX2 compositing and mask kernels
@@ -848,7 +848,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.11.04 — NEON kernels
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T26.11.03
 - Spec: FR-NAT-150, FR-NAT-151
@@ -982,7 +982,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.13.01 — Native backend in the parity harness
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T26.09.07, T26.19.04, S36.07, S25.13
 - Spec: RR-NAT-002, RR-NAT-003, RR-DLS-002, RR-DLS-003
@@ -1002,7 +1002,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.13.03 — Tolerance reports
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T26.13.01
 - Spec: RR-NAT-002, TR-NAT-004
@@ -1269,7 +1269,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.17.01 — Layout assertions and ABI evolution check
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T26.01.05, T26.11.05
 - Spec: TR-NAT-002, FR-NAT-022
@@ -1279,7 +1279,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.17.02 — Function-level conformance suite
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T26.17.01, T26.10.01, T26.08.05
 - Spec: TR-NAT-001, FR-NAT-023, FR-NAT-024
@@ -1289,7 +1289,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.17.03 — Decoder conformance through the ABI
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T26.17.02, T26.02.06
 - Spec: TR-NAT-003, SR-NAT-005
@@ -1299,7 +1299,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.17.04 — Fallback tests
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T26.04.07, T26.09.06
 - Spec: TR-NAT-009, FR-NAT-093, FR-NAT-094

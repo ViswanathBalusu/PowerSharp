@@ -34,17 +34,18 @@ internal sealed class ContextBuilder
 
     private readonly RunTranscript _transcript;
     private readonly HistoryBudget _budget;
-    private readonly string _block;
+    private readonly AIContent[] _data;
 
     /// <param name="transcript">The conversation.</param>
     /// <param name="budget">How much of it goes to the model.</param>
     /// <param name="tokens">Estimates tokens.</param>
     /// <param name="data">The JSON about the deck.</param>
-    internal ContextBuilder(RunTranscript transcript, ContextBudget budget, ITokenEstimator tokens, string data)
+    /// <param name="attachments">The files that came with the request, or <see langword="null"/>. They follow the block about the deck.</param>
+    internal ContextBuilder(RunTranscript transcript, ContextBudget budget, ITokenEstimator tokens, string data, IReadOnlyList<AIContent>? attachments = null)
     {
         _transcript = transcript;
         _budget = new HistoryBudget(budget.HistoryTokens, tokens);
-        _block = PromptData.OfJson(data);
+        _data = [new TextContent(PromptData.OfJson(data)), .. attachments ?? []];
     }
 
     /// <summary>Makes the messages of the next call.</summary>
@@ -56,7 +57,7 @@ internal sealed class ContextBuilder
             if (item.Turn.User is { } user)
             {
                 messages.Add(ReferenceEquals(item.Turn, _transcript.Current)
-                    ? new ChatMessage(ChatRole.User, [new TextContent(_block), new TextContent(user.Text)])
+                    ? new ChatMessage(ChatRole.User, [.. _data, new TextContent(user.Text)])
                     : new ChatMessage(ChatRole.User, user.Text));
             }
             else
@@ -72,14 +73,13 @@ internal sealed class ContextBuilder
     /// <param name="access">The workspace, which the caller has the lock of.</param>
     /// <param name="options">The settings of the host.</param>
     /// <param name="client">What the person looks at.</param>
+    /// <param name="uploads">The files of the workspace.</param>
     /// <param name="message">The message of the person.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The JSON, and the version of the deck that it describes.</returns>
     internal static async ValueTask<(string Data, long Version)> ReadDeckAsync(
-        WorkspaceAccess access, AgentHostOptions options, ClientState? client, UserMessage message, CancellationToken cancellationToken)
+        WorkspaceAccess access, AgentHostOptions options, ClientState? client, IReadOnlyList<StoredFile> uploads, UserMessage message, CancellationToken cancellationToken)
     {
-        IReadOnlyList<StoredFile> uploads = await StoreCall.RunAsync(
-            () => options.ArtifactStore.ListAsync(access.Workspace.Owner.Principal, access.Workspace.Id, StoredFileKind.Upload, cancellationToken), cancellationToken).ConfigureAwait(false);
         return await access.ReadAsync(presentation => Describe(presentation, options, client, uploads, message.Uploads), cancellationToken).ConfigureAwait(false);
     }
 
@@ -104,16 +104,21 @@ internal sealed class ContextBuilder
         root["selection"] = new JsonArray([.. selection.Select(item => (JsonNode)item.ToString())]);
         root["attachments"] = new JsonArray(
             [
-                .. uploads.OrderBy(file => file.CreatedAt).ThenBy(file => file.Id, StringComparer.Ordinal).Select(file => (JsonNode)new JsonObject
-                {
-                    ["id"] = file.Id,
-                    ["name"] = file.Name,
-                    ["mediaType"] = file.MediaType,
-                    ["size"] = file.Size,
-                    ["sentNow"] = sent.Contains(file.Id, StringComparer.Ordinal),
-                }),
+                .. uploads.OrderBy(file => file.CreatedAt).ThenBy(file => file.Id, StringComparer.Ordinal)
+                    .Select(file => (JsonNode)Describe(file, sent.Contains(file.Id, StringComparer.Ordinal))),
             ]);
         return (ToolJson.Write(root), presentation.Version);
+    }
+
+    private static JsonObject Describe(StoredFile file, bool isSentNow)
+    {
+        var facts = new JsonObject { ["id"] = file.Id, ["name"] = file.Name, ["mediaType"] = file.MediaType, ["size"] = file.Size, ["sentNow"] = isSentNow };
+        if (UploadRecord.TypeOf(file.MediaType) == UploadType.Deck)
+        {
+            facts["deck"] = AttachedDecks.HandleOf(file).ToString();
+        }
+
+        return facts;
     }
 
     private static void AddAnswer(List<ChatMessage> messages, ContextTurn item)

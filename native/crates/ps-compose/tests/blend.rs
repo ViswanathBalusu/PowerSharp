@@ -9,8 +9,9 @@ mod pairs;
 
 use kernels::{cases, fixture, numbers, sum_pixels};
 use pairs::{MODES, PAIRS, Sequence};
-use ps_compose::blend::{blend_pixel, has_function};
+use ps_compose::blend::{blend_row, has_function};
 use ps_dl::BlendMode;
+use ps_raster::simd::{Kernels, scalar};
 
 #[test]
 fn every_mode_has_the_managed_results() {
@@ -24,9 +25,14 @@ fn every_mode_has_the_managed_results() {
             assert_eq!(numbers(&fields[1..]), [mode as u32]);
             let mut results = Vec::new();
             for _ in 0..256 {
-                let (source, mut pixel, alpha) = sequence.pair(true);
-                blend_pixel(mode, &mut pixel, alpha, source);
-                results.extend(pixel);
+                let (source, pixel, alpha) = sequence.pair(true);
+                let [reference, best] = [&scalar::KERNELS, Kernels::best()].map(|kernels| {
+                    let mut row = [pixel];
+                    blend_row(kernels, mode, &mut row, &[alpha], &[source]);
+                    row
+                });
+                assert_eq!(best, reference, "{mode:?}");
+                results.extend(reference.as_flattened());
                 count += 1;
             }
             assert_eq!(sum_pixels(&results), expected, "{mode:?}");

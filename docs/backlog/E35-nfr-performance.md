@@ -1163,7 +1163,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.18.01 — PSL3501 render cost
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.04.01
 - Spec: FR-NFR-300, TR-NFR-015
@@ -1173,7 +1173,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.18.02 — PSL3502 oversized pictures
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.04.01
 - Spec: FR-NFR-301, TR-NFR-015
@@ -1183,7 +1183,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.18.03 — PSL3503 deck size
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.04.01
 - Spec: FR-NFR-302, TR-NFR-015
@@ -1193,13 +1193,13 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.18.04 — Deck accessibility report
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T38.04.03
 - Spec: NFR-NFR-218
-- Files: src/PowerSharp/Agent/Lint/AccessibilityReport.cs
+- Files: src/PowerSharp/Accessibility/AccessibilityReport.cs
 - Done when: A report groups accessibility findings by WCAG 2.2 criterion and EN 301 549 clause with suggested operations, as JSON with a schema, for the lint API and an agent tool.
-- Tests: tests/PowerSharp.Tests/Agent/Lint/AccessibilityReportTests.cs snapshots the report for a fixture deck.
+- Tests: tests/PowerSharp.Tests/Accessibility/AccessibilityReporterTests.cs snapshots the report for a fixture deck.
 
 ### S35.19 — Optional comparison suite with Aspose.Slides
 

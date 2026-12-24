@@ -76,6 +76,7 @@ internal sealed class ApplyOperationsTool(ToolsetOptions options) : PowerSharpTo
                     DestructiveOperations = destructive,
                     Arguments = arguments,
                     DryRun = dryRun,
+                    Batch = request,
                 },
                 cancellationToken).ConfigureAwait(false);
             request = new ApplyRequest(request.Operations, request.Options with { IfMatchVersion = decision.DeckVersion ?? dryRun.VersionBefore });

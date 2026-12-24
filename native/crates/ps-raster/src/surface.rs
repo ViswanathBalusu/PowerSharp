@@ -12,6 +12,10 @@
 //! A surface with no pixels (`width == 0` or `height == 0`) has an extent of 0, needs no pixel pointer (it may be null) and
 //! has no rows.
 
+use core::ops::Range;
+
+use crate::bands::BAND_ROWS;
+
 /// Bytes per pixel of premultiplied RGBA8, the only 1.0 pixel format.
 pub const BYTES_PER_PIXEL: usize = 4;
 
@@ -245,6 +249,43 @@ impl<'a> SurfaceMut<'a> {
             .chunks_mut(self.geometry.stride.max(1))
             .take(rows)
             .filter_map(move |chunk| chunk.get_mut(..row_bytes))
+    }
+}
+
+impl<'a> SurfaceMut<'a> {
+    /// Cuts the rows from `rows.start` to the one before `rows.end` into bands: the number of the first row and the pixels of
+    /// each. A band cannot reach the pixels of another.
+    pub fn bands_mut(self, rows: Range<u32>) -> impl Iterator<Item = (u32, SurfaceMut<'a>)> + Send {
+        let Self { geometry, data } = self;
+        let end = rows.end.min(geometry.height);
+        let mut y = rows.start;
+        let skipped = usize::try_from(y)
+            .unwrap_or(usize::MAX)
+            .saturating_mul(geometry.stride);
+        let mut rest = data.get_mut(skipped..).unwrap_or_default();
+        core::iter::from_fn(move || {
+            if geometry.is_empty() || y >= end {
+                return None;
+            }
+            let first = y;
+            let to_boundary = BAND_ROWS - (first % BAND_ROWS);
+            let height = to_boundary.min(end - first);
+            let band = SurfaceGeometry::new(geometry.width, height, geometry.stride).ok()?;
+            let length = usize::try_from(height).ok()?.checked_mul(geometry.stride)?;
+            // The last row of the surface has no padding.
+            let length = length.min(rest.len());
+            let (pixels, after) = core::mem::take(&mut rest).split_at_mut_checked(length)?;
+            rest = after;
+            y = first.saturating_add(height);
+            let data = pixels.get_mut(..band.extent)?;
+            Some((
+                first,
+                SurfaceMut {
+                    geometry: band,
+                    data,
+                },
+            ))
+        })
     }
 }
 

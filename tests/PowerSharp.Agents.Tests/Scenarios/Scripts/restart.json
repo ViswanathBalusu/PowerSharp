@@ -1,0 +1,17 @@
+{
+  "about": "The host ends and starts again on the same stores. Deck and thread are there, and the next run knows what was said.",
+  "deck": ["One"],
+  "model": [
+    {"calls": [{"id": "a", "tool": "apply_operations", "arguments": {"ops": [{"op": "setText", "target": "slide:256/shape:2", "text": "Kept"}]}}]},
+    {"text": "Renamed."},
+    {"sees": ["Kept"], "calls": [{"id": "b", "tool": "apply_operations", "arguments": {"ops": [{"op": "setText", "target": "slide:256/shape:2", "text": "Kept on"}]}}]},
+    {"text": "Done."}
+  ],
+  "steps": [
+    {"run": "Rename it."},
+    {"restart": true},
+    {"expect": {"titles": ["Kept"]}},
+    {"run": "Go on."},
+    {"expect": {"outcome": "completed", "titles": ["Kept on"]}}
+  ]
+}

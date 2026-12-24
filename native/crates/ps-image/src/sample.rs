@@ -8,8 +8,12 @@ use core::ops::RangeInclusive;
 use ps_geom::bounds::Rect;
 use ps_geom::matrix::Matrix;
 use ps_raster::ImageRef;
+use ps_simd::{Kernels, scalar};
 
 use crate::{bicubic, bilinear};
+
+/// The pixels that are sampled at a time.
+const BATCH: usize = 16;
 
 /// Four channels of a pixel, premultiplied.
 pub type Pixel = [u8; 4];
@@ -114,6 +118,33 @@ impl Texels<'_> {
         // Both axes stay in the image.
         pixel.copied().unwrap_or_default()
     }
+
+    /// `N` rows of `N` texels, whose first one is at a column and a row.
+    pub(crate) fn block<const N: usize>(&self, column: i32, row: i32) -> [[Pixel; N]; N] {
+        let mut block = [[[0; 4]; N]; N];
+        let last = |first: i32| first.saturating_add(i32::try_from(N).unwrap_or(1) - 1);
+        let is_inside = |axis: &Axis, first: i32| first >= axis.first && last(first) <= axis.last;
+        if is_inside(&self.columns, column)
+            && let Ok(start) = usize::try_from(column)
+        {
+            // Texels side by side are most of a page.
+            for (target, row) in block.iter_mut().zip(row..) {
+                let row = u32::try_from(self.rows.resolve(row)).ok();
+                let row = row.and_then(|row| self.image.row(row)).unwrap_or_default();
+                let texels = row.as_chunks().0.get(start..);
+                if let Some(texels) = texels.and_then(<[Pixel]>::first_chunk) {
+                    *target = *texels;
+                }
+            }
+            return block;
+        }
+        for (target, row) in block.iter_mut().zip(row..) {
+            for (texel, column) in target.iter_mut().zip(column..) {
+                *texel = self.at(column, row);
+            }
+        }
+        block
+    }
 }
 
 /// How the color between texels is found.
@@ -200,20 +231,66 @@ fn bound(coordinate: f64) -> f64 {
 }
 
 /// The texel whose center is at or before a coordinate, and how far the coordinate is after it in 1/256.
-pub(crate) fn split(coordinate: f64) -> (i32, i32) {
+pub(crate) fn split(coordinate: f64) -> (i32, u8) {
     let fixed = ((bound(coordinate) - 0.5) * 256.0).floor() as i32;
-    (fixed >> 8, fixed & 255)
+    (fixed >> 8, (fixed & 255) as u8)
 }
 
 impl Sampling {
-    /// The color at a place.
+    /// The colors at places in texels; nothing where there is none.
+    pub fn row(
+        self,
+        kernels: &Kernels,
+        texels: &Texels<'_>,
+        places: impl Iterator<Item = Option<[f64; 2]>>,
+        pixels: &mut [Pixel],
+    ) {
+        let mut places = places;
+        match self {
+            Self::Nearest => {
+                for (pixel, place) in pixels.iter_mut().zip(places) {
+                    *pixel = place.map_or([0; 4], |[x, y]| {
+                        texels.at(bound(x).floor() as i32, bound(y).floor() as i32)
+                    });
+                }
+            }
+            Self::Bilinear => {
+                for pixels in pixels.chunks_mut(BATCH) {
+                    let mut corners = [[[0; 4]; 4]; BATCH];
+                    let mut weights = [[0; 2]; BATCH];
+                    let targets = corners.iter_mut().zip(&mut weights).take(pixels.len());
+                    for ((corners, weights), place) in targets.zip(&mut places) {
+                        if let Some(place) = place {
+                            (*corners, *weights) = bilinear::gather(texels, place);
+                        }
+                    }
+                    (kernels.bilinear)(&corners, &weights, pixels);
+                }
+            }
+            Self::Bicubic => {
+                for pixels in pixels.chunks_mut(BATCH) {
+                    let mut blocks = [[[0; 4]; 16]; BATCH];
+                    let mut phases = [[0; 2]; BATCH];
+                    let targets = blocks.iter_mut().zip(&mut phases).take(pixels.len());
+                    for ((block, phases), place) in targets.zip(&mut places) {
+                        if let Some(place) = place {
+                            (*block, *phases) = bicubic::gather(texels, place);
+                        }
+                    }
+                    (kernels.bicubic)(&blocks, &phases, pixels);
+                }
+            }
+        }
+    }
+
+    /// The color at a place, with the reference kernels.
     #[must_use]
     pub fn sample(self, texels: &Texels<'_>, x: f64, y: f64) -> Pixel {
-        match self {
-            Self::Nearest => texels.at(bound(x).floor() as i32, bound(y).floor() as i32),
-            Self::Bilinear => bilinear::sample(texels, x, y),
-            Self::Bicubic => bicubic::sample(texels, x, y),
-        }
+        let mut pixels = [[0; 4]];
+        let place = core::iter::once(Some([x, y]));
+        self.row(&scalar::KERNELS, texels, place, &mut pixels);
+        let [pixel] = pixels;
+        pixel
     }
 }
 

@@ -13,7 +13,7 @@ namespace PowerSharp.Agents;
 /// Makes the calls that change something (FR-AGT-135, FR-AGT-137): it lets a person approve them where the policy says so, makes exactly the approved change on the deck that it
 /// was tried on, or none, and answers the calls that follow a declined one in the same answer of the model.
 /// </summary>
-internal sealed class ApprovalExecutor(ApprovalDecider decider, InteractionGate gate, AgentRun run, RunDecks decks, RunTranscript transcript)
+internal sealed class ApprovalExecutor(ApprovalDecider decider, InteractionGate gate, AgentRun run, RunDecks decks, RunTranscript transcript, ApprovalPreviewRenderer previews)
 {
     /// <summary>The most characters that a person is shown of what the model said.</summary>
     internal const int MaxExplanationLength = 2_000;
@@ -30,7 +30,7 @@ internal sealed class ApprovalExecutor(ApprovalDecider decider, InteractionGate 
     /// <summary>Calls a tool of PowerSharp that changes the deck.</summary>
     internal async ValueTask<ToolOutcome> CallAsync(PowerSharpToolFunction tool, ModelToolCall call, CancellationToken cancellationToken)
     {
-        var approval = new HostApprovalHandler(decider, gate, run, decks, tool, call.Id, Explain());
+        var approval = new HostApprovalHandler(decider, gate, run, decks, tool, call.Id, Explain(), previews);
         try
         {
             ToolOutcome outcome = await tool.CallAsync(call.Arguments, new ToolCallContext { Approval = approval }, cancellationToken).ConfigureAwait(false);

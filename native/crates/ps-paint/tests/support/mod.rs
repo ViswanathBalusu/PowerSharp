@@ -10,6 +10,7 @@ use ps_geom::bounds::Rect;
 use ps_geom::matrix::Matrix;
 use ps_paint::extend::Extend;
 use ps_paint::lut::{GradientTable, Interpolation, Stop};
+use ps_raster::simd::Kernels;
 use ps_raster::{Budget, Shader};
 
 /// The stops whose colors tell the index of the table: eight stops in four quarters.
@@ -77,8 +78,8 @@ pub fn shade(shader: &impl Shader, side: u32) -> String {
         let mut row = vec![[0; 4]; side as usize];
         // In two parts, because a run may begin anywhere.
         let (left, right) = row.split_at_mut(17);
-        shader.shade(0, y, left);
-        shader.shade(17, y, right);
+        shader.shade(Kernels::best(), 0, y, left);
+        shader.shade(Kernels::best(), 17, y, right);
         pixels.extend(row.concat());
     }
     sum_pixels(&pixels)

@@ -36,7 +36,7 @@ namespace PowerSharp.Tests.Agent.Operations;
 /// </summary>
 /// <remarks>
 /// <c>@name</c> in a row is the ref of the shape of that name, <c>@n:text</c> of the SmartArt node with that text, <c>@S1</c> and <c>@S2</c> of the slides
-/// and <c>@M</c> of the master. A row may hold operations before the named one that make what it works on.
+/// and <c>@M</c> of the master; <c>@xliff</c> is the export of the deck with targets. A row may hold operations before the named one that make what it works on.
 /// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -115,6 +115,7 @@ public sealed class DryRunSaveTests
         ["duplicateShape"] = """{ "op": "duplicateShape", "target": "@A" }""",
         ["embedLinkedImages"] = """{ "op": "setImageLink", "target": "@Photo", "link": "cat.png" }, { "op": "embedLinkedImages" }""",
         ["generateCaptions"] = """{ "op": "generateCaptions", "target": "@Film", "label": "Auto" }""",
+        ["importXliff"] = """{ "op": "importXliff", "xliff": "@xliff" }""",
         ["insertColumns"] = """{ "op": "insertColumns", "target": "@Table", "index": 1 }""",
         ["insertField"] = """{ "op": "insertField", "target": "@Text/text/para:0@0..0", "type": "slidenum" }""",
         ["insertParagraph"] = """{ "op": "insertParagraph", "target": "@Text/text", "text": "Third" }""",
@@ -461,6 +462,17 @@ public sealed class DryRunSaveTests
         foreach ((string name, string reference) in refs.OrderByDescending(static entry => entry.Name.Length))
         {
             batch = batch.Replace(name, reference, StringComparison.Ordinal);
+        }
+
+        if (batch.Contains("@xliff", StringComparison.Ordinal))
+        {
+            // The export with a target for each text: its source after an X.
+            string xliff = System.Text.RegularExpressions.Regex.Replace(
+                PowerSharp.AgentInterface.Tools.ExportXliffTool.Run(deck, "de").Xliff!,
+                "<source([^>]*)>(.*?)</source>",
+                static match => match.Value + "<target" + match.Groups[1].Value + ">X " + match.Groups[2].Value + "</target>",
+                System.Text.RegularExpressions.RegexOptions.Singleline);
+            batch = batch.Replace("@xliff", System.Text.Json.JsonEncodedText.Encode(xliff).ToString(), StringComparison.Ordinal);
         }
 
         batch = batch.Replace("@theme", PowerSharp.Themes.BuiltInThemes.Names[^1], StringComparison.Ordinal);

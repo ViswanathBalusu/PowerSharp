@@ -69,6 +69,40 @@ public abstract class StoreContractTests
     }
 
     [TestMethod]
+    [Requirement("FR-AGT-054")]
+    public async Task Log_WriteReadDelete_StaysNextToTheDeck()
+    {
+        IWorkspaceStore store = Stores.WorkspaceStore;
+        await store.CreateAsync(TestHost.Ann, Record(First, "One"), Write("deck"), default);
+        Assert.IsNull(await store.OpenLogAsync(TestHost.Ann, First, default));
+        Assert.IsTrue(await store.WriteLogAsync(TestHost.Ann, First, Write("a\n"), default));
+        Assert.IsTrue(await store.WriteLogAsync(
+            TestHost.Ann,
+            First,
+            async (target, token) =>
+            {
+                // The present log can be read while the next one is written.
+                await using Stream present = (await store.OpenLogAsync(TestHost.Ann, First, token))!;
+                await present.CopyToAsync(target, token);
+                await target.WriteAsync("b\n"u8.ToArray(), token);
+            },
+            default));
+        Assert.IsTrue(await store.UpdateAsync(TestHost.Ann, Record(First, "New"), Write("deck 2"), default));
+        _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(
+            async () => await store.WriteLogAsync(TestHost.Ann, First, (_, _) => throw new InvalidOperationException("The writer failed."), default));
+        Assert.AreEqual("a\nb\n", await TextAsync(await store.OpenLogAsync(TestHost.Ann, First, default)));
+        foreach ((Principal principal, string id) in new[] { (TestHost.Bob, First), (TestHost.Ann, Second), (TestHost.Ann, "../" + First) })
+        {
+            Assert.IsNull(await store.OpenLogAsync(principal, id, default));
+            Assert.IsFalse(await store.WriteLogAsync(principal, id, Write("mine"), default));
+        }
+
+        Assert.IsTrue(await store.DeleteAsync(TestHost.Ann, First, default));
+        Assert.IsNull(await store.OpenLogAsync(TestHost.Ann, First, default));
+        Assert.IsFalse(await store.WriteLogAsync(TestHost.Ann, First, Write("back"), default));
+    }
+
+    [TestMethod]
     public async Task Threads_SaveAndRead_KeepEveryKindOfMessage()
     {
         await Stores.WorkspaceStore.CreateAsync(TestHost.Ann, Record(First, "One"), Write("deck"), default);

@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/accessibility-report/1.0/accessibility-report.schema.json",
+  "title": "AccessibilityReport",
+  "description": "The JSON that AccessibilityReport.ToJson writes: how a deck meets each criterion of WCAG 2.2 or EN 301 549, with the lint findings and the operations that correct them (spec 40 FR-ENH-220).",
+  "type": "object",
+  "properties": {
+    "standard": {
+      "enum": [
+        "wcag22",
+        "en301549"
+      ],
+      "description": "The standard whose numbers are the id of the criteria."
+    },
+    "edition": {
+      "type": "string",
+      "description": "The edition of the standard."
+    },
+    "layout": {
+      "type": "string",
+      "enum": [
+        "available",
+        "unavailable"
+      ],
+      "description": "Whether text layout was available. Without it, contrast and other layout rules did not run and their criteria need review."
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "pass": {
+          "type": "integer"
+        },
+        "fail": {
+          "type": "integer"
+        },
+        "notApplicable": {
+          "type": "integer"
+        },
+        "needsReview": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pass",
+        "fail",
+        "notApplicable",
+        "needsReview"
+      ],
+      "description": "How many criteria have each status."
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "equivalent": {
+            "type": "string",
+            "description": "The number of the same requirement in the other standard."
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "A",
+              "AA"
+            ],
+            "description": "The conformance level."
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "fail",
+              "notApplicable",
+              "needsReview"
+            ],
+            "description": "fail: a rule has findings. notApplicable: the deck has nothing the criterion applies to. needsReview: a person has to look. pass: the automatic rules found nothing, which is no proof of conformance."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the criterion needs review."
+          },
+          "findings": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "ruleId": {
+                  "type": "string"
+                },
+                "severity": {
+                  "enum": [
+                    "info",
+                    "warning",
+                    "error"
+                  ]
+                },
+                "ref": {
+                  "$ref": "#/$defs/elementRef"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "values": {
+                  "$ref": "#/$defs/lintValues"
+                },
+                "thresholds": {
+                  "$ref": "#/$defs/lintValues"
+                },
+                "suggestedOps": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/suggestedOperation"
+                  }
+                }
+              },
+              "required": [
+                "ruleId",
+                "severity",
+                "ref",
+                "message",
+                "values",
+                "thresholds",
+                "suggestedOps"
+              ]
+            },
+            "description": "The lint findings of a failed criterion. suggestedOps can be sent to Apply as they are."
+          }
+        },
+        "required": [
+          "id",
+          "equivalent",
+          "name",
+          "level",
+          "status"
+        ]
+      },
+      "description": "The criteria of the levels A and AA that a deck can meet or break, in the order of the standard."
+    },
+    "version": {
+      "type": "integer",
+      "description": "The version of the presentation that was checked."
+    }
+  },
+  "required": [
+    "standard",
+    "edition",
+    "layout",
+    "summary",
+    "criteria",
+    "version"
+  ],
+  "$defs": {
+    "elementRef": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The address of an element: a scope (deck, slide:id, layout:id, master:id, notes:id, notesMaster, handoutMaster, section:id, image:hash or theme:name), then steps separated by slashes (shape:id, text, para:index, run:index, cell:rRcC and the steps of the area chapters), then an optional text range @start..end (spec 38 section 4.1). Output is canonical; input also accepts the aliases slide#n, shape#n and shape[name=\"...\"]."
+    },
+    "lintValues": {
+      "type": "object",
+      "description": "Measured values of a lint finding or thresholds of its rule, by name.",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "suggestedOperation": {
+      "type": "object",
+      "description": "An operation that can be sent in the next batch; the document deck-operation describes each op.",
+      "required": [
+        "op"
+      ],
+      "properties": {
+        "op": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

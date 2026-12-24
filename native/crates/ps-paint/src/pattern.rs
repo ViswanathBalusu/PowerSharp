@@ -6,6 +6,7 @@
 use ps_geom::bounds::Rect;
 use ps_geom::matrix::Matrix;
 use ps_image::bilinear;
+use ps_raster::simd::Kernels;
 use ps_raster::{Cancel, Cancelled, ImageRef, Shader, SurfaceMut};
 
 use crate::space::PaintSpace;
@@ -185,7 +186,7 @@ fn texel(tile: &ImageRef<'_>, column: u32, row: u32) -> [u8; 4] {
 }
 
 impl Shader for PatternShader<'_> {
-    fn shade(&self, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
+    fn shade(&self, _: &Kernels, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
         let (width, height) = (self.tile.width(), self.tile.height());
         if let Some([phase_x, phase_y]) = self.phase {
             let position = |value: i32, phase: i32, period: u32| {

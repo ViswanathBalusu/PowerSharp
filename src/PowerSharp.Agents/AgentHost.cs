@@ -38,6 +38,8 @@ public sealed partial class AgentHost : IAsyncDisposable
         _workspaces = new WorkspaceCatalog(options);
         var threads = new ThreadCatalog(options, _workspaces);
         Threads = threads;
+        Canvas = new CanvasService(_workspaces, new SlideRenderer(options.Limits, cache: null));
+        Artifacts = new UploadService(options, _workspaces);
         Runs = new RunRegistry(options, _workspaces, threads);
     }
 
@@ -49,6 +51,12 @@ public sealed partial class AgentHost : IAsyncDisposable
 
     /// <summary>Gets the threads of the workspaces.</summary>
     public IThreadCatalog Threads { get; }
+
+    /// <summary>Gets what shows the slides of the workspaces: images, hit maps, thumbnails and the pictures of a change that waits for an approval.</summary>
+    public ICanvasService Canvas { get; }
+
+    /// <summary>Gets the files of the workspaces: what people upload to work with.</summary>
+    public IArtifactCatalog Artifacts { get; }
 
     /// <summary>
     /// Cancels every run, waits for the calls that use a workspace, saves every workspace that has unsaved changes and closes the decks. The stores stay open. Later calls fail with

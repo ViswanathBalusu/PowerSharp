@@ -3,7 +3,13 @@
 use core::ffi::c_char;
 
 /// ABI major version; mirrors `PS_ABI_MAJOR` in `native/include/powersharp_render.h`.
-pub const ABI_MAJOR: u16 = 1;
+///
+/// The test-only feature `test-abi-major-2` makes a library that the binding has to refuse (T26.17.04).
+pub const ABI_MAJOR: u16 = if cfg!(feature = "test-abi-major-2") {
+    2
+} else {
+    1
+};
 
 /// ABI minor version; mirrors `PS_ABI_MINOR` in `native/include/powersharp_render.h`.
 pub const ABI_MINOR: u16 = 0;
@@ -16,7 +22,10 @@ pub const DISPLAY_LIST_MAX_MINOR: u16 = ps_dl::KNOWN_MINOR;
 
 /// `"<crate version>+abi.<major>.<minor>"` followed by one NUL byte. `concat!` accepts literals only, so the ABI part is
 /// spelled out here and `tests::version_text_names_the_abi_constants` keeps it in step with [`ABI_MAJOR`] and [`ABI_MINOR`].
+#[cfg(not(feature = "test-abi-major-2"))]
 const VERSION_WITH_NUL: &str = concat!(env!("CARGO_PKG_VERSION"), "+abi.1.0", "\0");
+#[cfg(feature = "test-abi-major-2")]
+const VERSION_WITH_NUL: &str = concat!(env!("CARGO_PKG_VERSION"), "+abi.2.0", "\0");
 
 /// The version text without the terminating NUL.
 pub fn version_text() -> &'static str {

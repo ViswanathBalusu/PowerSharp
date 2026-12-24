@@ -4,10 +4,15 @@
 //! Each axis goes to 16-bit samples: up to a sigma of 8 with a kernel of `ceil(3 sigma)` samples to each side, whose weights are
 //! integers that sum to 65,536, and above it with three box filters. Outside the image everything is transparent.
 
+use std::sync::{Mutex, PoisonError};
+
 use ps_geom::budget::{Budget, BudgetError};
 use ps_geom::buffer::Buffer;
 use ps_geom::math;
+use ps_raster::bands::{Crew, HEAVY, Lane, bands_mut, share};
 use ps_raster::{Cancel, PixelBox, Plane, RasterError, SurfaceMut};
+use ps_simd::Kernels;
+use ps_simd::kernels::MAX_LANES;
 
 /// Above this standard deviation three boxes replace the kernel.
 pub const BOX_THRESHOLD: f64 = 8.0;
@@ -148,73 +153,29 @@ pub fn half_width(sigma: f64) -> i32 {
     }
 }
 
-/// Adds the samples of a row times a weight. The weights sum to 65,536, so the sums stay in 32 bits.
-fn add_weighted<const N: usize>(sums: &mut [[u32; N]], samples: &[[u16; N]], weight: u32) {
-    let (sums, samples) = (sums.as_flattened_mut(), samples.as_flattened());
-    for (sum, &sample) in sums.iter_mut().zip(samples) {
-        *sum = sum.wrapping_add(weight.wrapping_mul(u32::from(sample)));
-    }
-}
-
 /// The columns that the vertical boxes filter at a time.
 const COLUMNS: usize = 16;
 
-/// The most samples side by side in a line: the channels of these columns.
-const MAX_LANES: usize = 4 * COLUMNS;
+// The kernel takes four channels of each.
+const _: () = assert!(4 * COLUMNS <= MAX_LANES);
 
-/// The mean, rounded half up, of the `left` pixels before each pixel, the pixel and the `right` pixels after it. A pixel of the line has
-/// `lanes` samples, at most [`MAX_LANES`].
-fn mean(line: &[u16], output: &mut [u16], lanes: usize, (left, right): (usize, usize)) {
-    let size = (left as u64) + (right as u64) + 1;
-    let half = size / 2;
-    // The quotient of a sum of `size` samples: with 46 bits after the point the product is exact enough for sizes below 2^15
-    // and stays below 2^63.
-    let inverse = (size < 1 << 15).then(|| (1_u64 << 46).div_ceil(size));
-    let mut sums = [0_u64; MAX_LANES];
-    let sums = sums.get_mut(..lanes).unwrap_or_default();
-    let mut entering = line.chunks_exact(lanes);
-    let mut leaving = line.chunks_exact(lanes);
-    for pixel in entering.by_ref().take(right) {
-        for (sum, &value) in sums.iter_mut().zip(pixel) {
-            *sum += u64::from(value);
-        }
-    }
-    for (x, target) in output.chunks_exact_mut(lanes).enumerate() {
-        if let Some(pixel) = entering.next() {
-            for (sum, &value) in sums.iter_mut().zip(pixel) {
-                *sum += u64::from(value);
-            }
-        }
-        match inverse {
-            Some(inverse) => {
-                for (value, &sum) in target.iter_mut().zip(sums.iter()) {
-                    *value = ((sum + half).wrapping_mul(inverse) >> 46) as u16;
-                }
-            }
-            None => {
-                for (value, &sum) in target.iter_mut().zip(sums.iter()) {
-                    *value = ((sum + half) / size) as u16;
-                }
-            }
-        }
-        if x >= left
-            && let Some(pixel) = leaving.next()
-        {
-            for (sum, &value) in sums.iter_mut().zip(pixel) {
-                *sum -= u64::from(value);
-            }
-        }
-    }
-}
 /// `value` as an index; 0 below that.
 fn index(value: i64) -> usize {
     usize::try_from(value).unwrap_or(0)
 }
 
-/// The buffers of a blur of samples of `N` channels.
-struct Passes<'b, 'c, const N: usize> {
+/// The items that the buffers of a thread need.
+#[derive(Debug, Clone, Copy, Default)]
+struct Room {
+    line: usize,
+    sums: usize,
+    block: usize,
+}
+
+/// The buffers of one thread for a blur of samples of `N` channels.
+struct Passes<'b, const N: usize> {
     budget: &'b Budget,
-    cancel: Cancel<'c>,
+    kernels: &'static Kernels,
     line: Buffer<[u16; N]>,
     spare: Buffer<[u16; N]>,
     sums: Buffer<[u32; N]>,
@@ -222,7 +183,7 @@ struct Passes<'b, 'c, const N: usize> {
     spare_block: Buffer<[[u16; N]; COLUMNS]>,
 }
 
-impl<const N: usize> Drop for Passes<'_, '_, N> {
+impl<const N: usize> Drop for Passes<'_, N> {
     fn drop(&mut self) {
         self.line.release(self.budget);
         self.spare.release(self.budget);
@@ -232,7 +193,82 @@ impl<const N: usize> Drop for Passes<'_, '_, N> {
     }
 }
 
-impl<const N: usize> Passes<'_, '_, N> {
+/// Opens the [`Passes`] of the other threads.
+struct Others<'b, const N: usize> {
+    budget: &'b Budget,
+    kernels: &'static Kernels,
+    room: Room,
+}
+
+impl<'b, const N: usize> Lane for Others<'b, N> {
+    type Scratch = Passes<'b, N>;
+
+    fn open(&self) -> Option<Self::Scratch> {
+        Passes::new(self).ok()
+    }
+
+    fn close(&self, scratch: Self::Scratch) {
+        drop(scratch);
+    }
+}
+
+impl<'b, const N: usize> Passes<'b, N> {
+    fn new(others: &Others<'b, N>) -> Result<Self, BudgetError> {
+        let Others {
+            budget,
+            kernels,
+            room,
+        } = *others;
+        let mut passes = Self {
+            budget,
+            kernels,
+            line: Buffer::new(),
+            spare: Buffer::new(),
+            sums: Buffer::new(),
+            block: Buffer::new(),
+            spare_block: Buffer::new(),
+        };
+        passes.line.reserve(budget, room.line)?;
+        passes.spare.reserve(budget, room.line)?;
+        passes.sums.reserve(budget, room.sums)?;
+        passes.block.reserve(budget, room.block)?;
+        passes.spare_block.reserve(budget, room.block)?;
+        Ok(passes)
+    }
+
+    /// Blurs the rows of a band; `top` is the number of its first row and `left` that of its first column.
+    fn rows(
+        &mut self,
+        filter: &Filter,
+        source: &Plane<'_, [u16; N]>,
+        (left, top): (i32, i32),
+        (band, width): (&mut [[u16; N]], usize),
+    ) -> Result<(), BudgetError> {
+        // The last row that was filtered, and where its result is. Rows that repeat are common, as in the shadow of a rectangle.
+        let mut before: Option<(&[[u16; N]], usize)> = None;
+        for (index, y) in (top..).take(band.len() / width.max(1)).enumerate() {
+            let samples = source.row(y);
+            if samples.as_flattened().iter().all(|&value| value == 0) {
+                // A row without a sample stays transparent.
+                continue;
+            }
+            let start = index.saturating_mul(width);
+            let Some((done, rest)) = band.split_at_mut_checked(start) else {
+                break;
+            };
+            let target = rest.get_mut(..width).unwrap_or_default();
+            if let Some((_, at)) = before.filter(|&(known, _)| known == samples) {
+                let done = done.get(at..).unwrap_or_default();
+                for (value, &blurred) in target.iter_mut().zip(done) {
+                    *value = blurred;
+                }
+            } else {
+                self.row(filter, (source.pixels().left, samples), (left, target))?;
+                before = Some((samples, start));
+            }
+        }
+        Ok(())
+    }
     /// Blurs a row whose first sample is at `from` into the pixels from `to` on.
     fn row(
         &mut self,
@@ -250,7 +286,11 @@ impl<const N: usize> Passes<'_, '_, N> {
                     let first = offset + (tap as i64) - (reach as i64);
                     let sums = self.sums.get_mut(index(-first)..).unwrap_or_default();
                     let samples = source.get(index(first)..).unwrap_or_default();
-                    add_weighted(sums, samples, weight);
+                    (self.kernels.add_weighted)(
+                        sums.as_flattened_mut(),
+                        samples.as_flattened(),
+                        weight,
+                    );
                 }
                 for (pixel, sums) in target.iter_mut().zip(self.sums.iter()) {
                     *pixel = sums.map(|sum| (sum >> 16) as u16);
@@ -270,6 +310,7 @@ impl<const N: usize> Passes<'_, '_, N> {
                     *value = sample;
                 }
                 let [first, second, third] = *boxes;
+                let mean = self.kernels.mean;
                 let line = self.line.as_flattened_mut();
                 let spare = self.spare.as_flattened_mut();
                 mean(line, spare, N, first);
@@ -284,65 +325,102 @@ impl<const N: usize> Passes<'_, '_, N> {
         Ok(())
     }
 
-    fn columns(
+    /// A row of the vertical filter with weights.
+    fn weighted_row(
         &mut self,
-        filter: &Filter,
+        (weights, reach): (&[u32], usize),
         source: &Plane<'_, [u16; N]>,
-        target: &mut Plane<'_, [u16; N]>,
-    ) -> Result<(), RasterError> {
-        let pixels = *target.pixels();
-        let reach = filter.reach();
-        let boxes = match filter {
-            Filter::Kernel { weights, .. } => {
-                for (y, row) in target.rows_mut() {
-                    self.cancel.check_row(y.abs_diff(pixels.top))?;
-                    self.sums.fill(self.budget, row.len(), [32_768; N])?;
-                    let first = i64::from(y) - (reach as i64);
-                    for (y, &weight) in (first..).zip(weights.iter().take((2 * reach) + 1)) {
-                        let samples = i32::try_from(y).map_or(&[][..], |y| source.row(y));
-                        add_weighted(&mut self.sums, samples, weight);
-                    }
-                    for (pixel, sums) in row.iter_mut().zip(self.sums.iter()) {
-                        *pixel = sums.map(|sum| (sum >> 16) as u16);
-                    }
-                }
-                return Ok(());
-            }
-            Filter::Boxes(boxes) => *boxes,
-        };
-        let count = pixels.height().saturating_add(2 * reach);
-        self.spare_block
-            .fill(self.budget, count, [[0; N]; COLUMNS])?;
-        let first = i64::from(source.pixels().top) - i64::from(pixels.top) + (reach as i64);
-        let mut left = pixels.left;
-        while left < pixels.right {
-            self.cancel.check()?;
-            let right = left.saturating_add(COLUMNS as i32).min(pixels.right);
-            self.block.fill(self.budget, count, [[0; N]; COLUMNS])?;
-            let block = self.block.get_mut(index(first)..).unwrap_or_default();
-            let rows = source.rows().skip(index(-first));
-            for (block, (y, _)) in block.iter_mut().zip(rows) {
-                for (value, &sample) in block.iter_mut().zip(source.cut(y, left, right)) {
-                    *value = sample;
-                }
-            }
-            let [first_box, second_box, third_box] = boxes;
-            let block = self.block.as_flattened_mut().as_flattened_mut();
-            let spare = self.spare_block.as_flattened_mut().as_flattened_mut();
-            mean(block, spare, N * COLUMNS, first_box);
-            mean(spare, block, N * COLUMNS, second_box);
-            mean(block, spare, N * COLUMNS, third_box);
-            let blurred = self.spare_block.get(reach..).unwrap_or_default();
-            for (y, block) in (pixels.top..pixels.bottom).zip(blurred) {
-                let row = target.cut_mut(y, left, right);
-                for (pixel, &value) in row.iter_mut().zip(block) {
-                    *pixel = value;
-                }
-            }
-            left = right;
+        (y, row): (i32, &mut [[u16; N]]),
+    ) -> Result<(), BudgetError> {
+        self.sums.fill(self.budget, row.len(), [32_768; N])?;
+        let first = i64::from(y) - (reach as i64);
+        for (y, &weight) in (first..).zip(weights.iter().take((2 * reach) + 1)) {
+            let samples = i32::try_from(y).map_or(&[][..], |y| source.row(y));
+            let sums = self.sums.as_flattened_mut();
+            (self.kernels.add_weighted)(sums, samples.as_flattened(), weight);
+        }
+        for (pixel, sums) in row.iter_mut().zip(self.sums.iter()) {
+            *pixel = sums.map(|sum| (sum >> 16) as u16);
         }
         Ok(())
     }
+
+    /// The vertical boxes for up to [`COLUMNS`] columns from `left` on. The result of row `y` of `output` is item y - top + reach of
+    /// `spare_block`.
+    fn boxed_columns(
+        &mut self,
+        (boxes, reach): (&[(usize, usize); 3], usize),
+        source: &Plane<'_, [u16; N]>,
+        output: &PixelBox,
+        (left, right): (i32, i32),
+    ) -> Result<(), BudgetError> {
+        let count = output.height().saturating_add(2 * reach);
+        if self.spare_block.len() != count {
+            self.spare_block
+                .fill(self.budget, count, [[0; N]; COLUMNS])?;
+        }
+        self.block.fill(self.budget, count, [[0; N]; COLUMNS])?;
+        let first = i64::from(source.pixels().top) - i64::from(output.top) + (reach as i64);
+        let block = self.block.get_mut(index(first)..).unwrap_or_default();
+        let rows = source.rows().skip(index(-first));
+        for (block, (y, _)) in block.iter_mut().zip(rows) {
+            for (value, &sample) in block.iter_mut().zip(source.cut(y, left, right)) {
+                *value = sample;
+            }
+        }
+        let [first_box, second_box, third_box] = *boxes;
+        let mean = self.kernels.mean;
+        let block = self.block.as_flattened_mut().as_flattened_mut();
+        let spare = self.spare_block.as_flattened_mut().as_flattened_mut();
+        mean(block, spare, N * COLUMNS, first_box);
+        mean(spare, block, N * COLUMNS, second_box);
+        mean(block, spare, N * COLUMNS, third_box);
+        Ok(())
+    }
+}
+
+/// The vertical filter.
+fn columns<'b, const N: usize>(
+    filter: &Filter,
+    source: &Plane<'_, [u16; N]>,
+    target: &mut Plane<'_, [u16; N]>,
+    (crew, lanes): (&dyn Crew, usize),
+    (others, passes): (&Others<'b, N>, &mut Passes<'b, N>),
+    cancel: Cancel<'_>,
+) -> Result<(), RasterError> {
+    let pixels = *target.pixels();
+    let (reach, width) = (filter.reach(), pixels.width());
+    let boxes = match filter {
+        Filter::Kernel { weights, .. } => {
+            let bands = bands_mut(target.values_mut(), width, pixels.top);
+            return share((crew, lanes), (others, passes), bands, |passes, band| {
+                cancel.check()?;
+                let (top, band) = band;
+                for row in (top..).zip(band.chunks_mut(width.max(1))) {
+                    passes.weighted_row((weights, reach), source, row)?;
+                }
+                Ok(())
+            });
+        }
+        Filter::Boxes(boxes) => boxes,
+    };
+    // The columns of a thread are no slice of their own, so each writes its result in turn. That is little of the work.
+    let target = Mutex::new(target);
+    let parts = (pixels.left..pixels.right).step_by(COLUMNS);
+    share((crew, lanes), (others, passes), parts, |passes, left| {
+        cancel.check()?;
+        let right = left.saturating_add(COLUMNS as i32).min(pixels.right);
+        passes.boxed_columns((boxes, reach), source, &pixels, (left, right))?;
+        let blurred = passes.spare_block.get(reach..).unwrap_or_default();
+        let mut target = target.lock().unwrap_or_else(PoisonError::into_inner);
+        for (y, block) in (pixels.top..pixels.bottom).zip(blurred) {
+            let row = target.cut_mut(y, left, right);
+            for (pixel, &value) in row.iter_mut().zip(block) {
+                *pixel = value;
+            }
+        }
+        Ok(())
+    })
 }
 
 /// The blurred pixels of `output`. The source is transparent outside its box. A standard deviation of 0, below it or NaN leaves its
@@ -350,23 +428,17 @@ impl<const N: usize> Passes<'_, '_, N> {
 ///
 /// # Errors
 ///
-/// [`RasterError`]; the flag is polled between the passes and every 64 rows or 16 columns.
+/// [`RasterError`]; the flag is polled between the passes and every 64 rows or 16 columns. Whether the budget refuses does not
+/// depend on the threads.
 pub fn blur_plane<'a, const N: usize>(
     source: &Plane<'_, [u16; N]>,
     output: PixelBox,
     (sigma_x, sigma_y): (f64, f64),
     budget: &'a Budget,
+    crew: &dyn Crew,
     cancel: Cancel<'_>,
 ) -> Result<Plane<'a, [u16; N]>, RasterError> {
-    let mut passes = Passes {
-        budget,
-        cancel,
-        line: Buffer::new(),
-        spare: Buffer::new(),
-        sums: Buffer::new(),
-        block: Buffer::new(),
-        spare_block: Buffer::new(),
-    };
+    let kernels = crew.kernels();
     let from = *source.pixels();
     let vertical = filter(sigma_y);
     // The rows that the output needs.
@@ -384,38 +456,46 @@ pub fn blur_plane<'a, const N: usize>(
     };
     let horizontal = filter(sigma_x);
     let mut middle = Plane::new(budget, rows, [0; N])?;
-    let mut before: Option<i32> = None;
-    for y in rows.top..rows.bottom {
-        cancel.check_row(y.abs_diff(rows.top))?;
-        let samples = source.row(y);
-        match &horizontal {
-            // A row without a sample stays transparent.
-            Some(_) if samples.as_flattened().iter().all(|&value| value == 0) => {}
-            Some(filter) => match before.filter(|&before| source.row(before) == samples) {
-                Some(before) => {
-                    let width = rows.width();
-                    let first = index(i64::from(before) - i64::from(rows.top)) * width;
-                    let last = index(i64::from(y) - i64::from(rows.top)) * width;
-                    if let Some((done, rest)) = middle.values_mut().split_at_mut_checked(last) {
-                        let done = done.get(first..).unwrap_or_default();
-                        for (value, &blurred) in rest.iter_mut().zip(done).take(width) {
-                            *value = blurred;
-                        }
-                    }
-                }
-                None => {
-                    passes.row(filter, (from.left, samples), (rows.left, middle.row_mut(y)))?;
-                    before = Some(y);
-                }
-            },
-            None => {
+    let (width, lanes) = (rows.width(), |pixels: &PixelBox| {
+        crew.lanes(pixels.width().saturating_mul(pixels.height()), HEAVY)
+    });
+    let room = match &horizontal {
+        Some(Filter::Kernel { .. }) => Room {
+            sums: width,
+            ..Room::default()
+        },
+        Some(boxes @ Filter::Boxes(_)) => Room {
+            line: width.saturating_add(2 * boxes.reach()),
+            ..Room::default()
+        },
+        None => Room::default(),
+    };
+    {
+        let others = Others {
+            budget,
+            kernels,
+            room,
+        };
+        let mut passes = Passes::new(&others)?;
+        let bands = bands_mut(middle.values_mut(), width, rows.top);
+        let crew = (crew, lanes(&rows));
+        share(crew, (&others, &mut passes), bands, |passes, band| {
+            cancel.check()?;
+            let (top, band) = band;
+            if let Some(filter) = &horizontal {
+                passes.rows(filter, source, (rows.left, top), (band, width))?;
+                return Ok(());
+            }
+            let first = index(i64::from(from.left) - i64::from(rows.left));
+            for (y, row) in (top..).zip(band.chunks_mut(width.max(1))) {
                 let samples = source.cut(y, output.left, output.right);
-                let row = middle.cut_mut(y, from.left, from.right);
+                let row = row.get_mut(first..).unwrap_or_default();
                 for (value, &sample) in row.iter_mut().zip(samples) {
                     *value = sample;
                 }
             }
-        }
+            Ok::<(), RasterError>(())
+        })?;
     }
     cancel.check()?;
     if vertical.is_none() && rows == output {
@@ -423,7 +503,27 @@ pub fn blur_plane<'a, const N: usize>(
     }
     let mut result = Plane::new(budget, output, [0; N])?;
     match &vertical {
-        Some(filter) => passes.columns(filter, &middle, &mut result)?,
+        Some(filter) => {
+            let room = match filter {
+                Filter::Kernel { .. } => Room {
+                    sums: output.width(),
+                    ..Room::default()
+                },
+                Filter::Boxes(_) => Room {
+                    block: output.height().saturating_add(2 * filter.reach()),
+                    ..Room::default()
+                },
+            };
+            let others = Others {
+                budget,
+                kernels,
+                room,
+            };
+            let mut passes = Passes::new(&others)?;
+            let crew = (crew, lanes(&output));
+            let passes = (&others, &mut passes);
+            columns(filter, &middle, &mut result, crew, passes, cancel)?;
+        }
         None => {
             for (y, row) in middle.rows() {
                 for (value, &sample) in result.row_mut(y).iter_mut().zip(row) {
@@ -447,6 +547,7 @@ pub fn blur(
     sigma_x: f64,
     sigma_y: f64,
     budget: &Budget,
+    crew: &dyn Crew,
     cancel: Cancel<'_>,
 ) -> Result<(), RasterError> {
     let is_filter = |sigma: f64| sigma > 0.0;
@@ -469,7 +570,7 @@ pub fn blur(
             *value = widen(pixel);
         }
     }
-    let blurred = blur_plane(&source, pixels, (sigma_x, sigma_y), budget, cancel)?;
+    let blurred = blur_plane(&source, pixels, (sigma_x, sigma_y), budget, crew, cancel)?;
     for (row, (_, wide)) in image.rows_mut().zip(blurred.rows()) {
         for (pixel, &value) in row.as_chunks_mut().0.iter_mut().zip(wide) {
             *pixel = narrow(value);

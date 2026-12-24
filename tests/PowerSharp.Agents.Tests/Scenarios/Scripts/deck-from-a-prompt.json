@@ -1,0 +1,14 @@
+{
+  "about": "A deck from a prompt, with the outline approved as it is.",
+  "deck": [],
+  "model": [
+    {"calls": [{"id": "a", "tool": "build_from_outline", "arguments": {"outline": {"slides": [{"kind": "title", "title": "Plan"}, {"kind": "bullets", "title": "Goals", "bullets": [{"text": "Grow"}]}]}}}]},
+    {"text": "I made two slides."}
+  ],
+  "steps": [
+    {"run": "Make a deck about our plan."},
+    {"expect": {"outcome": "waiting", "titles": []}},
+    {"answer": {"approved": true}},
+    {"expect": {"outcome": "completed", "titles": ["Plan", "Goals"]}}
+  ]
+}

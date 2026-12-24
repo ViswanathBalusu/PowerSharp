@@ -2,7 +2,10 @@
 
 use ps_geom::path::Edge;
 
+use core::ops::Range;
+
 use crate::aliased;
+use crate::bands::{Crew, Lane, share};
 use crate::budget::{Budget, BudgetError};
 use crate::buffer::Buffer;
 use crate::cancel::{Cancel, Cancelled};
@@ -207,6 +210,119 @@ impl PathCoverage {
             }
         }
         Ok(())
+    }
+}
+
+/// The coverage of a path, of which any thread can read any row.
+struct Rows<'s> {
+    cells: &'s CellBuffer,
+    options: FillOptions,
+    budget: &'s Budget,
+    /// The most spans of a row.
+    most: usize,
+}
+
+impl Rows<'_> {
+    /// Replaces the spans by those of a row.
+    fn sweep(&self, row: i32, spans: &mut Buffer<Span>) -> Result<(), BudgetError> {
+        let FillOptions {
+            rule, antialias, ..
+        } = self.options;
+        spans.clear();
+        sweep_row(self.cells, row, |run| {
+            let coverage = if antialias {
+                rule.coverage(run.signed_coverage())
+            } else {
+                rule.coverage_at_centre(run.cover)
+            };
+            add_span(spans, run, coverage, self.budget)
+        })
+    }
+}
+
+impl Lane for Rows<'_> {
+    type Scratch = Buffer<Span>;
+
+    fn open(&self) -> Option<Buffer<Span>> {
+        let mut spans = Buffer::new();
+        spans.reserve(self.budget, self.most).ok()?;
+        Some(spans)
+    }
+
+    fn close(&self, mut spans: Buffer<Span>) {
+        spans.release(self.budget);
+    }
+}
+
+impl PathCoverage {
+    /// Passes the spans of each row that has some to `draw`, on the threads of `crew` when the box of the path has enough pixels,
+    /// so that each thread gets `least` of them. `bands` is called with the first and the last row that may have spans and their
+    /// box before the first pixel is drawn, and gives the rows to draw on, cut into bands; `None` ends the drawing.
+    ///
+    /// # Errors
+    ///
+    /// [`RasterError`]. Whether the budget refuses does not depend on the number of threads.
+    pub fn draw<B, I>(
+        &mut self,
+        options: &FillOptions,
+        (budget, cancel): (&Budget, Cancel<'_>),
+        (crew, least): (&dyn Crew, usize),
+        bands: impl FnOnce(Range<i32>) -> Result<Option<I>, RasterError>,
+        draw: impl Fn(&mut B, i32, &[Span]) + Sync,
+    ) -> Result<(), RasterError>
+    where
+        I: Iterator<Item = (Range<i32>, B)> + Send,
+    {
+        if self.has_non_finite {
+            return Ok(());
+        }
+        edges::clip(&self.edges, &options.clip, &mut self.fixed, budget)?;
+        if options.antialias {
+            cells::accumulate(&self.fixed, &options.clip, &mut self.cells, budget, cancel)?;
+        } else {
+            aliased::accumulate(&self.fixed, &options.clip, &mut self.cells, budget, cancel)?;
+        }
+        let bounds = self.cells.bounds();
+        if bounds.is_empty() {
+            return Ok(());
+        }
+        // Each cell ends a run and makes one, and a span has a pixel.
+        let most = self.cells.len().saturating_mul(2).saturating_add(1);
+        let rows = Rows {
+            cells: &self.cells,
+            options: *options,
+            budget,
+            most: most.min(bounds.width()),
+        };
+        self.spans.reserve(budget, rows.most)?;
+        let mut first = bounds.top;
+        loop {
+            cancel.check_row(first.abs_diff(bounds.top))?;
+            if first >= bounds.bottom {
+                return Ok(());
+            }
+            rows.sweep(first, &mut self.spans)?;
+            if !self.spans.is_empty() {
+                break;
+            }
+            first = first.saturating_add(1);
+        }
+        let Some(bands) = bands(first..bounds.bottom)? else {
+            return Ok(());
+        };
+        let height = usize::try_from(bounds.bottom.saturating_sub(first)).unwrap_or(0);
+        let lanes = crew.lanes(bounds.width().saturating_mul(height), least);
+        let main = (&rows, &mut self.spans);
+        share((crew, lanes), main, bands, |spans, (band, mut target)| {
+            cancel.check()?;
+            for y in band {
+                rows.sweep(y, spans)?;
+                if !spans.is_empty() {
+                    draw(&mut target, y, spans);
+                }
+            }
+            Ok(())
+        })
     }
 }
 

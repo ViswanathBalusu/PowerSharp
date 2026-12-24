@@ -2,8 +2,10 @@
 
 use core::ops::Range;
 
+use crate::bands::{self, Crew};
 use crate::budget::{Budget, BudgetError};
 use crate::buffer::Buffer;
+use crate::cancel::{Cancel, Cancelled};
 use crate::edges::PixelBox;
 
 /// The pixels of a box in rows. A row is read by its number, and a pixel that is not in the box does not exist.
@@ -112,6 +114,46 @@ impl<'a, T: Copy> Plane<'a, T> {
     pub fn rows_mut(&mut self) -> impl Iterator<Item = (i32, &mut [T])> {
         let width = self.pixels.width().max(1);
         (self.pixels.top..).zip(self.values.chunks_exact_mut(width))
+    }
+}
+
+impl<T: Copy + Send> Plane<'_, T> {
+    /// Calls `work` with the number of each row of `region` and its values there, on the threads that a step of so many pixels
+    /// is worth, each with at least `least` of them. The flag is polled for each band.
+    ///
+    /// # Errors
+    ///
+    /// [`Cancelled`].
+    pub fn each_row(
+        &mut self,
+        region: &PixelBox,
+        (crew, least): (&dyn Crew, usize),
+        cancel: Cancel<'_>,
+        work: impl Fn(i32, &mut [T]) + Sync,
+    ) -> Result<(), Cancelled> {
+        let region = region.intersect(&self.pixels);
+        let width = self.pixels.width();
+        let columns = self.columns(region.left, region.right);
+        let rows = self
+            .range(region.top)
+            .zip(self.range(region.bottom.saturating_sub(1)));
+        let Some((first, last)) = rows.filter(|_| !region.is_empty()) else {
+            return Ok(());
+        };
+        let values = self.values.get_mut(first.start..last.end);
+        let crew = (crew, least);
+        bands::each_row(
+            crew,
+            values.unwrap_or_default(),
+            width,
+            region.top,
+            cancel,
+            |y, row| {
+                if let Some(row) = row.get_mut(columns.clone()) {
+                    work(y, row);
+                }
+            },
+        )
     }
 }
 

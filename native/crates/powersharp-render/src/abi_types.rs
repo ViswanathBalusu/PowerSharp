@@ -8,6 +8,7 @@
 //! using `abi_types::PS_OK` and its siblings.
 
 use core::ffi::{c_char, c_void};
+use ps_raster::simd::detect;
 
 pub use crate::context::PsContext;
 pub use crate::display_list::PsDisplayList;
@@ -37,17 +38,17 @@ pub const PS_DEGRADED_LAYER_PIXELS: u32 = 1 << 1;
 pub const PS_DEGRADED_EFFECT_RADIUS: u32 = 1 << 2;
 
 /// `cpu_features()` bit: SSE2.
-pub const PS_CPU_SSE2: u64 = 1 << 0;
+pub const PS_CPU_SSE2: u64 = detect::SSE2;
 /// `cpu_features()` bit: SSE4.1.
-pub const PS_CPU_SSE41: u64 = 1 << 1;
+pub const PS_CPU_SSE41: u64 = detect::SSE41;
 /// `cpu_features()` bit: AVX2.
-pub const PS_CPU_AVX2: u64 = 1 << 2;
-/// `cpu_features()` bit: AVX-512 F and BW.
-pub const PS_CPU_AVX512: u64 = 1 << 3;
+pub const PS_CPU_AVX2: u64 = detect::AVX2;
+/// `cpu_features()` bit: AVX-512 F, BW and VL.
+pub const PS_CPU_AVX512: u64 = detect::AVX512;
 /// `cpu_features()` bit: Arm NEON.
-pub const PS_CPU_NEON: u64 = 1 << 16;
+pub const PS_CPU_NEON: u64 = detect::NEON;
 /// `cpu_features()` bit: WebAssembly SIMD128.
-pub const PS_CPU_SIMD128: u64 = 1 << 24;
+pub const PS_CPU_SIMD128: u64 = detect::SIMD128;
 
 // `PsContext` and `PsDisplayList` live in `crate::context` and `crate::display_list` and are re-exported above: they are
 // opaque to callers, so only their names belong to the ABI, but their first field is the handle tag of `crate::handles`.

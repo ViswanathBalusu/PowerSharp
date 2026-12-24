@@ -2,7 +2,7 @@
 
 CommonMark and GitHub Flavored Markdown parser and Markdown-to-deck conversion.
 
-> **Status: pre-release skeleton.** This package currently contains no public API. Its API is planned for milestone M3; it follows chapter 40 (enhancements, EN-04 Markdown to deck) of the PowerSharp specification.
+> **Status: pre-release.** The API follows chapter 40 (enhancements, EN-04 Markdown to deck) of the PowerSharp specification.
 
 ## Install
 
@@ -12,7 +12,18 @@ dotnet add package PowerSharp.Import.Markdown
 
 ## Usage
 
-The entry point (an outline-to-slides importer that returns a build report with source line ranges) is specified in chapter 40 and is not named yet; the `importMarkdown` agent tool exposes the same operation.
+```csharp
+using PowerSharp;
+using PowerSharp.Formats;
+using PowerSharp.Import.Markdown;
+
+MarkdownImportResult result = MarkdownImporter.Import("# Plan\n\nby the team\n\n## Goals\n\n- Grow\n- Save\n");
+using Presentation deck = result.Presentation!;
+using FileStream file = File.Create("plan.pptx");
+deck.Save(file, DocumentFormat.Pptx);
+```
+
+`result.Report` has the report of the deck builder, the lines of the Markdown that each item comes from, and what was left out. A document that cannot be read gives no deck and errors with `PSA4004`, the line and the column. Images come from `data:` URIs and from `MarkdownImportOptions.ResourceResolver` only; nothing is fetched. The front matter may have `title`, `template`, `theme`, `size`, `footer` and `paginate`. `ImportMarkdownOperation` is the same import for agent hosts.
 
 ## License
 

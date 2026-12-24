@@ -5653,6 +5653,21 @@ PowerSharp.LoadScope.PropertiesOnly = 1 -> PowerSharp.LoadScope
 PowerSharp.RepairPolicy
 PowerSharp.RepairPolicy.Repair = 0 -> PowerSharp.RepairPolicy
 PowerSharp.RepairPolicy.Strict = 1 -> PowerSharp.RepairPolicy
+PowerSharp.Security.OleRiskFlags
+PowerSharp.Security.OleRiskFlags.Archive = 8 -> PowerSharp.Security.OleRiskFlags
+PowerSharp.Security.OleRiskFlags.Executable = 1 -> PowerSharp.Security.OleRiskFlags
+PowerSharp.Security.OleRiskFlags.LinkedToExternalPath = 32 -> PowerSharp.Security.OleRiskFlags
+PowerSharp.Security.OleRiskFlags.MacroEnabledDocument = 16 -> PowerSharp.Security.OleRiskFlags
+PowerSharp.Security.OleRiskFlags.None = 0 -> PowerSharp.Security.OleRiskFlags
+PowerSharp.Security.OleRiskFlags.NotFullyChecked = 64 -> PowerSharp.Security.OleRiskFlags
+PowerSharp.Security.OleRiskFlags.Script = 2 -> PowerSharp.Security.OleRiskFlags
+PowerSharp.Security.OleRiskFlags.Shortcut = 4 -> PowerSharp.Security.OleRiskFlags
+PowerSharp.Security.OleObjectRisk
+PowerSharp.Security.OleObjectRisk.Flags.get -> PowerSharp.Security.OleRiskFlags
+PowerSharp.Security.OleObjectRisk.Frame.get -> PowerSharp.Objects.OleObjectFrame!
+PowerSharp.Security.SecurityRiskSummary
+PowerSharp.Security.SecurityRiskSummary.Flags.get -> PowerSharp.Security.OleRiskFlags
+PowerSharp.Security.SecurityRiskSummary.Objects.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Security.OleObjectRisk!>!
 PowerSharp.Security.PasswordRequest
 PowerSharp.Security.PasswordRequest.Attempt.get -> int
 PowerSharp.Security.PasswordRequest.Attempt.init -> void
@@ -6867,6 +6882,21 @@ PowerSharp.Spreadsheet.Worksheet.DeleteRows(int row, int count) -> void
 PowerSharp.Spreadsheet.Worksheet.InsertColumns(int column, int count) -> void
 PowerSharp.Spreadsheet.Worksheet.InsertRows(int row, int count) -> void
 PowerSharp.Vba.VbaProject.ToBinary() -> byte[]!
+PowerSharp.Vba.VbaProject.Signatures.get -> PowerSharp.Vba.VbaSignatureSet!
+PowerSharp.Vba.VbaProjectSignature
+PowerSharp.Vba.VbaProjectSignature.Data.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Vba.VbaProjectSignature.IsPart.get -> bool
+PowerSharp.Vba.VbaProjectSignature.Location.get -> string!
+PowerSharp.Vba.VbaProjectSignature.Scheme.get -> PowerSharp.Vba.VbaSignatureScheme
+PowerSharp.Vba.VbaSignatureScheme
+PowerSharp.Vba.VbaSignatureScheme.Agile = 1 -> PowerSharp.Vba.VbaSignatureScheme
+PowerSharp.Vba.VbaSignatureScheme.Legacy = 0 -> PowerSharp.Vba.VbaSignatureScheme
+PowerSharp.Vba.VbaSignatureScheme.V3 = 2 -> PowerSharp.Vba.VbaSignatureScheme
+PowerSharp.Vba.VbaSignatureSet
+PowerSharp.Vba.VbaSignatureSet.Contains(PowerSharp.Vba.VbaSignatureScheme scheme) -> bool
+PowerSharp.Vba.VbaSignatureSet.Count.get -> int
+PowerSharp.Vba.VbaSignatureSet.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Vba.VbaProjectSignature!>!
+PowerSharp.Vba.VbaSignatureSet.this[int index].get -> PowerSharp.Vba.VbaProjectSignature!
 static PowerSharp.Vba.VbaProject.FromBinary(System.ReadOnlyMemory<byte> data, PowerSharp.Vba.VbaReadOptions? options = null) -> PowerSharp.Vba.VbaProject!
 PowerSharp.SaveOptions.Fonts.get -> PowerSharp.Primitives.Fonts.FontOptions!
 PowerSharp.SaveOptions.Fonts.init -> void
@@ -14367,6 +14397,7 @@ override PowerSharp.Security.SignatureRequest.ToString() -> string!
 PowerSharp.Security.ITimestampClient
 PowerSharp.Security.ITimestampClient.GetTimestampTokenAsync(System.ReadOnlyMemory<byte> digest, System.Security.Cryptography.HashAlgorithmName hash, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>
 PowerSharp.Security.SecuritySettings.Signatures.get -> PowerSharp.Security.SignatureCollection!
+PowerSharp.Security.SecuritySettings.GetRiskSummary() -> PowerSharp.Security.SecurityRiskSummary!
 PowerSharp.Security.SignatureAlgorithmChoice
 PowerSharp.Security.SignatureAlgorithmChoice.Auto = 0 -> PowerSharp.Security.SignatureAlgorithmChoice
 PowerSharp.Security.SignatureAlgorithmChoice.Ecdsa = 3 -> PowerSharp.Security.SignatureAlgorithmChoice
@@ -14374,8 +14405,10 @@ PowerSharp.Security.SignatureAlgorithmChoice.RsaPkcs1 = 1 -> PowerSharp.Security
 PowerSharp.Security.SignatureAlgorithmChoice.RsaPss = 2 -> PowerSharp.Security.SignatureAlgorithmChoice
 PowerSharp.Security.SignatureCollection
 PowerSharp.Security.SignatureCollection.Add(PowerSharp.Security.SignatureRequest! request) -> void
+PowerSharp.Security.SignatureCollection.Clear() -> void
 PowerSharp.Security.SignatureCollection.Count.get -> int
 PowerSharp.Security.SignatureCollection.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Security.DigitalSignature!>!
+PowerSharp.Security.SignatureCollection.Remove(PowerSharp.Security.DigitalSignature! signature) -> void
 PowerSharp.Security.SignatureCollection.this[int index].get -> PowerSharp.Security.DigitalSignature!
 PowerSharp.Security.SignatureCollection.Verify(PowerSharp.Security.VerificationOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Security.DigitalSignature!>!
 PowerSharp.Security.SignatureRequest
@@ -14856,6 +14889,8 @@ PowerSharp.Equations.MathItem.ApplyFormat(PowerSharp.RichText.RunFormatPatch! pa
 PowerSharp.SaveOptions.Security.get -> PowerSharp.Security.SecuritySaveOptions!
 PowerSharp.SaveOptions.Security.init -> void
 PowerSharp.Security.SecuritySaveOptions
+PowerSharp.Security.SecuritySaveOptions.RequireStrongEncryption.get -> bool
+PowerSharp.Security.SecuritySaveOptions.RequireStrongEncryption.init -> void
 PowerSharp.Security.SecuritySaveOptions.SecuritySaveOptions() -> void
 PowerSharp.Security.SecuritySaveOptions.Signatures.get -> PowerSharp.Security.SignatureSavePolicy
 PowerSharp.Security.SecuritySaveOptions.Signatures.init -> void
@@ -15213,6 +15248,7 @@ PowerSharp.Objects.OleEmbeddingRequest.OleEmbeddingRequest(System.ReadOnlyMemory
 PowerSharp.Objects.OleEmbeddingRequest.ProgId.get -> string?
 PowerSharp.Objects.OleEmbeddingRequest.ProgId.init -> void
 PowerSharp.Objects.OleObjectFrame.ReplaceData(PowerSharp.Objects.OleEmbeddingRequest! request, PowerSharp.Objects.OlePreviewPolicy preview = PowerSharp.Objects.OlePreviewPolicy.Keep) -> void
+PowerSharp.Objects.OleObjectFrame.RiskFlags.get -> PowerSharp.Security.OleRiskFlags
 PowerSharp.Objects.OlePackageInfo
 PowerSharp.Objects.OlePackageInfo.<Clone>$() -> PowerSharp.Objects.OlePackageInfo!
 PowerSharp.Objects.OlePackageInfo.DataLength.get -> long
@@ -27493,10 +27529,154 @@ PowerSharp.BrandKit.ToJson() -> string!
 static PowerSharp.BrandKit.TryParse(string! json, out PowerSharp.BrandKit? kit, out PowerSharp.AgentInterface.Operations.OpError? error) -> bool
 PowerSharp.AgentInterface.Builder.OutlineSlide.Layout.get -> string?
 PowerSharp.AgentInterface.Builder.OutlineSlide.Layout.init -> void
+PowerSharp.Accessibility.AccessibilityCriterionResult
+PowerSharp.Accessibility.AccessibilityCriterionResult.Clause.get -> string!
+PowerSharp.Accessibility.AccessibilityCriterionResult.Findings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.LintFinding!>!
+PowerSharp.Accessibility.AccessibilityCriterionResult.Id.get -> string!
+PowerSharp.Accessibility.AccessibilityCriterionResult.Level.get -> string!
+PowerSharp.Accessibility.AccessibilityCriterionResult.Name.get -> string!
+PowerSharp.Accessibility.AccessibilityCriterionResult.Reason.get -> string?
+PowerSharp.Accessibility.AccessibilityCriterionResult.Rules.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Accessibility.AccessibilityCriterionResult.Status.get -> PowerSharp.Accessibility.AccessibilityStatus
+PowerSharp.Accessibility.AccessibilityReport
+PowerSharp.Accessibility.AccessibilityReport.Count(PowerSharp.Accessibility.AccessibilityStatus status) -> int
+PowerSharp.Accessibility.AccessibilityReport.Criteria.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Accessibility.AccessibilityCriterionResult!>!
+PowerSharp.Accessibility.AccessibilityReport.En301549Edition.get -> string!
+PowerSharp.Accessibility.AccessibilityReport.IsLayoutAvailable.get -> bool
+PowerSharp.Accessibility.AccessibilityReport.ToJson(PowerSharp.AgentInterface.Operations.OperationRegistry! registry, PowerSharp.Accessibility.AccessibilityStandard standard = PowerSharp.Accessibility.AccessibilityStandard.Wcag22) -> string!
+PowerSharp.Accessibility.AccessibilityReport.Version.get -> long
+PowerSharp.Accessibility.AccessibilityReport.WcagEdition.get -> string!
+PowerSharp.Accessibility.AccessibilityReporter
+PowerSharp.Accessibility.AccessibilityReporter.AccessibilityReporter() -> void
+PowerSharp.Accessibility.AccessibilityReporter.AccessibilityReporter(PowerSharp.AgentInterface.Lint.LintRuleRegistry! registry) -> void
+PowerSharp.Accessibility.AccessibilityReporter.Create(PowerSharp.Presentation! presentation, PowerSharp.Primitives.Limits.ResourceLimits? limits = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Accessibility.AccessibilityReport!
+PowerSharp.Accessibility.AccessibilityStandard
+PowerSharp.Accessibility.AccessibilityStandard.En301549 = 1 -> PowerSharp.Accessibility.AccessibilityStandard
+PowerSharp.Accessibility.AccessibilityStandard.Wcag22 = 0 -> PowerSharp.Accessibility.AccessibilityStandard
+PowerSharp.Accessibility.AccessibilityStatus
+PowerSharp.Accessibility.AccessibilityStatus.Fail = 1 -> PowerSharp.Accessibility.AccessibilityStatus
+PowerSharp.Accessibility.AccessibilityStatus.NeedsReview = 3 -> PowerSharp.Accessibility.AccessibilityStatus
+PowerSharp.Accessibility.AccessibilityStatus.NotApplicable = 2 -> PowerSharp.Accessibility.AccessibilityStatus
+PowerSharp.Accessibility.AccessibilityStatus.Pass = 0 -> PowerSharp.Accessibility.AccessibilityStatus
+PowerSharp.AgentInterface.History.OperationLogReplayer
+PowerSharp.AgentInterface.History.ReplayConflict
+PowerSharp.AgentInterface.History.ReplayConflict.<Clone>$() -> PowerSharp.AgentInterface.History.ReplayConflict!
+PowerSharp.AgentInterface.History.ReplayConflict.Deconstruct(out PowerSharp.AgentInterface.History.OperationLogEntry! Entry, out System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OpError!>! Errors) -> void
+PowerSharp.AgentInterface.History.ReplayConflict.Entry.get -> PowerSharp.AgentInterface.History.OperationLogEntry!
+PowerSharp.AgentInterface.History.ReplayConflict.Entry.init -> void
+PowerSharp.AgentInterface.History.ReplayConflict.Equals(PowerSharp.AgentInterface.History.ReplayConflict? other) -> bool
+PowerSharp.AgentInterface.History.ReplayConflict.Errors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OpError!>!
+PowerSharp.AgentInterface.History.ReplayConflict.Errors.init -> void
+PowerSharp.AgentInterface.History.ReplayConflict.ReplayConflict(PowerSharp.AgentInterface.History.OperationLogEntry! Entry, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OpError!>! Errors) -> void
+PowerSharp.AgentInterface.History.ReplayOptions
+PowerSharp.AgentInterface.History.ReplayOptions.<Clone>$() -> PowerSharp.AgentInterface.History.ReplayOptions!
+PowerSharp.AgentInterface.History.ReplayOptions.AllowRebase.get -> bool
+PowerSharp.AgentInterface.History.ReplayOptions.AllowRebase.init -> void
+PowerSharp.AgentInterface.History.ReplayOptions.Engine.get -> PowerSharp.AgentInterface.Operations.OperationEngine?
+PowerSharp.AgentInterface.History.ReplayOptions.Engine.init -> void
+PowerSharp.AgentInterface.History.ReplayOptions.Equals(PowerSharp.AgentInterface.History.ReplayOptions? other) -> bool
+PowerSharp.AgentInterface.History.ReplayOptions.Layout.get -> PowerSharp.Formats.LayoutServices!
+PowerSharp.AgentInterface.History.ReplayOptions.Layout.init -> void
+PowerSharp.AgentInterface.History.ReplayOptions.Limits.get -> PowerSharp.AgentInterface.Operations.RequestLimits?
+PowerSharp.AgentInterface.History.ReplayOptions.Limits.init -> void
+PowerSharp.AgentInterface.History.ReplayOptions.ReplayOptions() -> void
+PowerSharp.AgentInterface.History.ReplayOptions.Resources.get -> PowerSharp.Primitives.Resources.IResourceResolver?
+PowerSharp.AgentInterface.History.ReplayOptions.Resources.init -> void
+PowerSharp.AgentInterface.History.ReplayResult
+PowerSharp.AgentInterface.History.ReplayResult.Applied.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.History.ReplayedEntry!>!
+PowerSharp.AgentInterface.History.ReplayResult.Conflicts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.History.ReplayConflict!>!
+PowerSharp.AgentInterface.History.ReplayResult.RemainingCount.get -> int
+PowerSharp.AgentInterface.History.ReplayResult.Succeeded.get -> bool
+PowerSharp.AgentInterface.History.ReplayResult.VersionAfter.get -> long
+PowerSharp.AgentInterface.History.ReplayResult.VersionBefore.get -> long
+PowerSharp.AgentInterface.History.ReplayedEntry
+PowerSharp.AgentInterface.History.ReplayedEntry.<Clone>$() -> PowerSharp.AgentInterface.History.ReplayedEntry!
+PowerSharp.AgentInterface.History.ReplayedEntry.Deconstruct(out PowerSharp.AgentInterface.History.OperationLogEntry! Entry, out PowerSharp.AgentInterface.Operations.ApplyResult! Result) -> void
+PowerSharp.AgentInterface.History.ReplayedEntry.Entry.get -> PowerSharp.AgentInterface.History.OperationLogEntry!
+PowerSharp.AgentInterface.History.ReplayedEntry.Entry.init -> void
+PowerSharp.AgentInterface.History.ReplayedEntry.Equals(PowerSharp.AgentInterface.History.ReplayedEntry? other) -> bool
+PowerSharp.AgentInterface.History.ReplayedEntry.ReplayedEntry(PowerSharp.AgentInterface.History.OperationLogEntry! Entry, PowerSharp.AgentInterface.Operations.ApplyResult! Result) -> void
+PowerSharp.AgentInterface.History.ReplayedEntry.Result.get -> PowerSharp.AgentInterface.Operations.ApplyResult!
+PowerSharp.AgentInterface.History.ReplayedEntry.Result.init -> void
+PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation
+PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation.Equals(PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation.ImportXliffOperation() -> void
+PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation.SetRtlDirection.get -> bool?
+PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation.SetRtlDirection.init -> void
+PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation.Xliff.get -> string!
+PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation.Xliff.init -> void
+PowerSharp.AgentInterface.Tools.CheckAccessibilityResult
+PowerSharp.AgentInterface.Tools.CheckAccessibilityResult.ErrorCode.get -> string?
+PowerSharp.AgentInterface.Tools.CheckAccessibilityResult.ErrorMessage.get -> string?
+PowerSharp.AgentInterface.Tools.CheckAccessibilityResult.JsonPointer.get -> string?
+PowerSharp.AgentInterface.Tools.CheckAccessibilityResult.Report.get -> string?
+PowerSharp.AgentInterface.Tools.CheckAccessibilityTool
+PowerSharp.AgentInterface.Tools.DeriveBrandKitResult
+PowerSharp.AgentInterface.Tools.DeriveBrandKitResult.ErrorCode.get -> string?
+PowerSharp.AgentInterface.Tools.DeriveBrandKitResult.ErrorMessage.get -> string?
+PowerSharp.AgentInterface.Tools.DeriveBrandKitResult.JsonPointer.get -> string?
+PowerSharp.AgentInterface.Tools.DeriveBrandKitResult.Kit.get -> string?
+PowerSharp.AgentInterface.Tools.DeriveBrandKitTool
+PowerSharp.AgentInterface.Tools.ExportXliffResult
+PowerSharp.AgentInterface.Tools.ExportXliffResult.ErrorCode.get -> string?
+PowerSharp.AgentInterface.Tools.ExportXliffResult.ErrorMessage.get -> string?
+PowerSharp.AgentInterface.Tools.ExportXliffResult.JsonPointer.get -> string?
+PowerSharp.AgentInterface.Tools.ExportXliffResult.Xliff.get -> string?
+PowerSharp.AgentInterface.Tools.ExportXliffTool
 PowerSharp.Animation.MirrorAxis
 PowerSharp.Animation.MirrorAxis.Horizontal = 0 -> PowerSharp.Animation.MirrorAxis
 PowerSharp.Animation.MirrorAxis.Vertical = 1 -> PowerSharp.Animation.MirrorAxis
 PowerSharp.Animation.MotionPath.Mirror(PowerSharp.Animation.MirrorAxis axis) -> PowerSharp.Animation.MotionPath!
 PowerSharp.Animation.SlideTiming.Mirror(PowerSharp.Animation.MirrorAxis axis) -> void
+PowerSharp.Rehearsal.RehearsalOptions
+PowerSharp.Rehearsal.RehearsalOptions.CjkCharactersPerWord.get -> double
+PowerSharp.Rehearsal.RehearsalOptions.CjkCharactersPerWord.init -> void
+PowerSharp.Rehearsal.RehearsalOptions.Equals(PowerSharp.Rehearsal.RehearsalOptions? other) -> bool
+PowerSharp.Rehearsal.RehearsalOptions.RehearsalOptions() -> void
+PowerSharp.Rehearsal.RehearsalOptions.TimeWithoutNotes.get -> System.TimeSpan
+PowerSharp.Rehearsal.RehearsalOptions.TimeWithoutNotes.init -> void
+PowerSharp.Rehearsal.RehearsalOptions.WordsPerMinute.get -> double
+PowerSharp.Rehearsal.RehearsalOptions.WordsPerMinute.init -> void
+PowerSharp.Rehearsal.SpeakingTimeModel
 PowerSharp.Transitions.SlideTransition.Mirror(PowerSharp.Animation.MirrorAxis axis) -> void
 PowerSharp.Transitions.TransitionOptions.Mirror(PowerSharp.Animation.MirrorAxis axis) -> PowerSharp.Transitions.TransitionOptions!
+const PowerSharp.Rehearsal.RehearsalOptions.DefaultCjkCharactersPerWord = 2 -> double
+const PowerSharp.Rehearsal.RehearsalOptions.DefaultWordsPerMinute = 130 -> double
+override PowerSharp.AgentInterface.History.ReplayConflict.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.History.ReplayConflict.GetHashCode() -> int
+override PowerSharp.AgentInterface.History.ReplayConflict.ToString() -> string!
+override PowerSharp.AgentInterface.History.ReplayOptions.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.History.ReplayOptions.GetHashCode() -> int
+override PowerSharp.AgentInterface.History.ReplayOptions.ToString() -> string!
+override PowerSharp.AgentInterface.History.ReplayedEntry.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.History.ReplayedEntry.GetHashCode() -> int
+override PowerSharp.AgentInterface.History.ReplayedEntry.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation!
+override PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation.ToString() -> string!
+override PowerSharp.Rehearsal.RehearsalOptions.<Clone>$() -> PowerSharp.Rehearsal.RehearsalOptions!
+override PowerSharp.Rehearsal.RehearsalOptions.Equals(object? obj) -> bool
+override PowerSharp.Rehearsal.RehearsalOptions.GetHashCode() -> int
+override PowerSharp.Rehearsal.RehearsalOptions.ToString() -> string!
+override PowerSharp.Rehearsal.RehearsalOptions.Validate() -> void
+override sealed PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.Rehearsal.RehearsalOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.AgentInterface.History.OperationLogReplayer.Replay(this PowerSharp.Presentation! presentation, System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.History.OperationLogEntry!>! log, PowerSharp.AgentInterface.History.ReplayOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.AgentInterface.History.ReplayResult!
+static PowerSharp.AgentInterface.History.ReplayConflict.operator !=(PowerSharp.AgentInterface.History.ReplayConflict? left, PowerSharp.AgentInterface.History.ReplayConflict? right) -> bool
+static PowerSharp.AgentInterface.History.ReplayConflict.operator ==(PowerSharp.AgentInterface.History.ReplayConflict? left, PowerSharp.AgentInterface.History.ReplayConflict? right) -> bool
+static PowerSharp.AgentInterface.History.ReplayOptions.operator !=(PowerSharp.AgentInterface.History.ReplayOptions? left, PowerSharp.AgentInterface.History.ReplayOptions? right) -> bool
+static PowerSharp.AgentInterface.History.ReplayOptions.operator ==(PowerSharp.AgentInterface.History.ReplayOptions? left, PowerSharp.AgentInterface.History.ReplayOptions? right) -> bool
+static PowerSharp.AgentInterface.History.ReplayedEntry.operator !=(PowerSharp.AgentInterface.History.ReplayedEntry? left, PowerSharp.AgentInterface.History.ReplayedEntry? right) -> bool
+static PowerSharp.AgentInterface.History.ReplayedEntry.operator ==(PowerSharp.AgentInterface.History.ReplayedEntry? left, PowerSharp.AgentInterface.History.ReplayedEntry? right) -> bool
+static PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation.operator !=(PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation? left, PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation.operator ==(PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation? left, PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation? right) -> bool
+static PowerSharp.AgentInterface.Tools.CheckAccessibilityTool.Run(PowerSharp.Presentation! presentation, string? standard = null, string? format = null, PowerSharp.AgentInterface.Lint.LintRuleRegistry? rules = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.AgentInterface.Tools.CheckAccessibilityResult!
+static PowerSharp.AgentInterface.Tools.DeriveBrandKitTool.Run(string? template, System.Func<string!, PowerSharp.Presentation?>! findDeck) -> PowerSharp.AgentInterface.Tools.DeriveBrandKitResult!
+static PowerSharp.AgentInterface.Tools.ExportXliffTool.Run(PowerSharp.Presentation! presentation, string? language = null, string? granularity = null) -> PowerSharp.AgentInterface.Tools.ExportXliffResult!
+static PowerSharp.Rehearsal.RehearsalOptions.Default.get -> PowerSharp.Rehearsal.RehearsalOptions!
+static PowerSharp.Rehearsal.RehearsalOptions.operator !=(PowerSharp.Rehearsal.RehearsalOptions? left, PowerSharp.Rehearsal.RehearsalOptions? right) -> bool
+static PowerSharp.Rehearsal.RehearsalOptions.operator ==(PowerSharp.Rehearsal.RehearsalOptions? left, PowerSharp.Rehearsal.RehearsalOptions? right) -> bool
+static PowerSharp.Rehearsal.SpeakingTimeModel.CountWords(string! text, PowerSharp.Rehearsal.RehearsalOptions? options = null) -> double
+static PowerSharp.Rehearsal.SpeakingTimeModel.Estimate(string? notes, PowerSharp.Rehearsal.RehearsalOptions? options = null) -> System.TimeSpan
+static PowerSharp.Rehearsal.SpeakingTimeModel.EstimateSlide(PowerSharp.Slide! slide, PowerSharp.Rehearsal.RehearsalOptions? options = null) -> System.TimeSpan

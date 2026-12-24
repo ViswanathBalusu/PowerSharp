@@ -1,0 +1,14 @@
+{
+  "about": "A destructive change waits for the person, who accepts it.",
+  "deck": ["One", "Two"],
+  "model": [
+    {"text": "I am going to delete the first slide.", "calls": [{"id": "a", "tool": "apply_operations", "arguments": {"ops": [{"op": "deleteSlide", "slides": ["slide:256"]}]}}]},
+    {"sees": ["\"status\":\"applied\""], "text": "Done."}
+  ],
+  "steps": [
+    {"run": "Delete the first slide."},
+    {"expect": {"outcome": "waiting", "titles": ["One", "Two"]}},
+    {"answer": {"approved": true}},
+    {"expect": {"outcome": "completed", "titles": ["Two"]}}
+  ]
+}

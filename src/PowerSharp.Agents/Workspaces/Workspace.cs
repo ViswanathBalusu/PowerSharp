@@ -61,6 +61,9 @@ internal sealed class Workspace(WorkspaceOwner owner, string id)
     /// <summary>Gets whether the workspace has to stay in memory: somebody watches it, or it has a run.</summary>
     internal bool IsInUse => State?.HasSubscribers == true || Run?.IsActive == true;
 
+    /// <summary>Gets or sets how much of the operation log is stored, or <see langword="null"/> when nothing was looked up yet. Only the saver uses it.</summary>
+    internal StoredLog? Log { get; set; }
+
     /// <summary>Gets or sets why the stored deck cannot be loaded.</summary>
     internal Exception? DeckFailure
     {

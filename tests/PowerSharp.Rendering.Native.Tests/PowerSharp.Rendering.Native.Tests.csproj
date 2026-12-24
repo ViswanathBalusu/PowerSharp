@@ -32,6 +32,8 @@
     <Compile Include="..\PowerSharp.Rendering.Tests\Raster\Parity\RasterParityBackend.cs" Link="Parity\RasterParityBackend.cs" />
     <!-- The colors of a scene by the reference evaluator (T25.21.04), for the same check of the core (T26.19.04). -->
     <Compile Include="..\PowerSharp.Rendering.Tests\Raster\Conformance\SceneReference.cs" Link="Parity\SceneReference.cs" />
+    <!-- The validator of the schema of the parity report (T26.13.03); there is no library for it (spec 02 section 2). -->
+    <Compile Include="..\PowerSharp.Conversion.Tests\Text\JsonSchemaSubset.cs" Link="Parity\JsonSchemaSubset.cs" />
   </ItemGroup>
 
 </Project>

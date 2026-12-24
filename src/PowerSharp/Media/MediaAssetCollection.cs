@@ -21,6 +21,12 @@ namespace PowerSharp
     {
         private MediaAssetCollection? _media;
 
+        // For lint rules: the bytes of the embedded media. It neither keeps nor updates a collection, because reading must not change the presentation.
+        internal long SumMediaBytes()
+        {
+            return (Volatile.Read(ref _media) ?? new MediaAssetCollection(this)).SumBytes();
+        }
+
         /// <summary>
         /// Gets the embedded audio and video of the presentation, each content once (FR-MED-001): the media parts of the loaded file, the sounds of
         /// hyperlinks and what <see cref="MediaAssetCollection.Add(ReadOnlyMemory{byte}, string?, string?)"/> added.
@@ -338,6 +344,33 @@ namespace PowerSharp.Media
             return created;
         }
 
+        // What the assets of a snapshot would add up to, without taking one. Two parts with the same content count twice, as they do in the file.
+        internal long SumBytes()
+        {
+            long bytes = 0;
+            var lengths = new HashSet<long>();
+            lock (_gate)
+            {
+                foreach (MediaAsset asset in _assets)
+                {
+                    bytes += asset.Length;
+                    _ = lengths.Add(asset.Length);
+                }
+
+                if (!_packageRead)
+                {
+                    foreach (RegisteredBinaryPart part in PackageMedia())
+                    {
+                        bytes += part.Length ?? 0;
+                        _ = lengths.Add(part.Length ?? 0);
+                    }
+                }
+            }
+
+            // A sound that is an asset already has the length of one; another sound of the same length is not worth reading both.
+            return bytes + Sounds().Where(sound => lengths.Add(sound.Data.Length)).Sum(static sound => (long)sound.Data.Length);
+        }
+
         private MediaAsset[] Snapshot()
         {
             _ = _presentation.Blobs;
@@ -367,21 +400,13 @@ namespace PowerSharp.Media
         // The loader registers every binary part without reading it; only parts of one length are read, to compare them.
         private void ReadPackageLocked()
         {
-            if (_presentation.SourcePackage?.Content is not { Binaries: { } registrar } content)
+            if (_presentation.SourcePackage?.Content is not { Binaries: { } registrar })
             {
                 return;
             }
 
-            var dropped = content.Dropped.Select(static node => node.Name).ToHashSet();
-            foreach (RegisteredBinaryPart part in registrar.Parts.OrderBy(static part => part.Name.Value, StringComparer.Ordinal))
+            foreach (RegisteredBinaryPart part in PackageMedia())
             {
-                string type = part.ContentType;
-                if (dropped.Contains(part.Name)
-                    || !(type.StartsWith("audio/", StringComparison.OrdinalIgnoreCase) || type.StartsWith("video/", StringComparison.OrdinalIgnoreCase)))
-                {
-                    continue;
-                }
-
                 long length;
                 try
                 {
@@ -394,6 +419,21 @@ namespace PowerSharp.Media
 
                 _byPart[part.Name] = AddPartLocked(registrar, part, length);
             }
+        }
+
+        // The audio and video parts of the loaded file that are still in use, in part name order.
+        private IEnumerable<RegisteredBinaryPart> PackageMedia()
+        {
+            if (_presentation.SourcePackage?.Content is not { Binaries: { } registrar } content)
+            {
+                return [];
+            }
+
+            var dropped = content.Dropped.Select(static node => node.Name).ToHashSet();
+            return registrar.Parts
+                .Where(part => !dropped.Contains(part.Name)
+                    && (part.ContentType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase) || part.ContentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase)))
+                .OrderBy(static part => part.Name.Value, StringComparer.Ordinal);
         }
 
         private MediaAsset AddPartLocked(BinaryPartRegistrar registrar, RegisteredBinaryPart part, long length)

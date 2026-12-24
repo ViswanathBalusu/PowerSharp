@@ -45,6 +45,9 @@ internal sealed class FakeNativeApi : INativeRenderApi, IDisposable
     /// <summary>Gets or sets a value that tells whether a render writes 0x77 into every pixel before it returns its status.</summary>
     public bool Paints { get; set; }
 
+    /// <summary>Gets or sets what sees the bytes of each display list that is loaded.</summary>
+    public Action<byte[]>? OnLoad { get; set; }
+
     public int Creates { get; private set; }
 
     public int Destroys { get; private set; }
@@ -87,6 +90,7 @@ internal sealed class FakeNativeApi : INativeRenderApi, IDisposable
 
     public PsStatus LoadList(nint context, ReadOnlySpan<byte> data, out nint list)
     {
+        OnLoad?.Invoke(data.ToArray());
         list = LoadStatus == PsStatus.Ok ? ListHandle : 0;
         return LoadStatus;
     }

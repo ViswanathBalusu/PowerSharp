@@ -342,7 +342,7 @@ internal sealed class WorkspaceLoader
                     await using (stream.ConfigureAwait(false))
                     {
                         return await session.OpenAsync(
-                            workspace.Handle, stream, workspace.Record!.Title, new LoadOptions { TimeProvider = _clock }, cancellationToken).ConfigureAwait(false);
+                            workspace.Handle, stream, workspace.Record!.Title, OperationLogBinding.Enable(new LoadOptions { TimeProvider = _clock }), cancellationToken).ConfigureAwait(false);
                     }
                 },
                 cancellationToken).ConfigureAwait(false);

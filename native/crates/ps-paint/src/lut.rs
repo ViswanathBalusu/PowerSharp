@@ -8,6 +8,8 @@ use ps_geom::budget::{Budget, BudgetError};
 use ps_geom::buffer::Buffer;
 use ps_geom::math::pow;
 
+pub use ps_raster::simd::scalar::index_of;
+
 /// The number of colors.
 pub const SIZE: usize = 1024;
 
@@ -125,18 +127,6 @@ fn blend(from: &Stop, to: &Stop, fraction: f32) -> [f32; 4] {
     let [r0, g0, b0, a0] = from.color.map(|value| value * rest);
     let [r1, g1, b1, a1] = to.color.map(|value| value * fraction);
     [r0 + r1, g0 + g1, b0 + b1, a0 + a1]
-}
-
-/// The index of the color for a parameter: round(t x 1023), halves up.
-#[must_use]
-pub fn index_of(t: f32) -> u16 {
-    if t >= 1.0 {
-        LAST_INDEX
-    } else if t > 0.0 {
-        ((t * f32::from(LAST_INDEX)) + 0.5) as u16
-    } else {
-        0
-    }
 }
 
 impl GradientTable {

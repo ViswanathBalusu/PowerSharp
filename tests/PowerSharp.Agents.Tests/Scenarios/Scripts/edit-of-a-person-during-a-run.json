@@ -1,0 +1,14 @@
+{
+  "about": "A person edits the deck while the model thinks. The change that was planned on the old deck is refused, and the model reads again.",
+  "deck": ["One", "Two"],
+  "model": [
+    {"meanwhile": [{"edit": [{"op": "setText", "target": "slide:257/shape:2", "text": "Of the person"}]}], "calls": [{"id": "a", "tool": "apply_operations", "arguments": {"ops": [{"op": "setText", "target": "slide:257/shape:2", "text": "Of the model"}]}}]},
+    {"sees": ["PSA3801"], "calls": [{"id": "b", "tool": "describe_presentation", "arguments": {}}]},
+    {"sees": ["Of the person"], "calls": [{"id": "c", "tool": "apply_operations", "arguments": {"ops": [{"op": "setText", "target": "slide:256/shape:2", "text": "Of the model"}]}}]},
+    {"text": "Done."}
+  ],
+  "steps": [
+    {"run": "Improve the titles."},
+    {"expect": {"outcome": "completed", "titles": ["Of the model", "Of the person"]}}
+  ]
+}

@@ -6,6 +6,7 @@
 use ps_geom::bounds::Rect;
 use ps_geom::matrix::Matrix;
 use ps_image::{Axis, Outside, Sampling, Texels};
+use ps_raster::simd::Kernels;
 use ps_raster::{ImageRef, Shader};
 
 use crate::space::PaintSpace;
@@ -164,7 +165,7 @@ pub struct ImageShader<'a> {
 }
 
 impl Shader for ImageShader<'_> {
-    fn shade(&self, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
+    fn shade(&self, kernels: &Kernels, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
         let ImagePaint {
             mode,
             to_device: [m11, m12, m21, m22, move_x, move_y],
@@ -175,23 +176,22 @@ impl Shader for ImageShader<'_> {
         let repeats = mode != TileMode::None;
         let [columns, rows] = self.size;
         let dy = f64::from(y) + 0.5 - move_y;
-        for (x, pixel) in (x..).zip(pixels) {
+        let place = |x: i32| {
             let dx = f64::from(x) + 0.5 - move_x;
             let mut column = ((((dx * m22) - (dy * m21)) / determinant) - origin_x) / width;
             let mut row = ((((dy * m11) - (dx * m12)) / determinant) - origin_y) / height;
             let is_inside = (0.0..1.0).contains(&column) && (0.0..1.0).contains(&row);
             if !column.is_finite() || !row.is_finite() || !(repeats || is_inside) {
-                *pixel = [0; 4];
-                continue;
+                return None;
             }
             if repeats {
                 // Every mode has a period of two tiles, so texel numbers stay small however far a tile is.
                 column -= 2.0 * (column / 2.0).floor();
                 row -= 2.0 * (row / 2.0).floor();
             }
-            *pixel = self
-                .sampling
-                .sample(&self.texels, column * columns, row * rows);
-        }
+            Some([column * columns, row * rows])
+        };
+        let places = (x..).map(place);
+        self.sampling.row(kernels, &self.texels, places, pixels);
     }
 }

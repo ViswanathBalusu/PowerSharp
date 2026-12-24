@@ -33,6 +33,7 @@ using PowerSharp.Security.Encryption;
 using PowerSharp.Security.Signatures;
 using PowerSharp.Shapes;
 using PowerSharp.Vba;
+using PowerSharp.Vba.Signatures;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -469,16 +470,29 @@ internal sealed class PptxPresentationSaver
         }
 
         var candidate = new PartPlanEntry(new PlannedPart(main, _variant.MainContentType, []), PartKind.Presentation);
-        ImmutableArray<Relationship> signatures = _loaded.RelationshipsOf(source);
-        _macros = MacroPolicyApplier.Apply([candidate], _variant, project, _options, _scope, _presentation, source, signatures);
-        if (source is { } stale && _macros.Vba.Entry?.Part.Source != stale)
+
+        // A project that the caller assigned is not that of the source, whose part is then not copied for it.
+        PartName? loaded = _presentation.IsVbaProjectLoaded ? source : null;
+        bool isVerbatim = loaded is not null && project is { IsEdited: false };
+        ImmutableArray<Relationship> relationships = _loaded.RelationshipsOf(source);
+        if (_variant.IsMacroEnabled && project is not null)
+        {
+            relationships = VbaSignatureInvalidation.Keep(relationships, isVerbatim, _scope);
+        }
+
+        _macros = MacroPolicyApplier.Apply([candidate], _variant, project, _options, _scope, _presentation, loaded, relationships);
+        if (source is { } stale)
         {
             _ = _drafts.Remove(stale);
         }
 
-        if (_macros.Vba.Entry is { } entry && entry.Part.Source is null)
+        if (_macros.Vba.Entry is { } entry)
         {
-            _drafts[entry.Name] = new PartDraft(entry.Name, entry.Kind, entry.Part.ContentType, entry.Part.Relationships) { Blob = _macros.Content };
+            _drafts[entry.Name] = new PartDraft(entry.Name, entry.Kind, entry.Part.ContentType, entry.Part.Relationships)
+            {
+                Source = entry.Part.Source,
+                Blob = isVerbatim ? null : _macros.Content,
+            };
         }
 
         foreach (HyperlinkUse use in _macros.Hyperlinks?.Links ?? [])
@@ -1677,7 +1691,7 @@ internal sealed class PptxPresentationSaver
         if (_loaded.Source is { } loaded && (_trackChanges || SignatureSaveStage.IsSigned(loaded.Package)))
         {
             _changes = new PartChangeTracker(loaded.Content.Tracker!, plan.Dirty);
-            if (SignatureSaveStage.Run(loaded.Package, _changes, _options.Security.Signatures, _format == DocumentFormat.PptxFlatXml, _scope) is { } removal)
+            if (SignatureSaveStage.Run(loaded.Package, Signatures, _changes, _options.Security.Signatures, _format == DocumentFormat.PptxFlatXml, _scope) is { } removal)
             {
                 Remove(removal);
                 plan = BuildPlan();
@@ -1701,17 +1715,30 @@ internal sealed class PptxPresentationSaver
         return PartPlan.Build(_loaded.Content?.Tracker, [.. _drafts.Values.Select(static draft => draft.ToEntry())], _package, new DirtyPartPlanOptions(PlanClass, Force));
     }
 
-    // The plan drops the relationships to what has no draft, and the certificate parts that only a removed signature led to.
+    // Only the relationships go: the plan leaves out what nothing leads to any more, the certificate parts of a removed signature included. A part of the
+    // presentation that a damaged file also names as a signature stays, because the presentation still leads to it.
     private void Remove(SignatureRemoval removal)
     {
-        foreach (PartName part in removal.Parts)
-        {
-            _ = _drafts.Remove(part);
-        }
-
         if (removal.All)
         {
             _package = [.. _package.Where(static relationship => !string.Equals(relationship.Type, PackageSignatureInfo.OriginRelationshipType, StringComparison.Ordinal))];
+            return;
+        }
+
+        foreach (PartDraft draft in _drafts.Values)
+        {
+            if (draft.Relationships.Any(IsRemoved))
+            {
+                draft.Relationships = draft.Relationships.RemoveAll(IsRemoved);
+            }
+        }
+
+        bool IsRemoved(Relationship relationship)
+        {
+            return string.Equals(relationship.Type, PackageSignatureInfo.SignatureRelationshipType, StringComparison.Ordinal)
+                && relationship.ResolvedTarget is { } target
+                && _drafts.TryGetValue(target, out PartDraft? signature)
+                && removal.Parts.Contains(signature.Source ?? target);
         }
     }
 

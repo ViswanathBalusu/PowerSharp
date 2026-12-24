@@ -1,0 +1,18 @@
+{
+  "about": "The person takes back what a run did, and makes it again.",
+  "deck": ["One", "Two"],
+  "model": [
+    {"calls": [{"id": "a", "tool": "apply_operations", "arguments": {"ops": [{"op": "setText", "target": "slide:256/shape:2", "text": "A"}]}}]},
+    {"calls": [{"id": "b", "tool": "apply_operations", "arguments": {"ops": [{"op": "setText", "target": "slide:257/shape:2", "text": "B"}]}}]},
+    {"text": "Done."}
+  ],
+  "steps": [
+    {"run": "Rename both."},
+    {"undo": 1},
+    {"expect": {"titles": ["A", "Two"]}},
+    {"undo": 1},
+    {"expect": {"titles": ["One", "Two"]}},
+    {"redo": 2},
+    {"expect": {"titles": ["A", "B"]}}
+  ]
+}

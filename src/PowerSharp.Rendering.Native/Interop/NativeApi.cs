@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 using PowerSharp.Rendering.Native.Loading;
@@ -58,8 +59,14 @@ internal sealed class NativeApi : INativeRenderApi, INativeKernelApi
     /// <summary>The bytes of a message of <c>last_error</c> that are read, with the terminating 0.</summary>
     private const int MaxErrorBytes = 1024;
 
+    // How far a library that refuses ABI 1.0 is asked for its version.
+    private const ushort LargestProbedMajor = 16;
+
     private readonly PsApi _table;
     private volatile bool _isDisabled;
+
+    // SAFETY: the pointer is an out slot of the caller, as in NativeMethods.
+    private unsafe delegate PsStatus GetApi(ushort major, ushort minMinor, PsApi** table);
 
     private NativeApi(in PsApi table, string version)
     {
@@ -92,14 +99,18 @@ internal sealed class NativeApi : INativeRenderApi, INativeKernelApi
     /// Negotiates ABI 1.0 with <c>ps_get_api</c>. Never throws for a missing, foreign or too old library: it returns
     /// <see langword="null"/> with the status and a description, and the caller renders with the managed backend (FR-NAT-093).
     /// </summary>
-    // SAFETY: the table pointer is read only after ps_get_api returned PS_OK, and only when its size covers PsApi.
-    internal static unsafe NativeApi? TryCreate(out PsStatus status, out string? failure)
+    /// <param name="status">The status of <c>ps_get_api</c>.</param>
+    /// <param name="failure">What is wrong with a library that was refused.</param>
+    /// <param name="offered">The ABI of a library that was refused, or <see langword="null"/> when it is not known.</param>
+    /// <returns>The functions, or <see langword="null"/>.</returns>
+    // SAFETY: the pointer goes to a local of Negotiate.
+    internal static unsafe NativeApi? TryCreate(out PsStatus status, out string? failure, out string? offered)
     {
         NativeLibraryLoader.Shared.EnsureResolver();
-        PsApi* table = null;
+        offered = null;
         try
         {
-            status = NativeMethods.ps_get_api(AbiMajorVersion, MinAbiMinorVersion, &table);
+            return Negotiate(static (major, minor, table) => NativeMethods.ps_get_api(major, minor, table), out status, out failure, out offered);
         }
         catch (Exception exception) when (exception is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
         {
@@ -107,17 +118,49 @@ internal sealed class NativeApi : INativeRenderApi, INativeKernelApi
             failure = exception.Message;
             return null;
         }
+    }
 
+    /// <summary>Negotiates as <see cref="TryCreate"/> with the <c>ps_get_api</c> at an address, for tests that load a library of their own.</summary>
+    // SAFETY: the address is the export of a loaded library, and the pointer goes to a local of Negotiate.
+    internal static unsafe NativeApi? TryCreateFrom(nint function, out PsStatus status, out string? failure, out string? offered)
+    {
+        return Negotiate((major, minor, table) => ((delegate* unmanaged[Cdecl]<ushort, ushort, PsApi**, PsStatus>)function)(major, minor, table), out status, out failure, out offered);
+    }
+
+    // SAFETY: the table pointer is read only after ps_get_api returned PS_OK: by FromTable when its size covers PsApi, and by Describe.
+    private static unsafe NativeApi? Negotiate(GetApi getApi, out PsStatus status, out string? failure, out string? offered)
+    {
+        PsApi* table = null;
+        offered = null;
+        status = getApi(AbiMajorVersion, MinAbiMinorVersion, &table);
         if (status != PsStatus.Ok)
         {
             failure = "ps_get_api refused ABI 1.0";
+
+            // A library of another major version says which one when it is asked for it.
+            for (ushort major = 0; major <= LargestProbedMajor && status == PsStatus.AbiMismatch; major++)
+            {
+                if (major != AbiMajorVersion && getApi(major, 0, &table) == PsStatus.Ok)
+                {
+                    offered = Describe(table);
+                    break;
+                }
+            }
+
             return null;
         }
 
         NativeApi? api = FromTable((nint)table);
         status = api is null ? PsStatus.AbiMismatch : PsStatus.Ok;
         failure = api is null ? "ps_get_api returned a table this binding cannot read" : null;
+        offered = api is null ? Describe(table) : null;
         return api;
+    }
+
+    // SAFETY: the size and the versions are the first 8 bytes of the table in every major version (spec 26 section 3.2); nothing behind them is read.
+    private static unsafe string? Describe(PsApi* table)
+    {
+        return table is null ? null : string.Create(CultureInfo.InvariantCulture, $"ABI {table->AbiMajor}.{table->AbiMinor}");
     }
 
     /// <summary>Copies the table that <c>ps_get_api</c> returned; <see langword="null"/> when this binding cannot read it.</summary>

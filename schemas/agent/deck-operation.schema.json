@@ -227,6 +227,9 @@
       "$ref": "#/$defs/operation-importSlides"
     },
     {
+      "$ref": "#/$defs/operation-importXliff"
+    },
+    {
       "$ref": "#/$defs/operation-insertColumns"
     },
     {
@@ -8014,6 +8017,47 @@
       ],
       "title": "importSlides",
       "description": "The Slides operation importSlides: it changes the presentation and is not idempotent."
+    },
+    "operation-importXliff": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "importXliff",
+          "description": "The operation name."
+        },
+        "xliff": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The whole document that exportXliff gave, with a target in each segment and trgLang on the root."
+        },
+        "setRtlDirection": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Set right-to-left direction when the target language is written so; true when absent."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "xliff"
+      ],
+      "title": "importXliff",
+      "description": "The Deck operation importXliff: destructive, idempotent."
     },
     "operation-insertColumns": {
       "type": "object",

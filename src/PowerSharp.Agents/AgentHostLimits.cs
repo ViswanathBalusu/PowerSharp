@@ -32,11 +32,19 @@ public sealed record AgentHostLimits : OptionsBase
     /// <summary>Gets the most uploaded files of a workspace (FR-AGT-164).</summary>
     public int MaxUploadsPerWorkspace { get; init; } = 20;
 
+    /// <summary>Gets how many files a principal may upload at the same time. Each one fills a temporary file until it is checked.</summary>
+    public int MaxConcurrentUploads { get; init; } = 4;
+
     /// <summary>Gets the most bytes that the artifacts of a workspace take together (FR-AGT-505).</summary>
     public long MaxArtifactBytesPerWorkspace { get; init; } = 2L * 1024 * 1024 * 1024;
 
     /// <summary>Gets the most snapshots of a workspace; the oldest goes first (FR-AGT-030).</summary>
     public int MaxSnapshotsPerWorkspace { get; init; } = 20;
+
+    /// <summary>
+    /// Gets the most bytes of the operation log of a workspace (FR-AGT-054). When there are more, the oldest entries go; the numbers of the others stay, so the gap can be seen.
+    /// </summary>
+    public long MaxOperationLogBytes { get; init; } = 32L * 1024 * 1024;
 
     /// <summary>Gets how many events of a workspace are kept for a subscriber that comes back (FR-AGT-052).</summary>
     public int MaxRetainedWorkspaceEvents { get; init; } = 1_000;
@@ -106,8 +114,10 @@ public sealed record AgentHostLimits : OptionsBase
         RequireAtLeast(MaxDeckUploadBytes, 1, nameof(MaxDeckUploadBytes));
         RequireAtLeast(MaxFileUploadBytes, 1, nameof(MaxFileUploadBytes));
         RequireAtLeast(MaxUploadsPerWorkspace, 1, nameof(MaxUploadsPerWorkspace));
+        RequireAtLeast(MaxConcurrentUploads, 1, nameof(MaxConcurrentUploads));
         RequireAtLeast(MaxArtifactBytesPerWorkspace, 1, nameof(MaxArtifactBytesPerWorkspace));
         RequireAtLeast(MaxSnapshotsPerWorkspace, 0, nameof(MaxSnapshotsPerWorkspace));
+        RequireAtLeast(MaxOperationLogBytes, 1, nameof(MaxOperationLogBytes));
         RequireAtLeast(MaxRetainedWorkspaceEvents, 1, nameof(MaxRetainedWorkspaceEvents));
         RequireAtLeast(MaxRetainedWorkspaceBytes, 1, nameof(MaxRetainedWorkspaceBytes));
         RequireAtLeast(MaxRetainedRunEvents, 1, nameof(MaxRetainedRunEvents));

@@ -1,6 +1,7 @@
 //! The glow (T26.09.04): the content widened, blurred and colored.
 
 use ps_image::blur::{blur_plane, half_width};
+use ps_raster::bands::HEAVY;
 use ps_raster::div255::multiply;
 use ps_raster::{PixelBox, PixelColor, RasterError};
 
@@ -41,16 +42,23 @@ pub(crate) fn draw(
     let area = content.pixels().grown(dilation_reach(distance));
     let mask = dilated(content, distance, &area, steps)?;
     let output = area.grown(half_width(sigma)).intersect(target.pixels());
-    let mask = blur_plane(&mask, output, (sigma, sigma), steps.budget, steps.cancel)?;
-    for (y, row) in mask.rows() {
-        let pixels = target.cut_mut(y, output.left, output.right);
-        for (pixel, &[coverage]) in pixels.iter_mut().zip(row) {
+    let mask = blur_plane(
+        &mask,
+        output,
+        (sigma, sigma),
+        steps.budget,
+        steps.crew,
+        steps.cancel,
+    )?;
+    let threads = (steps.crew, HEAVY);
+    target.each_row(&output, threads, steps.cancel, |y, pixels| {
+        for (pixel, &[coverage]) in pixels.iter_mut().zip(mask.row(y)) {
             let coverage = narrow(coverage);
             if coverage != 0 {
                 let glow = color.bytes().map(|value| multiply(value, coverage));
                 draw_over(pixel, glow.map(|value| u32::from(value) * 257));
             }
         }
-    }
+    })?;
     Ok(())
 }

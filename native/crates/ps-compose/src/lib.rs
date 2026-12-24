@@ -37,6 +37,3 @@ pub use island::IslandLayer;
 pub use pool::Pool;
 pub use ps_image::sample::Interpolation;
 pub use state::Scratch;
-
-// An edge of the crate graph declared by T26.01.01; the story that uses it removes the line.
-use ps_simd as _;

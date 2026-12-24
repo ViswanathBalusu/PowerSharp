@@ -380,11 +380,11 @@ public enum OdfCipher { Aes256Cbc, Aes256Gcm }
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-ODP-360 | `META-INF/documentsignatures.xml` MUST be read into the presentation's signature list (signer certificate, signing time, comments where present) and verified with the XML-DSig verifier of [32](32-security.md). | P2 | M5 | U |
+| FR-ODP-360 | `META-INF/documentsignatures.xml` MUST be read into the presentation's signature list (signer certificate, signing time, comments where present) and verified with the XML-DSig verifier of [32](32-security.md). A document signature that does not refer to every file of the package, except the signature files below `META-INF/`, MUST be reported as invalid with incomplete coverage. A reference to an entry that the manifest marks as encrypted MUST be reported as unsupported until the signed form of such entries is confirmed with a producer. | P2 | M5 | U |
 | FR-ODP-361 | Signature files MUST be kept on save only when every signed entry is written byte-identical to the source; otherwise they MUST be removed and `PS2334` reported. | P0 | M5 | U |
-| FR-ODP-362 | `META-INF/macrosignatures.xml` MUST be preserved with the macros and removed when macros change. | P1 | M5 | U |
+| FR-ODP-362 | `META-INF/macrosignatures.xml` MUST be preserved with the macros and removed when macros change. A macro signature that refers to anything but unchanged macro files MUST be removed with `PS2334`. | P1 | M5 | U |
 | FR-ODP-363 | Signing ODF documents (XAdES baseline, per [32](32-security.md) algorithms) MAY be supported later. | P3 | M7 | U |
-| FR-ODP-364 | Basic macros (`Basic/`, `Scripts/`, `script:` content) MUST be preserved for ODP, never executed, reported in `DeckView` `Full` as macro presence, and dropped with `PS0102` for other formats. | P1 | M5 | U, A |
+| FR-ODP-364 | Basic macros (`Basic/`, `Dialogs/`, `Scripts/`, `script:` content) MUST be preserved for ODP, never executed, reported in `DeckView` `Full` as macro presence, and dropped with `PS0102` for other formats. | P1 | M5 | U, A |
 
 ### 4.17 Writing ODP
 

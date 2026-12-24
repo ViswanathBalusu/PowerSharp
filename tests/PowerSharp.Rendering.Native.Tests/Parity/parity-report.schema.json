@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Native parity report",
+  "description": "parity-report.json of the parity suite of the native rendering core (T26.13.03).",
+  "type": "object",
+  "required": ["version", "rid", "commit", "pages"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "rid": { "type": "string", "description": "The runtime identifier of the process, for example linux-x64.", "pattern": "^[a-z0-9.-]+$" },
+    "commit": { "type": "string", "description": "The commit that was tested, or unknown.", "pattern": "^([0-9a-f]{7,64}|unknown)$" },
+    "pages": { "type": "array", "items": { "$ref": "#/$defs/page" } }
+  },
+  "$defs": {
+    "page": {
+      "type": "object",
+      "required": ["corpus", "page", "dpi", "shareWithin2", "maxDifference", "ssim", "passed"],
+      "additionalProperties": false,
+      "properties": {
+        "corpus": { "type": "string", "description": "scene:<name> for a conformance scene, or the tag of a deck of the corpus store.", "pattern": "^[a-z]+:.+$" },
+        "page": { "type": "integer", "description": "The index of the page, from 0.", "minimum": 0 },
+        "dpi": { "type": "integer", "minimum": 1 },
+        "shareWithin2": { "type": "number", "description": "The share of the pixels whose channels are all within 2/255 of the managed rasterizer.", "minimum": 0, "maximum": 1 },
+        "maxDifference": { "type": "integer", "description": "The largest difference of a channel.", "minimum": 0, "maximum": 255 },
+        "ssim": { "type": "number", "minimum": -1, "maximum": 1.000001 },
+        "firstDifference": { "$ref": "#/$defs/pixel" },
+        "passed": { "type": "boolean" },
+        "message": { "type": "string", "description": "What is wrong with a page that failed." }
+      }
+    },
+    "pixel": {
+      "type": "object",
+      "description": "The first pixel that differs, row by row; left out when none does.",
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "integer", "minimum": 0 },
+        "y": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

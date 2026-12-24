@@ -26,7 +26,7 @@ internal sealed class AgentRun : IStateObserver
     {
         Context = context;
         StartedAt = options.TimeProvider.GetUtcNow();
-        Events = new RunEventLog(context.RunId, options.Limits, options.TimeProvider);
+        Events = new RunEventLog(context.RunId, options.Limits, options.TimeProvider, () => Cancellation!.Stop(RunStop.Cancelled));
         Cancellation = new RunCancellation(hook);
         Interactions = new InteractionRegistry(options.TimeProvider, () => Cancellation.Stop(RunStop.Cancelled));
         Budget = new RunBudgetTracker(options.Budget, options.TimeProvider, () => Cancellation.Stop(RunStop.OutOfTime));

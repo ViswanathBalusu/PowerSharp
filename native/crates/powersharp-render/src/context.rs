@@ -14,8 +14,9 @@
 //!
 //! The values are stored as given in [`Limits`] and resolved once into [`ResolvedLimits`] (0 selects the chapter 25
 //! default); `max_threads` above 64 and a negative or non-finite `max_effect_radius_px` are refused with
-//! `PS_ERR_INVALID_ARGUMENT` (T26.03.05, see [`crate::limits`]). A value that no field accepts yet (for example a
-//! `simd_override` above 5) is not an error here. The context also owns the [`Budget`] that accounts its native buffers of
+//! `PS_ERR_INVALID_ARGUMENT` (T26.03.05, see [`crate::limits`]). A `simd_override` of 1 to 5 forces the kernels of one
+//! instruction set, for tests (FR-NAT-152); it is `PS_ERR_UNSUPPORTED` when the CPU lacks it or the library has no kernels for
+//! it, and a value above 5 is `PS_ERR_INVALID_ARGUMENT`. The context also owns the [`Budget`] that accounts its native buffers of
 //! 4 KB or more against `memory_budget_bytes` (FR-NAT-242).
 //!
 //! # Threads (FR-NAT-031)
@@ -32,6 +33,7 @@ use core::ptr;
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use ps_compose::{Pool, Scratch};
+use ps_raster::simd::{Kernels, Level};
 use ps_raster::{Budget, Charge};
 
 use crate::abi_types::PsContextOptions;
@@ -124,6 +126,8 @@ pub struct PsContext {
     scratch: UnsafeCell<Scratch>,
     /// The worker threads (FR-NAT-069). Dropping the context ends and joins them.
     pool: UnsafeCell<Pool>,
+    /// Those of the highest instruction set, or of the one that `simd_override` names.
+    kernels: &'static Kernels,
 }
 
 // SAFETY: `sink`, `glyphs`, `scratch` and `pool` are the only fields that are not `Sync`. They are reached through `InUse` alone, of which one
@@ -179,13 +183,15 @@ impl<'a> InUse<'a> {
         )
     }
 
-    /// The drawing buffers and the glyph outlines.
-    pub const fn drawing(&mut self) -> (&mut Scratch, &GlyphCache) {
-        // SAFETY: as for `parts`; the two are different fields.
+    /// The drawing buffers, the glyph outlines and the worker threads. A call may give the threads work after its last
+    /// callback only (FR-NAT-029).
+    pub const fn drawing(&mut self) -> (&mut Scratch, &GlyphCache, &mut Pool) {
+        // SAFETY: as for `parts`; the three are different fields.
         unsafe {
             (
                 &mut *self.context.scratch.get(),
                 &*self.context.glyphs.get(),
+                &mut *self.context.pool.get(),
             )
         }
     }
@@ -233,6 +239,28 @@ impl Drop for InUse<'_> {
     }
 }
 
+/// The kernels that `simd_override` asks for (FR-NAT-152).
+fn kernels(simd_override: u32) -> Result<&'static Kernels, Error> {
+    let level = match simd_override {
+        0 => return Ok(Kernels::best()),
+        1 => Level::Scalar,
+        2 => Level::Sse41,
+        3 => Level::Avx2,
+        4 => Level::Avx512,
+        5 => Level::Neon,
+        other => {
+            return Err(Error::invalid_argument(format!(
+                "simd_override {other} is not one of 0 to 5"
+            )));
+        }
+    };
+    Kernels::of(level).ok_or_else(|| {
+        Error::unsupported(format!(
+            "simd_override {simd_override}: no {level:?} kernels here"
+        ))
+    })
+}
+
 /// Starts a call on a context.
 ///
 /// # Errors
@@ -277,6 +305,7 @@ impl PsContext {
             glyphs: UnsafeCell::new(GlyphCache::new()),
             scratch: UnsafeCell::new(Scratch::new()),
             pool: UnsafeCell::new(Pool::new(limits.max_threads)),
+            kernels: Kernels::best(),
         }
     }
 
@@ -284,6 +313,12 @@ impl PsContext {
     #[must_use]
     pub const fn limits(&self) -> &Limits {
         &self.limits
+    }
+
+    /// The kernels that this context draws with.
+    #[must_use]
+    pub const fn kernels(&self) -> &'static Kernels {
+        self.kernels
     }
 
     /// The limits with every 0 replaced by its default.
@@ -382,7 +417,9 @@ pub unsafe fn create(
     // SAFETY: the contract of `read_options` is part of this function's contract.
     let options = unsafe { read_options(options) }?;
     limits::check_options(&options)?;
-    let handle = handles::allocate(PsContext::with_limits(Limits::from_options(&options)))?;
+    let mut context = PsContext::with_limits(Limits::from_options(&options));
+    context.kernels = kernels(options.simd_override)?;
+    let handle = handles::allocate(context)?;
     // SAFETY: as for the first write.
     unsafe { out.write(handle) };
     Ok(())

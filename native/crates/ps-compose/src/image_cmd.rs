@@ -12,6 +12,7 @@ use ps_image::sample::{Interpolation, Mapping, edge_lengths};
 use ps_image::{Axis, ImageLevel, Outside, Sampling, Texels};
 use ps_raster::div255::multiply;
 use ps_raster::{FillOptions, FillRule, Shader};
+use ps_simd::Kernels;
 
 use crate::clip_path::ClipPath;
 use crate::draw::{Parts, parts};
@@ -53,20 +54,20 @@ pub(crate) struct DrawnImageShader<'a> {
 }
 
 impl Shader for DrawnImageShader<'_> {
-    fn shade(&self, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
+    fn shade(&self, kernels: &Kernels, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
         let [first_column, first_row] = self.origin;
-        for (x, pixel) in (x..).zip(pixels) {
+        let places = (x..).map(|x| {
             let [u, v] = self.mapping.map(x, y);
-            let (u, v) = (
+            Some([
                 (u - first_column) * self.scale,
                 (v - first_row) * self.scale,
-            );
-            let color = self.sampling.sample(&self.texels, u, v);
-            *pixel = if self.opacity == u8::MAX {
-                color
-            } else {
-                color.map(|channel| multiply(channel, self.opacity))
-            };
+            ])
+        });
+        self.sampling.row(kernels, &self.texels, places, pixels);
+        if self.opacity != u8::MAX {
+            for pixel in pixels {
+                *pixel = pixel.map(|channel| multiply(channel, self.opacity));
+            }
         }
     }
 }

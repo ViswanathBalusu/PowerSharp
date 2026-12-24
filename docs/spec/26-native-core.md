@@ -210,7 +210,7 @@ internal sealed class NativeRasterBackend : IRasterEngine { /* uses the table; I
 | FR-NAT-065 | The core MUST implement image sampling as FR-RAS-170..176 specify, receiving pixels through `get_image` at the requested size. | P1 | M5 | U |
 | FR-NAT-066 | The core MUST implement layers, the 16 blend modes, isolation, soft masks and all effects as FR-RAS-200..240 specify. | P1 | M5 | U, V |
 | FR-NAT-067 | `render_island` MUST implement FR-RAS-260..264. | P1 | M6 | U |
-| FR-NAT-068 | With `max_threads` above 1, the core MUST render in parallel by horizontal bands of 64 rows (layers and effects by tiles), producing output identical to single-threaded rendering. | P1 | M6 | U, B |
+| FR-NAT-068 | With `max_threads` above 1, the core MUST render in parallel by horizontal bands of 64 rows (section 6.3), producing output identical to single-threaded rendering. | P1 | M6 | U, B |
 | FR-NAT-069 | Worker threads MUST belong to a pool owned by the context, created lazily, never more than `max_threads − 1`, and joined in `context_destroy`. A `max_threads` of 0 is taken as 1. | P1 | M6 | U |
 | FR-NAT-070 | `resample` and `blur` MUST implement the chapter 14 resampling filters and the chapter 25 blur bit-identically to the managed kernels. Both MUST return `PS_ERR_INVALID_ARGUMENT` before the first pixel is written for a null handle or description, `resample` also for an image without pixels, a filter above 5 and a target whose memory overlaps the source, and `blur` for a standard deviation that is negative or not finite; images above `max_pixels` and buffers above the memory budget are `PS_ERR_LIMIT`. ABI 1.0 has no cancel flag for these calls, so each runs to its end. | P2 | M6 | U |
 | FR-NAT-071 | Image decoding (PNG, JPEG) in the core MAY be added behind a minor ABI version; decoded pixels MUST match the managed decoders exactly. | P3 | M7 | U |
@@ -328,7 +328,7 @@ The core reads only the 03 §8 display-list binary encoding; there is no documen
 
 ### 6.3 Threading
 
-Rendering a page with n workers splits the surface into bands of 64 rows. Each band replays the command stream with its own scratch state and writes only its rows. Layers and effects that span bands are rendered by tiles into a layer surface first, then composited band by band. Because every pixel's value depends only on the commands and never on band boundaries, output is identical for any n.
+The commands of a page run one after the other. Each step of a command with many pixels (coverage and compositing of a fill, a clip mask, a layer, a pass of an effect) is split into bands of 64 rows at multiples of 64, which the calling thread and the workers take one by one. A band writes only its rows and has its own scratch memory, which is accounted for the worst case before the step begins. Vertical passes of an effect are split into strips of 16 columns instead. Because every pixel's value depends only on the commands and never on the boundaries, output is identical for any n. (Replaying the commands per band and tiles of 256 × 256 pixels, which this section asked for before, decode and flatten commands several times and repeat the work in the borders of the tiles. The drawback of steps: a page of many small drawings gains nothing from threads.)
 
 ### 6.4 Gate evaluation
 

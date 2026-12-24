@@ -12,7 +12,7 @@
 
   <ItemGroup>
     <!-- The instructions of the deck agent (FR-AGT-095, T41.03.04). -->
-    <EmbeddedResource Include="Runs\Prompts\RunInstructions.v2.md" LogicalName="PowerSharp.Agents.Runs.Prompts.RunInstructions.v2.md" />
+    <EmbeddedResource Include="Runs\Prompts\RunInstructions.v3.md" LogicalName="PowerSharp.Agents.Runs.Prompts.RunInstructions.v3.md" />
   </ItemGroup>
 
   <ItemGroup>

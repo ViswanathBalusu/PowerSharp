@@ -9,7 +9,7 @@ mod support;
 use core::sync::atomic::AtomicI32;
 
 use ps_image::edt::{DistanceTransform, INFINITY};
-use ps_raster::{Budget, Cancel, RasterError};
+use ps_raster::{Alone, Budget, Cancel, RasterError};
 use support::{FNV_OFFSET, cases, fixture, sum_values};
 
 const VALUE: fn(bool) -> i64 = |is_source| if is_source { 0 } else { INFINITY };
@@ -30,7 +30,7 @@ fn every_transform_is_that_of_the_managed_code() {
             })
             .collect();
         transform
-            .grid(&mut grid, 16, &budget, Cancel::NEVER)
+            .grid(&mut grid, 16, &budget, &Alone, Cancel::NEVER)
             .unwrap();
         let sum = sum_values(FNV_OFFSET, grid.iter().map(|&value| value as u64));
         assert_eq!(format!("{} {sum:016x}", grid[0]), expected, "{}", fields[0]);
@@ -62,7 +62,7 @@ fn random_masks_have_the_distance_to_the_nearest_source() {
             grid[(y * SIDE + x) as usize] = 0;
         }
         transform
-            .grid(&mut grid, SIDE as usize, &budget, Cancel::NEVER)
+            .grid(&mut grid, SIDE as usize, &budget, &Alone, Cancel::NEVER)
             .unwrap();
         for (cell, &distance) in (0..).zip(&grid) {
             let (x, y) = (cell % SIDE, cell / SIDE);
@@ -79,7 +79,7 @@ fn a_set_flag_ends_the_transform() {
     let flag = AtomicI32::new(1);
     let mut transform = DistanceTransform::new();
 
-    let result = transform.grid(&mut [0; 16], 4, &budget, Cancel::new(&flag));
+    let result = transform.grid(&mut [0; 16], 4, &budget, &Alone, Cancel::new(&flag));
 
     assert_eq!(result, Err(RasterError::Cancelled));
 }

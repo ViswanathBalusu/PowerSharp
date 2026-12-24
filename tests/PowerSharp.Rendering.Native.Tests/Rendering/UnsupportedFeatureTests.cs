@@ -3,8 +3,6 @@
 using System;
 using System.Linq;
 using System.Numerics;
-using System.Runtime.InteropServices;
-using System.Threading;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Effects;
@@ -22,14 +20,11 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Native.Interop;
-using PowerSharp.Rendering.Native.Loading;
 using PowerSharp.Rendering.Native.Rendering;
 using PowerSharp.Rendering.Native.Tests.Fakes;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Raster.Backends;
 using PowerSharp.Testing;
-using File = System.IO.File;
-using FilePath = System.IO.Path;
 
 namespace PowerSharp.Rendering.Native.Tests.Rendering;
 
@@ -42,9 +37,6 @@ namespace PowerSharp.Rendering.Native.Tests.Rendering;
 [Requirement("RR-NAT-007")]
 public sealed class UnsupportedFeatureTests
 {
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    private delegate PsStatus GetApi(ushort major, ushort minor, out nint table);
-
     [TestMethod]
     public void Draw_CoreRefusesAFeature_GivesTheManagedPageWithAnInfo()
     {
@@ -80,14 +72,13 @@ public sealed class UnsupportedFeatureTests
         CollectionAssert.AreEqual(DrawManaged(page), native);
     }
 
-    /// <summary>A library built with <c>--features test-disable-sweep,test-disable-operators --target-dir target/unsupported</c> hands such pages back.</summary>
+    /// <summary>A library built with <c>--features test-disable-sweep,test-disable-operators,test-disable-blur --target-dir target/unsupported</c> hands such pages back.</summary>
     [TestMethod]
     [DataRow("paint-sweep-transform", "the paint SweepGradient is not implemented")]
     [DataRow("composite-operator-xor", "operator")]
     public void Draw_LibraryWithoutTheFeature_GivesTheManagedPageWithAnInfo(string scene, string feature)
     {
-        NativeApi library = LibraryWithoutFeatures();
-        var api = new RecordingNativeApi(library);
+        var api = new RecordingNativeApi(NativeBuild.VariantApiOrInconclusive("unsupported"));
         var sink = new CollectingDiagnosticsSink();
         DisplayList page = ConformanceScenes.Load(scene).List;
 
@@ -157,47 +148,14 @@ public sealed class UnsupportedFeatureTests
         Assert.IsTrue(native.AsSpan().IndexOfAnyExcept((byte)0) >= 0);
     }
 
-    private static NativeApi LibraryWithoutFeatures()
-    {
-        string regular = NativeBuild.PathOrInconclusive(FilePath.GetFileName(ProbePlan.Create(null, AppContext.BaseDirectory, ProbePlatform.Current)[0]));
-        string path = FilePath.Combine(FilePath.GetDirectoryName(regular)!, "..", "unsupported", "release", FilePath.GetFileName(regular));
-        if (!File.Exists(path))
-        {
-            Assert.Inconclusive("Not built: " + FilePath.GetFullPath(path));
-        }
-
-        // Beside the library of the other tests: the binding loads one library per process.
-        nint function = NativeLibrary.GetExport(NativeLibrary.Load(FilePath.GetFullPath(path)), "ps_get_api");
-        Assert.AreEqual(PsStatus.Ok, Marshal.GetDelegateForFunctionPointer<GetApi>(function)(NativeApi.AbiMajorVersion, NativeApi.MinAbiMinorVersion, out nint table));
-        return NativeApi.FromTable(table)!;
-    }
-
     private static byte[] DrawManaged(DisplayList page, RasterBackendOptions? options = null)
     {
-        using var engine = new ManagedRasterEngine(options ?? RasterBackendOptions.Default);
-        return Draw(page, engine, DiagnosticsSinks.Null);
+        return EngineDrawing.Draw(page, new ManagedRasterEngine(options ?? RasterBackendOptions.Default));
     }
 
     private static byte[] Draw(DisplayList page, INativeRenderApi api, IDiagnosticsSink sink, RasterBackendOptions? options = null)
     {
-        using var backend = new NativeRasterBackend(new NativeRasterResources(api), options ?? RasterBackendOptions.Default, new NativeBackendOptions(NativeMode.Prefer));
-        return Draw(page, backend, sink);
-    }
-
-    private static byte[] Draw(DisplayList page, IRasterEngine engine, IDiagnosticsSink sink)
-    {
-        using var budget = new ResourceBudget(ResourceLimits.Server, new DiagnosticsReporter(sink), CancellationToken.None);
-        int width = (int)page.PageSize.Width;
-        int height = (int)page.PageSize.Height;
-        using IRasterSurface surface = engine.RentSurface(width, height, budget);
-        engine.Draw(page, surface, new RasterDrawParameters { Budget = budget }, CancellationToken.None);
-        byte[] pixels = new byte[width * height * 4];
-        for (int y = 0; y < height; y++)
-        {
-            surface.GetRow(y).CopyTo(pixels.AsSpan(y * width * 4));
-        }
-
-        return pixels;
+        return EngineDrawing.Draw(page, new NativeRasterBackend(new NativeRasterResources(api), options ?? RasterBackendOptions.Default, new NativeBackendOptions(NativeMode.Prefer)), sink);
     }
 
     private static PathId Box(DisplayListBuilder builder, float from, float to)

@@ -531,6 +531,50 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
         return store.Contains(id) ? GetOrCreate(id) : null;
     }
 
+    /// <summary>Adds up the encoded sizes of the images that the document uses, each once. It keeps nothing, so that a lint rule leaves the presentation as it is.</summary>
+    /// <returns>The size in bytes.</returns>
+    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
+    internal long SumUsedBytes()
+    {
+        ObjectDisposedException.ThrowIf(_presentation.IsDisposed, _presentation);
+        BlobStore? store = _presentation.BlobsOrNull;
+        var images = new HashSet<PresentationImage>();
+        var blobs = new HashSet<BlobId>();
+        long bytes = 0;
+        foreach ((ImageReference reference, _) in _usage.ReadUses().Items)
+        {
+            if (reference.IsDefault)
+            {
+                continue;
+            }
+
+            PresentationImage? image = null;
+            lock (_gate)
+            {
+                if (reference.Deferred is { } deferred)
+                {
+                    _ = _byDeferred.TryGetValue(deferred, out image);
+                }
+
+                if (image is null)
+                {
+                    _ = _known.TryGetValue(reference.Id, out image);
+                }
+            }
+
+            if (image is not null)
+            {
+                bytes += images.Add(image) ? image.ByteLength : 0;
+            }
+            else if (store is not null && blobs.Add(reference.Id) && store.Contains(reference.Id))
+            {
+                bytes += store.Get(reference.Id).Length;
+            }
+        }
+
+        return bytes;
+    }
+
     /// <summary>Finds the image that a handle denotes when it is a member of the collection, without making the identity of an image of this presentation.</summary>
     /// <param name="reference">The handle.</param>
     /// <returns>The image, or <see langword="null"/> for a stale handle (FR-IMG-003).</returns>

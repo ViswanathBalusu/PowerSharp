@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.AgentInterface.History;
 using PowerSharp.Agents.Tests.Runs;
 using PowerSharp.Ai.TestKit;
 using PowerSharp.Testing;
@@ -68,25 +69,25 @@ public sealed class InteractionRecorderTests
             .Turn(turn => turn.RespondWithFunctionCalls(RunTest.Apply("a", InteractionSteps.DeleteFirst)))
             .Turn(turn => turn.RespondWithFunctionCalls(RunTest.Apply("b", RunTest.SetTitle("slide:257", "New"))))
             .Respond("Done."));
-        var actors = new List<string?>();
-        using (WorkspaceAccess access = await test.Host.Catalog().AcquireAsync(TestHost.Ann, test.Workspace, exclusive: false, CancellationToken.None))
-        {
-            // The session writes this into the operation log as the actor of the change.
-            _ = access.Workspace.Owner.Session.Subscribe(commit =>
-            {
-                if (commit.Kind == Ai.SessionCommitKind.Apply)
-                {
-                    actors.Add(commit.Origin);
-                }
-            });
-        }
-
         (List<AgentEvent> asked, Interaction question) = await test.AskAsync();
         InteractionSteps.AssertCompleted(await test.AnswerAsync(asked, InteractionSteps.Yes));
+        IReadOnlyList<OperationLogEntry> log = await test.Host.LogAsync(TestHost.Ann, test.Workspace);
+        string?[] actors = [.. log.Select(entry => entry.Actor)];
+        Assert.HasCount(2, actors);
+        Assert.Contains("deleteSlide", log[0].OperationsJson);
         Assert.AreEqual("agent:api:" + asked[0].RunId + ":" + question.Id, actors[^2]);
         Assert.AreEqual("agent:api:" + asked[0].RunId, actors[^1], "A change that nobody was asked about names no question.");
         Assert.AreEqual(question.Id, OriginScope.Parse(actors[^2]).InteractionId);
         Assert.AreEqual(asked[0].RunId, OriginScope.Parse(actors[^2]).RunId);
+    }
+
+    [TestMethod]
+    public async Task DeclinedChange_IsNotInTheLog()
+    {
+        await using RunTest test = await RunTest.CreateAsync(Script());
+        (List<AgentEvent> asked, _) = await test.AskAsync();
+        InteractionSteps.AssertCompleted(await test.AnswerAsync(asked, InteractionSteps.No));
+        Assert.IsEmpty(await test.Host.LogAsync(TestHost.Ann, test.Workspace));
     }
 
     private static ChatScript Script()

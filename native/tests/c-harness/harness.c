@@ -9,9 +9,10 @@
  *     PS_STATIC (the Rust test binary links the library statically) and PS_HARNESS_NO_MAIN (the Rust test calls
  *     ps_harness_run and asserts that it returns 0);
  *   - by hand against the dynamic library, for example with MSVC:
- *         cl /std:c11 /W4 /WX /I native\include native\tests\c-harness\harness.c powersharp_render.dll.lib
+ *         cl /std:c11 /W4 /WX /I native\include /I <layouts> native\tests\c-harness\harness.c powersharp_render.dll.lib
  *     or with gcc and clang:
- *         cc -std=c11 -Wall -Wextra -Werror -I native/include native/tests/c-harness/harness.c -L<dir> -lpowersharp_render
+ *         cc -std=c11 -Wall -Wextra -Werror -I native/include -I <layouts> native/tests/c-harness/harness.c -L<dir> -lpowersharp_render
+ *     where <layouts> is the folder with layout_baseline.h: OUT_DIR of ps-abi-tests, below target/<profile>/build.
  *     The process exit code is the number of failed checks.
  *
  * The layout assertions of layout_checks.h are compile-time checks: a header that disagrees with the baselines does not

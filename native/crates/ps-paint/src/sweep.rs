@@ -5,6 +5,7 @@ use core::f64::consts::TAU;
 
 use ps_geom::math::atan2;
 use ps_raster::Shader;
+use ps_raster::simd::Kernels;
 
 use crate::extend::Extend;
 use crate::lut::{GradientTable, LAST_INDEX};
@@ -83,7 +84,7 @@ pub struct SweepShader<'a> {
 }
 
 impl Shader for SweepShader<'_> {
-    fn shade(&self, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
+    fn shade(&self, _: &Kernels, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
         let gradient = &self.gradient;
         for (x, pixel) in (x..).zip(pixels) {
             let point = self.space.map(x, y);

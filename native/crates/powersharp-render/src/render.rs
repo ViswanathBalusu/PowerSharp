@@ -18,6 +18,7 @@
 //! The background of the page is not drawn here: the binding fills the target before the call, as the managed backend does
 //! before its executor.
 
+use ps_compose::pool::Threads;
 use ps_compose::{ExecuteError, Execution, ImageKey, Interpolation, IslandLayer, execute};
 use ps_dl::{Command, DisplayList, FeatureSet, Matrix, Segments};
 use ps_raster::RasterError;
@@ -193,6 +194,20 @@ fn check_features(what: &str, features: &FeatureSet) -> Result<(), Error> {
     }
 }
 
+/// Changes the red of a little more than one pixel in a thousand by 3, which the parity suite has to refuse (T26.13.01).
+#[cfg(feature = "parity-perturb")]
+fn perturb(surface: &mut ps_raster::SurfaceMut<'_>) {
+    let mut count = 0_u32;
+    for row in surface.rows_mut() {
+        for [red, ..] in row.as_chunks_mut::<4>().0 {
+            if count.is_multiple_of(999) {
+                *red = red.checked_sub(3).unwrap_or(*red + 3);
+            }
+            count = count.wrapping_add(1);
+        }
+    }
+}
+
 /// The steps of the module comment.
 ///
 /// # Safety
@@ -250,7 +265,9 @@ unsafe fn render(
     let (glyphs, sink) = held.parts();
     glyphs.prefetch(handle, needs.outlines(), &callbacks, sink, budget)?;
     let table = ImageTable::fetch(&callbacks, needs.images())?;
-    let (scratch, glyphs) = held.drawing();
+    let kernels = held.context().kernels();
+    let (scratch, glyphs, pool) = held.drawing();
+    let threads = Threads::new(pool, kernels);
     let outline = |outline| {
         glyphs
             .get(handle, outline)
@@ -259,6 +276,7 @@ unsafe fn render(
     let image = |key: ImageKey| table.get(key);
     let execution = Execution {
         list,
+        crew: &threads,
         outlines: &outline,
         images: &image,
         interpolation,
@@ -296,6 +314,8 @@ unsafe fn render(
             "{what}: image {image} was not requested at {width} x {height} pixels"
         )),
     })?;
+    #[cfg(feature = "parity-perturb")]
+    perturb(&mut surface);
     if !arguments.result.is_null() {
         // SAFETY: as above.
         unsafe { (*arguments.result).degraded_flags = needs.degraded().bits() };

@@ -1,0 +1,13 @@
+{
+  "about": "The model goes on longer than the budget allows. What it did stays.",
+  "deck": ["One", "Two"],
+  "maxModelCalls": 2,
+  "model": [
+    {"calls": [{"id": "a", "tool": "apply_operations", "arguments": {"ops": [{"op": "setText", "target": "slide:256/shape:2", "text": "First"}]}}]},
+    {"calls": [{"id": "b", "tool": "apply_operations", "arguments": {"ops": [{"op": "setText", "target": "slide:257/shape:2", "text": "Second"}]}}]}
+  ],
+  "steps": [
+    {"run": "Go on for ever."},
+    {"expect": {"error": "PSA4108", "titles": ["First", "Second"]}}
+  ]
+}

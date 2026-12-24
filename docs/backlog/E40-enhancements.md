@@ -762,7 +762,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.11.06 — Import API, BuildReport and the importMarkdown operation
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.11.05, S38.03
 - Spec: FR-ENH-066, FR-ENH-904, FR-ENH-900
@@ -772,7 +772,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.11.07 — Syntax highlighting for fenced code
 
-- Status: todo
+- Status: done
 - Priority: P2
 - Estimate: M
 - Depends on: T40.11.03
@@ -868,12 +868,12 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.12.07 — Inspect API, the inspectDocument tool and seeded decks
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.12.02, T40.12.03, T40.12.04, T40.12.05, T40.12.06
 - Spec: FR-ENH-080, FR-ENH-081, FR-ENH-900, TR-ENH-005
 - Files: src/PowerSharp/Inspection/DocumentInspector.cs, src/PowerSharp/Agent/Tools/InspectDocumentTool.cs, tests/PowerSharp.Tests/Inspection/Fixtures/SeededDeckBuilder.cs, tests/PowerSharp.Tests/Inspection/InspectorFixtureTests.cs
-- Done when: `presentation.Inspect(options)` runs the selected detectors and returns findings sorted by category and ref; the read-only tool `inspectDocument` (`categories`) returns compact JSON; generated seeded decks contain every category and the report matches committed snapshots.
+- Done when: `presentation.Inspect(options)` runs the selected detectors and returns findings sorted by category and ref; the read-only tool `inspectDocument` (`categories`) returns compact JSON; generated seeded decks contain every category but `AiContentWithoutDisclosure`, whose detector comes with T40.24.05, and the report matches committed snapshots.
 - Tests: tests/PowerSharp.Tests/Inspection/InspectorFixtureTests.cs and tests/PowerSharp.Tests/Agent/InspectDocumentToolTests.cs.
 
 ### S40.13 — PII detection and redaction
@@ -1067,7 +1067,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.15.04 — The deriveBrandKit tool
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.15.02, T40.15.03, S38.03
 - Spec: FR-ENH-903, FR-ENH-900
@@ -1673,12 +1673,12 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.25.01 — Common finding abstraction
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-180
 - Files: src/PowerSharp/Reporting/Finding.cs, src/PowerSharp/Reporting/FindingAdapters.cs
-- Done when: `Finding` (rule ID, level, message, refs, part names, measured properties, suggested operations) has adapters from lint findings (E38), inspection findings, security findings and conformance results, so one writer serves all of them.
+- Done when: `Finding` (rule ID, level, message, refs, part names, measured properties, suggested operations) has adapters from lint findings (E38), inspection findings, macro findings, diagnostics and conformance results, so one writer serves all of them. The adapter of the security findings comes with their type (T40.26.01).
 - Tests: tests/PowerSharp.Tests/Reporting/FindingAdapterTests.cs.
 
 #### T40.25.02 — SARIF writer: log, run, driver and rules
@@ -1753,7 +1753,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Depends on: none
 - Spec: FR-ENH-200, FR-ENH-201
 - Files: src/PowerSharp/SecurityScanning/SecurityScanner.cs, src/PowerSharp/SecurityScanning/SecurityFinding.cs, src/PowerSharp/SecurityScanning/ScanOptions.cs, tests/PowerSharp.Architecture.Tests/SecurityScannerIsolationTests.cs
-- Done when: `presentation.ScanSecurity(options)` runs the selected checks and returns findings with rule ID, severity, refs, part names and the sanitize category; an architecture test proves the scanning namespace references no process, networking, reflection-loading or COM APIs.
+- Done when: `presentation.ScanSecurity(options)` runs the selected checks and returns findings with rule ID, severity, refs, part names and the sanitize category; `FindingAdapters` turns a security finding into a `Finding` (T40.25.01); an architecture test proves the scanning namespace references no process, networking, reflection-loading or COM APIs.
 - Tests: tests/PowerSharp.Tests/SecurityScanning/ScannerTests.cs and the architecture test.
 
 #### T40.26.02 — VBA checks
@@ -1851,7 +1851,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.27.02 — Report generation
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.27.01, S38.12
 - Spec: FR-ENH-220
@@ -2061,7 +2061,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.30.03 — Replay with version checks and rebase
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.30.02
 - Spec: FR-ENH-262
@@ -2115,7 +2115,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.31.01 — Speaking-time model
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-280

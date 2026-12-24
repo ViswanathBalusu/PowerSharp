@@ -198,7 +198,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.02.07 — RequireStrongEncryption as a save option
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T32.02.04
@@ -549,7 +549,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.07.03 — Removing signatures
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T32.07.02
 - Spec: FR-SEC-162
@@ -559,11 +559,11 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.07.04 — Signed and encrypted packages
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T32.07.02, T32.01.07
 - Spec: FR-SEC-059
-- Files: src/PowerSharp/Formats/Pptx/Writer/SavePipelineOrder.cs
+- Files: tests/PowerSharp.Tests/Security/SignedEncryptedTests.cs
 - Done when: Signatures are computed on the inner package before encryption and verified after decryption.
 - Tests: tests/PowerSharp.Tests/Security/SignedEncryptedTests.cs signs and encrypts, reloads with the password and verifies.
 
@@ -779,7 +779,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.12.02 — Risk classification
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T32.12.01
 - Spec: FR-SEC-210, FR-SEC-211
@@ -789,7 +789,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.12.03 — Lazy evaluation and exposure
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T32.12.02
 - Spec: FR-SEC-212, FR-SEC-213

@@ -7,7 +7,7 @@ mod support;
 
 use ps_geom::matrix::Matrix;
 use ps_paint::shape::{Placement, ShapeMap, ShapeScratch, ShapeShader, bounds_of, place};
-use ps_raster::{Budget, Cancel, PixelBox, RasterError};
+use ps_raster::{Alone, Budget, Cancel, PixelBox, RasterError};
 use support::{cases, fixture, matrix, path, rect, ruler, shade, table};
 
 const SIDE: i32 = 64;
@@ -43,7 +43,7 @@ fn every_shape_gradient_is_bit_exact() {
             &pixels,
             &SURFACE,
             &mut scratch,
-            (&budget, Cancel::NEVER),
+            (&budget, &Alone, Cancel::NEVER),
         )
         .unwrap()
         .unwrap();
@@ -106,7 +106,7 @@ fn a_refused_buffer_leaves_nothing_reserved() {
         &SURFACE,
         &SURFACE,
         &mut scratch,
-        (&budget, Cancel::NEVER),
+        (&budget, &Alone, Cancel::NEVER),
     );
 
     assert!(matches!(map, Err(RasterError::Budget(_))));

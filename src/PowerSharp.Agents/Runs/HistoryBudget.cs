@@ -28,8 +28,8 @@ internal sealed class HistoryBudget(long maxTokens, ITokenEstimator tokens)
     private const int MaxRefs = 20;
     private const int TokensPerMessage = 8;
 
-    // About what a model counts for a slide image of the usual size.
-    private const int TokensPerImage = 1_500;
+    /// <summary>About what a model counts for a slide image of the usual size.</summary>
+    internal const int TokensPerImage = 1_500;
 
     private const int MaxDepth = 1_024;
 

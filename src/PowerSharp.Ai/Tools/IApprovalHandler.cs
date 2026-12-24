@@ -42,6 +42,9 @@ public sealed record ApprovalRequest
 
     /// <summary>Gets the result of the dry run that <c>apply_operations</c> made to see that the batch is valid, with the refs that it touches; <see langword="null"/> for other tools.</summary>
     public ApplyResult? DryRun { get; init; }
+
+    /// <summary>Gets the batch that waits for the approval, for a host that shows what it would do, or <see langword="null"/> when the call is no batch.</summary>
+    internal ApplyRequest? Batch { get; init; }
 }
 
 /// <summary>The answer to an <see cref="ApprovalRequest"/>.</summary>

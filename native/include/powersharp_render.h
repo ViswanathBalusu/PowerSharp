@@ -87,7 +87,7 @@ typedef int32_t PsStatus;
 #define PS_CPU_SSE2 (UINT64_C(1) << 0)
 #define PS_CPU_SSE41 (UINT64_C(1) << 1)
 #define PS_CPU_AVX2 (UINT64_C(1) << 2)
-#define PS_CPU_AVX512 (UINT64_C(1) << 3) /* AVX-512 F and BW */
+#define PS_CPU_AVX512 (UINT64_C(1) << 3) /* AVX-512 F, BW and VL */
 #define PS_CPU_NEON (UINT64_C(1) << 16)
 #define PS_CPU_SIMD128 (UINT64_C(1) << 24) /* WebAssembly SIMD128 */
 

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/importXliff/1.0/importXliff.schema.json",
+  "title": "importXliff",
+  "description": "The Deck operation importXliff: destructive, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "importXliff",
+      "description": "The operation name."
+    },
+    "xliff": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The whole document that exportXliff gave, with a target in each segment and trgLang on the root."
+    },
+    "setRtlDirection": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Set right-to-left direction when the target language is written so; true when absent."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "xliff"
+  ]
+}

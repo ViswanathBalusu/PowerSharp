@@ -4,7 +4,8 @@
 //!
 //! 1. policy checks that need no build: `rust-toolchain.toml` pins an exact `1.MINOR.PATCH` channel (FR-NAT-001), every
 //!    crate of `cargo metadata` uses edition 2024 (FR-NAT-001), and no `allow` of `clippy::disallowed_methods` or
-//!    `clippy::disallowed_types` appears outside a `tests` folder (FR-NAT-005); all problems are listed together;
+//!    `clippy::disallowed_types` appears outside a `tests` folder (FR-NAT-005), the kernels of `ps-simd` use no fused or
+//!    approximate instruction (FR-NAT-151) and `UNSAFE.md` is up to date (FR-NAT-004); all problems are listed together;
 //! 2. `cargo test --workspace --locked`, with `--target <triple>` for a RID other than the host;
 //! 3. the release build of `powersharp-render` and the export check of its dynamic library (FR-NAT-003): only
 //!    `ps_get_api` is exported.
@@ -24,7 +25,9 @@ use crate::build;
 use crate::exports;
 use crate::fixtures;
 use crate::rids::{self, Rid};
+use crate::simd_scan;
 use crate::tool::{self, Failure, Metadata, Outcome};
+use crate::unsafe_report;
 
 /// The environment variable that asks snapshot tests to rewrite their expected files.
 pub const BLESS_VARIABLE: &str = "PS_NATIVE_BLESS";
@@ -171,6 +174,8 @@ fn policy_problems(metadata: &Metadata) -> Result<Vec<String>, Failure> {
 
     problems.extend(editions_not_2024(metadata));
     problems.extend(scan_for_disallowed_allows(&root).map_err(Failure::new)?);
+    problems.extend(simd_scan::scan(&root).map_err(Failure::new)?);
+    problems.extend(unsafe_report::update(&root).map_err(Failure::new)?);
     Ok(problems)
 }
 
@@ -191,7 +196,9 @@ pub fn run(rid: Option<Rid>, bless: bool) -> Outcome {
         }
         return Err(Failure::new(message));
     }
-    println!("xtask: policy checks passed (toolchain pin, edition 2024, no disallowed allows)");
+    println!(
+        "xtask: policy checks passed (toolchain pin, edition 2024, no disallowed allows, exact kernels, unsafe inventory)"
+    );
 
     // A RID other than the host needs its target; the host builds without `--target`.
     let host = rids::host();

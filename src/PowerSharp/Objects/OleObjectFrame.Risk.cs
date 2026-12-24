@@ -1,0 +1,37 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Operations;
+using PowerSharp.Security;
+using PowerSharp.Security.Risk;
+
+namespace PowerSharp.Objects;
+
+// The risk flags of the object (spec 32 FR-SEC-212, FR-SEC-213, T32.12.03).
+public sealed partial class OleObjectFrame
+{
+    private OleObjectSource? _classifiedSource;
+    private OleRiskFlags _riskFlags;
+
+    /// <summary>
+    /// Gets what a static look at the object found (FR-SEC-210, FR-SEC-213). The first read after a load or a change of <see cref="Source"/> examines at most
+    /// 64 KiB of the data; nothing is run, activated or written to disk, and the target of a link is not opened. The flags are facts and no verdict:
+    /// <see cref="OleRiskFlags.None"/> does not say that the object is safe.
+    /// </summary>
+    public OleRiskFlags RiskFlags
+    {
+        get
+        {
+            OleObjectSource source = _source;
+            if (!ReferenceEquals(_classifiedSource, source))
+            {
+                using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
+                _riskFlags = OleRiskClassifier.Classify(source, scope);
+                _classifiedSource = source;
+            }
+
+            return _riskFlags;
+        }
+    }
+}

@@ -99,11 +99,70 @@ public sealed class EncryptionSaveGuardTests
         Assert.AreEqual(1, writer.Writes);
     }
 
-    private sealed class Encrypting : IEncryptingPresentationWriter
+    [TestMethod]
+    [Requirement("FR-SEC-079")]
+    [DataRow(DocumentFormat.Ppt)]
+    [DataRow(DocumentFormat.Pps)]
+    [DataRow(DocumentFormat.Pot)]
+    public async Task RequireStrongEncryption_RefusesABinaryFormatWithAPassword(DocumentFormat format)
+    {
+        var writer = new Encrypting(format);
+        using Presentation presentation = Protected();
+        using var stream = new MemoryStream();
+        SaveOptions options = Strong(out CollectingDiagnosticsSink sink);
+
+        FeatureNotSupportedException thrown = Assert.ThrowsExactly<FeatureNotSupportedException>(() => presentation.Save(stream, format, options, Table(writer)));
+        await Assert.ThrowsExactlyAsync<FeatureNotSupportedException>(
+            async () => await presentation.SaveAsync(stream, format, options, Table(writer), CancellationToken.None));
+
+        Assert.AreEqual("PS3201", thrown.Code.Value);
+        Assert.DoesNotContain("guard-test", thrown.ToString());
+        Assert.IsTrue(sink.Diagnostics.All(static diagnostic => diagnostic.Code.Value == "PS3201"));
+        Assert.HasCount(2, sink.Diagnostics);
+        Assert.AreEqual(0, writer.Writes);
+
+        // Without the option the writer is called, and without a password there is nothing that is weak.
+        presentation.Save(stream, format, null, Table(writer));
+        presentation.Security.RemovePassword();
+        presentation.Save(stream, format, options, Table(writer));
+        Assert.AreEqual(2, writer.Writes);
+    }
+
+    [TestMethod]
+    [Requirement("FR-SEC-079")]
+    [Requirement("FR-SEC-054")]
+    public void RequireStrongEncryption_RefusesStandardAndWritesAgile()
+    {
+        using Presentation presentation = Protected();
+        using (var password = SecretValue.FromChars("guard-test"))
+        {
+            presentation.Security.SetPassword(password, new EncryptionSettings { Kind = EncryptionKind.Standard });
+            using var stream = new MemoryStream();
+
+            FeatureNotSupportedException thrown = Assert.ThrowsExactly<FeatureNotSupportedException>(() => presentation.Save(stream, DocumentFormat.Pptx, Strong(out _)));
+
+            Assert.AreEqual("PS3201", thrown.Code.Value);
+            Assert.AreEqual(0L, stream.Length);
+            presentation.Security.SetPassword(password, new EncryptionSettings { SpinCount = 10_000 });
+        }
+
+        using var output = new MemoryStream();
+        presentation.Save(output, DocumentFormat.Pptx, Strong(out CollectingDiagnosticsSink sink));
+        Assert.IsFalse(sink.Diagnostics.Any(static diagnostic => diagnostic.Code.Value == "PS3201"));
+        CollectionAssert.AreEqual(new byte[] { 0xD0, 0xCF, 0x11, 0xE0 }, output.ToArray()[..4]);
+    }
+
+    private static SaveOptions Strong(out CollectingDiagnosticsSink sink)
+    {
+        sink = new CollectingDiagnosticsSink();
+        return new SaveOptions { Security = new SecuritySaveOptions { RequireStrongEncryption = true }, Diagnostics = new DiagnosticsOptions { Sink = sink } };
+    }
+
+    private sealed class Encrypting(DocumentFormat format = DocumentFormat.Odp) : IEncryptingPresentationWriter
     {
         public int Writes { get; private set; }
 
-        public IReadOnlyList<DocumentFormat> Formats => [DocumentFormat.Odp];
+        public IReadOnlyList<DocumentFormat> Formats => [format];
 
         public void Write(Presentation presentation, Stream stream, DocumentFormat format, SaveOptions options)
         {

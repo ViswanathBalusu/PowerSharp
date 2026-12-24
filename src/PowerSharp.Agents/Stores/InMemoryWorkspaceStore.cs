@@ -58,7 +58,7 @@ public sealed class InMemoryWorkspaceStore : IWorkspaceStore
         ChunkedContent deck = await ChunkedContent.CreateAsync(writeDeck, cancellationToken).ConfigureAwait(false);
         lock (_lock)
         {
-            if (!_workspaces.TryAdd((principal.Id, workspace.Id), new Entry(workspace, deck)))
+            if (!_workspaces.TryAdd((principal.Id, workspace.Id), new Entry(workspace, deck, null)))
             {
                 throw HostErrors.Store("The new ID is in use.");
             }
@@ -84,7 +84,38 @@ public sealed class InMemoryWorkspaceStore : IWorkspaceStore
                 return false;
             }
 
-            _workspaces[(principal.Id, workspace.Id)] = new Entry(workspace, deck ?? entry.Deck);
+            _workspaces[(principal.Id, workspace.Id)] = entry with { Workspace = workspace, Deck = deck ?? entry.Deck };
+            return true;
+        }
+    }
+
+    /// <inheritdoc/>
+    public ValueTask<Stream?> OpenLogAsync(Principal principal, string workspaceId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return ValueTask.FromResult(Find(principal, workspaceId)?.Log?.OpenRead());
+    }
+
+    /// <inheritdoc/>
+    public async ValueTask<bool> WriteLogAsync(
+        Principal principal, string workspaceId, Func<Stream, CancellationToken, ValueTask> writeLog, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(writeLog);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (Find(principal, workspaceId) is null)
+        {
+            return false;
+        }
+
+        ChunkedContent log = await ChunkedContent.CreateAsync(writeLog, cancellationToken).ConfigureAwait(false);
+        lock (_lock)
+        {
+            if (!_workspaces.TryGetValue((principal.Id, workspaceId), out Entry? entry))
+            {
+                return false;
+            }
+
+            _workspaces[(principal.Id, workspaceId)] = entry with { Log = log };
             return true;
         }
     }
@@ -111,5 +142,5 @@ public sealed class InMemoryWorkspaceStore : IWorkspaceStore
         }
     }
 
-    private sealed record Entry(WorkspaceRecord Workspace, ChunkedContent Deck);
+    private sealed record Entry(WorkspaceRecord Workspace, ChunkedContent Deck, ChunkedContent? Log);
 }

@@ -1,0 +1,15 @@
+{
+  "about": "The model asks with ask_user and works with the answer.",
+  "deck": ["One"],
+  "model": [
+    {"calls": [{"id": "a", "tool": "ask_user", "arguments": {"title": "Language", "options": [{"id": "en", "label": "English"}, {"id": "de", "label": "German"}]}}]},
+    {"sees": ["de"], "calls": [{"id": "b", "tool": "apply_operations", "arguments": {"ops": [{"op": "setText", "target": "slide:256/shape:2", "text": "Eins"}]}}]},
+    {"text": "Done."}
+  ],
+  "steps": [
+    {"run": "Translate."},
+    {"expect": {"outcome": "waiting"}},
+    {"answer": {"choice": "de"}},
+    {"expect": {"outcome": "completed", "titles": ["Eins"]}}
+  ]
+}

@@ -7,6 +7,7 @@
 //!   call returns.
 //! - [`ps_geom::budget`]: [`Budget`], the per-context memory account with fallible, accounted allocation (FR-NAT-032,
 //!   FR-NAT-241, FR-NAT-242).
+//! - [`bands`]: [`Crew`], the threads of a call, and the bands of rows that they share (FR-NAT-068).
 //! - [`cancel`]: [`Cancel`], the one way the core polls the cancel flag of a call (FR-NAT-030).
 //!
 //! The coverage of a path (spec 25 section 6.3), step by step and bit-identical to the managed rasterizer:
@@ -26,10 +27,8 @@
 //! - [`plane`]: [`Plane`], the pixels of a layer or of a step of an effect.
 //! - [`div255`], [`span`]: the 8-bit product and source-over compositing of a color or a shader.
 
-// An edge of the crate graph declared by T26.01.01; the story that uses it removes the line.
-use ps_simd as _;
-
 pub mod aliased;
+pub mod bands;
 pub mod cancel;
 pub mod cells;
 pub mod clip;
@@ -45,6 +44,7 @@ pub mod span;
 pub mod surface;
 pub mod sweep;
 
+pub use bands::{Alone, Crew};
 pub use cancel::{Cancel, Cancelled};
 pub use clip::ClipStack;
 pub use edges::PixelBox;
@@ -54,6 +54,8 @@ pub use plane::Plane;
 pub use ps_geom::budget::{ACCOUNTING_THRESHOLD_BYTES, Budget, BudgetError, BudgetedBuf, Charge};
 pub use ps_geom::buffer::Buffer;
 pub use ps_geom::{budget, buffer};
+/// The kernels, for the crates above that do not name the crate.
+pub use ps_simd as simd;
 pub use span::{PixelColor, Shader, Source};
 pub use surface::{BYTES_PER_PIXEL, ImageRef, SurfaceError, SurfaceGeometry, SurfaceMut};
 pub use sweep::{FillOptions, PathCoverage, RasterError, Span};

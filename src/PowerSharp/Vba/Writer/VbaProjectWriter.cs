@@ -13,6 +13,7 @@ using PowerSharp.Primitives.Operations;
 using PowerSharp.Vba.Compression;
 using PowerSharp.Vba.Dir;
 using PowerSharp.Vba.Modules;
+using PowerSharp.Vba.Signatures;
 
 namespace PowerSharp.Vba.Writer;
 
@@ -353,11 +354,7 @@ internal static class VbaProjectWriter
 
     private static bool IsSignature(VbaPreservedCopy entry)
     {
-        return entry.ParentPath.Length == 0
-            && !entry.Entry.IsStorage
-            && (entry.Entry.Name.Equals(SignatureStreamName, StringComparison.OrdinalIgnoreCase)
-                || entry.Entry.Name.Equals(SignatureExStreamName, StringComparison.OrdinalIgnoreCase)
-                || entry.Entry.Name.Equals(SignatureExtStreamName, StringComparison.OrdinalIgnoreCase));
+        return entry.ParentPath.Length == 0 && !entry.Entry.IsStorage && VbaSignatureLocator.SchemeOfStream(entry.Entry.Name) is not null;
     }
 
     private static void EmitPreserved(IReadOnlyList<VbaPreservedCopy> preserved, CfbStorage root, CfbStorage vba, OperationScope scope)
@@ -404,7 +401,7 @@ internal static class VbaProjectWriter
 
         if (droppedSignature)
         {
-            scope.Diagnostics.Report(DiagnosticDescriptors.VBASignaturesDroppedBecauseProjectChanged);
+            VbaSignatureInvalidation.Report(scope);
         }
     }
 }

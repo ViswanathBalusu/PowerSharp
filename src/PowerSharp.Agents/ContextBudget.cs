@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using PowerSharp.Primitives;
 
 namespace PowerSharp.Agents;
@@ -22,6 +23,12 @@ public sealed record ContextBudget : OptionsBase
     /// <summary>The default of <see cref="CurrentSlideTokens"/>.</summary>
     public const int DefaultCurrentSlideTokens = 1_500;
 
+    /// <summary>The default of <see cref="AttachmentTokens"/>.</summary>
+    public const int DefaultAttachmentTokens = 16_000;
+
+    /// <summary>The default of <see cref="MaxAttachedImages"/>.</summary>
+    public const int DefaultMaxAttachedImages = 8;
+
     /// <summary>Gets the defaults.</summary>
     public static ContextBudget Default { get; } = new();
 
@@ -37,6 +44,17 @@ public sealed record ContextBudget : OptionsBase
     /// <summary>Gets the most tokens of the slide that the person looks at.</summary>
     public int CurrentSlideTokens { get; init; } = DefaultCurrentSlideTokens;
 
+    /// <summary>
+    /// Gets the most tokens of all texts together that a person sends as files with a message (FR-AGT-165). They never take more than half of what the messages of the thread leave
+    /// of <see cref="MaxContextTokens"/>. The model gets the beginning of a text that is longer.
+    /// </summary>
+    public int AttachmentTokens { get; init; } = DefaultAttachmentTokens;
+
+    /// <summary>Gets how many of the pictures that a person sends with a message the model sees, each within the budget of <see cref="PowerSharp.Rendering.Vision.VisionRenderOptions"/>.</summary>
+    public int MaxAttachedImages { get; init; } = DefaultMaxAttachedImages;
+
+    internal long AttachmentBudget => Math.Min(AttachmentTokens, (MaxContextTokens - HistoryTokens) / 2);
+
     internal long HistoryTokens => (long)(MaxContextTokens * HistoryShare);
 
     /// <inheritdoc/>
@@ -50,5 +68,7 @@ public sealed record ContextBudget : OptionsBase
 
         RequireAtLeast(OutlineTokens, 256, nameof(OutlineTokens));
         RequireAtLeast(CurrentSlideTokens, 256, nameof(CurrentSlideTokens));
+        RequireAtLeast(AttachmentTokens, 0, nameof(AttachmentTokens));
+        RequireAtLeast(MaxAttachedImages, 0, nameof(MaxAttachedImages));
     }
 }

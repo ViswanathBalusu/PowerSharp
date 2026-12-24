@@ -15,8 +15,8 @@
 //!
 //! # State (FR-NAT-033)
 //!
-//! The only static is [`API_TABLE`], immutable. There is no `static mut`, no `thread_local!` and no lazy cell: the CPU
-//! feature set is read from the standard library's own cache on every call.
+//! The statics are [`API_TABLE`] and the constant tables of the kernels, all immutable, and one `OnceLock` with the CPU feature
+//! set ([`detect::features`]). There is no `static mut` and no `thread_local!`.
 //!
 //! # Statuses and messages (FR-NAT-023)
 //!
@@ -41,6 +41,8 @@ use core::ffi::c_char;
 use core::mem::size_of;
 
 use ps_dl::{Point, Verb};
+
+use ps_raster::simd::detect;
 
 use crate::abi_types::{
     PsApi, PsCallbacks, PsContext, PsContextOptions, PsDisplayList, PsImageDesc, PsIslandParams,
@@ -116,61 +118,7 @@ extern "C" fn entry_version() -> *const c_char {
 }
 
 extern "C" fn entry_cpu_features() -> u64 {
-    detect_cpu_features()
-}
-
-#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
-fn detect_cpu_features() -> u64 {
-    use crate::abi_types::{PS_CPU_AVX2, PS_CPU_AVX512, PS_CPU_SSE2, PS_CPU_SSE41};
-
-    let mut bits = 0;
-    if std::arch::is_x86_feature_detected!("sse2") {
-        bits |= PS_CPU_SSE2;
-    }
-    if std::arch::is_x86_feature_detected!("sse4.1") {
-        bits |= PS_CPU_SSE41;
-    }
-    if std::arch::is_x86_feature_detected!("avx2") {
-        bits |= PS_CPU_AVX2;
-    }
-    if std::arch::is_x86_feature_detected!("avx512f")
-        && std::arch::is_x86_feature_detected!("avx512bw")
-    {
-        bits |= PS_CPU_AVX512;
-    }
-    bits
-}
-
-#[cfg(target_arch = "aarch64")]
-fn detect_cpu_features() -> u64 {
-    use crate::abi_types::PS_CPU_NEON;
-
-    if std::arch::is_aarch64_feature_detected!("neon") {
-        PS_CPU_NEON
-    } else {
-        0
-    }
-}
-
-#[cfg(target_arch = "wasm32")]
-fn detect_cpu_features() -> u64 {
-    use crate::abi_types::PS_CPU_SIMD128;
-
-    if cfg!(target_feature = "simd128") {
-        PS_CPU_SIMD128
-    } else {
-        0
-    }
-}
-
-#[cfg(not(any(
-    target_arch = "x86",
-    target_arch = "x86_64",
-    target_arch = "aarch64",
-    target_arch = "wasm32"
-)))]
-fn detect_cpu_features() -> u64 {
-    0
+    detect::features()
 }
 
 /// Rejects a non-null handle of the wrong kind with `PS_ERR_INVALID_ARGUMENT`: a display list passed as a context, a
@@ -196,6 +144,10 @@ unsafe fn check_handle_kinds(
 }
 
 /// `context_create`: see [`context::create`]. It has no context to hold a message and reports through its status only.
+///
+/// # Safety
+///
+/// The arguments are as `powersharp_render.h` asks for `context_create`.
 unsafe extern "C" fn entry_context_create(
     options: *const PsContextOptions,
     out: *mut *mut PsContext,
@@ -205,12 +157,20 @@ unsafe extern "C" fn entry_context_create(
 }
 
 /// `context_destroy`: see [`context::destroy`]; accepts null.
+///
+/// # Safety
+///
+/// The arguments are as `powersharp_render.h` asks for `context_destroy`.
 unsafe extern "C" fn entry_context_destroy(ctx: *mut PsContext) {
     // SAFETY: the ABI contract of `context_destroy`: null or a context of this library that no thread uses any more.
     unsafe { context::destroy(ctx) };
 }
 
 /// `display_list_load`: see [`display_list::load`].
+///
+/// # Safety
+///
+/// The arguments are as `powersharp_render.h` asks for `display_list_load`.
 unsafe extern "C" fn entry_display_list_load(
     ctx: *mut PsContext,
     data: *const u8,
@@ -226,12 +186,20 @@ unsafe extern "C" fn entry_display_list_load(
 }
 
 /// `display_list_release`: see [`display_list::release`]; accepts null.
+///
+/// # Safety
+///
+/// The arguments are as `powersharp_render.h` asks for `display_list_release`.
 unsafe extern "C" fn entry_display_list_release(list: *mut PsDisplayList) {
     // SAFETY: the ABI contract of `display_list_release`: null or a list of this library that no context uses any more.
     unsafe { display_list::release(list) };
 }
 
 /// `render_page`: see [`render`].
+///
+/// # Safety
+///
+/// The arguments are as `powersharp_render.h` asks for `render_page`.
 unsafe extern "C" fn entry_render_page(
     ctx: *mut PsContext,
     list: *const PsDisplayList,
@@ -258,6 +226,10 @@ unsafe extern "C" fn entry_render_page(
 }
 
 /// `render_island`: see [`render`].
+///
+/// # Safety
+///
+/// The arguments are as `powersharp_render.h` asks for `render_island`.
 unsafe extern "C" fn entry_render_island(
     ctx: *mut PsContext,
     list: *const PsDisplayList,
@@ -283,6 +255,10 @@ unsafe extern "C" fn entry_render_island(
     })
 }
 
+///
+/// # Safety
+///
+/// The arguments are as `powersharp_render.h` asks for `resample`.
 unsafe extern "C" fn entry_resample(
     ctx: *mut PsContext,
     source: *const PsImageDesc,
@@ -297,6 +273,10 @@ unsafe extern "C" fn entry_resample(
     })
 }
 
+///
+/// # Safety
+///
+/// The arguments are as `powersharp_render.h` asks for `blur`.
 unsafe extern "C" fn entry_blur(
     ctx: *mut PsContext,
     image: *mut PsSurfaceDesc,
@@ -312,6 +292,10 @@ unsafe extern "C" fn entry_blur(
 }
 
 /// Copies the latest error message of `ctx` into `buffer` and returns its length; see [`ffi::last_error`] for the rules.
+///
+/// # Safety
+///
+/// The arguments are as `powersharp_render.h` asks for `last_error`.
 unsafe extern "C" fn entry_last_error(
     ctx: *const PsContext,
     buffer: *mut c_char,
@@ -335,21 +319,37 @@ unsafe fn sink_push(sink: *mut PsPathSink, verb: Verb, points: &[Point]) {
     unsafe { &*sink }.push(verb, points);
 }
 
+///
+/// # Safety
+///
+/// The arguments are as `powersharp_render.h` asks for `path_sink_move`.
 unsafe extern "C" fn entry_path_sink_move(sink: *mut PsPathSink, x: f32, y: f32) {
     // SAFETY: the ABI contract of the path-sink functions.
     unsafe { sink_push(sink, Verb::MoveTo, &[[x, y]]) };
 }
 
+///
+/// # Safety
+///
+/// The arguments are as `powersharp_render.h` asks for `path_sink_line`.
 unsafe extern "C" fn entry_path_sink_line(sink: *mut PsPathSink, x: f32, y: f32) {
     // SAFETY: the ABI contract of the path-sink functions.
     unsafe { sink_push(sink, Verb::LineTo, &[[x, y]]) };
 }
 
+///
+/// # Safety
+///
+/// The arguments are as `powersharp_render.h` asks for `path_sink_quad`.
 unsafe extern "C" fn entry_path_sink_quad(sink: *mut PsPathSink, x1: f32, y1: f32, x: f32, y: f32) {
     // SAFETY: the ABI contract of the path-sink functions.
     unsafe { sink_push(sink, Verb::QuadTo, &[[x1, y1], [x, y]]) };
 }
 
+///
+/// # Safety
+///
+/// The arguments are as `powersharp_render.h` asks for `path_sink_cubic`.
 unsafe extern "C" fn entry_path_sink_cubic(
     sink: *mut PsPathSink,
     x1: f32,
@@ -363,6 +363,10 @@ unsafe extern "C" fn entry_path_sink_cubic(
     unsafe { sink_push(sink, Verb::CubicTo, &[[x1, y1], [x2, y2], [x, y]]) };
 }
 
+///
+/// # Safety
+///
+/// The arguments are as `powersharp_render.h` asks for `path_sink_close`.
 unsafe extern "C" fn entry_path_sink_close(sink: *mut PsPathSink) {
     // SAFETY: the ABI contract of the path-sink functions.
     unsafe { sink_push(sink, Verb::Close, &[]) };

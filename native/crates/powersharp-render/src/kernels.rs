@@ -4,7 +4,7 @@
 //! ABI 1.0, so a call runs to its end.
 
 use ps_image::resample::Filter;
-use ps_raster::{Cancel, RasterError};
+use ps_raster::{Alone, Cancel, RasterError};
 
 use crate::abi_types::{PsContext, PsImageDesc, PsSurfaceDesc};
 use crate::error::Error;
@@ -125,6 +125,7 @@ pub(crate) unsafe fn blur(
         f64::from(sigma_x),
         f64::from(sigma_y),
         context.budget(),
+        &Alone,
         Cancel::NEVER,
     )
     .map_err(|error| kernel_error(error, what))

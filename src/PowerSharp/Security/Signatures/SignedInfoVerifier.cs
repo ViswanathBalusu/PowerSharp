@@ -66,6 +66,9 @@ internal sealed record SignedInfoReferenceResult(int Index, string? Uri, string?
     /// <summary>Gets the <c>Algorithm</c> of the <c>DigestMethod</c>, or <see langword="null"/> when it was not read.</summary>
     internal string? DigestMethod { get; init; }
 
+    /// <summary>Gets whether the reference names a file of the container, which the verification of the manifest checked and reports (ODF).</summary>
+    internal bool IsExternal { get; init; }
+
     /// <summary>Gets the <c>Algorithm</c> of each <c>Transform</c>, in order, as far as they were read.</summary>
     internal IReadOnlyList<string> Transforms { get; init; } = [];
 
@@ -187,10 +190,14 @@ internal static class SignedInfoVerifier
     /// <param name="guard">The guard of the signature; the targets are claimed in it.</param>
     /// <param name="certificate">The signing certificate, or <see langword="null"/> to leave the signature value unchecked.</param>
     /// <param name="scope">The operation: cancellation.</param>
+    /// <param name="external">
+    /// Gives the outcome of a reference to a file outside the signature that the caller has checked, by its element, or <see langword="null"/> for every
+    /// other one. Without it, or for a reference that it does not know, a reference to anything outside the signature is rejected.
+    /// </param>
     /// <returns>The outcome.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="signature"/>, <paramref name="guard"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    internal static SignedInfoVerification Verify(LocatedSignature signature, ReferenceGuard guard, X509Certificate2? certificate, OperationScope scope)
+    internal static SignedInfoVerification Verify(LocatedSignature signature, ReferenceGuard guard, X509Certificate2? certificate, OperationScope scope, Func<XmlElement, SignedInfoReferenceResult?>? external = null)
     {
         ArgumentNullException.ThrowIfNull(signature);
         ArgumentNullException.ThrowIfNull(guard);
@@ -234,7 +241,7 @@ internal static class SignedInfoVerifier
         foreach (XmlElement reference in references)
         {
             scope.Cancellation.ThrowIfCancellationRequested();
-            SignedInfoReferenceResult result = VerifyReference(reference, results.Count, guard);
+            SignedInfoReferenceResult result = external?.Invoke(reference) ?? VerifyReference(reference, results.Count, guard);
             if (result.DigestMethod is { } digestUri)
             {
                 algorithms.Add(SignatureAlgorithms.DigestUse(digestUri));

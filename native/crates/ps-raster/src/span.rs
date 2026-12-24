@@ -1,7 +1,9 @@
 //! Source-over compositing of a color or a shader through spans of coverage and a clip mask (spec 25 section 6.4, FR-RAS-045
 //! and FR-RAS-046, T26.05.06): d = s + div255(d * (255 - a)) for each channel of the premultiplied source s with alpha a.
 
-use crate::div255::{div255, multiply};
+use ps_simd::Kernels;
+
+use crate::div255::multiply;
 use crate::mask::Mask;
 use crate::surface::BYTES_PER_PIXEL;
 use crate::sweep::Span;
@@ -58,11 +60,11 @@ impl PixelColor {
     }
 
     /// Draws the color over every pixel of `pixels`.
-    pub fn draw(self, pixels: &mut [u8]) {
+    pub fn draw(self, kernels: &Kernels, pixels: &mut [u8]) {
         match self.alpha() {
             0 => {}
             u8::MAX => self.fill(pixels),
-            _ => self.blend(pixels),
+            _ => (kernels.color_over)(pixels.as_chunks_mut().0, self.0),
         }
     }
 
@@ -71,28 +73,16 @@ impl PixelColor {
         let (pixels, _) = pixels.as_chunks_mut::<BYTES_PER_PIXEL>();
         pixels.fill(self.0);
     }
-
-    /// [`PixelColor::draw`] for every color.
-    pub fn blend(self, pixels: &mut [u8]) {
-        let rest = u32::from(u8::MAX - self.alpha());
-        let (pixels, _) = pixels.as_chunks_mut::<BYTES_PER_PIXEL>();
-        for pixel in pixels {
-            for (value, source) in pixel.iter_mut().zip(self.0) {
-                // At most 255 when the destination is premultiplied; the sum saturates when it is not.
-                *value = source.saturating_add(div255(u32::from(*value) * rest) as u8);
-            }
-        }
-    }
 }
 
 /// The pixels that a [`Shader`] gives at a time; enough for most runs and little to clear for a short one.
 const SEGMENT: usize = 256;
 
 /// A paint whose color depends on the place.
-pub trait Shader {
+pub trait Shader: Sync {
     /// Replaces `pixels` by the premultiplied colors at the centers of the pixels from (`x`, `y`) to the right. What a pixel
     /// gets depends on its place only and not on the length of the row.
-    fn shade(&self, x: i32, y: i32, pixels: &mut [[u8; BYTES_PER_PIXEL]]);
+    fn shade(&self, kernels: &Kernels, x: i32, y: i32, pixels: &mut [[u8; BYTES_PER_PIXEL]]);
 }
 
 /// What is drawn through coverage.
@@ -130,23 +120,21 @@ impl Source<'_> {
     }
 
     /// Draws over the pixels from (`x`, `y`) to the right through one coverage.
-    fn draw(&self, pixels: &mut [u8], x: i32, y: i32, coverage: u8) {
+    fn draw(&self, kernels: &Kernels, pixels: &mut [u8], (x, y): (i32, i32), coverage: u8) {
         if coverage == 0 {
             return;
         }
         match self {
-            Self::Solid(color) if coverage == u8::MAX => color.draw(pixels),
-            Self::Solid(color) => color.scaled(coverage).draw(pixels),
+            Self::Solid(color) if coverage == u8::MAX => color.draw(kernels, pixels),
+            Self::Solid(color) => color.scaled(coverage).draw(kernels, pixels),
             Self::Shader(shader) => {
                 let (pixels, _) = pixels.as_chunks_mut::<BYTES_PER_PIXEL>();
                 let mut x = x;
                 for pixels in pixels.chunks_mut(SEGMENT) {
                     let mut shaded = [[0; BYTES_PER_PIXEL]; SEGMENT];
                     let shaded = shaded.get_mut(..pixels.len()).unwrap_or_default();
-                    shader.shade(x, y, shaded);
-                    for (pixel, &color) in pixels.iter_mut().zip(shaded.iter()) {
-                        PixelColor(color).scaled(coverage).blend(pixel);
-                    }
+                    shader.shade(kernels, x, y, shaded);
+                    (kernels.colors_over)(pixels, shaded, coverage);
                     x = x.saturating_add(SEGMENT as i32);
                 }
             }
@@ -162,14 +150,22 @@ pub fn draw_spans(
     spans: &[Span],
     mask: Option<&Mask>,
     source: &Source<'_>,
+    kernels: &Kernels,
 ) {
     for span in spans {
-        draw_span(row, y, span, mask, source);
+        draw_span(row, y, span, mask, source, kernels);
     }
 }
 
 /// [`draw_spans`] for one span.
-pub fn draw_span(row: &mut [u8], y: i32, span: &Span, mask: Option<&Mask>, source: &Source<'_>) {
+pub fn draw_span(
+    row: &mut [u8],
+    y: i32,
+    span: &Span,
+    mask: Option<&Mask>,
+    source: &Source<'_>,
+    kernels: &Kernels,
+) {
     // The spans lie in the clip box, which starts at 0 or right of it.
     let Ok(first) = usize::try_from(span.x) else {
         return;
@@ -181,7 +177,7 @@ pub fn draw_span(row: &mut [u8], y: i32, span: &Span, mask: Option<&Mask>, sourc
         return;
     };
     let Some(mask) = mask else {
-        source.draw(pixels, span.x, y, span.coverage);
+        source.draw(kernels, pixels, (span.x, y), span.coverage);
         return;
     };
     let mut rest = pixels;
@@ -192,7 +188,7 @@ pub fn draw_span(row: &mut [u8], y: i32, span: &Span, mask: Option<&Mask>, sourc
         let length = run.len().saturating_mul(BYTES_PER_PIXEL).min(rest.len());
         let (pixels, after) = rest.split_at_mut(length);
         if let Some(&value) = run.first() {
-            source.draw(pixels, x, y, multiply(span.coverage, value));
+            source.draw(kernels, pixels, (x, y), multiply(span.coverage, value));
         }
         x = x.saturating_add_unsigned(u32::try_from(run.len()).unwrap_or(u32::MAX));
         rest = after;

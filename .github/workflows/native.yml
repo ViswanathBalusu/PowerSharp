@@ -63,6 +63,8 @@ env:
   # request; the cache key below contains both, so a change installs the new one.
   CARGO_DENY_VERSION: "0.18.5"
   CARGO_ABOUT_VERSION: "0.8.2"
+  # The nightly compiler of the ThreadSanitizer job (T26.10.05); change it together with native/rust-toolchain.toml.
+  RUST_NIGHTLY: nightly-2026-12-01
 
 defaults:
   run:
@@ -210,10 +212,21 @@ jobs:
       - name: Build the native core
         working-directory: native
         run: cargo build --release --locked
+      # The libraries of the fallback tests and of the negative parity test (T26.09.06, T26.13.01, T26.17.04): without some
+      # features, with another ABI version, and with one wrong pixel in a thousand. Without them those tests are inconclusive.
+      - name: Build the libraries that the tests expect to fail
+        working-directory: native
+        run: |
+          build() { cargo build --release --locked -p powersharp-render --target-dir "target/$1" --features "$2"; }
+          build unsupported test-disable-sweep,test-disable-operators,test-disable-blur
+          build abi2 test-abi-major-2
+          build perturb parity-perturb
+      # Every test of the binding, because this is the only workflow that has the library: parity, the equivalence of the
+      # threads and SIMD paths (T26.17.06) and the fallbacks.
       - name: Compare the rasterizers
         env:
           POWERSHARP_PARITY_OUTPUT: ${{ github.workspace }}/artifacts/parity
-        run: dotnet test --project tests/PowerSharp.Rendering.Native.Tests -c Release -- --filter "TestCategory=Parity"
+        run: dotnet test --project tests/PowerSharp.Rendering.Native.Tests -c Release
       - name: Upload the parity report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -222,6 +235,67 @@ jobs:
           path: artifacts/parity
           if-no-files-found: ignore
           retention-days: 14
+
+  # T26.10.05: the pages of the thread-count test under ThreadSanitizer. It needs a nightly compiler, which is used for nothing
+  # else, and a standard library that is instrumented too.
+  thread-sanitizer:
+    name: thread sanitizer (linux-x64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned nightly toolchain
+        run: |
+          rustup toolchain install "$RUST_NIGHTLY" --profile minimal --component rust-src --no-self-update
+          echo "RUSTUP_TOOLCHAIN=$RUST_NIGHTLY" >> "$GITHUB_ENV"
+      - name: Draw with several threads
+        working-directory: native
+        env:
+          RUSTFLAGS: -Zsanitizer=thread
+          TSAN_OPTIONS: halt_on_error=1
+        run: |
+          cargo test --release --locked -Zbuild-std --target x86_64-unknown-linux-gnu -p powersharp-render --test threads_equivalence
+          cargo test --release --locked -Zbuild-std --target x86_64-unknown-linux-gnu -p ps-compose --test bands --test tiles --test pool
+
+  # T26.17.01: the header against the layout baseline of 32-bit pointers, with MSVC for x86 and gcc for ARM. The tests are
+  # compiled and linked, which is when the assertions are checked, but only the Windows ones can run here.
+  abi-32-bit:
+    name: ABI layout (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: i686-pc-windows-msvc
+            os: windows-latest
+            arguments: ""
+          - target: armv7-unknown-linux-gnueabihf
+            os: ubuntu-latest
+            arguments: --no-run
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --target "${{ matrix.target }}" --no-self-update
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      - name: Install the C compiler for ARM
+        if: matrix.target == 'armv7-unknown-linux-gnueabihf'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf libc6-dev-armhf-cross
+          echo "CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_LINKER=arm-linux-gnueabihf-gcc" >> "$GITHUB_ENV"
+      - name: Check the layouts
+        working-directory: native
+        run: cargo test --locked -p ps-abi-tests --target "${{ matrix.target }}" ${{ matrix.arguments }}
 
   # FR-PLT-031, FR-PLT-036, FR-PLT-037: cargo-deny (licences, RustSec advisories, sources, bans) and cargo-about (the
   # notices file must equal what the locked graph of the shipped crate, powersharp-render, generates; the build-only

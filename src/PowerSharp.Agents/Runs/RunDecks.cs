@@ -4,15 +4,16 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Ai;
 
 namespace PowerSharp.Agents;
 
 /// <summary>
-/// Shows a run the deck of its workspace and nothing else. Every change that a tool makes through it has the origin of the run and is made at the version that the model
+/// Shows a run the deck of its workspace, for reading the presentations that people attached to the workspace, and nothing else. Every change that a tool makes through it has the origin of the run and is made at the version that the model
 /// saw last, whatever the call says.
 /// </summary>
-internal sealed class RunDecks(WorkspaceCatalog workspaces, AgentRun run) : ISharedDecks
+internal sealed class RunDecks(WorkspaceCatalog workspaces, AgentRun run, AttachedDecks attached) : ISharedDecks
 {
     private readonly DeckHandle _deck = Workspace.HandleOf(run.Context.WorkspaceId);
 
@@ -29,14 +30,22 @@ internal sealed class RunDecks(WorkspaceCatalog workspaces, AgentRun run) : ISha
 
     public bool Contains(DeckHandle deck)
     {
-        return deck == _deck;
+        return deck == _deck || attached.Contains(deck);
+    }
+
+    public ValueTask<IReadOnlyDictionary<string, Presentation>> OpenSourcesAsync(IReadOnlyList<DeckOperation> operations, CancellationToken cancellationToken)
+    {
+        return attached.OpenSourcesAsync(operations, cancellationToken);
     }
 
     public async ValueTask<SharedDeckLease> EnterAsync(DeckHandle deck, bool exclusive, CancellationToken cancellationToken)
     {
-        if (!Contains(deck))
+        if (deck != _deck)
         {
-            throw new DeckNotOpenException(deck);
+            // An attached deck is there to be read. Its versions are its own, so what the run saw of the deck of the workspace does not count for it.
+            return exclusive || !attached.Contains(deck)
+                ? throw new DeckNotOpenException(deck)
+                : new SharedDeckLease(await attached.OpenAsync(deck, cancellationToken).ConfigureAwait(false), origin: null, NoLock.Instance) { IsAlone = true };
         }
 
         WorkspaceAccess access = await workspaces.AcquireAsync(run.Context.Principal, run.Context.WorkspaceId, exclusive, cancellationToken).ConfigureAwait(false);
@@ -48,5 +57,15 @@ internal sealed class RunDecks(WorkspaceCatalog workspaces, AgentRun run) : ISha
     {
         using WorkspaceAccess access = await workspaces.AcquireAsync(run.Context.Principal, run.Context.WorkspaceId, exclusive: false, cancellationToken).ConfigureAwait(false);
         return await access.ReadAsync(read, cancellationToken).ConfigureAwait(false);
+    }
+
+    // The session of the attached decks has its own locks.
+    private sealed class NoLock : IDisposable
+    {
+        internal static NoLock Instance { get; } = new();
+
+        public void Dispose()
+        {
+        }
     }
 }

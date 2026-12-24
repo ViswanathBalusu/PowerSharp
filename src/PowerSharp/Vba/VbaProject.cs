@@ -6,6 +6,7 @@ using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Vba.Signatures;
 using PowerSharp.Vba.Writer;
 
 namespace PowerSharp.Vba;
@@ -29,7 +30,7 @@ namespace PowerSharp.Vba;
 /// </para>
 /// <para>
 /// This type does not yet derive from the model node base type of spec 01 (E01 S01.04 is not implemented), and
-/// <c>Signatures</c> and <c>Analyze</c> of spec section 3.2 follow with the stories that implement them.
+/// <c>Analyze</c> of spec section 3.2 follows with the story that implements it.
 /// </para>
 /// </remarks>
 public sealed class VbaProject
@@ -55,6 +56,7 @@ public sealed class VbaProject
     private IReadOnlyList<VbaProjectConstant> _constants;
     private bool _isLocked;
     private bool _isVisible;
+    private VbaSignatureSet? _signatures;
 
     // The pending read of a lazily opened project: set by AttachLazyLoad, cleared when the read succeeded.
     private OperationScope? _loadScope;
@@ -127,6 +129,27 @@ public sealed class VbaProject
             return _references;
         }
     }
+
+    /// <summary>
+    /// Gets the signatures that the project is stored with (FR-VBA-120, FR-VBA-121); none for a project that was created or edited, whose signatures a save
+    /// leaves out (FR-VBA-125). They are listed and not verified.
+    /// </summary>
+    public VbaSignatureSet Signatures
+    {
+        get
+        {
+            EnsureLoaded();
+            if (IsEdited || Loaded is not { } loaded)
+            {
+                return VbaSignatureSet.Empty;
+            }
+
+            return _signatures ??= new VbaSignatureSet([.. VbaSignatureLocator.FindStreams(loaded.PreservedEntries), .. FindSignatureParts?.Invoke() ?? []]);
+        }
+    }
+
+    /// <summary>Gets what finds the signatures that a package has beside the project, or <see langword="null"/>.</summary>
+    internal Func<IReadOnlyList<VbaProjectSignature>>? FindSignatureParts { get; init; }
 
     /// <summary>Gets the code page of the project (<c>PROJECTCODEPAGE</c>), which decodes and encodes its MBCS strings.</summary>
     public int CodePage

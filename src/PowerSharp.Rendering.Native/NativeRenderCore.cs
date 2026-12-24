@@ -96,9 +96,14 @@ internal sealed class NativeCoreHost(
 
     private static NativeNegotiation Negotiate()
     {
-        var api = NativeApi.TryCreate(out PsStatus status, out string? failure);
+        return Outcome(NativeApi.TryCreate(out PsStatus status, out string? failure, out string? offered), status, failure, offered);
+    }
+
+    /// <summary>What a negotiation found.</summary>
+    internal static NativeNegotiation Outcome(NativeApi? api, PsStatus status, string? failure, string? offered)
+    {
         return api is null
-            ? new NativeNegotiation(status, failure)
+            ? new NativeNegotiation(status, failure, offered)
             : new NativeNegotiation(status, null, api.LibraryVersion, api.AbiMajor, api.AbiMinor, api.CpuFeatures(), api);
     }
 

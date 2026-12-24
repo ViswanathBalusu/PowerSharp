@@ -2,6 +2,7 @@
 //! `PaintSpaceMapper`.
 
 use ps_geom::matrix::Matrix;
+use ps_raster::simd::scalar;
 
 /// The transform between the space of a paint and device pixels.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -34,8 +35,11 @@ impl PaintSpace {
     /// The point of paint space at the center of a pixel, in `f32` operations of a fixed order.
     #[must_use]
     pub fn map(&self, x: i32, y: i32) -> [f32; 2] {
-        let [m11, m12, m21, m22, dx, dy] = self.from_device.0;
-        let (x, y) = (x as f32 + 0.5, y as f32 + 0.5);
-        [(dx + (x * m11)) + (y * m21), (dy + (x * m12)) + (y * m22)]
+        scalar::map(&self.from_device.0, x, y)
+    }
+
+    /// The transform from device pixels.
+    pub(crate) const fn matrix(&self) -> &Matrix {
+        &self.from_device
     }
 }

@@ -1,8 +1,12 @@
 //! 8-bit coverage masks over a box of pixels (FR-RAS-072).
 
+use core::ops::Range;
+
+use ps_simd::Kernels;
+
+use crate::bands::{bands_mut, rows_to_boundary};
 use crate::budget::{Budget, BudgetError};
 use crate::buffer::Buffer;
-use crate::div255::multiply;
 use crate::edges::PixelBox;
 use crate::sweep::Span;
 
@@ -51,7 +55,7 @@ impl Mask {
         self.coverage.get(self.range(y)?)
     }
 
-    fn range(&self, y: i32) -> Option<core::ops::Range<usize>> {
+    fn range(&self, y: i32) -> Option<Range<usize>> {
         if y >= self.pixels.bottom {
             return None;
         }
@@ -60,10 +64,58 @@ impl Mask {
         Some(start..start.checked_add(width)?)
     }
 
+    /// The rows from `first` on, cut into bands.
+    pub(crate) fn bands_mut(
+        &mut self,
+        first: i32,
+    ) -> impl Iterator<Item = (Range<i32>, MaskBand<'_>)> + Send {
+        let PixelBox { left, bottom, .. } = self.pixels;
+        let width = self.pixels.width();
+        let start = self.range(first).map_or(usize::MAX, |range| range.start);
+        let rows = self.coverage.get_mut(start..).unwrap_or_default();
+        bands_mut(rows, width, first).map(move |(top, coverage)| {
+            let end = top.saturating_add_unsigned(rows_to_boundary(top));
+            let band = MaskBand {
+                top,
+                left,
+                width,
+                coverage,
+            };
+            (top..end.min(bottom), band)
+        })
+    }
+
+    /// The coverage of a row from column `x` on, empty when that is outside.
+    #[must_use]
+    pub fn cut(&self, y: i32, x: i32) -> &[u8] {
+        self.row(y)
+            .zip(offset(x, self.pixels.left))
+            .and_then(|(row, start)| row.get(start..))
+            .unwrap_or_default()
+    }
+}
+
+/// Some rows of a mask.
+pub(crate) struct MaskBand<'m> {
+    top: i32,
+    left: i32,
+    width: usize,
+    coverage: &'m mut [u8],
+}
+
+impl MaskBand<'_> {
     /// Writes the spans of a row, multiplied by the coverage of `outer`.
-    pub(crate) fn write(&mut self, y: i32, spans: &[Span], outer: Option<&Self>) {
-        let left = self.pixels.left;
-        let Some(row) = self.range(y).and_then(|range| self.coverage.get_mut(range)) else {
+    pub(crate) fn write(
+        &mut self,
+        y: i32,
+        spans: &[Span],
+        outer: Option<&Mask>,
+        kernels: &Kernels,
+    ) {
+        let left = self.left;
+        let row = offset(y, self.top)
+            .and_then(|row| self.coverage.chunks_mut(self.width.max(1)).nth(row));
+        let Some(row) = row else {
             return;
         };
         for span in spans {
@@ -78,21 +130,9 @@ impl Mask {
                 None => target.fill(span.coverage),
                 Some(outer) => {
                     // The box of an outer clip contains that of an inner one.
-                    let coverage = outer.cut(y, span.x).iter();
-                    for (value, &outer) in target.iter_mut().zip(coverage) {
-                        *value = multiply(span.coverage, outer);
-                    }
+                    (kernels.mask)(target, outer.cut(y, span.x), span.coverage);
                 }
             }
         }
-    }
-
-    /// The coverage of a row from column `x` on, empty when that is outside.
-    #[must_use]
-    pub fn cut(&self, y: i32, x: i32) -> &[u8] {
-        self.row(y)
-            .zip(offset(x, self.pixels.left))
-            .and_then(|(row, start)| row.get(start..))
-            .unwrap_or_default()
     }
 }

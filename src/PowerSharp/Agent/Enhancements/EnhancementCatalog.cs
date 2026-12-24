@@ -42,13 +42,13 @@ internal static class EnhancementCatalog
         Destructive("mergeDecks", false, "PSA4011"),
         Operation("bindTemplate", "PSA4002", "PSA4003"),
         Operation("importMarkdown", "PSA4004"),
-        Tool("inspectDocument", null, null),
+        Tool("inspectDocument", null, "inspection-report"),
         Destructive("sanitizeDocument", false, "PSA4005"),
         Tool("checkBrandKit", null, "lint-report", "PSA4006"),
         Destructive("applyBrandKit", true, "PSA4006", "PSA4013"),
         Destructive("resizeSlides", true, "PSA3806", "PSA4007"),
         Tool("exportXliff", null, null),
-        Destructive("importXliff", false, "PSA4008"),
+        Destructive("importXliff", true, "PSA4008"),
         Operation("pseudoLocalize"),
         Destructive("mirrorForRtl", false),
         Operation("addProvenance", "PSA4009"),
@@ -64,9 +64,9 @@ internal static class EnhancementCatalog
         Tool("exportDeckAsCode", null, null),
         Operation("importDeckAsCode", "PSA4012"),
         Tool("extractBindingSchema", null, null),
-        Tool("deriveBrandKit", null, null),
+        Tool("deriveBrandKit", null, "brand-kit", "PSA4010"),
         Tool("previewReflow", null, null, "PSA4007"),
-        Tool("checkAccessibility", null, null),
+        Tool("checkAccessibility", null, "accessibility-report"),
     ];
 
     /// <summary>Finds an entry.</summary>

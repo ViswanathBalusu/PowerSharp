@@ -10,6 +10,7 @@ use ps_paint::extend::Extend;
 use ps_paint::linear::LinearGradient;
 use ps_paint::radial::{Circle, Radial};
 use ps_paint::space::PaintSpace;
+use ps_raster::simd::Kernels;
 use ps_raster::{Budget, Shader};
 use support::{cases, extend, fixture, floats, matrix, ruler, shade, stops, table};
 
@@ -19,7 +20,7 @@ const SIDE: u32 = 100;
 struct Constant([u8; 4]);
 
 impl Shader for Constant {
-    fn shade(&self, _: i32, _: i32, pixels: &mut [[u8; 4]]) {
+    fn shade(&self, _: &Kernels, _: i32, _: i32, pixels: &mut [[u8; 4]]) {
         pixels.fill(self.0);
     }
 }

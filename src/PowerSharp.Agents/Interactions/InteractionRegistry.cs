@@ -25,6 +25,9 @@ internal sealed record Question(InteractionKind Kind, string Title, string? Mess
 {
     /// <summary>Gets what looks at an answer that matches the schema, or <see langword="null"/>. It is called without the lock of the workspace.</summary>
     internal Func<JsonElement, CancellationToken, ValueTask<ResponseProblem?>>? Check { get; init; }
+
+    /// <summary>Gets what draws the pictures of the change that the question is about, or <see langword="null"/>. It has the lock of the workspace alone.</summary>
+    internal Func<WorkspaceAccess, CancellationToken, ValueTask<ApprovalPreviews?>>? Preview { get; init; }
 }
 
 /// <summary>
@@ -56,11 +59,20 @@ internal sealed class InteractionRegistry(TimeProvider clock, Action onExpired) 
         }
     }
 
+    /// <summary>Finds the pictures of an open question, or gives <see langword="null"/> when it has none or is not open.</summary>
+    internal ApprovalPreviews? FindPreviews(string interactionId)
+    {
+        lock (_lock)
+        {
+            return _entries.Find(entry => entry.Interaction.Id == interactionId)?.Previews;
+        }
+    }
+
     /// <summary>Puts a question to the person.</summary>
     /// <returns>What gets the answer. It never ends when the run is cancelled or the time is over: the token of the run says so.</returns>
-    internal Task<InteractionResponse> Open(Interaction interaction, Question question, TimeSpan timeout)
+    internal Task<InteractionResponse> Open(Interaction interaction, Question question, ApprovalPreviews? previews, TimeSpan timeout)
     {
-        var entry = new Entry(interaction, question);
+        var entry = new Entry(interaction, question) { Previews = previews };
         lock (_lock)
         {
             _entries.Add(entry);
@@ -274,7 +286,21 @@ internal sealed class InteractionRegistry(TimeProvider clock, Action onExpired) 
 
         internal TaskCompletionSource<InteractionResponse> Answer { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        internal Phase Phase { get; set; }
+        internal Phase Phase
+        {
+            get;
+            set
+            {
+                field = value;
+                if (value != Phase.Open)
+                {
+                    // Nobody has to decide any more, and pictures are large.
+                    Previews = null;
+                }
+            }
+        }
+
+        internal ApprovalPreviews? Previews { get; set; }
 
         internal InteractionResponse? Response { get; set; }
 

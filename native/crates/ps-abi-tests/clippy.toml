@@ -1,0 +1,10 @@
+# The crate is only for tests and is never shipped: its build script reads the layout baseline and writes a header for the C
+# harness (T26.17.01), so the bans of ../../clippy.toml do not hold here.
+
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+
+disallowed-methods = []
+disallowed-types = []

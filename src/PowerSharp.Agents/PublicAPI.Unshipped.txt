@@ -7,15 +7,23 @@ PowerSharp.Agents.AgentEvent.Time.get -> System.DateTimeOffset
 PowerSharp.Agents.AgentEvent.ToJson() -> string!
 PowerSharp.Agents.AgentHost
 PowerSharp.Agents.AgentHost.AgentHost(PowerSharp.Agents.AgentHostOptions! options) -> void
+PowerSharp.Agents.AgentHost.ApplyUserEditAsync(PowerSharp.Agents.UserEdit! edit, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.UserEditResult!>
+PowerSharp.Agents.AgentHost.Artifacts.get -> PowerSharp.Agents.IArtifactCatalog!
 PowerSharp.Agents.AgentHost.AttachAsync(PowerSharp.Agents.Principal! principal, string! runId, long afterSequence = 0, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<PowerSharp.Agents.AgentEvent!>!
 PowerSharp.Agents.AgentHost.CancelRunAsync(PowerSharp.Agents.Principal! principal, string! runId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+PowerSharp.Agents.AgentHost.Canvas.get -> PowerSharp.Agents.ICanvasService!
+PowerSharp.Agents.AgentHost.CreateCheckpointAsync(PowerSharp.Agents.UserHistoryEdit! edit, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.WorkspaceCheckpoint?>
 PowerSharp.Agents.AgentHost.DisposeAsync() -> System.Threading.Tasks.ValueTask
+PowerSharp.Agents.AgentHost.GetCheckpointsAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.WorkspaceCheckpoint!>!>
 PowerSharp.Agents.AgentHost.GetSessionProvider(PowerSharp.Agents.ChangeChannel channel) -> PowerSharp.Ai.IPresentationSessionProvider!
 PowerSharp.Agents.AgentHost.GetStateAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.AgentUiState!>
 PowerSharp.Agents.AgentHost.Options.get -> PowerSharp.Agents.AgentHostOptions!
+PowerSharp.Agents.AgentHost.RedoAsync(PowerSharp.Agents.UserHistoryEdit! edit, int steps = 1, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.UserEditResult!>
 PowerSharp.Agents.AgentHost.ResumeRunAsync(PowerSharp.Agents.ResumeRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<PowerSharp.Agents.AgentEvent!>!
 PowerSharp.Agents.AgentHost.StartRunAsync(PowerSharp.Agents.RunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<PowerSharp.Agents.AgentEvent!>!
 PowerSharp.Agents.AgentHost.Threads.get -> PowerSharp.Agents.IThreadCatalog!
+PowerSharp.Agents.AgentHost.UndoAsync(PowerSharp.Agents.UserHistoryEdit! edit, int steps = 1, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.UserEditResult!>
+PowerSharp.Agents.AgentHost.UndoToCheckpointAsync(PowerSharp.Agents.UserHistoryEdit! edit, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.UserEditResult!>
 PowerSharp.Agents.AgentHost.WatchAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, long afterSequence = 0, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<PowerSharp.Agents.WorkspaceEvent!>!
 PowerSharp.Agents.AgentHost.Workspaces.get -> PowerSharp.Agents.IWorkspaceCatalog!
 PowerSharp.Agents.AgentHostException
@@ -35,6 +43,8 @@ PowerSharp.Agents.AgentHostLimits.MaxArtifactBytesPerWorkspace.get -> long
 PowerSharp.Agents.AgentHostLimits.MaxArtifactBytesPerWorkspace.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxCanvasPixels.get -> long
 PowerSharp.Agents.AgentHostLimits.MaxCanvasPixels.init -> void
+PowerSharp.Agents.AgentHostLimits.MaxConcurrentUploads.get -> int
+PowerSharp.Agents.AgentHostLimits.MaxConcurrentUploads.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxDeckUploadBytes.get -> long
 PowerSharp.Agents.AgentHostLimits.MaxDeckUploadBytes.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxFileUploadBytes.get -> long
@@ -47,6 +57,8 @@ PowerSharp.Agents.AgentHostLimits.MaxMessagesPerThread.get -> int
 PowerSharp.Agents.AgentHostLimits.MaxMessagesPerThread.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxModelAnswerBytes.get -> long
 PowerSharp.Agents.AgentHostLimits.MaxModelAnswerBytes.init -> void
+PowerSharp.Agents.AgentHostLimits.MaxOperationLogBytes.get -> long
+PowerSharp.Agents.AgentHostLimits.MaxOperationLogBytes.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxQueuedBytes.get -> long
 PowerSharp.Agents.AgentHostLimits.MaxQueuedBytes.init -> void
 PowerSharp.Agents.AgentHostLimits.MaxQueuedEvents.get -> int
@@ -162,6 +174,10 @@ PowerSharp.Agents.ApprovalPayload.Explanation.get -> string?
 PowerSharp.Agents.ApprovalPayload.Explanation.init -> void
 PowerSharp.Agents.ApprovalPayload.MoreSlides.get -> int
 PowerSharp.Agents.ApprovalPayload.MoreSlides.init -> void
+PowerSharp.Agents.ApprovalPayload.MoreSlidesWithoutPreview.get -> int
+PowerSharp.Agents.ApprovalPayload.MoreSlidesWithoutPreview.init -> void
+PowerSharp.Agents.ApprovalPayload.Previews.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.SlidePreview!>?
+PowerSharp.Agents.ApprovalPayload.Previews.init -> void
 PowerSharp.Agents.ApprovalPayload.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.SlideImpact!>!
 PowerSharp.Agents.ApprovalPayload.Slides.init -> void
 PowerSharp.Agents.ApprovalPayload.Summary.get -> string!
@@ -177,6 +193,8 @@ PowerSharp.Agents.ApprovalPolicy.MaxChangedSlides.get -> int
 PowerSharp.Agents.ApprovalPolicy.MaxChangedSlides.init -> void
 PowerSharp.Agents.ApprovalPolicy.MaxDeletedElements.get -> int
 PowerSharp.Agents.ApprovalPolicy.MaxDeletedElements.init -> void
+PowerSharp.Agents.ApprovalPolicy.MaxPreviewSlides.get -> int
+PowerSharp.Agents.ApprovalPolicy.MaxPreviewSlides.init -> void
 PowerSharp.Agents.ApprovalPolicy.Mode.get -> PowerSharp.Agents.ApprovalMode
 PowerSharp.Agents.ApprovalPolicy.Mode.init -> void
 PowerSharp.Agents.ApprovalPolicy.ModeFor(PowerSharp.Agents.ChangeChannel channel) -> PowerSharp.Agents.ApprovalMode
@@ -257,12 +275,16 @@ PowerSharp.Agents.ClientView.Equals(PowerSharp.Agents.ClientView? other) -> bool
 PowerSharp.Agents.ClientView.Zoom.get -> double?
 PowerSharp.Agents.ClientView.Zoom.init -> void
 PowerSharp.Agents.ContextBudget
+PowerSharp.Agents.ContextBudget.AttachmentTokens.get -> int
+PowerSharp.Agents.ContextBudget.AttachmentTokens.init -> void
 PowerSharp.Agents.ContextBudget.ContextBudget() -> void
 PowerSharp.Agents.ContextBudget.CurrentSlideTokens.get -> int
 PowerSharp.Agents.ContextBudget.CurrentSlideTokens.init -> void
 PowerSharp.Agents.ContextBudget.Equals(PowerSharp.Agents.ContextBudget? other) -> bool
 PowerSharp.Agents.ContextBudget.HistoryShare.get -> double
 PowerSharp.Agents.ContextBudget.HistoryShare.init -> void
+PowerSharp.Agents.ContextBudget.MaxAttachedImages.get -> int
+PowerSharp.Agents.ContextBudget.MaxAttachedImages.init -> void
 PowerSharp.Agents.ContextBudget.MaxContextTokens.get -> int
 PowerSharp.Agents.ContextBudget.MaxContextTokens.init -> void
 PowerSharp.Agents.ContextBudget.OutlineTokens.get -> int
@@ -293,6 +315,44 @@ PowerSharp.Agents.FileSystemStores.Artifacts.get -> PowerSharp.Agents.IArtifactS
 PowerSharp.Agents.FileSystemStores.Dispose() -> void
 PowerSharp.Agents.FileSystemStores.Threads.get -> PowerSharp.Agents.IThreadStore!
 PowerSharp.Agents.FileSystemStores.Workspaces.get -> PowerSharp.Agents.IWorkspaceStore!
+PowerSharp.Agents.HitMap
+PowerSharp.Agents.HitMap.<Clone>$() -> PowerSharp.Agents.HitMap!
+PowerSharp.Agents.HitMap.DeckVersion.get -> long
+PowerSharp.Agents.HitMap.DeckVersion.init -> void
+PowerSharp.Agents.HitMap.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Slide, out long Rev, out long DeckVersion, out int Width, out int Height, out float Scale, out PowerSharp.Rendering.Vision.MarkScope Scope, out System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.HitMapEntry!>! Entries) -> void
+PowerSharp.Agents.HitMap.Entries.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.HitMapEntry!>!
+PowerSharp.Agents.HitMap.Entries.init -> void
+PowerSharp.Agents.HitMap.Equals(PowerSharp.Agents.HitMap? other) -> bool
+PowerSharp.Agents.HitMap.Height.get -> int
+PowerSharp.Agents.HitMap.Height.init -> void
+PowerSharp.Agents.HitMap.HitMap(PowerSharp.AgentInterface.ElementRef! Slide, long Rev, long DeckVersion, int Width, int Height, float Scale, PowerSharp.Rendering.Vision.MarkScope Scope, System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.HitMapEntry!>! Entries) -> void
+PowerSharp.Agents.HitMap.Rev.get -> long
+PowerSharp.Agents.HitMap.Rev.init -> void
+PowerSharp.Agents.HitMap.Scale.get -> float
+PowerSharp.Agents.HitMap.Scale.init -> void
+PowerSharp.Agents.HitMap.Scope.get -> PowerSharp.Rendering.Vision.MarkScope
+PowerSharp.Agents.HitMap.Scope.init -> void
+PowerSharp.Agents.HitMap.Slide.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Agents.HitMap.Slide.init -> void
+PowerSharp.Agents.HitMap.ToJson() -> string!
+PowerSharp.Agents.HitMap.Width.get -> int
+PowerSharp.Agents.HitMap.Width.init -> void
+PowerSharp.Agents.HitMapEntry
+PowerSharp.Agents.HitMapEntry.<Clone>$() -> PowerSharp.Agents.HitMapEntry!
+PowerSharp.Agents.HitMapEntry.Bounds.get -> PowerSharp.Rendering.Vision.PixelBounds
+PowerSharp.Agents.HitMapEntry.Bounds.init -> void
+PowerSharp.Agents.HitMapEntry.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Ref, out PowerSharp.Shapes.ShapeKind Kind, out PowerSharp.Rendering.Vision.PixelBounds Bounds) -> void
+PowerSharp.Agents.HitMapEntry.Equals(PowerSharp.Agents.HitMapEntry? other) -> bool
+PowerSharp.Agents.HitMapEntry.HitMapEntry(PowerSharp.AgentInterface.ElementRef! Ref, PowerSharp.Shapes.ShapeKind Kind, PowerSharp.Rendering.Vision.PixelBounds Bounds) -> void
+PowerSharp.Agents.HitMapEntry.Kind.get -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Agents.HitMapEntry.Kind.init -> void
+PowerSharp.Agents.HitMapEntry.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Agents.HitMapEntry.Ref.init -> void
+PowerSharp.Agents.IArtifactCatalog
+PowerSharp.Agents.IArtifactCatalog.DeleteUploadAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! uploadId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+PowerSharp.Agents.IArtifactCatalog.ListUploadsAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.UploadRecord!>!>
+PowerSharp.Agents.IArtifactCatalog.OpenUploadAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! uploadId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.IO.Stream!>
+PowerSharp.Agents.IArtifactCatalog.UploadAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.IO.Stream! content, string? fileName = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.UploadRecord!>
 PowerSharp.Agents.IArtifactStore
 PowerSharp.Agents.IArtifactStore.CreateAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, PowerSharp.Agents.StoredFile! file, System.Func<System.IO.Stream!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! write, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.StoredFile!>
 PowerSharp.Agents.IArtifactStore.DeleteAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
@@ -300,6 +360,11 @@ PowerSharp.Agents.IArtifactStore.DeleteWorkspaceAsync(PowerSharp.Agents.Principa
 PowerSharp.Agents.IArtifactStore.GetAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.StoredFile?>
 PowerSharp.Agents.IArtifactStore.ListAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, PowerSharp.Agents.StoredFileKind kind, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.StoredFile!>!>
 PowerSharp.Agents.IArtifactStore.OpenAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.IO.Stream?>
+PowerSharp.Agents.ICanvasService
+PowerSharp.Agents.ICanvasService.GetApprovalPreviewAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! interactionId, int number, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.SlideImage!>
+PowerSharp.Agents.ICanvasService.GetHitMapAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, PowerSharp.AgentInterface.ElementRef! slide, PowerSharp.Agents.SlideImageOptions! options, PowerSharp.Rendering.Vision.MarkScope scope = PowerSharp.Rendering.Vision.MarkScope.TopLevelShapes, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.HitMap!>
+PowerSharp.Agents.ICanvasService.GetSlideImageAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, PowerSharp.AgentInterface.ElementRef! slide, PowerSharp.Agents.SlideImageOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.SlideImage!>
+PowerSharp.Agents.ICanvasService.GetThumbnailAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, PowerSharp.AgentInterface.ElementRef! slide, int longEdge = 320, PowerSharp.Rendering.Vision.VisionImageFormat format = PowerSharp.Rendering.Vision.VisionImageFormat.Png, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.SlideImage!>
 PowerSharp.Agents.IIdSource
 PowerSharp.Agents.IIdSource.NextValue(PowerSharp.Agents.EntityKind kind) -> System.UInt128
 PowerSharp.Agents.IThreadCatalog
@@ -328,7 +393,9 @@ PowerSharp.Agents.IWorkspaceStore.DeleteAsync(PowerSharp.Agents.Principal! princ
 PowerSharp.Agents.IWorkspaceStore.GetAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.WorkspaceRecord?>
 PowerSharp.Agents.IWorkspaceStore.ListAsync(PowerSharp.Agents.Principal! principal, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
 PowerSharp.Agents.IWorkspaceStore.OpenDeckAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.IO.Stream?>
+PowerSharp.Agents.IWorkspaceStore.OpenLogAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.IO.Stream?>
 PowerSharp.Agents.IWorkspaceStore.UpdateAsync(PowerSharp.Agents.Principal! principal, PowerSharp.Agents.WorkspaceRecord! workspace, System.Func<System.IO.Stream!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>? writeDeck, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
+PowerSharp.Agents.IWorkspaceStore.WriteLogAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Func<System.IO.Stream!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! writeLog, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
 PowerSharp.Agents.InMemoryArtifactStore
 PowerSharp.Agents.InMemoryArtifactStore.CreateAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, PowerSharp.Agents.StoredFile! file, System.Func<System.IO.Stream!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! write, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.StoredFile!>
 PowerSharp.Agents.InMemoryArtifactStore.DeleteAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! fileId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
@@ -351,7 +418,9 @@ PowerSharp.Agents.InMemoryWorkspaceStore.GetAsync(PowerSharp.Agents.Principal! p
 PowerSharp.Agents.InMemoryWorkspaceStore.InMemoryWorkspaceStore() -> void
 PowerSharp.Agents.InMemoryWorkspaceStore.ListAsync(PowerSharp.Agents.Principal! principal, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<string!>!>
 PowerSharp.Agents.InMemoryWorkspaceStore.OpenDeckAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.IO.Stream?>
+PowerSharp.Agents.InMemoryWorkspaceStore.OpenLogAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.IO.Stream?>
 PowerSharp.Agents.InMemoryWorkspaceStore.UpdateAsync(PowerSharp.Agents.Principal! principal, PowerSharp.Agents.WorkspaceRecord! workspace, System.Func<System.IO.Stream!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>? writeDeck, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
+PowerSharp.Agents.InMemoryWorkspaceStore.WriteLogAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Func<System.IO.Stream!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! writeLog, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<bool>
 PowerSharp.Agents.InputField
 PowerSharp.Agents.InputField.<Clone>$() -> PowerSharp.Agents.InputField!
 PowerSharp.Agents.InputField.Deconstruct(out string! Name, out string! Label, out PowerSharp.Agents.InputFieldType Type, out bool Required) -> void
@@ -685,6 +754,39 @@ PowerSharp.Agents.SlideDimensions.HeightEmu.init -> void
 PowerSharp.Agents.SlideDimensions.SlideDimensions(long WidthEmu, long HeightEmu) -> void
 PowerSharp.Agents.SlideDimensions.WidthEmu.get -> long
 PowerSharp.Agents.SlideDimensions.WidthEmu.init -> void
+PowerSharp.Agents.SlideImage
+PowerSharp.Agents.SlideImage.<Clone>$() -> PowerSharp.Agents.SlideImage!
+PowerSharp.Agents.SlideImage.Data.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Agents.SlideImage.Data.init -> void
+PowerSharp.Agents.SlideImage.DeckVersion.get -> long
+PowerSharp.Agents.SlideImage.DeckVersion.init -> void
+PowerSharp.Agents.SlideImage.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Slide, out long Rev, out long DeckVersion, out int Width, out int Height, out float Scale, out PowerSharp.Rendering.Vision.VisionImageFormat Format, out System.ReadOnlyMemory<byte> Data) -> void
+PowerSharp.Agents.SlideImage.Equals(PowerSharp.Agents.SlideImage? other) -> bool
+PowerSharp.Agents.SlideImage.Format.get -> PowerSharp.Rendering.Vision.VisionImageFormat
+PowerSharp.Agents.SlideImage.Format.init -> void
+PowerSharp.Agents.SlideImage.Height.get -> int
+PowerSharp.Agents.SlideImage.Height.init -> void
+PowerSharp.Agents.SlideImage.MediaType.get -> string!
+PowerSharp.Agents.SlideImage.Rev.get -> long
+PowerSharp.Agents.SlideImage.Rev.init -> void
+PowerSharp.Agents.SlideImage.Scale.get -> float
+PowerSharp.Agents.SlideImage.Scale.init -> void
+PowerSharp.Agents.SlideImage.Slide.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Agents.SlideImage.Slide.init -> void
+PowerSharp.Agents.SlideImage.SlideImage(PowerSharp.AgentInterface.ElementRef! Slide, long Rev, long DeckVersion, int Width, int Height, float Scale, PowerSharp.Rendering.Vision.VisionImageFormat Format, System.ReadOnlyMemory<byte> Data) -> void
+PowerSharp.Agents.SlideImage.Width.get -> int
+PowerSharp.Agents.SlideImage.Width.init -> void
+PowerSharp.Agents.SlideImageOptions
+PowerSharp.Agents.SlideImageOptions.<Clone>$() -> PowerSharp.Agents.SlideImageOptions!
+PowerSharp.Agents.SlideImageOptions.Deconstruct(out int Width, out int Height, out PowerSharp.Rendering.Vision.VisionImageFormat Format) -> void
+PowerSharp.Agents.SlideImageOptions.Equals(PowerSharp.Agents.SlideImageOptions? other) -> bool
+PowerSharp.Agents.SlideImageOptions.Format.get -> PowerSharp.Rendering.Vision.VisionImageFormat
+PowerSharp.Agents.SlideImageOptions.Format.init -> void
+PowerSharp.Agents.SlideImageOptions.Height.get -> int
+PowerSharp.Agents.SlideImageOptions.Height.init -> void
+PowerSharp.Agents.SlideImageOptions.SlideImageOptions(int Width, int Height, PowerSharp.Rendering.Vision.VisionImageFormat Format = PowerSharp.Rendering.Vision.VisionImageFormat.Png) -> void
+PowerSharp.Agents.SlideImageOptions.Width.get -> int
+PowerSharp.Agents.SlideImageOptions.Width.init -> void
 PowerSharp.Agents.SlideImpact
 PowerSharp.Agents.SlideImpact.<Clone>$() -> PowerSharp.Agents.SlideImpact!
 PowerSharp.Agents.SlideImpact.Change.get -> PowerSharp.Agents.SlideChangeKind
@@ -702,6 +804,17 @@ PowerSharp.Agents.SlideImpact.Index.init -> void
 PowerSharp.Agents.SlideImpact.Slide.get -> PowerSharp.AgentInterface.ElementRef!
 PowerSharp.Agents.SlideImpact.Slide.init -> void
 PowerSharp.Agents.SlideImpact.SlideImpact(PowerSharp.AgentInterface.ElementRef! Slide, PowerSharp.Agents.SlideChangeKind Change, int? Index, int Created, int Changed, int Deleted) -> void
+PowerSharp.Agents.SlidePreview
+PowerSharp.Agents.SlidePreview.<Clone>$() -> PowerSharp.Agents.SlidePreview!
+PowerSharp.Agents.SlidePreview.After.get -> int?
+PowerSharp.Agents.SlidePreview.After.init -> void
+PowerSharp.Agents.SlidePreview.Before.get -> int?
+PowerSharp.Agents.SlidePreview.Before.init -> void
+PowerSharp.Agents.SlidePreview.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Slide, out int? Before, out int? After) -> void
+PowerSharp.Agents.SlidePreview.Equals(PowerSharp.Agents.SlidePreview? other) -> bool
+PowerSharp.Agents.SlidePreview.Slide.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Agents.SlidePreview.Slide.init -> void
+PowerSharp.Agents.SlidePreview.SlidePreview(PowerSharp.AgentInterface.ElementRef! Slide, int? Before, int? After) -> void
 PowerSharp.Agents.SlideSummary
 PowerSharp.Agents.SlideSummary.<Clone>$() -> PowerSharp.Agents.SlideSummary!
 PowerSharp.Agents.SlideSummary.Equals(PowerSharp.Agents.SlideSummary? other) -> bool
@@ -869,6 +982,70 @@ PowerSharp.Agents.UploadInput.Equals(PowerSharp.Agents.UploadInput? other) -> bo
 PowerSharp.Agents.UploadInput.UploadId.get -> string!
 PowerSharp.Agents.UploadInput.UploadId.init -> void
 PowerSharp.Agents.UploadInput.UploadInput(string! UploadId) -> void
+PowerSharp.Agents.UploadRecord
+PowerSharp.Agents.UploadRecord.<Clone>$() -> PowerSharp.Agents.UploadRecord!
+PowerSharp.Agents.UploadRecord.CreatedAt.get -> System.DateTimeOffset
+PowerSharp.Agents.UploadRecord.CreatedAt.init -> void
+PowerSharp.Agents.UploadRecord.Deconstruct(out string! Id, out string! Name, out PowerSharp.Agents.UploadType Type, out string! MediaType, out long Size, out string! Sha256, out System.DateTimeOffset CreatedAt) -> void
+PowerSharp.Agents.UploadRecord.Equals(PowerSharp.Agents.UploadRecord? other) -> bool
+PowerSharp.Agents.UploadRecord.Id.get -> string!
+PowerSharp.Agents.UploadRecord.Id.init -> void
+PowerSharp.Agents.UploadRecord.MediaType.get -> string!
+PowerSharp.Agents.UploadRecord.MediaType.init -> void
+PowerSharp.Agents.UploadRecord.Name.get -> string!
+PowerSharp.Agents.UploadRecord.Name.init -> void
+PowerSharp.Agents.UploadRecord.Sha256.get -> string!
+PowerSharp.Agents.UploadRecord.Sha256.init -> void
+PowerSharp.Agents.UploadRecord.Size.get -> long
+PowerSharp.Agents.UploadRecord.Size.init -> void
+PowerSharp.Agents.UploadRecord.Type.get -> PowerSharp.Agents.UploadType
+PowerSharp.Agents.UploadRecord.Type.init -> void
+PowerSharp.Agents.UploadRecord.UploadRecord(string! Id, string! Name, PowerSharp.Agents.UploadType Type, string! MediaType, long Size, string! Sha256, System.DateTimeOffset CreatedAt) -> void
+PowerSharp.Agents.UploadType
+PowerSharp.Agents.UploadType.Deck = 0 -> PowerSharp.Agents.UploadType
+PowerSharp.Agents.UploadType.Image = 1 -> PowerSharp.Agents.UploadType
+PowerSharp.Agents.UploadType.Text = 2 -> PowerSharp.Agents.UploadType
+PowerSharp.Agents.UserEdit
+PowerSharp.Agents.UserEdit.<Clone>$() -> PowerSharp.Agents.UserEdit!
+PowerSharp.Agents.UserEdit.Channel.get -> PowerSharp.Agents.ChangeChannel
+PowerSharp.Agents.UserEdit.Channel.init -> void
+PowerSharp.Agents.UserEdit.Deconstruct(out PowerSharp.Agents.Principal! Principal, out string! WorkspaceId, out PowerSharp.AgentInterface.Operations.ApplyRequest! Request, out PowerSharp.Agents.ChangeChannel Channel) -> void
+PowerSharp.Agents.UserEdit.Equals(PowerSharp.Agents.UserEdit? other) -> bool
+PowerSharp.Agents.UserEdit.Principal.get -> PowerSharp.Agents.Principal!
+PowerSharp.Agents.UserEdit.Principal.init -> void
+PowerSharp.Agents.UserEdit.Request.get -> PowerSharp.AgentInterface.Operations.ApplyRequest!
+PowerSharp.Agents.UserEdit.Request.init -> void
+PowerSharp.Agents.UserEdit.UserEdit(PowerSharp.Agents.Principal! Principal, string! WorkspaceId, PowerSharp.AgentInterface.Operations.ApplyRequest! Request, PowerSharp.Agents.ChangeChannel Channel = PowerSharp.Agents.ChangeChannel.Api) -> void
+PowerSharp.Agents.UserEdit.WorkspaceId.get -> string!
+PowerSharp.Agents.UserEdit.WorkspaceId.init -> void
+PowerSharp.Agents.UserEditResult
+PowerSharp.Agents.UserEditResult.<Clone>$() -> PowerSharp.Agents.UserEditResult!
+PowerSharp.Agents.UserEditResult.Apply.get -> PowerSharp.AgentInterface.Operations.ApplyResult?
+PowerSharp.Agents.UserEditResult.Apply.init -> void
+PowerSharp.Agents.UserEditResult.Deconstruct(out long VersionBefore, out long VersionAfter) -> void
+PowerSharp.Agents.UserEditResult.Equals(PowerSharp.Agents.UserEditResult? other) -> bool
+PowerSharp.Agents.UserEditResult.ErrorCode.get -> string?
+PowerSharp.Agents.UserEditResult.ErrorCode.init -> void
+PowerSharp.Agents.UserEditResult.Steps.get -> int
+PowerSharp.Agents.UserEditResult.Steps.init -> void
+PowerSharp.Agents.UserEditResult.UserEditResult(long VersionBefore, long VersionAfter) -> void
+PowerSharp.Agents.UserEditResult.VersionAfter.get -> long
+PowerSharp.Agents.UserEditResult.VersionAfter.init -> void
+PowerSharp.Agents.UserEditResult.VersionBefore.get -> long
+PowerSharp.Agents.UserEditResult.VersionBefore.init -> void
+PowerSharp.Agents.UserHistoryEdit
+PowerSharp.Agents.UserHistoryEdit.<Clone>$() -> PowerSharp.Agents.UserHistoryEdit!
+PowerSharp.Agents.UserHistoryEdit.Channel.get -> PowerSharp.Agents.ChangeChannel
+PowerSharp.Agents.UserHistoryEdit.Channel.init -> void
+PowerSharp.Agents.UserHistoryEdit.Deconstruct(out PowerSharp.Agents.Principal! Principal, out string! WorkspaceId, out long? IfMatchVersion, out PowerSharp.Agents.ChangeChannel Channel) -> void
+PowerSharp.Agents.UserHistoryEdit.Equals(PowerSharp.Agents.UserHistoryEdit? other) -> bool
+PowerSharp.Agents.UserHistoryEdit.IfMatchVersion.get -> long?
+PowerSharp.Agents.UserHistoryEdit.IfMatchVersion.init -> void
+PowerSharp.Agents.UserHistoryEdit.Principal.get -> PowerSharp.Agents.Principal!
+PowerSharp.Agents.UserHistoryEdit.Principal.init -> void
+PowerSharp.Agents.UserHistoryEdit.UserHistoryEdit(PowerSharp.Agents.Principal! Principal, string! WorkspaceId, long? IfMatchVersion, PowerSharp.Agents.ChangeChannel Channel = PowerSharp.Agents.ChangeChannel.Api) -> void
+PowerSharp.Agents.UserHistoryEdit.WorkspaceId.get -> string!
+PowerSharp.Agents.UserHistoryEdit.WorkspaceId.init -> void
 PowerSharp.Agents.UserInput
 PowerSharp.Agents.UserInput.UserInput(PowerSharp.Agents.UserInput! original) -> void
 PowerSharp.Agents.UserMessage
@@ -879,6 +1056,15 @@ PowerSharp.Agents.UserMessage.Text.init -> void
 PowerSharp.Agents.UserMessage.Uploads.get -> System.Collections.Generic.IReadOnlyList<string!>!
 PowerSharp.Agents.UserMessage.Uploads.init -> void
 PowerSharp.Agents.UserMessage.UserMessage(string! Id, System.DateTimeOffset CreatedAt, string? RunId, string! Text, System.Collections.Generic.IReadOnlyList<string!>! Uploads) -> void
+PowerSharp.Agents.WorkspaceCheckpoint
+PowerSharp.Agents.WorkspaceCheckpoint.<Clone>$() -> PowerSharp.Agents.WorkspaceCheckpoint!
+PowerSharp.Agents.WorkspaceCheckpoint.Deconstruct(out string! Name, out long Version) -> void
+PowerSharp.Agents.WorkspaceCheckpoint.Equals(PowerSharp.Agents.WorkspaceCheckpoint? other) -> bool
+PowerSharp.Agents.WorkspaceCheckpoint.Name.get -> string!
+PowerSharp.Agents.WorkspaceCheckpoint.Name.init -> void
+PowerSharp.Agents.WorkspaceCheckpoint.Version.get -> long
+PowerSharp.Agents.WorkspaceCheckpoint.Version.init -> void
+PowerSharp.Agents.WorkspaceCheckpoint.WorkspaceCheckpoint(string! Name, long Version) -> void
 PowerSharp.Agents.WorkspaceEvent
 PowerSharp.Agents.WorkspaceEvent.Sequence.get -> long
 PowerSharp.Agents.WorkspaceEvent.Time.get -> System.DateTimeOffset
@@ -976,12 +1162,18 @@ abstract PowerSharp.Agents.InteractionPayload.<Clone>$() -> PowerSharp.Agents.In
 abstract PowerSharp.Agents.ThreadMessage.<Clone>$() -> PowerSharp.Agents.ThreadMessage!
 abstract PowerSharp.Agents.UserInput.<Clone>$() -> PowerSharp.Agents.UserInput!
 abstract PowerSharp.Agents.WorkspaceEvent.<Clone>$() -> PowerSharp.Agents.WorkspaceEvent!
+const PowerSharp.Agents.AgentHost.MaxCheckpoints = 100 -> int
+const PowerSharp.Agents.AgentHost.MaxHistorySteps = 100 -> int
 const PowerSharp.Agents.AgentHostOptions.DefaultMaxOpenWorkspaces = 32 -> int
 const PowerSharp.Agents.ApprovalPolicy.DefaultMaxChangedSlides = 5 -> int
 const PowerSharp.Agents.ApprovalPolicy.DefaultMaxDeletedElements = 10 -> int
+const PowerSharp.Agents.ApprovalPolicy.DefaultMaxPreviewSlides = 6 -> int
+const PowerSharp.Agents.ApprovalPolicy.LargestMaxPreviewSlides = 50 -> int
 const PowerSharp.Agents.ClientState.MaxSelection = 100 -> int
+const PowerSharp.Agents.ContextBudget.DefaultAttachmentTokens = 16000 -> int
 const PowerSharp.Agents.ContextBudget.DefaultCurrentSlideTokens = 1500 -> int
 const PowerSharp.Agents.ContextBudget.DefaultHistoryShare = 0.6 -> double
+const PowerSharp.Agents.ContextBudget.DefaultMaxAttachedImages = 8 -> int
 const PowerSharp.Agents.ContextBudget.DefaultMaxContextTokens = 128000 -> int
 const PowerSharp.Agents.ContextBudget.DefaultOutlineTokens = 2000 -> int
 const PowerSharp.Agents.Principal.MaxDisplayNameLength = 256 -> int
@@ -990,6 +1182,7 @@ const PowerSharp.Agents.RunBudget.DefaultMaxModelCalls = 40 -> int
 const PowerSharp.Agents.RunBudget.DefaultMaxModelRetries = 2 -> int
 const PowerSharp.Agents.RunBudget.DefaultMaxRepeatedFailures = 3 -> int
 const PowerSharp.Agents.RunBudget.DefaultMaxToolCalls = 120 -> int
+const PowerSharp.Agents.SlideImageOptions.DefaultThumbnailEdge = 320 -> int
 const PowerSharp.Agents.WorkspaceInfo.MaxTitleLength = 200 -> int
 override PowerSharp.Agents.AgentEvent.Equals(object? obj) -> bool
 override PowerSharp.Agents.AgentEvent.GetHashCode() -> int
@@ -1054,6 +1247,12 @@ override PowerSharp.Agents.ContextBudget.Validate() -> void
 override PowerSharp.Agents.DeckChange.Equals(object? obj) -> bool
 override PowerSharp.Agents.DeckChange.GetHashCode() -> int
 override PowerSharp.Agents.DeckChange.ToString() -> string!
+override PowerSharp.Agents.HitMap.Equals(object? obj) -> bool
+override PowerSharp.Agents.HitMap.GetHashCode() -> int
+override PowerSharp.Agents.HitMap.ToString() -> string!
+override PowerSharp.Agents.HitMapEntry.Equals(object? obj) -> bool
+override PowerSharp.Agents.HitMapEntry.GetHashCode() -> int
+override PowerSharp.Agents.HitMapEntry.ToString() -> string!
 override PowerSharp.Agents.InputField.Equals(object? obj) -> bool
 override PowerSharp.Agents.InputField.GetHashCode() -> int
 override PowerSharp.Agents.InputField.ToString() -> string!
@@ -1146,9 +1345,18 @@ override PowerSharp.Agents.RunUsage.ToString() -> string!
 override PowerSharp.Agents.SlideDimensions.Equals(object? obj) -> bool
 override PowerSharp.Agents.SlideDimensions.GetHashCode() -> int
 override PowerSharp.Agents.SlideDimensions.ToString() -> string!
+override PowerSharp.Agents.SlideImage.Equals(object? obj) -> bool
+override PowerSharp.Agents.SlideImage.GetHashCode() -> int
+override PowerSharp.Agents.SlideImage.ToString() -> string!
+override PowerSharp.Agents.SlideImageOptions.Equals(object? obj) -> bool
+override PowerSharp.Agents.SlideImageOptions.GetHashCode() -> int
+override PowerSharp.Agents.SlideImageOptions.ToString() -> string!
 override PowerSharp.Agents.SlideImpact.Equals(object? obj) -> bool
 override PowerSharp.Agents.SlideImpact.GetHashCode() -> int
 override PowerSharp.Agents.SlideImpact.ToString() -> string!
+override PowerSharp.Agents.SlidePreview.Equals(object? obj) -> bool
+override PowerSharp.Agents.SlidePreview.GetHashCode() -> int
+override PowerSharp.Agents.SlidePreview.ToString() -> string!
 override PowerSharp.Agents.SlideSummary.Equals(object? obj) -> bool
 override PowerSharp.Agents.SlideSummary.GetHashCode() -> int
 override PowerSharp.Agents.SlideSummary.ToString() -> string!
@@ -1226,6 +1434,18 @@ override PowerSharp.Agents.UploadInput.<Clone>$() -> PowerSharp.Agents.UploadInp
 override PowerSharp.Agents.UploadInput.Equals(object? obj) -> bool
 override PowerSharp.Agents.UploadInput.GetHashCode() -> int
 override PowerSharp.Agents.UploadInput.ToString() -> string!
+override PowerSharp.Agents.UploadRecord.Equals(object? obj) -> bool
+override PowerSharp.Agents.UploadRecord.GetHashCode() -> int
+override PowerSharp.Agents.UploadRecord.ToString() -> string!
+override PowerSharp.Agents.UserEdit.Equals(object? obj) -> bool
+override PowerSharp.Agents.UserEdit.GetHashCode() -> int
+override PowerSharp.Agents.UserEdit.ToString() -> string!
+override PowerSharp.Agents.UserEditResult.Equals(object? obj) -> bool
+override PowerSharp.Agents.UserEditResult.GetHashCode() -> int
+override PowerSharp.Agents.UserEditResult.ToString() -> string!
+override PowerSharp.Agents.UserHistoryEdit.Equals(object? obj) -> bool
+override PowerSharp.Agents.UserHistoryEdit.GetHashCode() -> int
+override PowerSharp.Agents.UserHistoryEdit.ToString() -> string!
 override PowerSharp.Agents.UserInput.Equals(object? obj) -> bool
 override PowerSharp.Agents.UserInput.GetHashCode() -> int
 override PowerSharp.Agents.UserInput.ToString() -> string!
@@ -1233,6 +1453,9 @@ override PowerSharp.Agents.UserMessage.<Clone>$() -> PowerSharp.Agents.UserMessa
 override PowerSharp.Agents.UserMessage.Equals(object? obj) -> bool
 override PowerSharp.Agents.UserMessage.GetHashCode() -> int
 override PowerSharp.Agents.UserMessage.ToString() -> string!
+override PowerSharp.Agents.WorkspaceCheckpoint.Equals(object? obj) -> bool
+override PowerSharp.Agents.WorkspaceCheckpoint.GetHashCode() -> int
+override PowerSharp.Agents.WorkspaceCheckpoint.ToString() -> string!
 override PowerSharp.Agents.WorkspaceEvent.Equals(object? obj) -> bool
 override PowerSharp.Agents.WorkspaceEvent.GetHashCode() -> int
 override PowerSharp.Agents.WorkspaceEvent.ToString() -> string!
@@ -1330,6 +1553,10 @@ static PowerSharp.Agents.ContextBudget.operator ==(PowerSharp.Agents.ContextBudg
 static PowerSharp.Agents.DeckChange.operator !=(PowerSharp.Agents.DeckChange? left, PowerSharp.Agents.DeckChange? right) -> bool
 static PowerSharp.Agents.DeckChange.operator ==(PowerSharp.Agents.DeckChange? left, PowerSharp.Agents.DeckChange? right) -> bool
 static PowerSharp.Agents.FileSystemStores.Open(string! dataRoot) -> PowerSharp.Agents.FileSystemStores!
+static PowerSharp.Agents.HitMap.operator !=(PowerSharp.Agents.HitMap? left, PowerSharp.Agents.HitMap? right) -> bool
+static PowerSharp.Agents.HitMap.operator ==(PowerSharp.Agents.HitMap? left, PowerSharp.Agents.HitMap? right) -> bool
+static PowerSharp.Agents.HitMapEntry.operator !=(PowerSharp.Agents.HitMapEntry? left, PowerSharp.Agents.HitMapEntry? right) -> bool
+static PowerSharp.Agents.HitMapEntry.operator ==(PowerSharp.Agents.HitMapEntry? left, PowerSharp.Agents.HitMapEntry? right) -> bool
 static PowerSharp.Agents.InputField.operator !=(PowerSharp.Agents.InputField? left, PowerSharp.Agents.InputField? right) -> bool
 static PowerSharp.Agents.InputField.operator ==(PowerSharp.Agents.InputField? left, PowerSharp.Agents.InputField? right) -> bool
 static PowerSharp.Agents.InputPayload.operator !=(PowerSharp.Agents.InputPayload? left, PowerSharp.Agents.InputPayload? right) -> bool
@@ -1386,8 +1613,14 @@ static PowerSharp.Agents.RunUsage.operator !=(PowerSharp.Agents.RunUsage? left, 
 static PowerSharp.Agents.RunUsage.operator ==(PowerSharp.Agents.RunUsage? left, PowerSharp.Agents.RunUsage? right) -> bool
 static PowerSharp.Agents.SlideDimensions.operator !=(PowerSharp.Agents.SlideDimensions? left, PowerSharp.Agents.SlideDimensions? right) -> bool
 static PowerSharp.Agents.SlideDimensions.operator ==(PowerSharp.Agents.SlideDimensions? left, PowerSharp.Agents.SlideDimensions? right) -> bool
+static PowerSharp.Agents.SlideImage.operator !=(PowerSharp.Agents.SlideImage? left, PowerSharp.Agents.SlideImage? right) -> bool
+static PowerSharp.Agents.SlideImage.operator ==(PowerSharp.Agents.SlideImage? left, PowerSharp.Agents.SlideImage? right) -> bool
+static PowerSharp.Agents.SlideImageOptions.operator !=(PowerSharp.Agents.SlideImageOptions? left, PowerSharp.Agents.SlideImageOptions? right) -> bool
+static PowerSharp.Agents.SlideImageOptions.operator ==(PowerSharp.Agents.SlideImageOptions? left, PowerSharp.Agents.SlideImageOptions? right) -> bool
 static PowerSharp.Agents.SlideImpact.operator !=(PowerSharp.Agents.SlideImpact? left, PowerSharp.Agents.SlideImpact? right) -> bool
 static PowerSharp.Agents.SlideImpact.operator ==(PowerSharp.Agents.SlideImpact? left, PowerSharp.Agents.SlideImpact? right) -> bool
+static PowerSharp.Agents.SlidePreview.operator !=(PowerSharp.Agents.SlidePreview? left, PowerSharp.Agents.SlidePreview? right) -> bool
+static PowerSharp.Agents.SlidePreview.operator ==(PowerSharp.Agents.SlidePreview? left, PowerSharp.Agents.SlidePreview? right) -> bool
 static PowerSharp.Agents.SlideSummary.operator !=(PowerSharp.Agents.SlideSummary? left, PowerSharp.Agents.SlideSummary? right) -> bool
 static PowerSharp.Agents.SlideSummary.operator ==(PowerSharp.Agents.SlideSummary? left, PowerSharp.Agents.SlideSummary? right) -> bool
 static PowerSharp.Agents.StateDelta.operator !=(PowerSharp.Agents.StateDelta? left, PowerSharp.Agents.StateDelta? right) -> bool
@@ -1430,10 +1663,20 @@ static PowerSharp.Agents.ToolResultMessage.operator !=(PowerSharp.Agents.ToolRes
 static PowerSharp.Agents.ToolResultMessage.operator ==(PowerSharp.Agents.ToolResultMessage? left, PowerSharp.Agents.ToolResultMessage? right) -> bool
 static PowerSharp.Agents.UploadInput.operator !=(PowerSharp.Agents.UploadInput? left, PowerSharp.Agents.UploadInput? right) -> bool
 static PowerSharp.Agents.UploadInput.operator ==(PowerSharp.Agents.UploadInput? left, PowerSharp.Agents.UploadInput? right) -> bool
+static PowerSharp.Agents.UploadRecord.operator !=(PowerSharp.Agents.UploadRecord? left, PowerSharp.Agents.UploadRecord? right) -> bool
+static PowerSharp.Agents.UploadRecord.operator ==(PowerSharp.Agents.UploadRecord? left, PowerSharp.Agents.UploadRecord? right) -> bool
+static PowerSharp.Agents.UserEdit.operator !=(PowerSharp.Agents.UserEdit? left, PowerSharp.Agents.UserEdit? right) -> bool
+static PowerSharp.Agents.UserEdit.operator ==(PowerSharp.Agents.UserEdit? left, PowerSharp.Agents.UserEdit? right) -> bool
+static PowerSharp.Agents.UserEditResult.operator !=(PowerSharp.Agents.UserEditResult? left, PowerSharp.Agents.UserEditResult? right) -> bool
+static PowerSharp.Agents.UserEditResult.operator ==(PowerSharp.Agents.UserEditResult? left, PowerSharp.Agents.UserEditResult? right) -> bool
+static PowerSharp.Agents.UserHistoryEdit.operator !=(PowerSharp.Agents.UserHistoryEdit? left, PowerSharp.Agents.UserHistoryEdit? right) -> bool
+static PowerSharp.Agents.UserHistoryEdit.operator ==(PowerSharp.Agents.UserHistoryEdit? left, PowerSharp.Agents.UserHistoryEdit? right) -> bool
 static PowerSharp.Agents.UserInput.operator !=(PowerSharp.Agents.UserInput? left, PowerSharp.Agents.UserInput? right) -> bool
 static PowerSharp.Agents.UserInput.operator ==(PowerSharp.Agents.UserInput? left, PowerSharp.Agents.UserInput? right) -> bool
 static PowerSharp.Agents.UserMessage.operator !=(PowerSharp.Agents.UserMessage? left, PowerSharp.Agents.UserMessage? right) -> bool
 static PowerSharp.Agents.UserMessage.operator ==(PowerSharp.Agents.UserMessage? left, PowerSharp.Agents.UserMessage? right) -> bool
+static PowerSharp.Agents.WorkspaceCheckpoint.operator !=(PowerSharp.Agents.WorkspaceCheckpoint? left, PowerSharp.Agents.WorkspaceCheckpoint? right) -> bool
+static PowerSharp.Agents.WorkspaceCheckpoint.operator ==(PowerSharp.Agents.WorkspaceCheckpoint? left, PowerSharp.Agents.WorkspaceCheckpoint? right) -> bool
 static PowerSharp.Agents.WorkspaceEvent.operator !=(PowerSharp.Agents.WorkspaceEvent? left, PowerSharp.Agents.WorkspaceEvent? right) -> bool
 static PowerSharp.Agents.WorkspaceEvent.operator ==(PowerSharp.Agents.WorkspaceEvent? left, PowerSharp.Agents.WorkspaceEvent? right) -> bool
 static PowerSharp.Agents.WorkspaceInfo.operator !=(PowerSharp.Agents.WorkspaceInfo? left, PowerSharp.Agents.WorkspaceInfo? right) -> bool

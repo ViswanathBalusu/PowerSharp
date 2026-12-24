@@ -16,7 +16,45 @@ namespace PowerSharp.Accessibility;
 /// <param name="Clause">The clause of EN 301 549 that sets the same requirement for documents that are no web pages, for example <c>10.1.1.1</c>.</param>
 /// <param name="Rules">The lint rules that test the criterion, in ordinal order; empty for a manual criterion.</param>
 /// <param name="IsManual">Whether no automatic rule tests the criterion, so that a person has to review it.</param>
-internal sealed record AccessibilityCriterion(string Id, string Name, string Level, string Clause, IReadOnlyList<string> Rules, bool IsManual);
+/// <param name="AppliesTo">What a deck must have for the criterion to apply.</param>
+internal sealed record AccessibilityCriterion(string Id, string Name, string Level, string Clause, IReadOnlyList<string> Rules, bool IsManual, AccessibilitySubject AppliesTo);
+
+/// <summary>What a deck must have for a criterion to apply.</summary>
+internal enum AccessibilitySubject
+{
+    /// <summary>A slide.</summary>
+    Slides,
+
+    /// <summary>Any shape.</summary>
+    Content,
+
+    /// <summary>Text, also in tables, charts and diagrams.</summary>
+    Text,
+
+    /// <summary>Content that is no text, such as a picture or a chart.</summary>
+    NonText,
+
+    /// <summary>Content that is no text, or a drawn shape or line.</summary>
+    Graphics,
+
+    /// <summary>Audio or video.</summary>
+    Media,
+
+    /// <summary>Video.</summary>
+    Video,
+
+    /// <summary>A hyperlink.</summary>
+    Links,
+
+    /// <summary>Something that is operated: a link, media, a zoom, an embedded object or a trigger.</summary>
+    Interactive,
+
+    /// <summary>A slide that advances by itself.</summary>
+    AutoAdvance,
+
+    /// <summary>Something that moves or blinks: an animation, a transition, media or an animated picture.</summary>
+    Motion,
+}
 
 /// <summary>
 /// The success criteria of WCAG 2.2 that apply to presentations, with the clauses of EN 301 549 and the lint rules that test them (T40.27.01, FR-ENH-220), read
@@ -83,7 +121,7 @@ internal static class CriterionCatalog
                 throw new InvalidOperationException("The criterion " + entry.Id + " needs either rules or the mark manual.");
             }
 
-            criteria.Add(new AccessibilityCriterion(entry.Id, entry.Name, entry.Level, entry.Clause, Array.AsReadOnly(rules), entry.Manual));
+            criteria.Add(new AccessibilityCriterion(entry.Id, entry.Name, entry.Level, entry.Clause, Array.AsReadOnly(rules), entry.Manual, entry.AppliesTo));
         }
 
         return new Loaded(file.Wcag, file.En301549, criteria.AsReadOnly());
@@ -115,8 +153,13 @@ internal static class CriterionCatalog
         public List<string>? Rules { get; init; }
 
         public bool Manual { get; init; }
+
+        [JsonConverter(typeof(AccessibilitySubjectConverter))]
+        public AccessibilitySubject AppliesTo { get; init; } = AccessibilitySubject.Slides;
     }
 }
+
+internal sealed class AccessibilitySubjectConverter() : JsonStringEnumConverter<AccessibilitySubject>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,

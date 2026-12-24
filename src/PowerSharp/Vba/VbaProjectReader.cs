@@ -43,6 +43,7 @@ internal sealed class VbaProjectReader : IDisposable
     private readonly Lock _gate = new();
     private readonly IBlobSource? _source;
     private readonly OperationScope _scope;
+    private readonly Func<IReadOnlyList<VbaProjectSignature>>? _findSignatureParts;
     private VbaProject? _project;
     private bool _parsed;
     private bool _disposed;
@@ -52,12 +53,14 @@ internal sealed class VbaProjectReader : IDisposable
     /// <param name="source">The bytes of the project, or <see langword="null"/> when the document has none.</param>
     /// <param name="scope">The operation scope of the load, which must stay usable as long as the project is used.</param>
     /// <param name="options">The read options, or <see langword="null"/> for the defaults.</param>
+    /// <param name="findSignatureParts">Finds the signatures that the package has beside the project, or <see langword="null"/> for a document without parts.</param>
     /// <exception cref="ArgumentNullException"><paramref name="scope"/> is <see langword="null"/>.</exception>
-    internal VbaProjectReader(IBlobSource? source, OperationScope scope, VbaReadOptions? options = null)
+    internal VbaProjectReader(IBlobSource? source, OperationScope scope, VbaReadOptions? options = null, Func<IReadOnlyList<VbaProjectSignature>>? findSignatureParts = null)
     {
         ArgumentNullException.ThrowIfNull(scope);
         _source = VbaProjectLocator.FromPptStorage(source);
         _scope = scope;
+        _findSignatureParts = findSignatureParts;
         Options = options ?? VbaReadOptions.Default;
     }
 
@@ -91,6 +94,17 @@ internal sealed class VbaProjectReader : IDisposable
             _project = Open();
             _parsed = true;
             return _project;
+        }
+    }
+
+    /// <summary>Gets whether a project is the one that this reader opened.</summary>
+    /// <param name="project">The project.</param>
+    /// <returns>Whether it is; opens nothing.</returns>
+    internal bool Holds(VbaProject? project)
+    {
+        lock (_gate)
+        {
+            return project is not null && ReferenceEquals(_project, project);
         }
     }
 
@@ -131,7 +145,7 @@ internal sealed class VbaProjectReader : IDisposable
                 return null;
             }
 
-            var project = new VbaProject { Storage = storage };
+            var project = new VbaProject { Storage = storage, FindSignatureParts = _findSignatureParts };
             project.AttachLazyLoad(_scope, Options);
             project.ResetEdited();
             return project;

@@ -1,0 +1,16 @@
+{
+  "about": "The person cancels while a batch is applied: the batch is taken back, and the one before it stays.",
+  "deck": ["One", "Two"],
+  "approval": "none",
+  "model": [
+    {"calls": [{"id": "a", "tool": "apply_operations", "arguments": {"ops": [{"op": "setText", "target": "slide:256/shape:2", "text": "Before"}]}}]},
+    {"calls": [{"id": "b", "tool": "apply_operations", "arguments": {"ops": [{"op": "setText", "target": "slide:256/shape:2", "text": "Half"}, {"op": "pause"}, {"op": "setText", "target": "slide:257/shape:2", "text": "Other half"}]}}]}
+  ],
+  "pause": [
+    {"cancel": true}
+  ],
+  "steps": [
+    {"run": "Change both."},
+    {"expect": {"outcome": "cancelled", "titles": ["Before", "Two"]}}
+  ]
+}

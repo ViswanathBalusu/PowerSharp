@@ -81,7 +81,7 @@ public sealed class NativeLibraryLoaderTests
     [Requirement("FR-NAT-093")]
     public void TryCreate_WithOrWithoutTheLibrary_NeverThrows()
     {
-        var api = NativeApi.TryCreate(out PsStatus status, out string? failure);
+        var api = NativeApi.TryCreate(out PsStatus status, out string? failure, out _);
 
         if (api is null)
         {

@@ -1,8 +1,9 @@
 //! Soft masks (spec 25 section 6.9, FR-NAT-069, T26.09.03), with the pixels of the managed `SoftMaskRenderer`.
 
 use ps_dl::{Mask, MaskKind};
+use ps_raster::bands::LIGHT;
 use ps_raster::div255::multiply;
-use ps_raster::{PixelBox, Plane, RasterError, SurfaceMut};
+use ps_raster::{PixelBox, Plane, SurfaceMut};
 
 use crate::effects::Content;
 use crate::executor::{ExecuteError, Executor};
@@ -53,10 +54,8 @@ impl Executor<'_, '_, '_> {
         if let Some(mut target) = SurfaceMut::from_slice(bytes, width, height) {
             self.draw_sub_list(mask.sub_list, &transform, &mut target)?;
         }
-        for (y, row) in content.rows_mut() {
-            cancel
-                .check_row(y.abs_diff(kept.top))
-                .map_err(RasterError::from)?;
+        let threads = (self.execution.crew, LIGHT);
+        content.each_row(&kept, threads, cancel, |y, row| {
             let drawn = drawn.cut(y, kept.left, kept.right);
             for (pixel, &mask_pixel) in row.iter_mut().zip(drawn) {
                 let value = match mask.kind {
@@ -75,7 +74,7 @@ impl Executor<'_, '_, '_> {
                     *pixel = pixel.map(|channel| multiply(channel, value));
                 }
             }
-        }
+        })?;
         Ok(())
     }
 }

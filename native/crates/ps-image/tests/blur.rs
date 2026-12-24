@@ -9,13 +9,13 @@ mod support;
 use core::sync::atomic::AtomicI32;
 
 use ps_image::blur::blur;
-use ps_raster::{Budget, Cancel, RasterError, SurfaceMut};
+use ps_raster::{Alone, Budget, Cancel, RasterError, SurfaceMut};
 use support::{cases, fixture, floats, numbers, sum_pixels, texture};
 
 fn run(pixels: &mut [u8], size: (u32, u32), sigma: (f32, f32), budget: &Budget) {
     let mut image = SurfaceMut::from_slice(pixels, size.0, size.1).unwrap();
     let (x, y) = (f64::from(sigma.0), f64::from(sigma.1));
-    blur(&mut image, x, y, budget, Cancel::NEVER).unwrap();
+    blur(&mut image, x, y, budget, &Alone, Cancel::NEVER).unwrap();
 }
 
 /// The columns as rows.
@@ -95,7 +95,7 @@ fn an_ended_blur_leaves_the_image_and_reserves_nothing() {
         let budget = Budget::new(limit);
         let mut pixels = texture(60, 60);
         let mut image = SurfaceMut::from_slice(&mut pixels, 60, 60).unwrap();
-        let result = blur(&mut image, 2.0, 20.0, &budget, cancel);
+        let result = blur(&mut image, 2.0, 20.0, &budget, &Alone, cancel);
         let is_cancelled = result == Err(RasterError::Cancelled);
         assert_eq!(is_cancelled, cancel.is_set());
         assert!(result.is_err());

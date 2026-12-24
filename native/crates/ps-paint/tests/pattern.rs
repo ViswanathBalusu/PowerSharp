@@ -9,6 +9,7 @@ use ps_geom::bounds::Rect;
 use ps_geom::matrix::Matrix;
 use ps_paint::pattern::{Layout, draw_image};
 use ps_paint::space::PaintSpace;
+use ps_raster::simd::Kernels;
 use ps_raster::{Cancel, ImageRef, Shader, SurfaceMut};
 use support::{cases, fixture, matrix, numbers, rect, shade, texture};
 
@@ -67,7 +68,7 @@ fn a_full_tile_has_no_seams() {
             let shader = layout.shader(tile);
             for y in -40..40 {
                 let mut row = [[0; 4]; 100];
-                shader.shade(-50, y, &mut row);
+                shader.shade(Kernels::best(), -50, y, &mut row);
                 assert!(row.iter().all(|&pixel| pixel == color), "{scale} {y}");
             }
         }

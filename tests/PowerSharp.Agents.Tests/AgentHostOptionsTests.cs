@@ -61,7 +61,7 @@ public sealed class AgentHostOptionsTests
         ContextBudget[] budgets =
         [
             new() { MaxContextTokens = 1_023 }, new() { HistoryShare = 0 }, new() { HistoryShare = 1.01 }, new() { HistoryShare = double.NaN }, new() { OutlineTokens = 255 },
-            new() { CurrentSlideTokens = 0 },
+            new() { CurrentSlideTokens = 0 }, new() { AttachmentTokens = -1 }, new() { MaxAttachedImages = -1 },
         ];
         foreach (ContextBudget budget in budgets)
         {

@@ -6,6 +6,7 @@
 //! point has a color.
 
 use ps_raster::Shader;
+use ps_raster::simd::Kernels;
 
 use crate::extend::Extend;
 use crate::lut::GradientTable;
@@ -140,7 +141,7 @@ pub struct RadialShader<'a> {
 }
 
 impl Shader for RadialShader<'_> {
-    fn shade(&self, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
+    fn shade(&self, _: &Kernels, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
         for (x, pixel) in (x..).zip(pixels) {
             *pixel = match self.gradient.parameter(self.space.map(x, y)) {
                 Some(s) => self.table.color(self.gradient.extend.map(s)),

@@ -34,6 +34,14 @@ internal sealed class InteractionGate(
         {
             await SaveAsync(access).ConfigureAwait(false);
 
+            InteractionPayload payload = question.Payload;
+            ApprovalPreviews? previews = null;
+            if (question.Preview is { } preview && await preview(access, cancellationToken).ConfigureAwait(false) is { } drawn)
+            {
+                previews = drawn;
+                payload = drawn.AddTo((ApprovalPayload)payload);
+            }
+
             // The end of the run needs the lock too, so nothing has closed the questions yet.
             run.Cancellation.Checkpoint("wait");
             TimeSpan timeout = options.Limits.InteractionTimeout;
@@ -45,9 +53,9 @@ internal sealed class InteractionGate(
                 question.Message,
                 question.ResponseSchema,
                 timeout == Timeout.InfiniteTimeSpan || timeout > DateTimeOffset.MaxValue - now ? DateTimeOffset.MaxValue : now + timeout,
-                question.Payload,
+                payload,
                 toolCallId);
-            answer = run.Interactions.Open(interaction, question, timeout);
+            answer = run.Interactions.Open(interaction, question, previews, timeout);
             run.Wait(access, interaction);
         }
 

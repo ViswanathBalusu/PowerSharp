@@ -8,11 +8,15 @@
 //! others and the caller do its share. What a function computes for a number must not depend on the thread, and then the
 //! result does not depend on how many there are. Dropping the pool ends the workers and waits for them.
 
+use core::cell::RefCell;
 use core::fmt;
 use core::num::NonZeroUsize;
 use std::io;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread::{Builder, JoinHandle};
+
+use ps_raster::Crew;
+use ps_simd::Kernels;
 
 /// What a worker thread executes.
 pub type Body = Box<dyn FnOnce() + Send>;
@@ -213,7 +217,10 @@ impl Pool {
             active: 0,
         });
         let _running = Running(&self.shared);
-        self.shared.work.notify_all();
+        // A worker that is not waiting sees the job before it does, so no more have to be woken than have work.
+        for _ in 1..count.get().min(self.workers.len().saturating_add(1)) {
+            self.shared.work.notify_one();
+        }
         work(&self.shared, queue);
     }
 
@@ -235,6 +242,44 @@ impl Pool {
                 Ok(handle) => self.workers.push(handle),
                 Err(_) => self.most = self.workers.len(),
             }
+        }
+    }
+}
+
+/// The threads of a pool, and the kernels that they use, for the steps of one call.
+#[derive(Debug)]
+pub struct Threads<'p> {
+    pool: RefCell<&'p mut Pool>,
+    count: usize,
+    kernels: &'static Kernels,
+}
+
+impl<'p> Threads<'p> {
+    /// The calling thread and the workers of `pool`.
+    pub fn new(pool: &'p mut Pool, kernels: &'static Kernels) -> Self {
+        let count = pool.most.saturating_add(1);
+        Self {
+            pool: RefCell::new(pool),
+            count,
+            kernels,
+        }
+    }
+}
+
+impl Crew for Threads<'_> {
+    fn threads(&self) -> usize {
+        self.count
+    }
+
+    fn kernels(&self) -> &'static Kernels {
+        self.kernels
+    }
+
+    fn run(&self, count: usize, task: &(dyn Fn(usize) + Sync)) {
+        // `Threads` is not `Sync`, so a task cannot ask for threads, and the pool is free.
+        match self.pool.try_borrow_mut() {
+            Ok(mut pool) => pool.run(count, task),
+            Err(_) => (0..count).for_each(task),
         }
     }
 }

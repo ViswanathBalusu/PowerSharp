@@ -69,6 +69,25 @@ internal static class XliffImporter
         OperationScope scope,
         Func<Slide, NotesSlide?>? notesOf = null)
     {
+        return Plan(presentation, xliff, options, scope, notesOf).Apply(options.SetRtlDirection);
+    }
+
+    /// <summary>Reads a document and plans its changes without making any, so that a caller can check a document or say what will change.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="xliff">The document.</param>
+    /// <param name="options">The options; their resource limits and diagnostics are not read, those of <paramref name="scope"/> count.</param>
+    /// <param name="scope">The operation.</param>
+    /// <param name="notesOf">Returns the notes page of a slide, as for <see cref="XliffSegmenter.Segment"/>, or <see langword="null"/>.</param>
+    /// <returns>The changes and what is not applied.</returns>
+    /// <exception cref="CorruptDocumentException">The document is malformed, or has targets without a valid <c>trgLang</c> (PSA4008).</exception>
+    /// <exception cref="ResourceLimitExceededException">A limit was exceeded (PS0511).</exception>
+    internal static XliffImportPlan Plan(
+        Presentation presentation,
+        Stream xliff,
+        XliffImportOptions options,
+        OperationScope scope,
+        Func<Slide, NotesSlide?>? notesOf = null)
+    {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(xliff);
         ArgumentNullException.ThrowIfNull(options);
@@ -79,25 +98,11 @@ internal static class XliffImporter
 
         var exportOptions = new XliffOptions { Limits = options.Limits };
         Dictionary<string, XliffUnit> deck = SegmentAsDocument(presentation, document, exportOptions, notesOf);
-        var edits = new List<XliffEdit>();
+        var edits = new List<XliffPlannedEdit>();
         var issues = new List<XliffImportIssue>();
         int unchanged = PlanUnits(document, deck, exportOptions, scope, edits, issues);
         AddUnitsNotInDocument(document, deck, issues);
-
-        if (edits.Count > 0)
-        {
-            string language = document.TargetLanguage!;
-            bool rightToLeft = options.SetRtlDirection && RightToLeftLanguages.Contains(language);
-            ImportTransaction.Run(presentation, _ =>
-            {
-                foreach (XliffEdit edit in edits)
-                {
-                    edit.Apply(language, rightToLeft);
-                }
-            });
-        }
-
-        return new XliffImportResult(document.TargetLanguage, document.Units.Count, edits.Count, unchanged, [.. issues]);
+        return new XliffImportPlan(presentation, document.TargetLanguage, document.Units.Count, unchanged, edits, [.. issues]);
     }
 
     // XLIFF 2.1 requires trgLang when the document has a target. Without it the new runs would keep the language of the old text.
@@ -175,7 +180,7 @@ internal static class XliffImporter
         Dictionary<string, XliffUnit> deck,
         XliffOptions options,
         OperationScope scope,
-        List<XliffEdit> edits,
+        List<XliffPlannedEdit> edits,
         List<XliffImportIssue> issues)
     {
         HashSet<string> repeated = RepeatedIds(document);
@@ -195,7 +200,7 @@ internal static class XliffImporter
                 : XliffUnitMerger.Merge(unit, InlineCodeMapper.Map(unit, options), read, document.TargetLanguage);
             if (merge.Edit is { } edit)
             {
-                edits.Add(edit);
+                edits.Add(new XliffPlannedEdit(edit, unit.Node));
             }
             else if (merge.Reason is { } reason)
             {
@@ -255,5 +260,44 @@ internal static class XliffImporter
     private static XliffUnitKind OptionalKindOf(XliffUnitKind kind)
     {
         return kind == XliffUnitKind.AltTextTitle ? XliffUnitKind.AltText : kind;
+    }
+}
+
+/// <summary>A planned change and the shape or comment that owns the text.</summary>
+/// <param name="Edit">The change.</param>
+/// <param name="Node">The owner.</param>
+internal readonly record struct XliffPlannedEdit(XliffEdit Edit, ModelNode? Node);
+
+/// <summary>The changes that a document asks for, in document order, and the units that are not applied. It is valid until the deck changes.</summary>
+internal sealed class XliffImportPlan(
+    Presentation presentation,
+    string? targetLanguage,
+    int unitCount,
+    int unchangedUnitCount,
+    IReadOnlyList<XliffPlannedEdit> edits,
+    XliffImportIssue[] issues)
+{
+    /// <summary>Gets the changes.</summary>
+    internal IReadOnlyList<XliffPlannedEdit> Edits => edits;
+
+    /// <summary>Makes the changes as one change set.</summary>
+    /// <param name="setRtlDirection">Whether a target language that is written from right to left sets the direction of the paragraphs.</param>
+    /// <returns>What was applied and what was not.</returns>
+    internal XliffImportResult Apply(bool setRtlDirection)
+    {
+        if (edits.Count > 0)
+        {
+            string language = targetLanguage!;
+            bool rightToLeft = setRtlDirection && RightToLeftLanguages.Contains(language);
+            ImportTransaction.Run(presentation, _ =>
+            {
+                foreach (XliffPlannedEdit planned in edits)
+                {
+                    planned.Edit.Apply(language, rightToLeft);
+                }
+            });
+        }
+
+        return new XliffImportResult(targetLanguage, unitCount, edits.Count, unchangedUnitCount, issues);
     }
 }

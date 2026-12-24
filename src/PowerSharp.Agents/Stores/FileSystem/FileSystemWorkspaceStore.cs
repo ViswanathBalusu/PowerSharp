@@ -133,6 +133,38 @@ internal sealed class FileSystemWorkspaceStore(StoreAccess access) : IWorkspaceS
             cancellationToken);
     }
 
+    public ValueTask<Stream?> OpenLogAsync(Principal principal, string workspaceId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(workspaceId);
+        return access.RunAsync(
+            () => ValueTask.FromResult(
+                access.FindWorkspace(principal, workspaceId) is { } directory ? access.TryOpen(Path.Combine(directory, StoreLayout.LogFile)) : null),
+            cancellationToken);
+    }
+
+    public ValueTask<bool> WriteLogAsync(
+        Principal principal, string workspaceId, Func<Stream, CancellationToken, ValueTask> writeLog, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(workspaceId);
+        ArgumentNullException.ThrowIfNull(writeLog);
+        return access.RunAsync(
+            async () =>
+            {
+                if (access.FindWorkspace(principal, workspaceId) is not { } directory)
+                {
+                    return false;
+                }
+
+                // As for the deck: what a newer version wrote is left as it is.
+                _ = await access.CheckVersionAsync(Path.Combine(directory, StoreLayout.WorkspaceFile), cancellationToken).ConfigureAwait(false);
+                await AtomicFile.WriteAsync(access.Files, Path.Combine(directory, StoreLayout.LogFile), writeLog, cancellationToken).ConfigureAwait(false);
+                return true;
+            },
+            cancellationToken);
+    }
+
     public ValueTask<bool> DeleteAsync(Principal principal, string workspaceId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(principal);

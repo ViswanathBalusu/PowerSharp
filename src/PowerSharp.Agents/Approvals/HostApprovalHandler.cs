@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.AgentInterface;
+using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Ai;
 
 namespace PowerSharp.Agents;
@@ -33,8 +34,9 @@ internal sealed class ClosedApprovalHandler : IApprovalHandler
 /// <param name="tool">The tool that is called.</param>
 /// <param name="callId">The ID of the call.</param>
 /// <param name="explanation">What the model said with the call, or <see langword="null"/>.</param>
+/// <param name="previews">Draws the slides before and after the change.</param>
 internal sealed class HostApprovalHandler(
-    ApprovalDecider decider, InteractionGate gate, AgentRun run, RunDecks decks, PowerSharpToolFunction tool, string callId, string? explanation) : IApprovalHandler
+    ApprovalDecider decider, InteractionGate gate, AgentRun run, RunDecks decks, PowerSharpToolFunction tool, string callId, string? explanation, ApprovalPreviewRenderer previews) : IApprovalHandler
 {
     /// <summary>Gets whether a person has approved the change.</summary>
     internal bool IsApproved { get; private set; }
@@ -63,7 +65,7 @@ internal sealed class HostApprovalHandler(
 
             Question question = need == ApprovalNeed.Review
                 ? OutlineReview.Ask((BuildFromOutlineTool)tool, request, slides.Length, explanation)
-                : Ask(request, impact, slides);
+                : Ask(request, impact, slides, proposed);
             (Interaction interaction, InteractionResponse response) = await gate.AskAsync(question, callId, cancellationToken).ConfigureAwait(false);
             (IsApproved, Comment) = ReadDecision(response);
             IsDeclined = !IsApproved;
@@ -93,7 +95,7 @@ internal sealed class HostApprovalHandler(
             : (false, null);
     }
 
-    private Question Ask(ApprovalRequest request, ChangeImpact? impact, IReadOnlyList<ElementRef> deck)
+    private Question Ask(ApprovalRequest request, ChangeImpact? impact, IReadOnlyList<ElementRef> deck, ObservedVersion proposed)
     {
         SlideImpact[] slides = impact is null ? [] : ImpactSummaryWriter.Order(impact.Slides, deck);
         string summary = impact is null ? request.Summary : ImpactSummaryWriter.Write(slides, impact);
@@ -107,6 +109,19 @@ internal sealed class HostApprovalHandler(
             MoreSlides = Math.Max(0, slides.Length - ImpactSummaryWriter.MaxSlides),
             Explanation = explanation,
         };
-        return new Question(InteractionKind.Approval, "Make this change to the deck?", summary, ResponseSchemas.Approval, payload);
+        return new Question(InteractionKind.Approval, "Make this change to the deck?", summary, ResponseSchemas.Approval, payload)
+        {
+            Preview = impact is not null && request.Batch is { } batch
+                ? (access, cancellationToken) => PreviewAsync(access, batch, slides, impact.IsBeyondSlides, proposed.Value!.Value, cancellationToken)
+                : null,
+        };
+    }
+
+    private async ValueTask<ApprovalPreviews?> PreviewAsync(
+        WorkspaceAccess access, ApplyRequest batch, IReadOnlyList<SlideImpact> slides, bool isBeyondSlides, long version, CancellationToken cancellationToken)
+    {
+        IReadOnlyDictionary<string, Presentation> sources = await decks.OpenSourcesAsync(batch.Operations, cancellationToken).ConfigureAwait(false);
+        var proposal = new ApplyRequest(batch.Operations, batch.Options with { SourceDecks = sources });
+        return await previews.RenderAsync(access, proposal, slides, isBeyondSlides, version, cancellationToken).ConfigureAwait(false);
     }
 }

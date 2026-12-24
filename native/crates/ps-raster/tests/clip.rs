@@ -9,7 +9,7 @@ use core::sync::atomic::AtomicI32;
 use ps_geom::matrix::Matrix;
 use ps_geom::path::Segment;
 use ps_raster::{
-    Budget, BudgetError, Cancel, ClipStack, FillRule, PathCoverage, PixelBox, RasterError,
+    Alone, Budget, BudgetError, Cancel, ClipStack, FillRule, PathCoverage, PixelBox, RasterError,
 };
 
 const SIZE: usize = 16;
@@ -72,7 +72,7 @@ fn push(stack: &mut Stack<'_>, transform: &Matrix, input: &str) {
 /// The coverage of every pixel of the surface.
 fn coverage(stack: &mut Stack<'_>, scratch: &mut PathCoverage) -> Vec<u8> {
     let mut surface = vec![0; SIZE * SIZE];
-    if !stack.resolve(scratch, true, Cancel::NEVER).unwrap() {
+    if !stack.resolve(scratch, true, &Alone, Cancel::NEVER).unwrap() {
         return surface;
     }
     let pixels = stack.pixels();
@@ -185,14 +185,22 @@ fn rectangles_on_whole_pixels_need_no_mask() {
     area(&mut stack, rect(-9.0, -9.0, 30.0, 40.0), &Matrix::IDENTITY);
     assert_eq!(stack.pixels(), pixels(15, 10, 30, 40));
 
-    assert!(stack.resolve(&mut scratch, true, Cancel::NEVER).unwrap());
+    assert!(
+        stack
+            .resolve(&mut scratch, true, &Alone, Cancel::NEVER)
+            .unwrap()
+    );
     assert!(stack.mask().is_none());
     assert_eq!(stack.mask_count(), 0);
 
     // A rectangle within a mask shares it.
     area(&mut stack, rect(16.5, 11.0, 29.0, 39.0), &Matrix::IDENTITY);
     area(&mut stack, rect(20.0, 20.0, 25.0, 25.0), &Matrix::IDENTITY);
-    assert!(stack.resolve(&mut scratch, true, Cancel::NEVER).unwrap());
+    assert!(
+        stack
+            .resolve(&mut scratch, true, &Alone, Cancel::NEVER)
+            .unwrap()
+    );
     assert_eq!(stack.mask_count(), 1);
     assert_eq!(stack.pixels(), pixels(20, 20, 25, 25));
     assert_eq!(*stack.mask().unwrap().pixels(), pixels(16, 11, 29, 39));
@@ -208,14 +216,22 @@ fn masks_are_built_by_the_first_draw_and_paid_for() {
     let used = budget.used();
     assert_eq!(stack.mask_count(), 0);
 
-    assert!(stack.resolve(&mut scratch, true, Cancel::NEVER).unwrap());
+    assert!(
+        stack
+            .resolve(&mut scratch, true, &Alone, Cancel::NEVER)
+            .unwrap()
+    );
     scratch.release(&budget);
     // The box of the path, not the surface.
     assert_eq!(budget.used() - used, 100 * 100);
 
     stack.pop();
     assert_eq!(budget.used(), used);
-    assert!(stack.resolve(&mut scratch, true, Cancel::NEVER).unwrap());
+    assert!(
+        stack
+            .resolve(&mut scratch, true, &Alone, Cancel::NEVER)
+            .unwrap()
+    );
     assert_eq!((stack.depth(), stack.pixels()), (0, pixels(0, 0, 200, 200)));
 }
 
@@ -227,9 +243,9 @@ fn a_refused_mask_and_a_cancelled_call_end_the_build() {
     let triangle = polygon(&[[0.0, 0.0], [1000.0, 0.0], [0.0, 1000.0]]);
     area(&mut stack, triangle, &Matrix::IDENTITY);
 
-    let refused = stack.resolve(&mut scratch, true, Cancel::NEVER);
+    let refused = stack.resolve(&mut scratch, true, &Alone, Cancel::NEVER);
     let flag = AtomicI32::new(1);
-    let cancelled = stack.resolve(&mut scratch, true, Cancel::new(&flag));
+    let cancelled = stack.resolve(&mut scratch, true, &Alone, Cancel::new(&flag));
 
     assert!(matches!(
         refused,
@@ -262,7 +278,11 @@ fn clips_that_cannot_be_placed_leave_nothing_until_they_are_popped() {
         }
         area(&mut stack, square(), &Matrix::IDENTITY);
         assert!(stack.is_empty(), "{case}");
-        assert!(!stack.resolve(&mut scratch, true, Cancel::NEVER).unwrap());
+        assert!(
+            !stack
+                .resolve(&mut scratch, true, &Alone, Cancel::NEVER)
+                .unwrap()
+        );
         assert_eq!(stack.mask_count(), 0);
         stack.pop();
         stack.pop();

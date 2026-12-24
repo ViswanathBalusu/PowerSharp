@@ -124,6 +124,17 @@ internal sealed class ImageUsageTracker
         return made;
     }
 
+    /// <summary>Gets what <see cref="GetUses"/> gives without keeping a new walk, for readers that must leave the presentation as it is.</summary>
+    /// <returns>The uses.</returns>
+    internal ImageUses ReadUses()
+    {
+        PresentationVersion stamp = _presentation.VersionStamp;
+        long version = stamp.Current;
+        PreservedView view = TakePreservedView();
+        ImageUses? cached = Volatile.Read(ref _cached);
+        return !stamp.InBatch && cached is not null && cached.Version == version && cached.PreservedStamp == view.Stamp ? cached : Walk(version, view);
+    }
+
     /// <summary>Records that preserved content of a node refers to an image through a relationship; recording the same use again changes nothing.</summary>
     /// <param name="image">The handle of the image.</param>
     /// <param name="owner">The node that keeps the preserved content.</param>

@@ -66,6 +66,14 @@ internal static class DirectiveMapper
         return new SlideDirectives(notes.Count == 0 ? null : string.Join('\n', notes), layout, problems);
     }
 
+    /// <summary>Tells whether a block holds speaker notes, also inside its paragraphs, lists and quotes.</summary>
+    /// <param name="block">The block.</param>
+    /// <returns><see langword="true"/> when one of its comments is a <c>notes</c> directive with a text.</returns>
+    public static bool HoldsNotes(BlockNode block)
+    {
+        return block.Descendants().Prepend(block).Any(static node => LiteralOf(node) is { } literal && Comments(literal, out _).Any(static comment => comment.Kind == DirectiveKind.Notes && comment.Value.Length > 0));
+    }
+
     /// <summary>Tells whether a block holds comments only, with at least one directive: it says something about its slide and is no content of it.</summary>
     /// <param name="block">The block.</param>
     /// <returns><see langword="true"/> for a block of directives.</returns>

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,8 +17,30 @@ namespace PowerSharp.Import.Markdown.Mapping;
 /// <summary>Something of the source that the outline does not hold, with its line.</summary>
 internal sealed record OutlineNote(int Line, string Message);
 
+/// <summary>The lines that an item of the outline comes from.</summary>
+/// <param name="Item">The JSON Pointer of the item in the outline.</param>
+/// <param name="StartLine">The first line, from 1.</param>
+/// <param name="EndLine">The last line.</param>
+internal sealed record OutlineSource(string Item, int StartLine, int EndLine);
+
+/// <summary>A fenced code block of a slide.</summary>
+/// <param name="Item">The JSON Pointer of the slide.</param>
+/// <param name="Language">The first word after the fence.</param>
+/// <param name="Code">The code.</param>
+internal sealed record OutlineCode(string Item, string Language, string Code);
+
 /// <summary>The outline of a document, the images the resolver gave by source, and what was left out.</summary>
-internal sealed record OutlineResult(DeckOutline Outline, IReadOnlyDictionary<string, ResourceContent> Images, IReadOnlyList<OutlineNote> Notes);
+internal sealed record OutlineResult(DeckOutline Outline, IReadOnlyDictionary<string, ResourceContent> Images, IReadOnlyList<OutlineNote> Notes)
+{
+    /// <summary>Gets the lines of the items, slide by slide; an item comes before those in it.</summary>
+    public IReadOnlyList<OutlineSource> Sources { get; init; } = [];
+
+    /// <summary>Gets the code blocks, in order.</summary>
+    public IReadOnlyList<OutlineCode> Code { get; init; } = [];
+
+    /// <summary>Gets the front matter.</summary>
+    public required FrontMatterResult FrontMatter { get; init; }
+}
 
 /// <summary>
 /// Maps a Markdown document to the outline of the deck builder (spec 40 FR-ENH-063, FR-ENH-064, FR-ENH-401): headings to titles, lists to bullets with levels, tables to
@@ -34,6 +57,8 @@ internal sealed class OutlineMapper
     private readonly int _lineOffset;
     private readonly Dictionary<string, ResourceContent> _images = new(StringComparer.Ordinal);
     private readonly List<OutlineNote> _notes = [];
+    private readonly List<OutlineSource> _sources = [];
+    private readonly List<OutlineCode> _code = [];
 
     private OutlineMapper(MarkdownImportOptions options, int lineOffset)
     {
@@ -41,36 +66,67 @@ internal sealed class OutlineMapper
         _lineOffset = lineOffset;
     }
 
-    public static async Task<OutlineResult> MapAsync(string markdown, MarkdownImportOptions? options = null, CancellationToken cancellationToken = default)
+    public static Task<OutlineResult> MapAsync(string markdown, MarkdownImportOptions? options = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(markdown);
+        return MapAsync(FrontMatterReader.Read(markdown), options, cancellationToken);
+    }
+
+    public static async Task<OutlineResult> MapAsync(FrontMatterResult front, MarkdownImportOptions? options, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(front);
         options ??= new MarkdownImportOptions();
-        FrontMatterResult front = FrontMatterReader.Read(markdown);
         var mapper = new OutlineMapper(options, front.BodyStartLine - 1);
         mapper._notes.AddRange(front.Problems.Select(static problem => new OutlineNote(problem.Line, problem.Message)));
 
-        DocumentNode document = Parsing.MarkdownParser.Parse(front.Body).Document;
+        DocumentNode document = Parsing.MarkdownParser.Parse(front.Body, MarkdownLimits.From(options.Limits)).Document;
         IReadOnlyList<SlideChunk> chunks = SlideSplitter.Split(document, options.SplitOn);
         var slides = new List<OutlineSlide>();
         foreach (SlideChunk chunk in chunks)
         {
             if (slides.Count == MaxSlides)
             {
-                mapper.Note(chunk.Blocks[0], "The document has more than " + MaxSlides.ToString(System.Globalization.CultureInfo.InvariantCulture) + " slides; the rest is left out.");
+                mapper.Note(chunk.Blocks[0], "The document has more than " + Number(MaxSlides) + " slides; the rest is left out.");
                 break;
             }
 
-            slides.Add(await mapper.SlideAsync(chunk, cancellationToken).ConfigureAwait(false));
+            cancellationToken.ThrowIfCancellationRequested();
+            slides.Add(await mapper.SlideAsync("/slides/" + Number(slides.Count), chunk, cancellationToken).ConfigureAwait(false));
         }
 
         var outline = new DeckOutline
         {
-            Title = front.Values.GetValueOrDefault("title") as string ?? slides.FirstOrDefault(static slide => slide.Kind == SlideKind.Title)?.Title,
-            Template = front.Values.GetValueOrDefault("template") as string,
-            Theme = front.Values.GetValueOrDefault("theme") as string,
+            Title = TextOf(front, "title") ?? slides.FirstOrDefault(static slide => slide.Kind == SlideKind.Title)?.Title,
+            Template = TextOf(front, "template"),
+            Theme = TextOf(front, "theme"),
             Slides = slides,
         };
-        return new OutlineResult(outline, mapper._images, mapper._notes);
+        return new OutlineResult(outline, mapper._images, mapper._notes) { Sources = mapper._sources, Code = mapper._code, FrontMatter = front };
+    }
+
+    /// <summary>Returns a value of the front matter as text: <c>title: 2026</c> is a text too. An empty value is none.</summary>
+    internal static string? TextOf(FrontMatterResult front, string key)
+    {
+        return front.Values.GetValueOrDefault(key) switch
+        {
+            string { Length: > 0 } text => text,
+            bool flag => flag ? "true" : "false",
+            double number => number.ToString("R", CultureInfo.InvariantCulture),
+            _ => null,
+        };
+    }
+
+    private static string Number(int value)
+    {
+        return value.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private void AddSource(string item, SourceSpan span)
+    {
+        if (!span.IsNone)
+        {
+            _sources.Add(new OutlineSource(item, span.StartLine + _lineOffset, span.EndLine + _lineOffset));
+        }
     }
 
     private void Note(MarkdownNode node, string message)
@@ -78,7 +134,7 @@ internal sealed class OutlineMapper
         _notes.Add(new OutlineNote(node.Span.StartLine + _lineOffset, message));
     }
 
-    private async Task<OutlineSlide> SlideAsync(SlideChunk chunk, CancellationToken cancellationToken)
+    private async Task<OutlineSlide> SlideAsync(string item, SlideChunk chunk, CancellationToken cancellationToken)
     {
         string? title = null;
         string? subtitle = null;
@@ -87,6 +143,23 @@ internal sealed class OutlineMapper
         OutlineTable? table = null;
         OutlineImage? image = null;
         bool quote = false;
+        SourceSpan titleSpan = default;
+        SourceSpan subtitleSpan = default;
+        SourceSpan bodySpan = default;
+        SourceSpan tableSpan = default;
+        SourceSpan imageSpan = default;
+        SourceSpan slideSpan = default;
+        SourceSpan notesSpan = default;
+        var bulletSources = new List<OutlineSource>();
+        foreach (BlockNode block in chunk.Blocks)
+        {
+            slideSpan = slideSpan.Union(block.Span);
+            if (DirectiveMapper.HoldsNotes(block))
+            {
+                notesSpan = notesSpan.Union(block.Span);
+            }
+        }
+
         SlideDirectives directives = DirectiveMapper.Read(chunk.Blocks);
         foreach ((MarkdownNode node, string message) in directives.Problems)
         {
@@ -108,6 +181,7 @@ internal sealed class OutlineMapper
                     if (image is null)
                     {
                         image = found;
+                        imageSpan = picture.Span;
                     }
                     else
                     {
@@ -120,9 +194,11 @@ internal sealed class OutlineMapper
             {
                 case HeadingNode heading when title is null:
                     title = InlineMapper.Plain(heading);
+                    titleSpan = heading.Span;
                     break;
                 case HeadingNode heading:
                     body.Add("**" + InlineMapper.Markdown(heading) + "**");
+                    bodySpan = bodySpan.Union(heading.Span);
                     break;
                 case ParagraphNode paragraph:
                     if (InlineMapper.Markdown(paragraph) is { Length: > 0 } text)
@@ -130,18 +206,28 @@ internal sealed class OutlineMapper
                         if (chunk.Kind == SlideChunkKind.Title && subtitle is null && title is not null)
                         {
                             subtitle = InlineMapper.Plain(paragraph);
+                            subtitleSpan = paragraph.Span;
                         }
                         else
                         {
                             body.Add(text);
+                            bodySpan = bodySpan.Union(paragraph.Span);
                         }
                     }
 
                     break;
                 case ListNode list:
-                    bullets.AddRange(Bullets(list, body));
+                    int before = body.Count;
+                    bullets.AddRange(Bullets(list, body, item + "/bullets", bullets.Count, bulletSources));
+                    if (body.Count > before)
+                    {
+                        // Code inside the list became text of the body.
+                        bodySpan = bodySpan.Union(list.Span);
+                    }
+
                     break;
                 case TableNode grid when table is null:
+                    tableSpan = grid.Span;
                     table = new OutlineTable
                     {
                         HeaderRow = true,
@@ -160,6 +246,12 @@ internal sealed class OutlineMapper
 
                     break;
                 case CodeBlockNode code:
+                    bodySpan = bodySpan.Union(code.Span);
+                    if (code is FencedCodeBlockNode { Language.Length: > 0 } fenced)
+                    {
+                        _code.Add(new OutlineCode(item, fenced.Language, fenced.Literal));
+                    }
+
                     body.Add(string.Join("\n\n", code.Literal.TrimEnd('\n').Split('\n').Select(static line => line.Length == 0 ? string.Empty : InlineMapper.Code(line))));
                     break;
                 case HtmlBlockNode html when DirectiveMapper.HasOtherHtml(html.Literal):
@@ -170,6 +262,19 @@ internal sealed class OutlineMapper
             }
         }
 
+        AddSource(item, slideSpan);
+        AddSource(item + "/title", titleSpan);
+        AddSource(item + "/subtitle", subtitleSpan);
+        AddSource(item + "/body", bodySpan);
+        if (bulletSources.Count > 0)
+        {
+            _sources.Add(new OutlineSource(item + "/bullets", bulletSources.Min(static source => source.StartLine), bulletSources.Max(static source => source.EndLine)));
+            _sources.AddRange(bulletSources);
+        }
+
+        AddSource(item + "/notes", directives.Notes is null ? default : notesSpan);
+        AddSource(item + "/table", tableSpan);
+        AddSource(item + "/image", imageSpan);
         return new OutlineSlide
         {
             Kind = chunk.Kind switch
@@ -190,18 +295,20 @@ internal sealed class OutlineMapper
     }
 
     // The items of a list with the items of the lists inside them; other blocks of an item join its text.
-    private static List<OutlineBullet> Bullets(ListNode list, List<string> body)
+    private List<OutlineBullet> Bullets(ListNode list, List<string> body, string parent, int first, List<OutlineSource> sources)
     {
         var result = new List<OutlineBullet>();
         foreach (ListItemNode item in list.Children.OfType<ListItemNode>())
         {
+            string pointer = parent + "/" + Number(first + result.Count);
+            sources.Add(new OutlineSource(pointer, item.Span.StartLine + _lineOffset, item.Span.EndLine + _lineOffset));
             var text = new List<string>();
             var inner = new List<OutlineBullet>();
             foreach (MarkdownNode block in item.Children)
             {
                 if (block is ListNode nested)
                 {
-                    inner.AddRange(Bullets(nested, body));
+                    inner.AddRange(Bullets(nested, body, pointer + "/items", inner.Count, sources));
                 }
                 else if (block is InlineContentBlockNode content)
                 {

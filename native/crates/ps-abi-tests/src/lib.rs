@@ -5,8 +5,10 @@
 //!
 //! - `layout.rs` checks the Rust definitions of the ABI structs against the layout baselines in `baseline/` and the
 //!   constants of `native/include/powersharp_render.h` against the Rust constants (TR-NAT-002);
-//! - `c_harness.rs` runs `native/tests/c-harness/harness.c`, which `build.rs` compiles with the platform C compiler once
-//!   the build-only `cc` crate is approved (TR-NAT-001; see `build.rs` and `native/DEPENDENCIES.md`).
+//! - `evolution.rs` checks that the current layouts only add to those of the released ABI versions in `baseline/released/`;
+//! - `c_harness.rs`, `conformance.rs` and `decode_files.rs` run the C programs of `native/tests/c-harness`, which `build.rs`
+//!   compiles with the platform C compiler (TR-NAT-001; see `build.rs` and `native/DEPENDENCIES.md`): the calls of a host,
+//!   every function with every argument that it has to refuse, and the malformed display lists.
 //!
 //! This library holds the parsers those tests share: the baseline file format ([`parse_baseline`]) and the `#define` lines
 //! of the header ([`parse_header_constants`]). Both are plain text parsers over `&str`; the tests embed the files with

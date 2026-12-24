@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace PowerSharp.Agents;
 
 /// <summary>
-/// Keeps the workspaces of each principal: a record and the deck as a PPTX file (spec 41 section 4.2, IR-AGT-005). The host is given one in
+/// Keeps the workspaces of each principal: a record, the deck as a PPTX file and the operation log (spec 41 section 4.2, IR-AGT-005). The host is given one in
 /// <see cref="AgentHostOptions.WorkspaceStore"/>.
 /// </summary>
 /// <remarks>
@@ -59,6 +59,21 @@ public interface IWorkspaceStore
     /// <param name="cancellationToken">Cancels the call, which leaves the stored deck as it was.</param>
     /// <returns>Whether the principal has such a workspace. The call never brings back one that was deleted.</returns>
     ValueTask<bool> UpdateAsync(Principal principal, WorkspaceRecord workspace, Func<Stream, CancellationToken, ValueTask>? writeDeck, CancellationToken cancellationToken);
+
+    /// <summary>Opens the operation log of a workspace: JSON Lines, one entry for each batch of operations, the oldest first (FR-AGT-054).</summary>
+    /// <param name="principal">Who asks.</param>
+    /// <param name="workspaceId">The ID.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The log as it was last written, which the caller disposes, or <see langword="null"/> when the principal has no such workspace or the workspace has no log yet.</returns>
+    ValueTask<Stream?> OpenLogAsync(Principal principal, string workspaceId, CancellationToken cancellationToken);
+
+    /// <summary>Replaces the operation log of a workspace.</summary>
+    /// <param name="principal">The owner.</param>
+    /// <param name="workspaceId">The ID.</param>
+    /// <param name="writeLog">Writes the log to a stream, which it does not close. It can read the present log with <see cref="OpenLogAsync"/> meanwhile.</param>
+    /// <param name="cancellationToken">Cancels the call, which leaves the stored log as it was.</param>
+    /// <returns>Whether the principal has such a workspace.</returns>
+    ValueTask<bool> WriteLogAsync(Principal principal, string workspaceId, Func<Stream, CancellationToken, ValueTask> writeLog, CancellationToken cancellationToken);
 
     /// <summary>Deletes a workspace. A store that keeps threads and files with it deletes those as well.</summary>
     /// <param name="principal">The owner.</param>

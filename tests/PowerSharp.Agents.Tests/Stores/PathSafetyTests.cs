@@ -72,6 +72,6 @@ public sealed partial class PathSafetyTests
         }
     }
 
-    [GeneratedRegex("^root(/lock|/principals(/[0-9a-f]{64}(/principal\\.json|/workspaces(/w_[0-9a-f]{32}(/workspace\\.json|/deck\\.pptx|/threads(/[0-9a-f]{64}\\.json)?|/uploads(/u_[0-9a-f]{32}(/content|/meta\\.json)?)?)?)?)?)?)?$")]
+    [GeneratedRegex("^root(/lock|/principals(/[0-9a-f]{64}(/principal\\.json|/workspaces(/w_[0-9a-f]{32}(/workspace\\.json|/deck\\.pptx|/oplog\\.jsonl|/threads(/[0-9a-f]{64}\\.json)?|/uploads(/u_[0-9a-f]{32}(/content|/meta\\.json)?)?)?)?)?)?)?$")]
     private static partial Regex LayoutPattern();
 }

@@ -4,8 +4,11 @@
 //! A line of values `f` becomes d(q) = min over p of (q - p)^2 + f(p): the lower envelope of parabolas. The abscissas at which
 //! two of them meet are quotients of exact integers below 2^53.
 
+use std::sync::{PoisonError, RwLock};
+
 use ps_geom::budget::{Budget, BudgetError};
 use ps_geom::buffer::Buffer;
+use ps_raster::bands::{Crew, HEAVY, Lane, bands_mut, share};
 use ps_raster::{Cancel, RasterError};
 
 /// The value of a pixel that is no source, and the distance when there is no source at all. Finite values are at most 2^50.
@@ -27,11 +30,38 @@ impl Parabola {
     }
 }
 
-/// The buffers of the transform.
+/// The columns that are read and written at a time, so that a line of the cache serves all its values.
+const COLUMNS: usize = 16;
+
+/// The buffers of the transform for one thread.
 #[derive(Debug, Default)]
 pub struct DistanceTransform {
     envelope: Buffer<Parabola>,
-    column: Buffer<i64>,
+    columns: Buffer<i64>,
+}
+
+/// The longest line, and the height of the columns, that a thread gets.
+struct Lines<'b> {
+    budget: &'b Budget,
+    longest: usize,
+    height: usize,
+}
+
+impl Lane for Lines<'_> {
+    type Scratch = DistanceTransform;
+
+    fn open(&self) -> Option<DistanceTransform> {
+        let mut scratch = DistanceTransform::new();
+        let opened = scratch.reserve(self);
+        if opened.is_err() {
+            scratch.release(self.budget);
+        }
+        opened.is_ok().then_some(scratch)
+    }
+
+    fn close(&self, mut scratch: DistanceTransform) {
+        scratch.release(self.budget);
+    }
 }
 
 impl DistanceTransform {
@@ -40,14 +70,20 @@ impl DistanceTransform {
     pub const fn new() -> Self {
         Self {
             envelope: Buffer::new(),
-            column: Buffer::new(),
+            columns: Buffer::new(),
         }
     }
 
     /// Frees the memory.
     pub fn release(&mut self, budget: &Budget) {
         self.envelope.release(budget);
-        self.column.release(budget);
+        self.columns.release(budget);
+    }
+
+    fn reserve(&mut self, lines: &Lines<'_>) -> Result<(), BudgetError> {
+        self.envelope.reserve(lines.budget, lines.longest)?;
+        let columns = lines.height.saturating_mul(COLUMNS);
+        self.columns.reserve(lines.budget, columns)
     }
 
     /// Replaces the values of a line by the squared distances.
@@ -63,28 +99,61 @@ impl DistanceTransform {
     ///
     /// # Errors
     ///
-    /// [`RasterError`]; the flag is polled every 64 columns.
+    /// [`RasterError`]; the flag is polled every 16 columns. Whether the budget refuses does not depend on the threads.
     pub fn columns(
         &mut self,
         grid: &mut [i64],
         width: usize,
         budget: &Budget,
+        crew: &dyn Crew,
         cancel: Cancel<'_>,
     ) -> Result<(), RasterError> {
         let stride = width.max(1);
-        for (count, x) in (0_u32..).zip(0..width) {
-            cancel.check_row(count)?;
-            self.column.clear();
-            for &value in grid.iter().skip(x).step_by(stride) {
-                self.column.push(budget, value)?;
-            }
-            transform(&mut self.envelope, &mut self.column, budget)?;
-            let cells = grid.iter_mut().skip(x).step_by(stride);
-            for (cell, &distance) in cells.zip(self.column.iter()) {
-                *cell = distance;
-            }
+        let height = grid.len() / stride;
+        if height == 0 {
+            return Ok(());
         }
-        Ok(())
+        let lines = Lines {
+            budget,
+            longest: height,
+            height,
+        };
+        self.reserve(&lines)?;
+        let lanes = crew.lanes(grid.len(), HEAVY);
+        // The columns of a thread are no slice of their own, so the threads read together and write in turn.
+        let grid = RwLock::new(grid);
+        let parts = (0..width).step_by(COLUMNS);
+        share((crew, lanes), (&lines, self), parts, |scratch, left| {
+            cancel.check()?;
+            let count = COLUMNS.min(width - left);
+            let columns = left..left.saturating_add(count);
+            let values = height.saturating_mul(count);
+            scratch.columns.fill(budget, values, 0)?;
+            {
+                let grid = grid.read().unwrap_or_else(PoisonError::into_inner);
+                for (y, row) in grid.chunks_exact(stride).enumerate() {
+                    let row = row.get(columns.clone()).unwrap_or_default();
+                    for (column, &value) in scratch.columns.chunks_exact_mut(height).zip(row) {
+                        if let Some(cell) = column.get_mut(y) {
+                            *cell = value;
+                        }
+                    }
+                }
+            }
+            for column in scratch.columns.chunks_exact_mut(height) {
+                transform(&mut scratch.envelope, column, budget)?;
+            }
+            let mut grid = grid.write().unwrap_or_else(PoisonError::into_inner);
+            for (y, row) in grid.chunks_exact_mut(stride).enumerate() {
+                let row = row.get_mut(columns.clone()).unwrap_or_default();
+                for (column, cell) in scratch.columns.chunks_exact(height).zip(row) {
+                    if let Some(&distance) = column.get(y) {
+                        *cell = distance;
+                    }
+                }
+            }
+            Ok(())
+        })
     }
 
     /// Replaces the values of a grid, 0 for a source and [`INFINITY`] elsewhere, by the squared distances to the nearest
@@ -92,19 +161,32 @@ impl DistanceTransform {
     ///
     /// # Errors
     ///
-    /// [`RasterError`]; the flag is polled every 64 rows and columns.
+    /// As [`DistanceTransform::columns`]; the flag is polled every 64 rows as well.
     pub fn grid(
         &mut self,
         grid: &mut [i64],
         width: usize,
         budget: &Budget,
+        crew: &dyn Crew,
         cancel: Cancel<'_>,
     ) -> Result<(), RasterError> {
-        for (count, row) in (0_u32..).zip(grid.chunks_mut(width.max(1))) {
-            cancel.check_row(count)?;
-            self.line(row, budget)?;
-        }
-        self.columns(grid, width, budget, cancel)
+        let lines = Lines {
+            budget,
+            longest: width,
+            height: 0,
+        };
+        self.reserve(&lines)?;
+        let lanes = crew.lanes(grid.len(), HEAVY);
+        let bands = bands_mut(grid, width, 0);
+        share((crew, lanes), (&lines, self), bands, |scratch, band| {
+            cancel.check()?;
+            let (_, band) = band;
+            for row in band.chunks_mut(width.max(1)) {
+                scratch.line(row, budget)?;
+            }
+            Ok::<(), RasterError>(())
+        })?;
+        self.columns(grid, width, budget, crew, cancel)
     }
 }
 

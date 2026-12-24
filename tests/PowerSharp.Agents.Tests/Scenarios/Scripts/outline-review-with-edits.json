@@ -1,0 +1,13 @@
+{
+  "about": "The person changes the outline before it is built.",
+  "deck": ["One"],
+  "model": [
+    {"calls": [{"id": "a", "tool": "build_from_outline", "arguments": {"outline": {"slides": [{"kind": "title", "title": "Plan"}, {"kind": "bullets", "title": "Goals", "bullets": [{"text": "Grow"}]}]}}}]},
+    {"sees": ["slide"], "text": "Built."}
+  ],
+  "steps": [
+    {"run": "Make a new deck."},
+    {"answer": {"approved": true, "editedArgs": {"outline": {"slides": [{"kind": "title", "title": "Mine"}]}}}},
+    {"expect": {"outcome": "completed", "titles": ["Mine"]}}
+  ]
+}

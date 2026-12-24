@@ -10,7 +10,7 @@ use ps_geom::flatten::flatten;
 use ps_geom::matrix::Matrix;
 use ps_image::sample::Interpolation;
 use ps_raster::{
-    Budget, BudgetError, Cancel, Cancelled, ClipStack, FillOptions, FillRule, ImageRef,
+    Budget, BudgetError, Cancel, Cancelled, ClipStack, Crew, FillOptions, FillRule, ImageRef,
     RasterError, SurfaceMut,
 };
 
@@ -83,6 +83,8 @@ pub struct Execution<'a> {
     pub max_layer_pixels: u64,
     /// The largest radius of an effect in pixels; a larger one is cut to it.
     pub max_effect_radius: f64,
+    /// The threads that share the pixels of a step.
+    pub crew: &'a dyn Crew,
     /// The memory account.
     pub budget: &'a Budget,
     /// The cancel flag.

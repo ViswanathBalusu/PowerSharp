@@ -4,6 +4,9 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.Native.Gate;
 using PowerSharp.Rendering.Native.Interop;
 using PowerSharp.Rendering.Native.Loading;
+using PowerSharp.Rendering.Native.Tests.Fakes;
+using PowerSharp.Rendering.Raster;
+using PowerSharp.Rendering.Raster.Backends;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Native.Tests;
@@ -31,6 +34,44 @@ public sealed class NativeRenderCoreTests
         NativeCoreHost host = Host(loader, s_ok, gated ? [new GateEntry("win-x64", Avx2)] : []);
 
         Assert.AreEqual(used, host.Uses(new NativeBackendOptions(mode)));
+        Assert.AreEqual(loads, loader.Calls);
+    }
+
+    // RasterOptions.Backend goes first: Managed never asks the factory, Native uses the core whenever it loads, and Auto leaves the choice to the mode.
+    [TestMethod]
+    [Requirement("FR-NAT-098")]
+    [DataRow(RasterBackendKind.Managed, NativeMode.Auto, true, true, false, 0)]
+    [DataRow(RasterBackendKind.Managed, NativeMode.Prefer, true, true, false, 0)]
+    [DataRow(RasterBackendKind.Managed, NativeMode.Disabled, true, true, false, 0)]
+    [DataRow(RasterBackendKind.Native, NativeMode.Auto, true, false, true, 1)]
+    [DataRow(RasterBackendKind.Native, NativeMode.Prefer, true, false, true, 1)]
+    [DataRow(RasterBackendKind.Native, NativeMode.Disabled, true, true, false, 0)]
+    [DataRow(RasterBackendKind.Native, NativeMode.Prefer, false, true, false, 1)]
+    [DataRow(RasterBackendKind.Auto, NativeMode.Auto, true, false, false, 1)]
+    [DataRow(RasterBackendKind.Auto, NativeMode.Auto, true, true, true, 1)]
+    [DataRow(RasterBackendKind.Auto, NativeMode.Prefer, true, false, true, 1)]
+    [DataRow(RasterBackendKind.Auto, NativeMode.Prefer, false, false, false, 1)]
+    [DataRow(RasterBackendKind.Auto, NativeMode.Disabled, true, true, false, 0)]
+    public void Select_BackendAndMode_ChooseTheEngine(RasterBackendKind kind, NativeMode mode, bool present, bool gated, bool isNative, int loads)
+    {
+        var loader = new FakeLoader(present);
+        using var api = new FakeNativeApi();
+        NativeCoreHost host = Host(loader, s_ok with { Api = api }, gated ? [new GateEntry("win-x64", Avx2)] : []);
+        var options = new RasterOptions
+        {
+            Backend = kind,
+            BackendOptions = RasterBackendOptions.Default with
+            {
+                Backends = RasterBackendRegistry.ManagedOnly.WithNative(new NativeRasterBackendFactory(host, new NativeBackendOptions(mode))),
+            },
+        };
+
+        for (int render = 0; render < 2; render++)
+        {
+            using IRasterEngine engine = RasterBackendSelector.Select(options, new DiagnosticsReporter(DiagnosticsSinks.Null));
+            Assert.AreEqual(isNative ? RasterBackendKind.Native : RasterBackendKind.Managed, engine.Kind);
+        }
+
         Assert.AreEqual(loads, loader.Calls);
     }
 

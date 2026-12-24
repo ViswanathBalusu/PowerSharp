@@ -15,6 +15,7 @@ internal sealed class StoreLayout(string root)
 {
     internal const string WorkspaceFile = "workspace.json";
     internal const string DeckFile = "deck.pptx";
+    internal const string LogFile = "oplog.jsonl";
     internal const string ContentFile = "content";
     internal const string MetaFile = "meta.json";
 

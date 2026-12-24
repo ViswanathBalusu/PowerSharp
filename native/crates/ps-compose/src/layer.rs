@@ -3,10 +3,12 @@
 
 use ps_dl::{BlendMode, CompositeOperator, Layer, Rect};
 use ps_geom::matrix::Matrix;
+use ps_raster::bands::{HEAVY, LIGHT, share};
 use ps_raster::div255::{div255, multiply};
-use ps_raster::{Cancel, ImageRef, Mask, PixelBox, RasterError, SurfaceMut};
+use ps_raster::{Cancel, Cancelled, Crew, ImageRef, Mask, PixelBox, RasterError, SurfaceMut};
+use ps_simd::Kernels;
 
-use crate::blend::{blend_pixel, has_function};
+use crate::blend::{blend_row, has_function};
 use crate::effects::Content;
 use crate::operators::{combine, combine_blended};
 use crate::sizes;
@@ -105,9 +107,16 @@ fn pixels_of<'s>(surface: &ImageRef<'s>, y: i32, from: i32, to: i32) -> &'s [[u8
 }
 
 /// Gives a layer that is not isolated the colors under it, with an alpha of 0.
-pub(crate) fn initialize(layer: &mut LayerSurface<'_>, parent: &ImageRef<'_>) {
-    let bounds = layer.bounds;
-    for (y, row) in layer.content.rows_mut() {
+pub(crate) fn initialize(
+    layer: &mut LayerSurface<'_>,
+    parent: &ImageRef<'_>,
+    crew: &dyn Crew,
+    cancel: Cancel<'_>,
+) -> Result<(), Cancelled> {
+    let (bounds, pixels) = (layer.bounds, *layer.content.pixels());
+    let threads = (crew, LIGHT);
+    let content = &mut layer.content;
+    content.each_row(&pixels, threads, cancel, |y, row| {
         let under = pixels_of(
             parent,
             y.saturating_add(bounds.top),
@@ -117,18 +126,23 @@ pub(crate) fn initialize(layer: &mut LayerSurface<'_>, parent: &ImageRef<'_>) {
         for (pixel, &[red, green, blue, _]) in row.iter_mut().zip(under) {
             *pixel = [red, green, blue, 0];
         }
-    }
+    })
 }
 
 /// Takes the colors under a layer that is not isolated out of its content, which is in the space of the parent.
-pub(crate) fn finish(content: &mut Content<'_>, parent: &ImageRef<'_>) {
+pub(crate) fn finish(
+    content: &mut Content<'_>,
+    parent: &ImageRef<'_>,
+    crew: &dyn Crew,
+    cancel: Cancel<'_>,
+) -> Result<(), Cancelled> {
     let bounds = *content.pixels();
-    for (y, row) in content.rows_mut() {
+    content.each_row(&bounds, (crew, LIGHT), cancel, |y, row| {
         let under = pixels_of(parent, y, bounds.left, bounds.right);
         for (pixel, &under) in row.iter_mut().zip(under) {
             *pixel = remove_backdrop(*pixel, under);
         }
-    }
+    })
 }
 
 /// What lies under the surface that a layer is composited onto, when that surface belongs to a layer that is not isolated.
@@ -206,11 +220,44 @@ fn coverage<'s>(clip: Option<&'s Mask>, y: i32, x: i32) -> impl Iterator<Item = 
 }
 
 impl Compositor<'_, '_> {
+    /// Composites the layer band by band.
+    pub(crate) fn draw_bands(
+        &self,
+        target: SurfaceMut<'_>,
+        crew: &dyn Crew,
+        cancel: Cancel<'_>,
+    ) -> Result<(), RasterError> {
+        let kernels = crew.kernels();
+        let region = self.region.intersect(self.content.pixels());
+        let least = if self.operator == CompositeOperator::SourceOver && !has_function(self.blend) {
+            LIGHT
+        } else {
+            HEAVY
+        };
+        let lanes = crew.lanes(region.width().saturating_mul(region.height()), least);
+        let row = |y: i32| u32::try_from(y).unwrap_or(0);
+        let bands = target.bands_mut(row(region.top)..row(region.bottom));
+        share(
+            (crew, lanes),
+            (&(), &mut ()),
+            bands,
+            |(), (top, mut band)| {
+                self.draw(
+                    &mut band,
+                    i32::try_from(top).unwrap_or(i32::MAX),
+                    kernels,
+                    cancel,
+                )
+            },
+        )
+    }
+
     /// Composites the rows of `band`, whose first row is number `top` of the surface.
     pub(crate) fn draw(
         &self,
         band: &mut SurfaceMut<'_>,
         top: i32,
+        kernels: &Kernels,
         cancel: Cancel<'_>,
     ) -> Result<(), RasterError> {
         cancel.check()?;
@@ -235,30 +282,13 @@ impl Compositor<'_, '_> {
             if !is_plain {
                 self.combine_row(row, content, y, region.left);
             } else if has_function(self.blend) {
-                self.blend_row(row, content, y, region.left);
+                self.blend_row(kernels, row, content, (y, region.left));
             } else {
-                self.draw_row(row, content, coverage(self.clip, y, region.left));
+                let coverage = self.clip.map(|mask| mask.cut(y, region.left));
+                (kernels.layer_over)(row, content, self.opacity, coverage);
             }
         }
         Ok(())
-    }
-
-    fn draw_row(
-        &self,
-        row: &mut [[u8; 4]],
-        content: &[[u8; 4]],
-        coverage: impl Iterator<Item = u8>,
-    ) {
-        for ((pixel, &source), coverage) in row.iter_mut().zip(content).zip(coverage) {
-            if coverage == 0 || source == [0; 4] {
-                continue;
-            }
-            let [red, green, blue, alpha] = self.scaled(source, coverage);
-            let rest = u32::from(255 - alpha);
-            for (value, source) in pixel.iter_mut().zip([red, green, blue, alpha]) {
-                *value = (u32::from(source) + div255(u32::from(*value) * rest)) as u8;
-            }
-        }
     }
 
     /// A pixel of the layer under its opacity, and then under the coverage of the clip.
@@ -296,14 +326,21 @@ impl Compositor<'_, '_> {
         })
     }
 
-    fn blend_row(&self, row: &mut [[u8; 4]], content: &[[u8; 4]], y: i32, left: i32) {
+    fn blend_row(
+        &self,
+        kernels: &Kernels,
+        row: &mut [[u8; 4]],
+        content: &[[u8; 4]],
+        (y, left): (i32, i32),
+    ) {
         for (row, content, alpha, x) in self.segments(row, content, (y, left)) {
-            let pixels = row.iter_mut().zip(content).zip(alpha);
-            for (((pixel, &source), alpha), coverage) in pixels.zip(coverage(self.clip, y, x)) {
-                if coverage != 0 {
-                    blend_pixel(self.blend, pixel, alpha, self.scaled(source, coverage));
-                }
+            // A color without alpha leaves the pixel as it is, and so does a coverage of 0.
+            let mut colors = [[0; 4]; SEGMENT];
+            let sources = colors.iter_mut().zip(content);
+            for ((color, &source), coverage) in sources.zip(coverage(self.clip, y, x)) {
+                *color = self.scaled(source, coverage);
             }
+            blend_row(kernels, self.blend, row, &alpha, &colors);
         }
     }
 

@@ -33,12 +33,16 @@ internal sealed class WorkspaceState
     internal WorkspaceState(AgentHostOptions options, Principal owner, StateBuilder builder, AgentUiState state)
     {
         _options = options;
+        Clock = new StoppedClock(options.TimeProvider);
         _builder = builder;
         _changes = new ChangeFeed(owner, options.TimeProvider, state.Seq);
         _log = new WorkspaceEventLog(state.Seq, options.Limits.MaxRetainedWorkspaceEvents, options.Limits.MaxRetainedWorkspaceBytes);
         _current = state;
         _json = AgentUiStateJson.ToUtf8Json(state);
     }
+
+    /// <summary>Gets the clock of the images of the deck. It stands still for as long as the deck is in memory (FR-AGT-160).</summary>
+    internal TimeProvider Clock { get; }
 
     /// <summary>Gets the state.</summary>
     internal AgentUiState Current

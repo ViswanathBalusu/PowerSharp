@@ -27,18 +27,25 @@ internal sealed class DeckAgentLoop(
     internal async Task RunAsync(ClientState? client)
     {
         _cancellation.Checkpoint("context");
-        ContextBuilder context;
+        IReadOnlyList<StoredFile> uploads;
+        string data;
         using (WorkspaceAccess access = await AcquireAsync(WorkspacePart.Deck).ConfigureAwait(false))
         {
-            (string data, long version) = await ContextBuilder.ReadDeckAsync(access, options, client, transcript.Current.User!, _cancellation.Token).ConfigureAwait(false);
+            uploads = await StoreCall.RunAsync(
+                () => options.ArtifactStore.ListAsync(run.Context.Principal, run.Context.WorkspaceId, StoredFileKind.Upload, _cancellation.Token), _cancellation.Token).ConfigureAwait(false);
+            (data, long version) = await ContextBuilder.ReadDeckAsync(access, options, client, uploads, transcript.Current.User!, _cancellation.Token).ConfigureAwait(false);
             run.Observed.Observe(version);
-            context = new ContextBuilder(transcript, options.Context, _tokens, data);
         }
 
-        var decks = new RunDecks(workspaces, run);
+        // Read while nobody waits for the deck: a picture takes its time.
+        IReadOnlyList<AIContent> attachments = await new AttachmentBuilder(options)
+            .BuildAsync(run.Context, transcript.Current.User!, uploads, _cancellation.Token).ConfigureAwait(false);
+        var context = new ContextBuilder(transcript, options.Context, _tokens, data, attachments);
+        using var sources = new AttachedDecks(options, run.Context, uploads);
+        var decks = new RunDecks(workspaces, run, sources);
         using var tools = new RunToolSet(options, decks, run, gate);
         var decider = new ApprovalDecider(options.Approval, options.Approval.ModeFor(run.Context.Channel));
-        var dispatcher = new ToolDispatcher(tools, run, new ApprovalExecutor(decider, gate, run, decks, transcript), telemetry);
+        var dispatcher = new ToolDispatcher(tools, run, new ApprovalExecutor(decider, gate, run, decks, transcript, new ApprovalPreviewRenderer(options)), telemetry);
         var failures = new RepeatedFailureGuard(options.Budget.MaxRepeatedFailures);
         IChatClient chat = CreateClient();
         while (true)
@@ -253,6 +260,7 @@ internal sealed class DeckAgentLoop(
                 TextContent text => (long)_tokens.Count(text.Text),
                 FunctionResultContent { Result: string result } => _tokens.Count(result),
                 FunctionCallContent call => 16 + _tokens.Count(call.Name),
+                DataContent => HistoryBudget.TokensPerImage,
                 _ => 0,
             }));
     }

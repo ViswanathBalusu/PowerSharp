@@ -155,7 +155,9 @@ impl<'a> Executor<'a, '_, '_> {
                 is_group: !layer.isolated,
             };
             if surface.is_group {
-                initialize(&mut surface, &self.layers.target(self.target).as_image());
+                let (crew, cancel) = (self.execution.crew, self.execution.cancel);
+                let parent = self.layers.target(self.target);
+                initialize(&mut surface, &parent.as_image(), crew, cancel)?;
             }
             self.layers.surfaces.push(budget, surface)?;
             let side = |length: usize| u32::try_from(length).unwrap_or(0);
@@ -192,9 +194,12 @@ impl<'a> Executor<'a, '_, '_> {
     fn composite(&mut self, layer: &Layer, surface: LayerSurface<'a>) -> Result<(), ExecuteError> {
         let execution = self.execution;
         let coverage = &mut self.scratch.clip;
-        let is_open = self
-            .clip
-            .resolve(coverage, execution.antialias, execution.cancel)?;
+        let is_open = self.clip.resolve(
+            coverage,
+            execution.antialias,
+            execution.crew,
+            execution.cancel,
+        )?;
         let opacity = opacity_factor(layer.opacity);
         let is_plain = layer.composite == CompositeOperator::SourceOver;
         let draws = layer.composite != CompositeOperator::Destination && (opacity > 0 || !is_plain);
@@ -204,7 +209,13 @@ impl<'a> Executor<'a, '_, '_> {
         let bounds = surface.bounds;
         let mut content = surface.content.moved(bounds.left, bounds.top);
         if surface.is_group {
-            finish(&mut content, &self.layers.target(self.target).as_image());
+            let parent = self.layers.target(self.target);
+            finish(
+                &mut content,
+                &parent.as_image(),
+                execution.crew,
+                execution.cancel,
+            )?;
         }
         let visible = self.clip.pixels();
         let effects = EffectLayer {
@@ -219,7 +230,7 @@ impl<'a> Executor<'a, '_, '_> {
         {
             self.apply_mask(mask, &mut content, &bounds)?;
         }
-        let (mut target, under) = self.layers.split(self.target);
+        let (target, under) = self.layers.split(self.target);
         let compositor = Compositor {
             content: &content,
             opacity,
@@ -229,6 +240,6 @@ impl<'a> Executor<'a, '_, '_> {
             clip: self.clip.mask(),
             under,
         };
-        Ok(compositor.draw(&mut target, 0, execution.cancel)?)
+        Ok(compositor.draw_bands(target, execution.crew, execution.cancel)?)
     }
 }

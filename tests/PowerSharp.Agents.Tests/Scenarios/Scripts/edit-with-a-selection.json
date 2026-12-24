@@ -1,0 +1,12 @@
+{
+  "about": "An edit of what the person has selected. The model learns the selection from the host.",
+  "deck": ["One", "Two"],
+  "model": [
+    {"sees": ["\"selection\":[\"slide:257/shape:2\"]"], "calls": [{"id": "a", "tool": "apply_operations", "arguments": {"ops": [{"op": "setText", "target": "slide:257/shape:2", "text": "Shorter"}]}}]},
+    {"sees": ["\"status\":\"applied\""], "text": "Done."}
+  ],
+  "steps": [
+    {"run": "Make this shorter.", "currentSlide": "slide:257", "selection": ["slide:257/shape:2"]},
+    {"expect": {"outcome": "completed", "titles": ["One", "Shorter"]}}
+  ]
+}

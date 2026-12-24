@@ -17,6 +17,12 @@ internal static class HostErrors
         return new AgentHostException(AgentHostCodes.WorkspaceNotFound);
     }
 
+    /// <summary>The deck has no slide with the reference.</summary>
+    internal static AgentHostException UnknownSlide(string pointer)
+    {
+        return new AgentHostException(PsaCodes.UnknownTarget, "The deck has no such slide.", requestPointer: pointer);
+    }
+
     internal static AgentHostException Rejected(string detail, string? pointer = null, Exception? cause = null)
     {
         return new AgentHostException(AgentHostCodes.InputRejected, detail, requestPointer: pointer, innerException: cause);

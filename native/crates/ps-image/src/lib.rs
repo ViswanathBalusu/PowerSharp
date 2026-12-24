@@ -7,9 +7,6 @@
 //!
 //! Image decoders are P2 and are not part of this crate until the decision of spec 26 open question 3.
 
-// An edge of the crate graph declared by T26.01.01; the story that uses it removes the line.
-use ps_simd as _;
-
 pub mod bicubic;
 pub mod bilinear;
 pub mod blur;

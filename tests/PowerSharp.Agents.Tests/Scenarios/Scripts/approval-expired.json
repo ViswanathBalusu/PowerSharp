@@ -1,0 +1,14 @@
+{
+  "about": "Nobody answers in time. The run is cancelled, and a late answer changes nothing.",
+  "deck": ["One", "Two"],
+  "model": [
+    {"calls": [{"id": "a", "tool": "apply_operations", "arguments": {"ops": [{"op": "deleteSlide", "slides": ["slide:256"]}]}}]}
+  ],
+  "steps": [
+    {"run": "Delete the first slide."},
+    {"expire": true},
+    {"expect": {"outcome": "cancelled"}},
+    {"answer": {"approved": true}},
+    {"expect": {"titles": ["One", "Two"]}}
+  ]
+}

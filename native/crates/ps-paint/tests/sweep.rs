@@ -10,6 +10,7 @@ mod support;
 use ps_paint::extend::Extend;
 use ps_paint::space::PaintSpace;
 use ps_paint::sweep::{SweepGradient, SweepShader};
+use ps_raster::simd::Kernels;
 use ps_raster::{Budget, Shader};
 use support::{
     cases, extend, fixture, floats, interpolation, matrix, ruler, shade, stops, sum_pixels, table,
@@ -38,7 +39,7 @@ fn distant(shader: &impl Shader, seed: u64) -> String {
         let x = random.below(8192) as i32 - 4096;
         let y = random.below(8192) as i32 - 4096;
         let mut run = [[0; 4]; 100];
-        shader.shade(x, y, &mut run);
+        shader.shade(Kernels::best(), x, y, &mut run);
         pixels.extend(run.concat());
     }
     sum_pixels(&pixels)
@@ -51,7 +52,12 @@ fn rows(shader: &SweepShader<'_>, threads: usize) -> Vec<[u8; 4]> {
         for (part, band) in pixels.chunks_mut((SIDE / threads) * SIDE).enumerate() {
             scope.spawn(move || {
                 for (y, row) in band.chunks_mut(SIDE).enumerate() {
-                    shader.shade(0, (part * (SIDE / threads) + y) as i32, row);
+                    shader.shade(
+                        Kernels::best(),
+                        0,
+                        (part * (SIDE / threads) + y) as i32,
+                        row,
+                    );
                 }
             });
         }

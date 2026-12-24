@@ -18,6 +18,9 @@ internal sealed class SpoolFile : IAsyncDisposable
 
     private readonly FileStream _file;
 
+    /// <summary>Says from the first bytes of a stream how long it may be.</summary>
+    internal delegate long HeadLimit(ReadOnlySpan<byte> head);
+
     private SpoolFile(FileStream file)
     {
         _file = file;
@@ -25,15 +28,27 @@ internal sealed class SpoolFile : IAsyncDisposable
 
     /// <summary>Copies a stream up to a number of bytes.</summary>
     /// <returns>The copy, or <see langword="null"/> when the stream has more bytes.</returns>
-    internal static async ValueTask<SpoolFile?> CreateAsync(Stream source, long maxBytes, CancellationToken cancellationToken)
+    internal static ValueTask<SpoolFile?> CreateAsync(Stream source, long maxBytes, CancellationToken cancellationToken)
+    {
+        return CreateAsync(source, _ => maxBytes, 0, cancellationToken);
+    }
+
+    /// <summary>Copies a stream whose first bytes say how long it may be.</summary>
+    /// <param name="source">The stream.</param>
+    /// <param name="limitFor">Gives the most bytes, from the first ones.</param>
+    /// <param name="headBytes">How many of the first bytes it needs. It gets fewer when the stream is shorter.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The file, or <see langword="null"/> when the stream is longer.</returns>
+    internal static async ValueTask<SpoolFile?> CreateAsync(Stream source, HeadLimit limitFor, int headBytes, CancellationToken cancellationToken)
     {
         SpoolFile? spool = Create();
         byte[] buffer = ArrayPool<byte>.Shared.Rent(BufferSize);
         bool isComplete = false;
         try
         {
-            int count;
-            while ((count = await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+            int count = await source.ReadAtLeastAsync(buffer, Math.Max(headBytes, 1), throwOnEndOfStream: false, cancellationToken).ConfigureAwait(false);
+            long maxBytes = limitFor(buffer.AsSpan(0, count));
+            for (; count > 0; count = await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false))
             {
                 if (count > maxBytes - spool._file.Position)
                 {
@@ -55,6 +70,9 @@ internal sealed class SpoolFile : IAsyncDisposable
             }
         }
     }
+
+    /// <summary>Gets the size in bytes.</summary>
+    internal long Length => _file.Length;
 
     /// <summary>Gives the file from its start. There is one reader at a time, who does not close it.</summary>
     internal Stream Rewind()

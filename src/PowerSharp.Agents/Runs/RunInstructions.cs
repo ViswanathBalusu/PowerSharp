@@ -13,9 +13,9 @@ namespace PowerSharp.Agents;
 internal static class RunInstructions
 {
     /// <summary>The version of the text.</summary>
-    internal const int Version = 2;
+    internal const int Version = 3;
 
-    private const string Resource = "PowerSharp.Agents.Runs.Prompts.RunInstructions.v2.md";
+    private const string Resource = "PowerSharp.Agents.Runs.Prompts.RunInstructions.v3.md";
 
     private static readonly Lazy<string> s_text = new(Read);
 

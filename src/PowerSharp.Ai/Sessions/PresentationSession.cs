@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -228,6 +227,7 @@ public sealed class PresentationSession : IDisposable
         ArgumentNullException.ThrowIfNull(request);
         if (_shared is not null)
         {
+            IReadOnlyDictionary<string, Presentation> readable = await _shared.OpenSourcesAsync(request.Operations, cancellationToken).ConfigureAwait(false);
             using SharedDeckLease lease = await EnterSharedAsync(deck, exclusive: true, cancellationToken).ConfigureAwait(false);
             ApplyOptions given = request.Options;
             var own = new ApplyRequest(
@@ -236,7 +236,7 @@ public sealed class PresentationSession : IDisposable
                 {
                     Actor = lease.Origin,
                     IfMatchVersion = lease.GuardWith(given.IfMatchVersion),
-                    SourceDecks = lease.IsAlone ? FrozenDictionary<string, Presentation>.Empty : given.SourceDecks,
+                    SourceDecks = lease.IsAlone ? readable : given.SourceDecks,
                 });
             return await lease.Session.ApplyAsync(deck, own, lease.Origin, cancellationToken).ConfigureAwait(false);
         }

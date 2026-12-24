@@ -11,13 +11,14 @@ use ps_geom::glyph_transform::GlyphPlacement;
 use ps_geom::matrix::Matrix;
 use ps_geom::path::{Edge, Segment};
 
+use crate::bands::{Crew, LIGHT};
 use crate::budget::{Budget, BudgetError};
 use crate::buffer::Buffer;
 use crate::cancel::Cancel;
 use crate::edges::PixelBox;
 use crate::fill_rule::FillRule;
 use crate::fixed::{FRACTION_BITS, ONE, to_fixed};
-use crate::mask::Mask;
+use crate::mask::{Mask, MaskBand};
 use crate::sweep::{FillOptions, PathCoverage, RasterError};
 
 /// What a mask is rasterized from.
@@ -395,6 +396,7 @@ impl<'a, P: Clone + IntoIterator<Item = Segment>> ClipStack<'a, P> {
         &mut self,
         coverage: &mut PathCoverage,
         antialias: bool,
+        crew: &dyn Crew,
         cancel: Cancel<'_>,
     ) -> Result<bool, RasterError> {
         let Some(owner) = self.owner() else {
@@ -412,7 +414,7 @@ impl<'a, P: Clone + IntoIterator<Item = Segment>> ClipStack<'a, P> {
                 .outer
                 .and_then(|outer_index| outer.get(outer_index))
                 .and_then(|node| node.mask.as_ref());
-            if !node.build(outer, coverage, antialias, self.budget, cancel)? {
+            if !node.build(outer, coverage, antialias, crew, (self.budget, cancel))? {
                 for node in core::iter::once(node).chain(inner) {
                     node.pixels = PixelBox::EMPTY;
                     node.owner = None;
@@ -432,8 +434,8 @@ impl<P: Clone + IntoIterator<Item = Segment>> Node<P> {
         outer: Option<&Mask>,
         coverage: &mut PathCoverage,
         antialias: bool,
-        budget: &Budget,
-        cancel: Cancel<'_>,
+        crew: &dyn Crew,
+        (budget, cancel): (&Budget, Cancel<'_>),
     ) -> Result<bool, RasterError> {
         let Some(shape) = &self.shape else {
             return Ok(true);
@@ -455,14 +457,19 @@ impl<P: Clone + IntoIterator<Item = Segment>> Node<P> {
             antialias: antialias && shape.antialias,
         };
         let mask = &mut self.mask;
-        coverage.spans(&options, budget, cancel, |row, spans| {
-            let mask = match mask {
-                Some(mask) => mask,
-                None => mask.insert(Mask::new(options.clip, budget)?),
-            };
-            mask.write(row, spans, outer);
-            Ok(())
-        })?;
+        let kernels = crew.kernels();
+        coverage.draw(
+            &options,
+            (budget, cancel),
+            (crew, LIGHT),
+            |rows| {
+                let mask = mask.insert(Mask::new(options.clip, budget)?);
+                Ok(Some(mask.bands_mut(rows.start).map(move |(band, mask)| {
+                    (band.start..band.end.min(rows.end), mask)
+                })))
+            },
+            |mask: &mut MaskBand<'_>, row, spans| mask.write(row, spans, outer, kernels),
+        )?;
         Ok(self.mask.is_some())
     }
 }

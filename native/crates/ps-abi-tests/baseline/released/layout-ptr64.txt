@@ -1,0 +1,80 @@
+# ABI 1.0
+# Layouts and table entries of the last released ABI for targets with 64-bit pointers (T26.17.01). No version is released yet, so
+# this is a copy of ../layout-ptr64.txt; from the first release on, a release replaces it and nothing else does.
+# tests/evolution.rs compares it with the current baseline and asks for the version step that the difference needs.
+
+PsSurfaceDesc 0 32 8
+PsSurfaceDesc.pixels 0 8 8
+PsSurfaceDesc.width 8 4 4
+PsSurfaceDesc.height 12 4 4
+PsSurfaceDesc.stride 16 8 8
+PsSurfaceDesc.format 24 4 4
+
+PsImageDesc 0 32 8
+PsImageDesc.pixels 0 8 8
+PsImageDesc.width 8 4 4
+PsImageDesc.height 12 4 4
+PsImageDesc.stride 16 8 8
+PsImageDesc.format 24 4 4
+
+PsCallbacks 0 48 8
+PsCallbacks.size 0 4 4
+PsCallbacks.user 8 8 8
+PsCallbacks.get_image 16 8 8
+PsCallbacks.release_image 24 8 8
+PsCallbacks.get_glyph_outline 32 8 8
+PsCallbacks.cancel_flag 40 8 8
+
+PsContextOptions 0 72 8
+PsContextOptions.size 0 4 4
+PsContextOptions.max_threads 4 4 4
+PsContextOptions.max_pixels 8 8 8
+PsContextOptions.max_layer_depth 16 4 4
+PsContextOptions.max_layer_pixels 24 8 8
+PsContextOptions.max_island_pixels 32 8 8
+PsContextOptions.memory_budget_bytes 40 8 8
+PsContextOptions.max_effect_radius_px 48 4 4
+PsContextOptions.simd_override 52 4 4
+PsContextOptions.max_display_list_commands 56 4 4
+PsContextOptions.max_display_list_path_points 60 4 4
+PsContextOptions.max_display_list_resources_per_kind 64 4 4
+PsContextOptions.max_sub_list_depth 68 4 4
+
+PsRenderParams 0 36 4
+PsRenderParams.size 0 4 4
+PsRenderParams.flags 4 4 4
+PsRenderParams.device_transform 8 24 4
+PsRenderParams.interpolation_override 32 4 4
+
+PsIslandParams 0 36 4
+PsIslandParams.size 0 4 4
+PsIslandParams.flags 4 4 4
+PsIslandParams.layer_command_index 8 4 4
+PsIslandParams.device_transform 12 24 4
+
+PsRenderResult 0 8 4
+PsRenderResult.size 0 4 4
+PsRenderResult.degraded_flags 4 4 4
+
+PsApi 0 144 8
+PsApi.size 0 4 4
+PsApi.abi_major 4 2 2
+PsApi.abi_minor 6 2 2
+PsApi.display_list_major 8 2 2
+PsApi.display_list_max_minor 10 2 2
+PsApi.version 16 8 8
+PsApi.cpu_features 24 8 8
+PsApi.context_create 32 8 8
+PsApi.context_destroy 40 8 8
+PsApi.display_list_load 48 8 8
+PsApi.display_list_release 56 8 8
+PsApi.render_page 64 8 8
+PsApi.render_island 72 8 8
+PsApi.resample 80 8 8
+PsApi.blur 88 8 8
+PsApi.last_error 96 8 8
+PsApi.path_sink_move_to 104 8 8
+PsApi.path_sink_line_to 112 8 8
+PsApi.path_sink_quad_to 120 8 8
+PsApi.path_sink_cubic_to 128 8 8
+PsApi.path_sink_close 136 8 8

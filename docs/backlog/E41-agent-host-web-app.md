@@ -164,7 +164,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.02.02 — Operation log with origins
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T41.02.01, T40.30.02
@@ -417,7 +417,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.04.05 — Approval summaries and previews
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.04.04, T41.05.01, T38.05.08, T38.03.06
 - Spec: FR-AGT-136, RR-AGT-005
@@ -447,7 +447,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.04.08 — Interaction records
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T41.04.04, T41.02.02
@@ -469,7 +469,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.04.10 — Host scenario suite
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T41.04.05, T41.04.06, T41.04.07, T41.05.04, T41.03.09, T36.20.01
 - Spec: TR-AGT-002, TR-AGT-001
@@ -493,7 +493,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.05.01 — Slide images
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-AGT-160, RR-AGT-001, RR-AGT-002, RR-AGT-003, RR-AGT-006, NFR-AGT-011
@@ -503,7 +503,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.05.02 — Hit maps
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.05.01
 - Spec: FR-AGT-161, RR-AGT-004
@@ -513,7 +513,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.05.03 — Thumbnails
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T41.05.01
 - Spec: FR-AGT-162
@@ -523,7 +523,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.05.04 — User edits, undo, redo and checkpoints
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T38.06.04, T38.11.01
 - Spec: FR-AGT-163, FR-AGT-007, IR-AGT-001
@@ -533,7 +533,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.05.05 — Uploads
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: S14.07, S01.09
 - Spec: FR-AGT-164, FR-AGT-167
@@ -543,7 +543,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.05.06 — Attachments for the model
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.05.05, T41.03.04
 - Spec: FR-AGT-165, FR-AGT-108
@@ -581,6 +581,16 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 - Files: tests/PowerSharp.Agents.Tests/Architecture/DeckMutationPathTests.cs
 - Done when: A test lists every member of `AgentHost` and its catalogs that changes a deck, calls each one on a session with a recording engine, and proves that the deck's version moves only through `Apply`, `History` or `DeckBuilder`; a new public member that takes a workspace and is not on the read-only list or the tested list fails the test; and the public API baseline contains every member of the spec 41 §3.3 sketch.
 - Tests: The test itself.
+
+#### T41.05.10 — Uploads that the reader repaired
+
+- Status: todo
+- Estimate: S
+- Depends on: T41.05.05
+- Spec: FR-AGT-164
+- Files: src/PowerSharp.Agents/Uploads/UploadRecord.cs
+- Done when: The record of an uploaded deck says whether the reader had to repair the file and which diagnostics it gave, so that a person and the model learn that content may be missing; a deck that was read without repair says so too.
+- Tests: tests/PowerSharp.Agents.Tests/Uploads/UploadTests.cs (a PPTX whose second half is missing, a whole one).
 
 ### S41.06 — AG-UI adapter
 
@@ -702,7 +712,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.07.02 — Unattended runs and event retention
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-AGT-104, FR-AGT-505
@@ -863,7 +873,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 - Depends on: T41.08.04
 - Spec: FR-AGT-351, FR-AGT-357, SR-AGT-031, TR-AGT-019
 - Files: apps/agent-server/Api/CanvasEndpoints.cs, apps/agent-server/Api/EditEndpoints.cs, apps/agent-server/Api/FileEndpoints.cs, apps/agent-server/Api/ArtifactEndpoints.cs, apps/agent-server/Api/InteractionEndpoints.cs
-- Done when: `/api/v1` offers the slide image (width, height, `rev`, format), the hit map (scope), `POST /operations` with the operations envelope of spec 38 and a required `ifMatchVersion`, undo, redo and checkpoints, uploads that are streamed and never buffered whole, exports, the artifact list and download, and the full interaction with its approval preview images; every endpoint that changes a deck ends in `ApplyUserEditAsync` or another host call of spec 41 §4.7, and a test lists every endpoint from the route table and fails for one that is neither read-only nor such a call; artifacts are served with `Content-Disposition: attachment`, their stored media type and `Cache-Control: private, no-store`; slide images are served with `Cache-Control: private`, and with `immutable` when the URL names the slide `rev`; and uploaded SVG, HTML and XML are never served inline from the application's origin.
+- Done when: `/api/v1` offers the slide image (width, height, `rev`, format), the hit map (scope), `POST /operations` with the operations envelope of spec 38 and a required `ifMatchVersion`, undo, redo and checkpoints, uploads that are streamed and never buffered whole, exports, the artifact list and download, and the full interaction with its approval preview images; every endpoint that changes a deck ends in `ApplyUserEditAsync` or another host call of spec 41 §4.7, and a test lists every endpoint from the route table and fails for one that is neither read-only nor such a call; artifacts are served with `Content-Disposition: attachment`, their stored media type and `Cache-Control: private, no-store`; slide images are served with `Cache-Control: private`, and with `immutable` when the URL names the slide `rev` and the identity of the loaded deck, because `rev` begins again when a deck is loaded again; and uploaded SVG, HTML and XML are never served inline from the application's origin.
 - Tests: tests/PowerSharp.AgentServer.Tests/Api/CanvasApiTests.cs, EditApiTests.cs, UploadApiTests.cs and ArtifactApiTests.cs (the headers, an SVG upload requested back, a stale `ifMatchVersion`); EndpointMutationPathTests.cs.
 
 #### T41.08.06 — Workspace event stream endpoint

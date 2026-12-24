@@ -1,6 +1,8 @@
 //! Linear gradients (FR-RAS-131), as the managed `LinearGradientShader`.
 
 use ps_raster::Shader;
+use ps_raster::simd::kernels::LinearRow;
+use ps_raster::simd::{Kernels, scalar};
 
 use crate::extend::Extend;
 use crate::lut::GradientTable;
@@ -32,9 +34,8 @@ impl LinearGradient {
 
     /// The parameter at a point of paint space, before the extend mode.
     #[must_use]
-    pub fn parameter(&self, [x, y]: [f32; 2]) -> f32 {
-        let ([start_x, start_y], [axis_x, axis_y]) = (self.start, self.axis);
-        (((x - start_x) * axis_x) + ((y - start_y) * axis_y)) / self.length_squared
+    pub fn parameter(&self, point: [f32; 2]) -> f32 {
+        scalar::parameter(point, self.start, self.axis, self.length_squared)
     }
 
     /// The gradient with its colors.
@@ -61,10 +62,26 @@ pub struct LinearShader<'a> {
 }
 
 impl Shader for LinearShader<'_> {
-    fn shade(&self, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
-        for (x, pixel) in (x..).zip(pixels) {
-            let t = self.gradient.parameter(self.space.map(x, y));
-            *pixel = self.table.color(self.gradient.extend.map(t));
-        }
+    fn shade(&self, kernels: &Kernels, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
+        let LinearGradient {
+            start,
+            axis,
+            length_squared,
+            extend,
+        } = self.gradient;
+        let Some(table) = self.table.entries().first_chunk() else {
+            return;
+        };
+        let row = LinearRow {
+            from_device: self.space.matrix().0,
+            start,
+            axis,
+            length_squared,
+            extend,
+            table,
+            x,
+            y,
+        };
+        (kernels.linear)(&row, pixels);
     }
 }

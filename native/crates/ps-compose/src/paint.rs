@@ -356,7 +356,7 @@ impl<'a> Executor<'a, '_, '_> {
                     &pixels,
                     surface,
                     &mut self.scratch.shape,
-                    (budget, self.execution.cancel),
+                    (budget, self.execution.crew, self.execution.cancel),
                 )?;
                 let Some(map) = map else {
                     return Ok(None);

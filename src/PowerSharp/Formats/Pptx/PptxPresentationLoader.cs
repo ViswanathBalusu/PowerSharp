@@ -16,6 +16,7 @@ using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Repairs;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Themes;
+using PowerSharp.Formats.Pptx.Writer;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Blobs;
@@ -28,6 +29,7 @@ using PowerSharp.Security.Encryption;
 using PowerSharp.Shapes;
 using PowerSharp.Themes;
 using PowerSharp.Vba;
+using PowerSharp.Vba.Signatures;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -904,7 +906,12 @@ internal sealed partial class PptxPresentationLoader
     {
         if (VbaProjectLocator.FindInPackage(new VbaPackageView(main, this)) is { } project && !_load.TryDrop(EmbeddedBinaryKind.VbaProject))
         {
-            _presentation.AttachVbaProjectReader(new VbaProjectReader(project, _source.Scope, _options.Vba));
+            OpcPart? part = main.Part.Relationships
+                .Where(VbaPartWriter.IsProjectRelationship)
+                .Select(relationship => relationship is { TargetMode: TargetMode.Internal, ResolvedTarget: { } target } ? _source.Package.GetPart(target) : null)
+                .FirstOrDefault(static candidate => candidate is not null && VbaProjectLocator.IsProjectContentType(candidate.ContentType));
+            _presentation.AttachVbaProjectReader(new VbaProjectReader(
+                project, _source.Scope, _options.Vba, part is null ? null : () => VbaSignatureLocator.FindParts(_source.Package, part, _source.Scope)));
         }
     }
 

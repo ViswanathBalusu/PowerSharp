@@ -170,6 +170,7 @@ impl GlyphRow<'_, '_, '_> {
         let [pixel_x, pixel_y] = self.pixel;
         let y = y.saturating_add(pixel_y);
         let canvas = &mut *self.canvas;
+        let kernels = canvas.crew.kernels();
         let Some(row) = u32::try_from(y).ok().and_then(|y| canvas.target.row_mut(y)) else {
             return;
         };
@@ -178,7 +179,7 @@ impl GlyphRow<'_, '_, '_> {
                 x: span.x.saturating_add(pixel_x),
                 ..span
             };
-            draw_span(row, y, &span, canvas.clip.mask(), &self.source);
+            draw_span(row, y, &span, canvas.clip.mask(), &self.source, kernels);
         }
     }
 

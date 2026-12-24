@@ -1,6 +1,7 @@
 //! The blur of the content (T26.09.04): the standard deviation is half the radius.
 
 use ps_image::blur::{blur_plane, half_width, narrow, widen};
+use ps_raster::bands::LIGHT;
 use ps_raster::{PixelBox, Plane, RasterError};
 
 use super::{Content, Content16, Steps};
@@ -11,9 +12,12 @@ pub(crate) fn wide<'a>(
     steps: &Steps<'a>,
 ) -> Result<Content16<'a>, RasterError> {
     let mut result = Plane::new(steps.budget, *content.pixels(), [0; 4])?;
-    for (value, &pixel) in result.values_mut().iter_mut().zip(content.values()) {
-        *value = widen(pixel);
-    }
+    let threads = (steps.crew, LIGHT);
+    result.each_row(content.pixels(), threads, steps.cancel, |y, row| {
+        for (value, &pixel) in row.iter_mut().zip(content.row(y)) {
+            *value = widen(pixel);
+        }
+    })?;
     Ok(result)
 }
 
@@ -23,9 +27,12 @@ pub(crate) fn narrowed<'a>(
     steps: &Steps<'a>,
 ) -> Result<Content<'a>, RasterError> {
     let mut result = Plane::new(steps.budget, *content.pixels(), [0; 4])?;
-    for (value, &pixel) in result.values_mut().iter_mut().zip(content.values()) {
-        *value = narrow(pixel);
-    }
+    let threads = (steps.crew, LIGHT);
+    result.each_row(content.pixels(), threads, steps.cancel, |y, row| {
+        for (value, &pixel) in row.iter_mut().zip(content.row(y)) {
+            *value = narrow(pixel);
+        }
+    })?;
     Ok(result)
 }
 
@@ -47,7 +54,14 @@ pub(crate) fn apply<'a>(
         return Ok(None);
     }
     let source = wide(content, steps)?;
-    let blurred = blur_plane(&source, output, (sigma, sigma), steps.budget, steps.cancel)?;
+    let blurred = blur_plane(
+        &source,
+        output,
+        (sigma, sigma),
+        steps.budget,
+        steps.crew,
+        steps.cancel,
+    )?;
     drop(source);
     narrowed(&blurred, steps).map(Some)
 }

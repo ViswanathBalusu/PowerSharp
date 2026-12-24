@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Frozen;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.AgentInterface;
@@ -31,6 +33,13 @@ internal sealed class WorkspaceAccess(WorkspaceLoader loader, Workspace workspac
         return Session.ReadAsync(Deck, read, cancellationToken);
     }
 
+    /// <summary>Works with the deck and what belongs to it. Only for what leaves the deck as it is, or tells the session about its changes itself.</summary>
+    internal ValueTask<TResult> UseAsync<TResult>(Func<OpenDeck, TResult> use, CancellationToken cancellationToken)
+    {
+        RequireExclusive();
+        return Session.UseAsync(Deck, use, cancellationToken);
+    }
+
     /// <summary>
     /// Applies a batch. When the call returns, the change is in the shared state and with the subscribers; so it is for the other changes.
     /// </summary>
@@ -38,9 +47,10 @@ internal sealed class WorkspaceAccess(WorkspaceLoader loader, Workspace workspac
     {
         RequireExclusive();
 
-        // Who a request says it comes from counts for nothing, also not for the operation log (FR-AGT-051).
+        // Who a request says it comes from counts for nothing, also not for the operation log (FR-AGT-051). Without source decks of its own a batch would find the other decks of
+        // the principal, and a workspace never reads another one.
         string tag = origin.ToTag();
-        return Session.ApplyAsync(Deck, new ApplyRequest(request.Operations, request.Options with { Actor = tag }), tag, cancellationToken);
+        return Session.ApplyAsync(Deck, new ApplyRequest(request.Operations, request.Options with { Actor = tag, SourceDecks = FrozenDictionary<string, Presentation>.Empty }), tag, cancellationToken);
     }
 
     internal ValueTask<ChangeSet?> UndoAsync(OriginScope origin, CancellationToken cancellationToken)
@@ -53,6 +63,15 @@ internal sealed class WorkspaceAccess(WorkspaceLoader loader, Workspace workspac
     {
         RequireExclusive();
         return Session.RedoAsync(Deck, origin.ToTag(), cancellationToken);
+    }
+
+    /// <summary>Takes changes back or makes them again, at a version of the deck that the caller has checked.</summary>
+    /// <returns>How many changes there were, and the version of the deck after them.</returns>
+    internal async ValueTask<(int Steps, long Version)> ReplayAsync(bool isUndo, int steps, long version, OriginScope origin, CancellationToken cancellationToken)
+    {
+        RequireExclusive();
+        (List<ChangeSet>? sets, _, long after) = await Session.ReplayAsync(Deck, isUndo, steps, version, origin.ToTag(), cancellationToken).ConfigureAwait(false);
+        return (sets?.Count ?? 0, after);
     }
 
     /// <summary>Begins to deliver the events of the workspace. The subscription lives longer than this object, and keeps the workspace in memory.</summary>

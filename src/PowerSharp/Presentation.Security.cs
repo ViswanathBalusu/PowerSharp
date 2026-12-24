@@ -4,6 +4,7 @@ using System;
 using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats;
+using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Security;
 using PowerSharp.Security.Signatures;
@@ -38,6 +39,8 @@ public sealed partial class Presentation
     // only handed to a writer that declares that it encrypts. It runs before a target file is created and before any byte is written.
     private void RequireEncryption(IPresentationWriter writer, DocumentFormat format, SaveOptions options)
     {
+        RequireStrongEncryption(format, options);
+
         // The PPTX writer encrypts, but the flat XML form of a package has no encrypted form.
         if (ExistingSecurity is not { HasPassword: true } || (writer is IEncryptingPresentationWriter && format != DocumentFormat.PptxFlatXml))
         {
@@ -45,6 +48,31 @@ public sealed partial class Presentation
         }
 
         Refuse(options, FormattableString.Invariant($"Encrypting a document is not implemented for the format {format} (spec 32). Nothing was written. Call Security.RemovePassword to write a plain document."));
+    }
+
+    // A caller can ask that no password is trusted to a weak scheme (FR-SEC-079): the binary formats have only RC4 CryptoAPI, and a package can be kept in the
+    // standard encryption that it was loaded with (FR-SEC-054). Both report PS3201 when they are written.
+    private void RequireStrongEncryption(DocumentFormat format, SaveOptions options)
+    {
+        if (!options.Security.RequireStrongEncryption || ExistingSecurity is not { HasPassword: true } security)
+        {
+            return;
+        }
+
+        bool isBinary = format is DocumentFormat.Ppt or DocumentFormat.Pps or DocumentFormat.Pot;
+        if (!isBinary && !(security.CurrentSettings?.Kind == EncryptionKind.Standard && PptxVariants.TryGetByFormat(format, out _)))
+        {
+            return;
+        }
+
+        DiagnosticDescriptor descriptor = DiagnosticDescriptors.WeakLegacyEncryptionReadOrWritten;
+        string scheme = isBinary ? "RC4 CryptoAPI, the only encryption of the format" : "the standard encryption, AES-128 without an integrity value";
+        options.Diagnostics.CreateReporter().ReportAndThrow(
+            descriptor,
+            new FeatureNotSupportedException(
+                descriptor.Code,
+                FormattableString.Invariant(
+                    $"SaveOptions.Security.RequireStrongEncryption refuses to save {format} with {scheme}, which is weak. Nothing was written. Save an OOXML format with agile encryption instead.")));
     }
 
     // The same guard for queued signatures: only a writer that declares that it signs gets a presentation with a request, so that no document that
@@ -62,7 +90,7 @@ public sealed partial class Presentation
     // OPC signatures sign the parts of an OOXML package: a save to another format leaves them out and says so (FR-SEC-163).
     private void ReportSignaturesDroppedBy(IPresentationWriter writer, SaveOptions options)
     {
-        if (writer is not ISigningPresentationWriter && SourcePackage is { } source && SignatureSaveStage.IsSigned(source.Package))
+        if (writer is not ISigningPresentationWriter && ExistingSecurity is not { Signatures.IsCleared: true } && SourcePackage is { } source && SignatureSaveStage.IsSigned(source.Package))
         {
             options.Diagnostics.CreateReporter().Report(DiagnosticDescriptors.SignaturesRemovedOrKeptInvalidBecause);
         }

@@ -3,7 +3,8 @@
 //! shadow, the glow and the content are drawn over each other in this order.
 
 use ps_dl::{Effect, EffectKind, Rect};
-use ps_raster::{PixelBox, Plane};
+use ps_raster::bands::HEAVY;
+use ps_raster::{Cancelled, PixelBox, Plane};
 
 use super::frame::{Frame, Placement, effect_bounds};
 use super::inner_shadow::InnerShadow;
@@ -147,6 +148,7 @@ impl<'a> Executor<'a, '_, '_> {
         };
         let steps = Steps {
             budget: self.execution.budget,
+            crew: self.execution.crew,
             cancel: self.execution.cancel,
             scale: device_scale(&transform),
             most: self.execution.max_effect_radius,
@@ -218,7 +220,7 @@ impl<'a> Executor<'a, '_, '_> {
             }
         }
         drop(content);
-        draw_content(&mut result, &wide);
+        draw_content(&mut result, &wide, &steps)?;
         drop(wide);
         Ok(blur::narrowed(&result, &steps)?)
     }
@@ -242,21 +244,24 @@ impl<'a> Executor<'a, '_, '_> {
         let Some(paint) = paint.bind(self.caches) else {
             return Ok(false);
         };
-        fill_overlay::apply(content, &paint.source(), blend, self.execution.cancel)?;
+        let (crew, cancel) = (self.execution.crew, self.execution.cancel);
+        fill_overlay::apply(content, &paint.source(), blend, crew, cancel)?;
         Ok(true)
     }
 }
 
 /// Draws the content over what lies under it.
-fn draw_content(target: &mut Content16<'_>, content: &Content16<'_>) {
+fn draw_content(
+    target: &mut Content16<'_>,
+    content: &Content16<'_>,
+    steps: &Steps<'_>,
+) -> Result<(), Cancelled> {
     let pixels = content.pixels().intersect(target.pixels());
-    for y in pixels.top..pixels.bottom {
-        let row = target.cut_mut(y, pixels.left, pixels.right);
-        for (pixel, &color) in row
-            .iter_mut()
-            .zip(content.cut(y, pixels.left, pixels.right))
-        {
+    let threads = (steps.crew, HEAVY);
+    target.each_row(&pixels, threads, steps.cancel, |y, row| {
+        let content = content.cut(y, pixels.left, pixels.right);
+        for (pixel, &color) in row.iter_mut().zip(content) {
             draw_over(pixel, color.map(u32::from));
         }
-    }
+    })
 }

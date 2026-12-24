@@ -97,6 +97,9 @@ internal sealed record ManifestReferenceResult(int Index, string? Uri, ManifestR
     /// <summary>Gets why the reference was not resolved, when <see cref="Status"/> is <see cref="ManifestReferenceStatus.Unresolved"/>.</summary>
     internal PackageReferenceError ResolveError { get; init; }
 
+    /// <summary>Gets the name of the entry that the reference names in a container without part names (ODF), as problems report it, or <see langword="null"/>.</summary>
+    internal string? EntryName { get; init; }
+
     /// <summary>Gets the <c>Algorithm</c> of the <c>DigestMethod</c>, or <see langword="null"/> when it was not read.</summary>
     internal string? DigestMethod { get; init; }
 
@@ -575,7 +578,7 @@ internal static class ManifestReferenceVerifier
 
     // Reads the transforms and checks that they form a chain this verifier applies: [], [C], [R] or [R, C], where R is the Relationships Transform
     // and C one canonicalization. Forbidden transforms are reported before unsupported ones, and both before the shape of the chain.
-    private static ManifestReferenceStatus ReadTransforms(
+    internal static ManifestReferenceStatus ReadTransforms(
         XmlElement? transforms,
         out List<string> algorithms,
         out RelationshipSelection? selection,
@@ -658,8 +661,29 @@ internal static class ManifestReferenceVerifier
         string? prefixList,
         OperationScope scope)
     {
-        using HashAlgorithm hash = digest.CreateHash();
         using Stream content = resolver.Open(reference);
+        return ComputeDigest(content, digest, selection, canonicalization, prefixList, scope, reference.Part);
+    }
+
+    /// <summary>Hashes a content: the bytes as they are, or the canonical form of the document.</summary>
+    /// <param name="content">The content.</param>
+    /// <param name="digest">The digest algorithm.</param>
+    /// <param name="selection">The selection of the Relationships Transform, or <see langword="null"/> without one.</param>
+    /// <param name="canonicalization">The canonicalization, or <see langword="null"/> for the bytes.</param>
+    /// <param name="prefixList">The prefix list of exclusive canonicalization, or <see langword="null"/>.</param>
+    /// <param name="scope">The operation.</param>
+    /// <param name="part">The part that messages name.</param>
+    /// <returns>The digest, or <see langword="null"/> when the content is not the XML that a canonicalization needs.</returns>
+    internal static byte[]? ComputeDigest(
+        Stream content,
+        DigestAlgorithm digest,
+        RelationshipSelection? selection,
+        CanonicalizationAlgorithm? canonicalization,
+        string? prefixList,
+        OperationScope scope,
+        PartName part)
+    {
+        using HashAlgorithm hash = digest.CreateHash();
         if (canonicalization is null)
         {
             return HashBytes(content, hash, scope);
@@ -669,8 +693,8 @@ internal static class ManifestReferenceVerifier
         try
         {
             document = selection is not null
-                ? RelationshipTransform.Apply(content, selection, scope, reference.Part)
-                : Load(content, scope, reference.Part);
+                ? RelationshipTransform.Apply(content, selection, scope, part)
+                : Load(content, scope, part);
         }
         catch (Exception exception) when (exception is XmlException or CorruptDocumentException)
         {

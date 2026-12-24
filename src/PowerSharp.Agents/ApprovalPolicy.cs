@@ -32,6 +32,12 @@ public sealed record ApprovalPolicy : OptionsBase
     /// <summary>The default of <see cref="MaxChangedSlides"/>.</summary>
     public const int DefaultMaxChangedSlides = 5;
 
+    /// <summary>The default of <see cref="MaxPreviewSlides"/>.</summary>
+    public const int DefaultMaxPreviewSlides = 6;
+
+    /// <summary>The largest value of <see cref="MaxPreviewSlides"/>. The pictures stay in memory while the question is open.</summary>
+    public const int LargestMaxPreviewSlides = 50;
+
     /// <summary>Gets the defaults: <see cref="ApprovalMode.Impact"/> on every channel.</summary>
     public static ApprovalPolicy Default { get; } = new();
 
@@ -52,6 +58,12 @@ public sealed record ApprovalPolicy : OptionsBase
 
     /// <summary>Gets how many slides a call may change without an approval under <see cref="ApprovalMode.Impact"/>.</summary>
     public int MaxChangedSlides { get; init; } = DefaultMaxChangedSlides;
+
+    /// <summary>
+    /// Gets of how many slides an approval shows pictures before and after the change (RR-AGT-005). <see cref="ApprovalPayload.MoreSlidesWithoutPreview"/> counts the others.
+    /// With 0 there are none.
+    /// </summary>
+    public int MaxPreviewSlides { get; init; } = DefaultMaxPreviewSlides;
 
     /// <summary>Gets whether a person reviews the outline before a deck is built from it (FR-AGT-138). The default is <see langword="true"/>.</summary>
     public bool ReviewOutline { get; init; } = true;
@@ -88,5 +100,10 @@ public sealed record ApprovalPolicy : OptionsBase
 
         RequireAtLeast(MaxDeletedElements, 0, nameof(MaxDeletedElements));
         RequireAtLeast(MaxChangedSlides, 0, nameof(MaxChangedSlides));
+        RequireAtLeast(MaxPreviewSlides, 0, nameof(MaxPreviewSlides));
+        if (MaxPreviewSlides > LargestMaxPreviewSlides)
+        {
+            ThrowInvalid(nameof(MaxPreviewSlides), "MaxPreviewSlides is larger than LargestMaxPreviewSlides.");
+        }
     }
 }

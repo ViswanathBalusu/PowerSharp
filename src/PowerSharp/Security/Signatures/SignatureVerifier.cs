@@ -322,10 +322,10 @@ internal static class SignatureVerifier
         try
         {
             ManifestVerification manifest = content.VerifyManifest(guard);
-            SignedInfoVerification signedInfo = SignedInfoVerifier.Verify(signature, guard, certificate, scope);
+            SignedInfoVerification signedInfo = SignedInfoVerifier.Verify(signature, guard, certificate, scope, content.ExternalReference);
             OfficeObjectResult office = OfficeSignatureObject.Read(guard, signedInfo);
             XadesVerification xades = XadesVerifier.Verify(guard, signedInfo, certificate, TimestampCandidates(options.ChainPolicy, keyInfo), scope);
-            SigningTimeInfo? signingTime = OfficeSignatureObject.ResolveSigningTime(xades, OfficeSignatureObject.ReadPackageSignatureTime(guard), signedInfo);
+            SigningTimeInfo? signingTime = OfficeSignatureObject.ResolveSigningTime(xades, (content.ReadTime ?? OfficeSignatureObject.ReadPackageSignatureTime)(guard), signedInfo);
 
             if (guard.RejectsDocument)
             {
@@ -358,9 +358,9 @@ internal static class SignatureVerifier
             }
 
             (List<string> covered, List<string> uncovered, bool coversDocument) = content.Coverage(manifest);
-            if (content.Kind == SignatureKind.BinaryXmlDsig && !coversDocument)
+            if (content.Kind is SignatureKind.BinaryXmlDsig or SignatureKind.OdfXmlDsig && !coversDocument)
             {
-                // [MS-OFFCRYPTO] 2.5.2.4 requires every stream outside its exclusion list in the manifest.
+                // [MS-OFFCRYPTO] 2.5.2.4 requires every stream outside its exclusion list in the manifest, ODF 1.4 Part 2 every file of the package.
                 outcome.Fail(problems, SignatureProblemKind.IncompleteCoverage);
             }
 
@@ -369,7 +369,8 @@ internal static class SignatureVerifier
             {
                 Certificate = certificate,
                 SigningTime = signingTime is { IsSigned: true } time ? time.Time : null,
-                Comments = office is { Status: OfficeObjectStatus.Found, IsSigned: true, Info: { } info } ? info.Comments : null,
+                Comments = content.ReadComments is { } readComments ? readComments(guard, signedInfo)
+                    : office is { Status: OfficeObjectStatus.Found, IsSigned: true, Info: { } info } ? info.Comments : null,
                 SignatureAlgorithm = signedInfo.SignatureMethodUri ?? string.Empty,
                 DigestAlgorithm = DigestAlgorithmOf(manifest, office, signedInfo),
                 CoveredParts = covered,
@@ -484,6 +485,12 @@ internal static class SignatureVerifier
         bool changed = false;
         foreach (SignedInfoReferenceResult reference in signedInfo.References)
         {
+            if (reference.IsExternal)
+            {
+                // CheckManifest reports it with the name of the file; a failed one keeps SignedInfoVerification.IsValid false all the same.
+                continue;
+            }
+
             switch (reference.Status)
             {
                 case SignedInfoReferenceStatus.Valid:
@@ -528,14 +535,14 @@ internal static class SignatureVerifier
                     break;
                 case ManifestReferenceStatus.DigestMismatch:
                 case ManifestReferenceStatus.ContentNotWellFormed:
-                    outcome.Fail(problems, SignatureProblemKind.ContentChanged, reference.Reference?.Part);
+                    outcome.Fail(problems, SignatureProblemKind.ContentChanged, reference.EntryName ?? reference.Reference?.Part.Value);
                     break;
                 case ManifestReferenceStatus.Unresolved when reference.ResolveError is PackageReferenceError.PartMissing or PackageReferenceError.ContentTypeMismatch:
                     // A signed part that is gone, or whose content type changed: the package changed after signing.
                     outcome.Fail(
                         problems,
                         SignatureProblemKind.ContentChanged,
-                        PackagePartResolver.TryParse(reference.Uri, out PackageReference named) == PackageReferenceError.None ? named.Part : null);
+                        reference.EntryName ?? (PackagePartResolver.TryParse(reference.Uri, out PackageReference named) == PackageReferenceError.None ? named.Part.Value : null));
                     break;
                 case ManifestReferenceStatus.UnsupportedTransform:
                 case ManifestReferenceStatus.UnsupportedDigestMethod:
@@ -973,7 +980,17 @@ internal static class SignatureVerifier
     internal sealed record SignedContent(
         SignatureKind Kind,
         Func<ReferenceGuard, ManifestVerification> VerifyManifest,
-        Func<ManifestVerification, (List<string> Covered, List<string> Uncovered, bool CoversDocument)> Coverage);
+        Func<ManifestVerification, (List<string> Covered, List<string> Uncovered, bool CoversDocument)> Coverage)
+    {
+        /// <summary>Gets what gives the outcome of a <c>SignedInfo</c> reference to a file of the container, or <see langword="null"/> when only objects of the signature may be referred to.</summary>
+        internal Func<XmlElement, SignedInfoReferenceResult?>? ExternalReference { get; init; }
+
+        /// <summary>Gets what reads the signing time of the container outside XAdES, or <see langword="null"/> for the package object of OPC.</summary>
+        internal Func<ReferenceGuard, PackageSignatureTime?>? ReadTime { get; init; }
+
+        /// <summary>Gets what reads the comment that the signature covers, or <see langword="null"/> for the Office object.</summary>
+        internal Func<ReferenceGuard, SignedInfoVerification, string?>? ReadComments { get; init; }
+    }
 
     internal sealed class ProblemList
     {
@@ -981,7 +998,11 @@ internal static class SignatureVerifier
 
         internal void Add(SignatureProblemKind kind, PartName? part = null)
         {
-            string? name = part?.Value;
+            Add(kind, part?.Value);
+        }
+
+        internal void Add(SignatureProblemKind kind, string? name)
+        {
             foreach (SignatureProblem problem in _problems)
             {
                 if (problem.Kind == kind && string.Equals(problem.Part, name, StringComparison.Ordinal))
@@ -1015,8 +1036,13 @@ internal static class SignatureVerifier
 
         internal void Fail(ProblemList problems, SignatureProblemKind kind, PartName? part = null)
         {
+            Fail(problems, kind, part?.Value);
+        }
+
+        internal void Fail(ProblemList problems, SignatureProblemKind kind, string? name)
+        {
             Failed = true;
-            problems.Add(kind, part);
+            problems.Add(kind, name);
         }
 
         internal void Unsupport(ProblemList problems)

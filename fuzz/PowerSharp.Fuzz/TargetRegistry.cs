@@ -34,6 +34,7 @@ public sealed class TargetRegistry
             .Register(new MarkdownBlockTarget())
             .Register(new MarkdownInlineTarget())
             .Register(new MarkdownLinkReferenceTarget())
+            .Register(new MarkdownImportTarget())
 
             // PowerSharp.Import.Html
             .Register(new CssDeclarationTarget())

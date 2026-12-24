@@ -1,0 +1,13 @@
+{
+  "about": "The person declines with a comment. The model hears it, and the deck stays as it is.",
+  "deck": ["One", "Two"],
+  "model": [
+    {"calls": [{"id": "a", "tool": "apply_operations", "arguments": {"ops": [{"op": "deleteSlide", "slides": ["slide:256"]}]}}]},
+    {"sees": ["PSA3901", "Hide it instead"], "text": "I leave it."}
+  ],
+  "steps": [
+    {"run": "Clean up."},
+    {"answer": {"approved": false, "comment": "Hide it instead"}},
+    {"expect": {"outcome": "completed", "titles": ["One", "Two"]}}
+  ]
+}

@@ -599,6 +599,13 @@ internal static class SchemaSources
         "The JSON that the tool inspectDocument answers: what a deck carries besides its visible content, by category (spec 40 section 12).",
         InspectionReportJsonContext.Default.InspectionReportContract);
 
+    /// <summary>Gets the contract of <see cref="PowerSharp.Accessibility.AccessibilityReport"/> (T40.27.02).</summary>
+    public static SchemaContract AccessibilityReport { get; } = new(
+        PowerSharp.Accessibility.AccessibilityReportJson.SchemaName,
+        "AccessibilityReport",
+        "The JSON that AccessibilityReport.ToJson writes: how a deck meets each criterion of WCAG 2.2 or EN 301 549, with the lint findings and the operations that correct them (spec 40 FR-ENH-220).",
+        PowerSharp.AgentInterface.Lint.LintJsonContext.Default.AccessibilityReportJson);
+
     /// <summary>Gets the contract of <see cref="PowerSharp.Animation.AnimationExplanation"/> (T20.18.08).</summary>
     public static SchemaContract AnimationExplanation { get; } = new(
         "animation-explanation",
@@ -622,9 +629,9 @@ internal static class SchemaSources
 
     public static SchemaInput Default { get; } = new()
     {
-        Contracts = [DeckView, ApplyResult, PptxSaveRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, TemplateView, InspectionReport, BrandKit, AgentUiState, AgentClientState],
+        Contracts = [DeckView, ApplyResult, PptxSaveRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, AccessibilityReport, TemplateView, InspectionReport, BrandKit, AgentUiState, AgentClientState],
         Modules = OperationRegistry.Core.Modules,
-        Constraints = PowerSharp.Agents.AgentUiStateJson.AddTo(PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(BrandKitSchema.AddTo(InspectionReportContract.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))))))))))))))),
+        Constraints = PowerSharp.Agents.AgentUiStateJson.AddTo(PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Localization.LocalizationSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(BrandKitSchema.AddTo(PowerSharp.Accessibility.AccessibilityReportJson.AddTo(InspectionReportContract.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))))))))))))))))),
         HandWritten = ["operation-log-entry.schema.json", "presentation-text.schema.json"],
     };
 }

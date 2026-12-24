@@ -1,6 +1,7 @@
 //! The reflection (T26.09.05): the content with an opacity that changes along a direction, blurred and transformed.
 
 use ps_image::blur::{blur_plane, half_width};
+use ps_raster::bands::HEAVY;
 use ps_raster::{PixelBox, Plane, RasterError};
 
 use super::frame::{Placement, Projection, Sampler};
@@ -75,12 +76,18 @@ impl Reflection {
         }
         let mut faded = self.faded(source, &projection, steps)?;
         if blurred != pixels {
-            faded = blur_plane(&faded, blurred, (sigma, sigma), steps.budget, steps.cancel)?;
+            faded = blur_plane(
+                &faded,
+                blurred,
+                (sigma, sigma),
+                steps.budget,
+                steps.crew,
+                steps.cancel,
+            )?;
         }
         let sampler = Sampler(&faded);
-        for y in output.top..output.bottom {
-            steps.cancel.check_row(y.abs_diff(output.top))?;
-            let row = target.cut_mut(y, output.left, output.right);
+        let threads = (steps.crew, HEAVY);
+        target.each_row(&output, threads, steps.cancel, |y, row| {
             for (x, pixel) in (output.left..).zip(row) {
                 if let Some(color) = sampler.sample(projection.source(x, y))
                     && let [.., alpha] = color
@@ -89,7 +96,7 @@ impl Reflection {
                     draw_over(pixel, color.map(u32::from));
                 }
             }
-        }
+        })?;
         Ok(())
     }
 
@@ -120,8 +127,9 @@ impl Reflection {
         let has_extent = extent > 0.0 && extent.is_finite();
         let pixels = *source.content.pixels();
         let mut faded = Plane::new(steps.budget, pixels, [0; 4])?;
-        for ((y, row), (_, content)) in faded.rows_mut().zip(source.content.rows()) {
-            steps.cancel.check_row(y.abs_diff(pixels.top))?;
+        let threads = (steps.crew, HEAVY);
+        faded.each_row(&pixels, threads, steps.cancel, |y, row| {
+            let content = source.content.row(y);
             let y = f64::from(y) + 0.5 - anchor_y;
             for ((x, value), &pixel) in (pixels.left..).zip(row).zip(content) {
                 let [.., alpha] = pixel;
@@ -138,7 +146,7 @@ impl Reflection {
                 let factor = ((opacity * f64::from(ONE)) + 0.5) as u32;
                 *value = pixel.map(|channel| divide(u32::from(channel) * factor) as u16);
             }
-        }
+        })?;
         Ok(faded)
     }
 }

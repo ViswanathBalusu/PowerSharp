@@ -12,6 +12,9 @@ public sealed partial class Presentation
 {
     private BlobStore? _blobs;
 
+    // For readers (views, lint rules): the store when there is one, because reading must not make it.
+    internal BlobStore? BlobsOrNull => Volatile.Read(ref _blobs);
+
     /// <summary>
     /// Gets the blob store that holds the binary content of the presentation. A presentation made by <c>Create</c> has a store with
     /// the default options, made on first use; a loaded presentation has the store the reader gave it with

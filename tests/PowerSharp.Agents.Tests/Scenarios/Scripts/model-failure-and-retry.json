@@ -1,0 +1,18 @@
+{
+  "about": "The model fails once and is asked again. In the next run it fails more often than the host tries, and the run fails.",
+  "deck": ["One"],
+  "model": [
+    {"fail": "overloaded"},
+    {"calls": [{"id": "a", "tool": "apply_operations", "arguments": {"ops": [{"op": "setText", "target": "slide:256/shape:2", "text": "After the failure"}]}}]},
+    {"text": "Done."},
+    {"fail": "overloaded"},
+    {"fail": "overloaded"},
+    {"fail": "overloaded"}
+  ],
+  "steps": [
+    {"run": "Change the title."},
+    {"expect": {"outcome": "completed"}},
+    {"run": "Again."},
+    {"expect": {"error": "PSA4109", "titles": ["After the failure"]}}
+  ]
+}

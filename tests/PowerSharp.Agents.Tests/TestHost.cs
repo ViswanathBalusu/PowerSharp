@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text;
+using PowerSharp.AgentInterface.History;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Agents.TestKit;
 using PowerSharp.Conversion;
@@ -94,6 +95,14 @@ internal static class TestHost
     {
         using var file = new MemoryStream(Deck(DocumentFormat.Pptx, titles));
         return (await host.Workspaces.CreateFromStreamAsync(principal, file)).Id;
+    }
+
+    /// <summary>Saves a workspace and reads its operation log from the store.</summary>
+    internal static async Task<IReadOnlyList<OperationLogEntry>> LogAsync(this AgentHost host, Principal principal, string workspaceId)
+    {
+        await host.Workspaces.SaveAsync(principal, workspaceId);
+        await using Stream? log = await host.Options.WorkspaceStore.OpenLogAsync(principal, workspaceId, CancellationToken.None);
+        return log is null ? [] : OperationLogJsonl.Read(log);
     }
 
     /// <summary>Gets the next event of a stream, which must be there already.</summary>

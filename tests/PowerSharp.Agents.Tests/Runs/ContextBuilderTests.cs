@@ -46,7 +46,7 @@ public sealed class ContextBuilderTests
     [TestMethod]
     public void Instructions_HaveAVersionAndNoPlaceholder()
     {
-        Assert.AreEqual(2, RunInstructions.Version);
+        Assert.AreEqual(3, RunInstructions.Version);
         Assert.DoesNotContain('\r', RunInstructions.Text);
         Assert.DoesNotContain('{', RunInstructions.Text);
         Assert.StartsWith("You are the deck agent", RunInstructions.Text);

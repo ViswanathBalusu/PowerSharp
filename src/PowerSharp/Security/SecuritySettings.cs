@@ -64,6 +64,16 @@ public sealed class SecuritySettings : ModelNode
     public SignatureCollection Signatures { get; } = new();
 
     /// <summary>
+    /// Lists the OLE objects of the presentation with the risks that a static look finds (FR-SEC-213). It reads at most 64 KiB of each object that was not
+    /// examined before, and it runs, activates and extracts nothing (FR-SEC-212).
+    /// </summary>
+    /// <returns>A snapshot; later changes of the presentation are not in it.</returns>
+    public SecurityRiskSummary GetRiskSummary()
+    {
+        return Presentation is { } presentation ? SecurityRiskSummary.Create(presentation) : throw new InvalidOperationException("The security settings do not belong to a presentation.");
+    }
+
+    /// <summary>
     /// Gets or sets whether a PPT file keeps its document properties (title, author and the like) in the encrypted summary stream
     /// (FR-SEC-078, spec 32 open question 5, D-124). The default is <see langword="true"/>, as PowerPoint writes it. It applies only to the
     /// RC4 CryptoAPI encryption of a PPT file; an OOXML package is always encrypted as a whole.

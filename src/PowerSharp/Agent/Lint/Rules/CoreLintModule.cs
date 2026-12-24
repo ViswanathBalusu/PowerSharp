@@ -59,5 +59,8 @@ internal sealed class CoreLintModule : ILintRuleModule
         new Pictures.SvgFallbackRule(),
         new Pictures.CroppedDataRule(),
         new Pictures.LimitedFormatRule(),
+        new RenderCostRule(),
+        new OversizedPictureRule(),
+        new DeckSizeRule(),
     ];
 }

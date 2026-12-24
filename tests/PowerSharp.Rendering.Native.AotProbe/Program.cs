@@ -3,10 +3,10 @@
 using System;
 using PowerSharp.Rendering.Native.Interop;
 
-var api = NativeApi.TryCreate(out PsStatus status, out string? failure);
+var api = NativeApi.TryCreate(out PsStatus status, out string? failure, out string? offered);
 if (api is null)
 {
-    Console.WriteLine($"native core unavailable: {status} {failure}");
+    Console.WriteLine($"native core unavailable: {status} {failure} {offered}");
     return 2;
 }
 

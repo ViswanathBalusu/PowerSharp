@@ -27,7 +27,7 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
     internal WorkspaceCatalog(AgentHostOptions options)
     {
         _options = options;
-        _saver = new WorkspaceSaver(options.WorkspaceStore, options.TimeProvider, options.Limits.SaveDelay, _tasks);
+        _saver = new WorkspaceSaver(options.WorkspaceStore, options.TimeProvider, options.Limits, _tasks);
         _loader = new WorkspaceLoader(options, _saver);
         _unloader = new IdleUnloader(_loader, options.TimeProvider, options.Limits.IdleUnloadTime, _tasks);
     }
@@ -336,12 +336,12 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
     {
         if (source is null)
         {
-            return await session.CreateAsync(handle, title, new CreateOptions { TimeProvider = _options.TimeProvider }, cancellationToken).ConfigureAwait(false);
+            return await session.CreateAsync(handle, title, OperationLogBinding.Enable(new CreateOptions { TimeProvider = _options.TimeProvider }), cancellationToken).ConfigureAwait(false);
         }
 
         try
         {
-            return await session.OpenAsync(handle, source.Rewind(), title, new LoadOptions { TimeProvider = _options.TimeProvider }, cancellationToken).ConfigureAwait(false);
+            return await session.OpenAsync(handle, source.Rewind(), title, OperationLogBinding.Enable(new LoadOptions { TimeProvider = _options.TimeProvider }), cancellationToken).ConfigureAwait(false);
         }
         catch (PowerSharpException exception)
         {

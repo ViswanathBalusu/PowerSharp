@@ -47,6 +47,9 @@ internal sealed class SwitchableWorkspaceStore : IWorkspaceStore
 
     internal bool RefusesUpdates { get; set; }
 
+    /// <summary>Gets or sets whether the log of the changes cannot be written.</summary>
+    internal bool RefusesLog { get; set; }
+
     internal byte[]? Deck { get; set; }
 
     internal int DeckReads { get; private set; }
@@ -79,6 +82,17 @@ internal sealed class SwitchableWorkspaceStore : IWorkspaceStore
     {
         DeckReads++;
         return Deck is null ? _inner.OpenDeckAsync(principal, workspaceId, cancellationToken) : ValueTask.FromResult<Stream?>(new MemoryStream(Deck));
+    }
+
+    public ValueTask<Stream?> OpenLogAsync(Principal principal, string workspaceId, CancellationToken cancellationToken)
+    {
+        return _inner.OpenLogAsync(principal, workspaceId, cancellationToken);
+    }
+
+    public ValueTask<bool> WriteLogAsync(
+        Principal principal, string workspaceId, Func<Stream, CancellationToken, ValueTask> writeLog, CancellationToken cancellationToken)
+    {
+        return RefusesLog ? throw new IOException("The disk /srv/data is full.") : _inner.WriteLogAsync(principal, workspaceId, writeLog, cancellationToken);
     }
 
     public ValueTask<bool> UpdateAsync(

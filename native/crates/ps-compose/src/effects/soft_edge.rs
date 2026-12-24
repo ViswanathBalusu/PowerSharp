@@ -2,6 +2,7 @@
 
 use ps_image::blur::blur_plane;
 use ps_raster::RasterError;
+use ps_raster::bands::HEAVY;
 use ps_raster::div255::multiply;
 
 use super::morphology::eroded;
@@ -31,14 +32,18 @@ pub(crate) fn apply(
         *content.pixels(),
         (sigma, sigma),
         steps.budget,
+        steps.crew,
         steps.cancel,
     )?;
-    for (pixel, &[coverage]) in content.values_mut().iter_mut().zip(mask.values()) {
-        let coverage = narrow(coverage);
-        if coverage != u8::MAX {
-            *pixel = pixel.map(|channel| multiply(channel, coverage));
+    let (pixels, threads) = (*content.pixels(), (steps.crew, HEAVY));
+    content.each_row(&pixels, threads, steps.cancel, |y, row| {
+        for (pixel, &[coverage]) in row.iter_mut().zip(mask.row(y)) {
+            let coverage = narrow(coverage);
+            if coverage != u8::MAX {
+                *pixel = pixel.map(|channel| multiply(channel, coverage));
+            }
         }
-    }
+    })?;
     Ok(())
 }
 

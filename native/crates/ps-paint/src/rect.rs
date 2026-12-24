@@ -2,6 +2,7 @@
 
 use ps_geom::bounds::Rect;
 use ps_raster::Shader;
+use ps_raster::simd::Kernels;
 
 use crate::lut::GradientTable;
 use crate::space::PaintSpace;
@@ -88,7 +89,7 @@ pub struct RectShader<'a> {
 }
 
 impl Shader for RectShader<'_> {
-    fn shade(&self, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
+    fn shade(&self, _: &Kernels, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
         for (x, pixel) in (x..).zip(pixels) {
             *pixel = self
                 .table

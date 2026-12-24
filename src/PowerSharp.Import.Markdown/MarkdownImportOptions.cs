@@ -1,6 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.AgentInterface.Builder;
+using PowerSharp.Enhancements;
+using PowerSharp.Formats;
 using PowerSharp.Primitives.Resources;
 
 namespace PowerSharp.Import.Markdown;
@@ -41,4 +44,34 @@ public sealed record MarkdownImportOptions
 
     /// <summary>Gets the only way images are read. Without one, only <c>data:</c> images are kept and every other one is reported; nothing is fetched.</summary>
     public IResourceResolver? ResourceResolver { get; init; }
+
+    /// <summary>
+    /// Gets what turns the <c>template</c> of the front matter into a deck when no template is given, or <see langword="null"/> (the default) for nothing: the front matter
+    /// is text of the document, and no path or address in it is opened. It returns <see langword="null"/> for an unknown name. The import does not change or dispose the deck.
+    /// </summary>
+    public Func<string, Presentation?>? ResolveTemplate { get; init; }
+
+    /// <summary>Gets the layout services that measure the text (spec 38 section 9). Without them the lengths of texts are estimated.</summary>
+    public LayoutServices Layout { get => field ?? LayoutServices.None; init; }
+
+    /// <summary>Gets what is done with text that does not fit its placeholder.</summary>
+    public OverflowPolicy Overflow { get => field ?? new(); init; }
+
+    /// <summary>Gets a value indicating whether fenced code in a known language gets colors of the theme. The default is <see langword="true"/>.</summary>
+    public bool HighlightCode { get; init; } = true;
+
+    /// <summary>
+    /// Gets the limits of the import, of which it reads those of Markdown, such as <see cref="EnhancementLimits.MaxMarkdownInputLength"/> (FR-ENH-401). The default is
+    /// <see cref="EnhancementLimits.Default"/>.
+    /// </summary>
+    /// <exception cref="ArgumentNullException">The value set is <see langword="null"/>.</exception>
+    public EnhancementLimits Limits
+    {
+        get;
+        init
+        {
+            ArgumentNullException.ThrowIfNull(value, nameof(Limits));
+            field = value;
+        }
+    } = EnhancementLimits.Default;
 }
