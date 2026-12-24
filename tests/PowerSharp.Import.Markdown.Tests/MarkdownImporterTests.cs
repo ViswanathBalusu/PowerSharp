@@ -3,6 +3,7 @@
 using System.Text.Json;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Builder;
+using PowerSharp.AgentInterface.Tools;
 using PowerSharp.Import.Markdown.Agent;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Resources;
@@ -220,16 +221,19 @@ public sealed class MarkdownImporterTests
     public async Task Operation_ReturnsTheHandleOfANewDeck()
     {
         using var template = Presentation.Create();
+        long version = template.Version;
         Presentation? kept = null;
 
-        ImportMarkdownResult result = await ImportMarkdownOperation.RunAsync("# A\n\n---\n\n## B\n\n## C\n", "deck_t", "thematicBreak", handle => handle == "deck_t" ? template : null, Keep);
+        NewDeckResult result = await ImportMarkdownOperation.RunAsync("# A\n\n---\n\n## B\n\n## C\n", "deck_t", "thematicBreak", handle => handle == "deck_t" ? template : null, Keep);
 
         using Presentation deck = kept!;
         Assert.AreEqual("deck_new", result.Deck);
         Assert.IsNull(result.ErrorCode);
         Assert.HasCount(2, deck.Slides);
         Assert.AreEqual(2, JsonElement.Parse(result.Report!).GetProperty("slides").GetArrayLength());
+        Assert.AreEqual(string.Join(' ', deck.Slides.Select(static slide => ElementRef.Of(slide))), string.Join(' ', result.Created));
         Assert.IsEmpty(template.Slides);
+        Assert.AreEqual(version, template.Version);
         _ = template.Slides.Add(template.Masters[0].Layouts[0]); // The template is still open.
 
         string Keep(Presentation presentation)
@@ -247,7 +251,7 @@ public sealed class MarkdownImporterTests
     [DataRow("---\ntheme: nope\n---\n# A", null, null, "PSA3806", "/markdown")]
     public async Task Operation_ReportsErrorsAndKeepsNoDeck(string markdown, string? template, string? splitOn, string code, string argument)
     {
-        ImportMarkdownResult result = await ImportMarkdownOperation.RunAsync(markdown, template, splitOn, static _ => null, static _ => throw new InvalidOperationException());
+        NewDeckResult result = await ImportMarkdownOperation.RunAsync(markdown, template, splitOn, static _ => null, static _ => throw new InvalidOperationException());
 
         Assert.AreEqual(code, result.ErrorCode, result.ErrorMessage);
         Assert.AreEqual(argument, result.JsonPointer);

@@ -75,6 +75,7 @@ public sealed class ReportToolTests
     }
 
     [TestMethod]
+    [DataRow("inspect_document", "{\"format\":\"sarif\"}")]
     [DataRow("scan_security", "{\"format\":\"sarif\"}")]
     [DataRow("check_accessibility", "{\"format\":\"sarif\"}")]
     [DataRow("check_brand_kit", "{\"kit\":{\"allowedFonts\":[\"Contoso Text\"]},\"format\":\"sarif\"}")]

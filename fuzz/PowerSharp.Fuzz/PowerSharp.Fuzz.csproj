@@ -32,10 +32,12 @@
     <ProjectReference Include="..\..\src\PowerSharp.Cli\PowerSharp.Cli.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Export.Svg\PowerSharp.Export.Svg.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Export.Xps\PowerSharp.Export.Xps.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Provenance\PowerSharp.Provenance.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="PowerSharp.Fuzz.Tests" />
+    <InternalsVisibleTo Include="PowerSharp.Provenance.Tests" />
   </ItemGroup>
 
   <!--
@@ -57,6 +59,7 @@
     <!-- T28.12.04, T29.16.04: the targets of the fixed-page exports, which draw the random lists of the raster target. -->
     <Compile Include="..\PowerSharp.Fuzz.Xps\*.cs" LinkBase="Xps" />
     <Compile Include="..\PowerSharp.Fuzz.Svg\*.cs" LinkBase="Svg" />
+    <Compile Include="..\PowerSharp.Fuzz.Provenance\*.cs" LinkBase="Provenance" />
     <Compile Include="..\..\tests\PowerSharp.Graphics.Testing\BoxGlyphFontFace.cs" Link="Raster\BoxGlyphFontFace.cs" />
     <EmbeddedResource Include="..\..\tests\scenes\**\*.dl.txt" LogicalName="%(Filename)%(Extension)" LinkBase="Raster\Scenes" />
     <EmbeddedResource Include="..\..\tests\scenes\assets\*" LogicalName="assets/%(Filename)%(Extension)" LinkBase="Raster\Assets" />

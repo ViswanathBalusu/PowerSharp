@@ -55,6 +55,28 @@ public sealed class ContactSheetTests
     }
 
     [TestMethod]
+    public void Jpeg_HasEverySlideInItsCell()
+    {
+        using TestSceneEnvironment scene = CreateDeck(3);
+
+        ContactSheet png = Render(scene, new ContactSheetOptions());
+        ContactSheet jpeg = Render(scene, new ContactSheetOptions { Format = VisionImageFormat.Jpeg, JpegQuality = 95 });
+
+        Assert.AreEqual("image/jpeg", jpeg.Image.MediaType);
+        using RasterImage expected = VisionScene.Decode(png.Image);
+        using RasterImage pixels = VisionScene.Decode(jpeg.Image);
+        foreach (ContactSheetCell cell in jpeg.Cells)
+        {
+            int x = (cell.Bounds.X + (cell.Bounds.Width / 2)) * 4;
+            int y = cell.Bounds.Y + (cell.Bounds.Height / 2);
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.AreEqual(expected.GetRowSpan(y)[x + i], pixels.GetRowSpan(y)[x + i], 12f);
+            }
+        }
+    }
+
+    [TestMethod]
     public void Columns_AndSlides_AreFollowed()
     {
         using TestSceneEnvironment scene = CreateDeck(6);

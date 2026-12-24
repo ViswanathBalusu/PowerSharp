@@ -155,14 +155,14 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.02.04 — CLI diff command
 
-- Status: todo
+- Status: done
 - Milestone: M6
 - Estimate: S
 - Depends on: T40.02.03, T34.10.04
 - Spec: FR-ENH-004, FR-ENH-009
 - Files: src/PowerSharp.Cli/Commands/DiffCommand.cs
 - Done when: `powersharp diff <before> <after> [--json|--patch|--markdown] [--visual <dir>] [--threshold <n>]` writes the selected format to stdout and returns exit code 0 when the decks are equal and 1 when they differ.
-- Tests: tests/PowerSharp.Cli.Tests/DiffCommandTests.cs (each format, exit codes).
+- Tests: tests/PowerSharp.Cli.Tests/Commands/DiffCommandTests.cs (each format, exit codes).
 
 ### S40.03 — Visual deck diff
 
@@ -179,7 +179,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.03.01 — Changed-region computation
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-005
@@ -189,7 +189,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.03.02 — Highlight overlay and legend
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.03.01
 - Spec: RR-ENH-001
@@ -199,7 +199,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.03.03 — Side-by-side composition and vision output
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.03.02
 - Spec: FR-ENH-005
@@ -209,13 +209,13 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.03.04 — Visual diff regression fixtures
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.03.03, S36.04
 - Spec: FR-ENH-005, RR-ENH-001
-- Files: tests/PowerSharp.Rendering.Tests/Visual/VisualDiff/VisualDiffVisualTests.cs, tests/PowerSharp.Rendering.Tests/Visual/VisualDiff/Expected/
+- Files: tests/PowerSharp.Rendering.Tests/VisualDiff/VisualDiffVisualTests.cs, tests/PowerSharp.Rendering.Tests/VisualDiff/Expected/
 - Done when: Visual tests render the visual diff of four fixture pairs (text edit, shape move, picture replace, slide added) and compare them with committed expected images through the visual harness.
-- Tests: tests/PowerSharp.Rendering.Tests/Visual/VisualDiff/VisualDiffVisualTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/VisualDiff/VisualDiffVisualTests.cs.
 
 ### S40.04 — Three-way merge
 
@@ -233,7 +233,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.04.01 — Merge model and options
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-006, FR-ENH-007
@@ -243,7 +243,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.04.02 — Change sets relative to the base
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.04.01
 - Spec: FR-ENH-006, FR-ENH-011
@@ -253,17 +253,17 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.04.03 — Applying non-conflicting changes
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T40.04.02
 - Spec: FR-ENH-006, FR-ENH-011, FR-ENH-008
 - Files: src/PowerSharp/Merge/MergeApplier.cs, src/PowerSharp/Merge/IdRemapper.cs
-- Done when: A clone of the base receives both sides' non-conflicting changes through the operations engine (elements added on a side are copied with the cross-presentation importer, so images, layouts and themes are remapped); IDs that collide between sides are reallocated and refs in the result are reported; a move on one side and an edit on the other both apply.
+- Done when: A copy of ours receives the non-conflicting changes of theirs, decided from the three values of each property (elements that theirs added are copied with the cross-presentation importer, so images, layouts and themes are remapped); the result is saved and compared with both sides, and a change that is missing in it becomes an unsupported conflict; IDs that collide between sides are reallocated and refs in the result are reported; a move on one side and an edit on the other both apply.
 - Tests: tests/PowerSharp.Tests/Merge/MergeApplierTests.cs (slides added on both sides, shape edits on different properties, ID collision remapped, inputs unchanged).
 
 #### T40.04.04 — Conflict policies
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.04.03
 - Spec: FR-ENH-007, FR-ENH-011
@@ -273,7 +273,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.04.05 — Merge fixture suite
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.04.04
 - Spec: TR-ENH-001
@@ -297,37 +297,37 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.05.01 — Deck-as-code schema and contracts
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-023, FR-ENH-021
-- Files: src/PowerSharp/DeckAsCode/Contracts/*.cs, src/PowerSharp/DeckAsCode/DeckAsCodeJsonContext.cs, src/PowerSharp/Agent/Schemas/DeckAsCodeSchema.cs
-- Done when: Source-generated contracts cover presentation-level data, slides, masters, layouts, themes, shapes and their formatting, with preserved payloads stored verbatim as strings with their anchors and media referenced by SHA-256; a `schemaVersion` field is required; the JSON schema is published through S38.10.
+- Files: src/PowerSharp/DeckAsCode/Contracts/*.cs, src/PowerSharp/DeckAsCode/DeckCodeJson.cs, src/PowerSharp/Agent/Schemas/DeckAsCodeSchema.cs
+- Done when: Source-generated contracts cover presentation-level data, slides, masters, layouts, themes, shapes with their names, bounds, geometry, solid fills, text and common run formatting; everything else is stored verbatim as markup in the document of its page; media are referenced by SHA-256; a `schemaVersion` field is required; the JSON schema is published through S38.10.
 - Tests: tests/PowerSharp.Tests/DeckAsCode/ContractTests.cs (schema export, required fields, round trip of each contract type).
 
 #### T40.05.02 — Folder exporter
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.05.01
 - Spec: FR-ENH-020, FR-ENH-022
-- Files: src/PowerSharp/DeckAsCode/DeckAsCodeExporter.cs, src/PowerSharp/DeckAsCode/CanonicalJsonWriter.cs
+- Files: src/PowerSharp/DeckAsCode/DeckAsCodeExporter.cs, src/PowerSharp/DeckAsCode/CanonicalJsonWriter.cs, fuzz/PowerSharp.Fuzz/Targets/DeckAsCodeTarget.cs
 - Done when: Export writes `deck.json`, `slides/NNNN-<slideId>.json`, `masters/`, `layouts/`, `themes/` and `media/<sha256>.<ext>` with ordinal key order, two-space indentation, LF line endings and a final newline; a slide's file depends only on that slide and the parts it references, so unchanged slides serialize byte-identically after unrelated edits.
 - Tests: tests/PowerSharp.Tests/DeckAsCode/ExporterTests.cs (layout, byte-identical files for untouched slides after editing another slide, media deduplication).
 
 #### T40.05.03 — Single-file transport variant
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.05.02
 - Spec: FR-ENH-024
 - Files: src/PowerSharp/DeckAsCode/SingleFileDeck.cs
-- Done when: `ExportDeckAsCode(SingleFile)` writes one JSON document containing the folder content with media either inline (base64) or as blob references, selected by option; import accepts both forms.
+- Done when: `DeckAsCodeExporter.ToSingleFile(presentation, SingleFileMedia)` writes one JSON document containing the folder content with media either inline (base64) or as blob references, selected by option; import accepts both forms.
 - Tests: tests/PowerSharp.Tests/DeckAsCode/SingleFileTests.cs (both media modes round-trip to the same deck).
 
 #### T40.05.04 — Importer with validation and path safety
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.05.03, S05.02
 - Spec: FR-ENH-021, FR-ENH-023, FR-ENH-406
@@ -337,7 +337,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.05.05 — Lossless corpus round trip
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.05.04, S36.03
 - Spec: FR-ENH-021, TR-ENH-002
@@ -347,13 +347,13 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.05.06 — CLI commands and agent tools
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.05.04, S34.08, T34.10.04
 - Spec: FR-ENH-025, FR-ENH-903, FR-ENH-900
 - Files: src/PowerSharp.Cli/Commands/CodeCommand.cs, src/PowerSharp/Agent/Tools/ExportDeckAsCodeTool.cs, src/PowerSharp/Agent/Operations/ImportDeckAsCodeOperation.cs
 - Done when: `powersharp code export|import` work with `--single-file`; the read-only tool `exportDeckAsCode` returns the single-file variant within a size limit; `importDeckAsCode` creates a new deck and fails with `PSA4012` (with JSON Pointer) on schema violations.
-- Tests: tests/PowerSharp.Cli.Tests/CodeCommandTests.cs and tests/PowerSharp.Tests/Agent/DeckAsCodeToolTests.cs (valid apply, `PSA4012`, dry run).
+- Tests: tests/PowerSharp.Cli.Tests/Commands/CodeCommandTests.cs and tests/PowerSharp.Tests/DeckAsCode/SingleFileTests.cs (valid apply, `PSA4012`, dry run).
 
 ### S40.06 — Binding expression language
 
@@ -1734,14 +1734,25 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.25.06 — CLI SARIF options
 
-- Status: todo
+- Status: done
 - Milestone: M6
 - Estimate: S
 - Depends on: T40.25.03, T34.10.04
 - Spec: FR-ENH-182
 - Files: src/PowerSharp.Cli/Commands/SarifOutput.cs, src/PowerSharp.Cli/Commands/LintCommand.cs
-- Done when: `lint`, `inspect`, `scan` and `validate` accept `--sarif <path>` and write SARIF in addition to their console output; the exit code reflects the highest level found (`error` → 1).
-- Tests: tests/PowerSharp.Cli.Tests/SarifOptionTests.cs.
+- Done when: `lint`, `inspect` and `validate` accept `--sarif <path>` and write SARIF in addition to their console output; the exit code reflects the highest level found (`error` → 1). `validate` writes one run for each input, and an input that could not be checked has `invocations` with `executionSuccessful: false`.
+- Tests: tests/PowerSharp.Cli.Tests/Commands/SarifOptionTests.cs.
+
+#### T40.25.07 — The scan command
+
+- Status: todo
+- Milestone: M6
+- Estimate: S
+- Depends on: T40.25.06
+- Spec: FR-ENH-182
+- Files: src/PowerSharp.Cli/Commands/ScanCommand.cs
+- Done when: `powersharp scan <input>` writes the security report of the deck as text or `--json`, accepts `--sarif <path>` like `lint`, `inspect` and `validate`, and returns 1 when a finding has the level `error`.
+- Tests: tests/PowerSharp.Cli.Tests/Commands/ScanCommandTests.cs (a clean deck, a deck with findings, each format, exit codes).
 
 ### S40.26 — Security scanning
 
@@ -1871,7 +1882,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.27.03 — Report formats
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.27.02, T40.25.02, T40.25.03
 - Spec: FR-ENH-220, FR-ENH-906
@@ -1881,7 +1892,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.27.04 — The checkAccessibility tool
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.27.03, S38.03
 - Spec: FR-ENH-903, FR-ENH-900
@@ -2081,7 +2092,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.30.04 — Log operations
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.30.03
 - Spec: FR-ENH-900, FR-ENH-905
@@ -2380,7 +2391,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.35.03 — Report format negotiation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.35.01, T40.25.02, T40.25.03
 - Spec: FR-ENH-906
@@ -2421,7 +2432,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.35.07 — Operation and tool conformance suite
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.35.01, T36.01.01
 - Spec: TR-ENH-015, FR-ENH-900
@@ -2454,11 +2465,11 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.36.02 — Catalog entries for PSL40xx rules
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.36.01
 - Spec: FR-ENH-907
-- Files: src/PowerSharp/Agent/Catalog/Enhancements.lint.json, docs/codes/PSL40xx.md
+- Files: src/PowerSharp/Agent/Catalog/Enhancements.lint.json, docs/agents/codes/PSL40xx.md
 - Done when: Entries exist for PSL4001–PSL4005, PSL4010, PSL4011, PSL4020, PSL4030–PSL4034 and PSL4040–PSL4044 with severity, thresholds, remediation and the suggested operation.
 - Tests: tests/PowerSharp.Tests/Agent/EnhancementLintCatalogTests.cs.
 
@@ -2507,11 +2518,11 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.37.02 — Markdown fuzz target
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.10.06, T40.11.06
 - Spec: FR-ENH-401
-- Files: fuzz/PowerSharp.Fuzz/Targets/MarkdownTargets.cs, fuzz/seeds/markdown/
+- Files: fuzz/PowerSharp.Fuzz/Targets/MarkdownTargets.cs, fuzz/PowerSharp.Fuzz/Targets/MarkdownImportTarget.cs, fuzz/seeds/markdown/
 - Done when: A target parses and imports arbitrary input, accepting only success, a `PSA4004` result or `ResourceLimitExceededException`; seeds are the spec examples and pathological cases.
 - Tests: tests/PowerSharp.Import.Markdown.Tests/FuzzSmokeTests.cs runs 10,000 mutations in under 60 s.
 
@@ -2549,7 +2560,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.37.06 — Manifest fuzz target
 
-- Status: todo
+- Status: done
 - Milestone: M6
 - Estimate: S
 - Depends on: T40.24.01

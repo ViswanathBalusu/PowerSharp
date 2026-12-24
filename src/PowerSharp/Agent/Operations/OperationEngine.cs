@@ -1007,9 +1007,10 @@ public sealed class OperationEngine
             OperationDescriptor descriptor = _engine.Registry.GetDescriptor(operation);
             int changesBefore = transaction.Changes.Count;
             string stage = "validated";
+            var batch = new BatchInfo(_engine.Registry, VersionBefore, IsUntouched: changesBefore == 0);
             try
             {
-                var validation = new ValidationContext(_presentation, k, aliases, _engine.Resolver, diagnostics) { Resources = _options.Resources, Layout = _options.Layout, IsAtomic = _options.Atomic, Sources = _sources };
+                var validation = new ValidationContext(_presentation, k, aliases, _engine.Resolver, diagnostics) { Resources = _options.Resources, Layout = _options.Layout, IsAtomic = _options.Atomic, Sources = _sources, Batch = batch };
                 if (operation.As is { } alias && aliases.Declare(alias, k) is { } aliasError)
                 {
                     validation.Add(aliasError);
@@ -1035,7 +1036,7 @@ public sealed class OperationEngine
                 }
 
                 stage = "applied";
-                var applied = new ApplyContext(_presentation, k, aliases, _engine.Resolver, diagnostics, progress) { Recorder = _recorder, IsDryRun = _options.DryRun, Layout = _options.Layout, Resources = _options.Resources, Sources = _sources };
+                var applied = new ApplyContext(_presentation, k, aliases, _engine.Resolver, diagnostics, progress) { Recorder = _recorder, IsDryRun = _options.DryRun, Layout = _options.Layout, Resources = _options.Resources, Sources = _sources, Batch = batch };
                 descriptor.Apply(operation, applied);
 
                 // The scope ends here: what it still holds is released, and the final report of the operation is the one of the batch.
@@ -1074,6 +1075,16 @@ public sealed class OperationEngine
                 if (exception is OperationCanceledException && _cancellation.IsCancellationRequested)
                 {
                     return Outcome.Interrupted;
+                }
+
+                if (exception is NestedOperationException nested)
+                {
+                    foreach (OpError error in nested.Errors)
+                    {
+                        AddError(error.Inside(k, operation.Id));
+                    }
+
+                    return Outcome.Failed;
                 }
 
                 // A limit or the time budget is not a defect: it has its own operation error (FR-DIA-312).

@@ -4,40 +4,10 @@ using System;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
+using PowerSharp.AgentInterface.Tools;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Import.Markdown.Agent;
-
-/// <summary>What <see cref="ImportMarkdownOperation"/> answers: the handle of the new deck and the report, or the error.</summary>
-public sealed class ImportMarkdownResult
-{
-    internal ImportMarkdownResult(string? deck, MarkdownBuildReport? report, string? errorCode, string? jsonPointer, string? errorMessage)
-    {
-        Deck = deck;
-        Report = report?.ToJson();
-        ErrorCode = errorCode;
-        JsonPointer = jsonPointer;
-        ErrorMessage = errorMessage;
-    }
-
-    /// <summary>Gets the handle of the new deck, or <see langword="null"/> when there is none.</summary>
-    public string? Deck { get; }
-
-    /// <summary>Gets the report as compact JSON (<see cref="MarkdownBuildReport.ToJson"/>), or <see langword="null"/> when the request is invalid.</summary>
-    public string? Report { get; }
-
-    /// <summary>
-    /// Gets <c>PSA4004</c> when the Markdown cannot be read, <c>PSA4010</c> when the template is not open, <c>PSA3805</c> for another invalid request, the first code of the
-    /// builder when it made no deck, or <see langword="null"/>.
-    /// </summary>
-    public string? ErrorCode { get; }
-
-    /// <summary>Gets the JSON Pointer of the argument that the error is about, such as <c>/markdown</c>.</summary>
-    public string? JsonPointer { get; }
-
-    /// <summary>Gets what is wrong; for <c>PSA4004</c> it starts with the line and the column.</summary>
-    public string? ErrorMessage { get; }
-}
 
 /// <summary>
 /// The operation <c>importMarkdown</c> (spec 40 section 12, FR-ENH-066, FR-ENH-904): makes a new deck from Markdown and returns its handle. It changes no open deck, so it does not run in
@@ -53,10 +23,13 @@ public static class ImportMarkdownOperation
     /// <param name="keepDeck">Keeps the new deck, which it then owns, and returns its handle. It is called at most once, and not after an error.</param>
     /// <param name="options">The options of the host, such as the resolver of images; <see cref="MarkdownImportOptions.SplitOn"/> comes from <paramref name="splitOn"/>.</param>
     /// <param name="cancellationToken">Cancels the import.</param>
-    /// <returns>The handle and the report, or the error.</returns>
+    /// <returns>
+    /// The handle, the report (<see cref="MarkdownBuildReport.ToJson"/>) and the slides, or the error: <c>PSA4004</c> with the line and the column when the Markdown cannot be read,
+    /// <c>PSA4010</c> when the template is not open, <c>PSA3805</c> for another invalid request, or the first code of the builder when it made no deck.
+    /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="markdown"/>, <paramref name="findDeck"/> or <paramref name="keepDeck"/> is <see langword="null"/>.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
-    public static Task<ImportMarkdownResult> RunAsync(
+    public static Task<NewDeckResult> RunAsync(
         string markdown,
         string? template,
         string? splitOn,
@@ -87,7 +60,7 @@ public static class ImportMarkdownOperation
             : RunAsync(markdown, start, (options ?? new MarkdownImportOptions()) with { SplitOn = known }, keepDeck, cancellationToken);
     }
 
-    private static async Task<ImportMarkdownResult> RunAsync(string markdown, Presentation? template, MarkdownImportOptions options, Func<Presentation, string> keepDeck, CancellationToken cancellationToken)
+    private static async Task<NewDeckResult> RunAsync(string markdown, Presentation? template, MarkdownImportOptions options, Func<Presentation, string> keepDeck, CancellationToken cancellationToken)
     {
         MarkdownImportResult result = await MarkdownImporter.ImportAsync(markdown, template, options, cancellationToken).ConfigureAwait(false);
         if (result.Report.Errors is [var error, ..])
@@ -102,24 +75,11 @@ public static class ImportMarkdownOperation
             return Error(refused?.Code ?? "PSA4004", "/markdown", refused?.Message ?? "No deck was made.", result.Report);
         }
 
-        string? handle = null;
-        try
-        {
-            handle = keepDeck(presentation);
-        }
-        finally
-        {
-            if (handle is null)
-            {
-                presentation.Dispose();
-            }
-        }
-
-        return new ImportMarkdownResult(handle, result.Report, null, null, null);
+        return NewDeckResult.Keep(presentation, result.Report.ToJson(), keepDeck);
     }
 
-    private static ImportMarkdownResult Error(string code, string pointer, string message, MarkdownBuildReport? report)
+    private static NewDeckResult Error(string code, string pointer, string message, MarkdownBuildReport? report)
     {
-        return new ImportMarkdownResult(null, report, code, pointer, message);
+        return NewDeckResult.Failed(code, pointer, message, report?.ToJson());
     }
 }

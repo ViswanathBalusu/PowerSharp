@@ -350,12 +350,14 @@ internal static class ContactSheetRenderer
         return builder.Build();
     }
 
-    private static void Copy(RenderedImage slide, RenderedImage sheet, PixelBounds place)
+    /// <summary>Copies the pixels of a rendered slide to its place on a sheet.</summary>
+    internal static void Copy(RenderedImage slide, RenderedImage sheet, PixelBounds place)
     {
-        const int BytesPerPixel = 4;
+        // The pixels of a JPEG image have no alpha.
+        int bytesPerPixel = slide.Pixels.GetRowSpan(0).Length / slide.Width;
         for (int y = 0; y < place.Height; y++)
         {
-            slide.Pixels.GetRowSpan(y)[..(place.Width * BytesPerPixel)].CopyTo(sheet.Pixels.GetRowSpan(place.Y + y)[(place.X * BytesPerPixel)..]);
+            slide.Pixels.GetRowSpan(y)[..(place.Width * bytesPerPixel)].CopyTo(sheet.Pixels.GetRowSpan(place.Y + y)[(place.X * bytesPerPixel)..]);
         }
     }
 }

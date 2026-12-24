@@ -5,6 +5,12 @@
   "description": "The Deck operation importXliff: destructive, idempotent.",
   "type": "object",
   "additionalProperties": false,
+  "examples": [
+    {
+      "op": "importXliff",
+      "xliff": "<xliff xmlns='urn:oasis:names:tc:xliff:document:2.1' version='2.1' srcLang='en-US' trgLang='de-DE'>...</xliff>"
+    }
+  ],
   "properties": {
     "op": {
       "type": "string",

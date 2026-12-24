@@ -292,7 +292,7 @@ internal sealed class DiffEngine
     }
 
     // Masters and layouts have IDs that are unique in a deck. What the IDs leave is paired by its name when that is unique among what is left.
-    private static int[] PairPages<T>(T[] before, T[] after, Func<T, uint> idOf)
+    internal static int[] PairPages<T>(T[] before, T[] after, Func<T, uint> idOf)
         where T : SlideBase
     {
         int[] pairs = new int[after.Length];

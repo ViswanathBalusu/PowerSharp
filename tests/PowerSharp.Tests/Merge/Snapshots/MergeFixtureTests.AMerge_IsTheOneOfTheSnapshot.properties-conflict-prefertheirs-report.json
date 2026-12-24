@@ -1,0 +1,1 @@
+{"changesFromOurs":0,"changesFromTheirs":1,"conflicts":[{"baseRef":"deck","baseValue":"Start","element":"properties","oursRef":"deck","oursValue":"Ours","property":"title","resolution":"theirs","theirsRef":"deck","theirsValue":"Theirs","unsupported":false}],"merged":true,"remapped":[]}

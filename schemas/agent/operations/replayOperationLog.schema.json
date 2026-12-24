@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/replayOperationLog/1.0/replayOperationLog.schema.json",
+  "title": "replayOperationLog",
+  "description": "The Deck operation replayOperationLog: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "replayOperationLog",
+      "log": "{\"sequence\":1,\"timestamp\":\"2026-12-11T09:30:15Z\",\"versionBefore\":4,\"versionAfter\":5,\"operations\":[{\"op\":\"setName\",\"target\":\"slide:256/shape:2\",\"name\":\"Title\"}]}\n",
+      "allowRebase": true
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "replayOperationLog",
+      "description": "The operation name."
+    },
+    "log": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The JSON Lines that exportOperationLog gave, one entry on each line. The first entry has to start at the version of the deck."
+    },
+    "allowRebase": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Apply the entries to a deck at another version too, guarded only by their expectText and expectValue; an entry that fails is skipped with a warning. False when absent."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "log"
+  ]
+}

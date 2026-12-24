@@ -1,0 +1,1 @@
+{"changesFromOurs":0,"changesFromTheirs":1,"conflicts":[{"baseRef":"slide:256/shape:2/text/para:1","baseValue":"Second point","element":"text","oursRef":"slide:256/shape:2/text/para:1","oursValue":"Ours","property":"text","resolution":"theirs","theirsRef":"slide:256/shape:2/text/para:1","theirsValue":"Theirs","unsupported":false}],"merged":true,"remapped":[]}

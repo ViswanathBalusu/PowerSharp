@@ -47,13 +47,13 @@ public sealed class VisionImage
     /// <summary>Gets the pixels per point (FR-AIX-170).</summary>
     public float Scale { get; internal init; }
 
-    /// <summary>Gets the part of the slide that the image shows, in points; it is empty for a contact sheet.</summary>
+    /// <summary>Gets the part of the slide that the image shows, in points; it is empty for a contact sheet and for a visual diff.</summary>
     public RectangleF Region { get; internal init; }
 
-    /// <summary>Gets the <see cref="Presentation.Version"/> that the image shows.</summary>
+    /// <summary>Gets the <see cref="Presentation.Version"/> that the image shows; for a visual diff that of the after deck.</summary>
     public long DeckVersion { get; internal init; }
 
-    /// <summary>Gets the ref of the slide, or <see langword="null"/> for a contact sheet.</summary>
+    /// <summary>Gets the ref of the slide, or <see langword="null"/> for a contact sheet. For a visual diff it is the slide after the changes, or before them when it was removed.</summary>
     public ElementRef? Slide { get; internal init; }
 
     /// <summary>Gets where the elements are in the image; it is empty for a contact sheet and for the image of a comparison.</summary>

@@ -138,7 +138,9 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T30.19.03` | Done, but the escape corpus is read back with our own CommonMark parser; the check with cmark-gfm waits for D-075 |
 | `T12.24.03`, `T12.24.04` | The benchmarks are there; four budgets are missed, T12.24.06 is the cure. The nightly job fails until T09.24.05, T10.24.05 and T12.24.06 are done |
 | `T40.19.06` | `exportXliff` and `importXliff` are there; the schema test needs the XLIFF 2.1 core schema in the standards cache (a download with its hash in `tests/external-suites.json`) |
-| `T40.35.01` | The catalog lists all 29 names of spec 40 section 12; 26 have no operation or tool yet and get their schemas with the task that implements them |
+| `T40.35.01` | The catalog lists all 29 names of spec 40 section 12; those that have no operation or tool yet get their schemas with the task that implements them |
+| `T40.25.05` | SARIF is tested against a hand-made part of the schema (`tests/fixtures/schemas/sarif-schema-2.1.0-subset.json`); the official schema has to come into the standards cache (a download with its hash in `tests/external-suites.json`) |
+| `T40.35.02` | `mergeDecks`, `importMarkdown` and `importDeckAsCode` return a `NewDeckResult`; `bindTemplate` and `pseudoLocalize` do not exist yet |
 | `T24.25.08` | The suites are done; the snapshots still have to match on every Tier 1 CI leg |
 | `T24.06.07`, `T12.23.03` | 3D text was never compared with PowerPoint; the visual layout fixtures need its reference pictures |
 | `T12.26.03` | The transcript of `samples/Fonts/DeterministicRendering` holds a pixel hash that was measured on macOS arm64 only |

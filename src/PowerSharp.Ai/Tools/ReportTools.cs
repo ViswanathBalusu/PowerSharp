@@ -78,7 +78,7 @@ internal static class Reports
 }
 
 /// <summary><c>inspect_document</c>: what a deck carries besides its visible content (FR-ENH-080).</summary>
-internal sealed class InspectTool(ToolsetOptions options) : Tool<CategoriesArguments>(s_definition, options, ToolJsonContext.Default.CategoriesArguments)
+internal sealed class InspectTool(ToolsetOptions options) : Tool<ScanArguments>(s_definition, options, ToolJsonContext.Default.ScanArguments)
 {
     private static readonly ToolDefinition s_definition = new(
         "inspect_document",
@@ -86,19 +86,20 @@ internal sealed class InspectTool(ToolsetOptions options) : Tool<CategoriesArgum
         "Lists what a deck carries besides its visible content: notes, comments, hidden slides, personal properties, embedded files, links, macros. It has counts and refs, never the values. Remove it with the operation sanitizeDocument. Example: {}",
         ToolSchemas.Input($$"""
             {{ToolSchemas.DeckProperty}},
-            {{Reports.CategoriesProperty(InspectionOptions.AllCategories, "What to look for; the usual categories by default.")}}
+            {{Reports.CategoriesProperty(InspectionOptions.AllCategories, "What to look for; the usual categories by default.")}},
+            {{Reports.FormatProperty}}
             """),
-        ToolSchemas.Published("inspection-report"),
+        Reports.Schema("inspection-report"),
         ToolAnnotations.Reads);
 
-    private protected override async ValueTask<ToolOutcome> RunAsync(CategoriesArguments arguments, JsonElement json, CancellationToken cancellationToken)
+    private protected override async ValueTask<ToolOutcome> RunAsync(ScanArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
         return await Session.UseAsync(
             ResolveDeck(arguments.Deck),
             deck =>
             {
-                InspectDocumentResult result = InspectDocumentTool.Run(deck.Presentation, arguments.Categories);
-                return Reports.Finish(Options, deck.Handle, result.Report, (result.ErrorCode, result.JsonPointer, result.ErrorMessage), ReportFormat.Json, TrimmableList.OfMany("findings", "refs"));
+                InspectDocumentResult result = InspectDocumentTool.Run(deck.Presentation, arguments.Categories, Reports.NameOf(arguments.Format));
+                return Reports.Finish(Options, deck.Handle, result.Report, (result.ErrorCode, result.JsonPointer, result.ErrorMessage), arguments.Format, TrimmableList.OfMany("findings", "refs"));
             },
             cancellationToken).ConfigureAwait(false);
     }

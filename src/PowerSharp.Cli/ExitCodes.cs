@@ -8,7 +8,7 @@ internal static class ExitCodes
     /// <summary>All is done, and no finding is at or above the threshold.</summary>
     internal const int Success = 0;
 
-    /// <summary><c>validate</c> or <c>lint</c> has findings, or <c>apply</c> rejected a batch.</summary>
+    /// <summary><c>validate</c>, <c>lint</c> or <c>inspect --sarif</c> has findings, the inputs of <c>diff</c> differ, or <c>apply</c> rejected a batch.</summary>
     internal const int Findings = 1;
 
     /// <summary>The command line is not valid.</summary>

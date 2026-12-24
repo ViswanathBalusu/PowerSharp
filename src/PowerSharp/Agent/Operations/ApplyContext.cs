@@ -133,6 +133,9 @@ public sealed class ApplyContext
     // The decks that importSlides reads, open until the batch ends.
     internal Slides.ImportSources Sources { get; init; } = new(null);
 
+    // What an operation that holds operations needs of its batch; null outside of an engine.
+    internal BatchInfo? Batch { get; init; }
+
     // Takes the before views of the diff; null when the caller wants none.
     internal DiffRecorder? Recorder { get; init; }
 

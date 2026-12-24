@@ -1,0 +1,1 @@
+{"changesFromOurs":0,"changesFromTheirs":1,"conflicts":[{"baseRef":"slide:256/shape:3","baseValue":null,"element":"shape","oursRef":"slide:256/shape:3","oursValue":"solid Srgb FF0000","property":"fill","resolution":"theirs","theirsRef":"slide:256/shape:3","theirsValue":"solid Srgb 0000FF","unsupported":false}],"merged":true,"remapped":[]}

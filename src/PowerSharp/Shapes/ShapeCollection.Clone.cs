@@ -59,6 +59,13 @@ public sealed partial class ShapeCollection
     public T InsertClone<T>(int index, T source, Point2D? position, ShapeCopyOptions options)
         where T : Shape
     {
+        return InsertClone(index, source, position, options, null);
+    }
+
+    /// <summary>Inserts a deep copy with an importer that brings several shapes along and knows the counterparts of slides, which a zoom needs.</summary>
+    internal T InsertClone<T>(int index, T source, Point2D? position, ShapeCopyOptions options, ShapeImporter? shared)
+        where T : Shape
+    {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(source);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
@@ -74,8 +81,8 @@ public sealed partial class ShapeCollection
         }
 
         Presentation? home = source.Presentation ?? (source.IdTree?.Parent as SlideBase)?.HomePresentation;
-        ShapeImporter? importer = home is null || ReferenceEquals(home, presentation) ? null : new ShapeImporter(home, presentation);
-        if (importer is not null)
+        ShapeImporter? importer = shared is not null ? shared : home is null || ReferenceEquals(home, presentation) ? null : new ShapeImporter(home, presentation);
+        if (importer is not null && shared is null)
         {
             ShapeImporter.ThrowIfNotImportable(source);
         }

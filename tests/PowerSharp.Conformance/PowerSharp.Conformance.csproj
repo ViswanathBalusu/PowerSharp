@@ -87,6 +87,8 @@
 
   <!-- T40.14.05: the deck with an item of every category that the sanitizer removes. -->
   <ItemGroup>
+    <Compile Include="..\PowerSharp.Primitives.Tests\Diagnostics\MiniJsonSchema.cs" Link="Reporting\MiniJsonSchema.cs" />
+    <Compile Include="..\PowerSharp.Tests\Diagnostics\RepositoryFiles.cs" Link="Reporting\RepositoryFiles.cs" />
     <Compile Include="..\PowerSharp.Tests\Inspection\Fixtures\SeededDeckBuilder.cs" Link="Sanitization\SeededDeckBuilder.cs" />
     <Compile Include="..\PowerSharp.Tests\Formats\Pptx\Objects\ObjectDecks.cs" Link="Sanitization\ObjectDecks.cs" />
     <Compile Include="..\PowerSharp.Tests\Privacy\PiiDeck.Entries.cs" Link="Sanitization\PiiDeck.Entries.cs" />

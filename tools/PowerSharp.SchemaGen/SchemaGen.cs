@@ -627,6 +627,20 @@ internal static class SchemaSources
         "The JSON that DeckDiff.ToJson writes: what changed between two decks, with the refs of each element in both and the values before and after (spec 40 FR-ENH-004).",
         PowerSharp.Diffing.DeckDiffJsonContext.Default.DeckDiffContract);
 
+    /// <summary>Gets the contract of <see cref="PowerSharp.Diffing.MergeResult"/> (T40.04.05).</summary>
+    public static SchemaContract MergeReport { get; } = new(
+        PowerSharp.Diffing.MergeReportContract.SchemaName,
+        "MergeReport",
+        "The JSON that MergeResult.ToJson writes and mergeDecks reports: what came from each side, the conflicts with the values of the three decks and the refs that changed (spec 40 FR-ENH-006).",
+        PowerSharp.Diffing.MergeReportJsonContext.Default.MergeReportContract);
+
+    /// <summary>Gets the contract of a deck as code (T40.05.01).</summary>
+    public static SchemaContract DeckAsCode { get; } = new(
+        DeckAsCodeSchema.SchemaName,
+        "DeckAsCode",
+        "A deck as text that version control compares: the JSON document of DeckAsCodeExporter.ToSingleFile, whose members are the files that ToFolder writes (spec 40 section 4.2).",
+        PowerSharp.DeckAsCode.DeckAsCodeJsonContext.Default.DeckAsCodeContract);
+
     /// <summary>Gets the contract of <see cref="PowerSharp.Accessibility.AccessibilityReport"/> (T40.27.02).</summary>
     public static SchemaContract AccessibilityReport { get; } = new(
         PowerSharp.Accessibility.AccessibilityReportJson.SchemaName,
@@ -678,9 +692,9 @@ internal static class SchemaSources
 
     public static SchemaInput Default { get; } = new()
     {
-        Contracts = [DeckView, ApplyResult, PptxSaveRequest, ExportRequest, PdfExportRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, AccessibilityReport, TemplateView, InspectionReport, SecurityReport, DeckDiff, BrandKit, AgentUiState, AgentClientState, RasterOptions, TiffOptions, RasterImageInfo],
+        Contracts = [DeckView, ApplyResult, PptxSaveRequest, ExportRequest, PdfExportRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, AccessibilityReport, TemplateView, InspectionReport, SecurityReport, DeckDiff, BrandKit, AgentUiState, AgentClientState, RasterOptions, TiffOptions, RasterImageInfo, MergeReport, DeckAsCode],
         Modules = OperationRegistry.Core.Modules,
-        Constraints = PowerSharp.Rendering.Raster.Contracts.RasterSchemas.AddTo(PowerSharp.Diffing.DeckDiffContract.AddTo(SecurityReportContract.AddTo(PowerSharp.Export.Pdf.Requests.PdfExportRequestSchema.AddTo(PowerSharp.Rendering.Export.Requests.ExportRequestSchema.AddTo(PowerSharp.Agents.AgentUiStateJson.AddTo(PowerSharp.AgentInterface.Operations.Compression.CompressionSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Localization.LocalizationSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(BrandKitSchema.AddTo(PowerSharp.Accessibility.AccessibilityReportJson.AddTo(InspectionReportContract.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))))))))))))))))))))))),
+        Constraints = OperationLogSchemaConstraints.AddTo(DeckAsCodeSchema.AddTo(PowerSharp.Diffing.MergeReportContract.AddTo(PowerSharp.Rendering.Raster.Contracts.RasterSchemas.AddTo(PowerSharp.Diffing.DeckDiffContract.AddTo(SecurityReportContract.AddTo(PowerSharp.Export.Pdf.Requests.PdfExportRequestSchema.AddTo(PowerSharp.Rendering.Export.Requests.ExportRequestSchema.AddTo(PowerSharp.Agents.AgentUiStateJson.AddTo(PowerSharp.AgentInterface.Operations.Compression.CompressionSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Localization.LocalizationSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(BrandKitSchema.AddTo(PowerSharp.Accessibility.AccessibilityReportJson.AddTo(InspectionReportContract.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core)))))))))))))))))))))))))))))),
         HandWritten = ["operation-log-entry.schema.json", "presentation-text.schema.json"],
     };
 }

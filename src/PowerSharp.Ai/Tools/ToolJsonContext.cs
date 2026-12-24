@@ -137,13 +137,6 @@ internal sealed record TargetArguments
     public required string Target { get; set; }
 }
 
-internal sealed record CategoriesArguments
-{
-    public string? Deck { get; set; }
-
-    public IReadOnlyList<string>? Categories { get; set; }
-}
-
 internal sealed record ScanArguments
 {
     public string? Deck { get; set; }
@@ -196,7 +189,6 @@ internal sealed record GetSchemaArguments
 [JsonSerializable(typeof(BuildArguments))]
 [JsonSerializable(typeof(UndoArguments))]
 [JsonSerializable(typeof(TargetArguments))]
-[JsonSerializable(typeof(CategoriesArguments))]
 [JsonSerializable(typeof(ScanArguments))]
 [JsonSerializable(typeof(AccessibilityArguments))]
 [JsonSerializable(typeof(BrandArguments))]

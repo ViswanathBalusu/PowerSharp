@@ -24,10 +24,11 @@ internal sealed class NotesCommentsDetector : IChangeDetector<Slide>
             return;
         }
 
-        var old = before.Comments.GroupBy(static comment => comment.RefNumber).ToDictionary(static group => group.Key, static group => group.First());
+        Dictionary<Comment, Comment> pairs = CommentMatcher.Match(before.Comments, after.Comments);
+        var old = pairs.ToDictionary(static pair => pair.Value, static pair => pair.Key);
         foreach (Comment now in after.Comments)
         {
-            if (!old.Remove(now.RefNumber, out Comment? was))
+            if (!old.TryGetValue(now, out Comment? was))
             {
                 changes.Add(DiffChange.Added(DiffElementKind.Comment, ElementRef.Of(now), ChangeSink.Quote(now.Text)));
                 continue;
@@ -44,7 +45,7 @@ internal sealed class NotesCommentsDetector : IChangeDetector<Slide>
             }
         }
 
-        foreach (Comment gone in old.Values.OrderBy(static comment => comment.RefNumber))
+        foreach (Comment gone in before.Comments.Where(comment => !pairs.ContainsKey(comment)).OrderBy(static comment => comment.RefNumber))
         {
             changes.Add(DiffChange.Removed(DiffElementKind.Comment, ElementRef.Of(gone), ChangeSink.Quote(gone.Text)));
         }

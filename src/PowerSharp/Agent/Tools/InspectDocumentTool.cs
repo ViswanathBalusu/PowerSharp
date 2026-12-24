@@ -5,9 +5,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json;
 using PowerSharp.AgentInterface.Contracts;
+using PowerSharp.AgentInterface.Enhancements;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Inspection;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Reporting;
+using PowerSharp.Reporting.Sarif;
 
 namespace PowerSharp.AgentInterface.Tools;
 
@@ -22,7 +25,7 @@ public sealed class InspectDocumentResult
         ErrorMessage = errorMessage;
     }
 
-    /// <summary>Gets the report as compact JSON of the schema <c>inspection-report</c>, or <see langword="null"/> when the request is invalid.</summary>
+    /// <summary>Gets the report: compact JSON of the schema <c>inspection-report</c> or a SARIF log, or <see langword="null"/> when the request is invalid.</summary>
     public string? Report { get; }
 
     /// <summary>Gets <c>PSA3805</c> when the request is invalid, else <see langword="null"/>.</summary>
@@ -49,9 +52,10 @@ public static class InspectDocumentTool
     /// The names of the categories to inspect in camel case, such as <c>speakerNotes</c>, or <see langword="null"/> for the default categories of
     /// <see cref="InspectionOptions"/>.
     /// </param>
-    /// <returns>The report, or the error of the first category that is not known.</returns>
+    /// <param name="format"><c>json</c> (the default) or <c>sarif</c>, which has the same findings.</param>
+    /// <returns>The report, or the first error of the request.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
-    public static InspectDocumentResult Run(Presentation presentation, IReadOnlyList<string>? categories = null)
+    public static InspectDocumentResult Run(Presentation presentation, IReadOnlyList<string>? categories = null, string? format = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         InspectionOptions options = InspectionOptions.Default;
@@ -78,7 +82,14 @@ public static class InspectDocumentTool
             options = new InspectionOptions { Categories = selected };
         }
 
-        return new InspectDocumentResult(InspectionReportContract.ToJson(presentation.Inspect(options)), null, null, null);
+        if (!ReportFormats.TryParse(format, out ReportFormat chosen, out string wrong))
+        {
+            return Error(ReportFormats.Pointer, wrong);
+        }
+
+        InspectionReport report = presentation.Inspect(options);
+        return new InspectDocumentResult(
+            chosen == ReportFormat.Sarif ? report.ToFindings().ToSarif(new SarifOptions { Presentation = presentation }) : InspectionReportContract.ToJson(report), null, null, null);
     }
 
     private static InspectDocumentResult Error(string pointer, string message)

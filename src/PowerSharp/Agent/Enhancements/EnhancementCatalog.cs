@@ -38,7 +38,7 @@ internal static class EnhancementCatalog
     /// <summary>Gets every entry, in the order of section 12.</summary>
     public static IReadOnlyList<EnhancementEntry> Entries { get; } =
     [
-        Tool("diffDecks", null, null, "PSA4010"),
+        Tool("diffDecks", null, "deck-diff", "PSA4010"),
         Destructive("mergeDecks", false, "PSA4011"),
         Operation("bindTemplate", "PSA4002", "PSA4003"),
         Operation("importMarkdown", "PSA4004"),
@@ -58,10 +58,10 @@ internal static class EnhancementCatalog
         Operation("fixTableHeaders"),
         Operation("fixContrast"),
         Operation("fixAltText"),
-        Tool("exportOperationLog", null, null),
-        Destructive("replayOperationLog", false, "PSA4001"),
+        Tool("exportOperationLog", null, "operation-log-entry"),
+        Destructive("replayOperationLog", true, "PSA4001"),
         Tool("estimateRehearsal", null, null),
-        Tool("exportDeckAsCode", null, null),
+        Tool("exportDeckAsCode", null, "deck-as-code"),
         Operation("importDeckAsCode", "PSA4012"),
         Tool("extractBindingSchema", null, null),
         Tool("deriveBrandKit", null, "brand-kit", "PSA4010"),

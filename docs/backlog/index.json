@@ -84372,7 +84372,7 @@
     "id": "T40.02.04",
     "title": "CLI diff command",
     "parent": "S40.02",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -84406,7 +84406,7 @@
     "id": "T40.03.01",
     "title": "Changed-region computation",
     "parent": "S40.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "M",
@@ -84419,7 +84419,7 @@
     "id": "T40.03.02",
     "title": "Highlight overlay and legend",
     "parent": "S40.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "M",
@@ -84434,7 +84434,7 @@
     "id": "T40.03.03",
     "title": "Side-by-side composition and vision output",
     "parent": "S40.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -84449,7 +84449,7 @@
     "id": "T40.03.04",
     "title": "Visual diff regression fixtures",
     "parent": "S40.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -84482,7 +84482,7 @@
     "id": "T40.04.01",
     "title": "Merge model and options",
     "parent": "S40.04",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P2",
     "estimate": "S",
@@ -84495,7 +84495,7 @@
     "id": "T40.04.02",
     "title": "Change sets relative to the base",
     "parent": "S40.04",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P2",
     "estimate": "M",
@@ -84510,7 +84510,7 @@
     "id": "T40.04.03",
     "title": "Applying non-conflicting changes",
     "parent": "S40.04",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P2",
     "estimate": "L",
@@ -84525,7 +84525,7 @@
     "id": "T40.04.04",
     "title": "Conflict policies",
     "parent": "S40.04",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P2",
     "estimate": "M",
@@ -84540,7 +84540,7 @@
     "id": "T40.04.05",
     "title": "Merge fixture suite",
     "parent": "S40.04",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P2",
     "estimate": "M",
@@ -84573,7 +84573,7 @@
     "id": "T40.05.01",
     "title": "Deck-as-code schema and contracts",
     "parent": "S40.05",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "M",
@@ -84586,7 +84586,7 @@
     "id": "T40.05.02",
     "title": "Folder exporter",
     "parent": "S40.05",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "M",
@@ -84601,7 +84601,7 @@
     "id": "T40.05.03",
     "title": "Single-file transport variant",
     "parent": "S40.05",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "S",
@@ -84616,7 +84616,7 @@
     "id": "T40.05.04",
     "title": "Importer with validation and path safety",
     "parent": "S40.05",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "M",
@@ -84632,7 +84632,7 @@
     "id": "T40.05.05",
     "title": "Lossless corpus round trip",
     "parent": "S40.05",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "M",
@@ -84648,7 +84648,7 @@
     "id": "T40.05.06",
     "title": "CLI commands and agent tools",
     "parent": "S40.05",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "S",
@@ -86650,7 +86650,7 @@
     "id": "T40.25.06",
     "title": "CLI SARIF options",
     "parent": "S40.25",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -86660,6 +86660,21 @@
     ],
     "file": "E40-enhancements.md",
     "line": 1735
+  },
+  {
+    "kind": "task",
+    "id": "T40.25.07",
+    "title": "The scan command",
+    "parent": "S40.25",
+    "status": "todo",
+    "milestone": "M6",
+    "priority": "P1",
+    "estimate": "S",
+    "dependsOn": [
+      "T40.25.06"
+    ],
+    "file": "E40-enhancements.md",
+    "line": 1746
   },
   {
     "kind": "story",
@@ -86677,7 +86692,7 @@
       "S15.09"
     ],
     "file": "E40-enhancements.md",
-    "line": 1746
+    "line": 1757
   },
   {
     "kind": "task",
@@ -86690,7 +86705,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E40-enhancements.md",
-    "line": 1759
+    "line": 1770
   },
   {
     "kind": "task",
@@ -86706,7 +86721,7 @@
       "S33.08"
     ],
     "file": "E40-enhancements.md",
-    "line": 1769
+    "line": 1780
   },
   {
     "kind": "task",
@@ -86722,7 +86737,7 @@
       "T32.12.02"
     ],
     "file": "E40-enhancements.md",
-    "line": 1779
+    "line": 1790
   },
   {
     "kind": "task",
@@ -86737,7 +86752,7 @@
       "T40.26.01"
     ],
     "file": "E40-enhancements.md",
-    "line": 1789
+    "line": 1800
   },
   {
     "kind": "task",
@@ -86752,7 +86767,7 @@
       "T40.26.04"
     ],
     "file": "E40-enhancements.md",
-    "line": 1799
+    "line": 1810
   },
   {
     "kind": "task",
@@ -86767,7 +86782,7 @@
       "T40.26.01"
     ],
     "file": "E40-enhancements.md",
-    "line": 1809
+    "line": 1820
   },
   {
     "kind": "task",
@@ -86785,7 +86800,7 @@
       "S38.04"
     ],
     "file": "E40-enhancements.md",
-    "line": 1819
+    "line": 1830
   },
   {
     "kind": "task",
@@ -86801,7 +86816,7 @@
       "T40.26.07"
     ],
     "file": "E40-enhancements.md",
-    "line": 1829
+    "line": 1840
   },
   {
     "kind": "story",
@@ -86816,7 +86831,7 @@
       "S38.04"
     ],
     "file": "E40-enhancements.md",
-    "line": 1839
+    "line": 1850
   },
   {
     "kind": "task",
@@ -86829,7 +86844,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E40-enhancements.md",
-    "line": 1852
+    "line": 1863
   },
   {
     "kind": "task",
@@ -86845,14 +86860,14 @@
       "S38.12"
     ],
     "file": "E40-enhancements.md",
-    "line": 1862
+    "line": 1873
   },
   {
     "kind": "task",
     "id": "T40.27.03",
     "title": "Report formats",
     "parent": "S40.27",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -86862,14 +86877,14 @@
       "T40.25.03"
     ],
     "file": "E40-enhancements.md",
-    "line": 1872
+    "line": 1883
   },
   {
     "kind": "task",
     "id": "T40.27.04",
     "title": "The checkAccessibility tool",
     "parent": "S40.27",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -86878,7 +86893,7 @@
       "S38.03"
     ],
     "file": "E40-enhancements.md",
-    "line": 1882
+    "line": 1893
   },
   {
     "kind": "story",
@@ -86897,7 +86912,7 @@
       "S04.04"
     ],
     "file": "E40-enhancements.md",
-    "line": 1892
+    "line": 1903
   },
   {
     "kind": "task",
@@ -86910,7 +86925,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E40-enhancements.md",
-    "line": 1906
+    "line": 1917
   },
   {
     "kind": "task",
@@ -86925,7 +86940,7 @@
       "T40.28.01"
     ],
     "file": "E40-enhancements.md",
-    "line": 1916
+    "line": 1927
   },
   {
     "kind": "task",
@@ -86938,7 +86953,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E40-enhancements.md",
-    "line": 1926
+    "line": 1937
   },
   {
     "kind": "task",
@@ -86954,7 +86969,7 @@
       "S38.12"
     ],
     "file": "E40-enhancements.md",
-    "line": 1936
+    "line": 1947
   },
   {
     "kind": "task",
@@ -86967,7 +86982,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E40-enhancements.md",
-    "line": 1946
+    "line": 1957
   },
   {
     "kind": "task",
@@ -86985,7 +87000,7 @@
       "T40.28.05"
     ],
     "file": "E40-enhancements.md",
-    "line": 1956
+    "line": 1967
   },
   {
     "kind": "story",
@@ -87001,7 +87016,7 @@
       "S07.02"
     ],
     "file": "E40-enhancements.md",
-    "line": 1966
+    "line": 1977
   },
   {
     "kind": "task",
@@ -87014,7 +87029,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E40-enhancements.md",
-    "line": 1979
+    "line": 1990
   },
   {
     "kind": "task",
@@ -87029,7 +87044,7 @@
       "T40.29.01"
     ],
     "file": "E40-enhancements.md",
-    "line": 1989
+    "line": 2000
   },
   {
     "kind": "task",
@@ -87044,7 +87059,7 @@
       "T40.29.02"
     ],
     "file": "E40-enhancements.md",
-    "line": 1999
+    "line": 2010
   },
   {
     "kind": "task",
@@ -87059,7 +87074,7 @@
       "T40.29.03"
     ],
     "file": "E40-enhancements.md",
-    "line": 2009
+    "line": 2020
   },
   {
     "kind": "task",
@@ -87074,7 +87089,7 @@
       "T40.29.02"
     ],
     "file": "E40-enhancements.md",
-    "line": 2019
+    "line": 2030
   },
   {
     "kind": "task",
@@ -87090,7 +87105,7 @@
       "T40.29.05"
     ],
     "file": "E40-enhancements.md",
-    "line": 2029
+    "line": 2040
   },
   {
     "kind": "story",
@@ -87106,7 +87121,7 @@
       "S38.06"
     ],
     "file": "E40-enhancements.md",
-    "line": 2039
+    "line": 2050
   },
   {
     "kind": "task",
@@ -87119,7 +87134,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E40-enhancements.md",
-    "line": 2052
+    "line": 2063
   },
   {
     "kind": "task",
@@ -87135,7 +87150,7 @@
       "S38.10"
     ],
     "file": "E40-enhancements.md",
-    "line": 2062
+    "line": 2073
   },
   {
     "kind": "task",
@@ -87150,14 +87165,14 @@
       "T40.30.02"
     ],
     "file": "E40-enhancements.md",
-    "line": 2072
+    "line": 2083
   },
   {
     "kind": "task",
     "id": "T40.30.04",
     "title": "Log operations",
     "parent": "S40.30",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "S",
@@ -87165,7 +87180,7 @@
       "T40.30.03"
     ],
     "file": "E40-enhancements.md",
-    "line": 2082
+    "line": 2093
   },
   {
     "kind": "task",
@@ -87182,7 +87197,7 @@
       "S21.03"
     ],
     "file": "E40-enhancements.md",
-    "line": 2092
+    "line": 2103
   },
   {
     "kind": "task",
@@ -87197,7 +87212,7 @@
       "T40.30.04"
     ],
     "file": "E40-enhancements.md",
-    "line": 2104
+    "line": 2115
   },
   {
     "kind": "story",
@@ -87214,7 +87229,7 @@
       "S07.11"
     ],
     "file": "E40-enhancements.md",
-    "line": 2114
+    "line": 2125
   },
   {
     "kind": "task",
@@ -87227,7 +87242,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E40-enhancements.md",
-    "line": 2126
+    "line": 2137
   },
   {
     "kind": "task",
@@ -87245,7 +87260,7 @@
       "S20.03"
     ],
     "file": "E40-enhancements.md",
-    "line": 2136
+    "line": 2147
   },
   {
     "kind": "task",
@@ -87260,7 +87275,7 @@
       "T40.31.01"
     ],
     "file": "E40-enhancements.md",
-    "line": 2146
+    "line": 2157
   },
   {
     "kind": "task",
@@ -87276,7 +87291,7 @@
       "T40.31.03"
     ],
     "file": "E40-enhancements.md",
-    "line": 2156
+    "line": 2167
   },
   {
     "kind": "story",
@@ -87292,7 +87307,7 @@
       "S39.01"
     ],
     "file": "E40-enhancements.md",
-    "line": 2166
+    "line": 2177
   },
   {
     "kind": "task",
@@ -87305,7 +87320,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E40-enhancements.md",
-    "line": 2179
+    "line": 2190
   },
   {
     "kind": "task",
@@ -87320,7 +87335,7 @@
       "T40.32.01"
     ],
     "file": "E40-enhancements.md",
-    "line": 2189
+    "line": 2200
   },
   {
     "kind": "task",
@@ -87335,7 +87350,7 @@
       "T40.32.01"
     ],
     "file": "E40-enhancements.md",
-    "line": 2199
+    "line": 2210
   },
   {
     "kind": "task",
@@ -87351,7 +87366,7 @@
       "T40.32.03"
     ],
     "file": "E40-enhancements.md",
-    "line": 2209
+    "line": 2220
   },
   {
     "kind": "story",
@@ -87369,7 +87384,7 @@
       "S02.09"
     ],
     "file": "E40-enhancements.md",
-    "line": 2219
+    "line": 2230
   },
   {
     "kind": "task",
@@ -87382,7 +87397,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E40-enhancements.md",
-    "line": 2233
+    "line": 2244
   },
   {
     "kind": "task",
@@ -87395,7 +87410,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E40-enhancements.md",
-    "line": 2243
+    "line": 2254
   },
   {
     "kind": "task",
@@ -87411,7 +87426,7 @@
       "T35.02.03"
     ],
     "file": "E40-enhancements.md",
-    "line": 2253
+    "line": 2264
   },
   {
     "kind": "task",
@@ -87426,7 +87441,7 @@
       "T02.09.04"
     ],
     "file": "E40-enhancements.md",
-    "line": 2263
+    "line": 2274
   },
   {
     "kind": "task",
@@ -87442,7 +87457,7 @@
       "T40.33.03"
     ],
     "file": "E40-enhancements.md",
-    "line": 2273
+    "line": 2284
   },
   {
     "kind": "story",
@@ -87459,7 +87474,7 @@
       "T03.09.06"
     ],
     "file": "E40-enhancements.md",
-    "line": 2283
+    "line": 2294
   },
   {
     "kind": "task",
@@ -87472,7 +87487,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E40-enhancements.md",
-    "line": 2296
+    "line": 2307
   },
   {
     "kind": "task",
@@ -87487,7 +87502,7 @@
       "T40.34.01"
     ],
     "file": "E40-enhancements.md",
-    "line": 2306
+    "line": 2317
   },
   {
     "kind": "task",
@@ -87503,7 +87518,7 @@
       "S38.05"
     ],
     "file": "E40-enhancements.md",
-    "line": 2316
+    "line": 2327
   },
   {
     "kind": "task",
@@ -87518,7 +87533,7 @@
       "T40.34.02"
     ],
     "file": "E40-enhancements.md",
-    "line": 2326
+    "line": 2337
   },
   {
     "kind": "task",
@@ -87533,7 +87548,7 @@
       "T40.34.03"
     ],
     "file": "E40-enhancements.md",
-    "line": 2336
+    "line": 2347
   },
   {
     "kind": "story",
@@ -87549,7 +87564,7 @@
       "S38.10"
     ],
     "file": "E40-enhancements.md",
-    "line": 2346
+    "line": 2357
   },
   {
     "kind": "task",
@@ -87562,7 +87577,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E40-enhancements.md",
-    "line": 2361
+    "line": 2372
   },
   {
     "kind": "task",
@@ -87577,14 +87592,14 @@
       "T40.35.01"
     ],
     "file": "E40-enhancements.md",
-    "line": 2371
+    "line": 2382
   },
   {
     "kind": "task",
     "id": "T40.35.03",
     "title": "Report format negotiation",
     "parent": "S40.35",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -87594,7 +87609,7 @@
       "T40.25.03"
     ],
     "file": "E40-enhancements.md",
-    "line": 2381
+    "line": 2392
   },
   {
     "kind": "task",
@@ -87611,7 +87626,7 @@
       "S39.01"
     ],
     "file": "E40-enhancements.md",
-    "line": 2391
+    "line": 2402
   },
   {
     "kind": "task",
@@ -87627,7 +87642,7 @@
       "S39.02"
     ],
     "file": "E40-enhancements.md",
-    "line": 2401
+    "line": 2412
   },
   {
     "kind": "task",
@@ -87643,14 +87658,14 @@
       "T40.26.08"
     ],
     "file": "E40-enhancements.md",
-    "line": 2411
+    "line": 2422
   },
   {
     "kind": "task",
     "id": "T40.35.07",
     "title": "Operation and tool conformance suite",
     "parent": "S40.35",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "M",
@@ -87659,7 +87674,7 @@
       "T36.01.01"
     ],
     "file": "E40-enhancements.md",
-    "line": 2422
+    "line": 2433
   },
   {
     "kind": "story",
@@ -87676,7 +87691,7 @@
       "T05.01.01"
     ],
     "file": "E40-enhancements.md",
-    "line": 2432
+    "line": 2443
   },
   {
     "kind": "task",
@@ -87689,14 +87704,14 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E40-enhancements.md",
-    "line": 2445
+    "line": 2456
   },
   {
     "kind": "task",
     "id": "T40.36.02",
     "title": "Catalog entries for PSL40xx rules",
     "parent": "S40.36",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -87704,7 +87719,7 @@
       "T40.36.01"
     ],
     "file": "E40-enhancements.md",
-    "line": 2455
+    "line": 2466
   },
   {
     "kind": "task",
@@ -87720,7 +87735,7 @@
       "S40.13"
     ],
     "file": "E40-enhancements.md",
-    "line": 2465
+    "line": 2476
   },
   {
     "kind": "task",
@@ -87735,7 +87750,7 @@
       "T40.36.02"
     ],
     "file": "E40-enhancements.md",
-    "line": 2475
+    "line": 2486
   },
   {
     "kind": "story",
@@ -87751,7 +87766,7 @@
       "S36.06"
     ],
     "file": "E40-enhancements.md",
-    "line": 2485
+    "line": 2496
   },
   {
     "kind": "task",
@@ -87764,14 +87779,14 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E40-enhancements.md",
-    "line": 2498
+    "line": 2509
   },
   {
     "kind": "task",
     "id": "T40.37.02",
     "title": "Markdown fuzz target",
     "parent": "S40.37",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "S",
@@ -87780,7 +87795,7 @@
       "T40.11.06"
     ],
     "file": "E40-enhancements.md",
-    "line": 2508
+    "line": 2519
   },
   {
     "kind": "task",
@@ -87795,7 +87810,7 @@
       "T40.06.05"
     ],
     "file": "E40-enhancements.md",
-    "line": 2518
+    "line": 2529
   },
   {
     "kind": "task",
@@ -87810,7 +87825,7 @@
       "T40.19.04"
     ],
     "file": "E40-enhancements.md",
-    "line": 2528
+    "line": 2539
   },
   {
     "kind": "task",
@@ -87825,14 +87840,14 @@
       "T40.05.04"
     ],
     "file": "E40-enhancements.md",
-    "line": 2539
+    "line": 2550
   },
   {
     "kind": "task",
     "id": "T40.37.06",
     "title": "Manifest fuzz target",
     "parent": "S40.37",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -87840,7 +87855,7 @@
       "T40.24.01"
     ],
     "file": "E40-enhancements.md",
-    "line": 2550
+    "line": 2561
   },
   {
     "kind": "task",
@@ -87855,7 +87870,7 @@
       "T40.22.04"
     ],
     "file": "E40-enhancements.md",
-    "line": 2561
+    "line": 2572
   },
   {
     "kind": "story",
@@ -87870,7 +87885,7 @@
       "S35.02"
     ],
     "file": "E40-enhancements.md",
-    "line": 2572
+    "line": 2583
   },
   {
     "kind": "task",
@@ -87885,7 +87900,7 @@
       "T40.01.06"
     ],
     "file": "E40-enhancements.md",
-    "line": 2584
+    "line": 2595
   },
   {
     "kind": "task",
@@ -87900,7 +87915,7 @@
       "T40.09.04"
     ],
     "file": "E40-enhancements.md",
-    "line": 2594
+    "line": 2605
   },
   {
     "kind": "task",
@@ -87916,7 +87931,7 @@
       "T40.14.06"
     ],
     "file": "E40-enhancements.md",
-    "line": 2604
+    "line": 2615
   },
   {
     "kind": "task",
@@ -87931,7 +87946,7 @@
       "T40.34.03"
     ],
     "file": "E40-enhancements.md",
-    "line": 2614
+    "line": 2625
   },
   {
     "kind": "task",
@@ -87946,7 +87961,7 @@
       "T40.11.06"
     ],
     "file": "E40-enhancements.md",
-    "line": 2624
+    "line": 2635
   },
   {
     "kind": "task",
@@ -87962,7 +87977,7 @@
       "T40.26.08"
     ],
     "file": "E40-enhancements.md",
-    "line": 2634
+    "line": 2645
   },
   {
     "kind": "story",
@@ -87975,7 +87990,7 @@
     "estimate": null,
     "dependsOn": [],
     "file": "E40-enhancements.md",
-    "line": 2645
+    "line": 2656
   },
   {
     "kind": "task",
@@ -87991,7 +88006,7 @@
       "T40.03.03"
     ],
     "file": "E40-enhancements.md",
-    "line": 2657
+    "line": 2668
   },
   {
     "kind": "task",
@@ -88006,7 +88021,7 @@
       "T40.09.04"
     ],
     "file": "E40-enhancements.md",
-    "line": 2667
+    "line": 2678
   },
   {
     "kind": "task",
@@ -88023,7 +88038,7 @@
       "T40.28.06"
     ],
     "file": "E40-enhancements.md",
-    "line": 2677
+    "line": 2688
   },
   {
     "kind": "task",
@@ -88040,7 +88055,7 @@
       "T40.19.06"
     ],
     "file": "E40-enhancements.md",
-    "line": 2687
+    "line": 2698
   },
   {
     "kind": "task",
@@ -88056,7 +88071,7 @@
       "T40.26.08"
     ],
     "file": "E40-enhancements.md",
-    "line": 2698
+    "line": 2709
   },
   {
     "kind": "task",
@@ -88075,7 +88090,7 @@
       "T40.34.05"
     ],
     "file": "E40-enhancements.md",
-    "line": 2709
+    "line": 2720
   },
   {
     "kind": "story",
@@ -88093,7 +88108,7 @@
       "S16.03"
     ],
     "file": "E40-enhancements.md",
-    "line": 2720
+    "line": 2731
   },
   {
     "kind": "task",
@@ -88109,7 +88124,7 @@
       "S16.17"
     ],
     "file": "E40-enhancements.md",
-    "line": 2732
+    "line": 2743
   },
   {
     "kind": "task",
@@ -88125,7 +88140,7 @@
       "S16.23"
     ],
     "file": "E40-enhancements.md",
-    "line": 2742
+    "line": 2753
   },
   {
     "kind": "epic",

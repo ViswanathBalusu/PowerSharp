@@ -245,7 +245,7 @@ internal static class PageCloner
     }
 
     // The markup of a timing and the state of a transition name audio by its content.
-    private static void ImportSounds(SlideBase source, ShapeImporter importer)
+    internal static void ImportSounds(SlideBase source, ShapeImporter importer)
     {
         SlideTransition? transition = source switch
         {

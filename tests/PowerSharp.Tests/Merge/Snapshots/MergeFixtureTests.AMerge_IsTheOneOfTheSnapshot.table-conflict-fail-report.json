@@ -1,0 +1,1 @@
+{"changesFromOurs":0,"changesFromTheirs":0,"conflicts":[{"baseRef":"slide:257/shape:2","baseValue":"Cell A","element":"table","oursRef":"slide:257/shape:2","oursValue":"Ours","property":"rows[0].cells[0].text","resolution":"unresolved","theirsRef":"slide:257/shape:2","theirsValue":"Theirs","unsupported":false}],"merged":false,"remapped":[]}

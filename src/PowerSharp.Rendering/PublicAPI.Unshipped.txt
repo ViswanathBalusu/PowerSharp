@@ -2933,3 +2933,5 @@ PowerSharp.Rendering.Raster.RasterImageInfo.Backend.get -> PowerSharp.Rendering.
 PowerSharp.Rendering.Raster.RasterImageInfo.Backend.init -> void
 PowerSharp.Rendering.Raster.RasterImageInfo.PresentationVersion.get -> long
 PowerSharp.Rendering.Raster.RasterImageInfo.PresentationVersion.init -> void
+PowerSharp.Rendering.Vision.VisualDiffRenderer
+static PowerSharp.Rendering.Vision.VisualDiffRenderer.RenderVisualDiff(this PowerSharp.Diffing.DeckDiff! diff, PowerSharp.Presentation! before, PowerSharp.Presentation! after, PowerSharp.Rendering.Vision.VisionRenderOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IEnumerable<PowerSharp.Rendering.Vision.VisionImage!>!

@@ -17,6 +17,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `apply-result` | 1.0 | generated | `https://schemas.powersharp.dev/agent/apply-result/1.0/apply-result.schema.json` |
 | `brand-kit` | 1.0 | generated | `https://schemas.powersharp.dev/agent/brand-kit/1.0/brand-kit.schema.json` |
 | `build-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/build-report/1.0/build-report.schema.json` |
+| `deck-as-code` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-as-code/1.0/deck-as-code.schema.json` |
 | `deck-diff` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-diff/1.0/deck-diff.schema.json` |
 | `deck-operation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-operation/1.0/deck-operation.schema.json` |
 | `deck-outline` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-outline/1.0/deck-outline.schema.json` |
@@ -25,6 +26,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `inspection-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/inspection-report/1.0/inspection-report.schema.json` |
 | `lint-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/lint-report/1.0/lint-report.schema.json` |
 | `mark-map` | 1.0 | generated | `https://schemas.powersharp.dev/agent/mark-map/1.0/mark-map.schema.json` |
+| `merge-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/merge-report/1.0/merge-report.schema.json` |
 | `operation-log-entry` | 1.0 | written by hand | `https://schemas.powersharp.dev/agent/operation-log-entry/1.0/operation-log-entry.schema.json` |
 | `operations/addActiveXControl` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addActiveXControl/1.0/addActiveXControl.schema.json` |
 | `operations/addCaptions` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addCaptions/1.0/addCaptions.schema.json` |
@@ -146,6 +148,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/replaceMedia` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/replaceMedia/1.0/replaceMedia.schema.json` |
 | `operations/replaceOleData` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/replaceOleData/1.0/replaceOleData.schema.json` |
 | `operations/replaceText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/replaceText/1.0/replaceText.schema.json` |
+| `operations/replayOperationLog` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/replayOperationLog/1.0/replayOperationLog.schema.json` |
 | `operations/replyToComment` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/replyToComment/1.0/replyToComment.schema.json` |
 | `operations/rerouteConnector` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json` |
 | `operations/resetSlide` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/resetSlide/1.0/resetSlide.schema.json` |
@@ -276,6 +279,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `apply-result`: The JSON that ApplyResult.ToJson writes: the outcome of a batch of operations with its errors, diagnostics and lint findings (spec 38 section 6.3).
 - `brand-kit`: The JSON of a brand kit, which BrandKit.TryParse, applyBrandKit and checkBrandKit read: allowed fonts and colors, sizes and lengths in points, logos and title positions (spec 40 FR-ENH-104).
 - `build-report`: The JSON that BuildReport.ToJson writes: what the deck builder made of an outline (spec 38 section 9).
+- `deck-as-code`: A deck as text that version control compares: the JSON document of DeckAsCodeExporter.ToSingleFile, whose members are the files that ToFolder writes (spec 40 section 4.2).
 - `deck-diff`: The JSON that DeckDiff.ToJson writes: what changed between two decks, with the refs of each element in both and the values before and after (spec 40 FR-ENH-004).
 - `deck-operation`: One operation of a batch: an object whose op member names the operation and selects its schema.
 - `deck-outline`: The JSON that DeckOutline.FromJson reads: the slides of a new deck by kind and content (spec 38 section 9).
@@ -284,6 +288,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `inspection-report`: The JSON that the tool inspectDocument answers: what a deck carries besides its visible content, by category (spec 40 section 12).
 - `lint-report`: The JSON that LintReport.ToJson writes: the findings of the linter with operations that correct them (spec 38 section 7).
 - `mark-map`: The JSON that MarkMap.ToJson writes: where the elements of a slide are in an image for a vision model, back to front (spec 38 section 8).
+- `merge-report`: The JSON that MergeResult.ToJson writes and mergeDecks reports: what came from each side, the conflicts with the values of the three decks and the refs that changed (spec 40 FR-ENH-006).
 - `operation-log-entry`: One line of an operation log in JSON Lines form, as OperationLogJsonl writes it: one batch of operations that was applied to a presentation (spec 40 EN-14, FR-ENH-261).
 - `operations/addActiveXControl`: The Objects operation addActiveXControl: it changes the presentation and is not idempotent.
 - `operations/addCaptions`: The Media operation addCaptions: it changes the presentation and is not idempotent.
@@ -405,6 +410,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/replaceMedia`: The Media operation replaceMedia: destructive.
 - `operations/replaceOleData`: The Objects operation replaceOleData: destructive.
 - `operations/replaceText`: The Text operation replaceText: it changes the presentation and is not idempotent.
+- `operations/replayOperationLog`: The Deck operation replayOperationLog: destructive.
 - `operations/replyToComment`: The Comments operation replyToComment: it changes the presentation and is not idempotent.
 - `operations/rerouteConnector`: The Shapes operation rerouteConnector: idempotent.
 - `operations/resetSlide`: The Slides operation resetSlide: idempotent.

@@ -1,0 +1,1 @@
+{"changesFromOurs":0,"changesFromTheirs":1,"conflicts":[{"baseRef":"master:2147483648","baseValue":"Srgb 2D5BB0","element":"theme","oursRef":"master:2147483648","oursValue":"Srgb FF0000","property":"colors.Accent1","resolution":"theirs","theirsRef":"master:2147483648","theirsValue":"Srgb 0000FF","unsupported":false}],"merged":true,"remapped":[]}

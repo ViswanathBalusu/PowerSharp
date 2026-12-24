@@ -13,8 +13,7 @@ namespace PowerSharp.Import.Markdown.Tests;
 // The smoke run of the Markdown fuzz targets (T40.37.02, FR-ENH-401, FR-TST-211, FR-TST-218): 10,000 mutations of the seed corpus
 // fuzz/seeds/markdown (the specification examples and the pathological inputs) run in process under the oracle of FR-TST-213, in under
 // a minute, and find nothing. A target accepts success and PowerSharpException subtypes (ResourceLimitExceededException is the rejection of
-// FR-ENH-401); the parser has no other failure result, so the PSA4004 result of the Markdown-to-deck import (T40.11.06) has no
-// input to arise from until the importer exists and the target feeds it.
+// FR-ENH-401). The import target takes a document to a deck and accepts a deck or a result with PSA4004 or a code of the deck builder.
 [TestClass]
 [TestCategory(TestCategories.Fuzz)]
 [Requirement("FR-ENH-401")]
@@ -26,7 +25,7 @@ public sealed class FuzzSmokeTests
     /// <summary>The time budget of one smoke run.</summary>
     private static readonly TimeSpan s_budget = TimeSpan.FromSeconds(60);
 
-    private static readonly string[] s_targets = ["markdown", "markdown-blocks", "markdown-inlines", "markdown-link-references"];
+    private static readonly string[] s_targets = ["markdown", "markdown-blocks", "markdown-inlines", "markdown-link-references", "markdown-import"];
 
     private static TargetRegistry SeededRegistry()
     {
@@ -51,6 +50,7 @@ public sealed class FuzzSmokeTests
     [DataRow("markdown-blocks")]
     [DataRow("markdown-inlines")]
     [DataRow("markdown-link-references")]
+    [DataRow("markdown-import")]
     [Timeout(TestTimeouts.Slow)]
     public void Run_TenThousandMutations_FindNothingInUnderAMinute(string targetName)
     {

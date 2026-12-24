@@ -3,6 +3,7 @@
 using PowerSharp.Fuzz.Raster;
 using PowerSharp.Fuzz.Scene;
 using PowerSharp.Fuzz.Seeds;
+using PowerSharp.Fuzz.Provenance;
 using PowerSharp.Fuzz.Svg;
 using PowerSharp.Fuzz.Targets;
 using PowerSharp.Fuzz.Xps;
@@ -86,6 +87,7 @@ public sealed class TargetRegistry
             .Register(new MarkdownSubsetTarget())
             .Register(new PptxReaderTarget())
             .Register(new XliffTarget())
+            .Register(new DeckAsCodeTarget())
             .Register(new ImageDecodeTarget())
             .Register(RasterCodecTarget.Png())
             .Register(RasterCodecTarget.Jpeg())
@@ -117,6 +119,9 @@ public sealed class TargetRegistry
             // PowerSharp.Export.Svg, random display lists
             .Register(new SvgExportFuzzTarget())
             .Register(new SvgExportFuzzTarget(emf: true))
+
+            // PowerSharp.Provenance
+            .Register(new ManifestTarget())
 
             // PowerSharp, the security parsers
             .Register(new EncryptionInfoTarget())

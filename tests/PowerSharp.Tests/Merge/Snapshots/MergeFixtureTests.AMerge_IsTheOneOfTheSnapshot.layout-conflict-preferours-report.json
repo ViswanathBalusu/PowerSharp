@@ -1,0 +1,1 @@
+{"changesFromOurs":4,"changesFromTheirs":0,"conflicts":[{"baseRef":"layout:2147483655","baseValue":"Blank","element":"layout","oursRef":"layout:2147483655","oursValue":"Ours","property":"name","resolution":"ours","theirsRef":"layout:2147483655","theirsValue":"Theirs","unsupported":false}],"merged":true,"remapped":[]}

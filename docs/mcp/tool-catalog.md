@@ -204,6 +204,7 @@ Read-only: yes. Destructive: no. Idempotent: yes.
 |---|---|---|
 | `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
 | `categories` | no | What to look for; the usual categories by default. |
+| `format` | no | json for the report, or sarif for a SARIF 2.1.0 log of the findings in the member sarif. |
 
 ### `scan_security`: Scan security
 

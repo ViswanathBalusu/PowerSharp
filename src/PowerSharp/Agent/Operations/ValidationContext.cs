@@ -87,6 +87,9 @@ public sealed class ValidationContext
     // The decks that importSlides reads, open until the batch ends.
     internal Slides.ImportSources Sources { get; init; } = new(null);
 
+    // What an operation that holds operations needs of its batch; null outside of an engine.
+    internal BatchInfo? Batch { get; init; }
+
     // Whether the first operation that fails ends the batch.
     internal bool IsAtomic { get; init; }
 

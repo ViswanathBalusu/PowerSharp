@@ -1,13 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.Accessibility;
+using PowerSharp.AgentInterface.Enhancements;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Operations;
-using PowerSharp.Diagnostics.Sarif;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Reporting.Sarif;
 
 namespace PowerSharp.AgentInterface.Tools;
 
@@ -44,7 +44,7 @@ public static class CheckAccessibilityTool
     /// <summary>Checks a deck.</summary>
     /// <param name="presentation">The deck, which is not changed.</param>
     /// <param name="standard"><c>wcag22</c> (the default) or <c>en301549</c>: whose numbers name the criteria.</param>
-    /// <param name="format"><c>json</c> (the default) or <c>sarif</c>, which lists the findings of the failed criteria with the criteria in the message.</param>
+    /// <param name="format"><c>json</c> (the default) or <c>sarif</c>, which lists the findings of the failed criteria each with its criterion.</param>
     /// <param name="rules">The lint rules, or <see langword="null"/> for the core rules. With the module of <c>PowerSharp.Rendering</c> contrast is checked too.</param>
     /// <param name="cancellationToken">Cancels the run.</param>
     /// <returns>The report, or the error of the request.</returns>
@@ -70,35 +70,14 @@ public static class CheckAccessibilityTool
                 return Error("/standard", "'" + MessageText.Sanitize(standard) + "' is not a standard. The standards are wcag22, en301549.");
         }
 
-        if (format is not (null or "json" or "sarif"))
+        if (!ReportFormats.TryParse(format, out ReportFormat written, out string wrong))
         {
-            return Error("/format", "'" + MessageText.Sanitize(format) + "' is not a format. The formats are json, sarif.");
+            return Error(ReportFormats.Pointer, wrong);
         }
 
         AccessibilityReport report = new AccessibilityReporter(rules ?? LintRuleRegistry.Core).Create(presentation, null, cancellationToken);
-        return new CheckAccessibilityResult(format == "sarif" ? Sarif(report, chosen) : report.ToJson(OperationRegistry.Core, chosen), null, null, null);
-    }
-
-    private static string Sarif(AccessibilityReport report, AccessibilityStandard standard)
-    {
-        var diagnostics = new List<Diagnostic>();
-        foreach (AccessibilityCriterionResult criterion in report.Criteria)
-        {
-            string name = standard == AccessibilityStandard.Wcag22 ? "WCAG " + criterion.Id : "EN 301 549 " + criterion.Clause;
-            foreach (LintFinding finding in criterion.Findings)
-            {
-                diagnostics.Add(new Diagnostic
-                {
-                    Code = DiagnosticCode.Parse(finding.RuleId, System.Globalization.CultureInfo.InvariantCulture),
-                    Severity = finding.Severity,
-                    Category = DiagnosticCategory.Compatibility,
-                    Message = finding.Message + " (" + name + " " + criterion.Name + ")",
-                    ElementRef = finding.Ref.ToString(),
-                });
-            }
-        }
-
-        return DiagnosticSarifMapper.ToJson(diagnostics);
+        return new CheckAccessibilityResult(
+            written == ReportFormat.Sarif ? report.ToSarif(chosen, new SarifOptions { Presentation = presentation }) : report.ToJson(OperationRegistry.Core, chosen), null, null, null);
     }
 
     private static CheckAccessibilityResult Error(string pointer, string message)

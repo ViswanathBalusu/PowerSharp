@@ -2,13 +2,12 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Text.Json;
 using System.Threading;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Operations;
-using PowerSharp.Diagnostics.Sarif;
-using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Reporting;
+using PowerSharp.Reporting.Sarif;
 
 namespace PowerSharp.AgentInterface.Tools;
 
@@ -92,24 +91,7 @@ public static class CheckBrandKitTool
         }
 
         LintReport report = new DeckLinter().Lint(presentation, new LintOptions { BrandKit = kit, Rules = rules, OnlyEnabledRules = true }, cancellationToken);
-        if (format != BrandReportFormat.Sarif)
-        {
-            return new CheckBrandKitResult(report.ToJson(OperationRegistry.Core), null, null, null);
-        }
-
-        var diagnostics = new List<Diagnostic>(report.Findings.Count);
-        foreach (LintFinding finding in report.Findings)
-        {
-            diagnostics.Add(new Diagnostic
-            {
-                Code = DiagnosticCode.Parse(finding.RuleId, CultureInfo.InvariantCulture),
-                Severity = finding.Severity,
-                Category = DiagnosticCategory.Compatibility,
-                Message = finding.Message,
-                ElementRef = finding.Ref.ToString(),
-            });
-        }
-
-        return new CheckBrandKitResult(DiagnosticSarifMapper.ToJson(diagnostics), null, null, null);
+        return new CheckBrandKitResult(
+            format == BrandReportFormat.Sarif ? report.ToFindings().ToSarif(new SarifOptions { Presentation = presentation }) : report.ToJson(OperationRegistry.Core), null, null, null);
     }
 }

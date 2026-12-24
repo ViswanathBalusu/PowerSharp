@@ -37,6 +37,16 @@ internal sealed class MarkdownImportTarget : IFuzzTarget
         ArgumentNullException.ThrowIfNull(scope);
         MarkdownImportResult result = MarkdownImporter.Import(TextInput.Decode(input), cancellationToken: scope.Cancellation);
         using Presentation? deck = result.Presentation;
+        if (result.Report.Errors.FirstOrDefault(static error => error.Code != "PSA4004") is { } other)
+        {
+            throw new InvalidOperationException("The import refused a document with " + other.Code + " instead of PSA4004.");
+        }
+
+        if (deck is null && result.Report.Errors.Count == 0 && result.Report.Build.Errors.Count == 0)
+        {
+            throw new InvalidOperationException("The import made no deck and does not say why.");
+        }
+
         return deck is null
             ? new FuzzRunResult(0, TextInput.SyntaxErrorAt(result.Report.Errors.Count > 0 ? result.Report.Errors[0].Line : 0))
             : new FuzzRunResult(deck.Slides.Sum(static slide => 1 + slide.Shapes.Shapes.Count), TextInput.Ok);

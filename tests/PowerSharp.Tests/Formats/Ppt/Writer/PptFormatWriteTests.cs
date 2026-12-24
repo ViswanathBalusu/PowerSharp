@@ -27,6 +27,9 @@ namespace PowerSharp.Tests.Formats.Ppt.Writer;
 [Requirement("FR-PPT-350")]
 public sealed class PptFormatWriteTests
 {
+    // Loading gives a field with the current date the text of now, so a deck and its copy need the same time.
+    private static readonly LoadOptions s_load = new() { TimeProvider = new FixedClock() };
+
     private const string Password = "abc";
 
     // What a shape of a kind that the format does not have becomes, with the code of its loss.
@@ -92,7 +95,7 @@ public sealed class PptFormatWriteTests
     [DataRow("warps-powerpoint")]
     public void Deck_IsSavedLoadedAndCompared(string name)
     {
-        using Presentation source = PptCorpus.Load(name);
+        using var source = Presentation.Load(new MemoryStream(PptCorpus.LoadBytes(name), writable: false), s_load);
         long version = source.Version;
 
         (Presentation loaded, ConversionReport report, _) = Save(source);
@@ -355,6 +358,16 @@ public sealed class PptFormatWriteTests
         using var output = new MemoryStream();
         presentation.Save(output, DocumentFormat.Ppt, new SaveOptions { Ppt = (options ?? new PptSaveOptions()) with { ReportCollector = collector } });
         byte[] file = output.ToArray();
-        return (Presentation.Load(new MemoryStream(file, writable: false)), collector.Report!, file);
+        return (Presentation.Load(new MemoryStream(file, writable: false), s_load), collector.Report!, file);
+    }
+
+    private sealed class FixedClock : TimeProvider
+    {
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+
+        public override DateTimeOffset GetUtcNow()
+        {
+            return new DateTimeOffset(2026, 3, 4, 5, 6, 7, TimeSpan.Zero);
+        }
     }
 }

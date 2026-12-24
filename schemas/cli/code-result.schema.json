@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/cli/code-result/1.0/code-result.schema.json",
+  "title": "CodeResult",
+  "description": "What powersharp code export --json and powersharp code import --json write.",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "string",
+      "description": "A path with / between its parts: relative when the command line has a relative one."
+    },
+    "output": {
+      "type": "string",
+      "description": "A path like the input."
+    },
+    "slideCount": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "input",
+    "output",
+    "slideCount"
+  ],
+  "additionalProperties": false
+}

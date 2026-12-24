@@ -19,16 +19,16 @@ public sealed class CommandTableTests
     {
         using var cli = new CliRunner
         {
-            Commands = new CommandTable([.. CommandTable.Create(OutputFormatTable.Default).Commands, new CommandSpec("diff", "Compares.", "<before> <after>", 2, 2, [new("patch", "As a patch.")], Diff)]),
+            Commands = new CommandTable([.. CommandTable.Create(OutputFormatTable.Default).Commands, new CommandSpec("same", "Compares.", "<before> <after>", 2, 2, [new("patch", "As a patch.")], Same)]),
         };
-        CliRun run = cli.Run("diff", "a", "b", "--patch");
+        CliRun run = cli.Run("same", "a", "b", "--patch");
         Assert.AreEqual(1, run.ExitCode);
         Assert.AreEqual("a b True\n", run.Output);
-        Assert.Contains("  diff ", cli.Run("--help").Output);
-        Assert.Contains("--patch", cli.Run("diff", "--help").Output);
-        Assert.AreEqual(2, cli.Run("diff", "a").ExitCode);
+        Assert.Contains("  same ", cli.Run("--help").Output);
+        Assert.Contains("--patch", cli.Run("same", "--help").Output);
+        Assert.AreEqual(2, cli.Run("same", "a").ExitCode);
 
-        static int Diff(CommandContext context)
+        static int Same(CommandContext context)
         {
             context.Output.Line(string.Join(' ', context.Line.Arguments) + " " + context.Line.Has("patch"));
             return ExitCodes.Findings;
@@ -36,21 +36,21 @@ public sealed class CommandTableTests
     }
 
     [TestMethod]
-    public void AnotherFormatOfFindings_IsAnOptionOfBothCommands()
+    public void AnotherFormatOfFindings_IsAnOptionOfTheCommandsWithFindings()
     {
-        var sarif = new FindingFormat("sarif", new("sarif", "Write SARIF.", "path"), static (report, stream) =>
+        var table = new FindingFormat("table", new("table", "Write a table.", "path"), static (report, stream) =>
             stream.Write(Encoding.UTF8.GetBytes(report.Command + " " + string.Join(',', report.Inputs.SelectMany(static input => input.Findings).Select(static finding => finding.RuleId)))));
-        using var cli = new CliRunner { Formats = new OutputFormatTable([.. OutputFormatTable.Default.Formats, sarif]) };
+        using var cli = new CliRunner { Formats = new OutputFormatTable([.. OutputFormatTable.Default.Formats, table]) };
         string deck = Repairs.Damage(cli.Deck());
-        CliRun validate = cli.Run("validate", deck, "--strict", "--sarif", cli["v.sarif"], "--json");
+        CliRun validate = cli.Run("validate", deck, "--strict", "--table", cli["v.table"], "--json");
         Assert.AreEqual(1, validate.ExitCode, validate.Error);
         _ = validate.Json("cli/findings");
-        Assert.StartsWith("validate PS", File.ReadAllText(cli["v.sarif"]));
-        Assert.AreEqual(1, cli.Run("lint", deck, "--sarif", cli["l.sarif"]).ExitCode);
-        Assert.StartsWith("lint PSL", File.ReadAllText(cli["l.sarif"]));
-        Assert.AreEqual(7, cli.Run("lint", deck, "--sarif", cli["l.sarif"]).ExitCode, "It exists.");
-        Assert.Contains("--sarif <path>", cli.Run("lint", "--help").Output);
+        Assert.StartsWith("validate PS", File.ReadAllText(cli["v.table"]));
+        Assert.AreEqual(1, cli.Run("lint", deck, "--table", cli["l.table"]).ExitCode);
+        Assert.StartsWith("lint PSL", File.ReadAllText(cli["l.table"]));
+        Assert.AreEqual(7, cli.Run("lint", deck, "--table", cli["l.table"]).ExitCode, "It exists.");
+        Assert.Contains("--table <path>", cli.Run("lint", "--help").Output);
         using var plain = new CliRunner();
-        Assert.AreEqual(2, plain.Run("lint", deck, "--sarif", plain["l.sarif"]).ExitCode);
+        Assert.AreEqual(2, plain.Run("lint", deck, "--table", plain["l.table"]).ExitCode);
     }
 }

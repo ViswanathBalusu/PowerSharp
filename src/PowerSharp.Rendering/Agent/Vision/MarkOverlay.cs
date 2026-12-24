@@ -85,7 +85,7 @@ internal sealed class MarkOverlay(ISceneOverlay? below) : ISceneOverlay
         {
             if (entry.Badge is { } badge)
             {
-                DrawBadge(builder, entry.Mark, badge, white);
+                DrawBadge(builder, entry.Mark, badge, GetColor(entry.Mark));
             }
         }
     }
@@ -129,7 +129,7 @@ internal sealed class MarkOverlay(ISceneOverlay? below) : ISceneOverlay
 
         PathId outline = builder.AddPath(line);
         builder.StrokePath(outline, builder.AddStroke(new StrokeStyle(3.5f, StrokeCap.Round, StrokeJoin.Round)), white);
-        builder.StrokePath(outline, builder.AddStroke(new StrokeStyle(1.5f, StrokeCap.Round, StrokeJoin.Round)), AddColor(builder, entry.Mark));
+        builder.StrokePath(outline, builder.AddStroke(new StrokeStyle(1.5f, StrokeCap.Round, StrokeJoin.Round)), AddColor(builder, GetColor(entry.Mark)));
     }
 
     /// <summary>Gets the parts of an edge that cross no text, so that a line does not strike letters through.</summary>
@@ -165,15 +165,17 @@ internal sealed class MarkOverlay(ISceneOverlay? below) : ISceneOverlay
         return parts;
     }
 
-    private static void DrawBadge(DisplayListBuilder builder, int mark, PixelBounds badge, PaintId white)
+    /// <summary>Draws the badge of a number in a color on which white text can be read.</summary>
+    internal static void DrawBadge(DisplayListBuilder builder, int mark, PixelBounds badge, Rgba32 color)
     {
+        PaintId white = builder.AddPaint(new SolidPaint(new ColorF(1, 1, 1, 1)));
         float radius = badge.Height * 0.25f;
         var outer = new PathBuilder();
         AddRectangle(outer, badge.X, badge.Y, badge.Width, badge.Height, radius);
         builder.FillPath(builder.AddPath(outer.ToPath()), white);
         var inner = new PathBuilder();
         AddRectangle(inner, badge.X + 1.5f, badge.Y + 1.5f, badge.Width - 3, badge.Height - 3, Math.Max(radius - 1.5f, 0));
-        builder.FillPath(builder.AddPath(inner.ToPath()), AddColor(builder, mark));
+        builder.FillPath(builder.AddPath(inner.ToPath()), AddColor(builder, color));
 
         string number = mark.ToString(CultureInfo.InvariantCulture);
         float capHeight = MarkGlyphs.GetBadgeCapHeight(badge.Height);
@@ -181,10 +183,10 @@ internal sealed class MarkOverlay(ISceneOverlay? below) : ISceneOverlay
         MarkGlyphs.Draw(builder, number, x, badge.Y + ((badge.Height - capHeight) / 2), capHeight, 1.9f, white);
     }
 
-    private static PaintId AddColor(DisplayListBuilder builder, int mark)
+    /// <summary>Adds a color as a paint.</summary>
+    internal static PaintId AddColor(DisplayListBuilder builder, Rgba32 color, float alpha = 1)
     {
-        Rgba32 color = GetColor(mark);
-        return builder.AddPaint(new SolidPaint(new ColorF(color.R / 255f, color.G / 255f, color.B / 255f, 1)));
+        return builder.AddPaint(new SolidPaint(new ColorF(color.R / 255f, color.G / 255f, color.B / 255f, alpha)));
     }
 
     /// <summary>Adds a rectangle, with round corners when a radius is given.</summary>

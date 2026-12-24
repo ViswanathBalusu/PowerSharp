@@ -84,26 +84,48 @@ internal sealed class ReferenceRemapper
             return;
         }
 
-        bool isImport = !ReferenceEquals(source.HomePresentation, _target);
         foreach (Comment comment in comments)
         {
-            // One deck keeps its comments in one storage, so those of another deck take that of the target, if it has comments.
-            CommentStorage storage = isImport ? _storage ??= StorageFor(comment) : comment.Storage;
-            bool isKept = storage == CommentStorage.Modern && comment.Storage == CommentStorage.Modern;
-            CommentAuthor author = isImport ? Map(comment.Author) : comment.Author;
-            Comment own = copy.Comments.AddLoaded(author, comment.Text, storage, comment.Created, comment.Position);
-            CopyDetails(comment, own, isKept);
-            if (isKept && comment.Anchor is not UnknownAnchor)
-            {
-                // The shapes of the copy have the same IDs.
-                own.ReplaceAnchor(comment.Anchor);
-            }
-
-            foreach (Comment reply in comment.Replies)
-            {
-                CopyDetails(reply, own.AddReplyCore(isImport ? Map(reply.Author) : reply.Author, reply.Text, reply.Created, reply.Position), isKept);
-            }
+            CopyComment(comment, copy);
         }
+    }
+
+    /// <summary>Copies a comment with its replies.</summary>
+    /// <param name="comment">The comment.</param>
+    /// <param name="copy">The slide of the target that gets the copy.</param>
+    public void CopyComment(Comment comment, Slide copy)
+    {
+        // One deck keeps its comments in one storage, so those of another deck take that of the target, if it has comments.
+        bool isImport = IsImport(comment);
+        CommentStorage storage = isImport ? _storage ??= StorageFor(comment) : comment.Storage;
+        bool isKept = storage == CommentStorage.Modern && comment.Storage == CommentStorage.Modern;
+        CommentAuthor author = isImport ? Map(comment.Author) : comment.Author;
+        Comment own = copy.Comments.AddLoaded(author, comment.Text, storage, comment.Created, comment.Position);
+        CopyDetails(comment, own, isKept);
+        if (isKept && comment.Anchor is not UnknownAnchor)
+        {
+            // The shapes of the copy have the same IDs.
+            own.ReplaceAnchor(comment.Anchor);
+        }
+
+        foreach (Comment reply in comment.Replies)
+        {
+            CopyReply(reply, own);
+        }
+    }
+
+    /// <summary>Copies a reply.</summary>
+    /// <param name="reply">The reply.</param>
+    /// <param name="comment">The comment of the target that gets the copy.</param>
+    public void CopyReply(Comment reply, Comment comment)
+    {
+        bool isKept = comment.Storage == CommentStorage.Modern && reply.Storage == CommentStorage.Modern;
+        CopyDetails(reply, comment.AddReplyCore(IsImport(reply) ? Map(reply.Author) : reply.Author, reply.Text, reply.Created, reply.Position), isKept);
+    }
+
+    private bool IsImport(Comment comment)
+    {
+        return !ReferenceEquals(comment.Slide?.HomePresentation, _target);
     }
 
     /// <summary>Reports the content of a copied slide that needs the VBA project of the source, which does not come along (FR-DOM-286).</summary>

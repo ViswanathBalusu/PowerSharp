@@ -1,0 +1,370 @@
+psdl-text 1
+page Slide 0 ""
+size 500 100
+background none
+path1 = M 14 12 L 22 12 C 24.2092 12 26 13.7908 26 16 L 26 24 C 26 26.2092 24.2092 28 22 28 L 14 28 C 11.7908 28 10 26.2092 10 24 L 10 16 C 10 13.7908 11.7908 12 14 12 Z
+paint1 = Solid rgba(1 1 1 1)
+FillPath path1 paint1 NonZero
+path2 = M 14 13.5 L 22 13.5 C 23.3806 13.5 24.5 14.6194 24.5 16 L 24.5 24 C 24.5 25.3806 23.3806 26.5 22 26.5 L 14 26.5 C 12.6194 26.5 11.5 25.3806 11.5 24 L 11.5 16 C 11.5 14.6194 12.6194 13.5 14 13.5 Z
+paint2 = Solid rgba(0.0823 0.3452 0.753 1)
+FillPath path2 paint2 NonZero
+PushTransform [0.7734 0 0 0.7734 14.52 14.5867]
+  path3 = M 1.8 3.6 L 5 1 L 5 13
+  stroke1 = width 1.9 cap Round join Round
+  StrokePath path3 stroke1 paint1
+PopTransform
+path4 = M 34 13 L 62 13 L 62 27 L 34 27 Z
+paint3 = Solid rgba(0.0823 0.3452 0.753 0.16)
+FillPath path4 paint3 NonZero
+path5 = M 36 15 L 60 15 L 60 25 L 36 25 Z
+stroke2 = width 4
+paint4 = Solid rgba(1 1 1 0.85)
+StrokePath path5 stroke2 paint4
+stroke3 = width 2 dash 4 3
+StrokePath path5 stroke3 paint2
+PushTransform [0.75 0 0 0.75 70 14.75]
+  path6 = M 6.5 6.7 C 4.6 4.6 0.8 5 0.8 9.2 C 0.8 13.4 4.6 13.8 6.5 11.7
+  stroke4 = width 1.4 cap Round join Round
+  paint5 = Solid rgba(0 0 0 1)
+  StrokePath path6 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 77.125 14.75]
+  path7 = M 1 1 L 1 13 M 1 7.9 C 2.008 5 6.6 4.4 6.6 8.2 L 6.6 13
+  StrokePath path7 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 84.25 14.75]
+  path8 = M 6.6 9.2 C 6.6 11.2986 5.3015 13 3.7 13 C 2.0984 13 0.8 11.2986 0.8 9.2 C 0.8 7.1013 2.0984 5.4 3.7 5.4 C 5.3015 5.4 6.6 7.1013 6.6 9.2 Z M 6.6 5.4 L 6.6 13
+  StrokePath path8 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 91.375 14.75]
+  path9 = M 1 5.4 L 1 13 M 1 7.9 C 2.008 5 6.6 4.4 6.6 8.2 L 6.6 13
+  StrokePath path9 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 98.5 14.75]
+  path10 = M 6.6 9.2 C 6.6 11.2986 5.3015 13 3.7 13 C 2.0984 13 0.8 11.2986 0.8 9.2 C 0.8 7.1013 2.0984 5.4 3.7 5.4 C 5.3015 5.4 6.6 7.1013 6.6 9.2 Z M 6.6 5.4 L 6.6 13.4 C 6.6 16.8 2.4 16.9 1.2 15.2
+  StrokePath path10 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 105.625 14.75]
+  path11 = M 0.9 9 L 6.8 9 C 6.8 4.1 0.8 4.1 0.8 9.2 C 0.8 13.8 5.2 13.8 6.5 11.7
+  StrokePath path11 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 112.75 14.75]
+  path12 = M 6.6 9.2 C 6.6 11.2986 5.3015 13 3.7 13 C 2.0984 13 0.8 11.2986 0.8 9.2 C 0.8 7.1013 2.0984 5.4 3.7 5.4 C 5.3015 5.4 6.6 7.1013 6.6 9.2 Z M 6.6 1 L 6.6 13
+  StrokePath path12 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 124.375 14.75]
+  path13 = M 6.4 6.5 C 5.4 4.6 1.3 4.6 1.3 7 C 1.3 9.7 6.6 8.3 6.6 10.9 C 6.6 13.5 2 13.6 0.9 11.5
+  StrokePath path13 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 131.5 14.75]
+  path14 = M 1.5 1 L 1.5 13
+  StrokePath path14 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 135.25 14.75]
+  path15 = M 1.5 5.4 L 1.5 13 M 1.5 1.8 L 1.5 1.85
+  StrokePath path15 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 139 14.75]
+  StrokePath path12 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 146.125 14.75]
+  StrokePath path11 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 153.25 14.75]
+  path16 = M 1.5 6.6 L 1.5 6.65 M 1.5 12.4 L 1.5 12.45
+  StrokePath path16 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 157 14.75]
+  path17 = M 1.1 4.4 C 1.3 -0.1 8 0 7.9 4.4 C 7.8 7.2 3.6 9.6 1 13 L 8.1 13
+  StrokePath path17 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 165.25 14.75]
+  path18 = M 7.6 1 L 2 1 L 1.6 6.3 C 4.2 4.7 8.3 5.4 8.2 9 C 8.1 13.6 2.6 14 0.9 11.4
+  StrokePath path18 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 173.5 14.75]
+  path19 = M 6.6 1 C 3.4 2.6 1 5.8 0.9 9.2 M 8.1 9.2 C 8.1 11.2986 6.4883 13 4.5 13 C 2.5117 13 0.9 11.2986 0.9 9.2 C 0.9 7.1013 2.5117 5.4 4.5 5.4 C 6.4883 5.4 8.1 7.1013 8.1 9.2 Z
+  StrokePath path19 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 181.75 14.75]
+  path20 = M 4.6 1 L 0.6 14
+  StrokePath path20 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 186.625 14.75]
+  StrokePath path13 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 193.75 14.75]
+  StrokePath path7 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 200.875 14.75]
+  StrokePath path8 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 208 14.75]
+  path21 = M 6.8 9.2 C 6.8 11.2986 5.5017 13 3.9 13 C 2.2983 13 1 11.2986 1 9.2 C 1 7.1013 2.2983 5.4 3.9 5.4 C 5.5017 5.4 6.8 7.1013 6.8 9.2 Z M 1 5.4 L 1 16.4
+  StrokePath path21 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 215.125 14.75]
+  StrokePath path11 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 222.25 14.75]
+  StrokePath path16 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 226 14.75]
+  StrokePath path17 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 243.25 14.75]
+  StrokePath path13 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 250.375 14.75]
+  StrokePath path7 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 257.5 14.75]
+  StrokePath path8 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 264.625 14.75]
+  StrokePath path21 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 271.75 14.75]
+  StrokePath path11 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 283.375 14.75]
+  path22 = M 5 1.3 C 3 0.6 2.2 1.6 2.2 3.6 L 2.2 13 M 0.4 5.6 L 4.6 5.6
+  StrokePath path22 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 288.25 14.75]
+  StrokePath path15 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 292 14.75]
+  StrokePath path14 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 295.75 14.75]
+  StrokePath path14 stroke4 paint5
+PopTransform
+path23 = M 14 32 L 22 32 C 24.2092 32 26 33.7908 26 36 L 26 44 C 26 46.2092 24.2092 48 22 48 L 14 48 C 11.7908 48 10 46.2092 10 44 L 10 36 C 10 33.7908 11.7908 32 14 32 Z
+FillPath path23 paint1 NonZero
+path24 = M 14 33.5 L 22 33.5 C 23.3806 33.5 24.5 34.6194 24.5 36 L 24.5 44 C 24.5 45.3806 23.3806 46.5 22 46.5 L 14 46.5 C 12.6194 46.5 11.5 45.3806 11.5 44 L 11.5 36 C 11.5 34.6194 12.6194 33.5 14 33.5 Z
+paint6 = Solid rgba(0.106 0.4785 0.1804 1)
+FillPath path24 paint6 NonZero
+PushTransform [0.7734 0 0 0.7734 14.52 34.5867]
+  StrokePath path17 stroke1 paint1
+PopTransform
+path25 = M 34 33 L 62 33 L 62 47 L 34 47 Z
+paint7 = Solid rgba(0.106 0.4785 0.1804 0.16)
+FillPath path25 paint7 NonZero
+path26 = M 36 35 L 60 35 L 60 45 L 36 45 Z
+StrokePath path26 stroke2 paint4
+stroke5 = width 2
+StrokePath path26 stroke5 paint6
+PushTransform [0.75 0 0 0.75 70 34.75]
+  StrokePath path8 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 77.125 34.75]
+  StrokePath path12 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 84.25 34.75]
+  StrokePath path12 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 91.375 34.75]
+  StrokePath path11 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 98.5 34.75]
+  StrokePath path12 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 110.125 34.75]
+  StrokePath path13 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 117.25 34.75]
+  StrokePath path14 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 121 34.75]
+  StrokePath path15 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 124.75 34.75]
+  StrokePath path12 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 131.875 34.75]
+  StrokePath path11 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 139 34.75]
+  StrokePath path16 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 142.75 34.75]
+  StrokePath path17 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 151 34.75]
+  StrokePath path18 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 159.25 34.75]
+  StrokePath path19 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 167.5 34.75]
+  StrokePath path20 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 172.375 34.75]
+  StrokePath path13 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 179.5 34.75]
+  StrokePath path7 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 186.625 34.75]
+  StrokePath path8 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 193.75 34.75]
+  StrokePath path21 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 200.875 34.75]
+  StrokePath path11 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 208 34.75]
+  StrokePath path16 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 211.75 34.75]
+  path27 = M 1.4 1 L 7.6 1 L 4.4 5.6 C 9.2 5.4 9.4 13 4.2 13 C 2.6 13 1.4 12.4 0.8 11.2
+  StrokePath path27 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 229 34.75]
+  StrokePath path13 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 236.125 34.75]
+  StrokePath path7 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 243.25 34.75]
+  StrokePath path8 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 250.375 34.75]
+  StrokePath path21 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 257.5 34.75]
+  StrokePath path11 stroke4 paint5
+PopTransform
+path28 = M 34 53 L 62 53 L 62 67 L 34 67 Z
+FillPath path28 paint3 NonZero
+path29 = M 36 55 L 60 55 L 60 65 L 36 65 Z
+StrokePath path29 stroke2 paint4
+StrokePath path29 stroke3 paint2
+PushTransform [0.75 0 0 0.75 70 54.75]
+  StrokePath path6 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 77.125 54.75]
+  StrokePath path7 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 84.25 54.75]
+  StrokePath path8 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 91.375 54.75]
+  StrokePath path9 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 98.5 54.75]
+  StrokePath path10 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 105.625 54.75]
+  StrokePath path11 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 112.75 54.75]
+  StrokePath path12 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 124.375 54.75]
+  StrokePath path13 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 131.5 54.75]
+  StrokePath path14 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 135.25 54.75]
+  StrokePath path15 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 139 54.75]
+  StrokePath path12 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 146.125 54.75]
+  StrokePath path11 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 153.25 54.75]
+  StrokePath path16 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 157 54.75]
+  StrokePath path17 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 165.25 54.75]
+  StrokePath path18 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 173.5 54.75]
+  StrokePath path19 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 190.75 54.75]
+  StrokePath path13 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 197.875 54.75]
+  StrokePath path14 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 201.625 54.75]
+  StrokePath path15 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 205.375 54.75]
+  StrokePath path12 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 212.5 54.75]
+  StrokePath path11 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 224.125 54.75]
+  StrokePath path7 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 231.25 54.75]
+  StrokePath path15 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 235 54.75]
+  StrokePath path12 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 242.125 54.75]
+  StrokePath path12 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 249.25 54.75]
+  StrokePath path11 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 256.375 54.75]
+  StrokePath path9 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 272.5 54.75]
+  StrokePath path9 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 279.625 54.75]
+  path30 = M 6.8 9.2 C 6.8 11.2986 5.4568 13 3.8 13 C 2.143 13 0.8 11.2986 0.8 9.2 C 0.8 7.1013 2.143 5.4 3.8 5.4 C 5.4568 5.4 6.8 7.1013 6.8 9.2 Z
+  StrokePath path30 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 286.75 54.75]
+  path31 = M 2.2 2.2 L 2.2 10.8 C 2.2 13 3.4 13.4 5 12.8 M 0.4 5.6 L 4.8 5.6
+  StrokePath path31 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 296.125 54.75]
+  StrokePath path13 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 303.25 54.75]
+  StrokePath path7 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 310.375 54.75]
+  StrokePath path30 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 317.5 54.75]
+  path32 = M 0.6 5.4 L 2.8 13 L 5.2 6.6 L 7.6 13 L 9.8 5.4
+  StrokePath path32 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 326.5 54.75]
+  StrokePath path9 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 10 74.75]
+  path33 = M 6.3 13 L 6.3 1 L 0.6 9.6 L 8.6 9.6
+  StrokePath path33 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 22.75 74.75]
+  path34 = M 1 5.4 L 1 13 M 1 7.9 C 1.72 5 5 4.4 5 8.2 L 5 13 M 5 7.9 C 5.72 5 9 4.4 9 8.2 L 9 13
+  StrokePath path34 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 31.75 74.75]
+  StrokePath path30 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 38.875 74.75]
+  path35 = M 1 5.4 L 1 13 M 1 8 C 1.8 5.8 3.2 5.1 4.8 5.6
+  StrokePath path35 stroke4 paint5
+PopTransform
+PushTransform [0.75 0 0 0.75 43.75 74.75]
+  StrokePath path11 stroke4 paint5
+PopTransform

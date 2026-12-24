@@ -355,6 +355,8 @@ internal sealed class ShapeImporter
         {
             Target.TableStyles.AttachLast(style);
         }
+
+        _styles.Clear();
     }
 
     /// <summary>Copies what is kept beside the model once the copy is in its tree.</summary>

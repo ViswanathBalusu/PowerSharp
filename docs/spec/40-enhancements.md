@@ -84,7 +84,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 | FR-ENH-003 | Text changes MUST be reported at word granularity with run-level formatting changes listed separately. | P1 | M3 | U |
 | FR-ENH-004 | `DeckDiff` MUST serialize to JSON and to RFC 6902 JSON Patch against `DeckView` `Full` documents. The JSON names every slide with a change (refs before and after, position, title), so that a summary needs no deck. | P2 | M3 | U |
 | FR-ENH-005 | A visual diff MUST render changed slides side by side with highlighted regions, reusing the before/after renderer of [38](38-ai-agent-interface.md). | P1 | M3 | V |
-| FR-ENH-006 | `Merge` MUST perform a three-way merge at element granularity, apply non-conflicting changes from both sides, and report conflicts with both values and refs. | P2 | M4 | U |
+| FR-ENH-006 | `Merge` MUST perform a three-way merge at element granularity, apply non-conflicting changes from both sides, and report conflicts with both values and refs. A copy of ours receives the changes of theirs that are in no conflict, and the saved result is compared with both sides, so a change that the merge cannot make is a conflict with both values, whatever the policy is, and is never lost silently. | P2 | M4 | U |
 | FR-ENH-007 | Merge conflict policy MUST be selectable: `Fail`, `PreferOurs`, `PreferTheirs`, `KeepBoth` (duplicates conflicting shapes or slides with a suffix). | P2 | M4 | U |
 | FR-ENH-008 | Diff and merge MUST be deterministic and MUST NOT modify their inputs. | P1 | M3 | U |
 | FR-ENH-009 | A human-readable change summary (Markdown) MUST be producible from a `DeckDiff` without AI; `PowerSharp.Ai` MAY add a model-written summary. | P1 | M3 | U |
@@ -95,10 +95,10 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-ENH-020 | A deck MUST be exportable to a folder layout: `deck.json` (presentation-level data), `slides/NNNN-<slideId>.json`, `masters/`, `layouts/`, `themes/`, `media/<sha256>.<ext>`, with stable key order and two-space indentation. | P2 | M6 | R |
+| FR-ENH-020 | A deck MUST be exportable to a folder layout: `deck.json` (presentation-level data), `slides/NNNN-<slideId>.json`, `masters/`, `layouts/`, `themes/`, `media/<sha256>.<ext>`, with stable key order and two-space indentation. Parts that several pages use are in `shared` of `deck.json`, and the names of the parts in `partNames`. | P2 | M6 | R |
 | FR-ENH-021 | The text representation MUST be lossless: importing it and saving PPTX MUST produce a package semantically identical to saving the original (preserved payloads stored verbatim as strings). | P2 | M6 | R |
 | FR-ENH-022 | Unchanged slides MUST serialize byte-identically across exports so version-control diffs show only real changes. | P2 | M6 | R |
-| FR-ENH-023 | The format MUST carry a schema version and be validated against a published JSON schema on import. | P2 | M6 | C |
+| FR-ENH-023 | The format MUST carry a schema version and be validated against a published JSON schema on import. Names in the root of the folder that begin with a dot are ignored; every other name outside the layout, every link and every member that occurs twice MUST be refused. | P2 | M6 | C |
 | FR-ENH-024 | A single-file JSON variant MUST exist for transport (APIs, agents). | P2 | M6 | U |
 | FR-ENH-025 | The CLI MUST offer `powersharp code export <deck> <folder>` and `powersharp code import <folder> <deck>`, with `--single-file` for the transport variant. | P2 | M6 | U |
 

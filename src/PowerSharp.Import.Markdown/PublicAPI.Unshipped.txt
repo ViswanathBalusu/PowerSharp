@@ -18,12 +18,6 @@ override PowerSharp.Import.Markdown.MarkdownImportOptions.ToString() -> string!
 static PowerSharp.Import.Markdown.MarkdownImportOptions.operator !=(PowerSharp.Import.Markdown.MarkdownImportOptions? left, PowerSharp.Import.Markdown.MarkdownImportOptions? right) -> bool
 static PowerSharp.Import.Markdown.MarkdownImportOptions.operator ==(PowerSharp.Import.Markdown.MarkdownImportOptions? left, PowerSharp.Import.Markdown.MarkdownImportOptions? right) -> bool
 PowerSharp.Import.Markdown.Agent.ImportMarkdownOperation
-PowerSharp.Import.Markdown.Agent.ImportMarkdownResult
-PowerSharp.Import.Markdown.Agent.ImportMarkdownResult.Deck.get -> string?
-PowerSharp.Import.Markdown.Agent.ImportMarkdownResult.ErrorCode.get -> string?
-PowerSharp.Import.Markdown.Agent.ImportMarkdownResult.ErrorMessage.get -> string?
-PowerSharp.Import.Markdown.Agent.ImportMarkdownResult.JsonPointer.get -> string?
-PowerSharp.Import.Markdown.Agent.ImportMarkdownResult.Report.get -> string?
 PowerSharp.Import.Markdown.MarkdownBuildReport
 PowerSharp.Import.Markdown.MarkdownBuildReport.<Clone>$() -> PowerSharp.Import.Markdown.MarkdownBuildReport!
 PowerSharp.Import.Markdown.MarkdownBuildReport.Build.get -> PowerSharp.AgentInterface.Builder.BuildReport!
@@ -96,7 +90,7 @@ override PowerSharp.Import.Markdown.MarkdownParseError.ToString() -> string!
 override PowerSharp.Import.Markdown.MarkdownSourceRange.Equals(object? obj) -> bool
 override PowerSharp.Import.Markdown.MarkdownSourceRange.GetHashCode() -> int
 override PowerSharp.Import.Markdown.MarkdownSourceRange.ToString() -> string!
-static PowerSharp.Import.Markdown.Agent.ImportMarkdownOperation.RunAsync(string! markdown, string? template, string? splitOn, System.Func<string!, PowerSharp.Presentation?>! findDeck, System.Func<PowerSharp.Presentation!, string!>! keepDeck, PowerSharp.Import.Markdown.MarkdownImportOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<PowerSharp.Import.Markdown.Agent.ImportMarkdownResult!>!
+static PowerSharp.Import.Markdown.Agent.ImportMarkdownOperation.RunAsync(string! markdown, string? template, string? splitOn, System.Func<string!, PowerSharp.Presentation?>! findDeck, System.Func<PowerSharp.Presentation!, string!>! keepDeck, PowerSharp.Import.Markdown.MarkdownImportOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<PowerSharp.AgentInterface.Tools.NewDeckResult!>!
 static PowerSharp.Import.Markdown.MarkdownBuildReport.operator !=(PowerSharp.Import.Markdown.MarkdownBuildReport? left, PowerSharp.Import.Markdown.MarkdownBuildReport? right) -> bool
 static PowerSharp.Import.Markdown.MarkdownBuildReport.operator ==(PowerSharp.Import.Markdown.MarkdownBuildReport? left, PowerSharp.Import.Markdown.MarkdownBuildReport? right) -> bool
 static PowerSharp.Import.Markdown.MarkdownImporter.Import(string! markdown, PowerSharp.Presentation? template = null, PowerSharp.Import.Markdown.MarkdownImportOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Import.Markdown.MarkdownImportResult!

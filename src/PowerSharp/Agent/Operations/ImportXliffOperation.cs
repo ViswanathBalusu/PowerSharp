@@ -66,6 +66,7 @@ internal static class LocalizationSchemaConstraints
     {
         SchemaConstraint[] constraints =
         [
+            new(typeof(ImportXliffOperation), null, "{ \"examples\": [ { \"op\": \"importXliff\", \"xliff\": \"<xliff xmlns='urn:oasis:names:tc:xliff:document:2.1' version='2.1' srcLang='en-US' trgLang='de-DE'>...</xliff>\" } ] }"),
             new(typeof(ImportXliffOperation), "xliff", """{ "minLength": 1, "description": "The whole document that exportXliff gave, with a target in each segment and trgLang on the root." }"""),
             new(typeof(ImportXliffOperation), "setRtlDirection", """{ "description": "Set right-to-left direction when the target language is written so; true when absent." }"""),
         ];

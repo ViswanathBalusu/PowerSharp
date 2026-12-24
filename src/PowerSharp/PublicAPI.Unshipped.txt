@@ -27684,7 +27684,6 @@ PowerSharp.AgentInterface.Tools.InspectDocumentResult.JsonPointer.get -> string?
 PowerSharp.AgentInterface.Tools.InspectDocumentResult.Report.get -> string?
 PowerSharp.AgentInterface.Tools.InspectDocumentTool
 PowerSharp.Inspection.DocumentInspector
-static PowerSharp.AgentInterface.Tools.InspectDocumentTool.Run(PowerSharp.Presentation! presentation, System.Collections.Generic.IReadOnlyList<string!>? categories = null) -> PowerSharp.AgentInterface.Tools.InspectDocumentResult!
 static PowerSharp.Inspection.DocumentInspector.Inspect(this PowerSharp.Presentation! presentation, PowerSharp.Inspection.InspectionOptions? options = null) -> PowerSharp.Inspection.InspectionReport!
 PowerSharp.BrandKit.ToJson() -> string!
 static PowerSharp.BrandKit.TryParse(string! json, out PowerSharp.BrandKit? kit, out PowerSharp.AgentInterface.Operations.OpError? error) -> bool
@@ -28064,3 +28063,150 @@ PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.ConvertUnc
 PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.ConvertUncompressed.init -> void
 PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.TranscodeIncompatible.get -> bool?
 PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.TranscodeIncompatible.init -> void
+PowerSharp.Accessibility.AccessibilityReportWriters
+PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation
+PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation.AllowRebase.get -> bool?
+PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation.AllowRebase.init -> void
+PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation.Equals(PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation.Log.get -> string!
+PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation.Log.init -> void
+PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation.ReplayOperationLogOperation() -> void
+PowerSharp.AgentInterface.Tools.DiffDecksResult
+PowerSharp.AgentInterface.Tools.DiffDecksResult.ErrorCode.get -> string?
+PowerSharp.AgentInterface.Tools.DiffDecksResult.ErrorMessage.get -> string?
+PowerSharp.AgentInterface.Tools.DiffDecksResult.JsonPointer.get -> string?
+PowerSharp.AgentInterface.Tools.DiffDecksResult.Report.get -> string?
+PowerSharp.AgentInterface.Tools.DiffDecksTool
+PowerSharp.AgentInterface.Tools.ExportOperationLogResult
+PowerSharp.AgentInterface.Tools.ExportOperationLogResult.EntryCount.get -> int
+PowerSharp.AgentInterface.Tools.ExportOperationLogResult.ErrorCode.get -> string?
+PowerSharp.AgentInterface.Tools.ExportOperationLogResult.ErrorMessage.get -> string?
+PowerSharp.AgentInterface.Tools.ExportOperationLogResult.JsonPointer.get -> string?
+PowerSharp.AgentInterface.Tools.ExportOperationLogResult.Log.get -> string?
+PowerSharp.AgentInterface.Tools.ExportOperationLogTool
+PowerSharp.AgentInterface.Tools.NewDeckResult
+PowerSharp.AgentInterface.Tools.NewDeckResult.Created.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.AgentInterface.Tools.NewDeckResult.Deck.get -> string?
+PowerSharp.AgentInterface.Tools.NewDeckResult.ErrorCode.get -> string?
+PowerSharp.AgentInterface.Tools.NewDeckResult.ErrorMessage.get -> string?
+PowerSharp.AgentInterface.Tools.NewDeckResult.JsonPointer.get -> string?
+PowerSharp.AgentInterface.Tools.NewDeckResult.Report.get -> string?
+override PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation!
+override PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.Accessibility.AccessibilityReportWriters.ToMarkdown(this PowerSharp.Accessibility.AccessibilityReport! report) -> string!
+static PowerSharp.Accessibility.AccessibilityReportWriters.ToSarif(this PowerSharp.Accessibility.AccessibilityReport! report, PowerSharp.Accessibility.AccessibilityStandard standard = PowerSharp.Accessibility.AccessibilityStandard.Wcag22, PowerSharp.Reporting.Sarif.SarifOptions? options = null) -> string!
+static PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation.operator !=(PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation? left, PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation.operator ==(PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation? left, PowerSharp.AgentInterface.Operations.ReplayOperationLogOperation? right) -> bool
+static PowerSharp.AgentInterface.Tools.DiffDecksTool.Run(PowerSharp.Presentation! before, PowerSharp.Presentation! after, string? format = null, PowerSharp.Diffing.DiffOptions? options = null) -> PowerSharp.AgentInterface.Tools.DiffDecksResult!
+static PowerSharp.AgentInterface.Tools.ExportOperationLogTool.Run(PowerSharp.Presentation! presentation, long? fromVersion = null, long? toVersion = null) -> PowerSharp.AgentInterface.Tools.ExportOperationLogResult!
+static PowerSharp.AgentInterface.Tools.InspectDocumentTool.Run(PowerSharp.Presentation! presentation, System.Collections.Generic.IReadOnlyList<string!>? categories = null, string? format = null) -> PowerSharp.AgentInterface.Tools.InspectDocumentResult!
+static PowerSharp.AgentInterface.Tools.NewDeckResult.Failed(string! code, string! jsonPointer, string! message, string? report = null) -> PowerSharp.AgentInterface.Tools.NewDeckResult!
+static PowerSharp.AgentInterface.Tools.NewDeckResult.Keep(PowerSharp.Presentation! presentation, string? report, System.Func<PowerSharp.Presentation!, string!>! keepDeck) -> PowerSharp.AgentInterface.Tools.NewDeckResult!
+static PowerSharp.AgentInterface.Tools.DiffDecksTool.RunByHandles(string? before, string? after, System.Func<string!, PowerSharp.Presentation?>! findDeck, string? format = null, PowerSharp.Diffing.DiffOptions? options = null) -> PowerSharp.AgentInterface.Tools.DiffDecksResult!
+PowerSharp.AgentInterface.Operations.ImportDeckAsCodeOperation
+PowerSharp.AgentInterface.Operations.MergeDecksOperation
+PowerSharp.AgentInterface.Tools.ExportDeckAsCodeResult
+PowerSharp.AgentInterface.Tools.ExportDeckAsCodeResult.Deck.get -> PowerSharp.DeckAsCode.SingleFileDeck?
+PowerSharp.AgentInterface.Tools.ExportDeckAsCodeResult.ErrorCode.get -> string?
+PowerSharp.AgentInterface.Tools.ExportDeckAsCodeResult.ErrorMessage.get -> string?
+PowerSharp.AgentInterface.Tools.ExportDeckAsCodeResult.JsonPointer.get -> string?
+PowerSharp.AgentInterface.Tools.ExportDeckAsCodeResult.Media.get -> PowerSharp.DeckAsCode.SingleFileMedia?
+PowerSharp.AgentInterface.Tools.ExportDeckAsCodeTool
+PowerSharp.DeckAsCode.DeckAsCodeException
+PowerSharp.DeckAsCode.DeckAsCodeException.File.get -> string?
+PowerSharp.DeckAsCode.DeckAsCodeException.JsonPointer.get -> string!
+PowerSharp.DeckAsCode.DeckAsCodeExporter
+PowerSharp.DeckAsCode.DeckAsCodeImporter
+PowerSharp.DeckAsCode.DeckAsCodeLimits
+PowerSharp.DeckAsCode.DeckAsCodeLimits.<Clone>$() -> PowerSharp.DeckAsCode.DeckAsCodeLimits!
+PowerSharp.DeckAsCode.DeckAsCodeLimits.DeckAsCodeLimits() -> void
+PowerSharp.DeckAsCode.DeckAsCodeLimits.Equals(PowerSharp.DeckAsCode.DeckAsCodeLimits? other) -> bool
+PowerSharp.DeckAsCode.DeckAsCodeLimits.MaxFiles.get -> int
+PowerSharp.DeckAsCode.DeckAsCodeLimits.MaxFiles.init -> void
+PowerSharp.DeckAsCode.DeckAsCodeLimits.MaxJsonBytes.get -> long
+PowerSharp.DeckAsCode.DeckAsCodeLimits.MaxJsonBytes.init -> void
+PowerSharp.DeckAsCode.DeckAsCodeLimits.MaxTotalBytes.get -> long
+PowerSharp.DeckAsCode.DeckAsCodeLimits.MaxTotalBytes.init -> void
+PowerSharp.DeckAsCode.SingleFileDeck
+PowerSharp.DeckAsCode.SingleFileDeck.Json.get -> string!
+PowerSharp.DeckAsCode.SingleFileDeck.Media.get -> System.Collections.Generic.IReadOnlyDictionary<string!, System.ReadOnlyMemory<byte>>!
+PowerSharp.DeckAsCode.SingleFileMedia
+PowerSharp.DeckAsCode.SingleFileMedia.Inline = 0 -> PowerSharp.DeckAsCode.SingleFileMedia
+PowerSharp.DeckAsCode.SingleFileMedia.References = 1 -> PowerSharp.DeckAsCode.SingleFileMedia
+PowerSharp.Diffing.MergeConflict
+PowerSharp.Diffing.MergeConflict.BaseRef.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Diffing.MergeConflict.BaseValue.get -> System.Text.Json.JsonElement
+PowerSharp.Diffing.MergeConflict.ElementKind.get -> PowerSharp.Diffing.DiffElementKind
+PowerSharp.Diffing.MergeConflict.IsUnsupported.get -> bool
+PowerSharp.Diffing.MergeConflict.OursRef.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Diffing.MergeConflict.OursValue.get -> System.Text.Json.JsonElement
+PowerSharp.Diffing.MergeConflict.Property.get -> string!
+PowerSharp.Diffing.MergeConflict.Resolution.get -> PowerSharp.Diffing.MergeResolution
+PowerSharp.Diffing.MergeConflict.TheirsRef.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Diffing.MergeConflict.TheirsValue.get -> System.Text.Json.JsonElement
+PowerSharp.Diffing.MergeOptions
+PowerSharp.Diffing.MergeOptions.<Clone>$() -> PowerSharp.Diffing.MergeOptions!
+PowerSharp.Diffing.MergeOptions.Diff.get -> PowerSharp.Diffing.DiffOptions!
+PowerSharp.Diffing.MergeOptions.Diff.init -> void
+PowerSharp.Diffing.MergeOptions.Equals(PowerSharp.Diffing.MergeOptions? other) -> bool
+PowerSharp.Diffing.MergeOptions.MergeOptions() -> void
+PowerSharp.Diffing.MergeOptions.Policy.get -> PowerSharp.Diffing.MergePolicy
+PowerSharp.Diffing.MergeOptions.Policy.init -> void
+PowerSharp.Diffing.MergePolicy
+PowerSharp.Diffing.MergePolicy.Fail = 0 -> PowerSharp.Diffing.MergePolicy
+PowerSharp.Diffing.MergePolicy.KeepBoth = 3 -> PowerSharp.Diffing.MergePolicy
+PowerSharp.Diffing.MergePolicy.PreferOurs = 1 -> PowerSharp.Diffing.MergePolicy
+PowerSharp.Diffing.MergePolicy.PreferTheirs = 2 -> PowerSharp.Diffing.MergePolicy
+PowerSharp.Diffing.MergeResolution
+PowerSharp.Diffing.MergeResolution.Both = 3 -> PowerSharp.Diffing.MergeResolution
+PowerSharp.Diffing.MergeResolution.Ours = 1 -> PowerSharp.Diffing.MergeResolution
+PowerSharp.Diffing.MergeResolution.Theirs = 2 -> PowerSharp.Diffing.MergeResolution
+PowerSharp.Diffing.MergeResolution.Unresolved = 0 -> PowerSharp.Diffing.MergeResolution
+PowerSharp.Diffing.MergeResult
+PowerSharp.Diffing.MergeResult.Conflicts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Diffing.MergeConflict!>!
+PowerSharp.Diffing.MergeResult.Dispose() -> void
+PowerSharp.Diffing.MergeResult.ErrorCode.get -> string?
+PowerSharp.Diffing.MergeResult.FromOurs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Diffing.DiffChange!>!
+PowerSharp.Diffing.MergeResult.FromTheirs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Diffing.DiffChange!>!
+PowerSharp.Diffing.MergeResult.Merged.get -> PowerSharp.Presentation?
+PowerSharp.Diffing.MergeResult.Remapped.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Diffing.RemappedRef!>!
+PowerSharp.Diffing.MergeResult.ToJson() -> string!
+PowerSharp.Diffing.RemappedRef
+PowerSharp.Diffing.RemappedRef.<Clone>$() -> PowerSharp.Diffing.RemappedRef!
+PowerSharp.Diffing.RemappedRef.Deconstruct(out PowerSharp.AgentInterface.ElementRef! TheirsRef, out PowerSharp.AgentInterface.ElementRef! MergedRef) -> void
+PowerSharp.Diffing.RemappedRef.Equals(PowerSharp.Diffing.RemappedRef? other) -> bool
+PowerSharp.Diffing.RemappedRef.MergedRef.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Diffing.RemappedRef.MergedRef.init -> void
+PowerSharp.Diffing.RemappedRef.RemappedRef(PowerSharp.AgentInterface.ElementRef! TheirsRef, PowerSharp.AgentInterface.ElementRef! MergedRef) -> void
+PowerSharp.Diffing.RemappedRef.TheirsRef.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Diffing.RemappedRef.TheirsRef.init -> void
+const PowerSharp.AgentInterface.Tools.ExportDeckAsCodeTool.DefaultMaxBytes = 4194304 -> int
+override PowerSharp.DeckAsCode.DeckAsCodeLimits.Equals(object? obj) -> bool
+override PowerSharp.DeckAsCode.DeckAsCodeLimits.GetHashCode() -> int
+override PowerSharp.DeckAsCode.DeckAsCodeLimits.ToString() -> string!
+override PowerSharp.Diffing.MergeConflict.ToString() -> string!
+override PowerSharp.Diffing.MergeOptions.Equals(object? obj) -> bool
+override PowerSharp.Diffing.MergeOptions.GetHashCode() -> int
+override PowerSharp.Diffing.MergeOptions.ToString() -> string!
+override PowerSharp.Diffing.RemappedRef.Equals(object? obj) -> bool
+override PowerSharp.Diffing.RemappedRef.GetHashCode() -> int
+override PowerSharp.Diffing.RemappedRef.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.ImportDeckAsCodeOperation.Run(string! document, System.Func<PowerSharp.Presentation!, string!>! keepDeck, System.Func<string!, System.ReadOnlyMemory<byte>?>? findMedia = null, bool dryRun = false, PowerSharp.DeckAsCode.DeckAsCodeLimits? limits = null) -> PowerSharp.AgentInterface.Tools.NewDeckResult!
+static PowerSharp.AgentInterface.Operations.MergeDecksOperation.Run(string? baseDeck, string? ours, string? theirs, string? policy, System.Func<string!, PowerSharp.Presentation?>! findDeck, System.Func<PowerSharp.Presentation!, string!>! keepDeck) -> PowerSharp.AgentInterface.Tools.NewDeckResult!
+static PowerSharp.AgentInterface.Tools.ExportDeckAsCodeTool.Run(PowerSharp.Presentation! presentation, int? maxBytes = null) -> PowerSharp.AgentInterface.Tools.ExportDeckAsCodeResult!
+static PowerSharp.DeckAsCode.DeckAsCodeExporter.ToFolder(PowerSharp.Presentation! presentation, string! folder) -> void
+static PowerSharp.DeckAsCode.DeckAsCodeExporter.ToSingleFile(PowerSharp.Presentation! presentation, PowerSharp.DeckAsCode.SingleFileMedia media = PowerSharp.DeckAsCode.SingleFileMedia.Inline) -> PowerSharp.DeckAsCode.SingleFileDeck!
+static PowerSharp.DeckAsCode.DeckAsCodeImporter.FromFolder(string! folder, PowerSharp.DeckAsCode.DeckAsCodeLimits? limits = null) -> PowerSharp.Presentation!
+static PowerSharp.DeckAsCode.DeckAsCodeImporter.FromSingleFile(string! json, System.Func<string!, System.ReadOnlyMemory<byte>?>? findMedia = null, PowerSharp.DeckAsCode.DeckAsCodeLimits? limits = null) -> PowerSharp.Presentation!
+static PowerSharp.DeckAsCode.DeckAsCodeLimits.Default.get -> PowerSharp.DeckAsCode.DeckAsCodeLimits!
+static PowerSharp.DeckAsCode.DeckAsCodeLimits.operator !=(PowerSharp.DeckAsCode.DeckAsCodeLimits? left, PowerSharp.DeckAsCode.DeckAsCodeLimits? right) -> bool
+static PowerSharp.DeckAsCode.DeckAsCodeLimits.operator ==(PowerSharp.DeckAsCode.DeckAsCodeLimits? left, PowerSharp.DeckAsCode.DeckAsCodeLimits? right) -> bool
+static PowerSharp.Diffing.MergeOptions.Default.get -> PowerSharp.Diffing.MergeOptions!
+static PowerSharp.Diffing.MergeOptions.operator !=(PowerSharp.Diffing.MergeOptions? left, PowerSharp.Diffing.MergeOptions? right) -> bool
+static PowerSharp.Diffing.MergeOptions.operator ==(PowerSharp.Diffing.MergeOptions? left, PowerSharp.Diffing.MergeOptions? right) -> bool
+static PowerSharp.Diffing.RemappedRef.operator !=(PowerSharp.Diffing.RemappedRef? left, PowerSharp.Diffing.RemappedRef? right) -> bool
+static PowerSharp.Diffing.RemappedRef.operator ==(PowerSharp.Diffing.RemappedRef? left, PowerSharp.Diffing.RemappedRef? right) -> bool
+static PowerSharp.Presentation.Merge(PowerSharp.Presentation! baseDeck, PowerSharp.Presentation! ours, PowerSharp.Presentation! theirs, PowerSharp.Diffing.MergeOptions? options = null) -> PowerSharp.Diffing.MergeResult!

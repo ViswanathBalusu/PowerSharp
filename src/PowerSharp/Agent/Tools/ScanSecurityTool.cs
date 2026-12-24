@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Threading;
 using PowerSharp.AgentInterface.Contracts;
+using PowerSharp.AgentInterface.Enhancements;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Reporting;
@@ -84,14 +85,14 @@ public static class ScanSecurityTool
             options = new ScanOptions { Checks = selected };
         }
 
-        if (format is not (null or "json" or "sarif"))
+        if (!ReportFormats.TryParse(format, out ReportFormat chosen, out string wrong))
         {
-            return Error("/format", "'" + MessageText.Sanitize(format) + "' is not a format. The formats are json, sarif.");
+            return Error(ReportFormats.Pointer, wrong);
         }
 
         SecurityScanReport report = presentation.ScanSecurity(options, cancellationToken);
         return new ScanSecurityResult(
-            format == "sarif" ? report.ToFindings().ToSarif(new SarifOptions { Presentation = presentation }) : SecurityReportContract.ToJson(report), null, null, null);
+            chosen == ReportFormat.Sarif ? report.ToFindings().ToSarif(new SarifOptions { Presentation = presentation }) : SecurityReportContract.ToJson(report), null, null, null);
     }
 
     private static ScanSecurityResult Error(string pointer, string message)

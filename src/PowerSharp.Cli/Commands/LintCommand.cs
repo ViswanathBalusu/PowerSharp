@@ -70,7 +70,7 @@ internal static class LintCommand
         IReadOnlyList<Finding> findings = report.ToFindings();
         var counted = findings.Where(finding => finding.Level >= threshold).ToList();
         string json = Filter(report.ToJson(tools.Engine.Registry), report, threshold);
-        int exitCode = FindingOutput.Write(context, new FindingReport("lint", threshold, [new InputFindings(shown, counted)], json));
+        int exitCode = FindingOutput.Write(context, new FindingReport("lint", threshold, [new InputFindings(shown, counted, null, presentation)], json));
         foreach (LintNote note in report.Notes)
         {
             context.Output.Note(note.Message);

@@ -168,7 +168,7 @@ internal sealed class TextDetector : IChangeDetector<ITextBodyOwner>
     }
 
     /// <summary>Pairs paragraphs: the result has the after paragraphs in their order, and each before paragraph without a partner where it was.</summary>
-    private static List<(int Before, int After)> Pair(IReadOnlyList<Paragraph> before, IReadOnlyList<Paragraph> after, DiffOptions options)
+    internal static List<(int Before, int After)> Pair(IReadOnlyList<Paragraph> before, IReadOnlyList<Paragraph> after, DiffOptions options)
     {
         string[] was = Texts(before, options);
         string[] now = Texts(after, options);

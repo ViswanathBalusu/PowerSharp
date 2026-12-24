@@ -36,7 +36,7 @@ namespace PowerSharp.Tests.Agent.Operations;
 /// </summary>
 /// <remarks>
 /// <c>@name</c> in a row is the ref of the shape of that name, <c>@n:text</c> of the SmartArt node with that text, <c>@S1</c> and <c>@S2</c> of the slides
-/// and <c>@M</c> of the master; <c>@xliff</c> is the export of the deck with targets. A row may hold operations before the named one that make what it works on.
+/// and <c>@M</c> of the master; <c>@xliff</c> is the export of the deck with targets and <c>@log</c> an operation log that begins at its version. A row may hold operations before the named one that make what it works on.
 /// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -116,6 +116,7 @@ public sealed class DryRunSaveTests
         ["duplicateShape"] = """{ "op": "duplicateShape", "target": "@A" }""",
         ["embedLinkedImages"] = """{ "op": "setImageLink", "target": "@Photo", "link": "cat.png" }, { "op": "embedLinkedImages" }""",
         ["generateCaptions"] = """{ "op": "generateCaptions", "target": "@Film", "label": "Auto" }""",
+        ["replayOperationLog"] = """{ "op": "replayOperationLog", "log": "@log" }""",
         ["importXliff"] = """{ "op": "importXliff", "xliff": "@xliff" }""",
         ["insertColumns"] = """{ "op": "insertColumns", "target": "@Table", "index": 1 }""",
         ["insertField"] = """{ "op": "insertField", "target": "@Text/text/para:0@0..0", "type": "slidenum" }""",
@@ -481,6 +482,13 @@ public sealed class DryRunSaveTests
                 static match => match.Value + "<target" + match.Groups[1].Value + ">X " + match.Groups[2].Value + "</target>",
                 System.Text.RegularExpressions.RegexOptions.Singleline);
             batch = batch.Replace("@xliff", System.Text.Json.JsonEncodedText.Encode(xliff).ToString(), StringComparison.Ordinal);
+        }
+
+        if (batch.Contains("@log", StringComparison.Ordinal))
+        {
+            var entry = new PowerSharp.AgentInterface.History.OperationLogEntry(1, default, null, deck.Version, deck.Version + 1, "[" + Resolve(deck, s_batches["setAltText"]) + "]");
+            string log = PowerSharp.AgentInterface.History.OperationLogJsonl.ToText([entry]);
+            batch = batch.Replace("@log", System.Text.Json.JsonEncodedText.Encode(log).ToString(), StringComparison.Ordinal);
         }
 
         batch = batch.Replace("@theme", PowerSharp.Themes.BuiltInThemes.Names[^1], StringComparison.Ordinal);

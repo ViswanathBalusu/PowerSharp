@@ -115,6 +115,15 @@ public sealed class OpError
         return Code + " at " + (JsonPointer.Length == 0 ? "/" : JsonPointer) + ": " + Message;
     }
 
+    /// <summary>Gives the error of an operation inside of another operation as an error of the outer one: its pointer begins at the outer operation.</summary>
+    /// <param name="index">The position of the outer operation.</param>
+    /// <param name="id">The id of the outer operation, or <see langword="null"/>.</param>
+    /// <returns>The error.</returns>
+    internal OpError Inside(int index, string? id)
+    {
+        return new OpError(Code, index, id, PointerOf(index) + JsonPointer, Message, Target, Expected, Found, Hint, CorrelationId, Exception);
+    }
+
     /// <summary>Makes the error of a request that the reader rejected.</summary>
     /// <param name="error">The reader's error.</param>
     /// <returns>The error.</returns>

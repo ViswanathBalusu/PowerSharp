@@ -229,6 +229,7 @@
           "PowerSharp.Import.Pdf": "[0.1.0-dev, )",
           "PowerSharp.Packaging": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",
+          "PowerSharp.Provenance": "[0.1.0-dev, )",
           "PowerSharp.Rendering": "[0.1.0-dev, )",
           "PowerSharp.Text": "[0.1.0-dev, )"
         }

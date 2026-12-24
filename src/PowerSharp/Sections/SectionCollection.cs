@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Objects;
 using PowerSharp.Primitives.Diagnostics;
@@ -388,6 +389,35 @@ public sealed class SectionCollection : ModelCollection<Section>
         int refNumber = AllocateRefNumber();
         idKept = id != Guid.Empty && _presentation.Ids.TryReserveGuid(id);
         return new Section(_presentation, idKept ? id : _presentation.Ids.NewSectionId(), refNumber, name);
+    }
+
+    /// <summary>
+    /// Creates the sections again with the IDs that they have in another version of the presentation, for a merge (spec 40 FR-ENH-010). The names and the slides stay; the ref numbers are new. An ID that something
+    /// else of this presentation has gives way to a new one.
+    /// </summary>
+    /// <param name="ids">The ID of each section, in order.</param>
+    /// <param name="released">The IDs of sections that this presentation had and has no longer.</param>
+    /// <exception cref="ArgumentException">There is not one ID per section.</exception>
+    internal void Reidentify(IReadOnlyList<Guid> ids, IReadOnlyCollection<Guid> released)
+    {
+        if (ids.Count != Count)
+        {
+            throw new ArgumentException("There must be one ID per section.", nameof(ids));
+        }
+
+        Section[] old = [.. this];
+        HashSet<Guid> free = [.. released, .. old.Select(static section => section.Id)];
+        using var edit = new Edit(_presentation);
+        DetachAll();
+        for (int i = 0; i < old.Length; i++)
+        {
+            // Those of the sections that are replaced here are free as well, once each.
+            bool isFree = free.Remove(ids[i]) || (ids[i] != Guid.Empty && _presentation.Ids.TryReserveGuid(ids[i]));
+            Guid id = isFree ? ids[i] : _presentation.Ids.NewSectionId();
+            var section = new Section(_presentation, id, AllocateRefNumber(), old[i].Name);
+            section.SetRun(old[i].Start, old[i].Count);
+            AttachLast(section);
+        }
     }
 
     /// <inheritdoc/>

@@ -153,12 +153,44 @@ internal static class PageAnimationMapper
     /// <param name="copy">The copy, whose preserved content has been copied.</param>
     public static void Copy(SlideBase source, SlideBase copy)
     {
-        if (TransitionOf(source) is { } transition)
+        if (TransitionOf(source) is not null)
         {
-            RemovePayload(copy, PptxNames.Transition);
-            var created = new SlideTransition();
-            SetTransition(copy, created);
-            created.CopyFrom(transition);
+            CopyTransition(source, copy);
+        }
+
+        if (TimingOf(source) is not null)
+        {
+            CopyTiming(source, copy);
+        }
+    }
+
+    /// <summary>Gives a page the transition of another one, or none when that has none.</summary>
+    /// <param name="source">The page with the transition.</param>
+    /// <param name="copy">The page that gets a copy.</param>
+    internal static void CopyTransition(SlideBase source, SlideBase copy)
+    {
+        RemovePayload(copy, PptxNames.Transition);
+        if (TransitionOf(source) is not { } transition)
+        {
+            SetTransition(copy, null);
+            return;
+        }
+
+        var created = new SlideTransition();
+        SetTransition(copy, created);
+        created.CopyFrom(transition);
+    }
+
+    /// <summary>Gives a page the timing of another one, whose shapes have the same IDs, or none when that has none.</summary>
+    /// <param name="source">The page with the timing.</param>
+    /// <param name="copy">The page that gets a copy.</param>
+    internal static void CopyTiming(SlideBase source, SlideBase copy)
+    {
+        if (TimingOf(source) is null)
+        {
+            RemovePayload(copy, PptxNames.Timing);
+            SetTiming(copy, null);
+            return;
         }
 
         if (TimingOf(source) is { } timing && (timing.IsReadOnly ? timing.Loaded!.Element : new TimingWriter().Write(timing)) is { } element)
@@ -181,7 +213,7 @@ internal static class PageAnimationMapper
     /// <summary>Gives a page a timing.</summary>
     /// <param name="page">The page. One that cannot have a timing gets none.</param>
     /// <param name="timing">The timing.</param>
-    internal static void SetTiming(SlideBase page, SlideTiming timing)
+    internal static void SetTiming(SlideBase page, SlideTiming? timing)
     {
         switch (page)
         {
@@ -233,7 +265,7 @@ internal static class PageAnimationMapper
     /// <summary>Gives a page a transition.</summary>
     /// <param name="page">The page. One that cannot have a transition gets none.</param>
     /// <param name="transition">The transition.</param>
-    internal static void SetTransition(SlideBase page, SlideTransition transition)
+    internal static void SetTransition(SlideBase page, SlideTransition? transition)
     {
         switch (page)
         {

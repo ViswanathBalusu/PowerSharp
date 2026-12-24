@@ -17,7 +17,8 @@ namespace PowerSharp.Cli.Output;
 /// <param name="Input">The input as it is shown.</param>
 /// <param name="Findings">What was found.</param>
 /// <param name="Failure">Why the input could not be checked, or <see langword="null"/>.</param>
-internal sealed record InputFindings(string Input, IReadOnlyList<Finding> Findings, Failure? Failure = null);
+/// <param name="Presentation">The presentation while it is open, for the places of the findings, or <see langword="null"/>.</param>
+internal sealed record InputFindings(string Input, IReadOnlyList<Finding> Findings, Failure? Failure = null, Presentation? Presentation = null);
 
 /// <summary>The findings of a command, for every output format.</summary>
 /// <param name="Command">The name of the command.</param>
@@ -47,7 +48,7 @@ internal sealed class OutputFormatTable(params IReadOnlyList<FindingFormat> form
     internal const string Json = "json";
 
     /// <summary>Gets the forms of the program.</summary>
-    public static OutputFormatTable Default { get; } = new(new FindingFormat(Text, null, WriteText), new FindingFormat(Json, null, WriteJson));
+    public static OutputFormatTable Default { get; } = new(new FindingFormat(Text, null, WriteText), new FindingFormat(Json, null, WriteJson), Commands.SarifOutput.Format);
 
     /// <summary>Gets the forms.</summary>
     public IReadOnlyList<FindingFormat> Formats { get; } = formats;

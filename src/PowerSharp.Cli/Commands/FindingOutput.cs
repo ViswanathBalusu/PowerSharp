@@ -28,6 +28,24 @@ internal static class FindingOutput
     /// <returns>The exit code.</returns>
     public static int Write(CommandContext context, FindingReport report)
     {
+        WriteFiles(context, report);
+        using var text = new MemoryStream();
+        context.Formats.Get(context.Options.Json ? OutputFormatTable.Json : OutputFormatTable.Text).Write(report, text);
+        context.Output.Bytes(text.ToArray());
+        foreach (InputFindings input in report.Inputs)
+        {
+            if (input.Failure is { } failure)
+            {
+                return failure.ExitCode;
+            }
+        }
+
+        return report.Counted > 0 ? ExitCodes.Findings : ExitCodes.Success;
+    }
+
+    /// <summary>Writes the findings to the files that the user wants them in, and nothing to the standard output.</summary>
+    public static void WriteFiles(CommandContext context, FindingReport report)
+    {
         foreach (FindingFormat format in context.Formats.Formats)
         {
             if (format.Option is { } option && context.Line.Get(option.Name) is { } path)
@@ -42,19 +60,6 @@ internal static class FindingOutput
                 files.Commit();
             }
         }
-
-        using var text = new MemoryStream();
-        context.Formats.Get(context.Options.Json ? OutputFormatTable.Json : OutputFormatTable.Text).Write(report, text);
-        context.Output.Bytes(text.ToArray());
-        foreach (InputFindings input in report.Inputs)
-        {
-            if (input.Failure is { } failure)
-            {
-                return failure.ExitCode;
-            }
-        }
-
-        return report.Counted > 0 ? ExitCodes.Findings : ExitCodes.Success;
     }
 
     /// <summary>Adds the options of the forms to those of a command.</summary>

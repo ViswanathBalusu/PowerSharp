@@ -291,6 +291,27 @@ public sealed partial class ShapeTree : ModelNode
         AllocateId(shape, ModelJournal.FindAllocators(this, shape));
     }
 
+    /// <summary>Gives a shape of the tree another ID when the tree has not used it yet, as a merge does with a shape that has this ID in another deck.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <param name="id">The ID.</param>
+    /// <returns><see langword="true"/> when the shape has the ID now.</returns>
+    internal bool TryGiveId(Shape shape, uint id)
+    {
+        if (shape.Id == id)
+        {
+            return true;
+        }
+
+        IAllocatorJournal? journal = ModelJournal.FindAllocators(this, shape);
+        if (!_ids.TryReserve(id, journal))
+        {
+            return false;
+        }
+
+        shape.IssueId(id, this, journal);
+        return true;
+    }
+
     private bool TryReserveReadId(Shape shape, IAllocatorJournal? journal)
     {
         if (!shape.HasId || !_ids.TryReserve(shape.Id, journal))

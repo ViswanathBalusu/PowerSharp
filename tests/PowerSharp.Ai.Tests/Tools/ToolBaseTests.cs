@@ -25,7 +25,7 @@ public sealed class ToolBaseTests
         ("lint_presentation", ToolJsonContext.Default.LintArguments), ("build_from_outline", ToolJsonContext.Default.BuildArguments),
         ("undo", ToolJsonContext.Default.UndoArguments), ("get_schema", ToolJsonContext.Default.GetSchemaArguments),
         ("explain_text_layout", ToolJsonContext.Default.TargetArguments), ("measure_text", ToolJsonContext.Default.TargetArguments),
-        ("explain_formatting", ToolJsonContext.Default.TargetArguments), ("inspect_document", ToolJsonContext.Default.CategoriesArguments),
+        ("explain_formatting", ToolJsonContext.Default.TargetArguments), ("inspect_document", ToolJsonContext.Default.ScanArguments),
         ("scan_security", ToolJsonContext.Default.ScanArguments), ("check_accessibility", ToolJsonContext.Default.AccessibilityArguments),
         ("check_brand_kit", ToolJsonContext.Default.BrandArguments), ("derive_brand_kit", ToolJsonContext.Default.DeckArguments),
     ];

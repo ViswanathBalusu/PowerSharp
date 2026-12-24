@@ -33,57 +33,8 @@ internal static class DiffSummaryWriter
             CultureInfo.InvariantCulture,
             $"{diff.Changes.Count(change => change.Kind == kind)} {Name(kind.ToString())}")))).Append(".\n");
 
-        // The slides in the order in which their first change stands, and the changes of the deck itself.
-        var groups = new List<(DiffSlide? Slide, ElementRef Ref, List<DiffChange> Changes)>();
-        var bySlide = new Dictionary<ElementRef, int>();
-        var byBefore = new Dictionary<ElementRef, DiffSlide>();
-        var byAfter = new Dictionary<ElementRef, DiffSlide>();
-        foreach (DiffSlide slide in diff.Slides)
-        {
-            if (slide.BeforeRef is { } before)
-            {
-                _ = byBefore.TryAdd(before, slide);
-            }
-
-            if (slide.AfterRef is { } after)
-            {
-                _ = byAfter.TryAdd(after, slide);
-            }
-        }
-
-        var deck = new List<DiffChange>();
-        foreach (DiffChange change in diff.Changes)
-        {
-            ElementRef? slideRef = SlideOf(change.AfterRef) ?? SlideOf(change.BeforeRef);
-            if (slideRef is null)
-            {
-                deck.Add(change);
-                continue;
-            }
-
-            DiffSlide? slide = (change.AfterRef is null ? byBefore : byAfter).GetValueOrDefault(slideRef);
-
-            // What was removed from a slide that is still there stands with the other changes of that slide. The two decks can use one ref for different slides.
-            ElementRef key = slide?.AfterRef ?? slideRef;
-            bool isRemovedSlide = change.AfterRef is null && slide?.AfterRef is null && slide is not null;
-            if (isRemovedSlide || !bySlide.TryGetValue(key, out int index))
-            {
-                index = isRemovedSlide ? groups.FindIndex(group => ReferenceEquals(group.Slide, slide)) : -1;
-                if (index < 0)
-                {
-                    index = groups.Count;
-                    groups.Add((slide, slideRef, []));
-                    if (!isRemovedSlide)
-                    {
-                        bySlide.Add(key, index);
-                    }
-                }
-            }
-
-            groups[index].Changes.Add(change);
-        }
-
-        foreach ((DiffSlide? slide, ElementRef reference, List<DiffChange> changes) in groups)
+        (IReadOnlyList<DiffSlideGroup> groups, IReadOnlyList<DiffChange> deck) = DiffSlideGroup.Of(diff);
+        foreach ((DiffSlide? slide, ElementRef reference, IReadOnlyList<DiffChange> changes) in groups)
         {
             _ = text.Append("\n## ");
             if (slide is null)
@@ -113,12 +64,15 @@ internal static class DiffSummaryWriter
     }
 
     /// <summary>Shortens a text of a deck and escapes it, so that it stays one piece of plain text within a line.</summary>
-    internal static string Escape(string value)
+    /// <param name="value">The text.</param>
+    /// <param name="maxLength">The most characters that stay.</param>
+    /// <returns>The escaped text.</returns>
+    internal static string Escape(string value, int maxLength = MaxTextLength)
     {
         string plain = string.Join(' ', value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        if (plain.Length > MaxTextLength)
+        if (plain.Length > maxLength)
         {
-            int length = char.IsHighSurrogate(plain[MaxTextLength - 1]) ? MaxTextLength - 1 : MaxTextLength;
+            int length = char.IsHighSurrogate(plain[maxLength - 1]) ? maxLength - 1 : maxLength;
             plain = plain[..length] + "\u2026";
         }
 
@@ -141,7 +95,7 @@ internal static class DiffSummaryWriter
         return text.ToString();
     }
 
-    private static void Append(StringBuilder text, List<DiffChange> changes)
+    private static void Append(StringBuilder text, IReadOnlyList<DiffChange> changes)
     {
         foreach (DiffChange change in changes)
         {
@@ -179,18 +133,8 @@ internal static class DiffSummaryWriter
     }
 
     // A ref has no backtick, but a caller can make changes of any ref.
-    private static string Code(string reference)
+    internal static string Code(string reference)
     {
         return reference.Contains('`', StringComparison.Ordinal) ? Escape(reference) : "`" + reference + "`";
-    }
-
-    private static ElementRef? SlideOf(ElementRef? reference)
-    {
-        while (reference?.Parent is { } parent)
-        {
-            reference = parent;
-        }
-
-        return reference is { Scope.Kind: RefScopeKind.Slide } ? reference : null;
     }
 }

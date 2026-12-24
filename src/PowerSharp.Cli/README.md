@@ -1,6 +1,6 @@
 # PowerSharp.Cli
 
-The `powersharp` .NET tool: convert, inspect, render, validate, apply operations to, lint, merge and compress presentations from the command line.
+The `powersharp` .NET tool: convert, inspect, render, validate, apply operations to, lint, merge, compress and compare presentations, and write them as code, from the command line.
 
 ## Install
 
@@ -20,6 +20,10 @@ powersharp lint deck.pptx --min-severity warning --json
 powersharp apply deck.pptx --ops ops.json -o changed.pptx
 powersharp merge a.pptx b.pptx -o all.pptx --section-per-source
 powersharp compress deck.pptx -o small.pptx --dpi 150
+powersharp diff before.pptx after.pptx --markdown --visual changes
+powersharp code export deck.pptx deck
+powersharp code import deck deck.pptx
+powersharp lint deck.pptx --sarif lint.sarif
 ```
 
 `powersharp --help` lists the commands and the options of every command, and `powersharp <command> --help` those of one.
@@ -34,7 +38,7 @@ powersharp compress deck.pptx -o small.pptx --dpi 150
 | Exit code | Meaning |
 |---|---|
 | 0 | Success |
-| 1 | `validate` or `lint` has findings, or `apply` rejected the batch |
+| 1 | `validate`, `lint` or `inspect --sarif` has findings, the presentations of `diff` differ, or `apply` rejected the batch |
 | 2 | The command line is not valid |
 | 3 | An input does not exist, cannot be read or is damaged |
 | 4 | A password is needed or wrong |

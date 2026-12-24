@@ -1,0 +1,597 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/deck-as-code/1.0/deck-as-code.schema.json",
+  "title": "DeckAsCode",
+  "description": "A deck as text that version control compares: the JSON document of DeckAsCodeExporter.ToSingleFile, whose members are the files that ToFolder writes (spec 40 section 4.2).",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1,
+      "description": "The version of the format."
+    },
+    "deck": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "integer",
+          "const": 1,
+          "description": "The version of the format."
+        },
+        "contentType": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The content type of the presentation, which tells a deck from a template or a show."
+        },
+        "slideWidth": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": -27273042316900,
+          "maximum": 27273042316900,
+          "description": "In EMU: 12700 are a point, 914400 an inch."
+        },
+        "slideHeight": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": -27273042316900,
+          "maximum": 27273042316900,
+          "description": "In EMU: 12700 are a point, 914400 an inch."
+        },
+        "slides": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer"
+          },
+          "description": "The IDs of the slides in their order. Each has a file and a relationship of the deck."
+        },
+        "namespaces": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "The prefixes of the markup in this file."
+        },
+        "markup": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The p:presentation element without what other members have."
+        },
+        "relationships": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The URI of the relationship type."
+              },
+              "page": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "A page such as slide:256, layout:2147483649, master:2147483648 or theme:1, or deck."
+              },
+              "shared": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "A member of shared in deck.json."
+              },
+              "same": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "A part that another relationship has, such as slide:256/rId2."
+              },
+              "external": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "An address outside of the deck, such as that of a link. An import does not open it."
+              },
+              "target": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "A target that the deck does not have."
+              },
+              "fragment": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "part": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "contentType": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "text": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The whole text of the part."
+                  },
+                  "media": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[0-9a-f]{64}\\.[a-z0-9]{1,8}$",
+                    "description": "The name of the media file with the content."
+                  },
+                  "relationships": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "$ref": "#/properties/deck/properties/relationships/items"
+                    }
+                  }
+                },
+                "required": [
+                  "contentType"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          "description": "What the presentation refers to."
+        },
+        "packageRelationships": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/properties/deck/properties/relationships/items"
+          },
+          "description": "What the file as a whole refers to, such as its properties."
+        },
+        "shared": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "contentType": {
+                "type": "string",
+                "minLength": 1
+              },
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The whole text of the part."
+              },
+              "media": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}\\.[a-z0-9]{1,8}$",
+                "description": "The name of the media file with the content."
+              },
+              "relationships": {
+                "$ref": "#/properties/deck/properties/relationships/items/properties/part/properties/relationships"
+              }
+            },
+            "required": [
+              "contentType"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Parts that several files refer to, by their names in the package."
+        },
+        "partNames": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "The names in the package, by page and relationship. A part without one gets a new name."
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "contentType",
+        "markup"
+      ],
+      "additionalProperties": false
+    },
+    "pages": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "const": 1,
+            "description": "The version of the format."
+          },
+          "kind": {
+            "enum": [
+              "slide",
+              "layout",
+              "master",
+              "theme"
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "description": "The ID, which the name of the file ends in."
+          },
+          "contentType": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "description": "The content type when it is not the usual one."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hidden": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether a show leaves the slide out."
+          },
+          "namespaces": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The prefixes of the markup in this file."
+          },
+          "markup": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The root element of the page without what other members have."
+          },
+          "shapes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "shape",
+                    "picture",
+                    "connector",
+                    "frame",
+                    "group",
+                    "other"
+                  ]
+                },
+                "id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "The ID, which is unique on the page."
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The alternative text."
+                },
+                "x": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": -27273042316900,
+                  "maximum": 27273042316900,
+                  "description": "In EMU: 12700 are a point, 914400 an inch."
+                },
+                "y": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": -27273042316900,
+                  "maximum": 27273042316900,
+                  "description": "In EMU: 12700 are a point, 914400 an inch."
+                },
+                "width": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": -27273042316900,
+                  "maximum": 27273042316900,
+                  "description": "In EMU: 12700 are a point, 914400 an inch."
+                },
+                "height": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": -27273042316900,
+                  "maximum": 27273042316900,
+                  "description": "In EMU: 12700 are a point, 914400 an inch."
+                },
+                "geometry": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+                  "description": "The preset geometry, such as rect, without adjustments."
+                },
+                "fill": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^(#[0-9A-Fa-f]{6}|[a-z][A-Za-z0-9]*)$",
+                  "description": "#RRGGBB or the name of a theme color, such as accent1"
+                },
+                "text": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "level": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 8
+                      },
+                      "runs": {
+                        "type": [
+                          "array",
+                          "null"
+                        ],
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "break": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ],
+                              "description": "A line break in place of text."
+                            },
+                            "bold": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ]
+                            },
+                            "italic": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ]
+                            },
+                            "size": {
+                              "type": [
+                                "number",
+                                "null"
+                              ],
+                              "minimum": 1,
+                              "maximum": 4000,
+                              "description": "The size of the text in points."
+                            },
+                            "color": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "pattern": "^(#[0-9A-Fa-f]{6}|[a-z][A-Za-z0-9]*)$",
+                              "description": "#RRGGBB or the name of a theme color, such as accent1"
+                            },
+                            "language": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "format": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "description": "The a:rPr element without what other members have."
+                            },
+                            "markup": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "description": "Another element, such as a field, in place of all other members."
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "properties": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "The a:pPr element without the level."
+                      },
+                      "end": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "The a:endParaRPr element."
+                      },
+                      "markup": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "The whole a:p element, in place of all other members."
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "description": "The paragraphs."
+                },
+                "shapes": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "$ref": "#/properties/pages/additionalProperties/properties/shapes/items"
+                  },
+                  "description": "The shapes of a group from back to front."
+                },
+                "markup": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The element without what other members have. Missing when there is nothing else to say."
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The shapes from back to front."
+          },
+          "relationships": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/properties/deck/properties/relationships/items"
+            },
+            "description": "What the page refers to. The markup names them by their IDs."
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "kind",
+          "id",
+          "markup"
+        ],
+        "additionalProperties": false
+      },
+      "maxProperties": 10000,
+      "description": "The page files by their paths, such as slides/0001-256.json: place, then ID."
+    },
+    "media": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The content as base64."
+          },
+          "blob": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "description": "The content is beside the document."
+          },
+          "size": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "The bytes of content that is beside the document."
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxProperties": 10000,
+      "description": "The media by their names: the SHA-256 of the content and an extension."
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "deck",
+    "pages"
+  ],
+  "additionalProperties": false
+}

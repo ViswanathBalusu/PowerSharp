@@ -18,24 +18,30 @@ namespace PowerSharp.Cli.Commands;
 /// <summary><c>inspect</c> (FR-LOW-146): what <see cref="PresentationInfo"/> knows without loading the presentation, and on request the parts, properties, text and hidden data.</summary>
 internal static class InspectCommand
 {
-    /// <summary>Gets the command.</summary>
-    public static CommandSpec Spec { get; } = new(
-        "inspect",
-        "Show the format, protection and content of a presentation.",
-        "<input> [--parts] [--properties] [--text] [--hidden-data]",
-        1,
-        1,
-        [
-            new("parts", "List the parts of the package."),
-            new("properties", "Show the document properties."),
-            new("text", "Show the text of the slides, their notes and comments."),
-            new("hidden-data", "Report what the file has besides its visible content, such as comments, notes and metadata."),
-        ],
-        Run);
+    /// <summary>Makes the command.</summary>
+    public static CommandSpec Create(OutputFormatTable formats)
+    {
+        return new CommandSpec(
+            "inspect",
+            "Show the format, protection and content of a presentation.",
+            "<input> [--parts] [--properties] [--text] [--hidden-data]",
+            1,
+            1,
+            FindingOutput.With(
+                formats,
+                new("parts", "List the parts of the package."),
+                new("properties", "Show the document properties."),
+                new("text", "Show the text of the slides, their notes and comments."),
+                new("hidden-data", "Report what the file has besides its visible content, such as comments, notes and metadata.")),
+            Run);
+    }
 
     private static int Run(CommandContext context)
     {
         string input = InputFiles.Single(context.Line.Arguments[0]);
+        FindingOutput.Check(context);
+        bool reports = context.Formats.Options.Any(option => context.Line.Has(option.Name));
+        int exitCode = ExitCodes.Success;
         PresentationInfo info = InputFiles.Read(() => Presentation.Inspect(
             input,
             new InspectOptions
@@ -59,7 +65,7 @@ internal static class InspectCommand
         IReadOnlyList<(string Name, object? Value)> facts = Facts(info, null);
 
         // The slides of an encrypted file are known only after it is loaded.
-        if (context.Line.Has("text") || context.Line.Has("hidden-data") || (info.SlideCount is null && context.Password is not null))
+        if (context.Line.Has("text") || context.Line.Has("hidden-data") || reports || (info.SlideCount is null && context.Password is not null))
         {
             using Presentation presentation = context.Load(input);
             context.Token.ThrowIfCancellationRequested();
@@ -67,6 +73,15 @@ internal static class InspectCommand
             if (context.Line.Has("text"))
             {
                 text = PresentationText.Extract(presentation, new TextExtractionOptions { IncludeHidden = true, IncludeNotes = true, IncludeComments = true });
+            }
+
+            if (reports)
+            {
+                // The hidden data are what is found here, and only an error of them is a failure of the command.
+                var findings = new InputFindings(InputFiles.Display(System.IO.Path.GetFullPath(input), input), presentation.Inspect(InspectionOptions.Default).ToFindings(), null, presentation);
+                var report = new FindingReport("inspect", DiagnosticSeverity.Error, [findings]);
+                FindingOutput.WriteFiles(context, report);
+                exitCode = report.Counted > 0 ? ExitCodes.Findings : ExitCodes.Success;
             }
 
             if (context.Line.Has("hidden-data"))
@@ -149,7 +164,7 @@ internal static class InspectCommand
             context.Output.Text(text.ToPlainText().Replace("\f", "\n", StringComparison.Ordinal));
         }
 
-        return ExitCodes.Success;
+        return exitCode;
     }
 
     private static List<(string Name, object? Value)> Facts(PresentationInfo info, Presentation? loaded)

@@ -1,0 +1,74 @@
+psdl-text 1
+page Slide 0 ""
+size 400 200
+background none
+PushTransform [0.5 0 0 0.5 0 0]
+  path1 = M 16 26 L 184 26 L 184 124 L 16 124 Z
+  paint1 = Solid rgba(0.106 0.4785 0.1804 0.16)
+  FillPath path1 paint1 NonZero
+  path2 = M 18 28 L 182 28 L 182 122 L 18 122 Z
+  stroke1 = width 4
+  paint2 = Solid rgba(1 1 1 0.85)
+  StrokePath path2 stroke1 paint2
+  stroke2 = width 2
+  paint3 = Solid rgba(0.106 0.4785 0.1804 1)
+  StrokePath path2 stroke2 paint3
+  path3 = M 206 26 L 374 26 L 374 124 L 206 124 Z
+  paint4 = Solid rgba(0.7764 0.157 0.157 0.16)
+  FillPath path3 paint4 NonZero
+  path4 = M 208 28 L 372 28 L 372 122 L 208 122 Z
+  StrokePath path4 stroke1 paint2
+  stroke3 = width 2 dash 12 5
+  paint5 = Solid rgba(0.7764 0.157 0.157 1)
+  StrokePath path4 stroke3 paint5
+  path5 = M 396 26 L 564 26 L 564 124 L 396 124 Z
+  paint6 = Solid rgba(0.557 0.141 0.6667 0.16)
+  FillPath path5 paint6 NonZero
+  path6 = M 398 28 L 562 28 L 562 122 L 398 122 Z
+  StrokePath path6 stroke1 paint2
+  stroke4 = width 2 dash 10 4 2 4
+  paint7 = Solid rgba(0.557 0.141 0.6667 1)
+  StrokePath path6 stroke4 paint7
+  path7 = M 586 26 L 754 26 L 754 124 L 586 124 Z
+  paint8 = Solid rgba(0.0823 0.3452 0.753 0.16)
+  FillPath path7 paint8 NonZero
+  path8 = M 588 28 L 752 28 L 752 122 L 588 122 Z
+  StrokePath path8 stroke1 paint2
+  stroke5 = width 2 dash 4 3
+  paint9 = Solid rgba(0.0823 0.3452 0.753 1)
+  StrokePath path8 stroke5 paint9
+  path9 = M 24.5 30 L 33.5 30 C 35.9854 30 38 32.0146 38 34.5 L 38 43.5 C 38 45.9854 35.9854 48 33.5 48 L 24.5 48 C 22.0146 48 20 45.9854 20 43.5 L 20 34.5 C 20 32.0146 22.0146 30 24.5 30 Z
+  paint10 = Solid rgba(1 1 1 1)
+  FillPath path9 paint10 NonZero
+  path10 = M 24.5 31.5 L 33.5 31.5 C 35.1567 31.5 36.5 32.8433 36.5 34.5 L 36.5 43.5 C 36.5 45.1567 35.1567 46.5 33.5 46.5 L 24.5 46.5 C 22.8433 46.5 21.5 45.1567 21.5 43.5 L 21.5 34.5 C 21.5 32.8433 22.8433 31.5 24.5 31.5 Z
+  FillPath path10 paint3 NonZero
+  PushTransform [0.87 0 0 0.87 25.085 32.91]
+    path11 = M 1.8 3.6 L 5 1 L 5 13
+    stroke6 = width 1.9 cap Round join Round
+    StrokePath path11 stroke6 paint10
+  PopTransform
+  path12 = M 214.5 30 L 223.5 30 C 225.9854 30 228 32.0146 228 34.5 L 228 43.5 C 228 45.9854 225.9854 48 223.5 48 L 214.5 48 C 212.0146 48 210 45.9854 210 43.5 L 210 34.5 C 210 32.0146 212.0146 30 214.5 30 Z
+  FillPath path12 paint10 NonZero
+  path13 = M 214.5 31.5 L 223.5 31.5 C 225.1567 31.5 226.5 32.8433 226.5 34.5 L 226.5 43.5 C 226.5 45.1567 225.1567 46.5 223.5 46.5 L 214.5 46.5 C 212.8433 46.5 211.5 45.1567 211.5 43.5 L 211.5 34.5 C 211.5 32.8433 212.8433 31.5 214.5 31.5 Z
+  FillPath path13 paint5 NonZero
+  PushTransform [0.87 0 0 0.87 215.085 32.91]
+    path14 = M 1.1 4.4 C 1.3 -0.1 8 0 7.9 4.4 C 7.8 7.2 3.6 9.6 1 13 L 8.1 13
+    StrokePath path14 stroke6 paint10
+  PopTransform
+  path15 = M 404.5 30 L 413.5 30 C 415.9854 30 418 32.0146 418 34.5 L 418 43.5 C 418 45.9854 415.9854 48 413.5 48 L 404.5 48 C 402.0146 48 400 45.9854 400 43.5 L 400 34.5 C 400 32.0146 402.0146 30 404.5 30 Z
+  FillPath path15 paint10 NonZero
+  path16 = M 404.5 31.5 L 413.5 31.5 C 415.1567 31.5 416.5 32.8433 416.5 34.5 L 416.5 43.5 C 416.5 45.1567 415.1567 46.5 413.5 46.5 L 404.5 46.5 C 402.8433 46.5 401.5 45.1567 401.5 43.5 L 401.5 34.5 C 401.5 32.8433 402.8433 31.5 404.5 31.5 Z
+  FillPath path16 paint7 NonZero
+  PushTransform [0.87 0 0 0.87 405.085 32.91]
+    path17 = M 1.4 1 L 7.6 1 L 4.4 5.6 C 9.2 5.4 9.4 13 4.2 13 C 2.6 13 1.4 12.4 0.8 11.2
+    StrokePath path17 stroke6 paint10
+  PopTransform
+  path18 = M 594.5 30 L 603.5 30 C 605.9854 30 608 32.0146 608 34.5 L 608 43.5 C 608 45.9854 605.9854 48 603.5 48 L 594.5 48 C 592.0146 48 590 45.9854 590 43.5 L 590 34.5 C 590 32.0146 592.0146 30 594.5 30 Z
+  FillPath path18 paint10 NonZero
+  path19 = M 594.5 31.5 L 603.5 31.5 C 605.1567 31.5 606.5 32.8433 606.5 34.5 L 606.5 43.5 C 606.5 45.1567 605.1567 46.5 603.5 46.5 L 594.5 46.5 C 592.8433 46.5 591.5 45.1567 591.5 43.5 L 591.5 34.5 C 591.5 32.8433 592.8433 31.5 594.5 31.5 Z
+  FillPath path19 paint9 NonZero
+  PushTransform [0.87 0 0 0.87 595.085 32.91]
+    path20 = M 6.3 13 L 6.3 1 L 0.6 9.6 L 8.6 9.6
+    StrokePath path20 stroke6 paint10
+  PopTransform
+PopTransform

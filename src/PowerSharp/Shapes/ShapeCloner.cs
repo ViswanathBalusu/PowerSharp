@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using PowerSharp.Charts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Tables;
@@ -263,7 +264,7 @@ internal sealed class ShapeCloner
             IDetachedCopy copy => copy.CopyContent(),
             // The relationships inside the diagram belong to its own parts, which are copied with them.
             SmartArtFrame smart => smart.Copy(_importer is null ? null : new TextCloneMap(null, _map.Target, _map.Image)),
-            ChartFrame chart => chart.CopyFrame(_importer is null ? null : new ChartCloner(new TextCloneMap(null, _map.Target, _map.Image), format => format.MapImages(_importer.Images.Map, _importer.Images.Map), AddText), AddText),
+            ChartFrame chart => _importer is null ? chart.CopyFrame(null, AddText) : ImportChart(chart, _importer),
             InkShape ink => ink.CloneInk(),
             InkActionsShape actions => new InkActionsShape(MapTarget(actions.Target), TextCloning.Remap(actions.Content, _map)),
             UnknownContentPart part => new UnknownContentPart(MapTarget(part.Target), TextCloning.Remap(part.Element, _map)),
@@ -271,6 +272,19 @@ internal sealed class ShapeCloner
             UnknownShape unknown => new UnknownShape(TextCloning.Remap(unknown.Element, _map)),
             _ => throw new InvalidOperationException("The shape kind " + source.GetType().Name + " has no clone. Add it to ShapeCloner.Create."),
         };
+    }
+
+    private ChartFrame ImportChart(ChartFrame source, ShapeImporter importer)
+    {
+        ChartFrame copy = source.CopyFrame(new ChartCloner(new TextCloneMap(null, _map.Target, _map.Image), format => format.MapImages(importer.Images.Map, importer.Images.Map), AddText), AddText);
+
+        // The workbook is read when it is needed, and the presentation that it comes from may be closed by then.
+        if (copy.Chart.Data.ReadWorkbookBytes() is { } bytes)
+        {
+            copy.Chart.Data.LoadWorkbookSource(() => new MemoryStream(bytes, writable: false));
+        }
+
+        return copy;
     }
 
     // What every shape has, except the ID and the creation ID.
