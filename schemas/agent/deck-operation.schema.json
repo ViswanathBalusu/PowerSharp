@@ -368,6 +368,9 @@
       "$ref": "#/$defs/operation-resolveComment"
     },
     {
+      "$ref": "#/$defs/operation-sanitizeDocument"
+    },
+    {
       "$ref": "#/$defs/operation-scalePicture"
     },
     {
@@ -10949,6 +10952,72 @@
       ],
       "title": "resolveComment",
       "description": "The Comments operation resolveComment: idempotent."
+    },
+    "operation-sanitizeDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "sanitizeDocument",
+          "categories": [
+            "comments",
+            "speakerNotes",
+            "personalDocumentProperties"
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "sanitizeDocument",
+          "description": "The operation name."
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "What to remove: comments, speakerNotes, hiddenSlides, hiddenShapes, offSlideContent, coveredShapes, tinyOrTransparentText, personalDocumentProperties, customProperties, customXmlParts, embeddedObjects, externalLinks, macros, recordingsAndTimings, embeddedFonts, thumbnails, revisionAndCreationIds, unusedMasters, unusedLayouts, unusedMedia, sensitivityLabels, aiGenerationRecords, piiRedaction, oleExecutables, unsafeLinks. inspectDocument and scanSecurity name the category of each finding."
+        },
+        "piiPatterns": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Regular expressions that piiRedaction redacts besides the built-in kinds; no backreferences or lookarounds."
+        },
+        "mask": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "The text for a redacted value; [redacted] when absent."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "categories"
+      ],
+      "title": "sanitizeDocument",
+      "description": "The Deck operation sanitizeDocument: destructive, idempotent."
     },
     "operation-scalePicture": {
       "type": "object",

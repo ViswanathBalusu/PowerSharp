@@ -613,6 +613,13 @@ internal static class SchemaSources
         "The JSON that the tool inspectDocument answers: what a deck carries besides its visible content, by category (spec 40 section 12).",
         InspectionReportJsonContext.Default.InspectionReportContract);
 
+    /// <summary>Gets the contract of <see cref="PowerSharp.SecurityScanning.SecurityScanReport"/> (T40.26.08).</summary>
+    public static SchemaContract SecurityReport { get; } = new(
+        SecurityReportContract.SchemaName,
+        "SecurityReport",
+        "The JSON that the tool scanSecurity answers: active content, disguised files and deceptive links that a static scan found, and what it could not look at (spec 40 section 12).",
+        SecurityReportJsonContext.Default.SecurityReportContract);
+
     /// <summary>Gets the contract of <see cref="PowerSharp.Accessibility.AccessibilityReport"/> (T40.27.02).</summary>
     public static SchemaContract AccessibilityReport { get; } = new(
         PowerSharp.Accessibility.AccessibilityReportJson.SchemaName,
@@ -643,9 +650,9 @@ internal static class SchemaSources
 
     public static SchemaInput Default { get; } = new()
     {
-        Contracts = [DeckView, ApplyResult, PptxSaveRequest, ExportRequest, PdfExportRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, AccessibilityReport, TemplateView, InspectionReport, BrandKit, AgentUiState, AgentClientState],
+        Contracts = [DeckView, ApplyResult, PptxSaveRequest, ExportRequest, PdfExportRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, AccessibilityReport, TemplateView, InspectionReport, SecurityReport, BrandKit, AgentUiState, AgentClientState],
         Modules = OperationRegistry.Core.Modules,
-        Constraints = PowerSharp.Export.Pdf.Requests.PdfExportRequestSchema.AddTo(PowerSharp.Rendering.Export.Requests.ExportRequestSchema.AddTo(PowerSharp.Agents.AgentUiStateJson.AddTo(PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Localization.LocalizationSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(BrandKitSchema.AddTo(PowerSharp.Accessibility.AccessibilityReportJson.AddTo(InspectionReportContract.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))))))))))))))))))),
+        Constraints = SecurityReportContract.AddTo(PowerSharp.Export.Pdf.Requests.PdfExportRequestSchema.AddTo(PowerSharp.Rendering.Export.Requests.ExportRequestSchema.AddTo(PowerSharp.Agents.AgentUiStateJson.AddTo(PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Localization.LocalizationSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(BrandKitSchema.AddTo(PowerSharp.Accessibility.AccessibilityReportJson.AddTo(InspectionReportContract.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core)))))))))))))))))))))))),
         HandWritten = ["operation-log-entry.schema.json", "presentation-text.schema.json"],
     };
 }

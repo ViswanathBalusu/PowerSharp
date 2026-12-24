@@ -85,6 +85,13 @@
     <Compile Include="..\PowerSharp.Tests\Spreadsheet\NumberFormats\FormatPairs.cs" Link="Charts\NumberFormats\FormatPairs.cs" />
   </ItemGroup>
 
+  <!-- T40.14.05: the deck with an item of every category that the sanitizer removes. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Tests\Inspection\Fixtures\SeededDeckBuilder.cs" Link="Sanitization\SeededDeckBuilder.cs" />
+    <Compile Include="..\PowerSharp.Tests\Formats\Pptx\Objects\ObjectDecks.cs" Link="Sanitization\ObjectDecks.cs" />
+    <Compile Include="..\PowerSharp.Tests\Privacy\PiiDeck.Entries.cs" Link="Sanitization\PiiDeck.Entries.cs" />
+  </ItemGroup>
+
   <!-- T20.27.03: the decks of the PowerPoint check, which use only the public model. -->
   <ItemGroup>
     <Compile Include="..\PowerSharp.Integration.Tests\Animation\CheckDecks.cs" Link="Animation\CheckDecks.cs" />

@@ -523,7 +523,7 @@ internal static class PackageDetectors
         }
     }
 
-    private static string? RecordingKindOf(PreservedPayload payload)
+    internal static string? RecordingKindOf(PreservedPayload payload)
     {
         if (payload.Kind == PreservedKind.Extension && payload.ExtensionUri is { } uri)
         {

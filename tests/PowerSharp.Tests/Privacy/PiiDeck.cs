@@ -59,26 +59,6 @@ internal static partial class PiiDeck
             : xml.Replace("</Relationships>", "<Relationship Id=\"rIdT\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail\" Target=\"docProps/thumbnail.jpeg\"/></Relationships>", StringComparison.Ordinal));
     }
 
-    public static byte[] EditEntry(byte[] package, string name, Func<string, string> edit)
-    {
-        var buffer = new MemoryStream();
-        buffer.Write(package);
-        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Update, leaveOpen: true))
-        {
-            string text;
-            using (var reader = new StreamReader(zip.GetEntry(name)!.Open()))
-            {
-                text = reader.ReadToEnd();
-            }
-
-            zip.GetEntry(name)!.Delete();
-            using var writer = new StreamWriter(zip.CreateEntry(name).Open(), new UTF8Encoding(false));
-            writer.Write(edit(text));
-        }
-
-        return buffer.ToArray();
-    }
-
     /// <summary>Finds the places whose address is anywhere in a package: in each entry, in packages inside it, over split runs, behind entities and percent signs, and in the names of the entries. It shares no code with the library.</summary>
     public static SortedSet<string> Search(byte[] package)
     {

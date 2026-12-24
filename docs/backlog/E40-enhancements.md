@@ -81,7 +81,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.01.05 — Word-level text diff
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.01.04
 - Spec: FR-ENH-003
@@ -974,7 +974,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.14.02 — Content removals
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.14.01
 - Spec: FR-ENH-082
@@ -984,7 +984,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.14.03 — Metadata removals
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.14.01
 - Spec: FR-ENH-082
@@ -994,7 +994,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.14.04 — Package removals
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.14.01
 - Spec: FR-ENH-082
@@ -1004,7 +1004,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.14.05 — Referential integrity after sanitization
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.14.02, T40.14.03, T40.14.04, S36.03
 - Spec: FR-ENH-402
@@ -1014,13 +1014,23 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.14.06 — Sanitize API and the sanitizeDocument operation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.14.05, S38.03
 - Spec: FR-ENH-082, FR-ENH-900, FR-ENH-905
 - Files: src/PowerSharp/Sanitization/Sanitizer.cs, src/PowerSharp/Agent/Operations/SanitizeDocumentOperation.cs
 - Done when: `presentation.Sanitize(options)` runs in one transaction; `sanitizeDocument` (`categories`, `piiPatterns`, `mask`) fails with `PSA4005` for unknown categories, supports dry run (reporting what would be removed), is annotated destructive, and returns value-free results.
 - Tests: tests/PowerSharp.Tests/Agent/SanitizeDocumentOperationTests.cs (valid apply, `PSA4005`, dry run leaves the deck unchanged, rollback).
+
+#### T40.14.07 — Chart data of a sanitized deck
+
+- Status: todo
+- Estimate: M
+- Depends on: T40.14.06
+- Spec: FR-ENH-912
+- Files: src/PowerSharp/Sanitization/Removers/PackageRemovers.cs
+- Done when: Removing embedded objects also removes the workbook and the external data link of every chart: the chart keeps its cached values and looks the same, a value that is only in the workbook is not in the saved file, and the result says that the chart can no longer be edited through a workbook. Until then the workbook stays and `SanitizeResult.NotRemoved` says so.
+- Tests: tests/PowerSharp.Tests/Sanitization/PackageRemoverTests.cs searches the saved package for a value that is only in the workbook.
 
 ### S40.15 — Brand kit model, JSON and derivation
 
@@ -1683,7 +1693,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.25.02 — SARIF writer: log, run, driver and rules
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.25.01
 - Spec: FR-ENH-180, FR-ENH-181, FR-ENH-183
@@ -1693,7 +1703,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.25.03 — Results and locations
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.25.02
 - Spec: FR-ENH-180, FR-ENH-184
@@ -1703,7 +1713,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.25.04 — Fixes for suggested operations
 
-- Status: todo
+- Status: done
 - Priority: P2
 - Estimate: S
 - Depends on: T40.25.03
@@ -1738,7 +1748,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Status: todo
 - Milestone: M5
 - Priority: P1
-- Depends on: S33.01, S06.02, S15.07, S15.08, S15.09
+- Depends on: S33.01, S06.02, S15.07, S15.09
 - Spec: FR-ENH-200..203, FR-ENH-912, TR-ENH-010
 - Story: As a security engineer, I want decks scanned statically for macros, executable payloads, active content and deceptive links, so that risky files are caught before anyone opens them in Office.
 - Acceptance criteria:
@@ -1748,7 +1758,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.26.01 — Scan API, report model and static-only guarantees
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-200, FR-ENH-201
@@ -1758,7 +1768,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.26.02 — VBA checks
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.26.01, S33.08
 - Spec: FR-ENH-200, FR-ENH-203
@@ -1768,7 +1778,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.26.03 — OLE package inspection
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.26.01, T32.12.02
 - Spec: FR-ENH-200, FR-ENH-203
@@ -1778,7 +1788,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.26.04 — ActiveX and external-link checks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.26.01
 - Spec: FR-ENH-200
@@ -1788,7 +1798,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.26.05 — Hyperlink checks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.26.04
 - Spec: FR-ENH-200
@@ -1798,7 +1808,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.26.06 — Embedded-font licensing and malformed or oversized parts
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.26.01
 - Spec: FR-ENH-200
@@ -1808,7 +1818,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.26.07 — Security lint rules and sanitize mapping
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.26.02, T40.26.03, T40.26.05, S38.04
 - Spec: FR-ENH-202, FR-ENH-912
@@ -1818,7 +1828,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.26.08 — The scanSecurity tool and seeded fixtures
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.26.06, T40.26.07
 - Spec: FR-ENH-900, FR-ENH-906, TR-ENH-010
@@ -2350,7 +2360,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.35.01 — Registry of enhancement operations and tools
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-900, FR-ENH-905
@@ -2434,11 +2444,11 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.36.01 — Catalog entries for PSA40xx and PS40xx codes
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-907
-- Files: src/PowerSharp/Agent/Catalog/Enhancements.codes.json, docs/codes/PSA40xx.md, docs/codes/PS40xx.md
+- Files: eng/diagnostics/registry.json, docs/agents/codes/PSA40xx.md, docs/agents/codes/PS40xx.md
 - Done when: Entries exist for PSA4001–PSA4012 and for diagnostics `PS4001` (diff limits, ID-only matching) and `PS4020`–`PS4024` (template generator), each with message template, cause, remediation paragraph and example; the code registry of E05 lists the PS codes.
 - Tests: tests/PowerSharp.Tests/Agent/EnhancementCodeCatalogTests.cs (every code used in E40 sources has an entry).
 
@@ -2454,7 +2464,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.36.03 — Inspector lint rules PSL4040–PSL4044
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: S40.12, S40.13
 - Spec: FR-ENH-913, FR-ENH-901

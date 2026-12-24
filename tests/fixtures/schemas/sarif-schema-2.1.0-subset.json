@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
-  "$comment": "A reduced copy of the OASIS SARIF 2.1.0 JSON schema (errata 01). The repository allows no downloads at build time, so this file keeps the definitions that the SARIF output of diagnostics uses (spec 05 SR-DIA-005, TR-DIA-013): sarifLog, run, tool, toolComponent, reportingDescriptor, multiformatMessageString, reportingConfiguration, result, message, location, physicalLocation, artifactLocation, region and propertyBag. For each of them the required members, the types, the enumerations, the minimums and additionalProperties: false are those of the standard; members that PowerSharp never writes are left out, so a log that uses one fails here until the official file replaces this one. The tests read the file through MiniJsonSchema, which supports every keyword used below.",
+  "$comment": "A reduced copy of the OASIS SARIF 2.1.0 JSON schema (errata 01). The repository allows no downloads at build time, so this file keeps the definitions that the SARIF output of PowerSharp uses (spec 05 SR-DIA-005, TR-DIA-013, spec 40 FR-ENH-181): sarifLog, run, tool, toolComponent, reportingDescriptor, multiformatMessageString, reportingConfiguration, result, message, location, physicalLocation, artifactLocation, region, logicalLocation, fix, artifactChange, replacement and propertyBag. For each of them the required members, the types, the enumerations, the minimums and additionalProperties: false are those of the standard; members that PowerSharp never writes are left out, so a log that uses one fails here until the official file replaces this one. The tests read the file through MiniJsonSchema, which supports every keyword used below.",
   "title": "Static Analysis Results Format (SARIF) Version 2.1.0 JSON Schema (subset)",
   "type": "object",
   "properties": {
@@ -31,6 +31,29 @@
     "runs"
   ],
   "definitions": {
+    "artifactChange": {
+      "type": "object",
+      "properties": {
+        "artifactLocation": {
+          "$ref": "#/definitions/artifactLocation"
+        },
+        "replacements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/replacement"
+          }
+        },
+        "properties": {
+          "$ref": "#/definitions/propertyBag"
+        }
+      },
+      "required": [
+        "artifactLocation",
+        "replacements"
+      ],
+      "additionalProperties": false
+    },
     "artifactLocation": {
       "type": "object",
       "properties": {
@@ -54,6 +77,29 @@
       },
       "additionalProperties": false
     },
+    "fix": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "$ref": "#/definitions/message"
+        },
+        "artifactChanges": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/artifactChange"
+          }
+        },
+        "properties": {
+          "$ref": "#/definitions/propertyBag"
+        }
+      },
+      "required": [
+        "artifactChanges"
+      ],
+      "additionalProperties": false
+    },
     "location": {
       "type": "object",
       "properties": {
@@ -66,6 +112,45 @@
         },
         "message": {
           "$ref": "#/definitions/message"
+        },
+        "logicalLocations": {
+          "type": "array",
+          "minItems": 0,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/logicalLocation"
+          }
+        },
+        "properties": {
+          "$ref": "#/definitions/propertyBag"
+        }
+      },
+      "additionalProperties": false
+    },
+    "logicalLocation": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "index": {
+          "type": "integer",
+          "default": -1,
+          "minimum": -1
+        },
+        "fullyQualifiedName": {
+          "type": "string"
+        },
+        "decoratedName": {
+          "type": "string"
+        },
+        "parentIndex": {
+          "type": "integer",
+          "default": -1,
+          "minimum": -1
+        },
+        "kind": {
+          "type": "string"
         },
         "properties": {
           "$ref": "#/definitions/propertyBag"
@@ -204,6 +289,21 @@
       },
       "additionalProperties": false
     },
+    "replacement": {
+      "type": "object",
+      "properties": {
+        "deletedRegion": {
+          "$ref": "#/definitions/region"
+        },
+        "properties": {
+          "$ref": "#/definitions/propertyBag"
+        }
+      },
+      "required": [
+        "deletedRegion"
+      ],
+      "additionalProperties": false
+    },
     "reportingConfiguration": {
       "type": "object",
       "properties": {
@@ -317,6 +417,14 @@
           "minimum": -1.0,
           "maximum": 100.0
         },
+        "fixes": {
+          "type": "array",
+          "minItems": 0,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/fix"
+          }
+        },
         "properties": {
           "$ref": "#/definitions/propertyBag"
         }
@@ -344,6 +452,12 @@
             "utf16CodeUnits",
             "unicodeCodePoints"
           ]
+        },
+        "originalUriBaseIds": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/artifactLocation"
+          }
         },
         "properties": {
           "$ref": "#/definitions/propertyBag"

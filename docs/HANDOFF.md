@@ -89,7 +89,8 @@ Everything builds. The first test below always fails, two more fail now and then
 
 ## Limits of finished work that a reader may not expect
 
-- Redaction (S40.13) does not find personal names or postal addresses, and does not examine pictures, media, macros or ink; the report names what was not examined. It has no agent operation yet (`T40.14.06`), no lint rule (`T40.36.03`), and `ChartRedactor` is `T40.40.02`. Its default mask differs from `PiiRedactionOptions.DefaultMask`; make them the same.
+- Redaction (S40.13) does not find personal names or postal addresses, and does not examine pictures, media, macros or ink; the report names what was not examined. `sanitizeDocument` and the rule PSL4044 use it since 2026-12-24; `ChartRedactor` is `T40.40.02`. Its default mask differs from `PiiRedactionOptions.DefaultMask`; make them the same.
+- Sanitizing: the workbook of a chart stays, and the result says so (`T40.14.07`). `AiGenerationRecords` is only a remainder until S40.24. `scanSecurity` is not registered in PowerSharp.Ai and PowerSharp.Mcp yet. The schemas of the tests lack `pc:docMk` and `pc:sldMk` of modern comments, so the sanitizer tests accept the errors that the untouched deck has. The deck diff does not use the text diff yet (`T40.01.06`).
 - Animations (S20.29): the allocation budgets are met. Best times on a busy M2 Max: reading 25 ms (budget 3), writing 9 ms (budget 2), compiling 8 ms (budget 5); without tiered compilation compiling takes 2.1 ms. Measure on an idle computer before more work. Tasks: `T20.29.06` to `.08`.
 - Equations (S19.23): see `T19.23.04` to `.06`.
 - Transitions: Honeycomb, Vortex, Shred, Wind, Prestige, Checker and the random kinds do not match PowerPoint; see `docs/animation/transitions.md`. 3D turns and jumps, font size, fill and line opacity effects are not drawn.

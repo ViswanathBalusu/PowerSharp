@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.Inspection;
 
@@ -57,6 +58,30 @@ public sealed class SanitizeRemoval
     public long BytesFreed { get; }
 }
 
+/// <summary>Something of a selected category that a sanitize run could not remove. It says where and why, and nothing of what it holds.</summary>
+public sealed class SanitizeRemainder
+{
+    internal SanitizeRemainder(SanitizeCategory category, string reason, IEnumerable<ElementRef>? refs = null, IEnumerable<string>? partNames = null)
+    {
+        Category = category;
+        Reason = reason;
+        Refs = Array.AsReadOnly(InspectionOrder.SortDistinct<ElementRef>(refs is null ? [] : [.. refs], static r => r.ToString()));
+        PartNames = Array.AsReadOnly(InspectionOrder.SortDistinct<string>(partNames is null ? [] : [.. partNames], static p => p));
+    }
+
+    /// <summary>Gets the category that selected it.</summary>
+    public SanitizeCategory Category { get; }
+
+    /// <summary>Gets why it stays, in English.</summary>
+    public string Reason { get; }
+
+    /// <summary>Gets the refs of the elements concerned.</summary>
+    public IReadOnlyList<ElementRef> Refs { get; }
+
+    /// <summary>Gets the names of the parts concerned.</summary>
+    public IReadOnlyList<string> PartNames { get; }
+}
+
 /// <summary>Every removal of one <c>Sanitize</c> call (spec 40 FR-ENH-082).</summary>
 public sealed class SanitizeResult
 {
@@ -83,6 +108,15 @@ public sealed class SanitizeResult
         Removals = new ReadOnlyCollection<SanitizeRemoval>(items);
         BytesFreed = total;
     }
+
+    internal SanitizeResult(IEnumerable<SanitizeRemoval> removals, IEnumerable<SanitizeRemainder> notRemoved)
+        : this(removals)
+    {
+        NotRemoved = new ReadOnlyCollection<SanitizeRemainder>([.. notRemoved.OrderBy(static item => item.Category)]);
+    }
+
+    /// <summary>Gets what belongs to a selected category and could not be removed. The presentation is not free of a category that is listed here.</summary>
+    public IReadOnlyList<SanitizeRemainder> NotRemoved { get; } = [];
 
     /// <summary>Gets the removals; empty when there was nothing to remove.</summary>
     public IReadOnlyList<SanitizeRemoval> Removals { get; }

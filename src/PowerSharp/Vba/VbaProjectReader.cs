@@ -97,6 +97,17 @@ internal sealed class VbaProjectReader : IDisposable
         }
     }
 
+    /// <summary>
+    /// Makes another reader of the same bytes, for a look at the project that must not count as an access to it: this reader stays unopened, so that a save still copies
+    /// or drops the project without parsing it.
+    /// </summary>
+    /// <param name="scope">The operation of the look, which must outlive the new reader.</param>
+    /// <returns>The reader; the caller disposes it.</returns>
+    internal VbaProjectReader OpenAnother(OperationScope scope)
+    {
+        return new VbaProjectReader(_source, scope, Options);
+    }
+
     /// <summary>Gets whether a project is the one that this reader opened.</summary>
     /// <param name="project">The project.</param>
     /// <returns>Whether it is; opens nothing.</returns>

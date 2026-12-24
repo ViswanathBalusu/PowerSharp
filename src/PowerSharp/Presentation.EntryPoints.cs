@@ -324,6 +324,11 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         // The source package and the file under it go before the blob store, which can hold the copy that the package is read from (spec 01 section 6.5).
         _disposed = true;
         _vbaProjectReader?.Dispose();
+        foreach (Vba.VbaProjectReader reader in _detachedVbaProjectReaders ?? [])
+        {
+            reader.Dispose();
+        }
+
         _security?.Release();
         DisposeSource();
         DisposeBlobs();

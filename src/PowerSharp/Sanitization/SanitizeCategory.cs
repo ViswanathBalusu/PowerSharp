@@ -90,4 +90,14 @@ public enum SanitizeCategory
 
     /// <summary>Redaction of personal data (e-mail addresses, phone numbers, card numbers, IBANs, IP addresses and custom patterns) in all text.</summary>
     PiiRedaction = 22,
+
+    /// <summary>
+    /// The embedded objects that hold a program, a script or a shortcut (rule PSL4031), and no other object. <see cref="EmbeddedObjects"/> removes these too.
+    /// </summary>
+    OleExecutables = 23,
+
+    /// <summary>
+    /// The hyperlinks that run a script or a program or open a local file (rule PSL4033) and those whose text shows another domain (rule PSL4034). The text stays.
+    /// </summary>
+    UnsafeLinks = 24,
 }

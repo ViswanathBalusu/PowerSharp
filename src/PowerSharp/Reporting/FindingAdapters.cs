@@ -10,6 +10,7 @@ using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Diagnostics;
 using PowerSharp.Inspection;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.SecurityScanning;
 using PowerSharp.Vba.Risk;
 
 namespace PowerSharp.Reporting;
@@ -74,7 +75,25 @@ public static class FindingAdapters
     }
 
     /// <summary>
-    /// Gives a finding of the macro scan, the security finding that exists today, in the common shape. An auto-run entry point is <c>PSL4030</c>; the other
+    /// Gives a finding of the security scan in the common shape. The properties are the check, the code of the report that it comes from as <c>sourceRule</c>, the sanitize
+    /// category that removes what was found, and what was measured.
+    /// </summary>
+    /// <param name="finding">The security finding.</param>
+    /// <returns>The finding.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="finding"/> is <see langword="null"/>.</exception>
+    public static Finding ToFinding(this SecurityFinding finding)
+    {
+        ArgumentNullException.ThrowIfNull(finding);
+        var properties = new PropertyList();
+        properties.Add("category", CamelCase(finding.Check.ToString()));
+        properties.Add("sourceRule", finding.SourceCode);
+        properties.Add("sanitizeCategory", finding.SanitizeCategory is { } sanitize ? CamelCase(sanitize.ToString()) : null);
+        properties.AddRange(finding.Values);
+        return new Finding(finding.RuleId, finding.Severity, finding.Message, finding.Refs, finding.PartNames, properties.Items);
+    }
+
+    /// <summary>
+    /// Gives a finding of the macro scan in the common shape. An auto-run entry point is <c>PSL4030</c>; the other
     /// findings keep the ID of their rule. The property <c>sourceRule</c> always has that ID (FR-ENH-203).
     /// </summary>
     /// <param name="finding">The macro finding.</param>
@@ -177,6 +196,16 @@ public static class FindingAdapters
     {
         ArgumentNullException.ThrowIfNull(report);
         return Convert(report.Findings, finding => finding.ToFinding(partName));
+    }
+
+    /// <summary>Gives the findings of a security scan in the common shape. What the scan could not look at (<see cref="SecurityScanReport.Gaps"/>) is not among them.</summary>
+    /// <param name="report">The report.</param>
+    /// <returns>The findings in the order of the report.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="report"/> is <see langword="null"/>.</exception>
+    public static IReadOnlyList<Finding> ToFindings(this SecurityScanReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return Convert(report.Findings, static finding => finding.ToFinding());
     }
 
     /// <summary>Gives diagnostics, for example those of a load, in the common shape.</summary>

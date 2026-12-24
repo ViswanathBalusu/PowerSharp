@@ -82,13 +82,13 @@ public sealed class InspectionModelTests
     }
 
     [TestMethod]
-    public void SanitizeCategories_AreDistinctAndPiiRedactionIsExtra()
+    public void SanitizeCategories_AreDistinct_AndRedactionProgramsAndUnsafeLinksAreExtra()
     {
         SanitizeCategory[] mapped = [.. Enum.GetValues<InspectionCategory>().Select(c => c.GetSanitizeCategory())];
 
         Assert.AreEqual(mapped.Length, mapped.Distinct().Count());
-        Assert.IsFalse(mapped.Contains(SanitizeCategory.PiiRedaction));
-        Assert.AreEqual(mapped.Length + 1, Enum.GetValues<SanitizeCategory>().Length);
+        Assert.IsFalse(mapped.Any(static category => category is SanitizeCategory.PiiRedaction or SanitizeCategory.OleExecutables or SanitizeCategory.UnsafeLinks));
+        Assert.AreEqual(mapped.Length + 3, Enum.GetValues<SanitizeCategory>().Length);
     }
 
     [TestMethod]

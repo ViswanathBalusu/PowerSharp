@@ -18,8 +18,8 @@ public sealed class SanitizeModelTests
     [TestMethod]
     public void Categories_AreOnePerInspectionCategoryPlusPiiRedaction()
     {
-        // 22 inspection categories, the last of which is removed by AiGenerationRecords, and PII redaction.
-        Assert.HasCount(23, Enum.GetValues<SanitizeCategory>());
+        // 22 inspection categories, the last of which is removed by AiGenerationRecords, PII redaction, and the two that only the security scan names: programs among the embedded objects and unsafe links.
+        Assert.HasCount(25, Enum.GetValues<SanitizeCategory>());
         Assert.HasCount(22, Enum.GetValues<InspectionCategory>().Select(static c => c.GetSanitizeCategory()).Distinct().ToList());
     }
 

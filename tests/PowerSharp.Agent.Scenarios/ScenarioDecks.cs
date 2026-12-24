@@ -8,6 +8,7 @@ using PowerSharp.Objects;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
 using PowerSharp.Tables;
@@ -109,6 +110,18 @@ internal static class ScenarioDecks
             _ = deck.Slides.Add(second.Layouts[5]);
             _ = deck.Slides.Add(deck.Masters[0].Layouts[5]);
         },
+
+        // A macro that starts on its own, an attached program, an object that is linked without encryption and two links that deceive.
+        ["active-content"] = static deck =>
+        {
+            Slide slide = deck.Slides.Add(deck.Masters[0].Layouts[5]);
+            deck.EnsureVbaProject().Modules.AddStandardModule("Start").SourceCode = "Sub Auto_Open()\r\nEnd Sub";
+            _ = slide.Shapes.Shapes.AddOleObject(new OleEmbeddingRequest(new byte[] { 0x4D, 0x5A, 0, 0 }, "setup.exe"), Box(1, 2));
+            _ = slide.Shapes.Shapes.AddOleObject(new Uri("http://example.com/data.xlsx"), "Excel.Sheet.12", Box(4, 2));
+            slide.Shapes.Shapes.AddTextBox(Box(1, 4), "Run").ClickAction = Hyperlink.ToUrl("javascript:alert(1)", allowUnsafeScheme: true);
+            AutoShape text = slide.Shapes.Shapes.AddTextBox(Box(4, 4), "www.example.com");
+            ((Run)text.TextBody!.Paragraphs[0].Items[0]).Properties.ClickHyperlink = Hyperlink.ToUrl("https://evil.test/");
+        },
     };
 
     /// <summary>Makes a deck.</summary>
@@ -132,7 +145,7 @@ internal static class ScenarioDecks
     internal static byte[] Save(Presentation deck)
     {
         using var stream = new MemoryStream();
-        deck.Save(stream, DocumentFormat.Pptx, new SaveOptions { Layout = ScenarioFonts.Layout });
+        deck.Save(stream, deck.VbaProject is null ? DocumentFormat.Pptx : DocumentFormat.Pptm, new SaveOptions { Layout = ScenarioFonts.Layout });
         return stream.ToArray();
     }
 

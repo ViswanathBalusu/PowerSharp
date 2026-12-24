@@ -244,6 +244,9 @@ namespace PowerSharp
     {
         private TableStyleCollection? _tableStyles;
 
+        /// <summary>Gets the table styles if the collection was created, without creating it.</summary>
+        internal TableStyleCollection? TableStylesOrNull => System.Threading.Volatile.Read(ref _tableStyles);
+
         /// <summary>Gets the table styles of the presentation.</summary>
         public TableStyleCollection TableStyles => _tableStyles ?? System.Threading.Interlocked.CompareExchange(ref _tableStyles, new TableStyleCollection(this), null) ?? _tableStyles;
     }

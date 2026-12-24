@@ -43,9 +43,9 @@
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 14 | 0 | 0 | 51.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 97 | 91 | 0 | 0 | 142.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 46 | 0 | 0 | 148.5 |
-| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 72 | 0 | 0 | 324 |
+| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 217 | 92 | 0 | 0 | 326 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 147 | 68 | 0 | 0 | 249 |
-| **Total** | | 928 | 4862 | 3707 | 0 | 0 | 7124.5 |
+| **Total** | | 928 | 4863 | 3727 | 0 | 0 | 7126.5 |
 
 Requirements defined in the spec: 8863.
 

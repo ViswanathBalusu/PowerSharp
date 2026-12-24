@@ -23,6 +23,9 @@ internal sealed class PackageOperationModule : IOperationModule
         new OperationDescriptor<RemovePreservedContentOperation>(
             "removePreservedContent", "Deck", OperationFlags.Destructive, PackageOperationJsonContext.Default.RemovePreservedContentOperation,
             static () => Schema("removePreservedContent"), RemovePreservedContentOperations.Validate, RemovePreservedContentOperations.Apply),
+        new OperationDescriptor<SanitizeDocumentOperation>(
+            "sanitizeDocument", "Deck", OperationFlags.Destructive | OperationFlags.Idempotent, PackageOperationJsonContext.Default.SanitizeDocumentOperation,
+            static () => Schema("sanitizeDocument"), SanitizeDocumentOperations.Validate, SanitizeDocumentOperations.Apply),
     ];
 
     private static JsonElement Schema(string name)
@@ -35,9 +38,10 @@ internal sealed class PackageOperationModule : IOperationModule
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(RemovePreservedContentOperation))]
+[JsonSerializable(typeof(SanitizeDocumentOperation))]
 internal sealed partial class PackageOperationJsonContext : JsonSerializerContext;
 
-/// <summary>What the schema of <c>removePreservedContent</c> says beyond its types.</summary>
+/// <summary>What the schemas of the operations on the file say beyond their types.</summary>
 internal static class PackageSchemaConstraints
 {
     internal static SchemaConstraints AddTo(SchemaConstraints core)
@@ -63,6 +67,10 @@ internal static class PackageSchemaConstraints
             new(typeof(RemovePreservedContentOperation), null, """{ "examples": [ { "op": "removePreservedContent", "scope": "deck", "kinds": [ "extension", "part" ] } ] }"""),
             new(typeof(RemovePreservedContentOperation), "kinds", """{ "minItems": 1, "description": "extension, element, attribute, alternateContent or part." }"""),
             new(typeof(RemovePreservedContentOperation), "owners", """{ "description": "Namespace URIs or extension URIs; a part is matched by its relationship type." }"""),
+            new(typeof(SanitizeDocumentOperation), null, """{ "examples": [ { "op": "sanitizeDocument", "categories": [ "comments", "speakerNotes", "personalDocumentProperties" ] } ] }"""),
+            new(typeof(SanitizeDocumentOperation), "categories", $$"""{ "minItems": 1, "description": "What to remove: {{string.Join(", ", SanitizeDocumentOperations.Names)}}. inspectDocument and scanSecurity name the category of each finding." }"""),
+            new(typeof(SanitizeDocumentOperation), "piiPatterns", """{ "description": "Regular expressions that piiRedaction redacts besides the built-in kinds; no backreferences or lookarounds." }"""),
+            new(typeof(SanitizeDocumentOperation), "mask", """{ "minLength": 1, "maxLength": 64, "description": "The text for a redacted value; [redacted] when absent." }"""),
         ];
 
         return SchemaConstraints.Create([.. core.Definitions, .. definitions], [.. core.Constraints, .. constraints]);

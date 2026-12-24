@@ -105,7 +105,13 @@ internal static class GeometryDetectors
 
     private static bool IsOutside(Box box, SlideSize slide)
     {
-        return box.Right <= 0 || box.Bottom <= 0 || box.Left >= slide.Width.Emu || box.Top >= slide.Height.Emu;
+        // A shape without a size at the edge touches the slide, and its text or line can show there.
+        return IsBeside(box.Left, box.Right, slide.Width.Emu) || IsBeside(box.Top, box.Bottom, slide.Height.Emu);
+
+        static bool IsBeside(double start, double end, double size)
+        {
+            return start < end ? end <= 0 || start >= size : end < 0 || start > size;
+        }
     }
 
     private static List<Shape> Covered(Slide slide, (Shape Shape, Box Box)[] shapes)
@@ -172,6 +178,33 @@ internal static class GeometryDetectors
 
     private static bool HasUnreadableText(Slide slide, Shape shape, InspectionOptions options)
     {
+        return UnreadableRuns(slide, shape, options).Any();
+    }
+
+    /// <summary>Finds the shapes of a slide that a category stands for, so that the sanitizer (T40.14.02) removes what the inspector reports.</summary>
+    /// <param name="slide">The slide.</param>
+    /// <param name="category">Content off the slide, covered shapes or unreadable text.</param>
+    /// <param name="options">The limits of the text size and opacity.</param>
+    /// <returns>The shapes, in document order.</returns>
+    internal static IReadOnlyList<Shape> Find(Slide slide, InspectionCategory category, InspectionOptions options)
+    {
+        (Shape Shape, Box Box)[] shapes = [.. slide.Shapes.Descendants().Where(static shape => shape is not GroupShape && !IsHidden(shape)).Select(static shape => (shape, BoundsOf(shape)))];
+        SlideSize size = slide.HomePresentation.SlideSize;
+        return category switch
+        {
+            InspectionCategory.OffSlideContent => [.. shapes.Where(item => IsOutside(item.Box, size)).Select(static item => item.Shape)],
+            InspectionCategory.CoveredShapes => Covered(slide, shapes),
+            _ => [.. shapes.Select(static item => item.Shape).Where(shape => HasUnreadableText(slide, shape, options))],
+        };
+    }
+
+    /// <summary>Finds the runs of a shape that nobody can read: too small, or almost transparent.</summary>
+    /// <param name="slide">The slide of the shape.</param>
+    /// <param name="shape">The shape.</param>
+    /// <param name="options">The limits.</param>
+    /// <returns>The runs, in document order.</returns>
+    internal static IEnumerable<Run> UnreadableRuns(Slide slide, Shape shape, InspectionOptions options)
+    {
         IEnumerable<TextBody?> bodies = shape switch
         {
             AutoShape auto => [auto.TextBody],
@@ -189,11 +222,9 @@ internal static class GeometryDetectors
             if (effective.Size < options.MinimumTextSize
                 || (effective.Fill is SolidFill solid && slide.GetEffectiveTheme().Resolve(solid.Color).A < options.MinimumTextOpacity.Percent / 100.0))
             {
-                return true;
+                yield return run;
             }
         }
-
-        return false;
     }
 
     private readonly record struct Box(double Left, double Top, double Right, double Bottom, bool Rotated);

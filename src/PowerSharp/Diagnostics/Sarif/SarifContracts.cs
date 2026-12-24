@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace PowerSharp.Diagnostics.Sarif;
@@ -31,6 +32,9 @@ internal sealed class SarifRun
 {
     [JsonPropertyName("tool")]
     public required SarifTool Tool { get; init; }
+
+    [JsonPropertyName("originalUriBaseIds")]
+    public SortedDictionary<string, SarifArtifactLocation>? OriginalUriBaseIds { get; init; }
 
     [JsonPropertyName("columnKind")]
     public string? ColumnKind { get; init; }
@@ -73,6 +77,9 @@ internal sealed class SarifReportingDescriptor
 
     [JsonPropertyName("shortDescription")]
     public SarifMultiformatMessage? ShortDescription { get; init; }
+
+    [JsonPropertyName("fullDescription")]
+    public SarifMultiformatMessage? FullDescription { get; init; }
 
     [JsonPropertyName("help")]
     public SarifMultiformatMessage? Help { get; init; }
@@ -138,6 +145,9 @@ internal sealed class SarifResult
     [JsonPropertyName("locations")]
     public List<SarifLocation>? Locations { get; init; }
 
+    [JsonPropertyName("fixes")]
+    public List<SarifFix>? Fixes { get; init; }
+
     [JsonPropertyName("properties")]
     public SarifResultProperties? Properties { get; init; }
 }
@@ -153,7 +163,10 @@ internal sealed class SarifMessage
 internal sealed class SarifLocation
 {
     [JsonPropertyName("physicalLocation")]
-    public required SarifPhysicalLocation PhysicalLocation { get; init; }
+    public SarifPhysicalLocation? PhysicalLocation { get; init; }
+
+    [JsonPropertyName("logicalLocations")]
+    public List<SarifLogicalLocation>? LogicalLocations { get; init; }
 }
 
 /// <summary>A SARIF <c>physicalLocation</c> (section 3.29): the artifact and the region inside it.</summary>
@@ -170,17 +183,29 @@ internal sealed class SarifPhysicalLocation
 internal sealed class SarifArtifactLocation
 {
     [JsonPropertyName("uri")]
-    public required string Uri { get; init; }
+    public string? Uri { get; init; }
+
+    [JsonPropertyName("uriBaseId")]
+    public string? UriBaseId { get; init; }
+
+    [JsonPropertyName("description")]
+    public SarifMessage? Description { get; init; }
 }
 
 /// <summary>A SARIF <c>region</c> (section 3.30): line and column, both one-based.</summary>
 internal sealed class SarifRegion
 {
     [JsonPropertyName("startLine")]
-    public required int StartLine { get; init; }
+    public int? StartLine { get; init; }
 
     [JsonPropertyName("startColumn")]
     public int? StartColumn { get; init; }
+
+    [JsonPropertyName("byteOffset")]
+    public long? ByteOffset { get; init; }
+
+    [JsonPropertyName("byteLength")]
+    public long? ByteLength { get; init; }
 }
 
 /// <summary>
@@ -190,13 +215,13 @@ internal sealed class SarifRegion
 internal sealed class SarifResultProperties
 {
     [JsonPropertyName("category")]
-    public required string Category { get; init; }
+    public string? Category { get; init; }
 
     [JsonPropertyName("elementRef")]
     public string? ElementRef { get; init; }
 
     [JsonPropertyName("occurrences")]
-    public required int Occurrences { get; init; }
+    public int? Occurrences { get; init; }
 
     [JsonPropertyName("xmlPath")]
     public string? XmlPath { get; init; }
@@ -212,6 +237,57 @@ internal sealed class SarifResultProperties
 
     [JsonPropertyName("pageIndex")]
     public int? PageIndex { get; init; }
+
+    /// <summary>Gets or sets what a finding of chapter 40 measured, under the names that the rule gives.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Measured { get; set; }
+}
+
+/// <summary>SARIF 2.1.0 section 3.33: a place in the document model, here an element ref.</summary>
+internal sealed class SarifLogicalLocation
+{
+    [JsonPropertyName("fullyQualifiedName")]
+    public required string FullyQualifiedName { get; init; }
+
+    [JsonPropertyName("kind")]
+    public required string Kind { get; init; }
+}
+
+/// <summary>SARIF 2.1.0 section 3.55: a proposed fix.</summary>
+internal sealed class SarifFix
+{
+    [JsonPropertyName("description")]
+    public required SarifMessage Description { get; init; }
+
+    [JsonPropertyName("artifactChanges")]
+    public required List<SarifArtifactChange> ArtifactChanges { get; init; }
+
+    [JsonPropertyName("properties")]
+    public required SarifFixProperties Properties { get; init; }
+}
+
+/// <summary>SARIF 2.1.0 section 3.56.</summary>
+internal sealed class SarifArtifactChange
+{
+    [JsonPropertyName("artifactLocation")]
+    public required SarifArtifactLocation ArtifactLocation { get; init; }
+
+    [JsonPropertyName("replacements")]
+    public required List<SarifReplacement> Replacements { get; init; }
+}
+
+/// <summary>SARIF 2.1.0 section 3.57.</summary>
+internal sealed class SarifReplacement
+{
+    [JsonPropertyName("deletedRegion")]
+    public required SarifRegion DeletedRegion { get; init; }
+}
+
+/// <summary>The operations of a fix, as a request to apply has them.</summary>
+internal sealed class SarifFixProperties
+{
+    [JsonPropertyName("powersharp.operations")]
+    public required JsonElement Operations { get; init; }
 }
 
 /// <summary>The source-generated JSON contract of the SARIF log: names are explicit, null members are not written.</summary>

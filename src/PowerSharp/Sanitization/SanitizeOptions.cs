@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Resources;
 
 namespace PowerSharp.Sanitization;
 
@@ -91,6 +92,18 @@ public sealed record SanitizeOptions : OptionsBase
 
     /// <summary>Gets what is redacted and the mask; it takes effect only when <see cref="Categories"/> has <see cref="SanitizeCategory.PiiRedaction"/>.</summary>
     public PiiRedactionOptions PiiRedaction { get; init; } = new();
+
+    /// <summary>
+    /// Gets the resolver that <see cref="SanitizeCategory.ExternalLinks"/> embeds linked pictures with, so that they are inside the file, or <see langword="null"/> (the default)
+    /// to remove the links. PowerSharp itself never opens a link.
+    /// </summary>
+    public IResourceResolver? LinkResolver { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the presentation is saved to memory after the removals to check that no relationship leads nowhere and no part is left over (FR-ENH-402).
+    /// The default is <see langword="true"/>.
+    /// </summary>
+    public bool VerifySavedFile { get; init; } = true;
 
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">

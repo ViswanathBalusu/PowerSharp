@@ -107,7 +107,7 @@ internal static class ContentDetectors
                 detail: Quantity(total, "comment") + " by " + Quantity(authors.Count, "author"));
         }
 
-        int authorCount = presentation.CommentAuthors.Count;
+        int authorCount = presentation.CommentAuthorsOrNull?.Count ?? 0;
         if (deckComments == 0 && authorCount > 0)
         {
             yield return new InspectionFinding(

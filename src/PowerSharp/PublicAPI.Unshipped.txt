@@ -1,4 +1,14 @@
 #nullable enable
+PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.Categories.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.Categories.init -> void
+PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.Mask.get -> string?
+PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.Mask.init -> void
+PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.PiiPatterns.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.PiiPatterns.init -> void
+PowerSharp.AgentInterface.Tools.ScanSecurityResult.ErrorCode.get -> string?
+PowerSharp.AgentInterface.Tools.ScanSecurityResult.ErrorMessage.get -> string?
+PowerSharp.AgentInterface.Tools.ScanSecurityResult.JsonPointer.get -> string?
+PowerSharp.AgentInterface.Tools.ScanSecurityResult.Report.get -> string?
 PowerSharp.Animation.CommonTimeNode
 PowerSharp.Animation.CommonTimeNode.Accelerate.get -> PowerSharp.Primitives.Ratio?
 PowerSharp.Animation.CommonTimeNode.Accelerate.set -> void
@@ -994,6 +1004,26 @@ PowerSharp.PrintWhat.Handouts9 = 6 -> PowerSharp.PrintWhat
 PowerSharp.PrintWhat.Notes = 7 -> PowerSharp.PrintWhat
 PowerSharp.PrintWhat.Outline = 8 -> PowerSharp.PrintWhat
 PowerSharp.PrintWhat.Slides = 0 -> PowerSharp.PrintWhat
+PowerSharp.Reporting.Sarif.SarifOptions
+PowerSharp.Reporting.Sarif.SarifOptions.<Clone>$() -> PowerSharp.Reporting.Sarif.SarifOptions!
+PowerSharp.Reporting.Sarif.SarifOptions.Equals(PowerSharp.Reporting.Sarif.SarifOptions? other) -> bool
+override PowerSharp.Reporting.Sarif.SarifOptions.Equals(object? obj) -> bool
+override PowerSharp.Reporting.Sarif.SarifOptions.GetHashCode() -> int
+PowerSharp.Reporting.Sarif.SarifOptions.Operations.get -> PowerSharp.AgentInterface.Operations.OperationRegistry?
+PowerSharp.Reporting.Sarif.SarifOptions.Operations.init -> void
+PowerSharp.Reporting.Sarif.SarifOptions.Presentation.get -> PowerSharp.Presentation?
+PowerSharp.Reporting.Sarif.SarifOptions.Presentation.init -> void
+PowerSharp.Reporting.Sarif.SarifOptions.SarifOptions() -> void
+override PowerSharp.Reporting.Sarif.SarifOptions.ToString() -> string!
+static PowerSharp.Reporting.Sarif.SarifOptions.operator !=(PowerSharp.Reporting.Sarif.SarifOptions? left, PowerSharp.Reporting.Sarif.SarifOptions? right) -> bool
+static PowerSharp.Reporting.Sarif.SarifOptions.operator ==(PowerSharp.Reporting.Sarif.SarifOptions? left, PowerSharp.Reporting.Sarif.SarifOptions? right) -> bool
+PowerSharp.Reporting.Sarif.SarifOptions.SourcePath.get -> string?
+PowerSharp.Reporting.Sarif.SarifOptions.SourcePath.init -> void
+PowerSharp.Reporting.Sarif.SarifOptions.ToolVersion.get -> string?
+PowerSharp.Reporting.Sarif.SarifOptions.ToolVersion.init -> void
+PowerSharp.Reporting.Sarif.SarifWriter
+static PowerSharp.Reporting.Sarif.SarifWriter.ToSarif(this System.Collections.Generic.IEnumerable<PowerSharp.Reporting.Finding!>! findings, PowerSharp.Reporting.Sarif.SarifOptions? options = null) -> string!
+static PowerSharp.Reporting.Sarif.SarifWriter.WriteSarif(this System.Collections.Generic.IEnumerable<PowerSharp.Reporting.Finding!>! findings, System.IO.Stream! output, PowerSharp.Reporting.Sarif.SarifOptions? options = null) -> void
 PowerSharp.RestoredRegion
 PowerSharp.RestoredRegion.AutoAdjust.get -> bool?
 PowerSharp.RestoredRegion.AutoAdjust.init -> void
@@ -1520,6 +1550,17 @@ PowerSharp.RichText.VerticalTextKind.Vertical = 1 -> PowerSharp.RichText.Vertica
 PowerSharp.RichText.VerticalTextKind.Vertical270 = 2 -> PowerSharp.RichText.VerticalTextKind
 PowerSharp.RichText.VerticalTextKind.WordArtVertical = 3 -> PowerSharp.RichText.VerticalTextKind
 PowerSharp.RichText.VerticalTextKind.WordArtVerticalRtl = 6 -> PowerSharp.RichText.VerticalTextKind
+PowerSharp.Sanitization.SanitizeCategory.OleExecutables = 23 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.UnsafeLinks = 24 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeOptions.LinkResolver.get -> PowerSharp.Primitives.Resources.IResourceResolver?
+PowerSharp.Sanitization.SanitizeOptions.LinkResolver.init -> void
+PowerSharp.Sanitization.SanitizeOptions.VerifySavedFile.get -> bool
+PowerSharp.Sanitization.SanitizeOptions.VerifySavedFile.init -> void
+PowerSharp.Sanitization.SanitizeRemainder.Category.get -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeRemainder.PartNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Sanitization.SanitizeRemainder.Reason.get -> string!
+PowerSharp.Sanitization.SanitizeRemainder.Refs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Sanitization.SanitizeResult.NotRemoved.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Sanitization.SanitizeRemainder!>!
 PowerSharp.SaveOptions
 PowerSharp.SaveOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
 PowerSharp.SaveOptions.Diagnostics.init -> void
@@ -1533,6 +1574,60 @@ PowerSharp.SaveOptions.UpdateModifiedTime.get -> bool
 PowerSharp.SaveOptions.UpdateModifiedTime.init -> void
 PowerSharp.SaveOptions.Vba.get -> PowerSharp.Vba.VbaWriteOptions!
 PowerSharp.SaveOptions.Vba.init -> void
+PowerSharp.SecurityScanning.ScanOptions
+override PowerSharp.SecurityScanning.ScanOptions.<Clone>$() -> PowerSharp.SecurityScanning.ScanOptions!
+const PowerSharp.SecurityScanning.ScanOptions.DefaultMaxFindings = 10000 -> int
+const PowerSharp.SecurityScanning.ScanOptions.DefaultMaxPartBytes = 104857600 -> long
+static PowerSharp.SecurityScanning.ScanOptions.AllChecks.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SecurityScanning.SecurityCheck>!
+PowerSharp.SecurityScanning.ScanOptions.Checks.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SecurityScanning.SecurityCheck>!
+PowerSharp.SecurityScanning.ScanOptions.Checks.init -> void
+static PowerSharp.SecurityScanning.ScanOptions.Default.get -> PowerSharp.SecurityScanning.ScanOptions!
+PowerSharp.SecurityScanning.ScanOptions.Equals(PowerSharp.SecurityScanning.ScanOptions? other) -> bool
+override PowerSharp.SecurityScanning.ScanOptions.Equals(object? obj) -> bool
+override PowerSharp.SecurityScanning.ScanOptions.GetHashCode() -> int
+PowerSharp.SecurityScanning.ScanOptions.MaxFindings.get -> int
+PowerSharp.SecurityScanning.ScanOptions.MaxFindings.init -> void
+PowerSharp.SecurityScanning.ScanOptions.MaxPartBytes.get -> long
+PowerSharp.SecurityScanning.ScanOptions.MaxPartBytes.init -> void
+PowerSharp.SecurityScanning.ScanOptions.ScanOptions() -> void
+override PowerSharp.SecurityScanning.ScanOptions.ToString() -> string!
+override PowerSharp.SecurityScanning.ScanOptions.Validate() -> void
+static PowerSharp.SecurityScanning.ScanOptions.operator !=(PowerSharp.SecurityScanning.ScanOptions? left, PowerSharp.SecurityScanning.ScanOptions? right) -> bool
+static PowerSharp.SecurityScanning.ScanOptions.operator ==(PowerSharp.SecurityScanning.ScanOptions? left, PowerSharp.SecurityScanning.ScanOptions? right) -> bool
+PowerSharp.SecurityScanning.SecurityCheck
+PowerSharp.SecurityScanning.SecurityCheck.ActiveXControls = 2 -> PowerSharp.SecurityScanning.SecurityCheck
+PowerSharp.SecurityScanning.SecurityCheck.EmbeddedFonts = 5 -> PowerSharp.SecurityScanning.SecurityCheck
+PowerSharp.SecurityScanning.SecurityCheck.EmbeddedObjects = 1 -> PowerSharp.SecurityScanning.SecurityCheck
+PowerSharp.SecurityScanning.SecurityCheck.ExternalLinks = 3 -> PowerSharp.SecurityScanning.SecurityCheck
+PowerSharp.SecurityScanning.SecurityCheck.Hyperlinks = 4 -> PowerSharp.SecurityScanning.SecurityCheck
+PowerSharp.SecurityScanning.SecurityCheck.Macros = 0 -> PowerSharp.SecurityScanning.SecurityCheck
+PowerSharp.SecurityScanning.SecurityCheck.PackageHealth = 6 -> PowerSharp.SecurityScanning.SecurityCheck
+PowerSharp.SecurityScanning.SecurityFinding
+PowerSharp.SecurityScanning.SecurityFinding.Check.get -> PowerSharp.SecurityScanning.SecurityCheck
+PowerSharp.SecurityScanning.SecurityFinding.Message.get -> string!
+PowerSharp.SecurityScanning.SecurityFinding.PartNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.SecurityScanning.SecurityFinding.Refs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.SecurityScanning.SecurityFinding.RuleId.get -> string!
+PowerSharp.SecurityScanning.SecurityFinding.SanitizeCategory.get -> PowerSharp.Sanitization.SanitizeCategory?
+PowerSharp.SecurityScanning.SecurityFinding.Severity.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+PowerSharp.SecurityScanning.SecurityFinding.SourceCode.get -> string?
+override PowerSharp.SecurityScanning.SecurityFinding.ToString() -> string!
+PowerSharp.SecurityScanning.SecurityFinding.Values.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.LintValue!>!
+PowerSharp.SecurityScanning.SecurityScanGap
+PowerSharp.SecurityScanning.SecurityScanGap.Check.get -> PowerSharp.SecurityScanning.SecurityCheck
+PowerSharp.SecurityScanning.SecurityScanGap.PartNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.SecurityScanning.SecurityScanGap.Reason.get -> string!
+PowerSharp.SecurityScanning.SecurityScanGap.Refs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.SecurityScanning.SecurityScanReport
+PowerSharp.SecurityScanning.SecurityScanReport.Checks.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SecurityScanning.SecurityCheck>!
+PowerSharp.SecurityScanning.SecurityScanReport.Findings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SecurityScanning.SecurityFinding!>!
+PowerSharp.SecurityScanning.SecurityScanReport.Gaps.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SecurityScanning.SecurityScanGap!>!
+PowerSharp.SecurityScanning.SecurityScanReport.IsTruncated.get -> bool
+PowerSharp.SecurityScanning.SecurityScanReport.Notice.get -> string!
+const PowerSharp.SecurityScanning.SecurityScanReport.StaticScanNotice = "This is a static scan of the listed checks. Nothing was run, opened or fetched. It is no verdict and not exhaustive: a finding does not prove that the file is harmful, and no findings do not prove that it is safe." -> string!
+PowerSharp.SecurityScanning.SecurityScanReport.TotalFindings.get -> int
+PowerSharp.SecurityScanning.SecurityScanner
+static PowerSharp.SecurityScanning.SecurityScanner.ScanSecurity(this PowerSharp.Presentation! presentation, PowerSharp.SecurityScanning.ScanOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.SecurityScanning.SecurityScanReport!
 PowerSharp.ShapeAnchor
 PowerSharp.ShapeAnchor.CreationId.get -> System.Guid?
 PowerSharp.ShapeAnchor.CreationId.init -> void
@@ -14888,6 +14983,15 @@ override sealed PowerSharp.AgentInterface.Operations.Package.RemovePreservedCont
 static PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.operator !=(PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation? left, PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.operator ==(PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation? left, PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation? right) -> bool
 override PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation
+override PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation!
+PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.Equals(PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.GetHashCode() -> int
+PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.SanitizeDocumentOperation() -> void
+override PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.operator !=(PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation? left, PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.operator ==(PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation? left, PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation? right) -> bool
 PowerSharp.PresentationFonts.RemoveEmbeddedFont(string! typeface) -> bool
 PowerSharp.Equations.MathItem.ApplyFormat(PowerSharp.RichText.RunFormatPatch! patch) -> void
 PowerSharp.SaveOptions.Security.get -> PowerSharp.Security.SecuritySaveOptions!
@@ -15814,6 +15918,9 @@ static PowerSharp.Sanitization.PiiRedactionOptions.operator !=(PowerSharp.Saniti
 static PowerSharp.Sanitization.PiiRedactionOptions.operator ==(PowerSharp.Sanitization.PiiRedactionOptions? left, PowerSharp.Sanitization.PiiRedactionOptions? right) -> bool
 static PowerSharp.Sanitization.SanitizeOptions.operator !=(PowerSharp.Sanitization.SanitizeOptions? left, PowerSharp.Sanitization.SanitizeOptions? right) -> bool
 static PowerSharp.Sanitization.SanitizeOptions.operator ==(PowerSharp.Sanitization.SanitizeOptions? left, PowerSharp.Sanitization.SanitizeOptions? right) -> bool
+PowerSharp.Sanitization.SanitizeRemainder
+PowerSharp.Sanitization.Sanitizer
+static PowerSharp.Sanitization.Sanitizer.Sanitize(this PowerSharp.Presentation! presentation, PowerSharp.Sanitization.SanitizeOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Sanitization.SanitizeResult!
 override PowerSharp.RichText.UnderlineFill.Explicit.<Clone>$() -> PowerSharp.RichText.UnderlineFill.Explicit!
 override PowerSharp.RichText.UnderlineFill.Explicit.Equals(object? obj) -> bool
 override PowerSharp.RichText.UnderlineFill.Explicit.GetHashCode() -> int
@@ -27521,6 +27628,8 @@ static PowerSharp.Reporting.FindingAdapters.ToFindings(this PowerSharp.Inspectio
 static PowerSharp.Reporting.FindingAdapters.ToFindings(this PowerSharp.Vba.Risk.MacroRiskReport! report, string? partName = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Reporting.Finding!>!
 static PowerSharp.Reporting.FindingAdapters.ToFindings(this System.Collections.Generic.IEnumerable<PowerSharp.ModelFinding!>! findings) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Reporting.Finding!>!
 static PowerSharp.Reporting.FindingAdapters.ToFindings(this System.Collections.Generic.IEnumerable<PowerSharp.Primitives.Diagnostics.Diagnostic!>! diagnostics) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Reporting.Finding!>!
+static PowerSharp.Reporting.FindingAdapters.ToFinding(this PowerSharp.SecurityScanning.SecurityFinding! finding) -> PowerSharp.Reporting.Finding!
+static PowerSharp.Reporting.FindingAdapters.ToFindings(this PowerSharp.SecurityScanning.SecurityScanReport! report) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Reporting.Finding!>!
 PowerSharp.AgentInterface.Tools.InspectDocumentResult
 PowerSharp.AgentInterface.Tools.InspectDocumentResult.ErrorCode.get -> string?
 PowerSharp.AgentInterface.Tools.InspectDocumentResult.ErrorMessage.get -> string?
@@ -27690,9 +27799,14 @@ static PowerSharp.AgentInterface.Operations.Localization.ImportXliffOperation.op
 static PowerSharp.AgentInterface.Tools.CheckAccessibilityTool.Run(PowerSharp.Presentation! presentation, string? standard = null, string? format = null, PowerSharp.AgentInterface.Lint.LintRuleRegistry? rules = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.AgentInterface.Tools.CheckAccessibilityResult!
 static PowerSharp.AgentInterface.Tools.DeriveBrandKitTool.Run(string? template, System.Func<string!, PowerSharp.Presentation?>! findDeck) -> PowerSharp.AgentInterface.Tools.DeriveBrandKitResult!
 static PowerSharp.AgentInterface.Tools.ExportXliffTool.Run(PowerSharp.Presentation! presentation, string? language = null, string? granularity = null) -> PowerSharp.AgentInterface.Tools.ExportXliffResult!
+PowerSharp.AgentInterface.Tools.ScanSecurityResult
+PowerSharp.AgentInterface.Tools.ScanSecurityTool
+static PowerSharp.AgentInterface.Tools.ScanSecurityTool.Run(PowerSharp.Presentation! presentation, System.Collections.Generic.IReadOnlyList<string!>? categories = null, string? format = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.AgentInterface.Tools.ScanSecurityResult!
 static PowerSharp.Rehearsal.RehearsalOptions.Default.get -> PowerSharp.Rehearsal.RehearsalOptions!
 static PowerSharp.Rehearsal.RehearsalOptions.operator !=(PowerSharp.Rehearsal.RehearsalOptions? left, PowerSharp.Rehearsal.RehearsalOptions? right) -> bool
 static PowerSharp.Rehearsal.RehearsalOptions.operator ==(PowerSharp.Rehearsal.RehearsalOptions? left, PowerSharp.Rehearsal.RehearsalOptions? right) -> bool
 static PowerSharp.Rehearsal.SpeakingTimeModel.CountWords(string! text, PowerSharp.Rehearsal.RehearsalOptions? options = null) -> double
 static PowerSharp.Rehearsal.SpeakingTimeModel.Estimate(string? notes, PowerSharp.Rehearsal.RehearsalOptions? options = null) -> System.TimeSpan
 static PowerSharp.Rehearsal.SpeakingTimeModel.EstimateSlide(PowerSharp.Slide! slide, PowerSharp.Rehearsal.RehearsalOptions? options = null) -> System.TimeSpan
+override sealed PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.SecurityScanning.ScanOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool

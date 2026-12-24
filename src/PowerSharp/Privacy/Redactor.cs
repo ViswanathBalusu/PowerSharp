@@ -41,6 +41,17 @@ public static class Redactor
         return new Run(presentation, settings, cancellationToken).Find();
     }
 
+    /// <summary>
+    /// Searches the texts of the model like <see cref="Find"/> and changes nothing in it, not even a cache: a lint rule runs after every edit, a dry run included.
+    /// </summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="cancellationToken">Cancels the search.</param>
+    /// <returns>What was found. The pictures, media, fonts and macros, which nobody examined, are not listed.</returns>
+    internal static PiiReport FindInModel(Presentation presentation, CancellationToken cancellationToken)
+    {
+        return new Run(presentation, new RedactionOptions { VerifySavedFile = false }, cancellationToken, withAssets: false).Find();
+    }
+
     /// <summary>Masks what <see cref="Find"/> finds.</summary>
     /// <param name="presentation">The presentation.</param>
     /// <param name="options">What to look for and what to write in its place, or <see langword="null"/> for the defaults.</param>
@@ -93,19 +104,21 @@ public static class Redactor
     {
         private readonly Presentation _presentation;
         private readonly RedactionOptions _options;
+        private readonly bool _withAssets;
         private readonly CancellationToken _cancellation;
         private readonly PiiScanner _scanner;
         private TextSourceEnumerator? _content;
 
-        public Run(Presentation presentation, RedactionOptions options, CancellationToken cancellationToken)
+        public Run(Presentation presentation, RedactionOptions options, CancellationToken cancellationToken, bool withAssets = true)
         {
             _presentation = presentation;
             _options = options;
+            _withAssets = withAssets;
             _cancellation = cancellationToken;
             _scanner = new PiiScanner(options, cancellationToken);
         }
 
-        private TextSourceEnumerator Content => _content ??= TextSourceEnumerator.Read(_presentation, _options.SmartArtLayout, _cancellation);
+        private TextSourceEnumerator Content => _content ??= TextSourceEnumerator.Read(_presentation, _options.SmartArtLayout, _cancellation, _withAssets);
 
         public async Task PrepareAsync()
         {

@@ -1,9 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Operations;
 using PowerSharp.RichText;
 using PowerSharp.Vba;
 
@@ -51,6 +53,7 @@ public sealed partial class Presentation
     private HandoutMaster? _handoutMaster;
     private VbaProject? _vbaProject;
     private VbaProjectReader? _vbaProjectReader;
+    private List<VbaProjectReader>? _detachedVbaProjectReaders;
     private SlideSize _slideSize = SlideSize.Default;
     private Size2D _notesSize = s_defaultNotesSize;
     private int _firstSlideNumber = DefaultFirstSlideNumber;
@@ -263,6 +266,41 @@ public sealed partial class Presentation
 
     /// <summary>Gets a value that tells whether the VBA project is the one the presentation was loaded with, edited or not, and no other one was assigned.</summary>
     internal bool IsVbaProjectLoaded => _vbaProjectReader is not null;
+
+    /// <summary>Makes a reader of the loaded VBA project that leaves the project of the presentation unopened (<see cref="IsVbaProjectUntouched"/>).</summary>
+    /// <param name="scope">The operation of the look, which must outlive the reader.</param>
+    /// <returns>The reader, which the caller disposes, or <see langword="null"/> when no project was loaded.</returns>
+    internal VbaProjectReader? OpenVbaProjectAside(OperationScope scope)
+    {
+        return _vbaProjectReader?.OpenAnother(scope);
+    }
+
+    /// <summary>
+    /// Takes the VBA project out of the presentation without reading it, so that a damaged one goes too (T40.14.04). Unlike <see cref="RemoveVbaProject"/> the change is
+    /// in the journal of an open transaction: the reader of the file stays open until the presentation is disposed, because a rollback brings it back.
+    /// </summary>
+    internal void DetachVbaProject()
+    {
+        using var mutation = MutationScope.Begin(_versionStamp);
+        if (_versionStamp.Journal is { } journal)
+        {
+            journal.OnFieldChanging(this, ref _vbaProject);
+            journal.OnFieldChanging(this, ref _vbaProjectReader);
+            _versionStamp.MarkJournaled();
+            if (_vbaProjectReader is { } reader)
+            {
+                (_detachedVbaProjectReaders ??= []).Add(reader);
+            }
+        }
+        else
+        {
+            _vbaProjectReader?.Dispose();
+        }
+
+        _vbaProject = null;
+        _vbaProjectReader = null;
+        _versionStamp.Record(ChangeKind.Property, this, null);
+    }
 
     private void DropVbaProjectReader()
     {

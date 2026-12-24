@@ -51,7 +51,7 @@ public static BindResult Bind(this Presentation template, JsonElement data, Bind
 
 // EN-05
 public static InspectionReport Inspect(this Presentation p, InspectionOptions? options = null);
-public static SanitizeResult Sanitize(this Presentation p, SanitizeOptions options);
+public static SanitizeResult Sanitize(this Presentation p, SanitizeOptions options);   // NotRemoved says what stays and why
 
 // EN-06
 public sealed record BrandKit(
@@ -194,7 +194,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 | FR-ENH-181 | SARIF output MUST validate against the SARIF 2.1.0 schema and be deterministic. | P1 | M2 | C |
 | FR-ENH-182 | The CLI MUST offer `--sarif <path>` on `lint`, `inspect`, `scan` and `validate`. | P1 | M3 | U |
 | FR-ENH-183 | The SARIF `tool.driver` MUST carry name `PowerSharp`, the package version, `informationUri`, and every rule that produced a result with `shortDescription`, `fullDescription`, `helpUri` into the code catalog and `defaultConfiguration.level`; results MUST be sorted by rule ID, then by location. | P1 | M2 | U |
-| FR-ENH-184 | SARIF logical locations MUST use canonical element refs as `fullyQualifiedName` with a `kind` (`slide`, `shape`, `text`, `cell`, `chart`, `comment`), and physical locations MUST use the package part name (`/ppt/slides/slide3.xml`) relative to an `originalUriBaseIds` entry for the input file. | P1 | M2 | U |
+| FR-ENH-184 | SARIF logical locations MUST use canonical element refs as `fullyQualifiedName` with a `kind` (`slide`, `shape`, `text`, `cell`, `chart`, `comment`), and physical locations MUST use the package part name without its first slash (`ppt/slides/slide3.xml`), which would leave the base, relative to an `originalUriBaseIds` entry for the input file. | P1 | M2 | U |
 | FR-ENH-185 | Findings with suggested operations MUST be written as SARIF `fixes` with a description, carrying the operations as JSON in the fix's property bag. | P2 | M2 | U |
 
 ### 4.11 EN-11 Security scanning
@@ -203,7 +203,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 |---|---|---|---|---|
 | FR-ENH-200 | `ScanSecurity` MUST report: VBA auto-run entry points and risky API patterns (using the static report of [33](33-vba.md)), OLE packages containing executables or scripts (by signature and extension), ActiveX controls, external links and their schemes, `javascript:`/`file:`/`vbscript:` hyperlinks, links whose display text differs from the target domain, embedded fonts with restricted licensing, and oversized or malformed parts. | P1 | M5 | U |
 | FR-ENH-201 | Scanning MUST be static: no code execution, no network access, no OLE activation. | P0 | M5 | U |
-| FR-ENH-202 | Each finding MUST map to a PSL40xx rule with severity and a sanitize option that removes the risk. | P1 | M5 | U |
+| FR-ENH-202 | Each finding MUST have a severity, a rule (PSL40xx, or a rule name `security.*` or of the macro scan where no PSL code fits) and the sanitize category that removes the risk, or none when no category does, as for an oversized or malformed part. | P1 | M5 | U |
 | FR-ENH-203 | `ScanSecurity` MUST build on the per-format reports instead of re-analysing: `VbaProject.Analyze` and its `MacroRiskReport` ([33](33-vba.md) FR-VBA-160) for macros, `OleRiskFlags` ([32](32-security.md) FR-SEC-210) for embedded objects, and the shared `ConversionReport` of [22](22-ppt-binary-io.md) §3.3 for content dropped or changed when a legacy file was loaded; each source finding MUST keep its original code next to the PSL40xx rule it maps to. | P1 | M5 | U |
 
 ### 4.12 EN-12 Accessibility remediation
@@ -389,9 +389,9 @@ Lint rules owned by this chapter:
 | PSL4020 | warning | AI-generated content without disclosure where policy requires it |
 | PSL4030 | error | VBA auto-run entry point present |
 | PSL4031 | error | OLE package contains an executable or script |
-| PSL4032 | warning | External link uses a non-HTTPS scheme |
-| PSL4033 | error | `javascript:`, `vbscript:` or `file:` hyperlink |
-| PSL4034 | warning | Link text domain differs from the target domain |
+| PSL4032 | warning | External link is relative or uses a scheme other than HTTPS; `mailto:`, `tel:` and `sms:` are not reported |
+| PSL4033 | error | `javascript:`, `vbscript:`, `data:` or `file:` hyperlink, or a link to a program |
+| PSL4034 | warning | Link text domain differs from the target domain; a sub or parent domain does not count as different |
 | PSL4040 | info | Hidden slide or hidden shape contains content |
 | PSL4041 | info | Content outside the slide area |
 | PSL4042 | warning | Personal information in document properties |

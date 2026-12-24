@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/active-content",
+  "goal": "Take macros, attached programs and unsafe links out of a deck that somebody sent.",
+  "start": { "deck": "active-content" },
+  "steps": [
+    { "do": "fix", "note": "The text shows one domain and the link leads to another", "rule": "PSL4034" },
+    {
+      "do": "apply",
+      "note": "A link to a local file",
+      "ops": [
+        { "op": "addShape", "parent": "slide:256", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "6in", "width": "3in", "height": "1in" }, "text": "Setup", "as": "x" },
+        { "op": "setHyperlink", "target": "$x", "event": "click", "link": { "url": "file:///c:/tools/setup.exe" } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL4033" },
+    { "do": "fix", "rule": "PSL4032" },
+    { "do": "fix", "rule": "PSL4031" },
+    { "do": "fix", "rule": "PSL4030" }
+  ]
+}

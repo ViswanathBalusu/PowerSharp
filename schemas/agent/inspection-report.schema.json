@@ -126,7 +126,9 @@
               "unusedMedia",
               "sensitivityLabels",
               "aiGenerationRecords",
-              "piiRedaction"
+              "piiRedaction",
+              "oleExecutables",
+              "unsafeLinks"
             ],
             "description": "The category of sanitizeDocument that removes the items."
           }

@@ -157,7 +157,11 @@ public static class DiagnosticSarifMapper
 
     private static void WriteLog(ArrayBufferWriter<byte> buffer, IEnumerable<Diagnostic> diagnostics, DiagnosticSarifOptions? options)
     {
-        var log = new SarifLog { Runs = [MapRun(diagnostics, options)] };
+        WriteLog(buffer, new SarifLog { Runs = [MapRun(diagnostics, options)] });
+    }
+
+    internal static void WriteLog(ArrayBufferWriter<byte> buffer, SarifLog log)
+    {
         using (var writer = new Utf8JsonWriter(buffer, new JsonWriterOptions { Indented = true, NewLine = "\n", Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
         {
             JsonSerializer.Serialize(writer, log, SarifJsonContext.Default.SarifLog);
@@ -166,7 +170,7 @@ public static class DiagnosticSarifMapper
         buffer.Write("\n"u8);
     }
 
-    private static SarifReportingDescriptor MapRule(string code)
+    internal static SarifReportingDescriptor MapRule(string code)
     {
         if (!DiagnosticCode.TryParse(code, null, out DiagnosticCode parsed) || !CodeCatalog.TryGet(parsed, out CodeInfo? info))
         {
@@ -242,7 +246,7 @@ public static class DiagnosticSarifMapper
         };
     }
 
-    private static string? RepositoryUrl()
+    internal static string? RepositoryUrl()
     {
         IReadOnlyList<CodeInfo> all = CodeCatalog.All;
         if (all.Count == 0)
@@ -271,7 +275,7 @@ public static class DiagnosticSarifMapper
     }
 
     /// <summary>Percent-encodes the UTF-8 bytes of every character that RFC 3986 does not allow in a path segment (or in a fragment, which also allows <c>?</c>); <c>/</c> and <c>:</c> stay.</summary>
-    private static string EscapeUri(string text, bool allowQuestionMark)
+    internal static string EscapeUri(string text, bool allowQuestionMark)
     {
         var builder = new StringBuilder(text.Length);
         Span<byte> bytes = stackalloc byte[4];

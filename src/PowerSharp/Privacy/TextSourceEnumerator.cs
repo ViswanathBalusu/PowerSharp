@@ -59,8 +59,9 @@ internal sealed partial class TextSourceEnumerator
     /// <param name="presentation">The presentation.</param>
     /// <param name="layout">What makes the drawing of a changed SmartArt diagram, or <see langword="null"/>.</param>
     /// <param name="cancellationToken">Cancels the reading.</param>
+    /// <param name="withAssets">Whether <see cref="Uncovered"/> lists the pictures, media, fonts and macros; to count them fills caches of the model.</param>
     /// <returns>The texts.</returns>
-    public static TextSourceEnumerator Read(Presentation presentation, ISmartArtLayoutService? layout, CancellationToken cancellationToken)
+    public static TextSourceEnumerator Read(Presentation presentation, ISmartArtLayoutService? layout, CancellationToken cancellationToken, bool withAssets = true)
     {
         var enumerator = new TextSourceEnumerator(presentation, layout, cancellationToken);
         foreach (SlideBase page in ImageUsageTracker.EnumeratePages(presentation))
@@ -71,7 +72,11 @@ internal sealed partial class TextSourceEnumerator
         enumerator.AddDeck();
         enumerator.AddPreserved();
         enumerator.AddParts();
-        enumerator.AddAssets();
+        if (withAssets)
+        {
+            enumerator.AddAssets();
+        }
+
         return enumerator;
     }
 
@@ -538,14 +543,18 @@ internal sealed partial class TextSourceEnumerator
             Add(PiiPlace.Name, deck, show.Name, text => show.Name = text);
         }
 
-        foreach (TableStyle style in _presentation.TableStyles)
+        foreach (TableStyle style in _presentation.TableStylesOrNull ?? Enumerable.Empty<TableStyle>())
         {
             Add(PiiPlace.Name, deck, style.Name, text => style.Name = text);
         }
 
         foreach (SlideMaster master in _presentation.Masters)
         {
-            Theme theme = master.Theme;
+            if (master.ThemeOrNull is not { } theme)
+            {
+                continue;
+            }
+
             ElementRef? reference = RefOf(master, deck);
             Add(PiiPlace.Name, reference, theme.Name, text => theme.Name = text);
             Add(PiiPlace.Name, reference, theme.Colors.Name, text => theme.Colors.Name = text);
@@ -555,7 +564,7 @@ internal sealed partial class TextSourceEnumerator
 
         AddCustomData(_presentation.ExistingCustomData, deck);
         AddProperties(deck);
-        foreach (CustomXmlPart part in _presentation.CustomXmlParts)
+        foreach (CustomXmlPart part in _presentation.ExistingCustomXmlParts ?? Enumerable.Empty<CustomXmlPart>())
         {
             string xml;
             try
@@ -709,10 +718,12 @@ internal sealed partial class TextSourceEnumerator
     private void AddAssets()
     {
         ElementRef deck = ElementRef.Deck;
-        AddAll(PiiPlace.Image, _presentation.Images.Count);
-        AddAll(PiiPlace.Media, _presentation.Media.Count);
-        AddAll(PiiPlace.Font, _presentation.Fonts.EmbeddedFonts.Count);
-        AddAll(PiiPlace.Macro, _presentation.VbaProject is null ? 0 : 1);
+        AddAll(PiiPlace.Image, _presentation.ImagesOrNull?.Count ?? 0);
+        AddAll(PiiPlace.Media, _presentation.MediaOrNull?.Count ?? 0);
+        AddAll(PiiPlace.Font, _presentation.EmbeddedFontList.Count);
+
+        // A project that nobody has opened is there as it was in the file; it is not opened only to say so.
+        AddAll(PiiPlace.Macro, _presentation.IsVbaProjectUntouched || _presentation.VbaProject is not null ? 1 : 0);
 
         void AddAll(PiiPlace place, int count)
         {

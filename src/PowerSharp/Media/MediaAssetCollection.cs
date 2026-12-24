@@ -27,6 +27,9 @@ namespace PowerSharp
             return (Volatile.Read(ref _media) ?? new MediaAssetCollection(this)).SumBytes();
         }
 
+        /// <summary>Gets the media if the collection was created, without creating it.</summary>
+        internal MediaAssetCollection? MediaOrNull => Volatile.Read(ref _media);
+
         /// <summary>
         /// Gets the embedded audio and video of the presentation, each content once (FR-MED-001): the media parts of the loaded file, the sounds of
         /// hyperlinks and what <see cref="MediaAssetCollection.Add(ReadOnlyMemory{byte}, string?, string?)"/> added.

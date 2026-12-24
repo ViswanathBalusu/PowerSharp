@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/hidden-content",
+  "goal": "Remove what a reader does not see before the deck is sent out.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "A hidden slide, a shape beside the slide, a comment, an author and an e-mail address",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Plan" }, "as": "a" },
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Backup" }, "as": "b" },
+        { "op": "setSlideHidden", "slides": [ "$b" ], "hidden": true },
+        { "op": "addShape", "parent": "$a", "kind": "autoShape", "preset": "rect", "bounds": { "x": "-5in", "y": "2in", "width": "3in", "height": "1in" }, "text": "Old idea" },
+        { "op": "addShape", "parent": "$a", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "4in", "width": "5in", "height": "1in" }, "text": "Write to someone@example.com" },
+        { "op": "addComment", "slide": "$a", "text": "Check the total.", "author": { "name": "Reviewer" } },
+        { "op": "setProperties", "core": { "author": "Somebody" } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL4040" },
+    { "do": "fix", "rule": "PSL4041" },
+    { "do": "fix", "rule": "PSL4042" },
+    { "do": "fix", "rule": "PSL4043" },
+    { "do": "fix", "rule": "PSL4044" }
+  ]
+}

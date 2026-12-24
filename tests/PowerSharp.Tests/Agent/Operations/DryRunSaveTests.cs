@@ -129,6 +129,7 @@ public sealed class DryRunSaveTests
         ["removeCaptions"] = """{ "op": "removeCaptions", "target": "@Film", "caption": 0 }""",
         ["removePreservedContent"] = """{ "op": "removePreservedContent", "scope": "deck", "kinds": [ "extension", "element", "attribute", "alternateContent", "part" ] }""",
         ["removeUnusedImages"] = """{ "op": "deleteElement", "targets": [ "@Photo" ] }, { "op": "removeUnusedImages" }""",
+        ["sanitizeDocument"] = """{ "op": "sanitizeDocument", "categories": [ "comments", "speakerNotes", "embeddedObjects", "piiRedaction" ] }""",
         ["replaceImage"] = """{ "op": "replaceImage", "target": "@Photo", "source": { "dataUri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==" } }""",
         ["replaceMedia"] = """{ "op": "replaceMedia", "target": "@Film", "source": { "dataUri": "data:video/mp4;base64,BAUG" } }""",
         ["replaceOleData"] = """{ "op": "replaceOleData", "target": "@Object", "source": { "file": { "dataUri": "data:application/octet-stream;base64,d29ybGQ=" }, "fileName": "b.txt" } }""",

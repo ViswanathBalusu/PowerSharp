@@ -26,12 +26,20 @@ public sealed partial class OleObjectFrame
             OleObjectSource source = _source;
             if (!ReferenceEquals(_classifiedSource, source))
             {
-                using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
-                _riskFlags = OleRiskClassifier.Classify(source, scope);
+                _riskFlags = Classify(source);
                 _classifiedSource = source;
             }
 
             return _riskFlags;
         }
+    }
+
+    /// <summary>Gets <see cref="RiskFlags"/> and keeps nothing: a scan or a lint rule changes no state of the deck.</summary>
+    internal OleRiskFlags RiskFlagsForReading => ReferenceEquals(_classifiedSource, _source) ? _riskFlags : Classify(_source);
+
+    private static OleRiskFlags Classify(OleObjectSource source)
+    {
+        using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
+        return OleRiskClassifier.Classify(source, scope);
     }
 }
