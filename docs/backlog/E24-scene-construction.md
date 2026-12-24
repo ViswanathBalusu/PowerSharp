@@ -1970,11 +1970,11 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.28.01 — Scene fuzz target
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T24.19.04
 - Spec: TR-SCN-018, FR-SCN-511
-- Files: fuzz/PowerSharp.Fuzz.Scene/PowerSharp.Fuzz.Scene.csproj, fuzz/PowerSharp.Fuzz.Scene/SceneBuildFuzzTarget.cs, fuzz/PowerSharp.Fuzz.Scene/seeds/README.md
+- Files: fuzz/PowerSharp.Fuzz/PowerSharp.Fuzz.csproj (compiles the folder in), fuzz/PowerSharp.Fuzz.Scene/SceneBuildFuzzTarget.cs, fuzz/PowerSharp.Fuzz.Scene/seeds/README.md
 - Done when: The target loads each input with the PPTX reader under `ResourceLimits.Untrusted` and, when loading succeeds, builds every slide, layout and master page and a shape image per slide with tagging and a test overlay; any exception other than the documented load exceptions fails the run; seeds come from the PPTX fuzz corpus of S36.06 and the scene fixture decks.
 - Tests: a 10-minute smoke run per pull request and a 4-hour nightly run in the S36.06 harness.
 

@@ -493,7 +493,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.07.04 — Pattern limits
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T27.07.02, T27.05.05
 - Spec: FR-PDF-134

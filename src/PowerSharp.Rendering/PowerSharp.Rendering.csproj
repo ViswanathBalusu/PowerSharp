@@ -19,6 +19,8 @@
     <InternalsVisibleTo Include="PowerSharp.Rendering.Native.Tests" />
     <!-- tools/PowerSharp.SchemaGen exports the schema of the internal contract of the mark map (T38.05.05). -->
     <InternalsVisibleTo Include="PowerSharp.SchemaGen" />
+    <!-- T25.15.03: the raster fuzz target gives invalid lists to the validator. -->
+    <InternalsVisibleTo Include="PowerSharp.Fuzz" />
   </ItemGroup>
 
   <ItemGroup>

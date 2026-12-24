@@ -227,15 +227,16 @@ public sealed class TilingPatternWriterTests
 
     [TestMethod]
     [Requirement("FR-DLS-037")]
-    public void MatrixThatRoundsToSingular_DrawsNothing()
+    [Requirement("FR-PDF-134")]
+    public void MatrixThatRoundsToSingular_IsARasterIsland()
     {
-        // The paint space is invertible, so the builder keeps the command, but the matrix rounds to 0 0 0 0 0 100 in the file.
+        // The paint space is invertible, so the fill has a color, but the matrix would round to 0 0 0 0 0 100 in the file.
         DisplayListBuilder builder = new(s_pageSize);
         builder.FillPath(builder.AddPath(Rect(10, 10, 30, 20)), PatternOf(builder, Matrix3x2.CreateScale(0.00001f)));
         byte[] file = Export(builder.Build());
 
-        Assert.AreEqual(Flip, ExportedPdf.ContentStreams(file).Single());
         Assert.IsEmpty(Patterns(file));
+        Assert.IsNotEmpty(Images(file));
     }
 
     // Interning -------------------------------------------------------------------------------------------------------------------------
@@ -602,13 +603,13 @@ public sealed class TilingPatternWriterTests
 
     [TestMethod]
     [Requirement("FR-PDF-134")]
-    public void ImageTileThatRoundsToNoWidth_IsRefusedLikeASubListTile()
+    public void ImageTileThatRoundsToNoWidth_IsARasterIsland()
     {
         using var pictures = new PictureDeck();
-        DisplayList page = ImagePage(pictures.Png(4, 4, static (x, y) => (200, 0, 0, 255)), new RectangleF(0, 0, 0.00001f, 8));
+        byte[] file = ExportedPdf.Export([ImagePage(pictures.Png(4, 4, static (x, y) => (200, 0, 0, 255)), new RectangleF(0, 0, 0.00001f, 8))], pictures.Settings(null));
 
-        NotSupportedException error = Assert.ThrowsExactly<NotSupportedException>(() => ExportedPdf.Export([page], pictures.Settings(null)));
-        Assert.Contains("T27.07.04", error.Message);
+        Assert.IsEmpty(Patterns(file));
+        Assert.IsNotEmpty(Images(file));
     }
 
     /// <summary>The page as a renderer that is not ours draws it, against the managed rasterizer, at the centres of the quarters of the tiles.</summary>
@@ -667,14 +668,17 @@ public sealed class TilingPatternWriterTests
 
     [TestMethod]
     [Requirement("FR-PDF-134")]
-    public void TileThatRoundsToNoWidth_IsRefusedUntilThePatternLimitsLand()
+    [DataRow(0.00001f, 1f)]
+    [DataRow(0.00001f, 1e6f)]
+    public void TileThatRoundsToNoWidth_IsARasterIsland(float width, float scale)
     {
+        // The second tile is ten points wide on the page, but its box would have no width in the file.
         DisplayListBuilder builder = new(s_pageSize);
-        builder.FillPath(builder.AddPath(Rect(10, 10, 30, 20)), PatternOf(builder, tileRect: new RectangleF(0, 0, 0.00001f, 8)));
-        DisplayList page = builder.Build();
+        builder.FillPath(builder.AddPath(Rect(10, 10, 30, 20)), PatternOf(builder, Matrix3x2.CreateScale(scale, 1f), new RectangleF(0, 0, width, 8)));
+        byte[] file = Export(builder.Build());
 
-        NotSupportedException error = Assert.ThrowsExactly<NotSupportedException>(() => Export(page));
-        Assert.Contains("T27.07.04", error.Message);
+        Assert.IsEmpty(Patterns(file));
+        Assert.IsNotEmpty(Images(file));
     }
 
     // Limits and output ----------------------------------------------------------------------------------------------------------------

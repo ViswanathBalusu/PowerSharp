@@ -150,6 +150,9 @@ internal sealed class LayerWriter
     /// </summary>
     public NonSolidPaintRouter? Paints { get; set; }
 
+    /// <summary>Gets or sets what draws the patterns that are over the limits (T27.07.04), which every emitter that is given this layer writer uses, or <see langword="null"/> to write every pattern.</summary>
+    public PatternIslandWriter? PatternIslands { get; set; }
+
     /// <summary>Gets or sets the text of the document (S27.10), which every emitter that is given this layer writer uses, or <see langword="null"/> to refuse glyph runs.</summary>
     public Text.PdfTextWriter? Text { get; set; }
 
@@ -232,6 +235,7 @@ internal sealed class LayerWriter
     /// <param name="state">Receives the resource name of the ExtGState, such as <c>GS1</c>, or <see langword="null"/> when the group needs none.</param>
     /// <param name="form">Receives the resource name of the Form XObject, such as <c>X1</c>.</param>
     /// <param name="tags">The marked content of the invoking stream when the content has tags or artifacts of its own; otherwise <see langword="null"/>.</param>
+    /// <param name="placement">Where the group is drawn, or <see langword="null"/> when that is not known.</param>
     /// <returns><see langword="false"/>, with nothing written, when the content paints nothing inside the bounds, so that the layer draws nothing.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="page"/> or <paramref name="resources"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">Groups nest deeper than <see cref="PdfPageEmitter.MaxSubListDepth"/>, or the scopes of the content are not balanced.</exception>
@@ -249,7 +253,8 @@ internal sealed class LayerWriter
         CancellationToken ct,
         out string? state,
         out string? form,
-        MarkedContentWriter? tags = null)
+        MarkedContentWriter? tags = null,
+        StreamPlacement? placement = null)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(resources);
@@ -284,7 +289,7 @@ internal sealed class LayerWriter
             TransparentGroupCount++;
         }
 
-        form = resources.Use(PdfResourceKind.Form, WriteForm(page, layer.Isolated, box, content, payloads, depth, localToPage, tags, ct));
+        form = resources.Use(PdfResourceKind.Form, WriteForm(page, layer.Isolated, box, content, payloads, depth, localToPage, tags, placement ?? StreamPlacement.Unknown, ct));
         return true;
     }
 
@@ -362,6 +367,7 @@ internal sealed class LayerWriter
         int depth,
         PdfMatrix? localToPage,
         MarkedContentWriter? tags,
+        StreamPlacement placement,
         CancellationToken ct)
     {
         // FR-PDF-022: numbered at first reference, which is now; the objects that the content names get later numbers.
@@ -370,7 +376,7 @@ internal sealed class LayerWriter
         PdfResourceScope resources = new();
         PdfContentWriter writer = new(buffer, _settings with { OpacityStates = _opacityStates?.Invoke(resources) });
         MarkedContentWriter? formTags = tags?.ForForm(writer, number);
-        PdfPageEmitter emitter = new(writer, resources, _forms, _patterns, this) { Tags = formTags };
+        PdfPageEmitter emitter = new(writer, resources, _forms, _patterns, this) { Tags = formTags, Placement = placement };
         emitter.EmitLayerContent(page, content, payloads, depth, localToPage, ct);
         _clampedValues += writer.ClampedValueCount;
         _ = _streams.Write(number, buffer.WrittenSpan, _filter, (box, isolated, resources, formTags?.Key), WriteEntries);

@@ -118,6 +118,24 @@ public sealed class CanonicalNodeWriterTests
         Assert.IsFalse(sink.Diagnostics.Any(static d => d.Code.ToString() is "PS0905" or "PS2112"));
     }
 
+    /// <summary>Found by the fuzz target scene-build: the comparison of such a shape did not end, which ended the process.</summary>
+    [TestMethod]
+    [DataRow("<a:blipFill><a:blip r:embed=\"rId99\"/><a:stretch/></a:blipFill>", "<a:rPr/>")]
+    [DataRow("<a:blipFill><a:blip r:link=\"rId99\"><a:extLst><a:ext uri=\"{X}\"><x:y r:id=\"rId98\"/></a:ext></a:extLst></a:blip></a:blipFill>", "<a:rPr/>")]
+    [DataRow("<a:noFill/>", "<a:rPr><a:hlinkClick r:id=\"rId99\"/></a:rPr>")]
+    [DataRow("<a:noFill/>", "<a:rPr><a:blipFill><a:blip r:embed=\"rId99\"/></a:blipFill></a:rPr>")]
+    public void Save_ABlockWhoseRelationshipLeadsNowhere_IsWrittenAsItWasRead(string fill, string run)
+    {
+        string block = Wrap("<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"New\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>" + fill + "</p:spPr>"
+            + "<p:txBody><a:bodyPr/><a:p><a:r>" + run + "<a:t>Text</a:t></a:r></a:p></p:txBody></p:sp>");
+        using Presentation deck = PageRoundTrip.Load(AreaDecks.BuildSlide(block + Beside));
+        deck.Slides[0].Shapes.Shapes[1].Name = "Edited";
+
+        (byte[] saved, _) = Save(deck);
+
+        Assert.IsTrue(XNode.DeepEquals(Parse(block), Clean(FindBlock(saved))), FindBlock(saved).ToString());
+    }
+
     [TestMethod]
     [Requirement("SR-SHP-072")]
     public void Save_EditsOfTheNameAndTheFrame_AreInEveryBranch_AndNothingIsReported()

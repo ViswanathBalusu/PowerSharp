@@ -2,8 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Threading;
 using PowerSharp.Export.Pdf.Images;
+using PowerSharp.Export.Pdf.Reuse;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Commands;
@@ -11,9 +13,11 @@ using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Geometry;
+using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Export.Pdf.Profiles;
 
@@ -26,8 +30,8 @@ namespace PowerSharp.Export.Pdf.Profiles;
 /// <para>
 /// A transparent node is a layer with an opacity below 1, a blend mode, a composite operator, a soft mask or effects, or with such a node
 /// in it; a paint with an alpha below 1; an image with an alpha that is not just on and off; and everything that would become a raster
-/// island with transparent pixels: the gradients that PDF does not have, pictures and runs that are drawn as pixels, and scopes that nest
-/// too deep.
+/// island with transparent pixels: the gradients that PDF does not have, patterns over the limits (FR-PDF-134), pictures and runs that are
+/// drawn as pixels, and scopes that nest too deep.
 /// </para>
 /// <para>
 /// An island is drawn inside the clips that are open around all nodes of its region, where nothing changes outside of them. When the last
@@ -38,11 +42,13 @@ namespace PowerSharp.Export.Pdf.Profiles;
 /// <param name="images">The limits and the files of images.</param>
 /// <param name="isRasterized">Tells whether a vector picture is drawn as pixels.</param>
 /// <param name="isRasterRun">Tells whether a run is drawn as pixels.</param>
+/// <param name="patterns">The limits of patterns, or <see langword="null"/> for none.</param>
 internal sealed class TransparencyFlattener(
     IImageMaterializer? materializer,
     PdfImageSettings images,
     Func<ImageResource, bool> isRasterized,
-    Func<GlyphRun, bool> isRasterRun)
+    Func<GlyphRun, bool> isRasterRun,
+    PatternLimits? patterns = null)
 {
     // Each region copies the page up to its last node, so a page with more of them than this becomes one image.
     private const int MaxRegions = 32;
@@ -63,7 +69,7 @@ internal sealed class TransparencyFlattener(
         _ct = ct;
         Start(page);
         bool isDeep = NestingFallback.IsNeeded(page);
-        if (!isDeep && !IsTransparent(page.Commands, page.Payloads))
+        if (!isDeep && !HasTiles(page) && !IsTransparent(page.Commands, page.Payloads))
         {
             return page;
         }
@@ -197,6 +203,7 @@ internal sealed class TransparencyFlattener(
     {
         var nodes = new List<Node>();
         var scopes = new List<int>();
+        var transforms = new Stack<Matrix3x2>([Matrix3x2.Identity]);
         ReadOnlySpan<Command> commands = _page.Commands;
         int next = 0;
         for (int i = 0; i < commands.Length; i++)
@@ -212,7 +219,7 @@ internal sealed class TransparencyFlattener(
 
             if (isNode || (opcode == Opcode.PushLayer
                 ? IsTransparent(commands[i].AsPushLayer(_page.Payloads).Parameters) || IsTransparent(commands[(i + 1)..end], _page.Payloads)
-                : IsTransparent(commands[i], _page.Payloads)))
+                : IsTransparent(commands[i], _page.Payloads) || IsOverLimit(commands[i], transforms.Peek())))
             {
                 List<int> clips = scopes.FindAll(scope => _page.Commands[scope].Opcode is Opcode.PushClip or Opcode.PushClipGlyphs);
                 nodes.Add(new Node(i, end, _page.GetCommandBounds(i), [.. clips]));
@@ -221,14 +228,88 @@ internal sealed class TransparencyFlattener(
             else if (ProfileIslandPage.Opens(opcode))
             {
                 scopes.Add(i);
+                if (opcode == Opcode.PushTransform)
+                {
+                    transforms.Push(commands[i].AsPushTransform(_page.Payloads).Transform * transforms.Peek());
+                }
             }
             else if (ProfileIslandPage.Closes(opcode))
             {
                 scopes.RemoveAt(scopes.Count - 1);
+                if (opcode == Opcode.PopTransform)
+                {
+                    _ = transforms.Pop();
+                }
             }
         }
 
         return nodes;
+    }
+
+    // Whether a page has patterns, whose size on the page is known only when the sub-lists are expanded.
+    private bool HasTiles(DisplayList page)
+    {
+        for (int i = 0; patterns is not null && i < page.Resources.PaintCount; i++)
+        {
+            if (page.Resources[new PaintId(i)] is PatternPaint or ImagePaint { TileMode: not ImageTileMode.None })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // FR-PDF-134: whether a command paints with a pattern whose tiles are too small or too many.
+    private bool IsOverLimit(Command command, in Matrix3x2 toPage)
+    {
+        if (patterns is null)
+        {
+            return false;
+        }
+
+        switch (command.Opcode)
+        {
+            case Opcode.FillPath:
+                FillPathView fill = command.AsFillPath();
+                return IsOverLimit(fill.Paint, _page.Resources[fill.Path], null, toPage);
+            case Opcode.StrokePath:
+                StrokePathView stroke = command.AsStrokePath();
+                return IsOverLimit(stroke.Paint, _page.Resources[stroke.Path], _page.Resources[stroke.Stroke], toPage);
+            case Opcode.DrawGlyphRun:
+                DrawGlyphRunView view = command.AsDrawGlyphRun(_page.Payloads);
+                return _page.Resources[view.GlyphRun] is GlyphRun run
+                    && ((view.FillPaint is { } inner && IsOverLimit(inner, run, null, toPage))
+                        || (view.StrokePaint is { } outer && view.Stroke is { } style && IsOverLimit(outer, run, _page.Resources[style], toPage)));
+            default:
+                return false;
+        }
+    }
+
+    private bool IsOverLimit(PaintId paint, GlyphRun run, StrokeStyle? style, in Matrix3x2 toPage)
+    {
+        return _page.Resources[paint] is PatternPaint && IsOverLimit(paint, GlyphRunGeometry.GetOutline(run), style, toPage);
+    }
+
+    private bool IsOverLimit(PaintId paint, Path path, StrokeStyle? style, in Matrix3x2 toPage)
+    {
+        if (path.IsEmpty)
+        {
+            return false;
+        }
+
+        RectangleF cover = PatternIslandWriter.GetCover(path, style);
+        switch (_page.Resources[paint])
+        {
+            case PatternPaint pattern:
+                return !patterns!.Check(pattern, toPage, cover).IsWithin;
+            case ImagePaint { TileMode: not ImageTileMode.None } tiled
+                when _page.Resources.Images.TryGet(tiled.Image, out object? resource) && resource is ImageResource image
+                    && ImagePaintWriter.TryLayout(tiled, image, path.Bounds, out ImagePaintLayout layout):
+                return !patterns!.Check(layout.Period, Matrix3x2.CreateTranslation(layout.Origin) * tiled.Transform, toPage, cover).IsWithin;
+            default:
+                return false;
+        }
     }
 
     private bool IsTransparent(ReadOnlySpan<Command> commands, CommandPayloads payloads)

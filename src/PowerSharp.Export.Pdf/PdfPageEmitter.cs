@@ -77,6 +77,7 @@ internal sealed partial class PdfPageEmitter
     private readonly LayerWriter? _layers;
     private readonly RasterIslandWriter? _islands;
     private readonly NonSolidPaintRouter? _paints;
+    private readonly PatternIslandWriter? _patternIslands;
     private DisplayList? _page;
     private PdfMatrix? _baseToPage;
     private float _scaledOpacity = 1f;
@@ -110,6 +111,7 @@ internal sealed partial class PdfPageEmitter
         _layers = layers;
         _islands = islands ?? layers?.Islands;
         _paints = paints ?? layers?.Paints;
+        _patternIslands = layers?.PatternIslands;
         _text = layers?.Text;
     }
 
@@ -126,6 +128,9 @@ internal sealed partial class PdfPageEmitter
         Artifact,
         Element,
     }
+
+    /// <summary>Gets where the content stream is on the page, which the size of pattern tiles is measured on (FR-PDF-134).</summary>
+    public StreamPlacement Placement { get; init; } = StreamPlacement.Unknown;
 
     /// <summary>Gets the resources that the content stream names.</summary>
     public PdfResourceScope Resources { get; }
@@ -500,7 +505,8 @@ internal sealed partial class PdfPageEmitter
     // cannot be inverted draws nothing (FR-DLS-037).
     private void FillWithPattern(Path path, FillRule fillRule, PatternPaint paint, int depth, CancellationToken ct)
     {
-        if (!path.IsEmpty && UsePattern(paint, depth, ct, out string? name) && !_content.TryFillPathWithPattern(path, fillRule, name!))
+        if (!path.IsEmpty && !DrawPatternAsPixels(path, fillRule, null, paint, paint.TileRect, paint.Transform, ct)
+            && UsePattern(paint, depth, ct, out string? name) && !_content.TryFillPathWithPattern(path, fillRule, name!))
         {
             throw DepthLimit();
         }
@@ -508,10 +514,33 @@ internal sealed partial class PdfPageEmitter
 
     private void StrokeWithPattern(Path path, StrokeStyle style, PatternPaint paint, int depth, CancellationToken ct)
     {
-        if (!path.IsEmpty && UsePattern(paint, depth, ct, out string? name) && !_content.TryStrokePathWithPattern(path, style, name!))
+        if (!path.IsEmpty && !DrawPatternAsPixels(path, default, style, paint, paint.TileRect, paint.Transform, ct)
+            && UsePattern(paint, depth, ct, out string? name) && !_content.TryStrokePathWithPattern(path, style, name!))
         {
             throw DepthLimit();
         }
+    }
+
+    // FR-PDF-134: a pattern with tiny or very many tiles becomes a raster island of the fill or stroke.
+    private bool DrawPatternAsPixels(Path path, FillRule fillRule, StrokeStyle? style, Paint paint, RectangleF tile, in Matrix3x2 transform, CancellationToken ct)
+    {
+        if (_patternIslands is null || !_patternIslands.IsOver(tile, transform, path, style, _content.CurrentTransform.Then(Placement.ToPage)))
+        {
+            return false;
+        }
+
+        if (!_patternIslands.TryDraw(_content, _page!, path, fillRule, style, paint, _scaledOpacity, Placement, Resources, ct))
+        {
+            throw DepthLimit();
+        }
+
+        return true;
+    }
+
+    // The placement of a stream that is drawn with the current transformation matrix.
+    private StreamPlacement PlaceInside(bool isShared)
+    {
+        return Placement.Inside(_content.CurrentTransform, isShared);
     }
 
     // The pattern matrix maps pattern space to the default space of this content stream, so it is the paint transform times the current
@@ -519,7 +548,7 @@ internal sealed partial class PdfPageEmitter
     private bool UsePattern(PatternPaint paint, int depth, CancellationToken ct, out string? name)
     {
         PdfMatrix effective = PdfMatrix.From(paint.Transform).Then(_content.CurrentTransform);
-        return _patterns!.TryUse(_page!, paint, effective, depth + 1, Resources, ct, out name);
+        return _patterns!.TryUse(_page!, paint, effective, depth + 1, Resources, ct, out name, Placement);
     }
 
     // FR-PDF-096: the image of a raster island that the planner made is rendered and drawn by the island writer; the other images are
@@ -608,7 +637,7 @@ internal sealed partial class PdfPageEmitter
         {
             throw NotYet("A vector picture with an opacity", "the transparency groups of S27.05");
         }
-        else if (_forms is not null && _forms.TryUse(_page!, vector, depth + 1, Resources, ct, out string? form, always: true))
+        else if (_forms is not null && _forms.TryUse(_page!, vector, depth + 1, Resources, ct, out string? form, PlaceInside(isShared: true), always: true))
         {
             ImagePlacementWriter.WriteDo(_content, form!);
         }
@@ -644,7 +673,13 @@ internal sealed partial class PdfPageEmitter
             return;
         }
 
-        if (pictures.Paints.Use(_page!, paint, image, layout, _content.CurrentTransform, pictures, _forms, depth, Resources, ct) is not { } name)
+        if (paint.TileMode != ImageTileMode.None
+            && DrawPatternAsPixels(path, fillRule, style, paint, layout.Period, Matrix3x2.CreateTranslation(layout.Origin) * paint.Transform, ct))
+        {
+            return;
+        }
+
+        if (pictures.Paints.Use(_page!, paint, image, layout, _content.CurrentTransform, pictures, _forms, depth, Resources, ct, Placement) is not { } name)
         {
             return;
         }
@@ -788,7 +823,7 @@ internal sealed partial class PdfPageEmitter
         DisplayList page = _page!;
         PdfMatrix? localToPage = _baseToPage is { } baseToPage ? _content.CurrentTransform.Then(baseToPage) : null;
         MarkedContentWriter? formTags = MarkGroup(content, payloads);
-        if (!_layers!.TryWriteGroup(page, layer, content, payloads, depth + 1, localToPage, Resources, ct, out string? state, out string? form, formTags))
+        if (!_layers!.TryWriteGroup(page, layer, content, payloads, depth + 1, localToPage, Resources, ct, out string? state, out string? form, formTags, PlaceInside(isShared: false)))
         {
             return;
         }
@@ -842,7 +877,8 @@ internal sealed partial class PdfPageEmitter
 
         DisplayList page = _page!;
         string? form = null;
-        bool shared = _forms is not null && _forms.TryUse(page, view.SubList, depth + 1, Resources, ct, out form);
+        StreamPlacement placement = Placement.Inside(PdfMatrix.From(view.Transform).Then(_content.CurrentTransform), isShared: true);
+        bool shared = _forms is not null && _forms.TryUse(page, view.SubList, depth + 1, Resources, ct, out form, placement);
         SubList subList = page.Resources.SubLists[view.SubList];
         if (!_content.TryPushTransform(view.Transform))
         {

@@ -34,6 +34,14 @@ internal static class PptxSeedPackages
         "mc:AlternateContent", "mc:Choice Requires=\"", "mc:Fallback", "mc:Ignorable=\"", "mc:MustUnderstand=\"", "xmlns:mc=\"" + PptxCatalog.Mce + "\"", "TargetMode=\"External\"",
     ];
 
+    /// <summary>Creates a presentation of one slide with a master and a layout.</summary>
+    /// <param name="shapes">The markup of the shapes, with the prefixes <c>a</c> and <c>p</c>.</param>
+    /// <param name="background">The markup of the background of the slide, or nothing.</param>
+    public static byte[] WithShapes(string shapes, string background = "")
+    {
+        return Package(blocks: false, extras: false, shapes, background);
+    }
+
     private static List<ReadOnlyMemory<byte>> Create()
     {
         List<ReadOnlyMemory<byte>> seeds = [Package(blocks: false, extras: false), Package(blocks: true, extras: false), Package(blocks: false, extras: true), Strict(Package(blocks: false, extras: false))];
@@ -48,7 +56,7 @@ internal static class PptxSeedPackages
         return seeds;
     }
 
-    private static byte[] Package(bool blocks, bool extras)
+    private static byte[] Package(bool blocks, bool extras, string? shapes = null, string background = "")
     {
         // The package of extras holds a slide with notes and comments and no master: a nearly valid package, whose slide has no layout, which keeps it below the length limit.
         bool master = !extras;
@@ -103,7 +111,7 @@ internal static class PptxSeedPackages
             parts.Add(("ppt/slideLayouts/_rels/slideLayout1.xml.rels", Rels(("rId1", "slideMaster", "../slideMasters/slideMaster1.xml", false))));
         }
 
-        string body = Shape(2, "Title 1", "ctrTitle", "Hello");
+        string body = shapes ?? Shape(2, "Title 1", "ctrTitle", "Hello");
         string slideAttributes = string.Empty;
         List<(string Id, string Type, string Target, bool External)> slideRelationships = [];
         if (master)
@@ -130,7 +138,7 @@ internal static class PptxSeedPackages
             parts.Add(("ppt/comments/comment1.xml", "<p:cmLst" + NamespacesP + "><p:cm authorId=\"0\" dt=\"2020-01-01T00:00:00.000\" idx=\"1\"><p:pos x=\"10\" y=\"10\"/><p:text>hi</p:text></p:cm></p:cmLst>"));
         }
 
-        parts.Add(("ppt/slides/slide1.xml", "<p:sld" + (blocks ? Namespaces : NamespacesAp) + slideAttributes + "><p:cSld>" + Tree(body) + "</p:cSld></p:sld>"));
+        parts.Add(("ppt/slides/slide1.xml", "<p:sld" + (blocks ? Namespaces : NamespacesAp) + slideAttributes + "><p:cSld>" + background + Tree(body) + "</p:cSld></p:sld>"));
         parts.Add(("ppt/slides/_rels/slide1.xml.rels", Rels([.. slideRelationships])));
         return ZipFuzz.Archive([.. parts.Select(static part => ZipFuzz.Deflated(part.Name, part.Text))]);
     }

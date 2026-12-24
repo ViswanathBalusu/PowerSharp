@@ -45,6 +45,13 @@
     <Compile Include="..\Security\*.cs" LinkBase="Security" />
     <!-- T07.24.04: the operation sequences of the document model, which the tests of the library also compile to replay the seeds. -->
     <Compile Include="..\DocumentModelOperations\*.cs" LinkBase="DocumentModel" />
+    <!-- T24.28.01: the target of scene construction. -->
+    <Compile Include="..\PowerSharp.Fuzz.Scene\*.cs" LinkBase="Scene" />
+    <!-- T25.15.03: the target of the managed rasterizer, with the conformance scenes and their box glyphs. -->
+    <Compile Include="..\PowerSharp.Fuzz.Raster\*.cs" LinkBase="Raster" />
+    <Compile Include="..\..\tests\PowerSharp.Graphics.Testing\BoxGlyphFontFace.cs" Link="Raster\BoxGlyphFontFace.cs" />
+    <EmbeddedResource Include="..\..\tests\scenes\**\*.dl.txt" LogicalName="%(Filename)%(Extension)" LinkBase="Raster\Scenes" />
+    <EmbeddedResource Include="..\..\tests\scenes\assets\*" LogicalName="assets/%(Filename)%(Extension)" LinkBase="Raster\Assets" />
   </ItemGroup>
 
   <!-- T36.23.04: the release gate of the campaigns (tools/release/FuzzGate.cs) uses only the statistics of the campaign and the .NET libraries, so the tests of tools also compile it; the gate command runs it here, where the target registry is. -->

@@ -1,0 +1,145 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System.Globalization;
+using System.Numerics;
+using System.Text;
+using PowerSharp.AgentInterface;
+using PowerSharp.Formats.Pptx;
+using PowerSharp.Fuzz.Targets;
+using PowerSharp.Graphics;
+using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Debug;
+using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paths;
+using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Fonts;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Operations;
+using PowerSharp.Rendering;
+using PowerSharp.Shapes;
+
+namespace PowerSharp.Fuzz.Scene;
+
+/// <summary>
+/// Scene construction (T24.28.01, TR-SCN-018, FR-SCN-511): the input is a presentation package, as for the target <c>pptx-reader</c>. When it loads, the target builds every slide, layout and
+/// master and the picture of a shape of each slide, with tags, element markers and an overlay.
+/// </summary>
+/// <remarks>
+/// A load that refuses the package ends the run with an exception that the oracle accepts. After that nothing may throw, not even a <see cref="PowerSharpException"/>: what a reader took has to
+/// become a page, with diagnostics for its problems. The target therefore turns such an exception into one that the oracle does not accept. The digest holds the pages, for the determinism check
+/// of FR-TST-213; their text is laid out with a font of the fuzzer and those of the document, so that it does not depend on the computer.
+/// </remarks>
+internal sealed class SceneBuildFuzzTarget : IFuzzTarget
+{
+    /// <summary>The label of a run that built pages.</summary>
+    public const string Built = "built";
+
+    /// <summary>The label of a run whose presentation has no page.</summary>
+    public const string Empty = "empty";
+
+    private static readonly FontOptions s_fonts = new() { Sources = new FontSources { IncludeSystemFonts = false, MemoryFonts = [FontFuzzFonts.Full] } };
+
+    /// <inheritdoc />
+    public string Name => "scene-build";
+
+    /// <inheritdoc />
+    public FuzzInputFormat InputFormat => FuzzInputFormat.Pptx;
+
+    /// <inheritdoc />
+    public IReadOnlyList<ReadOnlyMemory<byte>> Seeds { get; } = [.. PptxSeedPackages.Templates, .. SceneSeedPackages.Create()];
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> Dictionary { get; } = [.. PptxSeedPackages.Dictionary, .. SceneSeedPackages.Dictionary];
+
+    /// <inheritdoc />
+    public bool CheckDeterminism => true;
+
+    /// <inheritdoc />
+    public FuzzRunResult Run(ReadOnlySpan<byte> input, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+        using var stream = new MemoryStream(input.ToArray(), writable: false);
+        LoadOptions load = PptxReaderTarget.OptionsOf(scope);
+        using PowerSharp.Presentation presentation = PptxPresentationLoader.Load(stream, DocumentFormat.Pptx, load, cancellationToken: scope.Cancellation);
+        var digest = new StringBuilder();
+        var overlay = new CrossOverlay();
+        int pages;
+        try
+        {
+            pages = Build(presentation, overlay, load, digest, scope);
+        }
+        catch (PowerSharpException exception)
+        {
+            throw new InvalidOperationException("The presentation loaded, but a page of it could not be built: " + exception.Message, exception);
+        }
+
+        return overlay.Calls == pages
+            ? new FuzzRunResult(pages, pages == 0 ? Empty : Built, ZipFuzz.HashOf(digest.ToString()))
+            : throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, $"The overlay drew {overlay.Calls} times over {pages} pages."));
+    }
+
+    private static int Build(PowerSharp.Presentation presentation, CrossOverlay overlay, LoadOptions load, StringBuilder digest, OperationScope scope)
+    {
+        ResourceLimits limits = scope.Limits;
+        var options = new RenderOptions
+        {
+            Limits = new SceneLimits(limits.MaxGroupDepth, (int)Math.Min(limits.MaxShapesPerSlide, int.MaxValue), limits.MaxSceneCommandsPerPage, limits.MaxZoomDepth),
+            Diagnostics = load.Diagnostics.Sink,
+            Fonts = s_fonts,
+            Time = scope.TimeProvider,
+            Structure = StructureMode.Tagged,
+            ElementMarkers = ElementMarkerLevel.Shape,
+            RenderHiddenShapes = true,
+            RenderEmptyPlaceholders = true,
+            Overlay = overlay,
+        };
+        using var session = RenderSession.Create(presentation, options);
+        int pages = 0;
+        for (int i = 0; i < presentation.Slides.Count; i++)
+        {
+            Slide slide = presentation.Slides[i];
+            Add(session.BuildPage(new PageRef(ScenePageKind.Slide, i, ElementRef.Of(slide)), scope.Cancellation));
+            if (slide.Shapes.Descendants().FirstOrDefault() is { } shape)
+            {
+                Add(session.BuildShapePage(ElementRef.Of(shape), new ShapePageOptions(IncludeBackground: true), scope.Cancellation));
+            }
+        }
+
+        for (int i = 0; i < presentation.Masters.Count; i++)
+        {
+            SlideMaster master = presentation.Masters[i];
+            Add(session.BuildPage(new PageRef(ScenePageKind.Master, i, ElementRef.Of(master)), scope.Cancellation));
+            for (int j = 0; j < master.Layouts.Count; j++)
+            {
+                Add(session.BuildPage(new PageRef(ScenePageKind.Layout, j, ElementRef.Of(master.Layouts[j])), scope.Cancellation));
+            }
+        }
+
+        return pages;
+
+        void Add(ScenePage page)
+        {
+            pages++;
+            _ = digest.Append(page.Page.Kind).Append('|').Append(ZipFuzz.HashOf(DisplayListTextWriter.ToText(page.DisplayList))).Append('\n');
+        }
+    }
+
+    // Crosses the page out, as a watermark does.
+    private sealed class CrossOverlay : ISceneOverlay
+    {
+        public int Calls { get; private set; }
+
+        public void Render(DisplayListBuilder builder, SceneMetrics metrics, PageRef page)
+        {
+            Calls++;
+            SizeF size = builder.PageSize;
+            var cross = new PathBuilder()
+                .MoveTo(Vector2.Zero).LineTo(new Vector2(size.Width, size.Height))
+                .MoveTo(new Vector2(size.Width, 0)).LineTo(new Vector2(0, size.Height))
+                .ToPath();
+            builder.StrokePath(builder.AddPath(cross), builder.AddStroke(new StrokeStyle(1)), builder.AddPaint(new SolidPaint(new ColorF(1, 0, 0, 0.5f))));
+        }
+    }
+}

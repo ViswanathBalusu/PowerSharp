@@ -1472,7 +1472,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.19.06 — Custom placement
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T18.19.01
 - Spec: FR-SMA-183

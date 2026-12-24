@@ -11,7 +11,7 @@ namespace PowerSharp.Export.Xps.Text;
 
 /// <summary>
 /// Draws glyphs as outline paths: stroked and restricted runs, and glyph 0 (spec 28 FR-XPS-067, FR-XPS-071, FR-XPS-075). Glyph clips are the emitter's
-/// (FR-XPS-076). Color glyphs (FR-XPS-074) wait for the color layers of T12.16.01 and T12.16.02.
+/// (FR-XPS-076). Color glyphs (FR-XPS-074) are paths and images of the display list already, with an unpainted run over them that becomes transparent text.
 /// </summary>
 internal static class GlyphOutlineWriter
 {
@@ -42,12 +42,18 @@ internal static class GlyphOutlineWriter
         }
     }
 
-    public static void WriteGlyph(XpsPageEmitter emitter, GlyphRun run, IndexedGlyph glyph, Paint fill)
+    public static void WriteGlyph(XpsPageEmitter emitter, GlyphRun run, IndexedGlyph glyph, Paint fill, XpsSyntheticBold bold)
     {
         Path outline = run.Face.GetOutline(glyph.GlyphId);
         if (outline.IsEmpty)
         {
             return;
+        }
+
+        // With the other mode the outlines of the whole run are stroked afterwards (FR-XPS-066); the simulation of the consumer reaches Glyphs elements only.
+        if (run.SyntheticStyle.IsBold && bold == XpsSyntheticBold.StyleSimulation)
+        {
+            outline = SyntheticStyle.EmboldenOutline(outline, run.SyntheticStyle.BoldWidth);
         }
 
         var transforms = new Matrix3x2[run.GlyphCount];

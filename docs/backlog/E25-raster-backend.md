@@ -1150,9 +1150,9 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 - Status: todo
 - Estimate: S
-- Depends on: T25.15.02, T25.02.02, T25.02.03, T25.02.04, S25.03, S25.04, T25.10.02, T25.10.03, T25.10.04
+- Depends on: T25.15.02, T25.15.05, T25.02.02, T25.02.03, T25.02.04, S25.03, S25.04, T25.10.02, T25.10.03, T25.10.04
 - Spec: TR-RAS-012, FR-RAS-381, FR-RAS-382
-- Files: fuzz/PowerSharp.Fuzz.Raster/PowerSharp.Fuzz.Raster.csproj, fuzz/PowerSharp.Fuzz.Raster/RasterFuzzTarget.cs, fuzz/PowerSharp.Fuzz.Raster/seeds/README.md, tests/PowerSharp.Rendering.Tests/Raster/Fuzz/RasterFuzzSmokeTests.cs
+- Files: fuzz/PowerSharp.Fuzz/PowerSharp.Fuzz.csproj (compiles the folder in), fuzz/PowerSharp.Fuzz.Raster/RasterFuzzTarget.cs, fuzz/PowerSharp.Fuzz.Raster/seeds/README.md, tests/PowerSharp.Rendering.Tests/Raster/Fuzz/RasterFuzzSmokeTests.cs
 - Done when: The S36.06 harness drives a target that maps the fuzzer bytes to a generator seed and mutation choices, renders the resulting list at a size taken from the input under `ResourceLimits.Untrusted`, and fails on any exception other than `ArgumentException` from validation of invalid inputs and `ResourceLimitExceededException` under the `Fail` action, on a render longer than 10 s and on pooled memory above the budget; the seed corpus contains every S03.12 scene; the nightly fuzz job runs the target time-boxed.
 - Tests: tests/PowerSharp.Rendering.Tests/Raster/Fuzz/RasterFuzzSmokeTests.cs runs 1,000 iterations in the unit-test run; the nightly job publishes its corpus and findings.
 
@@ -1165,6 +1165,17 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 - Files: docs/testing/raster-fuzzing.md, fuzz/PowerSharp.Fuzz.Raster/seeds/regressions/README.md, tests/PowerSharp.Rendering.Tests/Raster/Fuzz/FuzzRegressionTests.cs
 - Done when: The triage guide explains how to reproduce a finding from its input, minimize it with the harness, file it with the failing command and limits, and add the minimized input under `seeds/regressions/` together with a unit test; `FuzzRegressionTests` renders every regression input in CI with the same assertions as the fuzz target.
 - Tests: tests/PowerSharp.Rendering.Tests/Raster/Fuzz/FuzzRegressionTests.cs (every regression input passes; an empty directory passes).
+
+#### T25.15.05 — Memory of dashed strokes on long paths
+
+- Status: todo
+- Priority: P1
+- Estimate: M
+- Depends on: T25.15.02
+- Spec: FR-RAS-381
+- Files: src/PowerSharp.Graphics/Paths/Dasher.cs, src/PowerSharp.Rendering/Raster
+- Done when: Dashes that are outside the clip, with the reach of the stroke, are left out before they are outlined, so that a dashed stroke on a path much longer than the picture (generated list 63, input `06 3F`, picture of 1 x 1 pixel) stays under the memory budget of the raster fuzz target and draws the same pixels as before; the phase of the visible dashes does not change.
+- Tests: tests/PowerSharp.Rendering.Tests/Raster/DashedStrokeMemoryTests.cs draws the list of the finding under the budget and compares clipped with unclipped dashes on shorter paths.
 
 ### S25.16 — Raster performance budgets
 

@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Fuzz.Raster;
+using PowerSharp.Fuzz.Scene;
 using PowerSharp.Fuzz.Seeds;
 using PowerSharp.Fuzz.Targets;
 
@@ -97,6 +99,10 @@ public sealed class TargetRegistry
             .Register(new ShapeImportTarget())
             .Register(new SlideImportTarget())
             .Register(new ThemeLoadTarget())
+
+            // PowerSharp.Rendering, scene construction and the rasterizer
+            .Register(new SceneBuildFuzzTarget())
+            .Register(new RasterFuzzTarget())
 
             // PowerSharp, the security parsers
             .Register(new EncryptionInfoTarget())

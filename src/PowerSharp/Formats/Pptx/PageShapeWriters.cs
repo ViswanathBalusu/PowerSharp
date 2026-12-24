@@ -181,7 +181,7 @@ internal sealed class PageShapeWriters
         PageShapeReaders? home = _source is not null && (_source.Holds(shape) || presentation?.SourcePackage is null)
             ? _source
             : presentation is null ? null : PageShapeReaders.FindHome(presentation, shape)?.Readers;
-        Func<string, string?>? map = home is null ? null : id => RawXmlRelationships.Carry(id, home.Blips, _blips);
+        Func<string, string?>? map = home is null ? null : id => RawXmlRelationships.Carry(id, home.Blips, _part);
         if (shape is MediaFrame frame)
         {
             _ = WriteMedia(frame, home, map);

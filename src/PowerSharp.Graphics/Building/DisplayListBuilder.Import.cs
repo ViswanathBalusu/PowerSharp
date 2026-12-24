@@ -338,23 +338,27 @@ public sealed partial class DisplayListBuilder
         {
             if (_paints[id.Index] == 0)
             {
-                Paint paint = _source.Resources[id];
-                Paint copy = paint switch
-                {
-                    PatternPaint { TileSubList: { } tile } pattern when MapSubList(tile) is var mapped && mapped != tile
-                        => PatternPaint.FromSubList(mapped, pattern.TileRect, pattern.Transform),
-                    PatternPaint { TileImage: { } tile } pattern when MapImage(tile) is var mapped && mapped != tile
-                        => PatternPaint.FromImage(mapped, pattern.TileRect, pattern.Transform),
-                    ShapeGradientPaint shape when MapPath(shape.Boundary) is var mapped && mapped != shape.Boundary
-                        => new ShapeGradientPaint(mapped, shape.Focus, shape.Stops, shape.Space, shape.AlphaInterpolation, shape.Transform),
-                    ImagePaint image when MapImage(image.Image) is var mapped && mapped != image.Image
-                        => new ImagePaint(mapped, image.TileMode, image.Alignment, image.ScaleX, image.ScaleY, image.Transform),
-                    _ => paint,
-                };
-                _paints[id.Index] = _target.AddPaint(copy).Index + 1;
+                _paints[id.Index] = CopyPaint(_source.Resources[id]).Index + 1;
             }
 
             return new PaintId(_paints[id.Index] - 1);
+        }
+
+        // Adds a paint of the source, with the images, sub-lists and paths that it refers to, to the target.
+        internal PaintId CopyPaint(Paint paint)
+        {
+            return _target.AddPaint(paint switch
+            {
+                PatternPaint { TileSubList: { } tile } pattern when MapSubList(tile) is var mapped && mapped != tile
+                    => PatternPaint.FromSubList(mapped, pattern.TileRect, pattern.Transform),
+                PatternPaint { TileImage: { } tile } pattern when MapImage(tile) is var mapped && mapped != tile
+                    => PatternPaint.FromImage(mapped, pattern.TileRect, pattern.Transform),
+                ShapeGradientPaint shape when MapPath(shape.Boundary) is var mapped && mapped != shape.Boundary
+                    => new ShapeGradientPaint(mapped, shape.Focus, shape.Stops, shape.Space, shape.AlphaInterpolation, shape.Transform),
+                ImagePaint image when MapImage(image.Image) is var mapped && mapped != image.Image
+                    => new ImagePaint(mapped, image.TileMode, image.Alignment, image.ScaleX, image.ScaleY, image.Transform),
+                _ => paint,
+            });
         }
 
         private LayerParams MapLayer(LayerParams parameters)

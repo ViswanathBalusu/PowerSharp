@@ -26,6 +26,9 @@ namespace PowerSharp.Export.Pdf.Reuse;
 /// <param name="Rows">The copies of one period down.</param>
 internal readonly record struct ImagePaintLayout(Vector2 Origin, Vector2 Size, int Columns, int Rows)
 {
+    /// <summary>Gets the tile that repeats, in the space of the pattern.</summary>
+    public RectangleF Period => new(0f, 0f, Size.X * Columns, Size.Y * Rows);
+
     /// <summary>Gets the matrix from the unit square to a copy, mirrored where the column or row is odd.</summary>
     /// <param name="column">The column, 0 or 1.</param>
     /// <param name="row">The row, 0 or 1.</param>
@@ -120,6 +123,7 @@ internal sealed class ImagePaintWriter
     /// <param name="depth">The nesting depth.</param>
     /// <param name="resources">The resources of the content stream.</param>
     /// <param name="ct">A token that cancels the work.</param>
+    /// <param name="placement">Where the content stream is, or <see langword="null"/> when that is not known.</param>
     /// <returns>The name, or <see langword="null"/> when the paint draws nothing.</returns>
     public string? Use(
         DisplayList page,
@@ -131,7 +135,8 @@ internal sealed class ImagePaintWriter
         FormXObjectRegistry? forms,
         int depth,
         PdfResourceScope resources,
-        CancellationToken ct)
+        CancellationToken ct,
+        StreamPlacement? placement = null)
     {
         Matrix3x2 toCurrent = Matrix3x2.CreateTranslation(layout.Origin) * paint.Transform;
 
@@ -152,13 +157,15 @@ internal sealed class ImagePaintWriter
                 Matrix3x2 cell = layout.Cell(column, row);
                 if (image.VectorContent is { } vector)
                 {
-                    if (forms is null || !forms.TryUse(page, vector, depth + 1, inside, ct, out string? form, always: true))
+                    StreamPlacement form = (placement ?? StreamPlacement.Unknown)
+                        .Inside(PdfMatrix.From(VectorImage.DestinationTransform(image, cell)).Then(matrix), isShared: true);
+                    if (forms is null || !forms.TryUse(page, vector, depth + 1, inside, ct, out string? name, form, always: true))
                     {
                         return null;
                     }
 
-                    _ = inside.TryGetObject(PdfResourceKind.Form, form!, out key);
-                    copies.Add((form!, VectorImage.DestinationTransform(image, cell)));
+                    _ = inside.TryGetObject(PdfResourceKind.Form, name!, out key);
+                    copies.Add((name!, VectorImage.DestinationTransform(image, cell)));
                 }
                 else
                 {

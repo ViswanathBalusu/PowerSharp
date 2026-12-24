@@ -52,8 +52,8 @@ namespace PowerSharp.Export.Pdf.Reuse;
 /// </para>
 /// <para>
 /// <b>What is not drawn.</b> A matrix that is not invertible once rounded draws nothing (FR-DLS-037), nor does an image tile smaller than a
-/// pixel (<c>PS2715</c>), and <see cref="TryUse"/> says so. A tile that rounds to no width or height needs the pattern limits of T27.07.04
-/// and throws <see cref="NotSupportedException"/> until then, and so does an image tile in a document without a materializer. A tile sub-list
+/// pixel (<c>PS2715</c>), and <see cref="TryUse"/> says so. A tile that rounds to no width or height throws
+/// <see cref="NotSupportedException"/>; the <see cref="PatternIslandWriter"/> of the document draws such fills before they get here. So does an image tile in a document without a materializer. A tile sub-list
 /// that paints with a pattern whose tile is itself, directly or through other patterns, is damaged and throws <see cref="InvalidOperationException"/>.
 /// </para>
 /// <para>An instance is not thread-safe.</para>
@@ -129,13 +129,14 @@ internal sealed class TilingPatternWriter
     /// <param name="resources">The resources of the page, Form XObject or pattern that paints with it.</param>
     /// <param name="ct">Checked between the commands of the tile.</param>
     /// <param name="name">Receives the resource name for <c>scn</c>, such as <c>P1</c>, or <see langword="null"/> when nothing is drawn.</param>
+    /// <param name="placement">Where the content stream that names the pattern is, or <see langword="null"/> when that is not known.</param>
     /// <returns><see langword="true"/> when the pattern is written and <paramref name="name"/> names it; <see langword="false"/> when the paint draws nothing, because the matrix cannot be inverted or an image tile is missing or too small to be seen.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="page"/>, <paramref name="paint"/> or <paramref name="resources"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">Tile content nests deeper than <see cref="PdfPageEmitter.MaxSubListDepth"/>.</exception>
     /// <exception cref="InvalidOperationException">Another object is open, or the tile of a pattern paints with itself.</exception>
     /// <exception cref="NotSupportedException">The tile is too small to write or an image without a materializer for its pixels, or its content uses a construct whose writer belongs to a later story.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
-    public bool TryUse(DisplayList page, PatternPaint paint, in PdfMatrix matrix, int depth, PdfResourceScope resources, CancellationToken ct, out string? name)
+    public bool TryUse(DisplayList page, PatternPaint paint, in PdfMatrix matrix, int depth, PdfResourceScope resources, CancellationToken ct, out string? name, StreamPlacement? placement = null)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(paint);
@@ -148,16 +149,17 @@ internal sealed class TilingPatternWriter
             return false;
         }
 
+        StreamPlacement inside = (placement ?? StreamPlacement.Unknown).Inside(matrix, isShared: true);
         if (paint.TileSubList is not { } tile)
         {
-            return TryUseImage(page, paint, matrix, entries, depth, resources, ct, out name);
+            return TryUseImage(page, paint, matrix, entries, depth, inside, resources, ct, out name);
         }
 
         object source = _forms is not null ? _forms.KeyOf(page, tile) : page.Resources.SubLists[tile];
         PatternKey key = new(source, paint.TileRect, entries[0], entries[1], entries[2], entries[3], entries[4], entries[5]);
         if (!_patterns.TryGetValue(key, out int number))
         {
-            number = Write(page, tile, source, paint.TileRect, entries, depth, ct);
+            number = Write(page, tile, source, paint.TileRect, entries, depth, inside, ct);
             _patterns.Add(key, number);
         }
 
@@ -167,7 +169,7 @@ internal sealed class TilingPatternWriter
 
     // FR-PDF-130: the image over the tile rectangle, drawn once in each tile. The image is asked for at every use, because the size that it is
     // written with depends on all of them.
-    private bool TryUseImage(DisplayList page, PatternPaint paint, in PdfMatrix matrix, long[] entries, int depth, PdfResourceScope resources, CancellationToken ct, out string? name)
+    private bool TryUseImage(DisplayList page, PatternPaint paint, in PdfMatrix matrix, long[] entries, int depth, in StreamPlacement pattern, PdfResourceScope resources, CancellationToken ct, out string? name)
     {
         name = null;
         if (Layers?.Islands?.Images is not { } pictures)
@@ -194,7 +196,8 @@ internal sealed class TilingPatternWriter
                 throw new NotSupportedException("A pattern paint with a vector image tile needs the Form XObjects of T27.07.01.");
             }
 
-            _ = _forms.TryUse(page, vector, depth + 1, inside, ct, out string? form, always: true);
+            var toPattern = PdfMatrix.From(VectorImage.DestinationTransform(image, cell));
+            _ = _forms.TryUse(page, vector, depth + 1, inside, ct, out string? form, pattern.Inside(toPattern, isShared: true), always: true);
             tileName = form!;
             _ = inside.TryGetObject(PdfResourceKind.Form, tileName, out tile);
             placement = VectorImage.DestinationTransform(image, cell);
@@ -298,7 +301,7 @@ internal sealed class TilingPatternWriter
         pattern.Resources.Write(values);
     }
 
-    private int Write(DisplayList page, SubListId tile, object source, in RectangleF rect, long[] matrix, int depth, CancellationToken ct)
+    private int Write(DisplayList page, SubListId tile, object source, in RectangleF rect, long[] matrix, int depth, StreamPlacement placement, CancellationToken ct)
     {
         if (depth > PdfPageEmitter.MaxSubListDepth)
         {
@@ -321,7 +324,7 @@ internal sealed class TilingPatternWriter
             using PooledBufferWriter buffer = new(InitialPatternCapacity);
             PdfResourceScope resources = new();
             PdfContentWriter content = new(buffer, _settings with { OpacityStates = _opacityStates?.Invoke(resources) });
-            PdfPageEmitter emitter = new(content, resources, _forms, this, Layers);
+            PdfPageEmitter emitter = new(content, resources, _forms, this, Layers) { Placement = placement };
             emitter.EmitSubList(page, tile, depth, ct);
             WritePattern(number, content, buffer, box, matrix, resources);
             return number;
@@ -338,7 +341,7 @@ internal sealed class TilingPatternWriter
         long[] box = [ToUnits(rect.X), ToUnits(rect.Y), ToUnits(rect.Width), ToUnits(rect.Height)];
         if (box[2] <= 0 || box[3] <= 0)
         {
-            throw new NotSupportedException("A pattern tile that is too small to write to PDF needs the pattern limits of T27.07.04 (FR-PDF-134, PS2712).");
+            throw new NotSupportedException("A pattern tile that is too small to write to PDF needs a raster island (FR-PDF-134, PS2712).");
         }
 
         return box;

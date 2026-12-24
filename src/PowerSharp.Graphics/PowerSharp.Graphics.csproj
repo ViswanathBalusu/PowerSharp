@@ -27,6 +27,8 @@
     <InternalsVisibleTo Include="PowerSharp.Export.Svg" />
     <!-- T31.16.07: the PDF import intersects areas with clips. -->
     <InternalsVisibleTo Include="PowerSharp.Import.Pdf" />
+    <!-- T25.15.03: the display-list generator of the raster fuzz target records links of any object. -->
+    <InternalsVisibleTo Include="PowerSharp.Fuzz" />
   </ItemGroup>
 
   <ItemGroup>

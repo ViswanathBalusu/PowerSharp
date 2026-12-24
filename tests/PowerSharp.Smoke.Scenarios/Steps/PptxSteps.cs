@@ -4,7 +4,9 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using PowerSharp.Formats.Pptx;
-using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Shapes;
 
 namespace PowerSharp.Smoke.Scenarios.Steps;
 
@@ -17,10 +19,6 @@ namespace PowerSharp.Smoke.Scenarios.Steps;
 /// <c>TrimmerSingleWarn=false</c>): this step makes sure the code paths of the reader and the writer are reachable, so that the compiler analyzes
 /// them.
 /// </summary>
-/// <remarks>
-/// Until the writer can translate to Strict markup (T21.07.01), saving the Strict variant throws a <see cref="FeatureNotSupportedException"/>. The step then prints
-/// <c>SMOKE pptx strict SKIP</c> with the reason and goes on with the other variants; every other failure fails the step.
-/// </remarks>
 internal static class PptxSteps
 {
     private const string OriginalTitle = "PowerSharp smoke";
@@ -28,6 +26,10 @@ internal static class PptxSteps
     private const string EditedTitle = "PowerSharp smoke, edited";
 
     private const string EditedSlideName = "smoke-edited";
+
+    private const string OriginalText = "Loaded from a file";
+
+    private const string AddedText = "Added after loading";
 
     private const string TransitionalMain = "http://schemas.openxmlformats.org/presentationml/2006/main";
 
@@ -55,20 +57,12 @@ internal static class PptxSteps
         {
             string created = Path.Combine(host.TemporaryDirectory, variant.FileName);
             string edited = Path.Combine(host.TemporaryDirectory, "edited-" + variant.FileName);
-            try
-            {
-                SaveNew(variant, created);
-            }
-            catch (FeatureNotSupportedException exception) when (variant.Markup == ExpectedMarkup.Strict)
-            {
-                host.WriteLine("SMOKE pptx strict SKIP " + exception.Message);
-                continue;
-            }
-
+            SaveNew(variant, created);
             CheckMarkup(variant, created);
             using (var loaded = Presentation.Load(created))
             {
                 CheckTitle(variant, "loaded", loaded, OriginalTitle);
+                CheckTexts(variant, "loaded", loaded, OriginalText);
                 Edit(loaded);
                 loaded.Save(edited);
             }
@@ -77,12 +71,10 @@ internal static class PptxSteps
             CheckMarkup(variant, edited);
             using var reloaded = Presentation.Load(edited);
             CheckTitle(variant, "edited", reloaded, EditedTitle);
-            if (reloaded.Slides.Count > 0)
-            {
-                SmokeFailureException.ThrowUnless(
-                    string.Equals(reloaded.Slides[0].Name, EditedSlideName, StringComparison.Ordinal),
-                    $"The {variant.Name} file lost the edited name of slide 1: '{reloaded.Slides[0].Name}'.");
-            }
+            CheckTexts(variant, "edited", reloaded, OriginalText, AddedText);
+            SmokeFailureException.ThrowUnless(
+                string.Equals(reloaded.Slides[0].Name, EditedSlideName, StringComparison.Ordinal),
+                $"The {variant.Name} file lost the edited name of slide 1: '{reloaded.Slides[0].Name}'.");
         }
     }
 
@@ -90,6 +82,7 @@ internal static class PptxSteps
     {
         using var presentation = Presentation.Create();
         presentation.Properties.Core.Title = OriginalTitle;
+        AddText(presentation.Slides.Add(presentation.Layouts[^1]), 20, OriginalText);
         SaveOptions options = variant.Conformance is { } conformance
             ? new SaveOptions { Pptx = new PptxSaveOptions { Conformance = conformance } }
             : new SaveOptions();
@@ -99,10 +92,20 @@ internal static class PptxSteps
     private static void Edit(Presentation presentation)
     {
         presentation.Properties.Core.Title = EditedTitle;
-        if (presentation.Slides.Count > 0)
-        {
-            presentation.Slides[0].Name = EditedSlideName;
-        }
+        presentation.Slides[0].Name = EditedSlideName;
+        AddText(presentation.Slides[0], 120, AddedText);
+    }
+
+    private static void AddText(Slide slide, double top, string text)
+    {
+        _ = slide.Shapes.Shapes.AddTextBox(new Rect2D(Length.FromPoints(20), Length.FromPoints(top), Length.FromPoints(300), Length.FromPoints(60)), text);
+    }
+
+    private static void CheckTexts(Variant variant, string stage, Presentation presentation, params string[] expected)
+    {
+        SmokeFailureException.ThrowUnless(presentation.Slides.Count == 1, $"The {stage} {variant.Name} presentation has {presentation.Slides.Count} slides, expected 1.");
+        string[] texts = [.. presentation.Slides[0].Shapes.Descendants().OfType<AutoShape>().Select(static shape => shape.TextBody?.GetPlainText() ?? string.Empty).Where(static text => text.Length > 0)];
+        SmokeFailureException.ThrowUnless(texts.SequenceEqual(expected, StringComparer.Ordinal), $"The {stage} {variant.Name} slide has the texts '{string.Join("', '", texts)}'.");
     }
 
     private static void CheckTitle(Variant variant, string stage, Presentation presentation, string expected)

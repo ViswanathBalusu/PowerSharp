@@ -118,6 +118,9 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T41.03.09` | Golden file of a scripted run and the network guard are there; compared on osx-arm64 only, and the weekly hash job runs only the Conformance project |
 | `T40.25.01` | `Finding` with adapters for lint, inspection, macro, model and diagnostic findings; security findings have no type before T40.26.01 |
 | `T40.12.07` | `Inspect` and `inspectDocument` are done; `AiContentWithoutDisclosure` has no detector before S40.24, so the seeded decks have 21 of 22 categories |
+| `T25.15.03` | The raster target, its seeds and tests are there. It has one finding: dashed strokes on very long paths take 836 MB for a picture of one pixel; T25.15.05 is the cure |
+| `T07.16.07`, `T32.04.02` | The code and its tests exist; missing are comment decks of PowerPoint 365 and three files of PowerPoint 2007 |
+| `T12.21.04` | Targets, seeds and tests exist; the four CPU hours without a finding are missing |
 | `T40.35.01` | The catalog lists all 29 names of spec 40 section 12; 26 have no operation or tool yet and get their schemas with the task that implements them |
 | `T24.25.08` | The suites are done; the snapshots still have to match on every Tier 1 CI leg |
 | `T21.07.05` | The automated part is done. A new PowerPoint run is open, because the Strict and first-edition output changed after the run of 2026-12-22: [strict-output.md](testing/manual/strict-output.md) |

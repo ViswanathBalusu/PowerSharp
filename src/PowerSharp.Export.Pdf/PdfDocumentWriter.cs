@@ -204,6 +204,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     private LayerWriter? _layers;
     private SoftMaskWriter? _softMasks;
     private RasterIslandWriter? _islands;
+    private PatternLimits? _patternLimits;
     private NonSolidPaintRouter? _paints;
     private PageTransparencyTracker? _transparency;
     private PdfStructureBuilder? _structure;
@@ -411,7 +412,8 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         ProfileIslandSettings settings = new(dpi, _settings.RasterIslandPixelLimit, _settings.InvisibleTextOverIslands, limits, _settings.Diagnostics);
         if (PdfAPart == 1)
         {
-            _flattener ??= new TransparencyFlattener(_settings.ImageMaterializer, _settings.ImageSettings, image => _islands!.Images?.Vectors.IsRasterized(image) == true, _text!.IsRasterized);
+            _flattener ??= new TransparencyFlattener(_settings.ImageMaterializer, _settings.ImageSettings, image => _islands!.Images?.Vectors.IsRasterized(image) == true, _text!.IsRasterized, _patternLimits);
+            _patternLimits!.PageIndex = _pages!.PageCount;
             return _flattener.Flatten(page, settings, ct);
         }
 
@@ -516,7 +518,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         _islands = new RasterIslandWriter(
             _objects,
             _streams,
-            _settings.IslandRenderer ?? new LazyIslandRenderer(),
+            _settings.IslandRenderer ?? new LazyIslandRenderer(_settings.ImageMaterializer),
             new RasterIslandWriterSettings
             {
                 Dpi = _settings.RasterIslandDpi,
@@ -538,11 +540,17 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
             _islands.Images = new PdfPictureWriter(
                 new PdfImageRegistry(_objects, _streams, materializer, images, _transparency),
                 states,
-                new VectorImageWriter(_islands, _settings.IslandRenderer ?? new LazyIslandRenderer(), _settings.MetafileRasterDpi, _settings.RasterIslandPixelLimit),
+                new VectorImageWriter(_islands, _settings.IslandRenderer ?? new LazyIslandRenderer(_settings.ImageMaterializer), _settings.MetafileRasterDpi, _settings.RasterIslandPixelLimit),
                 new ImagePaintWriter(_objects, _streams, _contentSettings, contentFilter, _transparency));
         }
 
         _layers.Islands = _islands;
+        _patternLimits = new PatternLimits(_settings.Diagnostics);
+        if (PdfAPart != 1)
+        {
+            // PDF/A-1 allows no island with transparent pixels: the flattener takes these fills before (T27.15.03).
+            _layers.PatternIslands = new PatternIslandWriter(_islands, _patternLimits, _settings.Text.IslandDpi);
+        }
 
         // S27.06: one function builder and one shading writer for the whole document, so that shadings and functions are interned across every
         // content stream (FR-PDF-120); every emitter that is given the layer writer routes its gradients through them.
@@ -626,6 +634,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         }
 
         _islands!.PageIndex = pageIndex;
+        _patternLimits!.PageIndex = pageIndex;
         _text!.BeginPage(page);
         if (_islands.Images is { } images)
         {
@@ -634,7 +643,11 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         }
 
         MarkedContentWriter? tags = BeginStructure(content, pageIndex, page.PageSize.Height);
-        PdfPageEmitter emitter = new(content, resources, _forms, _patterns, _layers) { Tags = tags };
+        PdfPageEmitter emitter = new(content, resources, _forms, _patterns, _layers)
+        {
+            Tags = tags,
+            Placement = new StreamPlacement(new PdfMatrix(userUnit, 0, 0, userUnit, 0, 0), IsShared: false),
+        };
         emitter.EmitPage(page, ct);
         _contentDigest?.Append(buffer.WrittenSpan);
 
@@ -1147,13 +1160,13 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     }
 
     // The managed rasterizer as the default island renderer, created when the first island is drawn, so documents without islands do not pay for it.
-    private sealed class LazyIslandRenderer : IRasterIslandRenderer
+    private sealed class LazyIslandRenderer(IImageMaterializer? images) : IRasterIslandRenderer
     {
         private ManagedRasterBackend? _renderer;
 
         public RasterIsland Render(IslandRequest request, CancellationToken ct)
         {
-            return (_renderer ??= new ManagedRasterBackend()).Render(request, ct);
+            return (_renderer ??= new ManagedRasterBackend(new RasterBackendOptions { ImageMaterializer = images })).Render(request, ct);
         }
     }
 

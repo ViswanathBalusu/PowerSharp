@@ -61,9 +61,9 @@ internal readonly record struct PatternLimitCheck(PatternLimitVerdict Verdict, d
 /// instance, which only counts and reports, is not thread-safe.
 /// </para>
 /// <para>
-/// <b>Reporting.</b> <see cref="Check"/> reports <c>PS2712</c> with the arguments <c>page</c>, <c>reason</c> (<c>TileTooSmall</c> or
+/// <b>Reporting.</b> <see cref="Check(PatternPaint, in Matrix3x2, RectangleF)"/> reports <c>PS2712</c> with the arguments <c>page</c>, <c>reason</c> (<c>TileTooSmall</c> or
 /// <c>TooManyTiles</c>), <c>tileWidth</c> and <c>tileHeight</c> in points and <c>tiles</c>, and lets the reporter abort the export when the
-/// caller asked for it. Repeats of one reason on one page are folded into one report. Writing the island itself belongs to the page emitter and the island writer (<see cref="Transparency.RasterIslandWriter"/>).
+/// caller asked for it. Repeats of one reason on one page are folded into one report. <see cref="PatternIslandWriter"/> draws the island.
 /// </para>
 /// </remarks>
 internal sealed class PatternLimits
@@ -86,7 +86,7 @@ internal sealed class PatternLimits
     /// <summary>Gets or sets the index of the page being written, for the location and the <c>page</c> argument of <c>PS2712</c>.</summary>
     public int PageIndex { get; set; }
 
-    /// <summary>Gets the number of fills that <see cref="Check"/> found over a limit so far.</summary>
+    /// <summary>Gets the number of fills that <see cref="Check(PatternPaint, in Matrix3x2, RectangleF)"/> found over a limit so far.</summary>
     public int RasterizedCount { get; private set; }
 
     /// <summary>Checks a tile and the fill that it covers against the limits, without reporting anything.</summary>
@@ -154,7 +154,20 @@ internal sealed class PatternLimits
     /// <exception cref="DiagnosticAbortedException">The <c>PS2712</c> diagnostic aborted the export.</exception>
     public PatternLimitCheck Check(PatternPaint paint, in Matrix3x2 commandToPage, RectangleF cover)
     {
-        PatternLimitCheck result = Evaluate(paint, commandToPage, cover);
+        ArgumentNullException.ThrowIfNull(paint);
+        return Check(paint.TileRect, paint.Transform, commandToPage, cover);
+    }
+
+    /// <summary>Checks a tile and the fill that it covers, as <see cref="Check(PatternPaint, in Matrix3x2, RectangleF)"/> does for a pattern paint.</summary>
+    /// <param name="tile">The tile rectangle in paint space.</param>
+    /// <param name="tileToCommand">The matrix from paint space to the space of the command.</param>
+    /// <param name="commandToPage">The matrix from the space of the command to the page, in points.</param>
+    /// <param name="cover">The bounds, in the space of the command, of what the fill paints.</param>
+    /// <returns>The result of the check.</returns>
+    /// <exception cref="DiagnosticAbortedException">The <c>PS2712</c> diagnostic aborted the export.</exception>
+    public PatternLimitCheck Check(RectangleF tile, in Matrix3x2 tileToCommand, in Matrix3x2 commandToPage, RectangleF cover)
+    {
+        PatternLimitCheck result = Evaluate(tile, tileToCommand, commandToPage, cover);
         if (!result.IsWithin)
         {
             RasterizedCount++;

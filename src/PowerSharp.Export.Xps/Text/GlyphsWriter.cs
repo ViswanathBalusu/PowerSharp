@@ -121,44 +121,121 @@ internal static class GlyphsWriter
             }
         }
 
-        // Glyph 0 is never referenced (FR-XPS-075): the clusters that hold one are drawn as outlines.
-        int start = 0;
-        for (int i = 0; i <= clusters.Length; i++)
+        // Glyph 0 is never referenced (FR-XPS-075): the clusters that hold one are drawn as outlines, with transparent text of another glyph (FR-XPS-063).
+        bool drawsMissing = !emitter.IsTextOnly && !outlined && fill is not null && XpsRendition.IsVisible(fill);
+        for (int start = 0; start < clusters.Length;)
         {
-            if (i < clusters.Length && !GlyphOutlineWriter.HasMissing(glyphs, clusters[i]))
+            bool missing = GlyphOutlineWriter.HasMissing(glyphs, clusters[start]);
+            int end = start + 1;
+            while (end < clusters.Length && GlyphOutlineWriter.HasMissing(glyphs, clusters[end]) == missing)
+            {
+                end++;
+            }
+
+            ReadOnlySpan<TextCluster> segment = clusters.AsSpan(start, end - start);
+            start = end;
+            if (missing)
+            {
+                if (drawsMissing)
+                {
+                    foreach (TextCluster cluster in segment)
+                    {
+                        for (int g = 0; g < cluster.GlyphCount; g++)
+                        {
+                            GlyphOutlineWriter.WriteGlyph(emitter, run, glyphs[cluster.FirstGlyph + g], fill!, rendition.Options.Fonts.SyntheticBold);
+                        }
+                    }
+                }
+
+                WriteMissingText(rendition, emitter, run, font, glyphs, segment, page);
+            }
+            else if (vertical)
+            {
+                BidiGlyphsLayout.WriteVertical(emitter, run, font, glyphs, segment, color);
+            }
+            else
+            {
+                WriteRow(emitter, run, font, IndicesBuilder.Build(run, glyphs, segment), color, brush, rendition.Options.Fonts);
+            }
+        }
+
+        if (drawsMissing)
+        {
+            SyntheticStyleWriter.WriteBold(emitter, run, fill!, rendition.Options.Fonts.SyntheticBold);
+        }
+    }
+
+    // The text of clusters that are drawn as outlines: one invisible glyph per cluster, of the font of the run, or of the fallback font when the run has only glyph 0.
+    private static void WriteMissingText(
+        XpsRendition rendition, XpsPageEmitter emitter, GlyphRun run, XpsFont font, IndexedGlyph[] glyphs, ReadOnlySpan<TextCluster> clusters, DisplayList page)
+    {
+        int textStart = clusters[0].Start;
+        int textEnd = clusters[^1].Start + clusters[^1].Length;
+        if (textEnd == textStart)
+        {
+            return;
+        }
+
+        uint standIn = Array.Find(glyphs, static glyph => glyph.GlyphId is not 0 and <= ushort.MaxValue).GlyphId;
+        if (standIn == 0)
+        {
+            if (!rendition.Embedding.TryGetFallback(page, out IFontFaceRef? source, out PowerSharp.Text.Fonts.FontFace? engine)
+                || !engine.TryGetGlyph(' ', out ushort space)
+                || !rendition.Fonts.TryUse(source, XpsFontMode.Subset, [space], out XpsFont? fallback))
+            {
+                return;
+            }
+
+            rendition.UseFont(fallback);
+            font = fallback;
+            standIn = space;
+        }
+
+        var indices = new System.Text.StringBuilder();
+        double left = double.MaxValue;
+        double right = double.MinValue;
+        foreach (TextCluster cluster in clusters)
+        {
+            double width = 0d;
+            for (int g = 0; g < cluster.GlyphCount; g++)
+            {
+                IndexedGlyph glyph = glyphs[cluster.FirstGlyph + g];
+                width += glyph.CellWidth;
+                left = Math.Min(left, glyph.CellLeft);
+                right = Math.Max(right, glyph.CellLeft + glyph.CellWidth);
+            }
+
+            if (cluster.Length == 0)
             {
                 continue;
             }
 
-            if (i > start)
+            if (indices.Length != 0)
             {
-                ReadOnlySpan<TextCluster> segment = clusters.AsSpan(start, i - start);
-                if (vertical)
-                {
-                    BidiGlyphsLayout.WriteVertical(emitter, run, font, glyphs, segment, color);
-                }
-                else
-                {
-                    WriteRow(emitter, run, font, IndicesBuilder.Build(run, glyphs, segment), color, brush, rendition.Options.Fonts);
-                }
+                _ = indices.Append(';');
             }
 
-            if (i < clusters.Length && !emitter.IsTextOnly && !outlined && fill is not null && XpsRendition.IsVisible(fill))
+            if (cluster.Length > 1)
             {
-                for (int g = 0; g < clusters[i].GlyphCount; g++)
-                {
-                    GlyphOutlineWriter.WriteGlyph(emitter, run, glyphs[clusters[i].FirstGlyph + g], fill);
-                }
+                _ = indices.Append(CultureInfo.InvariantCulture, $"({cluster.Length}:1)");
             }
 
-            start = i + 1;
+            _ = indices.Append(CultureInfo.InvariantCulture, $"{standIn},{FormatAdvance(width, run.EmSize)}");
         }
 
-        if (!emitter.IsTextOnly && !outlined && fill is not null && XpsRendition.IsVisible(fill))
-        {
-            SyntheticStyleWriter.WriteBold(emitter, run, fill, rendition.Options.Fonts.SyntheticBold);
-        }
+        // The cells of a vertical run follow each other down the page.
+        bool isVertical = run.Orientation == GlyphOrientation.Vertical;
+        double originX = isVertical ? run.Origin.X : run.IsRightToLeft ? right : left;
+        double originY = isVertical ? run.Origin.Y + (left - run.Origin.X) : run.Origin.Y;
+        string text = IndicesBuilder.Escape(run.SourceText.AsSpan(textStart, textEnd - textStart));
+        Element(emitter, run, font, run.EmSize, originX, originY, indices.ToString(), text, Transparent, brush: null, bold: false, transform: null, level: isVertical ? 0 : null);
     }
+
+    private static string FormatAdvance(double width, double emSize)
+    {
+        return Math.Max(0d, Math.Round(100d * width / emSize, 2, MidpointRounding.AwayFromZero)).ToString("0.##", CultureInfo.InvariantCulture);
+    }
+
     private static void WriteRow(XpsPageEmitter emitter, GlyphRun run, XpsFont font, GlyphsText text, string? color, IXpsBrush? brush, XpsFontOptions options)
     {
         SyntheticStyle style = run.SyntheticStyle;
@@ -201,7 +278,7 @@ internal static class GlyphsWriter
         }
 
         double step = width / ids.Count;
-        string advance = Math.Max(0d, Math.Round(100d * step / run.EmSize, 2, MidpointRounding.AwayFromZero)).ToString("0.##", CultureInfo.InvariantCulture);
+        string advance = FormatAdvance(step, run.EmSize);
         var indices = new System.Text.StringBuilder();
         for (int i = 0; i < ids.Count; i++)
         {

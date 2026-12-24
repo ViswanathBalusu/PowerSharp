@@ -211,7 +211,7 @@ Internal types (`src/PowerSharp.Export.Xps/Writer/`): `XpsPackageWriter` (parts,
 | FR-XPS-072 | Font GUIDs MUST be name-based UUIDs (RFC 9562 version 5) of the font identity and glyph set, so names are deterministic. | P1 | M3 | U |
 | FR-XPS-073 | CFF-outline fonts MUST be embedded as OpenType CFF; collections and variable fonts MUST be embedded as the single face or static instance used. | P1 | M3 | U |
 | FR-XPS-074 | Color glyphs (COLR/CPAL, CBDT, sbix) MUST be drawn as layered paths or images followed by a transparent `Glyphs` element with the text. | P2 | M3 | V |
-| FR-XPS-075 | Glyph 0 MUST NOT be referenced in `Indices`; such glyphs MUST be drawn as outline paths. | P2 | M3 | U |
+| FR-XPS-075 | Glyph 0 MUST NOT be referenced in `Indices`; such glyphs MUST be drawn as outline paths. Their text is kept in a transparent `Glyphs` element over the outlines (FR-XPS-063), which uses another glyph of the font. | P2 | M3 | U |
 | FR-XPS-076 | `PushClipGlyphs` MUST become a `Canvas` whose `Clip` is the union of the run's glyph outlines as a path geometry. | P1 | M3 | V |
 | FR-XPS-077 | A subsetting failure MUST fall back to full embedding with `PS2810` (warning), and a font program that cannot be read MUST fall back to outline paths with transparent fallback-font glyphs. | P1 | M3 | U |
 

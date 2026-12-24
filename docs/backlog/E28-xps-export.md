@@ -335,7 +335,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.06.04 — Glyph clips, color glyphs and .notdef
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T28.06.01
 - Spec: FR-XPS-074..076
