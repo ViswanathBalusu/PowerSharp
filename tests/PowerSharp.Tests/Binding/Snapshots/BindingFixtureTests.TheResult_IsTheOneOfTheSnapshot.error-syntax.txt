@@ -1,0 +1,1 @@
+PSA4003 slide:256/shape:2 A binding expression is not valid: Binding syntax error at offset 4: expected '.', '[', '|' or '}}' but found character '+'.

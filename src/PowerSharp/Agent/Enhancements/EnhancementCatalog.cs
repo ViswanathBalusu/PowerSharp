@@ -40,7 +40,7 @@ internal static class EnhancementCatalog
     [
         Tool("diffDecks", null, "deck-diff", "PSA4010"),
         Destructive("mergeDecks", false, "PSA4011"),
-        Operation("bindTemplate", "PSA4002", "PSA4003"),
+        Existing("bindTemplate", "PSA4002", "PSA4003"),
         Operation("importMarkdown", "PSA4004"),
         Tool("inspectDocument", null, "inspection-report"),
         Destructive("sanitizeDocument", true, "PSA4005"),

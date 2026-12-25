@@ -997,6 +997,73 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
+  # The benchmarks of the harness, all of them, with the memory that they use (spec 35, TR-CORE-015, T04.14.01, T05.14.01, T06.14.01, T41.02.08). The absolute budgets hold for the reference computer
+  # (FR-NFR-001), so the times of this runner are only compared with those of the night before: more than 10% on top fails the night. The artifacts of the nights are the trend.
+  harness-benchmarks:
+    name: harness benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      # gh run list and gh run download read the results of the previous night.
+      actions: read
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-benchmarks-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-benchmarks-
+      # Without a font a page has no text, and the benchmarks would measure empty pages.
+      - name: Install fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-liberation
+      - name: Run the harness
+        run: |
+          bash eng/ci/annotate.sh dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- run --out artifacts/benchmarks/harness
+          cat artifacts/benchmarks/harness/results.md >> "$GITHUB_STEP_SUMMARY"
+      # The newest earlier night that has results. The first night has nothing to compare with and passes.
+      - name: Download the results of the previous night
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts/previous-harness
+          for id in $(gh run list --workflow nightly.yml --event schedule --limit 10 --json databaseId --jq '.[].databaseId'); do
+            if [ "$id" = "$GITHUB_RUN_ID" ]; then continue; fi
+            if gh run download "$id" --name benchmarks-harness --dir artifacts/previous-harness 2>/dev/null; then
+              echo "Previous results: run $id."
+              break
+            fi
+          done
+      - name: Compare with the previous night
+        run: |
+          if [ ! -f artifacts/previous-harness/results.json ]; then echo "No earlier results."; exit 0; fi
+          result=0
+          dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- compare artifacts/previous-harness/results.json artifacts/benchmarks/harness/results.json > artifacts/benchmarks/harness/comparison.md || result=$?
+          cat artifacts/benchmarks/harness/comparison.md >> "$GITHUB_STEP_SUMMARY"
+          exit $result
+      - name: Upload the results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmarks-harness
+          path: artifacts/benchmarks/harness
+          if-no-files-found: warn
+          retention-days: 90
+
   # T36.18.03 (FR-TST-482, FR-TST-483): the nightly dashboard and the regression issues. The job runs after both test jobs, also
   # when they failed, downloads their artifacts, and turns them into a static page (index.html, dashboard.json, dashboard.md),
   # a job summary and one issue per regression. Library code never opens an issue: the only place that does is the last step of

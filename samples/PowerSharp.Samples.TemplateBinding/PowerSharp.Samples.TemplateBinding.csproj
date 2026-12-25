@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Sample for FR-ENH-040 and FR-ENH-048 (T40.39.02): makes a report template, reads the schema of its data and binds it to JSON.
+    Tested by tests/PowerSharp.Samples.Tests; the guide is docs/guides/template-binding.md.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.Samples.TemplateBinding</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Samples.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -830,7 +830,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.10.07 — Encoding and decoding benchmark
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T03.10.04, T03.11.01, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-DLS-002

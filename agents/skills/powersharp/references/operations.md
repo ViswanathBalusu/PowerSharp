@@ -464,6 +464,14 @@ its result, and operations that make something take `as`: a later operation of t
 {"op":"applyBrandKit","kit":{"allowedFonts":["Aptos"],"palette":["accent1","#1F3864"],"gridSpacing":8}}
 ```
 
+### bindTemplate
+
+`data`* object or array, `culture` string, `unresolved` (keep | blank | error), `fit` (contain | cover | stretch), `schema` object, `maxGeneratedParagraphs` integer, `maxGeneratedSlides` integer, `maxNestingDepth` integer.
+
+```json
+{"op":"bindTemplate","data":{"customer":{"name":"Contoso"},"items":[{"name":"Widget","price":9.5}]},"culture":"en-US","unresolved":"error"}
+```
+
 ### compressPresentation
 
 `compressImages` boolean, `images` object, `subsetFonts` boolean, `removeUnusedMasters` boolean, `removeUnusedLayouts` boolean, `removeUnusedMedia` boolean.

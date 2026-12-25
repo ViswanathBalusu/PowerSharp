@@ -1021,7 +1021,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.14.01 — ZIP benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T06.09.04
 - Spec: NFR-PKG-001..004
@@ -1041,7 +1041,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.14.03 — CFB, detection and part-name benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T06.04.06, T06.06.02
 - Spec: NFR-PKG-006..008

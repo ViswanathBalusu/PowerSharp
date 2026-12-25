@@ -15,6 +15,9 @@ public abstract record AiFeatureResult
     /// <summary>Gets a value indicating whether the feature did all of its work. It is <see langword="false"/> only in <see cref="PowerSharpAiException.PartialResult"/>.</summary>
     public bool IsComplete { get; init; } = true;
 
+    /// <summary>Gets a value indicating whether the changes were only tried, because of <see cref="AiFeatureOptions.DryRun"/>. The presentation is then as it was.</summary>
+    public bool IsDryRun { get; init; }
+
     /// <summary>Gets every change of the presentation, with the feature, the model and the time (FR-AIS-207); empty for a feature that changes nothing.</summary>
     public IReadOnlyList<AiChangeRecord> Changes { get; init; } = [];
 

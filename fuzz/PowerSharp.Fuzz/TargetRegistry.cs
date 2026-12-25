@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Fuzz.AgentDoors;
+using PowerSharp.Fuzz.Binding;
 using PowerSharp.Fuzz.Pdf;
 using PowerSharp.Fuzz.Provenance;
 using PowerSharp.Fuzz.Raster;
@@ -131,6 +132,9 @@ public sealed class TargetRegistry
             // PowerSharp.Export.Svg, random display lists
             .Register(new SvgExportFuzzTarget())
             .Register(new SvgExportFuzzTarget(emf: true))
+
+            // PowerSharp, template binding
+            .Register(new BindingTarget())
 
             // PowerSharp.Provenance
             .Register(new ManifestTarget())

@@ -10,6 +10,8 @@
     <!-- The function-call loop with a scripted chat client (T39.01.08). -->
     <ProjectReference Include="..\PowerSharp.Ai.TestKit\PowerSharp.Ai.TestKit.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+    <!-- The M and L decks of the corpus (T39.22.03). -->
+    <ProjectReference Include="..\..\tools\PowerSharp.CorpusGen\PowerSharp.CorpusGen.csproj" />
     <Compile Include="..\PowerSharp.Tests\Diagnostics\RepositoryFiles.cs" Link="Shared\RepositoryFiles.cs" />
     <!-- The decks of the red-team corpus (T39.18.02). -->
     <Compile Include="..\..\tools\CorpusTools\RedTeamDeckGen.cs" Link="Safety\RedTeamDeckGen.cs" />

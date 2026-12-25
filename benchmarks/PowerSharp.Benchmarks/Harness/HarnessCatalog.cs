@@ -3,12 +3,21 @@
 using PowerSharp.Bench;
 using PowerSharp.Benchmarks.Agent;
 using PowerSharp.Benchmarks.Agents;
+using PowerSharp.Benchmarks.Diagnostics;
+using PowerSharp.Benchmarks.Enhancements;
 using PowerSharp.Benchmarks.Export;
 using PowerSharp.Benchmarks.Formats;
+using PowerSharp.Benchmarks.Graphics;
+using PowerSharp.Benchmarks.Limits;
 using PowerSharp.Benchmarks.Load;
 using PowerSharp.Benchmarks.Mcp;
+using PowerSharp.Benchmarks.Packaging;
+using PowerSharp.Benchmarks.Progress;
 using PowerSharp.Benchmarks.Rendering;
+using PowerSharp.Benchmarks.Resources;
 using PowerSharp.Benchmarks.Save;
+using PowerSharp.Benchmarks.Values;
+using PowerSharp.Benchmarks.Web;
 
 namespace PowerSharp.Benchmarks.Harness;
 
@@ -36,6 +45,28 @@ public static class HarnessCatalog
             .. VisionAndBuilderBenchmarks.Create(),
             .. McpLatencyBenchmarks.Create(),
             .. StreamingOverheadBenchmarks.Create(),
+            .. ValueCodecBenchmarks.Create(),
+            .. ColorBenchmarks.Create(),
+            .. DeterministicMathBenchmarks.Create(),
+            .. DiagnosticsBenchmarks.Create(),
+            .. BudgetBenchmarks.Create(),
+            .. MonitoredStreamBenchmarks.Create(),
+            .. ProgressBenchmarks.Create(),
+            .. ResolutionBenchmarks.Create(),
+            .. ZipBenchmarks.Create(),
+            .. CfbBenchmarks.Create(),
+            .. DetectionBenchmarks.Create(),
+            .. DisplayListBuildBenchmarks.Create(),
+            .. PsdlBenchmarks.Create(),
+            .. DiffBenchmarks.Create(),
+            .. InspectSanitizeBenchmarks.Create(),
+            .. RenderCacheBenchmarks.Create(),
+            .. MarkdownImportBenchmarks.Create(),
+            .. XliffScanBenchmarks.Create(),
+            .. StateUpdateBenchmarks.Create(),
+            .. RunStartBenchmarks.Create(),
+            .. CanvasBenchmarks.Create(),
+            .. WebExportBudgetBenchmarks.Create(),
         ];
     }
 }

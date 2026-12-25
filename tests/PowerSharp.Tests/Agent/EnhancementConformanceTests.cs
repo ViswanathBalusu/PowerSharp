@@ -29,16 +29,17 @@ public sealed class EnhancementConformanceTests
 {
     private const string Failing = """, { "op": "setRotation", "target": "slide:999/shape:1", "degrees": 1 }""";
 
+    // Makes a template of the deck.
+    private const string Tag = """{ "op": "setText", "target": "@A", "text": "{{#each name}}x{{/each}}" }, """;
+
     // Entries that nothing implements yet, or that belong to another package, whose tests hold them to the same rules.
     private static readonly Dictionary<string, string> s_elsewhere = new(StringComparer.Ordinal)
     {
         ["mergeDecks"] = "ConflictPolicyTests",
-        ["bindTemplate"] = "T40.09.04",
         ["importMarkdown"] = "PowerSharp.Import.Markdown.Tests",
         ["addProvenance"] = "PowerSharp.Provenance.Tests",
         ["readProvenance"] = "PowerSharp.Provenance.Tests",
         ["importDeckAsCode"] = "SingleFileTests",
-        ["extractBindingSchema"] = "T40.09.04",
         ["previewReflow"] = "PreviewReflowToolTests of PowerSharp.Rendering.Tests",
     };
 
@@ -60,6 +61,7 @@ public sealed class EnhancementConformanceTests
             using Presentation before = DryRunSaveTests.Load();
             return DiffDecksTool.Run(before, deck).Report;
         },
+        ["extractBindingSchema"] = static deck => ExtractBindingSchemaTool.Run("a", _ => deck).Schema,
         ["inspectDocument"] = static deck => InspectDocumentTool.Run(deck).Report,
         ["checkBrandKit"] = static deck => CheckBrandKitTool.Run(deck, JsonElement.Parse("""{ "allowedFonts": [ "No such font" ] }""")).Report,
         ["exportXliff"] = static deck => ExportXliffTool.Run(deck, "de").Xliff,
@@ -89,6 +91,8 @@ public sealed class EnhancementConformanceTests
         ["resizeSlides PSA3806"] = static deck => Errors(deck, """{ "op": "resizeSlides", "size": { "width": 914399, "height": "10in" }, "mode": "scale" }"""),
         ["pseudoLocalize PSA3806"] = static deck => Errors(deck, """{ "op": "pseudoLocalize", "asNewDeck": true }"""),
         ["mirrorForRtl PSA3806"] = static deck => Errors(deck, """{ "op": "mirrorForRtl", "targetLanguage": "en" }"""),
+        ["bindTemplate PSA4002"] = static deck => Errors(deck, Tag + """{ "op": "bindTemplate", "data": { "name": [ 1, 2 ] }, "maxGeneratedParagraphs": 1 }"""),
+        ["bindTemplate PSA4003"] = static deck => Errors(deck, Tag + """{ "op": "bindTemplate", "data": {}, "unresolved": "error" }"""),
         ["importXliff PSA4008"] = static deck => Errors(deck, """{ "op": "importXliff", "xliff": "<xliff/>" }"""),
         ["replayOperationLog PSA4001"] = static deck => Errors(deck, """{ "op": "setAltText", "target": "@A", "altText": "First" }, """ + DryRunSaveTests.Batches["replayOperationLog"]),
     };

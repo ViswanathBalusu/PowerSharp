@@ -1,0 +1,9 @@
+Needs: title, date, orders, sales, regions
+QUARTERLY REPORT; 1 October 2026
+Order = Amount; Alpha = 1,200.50; Beta = 310.00
+North (0); North: note 0; North: note 1
+South (1); South: note 0
+PSA4003 The data does not follow the schema at '/date': The object at the root of the value lacks the required member 'date'.
+PSA4003 The data does not follow the schema at '/orders': The object at the root of the value lacks the required member 'orders'.
+PSA4003 The data does not follow the schema at '/sales': The object at the root of the value lacks the required member 'sales'.
+PSA4003 The data does not follow the schema at '/regions': The object at the root of the value lacks the required member 'regions'.

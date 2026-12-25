@@ -1,0 +1,1 @@
+PSA4003 slide:256/shape:2 The marker 'bind:a+b' in the name of a shape is not valid.

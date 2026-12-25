@@ -46,15 +46,36 @@ internal static class OperationGate
             Layout = RenderingLayoutServices.Default,
             Committing = (deck, results) => records = DisclosureDispatcher.Tell(deck, feature, modelId, options, changesOf(deck, results)),
         };
-        ApplyResult result = presentation.Apply(operations, apply, cancellationToken);
+        ApplyResult result = RequireSuccess(presentation.Apply(operations, apply, cancellationToken), cancellationToken);
+        return (records, result);
+    }
+
+    /// <summary>Tries operations and takes them back.</summary>
+    /// <param name="presentation">The presentation, which is as before afterwards.</param>
+    /// <param name="operations">The operations.</param>
+    /// <param name="version">The version that the presentation must have, or <see langword="null"/> for any.</param>
+    /// <param name="cancellationToken">Cancels the batch.</param>
+    /// <returns>The result, which says whether the engine takes them.</returns>
+    internal static ApplyResult Try(Presentation presentation, IReadOnlyList<DeckOperation> operations, long? version, CancellationToken cancellationToken)
+    {
+        var trial = new ApplyOptions(Atomic: true, DryRun: true, IfMatchVersion: version, ReturnDiff: false, Lint: false) { Layout = RenderingLayoutServices.Default };
+        ApplyResult result = presentation.Apply(operations, trial, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!result.Succeeded)
+        return result;
+    }
+
+    /// <summary>Ends the feature when the engine refused its operations.</summary>
+    /// <exception cref="InvalidOperationException">It did. The presentation is as before.</exception>
+    internal static ApplyResult RequireSuccess(ApplyResult result, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (result.Succeeded)
         {
-            OpError? error = result.Errors.Count > 0 ? result.Errors[0] : null;
-            throw new InvalidOperationException("The changes were refused" + (error is null ? "." : ": " + error.Code + " " + error.Message), error?.Exception);
+            return result;
         }
 
-        return (records, result);
+        OpError? error = result.Errors.Count > 0 ? result.Errors[0] : null;
+        throw new InvalidOperationException("The changes were refused" + (error is null ? "." : ": " + error.Code + " " + error.Message), error?.Exception);
     }
 
     /// <summary>Lists the slides, notes pages and shapes that were made or changed. A text or a cell counts as its shape.</summary>

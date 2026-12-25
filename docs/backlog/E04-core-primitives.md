@@ -881,7 +881,7 @@
 
 #### T04.14.01 — Codec and formatting benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T04.06.03
 - Spec: NFR-CORE-001, NFR-CORE-002, NFR-CORE-009, TR-CORE-015

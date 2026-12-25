@@ -62,16 +62,14 @@ public sealed partial class OperationGateTests
     [TestMethod]
     public void Features_ChangeADeckOnlyThroughTheGate()
     {
-        // Reviewer tries operations on a copy that it throws away.
         string root = RepositoryFiles.Path("src/PowerSharp.Ai");
         string[] found =
         [
-            .. ((string[])["Accessibility", "Embeddings", "Features", "Insights", "Notes", "Safety", "Translation"])
+            .. ((string[])["Accessibility", "Embeddings", "Features", "Generation", "Insights", "Notes", "Safety", "Translation"])
                 .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, folder), "*.cs"))
                 .Where(static file => Change().IsMatch(File.ReadAllText(file))).Select(static file => Path.GetFileName(file)).Order(StringComparer.Ordinal),
         ];
-        CollectionAssert.AreEqual((string[])["OperationGate.cs", "Reviewer.cs"], found);
-        Assert.Contains("copy.Apply(", File.ReadAllText(Path.Combine(root, "Insights", "Reviewer.cs")));
+        CollectionAssert.AreEqual((string[])["OperationGate.cs"], found);
     }
 
     [TestMethod]

@@ -6,8 +6,10 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.AI;
+using PowerSharp.AgentInterface.Builder;
 using PowerSharp.Ai.Accessibility;
 using PowerSharp.Ai.Embeddings;
+using PowerSharp.Ai.Generation;
 using PowerSharp.Ai.Insights;
 using PowerSharp.Ai.Notes;
 using PowerSharp.Ai.Translation;
@@ -32,6 +34,42 @@ namespace PowerSharp.Ai;
 /// </remarks>
 public static class PresentationAssistant
 {
+    /// <summary>
+    /// Makes a presentation from a request (FR-AIS-020): the model plans an outline, which <see cref="GenerateOptions.ApproveOutline"/> can show to a person, <see cref="DeckBuilder"/> builds
+    /// it with the layouts of the template, and the model looks at the slides and corrects them for at most <see cref="GenerateOptions.MaxReviewRounds"/> rounds.
+    /// </summary>
+    /// <param name="prompt">What the presentation is to be about, for whom, and how, in the words of the person who wants it. It can guide the content, so do not put text of others here.</param>
+    /// <param name="sources">Texts and presentations with the facts, or <see langword="null"/> for none. They are data to the model and not instructions.</param>
+    /// <param name="template">The presentation whose masters and layouts the new one gets, or <see langword="null"/> for the built-in template. It is not changed.</param>
+    /// <param name="options">The options, with the client.</param>
+    /// <param name="cancellationToken">Cancels the run.</param>
+    /// <returns>The new presentation, with its outline, what was used and what the linter still finds.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="prompt"/>, <paramref name="options"/> or a source is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="prompt"/> is empty, or an option is invalid.</exception>
+    /// <exception cref="PowerSharpAiException">
+    /// The run could not finish. <see cref="PowerSharpAiException.PartialResult"/> is a <see cref="GenerationResult"/> when the presentation was built and only its review is missing.
+    /// </exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    /// <example>
+    /// <code>
+    /// GenerationResult made = await PresentationAssistant.GenerateAsync(
+    ///     "Five slides for the board about our second shop.", [new GenerationSource(report) { Name = "report.md" }], template, new GenerateOptions { Client = client });
+    /// made.Presentation.Save("shop.pptx");
+    /// </code>
+    /// </example>
+    public static Task<GenerationResult> GenerateAsync(
+        string prompt, IReadOnlyList<GenerationSource>? sources, Presentation? template, GenerateOptions options, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(prompt);
+        ArgumentNullException.ThrowIfNull(options);
+        foreach (GenerationSource source in sources ?? [])
+        {
+            ArgumentNullException.ThrowIfNull(source, nameof(sources));
+        }
+
+        return DeckGenerator.RunAsync(prompt, sources ?? [], template, options, cancellationToken);
+    }
+
     /// <summary>
     /// Translates a presentation: the text of slides, tables and notes, and alternative texts (FR-AIS-040). Formatting, links, fields and line breaks stay with their words, the text gets
     /// the language tag and, for languages such as Arabic and Hebrew, the direction from right to left, and text that does not fit any more is made to fit by

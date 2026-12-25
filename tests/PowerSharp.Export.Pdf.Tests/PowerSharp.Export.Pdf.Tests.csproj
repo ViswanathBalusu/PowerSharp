@@ -15,7 +15,7 @@
 
   <!-- T27.25.01: the benchmarks of the export are compiled in, so the tests keep them working. -->
   <ItemGroup>
-    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Pdf\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\Raster\BenchmarkDeck.cs" Link="Benchmarks\Sources\%(Filename).cs" />
+    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Pdf\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\Cancellation\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\Raster\BenchmarkDeck.cs" Link="Benchmarks\Sources\%(Filename).cs" />
   </ItemGroup>
 
 </Project>

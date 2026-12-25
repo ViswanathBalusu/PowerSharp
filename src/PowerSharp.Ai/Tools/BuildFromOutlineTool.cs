@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.IO;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -9,11 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.AgentInterface.Builder;
 using PowerSharp.AgentInterface.Operations;
-using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
-using PowerSharp.Primitives.Limits;
-using PowerSharp.Primitives.Operations;
-using PowerSharp.Primitives.Resources;
 using PowerSharp.Rendering.Text;
 
 namespace PowerSharp.Ai;
@@ -76,7 +71,7 @@ internal sealed class BuildFromOutlineTool(ToolsetOptions options) : Tool<BuildA
     {
         DeckHandle? target = Session.BuildTarget;
         (DeckOutline outline, DeckHandle? template) = Resolve(arguments.Outline, arguments.Template);
-        using var images = new ImageReader(Session.Options, cancellationToken);
+        using var images = new OutlineImageReader(Session.Options.Resources, Session.Options.Limits, cancellationToken);
         BuildOptions build = OptionsFor(images);
         long? version = null;
         if (Approval is not null && Options.ApprovalScope == ApprovalScope.EveryChange && !arguments.DryRun)
@@ -148,7 +143,7 @@ internal sealed class BuildFromOutlineTool(ToolsetOptions options) : Tool<BuildA
             }
 
             (DeckOutline outline, DeckHandle? template) = Resolve(edited, null);
-            using var images = new ImageReader(Session.Options, cancellationToken);
+            using var images = new OutlineImageReader(Session.Options.Resources, Session.Options.Limits, cancellationToken);
             DeckBuildResult tried = await Session.BuildCoreAsync(outline, Session.BuildTarget ?? template, OptionsFor(images), cancellationToken).ConfigureAwait(false);
             tried.Presentation?.Dispose();
             return tried.Presentation is not null || tried.Report.Errors.Count == 0
@@ -179,7 +174,7 @@ internal sealed class BuildFromOutlineTool(ToolsetOptions options) : Tool<BuildA
         return (outline with { Template = null }, template);
     }
 
-    private BuildOptions OptionsFor(ImageReader images)
+    private BuildOptions OptionsFor(OutlineImageReader images)
     {
         return new BuildOptions { Layout = Session.Options.Layout, Capacity = new LayoutCapacityEstimator(), ResolveImage = images.Read, Progress = Progress };
     }
@@ -241,50 +236,6 @@ internal sealed class BuildFromOutlineTool(ToolsetOptions options) : Tool<BuildA
             {
                 yield return value.GetValue<string>();
             }
-        }
-    }
-
-    // Reads the images that an outline names through the resolver of the host, within the limits of the session. Without a resolver there are none.
-    private sealed class ImageReader(PresentationSessionOptions options, CancellationToken cancellationToken) : IDisposable
-    {
-        private readonly BlobStore _blobs = new();
-        private readonly ResourceCache _cache = new();
-
-        public void Dispose()
-        {
-            _cache.Dispose();
-            _blobs.Dispose();
-        }
-
-        internal ReadOnlyMemory<byte>? Read(string source)
-        {
-            if (options.Resources is not { } resolver)
-            {
-                return null;
-            }
-
-            using var scope = new OperationScope(options.Limits, DiagnosticsOptions.Default.CreateReporter(), cancellation: cancellationToken);
-            var service = new ResourceResolutionService(new ResourceResolutionOptions { Resolver = resolver }, scope, _blobs, _cache);
-            ResourceOutcome outcome;
-            try
-            {
-                // The builder is synchronous, as the operations are.
-                outcome = service.ResolveAsync(new ResourceReference(ResourceKind.Image, ResourcePurpose.Embed, source), cancellationToken).AsTask().GetAwaiter().GetResult();
-            }
-            catch (ArgumentException)
-            {
-                return null;
-            }
-
-            if (!outcome.IsResolved)
-            {
-                return null;
-            }
-
-            using Stream content = _blobs.Get(outcome.Blob!.Value).OpenRead();
-            byte[] bytes = new byte[content.Length];
-            content.ReadExactly(bytes);
-            return bytes;
         }
     }
 }

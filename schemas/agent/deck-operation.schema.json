@@ -107,6 +107,9 @@
       "$ref": "#/$defs/operation-autoFitTable"
     },
     {
+      "$ref": "#/$defs/operation-bindTemplate"
+    },
+    {
       "$ref": "#/$defs/operation-clearAnimations"
     },
     {
@@ -5661,6 +5664,118 @@
       ],
       "title": "autoFitTable",
       "description": "The Tables operation autoFitTable: idempotent."
+    },
+    "operation-bindTemplate": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "bindTemplate",
+          "data": {
+            "customer": {
+              "name": "Contoso"
+            },
+            "items": [
+              {
+                "name": "Widget",
+                "price": 9.5
+              }
+            ]
+          },
+          "culture": "en-US",
+          "unresolved": "error"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "bindTemplate",
+          "description": "The operation name."
+        },
+        "data": {
+          "type": [
+            "object",
+            "array"
+          ],
+          "description": "The data that extractBindingSchema describes. Texts are inserted literally."
+        },
+        "culture": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 85,
+          "description": "Language tag for the number and date filters, such as de-DE; the invariant culture when absent."
+        },
+        "unresolved": {
+          "enum": [
+            "keep",
+            "blank",
+            "error",
+            null
+          ],
+          "description": "What happens to paths without a value: keep the tag (the default), blank, or error."
+        },
+        "fit": {
+          "enum": [
+            "contain",
+            "cover",
+            "stretch",
+            null
+          ],
+          "description": "How pictures fill their frame when their marker does not say it; contain when absent."
+        },
+        "schema": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "A schema that the data must follow, such as that of extractBindingSchema; a required path without a value then fails."
+        },
+        "maxGeneratedParagraphs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "Lowers the limit of the host, 10000 by default."
+        },
+        "maxGeneratedSlides": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "Lowers the limit of the host, 1000 by default."
+        },
+        "maxNestingDepth": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "Lowers the limit of the host, 16 by default."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "data"
+      ],
+      "title": "bindTemplate",
+      "description": "The Deck operation bindTemplate: it changes the presentation and is not idempotent."
     },
     "operation-clearAnimations": {
       "type": "object",

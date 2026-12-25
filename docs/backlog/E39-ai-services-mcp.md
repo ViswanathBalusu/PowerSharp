@@ -543,7 +543,7 @@
 
 #### T39.06.07 — AI features guide and prompt catalog
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.06.02
 - Spec: FR-AIS-150
@@ -690,7 +690,7 @@
 
 #### T39.09.01 — Outline planning
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.06.04
 - Spec: FR-AIS-020, FR-AIS-160
@@ -700,7 +700,7 @@
 
 #### T39.09.02 — Source handling
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.09.01, S38.09
 - Spec: FR-AIS-162
@@ -710,7 +710,7 @@
 
 #### T39.09.03 — Outline approval
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.09.01
 - Spec: FR-AIS-161
@@ -720,17 +720,17 @@
 
 #### T39.09.04 — Build and lint
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.09.03
 - Spec: FR-AIS-020
-- Files: src/PowerSharp.Ai/Generation/PresentationAssistant.cs
+- Files: src/PowerSharp.Ai/Generation/DeckGenerator.cs
 - Done when: `GenerateAsync` builds with `DeckBuilder`, lints and returns the deck, report, usage and findings.
 - Tests: tests/PowerSharp.Ai.Tests/Generation/GenerateAsyncTests.cs.
 
 #### T39.09.05 — Vision review loop
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.09.04
 - Spec: FR-AIS-163
@@ -782,7 +782,7 @@
 
 #### T39.10.04 — Caption generation on a speech-to-text client
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T15.05.01, T39.10.01
 - Spec: FR-AIS-212
@@ -990,7 +990,7 @@
 
 #### T39.14.03 — SAF3 approvals and dry run
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.01.05
 - Spec: FR-AIS-202
@@ -1010,7 +1010,7 @@
 
 #### T39.14.05 — SAF5 network isolation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T01.02.02
 - Spec: FR-AIS-204
@@ -1052,7 +1052,7 @@
 
 #### T39.15.01 — AI-change records
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.06.01
 - Spec: FR-AIS-207
@@ -1072,7 +1072,7 @@
 
 #### T39.15.03 — Hook coverage tests
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.15.02, S39.09, S39.10, S39.11
 - Spec: FR-AIS-207
@@ -1396,11 +1396,11 @@
 
 #### T39.22.01 — describe_slide latency
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.02.06
 - Spec: NFR-AIS-001
-- Files: benchmarks/PowerSharp.Benchmarks/Mcp/DescribeSlideBenchmarks.cs
+- Files: benchmarks/PowerSharp.Benchmarks/Mcp/McpLatencyBenchmarks.cs
 - Done when: In-process `describe_slide` latency is measured against 50 ms after the deck is open.
 - Tests: The benchmark in the nightly job.
 
@@ -1416,7 +1416,7 @@
 
 #### T39.22.03 — Result-size checks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.01.07
 - Spec: FR-AIS-102

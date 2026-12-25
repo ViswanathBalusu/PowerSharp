@@ -2,7 +2,7 @@
 
 AI function tool set and model-powered features (deck generation, alt text, speaker notes, translation, review) built on `Microsoft.Extensions.AI` abstractions. You supply the chat client; PowerSharp contains no vendor-specific client.
 
-> **Status: pre-release.** The tool functions and the sessions are here. The features that need a model of your own (deck generation, alt text, notes, translation, review) are planned; they follow chapter 39 (AI services and MCP) of the PowerSharp specification.
+> **Status: pre-release.** The tool functions, the sessions and the features that need a model of your own (deck generation, alternative texts, speaker notes, translation, summaries, review, questions, embeddings and captions) are here; the API can still change.
 
 ## Install
 
@@ -24,6 +24,16 @@ var options = new ChatOptions { Tools = [.. PowerSharpTools.Create(new ToolsetOp
 ```
 
 A session holds the open decks. `ToolsetOptions.Approval` asks for approval before a change that takes something away.
+
+The features of `PresentationAssistant` take your `IChatClient` themselves:
+
+```csharp
+GenerationResult made = await PresentationAssistant.GenerateAsync("Five slides about our second shop", sources: null, template: null, new GenerateOptions { Client = client });
+made.Presentation.Save("shop.pptx");
+```
+
+The guide `docs/guides/ai-features.md` in the repository shows all of them, with their limits and what they send to the model.
+
 ## License
 
 MIT. Third-party notices are in `THIRD-PARTY-NOTICES.md` in this package.

@@ -252,6 +252,24 @@ public sealed partial class ChartSeries : ChartElement
         }
     }
 
+    /// <summary>Takes the formatting of another series of the same group, as copies: format, marker, data labels and what only some kinds have. Data, names, points and trendlines stay.</summary>
+    /// <param name="source">The series.</param>
+    internal void CopyLookFrom(ChartSeries source)
+    {
+        MarkChanged();
+        var cloner = new ChartCloner();
+        SetPart(ref _format, source._format is { } format ? cloner.Clone(format) : null);
+        SetPart(ref _marker, source._marker is { } marker ? cloner.Clone(marker) : null);
+        SetPart(ref _dataLabels, source._dataLabels is { } labels ? cloner.Clone(labels) : null);
+        _ = ModelProperty.Set(this, ref _smooth, source._smooth);
+        _ = ModelProperty.Set(this, ref _invertIfNegative, source._invertIfNegative);
+        _ = ModelProperty.Set(this, ref _invertedFillColor, source._invertedFillColor);
+        _ = ModelProperty.Set(this, ref _explosion, source._explosion);
+        _ = ModelProperty.Set(this, ref _shape, source._shape);
+        _ = ModelProperty.Set(this, ref _bubble3D, source._bubble3D);
+        _ = ModelProperty.Set(this, ref _pictureOptions, source._pictureOptions);
+    }
+
     /// <inheritdoc/>
     internal override string DiagnosticName => "Series " + _index.ToString(CultureInfo.InvariantCulture);
 

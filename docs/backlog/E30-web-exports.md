@@ -1300,7 +1300,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.28.01 — Web export benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: NFR-WEB-001, NFR-WEB-002, NFR-WEB-004..006, NFR-WEB-008, NFR-WEB-009

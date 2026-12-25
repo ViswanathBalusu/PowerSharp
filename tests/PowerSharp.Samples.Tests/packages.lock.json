@@ -309,6 +309,12 @@
           "PowerSharp": "[0.1.0-dev, )"
         }
       },
+      "powersharp.samples.templatebinding": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.testutilities": {
         "type": "Project",
         "dependencies": {

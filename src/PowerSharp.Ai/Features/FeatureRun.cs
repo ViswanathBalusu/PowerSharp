@@ -22,6 +22,9 @@ internal sealed class FeatureRun
         Meter = meter;
     }
 
+    /// <summary>Gets the name of the feature.</summary>
+    internal string Feature => _feature;
+
     /// <summary>Gets what counts the calls of the run.</summary>
     internal UsageMeter Meter { get; }
 
@@ -91,6 +94,13 @@ internal sealed class FeatureRun
 
         UsageSummary usage = Meter.Summary;
         throw new PowerSharpAiException(_feature, usage.ExceededLimit is null ? AiFailureCause.InvalidAnswer : AiFailureCause.Budget, usage, TakePartialResult(), answer.Errors);
+    }
+
+    /// <summary>Makes the exception of a run that nobody approved. The feature has changed nothing then.</summary>
+    /// <param name="reason">The reason, or <see langword="null"/>.</param>
+    internal PowerSharpAiException Refused(string? reason)
+    {
+        return new PowerSharpAiException(_feature, AiFailureCause.Refused, Meter.Summary, errors: string.IsNullOrWhiteSpace(reason) ? [] : [reason]);
     }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "The run has failed already, and its cause must not be hidden by a partial result that cannot be made.")]

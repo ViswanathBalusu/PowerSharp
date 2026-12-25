@@ -67,6 +67,8 @@ public sealed class PromptTemplateTests
     [DataRow("Summary", 1, "7b0eb7408f84c361")]
     [DataRow("Review", 1, "824c703f9d82d109")]
     [DataRow("Answer", 1, "c510c79c68b5943b")]
+    [DataRow("Outline", 1, "6692e66e0bf4ff32")]
+    [DataRow("Revise", 1, "fd29105475d39d7c")]
     public void Text_OfAVersion_DoesNotChange(string name, int version, string hash)
     {
         PromptTemplate template = PromptTemplate.All.Single(item => item.Name == name && item.Version == version);

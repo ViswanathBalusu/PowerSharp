@@ -1,0 +1,1 @@
+PSA4003 slide:256/shape:2 The data of the path 'a' is not an image that can be used.

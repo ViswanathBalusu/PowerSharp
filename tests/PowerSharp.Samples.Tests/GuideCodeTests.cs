@@ -14,12 +14,14 @@ public sealed partial class GuideCodeTests
     private static readonly string s_root = Testing.Corpus.Corpus.Default.RepositoryRoot;
 
     [TestMethod]
+    [DataRow("ai-features.md", "Ai/AiFeatures")]
     [DataRow("ai-tools.md", "Ai/FunctionCalling Mcp/EmbeddedServer")]
     [DataRow("provenance-and-ai-disclosure.md", "PowerSharp.Samples.Provenance")]
     [DataRow("security-scanning.md", "PowerSharp.Samples.Provenance")]
     [DataRow("markdown-to-deck.md", "PowerSharp.Samples.MarkdownToDeck")]
     [DataRow("accessibility.md", "PowerSharp.Samples.MarkdownToDeck")]
     [DataRow("inspect-and-sanitize.md", "PowerSharp.Samples.Sanitize")]
+    [DataRow("template-binding.md", "PowerSharp.Samples.TemplateBinding")]
     public void Code_IsThatOfTheSample(string guide, string samples)
     {
         string text = File.ReadAllText(Path.Combine(s_root, "docs", "guides", guide));
@@ -34,12 +36,14 @@ public sealed partial class GuideCodeTests
     }
 
     [TestMethod]
+    [DataRow("ai-features.md")]
     [DataRow("ai-tools.md")]
     [DataRow("provenance-and-ai-disclosure.md")]
     [DataRow("security-scanning.md")]
     [DataRow("markdown-to-deck.md")]
     [DataRow("accessibility.md")]
     [DataRow("inspect-and-sanitize.md")]
+    [DataRow("template-binding.md")]
     public void Links_LeadToFiles(string guide)
     {
         string folder = Path.Combine(s_root, "docs", "guides");

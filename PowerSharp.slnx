@@ -98,6 +98,7 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Agents/AgentLoop/AgentLoop.csproj" />
+    <Project Path="samples/Ai/AiFeatures/AiFeatures.csproj" />
     <Project Path="samples/Ai/FunctionCalling/FunctionCalling.csproj" />
     <Project Path="samples/Animation/BuildBullets/BuildBullets.csproj" />
     <Project Path="samples/Animation/ChartBySeries/ChartBySeries.csproj" />
@@ -123,6 +124,7 @@
     <Project Path="samples/PowerSharp.Samples.Provenance/PowerSharp.Samples.Provenance.csproj" />
     <Project Path="samples/PowerSharp.Samples.Sanitize/PowerSharp.Samples.Sanitize.csproj" />
     <Project Path="samples/PowerSharp.Samples.TypedTemplate/PowerSharp.Samples.TypedTemplate.csproj" />
+    <Project Path="samples/PowerSharp.Samples.TemplateBinding/PowerSharp.Samples.TemplateBinding.csproj" />
     <Project Path="samples/DocumentModel/BuildFromTemplate/BuildFromTemplate.csproj" />
     <Project Path="samples/DocumentModel/MergeDecks/MergeDecks.csproj" />
     <Project Path="samples/DocumentModel/ReviewComments/ReviewComments.csproj" />

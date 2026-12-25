@@ -43,7 +43,11 @@ internal static class DisclosureDispatcher
             return [];
         }
 
-        options.Disclosure?.OnChanged(presentation, set);
+        if (!options.DryRun)
+        {
+            options.Disclosure?.OnChanged(presentation, set);
+        }
+
         return AiChangeRecords.ToRecords(set);
     }
 }

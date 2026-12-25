@@ -254,6 +254,7 @@
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Agents": "[0.1.0-dev, )",
           "PowerSharp.Agents.A2A": "[0.1.0-dev, )",
           "PowerSharp.Agents.AgUi": "[0.1.0-dev, )",
           "PowerSharp.Agents.TestKit": "[0.1.0-dev, )",
@@ -264,6 +265,7 @@
           "PowerSharp.Export.Xps": "[0.1.0-dev, )",
           "PowerSharp.Graphics": "[0.1.0-dev, )",
           "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Import.Markdown": "[0.1.0-dev, )",
           "PowerSharp.Mcp": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",
           "PowerSharp.Rendering": "[0.1.0-dev, )",

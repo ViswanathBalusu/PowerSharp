@@ -64,7 +64,7 @@ public sealed partial class Paragraph
 
     // The five kinds of the closed hierarchy. A run, a break and a field copy their run properties through their constructor; the map
     // then translates the copy in place.
-    private static InlineItem CloneItem(InlineItem item, TextCloneMap? map)
+    internal static InlineItem CloneItem(InlineItem item, TextCloneMap? map)
     {
         InlineItem copy;
         switch (item)

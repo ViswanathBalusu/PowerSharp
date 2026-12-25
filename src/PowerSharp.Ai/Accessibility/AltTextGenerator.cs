@@ -36,7 +36,8 @@ internal static class AltTextGenerator
 
     internal static Task<AltTextResult> RunAsync(Presentation presentation, AltTextOptions options, CancellationToken cancellationToken)
     {
-        return FeatureRun.RunAsync(Feature, options, run => GenerateAsync(run, presentation, options, cancellationToken), cancellationToken);
+        return FeatureRun.RunAsync(
+            Feature, options, run => ApprovalPolicy.OnDeckAsync(presentation, options, deck => GenerateAsync(run, deck, options, cancellationToken), cancellationToken), cancellationToken);
     }
 
     private static async Task<AltTextResult> GenerateAsync(FeatureRun run, Presentation presentation, AltTextOptions options, CancellationToken cancellationToken)
@@ -46,7 +47,7 @@ internal static class AltTextGenerator
         var operations = new List<DeckOperation>();
         var described = new List<ElementRef>();
         var decorative = new List<ElementRef>();
-        run.MakePartialResult = () => operations.Count == 0 ? null : Finish(isComplete: false);
+        run.MakePartialResult = () => operations.Count == 0 || !ApprovalPolicy.AllowsPartialChanges(options) ? null : Finish(isComplete: false);
         foreach (AltTextCandidate candidate in candidates)
         {
             JsonElement answer = run.Require(await RepairLoop.RunAsync(
@@ -64,6 +65,8 @@ internal static class AltTextGenerator
         }
 
         run.MakePartialResult = null;
+        await ApprovalPolicy.RequireAsync(
+            run, presentation, options, operations, "Write alternative texts for " + FeatureSettings.Number(operations.Count) + " elements that have none.", version, cancellationToken).ConfigureAwait(false);
         return Finish(isComplete: true);
 
         AltTextResult Finish(bool isComplete)
@@ -82,6 +85,7 @@ internal static class AltTextGenerator
             return new AltTextResult
             {
                 IsComplete = isComplete,
+                IsDryRun = options.DryRun,
                 Changes = changes,
                 Usage = run.Meter.Summary,
                 Described = described,

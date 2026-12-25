@@ -52,8 +52,14 @@ internal sealed class PromptTemplate
     /// <summary>Gets the prompt that answers a question (T39.12.04).</summary>
     internal static PromptTemplate Answer { get; } = new("Answer", 1);
 
+    /// <summary>Gets the prompt that plans a deck (T39.09.01).</summary>
+    internal static PromptTemplate Outline { get; } = new("Outline", 1);
+
+    /// <summary>Gets the prompt that corrects the deck after it was built (T39.09.05).</summary>
+    internal static PromptTemplate Revise { get; } = new("Revise", 1);
+
     /// <summary>Gets every prompt.</summary>
-    internal static IReadOnlyList<PromptTemplate> All { get; } = [Repair, Translate, AltText, Notes, Summary, Review, Answer];
+    internal static IReadOnlyList<PromptTemplate> All { get; } = [Repair, Translate, AltText, Notes, Summary, Review, Answer, Outline, Revise];
 
     /// <summary>Gets the name.</summary>
     internal string Name { get; }

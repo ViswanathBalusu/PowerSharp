@@ -25,7 +25,7 @@ public sealed record UsageSummary
     /// <summary>Gets for how many calls the client reported no tokens, so that the numbers have estimates in them.</summary>
     public int EstimatedCalls { get; init; }
 
-    /// <summary>Gets how long the run took from its start on.</summary>
+    /// <summary>Gets how long the run took from its start on, without the time that somebody needed for an approval.</summary>
     public TimeSpan Duration { get; init; }
 
     /// <summary>Gets the limit that ended the run, or <see langword="null"/> when it stayed within its budget (FR-AIS-205).</summary>

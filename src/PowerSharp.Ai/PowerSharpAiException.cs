@@ -21,6 +21,9 @@ public enum AiFailureCause
 
     /// <summary>A limit of the <see cref="AiBudget"/> was reached. <see cref="UsageSummary.ExceededLimit"/> says which one.</summary>
     Budget = 3,
+
+    /// <summary>A person or a program did not approve what the feature wanted to do. <see cref="PowerSharpAiException.Errors"/> has the reason when one was given.</summary>
+    Refused = 4,
 }
 
 /// <summary>A feature that uses a model could not finish (spec 39 FR-AIS-071). It says why, what was used, and holds what the feature had made until then.</summary>
@@ -37,7 +40,7 @@ public sealed class PowerSharpAiException : PowerSharpException
     /// <param name="cause">Why it could not finish.</param>
     /// <param name="usage">What the run used.</param>
     /// <param name="partialResult">What the feature had made, in the type of its result, or <see langword="null"/> for nothing.</param>
-    /// <param name="errors">What was wrong with the last answer, or <see langword="null"/> for nothing.</param>
+    /// <param name="errors">What was wrong with the last answer or why the approval was refused, or <see langword="null"/> for nothing.</param>
     /// <param name="innerException">What was thrown, or <see langword="null"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="feature"/> or <paramref name="usage"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="cause"/> is not a member of <see cref="AiFailureCause"/>.</exception>
@@ -65,7 +68,7 @@ public sealed class PowerSharpAiException : PowerSharpException
     /// <summary>Gets what the feature had made until then, in the type of its result, or <see langword="null"/> when there is nothing that can be used.</summary>
     public object? PartialResult { get; }
 
-    /// <summary>Gets what was wrong with the last answer of the model; empty when the cause is another one.</summary>
+    /// <summary>Gets what was wrong with the last answer of the model, or why the approval was refused; empty when the cause is another one.</summary>
     public IReadOnlyList<string> Errors { get; }
 
     private static string MessageOf(string feature, AiFailureCause cause, UsageSummary usage, object? partialResult)
@@ -76,6 +79,7 @@ public sealed class PowerSharpAiException : PowerSharpException
             AiFailureCause.Feature => "the answer of the model could not be used",
             AiFailureCause.Client => "the client that calls the model failed",
             AiFailureCause.InvalidAnswer => "no answer of the model fitted its schema",
+            AiFailureCause.Refused => "the approval was refused",
             AiFailureCause.Budget => "the budget was used up" + (usage?.ExceededLimit is { } limit ? " (" + limit + ")" : string.Empty),
             _ => throw new ArgumentOutOfRangeException(nameof(cause), cause, "The value is not a member of AiFailureCause."),
         };

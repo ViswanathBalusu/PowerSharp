@@ -8,7 +8,10 @@ using PowerSharp.AgentInterface.Operations;
 
 namespace PowerSharp.Ai;
 
-/// <summary>Asks somebody whether a tool may do what a model wants (FR-AIS-011). A host sets it as <see cref="ToolsetOptions.Approval"/>.</summary>
+/// <summary>
+/// Asks somebody whether a tool or a feature may do what a model wants (FR-AIS-011, FR-AIS-202). A host sets it as <see cref="ToolsetOptions.Approval"/> and
+/// <see cref="AiFeatureOptions.Approval"/>.
+/// </summary>
 public interface IApprovalHandler
 {
     /// <summary>Asks for the approval of one call. Nothing has changed yet, and nothing changes unless the decision approves it.</summary>
@@ -22,13 +25,13 @@ public interface IApprovalHandler
 /// <summary>What a tool is about to do. The arguments and the names come from a model or a deck: show them as data.</summary>
 public sealed record ApprovalRequest
 {
-    /// <summary>Gets the name of the tool.</summary>
+    /// <summary>Gets the name of the tool, or of the feature of <see cref="PresentationAssistant"/>, such as <c>translate</c>.</summary>
     public required string Tool { get; init; }
 
     /// <summary>Gets one sentence that says what will happen, without text of the deck.</summary>
     public required string Summary { get; init; }
 
-    /// <summary>Gets the deck, or <see langword="null"/> when the call makes a new one.</summary>
+    /// <summary>Gets the deck, or <see langword="null"/> when the call makes a new one or a feature asks, which gets its presentation without a session.</summary>
     public DeckHandle? Deck { get; init; }
 
     /// <summary>Gets the version of the deck that the approval is for.</summary>
@@ -37,10 +40,10 @@ public sealed record ApprovalRequest
     /// <summary>Gets the names of the destructive operations of a batch, each once.</summary>
     public IReadOnlyList<string> DestructiveOperations { get; init; } = [];
 
-    /// <summary>Gets the arguments of the call.</summary>
+    /// <summary>Gets the arguments of the call. For a feature they have the operations that it wants to apply, as <c>ops</c>.</summary>
     public JsonElement Arguments { get; init; }
 
-    /// <summary>Gets the result of the dry run that <c>apply_operations</c> made to see that the batch is valid, with the refs that it touches; <see langword="null"/> for other tools.</summary>
+    /// <summary>Gets the result of the dry run that <c>apply_operations</c> or a feature made to see that the batch is valid, with the refs that it touches; <see langword="null"/> for other tools.</summary>
     public ApplyResult? DryRun { get; init; }
 
     /// <summary>Gets the batch that waits for the approval, for a host that shows what it would do, or <see langword="null"/> when the call is no batch.</summary>

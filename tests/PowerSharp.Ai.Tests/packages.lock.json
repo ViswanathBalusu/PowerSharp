@@ -153,6 +153,13 @@
           "System.Security.Cryptography.Xml": "[11.0.1, )"
         }
       },
+      "powersharp-corpusgen": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Imaging": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.ai": {
         "type": "Project",
         "dependencies": {

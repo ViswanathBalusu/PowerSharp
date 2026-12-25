@@ -111,6 +111,7 @@ public sealed class DryRunSaveTests
         ["fixContrast"] = """{ "op": "fixContrast", "apply": true }""",
         ["autoFitTable"] = """{ "op": "autoFitTable", "target": "@Table", "mode": "columns" }""",
         ["connectShapes"] = """{ "op": "connectShapes", "connector": "@Link", "start": { "shape": "@B", "site": 0 }, "end": { "shape": "@C", "site": 1 } }""",
+        ["bindTemplate"] = """{ "op": "setText", "target": "@A", "text": "{{name}}" }, { "op": "bindTemplate", "data": { "name": "Contoso" } }""",
         ["cropImage"] = """{ "op": "cropImage", "target": "@Photo", "crop": { "left": 0.1 } }""",
         ["deleteColumns"] = """{ "op": "deleteColumns", "target": "@Table", "index": 0 }""",
         ["deleteElement"] = """{ "op": "deleteElement", "targets": [ "@A" ] }""",

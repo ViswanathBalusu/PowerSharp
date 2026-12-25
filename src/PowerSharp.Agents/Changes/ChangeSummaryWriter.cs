@@ -22,7 +22,7 @@ internal static class ChangeSummaryWriter
         [ChangeKind.SlidesDeleted] = "deleteSlide",
         [ChangeKind.SlidesMoved] = "moveSlide moveSlidesToSection addSection renameSection deleteSection moveSection",
         [ChangeKind.SlidesHidden] = "setSlideHidden",
-        [ChangeKind.Text] = "setText insertText deleteText replaceText insertParagraph deleteParagraph moveParagraph mergeParagraphs splitParagraph insertField importXliff pseudoLocalize",
+        [ChangeKind.Text] = "setText insertText deleteText replaceText insertParagraph deleteParagraph moveParagraph mergeParagraphs splitParagraph insertField importXliff bindTemplate pseudoLocalize",
         [ChangeKind.Notes] = "setNotes deleteNotes",
         [ChangeKind.AltText] = "setAltText setDecorative fixAltText",
         [ChangeKind.Arrangement] = "setBounds alignShapes distributeShapes setRotation setFlip setZOrder group ungroup scalePicture rerouteConnector fixReadingOrder mirrorForRtl",

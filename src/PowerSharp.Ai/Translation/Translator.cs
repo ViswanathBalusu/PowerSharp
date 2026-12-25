@@ -44,6 +44,7 @@ internal static class Translator
 
     internal static Task<TranslationResult> RunAsync(Presentation presentation, string language, TranslateOptions options, CancellationToken cancellationToken)
     {
+        options = options.InPlace ? options : ApprovalPolicy.ForNewPresentation(options);
         return FeatureRun.RunAsync(Feature, options, run => TranslateAsync(run, presentation, language, options, cancellationToken), cancellationToken);
     }
 
@@ -89,7 +90,20 @@ internal static class Translator
                 trialApplier.Add(segment, marks);
             }
 
-            _ = Finish(run, trial, trialApplier, language, options with { Disclosure = null }, isComplete: true, cancellationToken);
+            TranslationResult tried = Finish(run, trial, trialApplier, language, options with { Disclosure = null }, isComplete: true, cancellationToken);
+            if (options.DryRun)
+            {
+                return tried with { Presentation = original };
+            }
+
+            await ApprovalPolicy.RequireAsync(
+                run,
+                original,
+                options,
+                applier.CreateOperations(),
+                "Write the translation of " + FeatureSettings.Number(translated.Count) + " texts over the texts of the presentation.",
+                applier.Version,
+                cancellationToken).ConfigureAwait(false);
             cancellationToken = CancellationToken.None;
         }
 
@@ -163,6 +177,8 @@ internal static class Translator
         return new TranslationResult(target, !options.InPlace, language)
         {
             IsComplete = isComplete,
+            IsDryRun = options.DryRun,
+
             // A shape whose text was made to fit has changed twice, at two times.
             Changes = [.. changes.DistinctBy(static change => (change.Ref, change.Kind))],
             Usage = run.Meter.Summary,

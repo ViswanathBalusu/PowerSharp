@@ -61,7 +61,7 @@ public sealed record TranslationResult : AiFeatureResult
     }
 
     /// <summary>Gets the translated presentation. When <see cref="IsCopy"/> is <see langword="true"/> it belongs to the caller, who disposes it.</summary>
-    public Presentation Presentation { get; }
+    public Presentation Presentation { get; internal init; }
 
     /// <summary>Gets a value indicating whether <see cref="Presentation"/> is a new one, and not the one that was given.</summary>
     public bool IsCopy { get; }

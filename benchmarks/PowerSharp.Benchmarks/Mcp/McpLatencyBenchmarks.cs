@@ -22,7 +22,8 @@ internal static class McpLatencyBenchmarks
     {
         var deck = Input.Deck(SizeClass.M);
         yield return Call(deck, "mcp.tools_list", static session => _ = session.Request("tools/list", ""), open: false);
-        yield return Call(deck, "mcp.describe_slide.M", static session => _ = session.Tool("describe_slide", "{\"slide\":\"slide#1\"}"));
+        // T39.22.01: an in-process describe_slide after the deck is open (NFR-AIS-001: under 50 ms).
+        yield return Call(deck, "mcp.describe_slide.M", static session => _ = session.Tool("describe_slide", "{\"slide\":\"slide#1\"}"), budgets: ["NFR-NFR-088", "NFR-AIS-001"]);
         yield return Call(deck, "mcp.apply_operations10.M", static session => _ = session.Tool("apply_operations", "{\"ops\":[" + session.Operations + "]}"));
         yield return Call(deck, "mcp.render_slide.M", static session => _ = session.Tool("render_slide", "{\"slide\":\"slide#1\"}"));
         yield return new Case<Session>(
@@ -32,10 +33,10 @@ internal static class McpLatencyBenchmarks
             after: static session => _ = session.Tool("close_presentation", "{\"deck\":\"" + session.Opened + "\"}"));
     }
 
-    private static Case<Session> Call(Input deck, string id, Action<Session> call, bool open = true)
+    private static Case<Session> Call(Input deck, string id, Action<Session> call, bool open = true, string[]? budgets = null)
     {
         return new Case<Session>(
-            () => deck.Describe(id, "agent", "NFR-NFR-088"),
+            () => deck.Describe(id, "agent", budgets ?? ["NFR-NFR-088"]),
             () => new Session(deck.Bytes, open),
             call);
     }

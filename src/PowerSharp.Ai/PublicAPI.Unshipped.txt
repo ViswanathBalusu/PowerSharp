@@ -1,4 +1,9 @@
 #nullable enable
+PowerSharp.Ai.AiFailureCause.Refused = 4 -> PowerSharp.Ai.AiFailureCause
+PowerSharp.Ai.AiFeatureOptions.Approval.get -> PowerSharp.Ai.IApprovalHandler?
+PowerSharp.Ai.AiFeatureOptions.Approval.init -> void
+PowerSharp.Ai.AiFeatureOptions.DryRun.get -> bool
+PowerSharp.Ai.AiFeatureOptions.DryRun.init -> void
 PowerSharp.Ai.AiFeatureOptions.LogContent.get -> bool
 PowerSharp.Ai.AiFeatureOptions.LogContent.init -> void
 PowerSharp.Ai.AiFeatureOptions.Redactor.get -> PowerSharp.Ai.IRedactor?
@@ -9,6 +14,8 @@ PowerSharp.Ai.AiFeatureResult.Changes.get -> System.Collections.Generic.IReadOnl
 PowerSharp.Ai.AiFeatureResult.Changes.init -> void
 PowerSharp.Ai.AiFeatureResult.IsComplete.get -> bool
 PowerSharp.Ai.AiFeatureResult.IsComplete.init -> void
+PowerSharp.Ai.AiFeatureResult.IsDryRun.get -> bool
+PowerSharp.Ai.AiFeatureResult.IsDryRun.init -> void
 PowerSharp.Ai.AiFeatureResult.Usage.get -> PowerSharp.Ai.UsageSummary!
 PowerSharp.Ai.AiFeatureResult.Usage.init -> void
 PowerSharp.Ai.AltTextOptions
@@ -86,6 +93,10 @@ PowerSharp.Ai.CitedStatement.Citations.get -> System.Collections.Generic.IReadOn
 PowerSharp.Ai.CitedStatement.Equals(PowerSharp.Ai.CitedStatement? other) -> bool
 PowerSharp.Ai.CitedStatement.IsCited.get -> bool
 PowerSharp.Ai.CitedStatement.Text.get -> string!
+PowerSharp.Ai.ContentDensity
+PowerSharp.Ai.ContentDensity.Brief = 1 -> PowerSharp.Ai.ContentDensity
+PowerSharp.Ai.ContentDensity.Detailed = 2 -> PowerSharp.Ai.ContentDensity
+PowerSharp.Ai.ContentDensity.Standard = 0 -> PowerSharp.Ai.ContentDensity
 PowerSharp.Ai.DeckHandle
 PowerSharp.Ai.DeckHandle.DeckHandle() -> void
 PowerSharp.Ai.DeckHandle.Equals(PowerSharp.Ai.DeckHandle other) -> bool
@@ -114,6 +125,49 @@ PowerSharp.Ai.EmbeddedChunk.Equals(PowerSharp.Ai.EmbeddedChunk? other) -> bool
 PowerSharp.Ai.EmbeddedChunk.Id.get -> string!
 PowerSharp.Ai.EmbeddedChunk.Vector.get -> System.ReadOnlyMemory<float>
 PowerSharp.Ai.EmbeddedChunk.Vector.init -> void
+PowerSharp.Ai.GenerateOptions
+PowerSharp.Ai.GenerateOptions.ApproveOutline.get -> System.Func<PowerSharp.AgentInterface.Builder.DeckOutline!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<PowerSharp.Ai.OutlineDecision!>>?
+PowerSharp.Ai.GenerateOptions.ApproveOutline.init -> void
+PowerSharp.Ai.GenerateOptions.Density.get -> PowerSharp.Ai.ContentDensity
+PowerSharp.Ai.GenerateOptions.Density.init -> void
+PowerSharp.Ai.GenerateOptions.Equals(PowerSharp.Ai.GenerateOptions? other) -> bool
+PowerSharp.Ai.GenerateOptions.GenerateOptions() -> void
+PowerSharp.Ai.GenerateOptions.IncludeImage.get -> bool
+PowerSharp.Ai.GenerateOptions.IncludeImage.init -> void
+PowerSharp.Ai.GenerateOptions.Language.get -> string?
+PowerSharp.Ai.GenerateOptions.Language.init -> void
+PowerSharp.Ai.GenerateOptions.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits!
+PowerSharp.Ai.GenerateOptions.Limits.init -> void
+PowerSharp.Ai.GenerateOptions.MaxReviewRounds.get -> int
+PowerSharp.Ai.GenerateOptions.MaxReviewRounds.init -> void
+PowerSharp.Ai.GenerateOptions.MaxSlides.get -> int?
+PowerSharp.Ai.GenerateOptions.MaxSlides.init -> void
+PowerSharp.Ai.GenerateOptions.MaxSourceTokens.get -> int
+PowerSharp.Ai.GenerateOptions.MaxSourceTokens.init -> void
+PowerSharp.Ai.GenerateOptions.Resources.get -> PowerSharp.Primitives.Resources.IResourceResolver?
+PowerSharp.Ai.GenerateOptions.Resources.init -> void
+PowerSharp.Ai.GenerationResult
+PowerSharp.Ai.GenerationResult.Equals(PowerSharp.Ai.GenerationResult? other) -> bool
+PowerSharp.Ai.GenerationResult.Findings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.LintFinding!>!
+PowerSharp.Ai.GenerationResult.Findings.init -> void
+PowerSharp.Ai.GenerationResult.MissingImages.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Ai.GenerationResult.MissingImages.init -> void
+PowerSharp.Ai.GenerationResult.OmittedSourceParts.get -> int
+PowerSharp.Ai.GenerationResult.OmittedSourceParts.init -> void
+PowerSharp.Ai.GenerationResult.Outline.get -> PowerSharp.AgentInterface.Builder.DeckOutline!
+PowerSharp.Ai.GenerationResult.Presentation.get -> PowerSharp.Presentation!
+PowerSharp.Ai.GenerationResult.Report.get -> PowerSharp.AgentInterface.Builder.BuildReport!
+PowerSharp.Ai.GenerationResult.ReviewRounds.get -> int
+PowerSharp.Ai.GenerationResult.ReviewRounds.init -> void
+PowerSharp.Ai.GenerationSource
+PowerSharp.Ai.GenerationSource.<Clone>$() -> PowerSharp.Ai.GenerationSource!
+PowerSharp.Ai.GenerationSource.Equals(PowerSharp.Ai.GenerationSource? other) -> bool
+PowerSharp.Ai.GenerationSource.GenerationSource(PowerSharp.Presentation! presentation) -> void
+PowerSharp.Ai.GenerationSource.GenerationSource(string! text) -> void
+PowerSharp.Ai.GenerationSource.Name.get -> string?
+PowerSharp.Ai.GenerationSource.Name.init -> void
+PowerSharp.Ai.GenerationSource.Presentation.get -> PowerSharp.Presentation?
+PowerSharp.Ai.GenerationSource.Text.get -> string?
 PowerSharp.Ai.IApprovalHandler
 PowerSharp.Ai.IApprovalHandler.RequestApprovalAsync(PowerSharp.Ai.ApprovalRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Ai.ApprovalDecision!>
 PowerSharp.Ai.IPresentationSessionProvider
@@ -159,6 +213,12 @@ PowerSharp.Ai.OpenDeckInfo.SlideCount.get -> int
 PowerSharp.Ai.OpenDeckInfo.SlideCount.init -> void
 PowerSharp.Ai.OpenDeckInfo.Version.get -> long
 PowerSharp.Ai.OpenDeckInfo.Version.init -> void
+PowerSharp.Ai.OutlineDecision
+PowerSharp.Ai.OutlineDecision.<Clone>$() -> PowerSharp.Ai.OutlineDecision!
+PowerSharp.Ai.OutlineDecision.Equals(PowerSharp.Ai.OutlineDecision? other) -> bool
+PowerSharp.Ai.OutlineDecision.IsApproved.get -> bool
+PowerSharp.Ai.OutlineDecision.Outline.get -> PowerSharp.AgentInterface.Builder.DeckOutline?
+PowerSharp.Ai.OutlineDecision.Reason.get -> string?
 PowerSharp.Ai.PatternRedactor
 PowerSharp.Ai.PatternRedactor.Find(string! text) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Ai.RedactionMatch>!
 PowerSharp.Ai.PatternRedactor.PatternRedactor(System.Collections.Generic.IReadOnlyDictionary<string!, string!>? idPatterns = null) -> void
@@ -379,6 +439,9 @@ PowerSharp.Ai.TranslationResult.SegmentCount.get -> int
 PowerSharp.Ai.TranslationResult.SegmentCount.init -> void
 PowerSharp.Ai.TranslationResult.TranslatedCount.get -> int
 PowerSharp.Ai.TranslationResult.TranslatedCount.init -> void
+[PSEXP001]PowerSharp.Ai.SpeechCaptionGenerator
+[PSEXP001]PowerSharp.Ai.SpeechCaptionGenerator.GenerateWebVttAsync(System.IO.Stream! media, string! contentType, PowerSharp.Media.CaptionGenerationRequest! request, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<string!>
+[PSEXP001]PowerSharp.Ai.SpeechCaptionGenerator.SpeechCaptionGenerator(Microsoft.Extensions.AI.ISpeechToTextClient? client, Microsoft.Extensions.AI.SpeechToTextOptions? options = null) -> void
 abstract PowerSharp.Ai.AiFeatureResult.<Clone>$() -> PowerSharp.Ai.AiFeatureResult!
 const PowerSharp.Ai.InMemoryRetriever.DefaultCount = 6 -> int
 const PowerSharp.Ai.PresentationSessionOptions.DefaultMaxOpenDecks = 8 -> int
@@ -424,6 +487,18 @@ override PowerSharp.Ai.EmbedChunksOptions.Validate() -> void
 override PowerSharp.Ai.EmbeddedChunk.Equals(object? obj) -> bool
 override PowerSharp.Ai.EmbeddedChunk.GetHashCode() -> int
 override PowerSharp.Ai.EmbeddedChunk.ToString() -> string!
+override PowerSharp.Ai.GenerateOptions.<Clone>$() -> PowerSharp.Ai.GenerateOptions!
+override PowerSharp.Ai.GenerateOptions.Equals(object? obj) -> bool
+override PowerSharp.Ai.GenerateOptions.GetHashCode() -> int
+override PowerSharp.Ai.GenerateOptions.ToString() -> string!
+override PowerSharp.Ai.GenerateOptions.Validate() -> void
+override PowerSharp.Ai.GenerationResult.<Clone>$() -> PowerSharp.Ai.GenerationResult!
+override PowerSharp.Ai.GenerationResult.Equals(object? obj) -> bool
+override PowerSharp.Ai.GenerationResult.GetHashCode() -> int
+override PowerSharp.Ai.GenerationResult.ToString() -> string!
+override PowerSharp.Ai.GenerationSource.Equals(object? obj) -> bool
+override PowerSharp.Ai.GenerationSource.GetHashCode() -> int
+override PowerSharp.Ai.GenerationSource.ToString() -> string!
 override PowerSharp.Ai.NotesOptions.<Clone>$() -> PowerSharp.Ai.NotesOptions!
 override PowerSharp.Ai.NotesOptions.Equals(object? obj) -> bool
 override PowerSharp.Ai.NotesOptions.GetHashCode() -> int
@@ -436,6 +511,9 @@ override PowerSharp.Ai.NotesResult.ToString() -> string!
 override PowerSharp.Ai.OpenDeckInfo.Equals(object? obj) -> bool
 override PowerSharp.Ai.OpenDeckInfo.GetHashCode() -> int
 override PowerSharp.Ai.OpenDeckInfo.ToString() -> string!
+override PowerSharp.Ai.OutlineDecision.Equals(object? obj) -> bool
+override PowerSharp.Ai.OutlineDecision.GetHashCode() -> int
+override PowerSharp.Ai.OutlineDecision.ToString() -> string!
 override PowerSharp.Ai.PresentationSessionOptions.<Clone>$() -> PowerSharp.Ai.PresentationSessionOptions!
 override PowerSharp.Ai.PresentationSessionOptions.Equals(object? obj) -> bool
 override PowerSharp.Ai.PresentationSessionOptions.GetHashCode() -> int
@@ -497,6 +575,8 @@ override sealed PowerSharp.Ai.AltTextResult.Equals(PowerSharp.Ai.AiFeatureResult
 override sealed PowerSharp.Ai.AnswerResult.Equals(PowerSharp.Ai.AiFeatureResult? other) -> bool
 override sealed PowerSharp.Ai.AskOptions.Equals(PowerSharp.Ai.AiFeatureOptions? other) -> bool
 override sealed PowerSharp.Ai.EmbedChunksOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.Ai.GenerateOptions.Equals(PowerSharp.Ai.AiFeatureOptions? other) -> bool
+override sealed PowerSharp.Ai.GenerationResult.Equals(PowerSharp.Ai.AiFeatureResult? other) -> bool
 override sealed PowerSharp.Ai.NotesOptions.Equals(PowerSharp.Ai.AiFeatureOptions? other) -> bool
 override sealed PowerSharp.Ai.NotesResult.Equals(PowerSharp.Ai.AiFeatureResult? other) -> bool
 override sealed PowerSharp.Ai.PowerSharpToolFunction.Description.get -> string!
@@ -536,16 +616,28 @@ static PowerSharp.Ai.EmbedChunksOptions.operator !=(PowerSharp.Ai.EmbedChunksOpt
 static PowerSharp.Ai.EmbedChunksOptions.operator ==(PowerSharp.Ai.EmbedChunksOptions? left, PowerSharp.Ai.EmbedChunksOptions? right) -> bool
 static PowerSharp.Ai.EmbeddedChunk.operator !=(PowerSharp.Ai.EmbeddedChunk? left, PowerSharp.Ai.EmbeddedChunk? right) -> bool
 static PowerSharp.Ai.EmbeddedChunk.operator ==(PowerSharp.Ai.EmbeddedChunk? left, PowerSharp.Ai.EmbeddedChunk? right) -> bool
+static PowerSharp.Ai.GenerateOptions.operator !=(PowerSharp.Ai.GenerateOptions? left, PowerSharp.Ai.GenerateOptions? right) -> bool
+static PowerSharp.Ai.GenerateOptions.operator ==(PowerSharp.Ai.GenerateOptions? left, PowerSharp.Ai.GenerateOptions? right) -> bool
+static PowerSharp.Ai.GenerationResult.operator !=(PowerSharp.Ai.GenerationResult? left, PowerSharp.Ai.GenerationResult? right) -> bool
+static PowerSharp.Ai.GenerationResult.operator ==(PowerSharp.Ai.GenerationResult? left, PowerSharp.Ai.GenerationResult? right) -> bool
+static PowerSharp.Ai.GenerationSource.operator !=(PowerSharp.Ai.GenerationSource? left, PowerSharp.Ai.GenerationSource? right) -> bool
+static PowerSharp.Ai.GenerationSource.operator ==(PowerSharp.Ai.GenerationSource? left, PowerSharp.Ai.GenerationSource? right) -> bool
 static PowerSharp.Ai.NotesOptions.operator !=(PowerSharp.Ai.NotesOptions? left, PowerSharp.Ai.NotesOptions? right) -> bool
 static PowerSharp.Ai.NotesOptions.operator ==(PowerSharp.Ai.NotesOptions? left, PowerSharp.Ai.NotesOptions? right) -> bool
 static PowerSharp.Ai.NotesResult.operator !=(PowerSharp.Ai.NotesResult? left, PowerSharp.Ai.NotesResult? right) -> bool
 static PowerSharp.Ai.NotesResult.operator ==(PowerSharp.Ai.NotesResult? left, PowerSharp.Ai.NotesResult? right) -> bool
 static PowerSharp.Ai.OpenDeckInfo.operator !=(PowerSharp.Ai.OpenDeckInfo? left, PowerSharp.Ai.OpenDeckInfo? right) -> bool
 static PowerSharp.Ai.OpenDeckInfo.operator ==(PowerSharp.Ai.OpenDeckInfo? left, PowerSharp.Ai.OpenDeckInfo? right) -> bool
+static PowerSharp.Ai.OutlineDecision.Approved.get -> PowerSharp.Ai.OutlineDecision!
+static PowerSharp.Ai.OutlineDecision.Edited(PowerSharp.AgentInterface.Builder.DeckOutline! outline) -> PowerSharp.Ai.OutlineDecision!
+static PowerSharp.Ai.OutlineDecision.Refuse(string? reason = null) -> PowerSharp.Ai.OutlineDecision!
+static PowerSharp.Ai.OutlineDecision.operator !=(PowerSharp.Ai.OutlineDecision? left, PowerSharp.Ai.OutlineDecision? right) -> bool
+static PowerSharp.Ai.OutlineDecision.operator ==(PowerSharp.Ai.OutlineDecision? left, PowerSharp.Ai.OutlineDecision? right) -> bool
 static PowerSharp.Ai.PowerSharpTools.Create(PowerSharp.Ai.ToolsetOptions! options) -> System.Collections.Generic.IReadOnlyList<Microsoft.Extensions.AI.AIFunction!>!
 static PowerSharp.Ai.PresentationAssistant.AskAsync(PowerSharp.Presentation! presentation, string! question, PowerSharp.Ai.AskOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<PowerSharp.Ai.AnswerResult!>!
 static PowerSharp.Ai.PresentationAssistant.EmbedChunksAsync(PowerSharp.Presentation! presentation, Microsoft.Extensions.AI.IEmbeddingGenerator<string!, Microsoft.Extensions.AI.Embedding<float>!>! generator, PowerSharp.Ai.EmbedChunksOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<PowerSharp.Ai.EmbeddedChunk!>!>!
 static PowerSharp.Ai.PresentationAssistant.GenerateAltTextAsync(PowerSharp.Presentation! presentation, PowerSharp.Ai.AltTextOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<PowerSharp.Ai.AltTextResult!>!
+static PowerSharp.Ai.PresentationAssistant.GenerateAsync(string! prompt, System.Collections.Generic.IReadOnlyList<PowerSharp.Ai.GenerationSource!>? sources, PowerSharp.Presentation? template, PowerSharp.Ai.GenerateOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<PowerSharp.Ai.GenerationResult!>!
 static PowerSharp.Ai.PresentationAssistant.GenerateNotesAsync(PowerSharp.Presentation! presentation, PowerSharp.Ai.NotesOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<PowerSharp.Ai.NotesResult!>!
 static PowerSharp.Ai.PresentationAssistant.ReviewAsync(PowerSharp.Presentation! presentation, PowerSharp.Ai.ReviewOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<PowerSharp.Ai.ReviewResult!>!
 static PowerSharp.Ai.PresentationAssistant.SummarizeAsync(PowerSharp.Presentation! presentation, PowerSharp.Ai.SummaryOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<PowerSharp.Ai.SummaryResult!>!

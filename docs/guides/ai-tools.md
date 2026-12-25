@@ -2,6 +2,8 @@
 
 `PowerSharp.Ai` gives a model the tools to read, change, check and export decks, and `PowerSharp.Mcp` offers the same tools to every client of the Model Context Protocol. You bring the model; neither package contains a client for one or opens a connection.
 
+To have your program ask the model itself, for a translation or a whole presentation, use the [features that use a model](ai-features.md).
+
 The programs of this guide are [samples/Ai/FunctionCalling](../../samples/Ai/FunctionCalling/Program.cs) and [samples/Mcp/EmbeddedServer](../../samples/Mcp/EmbeddedServer/Program.cs). The samples job runs them and compares what they print. Both work without a network, because a list of answers takes the place of the model.
 
 ```bash

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Tools;
@@ -73,9 +74,15 @@ public sealed class NewDeckResultTests
         NewDeckResult merged = MergeDecksOperation.Run("0", "1", "2", null, handle => open[handle[0] - '0'], Keep);
         NewDeckResult imported = ImportDeckAsCodeOperation.Run(ExportDeckAsCodeTool.Run(deck).Deck!.Json, Keep);
 
-        Assert.AreEqual("new1|new2", merged.Deck + "|" + imported.Deck, merged.ErrorMessage + imported.ErrorMessage);
+        var operation = new BindTemplateOperation { Data = JsonElement.Parse("""{ "name": "Contoso" }""") };
+        NewDeckResult bound = BindTemplateOperation.RunAsNewDeck("0", operation, handle => open[handle[0] - '0'], Keep);
+        NewDeckResult tried = BindTemplateOperation.RunAsNewDeck("0", operation, handle => open[handle[0] - '0'], Keep, dryRun: true);
+
+        Assert.AreEqual("new1|new2|new3|", string.Join('|', merged.Deck, imported.Deck, bound.Deck, tried.Deck), merged.ErrorMessage + imported.ErrorMessage + bound.ErrorMessage + tried.ErrorMessage);
         Assert.HasCount(2, merged.Created);
         Assert.HasCount(2, imported.Created);
+        Assert.HasCount(2, bound.Created);
+        Assert.IsEmpty(tried.Created);
         CollectionAssert.AreEqual(versions, open.Select(static one => one.Version).ToArray());
         made.ForEach(static one => one.Dispose());
 

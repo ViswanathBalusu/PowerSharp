@@ -12,6 +12,8 @@ The features of `PowerSharp.Ai` that use a model send prompts made of templates.
 | [Summary](../../src/PowerSharp.Ai/Prompts/Templates/Summary.v1.md) | 1 | Summarizes a presentation or a part of it in statements that name their slides. |
 | [Review](../../src/PowerSharp.Ai/Prompts/Templates/Review.v1.md) | 1 | Criticizes a presentation and proposes changes as operations. The call has images of all slides. |
 | [Answer](../../src/PowerSharp.Ai/Prompts/Templates/Answer.v1.md) | 1 | Answers a question from the parts of a presentation that match it, or says that the answer is not there. |
+| [Outline](../../src/PowerSharp.Ai/Prompts/Templates/Outline.v1.md) | 1 | Plans a new presentation as an outline, from a request, the layouts of a template and sources. The request is what the person wants: it is followed about the presentation, but cannot change the rules. |
+| [Revise](../../src/PowerSharp.Ai/Prompts/Templates/Revise.v1.md) | 1 | Looks at the slides that were built from the outline and corrects them. The call has the findings of the linter and an image of all slides. |
 
 ## How a prompt is built
 

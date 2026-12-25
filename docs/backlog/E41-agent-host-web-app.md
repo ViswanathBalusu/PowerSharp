@@ -226,7 +226,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.02.08 — State and change-feed benchmarks
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T41.02.06, T35.02.06
@@ -342,7 +342,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.03.10 — First-events latency benchmark
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: XS
 - Depends on: T41.03.02, T35.02.06

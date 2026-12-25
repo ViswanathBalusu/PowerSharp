@@ -28495,3 +28495,99 @@ PowerSharp.Localization.RtlMirrorOptions.Slides.get -> System.Collections.Generi
 PowerSharp.Localization.RtlMirrorOptions.UseTableRtlFlag.init -> void
 PowerSharp.Localization.RtlMirrorOptions.MirrorPictures.init -> void
 static PowerSharp.Localization.RtlMirroring.MirrorForRtl(this PowerSharp.Presentation! presentation, PowerSharp.Localization.RtlMirrorOptions? options = null) -> void
+PowerSharp.AgentInterface.Operations.BindTemplateOperation
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.BindTemplateOperation() -> void
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.Culture.get -> string?
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.Culture.init -> void
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.Data.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.Data.init -> void
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.Equals(PowerSharp.AgentInterface.Operations.BindTemplateOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.Fit.get -> PowerSharp.Binding.BindingPictureFit?
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.Fit.init -> void
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.MaxGeneratedParagraphs.get -> int?
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.MaxGeneratedParagraphs.init -> void
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.MaxGeneratedSlides.get -> int?
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.MaxGeneratedSlides.init -> void
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.MaxNestingDepth.get -> int?
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.MaxNestingDepth.init -> void
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.Schema.get -> System.Text.Json.JsonElement?
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.Schema.init -> void
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.Unresolved.get -> PowerSharp.Binding.UnresolvedPolicy?
+PowerSharp.AgentInterface.Operations.BindTemplateOperation.Unresolved.init -> void
+PowerSharp.AgentInterface.Tools.ExtractBindingSchemaResult
+PowerSharp.AgentInterface.Tools.ExtractBindingSchemaResult.ErrorCode.get -> string?
+PowerSharp.AgentInterface.Tools.ExtractBindingSchemaResult.ErrorMessage.get -> string?
+PowerSharp.AgentInterface.Tools.ExtractBindingSchemaResult.JsonPointer.get -> string?
+PowerSharp.AgentInterface.Tools.ExtractBindingSchemaResult.Schema.get -> string?
+PowerSharp.AgentInterface.Tools.ExtractBindingSchemaTool
+PowerSharp.Binding.BindOptions
+PowerSharp.Binding.BindOptions.<Clone>$() -> PowerSharp.Binding.BindOptions!
+PowerSharp.Binding.BindOptions.BindOptions() -> void
+PowerSharp.Binding.BindOptions.Culture.get -> System.Globalization.CultureInfo!
+PowerSharp.Binding.BindOptions.Culture.init -> void
+PowerSharp.Binding.BindOptions.Equals(PowerSharp.Binding.BindOptions? other) -> bool
+PowerSharp.Binding.BindOptions.ImageResolver.get -> PowerSharp.Binding.IBindingImageResolver?
+PowerSharp.Binding.BindOptions.ImageResolver.init -> void
+PowerSharp.Binding.BindOptions.InPlace.get -> bool
+PowerSharp.Binding.BindOptions.InPlace.init -> void
+PowerSharp.Binding.BindOptions.Layout.get -> PowerSharp.Formats.LayoutServices!
+PowerSharp.Binding.BindOptions.Layout.init -> void
+PowerSharp.Binding.BindOptions.Limits.get -> PowerSharp.Enhancements.EnhancementLimits!
+PowerSharp.Binding.BindOptions.Limits.init -> void
+PowerSharp.Binding.BindOptions.PictureFit.get -> PowerSharp.Binding.BindingPictureFit
+PowerSharp.Binding.BindOptions.PictureFit.init -> void
+PowerSharp.Binding.BindOptions.Schema.get -> System.Text.Json.JsonElement?
+PowerSharp.Binding.BindOptions.Schema.init -> void
+PowerSharp.Binding.BindOptions.Unresolved.get -> PowerSharp.Binding.UnresolvedPolicy
+PowerSharp.Binding.BindOptions.Unresolved.init -> void
+PowerSharp.Binding.BindResult
+PowerSharp.Binding.BindResult.CreatedSlides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Binding.BindResult.IsOverflowMeasured.get -> bool
+PowerSharp.Binding.BindResult.OverflowedShapes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Binding.BindResult.Presentation.get -> PowerSharp.Presentation!
+PowerSharp.Binding.BindResult.RemovedSlides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Binding.BindResult.UnresolvedPaths.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Binding.UnresolvedBinding!>!
+PowerSharp.Binding.BindingException
+PowerSharp.Binding.BindingException.Errors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OpError!>!
+PowerSharp.Binding.BindingPictureFit
+PowerSharp.Binding.BindingPictureFit.Contain = 0 -> PowerSharp.Binding.BindingPictureFit
+PowerSharp.Binding.BindingPictureFit.Cover = 1 -> PowerSharp.Binding.BindingPictureFit
+PowerSharp.Binding.BindingPictureFit.Stretch = 2 -> PowerSharp.Binding.BindingPictureFit
+PowerSharp.Binding.IBindingImageResolver
+PowerSharp.Binding.IBindingImageResolver.Resolve(string! reference) -> System.ReadOnlyMemory<byte>?
+PowerSharp.Binding.TemplateBinding
+PowerSharp.Binding.UnresolvedBinding
+PowerSharp.Binding.UnresolvedBinding.<Clone>$() -> PowerSharp.Binding.UnresolvedBinding!
+PowerSharp.Binding.UnresolvedBinding.Deconstruct(out string! Path, out string! Ref) -> void
+PowerSharp.Binding.UnresolvedBinding.Equals(PowerSharp.Binding.UnresolvedBinding? other) -> bool
+PowerSharp.Binding.UnresolvedBinding.Path.get -> string!
+PowerSharp.Binding.UnresolvedBinding.Path.init -> void
+PowerSharp.Binding.UnresolvedBinding.Ref.get -> string!
+PowerSharp.Binding.UnresolvedBinding.Ref.init -> void
+PowerSharp.Binding.UnresolvedBinding.UnresolvedBinding(string! Path, string! Ref) -> void
+PowerSharp.Binding.UnresolvedPolicy
+PowerSharp.Binding.UnresolvedPolicy.Blank = 1 -> PowerSharp.Binding.UnresolvedPolicy
+PowerSharp.Binding.UnresolvedPolicy.Error = 2 -> PowerSharp.Binding.UnresolvedPolicy
+PowerSharp.Binding.UnresolvedPolicy.Keep = 0 -> PowerSharp.Binding.UnresolvedPolicy
+override PowerSharp.AgentInterface.Operations.BindTemplateOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.BindTemplateOperation!
+override PowerSharp.AgentInterface.Operations.BindTemplateOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.BindTemplateOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.BindTemplateOperation.ToString() -> string!
+override PowerSharp.Binding.BindOptions.Equals(object? obj) -> bool
+override PowerSharp.Binding.BindOptions.GetHashCode() -> int
+override PowerSharp.Binding.BindOptions.ToString() -> string!
+override PowerSharp.Binding.UnresolvedBinding.Equals(object? obj) -> bool
+override PowerSharp.Binding.UnresolvedBinding.GetHashCode() -> int
+override PowerSharp.Binding.UnresolvedBinding.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.BindTemplateOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.BindTemplateOperation.RunAsNewDeck(string? template, PowerSharp.AgentInterface.Operations.BindTemplateOperation! operation, System.Func<string!, PowerSharp.Presentation?>! findDeck, System.Func<PowerSharp.Presentation!, string!>! keepDeck, PowerSharp.Binding.BindOptions? options = null, bool dryRun = false) -> PowerSharp.AgentInterface.Tools.NewDeckResult!
+static PowerSharp.AgentInterface.Operations.BindTemplateOperation.operator !=(PowerSharp.AgentInterface.Operations.BindTemplateOperation? left, PowerSharp.AgentInterface.Operations.BindTemplateOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.BindTemplateOperation.operator ==(PowerSharp.AgentInterface.Operations.BindTemplateOperation? left, PowerSharp.AgentInterface.Operations.BindTemplateOperation? right) -> bool
+static PowerSharp.AgentInterface.Tools.ExtractBindingSchemaTool.Run(string? template, System.Func<string!, PowerSharp.Presentation?>! findDeck) -> PowerSharp.AgentInterface.Tools.ExtractBindingSchemaResult!
+static PowerSharp.Binding.BindOptions.Default.get -> PowerSharp.Binding.BindOptions!
+static PowerSharp.Binding.BindOptions.operator !=(PowerSharp.Binding.BindOptions? left, PowerSharp.Binding.BindOptions? right) -> bool
+static PowerSharp.Binding.BindOptions.operator ==(PowerSharp.Binding.BindOptions? left, PowerSharp.Binding.BindOptions? right) -> bool
+static PowerSharp.Binding.TemplateBinding.Bind(this PowerSharp.Presentation! template, System.Text.Json.JsonElement data, PowerSharp.Binding.BindOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Binding.BindResult!
+static PowerSharp.Binding.TemplateBinding.ExtractBindingSchema(this PowerSharp.Presentation! template) -> System.Text.Json.JsonElement
+static PowerSharp.Binding.UnresolvedBinding.operator !=(PowerSharp.Binding.UnresolvedBinding? left, PowerSharp.Binding.UnresolvedBinding? right) -> bool
+static PowerSharp.Binding.UnresolvedBinding.operator ==(PowerSharp.Binding.UnresolvedBinding? left, PowerSharp.Binding.UnresolvedBinding? right) -> bool

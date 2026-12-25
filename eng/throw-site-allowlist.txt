@@ -8,12 +8,12 @@
 # Format, one entry per line:  Type | reason   or   Type::Method | reason
 # Type is the full name as the IL has it (nested types joined with '+'); a lambda, a local function or a state machine counts as the method that holds it.
 
-# Binding template parser, lexer and filter evaluator (chapter 40). They are pure functions of the template text; the binding operation that owns a
-# reporter and catches these exceptions does not exist yet.
-PowerSharp.Binding.Expressions.BindingLexer | Pure lexer without a reporter; the binding operation of chapter 40 is not built yet and will report what the parser throws.
-PowerSharp.Binding.Expressions.BindingParser | Pure parser without a reporter; the binding operation of chapter 40 is not built yet and will report what the parser throws.
-PowerSharp.Binding.Expressions.BindingFilters | Pure filter evaluator without a reporter; the binding operation of chapter 40 is not built yet and will report what a filter throws.
-PowerSharp.Binding.Expressions.BindingFilters+Scalar | Pure filter evaluator without a reporter; the binding operation of chapter 40 is not built yet and will report what a filter throws.
+# Binding template parser, lexer and filter evaluator (chapter 40). They are pure functions of the template text; BindingSession catches these exceptions
+# and TemplateBinder.Fail reports what came of them.
+PowerSharp.Binding.Expressions.BindingLexer | Pure lexer without a reporter; the binding catches what it throws, and TemplateBinder.Fail reports the error.
+PowerSharp.Binding.Expressions.BindingParser | Pure parser without a reporter; the binding catches what it throws, and TemplateBinder.Fail reports the error.
+PowerSharp.Binding.Expressions.BindingFilters | Pure filter evaluator without a reporter; the binding catches what a filter throws, and TemplateBinder.Fail reports the error.
+PowerSharp.Binding.Expressions.BindingFilters+Scalar | Pure filter evaluator without a reporter; the binding catches what a filter throws, and TemplateBinder.Fail reports the error.
 
 # Format plumbing of Presentation (chapter 06): the checks run before the operation creates its reporter, or in a table that has none.
 PowerSharp.Formats.FormatTable::GetReader | The format table is shared and has no operation reporter; the entry points that call it have not created one at that point.
@@ -45,6 +45,8 @@ PowerSharp.AgentInterface.History.OperationLogJsonl::Malformed | Read and Parse 
 # was made so far.
 PowerSharp.Ai.FeatureRun::RunAsync | A feature runs outside a document operation and its options take no diagnostics sink, so no reporter reaches it; the exception carries the code (FR-AIS-071).
 PowerSharp.Ai.FeatureRun::Require | A feature runs outside a document operation and its options take no diagnostics sink, so no reporter reaches it; the exception carries the code (FR-AIS-071).
+PowerSharp.Ai.FeatureRun::Refused | A feature runs outside a document operation and its options take no diagnostics sink, so no reporter reaches it; the exception carries the code and the reason of the refusal (FR-AIS-202).
+PowerSharp.Ai.SpeechCaptionGenerator::GenerateWebVttAsync | ICaptionGenerator takes no diagnostics sink and is called outside a document operation, so no reporter reaches it; the exception carries the code (FR-AIS-212).
 PowerSharp.Ai.Embeddings.EmbeddingBatcher::EmbedAsync | Embedding runs outside a document operation and its options take no diagnostics sink, so no reporter reaches it; the exception carries the code (FR-AIS-060, FR-AIS-071).
 
 # Deck as code (chapter 40, FR-ENH-023): an import reads text files, not a presentation, and takes no diagnostics sink.

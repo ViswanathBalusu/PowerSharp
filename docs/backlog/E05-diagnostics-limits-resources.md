@@ -829,7 +829,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.14.01 — Diagnostics and budget benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T05.02.03
 - Spec: NFR-DIA-001, NFR-DIA-002
@@ -839,7 +839,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.14.02 — Stream wrapper and progress overhead benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T05.02.05, T05.03.02
 - Spec: NFR-DIA-004, NFR-DIA-005
@@ -860,7 +860,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.14.04 — Resolution service and registry tool timing
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T05.04.04, T05.01.05
 - Spec: NFR-DIA-006, NFR-DIA-010

@@ -114,7 +114,7 @@ internal static class DocumentOps
 
     // One line for each part, so that a failure names what differs. XML is compared without namespace declarations: a save copies the bytes of a part that did not change and
     // writes a part anew when it did, also when the change was taken back.
-    private static string Describe(byte[] package)
+    internal static string Describe(byte[] package)
     {
         return string.Join('\n', ObjectDecks.PartNames(package).Select(name => name + " " + HashOf(package, name)));
     }

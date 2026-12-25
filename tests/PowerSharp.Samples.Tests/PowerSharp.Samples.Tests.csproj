@@ -28,6 +28,7 @@
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.MarkdownToDeck\PowerSharp.Samples.MarkdownToDeck.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.Provenance\PowerSharp.Samples.Provenance.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.Sanitize\PowerSharp.Samples.Sanitize.csproj" />
+    <ProjectReference Include="..\..\samples\PowerSharp.Samples.TemplateBinding\PowerSharp.Samples.TemplateBinding.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 

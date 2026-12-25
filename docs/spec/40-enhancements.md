@@ -107,16 +107,16 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-ENH-040 | `Bind` MUST replace `{{path}}` tokens in text runs with values from a JSON document, keeping the formatting of the run where the token starts. | P1 | M2 | U |
-| FR-ENH-041 | Placeholders and shapes MUST be bindable by name or alt-text key (`bind:path`) without tokens in the text. | P1 | M2 | U |
+| FR-ENH-041 | Placeholders and shapes MUST be bindable by name or alt-text key (`bind:path`) without tokens in the text. A marker is a word of the name or the alternative text: `bind:path[;fit=contain\|cover\|stretch]`, `bind:if=[!]path` or `bind:each=path`. It ends before white space outside of quotes. Binding removes the marker and keeps the other words. | P1 | M2 | U |
 | FR-ENH-042 | Block constructs MUST be supported: `{{#each path}}…{{/each}}` within a text body (repeat paragraphs), table rows (repeat a template row), and slides (repeat a slide marked `bind:each=path`). | P1 | M2 | U |
-| FR-ENH-043 | Conditional constructs `{{#if path}}…{{else}}…{{/if}}` MUST work for paragraphs, shapes (via `bind:if`) and slides. | P1 | M2 | U |
-| FR-ENH-044 | Images MUST be bindable from data URIs or caller-resolved references, with fit `contain`/`cover`/`stretch`. | P1 | M2 | U |
+| FR-ENH-043 | Conditional constructs `{{#if path}}…{{else}}…{{/if}}` MUST work for paragraphs, shapes (via `bind:if`) and slides. `bind:if` means the slide when it stands beside `bind:each`, or on a shape that is only a marker: no text, no placeholder, and hidden or without style, fill and outline. Shapes that are only markers are removed. A missing value is false. | P1 | M2 | U |
+| FR-ENH-044 | Images MUST be bindable from data URIs or caller-resolved references, with fit `contain`/`cover`/`stretch`. A null or blank image removes the picture; an empty placeholder stays. Images have at most 32 MiB, SVG 8 MiB, and the pixel limits of `ResourceLimits`. | P1 | M2 | U |
 | FR-ENH-045 | Charts MUST be bindable from arrays (categories and series) and update the embedded workbook and caches. | P1 | M4 | U |
 | FR-ENH-046 | Formatting filters MUST be available: `number`, `percent`, `currency`, `date`, `upper`, `lower`, `truncate(n)`, with culture taken from `BindOptions.Culture` (default invariant). | P1 | M2 | U |
 | FR-ENH-047 | The binder MUST NOT evaluate arbitrary code; expressions are limited to paths, filters, `#each`, `#if`, `else`, `@index`, `@first`, `@last`. | P0 | M2 | U |
 | FR-ENH-048 | `ExtractBindingSchema` MUST produce a JSON schema of the data a template expects, so a model can generate valid data. | P1 | M2 | U |
 | FR-ENH-049 | `BindResult` MUST report unresolved paths, overflowed shapes (via the layout service) and created slides with refs. | P1 | M2 | U |
-| FR-ENH-050 | Binding MUST remove consumed tokens and binding markers from the output, and unresolved paths MUST follow `BindOptions.Unresolved` (`Keep`, `Blank`, or `Error` with `PSA4003`). | P1 | M2 | U |
+| FR-ENH-050 | Binding MUST remove consumed tokens and binding markers from the output, and unresolved paths MUST follow `BindOptions.Unresolved` (`Keep`, `Blank`, or `Error` with `PSA4003`). When `BindOptions.Schema` holds a binding schema, data that does not follow it, such as a missing required path, fails with `PSA4003` whatever the policy says. | P1 | M2 | U |
 | FR-ENH-051 | Tokens split across runs (for example after spell-check or editing) MUST be recognized by joining the run text of a paragraph before parsing; the replacement MUST take the formatting of the run where the token starts, and token fragments in the other runs MUST be removed. | P1 | M2 | U |
 | FR-ENH-052 | Table-row repetition MUST clone the marked template row once per item with its height, cell formatting and borders, and MUST leave rows outside the block unchanged. | P1 | M2 | U |
 | FR-ENH-053 | `Bind` MUST work on a copy unless `BindOptions.InPlace` is set, and MUST run on the operations engine so `bindTemplate` and the typed API behave identically (FR-ARC-090). | P1 | M2 | U |
@@ -294,7 +294,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-ENH-400 | Template binding MUST bound repetition (default 10,000 generated paragraphs, 1,000 generated slides) and nesting depth (default 16) and fail with `PSA4002` beyond them. | P0 | M2 | U |
+| FR-ENH-400 | Template binding MUST bound repetition (default 10,000 generated paragraphs, 1,000 generated slides) and nesting depth (default 16) and fail with `PSA4002` beyond them. Each repetition inside a paragraph counts as a generated paragraph. One binding inserts at most 64 Mi UTF-16 units; more fails with `PSA4002` (`MaxInsertedCharacters`). The tables of charts, categories times series, are counted over the whole binding against `ResourceLimits.MaxChartDataPoints` before they are made, and a chart has at most `ResourceLimits.MaxChartSeries` series. | P0 | M2 | U |
 | FR-ENH-401 | Markdown import MUST bound input size, nesting depth and generated slides, and MUST NOT fetch remote images except through the resource resolver ([05](05-diagnostics-limits-resources.md)). | P0 | M3 | U |
 | FR-ENH-402 | Sanitize MUST never leave dangling relationships or orphaned parts; the result MUST pass the round-trip validator. | P0 | M3 | R |
 | FR-ENH-403 | C2PA signing keys MUST be supplied by the caller; PowerSharp MUST NOT generate, store or log private keys. | P0 | M6 | A |
@@ -356,7 +356,7 @@ Operations (envelope and validation per [38](38-ai-agent-interface.md)):
 |---|---|---|
 | `diffDecks` (read-only tool) | `before` handle, `after` handle, `includeVisual` | PSA4010 deck not open |
 | `mergeDecks` | `base`, `ours`, `theirs` handles, `policy` | PSA4011 unresolved conflicts with `Fail` |
-| `bindTemplate` | `data` (JSON), `culture`, limits | PSA4002 limit exceeded, PSA4003 unresolved required path |
+| `bindTemplate` | `data` (JSON), `culture`, `unresolved`, `fit`, `schema`, `maxGeneratedParagraphs`, `maxGeneratedSlides`, `maxNestingDepth` (limits can only be lowered); `asNewDeck` is `BindTemplateOperation.RunAsNewDeck`, because the engine changes one open deck | PSA4002 limit exceeded, PSA4003 unresolved required path |
 | `importMarkdown` | `markdown`, `template`, `splitOn` | PSA4004 parse failure (with line/column) |
 | `inspectDocument` (read-only tool) | categories | — |
 | `sanitizeDocument` | categories, PII patterns, mask | PSA4005 unknown category |

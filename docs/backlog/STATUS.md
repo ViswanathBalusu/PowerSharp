@@ -6,10 +6,10 @@
 | [E00](E00-program-setup.md) | Program setup and governance | 6 | 13 | 10 | 0 | 1 | 17 |
 | [E01](E01-architecture-skeleton.md) | Architecture skeleton and API conventions | 9 | 30 | 30 | 0 | 0 | 39.5 |
 | [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 33 | 0 | 0 | 97 |
-| [E03](E03-display-list.md) | Display list and rendering contract | 15 | 93 | 90 | 0 | 0 | 135.3 |
-| [E04](E04-core-primitives.md) | Core primitives | 15 | 75 | 56 | 0 | 0 | 109.3 |
-| [E05](E05-diagnostics-limits-resources.md) | Diagnostics, limits, cancellation, resource loading | 16 | 72 | 66 | 0 | 0 | 101.5 |
-| [E06](E06-packaging.md) | Packaging: OPC, ZIP, CFB, MCE | 15 | 89 | 80 | 0 | 0 | 136 |
+| [E03](E03-display-list.md) | Display list and rendering contract | 15 | 93 | 91 | 0 | 0 | 135.3 |
+| [E04](E04-core-primitives.md) | Core primitives | 15 | 75 | 57 | 0 | 0 | 109.3 |
+| [E05](E05-diagnostics-limits-resources.md) | Diagnostics, limits, cancellation, resource loading | 16 | 72 | 69 | 0 | 0 | 101.5 |
+| [E06](E06-packaging.md) | Packaging: OPC, ZIP, CFB, MCE | 15 | 89 | 82 | 0 | 0 | 136 |
 | [E07](E07-document-model.md) | Presentation document model | 30 | 147 | 143 | 0 | 0 | 200.3 |
 | [E08](E08-themes-styles.md) | Themes, color mapping and style matrix | 14 | 68 | 62 | 0 | 0 | 75.5 |
 | [E09](E09-shapes-geometry.md) | Shapes and geometry | 29 | 160 | 148 | 0 | 0 | 186 |
@@ -33,7 +33,7 @@
 | [E27](E27-pdf-export.md) | PDF export | 26 | 145 | 124 | 0 | 0 | 209.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 40 | 0 | 0 | 58.5 |
 | [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 55 | 0 | 0 | 83.5 |
-| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 80 | 0 | 0 | 143 |
+| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 81 | 0 | 0 | 143 |
 | [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 144 | 0 | 0 | 330.3 |
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 88 | 68 | 0 | 0 | 106 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 25 | 0 | 0 | 49.8 |
@@ -42,10 +42,10 @@
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 75 | 0 | 0 | 179 |
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 14 | 0 | 0 | 51.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 97 | 91 | 0 | 0 | 142.3 |
-| [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 86 | 0 | 0 | 150.5 |
-| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 219 | 170 | 0 | 0 | 328 |
-| [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 128 | 0 | 0 | 253 |
-| **Total** | | 929 | 4874 | 4044 | 0 | 1 | 7144.5 |
+| [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 99 | 0 | 0 | 150.5 |
+| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 219 | 191 | 0 | 0 | 328 |
+| [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 130 | 0 | 0 | 253 |
+| **Total** | | 929 | 4874 | 4088 | 0 | 1 | 7144.5 |
 
 Requirements defined in the spec: 8864.
 

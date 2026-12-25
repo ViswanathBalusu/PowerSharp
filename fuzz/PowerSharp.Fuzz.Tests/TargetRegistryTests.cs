@@ -26,7 +26,7 @@ public sealed class TargetRegistryTests
         "pdf-font-isolation", "pdf-import", "pdf-jbig2", "pdf-jpx", "pdf-objects", "pdf-page", "pdf-type1", "pptx-reader", "psdl", "raster", "safe-xml", "scene-build",
         "sfnt", "shape-import", "shape-tree",
         "shaping", "shaping-layout", "signature-xml", "slide-import", "spreadsheet-formula", "subrip", "svg", "svg-export", "svg-path", "table-styles", "tables",
-        "text-body", "theme-load", "unicodemath", "web-template", "webvtt", "woff", "woff2", "woff2-tables", "workbook-package", "xliff", "xps-export",
+        "template-binding", "text-body", "theme-load", "unicodemath", "web-template", "webvtt", "woff", "woff2", "woff2-tables", "workbook-package", "xliff", "xps-export",
         "zip-differential", "zip-entries", "zip-prescan", "zip-recovery",
     ];
 

@@ -21,6 +21,7 @@ internal sealed class UsageMeter : IDisposable
     private readonly CancellationTokenSource _time;
     private readonly Lock _lock = new();
     private UsageSummary _usage = UsageSummary.Empty;
+    private TimeSpan _waited;
 
     internal UsageMeter(AiFeatureOptions options)
     {
@@ -49,7 +50,7 @@ internal sealed class UsageMeter : IDisposable
         {
             lock (_lock)
             {
-                return _usage with { Duration = _clock.GetElapsedTime(_start) };
+                return _usage with { Duration = _clock.GetElapsedTime(_start) - _waited };
             }
         }
     }
@@ -116,6 +117,33 @@ internal sealed class UsageMeter : IDisposable
         {
             Exceed(AiBudgetLimit.Duration);
             return null;
+        }
+    }
+
+    /// <summary>Waits for a person. The time does not count against the budget, which is for the model.</summary>
+    /// <typeparam name="T">The type of the answer.</typeparam>
+    /// <param name="ask">Asks and waits.</param>
+    /// <returns>The answer.</returns>
+    internal async Task<T> WaitAsync<T>(Func<ValueTask<T>> ask)
+    {
+        long start = _clock.GetTimestamp();
+        _time.CancelAfter(Timeout.InfiniteTimeSpan);
+        try
+        {
+            return await ask().ConfigureAwait(false);
+        }
+        finally
+        {
+            lock (_lock)
+            {
+                _waited += _clock.GetElapsedTime(start);
+            }
+
+            if (_budget.MaxDuration != Timeout.InfiniteTimeSpan)
+            {
+                TimeSpan left = _budget.MaxDuration - Summary.Duration;
+                _time.CancelAfter(left > TimeSpan.Zero ? left : TimeSpan.Zero);
+            }
         }
     }
 

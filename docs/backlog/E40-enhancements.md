@@ -411,7 +411,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.06.05 — Expression safety tests
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.06.02, T40.06.04
 - Spec: FR-ENH-047
@@ -435,7 +435,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.07.01 — Token scanning across runs
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-051
@@ -445,7 +445,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.07.02 — Token replacement preserving formatting
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.07.01
 - Spec: FR-ENH-040, FR-ENH-050, FR-ENH-051
@@ -455,7 +455,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.07.03 — Paragraph blocks
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.07.02
 - Spec: FR-ENH-042, FR-ENH-043
@@ -465,7 +465,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.07.04 — Shape binding by name or alt-text key
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.07.02, S07.02
 - Spec: FR-ENH-041, SR-ENH-003
@@ -475,7 +475,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.07.05 — Shape conditionals
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.07.04
 - Spec: FR-ENH-043, SR-ENH-003
@@ -485,7 +485,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.07.06 — Unresolved-path policy
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.07.02
 - Spec: FR-ENH-050
@@ -509,7 +509,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.08.01 — Slide repetition
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-042, SR-ENH-003
@@ -519,7 +519,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.08.02 — Slide conditionals
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.08.01
 - Spec: FR-ENH-043, SR-ENH-003
@@ -529,7 +529,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.08.03 — Table-row repetition
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-042, FR-ENH-052
@@ -539,7 +539,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.08.04 — Picture binding
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-044
@@ -549,7 +549,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.08.05 — Chart binding
 
-- Status: todo
+- Status: done
 - Milestone: M4
 - Estimate: M
 - Depends on: T16.03.04, T16.03.05, T16.03.06
@@ -574,7 +574,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.09.01 — Binding-schema extraction
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-048
@@ -584,7 +584,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.09.02 — BindResult
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-049
@@ -594,7 +594,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.09.03 — Binding limits
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-400, FR-ENH-047
@@ -604,7 +604,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.09.04 — Bind on the operations engine and the bindTemplate operation
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.09.01, T40.09.02, T40.09.03, S38.11
 - Spec: FR-ENH-053, FR-ENH-900, FR-ENH-903, FR-ENH-904
@@ -2539,7 +2539,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.37.03 — Binding-expression fuzz target
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.06.05
 - Spec: FR-ENH-047, FR-ENH-400
@@ -2605,7 +2605,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.38.01 — Diff benchmark
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.01.06
 - Spec: NFR-ENH-001
@@ -2635,7 +2635,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.38.04 — Render-cache lookup benchmark
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.34.03
 - Spec: NFR-ENH-004
@@ -2645,7 +2645,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.38.05 — Markdown import benchmark
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.11.06
 - Spec: NFR-ENH-006
@@ -2688,7 +2688,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.39.02 — Template binding guide
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.09.04
 - Spec: FR-ENH-040, FR-ENH-048

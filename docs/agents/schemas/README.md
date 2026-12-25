@@ -63,6 +63,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/applyTransitionToAll` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/applyTransitionToAll/1.0/applyTransitionToAll.schema.json` |
 | `operations/applyTypography` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/applyTypography/1.0/applyTypography.schema.json` |
 | `operations/autoFitTable` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/autoFitTable/1.0/autoFitTable.schema.json` |
+| `operations/bindTemplate` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/bindTemplate/1.0/bindTemplate.schema.json` |
 | `operations/clearAnimations` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/clearAnimations/1.0/clearAnimations.schema.json` |
 | `operations/clearThemeOverride` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/clearThemeOverride/1.0/clearThemeOverride.schema.json` |
 | `operations/compressEmbeddedFonts` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/compressEmbeddedFonts/1.0/compressEmbeddedFonts.schema.json` |
@@ -334,6 +335,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/applyTransitionToAll`: The Slides operation applyTransitionToAll: idempotent.
 - `operations/applyTypography`: The Text operation applyTypography: idempotent.
 - `operations/autoFitTable`: The Tables operation autoFitTable: idempotent.
+- `operations/bindTemplate`: The Deck operation bindTemplate: it changes the presentation and is not idempotent.
 - `operations/clearAnimations`: The Animation operation clearAnimations: destructive, idempotent.
 - `operations/clearThemeOverride`: The Themes operation clearThemeOverride: destructive, idempotent.
 - `operations/compressEmbeddedFonts`: The Fonts operation compressEmbeddedFonts: destructive, idempotent.

@@ -46,7 +46,8 @@ Everything builds. Two tests fail now and then, and the rest pass:
 
 - `T39.03.05`: exports, contact sheets and outline builds run as tasks; the server has no import tool yet. The converter writes every format, PPT, PPS and POT included. `T27.22.01`: only the `pdf` slot of an export request has a contract. `T27.22.05`: `preflight` is empty until S27.23.
 - Command line program: `T34.09.05` (`validate --schema`) waits for D-087. `T34.10.01` (describe) waits for `T38.02.06` and `T38.07.05`, and `T34.10.06` for it. The number of hidden slides of a PPTX is known only after loading. Ctrl+C, SIGTERM and `--timeout` were tried on macOS only.
-- Tasks that need an idle computer: `T11.26.01`, `T08.13.01`, `T11.26.03`.
+- Over budget by the new benchmarks, measured under load on an M2 Max: a state update of the agent host 83 ms (NFR-AGT-001 allows 20), parsing of a coordinate 211 ns, of a percentage 309 to 443 ns and of a double 66 ns (NFR-CORE-001 allows 20).
+- Tasks that need an idle computer: `T08.13.01`, `T11.26.03`.
 - Waiting for a decision or another story: `T31.15.06` (D-123), `T31.18.05` (S36.02), `T27.16.07` (veraPDF).
 - The corpus deck `ole-embedded` shows a product icon and must be remade with an own icon. Privacy and licence reviews of the team decks are pending.
 - The benchmark gate compares only with the previous night and needs a fixed baseline; numbers from the PC do not apply to the Mac.
@@ -112,7 +113,15 @@ Code for most of these exists; look for it first and finish what is named here. 
 
 | Tasks | What is missing |
 |---|---|
-| `T08.13.01`, `T11.26.01`, `T11.26.03`, `T13.17.01` to `.03`, `T15.22.04`, `T28.13.01` | Benchmarks or budgets that were missed or need an idle computer. Measured under load: removing a slide 29 ms (budget 1), scheme colors 436 ms (20) |
+| `T08.13.01`, `T11.26.03`, `T13.17.01` to `.03`, `T15.22.04`, `T28.13.01` | Benchmarks or budgets that were missed or need an idle computer. Measured under load: removing a slide 29 ms (budget 1), scheme colors 436 ms (20) |
+| `T11.26.01` | Resolving takes 20 ms and 6.7 MB and a cached lookup 13 ns, under load, and both run in the nightly harness. The benchmarks of NFR-TXT-003 to NFR-TXT-007 (`TextMemoryBenchmarks`, `TextReaderBenchmarks`, `TextSearchBenchmarks`) are not in the harness yet, which TR-TXT-017 asks for |
+| `T03.11.02` | Building the typical slide takes 0.49 ms (budget 2) and allocates 687,145 bytes (NFR-DLS-001 allows 512 KB) |
+| `T27.25.01` | The nightly job `harness benchmarks` keeps the trend. Under load an export of 50 slides takes 2.1 s (NFR-PDF-001 allows 1.5 s on an idle reference computer) |
+| `T04.14.02` | The numbers for x64 come from the first run of the nightly job `harness benchmarks` |
+| `T05.14.03` | The benchmark is there; the run of 200 cancellations each (500 MB load, 4K render, 200 pages) runs only with `POWERSHARP_BENCHMARK`, in the nightly job, and has not run yet |
+| `T06.14.02` | The reader for markup compatibility and the normalization are internal, so the harness cannot measure them alone |
+| `T40.38.03`, `T40.38.06` | The times are met. Nothing counts the bytes of media and embedded objects that are read, which both tasks limit |
+| `T41.05.08` | A canvas image takes about 31 ms beside the drawing (budget 15), and the host gives `SlideRenderer` no cache |
 | `T16.29.06`, `T16.29.07` | Chart budgets, measured/budget in ms: load 400/15, write 239/10, workbook 83/30, refresh 82/40, recalculation 214/50 |
 | `T02.06.07` | `Build.cs -- package` does all steps of the job; the `pack` job in `ci.yml` and its first green run are missing |
 | `T02.08.05`, `T02.08.08` | The workflows `_attest.yml` and `_verify-release.yml` and the command `release-notes` are there and never ran: they need a first prerelease. The check of `server/discover` needs the real `powersharp-mcp` (T39.08.02) |
@@ -187,7 +196,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T28.12.01` | The visual harness is there (`docs/testing/visual.md`, in the test project of the assembly that draws, FR-TST-002); the MuPDF renderer is missing |
 | `T30.03.03`, `T30.11.04`, `T30.19.03` | Chart data table; axe-core, a development package of `apps/web` that `SvgAccessibilityTests` already uses; escaping compared with a reference implementation |
 | `T30.28.03` | The AOT app of the web exports was published and run for osx-arm64 only; the three other Tier 1 RIDs are missing |
-| `T30.28.01`, `T30.28.02`, `T30.24.03` | Benchmarks not begun; browser tests need Playwright; no XAML page was loaded in WPF, which needs Windows |
+| `T30.28.02`, `T30.24.03` | Browser tests need Playwright; no XAML page was loaded in WPF, which needs Windows |
 | `T33.11.01` | Needs a macro project that Office signed. [MS-OSHARED] 2.3.2.4.3.2 asks for the DER encoding of `SigDataV1Serialized` but gives it the sizes of a packed structure, and [MS-OVBA] 2.4.2.6 does not say whether the quotation marks of a property value are hashed. The reader accepts both forms; a writer has to choose |
 | `T32.17.02` | Needs a PPT file that PowerPoint signed: [MS-OFFCRYPTO] 2.5.2.4 does not give the form of the `URI` of a manifest reference to a stream |
 | `T32.06.07` | No signature made by PowerPoint; PowerPoint accepts only XAdES `SigningCertificate` version 1 |

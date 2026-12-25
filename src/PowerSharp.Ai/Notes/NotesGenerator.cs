@@ -26,7 +26,8 @@ internal static class NotesGenerator
 
     internal static Task<NotesResult> RunAsync(Presentation presentation, NotesOptions options, CancellationToken cancellationToken)
     {
-        return FeatureRun.RunAsync(Feature, options, run => GenerateAsync(run, presentation, options, cancellationToken), cancellationToken);
+        return FeatureRun.RunAsync(
+            Feature, options, run => ApprovalPolicy.OnDeckAsync(presentation, options, deck => GenerateAsync(run, deck, options, cancellationToken), cancellationToken), cancellationToken);
     }
 
     /// <summary>Counts words as a speaker does: a sign of Chinese or Japanese counts half, because these have no spaces.</summary>
@@ -66,7 +67,7 @@ internal static class NotesGenerator
 
         var operations = new List<DeckOperation>();
         var written = new List<Slide>();
-        run.MakePartialResult = () => operations.Count == 0 ? null : Finish(isComplete: false);
+        run.MakePartialResult = () => operations.Count == 0 || !ApprovalPolicy.AllowsPartialChanges(options) ? null : Finish(isComplete: false);
         foreach (Slide slide in slides)
         {
             var reference = ElementRef.Of(slide);
@@ -85,6 +86,15 @@ internal static class NotesGenerator
         }
 
         run.MakePartialResult = null;
+        int overwritten = written.Count(static slide => !string.IsNullOrWhiteSpace(slide.Notes?.Text));
+        await ApprovalPolicy.RequireAsync(
+            run,
+            presentation,
+            options,
+            operations,
+            "Write speaker notes for " + FeatureSettings.Number(written.Count) + " slides, over the notes of " + FeatureSettings.Number(overwritten) + " of them.",
+            version,
+            cancellationToken).ConfigureAwait(false);
         return Finish(isComplete: true);
 
         NotesResult Finish(bool isComplete)
@@ -103,6 +113,7 @@ internal static class NotesGenerator
             return new NotesResult
             {
                 IsComplete = isComplete,
+                IsDryRun = options.DryRun,
                 Changes = changes,
                 Usage = run.Meter.Summary,
                 Written = [.. written.Select(static slide => ElementRef.Of(slide))],

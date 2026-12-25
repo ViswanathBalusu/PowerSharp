@@ -65,6 +65,20 @@ public abstract record AiFeatureOptions : OptionsBase
     public IRedactor? Redactor { get; init; }
 
     /// <summary>
+    /// Gets who is asked before the feature changes the presentation that it was given, or <see langword="null"/>, the default, to ask nobody (FR-AIS-202). The request has the operations
+    /// and what a dry run of them found. A refusal ends the feature with <see cref="AiFailureCause.Refused"/>, and with a handler a run that cannot finish changes nothing. Features that
+    /// make a new presentation or change none do not ask. The time that the answer takes does not count against the budget.
+    /// </summary>
+    public IApprovalHandler? Approval { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the feature only tries what it would do: it calls the model, and its result lists the changes, but the presentation stays as it is and neither
+    /// <see cref="Approval"/> nor <see cref="Disclosure"/> is called (FR-AIS-202). A dry run that cannot finish has no partial result. It makes no difference to features that make a new
+    /// presentation or change none.
+    /// </summary>
+    public bool DryRun { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether the spans of the run hold the prompts and the answers. The default is <see langword="false"/>, because they have the content of the presentation
     /// (FR-AIS-206).
     /// </summary>
