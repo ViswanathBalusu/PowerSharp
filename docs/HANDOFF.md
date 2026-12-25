@@ -166,7 +166,10 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T21.16.05` | Done but for the losses that `PartKindPreservationTests` still lists: marks and alternate content inside some frames, and the place of kept content among its siblings in some lists |
 | `T21.16.06` | The Microsoft 365 fixtures are made by hand; parts that only PowerPoint makes (Loop, cameo, live feed) are missing |
 | `T21.14.04` | Encrypted round trips are tested, with PowerPoint's files too; the output was not opened in PowerPoint |
-| `T14.11.05` | Blocked: no file of the corpus has a PICT picture, which its test needs |
+| `T14.11.05` | The interpreter is there and draws PICT pictures of PPTX files. A PICT blip of a PPT file is kept with its metafile header (FR-PPT-175), so it is not recognised and not drawn yet; no file of the corpus has one, and the tests build their pictures |
+| `T26.14.04`, `T26.14.05`, `T26.14.07` | The commands `cargo xtask test --sanitize address` and `--miri`, the jobs of `native.yml` and `_native-gate.yml` are written. Missing: green runs on GitHub, runs with a planted leak and a planted read past the end, and a release workflow that calls the gate |
+| `T26.14.06` | The inventory exists; the guard waits for `T26.14.03` and a release workflow |
+| `T14.11.01`, `T14.11.04` | The AV1 specification and ITU-T T.832 are not in the cache of standards; their tables cannot be derived |
 | `T33.07.02` | Done; no VBA signature made by Office was available, the tests sign with their own certificates |
 | `T21.21.02` | Deferred slide parsing gave different results and was not kept |
 | `T10.13.01`, `T10.13.03` | Picture corrections and sketched lines are drawn and tested; the comparison with PowerPoint (SSIM) needs reference pictures, `docs/research/picture-corrections.md` says how to make them |

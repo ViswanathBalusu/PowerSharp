@@ -27,13 +27,12 @@ namespace PowerSharp.Rendering.Scene;
 /// Chooses between the vector image of a blip and its raster image, and draws the first one (FR-SCN-212). A vector image is a sub-list that is
 /// scaled to its place, never pixels (RR-IMG-001).
 /// </summary>
-/// <remarks>PICT has no interpreter: such a picture has a raster image or the placeholder of missing images.</remarks>
 internal static class VectorImageSelector
 {
     /// <summary>
     /// Gets the vector image to draw, or <see langword="null"/> for the raster image: without <see cref="RenderOptions.PreferSvg"/>, when the file cannot be
     /// interpreted, and for what only pixels can show, which are the effects of images and the tint of a path. A vector image that has no raster image
-    /// is drawn without those. An EMF or WMF is drawn when the SVG is not.
+    /// is drawn without those. An EMF, WMF or PICT is drawn when the SVG is not.
     /// </summary>
     /// <param name="page">The page.</param>
     /// <param name="blip">The picture.</param>
@@ -51,13 +50,13 @@ internal static class VectorImageSelector
             {
                 svg = image;
             }
-            else if (image.Format is ImageFormat.Emf or ImageFormat.Wmf)
+            else if (image.Format is ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Pict)
             {
                 metafile = image;
             }
             else
             {
-                hasRaster |= image.Format is not (ImageFormat.Unknown or ImageFormat.Pict);
+                hasRaster |= image.Format != ImageFormat.Unknown;
             }
         }
 
@@ -112,7 +111,8 @@ internal static class VectorImageSelector
             1 / (source.Width * size.Width), 0, 0, 1 / (source.Height * size.Height), -source.X / source.Width, -source.Y / source.Height);
         DrawnFormat format = file.Format switch
         {
-            ImageFormat.Emf => DrawnFormat.Emf,
+            // A display list has no format for PICT; what it says of a vector image is only that it is a metafile.
+            ImageFormat.Emf or ImageFormat.Pict => DrawnFormat.Emf,
             ImageFormat.Wmf => DrawnFormat.Wmf,
             _ => DrawnFormat.Svg,
         };
@@ -237,7 +237,7 @@ internal sealed class VectorImageCache
 
         try
         {
-            if (image.Format is ImageFormat.Emf or ImageFormat.Wmf)
+            if (image.Format is ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Pict)
             {
                 var options = new MetafileOptions
                 {

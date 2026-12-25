@@ -6,6 +6,8 @@
 //! |---|---|
 //! | `build --rid <rid> [--out <dir>]` | `cargo build --release --locked --target <triple> -p powersharp-render`, then copies the artifact of spec 26 section 6.5 to `<dir>/<rid>/` |
 //! | `test [--rid <rid>] [--bless]` | policy checks, `cargo test --workspace --locked`, and the export check of the release library |
+//! | `test --sanitize address` | the tests of every crate, the C harness and the inputs of the fuzz targets under AddressSanitizer and LeakSanitizer; linux-x64 with a nightly toolchain |
+//! | `test --miri` | the tests of the crates with `unsafe` code under Miri; a nightly toolchain |
 //! | `pack --artifacts <dir> --out <dir>` | exits 3 until S26.16 |
 //! | `gate --rid <rid>` | exits 3 until S26.15 |
 //! | `repro-check --rid <rid>` | exits 3 until S26.16 |
@@ -25,9 +27,11 @@ mod exports;
 mod fixtures;
 mod gate;
 mod json;
+mod miri;
 mod pack;
 mod repro;
 mod rids;
+mod sanitize;
 mod simd_scan;
 mod source;
 mod test;
@@ -41,6 +45,8 @@ fn run(command: Command) -> Outcome {
     match command {
         Command::Build { rid, out } => build::run(rid, out),
         Command::Test { rid, bless } => test::run(rid, bless),
+        Command::Sanitize => sanitize::run(),
+        Command::Miri => miri::run(),
         Command::Pack { artifacts, out } => pack::run(&artifacts, &out),
         Command::Gate { rid } => gate::run(rid),
         Command::ReproCheck { rid } => repro::run(rid),

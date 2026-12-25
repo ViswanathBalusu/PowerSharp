@@ -19,6 +19,21 @@ pub fn core_sources(root: &Path) -> Result<Vec<PathBuf>, String> {
     Ok(files)
 }
 
+/// The names of the fuzz targets of `fuzz/fuzz_targets`, sorted.
+///
+/// # Errors
+///
+/// Returns a message when the folder cannot be read.
+pub fn fuzz_targets(root: &Path) -> Result<Vec<String>, String> {
+    let mut names: Vec<String> = entries(&root.join("fuzz").join("fuzz_targets"))?
+        .iter()
+        .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))
+        .filter_map(|path| Some(path.file_stem()?.to_string_lossy().into_owned()))
+        .collect();
+    names.sort();
+    Ok(names)
+}
+
 /// The text of a file.
 ///
 /// # Errors

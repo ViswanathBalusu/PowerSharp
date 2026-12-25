@@ -1559,7 +1559,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.22.02 — WebP container layout
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T25.22.01
 - Spec: SR-RAS-008, SR-RAS-007

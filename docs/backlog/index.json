@@ -58783,7 +58783,7 @@
     "id": "T25.22.02",
     "title": "WebP container layout",
     "parent": "S25.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "S",

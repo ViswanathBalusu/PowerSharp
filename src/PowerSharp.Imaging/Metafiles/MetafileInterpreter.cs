@@ -5,6 +5,7 @@ using System.Numerics;
 using System.Threading;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Imaging.Codecs;
+using PowerSharp.Imaging.Codecs.Pict;
 using PowerSharp.Imaging.Diagnostics;
 using PowerSharp.Imaging.Metafiles.Emf;
 using PowerSharp.Imaging.Metafiles.Wmf;
@@ -15,8 +16,8 @@ using PowerSharp.Primitives.Imaging;
 namespace PowerSharp.Imaging.Metafiles;
 
 /// <summary>
-/// Plays enhanced metafiles (EMF, with or without EMF+ records) and Windows metafiles (WMF) into a display list in points, which any backend draws
-/// sharply at any size (spec 14 sections 4.18 to 4.20, RR-IMG-001).
+/// Plays enhanced metafiles (EMF, with or without EMF+ records), Windows metafiles (WMF) and version 2 pictures of QuickDraw (PICT) into a display
+/// list in points, which any backend draws sharply at any size (spec 14 sections 4.18 to 4.20, FR-IMG-384, RR-IMG-001).
 /// </summary>
 /// <remarks>The same data with the same options and fonts gives the same commands (RR-IMG-002). The class is thread-safe.</remarks>
 public static class MetafileInterpreter
@@ -40,6 +41,11 @@ public static class MetafileInterpreter
         var session = new MetafileSession(options, reporter, ct);
         var header = EmfHeader.Read(data);
         WmfFile? file = header is null ? WmfFile.Read(data, session) : null;
+        if (header is null && file is null && PictInterpreter.IsPicture(data) && PictInterpreter.Interpret(data, session) is { } picture)
+        {
+            return picture;
+        }
+
         if (header is null && file is null)
         {
             const string Reason = "The data has no usable metafile header.";

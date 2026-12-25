@@ -24,7 +24,7 @@ internal sealed class LimitedFormatRule : ILintRule
             bool convertible = format is ImageFormat.WebP or ImageFormat.Avif or ImageFormat.Heic or ImageFormat.JpegXl;
             if (convertible || format is ImageFormat.JpegXr or ImageFormat.Pict)
             {
-                // There is no decoder for JPEG XR and PICT, so no operation converts them.
+                // JPEG XR has no decoder, and PICT is a vector format that is drawn but not converted.
                 context.Report(
                     target,
                     "The format is {format}.",

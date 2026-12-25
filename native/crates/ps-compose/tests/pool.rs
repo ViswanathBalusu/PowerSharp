@@ -3,7 +3,7 @@
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
 use std::io;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Barrier, Mutex};
 use std::thread;
 
@@ -147,13 +147,17 @@ fn threads_that_cannot_be_started_change_nothing_but_the_time() {
 fn a_task_that_panics_leaves_no_borrow_behind() {
     let mut pool = Pool::new(3);
     let calls = AtomicUsize::new(0);
+    let had_turn = AtomicBool::new(false);
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         let caller = thread::current().id();
         pool.run(100, &|_| {
             calls.fetch_add(1, Ordering::SeqCst);
-            assert!(thread::current().id() != caller, "the share of the caller");
-            // The caller gets a turn while this waits.
-            while calls.load(Ordering::SeqCst) < 3 {
+            if thread::current().id() == caller {
+                had_turn.store(true, Ordering::SeqCst);
+                panic!("the share of the caller");
+            }
+            // The caller gets a turn while this waits. The other worker may get none: the panic takes back what is left.
+            while !had_turn.load(Ordering::SeqCst) {
                 thread::yield_now();
             }
         });

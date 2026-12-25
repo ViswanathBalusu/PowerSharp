@@ -15,10 +15,13 @@ use powersharp_render::abi_types::PS_OK;
 const THREADS: [u32; 4] = [1, 2, 3, 8];
 
 /// The longer side of a page in pixels: many bands, and enough pixels for several threads also in the steps that are light.
-const PAGE_SIDE: f32 = 1_500.0;
+const PAGE_SIDE: f32 = if cfg!(miri) { 80.0 } else { 1_500.0 };
 
 /// The same for the pages whose islands are drawn, which are many: enough pixels for several threads in the other steps.
-const ISLAND_SIDE: f32 = 500.0;
+const ISLAND_SIDE: f32 = if cfg!(miri) { 40.0 } else { 500.0 };
+
+/// Miri, which takes a thousand times as long, draws some of the pages, and small.
+const PAGE_STEP: usize = if cfg!(miri) { 12 } else { 1 };
 
 /// The first pixel that differs.
 fn first_difference(a: &[u8], b: &[u8], width: u32) -> Option<[usize; 2]> {
@@ -30,7 +33,7 @@ fn first_difference(a: &[u8], b: &[u8], width: u32) -> Option<[usize; 2]> {
 fn golden_pages_and_islands_are_the_same_for_every_number_of_threads() {
     let contexts = THREADS.map(|threads| Context::new(&options(threads)));
     let mut islands = 0;
-    for page in golden() {
+    for page in golden().into_iter().step_by(PAGE_STEP) {
         let side = page.list.page.width.max(page.list.page.height);
         let (scale, island_scale) = (PAGE_SIDE / side, ISLAND_SIDE / side);
         let (size, island_size) = (page.size(scale), page.size(island_scale));
@@ -59,5 +62,5 @@ fn golden_pages_and_islands_are_the_same_for_every_number_of_threads() {
             });
         }
     }
-    assert!(islands >= 20, "{islands} islands");
+    assert!(islands >= 20 || cfg!(miri), "{islands} islands");
 }

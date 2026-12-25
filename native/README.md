@@ -22,7 +22,7 @@ code. Specs: [02 platform, build, packaging](../docs/spec/02-platform-build-pack
 | `crates/ps-dl`, `crates/ps-raster`, `crates/ps-image` | Display-list decoder, coverage and compositing, image sampling; depend on the bottom two |
 | `crates/ps-paint`, `crates/ps-compose` | Paints; layers, blend modes and effects |
 | `crates/ps-abi-tests` | Test-only: C ABI conformance (T26.01.05) |
-| `xtask` | Build tool, run as `cargo xtask <command>` (alias in `.cargo/config.toml`): `build`, `test`, `pack`, `gate`, `repro-check` |
+| `xtask` | Build tool, run as `cargo xtask <command>` (alias in `.cargo/config.toml`): `build`, `test` (also under sanitizers and Miri, [`docs/sanitizers.md`](docs/sanitizers.md)), `pack`, `gate`, `repro-check` |
 | `fuzz` | `ps-fuzz`, the fuzz targets, a separate workspace; [`fuzz/seeds/README.md`](fuzz/seeds/README.md) has the commands |
 | `target/` | Build output, git-ignored |
 
@@ -50,7 +50,7 @@ Crate graph (an arrow is "depends on"; acyclic, and `tests/PowerSharp.Eng.Tests/
 - tvOS targets (`aarch64-apple-tvos`, `aarch64-apple-tvos-sim`) are Rust tier 3 and have no prebuilt
   standard library, so they cannot be listed in `rust-toolchain.toml` (spec 26 open question 2).
   Add them with a nightly `-Zbuild-std` job if the decision enables them.
-- Linux glibc 2.17 and musl linking, Android/Apple/WebAssembly builds, sanitizers and the parity job are added by the later
+- Linux glibc 2.17 and musl linking, Android/Apple/WebAssembly builds and the parity job are added by the later
   S02.07 tasks.
 
 ## Threads and SIMD paths (FR-NAT-068, FR-NAT-150..152)

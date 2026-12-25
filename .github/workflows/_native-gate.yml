@@ -1,0 +1,68 @@
+# The `_native-gate` workflow: the release gate of the native core (T26.14.07, spec 35 NFR-NFR-178, spec 26 TR-NAT-006).
+#
+# A reusable workflow that the `release` workflow calls as a job before it publishes (`uses: ./.github/workflows/_native-gate.yml`). It
+# refuses a release unless the jobs named in REQUIRED passed for the sources in /native that the release has. The run need not be that of
+# the release commit: a run counts when its commit has the same tree of /native, whatever else changed since.
+#
+#   - The jobs are those of the `native` workflow: AddressSanitizer with LeakSanitizer, and Miri (native/docs/sanitizers.md).
+#   - No matching run, or one in which such a job failed, was skipped or is missing, refuses: no evidence is no pass.
+#   - The guard of the native fuzz targets (T26.14.06, FR-NAT-032) becomes one more line of REQUIRED when their nightly job exists (T26.14.03).
+#
+# Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): read-only repository access, every third-party action
+# pinned to a full commit SHA with the release in a comment.
+name: _native-gate
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  gate:
+    name: native gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Reads the runs of this repository, and nothing else.
+    permissions:
+      contents: read
+      actions: read
+    env:
+      # A workflow file and the name of one of its jobs on each line.
+      REQUIRED: |
+        native.yml address sanitizer (linux-x64)
+        native.yml miri
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The trees of earlier commits are compared with that of this one.
+          fetch-depth: 0
+      - name: Look for the runs of these native sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tree="$(git rev-parse HEAD:native)"
+          failed=0
+          while read -r workflow job; do
+            if [ -z "$workflow" ]; then continue; fi
+            found=""
+            while read -r run commit; do
+              if [ "$(git rev-parse --verify --quiet "$commit:native" || true)" != "$tree" ]; then continue; fi
+              conclusion="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" --jq '.jobs[] | [.name, .conclusion] | @tsv' < /dev/null \
+                | awk -F '\t' -v job="$job" '$1 == job { print $2 }')"
+              if [ "$conclusion" = "success" ]; then found="$run"; break; fi
+            done < <(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --status completed --limit 200 --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"')
+            if [ -n "$found" ]; then
+              echo "- $job: passed in run $found" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::The job '$job' of $workflow has no passing run for the native sources of this release (tree $tree)."
+              failed=1
+            fi
+          done <<< "$REQUIRED"
+          exit "$failed"

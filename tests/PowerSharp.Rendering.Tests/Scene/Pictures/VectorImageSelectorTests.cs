@@ -165,6 +165,27 @@ public sealed class VectorImageSelectorTests
         Assert.AreEqual((red, 255 - red, 0), At(pixels, 60, 80));
     }
 
+    /// <summary>A QuickDraw picture of 40 by 20 points whose left half is painted red; nothing is painted in the other half.</summary>
+    [TestMethod]
+    [Requirement("FR-IMG-384")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void PictureOfQuickDraw_IsDrawnLikeAMetafile(bool asImage)
+    {
+        byte[] data = Convert.FromHexString(
+            "0000" + "0000000000140028" + "001102FF" + "0C00FFFFFFFF" + new string('0', 40) + "001AFFFF00000000" + "00310000000000140014" + "00FF");
+        using var scene = new TestSceneEnvironment(slides: 1);
+        _ = PictureScene.AddPicture(scene, Metafile(scene, data));
+        var options = new RenderOptions { MetafilesAsImages = asImage };
+
+        using RasterIsland pixels = Render(scene, options);
+
+        Assert.AreEqual((255, 0, 0), At(pixels, 60, 80));
+        Assert.AreEqual((255, 255, 255), At(pixels, 180, 80));
+        Assert.AreEqual(asImage ? "DrawImage" : "DrawList", PictureScene.Order(scene.BuildSlide(0, options)));
+        scene.Sink.AssertCount("PS1404", 0);
+    }
+
     /// <summary>A cell of a hatch is 0.75 points wide on the page, whatever the size of the picture (measured in PowerPoint).</summary>
     [TestMethod]
     [Requirement("FR-SCN-212")]

@@ -22,7 +22,13 @@ pub fn features() -> u64 {
     *FEATURES.get_or_init(detect)
 }
 
-#[cfg(target_arch = "x86_64")]
+/// Miri runs the scalar kernels (T26.14.05): it interprets only some of the instructions of the others.
+#[cfg(miri)]
+const fn detect() -> u64 {
+    0
+}
+
+#[cfg(all(target_arch = "x86_64", not(miri)))]
 fn detect() -> u64 {
     let bit = |bit: u64, is_there: bool| if is_there { bit } else { 0 };
     bit(SSE2, std::is_x86_feature_detected!("sse2"))
@@ -36,7 +42,7 @@ fn detect() -> u64 {
         )
 }
 
-#[cfg(target_arch = "aarch64")]
+#[cfg(all(target_arch = "aarch64", not(miri)))]
 fn detect() -> u64 {
     if std::arch::is_aarch64_feature_detected!("neon") {
         NEON
@@ -45,7 +51,7 @@ fn detect() -> u64 {
     }
 }
 
-#[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64", miri)))]
 const fn detect() -> u64 {
     if cfg!(target_feature = "simd128") {
         SIMD128

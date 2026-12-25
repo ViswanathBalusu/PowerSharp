@@ -60,9 +60,15 @@ fn golden_pages_and_islands_are_the_same_for_every_level() {
         .filter_map(|level| Some((level, Context::try_new(&forced(level)).ok()?)))
         .collect();
     let scalar = Context::new(&forced(1));
-    for page in golden() {
+    // Miri takes a thousand times as long: some of the pages, and small.
+    let (step, sides) = if cfg!(miri) {
+        (12, [33.0, 17.0])
+    } else {
+        (1, [333.0, 61.0])
+    };
+    for page in golden().into_iter().step_by(step) {
         // A size at which rows are no multiple of a vector, and one below the resolution of the page.
-        for side in [333.0, 61.0] {
+        for side in sides {
             let scale = side / page.list.page.width.max(page.list.page.height);
             let size = page.size(scale);
             let layers = std::iter::once(-1).chain(page.layers());

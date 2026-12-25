@@ -19,6 +19,10 @@ commands:
   test [--rid <rid>] [--bless]           policy checks, cargo test --workspace --locked, and the export check of the
                                          release library; --bless sets PS_NATIVE_BLESS=1 for the test processes so
                                          that snapshot tests rewrite their expected files
+  test --sanitize address                the tests of every crate, the C harness and the seeds of the fuzz targets under
+                                         AddressSanitizer and LeakSanitizer (linux-x64, nightly toolchain with rust-src)
+  test --miri                            the tests of the crates with `unsafe` code under Miri (nightly toolchain with
+                                         miri and rust-src)
   pack --artifacts <dir> --out <dir>     stage the package assets (not implemented yet, exit 3)
   gate --rid <rid>                       evaluate the enablement gate (not implemented yet, exit 3)
   repro-check --rid <rid>                build twice and compare byte for byte (not implemented yet, exit 3)
@@ -45,6 +49,10 @@ pub enum Command {
         /// Rewrite snapshot files instead of comparing them.
         bless: bool,
     },
+    /// `test --sanitize address`.
+    Sanitize,
+    /// `test --miri`.
+    Miri,
     /// `pack --artifacts <dir> --out <dir>`.
     Pack {
         /// The directory that holds the per-RID build outputs.
@@ -183,7 +191,29 @@ pub fn parse<S: AsRef<str>>(args: &[S]) -> Result<Command, UsageError> {
             })
         }
         "test" => {
-            let options = collect("test", rest, &["--rid"], &["--bless"])?;
+            let options = collect(
+                "test",
+                rest,
+                &["--rid", "--sanitize"],
+                &["--bless", "--miri"],
+            )?;
+            let sanitizer = options.value("--sanitize");
+            if sanitizer.is_some() || options.flag("--miri") {
+                if rest.len()
+                    > 1 + usize::from(rest.iter().any(|argument| argument == "--sanitize"))
+                {
+                    return Err(UsageError::new(
+                        "--sanitize and --miri of `test` go with no other option",
+                    ));
+                }
+                return match sanitizer {
+                    None => Ok(Command::Miri),
+                    Some("address") => Ok(Command::Sanitize),
+                    Some(other) => Err(UsageError::new(format!(
+                        "unknown sanitizer `{other}`; there is `address`, which finds leaks too"
+                    ))),
+                };
+            }
             Ok(Command::Test {
                 rid: options.value("--rid").map(parse_rid).transpose()?,
                 bless: options.flag("--bless"),
@@ -284,6 +314,24 @@ mod tests {
                 bless: true
             }
         );
+    }
+
+    #[test]
+    fn test_takes_a_sanitizer_or_miri_alone() {
+        for line in ["test --sanitize address", "test --sanitize=address"] {
+            assert_eq!(parse_line(line).unwrap(), Command::Sanitize);
+        }
+        assert_eq!(parse_line("test --miri").unwrap(), Command::Miri);
+        assert!(usage_message("test --sanitize").contains("needs a value"));
+        assert!(usage_message("test --sanitize undefined").contains("`undefined`"));
+        for line in [
+            "test --miri --sanitize address",
+            "test --miri --bless",
+            "test --sanitize address --bless",
+            "test --rid linux-x64 --sanitize=address",
+        ] {
+            assert!(usage_message(line).contains("no other option"), "{line}");
+        }
     }
 
     #[test]

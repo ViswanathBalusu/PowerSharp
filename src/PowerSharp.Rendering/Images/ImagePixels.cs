@@ -28,7 +28,7 @@ internal static class ImagePixels
             case ImageFormat.Svg:
                 PixelSize size = vectorSize(Aspect(image));
                 return SvgFallbackRenderer.Draw(data, size.Width, size.Height, fonts: null, cancellationToken);
-            case ImageFormat.Emf or ImageFormat.Wmf:
+            case ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Pict:
                 VectorImage vector = MetafileInterpreter.Interpret(data.Span, new MetafileOptions(), cancellationToken);
                 return new ManagedRasterBackend().Rasterize(vector.Content, vectorSize(Aspect(image)), cancellationToken);
             default:

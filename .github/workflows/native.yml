@@ -63,7 +63,7 @@ env:
   # request; the cache key below contains both, so a change installs the new one.
   CARGO_DENY_VERSION: "0.18.9"
   CARGO_ABOUT_VERSION: "0.8.2"
-  # The nightly compiler of the ThreadSanitizer job (T26.10.05); change it together with native/rust-toolchain.toml.
+  # The nightly compiler of the sanitizer and Miri jobs (T26.10.05, T26.14.04, T26.14.05); change it together with native/rust-toolchain.toml.
   RUST_NIGHTLY: nightly-2026-12-01
 
 defaults:
@@ -318,6 +318,66 @@ jobs:
         run: |
           bash ../eng/ci/annotate.sh cargo test --release --locked -Zbuild-std --target x86_64-unknown-linux-gnu -p powersharp-render --test threads_equivalence
           bash ../eng/ci/annotate.sh cargo test --release --locked -Zbuild-std --target x86_64-unknown-linux-gnu -p ps-compose --test bands --test tiles --test pool
+
+  # T26.14.04, T26.14.07: the tests of every crate, the C harness and the inputs of the fuzz targets under AddressSanitizer with
+  # LeakSanitizer, and then the tests of the binding with a library that has the same checks (native/docs/sanitizers.md).
+  address-sanitizer:
+    name: address sanitizer (linux-x64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned nightly toolchain
+        run: |
+          rustup toolchain install "$RUST_NIGHTLY" --profile minimal --component rust-src --no-self-update
+          echo "RUSTUP_TOOLCHAIN=$RUST_NIGHTLY" >> "$GITHUB_ENV"
+      - name: Test the crates and the C ABI
+        working-directory: native
+        run: bash ../eng/ci/annotate.sh cargo xtask test --sanitize address
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Build the library with the checks
+        working-directory: native
+        env:
+          RUSTFLAGS: -Zsanitizer=address -Cforce-frame-pointers=yes --cap-lints=warn
+          TARGET: x86_64-unknown-linux-gnu
+        run: bash ../eng/ci/annotate.sh cargo build --release --locked -Zbuild-std=std,panic_abort --target "$TARGET" --target-dir target/asan -p powersharp-render
+      - name: Build the tests of the binding
+        run: bash eng/ci/annotate.sh dotnet build tests/PowerSharp.Rendering.Native.Tests -c Release "-p:PowerSharpNativeTargetDir=$GITHUB_WORKSPACE/native/target/asan/x86_64-unknown-linux-gnu/"
+      # The library has no runtime of the sanitizer of its own, so it is loaded first. The .NET runtime uses SIGSEGV itself and does not
+      # give back all of its memory when it ends, so leaks are looked for in the tests of the crates only.
+      - name: Test the binding
+        working-directory: tests/PowerSharp.Rendering.Native.Tests/bin/Release/net10.0
+        run: |
+          runtime="$(clang -print-file-name=libclang_rt.asan-x86_64.so)"
+          test -f "$runtime" || runtime="$(clang -print-file-name=libclang_rt.asan.so)"
+          test -f "$runtime"
+          ASAN_OPTIONS=detect_leaks=0:handle_segv=0:allow_user_segv_handler=1:use_sigaltstack=0:halt_on_error=1 LD_PRELOAD="$runtime" \
+            dotnet PowerSharp.Rendering.Native.Tests.dll --filter 'FullyQualifiedName~.Interop.|FullyQualifiedName~.Loading.|FullyQualifiedName~.Rendering.|FullyQualifiedName~.Imaging.|FullyQualifiedName~AbiVersionTests|FullyQualifiedName~SmokeTests' --progress off
+
+  # T26.14.05, T26.14.07: the crates with `unsafe` code under Miri, which stands for UndefinedBehaviorSanitizer: rustc has none.
+  miri:
+    name: miri
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned nightly toolchain with Miri
+        run: |
+          rustup toolchain install "$RUST_NIGHTLY" --profile minimal --component rust-src --component miri --no-self-update
+          echo "RUSTUP_TOOLCHAIN=$RUST_NIGHTLY" >> "$GITHUB_ENV"
+      - name: Test the crates with unsafe code
+        working-directory: native
+        run: bash ../eng/ci/annotate.sh cargo xtask test --miri
 
   # T26.17.01: the header against the layout baseline of 32-bit pointers, with MSVC for x86 and gcc for ARM. The tests are
   # compiled and linked, which is when the assertions are checked, but only the Windows ones can run here.

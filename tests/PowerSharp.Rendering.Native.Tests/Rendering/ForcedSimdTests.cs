@@ -64,6 +64,37 @@ public sealed class ForcedSimdTests
         CollectionAssert.AreEqual(EngineDrawing.Draw(page, new ManagedRasterEngine(RasterBackendOptions.Default)), drawn);
     }
 
+    [TestMethod]
+    [Requirement("FR-NAT-151")]
+    [DataRow(0UL, "scalar")]
+    [DataRow(0b0001UL, "scalar")]
+    [DataRow(0b0011UL, "scalar,sse41")]
+    [DataRow(0b1111UL, "scalar,sse41,avx2")]
+    [DataRow(1UL << 16, "scalar,neon")]
+    public void Available_BitsOfTheCore_NamesEveryPathToCompare(ulong features, string expected)
+    {
+        Assert.AreEqual(expected, string.Join(',', SimdScope.Available(features)));
+    }
+
+    [TestMethod]
+    [Requirement("FR-NAT-152")]
+    public void Render_EveryLevelOfTheProcessor_IsAccepted()
+    {
+        INativeRenderApi native = NativeBuild.ApiOrInconclusive();
+        DisplayList page = ConformanceScenes.Load("effects-stack").List;
+        foreach (string level in SimdScope.Available(NativeRenderCore.Status.CpuFeatures))
+        {
+            using var scope = new SimdScope(level);
+            var api = new RecordingNativeApi(native);
+            var sink = new CollectingDiagnosticsSink();
+
+            _ = EngineDrawing.Draw(page, new NativeRasterBackend(new NativeRasterResources(api), RasterBackendOptions.Default, new NativeBackendOptions(NativeMode.Prefer)), sink);
+
+            Assert.IsNotEmpty(api.Renders, level);
+            Assert.IsEmpty(sink.Diagnostics, level);
+        }
+    }
+
     private static uint RentedOverride()
     {
         var store = new OptionsStore();

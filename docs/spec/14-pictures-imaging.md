@@ -704,7 +704,7 @@ public sealed record ImageLimits(                                  // views of t
 | FR-IMG-381 | The WebP encoder MUST write lossless VP8L, and lossy VP8 with alpha in VP8X/ALPH. | P2 | M6 | U |
 | FR-IMG-382 | AVIF 1.1, JPEG XL (ISO/IEC 18181-1:2024) and HEIC decoders MAY be provided; when present they MUST report HDR content and tone-map it as FR-IMG-220 specifies. | P3 | M7 | U |
 | FR-IMG-383 | When `TranscodeForCompatibility` is true and the image processing service is present, `ImageCollection.Add`, when `AddImageOptions.Transcoder` is given (the collection looks for no service of its own; the picture operations give `LayoutServices.ImageTranscoder`), MUST store WebP, AVIF, JPEG XL and HEIC inputs as PNG (sources with alpha or lossless coding) or JPEG at quality 92 (opaque lossy sources) and report `PS1422`; with no transcoder or no decoder for the format it MUST store the original bytes and report `PS1417` to `AddImageOptions.Diagnostics`. | P1 | M2 | U |
-| FR-IMG-384 | JPEG XR (HD Photo, used for `a14:imgLayer` originals) and PICT decoders MAY be provided; without them such images MUST be preserved and materialize as the placeholder with `PS1404`. | P3 | M7 | U |
+| FR-IMG-384 | JPEG XR (HD Photo, used for `a14:imgLayer` originals) and PICT decoders MAY be provided; without them such images MUST be preserved and materialize as the placeholder with `PS1404`. Version 2 PICT pictures are interpreted into a sub-list like EMF and WMF (T14.11.05); an opcode that is not drawn reports `PS1404`. | P3 | M7 | U |
 
 ### 4.18 EMF interpreter
 

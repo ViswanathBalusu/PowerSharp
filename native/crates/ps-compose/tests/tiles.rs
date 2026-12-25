@@ -26,7 +26,8 @@ fn golden(name: &str) -> DisplayList {
 #[test]
 fn large_layers_with_effects_are_the_same_on_one_three_and_eight_threads() {
     // More than two tiles of 256 pixels each way, and radii that reach over a boundary of bands from most rows.
-    const SIDE: u32 = 640;
+    // Miri takes a thousand times as long, so it draws small ones.
+    const SIDE: u32 = if cfg!(miri) { 80 } else { 640 };
     let texture = [128; 4 * 4 * 4];
     let image = ImageRef::from_slice(&texture, 4, 4);
     let mut scratch = Scratch::new();

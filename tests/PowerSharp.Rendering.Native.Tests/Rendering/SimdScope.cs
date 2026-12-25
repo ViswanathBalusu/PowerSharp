@@ -24,13 +24,13 @@ internal sealed class SimdScope : IDisposable
     /// <summary>Gets a level that no library for this processor architecture has.</summary>
     public static string Foreign => RuntimeInformation.ProcessArchitecture is Architecture.X64 or Architecture.X86 ? "neon" : "avx2";
 
-    /// <summary>Gets the levels that the core has for a processor.</summary>
+    /// <summary>Gets the levels that the core has for a processor. It has no kernels for AVX-512 (T26.11.06).</summary>
     /// <param name="features">The <c>PS_CPU_*</c> bits that the core found.</param>
     /// <returns>The values of the variable, the reference path first.</returns>
     public static IReadOnlyList<string> Available(ulong features)
     {
         List<string> levels = ["scalar"];
-        foreach ((string level, int bit) in new[] { ("neon", 16) })
+        foreach ((string level, int bit) in new[] { ("sse41", 1), ("avx2", 2), ("neon", 16) })
         {
             if ((features & (1UL << bit)) != 0)
             {

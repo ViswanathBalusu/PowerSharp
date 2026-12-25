@@ -175,7 +175,9 @@ fn the_refusal_of_memory_does_not_depend_on_the_threads() {
     let mut pool = Pool::new(8);
     let threads = Eager(Threads::new(&mut pool, Kernels::best()));
     let (mut done, mut refused) = (0, 0);
-    for limit in (0..200).map(|step| step * 20_480) {
+    // Miri takes a thousand times as long, so it tries fewer of them.
+    let every = if cfg!(miri) { 40 } else { 1 };
+    for limit in (0..200).step_by(every).map(|step| step * 20_480) {
         let alone = comb(&Alone, limit);
         assert_eq!(comb(&threads, limit), alone, "{limit} bytes");
         match alone {

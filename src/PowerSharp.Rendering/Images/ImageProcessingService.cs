@@ -41,7 +41,7 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null) : IIma
         {
             _ = SvgFallbackRenderer.Load(data, cancellationToken);
         }
-        else if (ImageSniffer.DetectFormat(data.Span) is ImageFormat.Emf or ImageFormat.Wmf)
+        else if (ImageSniffer.DetectFormat(data.Span) is ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Pict)
         {
             _ = Imaging.Metafiles.MetafileInterpreter.Interpret(data.Span, new Imaging.Metafiles.MetafileOptions(), cancellationToken);
         }

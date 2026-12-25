@@ -1,9 +1,19 @@
 //! The detection of the CPU and the choice of the kernels (T26.11.01).
 
-use ps_simd::detect::{self, AVX2, AVX512, NEON, SIMD128, SSE2, SSE41};
+use ps_simd::detect;
+#[cfg(not(miri))]
+use ps_simd::detect::{AVX2, AVX512, NEON, SIMD128, SSE2, SSE41};
 use ps_simd::{Kernels, Level};
 
 #[test]
+#[cfg(miri)]
+fn miri_has_only_the_scalar_kernels() {
+    assert_eq!(detect::features(), 0);
+    assert_eq!(Kernels::best().level, Level::Scalar);
+}
+
+#[test]
+#[cfg(not(miri))]
 fn the_bits_are_those_of_the_standard_detection() {
     let mut expected = 0;
     #[cfg(target_arch = "x86_64")]
@@ -46,7 +56,7 @@ fn the_highest_level_that_there_is_is_chosen() {
         .filter(|&level| Kernels::of(level).is_some())
         .max();
     assert_eq!(Some(Kernels::best().level), highest);
-    if cfg!(target_arch = "aarch64") {
+    if cfg!(all(target_arch = "aarch64", not(miri))) {
         assert_eq!(highest, Some(Level::Neon));
     }
 }
