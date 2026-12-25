@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading;
 using PowerSharp.Formats.Pptx.Text;
@@ -65,6 +66,9 @@ public sealed class SmartArtPoint : ModelNode, ITextBodyOwner
         get => _connectionId;
         internal set => ModelProperty.Set(this, ref _connectionId, value);
     }
+
+    /// <summary>Gets the entries of the extension list (<c>dgm:pt/dgm:extLst</c>) in the order of the file, also those that PowerSharp does not interpret (FR-SMA-032).</summary>
+    public IReadOnlyList<ExtensionPayload> Extensions => SmartArtExtensions.Of(PreservedOrNull);
 
     /// <summary>Gets the connection that owns the point, or <see langword="null"/> when the point is no transition or the connection does not exist.</summary>
     public SmartArtConnection? OwningConnection => IsTransition && _connectionId is { } id ? DataModel?.FindConnection(id) : null;

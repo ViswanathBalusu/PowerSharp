@@ -6,6 +6,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Linq;
 using System.Xml;
+using System.Xml.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Objects;
@@ -141,7 +142,7 @@ internal sealed class SmartArtFrameReader
 
     /// <summary>Tells the writer that the parts of a frame are in the save.</summary>
     /// <param name="frame">The frame.</param>
-    /// <param name="ids">The relationships of the page to the parts of a new diagram, or <see langword="null"/> for one that was read.</param>
+    /// <param name="ids">The relationships of the page to the parts that the save added: all four of a new diagram, or the missing definitions of one that was read; <see langword="null"/> for none.</param>
     public void SetWritten(Shape frame, DiagramRelationshipIds? ids)
     {
         _written[frame] = ids;
@@ -163,7 +164,15 @@ internal sealed class SmartArtFrameReader
                 SmartArtPartTracker.ReportNotWritten(scope, services.Writer.PartName, frame, "this write has no diagram parts");
             }
 
-            services.WritePayload(graphicData);
+            if (ids is { } added)
+            {
+                WriteWithNewDefinitions(services, graphicData, added);
+            }
+            else
+            {
+                services.WritePayload(graphicData);
+            }
+
             return true;
         }
 
@@ -174,6 +183,25 @@ internal sealed class SmartArtFrameReader
 
         SmartArtFrameWriter.WriteGraphicData(services, ids);
         return true;
+    }
+
+    // The graphic data of the file with the relationships of the definitions that the save added.
+    private static void WriteWithNewDefinitions(ShapeWriteServices services, PreservedPayload graphicData, DiagramRelationshipIds added)
+    {
+        XElement element = GraphicDataXml.Load(services, graphicData);
+        XElement relationships = element.Descendants(XName.Get("relIds", DataModelReader.Dgm)).First();
+        Set("lo", added.Layout);
+        Set("qs", added.QuickStyle);
+        Set("cs", added.Colors);
+        GraphicDataXml.Write(services, element);
+
+        void Set(string name, string? id)
+        {
+            if (id is not null)
+            {
+                relationships.SetAttributeValue(XName.Get(name, PptxNames.Relationships), id);
+            }
+        }
     }
 
     private GraphicFrame Read(ShapeReadServices services, PptxPartReader reader, UnknownGraphicFrame staging, string uri)
@@ -209,6 +237,22 @@ internal sealed class SmartArtFrameReader
             return null;
         }
 
+        SmartArtDefinitions? definitions = SmartArtRepair.SubstituteDefinitions(
+            diagram.Data, CreateDefinitions(_parts.Late, parts), parts.Layout is null, parts.QuickStyle is null, parts.Colors is null, out string? substituted);
+        if (definitions is null)
+        {
+            ReportUnreadable(context, location, "the " + substituted + " definition is missing and the library has none with the identifier of the document point");
+            KeepDrawing(context, staging, diagram.Data.DrawingLink?.RelationshipId);
+            return null;
+        }
+
+        if (substituted is not null)
+        {
+            _parts.MarkChanged();
+            context.Scope.Diagnostics.Report(
+                DiagnosticDescriptors.DefinitionPartIsMissing, location, [new KeyValuePair<string, string>("definitions", substituted)], Key(location) + ":PS1809");
+        }
+
         // The hash is that of the file, so a repaired diagram counts as changed (FR-SMA-406).
         Lazy<UInt128> contentHash = CreateContentHash(context, parts.Data, diagram.Data);
         Repair(context, location, _parts, diagram.Data);
@@ -228,7 +272,7 @@ internal sealed class SmartArtFrameReader
             shapeHashes = new Lazy<ImmutableArray<UInt128>>(() => late.RunSilently(own => GetShapeHashes(ReadDrawing(own, drawingPart, new SmartArtFrame()), own.Scope.Limits)));
         }
 
-        diagram.Definitions = CreateDefinitions(_parts.Late, parts);
+        diagram.Definitions = definitions;
         IReadOnlySet<PartName>? shared = _parts.Claim(parts, drawingPart);
         if (shared is not null)
         {
@@ -334,9 +378,14 @@ internal sealed class SmartArtFrameReader
             () => ReadDefinition<ColorsDefinition>(late, parts.Colors, "colors", static (context, part) => (ColorsDefinitionReader.Read(context, part), null)));
     }
 
-    private static T? ReadDefinition<T>(LatePartReads late, OpcPart part, string kind, Func<PptxReadContext, OpcPart, (T? Definition, DiagramLimit? Limit)> read)
+    private static T? ReadDefinition<T>(LatePartReads late, OpcPart? part, string kind, Func<PptxReadContext, OpcPart, (T? Definition, DiagramLimit? Limit)> read)
         where T : class
     {
+        if (part is null)
+        {
+            return null;
+        }
+
         return late.Run(context =>
         {
             T? definition = null;

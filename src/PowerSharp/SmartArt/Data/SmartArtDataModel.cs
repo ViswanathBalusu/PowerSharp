@@ -40,6 +40,9 @@ public sealed class SmartArtDataModel : ModelNode
     /// <summary>Gets the connections (<c>dgm:cxnLst</c>).</summary>
     public IReadOnlyList<SmartArtConnection> Connections => ConnectionList.Items;
 
+    /// <summary>Gets the entries of the extension list (<c>dgm:dataModel/dgm:extLst</c>) in the order of the file, also those that PowerSharp does not interpret (FR-SMA-032).</summary>
+    public IReadOnlyList<ExtensionPayload> Extensions => SmartArtExtensions.Of(PreservedOrNull);
+
     // The list elements: they hold the items and the unknown content between them.
     internal DataModelList<SmartArtPoint> PointList { get; }
 

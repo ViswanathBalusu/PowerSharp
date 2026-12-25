@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formatting;
 using PowerSharp.RichText;
@@ -71,6 +72,9 @@ public sealed class SmartArtDrawingShape : ModelNode
 
     /// <summary>Gets the position of the text (<c>dsp:txXfrm</c>), or <see langword="null"/> when the shape has none.</summary>
     public DeclaredTransform? TextTransform { get; }
+
+    /// <summary>Gets the entries of the extension list (<c>dsp:sp/dsp:extLst</c>) in the order of the file, also those that PowerSharp does not interpret (FR-SMA-032).</summary>
+    public IReadOnlyList<ExtensionPayload> Extensions => SmartArtExtensions.Of(PreservedOrNull);
 
     // The link of the whole shape, which dsp:nvSpPr has. Conversion to shapes needs it.
     internal Hyperlink? ClickAction { get; init; }

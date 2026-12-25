@@ -570,7 +570,7 @@ public enum HiddenReason { DepthNotShown, TypeFiltered, CountLimited, ConditionE
 | FR-SMA-029 | `GetDrawingShapes` MUST return the cached drawing shapes whose `modelId` is a presentation point reached from the node by `presOf`, in z-order, even when the drawing is stale (callers check `DrawingState`), and an empty list when it is absent. | P1 | M4 | U |
 | FR-SMA-030 | `Picture` and `SetPicture` MUST read and write the blip fill of the node's picture presentation point (one whose layout node shape has `blipPhldr` true), storing the image through [14] and the data part's relationships. | P1 | M4 | U |
 | FR-SMA-031 | Hyperlinks, fields and language tags in node text MUST behave as in [11], with hyperlink relationships owned by the data part. | P1 | M4 | R |
-| FR-SMA-032 | The data model, points, connections, the three definitions and drawing shapes MUST expose their extension-list entries as `ExtensionPayload` items (URI, namespace declarations, raw XML), including Microsoft 365 diagram extensions newer than the revisions recorded under ADR-0008 that PowerSharp does not interpret, and MUST re-emit them unchanged at their anchors. | P0 | M4 | R |
+| FR-SMA-032 | The data model, points, connections, the three definitions and drawing shapes MUST expose their extension-list entries as `ExtensionPayload` items (URI, namespace declarations, raw XML), including Microsoft 365 diagram extensions newer than the revisions recorded under ADR-0008 that PowerSharp does not interpret, and MUST re-emit them unchanged at their anchors. The model lists them as `Extensions` of the data model, points, connections, the three definitions, layout elements and drawing shapes. The link to the drawing (`dsp:dataModelExt`) is not listed, because each save makes it anew. An extension that is written from the model declares the prefixes of its own names; a part that was not changed is copied byte for byte. | P0 | M4 | R |
 
 ### 4.3 Node and diagram editing
 
@@ -621,7 +621,7 @@ public enum HiddenReason { DepthNotShown, TypeFiltered, CountLimited, ConditionE
 | FR-SMA-077 | Titles and descriptions MUST keep every language variant, and categories MUST keep `type` and `pri`. | P1 | M4 | R |
 | FR-SMA-078 | `sampData`, `styleData` and `clrData` MUST be parsed as data models with `useDef` and preserved; the layout engine MUST NOT use them for document content. | P2 | M4 | R |
 | FR-SMA-079 | `Validate()` MUST report unresolved `forEach@ref` names, duplicate layout-node names, unknown algorithm types, parameters invalid for their algorithm and constraint references to names that do not exist. | P1 | M4 | U |
-| FR-SMA-080 | `LayoutDefinitionBuilder` SHOULD let callers author a custom layout definition in code with the full element vocabulary. | P2 | M6 | A |
+| FR-SMA-080 | `LayoutDefinitionBuilder` SHOULD let callers author a custom layout definition in code with the full element vocabulary. The data of the galleries (`sampData`, `styleData`, `clrData`) is built as `useDef="1"` only, and a picture of the definition (`shape/@r:blip`) cannot be given, because it names a relationship of a part. | P2 | M6 | A |
 
 ### 4.6 Built-in library
 
@@ -818,7 +818,7 @@ Namespaces: `dgm` = `http://schemas.openxmlformats.org/drawingml/2006/diagram`, 
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| SR-SMA-001 | `a:graphicData` with the diagram URI MUST contain `dgm:relIds` whose required attributes `r:dm`, `r:lo`, `r:qs` and `r:cs` name relationships of the hosting part; a missing attribute or unresolved relationship MUST report PS1801 and keep the frame as an `UnknownGraphicFrame` with its parts preserved. | P0 | M4 | R |
+| SR-SMA-001 | `a:graphicData` with the diagram URI MUST contain `dgm:relIds` whose required attributes `r:dm`, `r:lo`, `r:qs` and `r:cs` name relationships of the hosting part; a missing attribute or unresolved relationship MUST report PS1801 and keep the frame as an `UnknownGraphicFrame` with its parts preserved. Before that, `r:lo`, `r:qs` and `r:cs` follow FR-SMA-405: an attribute that is missing or empty, or names no relationship or a part that is not in the package, is a missing definition part. An attribute that names a part of another kind is not (SR-SMA-002). | P0 | M4 | R |
 | SR-SMA-002 | Each `dgm:relIds` relationship MUST resolve to a part of the relationship type and content type in the table above; a mismatch MUST report PS1801 and fall back as in SR-SMA-001. | P0 | M4 | U |
 | SR-SMA-003 | The writer MUST register an `Override` content type for each diagram part it writes. | P0 | M4 | C |
 | SR-SMA-004 | New diagram parts MUST be named `/ppt/diagrams/dataN.xml`, `layoutN.xml`, `quickStyleN.xml`, `colorsN.xml` and `drawingN.xml` with one N per diagram, allocated deterministically in save order as the lowest unused number; loaded part names MUST be kept. | P1 | M4 | R |

@@ -28348,3 +28348,40 @@ static PowerSharp.Diffing.MergeOptions.operator ==(PowerSharp.Diffing.MergeOptio
 static PowerSharp.Diffing.RemappedRef.operator !=(PowerSharp.Diffing.RemappedRef? left, PowerSharp.Diffing.RemappedRef? right) -> bool
 static PowerSharp.Diffing.RemappedRef.operator ==(PowerSharp.Diffing.RemappedRef? left, PowerSharp.Diffing.RemappedRef? right) -> bool
 static PowerSharp.Presentation.Merge(PowerSharp.Presentation! baseDeck, PowerSharp.Presentation! ours, PowerSharp.Presentation! theirs, PowerSharp.Diffing.MergeOptions? options = null) -> PowerSharp.Diffing.MergeResult!
+PowerSharp.SmartArt.ExtensionPayload
+PowerSharp.SmartArt.ExtensionPayload.Namespaces.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedNamespace>!
+PowerSharp.SmartArt.ExtensionPayload.Uri.get -> string!
+PowerSharp.SmartArt.ExtensionPayload.Xml.get -> string!
+override PowerSharp.SmartArt.ExtensionPayload.ToString() -> string!
+PowerSharp.SmartArt.SmartArtDataModel.Extensions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.ExtensionPayload!>!
+PowerSharp.SmartArt.SmartArtPoint.Extensions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.ExtensionPayload!>!
+PowerSharp.SmartArt.SmartArtConnection.Extensions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.ExtensionPayload!>!
+PowerSharp.SmartArt.SmartArtDrawingShape.Extensions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.ExtensionPayload!>!
+PowerSharp.SmartArt.LayoutDefinition.Extensions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.ExtensionPayload!>!
+PowerSharp.SmartArt.ColorsDefinition.Extensions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.ExtensionPayload!>!
+PowerSharp.SmartArt.QuickStyleDefinition.Extensions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.ExtensionPayload!>!
+PowerSharp.SmartArt.LayoutElement.Extensions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.ExtensionPayload!>!
+PowerSharp.SmartArt.LayoutChoiceBuilder
+PowerSharp.SmartArt.LayoutChoiceBuilder.Else(System.Action<PowerSharp.SmartArt.LayoutContentBuilder!>! content, string? name = null) -> PowerSharp.SmartArt.LayoutChoiceBuilder!
+PowerSharp.SmartArt.LayoutChoiceBuilder.If(PowerSharp.SmartArt.FunctionType function, PowerSharp.SmartArt.FunctionOperator comparison, string! value, System.Action<PowerSharp.SmartArt.LayoutContentBuilder!>! content, PowerSharp.SmartArt.LayoutVariableKind? variable = null, PowerSharp.SmartArt.Iteration points = default(PowerSharp.SmartArt.Iteration), string? name = null) -> PowerSharp.SmartArt.LayoutChoiceBuilder!
+PowerSharp.SmartArt.LayoutContentBuilder
+PowerSharp.SmartArt.LayoutContentBuilder.Algorithm(PowerSharp.SmartArt.AlgorithmType type, System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.AlgorithmParameter>? parameters = null, uint revision = 0) -> PowerSharp.SmartArt.LayoutContentBuilder!
+PowerSharp.SmartArt.LayoutContentBuilder.Choose(System.Action<PowerSharp.SmartArt.LayoutChoiceBuilder!>! branches, string? name = null) -> PowerSharp.SmartArt.LayoutContentBuilder!
+PowerSharp.SmartArt.LayoutContentBuilder.Constraints(params System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.Constraint!>! constraints) -> PowerSharp.SmartArt.LayoutContentBuilder!
+PowerSharp.SmartArt.LayoutContentBuilder.ForEach(PowerSharp.SmartArt.Iteration points, System.Action<PowerSharp.SmartArt.LayoutContentBuilder!>! content, string? name = null) -> PowerSharp.SmartArt.LayoutContentBuilder!
+PowerSharp.SmartArt.LayoutContentBuilder.ForEachReference(string! reference, PowerSharp.SmartArt.Iteration points = default(PowerSharp.SmartArt.Iteration), string? name = null) -> PowerSharp.SmartArt.LayoutContentBuilder!
+PowerSharp.SmartArt.LayoutContentBuilder.Node(string! name, System.Action<PowerSharp.SmartArt.LayoutContentBuilder!>! content, string? styleLabel = null, PowerSharp.SmartArt.ChildOrder childOrder = PowerSharp.SmartArt.ChildOrder.Bottom, string? moveWith = null) -> PowerSharp.SmartArt.LayoutContentBuilder!
+PowerSharp.SmartArt.LayoutContentBuilder.PresentationOf(PowerSharp.SmartArt.Iteration points = default(PowerSharp.SmartArt.Iteration)) -> PowerSharp.SmartArt.LayoutContentBuilder!
+PowerSharp.SmartArt.LayoutContentBuilder.Rules(params System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.Rule!>! rules) -> PowerSharp.SmartArt.LayoutContentBuilder!
+PowerSharp.SmartArt.LayoutContentBuilder.Shape(string! type = "none", System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.ShapeAdjustment!>? adjustments = null, PowerSharp.Primitives.Angle rotation = default(PowerSharp.Primitives.Angle), int zOrderOffset = 0, bool hideGeometry = false, bool lockTextEntry = false, bool picturePlaceholder = false) -> PowerSharp.SmartArt.LayoutContentBuilder!
+PowerSharp.SmartArt.LayoutContentBuilder.Variables(PowerSharp.SmartArt.LayoutVariables! variables) -> PowerSharp.SmartArt.LayoutContentBuilder!
+PowerSharp.SmartArt.LayoutDefinitionBuilder
+PowerSharp.SmartArt.LayoutDefinitionBuilder.Build() -> PowerSharp.SmartArt.LayoutDefinition!
+PowerSharp.SmartArt.LayoutDefinitionBuilder.Category(string! type, uint priority) -> PowerSharp.SmartArt.LayoutDefinitionBuilder!
+PowerSharp.SmartArt.LayoutDefinitionBuilder.DefaultSampleData() -> PowerSharp.SmartArt.LayoutDefinitionBuilder!
+PowerSharp.SmartArt.LayoutDefinitionBuilder.DefaultStyle(string! value) -> PowerSharp.SmartArt.LayoutDefinitionBuilder!
+PowerSharp.SmartArt.LayoutDefinitionBuilder.Description(string! value, string! language = "") -> PowerSharp.SmartArt.LayoutDefinitionBuilder!
+PowerSharp.SmartArt.LayoutDefinitionBuilder.LayoutDefinitionBuilder(string! uniqueId) -> void
+PowerSharp.SmartArt.LayoutDefinitionBuilder.MinVersion(string! value) -> PowerSharp.SmartArt.LayoutDefinitionBuilder!
+PowerSharp.SmartArt.LayoutDefinitionBuilder.Root(string! name, System.Action<PowerSharp.SmartArt.LayoutContentBuilder!>! content, string? styleLabel = null, PowerSharp.SmartArt.ChildOrder childOrder = PowerSharp.SmartArt.ChildOrder.Bottom) -> PowerSharp.SmartArt.LayoutDefinitionBuilder!
+PowerSharp.SmartArt.LayoutDefinitionBuilder.Title(string! value, string! language = "") -> PowerSharp.SmartArt.LayoutDefinitionBuilder!

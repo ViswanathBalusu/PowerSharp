@@ -102,7 +102,8 @@ internal sealed class LayoutDefinitionWriter
 
                 break;
             case ShapeElement shape:
-                _usesRelationships |= shape.BlipRelationshipId is not null || shape.Preservation.RawValues.ContainsKey("r:blip");
+                // The schema gives r:blip a default, so that a validator puts it on every shape, which it can only do when the part declares the prefix.
+                _usesRelationships = true;
                 foreach (ShapeAdjustment adjustment in shape.Adjustments)
                 {
                     _output.Plan(adjustment.Preservation);

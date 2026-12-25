@@ -44,6 +44,9 @@ internal sealed class SmartArtPartTracker(
     /// <summary>Gets a value indicating whether the save only tells which parts it would write. It must not change the model then.</summary>
     public bool IsPlan { get; init; }
 
+    /// <summary>Gets a value indicating whether every part that can be read is written from the model, changed or not (<see cref="PptxSaveOptions.ForceRewrite"/>, FR-PPTX-067).</summary>
+    public bool IsForced { get; init; }
+
     /// <summary>Gives the tracker for the diagrams of one page.</summary>
     /// <param name="relationships">The relationships of the page as it is written.</param>
     /// <param name="parts">The parts of the save.</param>
@@ -126,7 +129,7 @@ internal sealed class SmartArtPartTracker(
                 _ = diagram.Drawing;
             }
 
-            SmartArtDrawing? drawing = diagram.DrawingIfRead;
+            SmartArtDrawing? drawing = owner.IsForced && diagram.DrawingState == SmartArtDrawingState.Fresh ? diagram.Drawing : diagram.DrawingIfRead;
             bool drawingChanged = drawing is not null && !loaded.ShapeHashes.Value.SequenceEqual(DrawingPartWriter.GetShapeHashes(drawing, _scope.Limits));
             // Definitions that a change gave are written into their parts; the cached drawing no longer fits them.
             SmartArtDefinitions? definitions = diagram.Definitions;
@@ -136,7 +139,7 @@ internal sealed class SmartArtPartTracker(
             bool isOmitted = owner.Policy == SmartArtSavePolicy.Omit
                 ? isOutdated || loaded.DrawingId is not null
                 : isOutdated && !(owner.Policy == SmartArtSavePolicy.KeepStale && diagram.DrawingState == SmartArtDrawingState.Stale);
-            if (map is null && !dataChanged && !drawingChanged && !replaced && !isOmitted)
+            if (map is null && !dataChanged && !drawingChanged && !replaced && !isOmitted && !owner.IsForced)
             {
                 return;
             }
@@ -156,9 +159,9 @@ internal sealed class SmartArtPartTracker(
             PartName? drawingPart = drawingId is not null && page.GetById(drawingId) is { } relationship && relationship.Type == s_drawingType && relationship.ResolvedTarget is { } found && parts.Contains(found)
                 ? found
                 : null;
-            if (replaced)
+            if (replaced || (owner.IsForced && definitions is not null))
             {
-                WriteDefinitions(frame, definitions!, loaded, Map);
+                WriteDefinitions(frame, definitions!, loaded, Map, target);
             }
 
             if (isOmitted)
@@ -208,11 +211,20 @@ internal sealed class SmartArtPartTracker(
                     ReportNotWritten(_scope, page.Source?.Value ?? string.Empty, frame, "its drawing part is not in the package any more");
                 }
             }
+            else if (owner.IsForced && drawing is not null && drawingPart is { } same)
+            {
+                WriteDrawing(same, drawing, loaded.ShapeHashes.Value);
+            }
 
             string? link = drawingPart is null ? null : drawingId;
             if (dataChanged)
             {
                 WriteData(dataPart, diagram, link);
+            }
+            else if (owner.IsForced)
+            {
+                // Nothing was edited, so the data part keeps a link that leads nowhere and gets none that it did not have.
+                WriteData(dataPart, diagram, map is not null ? link : diagram.Data.DrawingLink is null ? null : drawingId);
             }
             else if (map is not null && link is not null && parts.GetDrawingLink(_scope, dataPart) is var named && named != link)
             {
@@ -286,33 +298,55 @@ internal sealed class SmartArtPartTracker(
                 (output, own) => SmartArtFrameWriter.WritePart(_scope, part, output, writer => DrawingPartWriter.Write(writer, drawing, read, owner.Images(own), owner.Hyperlinks(own))));
         }
 
-        private void WriteDefinitions(SmartArtFrame frame, SmartArtDefinitions definitions, LoadedDiagram loaded, Func<string, string> map)
+        private void WriteDefinitions(SmartArtFrame frame, SmartArtDefinitions definitions, LoadedDiagram loaded, Func<string, string> map, SmartArtFrameReader target)
         {
-            if (definitions is { IsLayoutReplaced: true, Layout: { } layout })
+            string? newLayout = null, newQuickStyle = null, newColors = null;
+            if ((owner.IsForced || definitions.IsLayoutReplaced) && definitions.Layout is { } layout)
             {
-                WriteDefinition(frame, map(loaded.Ids.Layout!), writer => LayoutDefinitionWriter.Write(writer, layout));
+                newLayout = WriteDefinition(frame, PartKind.DiagramLayout, loaded.Parts.Layout, loaded.Ids.Layout, map, writer => LayoutDefinitionWriter.Write(writer, layout));
             }
 
-            if (definitions is { IsQuickStyleReplaced: true, QuickStyle: { } quickStyle })
+            if ((owner.IsForced || definitions.IsQuickStyleReplaced) && definitions.QuickStyle is { } quickStyle)
             {
-                WriteDefinition(frame, map(loaded.Ids.QuickStyle!), writer => QuickStyleDefinitionWriter.Write(writer, quickStyle));
+                newQuickStyle = WriteDefinition(frame, PartKind.DiagramQuickStyle, loaded.Parts.QuickStyle, loaded.Ids.QuickStyle, map, writer => QuickStyleDefinitionWriter.Write(writer, quickStyle));
             }
 
-            if (definitions is { IsColorsReplaced: true, Colors: { } colors })
+            if ((owner.IsForced || definitions.IsColorsReplaced) && definitions.Colors is { } colors)
             {
-                WriteDefinition(frame, map(loaded.Ids.Colors!), writer => ColorsDefinitionWriter.Write(writer, colors));
+                newColors = WriteDefinition(frame, PartKind.DiagramColors, loaded.Parts.Colors, loaded.Ids.Colors, map, writer => ColorsDefinitionWriter.Write(writer, colors));
+            }
+
+            if ((newLayout ?? newQuickStyle ?? newColors) is not null)
+            {
+                target.SetWritten(frame, new DiagramRelationshipIds(null, newLayout, newQuickStyle, newColors));
             }
         }
 
-        private void WriteDefinition(SmartArtFrame frame, string relationshipId, Action<PptxXmlWriter> write)
+        // Gives the relationship of the page to a part that the file does not have (FR-SMA-405), and null when the part of the file was written.
+        private string? WriteDefinition(SmartArtFrame frame, PartKind kind, OpcPart? read, string? readId, Func<string, string> map, Action<PptxXmlWriter> write)
         {
+            string type = PptxPartTable.Get(kind).RelationshipTypes[0];
+            if (read is null)
+            {
+                if (readId is not null && page.GetById(readId) is { ResolvedTarget: { } dangling } old && old.Type == type && !parts.Contains(dangling))
+                {
+                    _ = page.Remove(readId);
+                }
+
+                PartName name = parts.AllocateNames([kind])[0];
+                parts.Add(name, kind, (output, _) => SmartArtFrameWriter.WritePart(_scope, name, output, write));
+                return page.AddInternal(type, name).Id;
+            }
+
+            string relationshipId = map(readId!);
             if (page.GetById(relationshipId) is not { TargetMode: TargetMode.Internal, ResolvedTarget: { } part } || !parts.Contains(part))
             {
                 ReportNotWritten(_scope, page.Source?.Value ?? string.Empty, frame, "a definition part is not in the package any more");
-                return;
+                return null;
             }
 
             parts.Rewrite(owner.Xml, part, (output, _) => SmartArtFrameWriter.WritePart(_scope, part, output, write));
+            return null;
         }
 
         // The page has no other diagram with this drawing: a frame that shares it has a copy (SR-SMA-006).

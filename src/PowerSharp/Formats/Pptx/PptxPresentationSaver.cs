@@ -258,6 +258,7 @@ internal sealed class PptxPresentationSaver
             Policy = _options.Pptx.SmartArtDrawing,
             Layout = _options.Layout.SmartArt,
             IsPlan = _trackChanges,
+            IsForced = Force,
         };
         _charts = new Charts.ChartPartSaver(
             _scope,

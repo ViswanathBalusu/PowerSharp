@@ -12,9 +12,70 @@ namespace PowerSharp.SmartArt;
 /// Repairs a damaged data model (spec 18 section 8.2), only the model: duplicate model IDs (FR-SMA-403, <see cref="RepairIds"/>), then the node tree,
 /// that is, the document point (FR-SMA-400), <c>parOf</c> cycles (FR-SMA-401) and nodes without a parent or with several (FR-SMA-402,
 /// <see cref="RepairTree"/>), then what refers to nothing (FR-SMA-404, <see cref="RepairReferences"/>). Each step takes time in proportion to the model.
+/// It also finds the definitions of the library for those that the file does not have (FR-SMA-405, <see cref="SubstituteDefinitions"/>).
 /// </summary>
 internal static class SmartArtRepair
 {
+    /// <summary>Takes the definitions that a file does not have from the built-in library, by the identifiers on the document point (FR-SMA-405).</summary>
+    /// <param name="data">The data model as it was read.</param>
+    /// <param name="read">The definitions of the file.</param>
+    /// <param name="isLayoutMissing">Whether the file has no layout definition.</param>
+    /// <param name="isQuickStyleMissing">Whether the file has no quick-style definition.</param>
+    /// <param name="isColorsMissing">Whether the file has no colors definition.</param>
+    /// <param name="missing">The kinds that were missing, or the one that the library does not have either; <see langword="null"/> when the file has all.</param>
+    /// <returns>The definitions, of which a save writes the substituted ones, or <see langword="null"/> when the library does not have one that is missing.</returns>
+    public static SmartArtDefinitions? SubstituteDefinitions(
+        SmartArtDataModel data, SmartArtDefinitions read, bool isLayoutMissing, bool isQuickStyleMissing, bool isColorsMissing, out string? missing)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(read);
+        missing = null;
+        SmartArtLibrary library = SmartArtLibrary.BuiltIn;
+        PointPropertySet? names = isLayoutMissing || isQuickStyleMissing || isColorsMissing
+            ? data.Points.FirstOrDefault(static point => point.Type == PointType.Document)?.PropertySet
+            : null;
+        SmartArtDefinitions definitions = read;
+        var kinds = new List<string>(3);
+        if (isLayoutMissing)
+        {
+            if (names?.LayoutTypeId is not { } id || !library.TryGetLayout(id, out LayoutDefinition? layout))
+            {
+                missing = "layout";
+                return null;
+            }
+
+            definitions = definitions.WithLayout(layout);
+            kinds.Add("layout");
+        }
+
+        if (isQuickStyleMissing)
+        {
+            if (names?.QuickStyleTypeId is not { } id || library.IdentifyQuickStyle(id) is not { } style || !library.TryGetQuickStyle(style, out QuickStyleDefinition? quickStyle))
+            {
+                missing = "quick-style";
+                return null;
+            }
+
+            definitions = definitions.WithQuickStyle(quickStyle);
+            kinds.Add("quick-style");
+        }
+
+        if (isColorsMissing)
+        {
+            if (names?.ColorsTypeId is not { } id || library.IdentifyColors(id) is not { } style || !library.TryGetColors(style, out ColorsDefinition? colors))
+            {
+                missing = "colors";
+                return null;
+            }
+
+            definitions = definitions.WithColors(colors);
+            kinds.Add("colors");
+        }
+
+        missing = kinds.Count == 0 ? null : string.Join(' ', kinds);
+        return definitions;
+    }
+
     /// <summary>
     /// Gives every later holder of a model ID a new one; points and connections share the IDs, and the points come first. References keep naming the
     /// first holder, except that the transition points of a connection that lost its ID to a point follow it.

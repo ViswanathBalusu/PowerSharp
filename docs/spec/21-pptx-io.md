@@ -167,7 +167,7 @@ internal sealed class PptxWriteContext { /* part plan, relationship allocator, n
 | FR-PPTX-064 | Relationship IDs MUST be preserved for loaded relationships; new relationships MUST receive `rId` plus one more than the largest numeric suffix in their relationship part (section 6.5). | P0 | M1 | U |
 | FR-PPTX-065 | `[Content_Types].xml` MUST contain `Default` entries for `rels` and `xml` and for each extension whose parts all share one content type, and `Override` entries for every other part, each list sorted ordinally ignoring case. | P0 | M1 | R |
 | FR-PPTX-066 | ZIP entries MUST be written in the order of section 6.7 with `ZipTimestamp` (default 1980-01-01 00:00:00) on every entry. | P0 | M1 | R |
-| FR-PPTX-067 | Unchanged parts and their relationship parts MUST be copied byte for byte, including their compressed data, unless `ForceRewrite` is set (FR-ARC-050). | P1 | M1 | R |
+| FR-PPTX-067 | Unchanged parts and their relationship parts MUST be copied byte for byte, including their compressed data, unless `ForceRewrite` is set (FR-ARC-050). `ForceRewrite` also writes the parts of a SmartArt diagram from the model. | P1 | M1 | R |
 | FR-PPTX-068 | The dirty-part planner MUST mark a part dirty when any node mapped to it changed, when any of its relationship targets is renamed, added or removed, or when its content depends on renamed parts (section 6.6). | P1 | M1 | U |
 | FR-PPTX-069 | Parts no longer reachable from the package relationships MUST NOT be written; blobs no longer referenced MUST NOT be written. | P0 | M1 | U |
 | FR-PPTX-070 | External relationships MUST be written with `TargetMode="External"` and their target string unchanged; relationships whose referencing elements were removed MUST be dropped. | P0 | M1 | R |

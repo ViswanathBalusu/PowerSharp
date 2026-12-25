@@ -47,21 +47,21 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.01.02 — Round-trip corpus suite for SmartArt
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T18.01.01, T18.07.04
 - Spec: FR-SMA-008, FR-SMA-010, TR-SMA-002
-- Files: tests/PowerSharp.Conformance/SmartArt/SmartArtRoundTripTests.cs, corpus/smartart/manifest.json
+- Files: tests/PowerSharp.Conformance/SmartArt/SmartArtRoundTripTests.cs, corpus/manifest/team-authored.json
 - Done when: The suite enumerates the corpus manifest (at least 300 diagrams over 60 layouts once S18.27 fills it), loads and saves each file through the S36.03 harness, and reports zero semantic XML differences in the graphic frame and the five parts, and textual model IDs unchanged.
 - Tests: The suite itself, plus a negative fixture with an injected point change that the harness must flag.
 
 #### T18.01.03 — Schema validation of written parts
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T18.07.04
 - Spec: SR-SMA-127, TR-SMA-004
-- Files: tests/PowerSharp.Conformance/SmartArt/SmartArtSchemaTests.cs, tests/PowerSharp.Conformance/Schemas/dsp.xsd
+- Files: tests/PowerSharp.Conformance/SmartArt/SmartArtSchemaTests.cs
 - Done when: Every diagram part written in the round-trip and editing suites validates with the S36.05 harness against the transitional `dgm` schema and a `dsp` schema transcribed from [MS-ODRAWXML]; failures name the part and the XPath.
 - Tests: The suite itself over corpus outputs and over files produced by T18.11.06.
 
@@ -87,7 +87,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.01.06 — Extension payloads, including newer Microsoft 365 extensions
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T18.04.03, T18.05.06, T18.06.01
 - Spec: FR-SMA-032, SR-SMA-031, SR-SMA-063
@@ -585,7 +585,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.08.04 — Missing definition parts
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T18.08.02, T18.11.03
 - Spec: FR-SMA-405
@@ -1132,7 +1132,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.15.07 — LayoutDefinitionBuilder
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-080
@@ -1142,7 +1142,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.15.08 — Caller-extended libraries
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T18.15.07
 - Spec: FR-SMA-102

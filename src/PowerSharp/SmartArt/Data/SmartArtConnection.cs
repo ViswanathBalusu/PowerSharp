@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using PowerSharp.Formatting;
 
@@ -45,6 +46,9 @@ public sealed class SmartArtConnection : ModelNode
         get => _modelId;
         internal set => SetId(ref _modelId, value);
     }
+
+    /// <summary>Gets the entries of the extension list (<c>dgm:cxn/dgm:extLst</c>) in the order of the file, also those that PowerSharp does not interpret (FR-SMA-032).</summary>
+    public IReadOnlyList<ExtensionPayload> Extensions => SmartArtExtensions.Of(PreservedOrNull);
 
     /// <summary>Gets what the connection means (<c>type</c>); an absent attribute means <see cref="ConnectionType.ParentOf"/>.</summary>
     public ConnectionType Type => DataModelTokens.ParseConnectionType(_typeToken);

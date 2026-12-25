@@ -17,6 +17,9 @@ public abstract class LayoutElement
     {
     }
 
+    /// <summary>Gets the entries of the extension list (<c>dgm:extLst</c>) in the order of the file, also those that PowerSharp does not interpret (FR-SMA-032).</summary>
+    public IReadOnlyList<ExtensionPayload> Extensions => SmartArtExtensions.Of(Preservation.Payloads);
+
     /// <summary>Gets what the element keeps only to be written back.</summary>
     public DefinitionPreservation Preservation { get; internal init; } = DefinitionPreservation.None;
 }

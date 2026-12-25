@@ -413,7 +413,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 - Status: todo
 - Estimate: S
-- Depends on: T40.06.03, T40.06.04
+- Depends on: T40.06.02, T40.06.04
 - Spec: FR-ENH-047
 - Files: tests/PowerSharp.Tests/Binding/BindingSafetyTests.cs
 - Done when: Tests show that data values containing `{{…}}` are inserted literally and never re-parsed, that templates containing code-like text (`{{ System.IO.File.Delete("x") }}`) are syntax errors, and that evaluation never reads the clock, environment, files or network (architecture test over the binding namespace's references).
@@ -424,7 +424,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Status: todo
 - Milestone: M2
 - Priority: P1
-- Depends on: S40.06, S11.01, S09.01
+- Depends on: T40.06.01, T40.06.02, T40.06.04, S11.01, S09.01
 - Spec: FR-ENH-040, FR-ENH-041, FR-ENH-042, FR-ENH-043, FR-ENH-050, FR-ENH-051, SR-ENH-003
 - Story: As a document-generation developer, I want tokens in text and binding keys on shapes replaced with data while keeping the template's formatting, so that generated decks look exactly like the template.
 - Acceptance criteria:
