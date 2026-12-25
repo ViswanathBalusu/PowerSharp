@@ -475,7 +475,7 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA2201` UnknownConversionFormat: The conversion preview format is unknown.
 - `PSA2202` InvalidPptSaveOption: A PPT save option is invalid.
 - `PSA2203` ConversionLossRejected: The result carries the conversion report.
-- `PSA2301` InvalidOdpSaveOptionsValue: Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odpSaveOptions` has every member with its values.
+- `PSA2301` InvalidOdpSaveOptionsValue: Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odp-save-options` has every member with its values.
 - `PSA2302` LossPolicyFailAndConversionWouldLose: Read the report of the error, change the elements it names, or send the lossPolicy approximateAndReport when the losses are acceptable.
 - `PSA2401` MeasurementUnavailable: A measuring request needs PowerSharp.Rendering, which is not available.
 - `PSA2501` RasterSizeOutOfRange: The raster size or scale is out of range or over the pixel limit.

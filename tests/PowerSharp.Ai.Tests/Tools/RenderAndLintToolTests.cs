@@ -93,6 +93,33 @@ public sealed class RenderAndLintToolTests
     }
 
     [TestMethod]
+    [Requirement("FR-ODP-504")]
+    [Requirement("FR-PPT-504")]
+    [DataRow("odp", "PSL2303")]
+    [DataRow("fodp", "PSL2301")]
+    [DataRow("ppt", "PSL2201")]
+    public async Task LintPresentation_TargetFormats_SayWhatASaveWouldLose(string format, string rule)
+    {
+        using TestSession test = await TestSession.CreateAsync();
+        string slide = await test.SlideAsync(1);
+        JsonElement applied = await test.CallAsync(
+            "apply_operations",
+            "{\"ops\":[{\"op\":\"addChart\",\"slide\":\"" + slide + "\",\"bounds\":{\"x\":\"1in\",\"y\":\"1in\",\"width\":\"6in\",\"height\":\"4in\"},\"type\":\"waterfall\",\"data\":{\"categories\":[\"a\",\"b\"],\"series\":[{\"name\":\"s\",\"values\":[1,2]}]}}]}");
+        Assert.AreEqual("applied", applied.GetProperty("status").GetString(), applied.ToString());
+
+        Assert.IsFalse(Finds(await test.CallAsync("lint_presentation")));
+        JsonElement report = await test.CallAsync("lint_presentation", "{\"targetFormats\":[\"" + format + "\"]}");
+        Assert.IsTrue(Finds(report), report.ToString());
+        Assert.IsTrue(Finds(await test.CallAsync("lint_presentation", "{\"targetFormats\":[\"" + format + "\"],\"rules\":[\"" + rule + "\"]}")));
+        _ = await test.ErrorAsync("lint_presentation", "{\"targetFormats\":[\"docx\"]}", "PSA3805");
+
+        bool Finds(JsonElement found)
+        {
+            return found.GetProperty("findings").EnumerateArray().Any(item => item.GetProperty("ruleId").GetString() == rule);
+        }
+    }
+
+    [TestMethod]
     [Requirement("FR-AIS-102")]
     public async Task LintPresentation_MoreThanMaxFindings_CountsTheRest()
     {

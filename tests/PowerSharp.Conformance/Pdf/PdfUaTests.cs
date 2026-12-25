@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Export.Pdf;
+using PowerSharp.Objects;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
@@ -35,6 +36,7 @@ public sealed class PdfUaTests
     private static readonly Dictionary<string, (string Deck, string? Refusal)> s_checkpoints = new(StringComparer.Ordinal)
     {
         ["01 real content tagged"] = ("rich", null),
+        ["02 role mapping"] = ("rich", null),
         ["06 metadata"] = ("rich", null),
         ["07 dictionary, title shown"] = ("rich", null),
         ["09 appropriate tags"] = ("rich", null),
@@ -45,11 +47,14 @@ public sealed class PdfUaTests
         ["14 headings"] = ("rich", null),
         ["15 tables"] = ("table", null),
         ["16 lists"] = ("rich", null),
+        ["17 mathematical expressions"] = ("equation", null),
         ["18 headers and footers"] = ("handout", null),
         ["19 notes"] = ("notes", null),
+        ["21 embedded files"] = ("attachment", null),
         ["26 security"] = ("encrypted", null),
         ["27 navigation"] = ("rich", null),
         ["28 annotations"] = ("links", null),
+        ["30 external objects"] = ("rich", null),
         ["31 fonts"] = ("symbols", null),
     };
 
@@ -99,6 +104,10 @@ public sealed class PdfUaTests
         Assert.StartsWith("%PDF-1.7", text);
         // The metadata of an encrypted file is encrypted with the rest of it.
         Assert.Contains(name == "encrypted" ? "/Encrypt" : "pdfuaid", text);
+        if (name == "attachment")
+        {
+            Assert.Contains("/EmbeddedFile", text);
+        }
     }
 
     [TestMethod]
@@ -179,6 +188,7 @@ public sealed class PdfUaTests
         {
             "notes" => options with { Layout = new NotesPageLayout() },
             "handout" => options with { Layout = new HandoutPageLayout { PrintSlideNumbers = true } },
+            "attachment" => options with { Attachments = new PdfAttachmentOptions { EmbedOleData = true, FileAttachmentAnnotations = true } },
             "encrypted" => options with { Encryption = new PdfEncryptionOptions { OwnerPassword = SecretValue.FromChars("conformance-owner") } },
             _ => options,
         };
@@ -200,6 +210,12 @@ public sealed class PdfUaTests
                     run.Properties.Language = "fr-FR";
                 }
 
+                break;
+            case "equation":
+                slide.Shapes.Shapes.AddTextBox(Box(20, 300, 400, 40), "Area ").TextBody!.Paragraphs[0].InsertMath(5, Equations.MathItem.FromLatex("a^{2}+b^{2}"));
+                break;
+            case "attachment":
+                slide.Shapes.Shapes.AddOleObject(new OleEmbeddingRequest("a,b\n1,2\n"u8.ToArray(), "figures.csv", "Package"), Box(20, 300, 100, 60)).AltText = "The figures of the chart as a table";
                 break;
             case "undescribed":
                 _ = slide.Shapes.Shapes.AddAutoShape(PresetShape.Rectangle, Box(300, 300, 50, 50));

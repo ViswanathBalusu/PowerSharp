@@ -27,6 +27,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `lint-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/lint-report/1.0/lint-report.schema.json` |
 | `mark-map` | 1.0 | generated | `https://schemas.powersharp.dev/agent/mark-map/1.0/mark-map.schema.json` |
 | `merge-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/merge-report/1.0/merge-report.schema.json` |
+| `odp-save-options` | 1.0 | generated | `https://schemas.powersharp.dev/agent/odp-save-options/1.0/odp-save-options.schema.json` |
 | `operation-log-entry` | 1.0 | written by hand | `https://schemas.powersharp.dev/agent/operation-log-entry/1.0/operation-log-entry.schema.json` |
 | `operations/addActiveXControl` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addActiveXControl/1.0/addActiveXControl.schema.json` |
 | `operations/addCaptions` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addCaptions/1.0/addCaptions.schema.json` |
@@ -293,6 +294,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `lint-report`: The JSON that LintReport.ToJson writes: the findings of the linter with operations that correct them (spec 38 section 7).
 - `mark-map`: The JSON that MarkMap.ToJson writes: where the elements of a slide are in an image for a vision model, back to front (spec 38 section 8).
 - `merge-report`: The JSON that MergeResult.ToJson writes and mergeDecks reports: what came from each side, the conflicts with the values of the three decks and the refs that changed (spec 40 FR-ENH-006).
+- `odp-save-options`: The options of a save as ODP, OTP or FODP, the member odpSaveOptions of previewConversion and save_presentation (spec 23 section 12.2). A member that is missing keeps its default.
 - `operation-log-entry`: One line of an operation log in JSON Lines form, as OperationLogJsonl writes it: one batch of operations that was applied to a presentation (spec 40 EN-14, FR-ENH-261).
 - `operations/addActiveXControl`: The Objects operation addActiveXControl: it changes the presentation and is not idempotent.
 - `operations/addCaptions`: The Media operation addCaptions: it changes the presentation and is not idempotent.

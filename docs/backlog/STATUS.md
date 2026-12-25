@@ -25,16 +25,16 @@
 | [E19](E19-math.md) | Math (OMML) | 24 | 103 | 82 | 0 | 0 | 159 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 190 | 0 | 0 | 317.3 |
 | [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 102 | 0 | 0 | 153 |
-| [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 117 | 0 | 0 | 222 |
-| [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 122 | 111 | 0 | 0 | 196.3 |
+| [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 118 | 0 | 0 | 222 |
+| [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 122 | 112 | 0 | 0 | 196.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 162 | 127 | 0 | 0 | 250.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 97 | 0 | 0 | 172 |
 | [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 78 | 0 | 0 | 180 |
 | [E27](E27-pdf-export.md) | PDF export | 26 | 145 | 111 | 0 | 0 | 209.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 40 | 0 | 0 | 58.5 |
-| [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 53 | 0 | 0 | 83.5 |
+| [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 54 | 0 | 0 | 83.5 |
 | [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 79 | 0 | 0 | 143 |
-| [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 140 | 0 | 0 | 330.3 |
+| [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 141 | 0 | 0 | 330.3 |
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 87 | 65 | 0 | 0 | 105 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 25 | 0 | 0 | 49.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 68 | 53 | 0 | 0 | 84.3 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 60 | 0 | 0 | 148.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 219 | 146 | 0 | 0 | 328 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 113 | 0 | 0 | 253 |
-| **Total** | | 929 | 4872 | 3914 | 0 | 1 | 7141.5 |
+| **Total** | | 929 | 4872 | 3918 | 0 | 1 | 7141.5 |
 
 Requirements defined in the spec: 8863.
 

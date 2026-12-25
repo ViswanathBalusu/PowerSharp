@@ -102,9 +102,9 @@ public sealed record LintOptions : OptionsBase
     public string AiDisclosureText { get; init; } = DisclosureOptions.DefaultText;
 
     /// <summary>
-    /// Gets the formats that the deck is going to be saved in, or <see langword="null"/> (the default) for none in particular. The rules PSL2301 to PSL2303 say what the deck
-    /// loses in the OpenDocument formats (<see cref="DocumentFormat.Odp"/>, <see cref="DocumentFormat.Otp"/>, <see cref="DocumentFormat.Fodp"/>) among them, and report nothing
-    /// without one. They plan the save as the writer does, which takes about as long as the save.
+    /// Gets the formats that the deck is going to be saved in, or <see langword="null"/> (the default) for none in particular. The rules PSL2201 to PSL2203 say what the deck
+    /// loses in the formats of PowerPoint 97 to 2003 (<see cref="DocumentFormat.Ppt"/>, <see cref="DocumentFormat.Pps"/>, <see cref="DocumentFormat.Pot"/>) among them, and PSL2301 to
+    /// PSL2303 in the OpenDocument formats (<see cref="DocumentFormat.Odp"/>, <see cref="DocumentFormat.Otp"/>, <see cref="DocumentFormat.Fodp"/>). They report nothing without one and plan the save as the writer does, which takes about as long as the save.
     /// </summary>
     public IReadOnlyList<DocumentFormat>? TargetFormats { get; init; }
 

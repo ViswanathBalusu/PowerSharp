@@ -91,6 +91,12 @@ internal static class ToolJson
             WriteOptional(writer, "found", error.Found);
             WriteOptional(writer, "hint", error.Hint);
             WriteOptional(writer, "correlationId", error.CorrelationId);
+            if (error.Report is { } report)
+            {
+                writer.WritePropertyName("report");
+                writer.WriteRawValue(report);
+            }
+
             writer.WriteEndObject();
         });
     }

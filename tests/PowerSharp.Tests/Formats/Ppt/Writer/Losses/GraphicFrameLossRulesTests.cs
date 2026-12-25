@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Threading;
+using PowerSharp.AgentInterface;
+using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Charts;
 using PowerSharp.Equations;
 using PowerSharp.Formats;
@@ -293,6 +295,33 @@ public sealed class GraphicFrameLossRulesTests
 
         Assert.AreEqual("PS2245", error.Code.ToString());
         Assert.AreEqual(0, stream.Length);
+    }
+
+    [TestMethod]
+    [Requirement("IR-PPT-003")]
+    public void Preview_WithTheServicesOfASave_GivesTheReportOfThatSave()
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = presentation.Slides.Add(Blank(presentation));
+        _ = slide.Shapes.Shapes.AddChart(ChartType.Pie, s_bounds);
+        _ = presentation.Slides.Add(Blank(presentation)).Shapes.Shapes.AddChart(ChartType.Pie, s_bounds);
+        var collector = new ConversionReportCollector();
+        var save = new SaveOptions { Layout = s_services, Ppt = new PptSaveOptions { ReportCollector = collector }, Slides = [slide] };
+
+        ConversionReport preview = PptConversion.Preview(presentation, save, DocumentFormat.Ppt, CancellationToken.None);
+
+        Assert.IsNull(collector.Report, "A preview does not call the collector of the save.");
+        ConversionLoss chart = preview.Losses.Single(static loss => loss.Code == "PS2245");
+        Assert.AreEqual(ConversionLossKind.Rasterized, chart.Kind);
+        Assert.AreEqual(1, chart.Occurrences, "Only the slides of the save count.");
+        presentation.Save(Stream.Null, DocumentFormat.Ppt, save);
+        Assert.AreEqual(collector.Report!.ToJson(), preview.ToJson());
+        Assert.AreEqual(ConversionLossKind.Dropped, PptConversion.Preview(presentation, DocumentFormat.Ppt).Losses.Single(static loss => loss.Code == "PS2245").Kind);
+
+        // The operation uses the services of the batch.
+        ApplyResult result = presentation.Apply([new PreviewConversionOperation { Format = "ppt" }], ApplyOptions.Default with { Layout = s_services });
+        var report = ConversionReport.FromJson(result.Operations[0].Data!.Value.GetRawText());
+        Assert.AreEqual(ConversionLossKind.Rasterized, report.Losses.Single(static loss => loss.Code == "PS2245").Kind);
     }
 
     [TestMethod]

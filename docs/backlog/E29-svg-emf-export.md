@@ -747,7 +747,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.16.01 — Browser rendering harness
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: TR-SVG-004, RR-SVG-001

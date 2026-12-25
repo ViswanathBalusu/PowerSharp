@@ -13,6 +13,8 @@ PowerSharp.AgentInterface.Operations.PreviewConversionOperation
 PowerSharp.AgentInterface.Operations.PreviewConversionOperation.Equals(PowerSharp.AgentInterface.Operations.PreviewConversionOperation? other) -> bool
 PowerSharp.AgentInterface.Operations.PreviewConversionOperation.Format.get -> string!
 PowerSharp.AgentInterface.Operations.PreviewConversionOperation.Format.init -> void
+PowerSharp.AgentInterface.Operations.PreviewConversionOperation.OdpSaveOptions.get -> PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson?
+PowerSharp.AgentInterface.Operations.PreviewConversionOperation.OdpSaveOptions.init -> void
 PowerSharp.AgentInterface.Operations.PreviewConversionOperation.Options.get -> PowerSharp.AgentInterface.Operations.PreviewConversionOptions?
 PowerSharp.AgentInterface.Operations.PreviewConversionOperation.Options.init -> void
 PowerSharp.AgentInterface.Operations.PreviewConversionOperation.PreviewConversionOperation() -> void
@@ -6528,6 +6530,12 @@ const PowerSharp.AgentInterface.Operations.OperationDescriptor.MaxNameLength = 6
 override PowerSharp.AgentInterface.Operations.DeckOperation.Equals(object? obj) -> bool
 override PowerSharp.AgentInterface.Operations.DeckOperation.GetHashCode() -> int
 override PowerSharp.AgentInterface.Operations.DeckOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.GetHashCode() -> int
 override PowerSharp.AgentInterface.Operations.OperationDescriptor.ToString() -> string!
 override PowerSharp.AgentInterface.Operations.OperationDescriptor<TOperation>.Apply(PowerSharp.AgentInterface.Operations.DeckOperation! operation, PowerSharp.AgentInterface.Operations.ApplyContext! context) -> void
 override PowerSharp.AgentInterface.Operations.OperationDescriptor<TOperation>.Validate(PowerSharp.AgentInterface.Operations.DeckOperation! operation, PowerSharp.AgentInterface.Operations.ValidationContext! context) -> void
@@ -6551,6 +6559,44 @@ PowerSharp.AgentInterface.Operations.DeckOperation.Op.get -> string!
 PowerSharp.AgentInterface.Operations.IOperationModule
 PowerSharp.AgentInterface.Operations.IOperationModule.Name.get -> string!
 PowerSharp.AgentInterface.Operations.IOperationModule.Operations.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OperationDescriptor!>!
+PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson!
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.WriteObjectReplacements.get -> bool?
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.WriteThumbnail.get -> bool?
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.WriteThumbnail.init -> void
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.WriteSvgRasterFallback.get -> bool?
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.WriteSvgRasterFallback.init -> void
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.WriteObjectReplacements.init -> void
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.Validate(PowerSharp.DocumentFormat format) -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OpError!>!
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.Version.get -> string?
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.Version.init -> void
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.TableStyles.get -> string?
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.ToOptions() -> PowerSharp.Formats.Odf.OdpSaveOptions!
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.Template.get -> bool?
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.Template.init -> void
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.TableStyles.init -> void
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.OdpSaveOptionsJson() -> void
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.LossPolicy.get -> string?
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.LossPolicy.init -> void
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.Flat.get -> bool?
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.Flat.init -> void
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.EmbedFonts.get -> bool?
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.Extensions.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.Extensions.init -> void
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.Equals(PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson? other) -> bool
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.Encryption.get -> PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson?
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.Encryption.init -> void
+PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.EmbedFonts.init -> void
+PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson!
+PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.Pbkdf2Iterations.get -> int?
+PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.Pbkdf2Iterations.init -> void
+PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.OdfEncryptionOptionsJson() -> void
+PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.EncryptThumbnail.get -> bool?
+PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.Equals(PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson? other) -> bool
+PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.EncryptThumbnail.init -> void
+PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.Cipher.get -> string?
+PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.Cipher.init -> void
 PowerSharp.AgentInterface.Operations.OperationApplier<TOperation>
 PowerSharp.AgentInterface.Operations.OperationDescriptor
 PowerSharp.AgentInterface.Operations.OperationDescriptor.Flags.get -> PowerSharp.AgentInterface.Operations.OperationFlags
@@ -7343,6 +7389,10 @@ static readonly PowerSharp.Inspection.InspectionOptions.DefaultMinimumTextOpacit
 PowerSharp.AgentInterface.Operations.OutOfScopeErrors
 const PowerSharp.AgentInterface.Operations.OutOfScopeErrors.MapChartGeodataCode = "PSA3702" -> string!
 const PowerSharp.AgentInterface.Operations.OutOfScopeErrors.OutOfScopeCode = "PSA3701" -> string!
+static PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.operator !=(PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson? left, PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.operator !=(PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson? left, PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.operator ==(PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson? left, PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.operator ==(PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson? left, PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson? right) -> bool
 static PowerSharp.AgentInterface.Operations.OutOfScopeErrors.AlternativeIds(string? requestKey) -> System.Collections.Generic.IReadOnlyList<string!>!
 static PowerSharp.AgentInterface.Operations.OutOfScopeErrors.IsOutOfScope(string? requestKey) -> bool
 static PowerSharp.AgentInterface.Operations.OutOfScopeErrors.TryCreate(string? requestKey, string! jsonPointer, out PowerSharp.AgentInterface.Operations.OpError? error, int? operationIndex = null, string? operationId = null, string? target = null) -> bool

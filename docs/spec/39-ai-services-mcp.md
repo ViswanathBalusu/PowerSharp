@@ -57,7 +57,7 @@ The core and rendering packages never reference these. The MCP Apps linkage of s
 | `find_text` | text search returning refs and snippets | yes |
 | `render_slide` | `RenderForVision` (image + mark map) | yes |
 | `render_contact_sheet` | contact sheet | yes |
-| `lint_presentation` | `DeckLinter` | yes |
+| `lint_presentation` | `DeckLinter`; `targetFormats` (`ppt`, `pps`, `pot`, `odp`, `otp`, `fodp`) switches on the rules for these formats (`LintOptions.TargetFormats`) | yes |
 | `apply_operations` | `Apply` (batch, atomic, guards, dry run) | no |
 | `build_from_outline` | `DeckBuilder` | no |
 | `undo` | `History.Undo` | no |

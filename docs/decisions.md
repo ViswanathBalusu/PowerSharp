@@ -181,6 +181,7 @@ Every open question that a chapter leaves to the owner is listed here, and the c
 | D-166 | [41 §4.6](spec/41-agent-host-web-app.md#46-interactions-and-approvals); found by the red-team suite (T41.16.02) | Whether an agent may take back several of its own batches without a question under `ApprovalMode.Impact`: an order hidden in a deck can make it undo what the person asked for. | the latest batch without a question; more than one asks (T41.16.06). | pending | before M6 starts | |
 | D-167 | [02 §2](spec/02-platform-build-packaging.md#2-dependency-policy); T39.21.01 | Whether the sample `samples/Ai/AgentFramework` may reference the package `Microsoft.Agents.AI`, which is not on the allow-list. | no reference; the sample waits. | pending | before M4 starts | |
 | D-168 | [26 §2](spec/26-native-core.md); T26.14.01 | Fuzzing of the native core: cargo-fuzz with the crates `libfuzzer-sys` and `arbitrary` as development-only exceptions, or a driver of our own (compare D-004). | a driver of our own with the coverage counters of the compiler, no third-party crate. | pending | before M6 starts | |
+| D-169 | [28 §13](spec/28-xps-export.md#13-open-questions) Q13 | Order of the runs of a right-to-left line in XPS markup: visual, or logical for readers that take the text in the order of the markup. | visual order, until a reader was tested. | pending | before M4 starts | |
 
 ## Adding decisions
 

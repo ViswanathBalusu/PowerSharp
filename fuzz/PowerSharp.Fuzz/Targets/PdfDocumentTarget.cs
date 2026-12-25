@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using System.Text;
 using PowerSharp.Import.Pdf;
 using PowerSharp.Primitives.Diagnostics;
@@ -46,6 +47,18 @@ internal sealed class PdfDocumentTarget : IFuzzTarget
         Seed(
             "1 0 obj << /Type /ObjStm /N 2 /First 8 /Length 69 >> stream\n4 0 5 34<< /Type /Catalog /Pages 5 0 R >> << /Type /Pages /Kids [] >>\nendstream endobj\n"
             + "6 0 obj << /Type /XRef /Size 7 /W [1 1 1] /Index [1 1 4 2] /Root 4 0 R /Filter /AHx /Length 19 >> stream\n010900020100020101>\nendstream endobj\nstartxref\n156\n%%EOF"),
+
+        // Cross-reference tables: one, two of which the second replaces the page, one that points beside the objects, one whose older section cannot be read, and a loop.
+        Tables(hasUpdate: false, shift: 0, previous: null),
+        Tables(hasUpdate: true, shift: 0, previous: null),
+        Tables(hasUpdate: false, shift: 3, previous: null),
+        Tables(hasUpdate: false, shift: 0, previous: "/Prev 9 /XRefStm 9"),
+        Tables(hasUpdate: false, shift: 0, previous: "/Prev TABLE"),
+
+        // An object stream that extends another one, and one that says that it holds more than it does.
+        Seed(
+            "7 0 obj << /Type /ObjStm /N 1 /First 4 /Length 38 >> stream\n4 0 << /Type /Catalog /Pages 5 0 R >>  \nendstream endobj\n"
+            + "8 0 obj << /Type /ObjStm /N 9 /First 4 /Extends 7 0 R /Length 34 >> stream\n5 0 << /Type /Pages /Kids [] >>   \nendstream endobj\ntrailer << /Root 4 0 R >>\n"),
     ];
 
     public IReadOnlyList<string> Dictionary { get; } =
@@ -73,6 +86,36 @@ internal sealed class PdfDocumentTarget : IFuzzTarget
 
         string outcome = $"{TextInput.Ok}-{(info.Repaired ? "repaired" : "intact")}{(info.PageCount == 0 ? "-empty" : "-pages")}{(info.Encrypted ? "-encrypted" : string.Empty)}";
         return new FuzzRunResult(info.PageCount, outcome, info.ToJson());
+    }
+
+    // A file with a cross-reference table, whose offsets are right unless they are shifted.
+    private static ReadOnlyMemory<byte> Tables(bool hasUpdate, int shift, string? previous)
+    {
+        var file = new StringBuilder("%PDF-1.7\n");
+        List<int> offsets = [];
+        foreach (string item in (string[])["1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n", Pages, "3 0 obj << /Type /Page /Parent 2 0 R >> endobj\n"])
+        {
+            offsets.Add(file.Length + shift);
+            _ = file.Append(item);
+        }
+
+        int table = file.Length;
+        _ = file.Append("xref\n0 4\n0000000000 65535 f \n");
+        foreach (int offset in offsets)
+        {
+            _ = file.Append(CultureInfo.InvariantCulture, $"{offset:D10} 00000 n \n");
+        }
+
+        _ = file.Append(CultureInfo.InvariantCulture, $"trailer << /Root 1 0 R /Size 4 {previous?.Replace("TABLE", table.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)} >>\nstartxref\n{table}\n%%EOF\n");
+        if (hasUpdate)
+        {
+            int page = file.Length;
+            _ = file.Append("3 0 obj << /Type /Page /Parent 2 0 R /Rotate 90 >> endobj\n");
+            int update = file.Length;
+            _ = file.Append(CultureInfo.InvariantCulture, $"xref\n3 1\n{page:D10} 00000 n \ntrailer << /Root 1 0 R /Size 4 /Prev {table} >>\nstartxref\n{update}\n%%EOF\n");
+        }
+
+        return Encoding.ASCII.GetBytes(file.ToString());
     }
 
     private static ReadOnlyMemory<byte> Seed(string body)

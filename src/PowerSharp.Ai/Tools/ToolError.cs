@@ -26,10 +26,19 @@ internal sealed record ToolError(string Code, string Message)
 
     public string? CorrelationId { get; init; }
 
+    /// <summary>Gets the JSON of the conversion report that explains why a save was refused, or <see langword="null"/>.</summary>
+    public string? Report { get; init; }
+
     /// <summary>Makes an error whose message is that of the code, followed by a detail.</summary>
     internal static ToolError Of(string code, string? detail = null)
     {
         return new ToolError(code, PsaCodes.Format(code, detail)) { Hint = PsaCodes.DefaultHint(code) };
+    }
+
+    /// <summary>Gives the error of a value inside an argument.</summary>
+    internal static ToolError From(OpError error, string argument)
+    {
+        return new ToolError(error.Code, error.Message) { Pointer = argument + error.JsonPointer, Expected = error.Expected, Found = error.Found, Hint = error.Hint };
     }
 
     internal static ToolError Argument(string pointer, string detail)

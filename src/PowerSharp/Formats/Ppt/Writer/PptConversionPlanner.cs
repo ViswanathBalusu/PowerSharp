@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Linq;
 using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.Diagnostics;
@@ -263,6 +264,9 @@ internal sealed class PptConversionPlan
     /// </summary>
     public PptPlanFailure? Failure { get; }
 
+    /// <summary>Gets the losses before they are merged, those of one element after those of the other in the order of the walk, for the lint rules (FR-PPT-504).</summary>
+    internal IReadOnlyList<ConversionLoss> ElementLosses { get; init; } = [];
+
     /// <summary>Gets the parts of the file that a save has to write; <see langword="null"/> for a preview and for a plan that failed.</summary>
     internal PptPackageParts? Parts { get; init; }
 
@@ -466,7 +470,9 @@ internal sealed class PptConversionPlanner
         PptPackageParts? parts = null;
         if (_writes && recorder.Failure is null)
         {
-            using OperationScope? preview = scope is null ? new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null), cancellation: cancellationToken) : null;
+            using OperationScope? preview = scope is null
+                ? new OperationScope(save?.Limits ?? ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null), timeProvider: save?.TimeProvider, cancellation: cancellationToken)
+                : null;
             var request = new PptWriteRequest(new PptWriteLosses((scope ?? preview!).Diagnostics, recorder), forms)
             {
                 Slides = slides,
@@ -480,6 +486,7 @@ internal sealed class PptConversionPlanner
         return new PptConversionPlan(targetFormat, options.LossPolicy, version, elements, report, recorder.Elements, recorder.Failure)
         {
             Parts = scope is null ? null : parts,
+            ElementLosses = [.. recorder.Elements.Values.SelectMany(static losses => losses).Select(static loss => loss.Loss)],
         };
     }
 

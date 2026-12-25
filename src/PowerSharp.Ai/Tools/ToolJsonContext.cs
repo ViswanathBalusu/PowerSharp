@@ -105,6 +105,8 @@ internal sealed record LintArguments
 
     public IReadOnlyList<string>? Rules { get; set; }
 
+    public IReadOnlyList<DocumentFormat>? TargetFormats { get; set; }
+
     public DiagnosticSeverity MinSeverity { get; set; } = DiagnosticSeverity.Info;
 
     public int MaxFindings { get; set; } = 200;
@@ -177,7 +179,7 @@ internal sealed record GetSchemaArguments
     MaxDepth = ToolJson.MaxArgumentDepth,
     Converters =
     [
-        typeof(DetailLevelConverter), typeof(MarkScopeConverter), typeof(ImageFormatConverter), typeof(SeverityConverter), typeof(ReportFormatConverter),
+        typeof(DetailLevelConverter), typeof(MarkScopeConverter), typeof(ImageFormatConverter), typeof(SeverityConverter), typeof(ReportFormatConverter), typeof(DocumentFormatConverter),
     ])]
 [JsonSerializable(typeof(DescribePresentationArguments))]
 [JsonSerializable(typeof(DescribeSlideArguments))]
@@ -202,6 +204,8 @@ internal sealed partial class ToolJsonContext : JsonSerializerContext
     internal sealed class ImageFormatConverter() : JsonStringEnumConverter<VisionImageFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
     internal sealed class SeverityConverter() : JsonStringEnumConverter<DiagnosticSeverity>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+    internal sealed class DocumentFormatConverter() : JsonStringEnumConverter<DocumentFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
     internal sealed class ReportFormatConverter() : JsonStringEnumConverter<ReportFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 }

@@ -865,7 +865,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA2201](../../reference/codes.md#psa2201) | operation error | The conversion preview format is unknown. | _not written yet_ |
 | [PSA2202](../../reference/codes.md#psa2202) | operation error | A PPT save option is invalid. | _not written yet_ |
 | [PSA2203](../../reference/codes.md#psa2203) | operation error | The save would lose content and the loss policy is fail; nothing was written. | The result carries the conversion report. |
-| [PSA2301](../../reference/codes.md#psa2301) | operation error | Invalid odpSaveOptions value (JSON Pointer, expected and found values). | Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odpSaveOptions` has every member with its values. |
+| [PSA2301](../../reference/codes.md#psa2301) | operation error | Invalid odpSaveOptions value (JSON Pointer, expected and found values). | Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odp-save-options` has every member with its values. |
 | [PSA2302](../../reference/codes.md#psa2302) | operation error | lossPolicy fail and the conversion would lose content (report attached, nothing written). | Read the report of the error, change the elements it names, or send the lossPolicy approximateAndReport when the losses are acceptable. |
 | [PSA2401](../../reference/codes.md#psa2401) | operation error | A measuring request needs PowerSharp.Rendering, which is not available. | _not written yet_ |
 | [PSA2501](../../reference/codes.md#psa2501) | operation error | The raster size or scale is out of range or over the pixel limit. | _not written yet_ |

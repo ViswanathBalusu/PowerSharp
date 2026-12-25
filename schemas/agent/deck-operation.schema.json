@@ -9913,10 +9913,125 @@
                 "string",
                 "null"
               ],
-              "description": "approximateAndReport (default), dropAndReport or fail. The OpenDocument formats take only this option."
+              "description": "approximateAndReport (default), dropAndReport or fail. The OpenDocument formats take only this option; their others are in odpSaveOptions."
             }
           },
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Options of a save to ppt, pps or pot."
+        },
+        "odpSaveOptions": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "version": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "odf12, odf13 or odf14; odf13 by default."
+            },
+            "extensions": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "Any of libreOffice or powerSharpRoundTrip; both by default, none for an empty list."
+            },
+            "flat": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "True only for the format fodp, which decides it."
+            },
+            "template": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "True only for the format otp, which decides it."
+            },
+            "tableStyles": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "templateAndDirect or directOnly; templateAndDirect by default."
+            },
+            "writeThumbnail": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Write a picture of the first slide; true by default."
+            },
+            "writeObjectReplacements": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Write a PNG beside every chart and embedded object; true by default."
+            },
+            "writeSvgRasterFallback": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Write a PNG beside every SVG image; true by default."
+            },
+            "embedFonts": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Embed the fonts that allow it; false by default."
+            },
+            "encryption": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "cipher": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "aes256Cbc (default), or aes256Gcm with the version odf14."
+                },
+                "pbkdf2Iterations": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "10000 to 10000000; 100000 by default."
+                },
+                "encryptThumbnail": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
+                  "description": "Keep the thumbnail, encrypted; by default an encrypted file has none."
+                }
+              },
+              "additionalProperties": false,
+              "description": "How a deck with a password is encrypted. The password is not an option."
+            },
+            "lossPolicy": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "approximateAndReport, dropAndReport or fail; approximateAndReport by default. With fail a save that would lose content writes nothing."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Options of a save to odp, otp or fodp."
         },
         "id": {
           "type": [

@@ -61,3 +61,13 @@ Read the display-list diff first. No diff and other pixels means that the backen
 ## Thresholds
 
 The thresholds are those of FR-TST-144 (`Thresholds`). Do not lower one to make a test pass. A kind of page that cannot reach them yet is listed with its measured value and the reason, as in `tests/PowerSharp.Rendering.Tests/Charts/Visual/thresholds.json`.
+
+## SVG in browsers
+
+`SvgVisualTests` in `tests/PowerSharp.Export.Svg.Tests/Visual` draws exported slides in Chromium, Firefox and WebKit at 150 DPI and compares them with the managed rasterizer, for each profile, preset and text mode (RR-SVG-001). The rasterizer is the reference here, not PowerPoint, so the suite uses the comparison and the thresholds of this harness, but no baselines.
+
+`BrowserRenderer` finds the browsers that Playwright installed, in its default folder or in the one of `PLAYWRIGHT_BROWSERS_PATH`, or an installed Chrome, Edge or Firefox. `POWERSHARP_BROWSER` names another program. It does not need the package of Playwright. A test whose engine is missing is inconclusive. WebKit runs on macOS and Linux only.
+
+Both sides draw with the fonts of the test set. The preset `Simple` names the fonts of the viewer, so it is compared with its text as outlines.
+
+The report of every slide is `visual-svg/<test>-<engine>/ssim.md` in the test results, with a picture (rasterizer, browser, heatmap) of each slide below the fifth percentile that the rule asks for.

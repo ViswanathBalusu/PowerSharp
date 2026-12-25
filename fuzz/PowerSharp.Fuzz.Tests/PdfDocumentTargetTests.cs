@@ -32,7 +32,18 @@ public sealed class PdfDocumentTargetTests
     {
         Assert.AreEqual("rejected-PSA3102", Outcome("nothing"));
         Assert.AreEqual("ok-repaired-empty", Outcome("%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj 2 0 obj << /Type /Pages /Kids [] >> endobj"));
-        Assert.AreEqual("ok-intact-empty", Outcome(Encoding.ASCII.GetString(Target().Seeds[^1].Span)));
+    }
+
+    // Between them the seeds reach the reader of cross-reference tables and streams, the chain of updates, the repair and the object streams (T31.23.02).
+    [TestMethod]
+    [Requirement("TR-IMP-010")]
+    public void Seeds_ReachEveryReaderOfTheFileStructure()
+    {
+        string[] expected =
+        [
+            "ok-repaired-pages", "ok-repaired-pages", "ok-intact-empty", "ok-intact-pages", "ok-intact-pages", "ok-repaired-pages", "ok-repaired-pages", "ok-intact-pages", "ok-repaired-empty",
+        ];
+        Assert.AreEqual(string.Join(' ', expected), string.Join(' ', Target().Seeds.Select(static seed => Outcome(Encoding.Latin1.GetString(seed.Span)))));
     }
 
     [TestMethod]

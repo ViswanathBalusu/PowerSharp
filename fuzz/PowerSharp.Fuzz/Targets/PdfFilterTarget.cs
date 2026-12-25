@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using PowerSharp.Formats;
 using PowerSharp.Import.Pdf;
+using PowerSharp.Import.Pdf.Codecs.Jbig2;
 using PowerSharp.Import.Pdf.Filters;
 using PowerSharp.Import.Pdf.Syntax;
 using PowerSharp.Primitives.Operations;
@@ -22,6 +23,15 @@ namespace PowerSharp.Fuzz.Targets;
 /// </remarks>
 internal sealed class PdfFilterTarget : IFuzzTarget
 {
+    // The markers of a code stream of 1 by 1 pixels (SOC, SIZ, COD, QCD, SOT, SOD, EOC) with an empty packet; the targets pdf-jpx and pdf-jbig2 have real pictures.
+    private const string JpxHeader = "FF4FFF510029000000000001000000010000000000000000000000010000000100000000000000000001070101FF52000C00000001000004040001FF5C00044040FF90000A0000000000000001FF9300FFD9";
+
+    // The page information of 8 by 2 pixels and the end of the page (T.88 section 7.2).
+    private const string Jbig2Page = "0000000030000100000013000000080000000200000000000000000000000000000131000100000000";
+
+    // A page of 8 by 524,288 pixels, sixteen times the most that the decoder makes under the limits below: a finding of this target, which expected the limit itself.
+    private const string TallJbig2Page = "0000000030000100000013000000080008000000000000000000000000000000000131000100000000";
+
     private static readonly PdfImportLimits s_limits = new() { MaxStreamDecodedBytes = 256 * 1024, MaxImagePixels = 64 * 1024, MaxObjectNesting = 8 };
 
     /// <summary>Gets the limits that the target decodes under.</summary>
@@ -46,6 +56,10 @@ internal sealed class PdfFilterTarget : IFuzzTarget
             "FFD8FFDB0043000808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808"
             + "FFC0000B080008000801011100FFC4001C0000000009000000000000000000000000000102030405060708FFC400141001000000000000000000000000000000FFDA0008010100003F0066FFD9"),
         Seed("<< /Filter [/A85 /Unknown] >>", "7E3E"),
+        Seed("<< /Filter [/Crypt /AHx] /DecodeParms [<< /Name /Identity >> null] >>", "3431343E"),
+        Seed("<< /Filter /JPXDecode >>", JpxHeader),
+        Seed("<< /Filter /JBIG2Decode /Width 8 /Height 2 >>", Jbig2Page),
+        Seed("<< /Filter /JBIG2Decode >>", TallJbig2Page),
     ];
 
     public IReadOnlyList<string> Dictionary { get; } =
@@ -76,7 +90,10 @@ internal sealed class PdfFilterTarget : IFuzzTarget
         {
             long row = (((long)samples.Width * samples.Components * samples.BitsPerComponent) + 7) / 8;
             Require(samples.Data.Length >= row * samples.Height, "The samples are shorter than the size of the image implies.");
-            Require((long)samples.Width * samples.Height <= s_limits.MaxImagePixels, "The image has more pixels than the limit.");
+
+            // JBIG2 has no lower resolutions, so the caller reduces the image afterwards; until then it may have more pixels, of one bit each.
+            long most = s_limits.MaxImagePixels * (image.ImageFilter == PdfFilterKind.Jbig2 ? Jbig2Work.Oversize : 1);
+            Require((long)samples.Width * samples.Height <= most, "The image has more pixels than the limit.");
         }
 
         var digest = new StringBuilder();

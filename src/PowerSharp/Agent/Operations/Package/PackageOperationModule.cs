@@ -77,8 +77,10 @@ internal static class PackageSchemaConstraints
             new(typeof(SanitizeDocumentOperation), "mask", """{ "minLength": 1, "maxLength": 64, "description": "The text for a redacted value; [redacted] when absent." }"""),
             new(typeof(PreviewConversionOperation), null, """{ "examples": [ { "op": "previewConversion", "format": "ppt", "options": { "lossPolicy": "dropAndReport" } } ] }"""),
             new(typeof(PreviewConversionOperation), "format", """{ "description": "ppt, pps, pot, odp, otp or fodp. The data of the result is the conversion report: what a save in the format would lose or approximate, with refs." }"""),
+            new(typeof(PreviewConversionOperation), "options", """{ "description": "Options of a save to ppt, pps or pot." }"""),
+            new(typeof(PreviewConversionOperation), "odpSaveOptions", """{ "description": "Options of a save to odp, otp or fodp." }"""),
             new(typeof(PreviewConversionOptions), "rootStorageClassId", """{ "description": "A GUID." }"""),
-            new(typeof(PreviewConversionOptions), "lossPolicy", """{ "description": "approximateAndReport (default), dropAndReport or fail. The OpenDocument formats take only this option." }"""),
+            new(typeof(PreviewConversionOptions), "lossPolicy", """{ "description": "approximateAndReport (default), dropAndReport or fail. The OpenDocument formats take only this option; their others are in odpSaveOptions." }"""),
         ];
 
         return SchemaConstraints.Create([.. core.Definitions, .. definitions], [.. core.Constraints, .. constraints]);

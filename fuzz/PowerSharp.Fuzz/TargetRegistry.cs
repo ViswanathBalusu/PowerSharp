@@ -53,6 +53,7 @@ public sealed class TargetRegistry
             .Register(new PdfDocumentTarget())
             .Register(new PdfContentTarget())
             .Register(new PdfPageTarget())
+            .Register(new PdfImportTarget())
             .Register(new PdfJbig2Target())
             .Register(new PdfJpxTarget())
             .Register(new PdfCMapTarget())

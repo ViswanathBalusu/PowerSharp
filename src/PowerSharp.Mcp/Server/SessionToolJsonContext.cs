@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace PowerSharp.Mcp.Server;
@@ -24,6 +25,8 @@ internal sealed record SaveArguments
     public required string Path { get; set; }
 
     public bool Overwrite { get; set; }
+
+    public JsonElement? OdpSaveOptions { get; set; }
 }
 
 internal sealed record CloseArguments

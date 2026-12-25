@@ -41,6 +41,7 @@ internal sealed class CoreLintModule : ILintRuleModule
         .. Style.StyleRules.All,
         .. Writing.TextRules.All,
         .. Charts.ChartLintRules.All,
+        .. PptTargetLintRules.All,
         .. OdfTargetLintRules.All,
         .. ThemeRules.All,
         .. Animations.AnimationVolumeRules.All,

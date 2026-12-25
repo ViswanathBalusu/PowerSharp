@@ -10210,7 +10210,7 @@
       "severity": null,
       "category": null,
       "message": "Invalid odpSaveOptions value (JSON Pointer, expected and found values).",
-      "remediation": "Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odpSaveOptions` has every member with its values.",
+      "remediation": "Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odp-save-options` has every member with its values.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2301"
     },

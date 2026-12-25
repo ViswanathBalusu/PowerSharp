@@ -38,6 +38,19 @@ public sealed class PdfFilterTargetTests
         Assert.AreEqual("ok-complete-ccittfax-samples", Outcome("<< /Filter /CCF /DecodeParms << /K -1 /Columns 8 /Rows 8 >> >> \u00FF"));
     }
 
+    // A seed for each filter of ISO 32000-2 table 6, by its long or its short name (T31.23.02).
+    [TestMethod]
+    [Requirement("TR-IMP-010")]
+    public void Seeds_NameEveryFilter()
+    {
+        string all = string.Join('\n', Target().Seeds.Select(static seed => Encoding.Latin1.GetString(seed.Span)));
+        foreach (string[] names in (string[][])
+            [["/ASCIIHexDecode", "/AHx"], ["/ASCII85Decode", "/A85"], ["/LZWDecode", "/LZW"], ["/FlateDecode", "/Fl"], ["/RunLengthDecode", "/RL"], ["/CCITTFaxDecode", "/CCF"], ["/JBIG2Decode"], ["/DCTDecode", "/DCT"], ["/JPXDecode"], ["/Crypt"]])
+        {
+            Assert.IsTrue(names.Any(name => all.Contains(name, StringComparison.Ordinal)), "No seed has the filter " + names[0]);
+        }
+    }
+
     [TestMethod]
     public void BuiltInSeeds_PassTheOracle()
     {

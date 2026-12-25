@@ -9374,7 +9374,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid odpSaveOptions value (JSON Pointer, expected and found values).`
 
-Remediation: Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odpSaveOptions` has every member with its values.
+Remediation: Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odp-save-options` has every member with its values.
 
 Requirements: FR-ODP-502
 

@@ -9,7 +9,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.AI;
 using PowerSharp.Ai;
+using PowerSharp.Formats.Conversion;
+using PowerSharp.Formats.Odf;
 using PowerSharp.Mcp.Sandbox;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Mcp.Server;
 
@@ -78,7 +81,7 @@ internal sealed class OpenPresentationTool(ToolsetOptions options, SandboxProvid
             using FileStream file = await sandboxes.For(Principal).OpenInputAsync(arguments.Path, cancellationToken).ConfigureAwait(false);
             if (file.Length > limit)
             {
-                string bytes = PowerSharp.Primitives.Diagnostics.MessageText.Invariant(limit);
+                string bytes = MessageText.Invariant(limit);
                 throw new ToolFailureException(ToolError.Of("PSA0505", "The limit is " + bytes + " bytes.") with { Pointer = "/path", Expected = [bytes + " bytes"] });
             }
 
@@ -126,7 +129,8 @@ internal sealed class SavePresentationTool(ToolsetOptions options, SandboxProvid
             $$"""
             {{ToolSchemas.DeckProperty}},
             "path": { "type": "string", "minLength": 1, "maxLength": 4096, "description": "Path of the file, relative to the directory of the server or absolute, below an allowed directory." },
-            "overwrite": { "type": "boolean", "default": false, "description": "Whether a file that exists is replaced." }
+            "overwrite": { "type": "boolean", "default": false, "description": "Whether a file that exists is replaced." },
+            "odpSaveOptions": { "type": "object", "description": "Options for .odp, .otp and .fodp, with the schema odp-save-options of get_schema. {\"lossPolicy\":\"fail\"} writes nothing when the format would lose content, and reports what." }
             """,
             "\"path\""),
         ToolSchemas.Output(
@@ -150,6 +154,7 @@ internal sealed class SavePresentationTool(ToolsetOptions options, SandboxProvid
             throw new ToolFailureException(ToolError.Argument("/path", "The extension names no format that decks are saved in.") with { Expected = [".pptx"], Hint = "Use a path that ends in .pptx." });
         }
 
+        OdpSaveOptions? odp = arguments.OdpSaveOptions is { } given ? OdpSaveArgument.Read(given, "/odpSaveOptions", format) : null;
         PathSandbox sandbox = sandboxes.For(Principal);
         (string path, bool exists) = await sandbox.ResolveOutputAsync(arguments.Path, cancellationToken).ConfigureAwait(false);
         if (exists && !arguments.Overwrite)
@@ -180,7 +185,7 @@ internal sealed class SavePresentationTool(ToolsetOptions options, SandboxProvid
             OutputFile file = await sandbox.CreateOutputAsync(arguments.Path, cancellationToken).ConfigureAwait(false);
             await using (file.ConfigureAwait(false))
             {
-                SaveOptions? save = Progress is { } progress ? new SaveOptions { Limits = Session.Options.Limits, Progress = progress } : null;
+                SaveOptions? save = Progress is not null || odp is not null ? new SaveOptions { Limits = Session.Options.Limits, Progress = Progress, Odp = odp ?? new OdpSaveOptions() } : null;
                 await Session.SaveAsync(deck, file.Stream, format, save, origin: Options.Origin, cancellationToken: cancellationToken).ConfigureAwait(false);
                 bytes = file.Stream.Length;
 
@@ -198,6 +203,10 @@ internal sealed class SavePresentationTool(ToolsetOptions options, SandboxProvid
                 writer.WriteNumber("version", version);
             }))
             { Deck = deck };
+        }
+        catch (FeatureNotSupportedException) when (odp is { LossPolicy: ConversionLossPolicy.Fail, ReportCollector.Report: { } report })
+        {
+            throw OdpSaveArgument.Refused("/odpSaveOptions", report);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

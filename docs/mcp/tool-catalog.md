@@ -107,6 +107,7 @@ Read-only: yes. Destructive: no. Idempotent: yes.
 | `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
 | `scope` | no | Refs to check, such as slide:256; the whole deck by default. |
 | `rules` | no | Codes of the only rules to run, such as PSL3820. |
+| `targetFormats` | no | Formats that the deck will be saved in. Reports what a save would lose (PSL2201 to PSL2203, PSL2301 to PSL2303), which takes about as long as the save. |
 | `minSeverity` | no | The least severity to report. |
 | `maxFindings` | no | The most findings to return. |
 
@@ -304,6 +305,7 @@ Read-only: no. Destructive: yes. Idempotent: yes.
 | `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
 | `path` | yes | Path of the file, relative to the directory of the server or absolute, below an allowed directory. |
 | `overwrite` | no | Whether a file that exists is replaced. |
+| `odpSaveOptions` | no | Options for .odp, .otp and .fodp, with the schema odp-save-options of get_schema. {"lossPolicy":"fail"} writes nothing when the format would lose content, and reports what. |
 
 ### `close_presentation`: Close presentation
 

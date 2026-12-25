@@ -1401,7 +1401,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.24.02 — Preview operation formats and save-options schema
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.25.02, T23.18.01
 - Spec: FR-ODP-501, FR-ODP-502, FR-ODP-503

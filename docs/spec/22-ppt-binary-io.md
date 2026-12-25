@@ -903,7 +903,7 @@ PPT is a load and save format, so its agent surface is about knowing where a dec
 
 ### 12.3 Lint rules
 
-Active when `LintOptions.TargetFormats` contains `Ppt`, `Pps` or `Pot`, or when the deck's source format is PPT and the session's save target is PPT.
+Active when `LintOptions.TargetFormats` contains `Ppt`, `Pps` or `Pot`. A session has no save target, so the format of the source alone does not switch the rules on.
 
 | Rule | Severity | Checks | Fix |
 |---|---|---|---|

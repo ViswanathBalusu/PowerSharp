@@ -498,7 +498,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### previewConversion
 
-`format`* string, `options` object.
+`format`* string, `options` object, `odpSaveOptions` object.
 
 ```json
 {"op":"previewConversion","format":"ppt","options":{"lossPolicy":"dropAndReport"}}

@@ -737,6 +737,69 @@ jobs:
           path: artifacts/verapdf/reports
           if-no-files-found: ignore
 
+  # The exported SVG in Chromium, Firefox and WebKit at 150 DPI against the managed rasterizer (T29.16.01, spec 29 TR-SVG-004, RR-SVG-001), one engine per job, for each profile, preset and
+  # text mode. The tests drive the browsers themselves; Playwright's package, a development package of apps/web that its lock file pins, only installs them. An engine that did not install makes
+  # its tests inconclusive, so the last step fails when no slide was compared. The deck that the test builds needs no corpus; the decks of the visual corpus are compared where their files are.
+  svg-browsers:
+    name: SVG in ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-svg-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-svg-
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: apps/web/.nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install the packages from the lock file
+        working-directory: apps/web
+        run: npm ci --ignore-scripts
+      # D-147 gap: Playwright downloads the browser from its own CDN, and no digest of the download is checked, as in web.yml.
+      - name: Install the browser
+        working-directory: apps/web
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: npx --no-install playwright install --with-deps "$BROWSER"
+      - name: Compare the exports
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          dotnet test --project tests/PowerSharp.Export.Svg.Tests -c Release --results-directory artifacts/visual-svg \
+            --filter "FullyQualifiedName~PowerSharp.Export.Svg.Tests.Visual.SvgVisualTests"
+          report="$(find artifacts/visual-svg -path "*Fixture_LooksLikeTheManagedRasterizer-*" -name ssim.md -ipath "*-$BROWSER/*" | head -n 1)"
+          if [ -z "$report" ]; then
+            echo "No slide was compared in $BROWSER." >&2
+            exit 1
+          fi
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the reports and pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-svg-${{ matrix.browser }}
+          path: artifacts/visual-svg
+          if-no-files-found: ignore
+
   # The benchmarks at the sizes of their budgets (T17.28.01, spec 17 TR-CHR-033). Nothing fails on a time: the runners differ too much. The artifacts of the nights are the trend.
   # The sizes and allocations of the SVG, EMF, PDF and XPS exports are the same on every runner, so they fail the night when they grow by more than 10% since the night before (T29.17.01, TR-SVG-013, T27.25.01, T28.13.01).
   benchmarks:

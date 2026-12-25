@@ -59,6 +59,47 @@ public sealed class SessionToolTests
     }
 
     [TestMethod]
+    [Requirement("FR-ODP-503")]
+    public async Task Save_AsOdp_ThatMustNotLoseAnything_WritesNothingAndSaysWhat()
+    {
+        using var folder = new TestFolder();
+        await using var client = TestClient.Create(new PowerSharpMcpServerOptions { AllowedRoots = [folder.Path] });
+        _ = await client.BuildAsync();
+        _ = await client.UseAsync("describe_presentation");
+        _ = await client.UseAsync(
+            "apply_operations",
+            """{"ops":[{"op":"addChart","slide":"slide#1","bounds":{"x":"1in","y":"1in","width":"6in","height":"4in"},"type":"waterfall","data":{"categories":["a","b"],"series":[{"name":"s","values":[1,2]}]}}]}""");
+
+        JsonElement error = await client.FailAsync("save_presentation", """{"path":"plan.odp","odpSaveOptions":{"lossPolicy":"fail"}}""", "PSA2302");
+
+        Assert.AreEqual("/odpSaveOptions/lossPolicy", error.GetProperty("jsonPointer").GetString());
+        Assert.AreEqual("odp", error.GetProperty("report").GetProperty("targetFormat").GetString());
+        Assert.IsTrue(error.GetProperty("report").GetProperty("losses").EnumerateArray().Any(static loss => loss.GetProperty("code").ValueEquals("PS2348")), error.ToString());
+        Assert.IsEmpty(Directory.GetFileSystemEntries(folder.Path), "Nothing is written, no temporary file either.");
+
+        _ = await client.UseAsync("save_presentation", """{"path":"plan.odp","odpSaveOptions":{"version":"odf12"}}""");
+        Assert.HasCount(1, Directory.GetFiles(folder.Path));
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-502")]
+    [DataRow("plan.odp", """{"lossPolicy":"ignore"}""", "PSA2301", "/odpSaveOptions/lossPolicy")]
+    [DataRow("plan.odp", """{"flat":true}""", "PSA2301", "/odpSaveOptions/flat")]
+    [DataRow("plan.pptx", """{"lossPolicy":"fail"}""", "PSA2301", "/odpSaveOptions")]
+    [DataRow("plan.odp", """{"writeThumbnail":1}""", "PSA3805", "/odpSaveOptions/writeThumbnail")]
+    public async Task Save_WrongOdpOptions_AreRefused(string path, string options, string code, string place)
+    {
+        using var folder = new TestFolder();
+        await using var client = TestClient.Create(new PowerSharpMcpServerOptions { AllowedRoots = [folder.Path] });
+        _ = await client.BuildAsync();
+
+        JsonElement error = await client.FailAsync("save_presentation", "{\"path\":\"" + path + "\",\"odpSaveOptions\":" + options + "}", code);
+
+        Assert.AreEqual(place, error.GetProperty("jsonPointer").GetString());
+        Assert.IsEmpty(Directory.GetFileSystemEntries(folder.Path));
+    }
+
+    [TestMethod]
     [Requirement("FR-AIS-011")]
     public async Task Save_OverAFile_WithNobodyToAsk_IsRefused()
     {

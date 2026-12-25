@@ -70,13 +70,12 @@ Everything builds. The first test below always fails, two more fail now and then
 - `PptFormat.Write` saves everything. Charts and math become pictures from the services of the caller, else the fallback pictures of the file; SmartArt becomes its shapes; ink, zoom and 3D models their fallback pictures; what has none is reported as dropped. An equation that is taller than its text box is cut off at the bottom.
 - No written file has been opened in PowerPoint yet. To check there: tables, charts, math, SmartArt, media, animations and transitions, embedded fonts, comments, shape formats, a file with a password, a `metroBlob` without `downrev.xml`, and `RoundTripAnimationAtom12Atom`, which no deck of the corpus has. LibreOffice opens all of them.
 - `T22.24.04`: the architecture test is there; `MacPptTests` needs two files saved by PowerPoint 2004 for Mac, which the corpus does not have.
-- `T23.24.02`: `PptConversion.Preview` does not take the services of a save. Let it call `PptConversionPlanner.Default.Plan(presentation, options, format, save, null, cancellationToken)`, so that a preview says the same about charts and math as a save.
 - The ODF saver does not use `FallbackPictureReader` yet, so an ODP file has no picture for a chart that it cannot write (PS2348, FR-ODP-406).
 
-### S31.22 and S31.23, PDF import (`T31.22.05`, `T31.23.02` to `.04` not begun)
+### S31.22 and S31.23, PDF import (`T31.22.05`, `T31.23.03`, `T31.23.04` not begun)
 
 - `T31.22.05` (`FontRebuilder`): the option has no name in the spec yet. Usable: `EmbeddingPolicy.Decide`, `EmbeddedFontEncoder` (in Rendering, which the import project does not reference) and `EmbeddedProgram.Face`. A bare CFF font has no OS/2 table, so `fsType` reads 0 and the font would wrongly look free to embed: treat "no table" as "not allowed".
-- `T31.23.02` to `.04` (fuzzing): the ten `Pdf*` targets exist. Missing are seeds (only `pdf-objects` has some), the check of coverage against each "Done when", and a target for the new import options, which `pdf-page` leaves off.
+- `T31.23.03`, `T31.23.04` (fuzzing): the `Pdf*` targets exist. Missing is the check of coverage against each "Done when". `PdfImportMode.Auto` has no target, because every public method refuses it.
 - Passwords with characters outside ASCII still pass through a string in `Security/Aes256KeyDerivation.cs`.
 
 ### S23.11, charts in OpenDocument (not begun)
@@ -146,7 +145,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T25.15.01` | The managed renderer is compared with PowerPoint on 473 of 476 slides of the corpus: median SSIM 0.9743 (M2 asks for 0.95), fifth percentile 0.899 (0.92 for 1.0). All 114 slides below 0.95 are charts, the lowest `charts-axes` slide 64 with 0.746. Three slides have no picture. Missing: the scene corpus of `T24.26.01` and a run of the nightly job |
 | `T25.15.03` | Done; T25.15.05 cured the memory of dashed strokes on very long paths in the managed renderer, and the native stroker does the same |
 | `T07.16.07`, `T32.04.02` | The code and its tests exist; missing are comment decks of PowerPoint 365 and three files of PowerPoint 2007 |
-| `T12.21.04` | Targets, seeds and tests exist; the four CPU hours without a finding are missing |
+| `T12.21.04` | 120 of the 240 CPU minutes are run without a finding (`woff`, `woff2`, `woff2-tables`, 40 minutes each); missing are `eot`, `mtx` and `mtx-blocks` |
 | `T30.19.03` | Done, but the escape corpus is read back with our own CommonMark parser; the check with cmark-gfm waits for D-075 |
 | `T12.24.03`, `T12.24.04` | The benchmarks are there; one budget is missed (MicroType Express), T12.24.06 is the cure, and the nightly job fails until then |
 | `T40.19.06` | `exportXliff` and `importXliff` are there; the schema test needs the XLIFF 2.1 core schema in the standards cache (a download with its hash in `tests/external-suites.json`) |
@@ -170,9 +169,9 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T27.15.06`, `T27.16.07`, `T18.32.03` | veraPDF was never run |
 | `T28.10.03`, `T28.14.02` | XPS schemas; publishing with NativeAOT |
 | `T28.13.03`, `T27.25.04` | Met on osx-arm64 (the PDF export adds 2.06 MB, limit 3 MB); the other Tier 1 RIDs run in CI only |
-| `T28.12.03`, `T28.12.04`, `T29.16.04` | Determinism, golden files and the fuzz targets `xps-export`, `svg-export` and `emf-export` are there, and SVG text extraction in a browser. Missing: text extraction with MuPDF and the other Tier 1 RIDs |
+| `T28.12.03`, `T28.12.04`, `T29.16.04` | Determinism, golden files and the fuzz targets `xps-export`, `svg-export` and `emf-export` are there, and SVG text extraction in a browser. Text extraction from the markup and with MuPDF is tested; the MuPDF part was never run, and the other Tier 1 RIDs are missing |
 | `T28.13.01`, `T27.25.01` | Benchmarks and the lines of the nightly gate are written; the budgets need an idle computer, and the gate has not read them in a run. The nightly job fetches no corpus fonts, so the CJK benchmark is inconclusive there |
-| `T28.12.01`, `T29.16.01` | The visual harness is there (`docs/testing/visual.md`, in the test project of the assembly that draws, FR-TST-002); their renderers are missing |
+| `T28.12.01` | The visual harness is there (`docs/testing/visual.md`, in the test project of the assembly that draws, FR-TST-002); the MuPDF renderer is missing |
 | `T30.03.03`, `T30.11.04`, `T30.19.03` | Chart data table; axe-core (needs an ADR); escaping compared with a reference implementation |
 | `T30.28.03` | The AOT app of the web exports was published and run for osx-arm64 only; the three other Tier 1 RIDs are missing |
 | `T30.28.01`, `T30.28.02`, `T30.24.03` | Benchmarks not begun; browser tests need Playwright; no XAML page was loaded in WPF, which needs Windows |
@@ -181,9 +180,8 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T23.22.03` | LibreOffice 26.8.4 opened all 1,392 files of the schema suite without repair (`eng/interop/odp-open-in-libreoffice.sh`). Missing: PowerPoint and the CI job |
 | `T23.25.04` | 13 flat documents made by LibreOffice are in `tests/PowerSharp.Conformance/Odf/Pairs`. It writes no witness for black and white circled, full-width and Thai digits, Devanagari vowels, the actions `last-visited-page` and `none`, and the AutoLayout of an organization chart |
 | `T23.25.05` | Works in both directions by hand; missing is the interop job |
-| `T23.24.02` | `PptConversion.Preview` takes `SaveOptions` for ODF targets. Missing: the ODF formats in `previewConversion`, the `odpSaveOptions` schema, PSA2301 and PSA2302 |
 | `T23.15.01` | Done; no file signed by LibreOffice was read yet |
 | `T33.07.01` | The part types of the agile and V3 signatures were never compared with a signed PPTM of PowerPoint |
-| `T07.16.07`, `T12.21.04`, `T16.06.05`, `T16.17.06`, `T18.19.06`, `T21.19.05`, `T27.07.04`, `T28.06.04`, `T32.04.02` | Begun, state not recorded: compare "Done when" with the code. Some may be complete |
+| `T07.16.07`, `T16.06.05`, `T16.17.06`, `T18.19.06`, `T21.19.05`, `T27.07.04`, `T28.06.04`, `T32.04.02` | Begun, state not recorded: compare "Done when" with the code. Some may be complete |
 
 Other follow-ups without a task: 58 number formats, `POWER(-8,1/3)` and `COUNTIF` with text differ from Excel; `setZoomOptions.refreshImage` does nothing; some media limits are constants and not in `eng/limits/limits.json`; six corpus files show PowerPoint's own icons (`ole-embedded` and five with the audio icon).

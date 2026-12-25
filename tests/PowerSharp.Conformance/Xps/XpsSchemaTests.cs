@@ -69,7 +69,36 @@ public sealed class XpsSchemaTests
         }
     }
 
-    // The control: an attribute that no schema declares is reported.
+    // The control with the schemas of ECMA-388: an export passes, and the same export with one attribute more does not.
+    [TestMethod]
+    [Requirement("TR-XPS-002")]
+    public void InjectedAttribute_IsReportedByTheSchemasOfOpenXps()
+    {
+        XmlSchemaSet schemas = XpsValidation.RequireSchemas(openXps: true);
+        using var presentation = Presentation.Create();
+        _ = presentation.Slides.Add(presentation.Layouts[0]);
+        using var package = new MemoryStream();
+        _ = presentation.SaveAsXps(package, new XpsExportOptions { Variant = XpsVariant.OpenXps });
+        package.Position = 0;
+        Assert.IsEmpty(XpsValidation.Validate(package, schemas));
+
+        using (var zip = new ZipArchive(package, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            ZipArchiveEntry page = zip.Entries.First(static entry => entry.Name.EndsWith(".fpage", StringComparison.Ordinal));
+            using Stream content = page.Open();
+            var markup = System.Xml.Linq.XDocument.Load(content);
+            markup.Root!.SetAttributeValue("Injected", "yes");
+            content.SetLength(0);
+            markup.Save(content);
+        }
+
+        package.Position = 0;
+
+        string error = Assert.ContainsSingle(XpsValidation.Validate(package, schemas));
+        Assert.Contains("Injected", error);
+    }
+
+    // The control that needs no schema files: an attribute that no schema declares is reported.
     [TestMethod]
     public void Validation_ReportsAnAttributeThatTheSchemaDoesNotDeclare()
     {

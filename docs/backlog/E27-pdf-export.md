@@ -1150,7 +1150,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Estimate: M
 - Depends on: T27.16.05, T27.16.06
 - Spec: TR-PDF-020, TR-PDF-021
-- Files: tests/PowerSharp.Conformance/Pdf/PdfUaTests.cs, tests/PowerSharp.Conformance/Pdf/Matterhorn/*.pptx
+- Files: tests/PowerSharp.Conformance/Pdf/PdfUaTests.cs (the decks are built in code)
 - Done when: Fixture decks cover every automated Matterhorn checkpoint; the nightly job runs veraPDF PDF/UA-1 on them and on the conformance corpus with zero failed rules.
 - Tests: The conformance tests themselves; one deck per checkpoint, built in code by PdfUaTests.cs, with a recorded expected result.
 

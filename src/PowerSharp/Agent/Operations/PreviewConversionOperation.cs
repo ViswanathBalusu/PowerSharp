@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Formats.Conversion;
+using PowerSharp.Formats.Odf;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -47,26 +48,29 @@ public sealed record PreviewConversionOptions
 }
 
 /// <summary>
-/// Returns the report of what a save to an old PowerPoint or an OpenDocument format would lose or approximate, as <see cref="PptConversion.Preview(Presentation, DocumentFormat, PptSaveOptions, System.Threading.CancellationToken)"/>
-/// gives it (spec 22 section 12.2, FR-PPT-501). It writes nothing and changes nothing; the report is the data of the result.
+/// Returns the report of what a save to an old PowerPoint or an OpenDocument format would lose or approximate, as <see cref="PptConversion.Preview(Presentation, SaveOptions, DocumentFormat, System.Threading.CancellationToken)"/>
+/// gives it with the layout services of the batch (spec 22 section 12.2, FR-PPT-501, spec 23 FR-ODP-501). It writes nothing and changes nothing; the report is the data of the result.
 /// </summary>
 public sealed record PreviewConversionOperation() : DeckOperation("previewConversion")
 {
     /// <summary>Gets the format: <c>ppt</c>, <c>pps</c>, <c>pot</c>, <c>odp</c>, <c>otp</c> or <c>fodp</c>.</summary>
     public required string Format { get; init; }
 
-    /// <summary>Gets the options of the save, or <see langword="null"/> for the defaults.</summary>
+    /// <summary>Gets the options of the save, or <see langword="null"/> for the defaults. An OpenDocument format takes only <see cref="PreviewConversionOptions.LossPolicy"/> of them and has its own in <see cref="OdpSaveOptions"/>.</summary>
     public PreviewConversionOptions? Options { get; init; }
+
+    /// <summary>Gets the options of a save to <c>odp</c>, <c>otp</c> or <c>fodp</c> (spec 23 section 12.2), or <see langword="null"/> for the defaults.</summary>
+    public OdpSaveOptionsJson? OdpSaveOptions { get; init; }
 }
 
 internal static class PreviewConversionOperations
 {
     private const string UnknownFormat = "PSA2201";
     private const string InvalidPptOption = "PSA2202";
-    private const string InvalidOdpOption = "PSA2301";
+    private const string InvalidOdpOption = OdpSaveOptionsJson.InvalidValue;
 
     internal static readonly string[] FormatNames = ["ppt", "pps", "pot", "odp", "otp", "fodp"];
-    internal static readonly string[] PolicyNames = ["approximateAndReport", "dropAndReport", "fail"];
+    internal static readonly string[] PolicyNames = OdpSaveOptionsJson.PolicyNames;
     private static readonly DocumentFormat[] s_formats = [DocumentFormat.Ppt, DocumentFormat.Pps, DocumentFormat.Pot, DocumentFormat.Odp, DocumentFormat.Otp, DocumentFormat.Fodp];
 
     public static void Validate(PreviewConversionOperation operation, ValidationContext context)
@@ -78,12 +82,27 @@ internal static class PreviewConversionOperations
             context.Report(UnknownFormat, "/format", "'" + found + "' is not a format that a conversion can be previewed for.", null, FormatNames, found, "Use one of the listed formats.");
         }
 
+        bool isOpenDocument = format >= 3;
+        if (operation.OdpSaveOptions is { } odp)
+        {
+            if (isOpenDocument)
+            {
+                foreach (OpError error in odp.Validate(s_formats[format]))
+                {
+                    context.Report(error.Code, "/odpSaveOptions" + error.JsonPointer, error.Message, null, error.Expected, error.Found, error.Hint);
+                }
+            }
+            else if (format >= 0)
+            {
+                context.Report(InvalidPptOption, "/odpSaveOptions", "The format " + operation.Format + " does not take odpSaveOptions.", null, ["options"], "odpSaveOptions", "Give the options of the PowerPoint 97-2003 formats in options.");
+            }
+        }
+
         if (operation.Options is not { } options)
         {
             return;
         }
 
-        bool isOpenDocument = format >= 3;
         if (options.LossPolicy is { } policy && !PolicyNames.Contains(policy, StringComparer.Ordinal))
         {
             string found = MessageText.Sanitize(policy);
@@ -94,7 +113,12 @@ internal static class PreviewConversionOperations
         {
             foreach (string name in PptOnly(options))
             {
-                context.Report(InvalidOdpOption, "/options/" + name, "The option " + name + " is one of the PowerPoint 97-2003 formats; the format " + operation.Format + " does not have it.", null, ["lossPolicy"], name, "Remove the option.");
+                context.Report(InvalidOdpOption, "/options/" + name, "The option " + name + " is one of the PowerPoint 97-2003 formats; the format " + operation.Format + " has its options in odpSaveOptions.", null, ["odpSaveOptions"], name, "Remove the option.");
+            }
+
+            if (options.LossPolicy is not null && operation.OdpSaveOptions?.LossPolicy is not null)
+            {
+                context.Report(InvalidOdpOption, "/options/lossPolicy", "The loss policy is given twice.", null, ["odpSaveOptions"], "lossPolicy", "Give it in odpSaveOptions only.");
             }
         }
         else if (options.RootStorageClassId is { } id && !Guid.TryParse(id, out _))
@@ -105,11 +129,17 @@ internal static class PreviewConversionOperations
 
     public static void Apply(PreviewConversionOperation operation, ApplyContext context)
     {
-        ConversionReport report = PptConversion.Preview(
-            context.Presentation,
-            s_formats[Array.IndexOf(FormatNames, operation.Format)],
-            ToOptions(operation.Options),
-            context.Scope.Cancellation);
+        // The services of the batch are those that a save of the session uses, so both say the same about charts and math.
+        PptSaveOptions ppt = ToOptions(operation.Options);
+        OdpSaveOptions odp = (operation.OdpSaveOptions ?? new OdpSaveOptionsJson()).ToOptions();
+        var save = new SaveOptions
+        {
+            Ppt = ppt,
+            Odp = operation.Options?.LossPolicy is null ? odp : odp with { LossPolicy = ppt.LossPolicy },
+            Layout = context.Layout,
+            Limits = context.Scope.Limits,
+        };
+        ConversionReport report = PptConversion.Preview(context.Presentation, save, s_formats[Array.IndexOf(FormatNames, operation.Format)], context.Scope.Cancellation);
         context.ReportData(JsonElement.Parse(report.ToJson()));
     }
 

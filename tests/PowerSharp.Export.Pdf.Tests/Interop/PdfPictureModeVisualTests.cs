@@ -35,6 +35,8 @@ public sealed partial class PdfPictureModeVisualTests
 {
     private const int Dpi = 144;
 
+    public required TestContext TestContext { get; set; }
+
     /// <summary>Gets the scenes. The one of 28 inches says nothing that the smaller ones do not.</summary>
     public static IEnumerable<object[]> Scenes => ConformanceScenes.All.Where(static scene => scene.Name != "fill-large-page-far-corner").Select(static scene => new object[] { scene.Name });
 
@@ -62,6 +64,67 @@ public sealed partial class PdfPictureModeVisualTests
         // The export writes sweep gradients as images of 300 DPI, whose edges get softer when they are drawn at another resolution.
         Assert.IsGreaterThanOrEqualTo(name.StartsWith("paint-sweep", StringComparison.Ordinal) ? 0.97 : 0.98, comparison.Ssim, comparison.ToString());
     }
+
+    /// <summary>
+    /// The same pages against a renderer that is not ours, so that a mistake which the export and the import share would show. Poppler is the one that other tests of this project use where it is
+    /// installed; the renderer of the import corpus is still to be chosen (D-123). The limit is the median of TR-IMP-007.
+    /// </summary>
+    [TestMethod]
+    [Requirement("TR-IMP-007")]
+    [Timeout(600_000, CooperativeCancellation = true)]
+    public async Task Pages_LookAsPopplerDrawsThem()
+    {
+        string? program = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(System.IO.Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+            .Select(static directory => System.IO.Path.Combine(directory, OperatingSystem.IsWindows() ? "pdftoppm.exe" : "pdftoppm"))
+            .FirstOrDefault(File.Exists);
+        if (program is null)
+        {
+            Assert.Inconclusive("pdftoppm is not installed; a machine that has it runs this check.");
+        }
+
+        List<(string Scene, double Ssim)> scores = [];
+        using var folder = new TestTempDirectory();
+        foreach (string name in Scenes.Select(static scene => (string)scene[0]))
+        {
+            DisplayList scene = Load(ConformanceScenes.All.Single(scene => scene.Name == name));
+            byte[] file;
+            try
+            {
+                file = ExportedPdf.Export([scene], ExportedPdf.Packed);
+            }
+            catch (NotSupportedException exception)
+            {
+                TestContext.WriteLine($"{name}: not exported, {exception.Message}");
+                continue;
+            }
+
+            string path = System.IO.Path.Combine(folder.Path, name);
+            await File.WriteAllBytesAsync(path + ".pdf", file, TestContext.CancellationToken);
+            using (var process = System.Diagnostics.Process.Start(program!, ["-png", "-r", Dpi.ToString(System.Globalization.CultureInfo.InvariantCulture), "-singlefile", path + ".pdf", path]))
+            {
+                await process.WaitForExitAsync(TestContext.CancellationToken);
+                Assert.AreEqual(0, process.ExitCode, name);
+            }
+
+            RgbaImage theirs = TestPng.Read(await File.ReadAllBytesAsync(path + ".png", TestContext.CancellationToken));
+            RgbaImage ours = Import(file, scene);
+
+            // A page that is no whole number of pixels is rounded up there.
+            Assert.IsTrue(Math.Abs(theirs.Width - ours.Width) <= 1 && Math.Abs(theirs.Height - ours.Height) <= 1, $"{name}: {theirs.Width} x {theirs.Height} and {ours.Width} x {ours.Height}");
+            (int width, int height) = (Math.Min(theirs.Width, ours.Width), Math.Min(theirs.Height, ours.Height));
+            scores.Add((name, ImageComparer.Compare(theirs.Crop(0, 0, width, height), ours.Crop(0, 0, width, height)).Ssim));
+        }
+
+        foreach ((string name, double ssim) in scores.OrderBy(static score => score.Ssim))
+        {
+            TestContext.WriteLine(FormattableString.Invariant($"{ssim:F4} {name}"));
+        }
+
+        double median = PowerSharp.Testing.Visual.Thresholds.Median(scores.Select(static score => score.Ssim));
+        TestContext.WriteLine(FormattableString.Invariant($"{scores.Count} pages, median {median:F4}"));
+        Assert.IsGreaterThanOrEqualTo(0.98, median);
+    }
+
     // The scenes give the bounds of their layers in the space around the layer, but the hint is in page space, so the export would cut the layers. They are left out.
     private static DisplayList Load(ConformanceSceneInfo info)
     {

@@ -50,9 +50,9 @@ public static class PptConversion
     /// <summary>Returns the report that <see cref="Presentation.Save(System.IO.Stream, DocumentFormat, SaveOptions?)"/> with the same options would produce, without writing anything.</summary>
     /// <param name="presentation">The presentation.</param>
     /// <param name="options">
-    /// The options of the save to preview. A PPT format has its options in <see cref="PptSaveOptions"/> and is previewed with their
-    /// defaults here. An OpenDocument format uses <see cref="SaveOptions.Odp"/>, whose version and extensions decide what the file can hold, and also the slides and the layout services of the save, so that a chart that a service can draw is
-    /// reported as a picture and not as dropped. No report collector is called, and no diagnostics are reported.
+    /// The options of the save to preview. A PPT format uses <see cref="SaveOptions.Ppt"/> and an OpenDocument format <see cref="SaveOptions.Odp"/>, whose version and extensions
+    /// decide what the file can hold. Both use the slides and the layout services of the save, so that a chart or an equation that a service can draw is reported as a picture and
+    /// not as dropped. No report collector is called, and no diagnostics are reported.
     /// </param>
     /// <param name="format">A PPT format or an OpenDocument format, as for the other overload.</param>
     /// <param name="cancellationToken">Cancels the preview.</param>
@@ -64,9 +64,13 @@ public static class PptConversion
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(options);
-        return IsOpenDocument(format)
-            ? OdfConversionPlanner.Preview(presentation, options with { Diagnostics = DiagnosticsOptions.Default }, format, cancellationToken)
-            : Preview(presentation, format, null, PptConversionPlanner.Default, cancellationToken);
+        if (IsOpenDocument(format))
+        {
+            return OdfConversionPlanner.Preview(presentation, options with { Diagnostics = DiagnosticsOptions.Default }, format, cancellationToken);
+        }
+
+        options.Validate();
+        return PptConversionPlanner.Default.Plan(presentation, options.Ppt, format, options, null, cancellationToken).Report;
     }
 
     /// <summary>The preview with the planner given, so that tests drive it with their own loss rules.</summary>

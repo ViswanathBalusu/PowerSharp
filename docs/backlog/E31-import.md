@@ -1760,11 +1760,11 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.23.02 — Fuzzing syntax, cross-reference, object streams and filters
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.23.01
 - Spec: TR-IMP-010
-- Files: fuzz/PowerSharp.Fuzz/Targets/PdfObjectTarget.cs, fuzz/PowerSharp.Fuzz/Targets/PdfDocumentTarget.cs, fuzz/PowerSharp.Fuzz/Targets/PdfFilterTarget.cs, fuzz/seeds/
+- Files: fuzz/PowerSharp.Fuzz/Targets/PdfObjectTarget.cs, fuzz/PowerSharp.Fuzz/Targets/PdfDocumentTarget.cs, fuzz/PowerSharp.Fuzz/Targets/PdfFilterTarget.cs, fuzz/PowerSharp.Fuzz/Targets/PdfImportTarget.cs, fuzz/seeds/
 - Done when: Harness targets exist for the lexer, object parser, cross-reference reader, repair, object streams and each filter, with seed corpora, wired into the nightly fuzz job.
 - Tests: Nightly fuzz runs; a known crash reproducer is added for every finding.
 

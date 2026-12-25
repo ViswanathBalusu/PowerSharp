@@ -1525,7 +1525,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 - Estimate: M
 - Depends on: T12.21.01, T12.06.05
 - Spec: FR-LYT-435, TR-LYT-002
-- Files: fuzz/Fonts/WoffFuzzTarget.cs, fuzz/Fonts/EotFuzzTarget.cs
+- Files: fuzz/PowerSharp.Fuzz/Targets/WoffFuzzTarget.cs, fuzz/PowerSharp.Fuzz/Targets/EotFuzzTarget.cs
 - Done when: Targets cover all four decoders with decompression-bomb seeds and have run four CPU-hours clean.
 - Tests: Fuzz run reports attached to the PR.
 

@@ -1558,7 +1558,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.25.04 — Lint rules PSL2201–PSL2203
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.22.03, T22.22.05
 - Spec: FR-PPT-504

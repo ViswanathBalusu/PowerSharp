@@ -857,7 +857,7 @@ Read: derive the start key once per password and algorithm; for each encrypted e
 
 ### 12.2 Operations and save options
 
-`previewConversion` ([22](22-ppt-binary-io.md) section 12.2) accepts `format` `odp`, `otp` and `fodp` with an `odpSaveOptions` object: `version` (`odf12` \| `odf13`; `odf14` once available), `extensions` (array of `libreOffice`, `powerSharpRoundTrip`), `flat`, `template`, `writeThumbnail`, `writeObjectReplacements`, `writeSvgRasterFallback`, `embedFonts` (booleans), `tableStyles` (`templateAndDirect` \| `directOnly`), `encryption` (`cipher` `aes256Cbc` \| `aes256Gcm`, `pbkdf2Iterations` 10,000–10,000,000), `lossPolicy`. Passwords are never operation parameters; they come from the security operations of [32](32-security.md).
+`previewConversion` ([22](22-ppt-binary-io.md) section 12.2) accepts `format` `odp`, `otp` and `fodp`, and beside `options` an `odpSaveOptions` object (schema `odp-save-options`): `version` (`odf12` \| `odf13` \| `odf14`), `extensions` (array of `libreOffice`, `powerSharpRoundTrip`), `flat`, `template`, `writeThumbnail`, `writeObjectReplacements`, `writeSvgRasterFallback`, `embedFonts` (booleans), `tableStyles` (`templateAndDirect` \| `directOnly`), `encryption` (`cipher` `aes256Cbc` \| `aes256Gcm`, `pbkdf2Iterations` 10,000–10,000,000, `encryptThumbnail`), `lossPolicy`. `flat` and `template` must agree with `format`. `options.lossPolicy` keeps working for these formats; naming the policy in both places is `PSA2301`. `odpSaveOptions` with a PPT format is `PSA2202`. The tool `save_presentation` takes the same object. Passwords are never operation parameters; they come from the security operations of [32](32-security.md).
 
 | Error | When |
 |---|---|
