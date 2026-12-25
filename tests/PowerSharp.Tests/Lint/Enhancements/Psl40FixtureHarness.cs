@@ -32,6 +32,7 @@ internal static class Psl40FixtureHarness
         Brand("PSL4003", new BrandKit([], [], Length.Zero, Length.Zero, [BrandDeckBuilder.Logo()], []), static _ => { }, static slide => slide.Shapes.Shapes.Add(BrandDeckBuilder.Picture(slide.Presentation!, BrandDeckBuilder.Points(610, 10, 40, 20)))) with { SuggestsFix = false },
         Brand("PSL4004", new BrandKit([], [], Length.Zero, Length.FromPoints(10), [], []), static slide => Place(slide, 101), static slide => Place(slide, 100)),
         Brand("PSL4005", new BrandKit([], [], Length.Zero, Length.Zero, [], [new TitleRule(LayoutName(), BrandDeckBuilder.Points(50, 40, 600, 80))]), static slide => PlaceTitle(slide, 610), static slide => PlaceTitle(slide, 600)),
+        Sanitized("PSL4011", static deck => Text(deck, "The results of the\u000bfirst quarter"), static deck => Text(deck, "The results of the first quarter")),
         new() { RuleId = "PSL4020", Positive = ProvenanceDecks.Generated, Negative = Disclosed, Options = new LintOptions { AiDisclosure = AiDisclosurePolicy.VisibleText }, SuggestsFix = true },
         Sanitized("PSL4030", static deck => Macro(deck, "Auto_Open"), static deck => Macro(deck, "Work")),
         new() { RuleId = "PSL4031", Positive = static () => ScanDecks.WithFile([0x4D, 0x5A, 0, 0], "a.bin"), Negative = static () => ScanDecks.WithFile("text"u8.ToArray(), "a.txt"), SuggestsFix = true },

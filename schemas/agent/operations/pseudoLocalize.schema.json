@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/pseudoLocalize/1.0/pseudoLocalize.schema.json",
+  "title": "pseudoLocalize",
+  "description": "The Deck operation pseudoLocalize: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "pseudoLocalize",
+      "asNewDeck": false
+    },
+    {
+      "op": "pseudoLocalize",
+      "factor": 1.6,
+      "targets": [
+        "slide:257"
+      ],
+      "asNewDeck": false
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "pseudoLocalize",
+      "description": "The operation name."
+    },
+    "factor": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 3,
+      "description": "How long the text gets, as a multiple of its length; 1.4 when absent."
+    },
+    "targets": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Refs of slides or of elements on slides; every slide when absent."
+    },
+    "asNewDeck": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "true, also when absent, gives a new deck and is not possible in a batch; false changes the text of this deck."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

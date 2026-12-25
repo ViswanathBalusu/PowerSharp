@@ -2,6 +2,8 @@
 
 using System;
 using System.Buffers;
+using System.Buffers.Text;
+using System.Text;
 
 namespace PowerSharp.Primitives.Values;
 
@@ -69,6 +71,13 @@ public static class Base64Text
 /// </remarks>
 public struct Base64Decoder
 {
+    // Fewer characters are not worth the calls; a line of wrapped content has 64 or 76.
+    private const int ShortestRun = 32;
+    private const int PieceLength = 1024;
+
+    private static readonly SearchValues<char> s_runEnds = SearchValues.Create(" \t\r\n=");
+    private static readonly SearchValues<byte> s_runEndBytes = SearchValues.Create(" \t\r\n="u8);
+
     private int _count;
     private int _carry;
     private int _padding;
@@ -94,8 +103,19 @@ public struct Base64Decoder
     public OperationStatus Decode(ReadOnlySpan<char> source, Span<byte> destination, bool isFinalBlock, out int charsConsumed, out int bytesWritten)
     {
         int written = 0;
+        int nextRun = 0;
         for (int i = 0; i < source.Length; i++)
         {
+            if (i >= nextRun && _count == 0 && !_ended && source.Length - i >= ShortestRun)
+            {
+                i += DecodeRun(source[i..], destination, ref written, out int length);
+                nextRun = i + length;
+                if (i == source.Length)
+                {
+                    break;
+                }
+            }
+
             Step step = Accept(source[i], destination, ref written);
             if (step != Step.Accepted)
             {
@@ -120,8 +140,19 @@ public struct Base64Decoder
     public OperationStatus Decode(ReadOnlySpan<byte> source, Span<byte> destination, bool isFinalBlock, out int bytesConsumed, out int bytesWritten)
     {
         int written = 0;
+        int nextRun = 0;
         for (int i = 0; i < source.Length; i++)
         {
+            if (i >= nextRun && _count == 0 && !_ended && source.Length - i >= ShortestRun)
+            {
+                i += DecodeRun(source[i..], destination, ref written, out int length);
+                nextRun = i + length;
+                if (i == source.Length)
+                {
+                    break;
+                }
+            }
+
             Step step = Accept(source[i], destination, ref written);
             if (step != Step.Accepted)
             {
@@ -134,6 +165,48 @@ public struct Base64Decoder
         bytesConsumed = source.Length;
         bytesWritten = written;
         return isFinalBlock && !IsComplete ? OperationStatus.InvalidData : OperationStatus.Done;
+    }
+
+    // Decodes the whole groups in front of the next whitespace or padding with the vector code of the framework. It stops in front of a character outside the alphabet and when the destination is full, which the caller meets
+    // with the next character. The result is the number of characters that were taken; behind length more of them there is nothing to gain from another call.
+    private static int DecodeRun(ReadOnlySpan<char> source, Span<byte> destination, ref int written, out int length)
+    {
+        int end = source.IndexOfAny(s_runEnds);
+        length = end < 0 ? source.Length : end;
+        Span<byte> piece = stackalloc byte[PieceLength];
+        int taken = 0;
+        while (length - taken >= 4)
+        {
+            ReadOnlySpan<char> next = source.Slice(taken, Math.Min(length - taken, PieceLength) & ~3);
+            _ = Ascii.FromUtf16(next, piece, out int narrowed);
+            int consumed = DecodeGroups(piece[..(narrowed & ~3)], destination, ref written);
+            taken += consumed;
+            if (consumed < next.Length)
+            {
+                break;
+            }
+        }
+
+        length -= taken;
+        return taken;
+    }
+
+    private static int DecodeRun(ReadOnlySpan<byte> source, Span<byte> destination, ref int written, out int length)
+    {
+        int end = source.IndexOfAny(s_runEndBytes);
+        length = end < 0 ? source.Length : end;
+        int taken = DecodeGroups(source[..(length & ~3)], destination, ref written);
+        length -= taken;
+        return taken;
+    }
+
+    // Decodes groups of four characters without whitespace and padding, as many as are valid and fit.
+    private static int DecodeGroups(ReadOnlySpan<byte> groups, Span<byte> destination, ref int written)
+    {
+        int fitting = Math.Min(groups.Length, (destination.Length - written) / 3 * 4);
+        _ = Base64.DecodeFromUtf8(groups[..fitting], destination[written..], out int consumed, out int decoded, isFinalBlock: false);
+        written += decoded;
+        return consumed;
     }
 
     private static int SextetValue(int c)

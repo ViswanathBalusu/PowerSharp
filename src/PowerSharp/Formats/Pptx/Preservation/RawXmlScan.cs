@@ -141,6 +141,60 @@ internal static class RawXmlScan
         return true;
     }
 
+    /// <summary>Gets the number in the attribute <c>id</c> of every element with a local name.</summary>
+    /// <param name="xml">The raw XML of an element.</param>
+    /// <param name="localName">The local name.</param>
+    /// <param name="ids">Receives the numbers, in the order of the text; an element without one is passed over.</param>
+    /// <returns><see langword="false"/> when a reader has to tell; nothing was added then.</returns>
+    internal static bool TryGetIds(string xml, string localName, List<uint> ids)
+    {
+        // Characters that look like a tag and are none stand only in comments, CDATA sections and processing instructions.
+        ReadOnlySpan<char> text = xml;
+        if (text.IndexOf("<!", StringComparison.Ordinal) >= 0 || text.IndexOf("<?", StringComparison.Ordinal) >= 0)
+        {
+            return false;
+        }
+
+        int before = ids.Count;
+        for (int at = text.IndexOf(localName, StringComparison.Ordinal); at >= 0; at = text.IndexOf(localName, StringComparison.Ordinal))
+        {
+            int open = text[..at].LastIndexOf('<');
+            ReadOnlySpan<char> tag = open < 0 ? default : text[open..];
+            text = text[(at + localName.Length)..];
+            if (!TryReadTag(ref tag, out ReadOnlySpan<char> name, out ReadOnlySpan<char> attributes) || !name[(name.IndexOf(':') + 1)..].SequenceEqual(localName))
+            {
+                continue;
+            }
+
+            while (TryReadAttribute(ref attributes, out ReadOnlySpan<char> attribute, out ReadOnlySpan<char> value))
+            {
+                if (attribute is not "id")
+                {
+                    continue;
+                }
+
+                if (value.Contains('&'))
+                {
+                    ids.RemoveRange(before, ids.Count - before);
+                    return false;
+                }
+
+                if (uint.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out uint id))
+                {
+                    ids.Add(id);
+                }
+            }
+
+            if (attributes.Trim() is not ("" or "/"))
+            {
+                ids.RemoveRange(before, ids.Count - before);
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private static bool? IsDeclaredAs(ReadOnlySpan<char> attributes, ReadOnlySpan<char> prefix, string namespaceUri)
     {
         while (TryReadAttribute(ref attributes, out ReadOnlySpan<char> attribute, out ReadOnlySpan<char> value))

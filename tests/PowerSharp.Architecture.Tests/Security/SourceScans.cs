@@ -27,6 +27,12 @@ internal static partial class SourceScans
     // The statement window after "new XmlReaderSettings": its initializer or the assignments that follow, up to the next settings object.
     private const int XmlSettingsWindowLines = 30;
 
+    /// <summary>
+    /// The one file outside the factory that may open a ZIP archive (T40.29.02): the template reader of the source generator. It runs in the compiler as netstandard2.0, cannot refer to
+    /// PowerSharp.Packaging, and reads only a file that the developer names in the project. It has the bounds of NFR-NFR-172 itself, which TemplateReaderTests checks.
+    /// </summary>
+    public const string GeneratorTemplateReader = "src/PowerSharp.Generators/Reading/TemplateReader.cs";
+
     /// <summary>Gets whether a repository-relative path (forward slashes) is the limited ZIP factory.</summary>
     /// <param name="relativePath">The path below the repository root.</param>
     /// <returns><see langword="true"/> for <c>ZipReader.cs</c> and its partial files.</returns>
@@ -97,14 +103,14 @@ internal static partial class SourceScans
     }
     /// <summary>
     /// Checks that <c>ZipArchive</c>, <c>ZipFile</c> and their extension methods are used only in the limited ZIP factory (NFR-NFR-172). A file that
-    /// is the factory (<see cref="IsZipFactory"/>) is exempt.
+    /// is the factory (<see cref="IsZipFactory"/>) is exempt, and so is <see cref="GeneratorTemplateReader"/>.
     /// </summary>
     /// <param name="path">The repository-relative path with forward slashes, used for the exemption and in messages.</param>
     /// <param name="text">The file text.</param>
     /// <returns>The violations.</returns>
     public static IReadOnlyList<string> CheckZipUse(string path, string text)
     {
-        if (IsZipFactory(path))
+        if (IsZipFactory(path) || string.Equals(path, GeneratorTemplateReader, StringComparison.Ordinal))
         {
             return [];
         }

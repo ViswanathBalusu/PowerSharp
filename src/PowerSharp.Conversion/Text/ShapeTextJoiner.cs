@@ -18,12 +18,15 @@ internal sealed class ShapeTextJoiner
     /// <param name="shapeText">The text of the shape: its paragraphs joined by LF. A shape without any character is not added by the callers.</param>
     internal void Add(string shapeText)
     {
-        if (!_first)
-        {
-            _ = _builder.Append('\n');
-        }
+        Separate();
+        _ = _builder.Append(shapeText);
+    }
 
-        _first = false;
+    /// <summary>Adds the text of the next shape in z-order.</summary>
+    /// <param name="shapeText">The text of the shape, which is copied; it has a character.</param>
+    internal void Add(StringBuilder shapeText)
+    {
+        Separate();
         _ = _builder.Append(shapeText);
     }
 
@@ -38,5 +41,15 @@ internal sealed class ShapeTextJoiner
         }
 
         return _builder.ToString(0, end);
+    }
+
+    private void Separate()
+    {
+        if (!_first)
+        {
+            _ = _builder.Append('\n');
+        }
+
+        _first = false;
     }
 }

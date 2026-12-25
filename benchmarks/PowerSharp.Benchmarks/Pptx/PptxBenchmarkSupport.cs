@@ -41,8 +41,10 @@ internal static class PptxBenchmarkSupport
     ];
 
     /// <summary>Builds the benchmark deck: <see cref="SlideCount"/> text-heavy slides, Deflate-compressed, Transitional.</summary>
+    /// <param name="slideCount">The number of slides.</param>
+    /// <param name="paragraphsPerSlide">The number of body paragraphs on each slide.</param>
     /// <returns>The bytes of the PPTX package.</returns>
-    internal static byte[] CreateTextHeavyDeck()
+    internal static byte[] CreateTextHeavyDeck(int slideCount = SlideCount, int paragraphsPerSlide = ParagraphsPerSlide)
     {
         OpcBuilder builder = MinimalPptx.CreateBuilder();
         builder.ConfigureEntry = static entry => entry.Method = ZipEntrySpec.MethodDeflate;
@@ -51,9 +53,9 @@ internal static class PptxBenchmarkSupport
         OpcPart presentation = builder.Parts[0];
         var slideIds = new StringBuilder();
         var rng = new WordGenerator(0x5EEDu);
-        for (int n = 1; n <= SlideCount; n++)
+        for (int n = 1; n <= slideCount; n++)
         {
-            string slideXml = BuildSlideXml(n, rng);
+            string slideXml = BuildSlideXml(n, paragraphsPerSlide, rng);
             string partName = string.Create(CultureInfo.InvariantCulture, $"/ppt/slides/slide{n}.xml");
             if (n == 1)
             {
@@ -153,9 +155,9 @@ internal static class PptxBenchmarkSupport
         throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, $"The minimal deck has no part {partName}."));
     }
 
-    private static string BuildSlideXml(int number, WordGenerator rng)
+    private static string BuildSlideXml(int number, int paragraphs, WordGenerator rng)
     {
-        var xml = new StringBuilder(ParagraphsPerSlide * 400);
+        var xml = new StringBuilder(paragraphs * 400);
         xml.Append("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<p:sld ").Append(SlideNamespaces).Append("><p:cSld><p:spTree>");
         xml.Append("<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>");
         xml.Append("<p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr>");
@@ -163,7 +165,7 @@ internal static class PptxBenchmarkSupport
         xml.Append("<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\"/><a:t>Slide ").Append(number.ToString(CultureInfo.InvariantCulture)).Append("</a:t></a:r></a:p></p:txBody></p:sp>");
         xml.Append("<p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"Content Placeholder 2\"/><p:cNvSpPr><a:spLocks noGrp=\"1\"/></p:cNvSpPr><p:nvPr><p:ph type=\"body\" idx=\"1\"/></p:nvPr></p:nvSpPr><p:spPr/>");
         xml.Append("<p:txBody><a:bodyPr/><a:lstStyle/>");
-        for (int p = 0; p < ParagraphsPerSlide; p++)
+        for (int p = 0; p < paragraphs; p++)
         {
             xml.Append("<a:p><a:pPr lvl=\"").Append((p % 3).ToString(CultureInfo.InvariantCulture)).Append("\"/>");
             for (int run = 0; run < 2; run++)

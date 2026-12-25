@@ -13,8 +13,8 @@ namespace PowerSharp.Tests.Lint.Enhancements;
 [Requirement("TR-ENH-018")]
 public sealed class Psl40FixtureTests
 {
-    // Codes of the catalog whose rule does not exist yet. When it does, the test below asks for its fixture.
-    private static readonly string[] s_noRuleYet = ["PSL4010", "PSL4011"];
+    // Codes of the catalog whose rule is not in the core: PSL4010 measures text, so it is in PowerSharp.Rendering, and PseudoLocalizedOverflowRuleTests has its decks.
+    private static readonly string[] s_ruleElsewhere = ["PSL4010"];
 
     public static IEnumerable<object[]> Fixtures => Psl40FixtureHarness.All.Select(static fixture => new object[] { fixture.RuleId });
 
@@ -34,7 +34,7 @@ public sealed class Psl40FixtureTests
         string[] fixtures = [.. Psl40FixtureHarness.All.Select(static fixture => fixture.RuleId)];
 
         CollectionAssert.AllItemsAreUnique(fixtures);
-        CollectionAssert.AreEquivalent(codes, rules.Concat(s_noRuleYet).ToArray());
+        CollectionAssert.AreEquivalent(codes, rules.Concat(s_ruleElsewhere).ToArray());
         CollectionAssert.AreEquivalent(rules, fixtures, "Register the fixtures of a new rule in Psl40FixtureHarness.");
     }
 }

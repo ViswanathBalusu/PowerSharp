@@ -38,39 +38,41 @@ public sealed class BuildPlanTests
             plan 'all': configuration Release, rid linux-x64, ci no
              1. restore: restore the solution
                   dotnet restore PowerSharp.slnx
-             2. format: verify formatting (dotnet format)
+             2. build-generators: build the source generators that dotnet format loads
+                  dotnet build src/PowerSharp.Generators -c Debug --no-restore
+             3. format: verify formatting (dotnet format)
                   dotnet format PowerSharp.slnx --verify-no-changes --no-restore --verbosity minimal
-             3. check-sources: check unsafe code and OS branches (powersharp-eng check-sources)
+             4. check-sources: check unsafe code and OS branches (powersharp-eng check-sources)
                   dotnet run --project tools/PowerSharp.Eng -c Release -- check-sources
-             4. lint-workflows: check the GitHub workflows for permissions and pinned actions (powersharp-eng lint-workflows)
+             5. lint-workflows: check the GitHub workflows for permissions and pinned actions (powersharp-eng lint-workflows)
                   dotnet run --project tools/PowerSharp.Eng -c Release -- lint-workflows .github/workflows
-             5. spec-validate: validate the specification (powersharp-spec spec validate)
+             6. spec-validate: validate the specification (powersharp-spec spec validate)
                   dotnet run --project tools/PowerSharp.SpecTool -c Release -- spec validate
-             6. backlog-validate: validate the backlog (powersharp-spec backlog validate)
+             7. backlog-validate: validate the backlog (powersharp-spec backlog validate)
                   dotnet run --project tools/PowerSharp.SpecTool -c Release -- backlog validate
-             7. build: build the solution with warnings as errors
+             8. build: build the solution with warnings as errors
                   dotnet build PowerSharp.slnx -c Release --no-restore -bl:artifacts/logs/build.binlog
-             8. test: run every test project (TRX report, crash and hang dumps)
+             9. test: run every test project (TRX report, crash and hang dumps)
                   dotnet test --solution PowerSharp.slnx -c Release --no-build
-             9. audit-deps: audit the runtime dependency closure (powersharp-eng audit-deps)
+            10. audit-deps: audit the runtime dependency closure (powersharp-eng audit-deps)
                   dotnet run --project tools/PowerSharp.Eng -c Release -- audit-deps
-            10. pack: pack the packable projects into artifacts/packages
+            11. pack: pack the packable projects into artifacts/packages
                   dotnet pack PowerSharp.slnx -c Release --no-build -o artifacts/packages
-            11. pack-again: pack a second time into artifacts/packages-again
+            12. pack-again: pack a second time into artifacts/packages-again
                   dotnet pack PowerSharp.slnx -c Release --no-build -o artifacts/packages-again
-            12. compare-packages: require identical package contents from both pack runs (powersharp-eng compare-packages)
+            13. compare-packages: require identical package contents from both pack runs (powersharp-eng compare-packages)
                   dotnet run --project tools/PowerSharp.Eng -c Release -- compare-packages artifacts/packages artifacts/packages-again
-            13. verify-packages: verify the package contents against eng/package-layouts.json (powersharp-eng verify-packages)
+            14. verify-packages: verify the package contents against eng/package-layouts.json (powersharp-eng verify-packages)
                   dotnet run --project tools/PowerSharp.Eng -c Release -- verify-packages artifacts/packages
-            14. sbom: validate the SBOM of every package and derive CycloneDX (powersharp-eng sbom-convert)
+            15. sbom: validate the SBOM of every package and derive CycloneDX (powersharp-eng sbom-convert)
                   dotnet run --project tools/PowerSharp.Eng -c Release -- sbom-convert artifacts/packages --output artifacts/sbom --skip PowerSharp.SpecTool
-            15. verify-tools: install every packed .NET tool and run its --version (powersharp-eng verify-tools)
+            16. verify-tools: install every packed .NET tool and run its --version (powersharp-eng verify-tools)
                   dotnet run --project tools/PowerSharp.Eng -c Release -- verify-tools artifacts/packages
-            16. aot-restore: restore the AOT smoke app for every RID
+            17. aot-restore: restore the AOT smoke app for every RID
                   dotnet restore tests/PowerSharp.Aot.Smoke
-            17. aot-publish: publish the AOT smoke app for linux-x64
+            18. aot-publish: publish the AOT smoke app for linux-x64
                   dotnet publish tests/PowerSharp.Aot.Smoke -c Release -r linux-x64 --no-restore -o artifacts/aot/linux-x64
-            18. aot-run: run the AOT smoke app and require SMOKE DONE PASS
+            19. aot-run: run the AOT smoke app and require SMOKE DONE PASS
                   artifacts/aot/linux-x64/PowerSharp.Aot.Smoke
                   expect line: SMOKE DONE PASS
 
@@ -155,7 +157,7 @@ public sealed class BuildPlanTests
 
     [TestMethod]
     [DataRow("restore", "restore")]
-    [DataRow("format", "restore,format,check-sources,lint-workflows")]
+    [DataRow("format", "restore,build-generators,format,check-sources,lint-workflows")]
     [DataRow("build", "restore,build")]
     [DataRow("test", "restore,build,test")]
     [DataRow("layering", "restore,build,layering")]
@@ -164,7 +166,7 @@ public sealed class BuildPlanTests
     [DataRow("pack", "restore,build,pack,verify-packages")]
     [DataRow("package", "restore,build,pack,pack-again,compare-packages,verify-packages,sbom,verify-tools")]
     [DataRow("aot", "aot-restore,aot-publish,aot-run")]
-    [DataRow("all", "restore,format,check-sources,lint-workflows,spec-validate,backlog-validate,build,test,audit-deps,pack,pack-again,compare-packages,verify-packages,sbom,verify-tools,aot-restore,aot-publish,aot-run")]
+    [DataRow("all", "restore,build-generators,format,check-sources,lint-workflows,spec-validate,backlog-validate,build,test,audit-deps,pack,pack-again,compare-packages,verify-packages,sbom,verify-tools,aot-restore,aot-publish,aot-run")]
     public void Create_SelectsTheStepsOfTheCommandInOrder(string command, string expectedIds)
     {
         var plan = BuildPlan.Create(command, Options());

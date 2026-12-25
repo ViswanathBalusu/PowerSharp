@@ -22,4 +22,8 @@ public sealed record ClientToolDeclaration(string Name, string Description, Json
 /// <param name="ToolCallId">The call. It has to be one of <see cref="RunFinished.PendingToolCallIds"/> of the last run of the thread, and still be open.</param>
 /// <param name="Result">The result as text. The model gets it as data of somebody whom the host does not know.</param>
 /// <param name="IsError">Whether the tool failed.</param>
-public sealed record ClientToolResult(string ToolCallId, string Result, bool IsError = false);
+public sealed record ClientToolResult(string ToolCallId, string Result, bool IsError = false)
+{
+    /// <summary>Gets the ID that the client gave the message with the result, or <see langword="null"/>. The rules are those of <see cref="RunRequest.MessageId"/>.</summary>
+    public string? MessageId { get; init; }
+}

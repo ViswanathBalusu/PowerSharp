@@ -29,6 +29,7 @@ public sealed class PptxBenchmarkTests
         (int rounds, int warmup, int iterations) = s_results is null ? (1, 0, 1) : (Rounds, 3, 9);
         LoadResult[] loads = [.. Enumerable.Range(0, rounds).Select(_ => LoadBenchmarks.Measure(warmup, iterations))];
         SaveResult[] saves = [.. Enumerable.Range(0, rounds).Select(_ => SaveBenchmarks.Measure(warmup, iterations))];
+        ParseThroughputResult parse = Enumerable.Range(0, rounds).Select(_ => ParseThroughputBenchmarks.Measure(warmup, iterations)).MinBy(static r => r.Milliseconds);
         LoadResult load = loads.MinBy(static r => r.Milliseconds);
 
         BudgetResult[] results =
@@ -36,6 +37,7 @@ public sealed class PptxBenchmarkTests
             new("NFR-PPTX-001 load of 100 slides", load.Milliseconds, load.AllocatedBytes, LoadBenchmarks.BudgetMilliseconds, LoadBenchmarks.BudgetAllocatedBytes),
             new("NFR-PPTX-002 save, unchanged", saves.Min(static r => r.UnchangedMilliseconds), 0, SaveBenchmarks.UnchangedBudgetMilliseconds, 0),
             new("NFR-PPTX-002 save after an edit of one slide", saves.Min(static r => r.EditedMilliseconds), 0, SaveBenchmarks.EditedBudgetMilliseconds, 0),
+            new("NFR-PPTX-007 parsing of the slide parts", parse.Milliseconds, parse.AllocatedBytes, parse.UncompressedBytes / 1000.0 / ParseThroughputBenchmarks.BudgetMegabytesPerSecond, 0),
         ];
 
         foreach (BudgetResult result in results)

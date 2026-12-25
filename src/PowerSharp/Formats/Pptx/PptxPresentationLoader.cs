@@ -68,6 +68,7 @@ internal sealed partial class PptxPresentationLoader
 
     private readonly LoadOptions _options;
     private readonly DocumentFormat _requested;
+    private readonly int _workers;
     private readonly OperationScope _scope;
     private readonly PptxSourcePackage _source;
     private readonly Presentation _presentation;
@@ -102,6 +103,7 @@ internal sealed partial class PptxPresentationLoader
     {
         _options = options;
         _requested = requested;
+        _workers = ParallelSlideParser.CountWorkers(options);
         _scope = scope;
         _source = source;
         _presentation = presentation;
@@ -109,7 +111,7 @@ internal sealed partial class PptxPresentationLoader
         _report = report;
         _content = source.Content;
         _content.Lazy = lazy;
-        _context = new PptxReadContext(scope, conformance: source.Package.Conformance)
+        _context = new PptxReadContext(scope, _workers > 0 ? new PptxNameTable(isConcurrent: true) : null, conformance: source.Package.Conformance)
         {
             UnlistedLinkKept = () => presentation.NoteExternalResourceGap(ExternalResourceGaps.UnrecordedExternalRelationships),
         };
@@ -372,6 +374,7 @@ internal sealed partial class PptxPresentationLoader
             _ = _slidesByPart.TryAdd(slide.Part.Name, slide.Page);
         }
 
+        using IDisposable? ahead = ParallelSlideParser.Start(_context, slideParts, _workers, _source.Scope);
         List<SlideMasterPartReadResult> masters = ReadMasters(presentation, slideParts);
         foreach (SlideMasterPartReadResult master in masters)
         {

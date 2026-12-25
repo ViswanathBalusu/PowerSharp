@@ -39,8 +39,7 @@ internal static class RunAgentInputReader
         string runId = RequireId(root, "runId", string.Empty);
         _ = ReadText(root, "parentRunId", string.Empty);
         IReadOnlyList<InputMessage> messages = ReadMessages(root, limits);
-        CheckTools(root);
-        return new RunAgentInput(threadId, runId, messages, ReadClient(root), ReadContext(root, limits), ReadResume(root), ReadWorkspace(root)) { WantsA2ui = A2uiActivities.IsWanted(root) };
+        return new RunAgentInput(threadId, runId, messages, ReadClient(root), ReadContext(root, limits), ReadResume(root), ReadWorkspace(root)) { WantsA2ui = A2uiActivities.IsWanted(root), Tools = ReadTools(root) };
     }
 
     // A newer minor version is served, and so is one that nobody can read: the client learns from RUN_STARTED what it gets. Only another major version is another protocol.
@@ -94,10 +93,8 @@ internal static class RunAgentInputReader
                     messages.Add(new InputMessage(id, InputRole.Other, []));
                     break;
                 case "tool":
-                    _ = RequireText(item, "toolCallId", pointer);
-                    _ = ReadContent(item, pointer);
-                    _ = ReadText(item, "error", pointer);
-                    messages.Add(new InputMessage(id, InputRole.Tool, []));
+                    string callId = RequireText(item, "toolCallId", pointer);
+                    messages.Add(new InputMessage(id, InputRole.Tool, []) { Result = ClientToolMapping.ToResult(id, callId, ReadContent(item, pointer), ReadText(item, "error", pointer)) });
                     break;
                 case "system" or "developer":
                     _ = RequireText(item, "content", pointer);
@@ -186,16 +183,20 @@ internal static class RunAgentInputReader
         }
     }
 
-    // Tools of the client are not offered to the model (FR-AGT-107). They are checked, so that a client with a mistake learns of it now and not when they are.
-    private static void CheckTools(JsonElement root)
+    // Only the form is checked here. Whether the host takes tools of a client, and these ones, it says itself (FR-AGT-107).
+    private static List<ClientToolDeclaration> ReadTools(JsonElement root)
     {
+        var tools = new List<ClientToolDeclaration>();
         foreach ((JsonElement tool, string pointer) in ReadArray(root, "tools", string.Empty))
         {
-            _ = RequireText(tool, "name", pointer);
-            _ = RequireText(tool, "description", pointer);
+            string name = RequireText(tool, "name", pointer);
+            string description = RequireText(tool, "description", pointer);
             CheckNotNull(tool, "parameters", pointer);
             CheckObject(tool, "metadata", pointer);
+            tools.Add(ClientToolMapping.ToDeclaration(name, description, tool.TryGetProperty("parameters"u8, out JsonElement parameters) ? parameters : null));
         }
+
+        return tools;
     }
 
     private static List<ClientContextEntry> ReadContext(JsonElement root, AgentHostLimits limits)

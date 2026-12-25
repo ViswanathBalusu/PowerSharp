@@ -229,6 +229,7 @@ internal static class ScannerTextSource
         IReadOnlyList<ScannedText> items = scan.Items;
         uint[] ids = ResolveSlideIds(facts);
         var slides = new List<SlideText>(facts.Count);
+        var shape = new StringBuilder();
         int cursor = 0;
         for (int k = 0; k < facts.Count; k++)
         {
@@ -249,8 +250,8 @@ internal static class ScannerTextSource
                 continue;
             }
 
-            string? text = TextOf(items, slideStart, notesStart);
-            string? notes = TextOf(items, notesStart, end);
+            string? text = TextOf(items, slideStart, notesStart, shape);
+            string? notes = TextOf(items, notesStart, end, shape);
             if (text is null || notes is null)
             {
                 return null;
@@ -313,9 +314,15 @@ internal static class ScannerTextSource
         return ids;
     }
 
-    // The text of the shapes in items[start..end), as DocumentOrderExtractor.ExtractShapeText joins it; null when a shape cannot be joined.
-    private static string? TextOf(IReadOnlyList<ScannedText> items, int start, int end)
+    // The text of the shapes in items[start..end), as DocumentOrderExtractor.ExtractShapeText joins it; null when a shape cannot be joined. The builder is
+    // for the text of one shape after the other.
+    private static string? TextOf(IReadOnlyList<ScannedText> items, int start, int end, StringBuilder shape)
     {
+        if (start == end)
+        {
+            return string.Empty;
+        }
+
         var joiner = new ShapeTextJoiner();
         int first = start;
         while (first < end)
@@ -330,14 +337,14 @@ internal static class ScannerTextSource
             // The text of a table is not the text of a shape (IncludeTables is off, or the model would have been asked for it).
             if (!items[first].InTable)
             {
-                if (ordinal < 0 || ShapeTextOf(items, first, next) is not { } shapeText)
+                if (ordinal < 0 || !TryReadShape(items, first, next, shape))
                 {
                     return null;
                 }
 
-                if (shapeText.Length > 0)
+                if (shape.Length > 0)
                 {
-                    joiner.Add(shapeText);
+                    joiner.Add(shape);
                 }
             }
 
@@ -347,13 +354,13 @@ internal static class ScannerTextSource
         return joiner.Build();
     }
 
-    // The paragraphs of the text body that items[start..end) belong to, joined by LF with the empty ones kept, or the empty string when no paragraph
-    // has a character (the model skips such a shape); null when the items do not describe one text body in order.
-    private static string? ShapeTextOf(IReadOnlyList<ScannedText> items, int start, int end)
+    // Gives the paragraphs of the text body that items[start..end) belong to, joined by LF with the empty ones kept, or nothing when no paragraph
+    // has a character (the model skips such a shape); false when the items do not describe one text body in order.
+    private static bool TryReadShape(IReadOnlyList<ScannedText> items, int start, int end, StringBuilder builder)
     {
         int body = items[start].TextBodyIndex;
         int paragraphCount = items[start].ParagraphCount;
-        var builder = new StringBuilder();
+        _ = builder.Clear();
         bool any = false;
         int paragraph = 0;
         for (int i = start; i < end; i++)
@@ -361,7 +368,7 @@ internal static class ScannerTextSource
             ScannedText item = items[i];
             if (item.TextBodyIndex != body || item.ParagraphIndex < paragraph || item.ParagraphCount != paragraphCount)
             {
-                return null;
+                return false;
             }
 
             _ = builder.Append('\n', item.ParagraphIndex - paragraph);
@@ -371,6 +378,11 @@ internal static class ScannerTextSource
         }
 
         _ = builder.Append('\n', Math.Max(paragraphCount, paragraph + 1) - 1 - paragraph);
-        return any ? builder.ToString() : string.Empty;
+        if (!any)
+        {
+            _ = builder.Clear();
+        }
+
+        return true;
     }
 }

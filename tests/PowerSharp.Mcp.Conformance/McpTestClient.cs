@@ -21,6 +21,9 @@ internal sealed record McpTestFeatures
     /// <summary>Gets whether the client knows the Tasks extension.</summary>
     internal bool Tasks { get; init; }
 
+    /// <summary>Gets whether the client shows the documents of MCP Apps.</summary>
+    internal bool Apps { get; init; }
+
     /// <summary>Gets the revision of a client that begins with <c>initialize</c>, or <see langword="null"/> for one of revision 2026-07-28.</summary>
     internal string? LegacyRevision { get; init; }
 
@@ -32,9 +35,20 @@ internal sealed record McpTestFeatures
             json["elicitation"] = new JsonObject { ["form"] = new JsonObject() };
         }
 
+        var extensions = new JsonObject();
         if (Tasks)
         {
-            json["extensions"] = new JsonObject { ["io.modelcontextprotocol/tasks"] = new JsonObject() };
+            extensions["io.modelcontextprotocol/tasks"] = new JsonObject();
+        }
+
+        if (Apps)
+        {
+            extensions["io.modelcontextprotocol/ui"] = new JsonObject { ["mimeTypes"] = new JsonArray("text/html;profile=mcp-app") };
+        }
+
+        if (extensions.Count > 0)
+        {
+            json["extensions"] = extensions;
         }
 
         return json;

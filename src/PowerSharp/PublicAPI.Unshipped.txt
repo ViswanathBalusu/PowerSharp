@@ -28429,3 +28429,69 @@ PowerSharp.AgentInterface.Tools.EstimateRehearsalResult.JsonPointer.get -> strin
 PowerSharp.AgentInterface.Tools.EstimateRehearsalResult.Report.get -> string?
 PowerSharp.AgentInterface.Tools.EstimateRehearsalTool
 static PowerSharp.AgentInterface.Tools.EstimateRehearsalTool.Run(PowerSharp.Presentation! presentation, double? wordsPerMinute = null) -> PowerSharp.AgentInterface.Tools.EstimateRehearsalResult!
+const PowerSharp.Localization.PseudoLocalizer.DefaultFactor = 1.4 -> double
+const PowerSharp.Localization.PseudoLocalizer.MinFactor = 1 -> double
+const PowerSharp.Localization.PseudoLocalizer.MaxFactor = 3 -> double
+PowerSharp.Localization.PseudoLocalizer
+PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation
+override PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation.operator !=(PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation? left, PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation.operator ==(PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation? left, PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation.Equals(PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation!
+static PowerSharp.Localization.PseudoLocalizer.CreateCopy(PowerSharp.Presentation! presentation, double factor = 1.4) -> PowerSharp.Presentation!
+static PowerSharp.Localization.PseudoLocalizer.Transform(string! text, double factor = 1.4) -> string!
+static PowerSharp.Localization.PseudoLocalizer.Apply(PowerSharp.Presentation! presentation, double factor = 1.4) -> int
+PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation.Factor.init -> void
+PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation.AsNewDeck.get -> bool?
+PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation.AsNewDeck.init -> void
+PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation.PseudoLocalizeOperation() -> void
+PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation.Run(PowerSharp.Presentation! presentation, System.Func<PowerSharp.Presentation!, string!>! keepDeck, bool dryRun = false) -> PowerSharp.AgentInterface.Tools.NewDeckResult!
+PowerSharp.AgentInterface.Operations.Localization.PseudoLocalizeOperation.Factor.get -> double?
+PowerSharp.Localization.RtlMirrorOptions
+override PowerSharp.Localization.RtlMirrorOptions.ToString() -> string!
+static PowerSharp.Localization.RtlMirrorOptions.operator !=(PowerSharp.Localization.RtlMirrorOptions? left, PowerSharp.Localization.RtlMirrorOptions? right) -> bool
+static PowerSharp.Localization.RtlMirrorOptions.operator ==(PowerSharp.Localization.RtlMirrorOptions? left, PowerSharp.Localization.RtlMirrorOptions? right) -> bool
+override PowerSharp.Localization.RtlMirrorOptions.GetHashCode() -> int
+override PowerSharp.Localization.RtlMirrorOptions.Equals(object? obj) -> bool
+PowerSharp.Localization.RtlMirrorOptions.Equals(PowerSharp.Localization.RtlMirrorOptions? other) -> bool
+PowerSharp.Localization.RtlMirroring
+PowerSharp.Localization.RtlMirrorOptions.<Clone>$() -> PowerSharp.Localization.RtlMirrorOptions!
+PowerSharp.Localization.RtlMirrorOptions.RtlMirrorOptions() -> void
+PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation
+override PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation.operator !=(PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation? left, PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation.operator ==(PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation? left, PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation.Equals(PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation!
+PowerSharp.Templates.TemplateMismatchException
+PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation.MirrorForRtlOperation() -> void
+PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation.TargetLanguage.get -> string!
+PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation.KeepUnmirrored.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation.KeepUnmirrored.init -> void
+PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation.Slides.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation.Slides.init -> void
+PowerSharp.AgentInterface.Operations.Localization.MirrorForRtlOperation.TargetLanguage.init -> void
+PowerSharp.Templates.TemplateMismatchException.PlaceholderName.get -> string?
+PowerSharp.Templates.TemplateMismatchException.TemplateMismatchException(string! message, string! layoutName, string? placeholderName = null) -> void
+PowerSharp.Templates.TemplateMismatchException.LayoutName.get -> string!
+static PowerSharp.Localization.RtlMirrorOptions.Default.get -> PowerSharp.Localization.RtlMirrorOptions!
+PowerSharp.Localization.RtlMirrorOptions.Slides.init -> void
+PowerSharp.Localization.RtlMirrorOptions.KeepUnmirrored.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Localization.RtlMirrorOptions.KeepUnmirrored.init -> void
+PowerSharp.Localization.RtlMirrorOptions.MirrorPictures.get -> bool
+PowerSharp.Localization.RtlMirrorOptions.BrandKit.get -> PowerSharp.BrandKit?
+PowerSharp.Localization.RtlMirrorOptions.BrandKit.init -> void
+PowerSharp.Localization.RtlMirrorOptions.UseTableRtlFlag.get -> bool
+PowerSharp.Localization.RtlMirrorOptions.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>?
+PowerSharp.Localization.RtlMirrorOptions.UseTableRtlFlag.init -> void
+PowerSharp.Localization.RtlMirrorOptions.MirrorPictures.init -> void
+static PowerSharp.Localization.RtlMirroring.MirrorForRtl(this PowerSharp.Presentation! presentation, PowerSharp.Localization.RtlMirrorOptions? options = null) -> void

@@ -28,7 +28,9 @@ internal sealed class SegmentRunner(AgentHost host, AgUiOptions options)
             : (await host.Threads.GetAsync(principal, workspace, input.ThreadId, cancellationToken).ConfigureAwait(false)).Messages;
         Reconciliation wanted = ThreadReconciler.Reconcile(stored, input.Messages);
         IReadOnlyList<InputMessage> news = await KeepUploadsAsync(principal, workspace ?? input.WorkspaceId, wanted.News, cancellationToken).ConfigureAwait(false);
-        if (news.Count == 0)
+        bool takesTools = host.Options.AllowClientTools;
+        IReadOnlyList<ClientToolResult> results = takesTools ? wanted.Results : [];
+        if (news.Count == 0 && results.Count == 0)
         {
             throw workspace is not null && await IsWaitingAsync(principal, workspace, input.ThreadId, cancellationToken).ConfigureAwait(false)
                 ? AgUiErrors.OpenInterrupts()
@@ -43,13 +45,14 @@ internal sealed class SegmentRunner(AgentHost host, AgUiOptions options)
                 (workspace, created) = await CreateThreadAsync(principal, input, cancellationToken).ConfigureAwait(false);
             }
 
-            InputMessage last = news[^1];
-            var request = new RunRequest(principal, workspace, input.ThreadId, last.Content, input.Client, ChangeChannel.AgUi)
+            InputMessage? last = news.Count == 0 ? null : news[^1];
+            var request = new RunRequest(principal, workspace, input.ThreadId, last?.Content ?? [], input.Client, ChangeChannel.AgUi, takesTools ? input.Tools : null)
             {
-                MessageId = last.Id,
-                EarlierMessages = [.. news.Take(news.Count - 1).Select(message => new EarlierMessage(message.Content, message.Id))],
+                MessageId = last?.Id,
+                EarlierMessages = [.. news.SkipLast(1).Select(message => new EarlierMessage(message.Content, message.Id))],
                 Position = wanted.Position,
                 Context = input.Context,
+                ClientToolResults = results,
             };
             Segment segment = await OpenAsync(principal, workspace, input, null, stop => host.StartRunAsync(request, stop), cancellationToken).ConfigureAwait(false);
             try
@@ -65,10 +68,19 @@ internal sealed class SegmentRunner(AgentHost host, AgUiOptions options)
 
             return segment;
         }
-        catch when (created is not null)
+        catch (Exception exception)
         {
-            // The workspace was made for this request alone, nobody knows of it, and nothing is in it.
-            await DeleteAsync(principal, created).ConfigureAwait(false);
+            if (created is not null)
+            {
+                // The workspace was made for this request alone, nobody knows of it, and nothing is in it.
+                await DeleteAsync(principal, created).ConfigureAwait(false);
+            }
+
+            if (exception is AgentHostException failure && ClientToolMapping.ToRequest(failure) is { } same)
+            {
+                throw same;
+            }
+
             throw;
         }
     }
@@ -210,6 +222,13 @@ internal sealed class SegmentRunner(AgentHost host, AgUiOptions options)
         while (count > 0 && !(thread.Messages[count - 1] is UserMessage message && message.RunId == runId))
         {
             count--;
+        }
+
+        if (count == 0)
+        {
+            // Results of the client began the run, without a word of the person. They stand before everything that the run adds itself.
+            count = thread.Messages.TakeWhile(message => message.RunId != runId).Count();
+            count += thread.Messages.Skip(count).TakeWhile(message => message is ToolResultMessage && message.RunId == runId).Count();
         }
 
         return [.. thread.Messages.Take(count)];

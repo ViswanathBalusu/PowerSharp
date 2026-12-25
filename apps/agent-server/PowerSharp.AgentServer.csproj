@@ -12,6 +12,20 @@
     <EnableRequestDelegateGenerator>false</EnableRequestDelegateGenerator>
   </PropertyGroup>
 
+  <!--
+    dotnet publish makes a NativeAOT executable (NFR-AGT-012, T41.17.04): full trimming, and every IL2xxx/IL3xxx warning, also one of ILC, is an error. The RIDs are those of
+    tests/PowerSharp.Aot.Smoke, for the reason given there: a locked restore needs every RID in the list, and must not get "-r".
+    tests/PowerSharp.AgentServer.Smoke runs what comes out.
+  -->
+  <PropertyGroup>
+    <PublishAot>true</PublishAot>
+    <RuntimeIdentifiers>win-x64;win-arm64;win-x86;linux-x64;linux-arm64;linux-musl-x64;linux-musl-arm64;osx-x64;osx-arm64</RuntimeIdentifiers>
+    <TrimMode>full</TrimMode>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Agents\PowerSharp.Agents.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Agents.A2A\PowerSharp.Agents.A2A.csproj" />

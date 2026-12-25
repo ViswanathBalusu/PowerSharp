@@ -961,6 +961,12 @@ jobs:
           bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Export.Xps.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Xps.Tests.Benchmarks" || status=1
           cat "$POWERSHARP_BENCHMARK" >> "$GITHUB_STEP_SUMMARY"
           exit $status
+      # T41.17.02: what the agent host and an adapter add to each streamed text delta. A benchmark over its budget throws, which fails the step.
+      - name: Measure the streaming overhead of the agent host
+        if: ${{ !cancelled() }}
+        run: |
+          bash eng/ci/annotate.sh dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- run --budget NFR-AGT-003 --out artifacts/benchmarks/agents | tee artifacts/agent-benchmarks.txt
+          cat artifacts/agent-benchmarks.txt >> "$GITHUB_STEP_SUMMARY"
       # The newest earlier night that has results, as the dashboard job below finds its previous dashboard. Without one the gate has nothing to compare with and passes.
       - name: Download the results of the previous night
         env:

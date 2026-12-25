@@ -8,7 +8,11 @@
 #                PowerSharp.Agents, PowerSharp.Agents.AgUi, PowerSharp.Agents.A2A and the agent server), the MCP package that embeds the
 #                deck viewer, or this file. A schedule and a manual run always run them.
 #   check        npm ci --ignore-scripts on the Node.js version of apps/web/.nvmrc, then the npm policy checks (allow-list, licenses,
-#                install scripts, advisories, import graph), the tests of those checks, the type check, lint, the unit tests and the build.
+#                install scripts, advisories, import graph), the tests of those checks, the type check, lint, the unit tests and the build
+#                with its SBOM and notices. It fails when the deck viewer that is committed in src/PowerSharp.Mcp is not a fresh build.
+#   reproducible builds the web app and the deck viewer a second time, on another machine, and compares every byte with the build of
+#                `check` (FR-PLT-084, TR-AGT-015).
+#   viewer       the committed deck viewer in a scripted host of MCP Apps, in Chromium, Firefox and WebKit (TR-AGT-014).
 #   e2e          the web app against the agent server with the scripted model in Chromium, Firefox and WebKit (TR-AGT-012, TR-AGT-013).
 #   interop      the official AG-UI client and the official A2A client SDK against the agent server (TR-AGT-004, TR-AGT-006).
 #   perf         how fast the built app answers a person, in Chromium; nightly and by hand only (NFR-AGT-008).
@@ -155,6 +159,18 @@ jobs:
         run: bash ../../eng/ci/annotate.sh npm test
       - name: Build
         run: bash ../../eng/ci/annotate.sh npm run build
+      # No .NET project runs npm, so the generated file is committed, and this step keeps it equal to its sources (FR-AGT-336, FR-AIS-232).
+      - name: Check that the committed deck viewer is a fresh build
+        run: bash ../../eng/ci/annotate.sh npm run check:viewer
+      - name: Build the deck viewer
+        run: npm run build:viewer -- --out dist-viewer
+      - name: Upload the built deck viewer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-dist-viewer
+          path: apps/web/dist-viewer/
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload the built web app
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -162,6 +178,78 @@ jobs:
           path: apps/web/dist/
           if-no-files-found: error
           retention-days: 7
+
+  # The same sources, lock file and Node.js version give the same bytes (FR-PLT-084): this job builds what `check` built, on a machine of
+  # its own and without its npm cache, and compares the digests of all files.
+  reproducible:
+    name: reproducible
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/web
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: apps/web/.nvmrc
+      - name: Install the packages from the lock file
+        run: npm ci --ignore-scripts
+      - name: Build the web app and the deck viewer
+        run: |
+          npm run build
+          npm run build:viewer -- --out dist-viewer
+      - name: Download the first build of the web app
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-dist
+          path: artifacts/first/web
+      - name: Download the first build of the deck viewer
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-dist-viewer
+          path: artifacts/first/viewer
+      - name: Compare the two builds
+        run: |
+          bash ../../eng/ci/annotate.sh node scripts/compare-builds.mjs ../../artifacts/first/web dist
+          bash ../../eng/ci/annotate.sh node scripts/compare-builds.mjs ../../artifacts/first/viewer dist-viewer
+
+  # The deck viewer that is committed in src/PowerSharp.Mcp, in a scripted host of MCP Apps: a sandboxed frame with the default policy
+  # (TR-AGT-014). It needs no server.
+  viewer:
+    name: viewer
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/web
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: apps/web/.nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install the packages from the lock file
+        run: npm ci --ignore-scripts
+      # The same unpinned download as in the e2e job (D-147).
+      - name: Install the Playwright browsers
+        run: npx --no-install playwright install --with-deps chromium firefox webkit
+      - name: Tests of the deck viewer
+        run: npm run test:viewer
 
   # The web app against the agent server with the scripted model, in three browser engines (TR-AGT-012), with the accessibility checks and
   # the keyboard script (TR-AGT-013). A Content-Security-Policy
@@ -331,6 +419,8 @@ jobs:
     needs:
       - changes
       - check
+      - reproducible
+      - viewer
       - e2e
       - interop
       - perf

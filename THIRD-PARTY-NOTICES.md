@@ -8,6 +8,36 @@ The managed packages depend only on the .NET shared framework, on Microsoft-publ
 
 The optional native rendering core (`PowerSharp.Rendering.Native`) is built from Rust crates under MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, Zlib, ISC or Unicode-3.0 licenses only. That package carries its own `THIRD-PARTY-NOTICES.txt`, generated from `cargo-deny` or `cargo about` output at release time (spec 02 section 7, FR-NAT-210).
 
+### The deck viewer of the MCP server
+
+Used by: the page `deck-viewer.html` in the assembly of `PowerSharp.Mcp`, and so by the tool and the binaries of `powersharp-mcp` (FR-AGT-335). It is compiled from `apps/web/src/viewer` and contains code of `clsx`, `esm-env` and `svelte`. `src/PowerSharp.Mcp/THIRD-PARTY-NOTICES.txt` in the repository has their exact versions and is generated with the page.
+
+License: MIT.
+
+```text
+Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
+Copyright 2022 Benjamin McCann
+Copyright (c) 2016-2026 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors)
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+```
+
 ## Data generated from third-party sources
 
 PowerSharp compiles data from the following public sources into source code at build time. The generated tables are part of the shipped assemblies once the tasks named below land; the notices are included from the start so that no package ships without them.

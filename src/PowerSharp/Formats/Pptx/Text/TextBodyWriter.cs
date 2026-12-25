@@ -7,6 +7,7 @@ using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
+using System.Text;
 using System.Threading;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Pptx.Drawing;
@@ -111,13 +112,13 @@ internal static class TextBodyWriter
 
                         break;
                     case MathItem math:
-                        if (math.Xml is { } xml)
-                        {
-                            _ = emitter.Plan(xml);
-                        }
-                        else
+                        if (math.Xml is not { } xml)
                         {
                             MathWriter.Plan(emitter, math.Content);
+                        }
+                        else if (!emitter.IsCanonical)
+                        {
+                            _ = emitter.Plan(xml);
                         }
 
                         break;
@@ -540,6 +541,14 @@ internal static class TextBodyWriter
 
         if (context.Emitter is { } emitter)
         {
+            if (emitter.IsCanonical)
+            {
+                Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
+                _ = SHA256.HashData(xml.AsciiText.IsEmpty ? Encoding.UTF8.GetBytes(xml.Text!) : xml.AsciiText.Span, hash);
+                context.Writer.Writer.WriteElementString("m", Convert.ToHexString(hash));
+                return;
+            }
+
             _ = emitter.WritePayload(context.Writer.Writer, xml);
         }
         else if (xml.Text is { } text)

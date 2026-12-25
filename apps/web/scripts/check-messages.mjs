@@ -20,7 +20,7 @@ const LOOKUPS = new Map([['t', 1], ['around', 2]]);
 /** What shows or says its arguments. */
 const SINKS = new Set(['say', 'stream', 'add', 'ApiError', 'failed']);
 /** Errors for the people who write this app. */
-const INTERNAL = /^(Error|TypeError|RangeError|PatchError|DOMException)$/;
+const INTERNAL = /^(Error|TypeError|RangeError|PatchError|HostError|DOMException)$/;
 /** Files with positions on a slide, which has no direction of writing. */
 const PLACES_ON_A_SLIDE = new Set(['src/lib/canvas/SelectionOverlay.svelte', 'src/lib/edits/TransformHandles.svelte']);
 
@@ -28,7 +28,7 @@ const PLACES_ON_A_SLIDE = new Set(['src/lib/canvas/SelectionOverlay.svelte', 'sr
 const FOR_THE_MODEL = /Requests\.v\d+\.ts$/;
 
 /** Words of protocols that nobody reads. */
-const PROTOCOL = new Set(['noopener noreferrer', "attachment; filename*=UTF-8''…"]);
+const PROTOCOL = new Set(['Method not found', 'noopener noreferrer', "attachment; filename*=UTF-8''…"]);
 
 const LETTERS = /\p{L}/u;
 const SENTENCE = /\p{L}{2,}[,;:]? \p{L}{2,}|^\p{Lu}\p{Ll}+[.!?…]$/u;

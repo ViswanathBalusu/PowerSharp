@@ -119,6 +119,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/materializeFormatting` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/materializeFormatting/1.0/materializeFormatting.schema.json` |
 | `operations/mergeCells` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/mergeCells/1.0/mergeCells.schema.json` |
 | `operations/mergeParagraphs` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/mergeParagraphs/1.0/mergeParagraphs.schema.json` |
+| `operations/mirrorForRtl` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/mirrorForRtl/1.0/mirrorForRtl.schema.json` |
 | `operations/moveAnimation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/moveAnimation/1.0/moveAnimation.schema.json` |
 | `operations/moveParagraph` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/moveParagraph/1.0/moveParagraph.schema.json` |
 | `operations/moveSection` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/moveSection/1.0/moveSection.schema.json` |
@@ -130,6 +131,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/normalizeTiming` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/normalizeTiming/1.0/normalizeTiming.schema.json` |
 | `operations/previewConversion` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/previewConversion/1.0/previewConversion.schema.json` |
 | `operations/promoteSmartArtNode` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/promoteSmartArtNode/1.0/promoteSmartArtNode.schema.json` |
+| `operations/pseudoLocalize` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/pseudoLocalize/1.0/pseudoLocalize.schema.json` |
 | `operations/refreshChartData` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/refreshChartData/1.0/refreshChartData.schema.json` |
 | `operations/refreshSmartArtDrawing` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/refreshSmartArtDrawing/1.0/refreshSmartArtDrawing.schema.json` |
 | `operations/refreshSvgFallbacks` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/refreshSvgFallbacks/1.0/refreshSvgFallbacks.schema.json` |
@@ -388,6 +390,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/materializeFormatting`: The Text operation materializeFormatting: idempotent.
 - `operations/mergeCells`: The Tables operation mergeCells: it changes the presentation and is not idempotent.
 - `operations/mergeParagraphs`: The Text operation mergeParagraphs: it changes the presentation and is not idempotent.
+- `operations/mirrorForRtl`: The Deck operation mirrorForRtl: destructive.
 - `operations/moveAnimation`: The Animation operation moveAnimation: it changes the presentation and is not idempotent.
 - `operations/moveParagraph`: The Text operation moveParagraph: it changes the presentation and is not idempotent.
 - `operations/moveSection`: The Sections operation moveSection: idempotent.
@@ -399,6 +402,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/normalizeTiming`: The Animation operation normalizeTiming: idempotent.
 - `operations/previewConversion`: The Deck operation previewConversion: read-only, idempotent.
 - `operations/promoteSmartArtNode`: The SmartArt operation promoteSmartArtNode: it changes the presentation and is not idempotent.
+- `operations/pseudoLocalize`: The Deck operation pseudoLocalize: it changes the presentation and is not idempotent.
 - `operations/refreshChartData`: The Charts operation refreshChartData: it changes the presentation and is not idempotent.
 - `operations/refreshSmartArtDrawing`: The SmartArt operation refreshSmartArtDrawing: idempotent.
 - `operations/refreshSvgFallbacks`: The Pictures operation refreshSvgFallbacks: idempotent.

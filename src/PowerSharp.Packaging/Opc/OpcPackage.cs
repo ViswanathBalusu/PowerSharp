@@ -259,6 +259,13 @@ public sealed partial class OpcPackage : IDisposable
         return _reader.OpenEntry(entry);
     }
 
+    /// <summary>Opens the decompressed bytes of an entry of the source package in another operation than the one of the package.</summary>
+    internal Stream OpenEntry(ZipEntryInfo entry, OperationScope scope)
+    {
+        ThrowIfDisposed();
+        return _reader.OpenEntry(entry, scope);
+    }
+
     /// <summary>
     /// Compares the declared content type of a part with the signature of its content, once per part, and reports a contradiction with PS0681
     /// (FR-PKG-422). Only types that name a media family are checked, so XML parts are never read for it.

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The smoke test of the agent server as it is shipped (T41.17.04, NFR-AGT-012): a console program that starts the NativeAOT executable of apps/agent-server, asks whether it is healthy
+    and lets it complete one run. The model is a stub on the loopback address that replays Fixtures/chat-completions.sse. The program itself is not published with NativeAOT.
+    Kind "smoke" (tests/Directory.Build.props). It prints the lines of PowerSharp.Smoke.Scenarios, and the exit code is 1 when a step failed.
+    Publish: dotnet publish apps/agent-server -c Release -r <rid> -o artifacts/aot-server/<rid>
+    Run:     dotnet run (this project) -c Release, then the path of the executable
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.AgentServer.Smoke</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Fixtures\chat-completions.sse" LogicalName="chat-completions.sse" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.Smoke.Scenarios\PowerSharp.Smoke.Scenarios.csproj" />
+  </ItemGroup>
+
+  <!-- The stub is a small web server. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+</Project>

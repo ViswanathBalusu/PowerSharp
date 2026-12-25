@@ -2,24 +2,24 @@ import type { Finding, LintPage, Ref, Severity, SlideSummary } from '../api/type
 
 export const SEVERITIES: readonly Severity[] = ['error', 'warning', 'info'];
 
-export interface SlideGroup {
+export interface SlideGroup<F = Finding> {
   /** The slide, or null for the deck as a whole and what belongs to no slide. */
   slide: Ref | null;
-  findings: Finding[];
+  findings: F[];
 }
 
-export interface SeverityGroup {
+export interface SeverityGroup<F = Finding> {
   severity: Severity;
-  slides: SlideGroup[];
+  slides: SlideGroup<F>[];
 }
 
 const slideOf = (ref: Ref): Ref | null => /^slide:\d+/.exec(ref)?.[0] ?? null;
 
 /** Findings by severity, the worst first, and by slide in the order of the deck, with those of the whole deck before them. */
-export function groupFindings(findings: readonly Finding[], slides: readonly Pick<SlideSummary, 'ref'>[]): SeverityGroup[] {
+export function groupFindings<F extends Pick<Finding, 'severity' | 'ref'>>(findings: readonly F[], slides: readonly Pick<SlideSummary, 'ref'>[]): SeverityGroup<F>[] {
   const order = new Map(slides.map((slide, i): [Ref | null, number] => [slide.ref, i]));
-  return SEVERITIES.flatMap((severity): SeverityGroup[] => {
-    const groups = new Map<Ref | null, Finding[]>();
+  return SEVERITIES.flatMap((severity): SeverityGroup<F>[] => {
+    const groups = new Map<Ref | null, F[]>();
     for (const finding of findings) {
       if (finding.severity !== severity) continue;
       const slide = slideOf(finding.ref);

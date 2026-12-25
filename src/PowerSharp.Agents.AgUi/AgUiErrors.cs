@@ -55,6 +55,16 @@ internal static class AgUiErrors
         return new AgentHostException(InteractionPending, "Answer the open interrupts, or cancel the run, before you go on.");
     }
 
+    /// <summary>Makes the same failure of the host with another place in the request: the client knows its own request and not that of the host.</summary>
+    internal static AgentHostException At(string pointer, AgentHostException exception)
+    {
+        // The exception puts the text of the code before its detail.
+        string code = exception.Code.ToString();
+        string text = new AgentHostException(code).Message;
+        string detail = exception.Message.StartsWith(text, StringComparison.Ordinal) ? exception.Message[text.Length..].TrimStart() : exception.Message;
+        return new AgentHostException(code, detail, exception.Hint, pointer, exception.InnerException) { IsTooLarge = exception.IsTooLarge };
+    }
+
     /// <summary>Makes the failure that a client learns of when something broke that nobody foresaw. Nothing of the exception is in it (SR-AGT-030).</summary>
     internal static AgentHostException Defect(Exception exception)
     {

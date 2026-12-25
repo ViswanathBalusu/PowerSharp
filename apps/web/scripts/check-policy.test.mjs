@@ -160,7 +160,7 @@ test('check-imports: a development package imported by shipped code fails', () =
   const good = fixture('ok');
   const passed = checkImports({ root: good.dir, lock: good.lock, allowlist });
   assert.deepEqual(passed.violations, []);
-  assert.deepEqual(passed.files, ['index.html', 'src/main.js']);
+  assert.deepEqual(passed.files, ['index.html', 'src/main.js', 'src/viewer/main.ts']);
 
   const bad = fixture('dev-import');
   const failed = checkImports({ root: bad.dir, lock: bad.lock, allowlist });
@@ -189,7 +189,8 @@ test('check-imports: undeclared packages, Node built-ins, missing files and fore
 
   const root = mkdtempSync(join(tmpdir(), 'check-imports-'));
   try {
-    mkdirSync(join(root, 'src'));
+    mkdirSync(join(root, 'src', 'viewer'), { recursive: true });
+    writeFileSync(join(root, 'src', 'viewer', 'main.ts'), '');
     writeFileSync(
       join(root, 'index.html'),
       '<script type="module" src="/src/main.js"></script><script src="https://cdn.example.com/x.js"></script>',

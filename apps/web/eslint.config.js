@@ -5,7 +5,7 @@ import ts from 'typescript-eslint';
 import svelteConfig from './svelte.config.js';
 
 export default defineConfig(
-  { ignores: ['dist/', 'node_modules/', 'policy/fixtures/', 'playwright-report/', 'test-results/'] },
+  { ignores: ['dist/', 'dist-viewer/', 'node_modules/', 'policy/fixtures/', 'playwright-report/', 'test-results/'] },
   js.configs.recommended,
   ts.configs.recommended,
   svelte.configs.recommended,
@@ -46,7 +46,7 @@ export default defineConfig(
   {
     // Node.js scripts of the policy checks (T41.09.02); they never ship.
     files: ['scripts/**/*.mjs'],
-    languageOptions: { globals: { console: 'readonly', process: 'readonly', URL: 'readonly', structuredClone: 'readonly' } },
+    languageOptions: { globals: { Buffer: 'readonly', console: 'readonly', process: 'readonly', URL: 'readonly', structuredClone: 'readonly' } },
   },
   {
     files: ['**/*.svelte'],

@@ -115,12 +115,48 @@
           "PowerSharp.Imaging": "[0.1.0-dev, )"
         }
       },
+      "powersharp.agents": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "[11.1.0, )",
+          "PowerSharp.Ai": "[0.1.0-dev, )",
+          "PowerSharp.Conversion": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.agents.a2a": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Agents": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.agents.agui": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Agents": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.agents.testkit": {
+        "type": "Project",
+        "dependencies": {
+          "MSTest.TestFramework": "[4.5.3, )",
+          "PowerSharp.Agents": "[0.1.0-dev, )",
+          "PowerSharp.Ai.TestKit": "[0.1.0-dev, )",
+          "PowerSharp.TestUtilities": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.ai": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Extensions.AI.Abstractions": "[11.1.0, )",
           "PowerSharp": "[0.1.0-dev, )",
           "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.ai.testkit": {
+        "type": "Project",
+        "dependencies": {
+          "MSTest.TestFramework": "[4.5.3, )",
+          "Microsoft.Extensions.AI.Abstractions": "[11.1.0, )"
         }
       },
       "powersharp.conversion": {

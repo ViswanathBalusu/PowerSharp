@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Sample for FR-ENH-240 to FR-ENH-242 (T40.29.06): the classes of PowerSharp.Generators for the layouts of Contoso.potx. Tested by tests/PowerSharp.Generators.Tests.
+    The analyzers for trimming and NativeAOT check the generated code in every build. Publish with NativeAOT: dotnet publish -c Release -r <rid> -p:PowerSharpSampleAot=true
+    (a global PublishAot would also reach the generator, which cannot be compiled ahead of time). That mode has its own lock file under obj/, so the committed one does not change.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.Samples.TypedTemplate</RootNamespace>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(PowerSharpSampleAot)' == 'true'">
+    <PublishAot>true</PublishAot>
+    <NuGetLockFilePath>$(MSBuildProjectDirectory)/obj/aot.packages.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+
+  <!-- With the package PowerSharp.Generators neither the import nor the reference to the project is needed. -->
+  <Import Project="..\..\src\PowerSharp.Generators\buildTransitive\PowerSharp.Generators.props" />
+
+  <ItemGroup>
+    <AdditionalFiles Include="Contoso.potx" PowerSharpTemplate="true" />
+    <None Update="Contoso.potx" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Generators\PowerSharp.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

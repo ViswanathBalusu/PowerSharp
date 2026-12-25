@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Xml;
 using PowerSharp.Packaging.Mce;
@@ -41,7 +42,7 @@ namespace PowerSharp.Formats.Pptx;
 /// <see cref="PowerSharp.Primitives.Diagnostics.CorruptDocumentException"/> (PS0692) when its stream cannot be read again, which a part stream of a package cannot.
 /// </para>
 /// <para>
-/// A context belongs to one load and one thread; see <see cref="PptxNameTable"/> for parallel parsing.
+/// A context belongs to one load and one thread; <see cref="ParallelSlideParser"/> parses slides ahead of it on others.
 /// </para>
 /// </remarks>
 internal sealed class PptxReadContext
@@ -120,6 +121,16 @@ internal sealed class PptxReadContext
         }
 
         return _nested;
+    }
+
+    /// <summary>Starts to parse parts on other threads; <see cref="OpenPart"/> then reads from what they parsed. The name table of the context has to be one for several threads.</summary>
+    /// <param name="parts">The parts, in the order in which they are opened.</param>
+    /// <param name="workers">The number of threads.</param>
+    /// <param name="packageScope">The operation that the streams of the package run in.</param>
+    /// <returns>The work, which the caller disposes when the parts are read.</returns>
+    public XmlPartReadAhead ReadAhead(IReadOnlyList<OpcPart> parts, int workers, OperationScope packageScope)
+    {
+        return new XmlPartReadAhead(parts, _xmlResources, workers, packageScope, Scope.Cancellation);
     }
 
     /// <summary>Opens the content of a part as a streaming reader.</summary>

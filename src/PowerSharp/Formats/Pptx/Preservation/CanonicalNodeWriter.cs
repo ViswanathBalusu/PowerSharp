@@ -356,7 +356,7 @@ internal sealed class CanonicalNodeWriter : IDisposable
         writers.Seams.CustomData = WriteCustomData;
         PageShapeTreeWriter shapes = writers.ShapeTree;
         _writer = new PptxXmlWriter(_output, scope, PartName);
-        var emitter = new PreservedXmlEmitter(scope, readContext: null, PartName);
+        var emitter = new PreservedXmlEmitter(scope, readContext: null, PartName) { IsCanonical = true };
         _session = new PageWriteSession(
             _writer,
             emitter,

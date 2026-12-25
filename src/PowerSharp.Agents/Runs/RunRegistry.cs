@@ -52,7 +52,17 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
             access,
             request.ThreadId,
             request.Position,
-            (ids, present, newId, now) => [.. _clientTools.Answer(present, request.ClientToolResults, hasMessage, id, newId, now), .. ToMessages(news, id, ids, newId, now)],
+            (ids, present, newId, now) =>
+            {
+                // An ID of the client is kept when nothing in the thread has it, and nothing before it in the request.
+                var used = new HashSet<string>(ids, StringComparer.Ordinal);
+                string IdOf(string? wanted)
+                {
+                    return HostText.IsName(wanted) && used.Add(wanted!) ? wanted! : newId();
+                }
+
+                return [.. _clientTools.Answer(present, request.ClientToolResults, hasMessage, id, IdOf, now), .. ToMessages(news, id, IdOf, now)];
+            },
             cancellationToken).ConfigureAwait(false);
 
         // From here on the run exists and nothing cancels its start.
@@ -111,12 +121,9 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         await Task.WhenAll(runs.Select(run => run.CancelAsync(CancellationToken.None))).ConfigureAwait(false);
     }
 
-    // An ID of the client is kept when nothing in the thread has it, and nothing before it in the request.
-    private static List<ThreadMessage> ToMessages(NewMessage[] news, string runId, IReadOnlySet<string> present, Func<string> newId, DateTimeOffset now)
+    private static IEnumerable<ThreadMessage> ToMessages(NewMessage[] news, string runId, Func<string?, string> idOf, DateTimeOffset now)
     {
-        var ids = new HashSet<string>(present, StringComparer.Ordinal);
-        return [.. news.Select(message => new UserMessage(
-            HostText.IsName(message.Id) && ids.Add(message.Id!) ? message.Id! : newId(), now, runId, message.Text, message.Uploads))];
+        return news.Select(message => new UserMessage(idOf(message.Id), now, runId, message.Text, message.Uploads));
     }
 
     private static NewMessage Read(EarlierMessage message, int index)

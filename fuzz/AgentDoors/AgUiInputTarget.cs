@@ -44,7 +44,7 @@ internal sealed class AgUiInputTarget : IFuzzTarget
             DoorInput.Require(read.Context.Sum(static entry => entry.Description.Length + entry.Value.Length) <= DoorInput.Limits.MaxClientContextBytes, "An input was read with too much context.");
             DoorInput.Require(read.Client is null || read.Client.Selection.Count <= Agents.ClientState.MaxSelection, "An input was read with too large a selection.");
             string outcome = "read" + (read.Messages.Count > 0 ? " messages" : string.Empty) + (read.Context.Count > 0 ? " context" : string.Empty)
-                + (read.Resume.Count > 0 ? " resume" : string.Empty) + (read.Client is null ? string.Empty : " client") + (read.WorkspaceId is null ? string.Empty : " workspace");
+                + (read.Resume.Count > 0 ? " resume" : string.Empty) + (read.Tools.Count > 0 ? " tools" : string.Empty) + (read.Client is null ? string.Empty : " client") + (read.WorkspaceId is null ? string.Empty : " workspace");
             return new FuzzRunResult(read.Messages.Count + read.Context.Count + read.Resume.Count, outcome, read.ThreadId + " " + read.RunId + " " + read.WorkspaceId + " " + read.Client?.CurrentSlide);
         });
     }

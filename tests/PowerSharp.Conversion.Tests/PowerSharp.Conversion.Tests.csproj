@@ -6,6 +6,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The benchmark of the text scanner needs this assembly, and its allocation is held by a test (NFR-PPTX-005). -->
+    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Pptx\TextScannerBenchmarks.cs;..\..\benchmarks\PowerSharp.Benchmarks\Pptx\LoadBenchmarks.cs;..\..\benchmarks\PowerSharp.Benchmarks\Pptx\PptxBenchmarkSupport.cs" Link="Benchmarks\Sources\%(Filename).cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Conversion\PowerSharp.Conversion.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>

@@ -10,12 +10,14 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && npm run check:budgets",
+    "build": "vite build && node scripts/write-sbom.mjs && node scripts/write-notices.mjs && npm run check:budgets",
+    "build:viewer": "node scripts/build-viewer.mjs",
     "preview": "vite preview",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:viewer": "playwright test --config playwright.viewer.config.ts",
     "test:perf": "playwright test --config playwright.perf.config.ts",
     "test:interop": "node --test tests/interop/agui.interop.ts tests/interop/a2a.interop.ts",
     "test:policy": "node --test scripts/*.test.mjs",
@@ -23,6 +25,7 @@
     "check:imports": "node scripts/check-imports.mjs",
     "check:messages": "node scripts/check-messages.mjs",
     "check:budgets": "node scripts/check-budgets.mjs",
+    "check:viewer": "node scripts/check-viewer.mjs",
     "check": "npm run check:policy && npm run check:imports && npm run check:messages"
   },
   "dependencies": {

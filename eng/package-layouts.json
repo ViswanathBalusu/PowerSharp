@@ -15,11 +15,11 @@
       "allowed": []
     },
     "analyzer": {
-      "summary": "A Roslyn analyzer or generator: assemblies under analyzers/dotnet/cs/ only, no lib/ assets, a development dependency (FR-PLT-046). Its debug information is embedded, so there is no symbol package.",
+      "summary": "A Roslyn analyzer or generator: assemblies under analyzers/dotnet/cs/ and, when it has settings, the props of buildTransitive/, no lib/ assets, a development dependency (FR-PLT-046). Its debug information is embedded, so there is no symbol package.",
       "symbols": "none",
       "developmentDependency": true,
       "required": ["analyzers/dotnet/cs/{id}.dll"],
-      "allowed": ["analyzers/dotnet/cs/**"]
+      "allowed": ["analyzers/dotnet/cs/**", "buildTransitive/{id}.props"]
     },
     "tool": {
       "summary": "A framework-dependent .NET tool: everything under tools/net10.0/any/ with DotnetToolSettings.xml (FR-PLT-046). A symbol package is optional.",

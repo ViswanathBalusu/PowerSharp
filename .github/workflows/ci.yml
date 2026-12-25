@@ -422,7 +422,7 @@ jobs:
   aot-smoke:
     name: aot-smoke (${{ matrix.rid }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -467,6 +467,18 @@ jobs:
         run: |
           mkdir -p artifacts/aot
           bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- aot --ci --rid "$RID" 2>&1 | tee "artifacts/aot/smoke-$RID.log"
+      # T41.17.04, NFR-AGT-012: the agent server publishes with NativeAOT without a warning, and what comes out starts, is healthy and completes
+      # a run against a loopback stub of a model service (tests/PowerSharp.AgentServer.Smoke).
+      - name: Publish the agent server and run its smoke test
+        env:
+          RID: ${{ matrix.rid }}
+        run: |
+          server="artifacts/aot-server/$RID/PowerSharp.AgentServer"
+          if [ "$RID" = "win-x64" ]; then server="$server.exe"; fi
+          dotnet restore apps/agent-server --locked-mode
+          bash eng/ci/annotate.sh dotnet publish apps/agent-server -c Release -r "$RID" --no-restore -o "artifacts/aot-server/$RID" 2>&1 | tee "artifacts/aot/server-publish-$RID.log"
+          dotnet run --project tests/PowerSharp.AgentServer.Smoke -c Release -- "$server" 2>&1 | tee "artifacts/aot/server-smoke-$RID.log"
+          grep -qx 'SMOKE DONE PASS' <(tr -d '\r' < "artifacts/aot/server-smoke-$RID.log")
       # T27.25.04, NFR-PDF-008: the PDF export adds less than 3 MB to a trimmed NativeAOT app.
       - name: Gate the size that the PDF export adds
         env:
@@ -483,6 +495,7 @@ jobs:
             echo "### AOT smoke $RID"
             echo '```'
             if [ -f "$log" ]; then grep -E '^SMOKE ' "$log" || true; fi
+            if [ -f "artifacts/aot/server-smoke-$RID.log" ]; then echo "agent server:"; grep -E '^SMOKE ' "artifacts/aot/server-smoke-$RID.log" || true; fi
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Record the binary size
@@ -504,6 +517,8 @@ jobs:
           path: |
             artifacts/aot-size/
             artifacts/aot/smoke-${{ matrix.rid }}.log
+            artifacts/aot/server-publish-${{ matrix.rid }}.log
+            artifacts/aot/server-smoke-${{ matrix.rid }}.log
           if-no-files-found: warn
           retention-days: 30
 

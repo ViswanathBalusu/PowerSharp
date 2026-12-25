@@ -1,4 +1,5 @@
 import { expect, test } from '../fixtures/app.ts';
+import { download } from '../fixtures/download.ts';
 
 test('a deck of the person is brought in, renamed, downloaded and deleted', async ({ app, page, sample }) => {
   await app.signIn();
@@ -25,8 +26,7 @@ test('a deck of the person is brought in, renamed, downloaded and deleted', asyn
   await expect(page.getByRole('link', { name: 'A better name' })).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: 'A better name' })).toContainText('5 slides');
 
-  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download A better name' }).click()]);
-  expect(file.suggestedFilename()).toBe('A better name.pptx');
+  await download(page, 'A better name.pptx', () => page.getByRole('button', { name: 'Download A better name' }).click());
 
   await page.getByRole('button', { name: 'Delete A better name' }).click();
   const confirmation = page.getByRole('dialog', { name: 'Delete “A better name”?' });

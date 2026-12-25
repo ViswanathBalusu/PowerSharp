@@ -35,8 +35,6 @@ public sealed class EnhancementConformanceTests
         ["mergeDecks"] = "ConflictPolicyTests",
         ["bindTemplate"] = "T40.09.04",
         ["importMarkdown"] = "PowerSharp.Import.Markdown.Tests",
-        ["pseudoLocalize"] = "S40.20",
-        ["mirrorForRtl"] = "S40.21",
         ["addProvenance"] = "PowerSharp.Provenance.Tests",
         ["readProvenance"] = "PowerSharp.Provenance.Tests",
         ["importDeckAsCode"] = "SingleFileTests",
@@ -89,6 +87,8 @@ public sealed class EnhancementConformanceTests
         ["estimateRehearsal PSA3806"] = static deck => [EstimateRehearsalTool.Run(deck, 0).ErrorCode],
         ["fixContrast PSA2401"] = static deck => deck.Apply([new FixContrastOperation()]).Errors.Select(static error => (string?)error.Code),
         ["resizeSlides PSA3806"] = static deck => Errors(deck, """{ "op": "resizeSlides", "size": { "width": 914399, "height": "10in" }, "mode": "scale" }"""),
+        ["pseudoLocalize PSA3806"] = static deck => Errors(deck, """{ "op": "pseudoLocalize", "asNewDeck": true }"""),
+        ["mirrorForRtl PSA3806"] = static deck => Errors(deck, """{ "op": "mirrorForRtl", "targetLanguage": "en" }"""),
         ["importXliff PSA4008"] = static deck => Errors(deck, """{ "op": "importXliff", "xliff": "<xliff/>" }"""),
         ["replayOperationLog PSA4001"] = static deck => Errors(deck, """{ "op": "setAltText", "target": "@A", "altText": "First" }, """ + DryRunSaveTests.Batches["replayOperationLog"]),
     };

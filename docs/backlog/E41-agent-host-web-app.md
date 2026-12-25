@@ -1022,7 +1022,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.09.04 — Reproducible build, SBOM and notices
 
-- Status: todo
+- Status: review (first run of the job reproducible of the web workflow on GitHub)
 - Priority: P1
 - Estimate: S
 - Depends on: T41.09.03
@@ -1288,7 +1288,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.12.01 — Viewer entry and single-file build
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-AGT-330, FR-AGT-335
@@ -1298,7 +1298,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.12.02 — View-side protocol
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.12.01
 - Spec: FR-AGT-331
@@ -1308,7 +1308,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.12.03 — Viewer data and display
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.12.02
 - Spec: FR-AGT-332, FR-AGT-335
@@ -1318,7 +1318,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.12.04 — Selection and model context
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.12.03
 - Spec: FR-AGT-333
@@ -1328,7 +1328,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.12.05 — Host theme, display modes and accessibility
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.12.03
 - Spec: FR-AGT-334
@@ -1338,7 +1338,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.12.06 — Committed viewer file and staleness check
 
-- Status: todo
+- Status: review (one recorded run of the web workflow in which a changed viewer source without a new committed file fails)
 - Estimate: S
 - Depends on: T41.12.04, T41.12.05
 - Spec: FR-AGT-336, TR-AGT-015
@@ -1348,7 +1348,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.12.07 — MCP Apps host harness tests
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.12.06
 - Spec: TR-AGT-014
@@ -1559,7 +1559,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.15.02 — Client tools over AG-UI
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.15.01
 - Spec: FR-AGT-218
@@ -1654,12 +1654,12 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.16.05 — Fuzzing workflow for the door targets
 
-- Status: todo
+- Status: review (list of targets of a recorded nightly run; every target of TargetRegistry runs, the five door targets included)
 - Priority: P1
 - Estimate: XS
 - Depends on: T41.16.04, T36.23.01
 - Spec: TR-AGT-017
-- Files: fuzz/campaign/targets.json, .github/workflows/fuzz-nightly.yml
+- Files: fuzz/PowerSharp.Fuzz/TargetRegistry.cs, .github/workflows/fuzz-nightly.yml
 - Done when: The five targets run in the nightly fuzzing workflow with their seed corpora, and a finding is reported and minimized as the campaign runner does for every other target.
 - Tests: One recorded nightly run that lists the five targets.
 
@@ -1699,7 +1699,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.17.02 — Streaming overhead benchmark
 
-- Status: todo
+- Status: review (first nightly run of the new step; here less than 0.01 ms for each delta)
 - Priority: P2
 - Estimate: S
 - Depends on: T35.02.06
@@ -1720,7 +1720,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.17.04 — NativeAOT publish and smoke test
 
-- Status: todo
+- Status: review (first run of the job aot-smoke on the Tier 1 legs; osx-arm64 passed here)
 - Estimate: M
 - Depends on: T02.04.01
 - Spec: NFR-AGT-012

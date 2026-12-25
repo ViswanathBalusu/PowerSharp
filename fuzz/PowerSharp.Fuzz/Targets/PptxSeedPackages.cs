@@ -21,9 +21,13 @@ internal static class PptxSeedPackages
     private const string PackageRelationships = "http://schemas.openxmlformats.org/package/2006/relationships";
 
     private static readonly Lazy<IReadOnlyList<ReadOnlyMemory<byte>>> s_templates = new(Create);
+    private static readonly Lazy<ReadOnlyMemory<byte>> s_twoSlides = new(CreateTwoSlides);
 
     /// <summary>Gets the seed packages: a presentation of one slide, one with markup compatibility blocks and a hyperlink, one with notes and comments, and the Strict form of the first.</summary>
     public static IReadOnlyList<ReadOnlyMemory<byte>> Templates => s_templates.Value;
+
+    /// <summary>Gets a presentation of two slides with notes, the least that a load with several threads parses ahead (<see cref="PowerSharp.Formats.Pptx.ParallelSlideParser"/>).</summary>
+    public static ReadOnlyMemory<byte> TwoSlides => s_twoSlides.Value;
 
     /// <summary>Gets the tokens of a PPTX package that the text mutators of the engine insert: part names, content types, relationship types and the MCE directives.</summary>
     public static IReadOnlyList<string> Dictionary { get; } =
@@ -54,6 +58,35 @@ internal static class PptxSeedPackages
         }
 
         return seeds;
+    }
+
+    private static ReadOnlyMemory<byte> CreateTwoSlides()
+    {
+        List<(string Name, string Text)> parts = [];
+        var overrides = new StringBuilder("<Override PartName=\"/ppt/presentation.xml\" ContentType=\"" + Pml + "presentation.main+xml\"/>");
+        var ids = new StringBuilder();
+        List<(string Id, string Type, string Target, bool External)> relationships = [];
+        for (int i = 1; i <= 2; i++)
+        {
+            string n = i.ToString(CultureInfo.InvariantCulture);
+            _ = overrides.Append("<Override PartName=\"/ppt/slides/slide" + n + ".xml\" ContentType=\"" + Pml + "slide+xml\"/><Override PartName=\"/ppt/notesSlides/notesSlide" + n + ".xml\" ContentType=\"" + Pml + "notesSlide+xml\"/>");
+            _ = ids.Append(CultureInfo.InvariantCulture, $"<p:sldId id=\"{255 + i}\"").Append(" r:id=\"rId" + n + "\"/>");
+            relationships.Add(("rId" + n, "slide", "slides/slide" + n + ".xml", false));
+            parts.Add(("ppt/slides/slide" + n + ".xml", "<p:sld" + NamespacesAp + "><p:cSld>" + Tree(Shape(2, "Title", "ctrTitle", "Slide " + n)) + "</p:cSld></p:sld>"));
+            parts.Add(("ppt/slides/_rels/slide" + n + ".xml.rels", Rels(("rId1", "notesSlide", "../notesSlides/notesSlide" + n + ".xml", false))));
+            parts.Add(("ppt/notesSlides/notesSlide" + n + ".xml", "<p:notes" + NamespacesAp + "><p:cSld>" + Tree(Shape(2, "Notes", "body", "Note " + n)) + "</p:cSld></p:notes>"));
+            parts.Add(("ppt/notesSlides/_rels/notesSlide" + n + ".xml.rels", Rels(("rId1", "slide", "../slides/slide" + n + ".xml", false))));
+        }
+
+        string types = "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>" + overrides + "</Types>";
+        parts.InsertRange(0,
+        [
+            ("[Content_Types].xml", types),
+            ("_rels/.rels", Rels(("rId1", "officeDocument", "ppt/presentation.xml", false))),
+            ("ppt/presentation.xml", "<p:presentation" + NamespacesRp + "><p:sldIdLst>" + ids + "</p:sldIdLst><p:sldSz cx=\"9144000\" cy=\"6858000\"/></p:presentation>"),
+            ("ppt/_rels/presentation.xml.rels", Rels([.. relationships])),
+        ]);
+        return ZipFuzz.Archive([.. parts.Select(static part => ZipFuzz.Deflated(part.Name, part.Text))]);
     }
 
     private static byte[] Package(bool blocks, bool extras, string? shapes = null, string background = "")

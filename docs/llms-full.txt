@@ -1115,6 +1115,16 @@ The Text operation mergeParagraphs: it changes the presentation and is not idemp
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/mergeParagraphs/1.0/mergeParagraphs.schema.json","title":"mergeParagraphs","description":"The Text operation mergeParagraphs: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"mergeParagraphs","target":"slide:256/shape:2/text/para:0"}],"properties":{"op":{"type":"string","const":"mergeParagraphs","description":"The operation name."},"target":{"type":"string"},"expectText":{"type":["string","null"]},"overrideLocks":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
 ```
 
+### operations/mirrorForRtl 1.0
+
+`https://schemas.powersharp.dev/agent/operations/mirrorForRtl/1.0/mirrorForRtl.schema.json`
+
+The Deck operation mirrorForRtl: destructive.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/mirrorForRtl/1.0/mirrorForRtl.schema.json","title":"mirrorForRtl","description":"The Deck operation mirrorForRtl: destructive.","type":"object","additionalProperties":false,"examples":[{"op":"mirrorForRtl","targetLanguage":"ar-SA"},{"op":"mirrorForRtl","targetLanguage":"he-IL","slides":["slide:257"],"keepUnmirrored":["slide:257/shape:4"]}],"properties":{"op":{"type":"string","const":"mirrorForRtl","description":"The operation name."},"targetLanguage":{"type":"string","minLength":2,"description":"The BCP 47 tag of a language that is written from right to left. The text is not translated."},"keepUnmirrored":{"type":["array","null"],"items":{"type":"string"},"description":"Refs of shapes that go to their mirrored place and otherwise stay as they are; pictures always do."},"slides":{"type":["array","null"],"items":{"type":"string"},"minItems":1,"description":"Refs of slides; the whole deck with its layouts and masters when absent."},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","targetLanguage"]}
+```
+
 ### operations/moveAnimation 1.0
 
 `https://schemas.powersharp.dev/agent/operations/moveAnimation/1.0/moveAnimation.schema.json`
@@ -1223,6 +1233,16 @@ The SmartArt operation promoteSmartArtNode: it changes the presentation and is n
 
 ```json
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/promoteSmartArtNode/1.0/promoteSmartArtNode.schema.json","title":"promoteSmartArtNode","description":"The SmartArt operation promoteSmartArtNode: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"promoteSmartArtNode","target":"slide:256/shape:2/node:4"}],"properties":{"op":{"type":"string","const":"promoteSmartArtNode","description":"The operation name."},"target":{"type":"string"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
+### operations/pseudoLocalize 1.0
+
+`https://schemas.powersharp.dev/agent/operations/pseudoLocalize/1.0/pseudoLocalize.schema.json`
+
+The Deck operation pseudoLocalize: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/pseudoLocalize/1.0/pseudoLocalize.schema.json","title":"pseudoLocalize","description":"The Deck operation pseudoLocalize: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"pseudoLocalize","asNewDeck":false},{"op":"pseudoLocalize","factor":1.6,"targets":["slide:257"],"asNewDeck":false}],"properties":{"op":{"type":"string","const":"pseudoLocalize","description":"The operation name."},"factor":{"type":["number","null"],"minimum":1,"maximum":3,"description":"How long the text gets, as a multiple of its length; 1.4 when absent."},"targets":{"type":["array","null"],"items":{"type":"string"},"minItems":1,"description":"Refs of slides or of elements on slides; every slide when absent."},"asNewDeck":{"type":["boolean","null"],"description":"true, also when absent, gives a new deck and is not possible in a batch; false changes the text of this deck."},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op"]}
 ```
 
 ### operations/refreshChartData 1.0
@@ -2779,6 +2799,7 @@ The operation named by the `op` member; its schema is the document `operations/{
 - [materializeFormatting](https://schemas.powersharp.dev/agent/operations/materializeFormatting/1.0/materializeFormatting.schema.json): The Text operation materializeFormatting: idempotent.
 - [mergeCells](https://schemas.powersharp.dev/agent/operations/mergeCells/1.0/mergeCells.schema.json): The Tables operation mergeCells: it changes the presentation and is not idempotent.
 - [mergeParagraphs](https://schemas.powersharp.dev/agent/operations/mergeParagraphs/1.0/mergeParagraphs.schema.json): The Text operation mergeParagraphs: it changes the presentation and is not idempotent.
+- [mirrorForRtl](https://schemas.powersharp.dev/agent/operations/mirrorForRtl/1.0/mirrorForRtl.schema.json): The Deck operation mirrorForRtl: destructive.
 - [moveAnimation](https://schemas.powersharp.dev/agent/operations/moveAnimation/1.0/moveAnimation.schema.json): The Animation operation moveAnimation: it changes the presentation and is not idempotent.
 - [moveParagraph](https://schemas.powersharp.dev/agent/operations/moveParagraph/1.0/moveParagraph.schema.json): The Text operation moveParagraph: it changes the presentation and is not idempotent.
 - [moveSection](https://schemas.powersharp.dev/agent/operations/moveSection/1.0/moveSection.schema.json): The Sections operation moveSection: idempotent.
@@ -2790,6 +2811,7 @@ The operation named by the `op` member; its schema is the document `operations/{
 - [normalizeTiming](https://schemas.powersharp.dev/agent/operations/normalizeTiming/1.0/normalizeTiming.schema.json): The Animation operation normalizeTiming: idempotent.
 - [previewConversion](https://schemas.powersharp.dev/agent/operations/previewConversion/1.0/previewConversion.schema.json): The Deck operation previewConversion: read-only, idempotent.
 - [promoteSmartArtNode](https://schemas.powersharp.dev/agent/operations/promoteSmartArtNode/1.0/promoteSmartArtNode.schema.json): The SmartArt operation promoteSmartArtNode: it changes the presentation and is not idempotent.
+- [pseudoLocalize](https://schemas.powersharp.dev/agent/operations/pseudoLocalize/1.0/pseudoLocalize.schema.json): The Deck operation pseudoLocalize: it changes the presentation and is not idempotent.
 - [refreshChartData](https://schemas.powersharp.dev/agent/operations/refreshChartData/1.0/refreshChartData.schema.json): The Charts operation refreshChartData: it changes the presentation and is not idempotent.
 - [refreshSmartArtDrawing](https://schemas.powersharp.dev/agent/operations/refreshSmartArtDrawing/1.0/refreshSmartArtDrawing.schema.json): The SmartArt operation refreshSmartArtDrawing: idempotent.
 - [refreshSvgFallbacks](https://schemas.powersharp.dev/agent/operations/refreshSvgFallbacks/1.0/refreshSvgFallbacks.schema.json): The Pictures operation refreshSvgFallbacks: idempotent.
@@ -6346,6 +6368,27 @@ override ToString() -> string
 ImportXliffOperation() -> void
 SetRtlDirection { get; init; } -> bool?
 Xliff { get; init; } -> string
+override ToString() -> string
+```
+
+#### MirrorForRtlOperation
+
+```text
+KeepUnmirrored { get; init; } -> System.Collections.Generic.IReadOnlyList<string>?
+MirrorForRtlOperation() -> void
+Slides { get; init; } -> System.Collections.Generic.IReadOnlyList<string>?
+TargetLanguage { get; init; } -> string
+override ToString() -> string
+```
+
+#### PseudoLocalizeOperation
+
+```text
+AsNewDeck { get; init; } -> bool?
+Factor { get; init; } -> double?
+PseudoLocalizeOperation() -> void
+Run(PowerSharp.Presentation presentation, System.Func<PowerSharp.Presentation, string> keepDeck, bool dryRun = false) -> PowerSharp.AgentInterface.Tools.NewDeckResult
+Targets { get; init; } -> System.Collections.Generic.IReadOnlyList<string>?
 override ToString() -> string
 ```
 

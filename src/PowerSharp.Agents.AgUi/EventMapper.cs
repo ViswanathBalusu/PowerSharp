@@ -86,7 +86,7 @@ internal sealed class EventMapper(string threadId, string runId, StateEvents sta
         {
             RunOutcome.Waiting => new RunOutcomeValue("interrupt", [.. end.Interactions.Select(InterruptMapper.Map)]),
             RunOutcome.Cancelled => new RunOutcomeValue("cancelled"),
-            _ => new RunOutcomeValue("success"),
+            _ => new RunOutcomeValue("success", PendingToolCallIds: end.PendingToolCallIds is { Count: > 0 } calls ? calls : null),
         };
         return new RunFinishedEvent(threadId, runId, outcome, UsageOf(end.Usage));
     }

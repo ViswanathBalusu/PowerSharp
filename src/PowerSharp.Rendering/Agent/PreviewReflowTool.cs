@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Threading;
 using PowerSharp.AgentInterface;
@@ -100,7 +99,7 @@ public static class PreviewReflowTool
             wanted.Add(reference);
         }
 
-        using Presentation copy = Copy(presentation, cancellationToken);
+        using Presentation copy = InMemoryCopy.Of(presentation, cancellationToken: cancellationToken);
         var before = copy.Slides.SelectMany(static slide => Frames(slide)).ToDictionary(static item => item.Ref, static item => item.Frame);
         ApplyResult applied = copy.Apply(
             [new ResizeSlidesOperation { Size = size, Mode = mode }],
@@ -151,16 +150,6 @@ public static class PreviewReflowTool
                 yield return (reference, shape.GetEffectiveFrame().Value);
             }
         }
-    }
-
-    // Through a file in memory: the copy has the same refs and shares nothing with the original.
-    private static Presentation Copy(Presentation presentation, CancellationToken cancellationToken)
-    {
-        using var stream = new MemoryStream();
-        presentation.SaveAsync(
-            stream, presentation.VbaProject is null ? DocumentFormat.Pptx : DocumentFormat.Pptm, new SaveOptions(), FormatTable.BuiltIn, cancellationToken, isCopyInMemory: true).AsTask().GetAwaiter().GetResult();
-        stream.Position = 0;
-        return Presentation.Load(stream, new LoadOptions { Password = presentation.Security.Password });
     }
 
     private static PreviewReflowResult Error(string code, string pointer, string message)

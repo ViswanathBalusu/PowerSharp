@@ -26,12 +26,16 @@ public sealed partial class RunCancellationTests
     {
         // Between two events the reader does something that never ends, as a stream does whose client does not read. It asks for no event, so it cannot learn that it is too slow.
         string[] chunks = [.. Enumerable.Range(0, 2_000).Select(i => "word " + i + " ")];
+
+        // The model waits until the reader has its first event. On a busy machine the queue would else be full, and the reader gone, before that.
+        var hasRead = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         await using var kit = new AgentTestHost(
-            new ChatScript().Turn(turn => turn.StreamText(chunks)),
+            new ChatScript().Turn(turn => turn.Expect(_ => hasRead.Task.WaitAsync(RunTest.Patience).GetAwaiter().GetResult()).StreamText(chunks)),
             options => options with { Limits = options.Limits with { MaxQueuedEvents = 20 } });
         RunTest test = await RunTest.CreateAsync(kit);
         await using IAsyncEnumerator<AgentEvent> events = test.Host.StartRunAsync(test.Request(channel: channel)).GetAsyncEnumerator();
         Assert.IsTrue(await events.MoveNextAsync().AsTask().WaitAsync(RunTest.Patience));
+        hasRead.SetResult();
         await test.Host.Runs.Find(TestHost.Ann, events.Current.RunId).End.WaitAsync(RunTest.Patience);
         Assert.AreEqual(expected, (await test.StateAsync()).Run!.State);
         await test.AssertFreeAsync();

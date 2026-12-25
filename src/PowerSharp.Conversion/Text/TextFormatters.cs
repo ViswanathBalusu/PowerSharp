@@ -70,8 +70,13 @@ internal static class TextFormatters
             return text;
         }
 
+        if (HasNormalLines(text))
+        {
+            return nfc ? Normalizer.Normalize(text, UnicodeNormalizationForm.Nfc) : text;
+        }
+
         // The output is never longer than the input: CR LF shrinks to LF and everything else is one character for one character.
-        char[] buffer = new char[text.Length];
+        char[] buffer = ArrayPool<char>.Shared.Rent(text.Length);
         int length = 0;
         int index = 0;
         while (index < text.Length)
@@ -105,7 +110,27 @@ internal static class TextFormatters
         }
 
         string result = length == text.Length && text.AsSpan().SequenceEqual(buffer.AsSpan(0, length)) ? text : new string(buffer, 0, length);
+        ArrayPool<char>.Shared.Return(buffer);
         return nfc ? Normalizer.Normalize(result, UnicodeNormalizationForm.Nfc) : result;
+    }
+
+    // Whether every line ends with LF and without white space, and the last line has a character, which is so for most texts: they are not copied.
+    private static bool HasNormalLines(string text)
+    {
+        if (char.IsWhiteSpace(text[^1]) || text.AsSpan().IndexOfAny('\r', VerticalTab) >= 0)
+        {
+            return false;
+        }
+
+        for (int end = text.IndexOf('\n', StringComparison.Ordinal); end >= 0; end = text.IndexOf('\n', end + 1))
+        {
+            if (end > 0 && text[end - 1] != '\n' && char.IsWhiteSpace(text[end - 1]))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // Drops the white space at the end of the line that ends at length; returns the new length.

@@ -256,6 +256,26 @@ public sealed partial class CellFormat : ModelNode
         set => ModelProperty.Set(this, ref _cell3D, value);
     }
 
+    /// <summary>Exchanges what belongs to the left and the right side: margins, borders and the two diagonals. The neighbours are not changed, since the caller mirrors the whole table.</summary>
+    internal void MirrorSides()
+    {
+        (Length? marginLeft, Length? marginRight) = (_marginLeft, _marginRight);
+        (LineProperties? borderLeft, LineProperties? borderRight) = (_borderLeft, _borderRight);
+        (LineProperties? down, LineProperties? up) = (_borderDiagonalDown, _borderDiagonalUp);
+        _ = ModelProperty.Set(this, ref _marginLeft, marginRight);
+        _ = ModelProperty.Set(this, ref _marginRight, marginLeft);
+        SetOwnSides(borderRight, borderLeft);
+        _ = ModelProperty.Set(this, ref _borderDiagonalDown, up);
+        _ = ModelProperty.Set(this, ref _borderDiagonalUp, down);
+    }
+
+    /// <summary>Sets the borders at the sides of this cell alone.</summary>
+    internal void SetOwnSides(LineProperties? left, LineProperties? right)
+    {
+        _ = ModelProperty.Set(this, ref _borderLeft, left);
+        _ = ModelProperty.Set(this, ref _borderRight, right);
+    }
+
     /// <summary>Gets a value indicating whether the format declares nothing and keeps no preserved content, so a writer can omit <c>a:tcPr</c> unless the file had it.</summary>
     internal bool IsEmpty =>
         _marginLeft is null && _marginRight is null && _marginTop is null && _marginBottom is null

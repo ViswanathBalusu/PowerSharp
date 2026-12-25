@@ -37,6 +37,7 @@
     <Project Path="tests/PowerSharp.Agent.Scenarios/PowerSharp.Agent.Scenarios.csproj" />
     <Project Path="tests/PowerSharp.Agent.TestKit/PowerSharp.Agent.TestKit.csproj" />
     <Project Path="tests/PowerSharp.Agent.Tests/PowerSharp.Agent.Tests.csproj" />
+    <Project Path="tests/PowerSharp.AgentServer.Smoke/PowerSharp.AgentServer.Smoke.csproj" />
     <Project Path="tests/PowerSharp.AgentServer.Tests/PowerSharp.AgentServer.Tests.csproj" />
     <Project Path="tests/PowerSharp.Agents.A2A.Tests/PowerSharp.Agents.A2A.Tests.csproj" />
     <Project Path="tests/PowerSharp.Agents.AgUi.Tests/PowerSharp.Agents.AgUi.Tests.csproj" />
@@ -121,6 +122,7 @@
     <Project Path="samples/PowerSharp.Samples.MarkdownToDeck/PowerSharp.Samples.MarkdownToDeck.csproj" />
     <Project Path="samples/PowerSharp.Samples.Provenance/PowerSharp.Samples.Provenance.csproj" />
     <Project Path="samples/PowerSharp.Samples.Sanitize/PowerSharp.Samples.Sanitize.csproj" />
+    <Project Path="samples/PowerSharp.Samples.TypedTemplate/PowerSharp.Samples.TypedTemplate.csproj" />
     <Project Path="samples/DocumentModel/BuildFromTemplate/BuildFromTemplate.csproj" />
     <Project Path="samples/DocumentModel/MergeDecks/MergeDecks.csproj" />
     <Project Path="samples/DocumentModel/ReviewComments/ReviewComments.csproj" />

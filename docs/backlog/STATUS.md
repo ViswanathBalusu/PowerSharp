@@ -23,8 +23,8 @@
 | [E17](E17-charts-rendering.md) | Charts: layout and rendering | 34 | 167 | 155 | 0 | 0 | 233.5 |
 | [E18](E18-smartart.md) | SmartArt | 32 | 197 | 145 | 0 | 0 | 325 |
 | [E19](E19-math.md) | Math (OMML) | 24 | 103 | 83 | 0 | 0 | 159 |
-| [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 190 | 0 | 0 | 317.3 |
-| [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 103 | 0 | 0 | 153 |
+| [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 191 | 0 | 0 | 317.3 |
+| [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 106 | 0 | 0 | 153 |
 | [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 119 | 0 | 0 | 222 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 122 | 113 | 0 | 0 | 196.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 162 | 131 | 0 | 0 | 250.8 |
@@ -42,10 +42,10 @@
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 75 | 0 | 0 | 179 |
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 14 | 0 | 0 | 51.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 97 | 91 | 0 | 0 | 142.3 |
-| [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 83 | 0 | 0 | 150.5 |
-| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 219 | 155 | 0 | 0 | 328 |
-| [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 121 | 0 | 0 | 253 |
-| **Total** | | 929 | 4874 | 4015 | 0 | 1 | 7144.5 |
+| [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 86 | 0 | 0 | 150.5 |
+| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 219 | 170 | 0 | 0 | 328 |
+| [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 128 | 0 | 0 | 253 |
+| **Total** | | 929 | 4874 | 4044 | 0 | 1 | 7144.5 |
 
 Requirements defined in the spec: 8864.
 

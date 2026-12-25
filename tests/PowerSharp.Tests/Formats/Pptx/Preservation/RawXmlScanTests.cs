@@ -155,4 +155,20 @@ public sealed class RawXmlScanTests
 
         return ([.. names.Distinct()], [.. declared]);
     }
+
+    [TestMethod]
+    [DataRow("<p:sp><p:cNvPr id=\"4\" name=\"cNvPr id=5\"/><a:t>cNvPr</a:t><cNvPr name=\"x\" id=\"7\"><a/></cNvPr></p:sp>", "4 7")]
+    [DataRow("<p:cNvPr/><p:cNvPr name=\"a\"/><p:cNvPrX id=\"3\"/><p:cNvPr id=\"-1\"/><p:cNvPr r:id=\"9\"/>", "")]
+    [DataRow("<p:cNvPr id=\"4294967295\"/><p:cNvPr id=\"4294967296\"/>", "4294967295")]
+    [DataRow("<p:cNvPr id=\"1\"/><p:cNvPr id=\"&#49;\"/>", null)]
+    [DataRow("<p:cNvPr id=\"1\"/><p:cNvPr id='2'/>", null)]
+    [DataRow("<a><!-- <p:cNvPr id=\"1\"/> --></a>", null)]
+    [DataRow("<a><![CDATA[<p:cNvPr id=\"1\"/>]]></a>", null)]
+    public void TryGetIds_FindsTheNumbersOrLeavesThemToAReader(string xml, string? expected)
+    {
+        List<uint> ids = [99];
+
+        Assert.AreEqual(expected is not null, RawXmlScan.TryGetIds(xml, "cNvPr", ids));
+        Assert.AreEqual(("99 " + expected).TrimEnd(), string.Join(' ', ids));
+    }
 }

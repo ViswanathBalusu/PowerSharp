@@ -872,7 +872,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.13.03 — Scanner benchmark
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T21.13.02, T21.13.04, T34.07.06, T35.02.02
 - Spec: NFR-PPTX-005
@@ -1296,7 +1296,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.21.01 — Parallel slide parsing
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T21.19.01
 - Spec: FR-PPTX-034
@@ -1316,7 +1316,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.21.03 — Parsing throughput benchmark
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T21.21.01
 - Spec: NFR-PPTX-007

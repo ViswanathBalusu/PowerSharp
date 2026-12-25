@@ -2,7 +2,7 @@
 
   <!--
     Analyzer package (spec 02 section 7, FR-PLT-046, T02.06.03). The assembly is packed into analyzers/dotnet/cs/ and nowhere
-    else: it has no lib/ assets and no dependencies, because the compiler loads it and no project references it. It is a
+    else, and the props of buildTransitive/ beside it: it has no lib/ assets and no dependencies, because the compiler loads it and no project references it. It is a
     development dependency, so a project that uses it does not pass it on to the packages that project builds. The project
     targets netstandard2.0 and enforces the extended analyzer rules (RS1035 and others) through the "analyzer" project kind of
     Directory.Build.props (ADR-0005 records the netstandard2.0 exception), which the settings below repeat on purpose.
@@ -20,6 +20,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+    <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+  </ItemGroup>
+
+  <!-- The props make the metadata of the templates visible to the compiler (T40.29.01); NuGet imports them in direct and transitive references. -->
+  <ItemGroup>
+    <None Include="buildTransitive\PowerSharp.Generators.props" Pack="true" PackagePath="buildTransitive" />
     <None Include="$(TargetPath)" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 

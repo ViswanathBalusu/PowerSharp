@@ -1,8 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.IO;
 using System.Threading;
 using PowerSharp.Conversion.Diagnostics;
+using PowerSharp.Formats;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering;
 
@@ -37,20 +37,7 @@ internal static class MergeScaler
     /// <summary>Makes a copy of a presentation that the merge may change.</summary>
     public static Presentation Copy(Presentation presentation, CancellationToken ct)
     {
-        // Through a file in memory: it holds everything that a merge can take, and the copy shares nothing with the original.
-        var stream = new MemoryStream();
-        DocumentFormat format = presentation.VbaProject is null ? DocumentFormat.Pptx : DocumentFormat.Pptm;
-        var options = new SaveOptions { Layout = new Formats.LayoutServices { FontEmbedding = RenderingLayoutServices.Default.FontEmbedding } };
-        presentation.SaveAsync(stream, format, options, Formats.FormatTable.BuiltIn, ct, isCopyInMemory: true).AsTask().GetAwaiter().GetResult();
-        ct.ThrowIfCancellationRequested();
-        stream.Position = 0;
-        var copy = Presentation.Load(stream, new LoadOptions { Password = presentation.Security.Password });
-        if (presentation.ExistingSecurity is { WasEncryptedToOpenPgp: true })
-        {
-            // The copy is saved in the place of the original, so it is no less protected.
-            copy.Security.RecordOpenPgp();
-        }
-
-        return copy;
+        // The file in memory holds everything that a merge can take.
+        return InMemoryCopy.Of(presentation, new LayoutServices { FontEmbedding = RenderingLayoutServices.Default.FontEmbedding }, ct);
     }
 }

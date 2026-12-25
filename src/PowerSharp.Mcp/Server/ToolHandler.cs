@@ -13,6 +13,7 @@ using Microsoft.Extensions.AI;
 using PowerSharp.Ai;
 using PowerSharp.Ai.Export;
 using PowerSharp.Conversion;
+using PowerSharp.Mcp.Apps;
 using PowerSharp.Mcp.Auth;
 using PowerSharp.Mcp.Client;
 using PowerSharp.Mcp.Hosting;
@@ -301,7 +302,10 @@ internal sealed class ToolHandler
                 && schema.TryGetProperty("type", out JsonElement type) && type.ValueKind == JsonValueKind.String && type.ValueEquals("object")
                 ? schema
                 : null;
-            return new McpTool(tool.Name, own?.Title ?? tool.Name, tool.Description, tool.JsonSchema, output, own?.Annotations, own is null ? null : Catalog.IconOfTool(tool.Name));
+            return new McpTool(tool.Name, own?.Title ?? tool.Name, tool.Description, tool.JsonSchema, output, own?.Annotations, own is null ? null : Catalog.IconOfTool(tool.Name))
+            {
+                View = own is null ? null : ViewerToolMetadata.ViewOf(tool.Name),
+            };
         }
     }
 }

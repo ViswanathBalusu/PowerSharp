@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/mirrorForRtl/1.0/mirrorForRtl.schema.json",
+  "title": "mirrorForRtl",
+  "description": "The Deck operation mirrorForRtl: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "mirrorForRtl",
+      "targetLanguage": "ar-SA"
+    },
+    {
+      "op": "mirrorForRtl",
+      "targetLanguage": "he-IL",
+      "slides": [
+        "slide:257"
+      ],
+      "keepUnmirrored": [
+        "slide:257/shape:4"
+      ]
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "mirrorForRtl",
+      "description": "The operation name."
+    },
+    "targetLanguage": {
+      "type": "string",
+      "minLength": 2,
+      "description": "The BCP 47 tag of a language that is written from right to left. The text is not translated."
+    },
+    "keepUnmirrored": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Refs of shapes that go to their mirrored place and otherwise stay as they are; pictures always do."
+    },
+    "slides": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Refs of slides; the whole deck with its layouts and masters when absent."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "targetLanguage"
+  ]
+}

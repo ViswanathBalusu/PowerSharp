@@ -1,6 +1,6 @@
 import type { Size } from '../api/client';
 import type { HitMapEntry, Ref } from '../api/types';
-import { t, type MessageKey } from '../i18n/t';
+import { t, type MessageKey, type Messages } from '../i18n/t';
 
 export interface Point {
   x: number;
@@ -56,13 +56,13 @@ const KINDS: Record<string, MessageKey> = {
   oleObject: 'element.oleObject',
 };
 
-/** Names for the elements of a slide: the kind, and a number when there are several of it. */
-export function nameEntries(entries: readonly HitMapEntry[]): Map<Ref, string> {
-  const kindOf = (entry: HitMapEntry) => t(KINDS[entry.kind] ?? 'element.other');
+/** Names for the elements of a slide: the kind, and a number when there are several of it. The deck viewer has the words of its host. */
+export function nameEntries(entries: readonly HitMapEntry[], words: Messages['t'] = t): Map<Ref, string> {
+  const kindOf = (entry: HitMapEntry) => words(KINDS[entry.kind] ?? 'element.other');
   const names = new Map<Ref, string>();
   for (const kind of new Set(entries.map(kindOf))) {
     const group = entries.filter((entry) => kindOf(entry) === kind);
-    group.forEach((entry, i) => names.set(entry.ref, group.length === 1 ? kind : t('element.numbered', { kind, number: i + 1 })));
+    group.forEach((entry, i) => names.set(entry.ref, group.length === 1 ? kind : words('element.numbered', { kind, number: i + 1 })));
   }
   return names;
 }

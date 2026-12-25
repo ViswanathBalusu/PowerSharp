@@ -92,11 +92,11 @@ internal sealed class ClientTools(AgentHostOptions options)
     /// <param name="results">The results of the client.</param>
     /// <param name="hasMessage">Whether the person says something new.</param>
     /// <param name="runId">The run that the messages begin.</param>
-    /// <param name="newId">Makes the ID of a message.</param>
+    /// <param name="idOf">Gives a message the ID that the client wants, or one of its own.</param>
     /// <param name="now">The time.</param>
     /// <exception cref="AgentHostException">A result is for no call that waits in this thread, or a call without one is left (<c>PSA4110</c>).</exception>
     internal IReadOnlyList<ThreadMessage> Answer(
-        IReadOnlyList<ThreadMessage> present, IReadOnlyList<ClientToolResult> results, bool hasMessage, string runId, Func<string> newId, DateTimeOffset now)
+        IReadOnlyList<ThreadMessage> present, IReadOnlyList<ClientToolResult> results, bool hasMessage, string runId, Func<string?, string> idOf, DateTimeOffset now)
     {
         if (results.Count > 0)
         {
@@ -118,7 +118,7 @@ internal sealed class ClientTools(AgentHostOptions options)
                 throw HostErrors.Rejected("No call with this ID waits for a result in the conversation.", pointer + "/toolCallId");
             }
 
-            messages.Add(new ToolResultMessage(newId(), now, runId, callId, ToJson(text, results[i].IsError, pointer), results[i].IsError));
+            messages.Add(new ToolResultMessage(idOf(results[i].MessageId), now, runId, callId, ToJson(text, results[i].IsError, pointer), results[i].IsError));
         }
 
         if (pending.Count > 0 && !hasMessage)
@@ -126,7 +126,7 @@ internal sealed class ClientTools(AgentHostOptions options)
             throw HostErrors.Rejected("Every call that waits for the client needs a result before the conversation can go on without a new message.", ResultsPointer);
         }
 
-        messages.AddRange(pending.Select(callId => new ToolResultMessage(newId(), now, runId, callId, HostResults.NoClientResult, IsError: true)));
+        messages.AddRange(pending.Select(callId => new ToolResultMessage(idOf(null), now, runId, callId, HostResults.NoClientResult, IsError: true)));
         return messages;
     }
 

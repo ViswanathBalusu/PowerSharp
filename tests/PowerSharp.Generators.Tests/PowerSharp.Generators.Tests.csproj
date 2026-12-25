@@ -5,9 +5,21 @@
     <RootNamespace>PowerSharp.Generators.Tests</RootNamespace>
   </PropertyGroup>
 
+  <!-- The generator runs in memory; the code that it makes is compiled against PowerSharp and run (T40.29.06). -->
   <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\samples\PowerSharp.Samples.TypedTemplate\PowerSharp.Samples.TypedTemplate.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Generators\PowerSharp.Generators.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\eng\diagnostics\registry.json" Link="registry.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\PowerSharp.Generators\buildTransitive\PowerSharp.Generators.props" Link="PowerSharp.Generators.props" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -46,6 +46,11 @@ internal sealed class CapabilitiesEndpoint(AgentHost host, AgUiOptions options)
             features.Add("reasoning");
         }
 
+        if (settings.AllowClientTools)
+        {
+            features.Add("clientTools");
+        }
+
         return new CapabilitiesDocument(
             RunAgentInputReader.ProtocolVersion,
             [.. Enum.GetNames<InteractionKind>().Select(JsonNamingPolicy.CamelCase.ConvertName)],
@@ -77,7 +82,7 @@ internal sealed class CapabilitiesEndpoint(AgentHost host, AgUiOptions options)
 /// <param name="InteractionKinds">The kinds of questions that an interrupt can have.</param>
 /// <param name="Tools">The names of the tools of the agent.</param>
 /// <param name="Limits">What a request and a run may take.</param>
-/// <param name="Features">The optional features that are switched on: <c>a2ui</c> for clients that ask for surfaces, and <c>reasoning</c>.</param>
+/// <param name="Features">The optional features that are switched on: <c>a2ui</c> for clients that ask for surfaces, <c>reasoning</c>, and <c>clientTools</c>.</param>
 internal sealed record CapabilitiesDocument(
     string ProtocolVersion, IReadOnlyList<string> InteractionKinds, IReadOnlyList<string> Tools, CapabilityLimits Limits, IReadOnlyList<string> Features);
 

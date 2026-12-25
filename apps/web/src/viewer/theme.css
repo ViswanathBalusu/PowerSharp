@@ -1,0 +1,23 @@
+/* The dark colours when the host says so, whatever the system prefers (FR-AGT-334). They are those of ../styles/tokens.css, which hostContext.test.ts checks. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #141715;
+  --surface: #1c201d;
+  --sunken: #0f1210;
+  --line: #333934;
+  --edge: #79827a;
+  --text: #e8ebe7;
+  --muted: #a8b0a9;
+  --accent: #7ccfb5;
+  --accent-strong: #a3e2ce;
+  --on-accent: #07261d;
+  --accent-soft: #1e372f;
+  --danger: #ffa094;
+  --on-danger: #3a0d08;
+  --danger-soft: #3b1f1b;
+  --veil: rgb(0 0 0 / 60%);
+}

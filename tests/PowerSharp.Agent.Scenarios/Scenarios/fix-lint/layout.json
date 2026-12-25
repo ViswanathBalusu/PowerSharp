@@ -16,6 +16,16 @@
     { "do": "fix", "rule": "PSL3820" },
     {
       "do": "apply",
+      "note": "Text that fits now and not in a language with longer words",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Translation" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "1in" }, "text": "word word word word word word word word word", "as": "x" },
+        { "op": "setAutofit", "target": "$x", "mode": "none" }
+      ]
+    },
+    { "do": "fix", "note": "The rule is off unless the deck is to be translated", "rule": "PSL4010" },
+    {
+      "do": "apply",
       "note": "A box over the edge",
       "ops": [
         { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Off slide" }, "as": "s" },

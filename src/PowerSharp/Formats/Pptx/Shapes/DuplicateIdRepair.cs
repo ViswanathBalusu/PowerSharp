@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Shapes;
@@ -260,6 +261,11 @@ internal static class DuplicateIdRepair
     // block of a damaged part can be, gives the aliases found before the fault.
     private static void ReadBlock(PreservedPayload payload, string text, List<uint> aliases)
     {
+        if (RawXmlScan.TryGetIds(text, CommonProperties, aliases))
+        {
+            return;
+        }
+
         try
         {
             // Only local names are looked at, so that the declarations do not matter to XML that is well-formed without them.

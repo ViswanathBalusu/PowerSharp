@@ -162,6 +162,12 @@ internal sealed class ReferenceFixture : IDisposable
 
     public void Dispose()
     {
+        // A run on macOS that ends early leaves its write-protected copy, because PowerPoint may still have it open. Windows deletes no write-protected file.
+        foreach (string file in Directory.EnumerateFiles(_root.Path, "powersharp-*", SearchOption.AllDirectories))
+        {
+            File.SetAttributes(file, FileAttributes.Normal);
+        }
+
         _root.Dispose();
     }
 }

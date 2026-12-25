@@ -117,6 +117,7 @@ public sealed class MSBuildPolicyTests
     [TestMethod]
     [DataRow("PowerSharp.Aot.Smoke")]
     [DataRow("PowerSharp.Mcp.Smoke")]
+    [DataRow("PowerSharp.AgentServer.Smoke")]
     [DataRow("PowerSharp.Smoke.Android")]
     [DataRow("PowerSharp.Smoke.Wasm")]
     public void SmokeProject_IsClassifiedByNameAndUsesInvariantGlobalization(string name)

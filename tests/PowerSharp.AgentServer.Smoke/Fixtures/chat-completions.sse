@@ -1,0 +1,28 @@
+data: {"id":"chatcmpl-smoke","object":"chat.completion.chunk","created":1767225600,"model":"smoke-model","choices":[{"index":0,"delta":{"role":"assistant","content":"I add "},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-smoke","object":"chat.completion.chunk","created":1767225600,"model":"smoke-model","choices":[{"index":0,"delta":{"content":"a slide."},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-smoke","object":"chat.completion.chunk","created":1767225600,"model":"smoke-model","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call_smoke_1","type":"function","function":{"name":"apply_operations","arguments":""}}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-smoke","object":"chat.completion.chunk","created":1767225600,"model":"smoke-model","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{\"ops\":[{\"op\":\"addSlide\",\"layout\":{\"type"}}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-smoke","object":"chat.completion.chunk","created":1767225600,"model":"smoke-model","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\":\"titleOnly\"},\"placeholders\":{\"title\":\""}}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-smoke","object":"chat.completion.chunk","created":1767225600,"model":"smoke-model","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"Made by the smoke test\"}}]}"}}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-smoke","object":"chat.completion.chunk","created":1767225600,"model":"smoke-model","choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}
+
+data: {"id":"chatcmpl-smoke","object":"chat.completion.chunk","created":1767225600,"model":"smoke-model","choices":[],"usage":{"prompt_tokens":900,"completion_tokens":40,"total_tokens":940}}
+
+data: [DONE]
+
+data: {"id":"chatcmpl-smoke","object":"chat.completion.chunk","created":1767225600,"model":"smoke-model","choices":[{"index":0,"delta":{"role":"assistant","content":"The slide "},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-smoke","object":"chat.completion.chunk","created":1767225600,"model":"smoke-model","choices":[{"index":0,"delta":{"content":"is there."},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-smoke","object":"chat.completion.chunk","created":1767225600,"model":"smoke-model","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
+data: {"id":"chatcmpl-smoke","object":"chat.completion.chunk","created":1767225600,"model":"smoke-model","choices":[],"usage":{"prompt_tokens":900,"completion_tokens":40,"total_tokens":940}}
+
+data: [DONE]
+

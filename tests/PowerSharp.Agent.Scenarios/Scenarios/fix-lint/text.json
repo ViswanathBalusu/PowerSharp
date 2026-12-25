@@ -39,6 +39,15 @@
     { "do": "fix", "rule": "PSL1106" },
     {
       "do": "apply",
+      "note": "A line break in the middle of a sentence",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Broken sentence" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "8in", "height": "1in" }, "text": "The results of the\u000bfirst quarter" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL4011" },
+    {
+      "do": "apply",
       "note": "Runs of the same format",
       "ops": [
         { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Runs" }, "as": "s" },

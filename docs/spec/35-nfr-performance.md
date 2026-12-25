@@ -218,7 +218,7 @@ Trust boundaries: (1) document bytes entering any reader or importer; (2) model 
 |---|---|---|---|---|
 | NFR-NFR-170 | Every parser and importer MUST have a fuzz harness ([36](36-testing-conformance.md)) and MUST enforce the limits of [05](05-diagnostics-limits-resources.md). | P0 | M1–M7 | F |
 | NFR-NFR-171 | All XML parsing MUST prohibit DTD processing and external entity resolution. | P0 | M0 | U |
-| NFR-NFR-172 | ZIP reading MUST bound entry count, uncompressed size and compression ratio, and part names MUST never be used to build file-system paths. | P0 | M0 | U |
+| NFR-NFR-172 | ZIP reading MUST bound entry count, uncompressed size and compression ratio, and part names MUST never be used to build file-system paths. The template reader of the source generator is the one place outside the ZIP reader of PowerSharp.Packaging; it runs in the compiler and has the same bounds: 20,000 entries, counted before the archive is opened, 16 MiB for a part, 128 MiB in all, and the ratio of `ResourceLimits`, all of bytes that were really read. | P0 | M0 | U |
 | NFR-NFR-173 | Regular expressions evaluated on untrusted input or patterns MUST use a timeout (default 200 ms) and `RegexOptions.NonBacktracking` where the semantics allow it. | P0 | M1 | U |
 | NFR-NFR-174 | VBA, ActiveX, OLE servers, document scripts, PDF JavaScript and HTML scripts MUST never be executed. | P0 | M0 | A |
 | NFR-NFR-175 | Library code MUST NOT open network connections; external resources MUST be obtained only through caller-supplied resolvers. | P0 | M0 | C |

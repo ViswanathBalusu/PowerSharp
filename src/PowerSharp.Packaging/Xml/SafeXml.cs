@@ -144,7 +144,7 @@ public static partial class SafeXml
         ArgumentNullException.ThrowIfNull(scope);
         ArgumentNullException.ThrowIfNull(resources);
         stream = null;
-        if (resources.TakeKept(part) is { } document)
+        if ((resources.TakeKept(part) ?? resources.ReadAhead?.Take(part)) is { } document)
         {
             return new PlainXmlReader(document, resources.GetSettings(options, scope.Limits), resources.NameTable);
         }

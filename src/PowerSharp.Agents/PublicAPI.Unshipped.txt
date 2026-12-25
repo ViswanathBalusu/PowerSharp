@@ -2228,6 +2228,8 @@ PowerSharp.Agents.ClientToolResult.Result.get -> string!
 PowerSharp.Agents.ClientToolResult.Result.init -> void
 PowerSharp.Agents.ClientToolResult.IsError.get -> bool
 PowerSharp.Agents.ClientToolResult.IsError.init -> void
+PowerSharp.Agents.ClientToolResult.MessageId.get -> string?
+PowerSharp.Agents.ClientToolResult.MessageId.init -> void
 override PowerSharp.Agents.ClientToolResult.Equals(object? obj) -> bool
 override PowerSharp.Agents.ClientToolResult.GetHashCode() -> int
 override PowerSharp.Agents.ClientToolResult.ToString() -> string!

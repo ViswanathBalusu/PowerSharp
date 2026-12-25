@@ -1,7 +1,7 @@
 <Project>
   <!--
     Projects under tests/ are never packed. The NativeAOT smoke app, the smoke scenario library and the
-    platform smoke hosts (tests/PowerSharp.Aot.Smoke, PowerSharp.Smoke.*, PowerSharp.Mcp.Smoke) are the
+    platform smoke hosts (tests/PowerSharp.Aot.Smoke, PowerSharp.Smoke.*, PowerSharp.Mcp.Smoke, PowerSharp.AgentServer.Smoke) are the
     smoke kind; everything else is a test project. Both run with InvariantGlobalization to prove that no
     code depends on the machine culture; a project that needs the culture sets it back to false.
     The remaining settings come from the repository root.
@@ -19,7 +19,7 @@
   -->
   <PropertyGroup Condition="'$(PowerSharpProjectKind)' == ''">
     <PowerSharpProjectKind>test</PowerSharpProjectKind>
-    <PowerSharpProjectKind Condition="!$(MSBuildProjectName.EndsWith('.Tests')) and ('$(MSBuildProjectName)' == 'PowerSharp.Aot.Smoke' or '$(MSBuildProjectName)' == 'PowerSharp.Mcp.Smoke' or '$(MSBuildProjectName)' == 'PowerSharp.Rendering.Native.AotProbe' or $(MSBuildProjectName.StartsWith('PowerSharp.Smoke.')))">smoke</PowerSharpProjectKind>
+    <PowerSharpProjectKind Condition="!$(MSBuildProjectName.EndsWith('.Tests')) and ('$(MSBuildProjectName)' == 'PowerSharp.Aot.Smoke' or '$(MSBuildProjectName)' == 'PowerSharp.Mcp.Smoke' or '$(MSBuildProjectName)' == 'PowerSharp.AgentServer.Smoke' or '$(MSBuildProjectName)' == 'PowerSharp.Rendering.Native.AotProbe' or $(MSBuildProjectName.StartsWith('PowerSharp.Smoke.')))">smoke</PowerSharpProjectKind>
   </PropertyGroup>
 
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />

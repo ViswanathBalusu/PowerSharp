@@ -51,6 +51,7 @@ internal static class StreamRules
         var spans = new HashSet<string>();
         var calls = new HashSet<string>();
         var steps = new List<string>();
+        var unanswered = new List<string>();
         byte[]? state = null;
         for (int i = 0; i < events.Count; i++)
         {
@@ -69,7 +70,16 @@ internal static class StreamRules
                 case "RUN_FINISHED":
                     Assert.AreEqual(threadId, item.GetProperty("threadId").GetString());
                     Assert.AreEqual(runId, item.GetProperty("runId").GetString());
-                    Assert.IsTrue(item.TryGetProperty("outcome", out _), all);
+                    Assert.IsTrue(item.TryGetProperty("outcome", out JsonElement outcome), all);
+                    if (outcome.TryGetProperty("pendingToolCallIds", out JsonElement pending))
+                    {
+                        CollectionAssert.AreEqual(unanswered, pending.EnumerateArray().Select(id => id.GetString()).ToArray(), "The list agrees with the stream.\n" + all);
+                    }
+                    else if (outcome.GetProperty("type").ValueEquals("success"))
+                    {
+                        Assert.IsEmpty(unanswered, all);
+                    }
+
                     break;
                 case "TEXT_MESSAGE_START":
                     Assert.IsTrue(texts.Add(Id("messageId")), all);
@@ -101,6 +111,7 @@ internal static class StreamRules
                     break;
                 case "TOOL_CALL_START":
                     Assert.IsTrue(calls.Add(Id("toolCallId")), all);
+                    unanswered.Add(Id("toolCallId"));
                     break;
                 case "TOOL_CALL_ARGS":
                     Assert.Contains(Id("toolCallId"), calls, all);
@@ -111,6 +122,7 @@ internal static class StreamRules
                 case "TOOL_CALL_RESULT":
                     Assert.DoesNotContain(Id("toolCallId"), calls, "A result follows the end of its call.\n" + all);
                     Assert.DoesNotContain("base64", Id("content"));
+                    _ = unanswered.Remove(Id("toolCallId"));
                     break;
                 case "STEP_STARTED":
                     Assert.DoesNotContain(Id("stepName"), steps, all);

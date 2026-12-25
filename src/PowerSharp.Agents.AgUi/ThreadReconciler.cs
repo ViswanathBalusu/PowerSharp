@@ -9,11 +9,12 @@ namespace PowerSharp.Agents.AgUi;
 /// <summary>What a request means for the thread on the server.</summary>
 /// <param name="Position">Where the thread goes back to, or <see langword="null"/> when the client has all of it.</param>
 /// <param name="News">The new messages of the person, the oldest first.</param>
-internal sealed record Reconciliation(ThreadPosition? Position, IReadOnlyList<InputMessage> News);
+/// <param name="Results">What the client answers to calls that wait for it.</param>
+internal sealed record Reconciliation(ThreadPosition? Position, IReadOnlyList<InputMessage> News, IReadOnlyList<ClientToolResult> Results);
 
 /// <summary>
 /// Compares the messages of a request with the thread on the server, which is the history whatever a client sends (spec 41 section 6.2, FR-AGT-205). Only IDs are compared, and
-/// only what a person says after the common beginning is taken over.
+/// only what a person says after the common beginning is taken over, and results for calls that wait for the client.
 /// </summary>
 internal static class ThreadReconciler
 {
@@ -27,10 +28,9 @@ internal static class ThreadReconciler
             common++;
         }
 
-        // A result of a tool would count for a pending call of a client tool. The host offers no client tools, so none is pending, and each such message is made up.
         InputMessage[] news = [.. sent.Skip(common).Where(message => message.Role == InputRole.User && HasContent(message))];
         ThreadPosition? position = common == present.Length ? null : common == 0 ? ThreadPosition.Beginning : new ThreadPosition(present[common - 1].Id);
-        return new Reconciliation(position, news);
+        return new Reconciliation(position, news, ClientToolMapping.FindResults(stored, present.AsSpan(0, common), sent.Skip(common)));
     }
 
     /// <summary>Tells whether a request that answers a question also says something new, which would be two things at once.</summary>

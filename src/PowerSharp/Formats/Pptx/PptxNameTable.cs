@@ -205,22 +205,24 @@ internal static class PptxNames
 /// the end of any one part. The table grows by the distinct names of the document, which the part size limits bound.
 /// </para>
 /// <para>
-/// <b>Threads.</b> <see cref="XmlNameTable"/> is not thread-safe, and neither is this class. A load that reads parts in parallel
-/// (FR-PPTX-034) gives each worker its own table; the constants of <see cref="PptxNames"/> are comparable by reference in all of them, because each
-/// table adds the same literal strings first.
+/// <b>Threads.</b> <see cref="XmlNameTable"/> is not thread-safe, and neither is this class, unless it is made for several threads. A load that reads parts in parallel
+/// (FR-PPTX-034) makes it so, and its workers and mappers then share one table and with it the strings that are compared by reference.
 /// </para>
 /// </remarks>
 internal sealed class PptxNameTable
 {
     private static readonly FrozenDictionary<string, string> s_prefixes = CreatePrefixes();
 
-    private readonly NameTable _table = new();
+    private readonly XmlNameTable _table;
 
     /// <summary>Initializes a table with the names of <see cref="PptxNames"/>.</summary>
     /// <param name="additionalNames">More local names or namespace URIs that the mappers in use know, or <see langword="null"/>.</param>
+    /// <param name="isConcurrent">Whether several threads use the table at the same time.</param>
     /// <exception cref="ArgumentNullException"><paramref name="additionalNames"/> has a <see langword="null"/> entry.</exception>
-    public PptxNameTable(IEnumerable<string>? additionalNames = null)
+    public PptxNameTable(IEnumerable<string>? additionalNames = null, bool isConcurrent = false)
     {
+        _table = isConcurrent ? new ConcurrentNameTable() : new NameTable();
+
         // The empty string is atomized by every table as string.Empty, which is what the readers return for an absent name.
         _table.Add(string.Empty);
         foreach ((string _, string namespaceUri) in PptxNames.KnownNamespaces)

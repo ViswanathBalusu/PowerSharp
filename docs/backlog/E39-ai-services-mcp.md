@@ -1439,7 +1439,7 @@
 
 #### T39.23.01 — Extension declaration and viewer resource
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.02.05, T41.12.06
 - Spec: FR-AIS-230, FR-AIS-232
@@ -1449,7 +1449,7 @@
 
 #### T39.23.02 — Viewer reference on the deck tools
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.23.01
 - Spec: FR-AIS-231
@@ -1459,7 +1459,7 @@
 
 #### T39.23.03 — MCP Apps conformance cases
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.23.02, T39.17.02
 - Spec: TR-AIS-006

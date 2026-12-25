@@ -150,17 +150,29 @@ internal readonly record struct McpCache(TimeSpan TimeToLive, bool IsPublic);
 
 internal sealed record McpPage<T>(IReadOnlyList<T> Items, string? NextCursor, McpCache Cache);
 
-internal sealed record McpTool(string Name, string Title, string Description, JsonElement InputSchema, JsonElement? OutputSchema, Ai.ToolAnnotations? Annotations, string? Icon);
+internal sealed record McpTool(string Name, string Title, string Description, JsonElement InputSchema, JsonElement? OutputSchema, Ai.ToolAnnotations? Annotations, string? Icon)
+{
+    /// <summary>Gets the document that shows the result in a host with MCP Apps, or <see langword="null"/>.</summary>
+    internal string? View { get; init; }
+}
 
 internal sealed record McpPrompt(string Name, string Title, string Description, IReadOnlyList<McpPromptArgument> Arguments, string? Icon);
 
 internal sealed record McpPromptArgument(string Name, string Description, bool IsRequired);
 
 /// <summary>A resource, or a template of resources when <paramref name="Uri"/> has variables.</summary>
-internal sealed record McpResource(string Uri, string Name, string Title, string Description, string MediaType, string? Icon);
+internal sealed record McpResource(string Uri, string Name, string Title, string Description, string MediaType, string? Icon)
+{
+    /// <summary>Gets whether this is a document of MCP Apps. Such a document needs no other domain and no permission, and says so.</summary>
+    internal bool IsApp { get; init; }
+}
 
 /// <summary>What a resource holds: text or bytes.</summary>
-internal sealed record McpResourceContent(string Uri, string MediaType, string? Text, ReadOnlyMemory<byte> Bytes, McpCache Cache);
+internal sealed record McpResourceContent(string Uri, string MediaType, string? Text, ReadOnlyMemory<byte> Bytes, McpCache Cache)
+{
+    /// <summary>Gets whether this is a document of MCP Apps.</summary>
+    internal bool IsApp { get; init; }
+}
 
 internal sealed record McpImage(ReadOnlyMemory<byte> Data, string MediaType);
 

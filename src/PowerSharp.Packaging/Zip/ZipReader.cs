@@ -193,20 +193,33 @@ internal sealed class ZipReader : IDisposable
     /// <exception cref="OperationCanceledException">On a read: the operation was cancelled.</exception>
     public Stream OpenEntry(ZipEntryInfo entry)
     {
-        return OpenEntry(entry, _verification);
+        return OpenEntry(entry, _verification, _scope);
     }
 
-    private Crc32VerifyingStream OpenEntry(ZipEntryInfo entry, CrcVerification verification)
+    /// <summary>
+    /// Opens the decompressed bytes of an entry in an operation of their own: the limits, the diagnostics, the totals and the cancellation of the stream are those of <paramref name="scope"/>. A worker that reads ahead
+    /// (<see cref="Xml.XmlPartReadAhead"/>) reads so, because nothing that it finds may be seen before the operation comes to the entry.
+    /// </summary>
+    /// <param name="entry">An entry of the directory of this reader whose verdict is readable.</param>
+    /// <param name="scope">The operation of the stream.</param>
+    /// <returns>A forward-only stream of the uncompressed bytes.</returns>
+    /// <inheritdoc cref="OpenEntry(ZipEntryInfo)" path="/exception"/>
+    public Stream OpenEntry(ZipEntryInfo entry, OperationScope scope)
+    {
+        return OpenEntry(entry, _verification, scope);
+    }
+
+    private Crc32VerifyingStream OpenEntry(ZipEntryInfo entry, CrcVerification verification, OperationScope scope)
     {
         ZipEntryState state = Require(entry);
         var location = new DiagnosticLocation(PartName: MessageText.Sanitize(entry.Name), ByteOffset: state.DataOffset);
-        ZipRangeStream range = OpenRange(state.DataOffset, entry.CompressedSize);
+        ZipRangeStream range = OpenRange(state.DataOffset, entry.CompressedSize, scope);
         CountingStream counting;
         Stream decompressed;
         try
         {
             counting = new CountingStream(range);
-            decompressed = CreateDecompressor(entry, counting, location);
+            decompressed = CreateDecompressor(entry, counting, location, scope);
         }
         catch
         {
@@ -215,18 +228,18 @@ internal sealed class ZipReader : IDisposable
         }
 
         int index = entry.Index;
-        var monitor = new DecompressionMonitorStream(decompressed, counting, _scope.Budget, declaredSize: null, location);
+        var monitor = new DecompressionMonitorStream(decompressed, counting, scope.Budget, declaredSize: null, location);
         var stream = new Crc32VerifyingStream(
             monitor,
             entry.Crc32,
             entry.UncompressedSize,
             verification,
-            _scope.Diagnostics,
+            scope.Diagnostics,
             location,
-            _scope.CreateCheckpoint(1),
+            scope.CreateCheckpoint(1),
             onVerified: () => Volatile.Write(ref _verified[index], 1),
-            onDisposed: finished => _scope.Unregister(finished));
-        return _scope.Register(stream);
+            onDisposed: finished => scope.Unregister(finished));
+        return scope.Register(stream);
     }
 
     /// <summary>
@@ -241,7 +254,7 @@ internal sealed class ZipReader : IDisposable
     public RawZipEntry OpenRawEntry(ZipEntryInfo entry)
     {
         ZipEntryState state = Require(entry);
-        ZipRangeStream range = OpenRange(state.DataOffset, entry.CompressedSize);
+        ZipRangeStream range = OpenRange(state.DataOffset, entry.CompressedSize, _scope);
         bool verified = Volatile.Read(ref _verified[entry.Index]) != 0;
         var raw = new RawZipEntry(
             entry.Name,
@@ -263,7 +276,7 @@ internal sealed class ZipReader : IDisposable
     /// </summary>
     private void VerifyCrc(ZipEntryInfo entry)
     {
-        using Crc32VerifyingStream stream = OpenEntry(entry, CrcVerification.Strict);
+        using Crc32VerifyingStream stream = OpenEntry(entry, CrcVerification.Strict, _scope);
         using RentedBuffer<byte> buffer = _scope.Buffers.Rent<byte>(VerifyBufferLength);
         while (stream.Read(buffer.Span) > 0)
         {
@@ -302,12 +315,12 @@ internal sealed class ZipReader : IDisposable
         return state;
     }
 
-    private ZipRangeStream OpenRange(long start, long length)
+    private ZipRangeStream OpenRange(long start, long length, OperationScope scope)
     {
-        CancellationCheckpoint checkpoint = _scope.CreateCheckpoint(1);
+        CancellationCheckpoint checkpoint = scope.CreateCheckpoint(1);
         if (_openView is null)
         {
-            return new ZipRangeStream(_source!, _gate, ownsSource: false, start, length, _scope.Diagnostics, checkpoint);
+            return new ZipRangeStream(_source!, _gate, ownsSource: false, start, length, scope.Diagnostics, checkpoint);
         }
 
         Stream view = _openView() ?? throw new InvalidOperationException("The source factory returned no stream.");
@@ -317,11 +330,11 @@ internal sealed class ZipReader : IDisposable
             throw new InvalidOperationException("The source factory must return readable and seekable streams.");
         }
 
-        return new ZipRangeStream(view, gate: null, ownsSource: true, start, length, _scope.Diagnostics, checkpoint);
+        return new ZipRangeStream(view, gate: null, ownsSource: true, start, length, scope.Diagnostics, checkpoint);
     }
 
     /// <summary>Makes the decompressor of an entry over its counted compressed bytes; the result owns <paramref name="compressed"/>.</summary>
-    private Stream CreateDecompressor(ZipEntryInfo entry, CountingStream compressed, DiagnosticLocation location)
+    private static Stream CreateDecompressor(ZipEntryInfo entry, CountingStream compressed, DiagnosticLocation location, OperationScope scope)
     {
         // An entry without compressed bytes has no data to decompress, whatever its method says: its end is the end of the range.
         if (entry.Method == 0 || entry.CompressedSize == 0)
@@ -331,14 +344,14 @@ internal sealed class ZipReader : IDisposable
 
         if (entry.Method == 8)
         {
-            return RawDeflateEntryStream.OverDeflate(compressed, _scope.Diagnostics, location);
+            return RawDeflateEntryStream.OverDeflate(compressed, scope.Diagnostics, location);
         }
 
-        return OpenDeflate64(entry, compressed, location);
+        return OpenDeflate64(entry, compressed, location, scope);
     }
 
     // Deflate64 is decoded by ZipArchive only. The archive is made around this one entry, so its index is 0.
-    private RawDeflateEntryStream OpenDeflate64(ZipEntryInfo entry, CountingStream compressed, DiagnosticLocation location)
+    private static RawDeflateEntryStream OpenDeflate64(ZipEntryInfo entry, CountingStream compressed, DiagnosticLocation location, OperationScope scope)
     {
         var archiveStream = ZipSingleEntryArchiveStream.Create(entry, compressed);
         ZipArchive? archive = null;
@@ -352,13 +365,13 @@ internal sealed class ZipReader : IDisposable
             }
 
             Stream data = archive.Entries[0].Open();
-            return new RawDeflateEntryStream(data, archive, _scope.Diagnostics, location);
+            return new RawDeflateEntryStream(data, archive, scope.Diagnostics, location);
         }
         catch (InvalidDataException exception)
         {
             archive?.Dispose();
             archiveStream.Dispose();
-            ThrowCorrupt(exception, location);
+            ThrowCorrupt(exception, location, scope);
             throw;
         }
         catch
@@ -370,10 +383,10 @@ internal sealed class ZipReader : IDisposable
     }
 
     [DoesNotReturn]
-    private void ThrowCorrupt(InvalidDataException inner, DiagnosticLocation location)
+    private static void ThrowCorrupt(InvalidDataException inner, DiagnosticLocation location, OperationScope scope)
     {
         DiagnosticDescriptor descriptor = DiagnosticDescriptors.CorruptZipStructure;
         var exception = new CorruptDocumentException(descriptor.Code, "The compressed data of a ZIP entry cannot be opened.", location, inner);
-        _scope.Diagnostics.ReportAndThrow(descriptor, exception, location);
+        scope.Diagnostics.ReportAndThrow(descriptor, exception, location);
     }
 }

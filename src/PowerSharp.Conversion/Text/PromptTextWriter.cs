@@ -43,6 +43,9 @@ internal static class PromptTextWriter
 {
     private const string DelimiterName = "document_content";
 
+    // What a block has beside the texts: the header, the tags and the delimiters.
+    private const int BlockOverhead = 256;
+
     /// <summary>Writes the prompt text of slides.</summary>
     /// <param name="slides">The slides in slide order.</param>
     /// <param name="deckTitle">The title of the presentation, or <see langword="null"/> or empty when it has none.</param>
@@ -84,9 +87,27 @@ internal static class PromptTextWriter
     /// <returns>The digest as 64 lowercase hexadecimal digits.</returns>
     internal static string ComputeBlockHash(int number, uint slideId, string text, string notesText, string commentsText)
     {
-        var builder = new StringBuilder();
+        var builder = new StringBuilder(text.Length + notesText.Length + commentsText.Length + BlockOverhead);
         AppendSlideBlock(builder, number, slideId, text, notesText, commentsText, includeNotes: true, includeComments: true);
-        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(builder.ToString())));
+
+        // The block is as long as the text of the slide, so it is hashed in pieces and without a copy.
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Encoder encoder = Encoding.UTF8.GetEncoder();
+        Span<byte> bytes = stackalloc byte[1024];
+        foreach (ReadOnlyMemory<char> chunk in builder.GetChunks())
+        {
+            ReadOnlySpan<char> rest = chunk.Span;
+            while (!rest.IsEmpty)
+            {
+                encoder.Convert(rest, bytes, flush: false, out int used, out int written, out _);
+                hash.AppendData(bytes[..written]);
+                rest = rest[used..];
+            }
+        }
+
+        encoder.Convert([], bytes, flush: true, out _, out int left, out _);
+        hash.AppendData(bytes[..left]);
+        return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 
     /// <summary>Appends one slide block, without a separator before it and without a LF at its end.</summary>

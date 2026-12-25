@@ -1366,7 +1366,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.20.01 — Pseudo-localization transform
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-142
@@ -1376,7 +1376,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.20.02 — PSL4010 pseudo-localized overflow
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.20.01, S38.12
 - Spec: FR-ENH-142, FR-ENH-911
@@ -1386,7 +1386,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.20.03 — PSL4011 manual line breaks inside sentences
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-911
@@ -1396,7 +1396,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.20.04 — The pseudoLocalize operation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.20.01, S38.03
 - Spec: FR-ENH-142, FR-ENH-900
@@ -1419,7 +1419,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.21.01 — Geometry mirroring
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-143
@@ -1429,7 +1429,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.21.02 — Text direction and alignment
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-143
@@ -1439,7 +1439,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.21.03 — Tables and charts
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.21.01
 - Spec: FR-ENH-143
@@ -1449,7 +1449,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.21.04 — The mirrorForRtl operation and preview
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.21.02, T40.21.03, S38.03, S38.05
 - Spec: FR-ENH-143, RR-ENH-002, FR-ENH-900, FR-ENH-905
@@ -1459,7 +1459,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.21.05 — RTL visual fixtures
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.21.04, S36.04
 - Spec: TR-ENH-016
@@ -1989,7 +1989,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.29.01 — Generator project and incremental pipeline
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-240
@@ -1999,7 +1999,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.29.02 — Minimal layout reader in the generator
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.29.01
 - Spec: FR-ENH-240
@@ -2009,7 +2009,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.29.03 — Code emission
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.29.02
 - Spec: FR-ENH-240, FR-ENH-241
@@ -2019,7 +2019,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.29.04 — Runtime template check
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.29.03
 - Spec: FR-ENH-242
@@ -2029,7 +2029,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.29.05 — Generator diagnostics
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.29.02
 - Spec: FR-ENH-240
@@ -2039,7 +2039,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.29.06 — Snapshot and compile-and-run tests
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.29.04, T40.29.05
 - Spec: TR-ENH-012, FR-ENH-241

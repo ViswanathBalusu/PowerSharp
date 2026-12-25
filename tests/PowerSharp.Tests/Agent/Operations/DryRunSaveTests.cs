@@ -64,6 +64,8 @@ public sealed class DryRunSaveTests
         ["updateCustomShow"] = """{ "op": "updateCustomShow", "showId": @show, "name": "Longer" }""",
         ["deleteCustomShow"] = """{ "op": "deleteCustomShow", "showId": @show }""",
         ["setViewProperties"] = """{ "op": "setViewProperties", "showComments": false }""",
+        ["pseudoLocalize"] = """{ "op": "pseudoLocalize", "asNewDeck": false }""",
+        ["mirrorForRtl"] = """{ "op": "mirrorForRtl", "targetLanguage": "ar" }""",
         ["setTags"] = """{ "op": "setTags", "target": "@S1", "set": { "kind": "cover" } }""",
         ["addCustomXmlPart"] = """{ "op": "addCustomXmlPart", "xml": "<r/>", "attachTo": [ "@S1" ] }""",
         ["deleteCustomXmlPart"] = """{ "op": "deleteCustomXmlPart", "itemId": "6b1f3c1a-2a4e-4a57-9a1c-0d6f2f6b8d31" }""",

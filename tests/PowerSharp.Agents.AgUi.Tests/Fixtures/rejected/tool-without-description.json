@@ -1,0 +1,22 @@
+{
+  "about": "A tool has no description.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/tools/0/description",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "user",
+        "content": "Hi"
+      }
+    ],
+    "tools": [
+      {
+        "name": "n"
+      }
+    ]
+  }
+}

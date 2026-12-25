@@ -136,7 +136,7 @@ Assembly names are the module-map names of [01 §3](../spec/01-architecture.md#3
 | EN-10 SARIF reports: `WriteSarif`, `SarifOptions` | 40 | `PowerSharp.Reporting` | core | Chosen. |
 | EN-11 Security scanning | 40 | `PowerSharp.Security.Scanning` | core | Chosen; below the ch 32 core namespace. |
 | EN-12 Accessibility remediation and report | 40 | `PowerSharp.Accessibility` | core | Chosen. Contrast and layout-dependent fixes use `PowerSharp.Rendering.Lint`. |
-| EN-13 Template source generator | 40 | `PowerSharp.Generators` | `PowerSharp.Generators` (build-time, `netstandard2.0`) | No public runtime API; generated code lands in the consumer's namespace. |
+| EN-13 Template source generator | 40 | `PowerSharp.Generators`, `PowerSharp.Templates` | `PowerSharp.Generators` (build-time, `netstandard2.0`), core | The only public runtime API is `TemplateMismatchException` in `PowerSharp.Templates`; generated code lands in the consumer's namespace. |
 | EN-15 Rehearsal estimates | 40 | `PowerSharp.Rehearsal` | core | Chosen. |
 | EN-16 Agent skills, EN-17 deployment profiles | 40 | — | docs and samples | No public types. |
 | EN-18 Render cache | 40 | `PowerSharp.Rendering.Caching` | `PowerSharp.Rendering` | Chosen. |

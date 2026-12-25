@@ -1,4 +1,5 @@
 import { expect, test } from '../fixtures/app.ts';
+import { download } from '../fixtures/download.ts';
 import { call } from '../../support/deck.ts';
 
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
@@ -62,8 +63,7 @@ test('every format that the server has is offered, and pictures come as one arch
   expect(values).toEqual(config.exportFormats.formats.filter((format) => format.available).map((format) => format.format));
   await dialog.getByLabel('Format').selectOption('png');
   await dialog.getByRole('button', { name: 'Export' }).click();
-  const [file] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Download Formats png.zip' }).click()]);
-  expect(file.suggestedFilename()).toBe('Formats png.zip');
+  await download(page, 'Formats png.zip', () => dialog.getByRole('button', { name: 'Download Formats png.zip' }).click());
 
   await page.route(`**/workspaces/${id}/exports`, (route) => route.fulfill({ status: 422, contentType: 'application/problem+json', json: { title: 'x', status: 422, detail: 'No.', code: 'PSA2701' } }));
   await dialog.getByRole('button', { name: 'Export' }).click();

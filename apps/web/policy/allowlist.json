@@ -79,5 +79,5 @@
     "failOn": "high",
     "description": "npm audit severities from this one upward (high and critical) fail the check in both closures."
   },
-  "shippedEntryPoints": ["index.html"]
+  "shippedEntryPoints": ["index.html", "src/viewer/main.ts"]
 }

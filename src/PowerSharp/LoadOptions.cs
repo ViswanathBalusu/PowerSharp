@@ -209,7 +209,7 @@ public sealed record LoadOptions : OptionsBase
     /// sequentially. A larger value gives the same model and the same diagnostics order as sequential parsing; where parallelism is not
     /// supported (browser-wasm) the load stays sequential. The value must be at least 1.
     /// </summary>
-    /// <remarks>The option is about speed only. Loading a PPTX-family document parses the slides one after the other whatever it says.</remarks>
+    /// <remarks>The option is about speed only, and it uses more memory at the peak. It concerns the slides and notes slides of a PPTX-family document: their parts are decompressed and parsed on that many threads, and the presentation is made from them on the thread of the load. Other formats load on one thread.</remarks>
     public int MaxDegreeOfParallelism { get; init; } = 1;
 
     /// <summary>

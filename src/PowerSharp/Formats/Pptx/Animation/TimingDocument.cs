@@ -29,12 +29,16 @@ internal sealed class TimingDocument
     private readonly PreservedPayload _payload;
     private readonly string?[] _strings = new string?[StringSlots];
     private readonly uint[] _marks;
+    private bool _isKept;
 
     // Which nodes are elements, which a document needs that the model refers to: it is noted at the release.
     private uint[]? _isElement;
 
     // The nodes, until the release.
     private PlainXmlElement? _xml;
+
+    // The nodes of the payload that the last save of the changed timing found, for the next one (NFR-ANI-002). Saves on two threads do not share them.
+    private PlainXmlElement? _forNextSave;
 
     // The names by their numbers.
     private XName?[] _names;
@@ -114,6 +118,33 @@ internal sealed class TimingDocument
         return null;
     }
 
+    /// <summary>Takes the nodes that a save of the changed timing left behind.</summary>
+    /// <param name="payload">The payload that is written now.</param>
+    /// <returns>The nodes, which belong to the caller, or <see langword="null"/> when there are none of this payload.</returns>
+    public PlainXmlElement? TakeSaved(PreservedPayload payload)
+    {
+        PlainXmlElement? saved = Interlocked.Exchange(ref _forNextSave, null);
+        if (saved is null || saved.Bytes == payload.AsciiText.Span)
+        {
+            return saved;
+        }
+
+        saved.Dispose();
+        return null;
+    }
+
+    /// <summary>Releases this document after a save and leaves its nodes to the next save of the timing, so that the timing is scanned once however often it is saved.</summary>
+    /// <param name="loaded">The document of the load, which keeps them.</param>
+    public void ReleaseTo(TimingDocument loaded)
+    {
+        if (_xml is { } xml && Interlocked.CompareExchange(ref loaded._forNextSave, xml, null) is null)
+        {
+            _isKept = true;
+        }
+
+        Release(isReferredTo: false);
+    }
+
     /// <summary>Gives the lists back. After that the elements only lead to those of the tree (<see cref="ElementAt"/>).</summary>
     /// <param name="isReferredTo">Whether the model refers to the elements, which can be asked for later.</param>
     public void Release(bool isReferredTo)
@@ -128,7 +159,11 @@ internal sealed class TimingDocument
             _isElement ??= FindElements();
         }
 
-        _xml.Dispose();
+        if (!_isKept)
+        {
+            _xml.Dispose();
+        }
+
         _xml = null;
         ArrayPool<XName?>.Shared.Return(_names);
         _names = [];

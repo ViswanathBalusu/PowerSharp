@@ -91,7 +91,7 @@ internal sealed class SdkServerCore : IMcpServerCore
         if (request.IsLegacy)
         {
             // Old revisions send changes on a stream of their own, which belongs to a session, and there is none.
-            options.Capabilities = new ServerCapabilities { Tools = new ToolsCapability(), Prompts = new PromptsCapability(), Resources = new ResourcesCapability() };
+            options.Capabilities = new ServerCapabilities { Tools = new ToolsCapability(), Prompts = new PromptsCapability(), Resources = new ResourcesCapability(), Extensions = Discovery.LegacyExtensions() };
         }
 
         options.Filters.Message.IncomingFilters.Add(next => (context, token) =>
@@ -153,7 +153,7 @@ internal sealed class SdkServerCore : IMcpServerCore
         {
             McpResourceContent content = await application.ReadResourceAsync(caller, NameOf(request.Params?.Uri), token).ConfigureAwait(false);
             ResourceContents contents = content.Text is { } text
-                ? new TextResourceContents { Uri = content.Uri, MimeType = content.MediaType, Text = text }
+                ? new TextResourceContents { Uri = content.Uri, MimeType = content.MediaType, Text = text, Meta = AppMessages.MetaOf(content.IsApp) }
                 : BlobResourceContents.FromBytes(content.Bytes, content.Uri, content.MediaType);
             return new ReadResourceResult { Contents = [contents], TimeToLive = content.Cache.TimeToLive, CacheScope = ScopeOf(content.Cache) };
         });
@@ -480,6 +480,7 @@ internal sealed class SdkServerCore : IMcpServerCore
             InputSchema = tool.InputSchema,
             OutputSchema = tool.OutputSchema,
             Icons = ToIcons(tool.Icon),
+            Meta = AppMessages.MetaOf(tool.View),
             Annotations = tool.Annotations is { } hints
                 ? new ToolAnnotations
                 {
@@ -515,6 +516,7 @@ internal sealed class SdkServerCore : IMcpServerCore
             Description = resource.Description,
             MimeType = resource.MediaType,
             Icons = ToIcons(resource.Icon),
+            Meta = AppMessages.MetaOf(resource.IsApp),
         };
     }
 

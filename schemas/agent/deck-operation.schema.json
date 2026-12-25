@@ -275,6 +275,9 @@
       "$ref": "#/$defs/operation-mergeParagraphs"
     },
     {
+      "$ref": "#/$defs/operation-mirrorForRtl"
+    },
+    {
       "$ref": "#/$defs/operation-moveAnimation"
     },
     {
@@ -306,6 +309,9 @@
     },
     {
       "$ref": "#/$defs/operation-promoteSmartArtNode"
+    },
+    {
+      "$ref": "#/$defs/operation-pseudoLocalize"
     },
     {
       "$ref": "#/$defs/operation-refreshChartData"
@@ -9356,6 +9362,77 @@
       "title": "mergeParagraphs",
       "description": "The Text operation mergeParagraphs: it changes the presentation and is not idempotent."
     },
+    "operation-mirrorForRtl": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "mirrorForRtl",
+          "targetLanguage": "ar-SA"
+        },
+        {
+          "op": "mirrorForRtl",
+          "targetLanguage": "he-IL",
+          "slides": [
+            "slide:257"
+          ],
+          "keepUnmirrored": [
+            "slide:257/shape:4"
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "mirrorForRtl",
+          "description": "The operation name."
+        },
+        "targetLanguage": {
+          "type": "string",
+          "minLength": 2,
+          "description": "The BCP 47 tag of a language that is written from right to left. The text is not translated."
+        },
+        "keepUnmirrored": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Refs of shapes that go to their mirrored place and otherwise stay as they are; pictures always do."
+        },
+        "slides": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Refs of slides; the whole deck with its layouts and masters when absent."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "targetLanguage"
+      ],
+      "title": "mirrorForRtl",
+      "description": "The Deck operation mirrorForRtl: destructive."
+    },
     "operation-moveAnimation": {
       "type": "object",
       "additionalProperties": false,
@@ -10106,6 +10183,75 @@
       ],
       "title": "promoteSmartArtNode",
       "description": "The SmartArt operation promoteSmartArtNode: it changes the presentation and is not idempotent."
+    },
+    "operation-pseudoLocalize": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "pseudoLocalize",
+          "asNewDeck": false
+        },
+        {
+          "op": "pseudoLocalize",
+          "factor": 1.6,
+          "targets": [
+            "slide:257"
+          ],
+          "asNewDeck": false
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "pseudoLocalize",
+          "description": "The operation name."
+        },
+        "factor": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 3,
+          "description": "How long the text gets, as a multiple of its length; 1.4 when absent."
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Refs of slides or of elements on slides; every slide when absent."
+        },
+        "asNewDeck": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "true, also when absent, gives a new deck and is not possible in a batch; false changes the text of this deck."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "pseudoLocalize",
+      "description": "The Deck operation pseudoLocalize: it changes the presentation and is not idempotent."
     },
     "operation-refreshChartData": {
       "type": "object",

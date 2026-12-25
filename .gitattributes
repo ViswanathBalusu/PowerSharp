@@ -1,5 +1,6 @@
 * text=auto eol=lf
 
+*.potx binary
 *.pptx binary
 *.ppt binary
 *.odp binary

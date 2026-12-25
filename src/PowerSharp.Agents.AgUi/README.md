@@ -23,6 +23,7 @@ app.MapPowerSharpAgUi("/agent", host).RequireAuthorization();
 - **History and state.** Both live on the server. From `messages` only new messages of the person count, and how much of the thread the client still has: when it sends less, the conversation goes back to that message. From `state` only the member `client` counts, which says what the person looks at.
 - **Files.** A part of a message with the source `{"type":"file","provider":"powersharp","value":"<upload ID>"}` attaches an uploaded file. Other sources are skipped.
 - **What it can do.** GET at the route with `/capabilities` after it answers with the protocol version, the kinds of questions, the names of the tools, the limits and the optional features that are on. Your policies hold for it as well.
+- **Tools of the client.** With `AgentHostOptions.AllowClientTools` the model can call the `tools` of a request, which the client executes. The segment then ends with the outcome `success` and `pendingToolCallIds`, and the results come as `tool` messages of the next request, one for each call. They are ignored when the option is off, which is the default, and so are results for any other call.
 - **Reasoning.** What the model writes about its own reasoning is not sent. With `AgentHostOptions.Reasoning = ReasoningPolicy.Forwarded` it comes as the reasoning events of AG-UI. The thread never keeps it.
 - **Leaving.** A client that closes the stream cancels its run. What the run changed before stays, and can be undone.
 

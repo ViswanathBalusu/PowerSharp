@@ -42,6 +42,7 @@ Thumbs.db
 # Web app (apps/web): npm packages and build output are never committed (FR-PLT-081)
 node_modules/
 apps/web/dist/
+apps/web/dist-viewer/
 apps/web/playwright-report/
 apps/web/test-results/
 

@@ -1,0 +1,16 @@
+<Project>
+
+  <!--
+    Shows the generator of typed templates what a project says about its templates (spec 40 FR-ENH-240):
+      <AdditionalFiles Include="Contoso.potx" PowerSharpTemplate="true" />
+    PowerSharpTemplateNamespace on the item names the namespace of the classes; without it, it is the root namespace and the name of the file.
+    The property PowerSharpTemplateMaxBytes is the largest template that is read, in bytes.
+  -->
+  <ItemGroup>
+    <CompilerVisibleProperty Include="RootNamespace" />
+    <CompilerVisibleProperty Include="PowerSharpTemplateMaxBytes" />
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="PowerSharpTemplate" />
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="PowerSharpTemplateNamespace" />
+  </ItemGroup>
+
+</Project>

@@ -88,6 +88,22 @@ internal sealed class PackableRepository : IDisposable
         File.WriteAllText(
             Path.Combine(Path.GetDirectoryName(project)!, "README.md"),
             $"# {name}{Environment.NewLine}{Environment.NewLine}A fixture package.{Environment.NewLine}");
+
+        // The files that the items of an analyzer project name, such as its props and its list of rules, and the code that has these rules.
+        string source = Path.GetDirectoryName(realProjectFile)!;
+        string[] named = [.. document.Descendants().Select(static element => element.Attribute("Include")?.Value.Replace('\\', '/')).OfType<string>()
+            .Where(item => !item.StartsWith("..", StringComparison.Ordinal) && File.Exists(Path.Combine(source, item)))];
+        IEnumerable<string> code = named.Length == 0
+            ? []
+            : Directory.EnumerateFiles(source, "*.cs", SearchOption.AllDirectories).Select(file => Path.GetRelativePath(source, file).Replace('\\', '/'))
+                .Where(static file => !file.StartsWith("bin/", StringComparison.Ordinal) && !file.StartsWith("obj/", StringComparison.Ordinal));
+        foreach (string item in named.Concat(code))
+        {
+            string copy = Path.Combine(Path.GetDirectoryName(project)!, item);
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            File.Copy(Path.Combine(source, item), copy, overwrite: true);
+        }
+
         return project;
     }
 

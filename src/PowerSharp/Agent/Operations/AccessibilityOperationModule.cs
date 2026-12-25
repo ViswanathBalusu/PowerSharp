@@ -80,7 +80,7 @@ internal static class AccessibilityTargets
     /// <summary>The entries of a list in a result; the counts are always of all.</summary>
     internal const int MaxListed = 200;
 
-    internal static void Validate<TNode>(IReadOnlyList<string>? targets, ValidationContext context)
+    internal static void Validate<TNode>(IReadOnlyList<string>? targets, ValidationContext context, string pointer = "/targets")
         where TNode : class
     {
         if (targets is null)
@@ -90,12 +90,12 @@ internal static class AccessibilityTargets
 
         if (targets.Count == 0)
         {
-            context.Report(PsaCodes.ValueOutOfRange, "/targets", "A list of targets names at least one ref; omit targets to go through every slide.", null, ["1 or more refs"], "0", "Omit targets or give refs.");
+            context.Report(PsaCodes.ValueOutOfRange, pointer, "A list of targets names at least one ref; omit " + pointer[1..] + " to go through every slide.", null, ["1 or more refs"], "0", "Omit " + pointer[1..] + " or give refs.");
         }
 
         for (int i = 0; i < targets.Count; i++)
         {
-            _ = context.TryResolveTarget(targets[i], "/targets/" + i.ToString(CultureInfo.InvariantCulture), out TNode? _);
+            _ = context.TryResolveTarget(targets[i], pointer + "/" + i.ToString(CultureInfo.InvariantCulture), out TNode? _);
         }
     }
 

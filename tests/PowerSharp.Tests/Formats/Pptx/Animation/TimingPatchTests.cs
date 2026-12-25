@@ -146,6 +146,27 @@ public sealed class TimingPatchTests
         CollectionAssert.AreEqual(AnimationDeck.Bytes(first, RepairDeck.Slide1), AnimationDeck.Bytes(AnimationDeck.Save(presentation), RepairDeck.Slide1));
     }
 
+    // The nodes of the file that a save finds serve the next save, whatever changed meanwhile.
+    [TestMethod]
+    public void ALaterSaveAfterAnotherEdit_IsWrittenAsTheWholeTreeWouldBe()
+    {
+        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(s_timing, shapes: ShapeXml));
+        SlideTiming timing = presentation.Slides[0].Timing!;
+        PreservedPayload payload = AnimationXml.FindPayload(presentation.Slides[0], PptxNames.Timing)!;
+        TimingDocument loaded = timing.Loaded!.Root.Document!;
+        Assert.IsNull(loaded.TakeSaved(payload));
+        foreach (string edit in new[] { "duration", "condition", "insert first", "reorder", "build" })
+        {
+            s_edits[edit](timing);
+            Assert.IsTrue(TimingWriter.TryWriteChanged(timing, timing.Loaded!, out XElement? whole));
+
+            Assert.AreEqual(Text(whole!), AnimationDeck.Tail(AnimationDeck.Save(presentation), RepairDeck.Slide1), edit);
+        }
+
+        using PowerSharp.Packaging.Xml.PlainXmlElement? saved = loaded.TakeSaved(payload);
+        Assert.IsNotNull(saved);
+    }
+
     private static bool TryPatch(Presentation presentation, out bool hasPieces)
     {
         SlideTiming timing = presentation.Slides[0].Timing!;

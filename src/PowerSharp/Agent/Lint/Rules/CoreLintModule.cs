@@ -68,5 +68,6 @@ internal sealed class CoreLintModule : ILintRuleModule
         .. SecurityScanning.SecurityLintRules.All,
         .. Inspection.InspectionLintRules.All,
         new Disclosure.AiDisclosureRule(),
+        new Localization.ManualBreakRule(),
     ];
 }

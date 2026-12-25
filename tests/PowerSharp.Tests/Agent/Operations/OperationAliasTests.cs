@@ -62,10 +62,12 @@ public sealed partial class OperationAliasTests
         ["importSlides/section"] = """{ "op": "importSlides", "source": { "handle": "q3" }, "slides": [ "slide:256" ], "targetMaster": "@M", "section": "section:1" }""",
         ["materializeFormatting/targets"] = """{ "op": "materializeFormatting", "targets": [ "@Text" ] }""",
         ["mergeCells/from"] = """{ "op": "mergeCells", "target": "@Table", "from": "@Table/cell:r0c0", "to": "@Table/cell:r1c1" }""",
+        ["mirrorForRtl/slides"] = """{ "op": "mirrorForRtl", "targetLanguage": "ar", "slides": [ "@S1" ], "keepUnmirrored": [ "@A" ] }""",
         ["moveAnimation/after"] = """@fade{ "op": "moveAnimation", "effect": "@S1/timing/main/effect:0", "after": "@S1/timing/main/effect:1" }""",
         ["moveAnimation/before"] = """@fade{ "op": "moveAnimation", "effect": "@S1/timing/main/effect:1", "before": "@S1/timing/main/effect:0" }""",
         ["normalizeRuns/target"] = """{ "op": "formatText", "target": "@Text/text@0..1", "normalize": false, "format": { "language": "fr-FR" } }, { "op": "normalizeRuns", "ignore": [ "language" ], "target": "@Text" }""",
         ["normalizeRuns/targets"] = """{ "op": "formatText", "target": "@Text/text@0..1", "normalize": false, "format": { "language": "fr-FR" } }, { "op": "normalizeRuns", "ignore": [ "language" ], "targets": [ "@Text" ] }""",
+        ["pseudoLocalize/targets"] = """{ "op": "pseudoLocalize", "asNewDeck": false, "targets": [ "@S2", "@Text" ] }""",
         ["refreshSvgFallbacks/scope"] = """{ "op": "refreshSvgFallbacks", "scope": [ "@Photo" ] }""",
         ["removeAnimation/expectTarget"] = """@fade{ "op": "removeAnimation", "target": "@S1/timing/main/effect:0", "expectTarget": "@A" }""",
         ["removeRedundantFormatting/target"] = """{ "op": "removeRedundantFormatting", "target": "@Text" }""",
@@ -97,7 +99,7 @@ public sealed partial class OperationAliasTests
     // The names of members that hold refs, or can.
     private static readonly HashSet<string> s_refMembers = new(StringComparer.Ordinal)
     {
-        "after", "anchor", "attachTo", "basedOn", "before", "comment", "connector", "effect", "expectTarget", "firstSlide", "from", "keyShape", "layout", "master", "masters", "parent", "placeholder", "reassignTo", "ref", "scope",
+        "after", "anchor", "attachTo", "basedOn", "before", "comment", "connector", "effect", "expectTarget", "firstSlide", "from", "keepUnmirrored", "keyShape", "layout", "master", "masters", "parent", "placeholder", "reassignTo", "ref", "scope",
         "scopes", "section", "sections", "shape", "slide", "slides", "source", "tableRef", "target", "targetMaster", "targets", "to", "toParent", "trigger",
     };
 

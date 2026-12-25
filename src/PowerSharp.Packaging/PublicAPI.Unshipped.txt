@@ -1034,3 +1034,6 @@ static PowerSharp.Packaging.Xml.SafeXml.CreatePartReader(object! part, System.Fu
 PowerSharp.Packaging.Xml.PlainXmlElement.TryFindAttribute<T>(int element, System.ReadOnlySpan<T?> names, T! name, out int start, out int length) -> bool
 static PowerSharp.Packaging.Xml.SafeXml.TryCreatePieceReader(byte[]! xml, int length, System.Xml.XmlReaderSettings! settings) -> System.Xml.XmlReader?
 static PowerSharp.Packaging.Xml.SafeXml.TryCreatePieceReader(string! xml, System.Xml.XmlReaderSettings! settings) -> System.Xml.XmlReader?
+PowerSharp.Packaging.Xml.XmlPartReadAhead
+PowerSharp.Packaging.Xml.XmlPartReadAhead.Dispose() -> void
+PowerSharp.Packaging.Xml.XmlPartReadAhead.XmlPartReadAhead(System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.OpcPart!>! parts, PowerSharp.Packaging.Xml.SafeXmlReaderResources! resources, int workers, PowerSharp.Primitives.Operations.OperationScope! packageScope, System.Threading.CancellationToken cancellation) -> void

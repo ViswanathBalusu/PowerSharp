@@ -114,6 +114,7 @@ public sealed class BuildPlan
     private static readonly string[] s_allSteps =
     [
         "restore",
+        "build-generators",
         "format",
         "check-sources",
         "lint-workflows",
@@ -136,7 +137,7 @@ public sealed class BuildPlan
     private static readonly BuildCommandInfo[] s_commands =
     [
         new("restore", "restore the solution (locked mode when CI=true)", ["restore"]),
-        new("format", "verify formatting, the source policy and the workflows (dotnet format, check-sources, lint-workflows)", ["restore", "format", "check-sources", "lint-workflows"]),
+        new("format", "verify formatting, the source policy and the workflows (dotnet format, check-sources, lint-workflows)", ["restore", "build-generators", "format", "check-sources", "lint-workflows"]),
         new("build", "restore and build the solution", ["restore", "build"]),
         new("test", "restore, build and run every test project", ["restore", "build", "test"]),
         new("layering", "restore, build and run the architecture tests (layering, banned APIs)", ["restore", "build", "layering"]),
@@ -301,6 +302,8 @@ public sealed class BuildPlan
         return
         [
             Step(options, "restore", "restore the solution" + (options.Ci ? " (locked)" : string.Empty), "dotnet", restore),
+            // dotnet format loads the solution in the configuration Debug and builds nothing: without the generator the code that it makes for a sample would be missing (CS0103).
+            Step(options, "build-generators", "build the source generators that dotnet format loads", "dotnet", ["build", "src/PowerSharp.Generators", "-c", "Debug", "--no-restore"]),
             Step(options, "format", "verify formatting (dotnet format)", "dotnet", ["format", Solution, "--verify-no-changes", "--no-restore", "--verbosity", "minimal"]),
             Step(options, "check-sources", "check unsafe code and OS branches (powersharp-eng check-sources)", "dotnet", EngineRun(configuration, "check-sources")),
             Step(options, "lint-workflows", "check the GitHub workflows for permissions and pinned actions (powersharp-eng lint-workflows)", "dotnet", EngineRun(configuration, "lint-workflows", ".github/workflows")),

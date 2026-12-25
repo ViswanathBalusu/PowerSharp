@@ -206,6 +206,18 @@ public sealed class SecurityChecksTests
     }
 
     [TestMethod]
+    public void CheckZipUse_TheTemplateReaderOfTheGenerator_IsTheOneException()
+    {
+        const string Text = "var a = new ZipArchive(stream, ZipArchiveMode.Read);";
+
+        Assert.IsFalse(SourceScans.IsZipFactory(SourceScans.GeneratorTemplateReader));
+        Assert.IsEmpty(SourceScans.CheckZipUse(SourceScans.GeneratorTemplateReader, Text));
+        Assert.IsNotEmpty(SourceScans.CheckZipUse("src/PowerSharp.Generators/Reading/LayoutInfo.cs", Text));
+        Assert.IsNotEmpty(SourceScans.CheckZipUse("src/PowerSharp.Generators/Reading/TemplateReader.Entries.cs", Text));
+        Assert.IsNotEmpty(SourceScans.CheckZipUse("src/PowerSharp.Conversion/Reading/TemplateReader.cs", Text));
+    }
+
+    [TestMethod]
     [DataRow("src/PowerSharp.Packaging/Zip/ZipRecovery.cs")]
     [DataRow("src/PowerSharp.Packaging/Zip/ZipReaderOptions.cs")]
     [DataRow("src/PowerSharp.Conversion/ZipReader.cs")]

@@ -913,6 +913,56 @@ public sealed class MiscCodecTests
         Assert.AreEqual(4, written);
     }
 
+    // A single character at a time never takes the vector path, so it is the reference for the runs that do.
+    [TestMethod]
+    [Requirement("FR-CORE-284")]
+    public void Base64Decoder_LongRunsWithDefects_StopWhereSingleCharactersStop()
+    {
+        const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        const string Seldom = " \r\n\t==-_\u0141\u00E9*";
+        var random = new Random(20261225);
+        for (int round = 0; round < 2000; round++)
+        {
+            char[] text = new char[random.Next(0, 3000)];
+            int defects = random.Next(0, 4);
+            for (int i = 0; i < text.Length; i++)
+            {
+                text[i] = Alphabet[random.Next(Alphabet.Length)];
+            }
+
+            for (int i = 0; i < defects && text.Length > 0; i++)
+            {
+                text[random.Next(text.Length)] = Seldom[random.Next(Seldom.Length)];
+            }
+
+            // The Latin-1 encoder of the framework would make a letter of the alphabet out of U+0141.
+            byte[] bytes = Array.ConvertAll(text, static c => c < 256 ? (byte)c : (byte)'?');
+            byte[] expected = new byte[random.Next(4) == 0 ? random.Next(0, 2000) : text.Length];
+            byte[] actual = new byte[expected.Length];
+            byte[] actualUtf8 = new byte[expected.Length];
+            var single = default(Base64Decoder);
+            OperationStatus status = OperationStatus.Done;
+            int consumed = 0;
+            int written = 0;
+            while (consumed < text.Length && status == OperationStatus.Done)
+            {
+                status = single.Decode(text.AsSpan(consumed, 1), expected.AsSpan(written), false, out int taken, out int given);
+                consumed += taken;
+                written += given;
+            }
+
+            var chars = default(Base64Decoder);
+            Assert.AreEqual(status, chars.Decode(text, actual, false, out int charsConsumed, out int charsWritten));
+            Assert.AreEqual((consumed, written, single.IsComplete), (charsConsumed, charsWritten, chars.IsComplete));
+            CollectionAssert.AreEqual(expected, actual);
+
+            var utf8 = default(Base64Decoder);
+            Assert.AreEqual(status, utf8.Decode(bytes, actualUtf8, false, out int bytesConsumed, out int bytesWritten));
+            Assert.AreEqual((consumed, written, single.IsComplete), (bytesConsumed, bytesWritten, utf8.IsComplete));
+            CollectionAssert.AreEqual(expected, actualUtf8);
+        }
+    }
+
     [TestMethod]
     [Requirement("FR-CORE-284")]
     public void Base64Decoder_NonFinalBlock_AllowsAnIncompleteGroup()

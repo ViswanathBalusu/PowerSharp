@@ -40,7 +40,7 @@ public sealed class PptxReaderTargetTests
         Assert.AreEqual(FuzzInputFormat.Pptx, target.InputFormat);
         Assert.IsTrue(target.CheckDeterminism);
         Assert.IsNotEmpty(target.Dictionary);
-        Assert.HasCount(PptxSeedPackages.Templates.Count + 1, target.Seeds);
+        Assert.HasCount(PptxSeedPackages.Templates.Count + 2, target.Seeds);
         Assert.IsTrue(target.Seeds.All(static seed => seed.Length <= FuzzCampaignOptions.DefaultMaxInputLength));
     }
 
@@ -75,6 +75,23 @@ public sealed class PptxReaderTargetTests
         // The Strict package reads as the Transitional one that it was made from: the reader maps the namespaces, so the two have the digest of one.
         Assert.HasCount(PptxSeedPackages.Templates.Count - 1, digests);
     }
+
+    [TestMethod]
+    [Requirement("FR-PPTX-034")]
+    public void ADeckOfTwoSlides_IsReadWithSeveralThreadsToo()
+    {
+        FuzzRunResult result = Run(PptxSeedPackages.TwoSlides.ToArray());
+
+        Assert.AreEqual(PptxReaderTarget.Ok, result.Outcome);
+        Assert.IsLessThanOrEqualTo(FuzzCampaignOptions.DefaultMaxInputLength, PptxSeedPackages.TwoSlides.Length);
+
+        // Two slides are the least that worker threads take; with one the target would never reach them.
+        using var stream = new MemoryStream(PptxSeedPackages.TwoSlides.ToArray(), writable: false);
+        using var deck = PowerSharp.Presentation.Load(stream);
+        Assert.HasCount(2, deck.Slides);
+        Assert.IsTrue(deck.Slides.All(static slide => slide.Notes is not null));
+    }
+
     [TestMethod]
     public void TheRun_IsDeterministic_AndTheDigestSeesTheContent()
     {

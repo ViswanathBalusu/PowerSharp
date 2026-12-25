@@ -496,12 +496,28 @@ its result, and operations that make something take `as`: a later operation of t
 {"op":"importXliff","xliff":"<xliff xmlns='urn:oasis:names:tc:xliff:document:2.1' version='2.1' srcLang='en-US' trgLang='de-DE'>...</xliff>"}
 ```
 
+### mirrorForRtl
+
+`targetLanguage`* string, `keepUnmirrored` list of string, `slides` list of string.
+
+```json
+{"op":"mirrorForRtl","targetLanguage":"ar-SA"}
+```
+
 ### previewConversion
 
 `format`* string, `options` object, `odpSaveOptions` object.
 
 ```json
 {"op":"previewConversion","format":"ppt","options":{"lossPolicy":"dropAndReport"}}
+```
+
+### pseudoLocalize
+
+`factor` number, `targets` list of string, `asNewDeck` boolean.
+
+```json
+{"op":"pseudoLocalize","asNewDeck":false}
 ```
 
 ### removePreservedContent

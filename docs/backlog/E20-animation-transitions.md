@@ -2297,7 +2297,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.29.07 — Write timing within its budget
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: NFR-ANI-002

@@ -51,6 +51,8 @@ public sealed class CapabilitiesTests
         CollectionAssert.AreEqual((string[])["a2ui"], await FeaturesAsync(off));
         await using AgUiTest on = await AgUiTest.CreateAsync(new ChatScript(), options => options with { Reasoning = ReasoningPolicy.Forwarded });
         CollectionAssert.AreEqual((string[])["a2ui", "reasoning"], await FeaturesAsync(on));
+        await using AgUiTest tools = await AgUiTest.CreateAsync(new ChatScript(), options => options with { AllowClientTools = true });
+        CollectionAssert.AreEqual((string[])["a2ui", "clientTools"], await FeaturesAsync(tools));
 
         static async Task<string[]> FeaturesAsync(AgUiTest test)
         {

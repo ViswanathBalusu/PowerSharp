@@ -47,7 +47,7 @@ internal sealed class TimingPatch : IPageMarkup
     public static bool TryMake(SlideTiming timing, PreservedPayload payload, PptxXmlWriter part, Func<BlobId, string>? addSound, out TimingPatch? patch)
     {
         patch = null;
-        if (timing.IsReadOnly || timing.Loaded is not { Requires.Length: 0, Root.Document: { HasNotes: false } loaded } || timing.RootOrNull is not { } root || TimingDocument.TryRead(payload) is not { } document)
+        if (timing.IsReadOnly || timing.Loaded is not { Requires.Length: 0, Root.Document: { HasNotes: false } loaded } || timing.RootOrNull is not { } root || TimingDocument.TryRead(payload, loaded.TakeSaved(payload)) is not { } document)
         {
             return false;
         }
@@ -95,7 +95,7 @@ internal sealed class TimingPatch : IPageMarkup
         }
         finally
         {
-            _document.Release(isReferredTo: false);
+            _document.ReleaseTo(_loaded);
         }
     }
 

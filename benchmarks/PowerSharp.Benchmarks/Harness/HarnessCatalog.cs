@@ -2,6 +2,7 @@
 
 using PowerSharp.Bench;
 using PowerSharp.Benchmarks.Agent;
+using PowerSharp.Benchmarks.Agents;
 using PowerSharp.Benchmarks.Export;
 using PowerSharp.Benchmarks.Formats;
 using PowerSharp.Benchmarks.Load;
@@ -20,6 +21,7 @@ public static class HarnessCatalog
         [
             new PptxLoadBenchmark(),
             new PptxSaveUnchangedBenchmark(),
+            .. PptxPartBenchmarks.Create(),
             .. EarlierEpicBenchmarks.Create(),
             .. PptxLoadBenchmarks.Create(),
             .. EncryptedLoadBenchmarks.Create(),
@@ -33,6 +35,7 @@ public static class HarnessCatalog
             .. OperationBenchmarks.Create(),
             .. VisionAndBuilderBenchmarks.Create(),
             .. McpLatencyBenchmarks.Create(),
+            .. StreamingOverheadBenchmarks.Create(),
         ];
     }
 }

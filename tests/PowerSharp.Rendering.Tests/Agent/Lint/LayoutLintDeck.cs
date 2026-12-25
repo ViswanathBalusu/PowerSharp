@@ -54,7 +54,8 @@ internal sealed class LayoutLintDeck : System.IDisposable
 
     public LintFinding[] Findings(string rule)
     {
-        LintReport report = new DeckLinter(new LintRuleRegistryBuilder().Add(new RenderingLintModule(Measurement)).Build()).Lint(Presentation);
+        LintReport report = new DeckLinter(new LintRuleRegistryBuilder().Add(new RenderingLintModule(Measurement)).Build())
+            .Lint(Presentation, LintOptions.Default.WithRule(rule, new LintRuleSettings { Enabled = true }));
         LintNote[] failed = [.. report.Notes.Where(static note => note.Kind == LintNoteKind.RuleFailed)];
         Assert.IsEmpty(failed, string.Join("; ", failed.Select(static note => note.Message)));
         return [.. report.Findings.Where(finding => finding.RuleId == rule)];

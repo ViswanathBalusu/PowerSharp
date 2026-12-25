@@ -1,0 +1,19 @@
+{
+  "about": "The error of a result is a number.",
+  "status": 400,
+  "code": "PSA4110",
+  "pointer": "/messages/0/error",
+  "body": {
+    "threadId": "t",
+    "runId": "r",
+    "messages": [
+      {
+        "id": "m",
+        "role": "tool",
+        "toolCallId": "c",
+        "content": "",
+        "error": 1
+      }
+    ]
+  }
+}

@@ -8,6 +8,7 @@ using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp.Packaging.Opc;
 
@@ -153,12 +154,33 @@ public sealed partial class OpcPart
     /// <exception cref="CorruptDocumentException">The content cannot be decompressed (PS0610).</exception>
     public Stream OpenRead()
     {
+        CheckSignatureOnce();
+        return Content.OpenRead();
+    }
+
+    /// <summary>
+    /// Opens the content of the part for a worker that reads ahead of the load (<see cref="Xml.XmlPartReadAhead"/>): the limits, the diagnostics and the cancellation of the stream are those of an operation of the worker, and
+    /// the signature is not looked at, which <see cref="CheckSignatureOnce"/> does when the load comes to the part.
+    /// </summary>
+    /// <param name="scope">The operation of the worker.</param>
+    /// <returns>The stream, or <see langword="null"/> when only the load can read the part.</returns>
+    internal Stream? OpenReadAhead(OperationScope scope)
+    {
+        return Content switch
+        {
+            SourceEntryContent source => _package.OpenEntry(source.Entry, scope),
+            BlobPartContent blob => blob.OpenRead(),
+            _ => null,
+        };
+    }
+
+    /// <summary>Compares the declared content type with the signature of the content, once: with the first read of the part.</summary>
+    internal void CheckSignatureOnce()
+    {
         if (Interlocked.Exchange(ref _signatureChecked, 1) == 0)
         {
             _package.CheckSignature(this);
         }
-
-        return Content.OpenRead();
     }
 
     /// <summary>

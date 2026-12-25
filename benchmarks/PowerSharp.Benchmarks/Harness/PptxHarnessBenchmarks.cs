@@ -54,6 +54,27 @@ internal sealed class PptxSaveUnchangedBenchmark : IBenchmark
     }
 }
 
+/// <summary>The text scanner of <see cref="TextScannerBenchmarks"/> (NFR-PPTX-005) and the parser of <see cref="ParseThroughputBenchmarks"/> (NFR-PPTX-007) on the harness.</summary>
+internal static class PptxPartBenchmarks
+{
+    public static IEnumerable<IBenchmark> Create()
+    {
+        var text = Input.Built("generated:text-500", "none", TextScannerBenchmarks.CreateDeck);
+        yield return new Case<MemoryStream>(
+            () => text.Describe("text.scan.500", "text", "NFR-PPTX-005"),
+            () => new MemoryStream(text.Bytes, writable: false),
+            static stream => TextScannerBenchmarks.Extract(stream),
+            before: static stream => stream.Position = 0);
+
+        // The throughput is the size of the slide parts, which ParseThroughputBenchmarks.Measure reports, divided by the time.
+        var slides = Input.Built("generated:text-heavy-100", "none", LoadBenchmarks.CreateDeck);
+        yield return new Case<ParseThroughputBenchmarks.SlideParts>(
+            () => slides.Describe("parse.pptx.slides", "load", "NFR-PPTX-007"),
+            () => new ParseThroughputBenchmarks.SlideParts(slides.Bytes),
+            static parts => _ = parts.Parse());
+    }
+}
+
 internal static class HarnessDeck
 {
     public static BenchmarkDescriptor Describe(string id, string category, string budget, byte[] deck)

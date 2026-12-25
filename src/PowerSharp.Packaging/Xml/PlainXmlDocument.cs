@@ -263,9 +263,13 @@ internal sealed class PlainXmlDocument : IDisposable
         return character;
     }
 
+    /// <summary>Gets or sets what is called once when the document is disposed, or <see langword="null"/>.</summary>
+    public Action? OnDisposed { get; set; }
+
     /// <summary>Gives the lists and a pooled array back. The document has no nodes after that.</summary>
     public void Dispose()
     {
+        (Action? disposed, OnDisposed) = (OnDisposed, null);
         ReleaseLists();
         if (_isPooled && _bytes.Length > 0)
         {
@@ -273,6 +277,7 @@ internal sealed class PlainXmlDocument : IDisposable
         }
 
         _bytes = [];
+        disposed?.Invoke();
     }
 
     private static byte[] Controls()

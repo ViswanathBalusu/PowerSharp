@@ -117,6 +117,12 @@ internal sealed class PreservedXmlEmitter
     /// <summary>Gets or sets a value indicating whether equations are written as linear text, for the fallback of a shape with math (spec 19 SR-MTH-007).</summary>
     public bool IsLinearMath { get; set; }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether what is written is only compared (<see cref="CanonicalNodeWriter"/>). An equation that is still what was read then has the hash of its text in place of the text, which is long:
+    /// every edit of the equation ends the use of the text, and the undo of the edit brings the same text back.
+    /// </summary>
+    public bool IsCanonical { get; set; }
+
     /// <summary>Initializes an emitter for one part.</summary>
     /// <param name="scope">The operation, which gives the diagnostics of the markup-compatibility writer.</param>
     /// <param name="readContext">

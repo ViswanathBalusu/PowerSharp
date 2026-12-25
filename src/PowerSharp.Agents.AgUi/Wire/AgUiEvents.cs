@@ -89,7 +89,8 @@ internal sealed record CustomEvent(string Name, ArtifactSummary Value) : AgUiEve
 /// <summary>How a segment ended.</summary>
 /// <param name="Type">One of <c>success</c>, <c>interrupt</c> and <c>cancelled</c>.</param>
 /// <param name="Interrupts">The open questions of an interrupt.</param>
-internal sealed record RunOutcomeValue(string Type, IReadOnlyList<Interrupt>? Interrupts = null);
+/// <param name="PendingToolCallIds">The calls of tools of the client that wait for a result, in the order in which the model made them, or <see langword="null"/> for none.</param>
+internal sealed record RunOutcomeValue(string Type, IReadOnlyList<Interrupt>? Interrupts = null, IReadOnlyList<string>? PendingToolCallIds = null);
 
 /// <summary>What the models of a segment used.</summary>
 internal sealed record TokenUsage(long InputTokens, long OutputTokens, long TotalTokens);

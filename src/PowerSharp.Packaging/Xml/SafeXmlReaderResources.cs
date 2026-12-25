@@ -45,6 +45,9 @@ public sealed class SafeXmlReaderResources
     /// <summary>Gets the name table that the readers created from the resources atomize their names in.</summary>
     public XmlNameTable NameTable { get; }
 
+    /// <summary>Gets or sets what reads parts on other threads before the load comes to them, or <see langword="null"/>.</summary>
+    internal XmlPartReadAhead? ReadAhead { get; set; }
+
     /// <summary>Gets the names of the scanned parts. A document keeps the instance it was scanned with.</summary>
     internal PlainXmlNames Names => _names = _names is { IsCrowded: false } names ? names : new PlainXmlNames(NameTable);
 

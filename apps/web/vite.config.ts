@@ -18,5 +18,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    // Without this, a test that reads a style sheet with ?raw gets an empty text.
+    css: { include: [/\?raw$/, /\/(?:tokens|theme)\.css/] },
   },
 });

@@ -23,13 +23,20 @@ internal sealed record RunAgentInput(
 {
     /// <summary>Gets whether the client wants questions and reports as A2UI surfaces as well (FR-AGT-215).</summary>
     internal bool WantsA2ui { get; init; }
+
+    /// <summary>Gets the tools that the client executes itself (FR-AGT-218).</summary>
+    internal IReadOnlyList<ClientToolDeclaration> Tools { get; init; } = [];
 }
 
 /// <summary>A message of a request.</summary>
 /// <param name="Id">The ID, which says whether the thread has it.</param>
 /// <param name="Role">Who said it, as the client claims.</param>
 /// <param name="Content">What a person said, as far as the host can use it. It is empty for every other role: the server has what they said.</param>
-internal sealed record InputMessage(string Id, InputRole Role, IReadOnlyList<UserInput> Content);
+internal sealed record InputMessage(string Id, InputRole Role, IReadOnlyList<UserInput> Content)
+{
+    /// <summary>Gets what a message of a tool says, or <see langword="null"/> for every other role. Only a call that waits for the client can have such a result.</summary>
+    internal ClientToolResult? Result { get; init; }
+}
 
 /// <summary>Whom a message claims to be from.</summary>
 internal enum InputRole

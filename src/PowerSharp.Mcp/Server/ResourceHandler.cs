@@ -8,13 +8,14 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Ai;
+using PowerSharp.Mcp.Apps;
 using PowerSharp.Mcp.Hosting;
 using PowerSharp.Mcp.Sandbox;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Mcp.Server;
 
-/// <summary>The resources of spec 39 section 7.1: deck views, slide images and schemas (FR-AIS-090).</summary>
+/// <summary>The resources of spec 39 section 7.1: deck views, slide images and schemas (FR-AIS-090), and the deck viewer (FR-AIS-230).</summary>
 internal sealed class ResourceHandler(ToolsetOptions options, SessionLimits limits)
 {
     private const string Decks = "powersharp://decks/";
@@ -25,7 +26,7 @@ internal sealed class ResourceHandler(ToolsetOptions options, SessionLimits limi
     private const long MaxExportBytes = 64L * 1024 * 1024;
     private const string DetailQuery = "?detail=";
 
-    /// <summary>Lists the views of the open decks, then the schemas. The list depends on the principal.</summary>
+    /// <summary>Lists the views of the open decks, the deck viewer, then the schemas. The list depends on the principal.</summary>
     internal static McpPage<McpResource> List(PresentationSession session, string? cursor)
     {
         var resources = new List<McpResource>();
@@ -34,6 +35,7 @@ internal sealed class ResourceHandler(ToolsetOptions options, SessionLimits limi
             resources.Add(ViewLink(deck.Deck) with { Title = deck.Name is { Length: > 0 } name ? MessageText.Sanitize(name) : "Deck view" });
         }
 
+        resources.Add(DeckViewerResource.Resource);
         McpResource schema = Catalog.Templates[2];
         foreach (string name in PresentationResources.SchemaNames)
         {
@@ -71,6 +73,11 @@ internal sealed class ResourceHandler(ToolsetOptions options, SessionLimits limi
             return PresentationResources.TryGetSchema(uri[Schemas.Length..], out string? schema)
                 ? new McpResourceContent(uri, "application/schema+json", schema, default, CacheMetadata.Shared)
                 : throw ErrorMapping.UnknownResource(uri);
+        }
+
+        if (uri == DeckViewerResource.Uri)
+        {
+            return DeckViewerResource.Content;
         }
 
         // The same answer for a deck that is not open and for the deck of somebody else.

@@ -57,13 +57,41 @@ internal sealed class OverflowRule(ILayoutMeasurement measurement) : LayoutRule(
     private static List<DeckOperation> Fix(LintContext context, Shape shape, TextBody body, ElementRef reference, TextMeasurement text, double minimum)
     {
         double available = text.AvailableBounds.Height;
-        double needed = available + text.OverflowPoints;
+        if (!(available > 0) || !ElementRef.TryOf(body, out _))
+        {
+            return [];
+        }
+
+        if (Shrink(body, text, minimum) is { Count: > 0 } smaller)
+        {
+            return smaller;
+        }
+
+        if (Split(context, shape, body, available / (available + text.OverflowPoints)) is { Count: > 0 } split)
+        {
+            return split;
+        }
+
+        Rect2D frame = shape.GetSlideBounds(BoundsKind.Frame);
+        long height = frame.Height.Emu + (long)Math.Ceiling((text.OverflowPoints + 2) * Length.EmuPerPoint);
+        return shape.ParentGroup is null && shape.GetEffectiveFrame().Value.Rotation.Units == 0 && frame.Y.Emu + height <= context.Presentation.SlideSize.Height.Emu
+            ? [new SetBoundsOperation { Target = reference.ToString(), Height = LengthJson.FromEmu(height) }]
+            : [];
+    }
+
+    /// <summary>Suggests normal autofit, or a smaller size when the text has autofit already or would get too small; nothing when neither helps.</summary>
+    /// <param name="body">The text to change.</param>
+    /// <param name="text">What the text takes, which can be the measurement of a longer text in the same place.</param>
+    /// <param name="minimum">The smallest size in points.</param>
+    internal static List<DeckOperation> Shrink(TextBody body, TextMeasurement text, double minimum)
+    {
+        double available = text.AvailableBounds.Height;
         if (!(available > 0) || !ElementRef.TryOf(body, out ElementRef? place))
         {
             return [];
         }
 
-        double factor = Math.Sqrt(available / needed) * Margin;
+        double factor = Math.Sqrt(available / (available + text.OverflowPoints)) * Margin;
         double smallest = text.Runs.Count == 0 ? 0 : text.Runs.Min(static run => run.FontSizePoints);
         if (body.GetEffective().Autofit is not Autofit.Normal && smallest * factor >= minimum)
         {
@@ -80,16 +108,7 @@ internal sealed class OverflowRule(ILayoutMeasurement measurement) : LayoutRule(
             }
         }
 
-        if (Split(context, shape, body, available / needed) is { Count: > 0 } split)
-        {
-            return split;
-        }
-
-        Rect2D frame = shape.GetSlideBounds(BoundsKind.Frame);
-        long height = frame.Height.Emu + (long)Math.Ceiling((text.OverflowPoints + 2) * Length.EmuPerPoint);
-        return shape.ParentGroup is null && shape.GetEffectiveFrame().Value.Rotation.Units == 0 && frame.Y.Emu + height <= context.Presentation.SlideSize.Height.Emu
-            ? [new SetBoundsOperation { Target = reference.ToString(), Height = LengthJson.FromEmu(height) }]
-            : [];
+        return [];
     }
 
     /// <summary>Moves the paragraphs that do not fit to a copy of the slide.</summary>
