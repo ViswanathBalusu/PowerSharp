@@ -201,12 +201,12 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("The selection produces no pages."),
         "ps3021");
 
-    /// <summary>PS3022 info: Markdown flavor cannot express a construct; fallback used.</summary>
+    /// <summary>PS3022 info: Markdown flavor cannot express a construct ({construct}); fallback used.</summary>
     public static readonly DiagnosticDescriptor MarkdownFlavorCannotExpressConstruct = new(
         DiagnosticCode.Parse("PS3022"),
         "MarkdownFlavorCannotExpressConstruct",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
-        CompositeFormatTemplate.Parse("Markdown flavor cannot express a construct; fallback used."),
+        CompositeFormatTemplate.Parse("Markdown flavor cannot express a construct ({construct}); fallback used."),
         "ps3022");
 }

@@ -1488,13 +1488,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("The SmartArt limit {limit} ({value}) was exceeded."),
         "ps1808");
 
-    /// <summary>PS1809 warning: A definition part is missing; the library definition named by the document point was substituted.</summary>
+    /// <summary>PS1809 warning: A definition part is missing ({definitions}); the library definition named by the document point was substituted.</summary>
     public static readonly DiagnosticDescriptor DefinitionPartIsMissing = new(
         DiagnosticCode.Parse("PS1809"),
         "DefinitionPartIsMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
-        CompositeFormatTemplate.Parse("A definition part is missing; the library definition named by the document point was substituted."),
+        CompositeFormatTemplate.Parse("A definition part is missing ({definitions}); the library definition named by the document point was substituted."),
         "ps1809");
 
     /// <summary>PS1810 info: An unknown or unsupported definition feature was approximated (algorithm, parameter value, style label, function value).</summary>

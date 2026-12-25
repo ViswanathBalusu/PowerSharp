@@ -6422,7 +6422,9 @@ Requirements: FR-SMA-142
 
 Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
-Message: `A definition part is missing; the library definition named by the document point was substituted.`
+Message: `A definition part is missing ({definitions}); the library definition named by the document point was substituted.`
+
+Arguments: `definitions`
 
 Remediation: No action is needed if the library definition looks right; otherwise choose the intended layout or style and save.
 
@@ -11258,7 +11260,9 @@ Remediation: _not written yet_
 
 Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
-Message: `Markdown flavor cannot express a construct; fallback used.`
+Message: `Markdown flavor cannot express a construct ({construct}); fallback used.`
+
+Arguments: `construct`
 
 Remediation: _not written yet_
 

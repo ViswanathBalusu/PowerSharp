@@ -1180,7 +1180,7 @@ Scene construction ([24](24-scene-construction.md)) asks this chapter for the ou
 | PS1806 | Warning | {count} SmartArt diagrams were saved without a drawing, because theirs was stale or absent and no layout service was available |
 | PS1807 | Info | No drawing part at load; the engine lays the diagram out when it is rendered |
 | PS1808 | Warning | A SmartArt limit was exceeded (limit name and value) |
-| PS1809 | Warning | A definition part is missing; the library definition named by the document point was substituted |
+| PS1809 | Warning | A definition part is missing ({definitions}); the library definition named by the document point was substituted |
 | PS1810 | Info | An unknown or unsupported definition feature was approximated (algorithm, parameter value, style label, function value) |
 | PS1811 | Warning | A `forEach@ref` cycle was stopped |
 | PS1812 | Warning | A constraint dependency cycle was broken |

@@ -963,7 +963,7 @@ Transition visuals have one definition: `TransitionComposer.Compose` of [20](20-
 | PS3019 | error | GIF output exceeds `MaxExportBytes` |
 | PS3020 | error | Frame count exceeds `MaxFrames` |
 | PS3021 | error | The selection produces no pages |
-| PS3022 | info | Markdown flavor cannot express a construct; fallback used |
+| PS3022 | info | Markdown flavor cannot express a construct ({construct}); fallback used |
 
 Limits: template limits (FR-WEB-206); `MaxEmbeddedBytes` for media and 64 MiB for other embedded resources (FR-WEB-113); `MaxFrames` (default 100,000); `ResourceLimits.MaxExportBytes` per file (default 256 MiB); inline Markdown results at most 1 MiB.
 

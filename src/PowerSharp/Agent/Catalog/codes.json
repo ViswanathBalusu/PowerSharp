@@ -3213,7 +3213,7 @@
       "chapter": 18,
       "severity": "warning",
       "category": "SourceCorruption",
-      "message": "A definition part is missing; the library definition named by the document point was substituted.",
+      "message": "A definition part is missing ({definitions}); the library definition named by the document point was substituted.",
       "remediation": "No action is needed if the library definition looks right; otherwise choose the intended layout or style and save.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1809"
@@ -6597,7 +6597,7 @@
       "chapter": 30,
       "severity": "info",
       "category": "MajorFormattingLoss",
-      "message": "Markdown flavor cannot express a construct; fallback used.",
+      "message": "Markdown flavor cannot express a construct ({construct}); fallback used.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3022"

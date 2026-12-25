@@ -340,7 +340,7 @@ internal sealed partial class MarkdownInlineWriter(MarkdownEscaper escaper, Diag
             }
             else
             {
-                Report();
+                Report(segment.Script > 0 ? "superscript" : "subscript");
             }
         }
 
@@ -378,7 +378,7 @@ internal sealed partial class MarkdownInlineWriter(MarkdownEscaper escaper, Diag
             }
             else
             {
-                Report();
+                Report("strikethrough");
             }
         }
 
@@ -390,7 +390,7 @@ internal sealed partial class MarkdownInlineWriter(MarkdownEscaper escaper, Diag
             }
             else
             {
-                Report();
+                Report("underline");
             }
         }
 
@@ -451,7 +451,7 @@ internal sealed partial class MarkdownInlineWriter(MarkdownEscaper escaper, Diag
         return true;
     }
 
-    private void Report()
+    private void Report(string construct)
     {
         if (cannotWrite is not null)
         {
@@ -459,7 +459,7 @@ internal sealed partial class MarkdownInlineWriter(MarkdownEscaper escaper, Diag
             return;
         }
 
-        reporter?.Report(DiagnosticDescriptors.MarkdownFlavorCannotExpressConstruct);
+        reporter?.Report(DiagnosticDescriptors.MarkdownFlavorCannotExpressConstruct, arguments: [new KeyValuePair<string, string>("construct", construct)]);
     }
 
     // The characters that would end a destination, or start something else for some readers, are written as %XX, and a character reference in it is kept from being decoded.

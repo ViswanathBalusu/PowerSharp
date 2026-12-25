@@ -192,13 +192,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("The SmartArt limit {limit} ({value}) was exceeded."),
         "ps1808");
 
-    /// <summary>PS1809 warning: A definition part is missing; the library definition named by the document point was substituted.</summary>
+    /// <summary>PS1809 warning: A definition part is missing ({definitions}); the library definition named by the document point was substituted.</summary>
     public static readonly DiagnosticDescriptor DefinitionPartIsMissing = new(
         DiagnosticCode.Parse("PS1809"),
         "DefinitionPartIsMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
-        CompositeFormatTemplate.Parse("A definition part is missing; the library definition named by the document point was substituted."),
+        CompositeFormatTemplate.Parse("A definition part is missing ({definitions}); the library definition named by the document point was substituted."),
         "ps1809");
 
     /// <summary>PS1810 info: An unknown or unsupported definition feature was approximated (algorithm, parameter value, style label, function value).</summary>
@@ -912,13 +912,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("The selection produces no pages."),
         "ps3021");
 
-    /// <summary>PS3022 info: Markdown flavor cannot express a construct; fallback used.</summary>
+    /// <summary>PS3022 info: Markdown flavor cannot express a construct ({construct}); fallback used.</summary>
     public static readonly DiagnosticDescriptor MarkdownFlavorCannotExpressConstruct = new(
         DiagnosticCode.Parse("PS3022"),
         "MarkdownFlavorCannotExpressConstruct",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
-        CompositeFormatTemplate.Parse("Markdown flavor cannot express a construct; fallback used."),
+        CompositeFormatTemplate.Parse("Markdown flavor cannot express a construct ({construct}); fallback used."),
         "ps3022");
 
     /// <summary>PS3801 warning: {count} of the oldest change sets, up to change set {lastId}, were discarded because the history exceeded HistoryOptions.MaxBytes of {maxBytes} bytes; they can no longer be undone.</summary>

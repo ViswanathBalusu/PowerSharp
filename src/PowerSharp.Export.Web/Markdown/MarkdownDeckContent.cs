@@ -49,7 +49,7 @@ internal sealed class MarkdownDeckContent
         _writesRefs = options.IncludeRefs && _inline.Features.InlineHtml;
         if (options.IncludeRefs && !_writesRefs)
         {
-            reporter.Report(DiagnosticDescriptors.MarkdownFlavorCannotExpressConstruct);
+            reporter.Report(DiagnosticDescriptors.MarkdownFlavorCannotExpressConstruct, arguments: [new KeyValuePair<string, string>("construct", "refs")]);
         }
     }
 
