@@ -195,11 +195,21 @@ public sealed class CfbTargetTests
     [TestMethod]
     [TestCategory(TestCategories.Slow)]
     [Timeout(TestTimeouts.Slow)]
-    public void APresentationSeedCutAtEveryLength_IsNeverAFinding()
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(2)]
+    [DataRow(3)]
+    [DataRow(4)]
+    [DataRow(5)]
+    [DataRow(6)]
+    [DataRow(7)]
+    public void APresentationSeedCutAtEveryLength_IsNeverAFinding(int first)
     {
+        // Eight tests side by side take every eighth length each, so that together they take every one.
+        const int Parts = 8;
         byte[] seed = Target().Seeds[0].ToArray();
 
-        for (int length = 0; length < seed.Length; length++)
+        for (int length = first; length < seed.Length; length += Parts)
         {
             FuzzExecution execution = Run(seed.AsSpan(0, length));
 
