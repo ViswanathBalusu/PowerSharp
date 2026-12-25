@@ -162,7 +162,7 @@ internal sealed class PptxSourcePackage : IDisposable
                 cancellation: cancellation.Token);
             using CancellationTokenRegistration link = load.Cancellation.Register(static state => ((CancellationTokenSource)state!).Cancel(), cancellation);
             OpcPackage package = PptxReader.OpenPackage(document, new PackageReadOptions { Blobs = options.Blobs }, scope, format);
-            return new PptxSourcePackage(document, package, scope, cancellation) 
+            return new PptxSourcePackage(document, package, scope, cancellation)
             {
                 OriginalStream = plain is null && document.Access == SourceAccess.KeepOpen ? stream : null,
                 Encryption = decrypted,

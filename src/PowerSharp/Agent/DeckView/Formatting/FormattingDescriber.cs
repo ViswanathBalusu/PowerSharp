@@ -85,48 +85,48 @@ internal static class FormattingDescriber
                 members.Add(new("color", ColorSummary.Of(solid.Color, theme)));
                 break;
             case GradientFill gradient:
-            {
-                var summary = new List<KeyValuePair<string, DeckViewValue>>
+                {
+                    var summary = new List<KeyValuePair<string, DeckViewValue>>
                 {
                     new("kind", Token(gradient.Shading is PathShading path
                         ? path.Kind switch { PathShadeKind.Circle => "radial", PathShadeKind.Rectangle => "rectangle", _ => "path" }
                         : "linear")),
                 };
-                if (gradient.Shading is LinearShading linear)
-                {
-                    summary.Add(new("angle", DeckViewValue.FromNumber(Math.Round(linear.Angle.Degrees, 2, MidpointRounding.ToEven))));
-                }
+                    if (gradient.Shading is LinearShading linear)
+                    {
+                        summary.Add(new("angle", DeckViewValue.FromNumber(Math.Round(linear.Angle.Degrees, 2, MidpointRounding.ToEven))));
+                    }
 
-                summary.Add(new("stops", DeckViewValue.FromArray([.. gradient.Stops.Select(stop => Object(
+                    summary.Add(new("stops", DeckViewValue.FromArray([.. gradient.Stops.Select(stop => Object(
                 [
                     new("position", Fraction(stop.Position)),
                     new("color", ColorSummary.Of(stop.Color, theme)),
                 ]))])));
-                members.Add(new("gradient", Object(summary)));
-                break;
-            }
+                    members.Add(new("gradient", Object(summary)));
+                    break;
+                }
 
             case PatternFill pattern:
-            {
-                var summary = new List<KeyValuePair<string, DeckViewValue>>();
-                if (pattern.Pattern is { } preset && preset != PresetPattern.Unknown)
                 {
-                    summary.Add(new("preset", Token(PresetPatternTokens.GetToken(preset))));
-                }
+                    var summary = new List<KeyValuePair<string, DeckViewValue>>();
+                    if (pattern.Pattern is { } preset && preset != PresetPattern.Unknown)
+                    {
+                        summary.Add(new("preset", Token(PresetPatternTokens.GetToken(preset))));
+                    }
 
-                if (pattern.Foreground is { } foreground)
-                {
-                    summary.Add(new("foreground", ColorSummary.Of(foreground, theme)));
-                }
+                    if (pattern.Foreground is { } foreground)
+                    {
+                        summary.Add(new("foreground", ColorSummary.Of(foreground, theme)));
+                    }
 
-                if (pattern.Background is { } background)
-                {
-                    summary.Add(new("background", ColorSummary.Of(background, theme)));
-                }
+                    if (pattern.Background is { } background)
+                    {
+                        summary.Add(new("background", ColorSummary.Of(background, theme)));
+                    }
 
-                members.Add(new("pattern", Object(summary)));
-                break;
-            }
+                    members.Add(new("pattern", Object(summary)));
+                    break;
+                }
 
             case PictureFill picture:
                 members.Add(new("picture", Object(PictureSummary(picture, presentation))));

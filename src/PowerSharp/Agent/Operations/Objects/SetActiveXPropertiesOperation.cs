@@ -3,8 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Objects;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.AgentInterface.Operations.Objects;
 

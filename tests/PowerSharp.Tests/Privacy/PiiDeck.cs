@@ -83,7 +83,7 @@ internal static partial class PiiDeck
                 foreach (Match match in Address().Matches(view))
                 {
                     string name = match.Groups[1].Value;
-                    
+
                     // In the raw view an address that is split over runs shows its end only.
                     found.Add(Places.FirstOrDefault(place => name.EndsWith(place, StringComparison.Ordinal)) ?? Places.FirstOrDefault(place => place.EndsWith(name, StringComparison.Ordinal)) ?? name);
                 }

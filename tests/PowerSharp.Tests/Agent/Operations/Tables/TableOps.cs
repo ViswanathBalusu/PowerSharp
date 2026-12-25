@@ -1,8 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Linq;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Agent.TestKit;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;

@@ -3,8 +3,8 @@
 using System;
 using System.Globalization;
 using PowerSharp.AgentInterface;
-using PowerSharp.Diagnostics;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
 

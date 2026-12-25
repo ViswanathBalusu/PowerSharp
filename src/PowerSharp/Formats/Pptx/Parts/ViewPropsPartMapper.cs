@@ -1,9 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Linq;
 using System;
-using System.Globalization;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Xml;
 using PowerSharp.Diagnostics;

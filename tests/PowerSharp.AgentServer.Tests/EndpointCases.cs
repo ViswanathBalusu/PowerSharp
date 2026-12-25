@@ -5,8 +5,8 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
-using PowerSharp.AgentServer.Http;
 using PowerSharp.Agents;
+using PowerSharp.AgentServer.Http;
 using PowerSharp.Ai.TestKit;
 
 namespace PowerSharp.AgentServer.Tests;

@@ -492,7 +492,7 @@ public sealed class XmlMutator : IMutator
             string doctype = $"<!DOCTYPE {root.Name} [{declarations}]>";
             int at = model.Nodes.Count > 0 && model.Nodes[0] is XmlRawNode { Kind: XmlRawKind.Declaration } ? 1 : 0;
             model.Nodes.Insert(at, new XmlRawNode(XmlRawKind.DocumentType, doctype));
-            List<XmlElementInfo> infos = [.. model.Flatten().Where(static info => !info.Element.SelfClosing)]; 
+            List<XmlElementInfo> infos = [.. model.Flatten().Where(static info => !info.Element.SelfClosing)];
             if (infos.Count > 0)
             {
                 infos[random.Next(infos.Count)].Element.Children.Add(new XmlRawNode(XmlRawKind.Text, reference));

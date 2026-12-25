@@ -215,9 +215,20 @@ public sealed class DataModelTests
         SmartArtPoint node = data.Points[1];
         node.PropertySet = new PointPropertySet
         {
-            PresentationAssociationId = "a", PresentationName = "b", StyleLabel = "c", StyleIndex = 1, StyleCount = 2,
-            LayoutTypeId = "d", LayoutCategoryId = "e", QuickStyleTypeId = "f", QuickStyleCategoryId = "g", ColorsTypeId = "h", ColorsCategoryId = "i",
-            Coherent3DOff = true, PlaceholderText = "j", IsPlaceholder = true,
+            PresentationAssociationId = "a",
+            PresentationName = "b",
+            StyleLabel = "c",
+            StyleIndex = 1,
+            StyleCount = 2,
+            LayoutTypeId = "d",
+            LayoutCategoryId = "e",
+            QuickStyleTypeId = "f",
+            QuickStyleCategoryId = "g",
+            ColorsTypeId = "h",
+            ColorsCategoryId = "i",
+            Coherent3DOff = true,
+            PlaceholderText = "j",
+            IsPlaceholder = true,
             CustomPlacement = new PointCustomPlacement { Angle = 5 },
             LayoutVariables = new PointLayoutVariables(),
             Style = new ShapeStyleReference(),

@@ -1,8 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using PowerSharp.Imaging.Processing;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Processing;
 using PowerSharp.Import.Pdf.Color;
 using PowerSharp.Import.Pdf.Diagnostics;
 using PowerSharp.Import.Pdf.Syntax;

@@ -2,8 +2,8 @@
 
 using PowerSharp.Rendering.Tests.SmartArt.Oracle;
 using PowerSharp.SmartArt;
-using PowerSharp.Tests.Diagnostics;
 using PowerSharp.Testing;
+using PowerSharp.Tests.Diagnostics;
 
 namespace PowerSharp.Rendering.Tests.SmartArt;
 

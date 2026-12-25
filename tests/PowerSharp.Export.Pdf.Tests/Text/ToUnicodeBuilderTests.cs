@@ -1,12 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Export.Pdf.Text;
-using PowerSharp.Graphics.Text;
-using PowerSharp.Testing;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using PowerSharp.Export.Pdf.Text;
+using PowerSharp.Graphics.Text;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Pdf.Tests.Text;
 

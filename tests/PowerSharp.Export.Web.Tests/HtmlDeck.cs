@@ -1,20 +1,20 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Net;
-using System.Globalization;
 using System.Diagnostics;
+using System.Globalization;
+using System.Net;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using PowerSharp.Export.Pdf.Tests.Fonts;
 using PowerSharp.Imaging;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Fonts;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
-using PowerSharp.Pictures;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Tables;

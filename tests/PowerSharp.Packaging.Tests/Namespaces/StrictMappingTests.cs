@@ -10,8 +10,8 @@ using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Values;
 using PowerSharp.Testing;
-using OpcBuilder = PowerSharp.Testing.Builders.OpcBuilder;
 using BuilderPart = PowerSharp.Testing.Builders.OpcPart;
+using OpcBuilder = PowerSharp.Testing.Builders.OpcBuilder;
 
 namespace PowerSharp.Packaging.Tests.Namespaces;
 

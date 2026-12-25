@@ -1,10 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.AgentInterface.Operations.Text;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Shapes;
+using PowerSharp.AgentInterface.Operations.Text;
 
 namespace PowerSharp.AgentInterface.Operations.SmartArt;
 

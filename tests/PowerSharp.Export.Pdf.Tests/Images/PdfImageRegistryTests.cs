@@ -7,13 +7,13 @@ using System.Numerics;
 using System.Text.RegularExpressions;
 using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PowerSharp.Testing;
 using PowerSharp.Export.Pdf.Images;
 using PowerSharp.Export.Pdf.Tests.EndToEnd;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Pdf.Tests.Images;
 

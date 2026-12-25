@@ -43,16 +43,16 @@ internal sealed class Draft7SchemaValidator
     private static bool IsType(string type, JsonElement value)
     {
         return type switch
-    {
-        "object" => value.ValueKind == JsonValueKind.Object,
-        "array" => value.ValueKind == JsonValueKind.Array,
-        "string" => value.ValueKind == JsonValueKind.String,
-        "boolean" => value.ValueKind is JsonValueKind.True or JsonValueKind.False,
-        "number" => value.ValueKind == JsonValueKind.Number,
-        "integer" => value.ValueKind == JsonValueKind.Number && value.GetDecimal() % 1 == 0,
-        "null" => value.ValueKind == JsonValueKind.Null,
-        _ => throw new NotSupportedException($"the type '{type}' is not a JSON Schema type"),
-    };
+        {
+            "object" => value.ValueKind == JsonValueKind.Object,
+            "array" => value.ValueKind == JsonValueKind.Array,
+            "string" => value.ValueKind == JsonValueKind.String,
+            "boolean" => value.ValueKind is JsonValueKind.True or JsonValueKind.False,
+            "number" => value.ValueKind == JsonValueKind.Number,
+            "integer" => value.ValueKind == JsonValueKind.Number && value.GetDecimal() % 1 == 0,
+            "null" => value.ValueKind == JsonValueKind.Null,
+            _ => throw new NotSupportedException($"the type '{type}' is not a JSON Schema type"),
+        };
     }
 
     private void Check(string file, JsonElement schema, JsonElement value, string path, List<string> findings, int depth)

@@ -5,9 +5,9 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Text;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
-using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.AgentInterface.Operations.Comments;
 

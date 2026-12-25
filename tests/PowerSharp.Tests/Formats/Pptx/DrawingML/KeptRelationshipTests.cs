@@ -10,14 +10,14 @@ using PowerSharp.Formatting;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
-using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Operations;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
-using PowerSharp.Themes;
 using PowerSharp.Tests.Formats.Pptx.Repairs;
+using PowerSharp.Themes;
 using BuilderPart = PowerSharp.Testing.Builders.OpcPart;
 
 namespace PowerSharp.Tests.Formats.Pptx.DrawingML;

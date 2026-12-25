@@ -50,8 +50,18 @@ public sealed class JpxHeaderTests
     {
         var encoder = new JpxEncoder
         {
-            Right = 50, Bottom = 40, Left = 5, Top = 7, TileWidth = 20, TileHeight = 16, TileLeft = 2, TileTop = 3, TileParts = 3, Pointers = true,
-            Components = [new(8), new(12, true, 2, 1) { Levels = 1 }], RegionShift = 14,
+            Right = 50,
+            Bottom = 40,
+            Left = 5,
+            Top = 7,
+            TileWidth = 20,
+            TileHeight = 16,
+            TileLeft = 2,
+            TileTop = 3,
+            TileParts = 3,
+            Pointers = true,
+            Components = [new(8), new(12, true, 2, 1) { Levels = 1 }],
+            RegionShift = 14,
         };
         CodestreamHeader header = Read(encoder.Encode(static (_, x, y) => x + y));
 

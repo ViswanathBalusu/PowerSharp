@@ -1,6 +1,5 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Pictures;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,11 +8,12 @@ using System.Numerics;
 using System.Security.Cryptography;
 using System.Threading;
 using PowerSharp.Export.Xps.Writer;
+using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Resources;
-using PowerSharp.Graphics.Geometry;
 using PowerSharp.Imaging;
 using PowerSharp.Imaging.Processing;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;

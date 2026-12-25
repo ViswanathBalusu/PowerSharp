@@ -1,8 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Linq;
-using PowerSharp.Charts;
 using PowerSharp.AgentInterface.Builder;
+using PowerSharp.Charts;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 

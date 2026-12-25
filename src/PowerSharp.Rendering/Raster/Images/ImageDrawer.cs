@@ -3,8 +3,8 @@
 using System;
 using System.Numerics;
 using PowerSharp.Graphics;
-using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;

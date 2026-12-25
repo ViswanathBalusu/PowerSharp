@@ -1,10 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Testing;
 using PowerSharp.Charts;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Rendering.Charts;
+using PowerSharp.Testing;
 using PowerSharp.Themes;
 
 namespace PowerSharp.Rendering.Tests.Charts.Scene;

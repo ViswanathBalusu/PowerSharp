@@ -40,7 +40,8 @@ internal static class SurfaceSamples
                 text("Deletes 1 slide and changes 1 slide."),
                 [new SlideImpact(ElementRef.Parse("slide:256"), SlideChangeKind.Deleted, 1, 0, 0, 0), new SlideImpact(ElementRef.Parse("slide:257"), SlideChangeKind.Changed, 2, 1, 2, 0), new SlideImpact(ElementRef.Parse("slide:258"), SlideChangeKind.Created, null, 3, 0, 0)],
                 7,
-                "00ff") { MoreSlides = 2, Explanation = text("I am going to tidy up.") },
+                "00ff")
+            { MoreSlides = 2, Explanation = text("I am going to tidy up.") },
             "outlineReview" => new OutlineReviewPayload(Outline(text), 2, 7, "00ff") { Explanation = text("Here is a plan.") },
             "input" => new InputPayload(
             [

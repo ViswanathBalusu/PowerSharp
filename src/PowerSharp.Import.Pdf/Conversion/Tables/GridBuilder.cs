@@ -176,7 +176,13 @@ internal sealed class GridBuilder(long maxCells, WorkBudget budget)
 
         return new DetectedGrid
         {
-            Columns = x, Rows = y, Horizontal = horizontal, Vertical = vertical, Cells = table.Cells, CellIndex = table.CellIndex, Segments = segments,
+            Columns = x,
+            Rows = y,
+            Horizontal = horizontal,
+            Vertical = vertical,
+            Cells = table.Cells,
+            CellIndex = table.CellIndex,
+            Segments = segments,
         };
 
         // The rules at a line that lie between its ends. The others are no borders and stay shapes.

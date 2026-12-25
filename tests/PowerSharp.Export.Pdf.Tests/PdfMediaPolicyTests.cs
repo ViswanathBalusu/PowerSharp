@@ -4,9 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PowerSharp.Testing;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Pdf.Tests;
 

@@ -2,8 +2,8 @@
 
 using PowerSharp.AgentInterface;
 using PowerSharp.Diffing;
-using PowerSharp.Shapes.Geometry;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.Tables;
 using PowerSharp.Testing;
 

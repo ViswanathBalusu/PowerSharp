@@ -2,9 +2,9 @@
 
 using System;
 using System.Collections.Generic;
-using PowerSharp.Formatting;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Formats.Ppt.Text;
+using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;

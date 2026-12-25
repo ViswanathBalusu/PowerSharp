@@ -7,10 +7,9 @@ using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
-using PowerSharp.Primitives.Geometry;
 using PowerSharp.Objects;
-
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Rendering.Scene;
 

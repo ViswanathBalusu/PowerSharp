@@ -59,5 +59,6 @@ public sealed class MathMLReaderTests
 
         // Many scripted siblings are not nesting.
         string siblings = string.Concat(Enumerable.Repeat("<mmultiscripts><mi>x</mi><mi>a</mi><mi>b</mi></mmultiscripts>", 100));
-        Assert.HasCount(100, ((MathZone)MathConverter.ParseMathML("<math>" + siblings + "</math>")).Nodes);    }
+        Assert.HasCount(100, ((MathZone)MathConverter.ParseMathML("<math>" + siblings + "</math>")).Nodes);
+    }
 }

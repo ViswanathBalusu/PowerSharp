@@ -7,8 +7,8 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Pictures.Compression;
-using PowerSharp.Primitives.Imaging;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Imaging;
 using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp.Formats.Pptx.Pictures;

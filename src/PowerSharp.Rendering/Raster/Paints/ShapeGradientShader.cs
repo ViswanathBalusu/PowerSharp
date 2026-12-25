@@ -14,8 +14,8 @@ using PowerSharp.Rendering.Raster.Common;
 using PowerSharp.Rendering.Raster.Compositing;
 using PowerSharp.Rendering.Raster.Coverage;
 using PowerSharp.Rendering.Raster.Execution;
-using PowerSharp.Rendering.Raster.Surfaces;
 using PowerSharp.Rendering.Raster.Geometry;
+using PowerSharp.Rendering.Raster.Surfaces;
 
 namespace PowerSharp.Rendering.Raster.Paints;
 

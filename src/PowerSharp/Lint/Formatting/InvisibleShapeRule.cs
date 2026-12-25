@@ -2,8 +2,8 @@
 
 using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.Formatting;
-using PowerSharp.Shapes;
 using PowerSharp.Pictures;
+using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Lint.Style;
 

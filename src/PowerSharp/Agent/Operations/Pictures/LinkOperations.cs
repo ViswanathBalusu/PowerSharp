@@ -7,12 +7,12 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Resources;
 using PowerSharp.Shapes;
-using PowerSharp.Primitives;
 using PowerSharp.Tables;
 
 namespace PowerSharp.AgentInterface.Operations.Pictures;

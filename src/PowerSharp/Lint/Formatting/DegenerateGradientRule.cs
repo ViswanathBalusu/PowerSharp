@@ -7,10 +7,10 @@ using System.Text.Json;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Formatting;
 using PowerSharp.Formatting;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Shapes;
 using PowerSharp.Themes;
-using PowerSharp.Pictures;
 
 namespace PowerSharp.AgentInterface.Lint.Style;
 

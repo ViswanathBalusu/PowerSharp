@@ -192,7 +192,13 @@ public sealed class StatePatchTests
     {
         return new SlideSummary
         {
-            Ref = ElementRef.Parse("slide:" + index), Index = index, Title = "Slide " + index, Hidden = false, Layout = "Blank", Rev = 1, Lint = new LintCounts(0, 0, 0),
+            Ref = ElementRef.Parse("slide:" + index),
+            Index = index,
+            Title = "Slide " + index,
+            Hidden = false,
+            Layout = "Blank",
+            Rev = 1,
+            Lint = new LintCounts(0, 0, 0),
         };
     }
 

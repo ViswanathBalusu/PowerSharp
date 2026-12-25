@@ -1,8 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Testing;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Scene.Composition;
 

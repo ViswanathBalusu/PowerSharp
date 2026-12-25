@@ -8,8 +8,8 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.AgentInterface.Operations.Slides;
 

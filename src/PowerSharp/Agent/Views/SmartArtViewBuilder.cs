@@ -2,14 +2,14 @@
 
 using System;
 using System.Collections.Frozen;
-using PowerSharp.Shapes;
-using PowerSharp.Primitives.Geometry;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
+using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
 using PowerSharp.Themes;

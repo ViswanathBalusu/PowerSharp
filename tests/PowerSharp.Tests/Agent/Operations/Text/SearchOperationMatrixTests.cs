@@ -4,9 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.AgentInterface.Operations;
-using PowerSharp.Tests.Formats.Pptx.Objects;
-
 using PowerSharp.Testing;
+using PowerSharp.Tests.Formats.Pptx.Objects;
 
 namespace PowerSharp.Tests.Agent.Operations.Text;
 

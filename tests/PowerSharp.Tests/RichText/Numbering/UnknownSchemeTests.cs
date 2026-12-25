@@ -2,8 +2,8 @@
 
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.RichText;
-using PowerSharp.Tests.Formats.Pptx.Text;
 using PowerSharp.Testing;
+using PowerSharp.Tests.Formats.Pptx.Text;
 
 namespace PowerSharp.Tests.RichText.Numbering;
 

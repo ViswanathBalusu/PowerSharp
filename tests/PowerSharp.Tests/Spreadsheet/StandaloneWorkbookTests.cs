@@ -9,8 +9,8 @@ using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Spreadsheet;
 using PowerSharp.Spreadsheet.Package;
-using PowerSharp.Tests.Spreadsheet.Package;
 using PowerSharp.Testing;
+using PowerSharp.Tests.Spreadsheet.Package;
 
 namespace PowerSharp.Tests.Spreadsheet;
 

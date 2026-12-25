@@ -1,14 +1,14 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Formatting;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
-using PowerSharp.Shapes;
-using PowerSharp.Pictures;
 using PowerSharp.Primitives.Geometry;
-using PowerSharp.Tests.Pictures;
+using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Lint.Shapes;
+using PowerSharp.Tests.Pictures;
 using static PowerSharp.Tests.Lint.Formatting.FormattingFixtures;
 
 namespace PowerSharp.Tests.Lint.Formatting;

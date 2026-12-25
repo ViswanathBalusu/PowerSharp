@@ -8,9 +8,9 @@ using PowerSharp.Formats;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Tests.Images.Compression;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
-using PowerSharp.Rendering.Tests.Images.Compression;
 
 namespace PowerSharp.Rendering.Tests.Agent;
 

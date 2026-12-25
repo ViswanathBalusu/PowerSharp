@@ -3,8 +3,8 @@
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
-using PowerSharp.Shapes.Geometry;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Tests.Agent.Lint;
 

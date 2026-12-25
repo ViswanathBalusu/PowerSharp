@@ -1,17 +1,17 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.AgentInterface.Operations.Text;
-using PowerSharp.Formatting;
 using System;
-using PowerSharp.Primitives.Diagnostics;
-using PowerSharp.Shapes.Geometry;
-using PowerSharp.Primitives.Geometry;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.AgentInterface.Operations.Pictures;
+using PowerSharp.AgentInterface.Operations.Text;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
 
 namespace PowerSharp.AgentInterface.Operations.SmartArt;

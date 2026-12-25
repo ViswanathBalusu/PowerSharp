@@ -11,12 +11,12 @@ using PowerSharp.Export.Pdf.Color;
 using PowerSharp.Export.Pdf.Diagnostics;
 using PowerSharp.Export.Pdf.Transparency;
 using PowerSharp.Export.Pdf.Writer;
+using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
-using PowerSharp.Graphics.Geometry;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 

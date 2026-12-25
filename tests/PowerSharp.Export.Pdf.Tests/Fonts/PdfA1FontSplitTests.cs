@@ -1,12 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Linq;
 using PowerSharp.Export.Pdf.Metadata;
 using PowerSharp.Export.Pdf.Tests.Text;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Testing;
 using PowerSharp.Text.Fonts;
-using System;
-using System.Linq;
 
 namespace PowerSharp.Export.Pdf.Tests.Fonts;
 

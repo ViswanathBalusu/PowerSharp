@@ -3,12 +3,12 @@
 using System.Text.Json;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
-using PowerSharp.Shapes;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Resources;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Pictures;
 using PowerSharp.Rendering.Tests.Scene.Testing;
+using PowerSharp.Shapes;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Scene.Building;

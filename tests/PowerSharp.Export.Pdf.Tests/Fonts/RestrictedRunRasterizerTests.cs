@@ -1,5 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Numerics;
+using System.Text.RegularExpressions;
+using System.Threading;
 using PowerSharp.Export.Pdf.Fonts;
 using PowerSharp.Export.Pdf.Tests.Text;
 using PowerSharp.Graphics;
@@ -11,13 +18,6 @@ using PowerSharp.Rendering.Raster;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Imaging;
 using PowerSharp.Text.Fonts;
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Numerics;
-using System.Text.RegularExpressions;
-using System.Threading;
 
 namespace PowerSharp.Export.Pdf.Tests.Fonts;
 

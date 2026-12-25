@@ -1,18 +1,18 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.RichText;
 using System;
 using System.Numerics;
+using PowerSharp.Formatting;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
-using PowerSharp.Primitives.Geometry;
-using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Text;
 

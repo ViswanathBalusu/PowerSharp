@@ -1,7 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Linq;
 using System.IO.Compression;
+using System.Linq;
 using PowerSharp.Formats;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Security;

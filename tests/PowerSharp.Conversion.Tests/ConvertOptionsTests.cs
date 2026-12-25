@@ -35,8 +35,20 @@ public sealed class ConvertOptionsTests
     {
         var all = new ConvertOptions
         {
-            Save = new SaveOptions(), Pdf = new PdfExportOptions(), Xps = new XpsExportOptions(), Tiff = new TiffOptions(), Gif = new(), Html = new(), Html5 = new(),
-            Markdown = new(), Xaml = new(), Svg = new(), Emf = new(), Raster = new RasterOptions(), Rendering = new RenderOptions(), Text = new TextExtractionOptions(),
+            Save = new SaveOptions(),
+            Pdf = new PdfExportOptions(),
+            Xps = new XpsExportOptions(),
+            Tiff = new TiffOptions(),
+            Gif = new(),
+            Html = new(),
+            Html5 = new(),
+            Markdown = new(),
+            Xaml = new(),
+            Svg = new(),
+            Emf = new(),
+            Raster = new RasterOptions(),
+            Rendering = new RenderOptions(),
+            Text = new TextExtractionOptions(),
         };
         const int Members = 14;
 

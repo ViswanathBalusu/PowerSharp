@@ -2,9 +2,8 @@
 
 using PowerSharp.Primitives.Colors;
 using PowerSharp.RichText;
-using static PowerSharp.Tests.RichText.EditFixture;
-
 using PowerSharp.Testing;
+using static PowerSharp.Tests.RichText.EditFixture;
 
 namespace PowerSharp.Tests.RichText.Search;
 

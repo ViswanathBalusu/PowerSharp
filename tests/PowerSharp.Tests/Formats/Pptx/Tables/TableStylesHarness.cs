@@ -2,12 +2,12 @@
 
 using System.IO;
 using System.Text;
-using PowerSharp.Packaging.Opc;
 using System.Xml.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Tables;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;

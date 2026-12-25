@@ -1,4 +1,4 @@
-﻿// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Linq;
 using PowerSharp.Formatting;

@@ -9,8 +9,8 @@ using PowerSharp.Primitives.Colors;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
-using PowerSharp.Themes;
 using PowerSharp.Tests.Brand.Fixtures;
+using PowerSharp.Themes;
 
 namespace PowerSharp.Tests.Brand;
 

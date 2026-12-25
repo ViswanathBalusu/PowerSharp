@@ -1,11 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Export.Xps.Fonts;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
 using System.Xml;
+using PowerSharp.Export.Xps.Fonts;
 using PowerSharp.Export.Xps.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;

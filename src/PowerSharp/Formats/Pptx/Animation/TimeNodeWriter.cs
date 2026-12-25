@@ -4,8 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Xml.Linq;
 using PowerSharp.Animation;
-using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
 
 namespace PowerSharp.Formats.Pptx.Animation;
 

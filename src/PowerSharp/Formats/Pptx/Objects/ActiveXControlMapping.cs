@@ -12,13 +12,13 @@ using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Vml;
-using PowerSharp.Primitives.Operations;
 using PowerSharp.Formatting;
 using PowerSharp.Objects;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Values;
 using PowerSharp.Shapes;
 

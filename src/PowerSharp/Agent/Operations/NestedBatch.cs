@@ -114,7 +114,11 @@ internal sealed class NestedBatch(ApplyContext outer, OperationRegistry registry
         var batch = new BatchInfo(registry, outer.Batch?.VersionBefore ?? outer.Presentation.Version, transaction.Changes.Count == 0);
         var validation = new ValidationContext(outer.Presentation, index, aliases, outer.Resolver, diagnostics)
         {
-            Resources = outer.Resources, Layout = outer.Layout, IsAtomic = true, Sources = outer.Sources, Batch = batch,
+            Resources = outer.Resources,
+            Layout = outer.Layout,
+            IsAtomic = true,
+            Sources = outer.Sources,
+            Batch = batch,
         };
         if (operation.As is { } alias && aliases.Declare(alias, index) is { } aliasError)
         {
@@ -129,7 +133,12 @@ internal sealed class NestedBatch(ApplyContext outer, OperationRegistry registry
 
         var context = new ApplyContext(outer.Presentation, index, aliases, outer.Resolver, diagnostics)
         {
-            Recorder = outer.Recorder, IsDryRun = outer.IsDryRun, Layout = outer.Layout, Resources = outer.Resources, Sources = outer.Sources, Batch = batch,
+            Recorder = outer.Recorder,
+            IsDryRun = outer.IsDryRun,
+            Layout = outer.Layout,
+            Resources = outer.Resources,
+            Sources = outer.Sources,
+            Batch = batch,
         };
         try
         {

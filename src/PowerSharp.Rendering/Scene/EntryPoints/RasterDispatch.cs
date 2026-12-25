@@ -1,7 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Diagnostics;
 using System;
+using System.Diagnostics;
 using System.Threading;
 using PowerSharp.Graphics;
 using PowerSharp.Primitives.Diagnostics;

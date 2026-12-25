@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Defaults;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Resources;
@@ -11,7 +12,6 @@ using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
-using PowerSharp.Defaults;
 using PowerSharp.Testing.Fonts;
 
 namespace PowerSharp.Rendering.Tests.Scene.Text;

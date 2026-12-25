@@ -2,8 +2,8 @@
 
 using System.Text;
 using PowerSharp.Primitives.Colors;
-using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Testing;
 using PowerSharp.Themes;
 

@@ -6,9 +6,8 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using PowerSharp.Diagnostics;
 using PowerSharp.Objects;
-using PowerSharp.Shapes;
-
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Shapes;
 
 namespace PowerSharp.Rendering.Scene;
 

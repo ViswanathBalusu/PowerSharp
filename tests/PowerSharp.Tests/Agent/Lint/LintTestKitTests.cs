@@ -98,7 +98,7 @@ public sealed class LintTestKitTests
                 shape.Name = "SS";
                 context.ReportChanged(ElementRef.Of(shape));
             }
-            : ProbeEngine.Rename;
+        : ProbeEngine.Rename;
         return new LintTestKit(new DeckLinter(registry), ProbeEngine.Create(apply));
     }
 

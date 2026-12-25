@@ -293,7 +293,7 @@ public sealed class LineMetricsTests
 
             Assert.AreEqual(24, ParagraphSpacing.GetBefore(style, line, isFirst: false, spaceFirstLast: false, s_powerPoint), 1e-6);
             Assert.AreEqual(20, ParagraphSpacing.GetAfter(style, line, isLast: false, spaceFirstLast: false, s_powerPoint), 1e-6);
-            }
+        }
     }
 
     [TestMethod]

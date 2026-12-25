@@ -3,9 +3,9 @@
 using System;
 using System.Xml.Linq;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Media;
 using PowerSharp.Packaging.Opc;
-using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Transitions;

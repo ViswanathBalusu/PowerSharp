@@ -3,9 +3,9 @@
 using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
-using PowerSharp.Shapes;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
+using PowerSharp.Shapes;
 using PowerSharp.Tests.Formats.Pptx.Repairs;
 
 namespace PowerSharp.Tests.Formats.Pptx.Text;

@@ -1,7 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Pictures;
 using PowerSharp.Media;
+using PowerSharp.Pictures;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Rendering.Scene;

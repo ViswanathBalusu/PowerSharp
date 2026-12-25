@@ -1,6 +1,5 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Primitives.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,6 +9,7 @@ using System.Text.Json;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Themes;

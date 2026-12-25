@@ -3,9 +3,9 @@
 using System.Numerics;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
-using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;

@@ -3,9 +3,9 @@
 using System;
 using System.Linq;
 using PowerSharp.Charts;
-using PowerSharp.Primitives.Operations;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Packaging.Opc;
+using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp.Formats.Pptx.Charts;
 

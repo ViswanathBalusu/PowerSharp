@@ -26,7 +26,8 @@ public sealed class TextIterationEffectTests
                 AnimationEffect effect = Add(slide, 2, 0);
                 effect.TextIteration = s_letters;
                 effect.TextIteration = unit switch { "0" => null, "1" => s_letters, _ => s_words };
-            },
+            }
+            ,
             ["unit", "1", "of", "0", "spin"] => static (slide, preset) => Add(slide, 2, 0, preset: preset).TextIteration = s_letters,
             ["unit", "1", "textbox"] => static (slide, _) => Add(slide, 3, 0).TextIteration = s_letters,
             ["unit", "1", "of", "paragraph", "1", "of", "2"] => static (slide, _) => Add(slide, 2, 2).TextBuild!.Effects[1].TextIteration = s_letters,
@@ -35,7 +36,8 @@ public sealed class TextIterationEffectTests
                 AnimationEffect effect = Add(slide, 2, 0);
                 effect.TextIteration = s_letters;
                 Show(effect, 2);
-            },
+            }
+            ,
             _ => null,
         });
     }

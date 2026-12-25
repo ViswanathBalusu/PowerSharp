@@ -9,8 +9,8 @@ using PowerSharp.Primitives.Operations;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Formats.Ppt.Ole;
 using PowerSharp.Tests.Security.Signatures;
-using PowerSharp.Vba;
 using PowerSharp.Tests.Vba.Writer;
+using PowerSharp.Vba;
 
 namespace PowerSharp.Tests.Vba.Signatures;
 

@@ -6,8 +6,8 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Tables;
-using PowerSharp.Tests.Diagnostics;
 using PowerSharp.Testing;
+using PowerSharp.Tests.Diagnostics;
 using static PowerSharp.Tests.Agent.Operations.Tables.TableOps;
 
 namespace PowerSharp.Tests.Agent.Operations.Tables;

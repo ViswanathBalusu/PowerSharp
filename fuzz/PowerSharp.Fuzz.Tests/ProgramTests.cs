@@ -167,4 +167,5 @@ public sealed class ProgramTests
 
         Assert.AreEqual(Program.Success, exitCode);
         Assert.Contains("skipped, the target is not registered", output);
-    }}
+    }
+}

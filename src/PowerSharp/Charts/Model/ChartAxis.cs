@@ -1,8 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Linq;
 using System.Globalization;
+using System.Linq;
 using PowerSharp.Primitives;
 
 namespace PowerSharp.Charts;

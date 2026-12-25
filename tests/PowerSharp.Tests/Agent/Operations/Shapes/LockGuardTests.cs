@@ -2,12 +2,12 @@
 
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Shapes;
-using BoundsOperation = PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Shapes;
 using static PowerSharp.Tests.Agent.Operations.Shapes.ShapeOps;
 using static PowerSharp.Tests.Shapes.ShapeDeck;
+using BoundsOperation = PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation;
 
 namespace PowerSharp.Tests.Agent.Operations.Shapes;
 

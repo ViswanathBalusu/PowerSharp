@@ -30,8 +30,18 @@ internal static partial class PresetSourceCompiler
     // The colors that the sources use, with the member of SchemeColor.
     private static readonly Dictionary<string, string> s_colors = new(StringComparer.Ordinal)
     {
-        ["bg1"] = "Background1", ["tx1"] = "Text1", ["bg2"] = "Background2", ["tx2"] = "Text2", ["accent1"] = "Accent1", ["accent2"] = "Accent2",
-        ["accent3"] = "Accent3", ["accent4"] = "Accent4", ["accent5"] = "Accent5", ["accent6"] = "Accent6", ["hlink"] = "Hyperlink", ["folHlink"] = "FollowedHyperlink",
+        ["bg1"] = "Background1",
+        ["tx1"] = "Text1",
+        ["bg2"] = "Background2",
+        ["tx2"] = "Text2",
+        ["accent1"] = "Accent1",
+        ["accent2"] = "Accent2",
+        ["accent3"] = "Accent3",
+        ["accent4"] = "Accent4",
+        ["accent5"] = "Accent5",
+        ["accent6"] = "Accent6",
+        ["hlink"] = "Hyperlink",
+        ["folHlink"] = "FollowedHyperlink",
     };
 
     private static readonly string[] s_common = ["when", "dur", "delay", "fill", "accel", "decel", "autoRev", "tmFilter", "additive", "override", "rctx"];

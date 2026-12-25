@@ -1,10 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Runtime.Intrinsics;
-using System.Runtime.InteropServices;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;

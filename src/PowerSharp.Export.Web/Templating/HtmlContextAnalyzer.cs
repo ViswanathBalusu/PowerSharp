@@ -1264,37 +1264,37 @@ internal static class HtmlContextAnalyzer
                         continue;
 
                     case Tok.MarkupDeclarationOpen:
-                    {
-                        string buffer = s.Buffer + c;
-                        if (buffer == "--")
                         {
-                            s = s with { Tok = Tok.CommentStart, Buffer = string.Empty };
-                            return true;
-                        }
+                            string buffer = s.Buffer + c;
+                            if (buffer == "--")
+                            {
+                                s = s with { Tok = Tok.CommentStart, Buffer = string.Empty };
+                                return true;
+                            }
 
-                        if (buffer == "[CDATA[")
-                        {
-                            return Fail(
-                                s.ConstructStart,
-                                "CDATA sections ('<![CDATA[') are read as text inside <svg> and <math> and as a comment elsewhere; they are not allowed in templates.");
-                        }
+                            if (buffer == "[CDATA[")
+                            {
+                                return Fail(
+                                    s.ConstructStart,
+                                    "CDATA sections ('<![CDATA[') are read as text inside <svg> and <math> and as a comment elsewhere; they are not allowed in templates.");
+                            }
 
-                        if (EqualsAsciiIgnoreCase(buffer, "doctype"))
-                        {
-                            s = s with { Tok = Tok.Doctype, Buffer = string.Empty };
-                            return true;
-                        }
+                            if (EqualsAsciiIgnoreCase(buffer, "doctype"))
+                            {
+                                s = s with { Tok = Tok.Doctype, Buffer = string.Empty };
+                                return true;
+                            }
 
-                        if ("--".StartsWith(buffer, StringComparison.Ordinal) || "[CDATA[".StartsWith(buffer, StringComparison.Ordinal) || StartsWithAsciiIgnoreCase("doctype", buffer))
-                        {
-                            s = s with { Buffer = buffer };
-                            return true;
-                        }
+                            if ("--".StartsWith(buffer, StringComparison.Ordinal) || "[CDATA[".StartsWith(buffer, StringComparison.Ordinal) || StartsWithAsciiIgnoreCase("doctype", buffer))
+                            {
+                                s = s with { Buffer = buffer };
+                                return true;
+                            }
 
-                        // None of the declarations: a bogus comment, which ends at the first '>' (the characters before this one were none).
-                        s = s with { Tok = Tok.BogusComment, Buffer = string.Empty };
-                        continue;
-                    }
+                            // None of the declarations: a bogus comment, which ends at the first '>' (the characters before this one were none).
+                            s = s with { Tok = Tok.BogusComment, Buffer = string.Empty };
+                            continue;
+                        }
 
                     case Tok.BogusComment or Tok.Doctype:
                         if (c == '>')

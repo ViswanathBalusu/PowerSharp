@@ -56,7 +56,8 @@ internal static class MainMasterReader
         }
 
         var sink = new PageShapeSink(
-            context, PageKind.Master, styles, new TextPageContext(context.SlideHeadersFooters, TextPageContext.AnyNumber, context.Now)) { Master = master };
+            context, PageKind.Master, styles, new TextPageContext(context.SlideHeadersFooters, TextPageContext.AnyNumber, context.Now))
+        { Master = master };
         DrawingResult drawing = context.Drawings.Read(reader, container, master, sink);
         PageRecords.SetBackground(master, drawing);
         result.TransitionAtom = TransitionReader.Read(reader, container, master, context.Sounds, context.Reporter);

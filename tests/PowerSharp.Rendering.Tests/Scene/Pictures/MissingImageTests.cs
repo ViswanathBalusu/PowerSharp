@@ -1,8 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Formatting;
-using PowerSharp.Pictures;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Resources;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;

@@ -13,8 +13,8 @@ using PowerSharp.Reporting;
 using PowerSharp.Reporting.Sarif;
 using PowerSharp.SecurityScanning;
 using PowerSharp.Testing;
-using PowerSharp.Tests.Sanitizing;
 using PowerSharp.Tests.Diagnostics;
+using PowerSharp.Tests.Sanitizing;
 using PowerSharp.Tests.SecurityScanning;
 
 namespace PowerSharp.Tests.Reporting;

@@ -7,9 +7,9 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Threading;
-using PowerSharp.Charts;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Charts;
 using PowerSharp.Formats;
 using PowerSharp.Objects;
 using PowerSharp.Pictures;
@@ -22,8 +22,8 @@ using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
 using PowerSharp.Tables;
 using PowerSharp.Testing;
-using PowerSharp.Tests.Charts.Model;
 using PowerSharp.Tests.Agent.Operations.Media;
+using PowerSharp.Tests.Charts.Model;
 using PowerSharp.Tests.Formats.Pptx.Objects;
 using PowerSharp.Tests.Media.Captions;
 using PowerSharp.Tests.Pictures;
@@ -92,7 +92,7 @@ public sealed class DryRunSaveTests
         ["setActiveXProperties"] = $$"""{ "op": "addActiveXControl", "parent": "@S1", "kind": "windowsMediaPlayer", "bounds": {{Box}}, "allowActiveX": true }, { "op": "setActiveXProperties", "target": "@S1/control:1", "properties": { "URL": "b.wmv" } }""",
         ["addModel3D"] = $$"""{ "op": "addModel3D", "parent": "@S1", "bounds": {{Box}}, "source": { "dataUri": "data:model/gltf-binary;base64,Z2xURgIAAAAwAAAAHAAAAEpTT057ImFzc2V0Ijp7InZlcnNpb24iOiIyLjAifX0g" } }""",
         ["setModel3DView"] = $$"""{ "op": "addModel3D", "parent": "@S1", "bounds": {{Box}}, "source": { "dataUri": "data:model/gltf-binary;base64,Z2xURgIAAAAwAAAAHAAAAEpTT057ImFzc2V0Ijp7InZlcnNpb24iOiIyLjAifX0g" }, "as": "m" }, { "op": "setModel3DView", "target": "$m", "view": { "rotation": { "y": 45 } } }""",
-        ["addInk"] =  """{ "op": "addInk", "parent": "@S1", "units": "pt", "traces": [ { "points": [ [ 10, 10 ], [ 110, 60 ] ] } ] }""",
+        ["addInk"] = """{ "op": "addInk", "parent": "@S1", "units": "pt", "traces": [ { "points": [ [ 10, 10 ], [ 110, 60 ] ] } ] }""",
         ["addMedia"] = $$"""{ "op": "addMedia", "parent": "@S1", "kind": "audio", "source": { "dataUri": "data:audio/wav;base64,@wave" }, "bounds": {{Box}} }""",
         ["addOleObject"] = $$"""{ "op": "addOleObject", "parent": "@S1", "bounds": {{Box}}, "source": { "file": { "dataUri": "{{File1}}" }, "fileName": "a.txt" } }""",
         ["addPicture"] = $$"""{ "op": "addPicture", "target": "@S1", "source": { "dataUri": "{{Png}}" }, "bounds": {{Box}} }""",

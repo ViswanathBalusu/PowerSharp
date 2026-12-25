@@ -4,8 +4,8 @@ using System.Globalization;
 using System.Text;
 using PowerSharp.Equations;
 using PowerSharp.Formatting;
-using PowerSharp.RichText;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.RichText;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Equations.Latex;

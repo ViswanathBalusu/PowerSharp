@@ -4,9 +4,9 @@ using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Formats.Ppt.Masters;
 using PowerSharp.Formats.Ppt.Tables;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
-using PowerSharp.Primitives;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Tests.Formats.Ppt.Masters;

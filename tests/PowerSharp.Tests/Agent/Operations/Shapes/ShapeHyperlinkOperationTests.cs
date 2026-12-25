@@ -7,9 +7,8 @@ using PowerSharp.AgentInterface.Operations.Hyperlinks;
 using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
-using PowerSharp.Tests.Shapes;
-
 using PowerSharp.Testing;
+using PowerSharp.Tests.Shapes;
 
 namespace PowerSharp.Tests.Agent.Operations.Shapes;
 

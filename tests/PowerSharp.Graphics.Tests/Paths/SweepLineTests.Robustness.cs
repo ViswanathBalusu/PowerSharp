@@ -151,7 +151,7 @@ public sealed partial class SweepLineTests
         var end = new GridPoint(9000, 8000);
         var tips = new List<GridPoint> { new(0, 0) };
         var before = new GridPoint(0, 0);
-        for (GridPoint at = tips[0]; tips.Count <= count; )
+        for (GridPoint at = tips[0]; tips.Count <= count;)
         {
             var next = default(GridPoint);
             for (int x = at.X + 8; next == default; x++)

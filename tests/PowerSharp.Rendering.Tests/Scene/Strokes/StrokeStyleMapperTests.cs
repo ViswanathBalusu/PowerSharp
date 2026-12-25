@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Numerics;
-using PowerSharp.Testing;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
@@ -13,6 +12,7 @@ using PowerSharp.Rendering.Tests.Scene.Paints;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
+using PowerSharp.Testing;
 using PowerSharp.Themes;
 using DeclaredStop = PowerSharp.Formatting.GradientStop;
 

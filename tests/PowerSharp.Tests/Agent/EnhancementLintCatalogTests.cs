@@ -24,10 +24,24 @@ public sealed partial class EnhancementLintCatalogTests
     // The severities of the table of section 12.
     private static readonly Dictionary<string, string> s_severities = new(StringComparer.Ordinal)
     {
-        ["PSL4001"] = "warning", ["PSL4002"] = "warning", ["PSL4003"] = "warning", ["PSL4004"] = "info", ["PSL4005"] = "info",
-        ["PSL4010"] = "warning", ["PSL4011"] = "info", ["PSL4020"] = "warning",
-        ["PSL4030"] = "error", ["PSL4031"] = "error", ["PSL4032"] = "warning", ["PSL4033"] = "error", ["PSL4034"] = "warning",
-        ["PSL4040"] = "info", ["PSL4041"] = "info", ["PSL4042"] = "warning", ["PSL4043"] = "info", ["PSL4044"] = "warning",
+        ["PSL4001"] = "warning",
+        ["PSL4002"] = "warning",
+        ["PSL4003"] = "warning",
+        ["PSL4004"] = "info",
+        ["PSL4005"] = "info",
+        ["PSL4010"] = "warning",
+        ["PSL4011"] = "info",
+        ["PSL4020"] = "warning",
+        ["PSL4030"] = "error",
+        ["PSL4031"] = "error",
+        ["PSL4032"] = "warning",
+        ["PSL4033"] = "error",
+        ["PSL4034"] = "warning",
+        ["PSL4040"] = "info",
+        ["PSL4041"] = "info",
+        ["PSL4042"] = "warning",
+        ["PSL4043"] = "info",
+        ["PSL4044"] = "warning",
     };
 
     public static IEnumerable<string> Codes => s_severities.Keys;

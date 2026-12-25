@@ -157,7 +157,8 @@ internal static class RequestReader
             ReadId(message, "taskId", "message.taskId"),
             [.. parts.EnumerateArray().Select(ReadPart)],
             ReadTexts(message, "referenceTaskIds", "message.referenceTaskIds"),
-            workspace) { CanShowA2ui = A2uiParts.CanShow(message) };
+            workspace)
+        { CanShowA2ui = A2uiParts.CanShow(message) };
     }
 
     private static InputPart ReadPart(JsonElement part, int index)

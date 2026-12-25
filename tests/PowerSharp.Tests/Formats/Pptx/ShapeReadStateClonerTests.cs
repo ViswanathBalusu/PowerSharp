@@ -3,11 +3,11 @@
 using System.Xml.Linq;
 using PowerSharp.AgentInterface.History;
 using PowerSharp.Packaging.Opc;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
-using PowerSharp.Primitives;
-using PowerSharp.Primitives.Geometry;
 using PowerSharp.Tests.Agent.Refs;
 using PowerSharp.Tests.Formats.Pptx.Repairs;
 using PowerSharp.Tests.Shapes;

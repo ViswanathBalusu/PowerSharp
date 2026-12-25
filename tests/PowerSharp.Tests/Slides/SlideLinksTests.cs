@@ -2,10 +2,10 @@
 
 using System.Buffers.Binary;
 using PowerSharp.AgentInterface.History;
-using PowerSharp.Pictures;
 using PowerSharp.Formatting;
 using PowerSharp.Inspection;
 using PowerSharp.Inspection.Detectors;
+using PowerSharp.Pictures;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Themes;

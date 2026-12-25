@@ -1,7 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Text;
 using PowerSharp.Primitives;

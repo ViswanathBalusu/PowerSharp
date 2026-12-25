@@ -3,8 +3,8 @@
 using System.Diagnostics;
 using System.Numerics;
 using PowerSharp.Export.Pdf.Content;
-using PowerSharp.Export.Pdf.Reuse;
 using PowerSharp.Export.Pdf.Metadata;
+using PowerSharp.Export.Pdf.Reuse;
 using PowerSharp.Export.Pdf.Tests.EndToEnd;
 using PowerSharp.Export.Pdf.Tests.Images;
 using PowerSharp.Export.Pdf.Writer;

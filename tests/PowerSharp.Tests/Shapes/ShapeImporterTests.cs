@@ -416,7 +416,8 @@ public sealed class ShapeImporterTests
         using Presentation again = PageRoundTrip.Load(Save(target));
         using Presentation once = PageRoundTrip.Load(first);
         Assert.AreEqual(PageRoundTrip.ReadSource(once.Slides[0]).ToString(), PageRoundTrip.ReadSource(again.Slides[0]).ToString());
-        Assert.IsNotNull(again.SourcePackage!.Package.GetPart(PartName.Parse("/ppt/charts/chart1.xml")));    }
+        Assert.IsNotNull(again.SourcePackage!.Package.GetPart(PartName.Parse("/ppt/charts/chart1.xml")));
+    }
 
     [TestMethod]
     public void TheSource_IsNotHeld()

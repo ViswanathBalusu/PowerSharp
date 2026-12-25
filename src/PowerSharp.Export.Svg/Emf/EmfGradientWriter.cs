@@ -197,7 +197,7 @@ internal static class EmfGradientWriter
             result.Add((position, color));
         }
 
-        if (result[^1] is (< 1f, uint end) || result.Count == 1)
+        if (result[^1] is ( < 1f, uint end) || result.Count == 1)
         {
             result.Add((1f, result[^1].Item2));
         }

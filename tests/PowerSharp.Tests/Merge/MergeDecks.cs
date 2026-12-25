@@ -1,11 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Diffing;
-using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
-using PowerSharp.Shapes.Geometry;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.Tables;
 
 namespace PowerSharp.Tests.DeckMerge;

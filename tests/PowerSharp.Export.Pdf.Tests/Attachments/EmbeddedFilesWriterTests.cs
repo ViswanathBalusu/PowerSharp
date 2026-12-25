@@ -4,12 +4,12 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PowerSharp.Testing;
 using PowerSharp.Export.Pdf.Attachments;
 using PowerSharp.Objects;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Pdf.Tests.Attachments;
 

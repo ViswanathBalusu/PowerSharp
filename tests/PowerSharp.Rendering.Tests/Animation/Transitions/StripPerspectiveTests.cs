@@ -8,8 +8,8 @@ using PowerSharp.Imaging;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Animation;
 using PowerSharp.Transitions;
-using Path = PowerSharp.Graphics.Paths.Path;
 using static PowerSharp.Rendering.Tests.Animation.Transitions.TransitionProbe;
+using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Rendering.Tests.Animation.Transitions;
 

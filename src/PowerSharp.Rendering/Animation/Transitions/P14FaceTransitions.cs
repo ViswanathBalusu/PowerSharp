@@ -3,8 +3,8 @@
 using System;
 using System.Numerics;
 using PowerSharp.Graphics.Building;
-using PowerSharp.Primitives.Geometry;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Transitions;
 
 namespace PowerSharp.Rendering.Animation;

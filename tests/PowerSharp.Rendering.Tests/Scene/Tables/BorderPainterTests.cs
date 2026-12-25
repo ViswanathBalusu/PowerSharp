@@ -25,9 +25,9 @@ public sealed class BorderPainterTests
             {
                 CellFormat format = table[row, column].Format;
                 format.SetDeclaredBorder(CellEdge.Left, Line(8, 1));
-            format.SetDeclaredBorder(CellEdge.Right, Line(8, 1));
+                format.SetDeclaredBorder(CellEdge.Right, Line(8, 1));
                 format.SetDeclaredBorder(CellEdge.Top, Line(4, 2));
-            format.SetDeclaredBorder(CellEdge.Bottom, Line(4, 2));
+                format.SetDeclaredBorder(CellEdge.Bottom, Line(4, 2));
             }
         }
 

@@ -4,9 +4,9 @@ using System;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Imaging;
 using PowerSharp.Imaging.Processing;
+using PowerSharp.Primitives.Imaging;
 using PowerSharp.Rendering.Tests.Images.Compression;
 using PowerSharp.Testing;
-using PowerSharp.Primitives.Imaging;
 
 namespace PowerSharp.Rendering.Tests.Agent;
 

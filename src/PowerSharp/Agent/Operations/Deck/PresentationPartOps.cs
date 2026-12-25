@@ -9,11 +9,11 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Slides;
 using PowerSharp.Primitives;
-using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
-using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.AgentInterface.Operations.Deck;
 

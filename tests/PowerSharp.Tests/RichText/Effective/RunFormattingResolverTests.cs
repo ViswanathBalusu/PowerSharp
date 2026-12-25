@@ -4,8 +4,8 @@ using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
-using PowerSharp.Themes;
 using PowerSharp.Testing;
+using PowerSharp.Themes;
 using static PowerSharp.Tests.RichText.Effective.TextDeck;
 
 namespace PowerSharp.Tests.RichText.Effective;

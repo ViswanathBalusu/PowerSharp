@@ -1,7 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Formats.Pptx.Text;
 using System;
+using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formatting;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;

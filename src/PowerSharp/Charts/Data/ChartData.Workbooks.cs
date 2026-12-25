@@ -1,9 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Threading;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats;
 using PowerSharp.Primitives.Diagnostics;

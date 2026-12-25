@@ -107,7 +107,8 @@ internal static class RawXmlRelationships
                         if (relationship.Image is { } image && !string.Equals(relationship.Id, mapped, StringComparison.Ordinal))
                         {
                             host.OnKeptImage(image, relationship.Id);
-                        }                    }
+                        }
+                    }
                 }
                 while (reader.MoveToNextAttribute());
             }

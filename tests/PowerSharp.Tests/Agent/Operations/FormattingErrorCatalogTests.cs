@@ -3,11 +3,11 @@
 using System;
 using System.IO;
 using PowerSharp.AgentInterface;
+using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Formatting;
+using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
-using PowerSharp.Diagnostics;
-using PowerSharp.AgentInterface.Operations;
 
 namespace PowerSharp.Tests.Agent.Operations;
 

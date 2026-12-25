@@ -1,14 +1,14 @@
-﻿// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text.Json;
 using PowerSharp.Primitives.Fonts;
+using PowerSharp.Primitives.Unicode;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Text.Fonts;
-using PowerSharp.Primitives.Unicode;
 using PowerSharp.Themes;
 
 namespace PowerSharp.Conformance.Themes;

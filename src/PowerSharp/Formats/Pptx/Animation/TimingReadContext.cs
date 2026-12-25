@@ -6,11 +6,11 @@ using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using PowerSharp.Animation;
 using PowerSharp.Diagnostics;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
-using PowerSharp.Primitives;
 
 namespace PowerSharp.Formats.Pptx.Animation;
 

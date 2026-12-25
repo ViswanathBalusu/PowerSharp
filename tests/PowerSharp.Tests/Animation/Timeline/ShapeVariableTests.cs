@@ -21,7 +21,7 @@ public sealed class ShapeVariableTests
             double width = s_deck.Value.SlideSize.Width.Emu;
             double height = s_deck.Value.SlideSize.Height.Emu;
             double time = timeline.GetStepDuration(1).Milliseconds!.Value * part;
-            
+
             // The rectangle of every slide of the deck lies at (2540000, 1905000) and is 3048000 by 1524000 EMU.
             return (4064000 / width, 2667000 / height, 3048000 / width, 1524000 / height, timeline.At(1, time, id));
         }

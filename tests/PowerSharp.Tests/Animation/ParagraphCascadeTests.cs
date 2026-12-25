@@ -33,7 +33,8 @@ public sealed class ParagraphCascadeTests
             {
                 Mix(slide);
                 slide.Timing!.TextBuilds[0].ShowAsOneObject();
-            },
+            }
+            ,
             _ => null,
         });
 

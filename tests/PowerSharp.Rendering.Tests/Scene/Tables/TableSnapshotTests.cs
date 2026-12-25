@@ -3,9 +3,9 @@
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
-using PowerSharp.RichText;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Rendering.Tests.Tables;
+using PowerSharp.RichText;
 using PowerSharp.Tables;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Diagnostics;

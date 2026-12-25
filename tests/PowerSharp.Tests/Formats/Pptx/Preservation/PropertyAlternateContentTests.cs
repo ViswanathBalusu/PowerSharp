@@ -24,8 +24,8 @@ using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
-using PowerSharp.Themes;
 using PowerSharp.Testing.Diagnostics;
+using PowerSharp.Themes;
 using BuilderPart = PowerSharp.Testing.Builders.OpcPart;
 using OpcBuilder = PowerSharp.Testing.Builders.OpcBuilder;
 

@@ -10,8 +10,8 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
-using PowerSharp.Themes;
 using PowerSharp.Testing;
+using PowerSharp.Themes;
 
 namespace PowerSharp.Tests.Agent.Views;
 

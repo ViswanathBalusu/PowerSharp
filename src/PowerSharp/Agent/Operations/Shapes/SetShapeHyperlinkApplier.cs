@@ -7,9 +7,9 @@ using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Hyperlinks;
 using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
-using PowerSharp.Primitives.Blobs;
 
 namespace PowerSharp.AgentInterface.Operations.Shapes;
 

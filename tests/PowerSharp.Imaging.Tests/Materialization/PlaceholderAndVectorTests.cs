@@ -9,9 +9,9 @@ using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Resources;
-using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Imaging.Tests.Materialization;

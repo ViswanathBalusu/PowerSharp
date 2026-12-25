@@ -3,10 +3,10 @@
 using System;
 using System.Buffers.Binary;
 using System.IO;
+using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Blobs;
-using PowerSharp.Graphics.Geometry;
 using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Export.Pdf.Images;

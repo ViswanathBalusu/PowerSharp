@@ -105,7 +105,7 @@ public sealed class ConnectorUpdaterTests
         }
 
         Assert.AreEqual((startSite, endSite), (scene.Connector.Start!.Value.SiteIndex, scene.Connector.End!.Value.SiteIndex));
-        
+
         // A vertical connector is in the middle of a frame that is a point wide.
         Assert.AreEqual(startX * Point, ConnectorPictures.Vertices(scene.Connector)[0].X, update == ConnectorUpdate.Reroute ? 6351 : 1);
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => scene.Deck.Presentation.ConnectorUpdate = (ConnectorUpdate)9);

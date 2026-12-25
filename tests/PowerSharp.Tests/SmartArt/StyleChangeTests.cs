@@ -2,8 +2,8 @@
 
 using System.Linq;
 using PowerSharp.Formatting;
-using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.SmartArt;

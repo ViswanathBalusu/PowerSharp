@@ -19,9 +19,9 @@ using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
-using PowerSharp.Tests.Diagnostics;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Snapshots;
+using PowerSharp.Tests.Diagnostics;
 
 namespace PowerSharp.Rendering.Tests.Raster.Reference;
 

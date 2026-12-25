@@ -243,181 +243,181 @@ internal sealed record EffectsRequest(bool Inherit, bool None, IReadOnlyList<(Ef
         switch (kind)
         {
             case EffectKind.OuterShadow:
-            {
-                if (!reader.Object(value, at, "color", "blur", "distance", "direction", "scaleX", "scaleY", "skewX", "skewY", "alignment", "rotateWithShape"))
                 {
-                    return null;
-                }
-
-                color = reader.Color(value, "color", at);
-                Length? blur = L("blur"), distance = L("distance");
-                Angle? direction = D("direction"), skewX = Skew("skewX"), skewY = Skew("skewY");
-                Ratio? scaleX = F("scaleX", -10, 10), scaleY = F("scaleY", -10, 10);
-                RectAlignment? alignment = reader.Token(value, "alignment", at, FillRequest.Alignments, PsaCodes.SchemaViolation);
-                bool? rotate = reader.Flag(value, "rotateWithShape", at);
-                return list =>
-                {
-                    OuterShadow start = list.OuterShadow ?? QuickEffectPresetShadow();
-                    return start with
+                    if (!reader.Object(value, at, "color", "blur", "distance", "direction", "scaleX", "scaleY", "skewX", "skewY", "alignment", "rotateWithShape"))
                     {
-                        Color = color ?? start.Color,
-                        BlurRadius = blur ?? start.BlurRadius,
-                        Distance = distance ?? start.Distance,
-                        Direction = direction ?? start.Direction,
-                        ScaleX = scaleX ?? start.ScaleX,
-                        ScaleY = scaleY ?? start.ScaleY,
-                        SkewX = skewX ?? start.SkewX,
-                        SkewY = skewY ?? start.SkewY,
-                        Alignment = alignment ?? start.Alignment,
-                        RotateWithShape = rotate ?? start.RotateWithShape,
+                        return null;
+                    }
+
+                    color = reader.Color(value, "color", at);
+                    Length? blur = L("blur"), distance = L("distance");
+                    Angle? direction = D("direction"), skewX = Skew("skewX"), skewY = Skew("skewY");
+                    Ratio? scaleX = F("scaleX", -10, 10), scaleY = F("scaleY", -10, 10);
+                    RectAlignment? alignment = reader.Token(value, "alignment", at, FillRequest.Alignments, PsaCodes.SchemaViolation);
+                    bool? rotate = reader.Flag(value, "rotateWithShape", at);
+                    return list =>
+                    {
+                        OuterShadow start = list.OuterShadow ?? QuickEffectPresetShadow();
+                        return start with
+                        {
+                            Color = color ?? start.Color,
+                            BlurRadius = blur ?? start.BlurRadius,
+                            Distance = distance ?? start.Distance,
+                            Direction = direction ?? start.Direction,
+                            ScaleX = scaleX ?? start.ScaleX,
+                            ScaleY = scaleY ?? start.ScaleY,
+                            SkewX = skewX ?? start.SkewX,
+                            SkewY = skewY ?? start.SkewY,
+                            Alignment = alignment ?? start.Alignment,
+                            RotateWithShape = rotate ?? start.RotateWithShape,
+                        };
                     };
-                };
-            }
+                }
 
             case EffectKind.InnerShadow:
-            {
-                if (!reader.Object(value, at, "color", "blur", "distance", "direction"))
                 {
-                    return null;
-                }
+                    if (!reader.Object(value, at, "color", "blur", "distance", "direction"))
+                    {
+                        return null;
+                    }
 
-                color = reader.Color(value, "color", at);
-                Length? blur = L("blur"), distance = L("distance");
-                Angle? direction = D("direction");
-                return list =>
-                {
-                    InnerShadow start = list.InnerShadow ?? new InnerShadow(DefaultShadowColor(), Length.FromPoints(5), Length.FromPoints(4), Angle.Quarter);
-                    return start with { Color = color ?? start.Color, BlurRadius = blur ?? start.BlurRadius, Distance = distance ?? start.Distance, Direction = direction ?? start.Direction };
-                };
-            }
+                    color = reader.Color(value, "color", at);
+                    Length? blur = L("blur"), distance = L("distance");
+                    Angle? direction = D("direction");
+                    return list =>
+                    {
+                        InnerShadow start = list.InnerShadow ?? new InnerShadow(DefaultShadowColor(), Length.FromPoints(5), Length.FromPoints(4), Angle.Quarter);
+                        return start with { Color = color ?? start.Color, BlurRadius = blur ?? start.BlurRadius, Distance = distance ?? start.Distance, Direction = direction ?? start.Direction };
+                    };
+                }
 
             case EffectKind.PresetShadow:
-            {
-                if (!reader.Object(value, at, "preset", "color", "distance", "direction"))
                 {
-                    return null;
+                    if (!reader.Object(value, at, "preset", "color", "distance", "direction"))
+                    {
+                        return null;
+                    }
+
+                    PresetShadowKind? preset = null;
+                    if (reader.Text(value, "preset", at) is { } token)
+                    {
+                        PresetShadowKind found = PresetShadowKindTokens.GetKind(token);
+                        if (found == PresetShadowKind.Unknown)
+                        {
+                            reader.Error("PSA1007", at + "/preset", "The preset shadow is not known.", ["shdw1 to shdw20"], token, "Use shdw1 to shdw20.");
+                        }
+                        else
+                        {
+                            preset = found;
+                        }
+                    }
+
+                    color = reader.Color(value, "color", at);
+                    Length? distance = L("distance");
+                    Angle? direction = D("direction");
+                    return list =>
+                    {
+                        PresetShadow start = list.PresetShadow ?? new PresetShadow(PresetShadowKind.Shadow1, DefaultShadowColor(), Length.FromPoints(4), Angle.FromDegrees(45));
+                        return start with { Preset = preset ?? start.Preset, Color = color ?? start.Color, Distance = distance ?? start.Distance, Direction = direction ?? start.Direction };
+                    };
                 }
 
-                PresetShadowKind? preset = null;
-                if (reader.Text(value, "preset", at) is { } token)
+            case EffectKind.Glow:
                 {
-                    PresetShadowKind found = PresetShadowKindTokens.GetKind(token);
-                    if (found == PresetShadowKind.Unknown)
+                    if (!reader.Object(value, at, "color", "radius"))
                     {
-                        reader.Error("PSA1007", at + "/preset", "The preset shadow is not known.", ["shdw1 to shdw20"], token, "Use shdw1 to shdw20.");
+                        return null;
+                    }
+
+                    color = reader.Color(value, "color", at);
+                    Length? radius = L("radius");
+                    return list =>
+                    {
+                        Glow start = list.Glow ?? new Glow(ColorSpec.FromScheme(SchemeColor.Accent1).WithAlpha(Ratio.FromPercent(40)), Length.FromPoints(8));
+                        return start with { Color = color ?? start.Color, Radius = radius ?? start.Radius };
+                    };
+                }
+
+            case EffectKind.SoftEdge:
+                {
+                    if (!reader.Object(value, at, "radius"))
+                    {
+                        return null;
+                    }
+
+                    Length? radius = L("radius");
+                    return list => new SoftEdge(radius ?? list.SoftEdge?.Radius ?? Length.FromPoints(5));
+                }
+
+            case EffectKind.Reflection:
+                {
+                    if (!reader.Object(value, at, "blur", "startOpacity", "startPosition", "endOpacity", "endPosition", "distance", "direction", "fadeDirection", "scaleX", "scaleY", "skewX", "skewY", "alignment", "rotateWithShape"))
+                    {
+                        return null;
+                    }
+
+                    Length? blur = L("blur"), distance = L("distance");
+                    Ratio? startOpacity = F("startOpacity"), startPosition = F("startPosition"), endOpacity = F("endOpacity"), endPosition = F("endPosition");
+                    Angle? direction = D("direction"), fade = D("fadeDirection"), skewX = Skew("skewX"), skewY = Skew("skewY");
+                    Ratio? scaleX = F("scaleX", -10, 10), scaleY = F("scaleY", -10, 10);
+                    RectAlignment? alignment = reader.Token(value, "alignment", at, FillRequest.Alignments, PsaCodes.SchemaViolation);
+                    bool? rotate = reader.Flag(value, "rotateWithShape", at);
+                    return list =>
+                    {
+                        _ = QuickEffectPresets.TryGet("halfReflection", out EffectList? half);
+                        Reflection start = list.Reflection ?? half!.Reflection!;
+                        return start with
+                        {
+                            BlurRadius = blur ?? start.BlurRadius,
+                            StartOpacity = startOpacity ?? start.StartOpacity,
+                            StartPosition = startPosition ?? start.StartPosition,
+                            EndOpacity = endOpacity ?? start.EndOpacity,
+                            EndPosition = endPosition ?? start.EndPosition,
+                            Distance = distance ?? start.Distance,
+                            Direction = direction ?? start.Direction,
+                            FadeDirection = fade ?? start.FadeDirection,
+                            ScaleX = scaleX ?? start.ScaleX,
+                            ScaleY = scaleY ?? start.ScaleY,
+                            SkewX = skewX ?? start.SkewX,
+                            SkewY = skewY ?? start.SkewY,
+                            Alignment = alignment ?? start.Alignment,
+                            RotateWithShape = rotate ?? start.RotateWithShape,
+                        };
+                    };
+                }
+
+            case EffectKind.Blur:
+                {
+                    if (!reader.Object(value, at, "radius", "grow"))
+                    {
+                        return null;
+                    }
+
+                    Length? radius = L("radius");
+                    bool? grow = reader.Flag(value, "grow", at);
+                    return list => new Blur(radius ?? list.Blur?.Radius ?? Length.FromPoints(5), grow ?? list.Blur?.Grow ?? true);
+                }
+
+            default:
+                {
+                    if (!reader.Object(value, at, "fill", "blend"))
+                    {
+                        return null;
+                    }
+
+                    Fill? fill = null;
+                    if (value.TryGetProperty("fill", out JsonElement spec))
+                    {
+                        fill = FillRequest.Parse(reader, spec, at + "/fill", FillUse.Overlay)?.Fill;
                     }
                     else
                     {
-                        preset = found;
+                        reader.Violation(at + "/fill", "A fill overlay needs a fill.", ["a color", "a fill object"], null, "Add fill.");
                     }
+
+                    BlendMode? blend = reader.Token(value, "blend", at, s_blends, PsaCodes.SchemaViolation);
+                    return list => fill is null ? null : new FillOverlay(fill, blend ?? list.FillOverlay?.Blend ?? BlendMode.Over);
                 }
-
-                color = reader.Color(value, "color", at);
-                Length? distance = L("distance");
-                Angle? direction = D("direction");
-                return list =>
-                {
-                    PresetShadow start = list.PresetShadow ?? new PresetShadow(PresetShadowKind.Shadow1, DefaultShadowColor(), Length.FromPoints(4), Angle.FromDegrees(45));
-                    return start with { Preset = preset ?? start.Preset, Color = color ?? start.Color, Distance = distance ?? start.Distance, Direction = direction ?? start.Direction };
-                };
-            }
-
-            case EffectKind.Glow:
-            {
-                if (!reader.Object(value, at, "color", "radius"))
-                {
-                    return null;
-                }
-
-                color = reader.Color(value, "color", at);
-                Length? radius = L("radius");
-                return list =>
-                {
-                    Glow start = list.Glow ?? new Glow(ColorSpec.FromScheme(SchemeColor.Accent1).WithAlpha(Ratio.FromPercent(40)), Length.FromPoints(8));
-                    return start with { Color = color ?? start.Color, Radius = radius ?? start.Radius };
-                };
-            }
-
-            case EffectKind.SoftEdge:
-            {
-                if (!reader.Object(value, at, "radius"))
-                {
-                    return null;
-                }
-
-                Length? radius = L("radius");
-                return list => new SoftEdge(radius ?? list.SoftEdge?.Radius ?? Length.FromPoints(5));
-            }
-
-            case EffectKind.Reflection:
-            {
-                if (!reader.Object(value, at, "blur", "startOpacity", "startPosition", "endOpacity", "endPosition", "distance", "direction", "fadeDirection", "scaleX", "scaleY", "skewX", "skewY", "alignment", "rotateWithShape"))
-                {
-                    return null;
-                }
-
-                Length? blur = L("blur"), distance = L("distance");
-                Ratio? startOpacity = F("startOpacity"), startPosition = F("startPosition"), endOpacity = F("endOpacity"), endPosition = F("endPosition");
-                Angle? direction = D("direction"), fade = D("fadeDirection"), skewX = Skew("skewX"), skewY = Skew("skewY");
-                Ratio? scaleX = F("scaleX", -10, 10), scaleY = F("scaleY", -10, 10);
-                RectAlignment? alignment = reader.Token(value, "alignment", at, FillRequest.Alignments, PsaCodes.SchemaViolation);
-                bool? rotate = reader.Flag(value, "rotateWithShape", at);
-                return list =>
-                {
-                    _ = QuickEffectPresets.TryGet("halfReflection", out EffectList? half);
-                    Reflection start = list.Reflection ?? half!.Reflection!;
-                    return start with
-                    {
-                        BlurRadius = blur ?? start.BlurRadius,
-                        StartOpacity = startOpacity ?? start.StartOpacity,
-                        StartPosition = startPosition ?? start.StartPosition,
-                        EndOpacity = endOpacity ?? start.EndOpacity,
-                        EndPosition = endPosition ?? start.EndPosition,
-                        Distance = distance ?? start.Distance,
-                        Direction = direction ?? start.Direction,
-                        FadeDirection = fade ?? start.FadeDirection,
-                        ScaleX = scaleX ?? start.ScaleX,
-                        ScaleY = scaleY ?? start.ScaleY,
-                        SkewX = skewX ?? start.SkewX,
-                        SkewY = skewY ?? start.SkewY,
-                        Alignment = alignment ?? start.Alignment,
-                        RotateWithShape = rotate ?? start.RotateWithShape,
-                    };
-                };
-            }
-
-            case EffectKind.Blur:
-            {
-                if (!reader.Object(value, at, "radius", "grow"))
-                {
-                    return null;
-                }
-
-                Length? radius = L("radius");
-                bool? grow = reader.Flag(value, "grow", at);
-                return list => new Blur(radius ?? list.Blur?.Radius ?? Length.FromPoints(5), grow ?? list.Blur?.Grow ?? true);
-            }
-
-            default:
-            {
-                if (!reader.Object(value, at, "fill", "blend"))
-                {
-                    return null;
-                }
-
-                Fill? fill = null;
-                if (value.TryGetProperty("fill", out JsonElement spec))
-                {
-                    fill = FillRequest.Parse(reader, spec, at + "/fill", FillUse.Overlay)?.Fill;
-                }
-                else
-                {
-                    reader.Violation(at + "/fill", "A fill overlay needs a fill.", ["a color", "a fill object"], null, "Add fill.");
-                }
-
-                BlendMode? blend = reader.Token(value, "blend", at, s_blends, PsaCodes.SchemaViolation);
-                return list => fill is null ? null : new FillOverlay(fill, blend ?? list.FillOverlay?.Blend ?? BlendMode.Over);
-            }
         }
     }
 

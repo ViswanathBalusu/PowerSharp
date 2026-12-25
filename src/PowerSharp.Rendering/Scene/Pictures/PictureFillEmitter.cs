@@ -9,11 +9,11 @@ using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Images.Effects;
 using PowerSharp.Graphics.Layers;
-using BlurImageEffect = PowerSharp.Graphics.Images.Effects.BlurImageEffect;
-using ImageEffect = PowerSharp.Graphics.Images.Effects.ImageEffect;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Diagnostics;
+using BlurImageEffect = PowerSharp.Graphics.Images.Effects.BlurImageEffect;
+using ImageEffect = PowerSharp.Graphics.Images.Effects.ImageEffect;
 
 namespace PowerSharp.Rendering.Scene;
 

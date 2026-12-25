@@ -17,7 +17,7 @@ public sealed class LiteralMatcherTests
 {
     [TestMethod]
     [DataRow("")]
-        public void CaseIsFoldedTheSameWayInEveryCulture(string culture)
+    public void CaseIsFoldedTheSameWayInEveryCulture(string culture)
     {
         CultureInfo before = CultureInfo.CurrentCulture;
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);

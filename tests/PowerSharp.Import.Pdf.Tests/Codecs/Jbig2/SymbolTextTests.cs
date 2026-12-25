@@ -201,7 +201,13 @@ public sealed class SymbolTextTests
             var encoder = new MqEncoder();
             new Jbig2TextWriter(encoder, new IntegerEncoder(encoder))
             {
-                Symbols = s_symbols, IdBits = 3, StripBits = stripBits, Right = right, Bottom = bottom, Transposed = transposed, OffsetS = offset,
+                Symbols = s_symbols,
+                IdBits = 3,
+                StripBits = stripBits,
+                Right = right,
+                Bottom = bottom,
+                Transposed = transposed,
+                OffsetS = offset,
             }.Write(s_places);
             byte[] arithmetic = TextData(flags, [], s_places.Length, encoder.Finish());
 
@@ -209,7 +215,13 @@ public sealed class SymbolTextTests
             WriteIdTable(huffman, 3, s_symbols.Length);
             new Jbig2TextWriter(huffman, ("IAFS", HuffmanEncoder.Tables[7]), ("IADS", HuffmanEncoder.Tables[10]), ("IADT", HuffmanEncoder.Tables[12]))
             {
-                Symbols = s_symbols, IdBits = 3, StripBits = stripBits, Right = right, Bottom = bottom, Transposed = transposed, OffsetS = offset,
+                Symbols = s_symbols,
+                IdBits = 3,
+                StripBits = stripBits,
+                Right = right,
+                Bottom = bottom,
+                Transposed = transposed,
+                OffsetS = offset,
             }.Write(s_places);
             byte[] coded = TextData(flags | 1, [0, 1 | (2 << 2) | (1 << 4)], s_places.Length, huffman.Finish());
 

@@ -215,7 +215,7 @@ internal sealed class DrawingPartReader
         }
 
         string shapeName = nonVisual is null ? string.Empty : RawShapeIds.Find(nonVisual).Select(static id => id.Name).FirstOrDefault() ?? string.Empty;
-        var shape = new SmartArtDrawingShape(modelId, shapeName, properties, style, text, textTransform) 
+        var shape = new SmartArtDrawingShape(modelId, shapeName, properties, style, text, textTransform)
         {
             NonVisualProperties = nonVisual,
             ClickAction = click,

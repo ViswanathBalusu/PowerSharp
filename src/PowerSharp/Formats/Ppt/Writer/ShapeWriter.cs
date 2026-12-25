@@ -337,7 +337,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
             format.WriteLine(properties, line, type);
         }
 
-        bool hasShadow = (inherited is null || own.Effects.Value != inherited.Effects.Value) 
+        bool hasShadow = (inherited is null || own.Effects.Value != inherited.Effects.Value)
             && !context.Losses.IsOmitted(shape, "shadow.preset") && !context.Losses.IsOmitted(shape, "shadow.perspective") && format.WriteShadow(properties, own.Effects.Value);
         if (!hasShadow && inherited?.Effects.Value is EffectList { OuterShadow: not null } && own.Effects.Value != inherited.Effects.Value)
         {

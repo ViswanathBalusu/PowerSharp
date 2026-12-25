@@ -1,9 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.IO.Compression;
-using PowerSharp.Formats.Pptx;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Writer;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Diagnostics;

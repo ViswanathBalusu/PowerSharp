@@ -6,16 +6,16 @@ using System.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.Animation;
 using PowerSharp.Charts;
-using PowerSharp.Formatting;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Formatting;
 using PowerSharp.Inspection;
 using PowerSharp.Inspection.Detectors;
 using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Pictures;
-using PowerSharp.SecurityScanning.Checks;
 using PowerSharp.Security;
 using PowerSharp.Security.Risk;
+using PowerSharp.SecurityScanning.Checks;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Sanitization.Removers;

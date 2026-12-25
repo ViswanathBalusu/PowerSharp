@@ -10,6 +10,7 @@ using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.SmartArt;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formatting;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
@@ -18,7 +19,6 @@ using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing;
-using PowerSharp.Primitives;
 using PowerSharp.Themes;
 
 namespace PowerSharp.Tests.Formats.Pptx.SmartArt;

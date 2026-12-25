@@ -179,8 +179,15 @@ internal sealed partial class TimeGraph
                 TimeNode effect = _entries[entry.Parent].Model!;
                 return new TimeGraphNode
                 {
-                    Index = index, Id = effect.Timing.Id, Kind = TimeGraphKind.Behavior, Parent = entry.Parent, Ordinal = entry.Ordinal, Effect = entry.Effect, End = _ends[index],
-                    Duration = EffectDurations.Of(effect) ?? 0, IsFadePlace = true,
+                    Index = index,
+                    Id = effect.Timing.Id,
+                    Kind = TimeGraphKind.Behavior,
+                    Parent = entry.Parent,
+                    Ordinal = entry.Ordinal,
+                    Effect = entry.Effect,
+                    End = _ends[index],
+                    Duration = EffectDurations.Of(effect) ?? 0,
+                    IsFadePlace = true,
                 };
             }
 

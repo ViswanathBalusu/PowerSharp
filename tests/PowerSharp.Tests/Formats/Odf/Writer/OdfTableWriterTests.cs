@@ -134,7 +134,8 @@ public sealed class OdfTableWriterTests
     {
         var table = new Table(
             [new Length(1_800_000), new Length(900_000), new Length(2_700_000)],
-            [new Length(720_000), new Length(360_000), new Length(1_080_000)]) { Name = "Prices" };
+            [new Length(720_000), new Length(360_000), new Length(1_080_000)])
+        { Name = "Prices" };
         MergeMap.SetArea(table, new TableRange(0, 1, 2, 2));
         foreach ((int row, int column, string text) in new[] { (0, 0, "a"), (0, 1, "m"), (1, 0, "b"), (2, 0, "c"), (2, 1, "d"), (2, 2, "e") })
         {

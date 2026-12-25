@@ -1,7 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.RichText;
 using PowerSharp.Formatting;
+using PowerSharp.RichText;
 
 namespace PowerSharp.SmartArt;
 

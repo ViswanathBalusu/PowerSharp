@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Linq;
 using PowerSharp.Export.Pdf.Text;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
@@ -9,8 +11,6 @@ using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 using Path = PowerSharp.Graphics.Paths.Path;
-using System;
-using System.Linq;
 
 namespace PowerSharp.Export.Pdf.Tests.Text;
 

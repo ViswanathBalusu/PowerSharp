@@ -2,11 +2,11 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using PowerSharp.Testing;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Scene.Composition;
 

@@ -8,14 +8,14 @@ using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using PowerSharp.Diagnostics;
-using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Formats.Pptx.Drawing;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Preservation;
-using PowerSharp.Packaging.Mce;
 using PowerSharp.Formatting;
+using PowerSharp.Packaging.Mce;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
 using PowerSharp.Tables;
 

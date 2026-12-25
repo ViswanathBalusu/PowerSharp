@@ -1,8 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text;
-using PowerSharp.RichText;
 using PowerSharp.Rendering.Export;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 
@@ -56,7 +56,11 @@ public sealed class MarkdownTextPostProcessorTests
 
         string markdown = deck.ToMarkdown(new MarkdownExportOptions
         {
-            Flavor = flavor, RepeatedSpaces = RepeatedSpaceHandling.AlternateToNbsp, IncludeComments = true, ShowSlideNumbers = true, SlideNumberFormat = "x  y",
+            Flavor = flavor,
+            RepeatedSpaces = RepeatedSpaceHandling.AlternateToNbsp,
+            IncludeComments = true,
+            ShowSlideNumbers = true,
+            SlideNumberFormat = "x  y",
         });
 
         Assert.DoesNotContain("x  y", markdown);

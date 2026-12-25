@@ -3,9 +3,9 @@
 using System;
 using System.IO;
 using PowerSharp.Objects;
+using PowerSharp.Testing;
 using PowerSharp.Tests.Agent.Lint.Media;
 using PowerSharp.Tests.Agent.Operations.Objects;
-using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Media;
 

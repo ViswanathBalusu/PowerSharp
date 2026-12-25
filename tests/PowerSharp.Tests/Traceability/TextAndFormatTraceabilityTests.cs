@@ -77,7 +77,11 @@ public sealed partial class TextAndFormatTraceabilityTests
     {
         var rows = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["FR-X-001"] = "U", ["FR-X-002"] = "U", ["FR-X-003"] = "U", ["FR-X-004"] = "M", ["FR-X-005"] = "U",
+            ["FR-X-001"] = "U",
+            ["FR-X-002"] = "U",
+            ["FR-X-003"] = "U",
+            ["FR-X-004"] = "M",
+            ["FR-X-005"] = "U",
         };
         string[] backlog =
         [

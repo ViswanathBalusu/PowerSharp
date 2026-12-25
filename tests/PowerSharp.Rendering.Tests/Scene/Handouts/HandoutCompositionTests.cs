@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using PowerSharp.Testing;
 using PowerSharp.AgentInterface;
 using PowerSharp.Defaults;
 using PowerSharp.Formatting;
@@ -11,6 +10,7 @@ using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
+using PowerSharp.Testing;
 using DrawnPageKind = PowerSharp.Graphics.PageKind;
 
 namespace PowerSharp.Rendering.Tests.Scene.Handouts;

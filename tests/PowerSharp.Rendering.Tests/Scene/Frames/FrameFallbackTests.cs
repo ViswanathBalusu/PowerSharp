@@ -14,9 +14,9 @@ using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
-using PowerSharp.Testing.Diagnostics;
 using PowerSharp.SmartArt;
 using PowerSharp.Tables;
+using PowerSharp.Testing.Diagnostics;
 
 namespace PowerSharp.Rendering.Tests.Scene.Frames;
 

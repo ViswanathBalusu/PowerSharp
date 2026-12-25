@@ -6,8 +6,8 @@ using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
-using PowerSharp.RichText;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.RichText;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Agent.Operations.Text;

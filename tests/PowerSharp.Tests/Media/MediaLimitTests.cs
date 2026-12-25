@@ -8,8 +8,8 @@ using System.Threading;
 using PowerSharp.Formats.InkML;
 using PowerSharp.Media;
 using PowerSharp.Primitives;
-using PowerSharp.Shapes;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Agent.Operations.Objects;
 

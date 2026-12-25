@@ -4,11 +4,11 @@ using System.Globalization;
 using System.Numerics;
 using PowerSharp.Graphics.Debug;
 using PowerSharp.Graphics.Geometry;
-using PowerSharp.Graphics.Text;
-using PowerSharp.Text.Shaping;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
+using PowerSharp.Text.Shaping;
 
 namespace PowerSharp.Imaging.Tests.Metafiles.EmfPlus;
 

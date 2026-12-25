@@ -139,7 +139,8 @@ internal sealed class AgentCardBuilder(AgentHost host, A2AOptions options, strin
                 "Convert a deck",
                 "Exports the presentation to PDF, pictures and other formats. The files are artifacts of the task.",
                 ["presentation", "conversion", "pdf", "export"],
-                ["Export the deck as PDF.", "Give me slide 2 as a PNG."]) { OutputModes = exports };
+                ["Export the deck as PDF.", "Give me slide 2 as a PNG."])
+            { OutputModes = exports };
         }
     }
 

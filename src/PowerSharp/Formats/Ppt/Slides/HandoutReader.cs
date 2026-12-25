@@ -25,7 +25,8 @@ internal static class HandoutReader
             context,
             PageKind.HandoutMaster,
             context.FirstMaster?.Styles ?? context.Defaults.Styles,
-            new TextPageContext(context.NotesHeadersFooters, TextPageContext.AnyNumber, context.Now)) { Master = context.FirstMaster?.Master };
+            new TextPageContext(context.NotesHeadersFooters, TextPageContext.AnyNumber, context.Now))
+        { Master = context.FirstMaster?.Master };
         DrawingResult drawing = context.Drawings.Read(reader, container, master, sink);
         PageRecords.SetBackground(master, drawing);
         PageRecords.PreserveUnknown(context, reader, container, master);

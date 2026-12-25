@@ -488,7 +488,14 @@ internal sealed class EmfPlayer
 
         return new TextCall
         {
-            Text = text, Glyphs = glyphs, Reference = reference, Rectangle = box, Options = options, Dx = dx, Dy = dy, IsAdvanced = advanced,
+            Text = text,
+            Glyphs = glyphs,
+            Reference = reference,
+            Rectangle = box,
+            Options = options,
+            Dx = dx,
+            Dy = dy,
+            IsAdvanced = advanced,
         };
     }
 

@@ -4,8 +4,8 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PowerSharp.Testing;
 using PowerSharp.Export.Pdf.Images;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Pdf.Tests.Images;
 

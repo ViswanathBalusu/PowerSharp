@@ -4,11 +4,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.AgentInterface.Lint.Pictures;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Shapes;
-using PowerSharp.Pictures;
 
 namespace PowerSharp.AgentInterface.Lint.Style;
 

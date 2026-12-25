@@ -3,10 +3,10 @@
 using System.Buffers.Binary;
 using PowerSharp.Equations;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
-using PowerSharp.Primitives;
 using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;

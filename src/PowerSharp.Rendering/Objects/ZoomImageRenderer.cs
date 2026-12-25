@@ -1,10 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Rendering.Raster;
-using PowerSharp.Primitives;
 using System;
 using PowerSharp.Objects;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Rendering;

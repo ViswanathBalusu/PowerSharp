@@ -3,8 +3,8 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
-using PowerSharp.Formatting;
 using PowerSharp.Formats.Pptx.Charts;
+using PowerSharp.Formatting;
 
 namespace PowerSharp.Charts;
 

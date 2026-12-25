@@ -2,12 +2,12 @@
 
 using System.Numerics;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PowerSharp.Testing;
 using PowerSharp.Export.Pdf.Images;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Pdf.Tests.Images;
 

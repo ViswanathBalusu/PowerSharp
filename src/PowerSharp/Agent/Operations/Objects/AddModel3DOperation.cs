@@ -1,9 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.IO;
-using PowerSharp.Formatting;
 using PowerSharp.AgentInterface.Operations.Media;
 using PowerSharp.AgentInterface.Operations.Shapes;
+using PowerSharp.Formatting;
 using PowerSharp.Objects;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;

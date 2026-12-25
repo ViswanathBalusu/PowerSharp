@@ -5,10 +5,10 @@ using System.IO;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Images.Effects;
-using PowerSharp.Primitives.Geometry;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Imaging.Tests.Materialization;

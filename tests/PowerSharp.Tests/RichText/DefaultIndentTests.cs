@@ -2,8 +2,8 @@
 
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
-using PowerSharp.Tests.RichText.Effective;
 using PowerSharp.Testing;
+using PowerSharp.Tests.RichText.Effective;
 
 namespace PowerSharp.Tests.RichText;
 

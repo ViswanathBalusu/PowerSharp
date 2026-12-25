@@ -3,8 +3,8 @@
 using System;
 using System.Numerics;
 using PowerSharp.Graphics;
-using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Effects;
+using PowerSharp.Graphics.Layers;
 using PowerSharp.Rendering.Raster.Strokes;
 using PowerSharp.Rendering.Raster.Surfaces;
 

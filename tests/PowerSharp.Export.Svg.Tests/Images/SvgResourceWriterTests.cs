@@ -2,9 +2,9 @@
 
 using PowerSharp.Export.Svg.Images;
 using PowerSharp.Graphics.Images;
-using PowerSharp.Testing;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Rendering.Export;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Svg.Tests.Images;
 

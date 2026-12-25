@@ -2,8 +2,8 @@
 
 using System.Text.Json;
 using PowerSharp.Ai;
-using PowerSharp.Mcp.Hosting;
 using PowerSharp.Mcp.Client;
+using PowerSharp.Mcp.Hosting;
 using PowerSharp.Mcp.Sandbox;
 using PowerSharp.Mcp.Server;
 using PowerSharp.Testing;

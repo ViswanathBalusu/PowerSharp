@@ -1,8 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Formats.Pptx.Mapping;
-using PowerSharp.Security;
 using PowerSharp.Formats.Pptx.Repairs;
+using PowerSharp.Security;
 
 namespace PowerSharp.Formats.Pptx;
 

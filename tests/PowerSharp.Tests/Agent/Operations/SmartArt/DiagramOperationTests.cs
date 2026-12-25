@@ -1,13 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Formatting;
-using System.Text.Json;
 using System;
 using System.Linq;
+using System.Text.Json;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Pictures;
 using PowerSharp.AgentInterface.Operations.SmartArt;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing;

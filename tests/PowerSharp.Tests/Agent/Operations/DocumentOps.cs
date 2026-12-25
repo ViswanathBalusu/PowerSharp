@@ -1,9 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Agent.TestKit;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.History;
 using PowerSharp.AgentInterface.Operations;
-using PowerSharp.Agent.TestKit;
 using PowerSharp.Tests.Formats.Pptx.Objects;
 using PowerSharp.Tests.Import;
 

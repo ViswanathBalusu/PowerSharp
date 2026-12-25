@@ -2,10 +2,10 @@
 
 using System.Globalization;
 using PowerSharp.Formatting;
-using PowerSharp.Rendering.Raster;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Rendering.Tests.Tables;
 using PowerSharp.Tables;

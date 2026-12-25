@@ -7,10 +7,10 @@ using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Resources;
-using PowerSharp.Testing;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Svg.Tests.Effects;
 

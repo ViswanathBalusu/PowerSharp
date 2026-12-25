@@ -6,8 +6,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
 using System.Text.Json.Serialization.Metadata;
-using PowerSharp.AgentServer.Api;
 using PowerSharp.Agents;
+using PowerSharp.AgentServer.Api;
 
 namespace PowerSharp.AgentServer.Cli;
 

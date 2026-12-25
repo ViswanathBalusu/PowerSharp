@@ -33,7 +33,8 @@ internal static class NotesReader
         MainMasterReader.ApplyTheme(
             context, records, master, PageRecords.ReadScheme(reader, container) ?? context.FirstMaster?.Scheme, context.FirstMaster?.Master, null);
         var sink = new PageShapeSink(
-            context, PageKind.NotesMaster, styles, new TextPageContext(context.NotesHeadersFooters, TextPageContext.AnyNumber, context.Now)) { Master = context.FirstMaster?.Master };
+            context, PageKind.NotesMaster, styles, new TextPageContext(context.NotesHeadersFooters, TextPageContext.AnyNumber, context.Now))
+        { Master = context.FirstMaster?.Master };
         DrawingResult drawing = context.Drawings.Read(reader, container, master, sink);
         PageRecords.SetBackground(master, drawing);
         PageRecords.PreserveUnknown(context, reader, container, master);

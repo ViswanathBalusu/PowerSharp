@@ -1,9 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Globalization;
-using PowerSharp.Formats;
 using System.Buffers.Binary;
+using System.Globalization;
 using System.Text;
+using PowerSharp.Formats;
 using PowerSharp.Primitives.Fonts;
 using PowerSharp.Primitives.Resources;
 using PowerSharp.Rendering;

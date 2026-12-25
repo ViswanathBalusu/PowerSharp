@@ -2,9 +2,9 @@
 
 using System;
 using System.Linq;
-using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Tables;
 using PowerSharp.Testing;
 using PowerSharp.Themes;

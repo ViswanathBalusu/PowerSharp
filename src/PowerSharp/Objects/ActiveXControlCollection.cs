@@ -3,10 +3,10 @@
 using System;
 using System.Threading;
 using PowerSharp.Formatting;
+using PowerSharp.Objects;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
-using PowerSharp.Objects;
 
 namespace PowerSharp.Objects
 {

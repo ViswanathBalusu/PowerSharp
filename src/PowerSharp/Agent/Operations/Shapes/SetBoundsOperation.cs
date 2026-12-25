@@ -1,9 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Collections.Generic;
 using PowerSharp.Charts;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;

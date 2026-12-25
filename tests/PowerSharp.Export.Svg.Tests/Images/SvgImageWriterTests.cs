@@ -2,16 +2,16 @@
 
 using System.Numerics;
 using PowerSharp.Export.Svg.Images;
-using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Imaging;
 using PowerSharp.Imaging.Processing;
-using PowerSharp.Testing;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Svg.Tests.Images;
 

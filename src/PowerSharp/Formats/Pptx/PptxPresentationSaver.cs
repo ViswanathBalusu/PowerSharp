@@ -1,7 +1,5 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.AgentInterface.History;
-using PowerSharp.Packaging.Namespaces;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -9,9 +7,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using PowerSharp.AgentInterface.History;
 using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
-using PowerSharp.Formats.Pptx.Writer;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Fonts;
 using PowerSharp.Formats.Pptx.Mapping;
@@ -22,6 +20,8 @@ using PowerSharp.Formats.Pptx.Pictures;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formats.Pptx.Themes;
+using PowerSharp.Formats.Pptx.Writer;
+using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Pictures;

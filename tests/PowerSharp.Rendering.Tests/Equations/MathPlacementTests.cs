@@ -1,9 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Equations;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Equations;
 using PowerSharp.Rendering.Equations.Layout;
-using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;

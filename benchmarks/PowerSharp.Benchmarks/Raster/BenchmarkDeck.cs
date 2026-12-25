@@ -3,8 +3,8 @@
 using System;
 using System.Text;
 using PowerSharp.Imaging;
-using PowerSharp.Primitives;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
@@ -38,7 +38,7 @@ public static class BenchmarkDeck
         ArgumentOutOfRangeException.ThrowIfLessThan(slideCount, 1);
         var presentation = Presentation.Create();
         var random = new Random(seed);
-        ImageReference[] pictures = [ presentation.Images.Add(Picture(random, 640, 360)).Reference, presentation.Images.Add(Picture(random, 400, 400)).Reference];
+        ImageReference[] pictures = [presentation.Images.Add(Picture(random, 640, 360)).Reference, presentation.Images.Add(Picture(random, 400, 400)).Reference];
         while (presentation.Slides.Count < slideCount)
         {
             _ = presentation.Slides.Add(presentation.Layouts[0]);

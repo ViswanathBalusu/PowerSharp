@@ -3,9 +3,9 @@
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Charts;
-using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Tests.Formats.Pptx.Charts;
 
 namespace PowerSharp.Tests.Charts.Data;

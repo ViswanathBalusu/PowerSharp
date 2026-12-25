@@ -3,8 +3,8 @@
 using System;
 using System.IO;
 using System.Linq;
-using PowerSharp.AgentInterface.Operations;
 using System.Text.RegularExpressions;
+using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Tests.Diagnostics;
 
 namespace PowerSharp.Tests.Docs;

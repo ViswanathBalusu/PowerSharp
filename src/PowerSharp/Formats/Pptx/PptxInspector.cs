@@ -8,11 +8,11 @@ using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Packaging.FlatOpc;
 using PowerSharp.Packaging.Opc;
-using PowerSharp.Primitives.Operations;
-using PowerSharp.Primitives.Progress;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Operations;
+using PowerSharp.Primitives.Progress;
 using PowerSharp.Vba;
 
 namespace PowerSharp.Formats.Pptx;

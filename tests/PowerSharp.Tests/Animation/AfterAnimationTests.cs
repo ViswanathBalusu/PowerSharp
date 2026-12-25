@@ -27,13 +27,15 @@ public sealed class AfterAnimationTests
                 AnimationEffect effect = Add(slide, 2, 0);
                 effect.AfterAnimation = Kind(kind);
                 Show(effect, 2);
-            },
+            }
+            ,
             ["after", { } kind, "then", "0", "of", { } number, "in", .. var triggers] => (slide, preset) =>
             {
                 AnimationEffect effect = Sequence(slide, triggers, preset)[Number(number) - 1];
                 effect.AfterAnimation = Kind(kind);
                 effect.AfterAnimation = AfterAnimation.None;
-            },
+            }
+            ,
             ["after", "1", "scheme", "of", "1", "in", "c"] => static (slide, preset) => Sequence(slide, ["c"], preset)[0].AfterAnimation = AfterAnimation.Dim(ColorSpec.FromScheme(SchemeColor.Hyperlink)),
             ["after", { } kind, "of", "1", "in", "c,", .. var edit] => (slide, preset) =>
             {
@@ -55,7 +57,8 @@ public sealed class AfterAnimationTests
                         effects[0].Timing.Delay = TimeSpan.FromSeconds(1);
                         break;
                 }
-            },
+            }
+            ,
             ["after", { } kind, "of", { } number, "in", .. var triggers] => (slide, preset) => Sequence(slide, triggers, preset)[Number(number) - 1].AfterAnimation = Kind(kind),
             _ => null,
         });

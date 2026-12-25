@@ -4,8 +4,8 @@ using System;
 using System.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
-using PowerSharp.RichText;
 using PowerSharp.Primitives;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 

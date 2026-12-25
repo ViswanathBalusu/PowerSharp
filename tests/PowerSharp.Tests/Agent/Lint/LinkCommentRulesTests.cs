@@ -1,8 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Agent.TestKit;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.RichText;
-using PowerSharp.Agent.TestKit;
 using PowerSharp.Testing;
 using static PowerSharp.Tests.Agent.Lint.DocumentLintDecks;
 

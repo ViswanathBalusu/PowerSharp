@@ -1,12 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Graphics.Tags;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Rendering.Scene;

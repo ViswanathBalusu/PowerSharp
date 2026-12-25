@@ -2,8 +2,8 @@
 
 using System.IO;
 using System.Linq;
-using PowerSharp.Primitives;
 using PowerSharp.Formatting;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene;

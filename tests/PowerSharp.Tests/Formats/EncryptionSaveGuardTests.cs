@@ -2,8 +2,8 @@
 
 using System.Text;
 using PowerSharp.Diagnostics;
-using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Formats;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Security;
 using PowerSharp.Testing;
 

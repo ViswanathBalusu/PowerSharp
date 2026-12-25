@@ -1,9 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 
 namespace PowerSharp.Export.Xps.Writer;

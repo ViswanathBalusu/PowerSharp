@@ -630,7 +630,7 @@ internal sealed class SmilTimingWriter
                             Smil(xml, "attributeName", set.Name);
                             Smil(xml, "to", to);
                         }
-                        : null;
+                    : null;
                 case AnimateBehavior animate:
                     return RowOf(behavior) is { } row ? Describe(animate, row) : null;
                 case AnimateColorBehavior color:

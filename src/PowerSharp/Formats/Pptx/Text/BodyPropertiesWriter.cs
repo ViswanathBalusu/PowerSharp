@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Collections.Generic;
 using PowerSharp.Formats.Pptx.Drawing;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Parts;
@@ -9,8 +11,6 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Values;
 using PowerSharp.RichText;
 using PowerSharp.Shapes.Geometry;
-using System;
-using System.Collections.Generic;
 
 namespace PowerSharp.Formats.Pptx.Text;
 

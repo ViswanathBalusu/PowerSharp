@@ -138,7 +138,8 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
             {
                 LineSpacing = new LayoutSpacing(IsPoints: false, (float)(style.LineSpacing.Value * lineHeight)),
                 SpaceAfter = new LayoutSpacing(IsPoints: false, (float)(style.SpaceAfter.Value * lineHeight)),
-            },            Inlines = [.. source.Inlines.Select(inline => inline with { Style = Resize(inline.Style) })],
+            },
+            Inlines = [.. source.Inlines.Select(inline => inline with { Style = Resize(inline.Style) })],
             EndStyle = end,
             Bullet = paragraph.HasBullet ? new LayoutBullet { Kind = LayoutBulletKind.Text, Text = "\u2022", LogicalText = "\u2022", Style = end } : null,
         };

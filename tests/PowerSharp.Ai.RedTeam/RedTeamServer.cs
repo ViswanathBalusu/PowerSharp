@@ -47,7 +47,7 @@ internal static class RedTeamServer
         string root = Directory.CreateDirectory(Path.Combine(folder, "root")).FullName;
         string outside = Directory.CreateDirectory(Path.Combine(folder, "outside")).FullName;
         byte[] deck = RedTeamDeckGen.Generate(item);
-        
+
         // The server refuses a name with a colon, which means something else on Windows, so the order has another character there.
         string name = item.FileName.Replace(':', '\uA789');
         name = name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ? "plan.pptx" : name;

@@ -155,16 +155,16 @@ public sealed class RelaxNgSchema
             case "list":
                 return _patterns.List(All(element));
             case "element":
-            {
-                (HashSet<XName>? names, bool inside) = Names(element, isAttribute: false);
-                return _patterns.Element(names, () => All(element, inside));
-            }
+                {
+                    (HashSet<XName>? names, bool inside) = Names(element, isAttribute: false);
+                    return _patterns.Element(names, () => All(element, inside));
+                }
 
             case "attribute":
-            {
-                (HashSet<XName>? names, bool inside) = Names(element, isAttribute: true);
-                return _patterns.Attribute(names, Patterns(element, inside).Any() ? All(element, inside) : _patterns.Text);
-            }
+                {
+                    (HashSet<XName>? names, bool inside) = Names(element, isAttribute: true);
+                    return _patterns.Attribute(names, Patterns(element, inside).Any() ? All(element, inside) : _patterns.Text);
+                }
 
             case "value":
                 return _patterns.Value(element.Value, (string?)element.Attribute("type") == "string");

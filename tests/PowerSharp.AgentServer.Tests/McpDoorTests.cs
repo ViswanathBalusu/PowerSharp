@@ -4,9 +4,9 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
+using PowerSharp.Agents;
 using PowerSharp.AgentServer.Http;
 using PowerSharp.AgentServer.Tests.Auth;
-using PowerSharp.Agents;
 using PowerSharp.Mcp.Conformance;
 using PowerSharp.Testing;
 

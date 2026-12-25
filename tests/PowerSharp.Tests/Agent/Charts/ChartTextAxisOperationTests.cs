@@ -2,10 +2,10 @@
 
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PowerSharp.Testing;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Charts;
 using PowerSharp.RichText;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Agent.Charts;
 

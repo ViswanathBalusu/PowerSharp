@@ -3,8 +3,8 @@
 using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using PowerSharp.Formatting;
 using PowerSharp.Formats.Pptx.Text;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 

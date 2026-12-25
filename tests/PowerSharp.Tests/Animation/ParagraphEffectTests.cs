@@ -27,7 +27,8 @@ public sealed class ParagraphEffectTests
             {
                 _ = slide.Timing!.MainSequence.AddEffect(Shape(slide).TextBody!.Paragraphs[0], preset, EffectTrigger.OnClick);
                 _ = slide.Timing!.MainSequence.AddEffect(Shape(slide).TextBody!.Paragraphs[2], preset, EffectTrigger.AfterPrevious);
-            },
+            }
+            ,
             _ => null,
         }, static timing =>
         {

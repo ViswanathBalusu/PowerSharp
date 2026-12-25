@@ -1,10 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Linq;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
-using System;
-using System.Linq;
 
 namespace PowerSharp.Export.Pdf.Tests.Text;
 

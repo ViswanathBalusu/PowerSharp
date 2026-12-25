@@ -106,11 +106,14 @@ public sealed class PageFontTests
         var asked = new List<string>();
         HtmlExportOptions Hook(bool answer)
         {
-            return new HtmlExportOptions { Hooks = new HtmlHooks(Font: font =>
+            return new HtmlExportOptions
+            {
+                Hooks = new HtmlHooks(Font: font =>
             {
                 asked.Add(font.Family + " " + font.Style + " " + font.MediaType + " " + !font.Data.IsEmpty);
                 return answer;
-            }) };
+            })
+            };
         }
 
         Assert.HasCount(1, Rules(HtmlDeck.Export(deck, Hook(true))));

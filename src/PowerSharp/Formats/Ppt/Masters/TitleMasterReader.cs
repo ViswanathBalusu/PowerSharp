@@ -35,7 +35,8 @@ internal static class TitleMasterReader
         _ = context.Layouts.RegisterTitleLayout(master, layout);
 
         var sink = new PageShapeSink(
-            context, PageKind.Layout, target.Owner.Styles, new TextPageContext(context.SlideHeadersFooters, TextPageContext.AnyNumber, context.Now)) { Master = master };
+            context, PageKind.Layout, target.Owner.Styles, new TextPageContext(context.SlideHeadersFooters, TextPageContext.AnyNumber, context.Now))
+        { Master = master };
         DrawingResult drawing = context.Drawings.Read(reader, container, layout, sink);
         if (!atom.FollowsMasterBackground)
         {

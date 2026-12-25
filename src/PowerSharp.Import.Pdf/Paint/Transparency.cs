@@ -3,10 +3,10 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Import.Pdf.Color;
+using PowerSharp.Import.Pdf.Color.Functions;
 using PowerSharp.Import.Pdf.Content;
 using PowerSharp.Import.Pdf.Diagnostics;
 using PowerSharp.Import.Pdf.Document;
-using PowerSharp.Import.Pdf.Color.Functions;
 using PowerSharp.Import.Pdf.Syntax;
 
 namespace PowerSharp.Import.Pdf.Paint;

@@ -4,10 +4,10 @@ using System;
 using System.IO;
 using System.Text.RegularExpressions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PowerSharp.Testing;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Pdf.Tests.Navigation;
 

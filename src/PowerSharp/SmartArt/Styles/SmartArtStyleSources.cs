@@ -1,12 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Diagnostics;
-using PowerSharp.Primitives.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using PowerSharp.Diagnostics;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Themes;
 
 namespace PowerSharp.SmartArt;

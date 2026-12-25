@@ -45,12 +45,14 @@ public sealed class TextBuildSwitchTests
             {
                 _ = Add(slide, 4, 0);
                 _ = Add(slide, 2, Number(kind), Trigger(trigger), EffectPresets.Resolve(EffectType.Fade, effectClass: EffectClass.Exit));
-            },
+            }
+            ,
             ["switch", "0", "to", "2", "with"] => static (slide, preset) =>
             {
                 _ = Add(slide, 4, 0);
                 _ = Add(slide, 2, 2, EffectTrigger.WithPrevious);
-            },
+            }
+            ,
             ["switch", "2", "to", "0", "after"] => static (slide, _) => Show(Add(slide, 2, 2, EffectTrigger.AfterPrevious), 0),
             ["switch", "0", "to", "2", "between"] => static (slide, preset) =>
             {
@@ -58,12 +60,14 @@ public sealed class TextBuildSwitchTests
                 AnimationEffect wipe = Add(slide, 2, 0, EffectTrigger.AfterPrevious, EffectPresets.Resolve(EffectType.Wipe, EffectSubtype.Left), new EffectOptions { Duration = TimeSpan.FromMilliseconds(800), Delay = TimeSpan.FromMilliseconds(200) });
                 _ = Add(slide, 5, 0, EffectTrigger.WithPrevious);
                 Show(wipe, 2);
-            },
+            }
+            ,
             ["second", "group", "2"] => static (slide, preset) =>
             {
                 _ = Add(slide, 2, 0);
                 _ = Add(slide, 2, 2, preset: EffectPresets.Resolve(EffectType.Spin));
-            },
+            }
+            ,
             _ => null,
         });
     }
@@ -84,7 +88,8 @@ public sealed class TextBuildSwitchTests
                 AnimationEffect effect = Add(slide, 2, Number(kind));
                 SetBackground(effect, true);
                 effect.TextBuild!.AnimateBackground = false;
-            },
+            }
+            ,
             ["reverse", "of", { } kind] => (slide, _) => Add(slide, 2, Number(kind)).TextBuild!.Reverse = true,
             ["exit", { } kind, "reverse"] => (slide, _) => Add(slide, 2, Number(kind), preset: EffectPresets.Resolve(EffectType.Fade, effectClass: EffectClass.Exit)).TextBuild!.Reverse = true,
             ["advance", { } kind] => (slide, preset) => Add(slide, 2, Number(kind), preset: preset, options: new EffectOptions { Duration = TimeSpan.FromMilliseconds(500) }).TextBuild!.AutoAdvance = TimeSpan.FromSeconds(1.5),

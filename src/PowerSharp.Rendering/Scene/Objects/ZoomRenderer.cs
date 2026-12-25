@@ -1,21 +1,21 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Graphics.Tags;
-using PowerSharp.AgentInterface;
-using PowerSharp.Rendering.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using PowerSharp.AgentInterface;
+using PowerSharp.Formatting;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
-using PowerSharp.Primitives.Geometry;
-using PowerSharp.Formatting;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Objects;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Rendering.Scene;

@@ -133,11 +133,11 @@ public sealed class FixAltTextOperationTests
             case "large":
                 return Plain(50, 100, 200, 100);
             case "background":
-            {
-                AutoShape shape = Plain(0, 0, 960, 540);
-                shapes.SendToBack(shape);
-                return shape;
-            }
+                {
+                    AutoShape shape = Plain(0, 0, 960, 540);
+                    shapes.SendToBack(shape);
+                    return shape;
+                }
 
             case "frontCover":
                 return Plain(0, 0, 960, 540);
@@ -148,56 +148,56 @@ public sealed class FixAltTextOperationTests
             case "picture":
                 return AddPicture(deck, slide, 50, 100, 20, 20);
             case "backgroundPicture":
-            {
-                Shape shape = AddPicture(deck, slide, 0, 0, 960, 540);
-                shapes.SendToBack(shape);
-                return shape;
-            }
+                {
+                    Shape shape = AddPicture(deck, slide, 0, 0, 960, 540);
+                    shapes.SendToBack(shape);
+                    return shape;
+                }
 
             case "pictureFill":
-            {
-                AutoShape shape = Plain(50, 100, 50, 50);
-                shape.Format.Fill = new PictureFill(new Blip(deck.Images.Add(ObjectDecks.Png).Reference));
-                return shape;
-            }
+                {
+                    AutoShape shape = Plain(50, 100, 50, 50);
+                    shape.Format.Fill = new PictureFill(new Blip(deck.Images.Add(ObjectDecks.Png).Reference));
+                    return shape;
+                }
 
             case "link":
-            {
-                AutoShape shape = Plain(50, 100, 50, 50);
-                shape.ClickAction = Hyperlink.ToUrl("https://example.com/");
-                return shape;
-            }
+                {
+                    AutoShape shape = Plain(50, 100, 50, 50);
+                    shape.ClickAction = Hyperlink.ToUrl("https://example.com/");
+                    return shape;
+                }
 
             case "titled":
-            {
-                AutoShape shape = Plain(50, 100, 50, 50);
-                shape.AltTextTitle = "Status";
-                return shape;
-            }
+                {
+                    AutoShape shape = Plain(50, 100, 50, 50);
+                    shape.AltTextTitle = "Status";
+                    return shape;
+                }
 
             case "text":
                 return AddText(shapes, "text", 50, 100);
             case "described":
-            {
-                AutoShape shape = Plain(50, 100, 200, 200);
-                shape.AltText = "A square";
-                return shape;
-            }
+                {
+                    AutoShape shape = Plain(50, 100, 200, 200);
+                    shape.AltText = "A square";
+                    return shape;
+                }
 
             case "hidden":
-            {
-                AutoShape shape = Plain(50, 100, 200, 200);
-                shape.IsHidden = true;
-                return shape;
-            }
+                {
+                    AutoShape shape = Plain(50, 100, 200, 200);
+                    shape.IsHidden = true;
+                    return shape;
+                }
 
             case "invisible":
-            {
-                AutoShape shape = Plain(50, 100, 200, 200);
-                shape.Format.Fill = new NoFill();
-                shape.Format.Line = new LineProperties { Fill = new NoFill() };
-                return shape;
-            }
+                {
+                    AutoShape shape = Plain(50, 100, 200, 200);
+                    shape.Format.Fill = new NoFill();
+                    shape.Format.Line = new LineProperties { Fill = new NoFill() };
+                    return shape;
+                }
 
             case "table":
                 return AddTable(slide, ["a", "b"], ["c", "d"]);

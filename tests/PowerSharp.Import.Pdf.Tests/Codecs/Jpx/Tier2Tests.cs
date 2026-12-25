@@ -110,10 +110,24 @@ public sealed class Tier2Tests
         {
             var encoder = new JpxEncoder
             {
-                Right = 61, Bottom = 47, Left = 6, Top = 5, TileWidth = 33, TileHeight = 27, TileLeft = 1, TileTop = 4,
-                Order = order, Layers = 3, Precincts = [0x21, 0x32, 0x43], Levels = 3, BlockWidthBits = 3, BlockHeightBits = 2,
+                Right = 61,
+                Bottom = 47,
+                Left = 6,
+                Top = 5,
+                TileWidth = 33,
+                TileHeight = 27,
+                TileLeft = 1,
+                TileTop = 4,
+                Order = order,
+                Layers = 3,
+                Precincts = [0x21, 0x32, 0x43],
+                Levels = 3,
+                BlockWidthBits = 3,
+                BlockHeightBits = 2,
                 Components = [new(8), new(8, false, 2, 1) { Levels = 2 }, new(6, true, 3, 2)],
-                Markers = packed != 1, PackedHeaders = packed, TileParts = packed + 1,
+                Markers = packed != 1,
+                PackedHeaders = packed,
+                TileParts = packed + 1,
             };
             JpxDecodeTests.AssertExact(encoder);
         }
@@ -126,7 +140,13 @@ public sealed class Tier2Tests
         {
             JpxDecodeTests.AssertExact(new JpxEncoder
             {
-                Right = 40, Bottom = 32, Layers = 4, Levels = 3, Precincts = [0x33, 0x44], Components = [new(8), new(8)], VolumesInTile = inTile,
+                Right = 40,
+                Bottom = 32,
+                Layers = 4,
+                Levels = 3,
+                Precincts = [0x33, 0x44],
+                Components = [new(8), new(8)],
+                VolumesInTile = inTile,
                 Volumes = [new(0, 0, 2, 2, 2, 0), new(0, 1, 3, 4, 2, 2), new(0, 0, 4, 4, 2, 4)],
             });
         }

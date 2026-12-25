@@ -3,9 +3,9 @@
 using System.Collections.Generic;
 using System.Text;
 using System.Xml.Linq;
-using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Media;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Tests.Formats.Pptx.Objects;
 

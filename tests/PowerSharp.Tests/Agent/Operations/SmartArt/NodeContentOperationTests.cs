@@ -1,18 +1,18 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.RichText;
-using System.IO;
-using PowerSharp.AgentInterface.Operations.Text;
-using PowerSharp.Formatting;
-using System.Collections.Generic;
-using System.Text.Json;
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Pictures;
 using PowerSharp.AgentInterface.Operations.SmartArt;
+using PowerSharp.AgentInterface.Operations.Text;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
+using PowerSharp.RichText;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Formats.Pptx.Objects;

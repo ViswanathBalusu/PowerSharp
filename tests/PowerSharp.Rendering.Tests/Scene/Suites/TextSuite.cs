@@ -335,7 +335,8 @@ public sealed class TextSuite
             change(format);
             _ = TextFixtures.AddBox(slide, "text", 50, 50, 200).TextBody!.Paragraphs[0].AppendRun(text, format);
             return slide;
-        }) { HasFonts = true });
+        })
+        { HasFonts = true });
     }
 
     private static string Order(DrawnCommand[] commands)

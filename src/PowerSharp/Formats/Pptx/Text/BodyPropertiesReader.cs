@@ -1,5 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Collections.Frozen;
+using System.Collections.Generic;
+using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Parts;
@@ -10,10 +14,6 @@ using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Values;
 using PowerSharp.RichText;
 using PowerSharp.Shapes.Geometry;
-using System;
-using System.Collections.Frozen;
-using System.Collections.Generic;
-using System.Xml;
 
 namespace PowerSharp.Formats.Pptx.Text;
 

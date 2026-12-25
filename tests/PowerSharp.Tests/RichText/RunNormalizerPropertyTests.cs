@@ -5,9 +5,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using PowerSharp.RichText;
-using static PowerSharp.Tests.RichText.EditFixture;
-
 using PowerSharp.Testing;
+using static PowerSharp.Tests.RichText.EditFixture;
 
 namespace PowerSharp.Tests.RichText;
 

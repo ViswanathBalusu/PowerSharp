@@ -2,8 +2,8 @@
 
 using System.Xml.Linq;
 using PowerSharp.AgentInterface.History;
-using PowerSharp.Formatting;
 using PowerSharp.Equations;
+using PowerSharp.Formatting;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Diagnostics;

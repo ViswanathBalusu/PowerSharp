@@ -4,10 +4,10 @@ using System.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Objects;
-using static PowerSharp.Tests.Agent.Operations.Objects.ObjectKit;
 using PowerSharp.Objects;
 using PowerSharp.Testing;
 using static PowerSharp.Tests.Agent.Operations.Objects.ObjectFixture;
+using static PowerSharp.Tests.Agent.Operations.Objects.ObjectKit;
 
 namespace PowerSharp.Tests.Agent.Operations.Objects;
 

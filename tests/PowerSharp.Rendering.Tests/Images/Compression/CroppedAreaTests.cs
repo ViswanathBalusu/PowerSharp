@@ -7,8 +7,8 @@ using PowerSharp.Imaging;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
-using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Images.Compression;
+using PowerSharp.Rendering.Raster;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 

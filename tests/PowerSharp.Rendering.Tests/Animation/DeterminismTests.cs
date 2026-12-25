@@ -15,8 +15,8 @@ using PowerSharp.Testing;
 using PowerSharp.Testing.Corpus;
 using PowerSharp.Testing.Fonts;
 using PowerSharp.Testing.Snapshots;
-using PowerSharp.Transitions;
 using PowerSharp.Tests.Formats.Pptx.Animation;
+using PowerSharp.Transitions;
 
 namespace PowerSharp.Rendering.Tests.Animation;
 

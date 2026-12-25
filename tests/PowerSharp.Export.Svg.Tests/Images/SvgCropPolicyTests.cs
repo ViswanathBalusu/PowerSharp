@@ -3,8 +3,8 @@
 using System.Numerics;
 using PowerSharp.Export.Svg.Images;
 using PowerSharp.Graphics.Images;
-using PowerSharp.Testing;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Svg.Tests.Images;
 

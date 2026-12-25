@@ -7,10 +7,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Charts;
-using PowerSharp.Spreadsheet;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Resources;
+using PowerSharp.Spreadsheet;
 using PowerSharp.Tests.Formats.Pptx.Charts;
 
 namespace PowerSharp.Tests.Charts.Data;

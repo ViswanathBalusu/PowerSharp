@@ -6,8 +6,8 @@ using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Imaging.Tests.Metafiles.Wmf;
 using PowerSharp.Primitives.Geometry;
-using PowerSharp.Text.Shaping;
 using PowerSharp.Testing;
+using PowerSharp.Text.Shaping;
 
 namespace PowerSharp.Imaging.Tests.Metafiles;
 

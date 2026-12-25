@@ -260,8 +260,16 @@ internal static class EmfPlusObjects
             : (flags & (Vertical | 0x8)) != 0 ? ReadBlend(ref cursor, false) : ([], [], []);
         return blend is not { } values ? null : new EmfPlusBrush(EmfPlusBrushKind.LinearGradient)
         {
-            Wrap = wrap, Rectangle = rectangle, Color = start, Second = end, Transform = transform, Positions = values.positions, Factors = values.factors,
-            Colors = values.colors, IsVertical = isVertical, IsGammaCorrected = (flags & 0x80) != 0,
+            Wrap = wrap,
+            Rectangle = rectangle,
+            Color = start,
+            Second = end,
+            Transform = transform,
+            Positions = values.positions,
+            Factors = values.factors,
+            Colors = values.colors,
+            IsVertical = isVertical,
+            IsGammaCorrected = (flags & 0x80) != 0,
         };
     }
 
@@ -322,8 +330,19 @@ internal static class EmfPlusObjects
 
         return boundary is not { IsEmpty: false } || blend is not { } values ? null : new EmfPlusBrush(EmfPlusBrushKind.PathGradient)
         {
-            Wrap = wrap, Color = center, Second = surround, HasSeveralSurroundColors = several, SurroundColors = surrounds, Center = at, Focus = focus, Boundary = boundary,
-            Transform = transform, Positions = values.positions, Factors = values.factors, Colors = values.colors, IsGammaCorrected = (flags & 0x80) != 0,
+            Wrap = wrap,
+            Color = center,
+            Second = surround,
+            HasSeveralSurroundColors = several,
+            SurroundColors = surrounds,
+            Center = at,
+            Focus = focus,
+            Boundary = boundary,
+            Transform = transform,
+            Positions = values.positions,
+            Factors = values.factors,
+            Colors = values.colors,
+            IsGammaCorrected = (flags & 0x80) != 0,
         };
     }
 
@@ -408,8 +427,20 @@ internal static class EmfPlusObjects
 
         return ReadBrush(ref cursor) is not { } brush ? null : new EmfPlusPen(brush)
         {
-            Width = Math.Abs(width), Unit = unit, Transform = transform, StartCap = startCap, EndCap = endCap, Join = join, MiterLimit = miterLimit,
-            Dashes = dashes, DashCap = dashCap, DashOffset = dashOffset, IsInset = inset, Compound = compound, CustomStart = start, CustomEnd = end,
+            Width = Math.Abs(width),
+            Unit = unit,
+            Transform = transform,
+            StartCap = startCap,
+            EndCap = endCap,
+            Join = join,
+            MiterLimit = miterLimit,
+            Dashes = dashes,
+            DashCap = dashCap,
+            DashOffset = dashOffset,
+            IsInset = inset,
+            Compound = compound,
+            CustomStart = start,
+            CustomEnd = end,
         };
     }
 

@@ -1,9 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PowerSharp.Testing;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Charts;
+using PowerSharp.Testing;
 using PowerSharp.Tests.Charts.Data;
 
 namespace PowerSharp.Tests.Agent.Charts;

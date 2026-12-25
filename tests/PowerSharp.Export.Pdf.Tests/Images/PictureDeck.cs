@@ -8,9 +8,9 @@ using PowerSharp.Export.Pdf.Images;
 using PowerSharp.Export.Pdf.Tests.EndToEnd;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
-using PowerSharp.Graphics.Geometry;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Geometry;
 

@@ -6,9 +6,9 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Text;
 using System.Threading;
-using PowerSharp.Text.Caching;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Fonts;
+using PowerSharp.Text.Caching;
 using PowerSharp.Text.Fonts.Discovery;
 using PowerSharp.Text.Unicode;
 

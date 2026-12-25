@@ -5,13 +5,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PowerSharp.Testing;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Charts;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
+using PowerSharp.Testing;
 using PowerSharp.Tests.Formats.Pptx.Charts;
 
 namespace PowerSharp.Tests.Agent.Charts;

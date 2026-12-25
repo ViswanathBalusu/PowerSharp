@@ -3,10 +3,10 @@
 using System;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PowerSharp.Testing;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.Charts;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Testing;
 using PowerSharp.Tests.Charts.Data;
 
 namespace PowerSharp.Tests.Agent.Charts;

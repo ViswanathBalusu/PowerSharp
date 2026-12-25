@@ -1,8 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using PowerSharp.Primitives.Diagnostics;
 using System.Linq;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.SmartArt;
 

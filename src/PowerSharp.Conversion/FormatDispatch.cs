@@ -117,82 +117,82 @@ internal static class FormatDispatch
                 return WriteDocument(presentation, format, positions, target, options, ct);
 
             case ExportFormat.Pdf:
-            {
-                PdfExportOptions pdf = options.Pdf ?? new PdfExportOptions();
-                using Stream file = Create(target, format);
-                PdfExportResult result = presentation.SaveAsPdf(file, pdf with { Pages = pages, Runtime = Runtime(pdf.Runtime, target, options) }, ct);
-                return new DispatchResult(result.Summary.PageCount, result);
-            }
+                {
+                    PdfExportOptions pdf = options.Pdf ?? new PdfExportOptions();
+                    using Stream file = Create(target, format);
+                    PdfExportResult result = presentation.SaveAsPdf(file, pdf with { Pages = pages, Runtime = Runtime(pdf.Runtime, target, options) }, ct);
+                    return new DispatchResult(result.Summary.PageCount, result);
+                }
 
             case ExportFormat.Xps:
-            {
-                XpsExportOptions xps = options.Xps ?? new XpsExportOptions();
-                using Stream file = Create(target, format);
-                XpsExportResult result = presentation.SaveAsXps(file, xps with { Pages = pages, Runtime = Runtime(xps.Runtime, target, options) }, ct);
-                return new DispatchResult(result.Summary.PageCount, result);
-            }
+                {
+                    XpsExportOptions xps = options.Xps ?? new XpsExportOptions();
+                    using Stream file = Create(target, format);
+                    XpsExportResult result = presentation.SaveAsXps(file, xps with { Pages = pages, Runtime = Runtime(xps.Runtime, target, options) }, ct);
+                    return new DispatchResult(result.Summary.PageCount, result);
+                }
 
             case ExportFormat.Tiff:
-            {
-                TiffOptions tiff = options.Tiff ?? new TiffOptions();
-                using Stream file = Create(target, format);
-                presentation.SaveAsTiff(file, tiff with { Render = Rendering(tiff.Render, target, options) }, Indices(positions), ct);
-                return new DispatchResult(positions.Count);
-            }
+                {
+                    TiffOptions tiff = options.Tiff ?? new TiffOptions();
+                    using Stream file = Create(target, format);
+                    presentation.SaveAsTiff(file, tiff with { Render = Rendering(tiff.Render, target, options) }, Indices(positions), ct);
+                    return new DispatchResult(positions.Count);
+                }
 
             case ExportFormat.Gif:
-            {
-                GifExportOptions gif = options.Gif ?? new GifExportOptions();
-                using Stream file = Create(target, format);
-                GifExportResult result = presentation.SaveAsGif(file, gif with { Pages = pages, IncludeHiddenSlides = true, Runtime = Runtime(gif.Runtime, target, options) }, ct);
-                return new DispatchResult(positions.Count, result);
-            }
+                {
+                    GifExportOptions gif = options.Gif ?? new GifExportOptions();
+                    using Stream file = Create(target, format);
+                    GifExportResult result = presentation.SaveAsGif(file, gif with { Pages = pages, IncludeHiddenSlides = true, Runtime = Runtime(gif.Runtime, target, options) }, ct);
+                    return new DispatchResult(positions.Count, result);
+                }
 
             case ExportFormat.Html:
-            {
-                HtmlExportOptions html = options.Html ?? new HtmlExportOptions();
-                using Stream file = Create(target, format);
-                WebExportResult result = presentation.SaveAsHtml(file, html with { Pages = pages, Runtime = Runtime(html.Runtime, target, options) }, ct);
-                return new DispatchResult(result.Summary.PageCount, result);
-            }
+                {
+                    HtmlExportOptions html = options.Html ?? new HtmlExportOptions();
+                    using Stream file = Create(target, format);
+                    WebExportResult result = presentation.SaveAsHtml(file, html with { Pages = pages, Runtime = Runtime(html.Runtime, target, options) }, ct);
+                    return new DispatchResult(result.Summary.PageCount, result);
+                }
 
             case ExportFormat.Html5:
-            {
-                Html5ExportOptions html = options.Html5 ?? new Html5ExportOptions();
-                using Stream file = Create(target, format);
-                WebExportResult result = presentation.SaveAsHtml5(file, html with { Pages = pages, Runtime = Runtime(html.Runtime, target, options) }, ct);
-                return new DispatchResult(result.Summary.PageCount, result);
-            }
+                {
+                    Html5ExportOptions html = options.Html5 ?? new Html5ExportOptions();
+                    using Stream file = Create(target, format);
+                    WebExportResult result = presentation.SaveAsHtml5(file, html with { Pages = pages, Runtime = Runtime(html.Runtime, target, options) }, ct);
+                    return new DispatchResult(result.Summary.PageCount, result);
+                }
 
             case ExportFormat.Markdown:
-            {
-                MarkdownExportOptions markdown = options.Markdown ?? new MarkdownExportOptions();
-                MarkdownExportResult result = presentation.SaveAsMarkdown(
-                    target.Output, markdown with { Pages = pages, FileName = target.FileName, Runtime = Runtime(markdown.Runtime, target, options) }, ct);
-                return new DispatchResult(result.Summary.PageCount, result);
-            }
+                {
+                    MarkdownExportOptions markdown = options.Markdown ?? new MarkdownExportOptions();
+                    MarkdownExportResult result = presentation.SaveAsMarkdown(
+                        target.Output, markdown with { Pages = pages, FileName = target.FileName, Runtime = Runtime(markdown.Runtime, target, options) }, ct);
+                    return new DispatchResult(result.Summary.PageCount, result);
+                }
 
             case ExportFormat.Xaml:
-            {
-                // The pages have the name of the output with their numbers; they refer to fonts and images in folders next to them.
-                XamlExportOptions xaml = options.Xaml ?? new XamlExportOptions();
-                string stem = Path.GetFileNameWithoutExtension(target.FileName).Replace('{', '_').Replace('}', '_');
-                WebExportResult result = presentation.SaveAsXaml(
-                    target.Output, xaml with { Pages = pages, FileNamePattern = stem + "-{0}.xaml", Runtime = Runtime(xaml.Runtime, target, options) }, ct);
-                return new DispatchResult(result.Summary.PageCount, result);
-            }
+                {
+                    // The pages have the name of the output with their numbers; they refer to fonts and images in folders next to them.
+                    XamlExportOptions xaml = options.Xaml ?? new XamlExportOptions();
+                    string stem = Path.GetFileNameWithoutExtension(target.FileName).Replace('{', '_').Replace('}', '_');
+                    WebExportResult result = presentation.SaveAsXaml(
+                        target.Output, xaml with { Pages = pages, FileNamePattern = stem + "-{0}.xaml", Runtime = Runtime(xaml.Runtime, target, options) }, ct);
+                    return new DispatchResult(result.Summary.PageCount, result);
+                }
 
             case ExportFormat.Svg:
-            {
-                SvgExportOptions svg = options.Svg ?? SvgExportOptions.Default;
-                return WriteSlides(presentation, format, positions, target, (slide, file) => _ = slide.SaveAsSvg(file, svg with { Runtime = Quiet(svg.Runtime, target, options) }, ct), ct);
-            }
+                {
+                    SvgExportOptions svg = options.Svg ?? SvgExportOptions.Default;
+                    return WriteSlides(presentation, format, positions, target, (slide, file) => _ = slide.SaveAsSvg(file, svg with { Runtime = Quiet(svg.Runtime, target, options) }, ct), ct);
+                }
 
             case ExportFormat.Emf:
-            {
-                EmfExportOptions emf = options.Emf ?? EmfExportOptions.Default;
-                return WriteSlides(presentation, format, positions, target, (slide, file) => _ = slide.SaveAsEmf(file, emf with { Runtime = Quiet(emf.Runtime, target, options) }, ct), ct);
-            }
+                {
+                    EmfExportOptions emf = options.Emf ?? EmfExportOptions.Default;
+                    return WriteSlides(presentation, format, positions, target, (slide, file) => _ = slide.SaveAsEmf(file, emf with { Runtime = Quiet(emf.Runtime, target, options) }, ct), ct);
+                }
 
             case ExportFormat.Png:
                 return WriteImages(presentation, format, RasterFormat.Png, positions, target, options, ct);
@@ -206,14 +206,14 @@ internal static class FormatDispatch
                 return WriteImages(presentation, format, RasterFormat.Gif, positions, target, options, ct);
 
             case ExportFormat.Text:
-            {
-                var selected = new HashSet<int>(positions);
-                TextExtractionOptions text = (options.Text ?? new TextExtractionOptions()) with { IncludeHidden = true };
-                List<SlideText> slides = [.. PresentationText.Extract(presentation, text).Slides.Where(slide => selected.Contains(slide.Index + 1))];
-                using Stream file = Create(target, format);
-                file.Write(s_utf8.GetBytes(TextFormatters.ToPlainText(slides) + "\n"));
-                return new DispatchResult(slides.Count);
-            }
+                {
+                    var selected = new HashSet<int>(positions);
+                    TextExtractionOptions text = (options.Text ?? new TextExtractionOptions()) with { IncludeHidden = true };
+                    List<SlideText> slides = [.. PresentationText.Extract(presentation, text).Slides.Where(slide => selected.Contains(slide.Index + 1))];
+                    using Stream file = Create(target, format);
+                    file.Write(s_utf8.GetBytes(TextFormatters.ToPlainText(slides) + "\n"));
+                    return new DispatchResult(slides.Count);
+                }
 
             default:
                 throw new ArgumentOutOfRangeException(nameof(format), format, "The format is not defined.");

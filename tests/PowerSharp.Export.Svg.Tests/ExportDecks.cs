@@ -3,8 +3,8 @@
 using System;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
-using PowerSharp.Shapes.Geometry;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Export.Svg.Tests;
 

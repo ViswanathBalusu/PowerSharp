@@ -4,13 +4,13 @@ using System.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Shapes;
-using BoundsOperation = PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation;
 using PowerSharp.Primitives;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Shapes;
 using static PowerSharp.Tests.Agent.Operations.Shapes.ShapeOps;
+using BoundsOperation = PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation;
 
 namespace PowerSharp.Tests.Agent.Operations.Shapes;
 

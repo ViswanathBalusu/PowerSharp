@@ -1,8 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Net;
-using PowerSharp.AgentServer.Http;
 using PowerSharp.Agents;
+using PowerSharp.AgentServer.Http;
 using PowerSharp.Testing;
 
 namespace PowerSharp.AgentServer.Tests;

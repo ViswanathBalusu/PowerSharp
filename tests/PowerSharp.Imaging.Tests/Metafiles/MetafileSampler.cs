@@ -4,8 +4,8 @@ using System.Numerics;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Geometry;
-using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
@@ -17,7 +17,6 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Fonts;
-
 using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Imaging.Tests.Metafiles;

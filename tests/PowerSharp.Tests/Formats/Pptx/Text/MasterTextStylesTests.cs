@@ -2,15 +2,14 @@
 
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Pictures;
-using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
 using PowerSharp.Tests.Formats.Pptx.Repairs;
 using static PowerSharp.Tests.Formats.Pptx.Text.TextStyleDeck;
-
-using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Formats.Pptx.Text;
 

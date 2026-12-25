@@ -1,13 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Tools;
 using PowerSharp.Testing;
 using PowerSharp.Tests.DeckMerge;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace PowerSharp.Tests.AgentInterface;
 
