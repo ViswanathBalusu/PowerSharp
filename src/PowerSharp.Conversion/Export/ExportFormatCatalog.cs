@@ -5,6 +5,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using PowerSharp.Export.Pdf;
+using PowerSharp.Export.Svg.Requests;
+using PowerSharp.Export.Xps;
+using PowerSharp.Export.Xps.Requests;
+using PowerSharp.Rendering.Raster.Contracts;
 
 namespace PowerSharp.Conversion.Export;
 
@@ -23,6 +27,24 @@ internal sealed record ExportFormatEntry(string Name, ExportFormat? Format, bool
 
     /// <summary>Gets the media type of the file.</summary>
     public string MediaType => Format is { } format ? FormatDispatch.MediaTypeOf(format) : ExportFormatCatalog.ZipMediaType;
+
+    /// <summary>Gets the media types that the file can have; XPS has one for each variant.</summary>
+    public IReadOnlyList<string> MediaTypes => Format == ExportFormat.Xps ? [.. Enum.GetValues<XpsVariant>().Select(static variant => XpsRequestValidator.FileOf(variant).MediaType)] : [MediaType];
+
+    /// <summary>Gets the ID of the schema of the options, or <see langword="null"/> while a request has none for the format.</summary>
+    public string? SchemaId => Format switch
+    {
+        ExportFormat.Pdf => ExportFormatCatalog.PdfSchemaId,
+        ExportFormat.Xps => ExportFormatCatalog.Id(XpsExportRequest.SchemaName),
+        ExportFormat.Svg => ExportFormatCatalog.Id(SvgExportRequest.SchemaName),
+        ExportFormat.Emf => ExportFormatCatalog.Id(EmfExportRequest.SchemaName),
+        ExportFormat.Png or ExportFormat.Jpeg => ExportFormatCatalog.Id(RasterSchemas.RasterOptionsName),
+        ExportFormat.Tiff => ExportFormatCatalog.Id(RasterSchemas.TiffOptionsName),
+        _ => null,
+    };
+
+    /// <summary>Gets a value indicating whether a request can have options of the format.</summary>
+    public bool HasOptions => SchemaId is not null;
 
     /// <summary>Gets the package that writes the format.</summary>
     public string Package => Format is { } format ? ExportFormats.GetPackageName(format) : "PowerSharp.Export.Web";
@@ -44,6 +66,13 @@ internal static class ExportFormatCatalog
         "pdf-1.4", "pdf-1.5", "pdf-1.6", "pdf-1.7", "pdf-2.0", "pdfa-1a", "pdfa-1b", "pdfa-2a", "pdfa-2b", "pdfa-2u", "pdfa-3a", "pdfa-3b", "pdfa-3u",
         "pdfa-4", "pdfa-4f", "pdfa-4e", "pdfua-1", "pdfua-2",
     ];
+
+    /// <summary>Gets the ID of the first version of a schema.</summary>
+    /// <param name="name">The name of the schema.</param>
+    internal static string Id(string name)
+    {
+        return "https://schemas.powersharp.dev/agent/" + name + "/1.0/" + name + ".schema.json";
+    }
 
     /// <summary>Gets the formats, in the order of the specification.</summary>
     public static IReadOnlyList<ExportFormatEntry> All { get; } =
@@ -83,6 +112,7 @@ internal static class ExportFormatCatalog
                 writer.WriteStartObject();
                 writer.WriteString("format", entry.Name);
                 writer.WriteString("mediaType", entry.MediaType);
+                Strings(writer, "mediaTypes", entry.MediaTypes);
                 writer.WriteString("extension", entry.Extension);
                 writer.WriteString("package", entry.Package);
 
@@ -90,15 +120,7 @@ internal static class ExportFormatCatalog
                 writer.WriteBoolean("available", true);
                 writer.WriteBoolean("multiFile", entry.MultiFile);
                 bool isPdf = entry.Format == ExportFormat.Pdf;
-                if (isPdf)
-                {
-                    writer.WriteString("optionsSchema", PdfSchemaId);
-                }
-                else
-                {
-                    writer.WriteNull("optionsSchema");
-                }
-
+                writer.WriteString("optionsSchema", entry.SchemaId);
                 Strings(writer, "layouts", entry.Layouts);
                 Strings(writer, "compliance", isPdf ? s_tokens : []);
                 writer.WriteStartObject("defaults");
@@ -106,6 +128,11 @@ internal static class ExportFormatCatalog
                 if (isPdf)
                 {
                     writer.WriteString("compliance", new PdfExportOptions().Compliance.ToString());
+                }
+
+                if (entry.Format == ExportFormat.Xps)
+                {
+                    writer.WriteString("variant", XpsRequestMapper.Variants[0].Name);
                 }
 
                 writer.WriteEndObject();

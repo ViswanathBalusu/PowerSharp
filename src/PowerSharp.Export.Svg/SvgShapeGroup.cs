@@ -165,7 +165,7 @@ internal sealed class SvgShapeGroup
     }
 
     // An NCName: an XML name without a colon, which is what an ID attribute holds.
-    private static bool IsXmlName(string name)
+    internal static bool IsXmlName(string name)
     {
         if (name.Length == 0 || !XmlConvert.IsStartNCNameChar(name[0]))
         {

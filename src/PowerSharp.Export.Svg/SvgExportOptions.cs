@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Export.Svg.Lint;
 using PowerSharp.Export.Svg.Writer;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Rendering;
@@ -99,6 +100,9 @@ public sealed record SvgExportOptions
 
     /// <summary>Gets the preset for an identical appearance everywhere: text as outlines, effects as raster islands.</summary>
     public static SvgExportOptions Wysiwyg { get; } = new() { Text = SvgTextMode.Outlines, Effects = SvgEffectsMode.RasterIslands };
+
+    /// <summary>Gets what notes the decisions of the writer for the rules of the preflight, or <see langword="null"/>.</summary>
+    internal SvgWriteLog? Log { get; init; }
 
     /// <summary>Gets the SVG profile.</summary>
     public SvgProfile Profile { get; init; } = SvgProfile.Svg11;

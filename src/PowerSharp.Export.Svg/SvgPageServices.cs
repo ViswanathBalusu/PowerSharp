@@ -3,6 +3,7 @@
 using System;
 using PowerSharp.Export.Svg.Effects;
 using PowerSharp.Export.Svg.Images;
+using PowerSharp.Export.Svg.Lint;
 using PowerSharp.Export.Svg.Text;
 using PowerSharp.Export.Svg.Writer;
 
@@ -34,4 +35,7 @@ internal sealed class SvgPageServices
 
     /// <summary>Gets the parts of the page that are groups of their own, or <see langword="null"/> (FR-WEB-161).</summary>
     public SvgLayerPlan? Layers { get; init; }
+
+    /// <summary>Gets what notes the effects that are no filters, or <see langword="null"/>.</summary>
+    public SvgWriteLog? Log { get; init; }
 }

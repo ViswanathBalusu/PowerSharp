@@ -920,7 +920,8 @@ internal sealed class SvgPageEmitter
         return result;
     }
 
-    private SvgEffectRoute RouteEffects(in LayerParams layer, Matrix3x2 toPage)
+    // A sub-list is looked through before it is written: what is found then is noted only when it makes the whole list an image.
+    private SvgEffectRoute RouteEffects(in LayerParams layer, Matrix3x2 toPage, bool isScan = false)
     {
         if (layer.Effects is not { IsEmpty: false } effects)
         {
@@ -928,7 +929,13 @@ internal sealed class SvgPageEmitter
         }
 
         SvgEffectRouter router = _services.Effects ?? throw NotYet("A layer with effects", "an effect router");
-        return router.Route(effects, toPage, id => _page!.Resources[id]);
+        SvgEffectRoute route = router.Route(effects, toPage, id => _page!.Resources[id]);
+        if (route == SvgEffectRoute.Island || (route == SvgEffectRoute.None && !isScan))
+        {
+            _services.Log?.AddEffects(effects);
+        }
+
+        return route;
     }
 
     // FR-SVG-044, FR-SVG-046: the filter of the effects of a layer, over the bounds of the layer or what is seen of the page.
@@ -1027,7 +1034,7 @@ internal sealed class SvgPageEmitter
                         extents ??= _layers.Scan(_page, subList.Commands, payloads, ct);
                         SvgLayerExtent extent = extents[index];
                         if (extent.Paints
-                            && ((layer.Mask is not null && !_vectorMasks) || RouteEffects(layer, current) == SvgEffectRoute.Island || _layers.Classify(layer, extent) == SvgLayerTreatment.Island))
+                            && ((layer.Mask is not null && !_vectorMasks) || RouteEffects(layer, current, isScan: true) == SvgEffectRoute.Island || _layers.Classify(layer, extent) == SvgLayerTreatment.Island))
                         {
                             return true;
                         }

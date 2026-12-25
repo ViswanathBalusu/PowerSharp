@@ -2,6 +2,33 @@
 override PowerSharp.Import.Html.HtmlImportLimits.Equals(object? obj) -> bool
 override PowerSharp.Import.Html.HtmlImportLimits.GetHashCode() -> int
 override PowerSharp.Import.Html.HtmlImportLimits.ToString() -> string!
+override PowerSharp.Import.Html.HtmlImportOptions.Equals(object? obj) -> bool
+override PowerSharp.Import.Html.HtmlImportOptions.GetHashCode() -> int
+override PowerSharp.Import.Html.HtmlImportOptions.ToString() -> string!
+override PowerSharp.Import.Html.HtmlImportResult.Equals(object? obj) -> bool
+override PowerSharp.Import.Html.HtmlImportResult.GetHashCode() -> int
+override PowerSharp.Import.Html.HtmlImportResult.ToString() -> string!
+override PowerSharp.Import.Html.HtmlSlideImportOptions.Equals(object? obj) -> bool
+override PowerSharp.Import.Html.HtmlSlideImportOptions.GetHashCode() -> int
+override PowerSharp.Import.Html.HtmlSlideImportOptions.ToString() -> string!
+override PowerSharp.Import.Html.HtmlSlidesImportResult.Equals(object? obj) -> bool
+override PowerSharp.Import.Html.HtmlSlidesImportResult.GetHashCode() -> int
+override PowerSharp.Import.Html.HtmlSlidesImportResult.ToString() -> string!
+override PowerSharp.Import.Html.Operations.ImportHtmlOperation.<Clone>$() -> PowerSharp.Import.Html.Operations.ImportHtmlOperation!
+override PowerSharp.Import.Html.Operations.ImportHtmlOperation.Equals(object? obj) -> bool
+override PowerSharp.Import.Html.Operations.ImportHtmlOperation.GetHashCode() -> int
+override PowerSharp.Import.Html.Operations.ImportHtmlOperation.ToString() -> string!
+override PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.<Clone>$() -> PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation!
+override PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.Equals(object? obj) -> bool
+override PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.GetHashCode() -> int
+override PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.ToString() -> string!
+override sealed PowerSharp.Import.Html.Operations.ImportHtmlOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.Import.Html.HtmlImagePolicy
+PowerSharp.Import.Html.HtmlImagePolicy.AltText = 1 -> PowerSharp.Import.Html.HtmlImagePolicy
+PowerSharp.Import.Html.HtmlImagePolicy.Ignore = 0 -> PowerSharp.Import.Html.HtmlImagePolicy
+PowerSharp.Import.Html.HtmlImagePolicy.Pictures = 2 -> PowerSharp.Import.Html.HtmlImagePolicy
+PowerSharp.Import.Html.HtmlImporter
 PowerSharp.Import.Html.HtmlImportLimits
 PowerSharp.Import.Html.HtmlImportLimits.<Clone>$() -> PowerSharp.Import.Html.HtmlImportLimits!
 PowerSharp.Import.Html.HtmlImportLimits.Equals(PowerSharp.Import.Html.HtmlImportLimits? other) -> bool
@@ -23,6 +50,51 @@ PowerSharp.Import.Html.HtmlImportLimits.MaxSlides.init -> void
 PowerSharp.Import.Html.HtmlImportLimits.MaxStyleBytes.get -> long
 PowerSharp.Import.Html.HtmlImportLimits.MaxStyleBytes.init -> void
 PowerSharp.Import.Html.HtmlImportLimits.this[PowerSharp.Import.Html.HtmlLimitKind limit].get -> PowerSharp.Formats.ImportLimit
+PowerSharp.Import.Html.HtmlImportOptions
+PowerSharp.Import.Html.HtmlImportOptions.<Clone>$() -> PowerSharp.Import.Html.HtmlImportOptions!
+PowerSharp.Import.Html.HtmlImportOptions.AllowedUrlSchemes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Import.Html.HtmlImportOptions.AllowedUrlSchemes.init -> void
+PowerSharp.Import.Html.HtmlImportOptions.ApplyStyleElements.get -> bool
+PowerSharp.Import.Html.HtmlImportOptions.ApplyStyleElements.init -> void
+PowerSharp.Import.Html.HtmlImportOptions.BaseFontSize.get -> PowerSharp.Primitives.Length?
+PowerSharp.Import.Html.HtmlImportOptions.BaseFontSize.init -> void
+PowerSharp.Import.Html.HtmlImportOptions.BaseUri.get -> System.Uri?
+PowerSharp.Import.Html.HtmlImportOptions.BaseUri.init -> void
+PowerSharp.Import.Html.HtmlImportOptions.ChooseFontFamily.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, string?>?
+PowerSharp.Import.Html.HtmlImportOptions.ChooseFontFamily.init -> void
+PowerSharp.Import.Html.HtmlImportOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.Import.Html.HtmlImportOptions.Diagnostics.init -> void
+PowerSharp.Import.Html.HtmlImportOptions.Equals(PowerSharp.Import.Html.HtmlImportOptions? other) -> bool
+PowerSharp.Import.Html.HtmlImportOptions.FallbackEncoding.get -> string?
+PowerSharp.Import.Html.HtmlImportOptions.FallbackEncoding.init -> void
+PowerSharp.Import.Html.HtmlImportOptions.HtmlImportOptions() -> void
+PowerSharp.Import.Html.HtmlImportOptions.Images.get -> PowerSharp.Import.Html.HtmlImagePolicy
+PowerSharp.Import.Html.HtmlImportOptions.Images.init -> void
+PowerSharp.Import.Html.HtmlImportOptions.InheritTargetFormatting.get -> bool
+PowerSharp.Import.Html.HtmlImportOptions.InheritTargetFormatting.init -> void
+PowerSharp.Import.Html.HtmlImportOptions.Insert.get -> PowerSharp.Import.Html.HtmlInsertMode
+PowerSharp.Import.Html.HtmlImportOptions.Insert.init -> void
+PowerSharp.Import.Html.HtmlImportOptions.InsertAtParagraph.get -> int
+PowerSharp.Import.Html.HtmlImportOptions.InsertAtParagraph.init -> void
+PowerSharp.Import.Html.HtmlImportOptions.Limits.get -> PowerSharp.Import.Html.HtmlImportLimits!
+PowerSharp.Import.Html.HtmlImportOptions.Limits.init -> void
+PowerSharp.Import.Html.HtmlImportOptions.Progress.get -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>?
+PowerSharp.Import.Html.HtmlImportOptions.Progress.init -> void
+PowerSharp.Import.Html.HtmlImportOptions.Resources.get -> PowerSharp.Primitives.Resources.IResourceResolver?
+PowerSharp.Import.Html.HtmlImportOptions.Resources.init -> void
+PowerSharp.Import.Html.HtmlImportResult
+PowerSharp.Import.Html.HtmlImportResult.<Clone>$() -> PowerSharp.Import.Html.HtmlImportResult!
+PowerSharp.Import.Html.HtmlImportResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.Paragraph!>! Paragraphs, out PowerSharp.Formats.ImportReport! Report) -> void
+PowerSharp.Import.Html.HtmlImportResult.Equals(PowerSharp.Import.Html.HtmlImportResult? other) -> bool
+PowerSharp.Import.Html.HtmlImportResult.HtmlImportResult(System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.Paragraph!>! Paragraphs, PowerSharp.Formats.ImportReport! Report) -> void
+PowerSharp.Import.Html.HtmlImportResult.Paragraphs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.Paragraph!>!
+PowerSharp.Import.Html.HtmlImportResult.Paragraphs.init -> void
+PowerSharp.Import.Html.HtmlImportResult.Report.get -> PowerSharp.Formats.ImportReport!
+PowerSharp.Import.Html.HtmlImportResult.Report.init -> void
+PowerSharp.Import.Html.HtmlInsertMode
+PowerSharp.Import.Html.HtmlInsertMode.Append = 0 -> PowerSharp.Import.Html.HtmlInsertMode
+PowerSharp.Import.Html.HtmlInsertMode.InsertAt = 2 -> PowerSharp.Import.Html.HtmlInsertMode
+PowerSharp.Import.Html.HtmlInsertMode.Replace = 1 -> PowerSharp.Import.Html.HtmlInsertMode
 PowerSharp.Import.Html.HtmlLimitKind
 PowerSharp.Import.Html.HtmlLimitKind.MaxAttributesPerElement = 2 -> PowerSharp.Import.Html.HtmlLimitKind
 PowerSharp.Import.Html.HtmlLimitKind.MaxInputChars = 0 -> PowerSharp.Import.Html.HtmlLimitKind
@@ -32,6 +104,107 @@ PowerSharp.Import.Html.HtmlLimitKind.MaxResourceBytes = 6 -> PowerSharp.Import.H
 PowerSharp.Import.Html.HtmlLimitKind.MaxResourceCount = 7 -> PowerSharp.Import.Html.HtmlLimitKind
 PowerSharp.Import.Html.HtmlLimitKind.MaxSlides = 4 -> PowerSharp.Import.Html.HtmlLimitKind
 PowerSharp.Import.Html.HtmlLimitKind.MaxStyleBytes = 5 -> PowerSharp.Import.Html.HtmlLimitKind
+PowerSharp.Import.Html.HtmlOverflow
+PowerSharp.Import.Html.HtmlOverflow.None = 2 -> PowerSharp.Import.Html.HtmlOverflow
+PowerSharp.Import.Html.HtmlOverflow.Shrink = 1 -> PowerSharp.Import.Html.HtmlOverflow
+PowerSharp.Import.Html.HtmlOverflow.Split = 0 -> PowerSharp.Import.Html.HtmlOverflow
+PowerSharp.Import.Html.HtmlSlideImportOptions
+PowerSharp.Import.Html.HtmlSlideImportOptions.<Clone>$() -> PowerSharp.Import.Html.HtmlSlideImportOptions!
+PowerSharp.Import.Html.HtmlSlideImportOptions.Content.get -> PowerSharp.Import.Html.HtmlImportOptions!
+PowerSharp.Import.Html.HtmlSlideImportOptions.Content.init -> void
+PowerSharp.Import.Html.HtmlSlideImportOptions.Equals(PowerSharp.Import.Html.HtmlSlideImportOptions? other) -> bool
+PowerSharp.Import.Html.HtmlSlideImportOptions.HtmlSlideImportOptions() -> void
+PowerSharp.Import.Html.HtmlSlideImportOptions.InsertAt.get -> int?
+PowerSharp.Import.Html.HtmlSlideImportOptions.InsertAt.init -> void
+PowerSharp.Import.Html.HtmlSlideImportOptions.Layout.get -> PowerSharp.SlideLayout?
+PowerSharp.Import.Html.HtmlSlideImportOptions.Layout.init -> void
+PowerSharp.Import.Html.HtmlSlideImportOptions.Overflow.get -> PowerSharp.Import.Html.HtmlOverflow
+PowerSharp.Import.Html.HtmlSlideImportOptions.Overflow.init -> void
+PowerSharp.Import.Html.HtmlSlideImportOptions.SplitAtHeadingLevel.get -> int
+PowerSharp.Import.Html.HtmlSlideImportOptions.SplitAtHeadingLevel.init -> void
+PowerSharp.Import.Html.HtmlSlideImportOptions.StartSlide.get -> PowerSharp.Slide?
+PowerSharp.Import.Html.HtmlSlideImportOptions.StartSlide.init -> void
+PowerSharp.Import.Html.HtmlSlideImportOptions.TablesAsShapes.get -> bool
+PowerSharp.Import.Html.HtmlSlideImportOptions.TablesAsShapes.init -> void
+PowerSharp.Import.Html.HtmlSlideImportOptions.TextFit.get -> PowerSharp.Formats.ITextFitService?
+PowerSharp.Import.Html.HtmlSlideImportOptions.TextFit.init -> void
+PowerSharp.Import.Html.HtmlSlidesImportResult
+PowerSharp.Import.Html.HtmlSlidesImportResult.<Clone>$() -> PowerSharp.Import.Html.HtmlSlidesImportResult!
+PowerSharp.Import.Html.HtmlSlidesImportResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>! Slides, out PowerSharp.Formats.ImportReport! Report) -> void
+PowerSharp.Import.Html.HtmlSlidesImportResult.Equals(PowerSharp.Import.Html.HtmlSlidesImportResult? other) -> bool
+PowerSharp.Import.Html.HtmlSlidesImportResult.HtmlSlidesImportResult(System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>! Slides, PowerSharp.Formats.ImportReport! Report) -> void
+PowerSharp.Import.Html.HtmlSlidesImportResult.Report.get -> PowerSharp.Formats.ImportReport!
+PowerSharp.Import.Html.HtmlSlidesImportResult.Report.init -> void
+PowerSharp.Import.Html.HtmlSlidesImportResult.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>!
+PowerSharp.Import.Html.HtmlSlidesImportResult.Slides.init -> void
+PowerSharp.Import.Html.Operations.HtmlImportOperationModule
+PowerSharp.Import.Html.Operations.HtmlImportOperationModule.Name.get -> string!
+PowerSharp.Import.Html.Operations.HtmlImportOperationModule.Operations.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OperationDescriptor!>!
+PowerSharp.Import.Html.Operations.ImportHtmlOperation
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.BaseUri.get -> string?
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.BaseUri.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.Equals(PowerSharp.Import.Html.Operations.ImportHtmlOperation? other) -> bool
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.Html.get -> string?
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.Html.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.Images.get -> PowerSharp.Import.Html.HtmlImagePolicy
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.Images.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.ImportHtmlOperation() -> void
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.InheritFormatting.get -> bool?
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.InheritFormatting.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.Insert.get -> PowerSharp.Import.Html.HtmlInsertMode
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.Insert.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.OverrideLocks.get -> bool
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.OverrideLocks.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.Paragraph.get -> int?
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.Paragraph.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.Source.get -> PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson?
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.Source.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.Target.get -> string!
+PowerSharp.Import.Html.Operations.ImportHtmlOperation.Target.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.BaseUri.get -> string?
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.BaseUri.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.Equals(PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation? other) -> bool
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.Html.get -> string?
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.Html.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.Images.get -> PowerSharp.Import.Html.HtmlImagePolicy
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.Images.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.ImportHtmlSlidesOperation() -> void
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.Layout.get -> PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson?
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.Layout.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.Overflow.get -> PowerSharp.Import.Html.HtmlOverflow
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.Overflow.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.Position.get -> int?
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.Position.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.Source.get -> PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson?
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.Source.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.SplitAtHeading.get -> int?
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.SplitAtHeading.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.StartSlide.get -> string?
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.StartSlide.init -> void
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.TablesAsShapes.get -> bool?
+PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.TablesAsShapes.init -> void
+static PowerSharp.Import.Html.HtmlImporter.ImportParagraphs(PowerSharp.RichText.TextBody! target, string! html, PowerSharp.Import.Html.HtmlImportOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Import.Html.HtmlImportResult!
+static PowerSharp.Import.Html.HtmlImporter.ImportParagraphs(PowerSharp.RichText.TextBody! target, System.IO.Stream! html, PowerSharp.Import.Html.HtmlImportOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Import.Html.HtmlImportResult!
+static PowerSharp.Import.Html.HtmlImporter.ImportParagraphs(PowerSharp.RichText.TextBody! target, System.IO.TextReader! html, PowerSharp.Import.Html.HtmlImportOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Import.Html.HtmlImportResult!
+static PowerSharp.Import.Html.HtmlImporter.ImportSlides(PowerSharp.Presentation! target, string! html, PowerSharp.Import.Html.HtmlSlideImportOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Import.Html.HtmlSlidesImportResult!
+static PowerSharp.Import.Html.HtmlImporter.ImportSlides(PowerSharp.Presentation! target, System.IO.Stream! html, PowerSharp.Import.Html.HtmlSlideImportOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Import.Html.HtmlSlidesImportResult!
+static PowerSharp.Import.Html.HtmlImporter.ImportSlides(PowerSharp.Presentation! target, System.IO.TextReader! html, PowerSharp.Import.Html.HtmlSlideImportOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Import.Html.HtmlSlidesImportResult!
 static PowerSharp.Import.Html.HtmlImportLimits.Default.get -> PowerSharp.Import.Html.HtmlImportLimits!
 static PowerSharp.Import.Html.HtmlImportLimits.operator !=(PowerSharp.Import.Html.HtmlImportLimits? left, PowerSharp.Import.Html.HtmlImportLimits? right) -> bool
 static PowerSharp.Import.Html.HtmlImportLimits.operator ==(PowerSharp.Import.Html.HtmlImportLimits? left, PowerSharp.Import.Html.HtmlImportLimits? right) -> bool
+static PowerSharp.Import.Html.HtmlImportOptions.Default.get -> PowerSharp.Import.Html.HtmlImportOptions!
+static PowerSharp.Import.Html.HtmlImportOptions.operator !=(PowerSharp.Import.Html.HtmlImportOptions? left, PowerSharp.Import.Html.HtmlImportOptions? right) -> bool
+static PowerSharp.Import.Html.HtmlImportOptions.operator ==(PowerSharp.Import.Html.HtmlImportOptions? left, PowerSharp.Import.Html.HtmlImportOptions? right) -> bool
+static PowerSharp.Import.Html.HtmlImportResult.operator !=(PowerSharp.Import.Html.HtmlImportResult? left, PowerSharp.Import.Html.HtmlImportResult? right) -> bool
+static PowerSharp.Import.Html.HtmlImportResult.operator ==(PowerSharp.Import.Html.HtmlImportResult? left, PowerSharp.Import.Html.HtmlImportResult? right) -> bool
+static PowerSharp.Import.Html.HtmlSlideImportOptions.Default.get -> PowerSharp.Import.Html.HtmlSlideImportOptions!
+static PowerSharp.Import.Html.HtmlSlideImportOptions.operator !=(PowerSharp.Import.Html.HtmlSlideImportOptions? left, PowerSharp.Import.Html.HtmlSlideImportOptions? right) -> bool
+static PowerSharp.Import.Html.HtmlSlideImportOptions.operator ==(PowerSharp.Import.Html.HtmlSlideImportOptions? left, PowerSharp.Import.Html.HtmlSlideImportOptions? right) -> bool
+static PowerSharp.Import.Html.HtmlSlidesImportResult.operator !=(PowerSharp.Import.Html.HtmlSlidesImportResult? left, PowerSharp.Import.Html.HtmlSlidesImportResult? right) -> bool
+static PowerSharp.Import.Html.HtmlSlidesImportResult.operator ==(PowerSharp.Import.Html.HtmlSlidesImportResult? left, PowerSharp.Import.Html.HtmlSlidesImportResult? right) -> bool
+static PowerSharp.Import.Html.Operations.HtmlImportOperationModule.Instance.get -> PowerSharp.Import.Html.Operations.HtmlImportOperationModule!
+static PowerSharp.Import.Html.Operations.ImportHtmlOperation.operator !=(PowerSharp.Import.Html.Operations.ImportHtmlOperation? left, PowerSharp.Import.Html.Operations.ImportHtmlOperation? right) -> bool
+static PowerSharp.Import.Html.Operations.ImportHtmlOperation.operator ==(PowerSharp.Import.Html.Operations.ImportHtmlOperation? left, PowerSharp.Import.Html.Operations.ImportHtmlOperation? right) -> bool
+static PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.operator !=(PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation? left, PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation? right) -> bool
+static PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation.operator ==(PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation? left, PowerSharp.Import.Html.Operations.ImportHtmlSlidesOperation? right) -> bool

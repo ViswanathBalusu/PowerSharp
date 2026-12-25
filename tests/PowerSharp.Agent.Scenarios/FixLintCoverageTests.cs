@@ -16,7 +16,7 @@ public sealed class FixLintCoverageTests
     private static readonly string[] s_suggestNothing =
     [
         "PSL0501", "PSL0502", "PSL0503", "PSL0705", "PSL0712", "PSL0802", "PSL1008", "PSL1009", "PSL1107", "PSL1202", "PSL1308", "PSL1401", "PSL1406", "PSL1502", "PSL1503", "PSL1504", "PSL1505",
-        "PSL1509", "PSL1612", "PSL1614", "PSL1807", "PSL2001", "PSL2201", "PSL2202", "PSL2203", "PSL2301", "PSL2302", "PSL3501", "PSL3503", "PSL3801", "PSL3803", "PSL3813", "PSL3814", "PSL3827",
+        "PSL1509", "PSL1612", "PSL1614", "PSL1807", "PSL2001", "PSL2201", "PSL2202", "PSL2203", "PSL2301", "PSL2302", "PSL2702", "PSL2705", "PSL2708", "PSL2709", "PSL3003", "PSL3004", "PSL3501", "PSL3503", "PSL3801", "PSL3803", "PSL3813", "PSL3814", "PSL3827",
         "PSL3828", "PSL3829", "PSL4003",
     ];
 
@@ -29,6 +29,12 @@ public sealed class FixLintCoverageTests
         ["PSL1604"] = "Only code that edits the workbook makes a cache stale; no file and no operation does. ChartLintFixVerificationTests has it.",
         ["PSL1801"] = "No category of the built-in layouts has one that holds more nodes than another.",
         ["PSL1802"] = "No built-in layout hides nodes. SmartArt.SuggestedFixTests has it with a layout definition of its own.",
+        ["PSL2701"] = "It runs only under an export profile, which a fix step does not have. RenderingPreflightRuleTests applies its suggestion and finds nothing afterwards.",
+        ["PSL2703"] = "It runs only under an export profile, which a fix step does not have. CorePreflightRuleTests applies its suggestion and finds nothing afterwards.",
+        ["PSL2704"] = "It runs only under an export profile, which a fix step does not have. CorePreflightRuleTests applies its suggestion and finds nothing afterwards.",
+        ["PSL2706"] = "It runs only under an export profile, which a fix step does not have. CorePreflightRuleTests applies its suggestion and finds nothing afterwards.",
+        ["PSL2707"] = "It runs only under an export profile, which a fix step does not have. CorePreflightRuleTests applies its suggestion and finds nothing afterwards.",
+        ["PSL3002"] = "It runs only under an export profile, which a fix step does not have. WebPreflightRuleTests applies its suggestion and finds nothing afterwards.",
         ["PSL4020"] = "It needs a policy of the host and the record of a model, which no operation makes. AiDisclosureRuleTests applies its suggestion and finds nothing afterwards.",
     };
 

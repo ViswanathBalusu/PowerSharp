@@ -39,8 +39,10 @@ internal static class DocumentMetadata
     /// <summary>Gets the language of the document: the option, the default text style, or the first text that has one (FR-PDF-277).</summary>
     public static string? GetLanguage(Presentation presentation, PdfMetadataOptions options)
     {
+        // The language that setProperties gives a deck comes before the one of the first text (T27.23.02).
         string? byDefault = presentation.DefaultTextStyle.GetLevel(1)?.DefaultRunProperties.Language;
-        return LanguageResolver.Resolve(options.Language, byDefault, string.IsNullOrEmpty(options.Language) && string.IsNullOrEmpty(byDefault) ? GetFirstLanguage(presentation) : null);
+        return LanguageResolver.Resolve(options.Language, byDefault, presentation.ExistingProperties?.Core.Language)
+            ?? (string.IsNullOrEmpty(options.Language) ? LanguageResolver.Resolve(null, null, GetFirstLanguage(presentation)) : null);
     }
 
     /// <summary>Gets the custom properties of the types that FR-PDF-278 names: text, numbers, booleans and dates.</summary>

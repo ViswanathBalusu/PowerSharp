@@ -4,6 +4,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Ai;
+using PowerSharp.Conversion;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 
@@ -24,7 +25,7 @@ internal sealed class SessionLimits(TimeSpan callTimeout, TimeProvider clock)
 
     internal static TimeSpan DefaultIdleTimeout { get; } = TimeSpan.FromMinutes(30);
 
-    internal static PresentationSessionOptions DefaultSession { get; } = new() { Limits = ResourceLimits.Untrusted with { MaxInputBytes = MaxFileBytes } };
+    internal static PresentationSessionOptions DefaultSession { get; } = new() { LintRules = ExportLintModules.All, Limits = ResourceLimits.Untrusted with { MaxInputBytes = MaxFileBytes } };
 
     /// <summary>
     /// Runs a call. When its time is over, its token is cancelled: the tool takes its change back and stops, and the model gets the error of the time

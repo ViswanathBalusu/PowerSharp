@@ -10,6 +10,7 @@ using PowerSharp.Export.Pdf;
 using PowerSharp.Export.Svg;
 using PowerSharp.Export.Web;
 using PowerSharp.Export.Xps;
+using PowerSharp.Export.Xps.Requests;
 using PowerSharp.Formats;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Progress;
@@ -75,7 +76,8 @@ internal static class FormatDispatch
             ExportFormat.Otp => "application/vnd.oasis.opendocument.presentation-template",
             ExportFormat.Fodp => "application/vnd.oasis.opendocument.presentation-flat-xml",
             ExportFormat.Pdf => "application/pdf",
-            ExportFormat.Xps => "application/oxps",
+            // The variant that is written unless the options or the extension .oxps ask for OpenXPS (spec 28 section 6.1).
+            ExportFormat.Xps => "application/vnd.ms-xpsdocument",
             ExportFormat.Tiff or ExportFormat.TiffPerSlide => "image/tiff",
             ExportFormat.Gif or ExportFormat.GifPerSlide => "image/gif",
             ExportFormat.Html or ExportFormat.Html5 => "text/html",
@@ -146,7 +148,7 @@ internal static class FormatDispatch
             case ExportFormat.Xps:
                 {
                     XpsExportOptions xps = options.Xps ?? new XpsExportOptions();
-                    using Stream file = Create(target, format);
+                    using Stream file = target.Output.CreateFile(target.FileName, XpsRequestValidator.FileOf(xps.Variant).MediaType);
                     XpsExportResult result = presentation.SaveAsXps(file, xps with { Pages = pages, Runtime = Runtime(xps.Runtime, target, options) }, ct);
                     return new DispatchResult(result.Summary.PageCount, result);
                 }
@@ -357,7 +359,7 @@ internal static class FormatDispatch
         };
     }
 
-    private static ExportRuntimeOptions Runtime(ExportRuntimeOptions runtime, DispatchTarget target, ConvertOptions options)
+    internal static ExportRuntimeOptions Runtime(ExportRuntimeOptions runtime, DispatchTarget target, ConvertOptions options)
     {
         return Quiet(runtime, target, options) with
         {
@@ -366,7 +368,7 @@ internal static class FormatDispatch
     }
 
     // Without progress: the export of one slide is one step of the conversion.
-    private static ExportRuntimeOptions Quiet(ExportRuntimeOptions runtime, DispatchTarget target, ConvertOptions options)
+    internal static ExportRuntimeOptions Quiet(ExportRuntimeOptions runtime, DispatchTarget target, ConvertOptions options)
     {
         return runtime with
         {
@@ -375,7 +377,7 @@ internal static class FormatDispatch
         };
     }
 
-    private static void Report(DispatchTarget target, int done, int count, int slideIndex)
+    internal static void Report(DispatchTarget target, int done, int count, int slideIndex)
     {
         target.Progress?.Report(new ProgressInfo(ProgressPhase.Exporting, (double)done / count, done, count, ProgressUnit.Pages, null, slideIndex));
     }

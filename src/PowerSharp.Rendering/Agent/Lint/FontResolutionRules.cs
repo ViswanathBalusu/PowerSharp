@@ -34,7 +34,7 @@ internal static class FontResolutionRules
     }
 
     // The text of the slide itself: what its layout and its master show is not the slide's to fix.
-    private static IEnumerable<DeckFontUse> GetUses(LintContext context, IFontProvider fonts)
+    internal static IEnumerable<DeckFontUse> GetUses(LintContext context, IFontProvider fonts)
     {
         var builder = new TextLayoutInputBuilder();
         foreach (TextBody body in DeckFontUse.GetBodies(context.Slide))

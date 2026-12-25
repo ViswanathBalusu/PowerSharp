@@ -10,6 +10,9 @@
     <InternalsVisibleTo Include="PowerSharp.Export.Web" />
     <!-- The fuzz target of fuzz/PowerSharp.Fuzz.Svg writes random display lists (T29.16.04). -->
     <InternalsVisibleTo Include="PowerSharp.Fuzz" />
+    <!-- Export requests are run by PowerSharp.Conversion, and their schemas are published by tools/PowerSharp.SchemaGen (T29.15.01). -->
+    <InternalsVisibleTo Include="PowerSharp.Conversion" />
+    <InternalsVisibleTo Include="PowerSharp.SchemaGen" />
   </ItemGroup>
 
   <ItemGroup>

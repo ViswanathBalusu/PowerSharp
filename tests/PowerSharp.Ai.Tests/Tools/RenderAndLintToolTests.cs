@@ -121,6 +121,29 @@ public sealed class RenderAndLintToolTests
 
     [TestMethod]
     [Requirement("FR-AIS-102")]
+    [Requirement("FR-PDF-488")]
+    public async Task LintPresentation_RuleSet_SaysWhatAnExportWouldLose()
+    {
+        using TestSession test = await TestSession.CreateAsync();
+        Assert.IsFalse(Finds(await test.CallAsync("lint_presentation"), "PSL2707"));
+        Assert.IsFalse(Finds(await test.CallAsync("lint_presentation", "{\"ruleSet\":\"export:pdf\"}"), "PSL2707"));
+        bool hasTitle = !Finds(await test.CallAsync("lint_presentation", "{\"ruleSet\":\"export:pdf:pdfua-1\"}"), "PSL2707");
+        if (hasTitle)
+        {
+            _ = await test.CallAsync("apply_operations", "{\"ops\":[{\"op\":\"setProperties\",\"core\":{\"title\":\"\"}}]}");
+            Assert.IsTrue(Finds(await test.CallAsync("lint_presentation", "{\"ruleSet\":\"export:pdf:pdfua-1\"}"), "PSL2707"));
+        }
+
+        _ = await test.ErrorAsync("lint_presentation", "{\"ruleSet\":\"export:pdf:pdfa-9\"}", "PSA3805");
+
+        static bool Finds(JsonElement report, string rule)
+        {
+            return report.GetProperty("findings").EnumerateArray().Any(item => item.GetProperty("ruleId").GetString() == rule);
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-AIS-102")]
     public async Task LintPresentation_MoreThanMaxFindings_CountsTheRest()
     {
         using TestSession test = await TestSession.CreateAsync();

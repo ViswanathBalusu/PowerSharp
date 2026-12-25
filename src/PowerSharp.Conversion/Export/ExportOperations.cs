@@ -18,15 +18,20 @@ using PowerSharp.Export.Pdf;
 using PowerSharp.Export.Pdf.Metadata;
 using PowerSharp.Export.Pdf.Profiles;
 using PowerSharp.Export.Pdf.Requests;
+using PowerSharp.Export.Svg;
+using PowerSharp.Export.Svg.Requests;
 using PowerSharp.Export.Web;
 using PowerSharp.Export.Xps;
+using PowerSharp.Export.Xps.Requests;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Threading;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Animation;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Rendering.Export.Requests;
+using PowerSharp.Rendering.Raster;
 using PowerSharp.Security;
+using PowerSharp.Shapes;
 
 namespace PowerSharp.Conversion;
 
@@ -45,7 +50,7 @@ namespace PowerSharp.Conversion;
 /// </para>
 /// <para>The members are safe to use from any thread.</para>
 /// </remarks>
-public sealed class ExportOperations : IPresentationExporter
+public sealed partial class ExportOperations : IPresentationExporter
 {
     private const string AltTextRule = "PSL3810";
     private const int MaxTargetLength = 4096;
@@ -96,6 +101,7 @@ public sealed class ExportOperations : IPresentationExporter
                 CheckAccessibility(presentation, plan);
                 if (plan.Request.DryRun == true)
                 {
+                    Preflight(presentation, plan, execution, ct);
                     return ExportResultJson.Write(plan.Outcome(written: false, pages: plan.CountPages()));
                 }
 
@@ -132,19 +138,21 @@ public sealed class ExportOperations : IPresentationExporter
                 PsaCodes.StaleRead, "/ifMatchVersion", "The deck changed since it was read.", [MessageText.Invariant(expected)], MessageText.Invariant(presentation.Version)));
         }
 
-        plan.Positions = Select(presentation, read);
+        plan.Positions = Select(presentation, read, out IReadOnlyList<int> selected);
+        plan.Selected = selected;
         var errors = new List<OpError>();
         plan.Layout = ExportLayoutMapper.ToLayout(read.Layout, errors);
         CheckLayout(plan, errors);
-        if (read.Pdf is not null && plan.Format.Format != ExportFormat.Pdf)
-        {
-            errors.Add(ExportRequestJson.Error(PsaCodes.SchemaViolation, "/pdf", "The member belongs to the format pdf.", ["format: pdf"], plan.Format.Name));
-        }
-
+        CheckFormatOptions(plan, errors);
         ThrowFirst(errors);
         if (plan.Format.Format == ExportFormat.Pdf)
         {
             PreparePdf(host, plan, errors);
+        }
+        else
+        {
+            PrepareOptions(presentation, plan, errors);
+            ThrowFirst(errors);
         }
 
         if (read.Output is null && read.DryRun != true)
@@ -160,9 +168,9 @@ public sealed class ExportOperations : IPresentationExporter
             }
 
             plan.IsZip = !takesFiles && output.Target.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
-            if (!plan.IsZip && !takesFiles && (plan.Format.Format is null or ExportFormat.Xaml || (IsPerSlide(plan.Format) && plan.Positions.Count > 1)))
+            if (!plan.IsZip && !takesFiles && plan.HasSeveralFiles)
             {
-                throw SeveralFiles(plan.Format);
+                throw SeveralFiles(plan);
             }
         }
     }
@@ -268,7 +276,7 @@ public sealed class ExportOperations : IPresentationExporter
         }
     }
 
-    private static IReadOnlyList<int> Select(Presentation presentation, ExportRequest request)
+    private static IReadOnlyList<int> Select(Presentation presentation, ExportRequest request, out IReadOnlyList<int> selected)
     {
         ExportPageSelection selection = ExportPageSelection.All;
         try
@@ -287,14 +295,14 @@ public sealed class ExportOperations : IPresentationExporter
                     throw new RefusedException(ExportRequestJson.Error(PsaCodes.SchemaViolation, "/slides", "The slides are refs in an array, or positions in a text.", ["[\"slide:256\"]", "\"1-3,5\""]));
             }
 
-            IReadOnlyList<int> positions = (selection with { IncludeHidden = request.IncludeHidden ?? false }).Resolve(presentation);
+            selected = (selection with { IncludeHidden = true }).Resolve(presentation);
+            IReadOnlyList<int> positions = request.IncludeHidden == true ? selected : (selection with { IncludeHidden = false }).Resolve(presentation);
             if (positions.Count > 0)
             {
                 return positions;
             }
 
-            bool hidden = (selection with { IncludeHidden = true }).Resolve(presentation).Count > 0;
-            throw hidden
+            throw selected.Count > 0
                 ? Refuse(ExportErrorCodes.Selection, "/slides", "Every selected slide is hidden.", ["includeHidden: true"], "Set includeHidden to true, or select other slides.")
                 : Refuse(ExportErrorCodes.Selection, "/slides", "The selection has no slide.", hint: "Add a slide first, or select slides that exist.");
         }
@@ -445,6 +453,14 @@ public sealed class ExportOperations : IPresentationExporter
         }
     }
 
+    // The passwords of the options stay out of the rules, and so do the callbacks and sinks of the host.
+    private static void Preflight(Presentation presentation, Plan plan, ExportExecution execution, CancellationToken ct)
+    {
+        object? options = plan.Pdf is { } pdf ? pdf with { Encryption = null } : (object?)plan.Xps ?? (object?)plan.Svg ?? plan.Emf;
+        plan.Findings = ExportPreflight.Run(
+            presentation, plan.Format.Name, plan.Selected, plan.Request.IncludeHidden == true, options, plan.Profile, execution.Own(new RenderOptions()), isTrial: plan.Request.DryRun == true, ct);
+    }
+
     private static async ValueTask<JsonElement> RunAsync(
         Presentation presentation, Plan plan, ExportOutputTarget? target, ExportHostServices host, ExportExecution execution, CancellationToken ct)
     {
@@ -459,6 +475,7 @@ public sealed class ExportOperations : IPresentationExporter
         LimitedStream? output = null;
         try
         {
+            Preflight(presentation, plan, execution, limit.Token);
             IDiagnosticsSink all = execution.Diagnostics is { } also ? DiagnosticsSinks.Composite(sink, also) : sink;
             if (target is null)
             {
@@ -502,7 +519,7 @@ public sealed class ExportOperations : IPresentationExporter
         }
         catch (Converter.SeveralFilesException)
         {
-            throw SeveralFiles(plan.Format);
+            throw SeveralFiles(plan);
         }
         catch (PdfExportException exception)
         {
@@ -536,13 +553,17 @@ public sealed class ExportOperations : IPresentationExporter
         ConvertOptions options = execution.Apply(new ConvertOptions
         {
             Pdf = plan.Pdf,
-            Xps = new XpsExportOptions { Layout = plan.Layout, SlideFrame = plan.Request.SlideFrame == true ? new SlideFrameStyle() : null },
+            Xps = plan.Xps,
+            Raster = plan.Raster,
+            Tiff = plan.Tiff,
+            Svg = plan.Svg?.Svg,
+            Emf = plan.Emf?.Emf,
             Html = new HtmlExportOptions { Notes = HtmlNotesOptions.FromPageLayout(plan.Layout) },
             Html5 = new Html5ExportOptions { Notes = HtmlNotesOptions.FromPageLayout(plan.Layout) },
         });
 
         // Names in a ZIP file are made here and not from the deck.
-        string name = execution.Files is null ? "presentation" + format.Extension : execution.BaseName + format.Extension;
+        string name = (execution.Files is null ? "presentation" : execution.BaseName) + plan.Extension;
         using ZipExportOutput? zip = plan.IsZip ? new ZipExportOutput(stream!, leaveOpen: true) : null;
         IExportOutput output = execution.Files ?? (IExportOutput?)zip ?? new Converter.SingleOutput(stream!);
         if (format.Format is not { } known)
@@ -553,6 +574,11 @@ public sealed class ExportOperations : IPresentationExporter
             return new DispatchResult(frames.Summary.PageCount, frames);
         }
 
+        if (plan.Shapes.Count > 0 || (plan.IsZip && known is ExportFormat.Svg or ExportFormat.Emf))
+        {
+            return WriteDrawings(presentation, plan, new DispatchTarget(output, name, sink) { Progress = host.Progress }, options, ct);
+        }
+
         Dictionary<int, string>? names = execution.Files is { } files && IsPerSlide(format)
             ? Converter.NamesOf(presentation, known, plan.Positions, execution.BaseName, new ConvertOptions { NamePattern = execution.NamePattern }, namer: null, files)
             : null;
@@ -561,7 +587,7 @@ public sealed class ExportOperations : IPresentationExporter
             NameOf = (_, position) => names is null ? FormattableString.Invariant($"slide-{position:000}{format.Extension}") : names[position],
             Progress = host.Progress,
         };
-        return FormatDispatch.Write(presentation, known, plan.Positions, target, options, ct);
+        return FormatDispatch.Write(presentation, known, plan.Positions, target, plan.HasExternalFiles ? options with { Svg = options.Svg! with { Resources = output } } : options, ct);
     }
 
     private static FrameGenerationOptions FrameOptions(Plan plan, RenderOptions rendering, IDiagnosticsSink sink)
@@ -580,11 +606,14 @@ public sealed class ExportOperations : IPresentationExporter
         return format.Format is { } known && ExportFormats.GetKind(known) == ExportFormatKind.PerSlide;
     }
 
-    private static RefusedException SeveralFiles(ExportFormatEntry format)
+    private static RefusedException SeveralFiles(Plan plan)
     {
-        return Refuse(
-            ExportErrorCodes.OutputRefused, "/output/target", "The format " + format.Name + " writes several files for this selection, and an output is one file.", ["a target that ends in .zip"],
-            IsPerSlide(format) ? "Use a target that ends in .zip, or select one slide." : "Use a target that ends in .zip.");
+        ExportFormatEntry format = plan.Format;
+        return format.Format is ExportFormat.Svg or ExportFormat.Emf
+            ? new RefusedException(SvgRequestValidator.SeveralFiles(format.Name, plan.HasExternalFiles))
+            : Refuse(
+                ExportErrorCodes.OutputRefused, "/output/target", "The format " + format.Name + " writes several files for this selection, and an output is one file.", ["a target that ends in .zip"],
+                IsPerSlide(format) ? "Use a target that ends in .zip, or select one slide." : "Use a target that ends in .zip.");
     }
 
     private static RefusedException Failed(PowerSharpException exception)
@@ -597,6 +626,8 @@ public sealed class ExportOperations : IPresentationExporter
             "PS2704" => Refuse(ExportErrorCodes.Selection, "/slides", message),
             "PS2717" => Refuse(ExportErrorCodes.FontNotEmbeddable, "/pdf/fonts/restricted", message, ["outline", "raster"], "Set pdf.fonts.restricted to outline, or give the text another font with formatText."),
             "PS2724" => Refuse(ExportErrorCodes.AccessibilityPrerequisite, "/pdf/metadata/language", message),
+            "PS2803" => Refuse(
+                XpsRequestValidator.FontCode, "/xps/fonts/restricted", message, ["outline", "raster"], "Set xps.fonts.restricted to outline, or give the text another font with formatText."),
             "PS2728" => Refuse(ExportErrorCodes.AccessibilityPrerequisite, "/pdf/compliance", message),
             _ => Refuse(ExportErrorCodes.Failed, string.Empty, message),
         };
@@ -632,6 +663,9 @@ public sealed class ExportOperations : IPresentationExporter
 
         public IReadOnlyList<int> Positions { get; set; } = [];
 
+        /// <summary>Gets or sets the positions of the selection with its hidden slides, exported or not.</summary>
+        public IReadOnlyList<int> Selected { get; set; } = [];
+
         public PageLayoutOptions Layout { get; set; } = SlidePageLayout.Default;
 
         public PdfExportOptions? Pdf { get; set; }
@@ -644,7 +678,30 @@ public sealed class ExportOperations : IPresentationExporter
 
         public bool IsZip { get; set; }
 
-        public string MediaType => IsZip ? ExportFormatCatalog.ZipMediaType : Format.MediaType;
+        /// <summary>Gets or sets the findings of the preflight.</summary>
+        public IReadOnlyList<JsonElement> Findings { get; set; } = [];
+
+        public XpsExportOptions? Xps { get; set; }
+
+        public RasterOptions? Raster { get; set; }
+
+        public TiffOptions? Tiff { get; set; }
+
+        public SvgDeckOptions? Svg { get; set; }
+
+        public EmfDeckOptions? Emf { get; set; }
+
+        /// <summary>Gets or sets the shapes that are written in place of the slides.</summary>
+        public IReadOnlyList<Shape> Shapes { get; set; } = [];
+
+        /// <summary>Gets a value indicating whether pictures or fonts of SVG are files of their own.</summary>
+        public bool HasExternalFiles => Svg is { } deck && (deck.Svg.Images == SvgResourceMode.External || deck.Svg.Fonts == SvgFontMode.Link);
+
+        public bool HasSeveralFiles => Format.Format is null or ExportFormat.Xaml || HasExternalFiles || (IsPerSlide(Format) && (Shapes.Count > 0 ? Shapes.Count : Positions.Count) > 1);
+
+        public string MediaType => IsZip ? ExportFormatCatalog.ZipMediaType : Xps is { } xps ? XpsRequestValidator.FileOf(xps.Variant).MediaType : Format.MediaType;
+
+        public string Extension => Xps is { } xps ? XpsRequestValidator.FileOf(xps.Variant).Extension : Format.Extension;
 
         public void Keep(bool isUser, SecretValue secret)
         {
@@ -661,13 +718,18 @@ public sealed class ExportOperations : IPresentationExporter
         // Without drawing: notes that go on to another page are not known yet.
         public int CountPages()
         {
+            if (Shapes.Count > 0)
+            {
+                return Shapes.Count;
+            }
+
             int perPage = Layout is HandoutPageLayout ? Request.Layout?.Handout?.SlidesPerPage ?? 6 : 1;
             return (Positions.Count + perPage - 1) / perPage;
         }
 
         public ExportOutcome Outcome(bool written, int pages)
         {
-            return new ExportOutcome { Format = Format.Name, Written = written, PageCount = pages, Target = Request.Output?.Target, MediaType = MediaType, Profile = Profile };
+            return new ExportOutcome { Format = Format.Name, Written = written, PageCount = pages, Target = Request.Output?.Target, MediaType = MediaType, Profile = Profile, Preflight = Findings };
         }
 
         public void Dispose()

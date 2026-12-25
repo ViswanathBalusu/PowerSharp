@@ -69,5 +69,14 @@ internal sealed class CoreLintModule : ILintRuleModule
         .. Inspection.InspectionLintRules.All,
         new Disclosure.AiDisclosureRule(),
         new Localization.ManualBreakRule(),
+        new Export.HiddenLinkTargetRule(),
+        new Export.ForbiddenLinkSchemeRule(),
+        new Export.MissingLanguageRule(),
+        new Export.MissingDocumentTitleRule(),
+        new Export.EmbeddedFilesForbiddenRule(),
+        new Export.MediaNotExportedRule(),
+        new Export.UnsupportedTransitionRule(),
+        new Export.OfflineMediaRule(),
+        new Export.MarkdownFlavorRule(),
     ];
 }

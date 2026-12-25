@@ -1904,7 +1904,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.25.01 — Blocks and white space
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.24.07
 - Spec: FR-IMP-360, FR-IMP-361, FR-IMP-362
@@ -1914,7 +1914,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.25.02 — Run and paragraph property mapping
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.25.01, S11.03
 - Spec: SR-IMP-060..075, SR-IMP-077..080, FR-IMP-369, FR-IMP-370
@@ -1924,7 +1924,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.25.03 — Lists, links, languages and hidden content
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.25.02
 - Spec: FR-IMP-363, FR-IMP-365, FR-IMP-366, FR-IMP-367, SR-IMP-076, SR-IMP-078
@@ -1934,7 +1934,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.25.04 — Text-body tables and images
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.25.02
 - Spec: FR-IMP-364, FR-IMP-368
@@ -1944,7 +1944,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.25.05 — External resources
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.25.01, S05.04
 - Spec: FR-IMP-400, FR-IMP-401, FR-IMP-402, FR-IMP-403, FR-IMP-404
@@ -1954,7 +1954,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.25.06 — ImportParagraphs entry points
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.25.03, T31.25.04, T31.01.05
 - Spec: FR-IMP-380, FR-IMP-381
@@ -1964,7 +1964,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.25.07 — ImportSlides flow and splitting
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.25.06, S07.02
 - Spec: FR-IMP-382, FR-IMP-383, FR-IMP-384
@@ -1974,11 +1974,11 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.25.08 — Tables and pictures in slide import
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.25.07, T31.25.05, S13.01, S14.01
 - Spec: FR-IMP-385, FR-IMP-386, SR-IMP-081, SR-IMP-082
-- Files: src/PowerSharp.Import.Html/Conversion/HtmlTableBuilder.cs, src/PowerSharp.Import.Html/Conversion/HtmlPictureBuilder.cs
+- Files: src/PowerSharp.Import.Html/Conversion/HtmlTableBuilder.cs, src/PowerSharp.Import.Html/Conversion/SlideFlow.cs
 - Done when: Top-level tables and images become table and picture shapes with spans, headers, cell styles, alt text, decorative marks and captions, placed or moved to continuation slides.
 - Tests: tests/PowerSharp.Import.Html.Tests/Conversion/HtmlTableAndPictureTests.cs asserts saved XML and placement.
 
@@ -2180,7 +2180,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.28.02 — importHtml and importHtmlSlides operations
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.25.07, T38.03.08
 - Spec: FR-IMP-470, FR-IMP-472, FR-IMP-476, FR-IMP-477
@@ -2354,7 +2354,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.30.03 — HTML and workbook benchmarks
 
-- Status: todo
+- Status: in-progress (HTML: the tokenizer meets its budget; an import of 100 KB takes 66 ms, the budget is 15 ms)
 - Estimate: S
 - Depends on: T35.02.03, T35.02.05, T35.02.06, T35.02.07, T31.25.07
 - Spec: NFR-IMP-006, NFR-IMP-007, NFR-IMP-008

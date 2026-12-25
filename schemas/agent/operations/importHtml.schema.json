@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/importHtml/1.0/importHtml.schema.json",
+  "title": "importHtml",
+  "description": "The Text operation importHtml: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "importHtml",
+      "target": "slide:257/shape:4",
+      "html": "<p>Sales grew by <b>12 %</b>.</p><ul><li>North</li><li>South</li></ul>",
+      "insert": "replace"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "importHtml",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string",
+      "description": "A shape or table cell with text, or its text."
+    },
+    "html": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The HTML itself, at most 1 MiB. Give either html or source. No script runs and nothing is loaded from the network."
+    },
+    "source": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "blob": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(blob:)?[0-9a-fA-F]{8,64}$",
+          "description": "The hash of a file that the host put into the presentation."
+        },
+        "dataUri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^data:"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "A path that the host resolves."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Where the file comes from: exactly one of blob, dataUri and path. A file that needs a password is refused; the user gives the password to the host.",
+      "minProperties": 1,
+      "maxProperties": 1
+    },
+    "insert": {
+      "type": "string",
+      "enum": [
+        "append",
+        "replace",
+        "at"
+      ],
+      "default": "append",
+      "description": "After the text, in its place, or before the paragraph that paragraph names. A text without content is replaced."
+    },
+    "paragraph": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "For insert at: the index from 0 to the number of paragraphs."
+    },
+    "baseUri": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The absolute address that relative links and images start from; that of the base element of the document when absent."
+    },
+    "images": {
+      "type": "string",
+      "enum": [
+        "ignore",
+        "altText"
+      ],
+      "default": "ignore",
+      "description": "Leave images out, or put their alternative text into the text. Pictures need importHtmlSlides."
+    },
+    "inheritFormatting": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Write only what the document formats itself, so that the text looks like that around it; true when absent. false writes everything that a browser would show."
+    },
+    "overrideLocks": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

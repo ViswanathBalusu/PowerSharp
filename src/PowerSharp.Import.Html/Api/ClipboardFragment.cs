@@ -93,6 +93,9 @@ internal sealed class ClipboardFragment
         return Select(document, sourceUrl);
     }
 
+    /// <summary>Gets a value indicating whether the fragment is marked in the document; otherwise it is the whole body.</summary>
+    public bool IsPartial => _included is not null;
+
     /// <summary>Tells whether a node of the document belongs to the fragment, wholly or, for an element, with some of its descendants.</summary>
     /// <param name="node">A node of <see cref="Document"/>.</param>
     /// <returns><see langword="true"/> when it does.</returns>

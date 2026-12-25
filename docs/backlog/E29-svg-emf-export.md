@@ -705,7 +705,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.15.01 — SVG and EMF request contracts and mapping
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T29.02.01
 - Spec: FR-SVG-150, FR-SVG-154
@@ -715,7 +715,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.15.02 — Shapes, attributes and validation errors
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T29.15.01, T27.22.03, T27.22.06
 - Spec: FR-SVG-151..154, FR-SVG-156
@@ -725,11 +725,11 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.15.03 — Preflight rules and code catalog
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T27.23.01
 - Spec: FR-SVG-155
-- Files: src/PowerSharp.Export.Svg/Lint/SvgEffectsRule.cs, src/PowerSharp.Export.Svg/Lint/SvgOutlinedTextRule.cs, src/PowerSharp.Export.Svg/Lint/EmfGdiFallbackRule.cs, docs/codes/PS29xx.md, docs/codes/PSA29xx.md, docs/codes/PSL29xx.md
+- Files: src/PowerSharp.Export.Svg/Lint/SvgEffectsRule.cs, src/PowerSharp.Export.Svg/Lint/SvgOutlinedTextRule.cs, src/PowerSharp.Export.Svg/Lint/EmfGdiFallbackRule.cs, docs/agents/codes/PS29xx.md, docs/agents/codes/PSA29xx.md, docs/agents/codes/PSL29xx.md
 - Done when: PSL2901–PSL2903 run under `export:svg` and `export:emf` with the shared rules, and catalog entries exist for every chapter 29 code.
 - Tests: tests/PowerSharp.Export.Svg.Tests/Lint/SvgPreflightRuleTests.cs (positive and negative fixtures).
 

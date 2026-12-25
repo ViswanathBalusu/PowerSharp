@@ -535,7 +535,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.11.01 — XPS parameter contract and mapping
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T28.02.01
 - Spec: FR-XPS-110
@@ -545,7 +545,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.11.02 — XPS errors and format catalog entry
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T28.11.01, T27.22.03, T27.22.06
 - Spec: FR-XPS-111, FR-XPS-113
@@ -555,11 +555,11 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.11.03 — PSL2801 preflight rule
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T27.23.01
 - Spec: FR-XPS-112
-- Files: src/PowerSharp.Export.Xps/Lint/XpsRasterizationRule.cs, docs/codes/PSL28xx.md, docs/codes/PSA28xx.md, docs/codes/PS28xx.md
+- Files: src/PowerSharp.Export.Xps/Lint/XpsRasterizationRule.cs, docs/agents/codes/PSL28xx.md, docs/agents/codes/PSA28xx.md, docs/agents/codes/PS28xx.md
 - Done when: Under `export:xps`, PSL2801 reports rasterized constructs with count and area alongside the shared rules, and code catalog entries exist.
 - Tests: tests/PowerSharp.Export.Xps.Tests/Lint/XpsRasterizationRuleTests.cs (positive and negative fixtures).
 

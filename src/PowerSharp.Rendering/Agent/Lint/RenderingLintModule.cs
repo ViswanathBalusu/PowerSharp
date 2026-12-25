@@ -68,7 +68,8 @@ public sealed class RenderingLintModule : ILintRuleModule
         ILayoutMeasurement? drawn = measurement is UnavailableLayoutMeasurement ? null : measurement;
         return [.. SmartArt.SmartArtFitRules.All, .. Tables.TableLayoutRules.Create(), new UndecodableImageRule(), new NearDuplicateImageRule(), new PictureDistortionMeasure(drawn), new PictureResolutionMeasure(drawn), new WholeFontRule(),
             new FlashRule(), new OffSlideMotionRule(), new OverflowRule(measurement), new OffSlideRule(measurement), new TextOverlapRule(measurement), new ContrastRule(measurement), new SmallTextRule(measurement), new NearAlignmentRule(measurement), .. FontResolutionRules.Create(measurement), .. TextLayoutRules.Create(measurement), new PseudoLocalizedOverflowRule(measurement),
-            .. Charts.ChartLayoutRules.Create(measurement)];
+            .. Charts.ChartLayoutRules.Create(measurement),
+            new FontNotEmbeddableRule(measurement), new FlatteningRule(measurement), new ExcessResolutionRule()];
     }
 
     /// <summary>

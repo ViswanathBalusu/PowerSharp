@@ -591,7 +591,7 @@ public sealed record PdfExportStatistics(
 | FR-PDF-274 | Information-dictionary and XMP values MUST be equivalent as PDF/A requires: Title with `dc:title`, Author with a single `dc:creator` entry, Subject with `dc:description`, Keywords with `pdf:Keywords`, Creator with `xmp:CreatorTool`, Producer with `pdf:Producer`, and dates with the XMP dates at the same instant and offset. | P0 | M3 | C |
 | FR-PDF-275 | Dates MUST come only from options or document properties; when neither provides one, the date keys MUST be omitted and the clock MUST NOT be read (C8). The signing time (section 6.16) is the only exception. | P0 | M3 | U |
 | FR-PDF-276 | `Producer` MUST default to `PowerSharp` followed by the informational version without build metadata; `Creator` MUST default to the application name from extended properties and be omitted when absent. | P1 | M3 | U |
-| FR-PDF-277 | `/Lang` MUST be written from `Metadata.Language` or the presentation's default text language; for PDF/UA, WTPDF and PDF/A level a, a missing language MUST fail the export with `PS2724` before any byte is written. | P0 | M3 | U, C |
+| FR-PDF-277 | `/Lang` MUST be written from the option `Metadata.Language`, else from the document in the order of SR-PDF-006; for PDF/UA, WTPDF and PDF/A level a, a missing language MUST fail the export with `PS2724` before any byte is written. | P0 | M3 | U, C |
 | FR-PDF-278 | With `IncludeCustomProperties`, custom document properties of text, number, boolean and date type MUST be written as additional information-dictionary keys (PDF 1.x) and as XMP properties in the PowerSharp custom-properties schema, declared through the PDF/A extension schema container for PDF/A-1, 2 and 3. | P2 | M3 | U, C |
 | FR-PDF-279 | `xmpMM:DocumentID` MUST be `DocumentId` when set, otherwise a name-based UUID (RFC 9562 version 5) of the presentation's document identifier property, or of the SHA-256 of all page content streams when the deck has none; `xmpMM:InstanceID` MUST be a name-based UUID of the file identifier. | P1 | M3 | U |
 | FR-PDF-280 | XMP MUST be serialized deterministically (fixed prefixes, fixed property order, fixed whitespace), with characters not allowed in XML 1.0 removed and `PS2725` (info) emitted once. | P0 | M3 | U |
@@ -757,7 +757,7 @@ The PDF writer maps display-list content, document properties and options to PDF
 | SR-PDF-003 | A page MUST map `DisplayList.PageSize` → `/MediaBox [0 0 W H]`, the content stream → `/Contents`, used resources → `/Resources`, links and annotations → `/Annots`, structure key → `/StructParents`, transparency use → `/Group`, tagged annotations → `/Tabs /S`, transitions → `/Trans` and `/Dur`, page-level associated files → `/AF`; `/Rotate` MUST NOT be written. | P0 | M3 | U |
 | SR-PDF-004 | Document properties MUST map to the information dictionary as: core `dc:title` → `/Title`; core `dc:creator` → `/Author`; core `dc:subject` → `/Subject`; core `cp:keywords` → `/Keywords`; extended `Application` → `/Creator`; PowerSharp version → `/Producer`; core `dcterms:created` → `/CreationDate`; core `dcterms:modified` → `/ModDate` ([07](07-document-model.md)). | P0 | M3 | U |
 | SR-PDF-005 | The same properties MUST map to XMP as: Title → `dc:title` (`rdf:Alt`, `xml:lang="x-default"`); Author → `dc:creator` (`rdf:Seq` with one entry); Subject → `dc:description` (`rdf:Alt`); Keywords → `pdf:Keywords`; Creator → `xmp:CreatorTool`; Producer → `pdf:Producer`; created → `xmp:CreateDate`; modified → `xmp:ModifyDate` and `xmp:MetadataDate`; language → `dc:language` (`rdf:Bag`). | P0 | M3 | U, C |
-| SR-PDF-006 | The document language MUST map from `Metadata.Language`, else from the presentation's default text language (`defaultTextStyle` level-1 run language, then the first text run's language), to catalog `/Lang` as a BCP 47 tag. | P0 | M3 | U |
+| SR-PDF-006 | The document language MUST map from `Metadata.Language`, else from the default text style (level 1), else from the language of the core properties, else from that of the first text run, to catalog `/Lang` as a BCP 47 tag. | P0 | M3 | U |
 | SR-PDF-007 | PDF/A profiles MUST map to `<< /Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier (sRGB IEC61966-2.1) /Info (sRGB IEC61966-2.1) /RegistryName (http://www.color.org) /DestOutputProfile icc >>`. | P0 | M3 | C |
 | SR-PDF-008 | PDF/A identification MUST map to XMP `pdfaid:part`, `pdfaid:conformance` and, for part 4, `pdfaid:rev`; PDF/UA to `pdfuaid:part` and, for part 2, `pdfuaid:rev`; WTPDF to `pdfd:declarations` entries. | P0 | M3 | C |
 | SR-PDF-009 | `PdfEncryptionOptions` MUST map to the encryption dictionary keys `/Filter /Standard`, `/V`, `/R`, `/Length`, `/O`, `/U`, `/P`, `/EncryptMetadata` (revision 4 and 6 only, written only when false), `/CF`, `/StmF`, `/StrF` and, for revision 6, `/OE`, `/UE` and `/Perms`. | P0 | M3 | U |
@@ -1183,7 +1183,7 @@ Exports do not change the deck, so they are not `Apply` operations. They are req
 | Detail level | Fields added by this chapter |
 |---|---|
 | Outline, Content, Layout, Style | none |
-| Full | `export`: `title` (`{ "text": … }`, the document title property), `language` (BCP 47 or null), `hiddenSlides` (count), `oleObjects` (count), `media` (count), and, when a font provider is configured, `fonts`: array of `{ "name", "style", "embedding": "installable" / "editable" / "previewPrint" / "restricted" / "bitmapOnly", "noSubsetting", "available" }` |
+| Full | `export`: `title` (`{ "text": … }`, the document title property), `language` (BCP 47 or null), `hiddenSlides` (count), `oleObjects` (count), `media` (count), and, when a font provider is configured, `fonts`: array of `{ "name", "style", "embedding": "installable" / "editable" / "previewPrint" / "restricted" / "bitmapOnly", "noSubsetting", "available" }`; a font that is not there has only `name` and `available: false`, and the font that takes its place is listed on its own |
 
 Document-derived strings stay in `text` and `name` fields ([38](38-ai-agent-interface.md) §5.4). This chapter adds no `ElementRef` steps.
 
@@ -1245,7 +1245,7 @@ Semantic validation, in order: format available → selection resolves to at lea
 
 ### 12.3 `describeExportFormats`
 
-Read-only request with no parameters. Result: `formats`, an array of `{ format, mediaType, extension, package, available, multiFile, optionsSchema, layouts, compliance }`, where `optionsSchema` is the `$id` of the format object's JSON schema ([38](38-ai-agent-interface.md) §11) and `compliance` lists the PDF tokens.
+Read-only request with no parameters. Result: `formats`, an array of `{ format, mediaType, extension, package, available, multiFile, optionsSchema, layouts, compliance }`, where `optionsSchema` is the `$id` of the format object's JSON schema ([38](38-ai-agent-interface.md) §11) and `compliance` lists the PDF tokens. `mediaTypes` lists every media type of a format that has several.
 
 ### 12.4 Operation errors
 
@@ -1264,7 +1264,7 @@ Read-only request with no parameters. Result: `formats`, an array of `{ format, 
 
 ### 12.5 Export preflight lint
 
-Preflight runs `DeckLinter` with profile `export:<format>[:<compliance>]` (for example `export:pdf:pdfa-2b`). Under accessibility profiles, the generic rules PSL3801 (no title), PSL3810 (missing alternate text) and PSL3812 (table header) are raised to severity error because the export would fail.
+Preflight runs `DeckLinter` with profile `export:<format>[:<compliance>]` (for example `export:pdf:pdfa-2b`). The tool `lint_presentation` takes the profile in the argument `ruleSet`. Under accessibility profiles, the generic rules PSL3801 (no title), PSL3810 (missing alternate text) and PSL3812 (table header) are raised to severity error because the export would fail.
 
 | Rule | Severity | Package | Checks | Threshold | Suggested fix |
 |---|---|---|---|---|---|
@@ -1292,7 +1292,7 @@ Preflight runs `DeckLinter` with profile `export:<format>[:<compliance>]` (for e
 }
 ```
 
-`output.link` is the address that the host gives, and a missing `output` leaves the member out. `diagnosticsOmitted` counts what is over 100 diagnostics. `preflight` stays empty until S27.23.
+`output.link` is the address that the host gives, and a missing `output` leaves the member out. `diagnosticsOmitted` counts what is over 100 diagnostics. `preflight` has the findings of the profile `export:<format>[:<compliance>]` as `lint_presentation` returns them, at most 20 for each rule. A dry run also runs the rules that need the exporter (PSL2801, PSL2901 to PSL2903, PSL3001), which write each slide to nowhere; a real export leaves them out, because its diagnostics and statistics say the same.
 
 ### 12.7 Interface and wiring (`PowerSharp.Ai.Export`)
 

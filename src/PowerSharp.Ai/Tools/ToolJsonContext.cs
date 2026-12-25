@@ -107,6 +107,8 @@ internal sealed record LintArguments
 
     public IReadOnlyList<DocumentFormat>? TargetFormats { get; set; }
 
+    public string? RuleSet { get; set; }
+
     public DiagnosticSeverity MinSeverity { get; set; } = DiagnosticSeverity.Info;
 
     public int MaxFindings { get; set; } = 200;

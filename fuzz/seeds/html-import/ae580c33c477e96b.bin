@@ -1,0 +1,1 @@
+<a href="https://example.org/ a	b"><img alt=i src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=="></a><a href="file:///etc/passwd">f</a><a href="//h/p">r</a><a href="mailto:a@example.org?subject=%00">m</a><base href="javascript:x()">

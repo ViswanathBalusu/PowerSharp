@@ -67,7 +67,7 @@
     "text/plain",
     "application/vnd.powersharp.interaction\u002Bjson",
     "application/pdf",
-    "application/oxps",
+    "application/vnd.ms-xpsdocument",
     "image/svg\u002Bxml",
     "image/emf",
     "image/png",
@@ -141,7 +141,7 @@
       ],
       "outputModes": [
         "application/pdf",
-        "application/oxps",
+        "application/vnd.ms-xpsdocument",
         "image/svg\u002Bxml",
         "image/emf",
         "image/png",

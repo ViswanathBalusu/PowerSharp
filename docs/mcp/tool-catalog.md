@@ -108,6 +108,7 @@ Read-only: yes. Destructive: no. Idempotent: yes.
 | `scope` | no | Refs to check, such as slide:256; the whole deck by default. |
 | `rules` | no | Codes of the only rules to run, such as PSL3820. |
 | `targetFormats` | no | Formats that the deck will be saved in. Reports what a save would lose (PSL2201 to PSL2203, PSL2301 to PSL2303), which takes about as long as the save. |
+| `ruleSet` | no | Also checks what an export would lose or refuse: export: and the format, for pdf also a compliance, such as export:pdf:pdfa-2b. |
 | `minSeverity` | no | The least severity to report. |
 | `maxFindings` | no | The most findings to return. |
 
@@ -446,6 +447,12 @@ Read-only: no. Destructive: yes. Idempotent: yes.
 | `layout` | no | What is on a page: slides, slides with notes, or a handout. notes and handout exist for pdf and xps, notes also for html and html5. |
 | `slideFrame` | no | Whether a thin frame is drawn around slides (pdf and xps). |
 | `pdf` | no | Options of a PDF file, such as {"compliance":"pdfua-1"}. get_schema with pdf-export-request has all members. |
+| `xps` | no | Options of an XPS file, such as {"variant":"oxps"}. get_schema with xps-export-request has all members. |
+| `svg` | no | Options of SVG files, such as {"preset":"wysiwyg"}. get_schema with svg-export-request has all members. |
+| `emf` | no | Options of EMF files. get_schema with emf-export-request has all members. |
+| `png` | no | Options of PNG images, such as {"dpi":150}. |
+| `jpeg` | no | Options of JPEG images, such as {"dpi":150,"jpegQuality":85}. |
+| `tiff` | no | Options of a TIFF file; its member raster has those of the images, such as {"dpi":200}. |
 | `ifMatchVersion` | no | Export only when the deck still has this version, as a read returned it. |
 | `dryRun` | no | Whether to check the request and count the pages without writing. |
 

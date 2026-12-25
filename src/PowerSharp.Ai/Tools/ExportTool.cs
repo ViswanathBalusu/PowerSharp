@@ -20,7 +20,7 @@ internal sealed class ExportTool(ToolsetOptions options) : PowerSharpToolFunctio
     /// <summary>The name of the tool.</summary>
     internal const string ToolName = "export_presentation";
 
-    private static readonly TrimmableList[] s_lists = [TrimmableList.Of("diagnostics", "ref"), TrimmableList.Plain("adjustments")];
+    private static readonly TrimmableList[] s_lists = [TrimmableList.Of("diagnostics", "ref"), TrimmableList.Of("preflight", "ref"), TrimmableList.Plain("adjustments")];
 
     private static readonly ToolDefinition s_definition = new(
         ToolName,
@@ -59,6 +59,12 @@ internal sealed class ExportTool(ToolsetOptions options) : PowerSharpToolFunctio
             },
             "slideFrame": { "type": "boolean", "default": false, "description": "Whether a thin frame is drawn around slides (pdf and xps)." },
             "pdf": { "type": "object", "description": "Options of a PDF file, such as {\"compliance\":\"pdfua-1\"}. get_schema with pdf-export-request has all members.", "additionalProperties": true },
+            "xps": { "type": "object", "description": "Options of an XPS file, such as {\"variant\":\"oxps\"}. get_schema with xps-export-request has all members.", "additionalProperties": true },
+            "svg": { "type": "object", "description": "Options of SVG files, such as {\"preset\":\"wysiwyg\"}. get_schema with svg-export-request has all members.", "additionalProperties": true },
+            "emf": { "type": "object", "description": "Options of EMF files. get_schema with emf-export-request has all members.", "additionalProperties": true },
+            "png": { "type": "object", "description": "Options of PNG images, such as {\"dpi\":150}.", "additionalProperties": true },
+            "jpeg": { "type": "object", "description": "Options of JPEG images, such as {\"dpi\":150,\"jpegQuality\":85}.", "additionalProperties": true },
+            "tiff": { "type": "object", "description": "Options of a TIFF file; its member raster has those of the images, such as {\"dpi\":200}.", "additionalProperties": true },
             "ifMatchVersion": { "type": "integer", "minimum": 0, "description": "Export only when the deck still has this version, as a read returned it." },
             "dryRun": { "type": "boolean", "default": false, "description": "Whether to check the request and count the pages without writing." }
             """,
@@ -85,7 +91,7 @@ internal sealed class ExportTool(ToolsetOptions options) : PowerSharpToolFunctio
             "diagnostics": { "type": "array", "items": { "type": "object" }, "description": "What could not be written exactly." },
             "diagnosticsOmitted": { "type": "integer", "description": "How many more diagnostics there are." },
             "statistics": { "type": "object", "description": "What is in a PDF file." },
-            "preflight": { "type": "array", "items": { "type": "object" }, "description": "Findings from before the export." }
+            "preflight": { "type": "array", "items": { "type": "object" }, "description": "What the checks before the export found, with suggestedOps." }
             """,
             "\"format\",\"written\",\"pageCount\",\"bytesWritten\",\"adjustments\",\"diagnostics\",\"preflight\""),
         new ToolAnnotations(ReadOnly: false, Destructive: true, Idempotent: true, OpenWorld: false));

@@ -203,7 +203,7 @@ internal sealed class SvgDocumentWriter : IDisposable
 
         _fonts.BeginPage();
         _resources?.BeginPage();
-        var text = new SvgTextWriter(definitions, _fonts, _options.Profile, _options.Text, _options.Fonts, _presentation.Properties.Core.Language, Reporter);
+        var text = new SvgTextWriter(definitions, _fonts, _options.Profile, _options.Text, _options.Fonts, _presentation.Properties.Core.Language, Reporter) { Log = _options.Log };
         var images = new SvgImageWriter(
             definitions,
             _options.Profile,
@@ -236,6 +236,7 @@ internal sealed class SvgDocumentWriter : IDisposable
             MetafileDpi = _options.MetafilesAsImages ? _options.MetafileRasterDpi : null,
             OnTextSpan = invoker.HasTextSpanCallback ? invoker.InvokeTextSpan : null,
             Layers = layers,
+            Log = _options.Log,
         };
         var emitter = new SvgPageEmitter(
             body,

@@ -353,7 +353,7 @@ public sealed record WorkbookRefreshOptions
 |---|---|---|---|---|
 | FR-IMP-001 | The PDF importer MUST live in `PowerSharp.Import.Pdf` and the HTML importer in `PowerSharp.Import.Html` with only the references in section 3.3; the workbook view and Excel import MUST live in the `PowerSharp` core assembly. | P1 | M6 | A |
 | FR-IMP-002 | Importers MUST create content only through the typed model API, so that every change increments `Presentation.Version`, is recorded by `History` when enabled, and equals what the matching import operation produces. | P1 | M6 | U |
-| FR-IMP-003 | Importers MUST treat every source as untrusted, enforce the limits of section 8, honour the `CancellationToken` between objects, pages, rows and HTML nodes, and report progress per page or per 1,000 rows through `IProgress<ProgressInfo>`. | P1 | M6 | U |
+| FR-IMP-003 | Importers MUST treat every source as untrusted, enforce the limits of section 8, honour the `CancellationToken` between objects, pages, rows and HTML nodes, and report progress per page or per 1,000 rows through `IProgress<ProgressInfo>`. The six methods of `HtmlImporter` have a last parameter `CancellationToken cancellationToken = default`; `HtmlImportOptions.Progress` reports one step per block, and an import of paragraphs reports nothing. | P1 | M6 | U |
 | FR-IMP-004 | Recoverable problems MUST be reported as `PS31xx` diagnostics to the sink in options and counted in the import report; only the failures listed in section 8.1 MAY throw. | P1 | M6 | U |
 | FR-IMP-005 | Import MUST be deterministic: the same source bytes, options and font set MUST produce the same model, the same import report and byte-identical saved output (C8). | P1 | M6 | R |
 | FR-IMP-006 | Every import entry point MUST return an `ImportReport` whose units, counts, substitutions and diagnostic counts match what was created, and the report MUST serialize to JSON with a source-generated contract and a published schema. | P1 | M6 | U |
@@ -970,6 +970,48 @@ For each page the importer computes the projected shape count, the fraction of t
 6. With `Shrink`, the body gets normal autofit, with `fontScale` and `lnSpcReduction` from `TextFit` when available.
 7. Tables and pictures are placed below the text when the remaining body height fits them at full width, otherwise on a continuation slide.
 
+#### Rules of the HTML import that the tables above leave open
+
+**Blocks and white space.**
+
+- One trailing line break of a paragraph is dropped, as in browsers. U+2028 and U+2029 are line breaks. Characters that XML cannot hold are dropped, lone surrogates become U+FFFD.
+- Adjoining margins collapse: the larger one is written on its side, and 0 on the other when both are declared. Margins of `html` and `body` from the user-agent style sheet are never written.
+- A paragraph with `bdo` gets the direction only when all of its text is in the element; otherwise PS3130 "bdo".
+
+**Formatting.**
+
+- The `font-size: smaller` of `sub` and `sup` from the user-agent style sheet is not written: the baseline shift makes the text smaller. Percentages of `vertical-align` relate to the line height and then to the font size; other keywords give PS3131 "vertical-align".
+- A highlight is the background color of inline text without alpha. Backgrounds of blocks and cells in a text body give PS3131 "background-color".
+- `-apple-system` and the `ui-*` families map to the generic families. Without `InheritTargetFormatting`, text with no declared family gets the theme font.
+- A `text-decoration` writes only the lines that it draws; `none` writes `u="none"` and no `strike`.
+
+**Lists and links.**
+
+- List items hang by 342,900 EMU; `marL` is at least that. Continuation paragraphs of an item have no bullet and no indentation. Each numbered paragraph declares the start of its sequence; an interruption or a new number starts a new sequence. An `li` without a list is a list of its own.
+- A relative link without a base keeps its text only (PS3134, scheme "relative"). The base is `BaseUri`, else `base` (http and https only), else the SourceURL of a clipboard text (http and https only). `file:` resources are read by the resolver only when the base is a `file:` address.
+- `q` gets quotation marks.
+
+**Tables and images in text.**
+
+- Rows stand in the order caption, thead, bodies, tfoot. Blocks and nested tables in a cell are separated by spaces.
+- An image that cannot be resolved in the mode Pictures becomes its alternative text; without one PS3136 is reported.
+
+**Slides.**
+
+- The title keeps only the author's CSS of its heading, not the size and weight of the user agent. A heading without a title placeholder becomes the first paragraph of the text.
+- Text after a table or a picture goes to a continuation slide whatever `Overflow` says, so that the order is kept. A continuation slide has the layout of the slide before it when that has a body.
+- The body placeholder is made as high as its text when shapes stand below it, and is removed when it is empty and covered.
+- `StartSlide` gets the title of the first heading only when its title and body are vacant; otherwise text is appended.
+- `Shrink` always declares `normAutofit`; a scale is written only when a text fit service measures one.
+- Without a text fit service the space is estimated with 0.5 em per character and 1.2 em per line.
+- A table larger than a slide stays whole and runs over.
+
+**Table shapes.**
+
+- Borders follow `border-collapse: collapse` with the conflict rules of CSS 2.2 section 17.6.2.1; groove, ridge, inset and outset are solid. Backgrounds of rows, groups and the table show through.
+- Rows and columns in which no cell starts are left out. A table over `TableLimits` becomes one paragraph per row (PS3130 "table").
+- Column widths come from CSS, attributes and `col`, else from the length of the text (4 to 40 characters).
+
 ### 6.11 Workbook rules
 
 - Column width (§18.3.1.13): pixels = Truncate(((256 · width + Truncate(128 / MDW)) / 256) · MDW), MDW being the maximum digit width in pixels at 96 DPI; points = pixels · 0.75. The default width is `defaultColWidth`, else `baseColWidth` (default 8) characters plus 5 pixels of padding and gridline.
@@ -1105,8 +1147,8 @@ Package-level limits (ZIP entries, compression ratio, XML depth) come from [05](
 | PS3131 | HtmlCssIgnored | CSS property, at-rule or value form not supported (once per name) |
 | PS3132 | HtmlCssValueInvalid | Invalid CSS value (once per property) |
 | PS3133 | HtmlEncodingFallback | Unknown or failing encoding; fallback used |
-| PS3134 | HtmlUrlRejected | URL scheme not allowed |
-| PS3135 | ImportResourceUnavailable | External resource not resolved or rejected |
+| PS3134 | HtmlUrlRejected | URL scheme not allowed: {scheme} |
+| PS3135 | ImportResourceUnavailable | External resource not resolved or rejected: {uri}, without user information, query and fragment |
 | PS3136 | HtmlImageDropped | Image omitted from a text body |
 | PS3137 | HtmlStructureLimited | Nesting or attribute limit reached |
 | PS3150 | WorkbookValueMissing | Formula without cached value and not recalculated |
@@ -1203,6 +1245,12 @@ Imported content is ordinary slides, shapes, tables and charts, so it appears th
 | `importWorkbookChart` | `source` SourceRef; `sheet` string; `chart` string name or integer index; `slide` slide ref; `bounds` Bounds (optional); `embedWorkbook` `full`, `referencedRanges` or `none` (default `full`); `themeColors` `destination` or `source`; `refreshCaches` boolean (true); `recordProvenance` boolean (true) | Sheet not found `PSA3106`; chart not found `PSA3109` (with the chart names in `expected`); unsupported chart type `PSA3102` |
 | `refreshImported` | `target` ref to a table or chart; `source` SourceRef; `reapplyStyles` boolean (false) | Target without provenance tags, or source of a different kind `PSA3114`; range or chart no longer present `PSA3107`/`PSA3109`; more than 10,000 cells `PSA3108` |
 | `mergeTextBoxes` | `targets` array of 2–100 shape refs on one slide; `order` `reading` or `given` (default `reading`; hidden text boxes come last) | A target missing `PSA3803`; not a text box, inside a different group, or on another slide `PSA3112` |
+
+The operations of the HTML import:
+
+- `importHtml` has `overrideLocks` as the other text operations. `images` does not take `pictures` there (PSA3805).
+- The limit of 200 slides is checked by importing into a copy when the text has more than 800 characters.
+- The hosts add `HtmlImportOperationModule.Instance` themselves (FR-IMP-470). The command line and the MCP server use `OperationRegistry.Core` and do not offer the two operations yet.
 
 ### 12.4 Operation error codes
 

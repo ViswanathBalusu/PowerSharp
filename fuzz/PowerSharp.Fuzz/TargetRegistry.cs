@@ -45,6 +45,7 @@ public sealed class TargetRegistry
 
             // PowerSharp.Import.Html
             .Register(new CssDeclarationTarget())
+            .Register(new HtmlImportTarget())
 
             // PowerSharp.Cli
             .Register(new CommandLineTarget())

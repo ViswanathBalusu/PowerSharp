@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Views;
+using PowerSharp.Rendering.Export;
 using PowerSharp.Rendering.Fonts;
 using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
@@ -77,13 +78,13 @@ internal sealed class TextLayoutViewContributor(IFontProvider? fonts) : DeckView
 public static class RenderingDeckView
 {
     /// <summary>
-    /// Creates the contributors of <see cref="DeckViewContributors.Default"/> with the text layout and font fields, for <see cref="DescribeOptions.Contributors"/>.
+    /// Creates the contributors of <see cref="DeckViewContributors.Default"/> with the text layout, font and export fields, for <see cref="DescribeOptions.Contributors"/>.
     /// </summary>
     /// <param name="fonts">The fonts, or <see langword="null"/> for those of the system. Use those that the slides are rendered with.</param>
     /// <returns>The contributors. They can be used from several threads when the fonts can.</returns>
     public static DeckViewContributors CreateContributors(IFontProvider? fonts = null)
     {
         return new DeckViewContributors([
-            .. DeckViewContributors.Default.Contributors, new TextLayoutViewContributor(fonts), new FontViewContributor(fonts), new DeckFontViewContributor(fonts)]);
+            .. DeckViewContributors.Default.Contributors, new TextLayoutViewContributor(fonts), new FontViewContributor(fonts), new DeckFontViewContributor(fonts), new ExportDeckViewContributor(fonts)]);
     }
 }

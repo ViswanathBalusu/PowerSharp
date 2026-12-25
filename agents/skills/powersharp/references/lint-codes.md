@@ -167,25 +167,25 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL2405` ShapesThatDifferOnlyInHue (info): Shapes that differ only in hue: overlapping or adjacent fills with grayscale difference below 3% and hue difference above 30° (meaning lost in grayscale print, WCAG 1.4.1).
 - `PSL2406` ElementInvisibleInBlackAndWhite (info): setBlackWhiteMode automatic
 - `PSL2407` SlideWithMoreThan50000 (info): Slide with more than 50,000 display-list commands or raster islands over 25% of its area (slow fixed-layout export).
-- `PSL2701` FontUsedInDeckMay (warning): formatText on the affected runs with the theme's body or heading font when that is embeddable
-- `PSL2702` PDF1Target (info): hint suggests pdfa-2b
-- `PSL2703` HyperlinkTargetsSlideThatIsHidden (warning): setSlideHidden with hidden: false on the target, or setHyperlink with no target
-- `PSL2704` HyperlinkUsesJavascriptVbscript (warning): setHyperlink with no target
-- `PSL2705` PictureResolutionAtPlacedSizeExceeds (info): Picture resolution at placed size exceeds 1.1 × sufficientResolution; reports the estimated saving.
-- `PSL2706` AccessibilityProfileWithoutDocumentLanguage (error): setProperties with language set to the dominant text language
-- `PSL2707` AccessibilityProfileWithoutDocumentTitleProperty (error): setProperties with title set to the first slide's title text
-- `PSL2708` OLEObjectsPresentEmbeddingRequested (info): hint suggests pdfa-3b or pdfa-4f
-- `PSL2709` AudioOrVideoPresent (info): Audio or video present; the PDF will show poster frames only.
-- `PSL2801` ContentXPSCannotExpressAsVectors (info): hint suggests PDF for full vector fidelity
-- `PSL2901` EffectsSVGFiltersCannotReproduce (info): hint suggests effects: "raster" or preset: "wysiwyg"
-- `PSL2902` TextThatHybridRuleWrites (info): hint explains that overlay text keeps it searchable
-- `PSL2903` EMFGDIFallbackWillRasterizeTransparent (info): hint suggests mode: "emfPlusOnly" for EMF+ consumers
-- `PSL3001` AnimationEffectsHTML5PlayerWillPlay (info): hint lists the fallback used
-- `PSL3002` TransitionsNotInSupportedSetWill (info): setTransition with a supported type on the listed slides
-- `PSL3003` MediaLargerThanMaxEmbeddedBytesOrLinked (warning): hint suggests media.files: "link" with a folder target
-- `PSL3004` MarkdownFlavorCannotExpressConstructsDeck (info): hint suggests flavor: "github"
-- `PSL3005` EstimatedGIFSizeOrFrameCount (warning): hint suggests a smaller frame size or rate
-- `PSL3006` TextInFontsExcludedFromEmbedding (info): Text in fonts excluded from embedding or not embeddable will use browser fallback fonts or outlines.
+- `PSL2701` FontUsedInDeckMay (warning): Apply the suggested formatText, which uses the font of the theme. Without a suggestion the theme font cannot be embedded either: choose a font that can.
+- `PSL2702` PDF1Target (info): Export with the compliance pdfa-2b, which keeps transparency, or give the shapes opaque colors with setFill.
+- `PSL2703` HyperlinkTargetsSlideThatIsHidden (warning): Apply the suggested operation: setSlideHidden shows the target, and setHyperlink without a target removes the link. Selecting the target too also clears it.
+- `PSL2704` HyperlinkUsesJavascriptVbscript (warning): Apply the suggested setHyperlink, which removes the link, or give it an https address.
+- `PSL2705` PictureResolutionAtPlacedSizeExceeds (info): Nothing is needed: the export makes the picture smaller. Set images.sufficientResolution higher when the file is for large prints.
+- `PSL2706` AccessibilityProfileWithoutDocumentLanguage (error): Apply the suggested setProperties, or set pdf.metadata.language in the request.
+- `PSL2707` AccessibilityProfileWithoutDocumentTitleProperty (error): Apply the suggested setProperties, or set pdf.metadata.title in the request.
+- `PSL2708` OLEObjectsPresentEmbeddingRequested (info): Use the compliance pdfa-3b or pdfa-4f, which allow embedded files, or leave out attachments.embedOleData.
+- `PSL2709` AudioOrVideoPresent (info): Nothing is needed when the pictures are enough. Export to html or html5 for pages that play the media.
+- `PSL2801` ContentXPSCannotExpressAsVectors (info): Nothing is needed for the look. Export to pdf, which keeps these parts as vectors, when the file is zoomed or printed large.
+- `PSL2901` EffectsSVGFiltersCannotReproduce (info): Nothing is needed when images are fine. Set svg.effects to raster, or the preset wysiwyg, when the effects are dropped and have to be seen.
+- `PSL2902` TextThatHybridRuleWrites (info): Nothing is needed: the look is exact, and an invisible text over the outlines keeps them searchable and selectable.
+- `PSL2903` EMFGDIFallbackWillRasterizeTransparent (info): Set emf.mode to emfPlusOnly when the program that reads the file knows EMF+, as Office does, or make the fills opaque with setFill.
+- `PSL3001` AnimationEffectsHTML5PlayerWillPlay (info): Nothing is needed when a simpler effect is fine. Otherwise choose an effect such as fade, wipe or fly with setAnimation.
+- `PSL3002` TransitionsNotInSupportedSetWill (info): Apply the suggested setTransition, which sets the fade that is seen anyway, or choose push, wipe, cover, split or zoom.
+- `PSL3003` MediaLargerThanMaxEmbeddedBytesOrLinked (warning): Write the media as files next to the page (Media.Files of the export options), or raise MaxEmbeddedBytes. Embed linked media with replaceMedia.
+- `PSL3004` MarkdownFlavorCannotExpressConstructsDeck (info): Choose the flavor github, which has tables, strikethrough and math, or accept the simpler form.
+- `PSL3005` EstimatedGIFSizeOrFrameCount (warning): Export fewer slides, a smaller frame size or a lower frame rate, or leave out the animations of shapes.
+- `PSL3006` TextInFontsExcludedFromEmbedding (info): Give the text an embeddable font with formatText, or take the family off the excluded ones. Otherwise readers see a font of their system or outlines.
 - `PSL3101` SlideCreatedByPDFImportHolds (info): deleteSlide plus importPdfPages with mode: "pictureWithText" for the same page (needs provenance)
 - `PSL3102` TextContainsUFFFDOrPrivate (warning): Re-import the page with textMode: "outlines" or "hybrid"
 - `PSL3103` FragmentedText (info): mergeTextBoxes with those targets
@@ -482,28 +482,28 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA2502` PixelFormatNotValidForFormat: The pixel format is not valid for the format and strict conversion was requested.
 - `PSA2503` CompressionNotValidForFormat: The compression is not valid for the format.
 - `PSA2504` InvalidBackgroundColor: The background color is invalid.
-- `PSA2701` UnknownFormatOrItsPackage: Lists available formats
-- `PSA2702` SelectionInvalidOrEmpty: Suggests includeHidden: true when every selected slide is hidden
-- `PSA2703` OptionCombinationConflictsWithComplianceProfile: Names the conflicting fields and a compatible alternative (for example remove encryption or use pdf-1.7)
-- `PSA2704` OutputTargetMissingOrRefused: States the allowed roots when the host provides them
-- `PSA2705` InlineSecretRefusedOrSecretReference: Asks for a host secret reference
-- `PSA2706` AccessibilityPrerequisiteMissing: suggestedOps: setProperties with language or title, setAltText per offending ref
-- `PSA2707` FontCannotBeEmbeddedAndFonts: Lists fonts and run refs; suggests fonts.restricted: "outline" or formatText with an embeddable font
-- `PSA2708` ExportFailedWhileWriting: Carries the PS27xx diagnostic code
-- `PSA2709` ExportCancelledOrHostTime: States the budget
-- `PSA2710` SignatureRequestedButHostHas: Asks the user to configure signing
-- `PSA2801` VariantConflictsWithOutputTargetS: States the variant implied by the extension
-- `PSA2802` FontCannotBeEmbeddedAndFonts2: Lists fonts and run refs; suggests outline or formatText with an embeddable font
-- `PSA2901` ShapesEntryIsNotShape: Lists the nearest valid refs
-- `PSA2902` ShapeAttributesEntryIsInvalid: Names the field and the rule
-- `PSA2903` MultiFileExport: Suggests a directory or ZIP target
-- `PSA2904` RequestTriesToSetEventHandlers: States that handlers are only available through the typed API with opt-in
-- `PSA3001` TemplateOverrideDoesNotCompile: Template key, line, column and message
-- `PSA3002` ShapeAttributesEntryIsInvalid2: The field and the rule
-- `PSA3003` FrameOrGIFLimitsWould: Suggests a lower frame rate or smaller frame size
-- `PSA3004` RequestSuppliesHooksTrustedHTMLScripts: These are typed-API only
-- `PSA3005` ConvertTextToHtmlTargetHasNoTextBody: Nearest text-bearing ref
-- `PSA3006` RenderAnimationFramesTimesOrStepsAreOut: The slide duration and step count
+- `PSA2701` UnknownFormatOrItsPackage: Use one of the names in expected; describeExportFormats lists every format with its options.
+- `PSA2702` SelectionInvalidOrEmpty: Read the deck again for the refs of its slides, or use positions such as 1-3,5. Set includeHidden to true when every selected slide is hidden.
+- `PSA2703` OptionCombinationConflictsWithComplianceProfile: Leave out the member that jsonPointer names, for example encryption, or use the compliance pdf-1.7.
+- `PSA2704` OutputTargetMissingOrRefused: Use a target inside the places that the host allows, as expected or the message says. Set overwrite only when the user wants the file replaced.
+- `PSA2705` InlineSecretRefusedOrSecretReference: Never write a password in a request: ask the user for the name of a secret of the host, and give it in userPasswordRef or ownerPasswordRef.
+- `PSA2706` AccessibilityPrerequisiteMissing: Apply the suggestedOps: setProperties for the language or the title, and setAltText for every element that is listed.
+- `PSA2707` FontCannotBeEmbeddedAndFonts: Set pdf.fonts.restricted to outline, or give the text an embeddable font with formatText.
+- `PSA2708` ExportFailedWhileWriting: Look up the code at the start of the message, correct what it names and send the request again. No file was kept.
+- `PSA2709` ExportCancelledOrHostTime: Export fewer slides at once, or use a lower picture resolution; the message has the limit.
+- `PSA2710` SignatureRequestedButHostHas: Leave signature out, or ask the user to set up a signing service in the host.
+- `PSA2801` VariantConflictsWithOutputTargetS: Use .xps with the variant xps and .oxps with the variant oxps, or leave variant out: the extension then decides.
+- `PSA2802` FontCannotBeEmbeddedAndFonts2: Set xps.fonts.restricted to outline, or give the text an embeddable font with formatText.
+- `PSA2901` ShapesEntryIsNotShape: Use one of the refs in expected, which are the nearest shapes, or read the deck again.
+- `PSA2902` ShapeAttributesEntryIsInvalid: Correct the member that jsonPointer names: an id starts with a letter and is used once, and data names are lower case letters, digits and hyphens.
+- `PSA2903` MultiFileExport: Use a target that ends in .zip, or select one slide and keep pictures and fonts inside the file.
+- `PSA2904` RequestTriesToSetEventHandlers: Leave the handlers out. Code that uses the library can set them with a callback; a request cannot.
+- `PSA3001` TemplateOverrideDoesNotCompile: Correct the template at the line and column that the message names, or leave it out for the built-in one.
+- `PSA3002` ShapeAttributesEntryIsInvalid2: Correct the member that jsonPointer names; the message has the rule for its value.
+- `PSA3003` FrameOrGIFLimitsWould: Ask for fewer times or steps, a lower frame rate or a smaller frame size.
+- `PSA3004` RequestSuppliesHooksTrustedHTMLScripts: Leave the member out. Only code that uses the library can set it.
+- `PSA3005` ConvertTextToHtmlTargetHasNoTextBody: Use a ref in expected, which are the nearest elements with text, or read the deck again.
+- `PSA3006` RenderAnimationFramesTimesOrStepsAreOut: Use times and steps inside the ranges in expected, which are those of the slide.
 - `PSA3101` ImportSourceUnavailable2: Name a blob registered by the host, a data: URI, or a path inside the allowed roots
 - `PSA3102` SourceInvalidOrUnsupported: Check the source kind with describe_import_source
 - `PSA3103` SourceIsEncrypted: Ask the user to supply the password to the host; agents never pass passwords

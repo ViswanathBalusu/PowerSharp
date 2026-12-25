@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.AI;
 using PowerSharp.Ai;
 using PowerSharp.Ai.Export;
+using PowerSharp.Conversion;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Caching;
@@ -129,6 +130,7 @@ public sealed record AgentHostOptions : OptionsBase
     public PresentationSessionOptions Session { get; init; } = new()
     {
         MaxOpenDecks = DefaultMaxOpenWorkspaces,
+        LintRules = ExportLintModules.All,
         Limits = ResourceLimits.Untrusted with { MaxInputBytes = MaxDeckBytes },
     };
 

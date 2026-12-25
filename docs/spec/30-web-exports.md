@@ -1074,7 +1074,7 @@ Markdown also accepts `output: { kind: "inline" }` (FR-WEB-346).
 | Request | Parameters | Result | Errors |
 |---|---|---|---|
 | `convertTextToHtml` | `target` (text-shape ref, `…/text`, or `…/text/para:<n>` with `count`); `inheritance` (`all`, `textBody`, `paragraphOnly`); `clipboardHeader` (boolean); `encoding` (string); `mathAsMathML` (boolean) | `{ text, encoding, byteLength }` | `PSA3005`, `PSA3803`, `PSA3804` |
-| `renderAnimationFrames` | `slide` (slide ref); `times` (array of up to 16 milliseconds within the slide duration) or `steps` (array of up to 16 click-step indices); `vision` (the `VisionRenderOptions` budget of [38](38-ai-agent-interface.md) §8) | images (data content) with time, step and mark maps | `PSA3006`, `PSA3803` |
+| `renderAnimationFrames` | `slide` (slide ref); `times` (array of up to 16 milliseconds within the slide duration) or `steps` (array of up to 16 click-step indices: 0 is the slide before the first click, n the moment when the effects of click n have ended). `times` count from the start of the slide and include its transition; `vision` (the `VisionRenderOptions` budget of [38](38-ai-agent-interface.md) §8) | images (data content) with time, step and mark maps | `PSA3006`, `PSA3803` |
 
 ### 12.3 Operation errors
 
@@ -1092,7 +1092,7 @@ Markdown also accepts `output: { kind: "inline" }` (FR-WEB-346).
 | Rule | Severity | Package | Checks | Threshold | Suggested fix |
 |---|---|---|---|---|---|
 | PSL3001 | info | rendering | Animation effects the HTML5 player will play as fallbacks | at least one; lists presets and refs | none; hint lists the fallback used |
-| PSL3002 | info | core | Transitions not in the supported set will play as fade (HTML5, GIF, frames) | at least one | `setTransition` with a supported type on the listed slides |
+| PSL3002 | info | core | Transitions not in the supported set will play as fade (HTML5); for GIF and frames only unknown transitions, because the renderer has all others | at least one | `setTransition` with a supported type on the listed slides |
 | PSL3003 | warning | core | Media larger than `maxEmbeddedBytes` or linked from the web will be missing from an offline single-file page | any | none; hint suggests `media.files: "link"` with a folder target |
 | PSL3004 | info | core | The Markdown flavor cannot express constructs the deck uses (tables, strikethrough, math, superscript) | per construct | none; hint suggests `flavor: "github"` |
 | PSL3005 | warning | rendering | Estimated GIF size or frame count exceeds 25 MB or 3,000 frames | above threshold | none; hint suggests a smaller frame size or rate |

@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/svg-export-request/1.0/svg-export-request.schema.json",
+  "title": "SvgExportRequest",
+  "description": "The options of SVG files in an export request.",
+  "type": "object",
+  "properties": {
+    "preset": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "profile": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "text": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "fonts": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "effects": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "images": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "size": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "emSizePoints": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "pixelsPerInch": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "responsive": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "accessibility": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "deleteCroppedAreas": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "splitRectGradients": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "metafilesAsImages": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "jpegQuality": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sufficientResolution": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "metafileRasterDpi": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "rasterIslandDpi": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "idPrefix": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "coordinateDecimals": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "fileNamePattern": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sharedResources": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "shapeExport": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "useFrameSize": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "useFrameRotation": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "shapes": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "shapeAttributes": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "classes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/propertyTexts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ariaLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ref"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "propertyTexts": {
+      "description": "Texts by property name; null removes the property.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  }
+}

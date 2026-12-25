@@ -180,6 +180,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T26.14.06` | The inventory exists; the guard waits for `T26.14.03` and a release workflow |
 | `T14.11.01`, `T14.11.04` | The AV1 specification and ITU-T T.832 are not in the cache of standards; their tables cannot be derived |
 | `T33.07.02` | Done; no VBA signature made by Office was available, the tests sign with their own certificates |
+| `T31.30.03` | HTML half: reading the tokens runs at about 109 MB/s. An import of 100 KB takes 66 ms (53 at best) against 15 ms. No host offers `importHtml` and `importHtmlSlides` yet; the command line and the MCP server use the core operations |
 | `T21.21.02` | Measured: deferred slides could save up to 95% of the time and memory of a load, but their diagnostics come late. Waits for D-179 |
 | `T22.23.03` | 172 of 174 decks come back from PPT without a difference. `powerpoint-media-player`: a control without data comes back as a picture. `theme-components-libreoffice`: the shapes of a layout come back in another order, because its master has no title and no body |
 | `T15.24.02` | Done. The size of a 3D model with an orthographic camera was not compared with PowerPoint |

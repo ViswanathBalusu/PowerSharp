@@ -833,3 +833,15 @@ override PowerSharp.Export.Web.XamlExportOptions.ToString() -> string!
 static PowerSharp.Export.Web.XamlExport.SaveAsXaml(this PowerSharp.Presentation! presentation, PowerSharp.Rendering.Export.IExportOutput! output, PowerSharp.Export.Web.XamlExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Web.WebExportResult!
 static PowerSharp.Export.Web.XamlExportOptions.operator !=(PowerSharp.Export.Web.XamlExportOptions? left, PowerSharp.Export.Web.XamlExportOptions? right) -> bool
 static PowerSharp.Export.Web.XamlExportOptions.operator ==(PowerSharp.Export.Web.XamlExportOptions? left, PowerSharp.Export.Web.XamlExportOptions? right) -> bool
+PowerSharp.Export.Web.Requests.ConvertTextToHtmlRequest
+PowerSharp.Export.Web.Requests.RenderAnimationFramesRequest
+PowerSharp.Export.Web.Requests.RenderAnimationFramesResult
+PowerSharp.Export.Web.Requests.RenderAnimationFramesResult.Images.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Vision.VisionImage!>!
+PowerSharp.Export.Web.Requests.RenderAnimationFramesResult.Report.get -> System.Text.Json.JsonElement
+const PowerSharp.Export.Web.Requests.RenderAnimationFramesRequest.MaxFrames = 16 -> int
+static PowerSharp.Export.Web.Requests.ConvertTextToHtmlRequest.Execute(PowerSharp.Presentation! presentation, System.Text.Json.JsonElement request) -> System.Text.Json.JsonElement
+static PowerSharp.Export.Web.Requests.RenderAnimationFramesRequest.Execute(PowerSharp.Presentation! presentation, System.Text.Json.JsonElement request, PowerSharp.Text.Fonts.IFontProvider? fonts = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Web.Requests.RenderAnimationFramesResult!
+PowerSharp.Export.Web.Lint.WebLintModule
+PowerSharp.Export.Web.Lint.WebLintModule.Name.get -> string!
+PowerSharp.Export.Web.Lint.WebLintModule.Rules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ILintRule!>!
+PowerSharp.Export.Web.Lint.WebLintModule.WebLintModule() -> void

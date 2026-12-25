@@ -265,6 +265,7 @@
           "PowerSharp.Export.Xps": "[0.1.0-dev, )",
           "PowerSharp.Graphics": "[0.1.0-dev, )",
           "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Import.Html": "[0.1.0-dev, )",
           "PowerSharp.Import.Markdown": "[0.1.0-dev, )",
           "PowerSharp.Mcp": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",

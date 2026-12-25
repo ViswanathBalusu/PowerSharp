@@ -108,6 +108,20 @@ public sealed record LintOptions : OptionsBase
     /// </summary>
     public IReadOnlyList<DocumentFormat>? TargetFormats { get; init; }
 
+    /// <summary>
+    /// Gets the export that the deck is checked for, or <see langword="null"/> (the default) for none: <c>export:&lt;format&gt;</c> with the name of a format of export requests, such as
+    /// <c>export:svg</c>, and for PDF a compliance after another colon, such as <c>export:pdf:pdfa-2b</c> or <c>export:pdf:pdfua-1</c> (spec 27 section 12.5).
+    /// </summary>
+    /// <remarks>
+    /// The rules of the export preflight (PSL27xx, PSL28xx, PSL29xx and PSL30xx) run only with a profile that names them, also when <see cref="OnlyEnabledRules"/> is set. With a profile that
+    /// needs an accessible file (PDF/A of level a, PDF/UA, WTPDF), missing slide titles (PSL3801), missing alternative texts (PSL3810) and tables without a header row (PSL3812) are errors, unless
+    /// <see cref="Rules"/> gives them another severity.
+    /// </remarks>
+    public string? Profile { get; init; }
+
+    /// <summary>Gets what an export request says beyond the profile, or <see langword="null"/> for a run without a request.</summary>
+    internal ExportLintSettings? Export { get; init; }
+
     /// <summary>Returns these options with the settings of one rule replaced.</summary>
     /// <param name="ruleId">The code of the rule, for example <c>PSL3824</c>.</param>
     /// <param name="settings">The settings.</param>
@@ -123,7 +137,7 @@ public sealed record LintOptions : OptionsBase
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
     /// <see cref="Rules"/> is <see langword="null"/>, has a key that is not a lint rule code, or settings that are <see langword="null"/> or hold
-    /// an undefined severity; <see cref="Scope"/> contains <see langword="null"/>; <see cref="TargetFormats"/> has an undefined value; <see cref="MaxFindingsPerRule"/> is below 1; or
+    /// an undefined severity; <see cref="Scope"/> contains <see langword="null"/>; <see cref="TargetFormats"/> has an undefined value; <see cref="Profile"/> is not a profile; <see cref="MaxFindingsPerRule"/> is below 1; or
     /// <see cref="Limits"/>, <see cref="Diagnostics"/> or <see cref="TimeProvider"/> is <see langword="null"/> or invalid. The names and values of
     /// thresholds are checked by <see cref="DeckLinter"/>, which knows the rules.
     /// </exception>
@@ -162,6 +176,13 @@ public sealed record LintOptions : OptionsBase
             {
                 ThrowInvalid(nameof(TargetFormats), FormattableString.Invariant($"The target formats have the undefined value {(int)format}."));
             }
+        }
+
+        if (Profile is not null && !ExportLintProfile.TryParse(Profile, out _))
+        {
+            ThrowInvalid(
+                nameof(Profile),
+                "The profile is export: and the name of a format (" + string.Join(", ", ExportLintProfile.Formats) + "), for pdf with a compliance after another colon, as in export:pdf:pdfa-2b.");
         }
 
         RequireAtLeast(MaxFindingsPerRule, 1, nameof(MaxFindingsPerRule));

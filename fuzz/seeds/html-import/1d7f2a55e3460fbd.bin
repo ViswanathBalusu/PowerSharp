@@ -1,0 +1,1 @@
+<table border=1 width=100%><colgroup><col width=10%><col style="width:90%"></colgroup><thead><tr><th>a<th>b</thead><tfoot><tr><td>f</tfoot><tbody><tr><td bgcolor=red valign=top>c<td style="border:3px double #0f0;padding:-1px 1e9pt">d</table>

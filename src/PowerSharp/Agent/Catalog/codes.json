@@ -5578,7 +5578,7 @@
       "severity": "error",
       "category": "Security",
       "message": "Option conflicts with the resolved profile (unsupported combination, encryption with PDF/A, RC4 with PDF 2.0, …).",
-      "remediation": "",
+      "remediation": "Leave out the option that the message names, or choose a standard that has it: PDF 1.7 has all of them.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2701"
     },
@@ -5590,7 +5590,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Automatic adjustment applied (setting and value named).",
-      "remediation": "",
+      "remediation": "Nothing is needed: the file has the value in the message. To keep the own value, choose a standard that allows it.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2702"
     },
@@ -5602,7 +5602,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "Page size outside 3–14,400 pt and /UserUnit not available.",
-      "remediation": "",
+      "remediation": "Set a slide size from 3 to 14,400 points, or write PDF 1.6 or later, which has a unit for greater pages.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2703"
     },
@@ -5614,7 +5614,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "The selection produces no pages.",
-      "remediation": "",
+      "remediation": "Select slides that are not hidden, or set IncludeHidden on the page selection.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2704"
     },
@@ -5626,7 +5626,7 @@
       "severity": "error",
       "category": "Limits",
       "message": "Export resource limit reached (pages, objects, buffered signing size).",
-      "remediation": "",
+      "remediation": "Export fewer slides, or raise the limit that the message names if the presentation comes from a source that you trust.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2705"
     },
@@ -5638,7 +5638,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "Value clamped to an implementation limit.",
-      "remediation": "",
+      "remediation": "Check the slide in the message: a shape far outside the slide or a font of thousands of points is the usual cause.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2706"
     },
@@ -5650,7 +5650,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "Nesting limit reached; subtree rasterized.",
-      "remediation": "",
+      "remediation": "Nothing is needed for the look. For sharp output, ungroup the deepest groups of the slide with ungroup.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2707"
     },
@@ -5662,7 +5662,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Display-list resource missing or invalid; command skipped.",
-      "remediation": "",
+      "remediation": "Compare the page with the slide. Replace the picture that the message names when it is damaged.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2708"
     },
@@ -5674,7 +5674,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Invalid embedded ICC profile dropped.",
-      "remediation": "",
+      "remediation": "Save the picture again with a valid color profile, or without one, and replace it in the slide.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2709"
     },
@@ -5686,7 +5686,7 @@
       "severity": "info",
       "category": "Limits",
       "message": "Raster island resolution reduced to the pixel limit.",
-      "remediation": "",
+      "remediation": "Nothing is needed. For more detail, make the effect or the blended shape smaller, or raise the pixel limit of the export.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2710"
     },
@@ -5698,7 +5698,7 @@
       "severity": "info",
       "category": "Limits",
       "message": "Gradient repetition limit reached; fill rasterized.",
-      "remediation": "",
+      "remediation": "Nothing is needed for the look. For sharp output, give the gradient a longer path or fewer repetitions.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2711"
     },
@@ -5710,7 +5710,7 @@
       "severity": "info",
       "category": "Limits",
       "message": "Pattern tile too small or too many tiles; fill rasterized.",
-      "remediation": "",
+      "remediation": "Nothing is needed for the look. For sharp output, give the tile a greater scale.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2712"
     },
@@ -5722,7 +5722,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "JPEG variant cannot pass through; re-encoded.",
-      "remediation": "",
+      "remediation": "Nothing is needed. To avoid a second loss of quality, save the picture as a baseline JPEG or as PNG.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2713"
     },
@@ -5734,7 +5734,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Color-key mask ignored for an image with alpha.",
-      "remediation": "",
+      "remediation": "Nothing is needed when the picture looks right. Otherwise remove the transparent color of the picture.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2714"
     },
@@ -5746,7 +5746,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Image below one pixel at target size skipped.",
-      "remediation": "",
+      "remediation": "Nothing is needed. Delete the picture with deleteElement if it is a leftover.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2715"
     },
@@ -5758,7 +5758,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "Image above the pixel limit downsampled.",
-      "remediation": "",
+      "remediation": "Nothing is needed for screens. For large prints, raise the pixel limit of the export.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2716"
     },
@@ -5770,7 +5770,7 @@
       "severity": "error",
       "category": "Compatibility",
       "message": "Font may not be embedded and Restricted = Error.",
-      "remediation": "",
+      "remediation": "Set the option for restricted fonts to outlines or images, or give the text another font with formatText.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2717"
     },
@@ -5782,7 +5782,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Subsetting failed; font embedded in full.",
-      "remediation": "",
+      "remediation": "Nothing is needed; the file is greater. A newer version of the font often helps.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2718"
     },
@@ -5794,7 +5794,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Font program unreadable; text drawn as outlines.",
-      "remediation": "",
+      "remediation": "Install a complete version of the font, or give the text another font with formatText. The outlines look right but cannot be searched.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2719"
     },
@@ -5806,7 +5806,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Link with a forbidden scheme dropped.",
-      "remediation": "",
+      "remediation": "Remove the link or give it an https address with setHyperlink.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2720"
     },
@@ -5818,7 +5818,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Link to a slide that is not exported dropped.",
-      "remediation": "",
+      "remediation": "Export the target too, show it with setSlideHidden, or remove the link with setHyperlink.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2721"
     },
@@ -5830,7 +5830,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "End-show action has no PDF equivalent; dropped.",
-      "remediation": "",
+      "remediation": "Nothing is needed. Remove the action with setHyperlink if the button has no other use in the file.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2722"
     },
@@ -5842,7 +5842,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Link region with zero area dropped.",
-      "remediation": "",
+      "remediation": "Give the shape a size with setBounds, or remove the link.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2723"
     },
@@ -5854,7 +5854,7 @@
       "severity": "error",
       "category": "UnexpectedContent",
       "message": "Document language unknown for a profile that requires it.",
-      "remediation": "",
+      "remediation": "Set the language in the metadata options, or give the presentation one with setProperties.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2724"
     },
@@ -5866,7 +5866,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Characters not allowed in XML removed from metadata.",
-      "remediation": "",
+      "remediation": "Nothing is needed. Set the property again without control characters with setProperties.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2725"
     },
@@ -5878,7 +5878,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "Extension added content the profile forbids.",
-      "remediation": "",
+      "remediation": "Turn the extension off for this standard, or choose a standard that allows what the message names.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2726"
     },
@@ -5890,7 +5890,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Formula has no MathML; alternate text only.",
-      "remediation": "",
+      "remediation": "Give the shape of the formula a description with setAltText that says the formula in words.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2727"
     },
@@ -5902,7 +5902,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "Figure or formula without alternate text under an accessibility profile.",
-      "remediation": "",
+      "remediation": "Describe the element in the message with setAltText, or mark it as decorative.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2728"
     },
@@ -5914,7 +5914,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "Heading levels skip under PDF/UA.",
-      "remediation": "",
+      "remediation": "Give the slides titles, or let the export repair the levels, so that the headings go down one level at a time.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2729"
     },
@@ -5926,7 +5926,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Untagged content wrapped as an artifact.",
-      "remediation": "",
+      "remediation": "Check that the part in the message is decoration. If it has content, give it alternative text with setAltText.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2730"
     },
@@ -5938,7 +5938,7 @@
       "severity": "error",
       "category": "Security",
       "message": "Password contains characters the algorithm cannot encode.",
-      "remediation": "",
+      "remediation": "Use a password without control characters, and for the old RC4 encryption only Latin letters, digits and signs.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2731"
     },
@@ -5950,7 +5950,7 @@
       "severity": "warning",
       "category": "Security",
       "message": "Owner password equals user password; permissions not enforceable.",
-      "remediation": "",
+      "remediation": "Set an owner password that is not the same as the user password.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2732"
     },
@@ -5962,7 +5962,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Permission flags ignored by revision 2.",
-      "remediation": "",
+      "remediation": "Choose AES encryption with 256 bits, which has all of the permissions.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2733"
     },
@@ -5974,7 +5974,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "High-quality print permission without print permission.",
-      "remediation": "",
+      "remediation": "Allow printing too, or remove the permission for high quality printing.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2734"
     },
@@ -5986,7 +5986,7 @@
       "severity": "error",
       "category": "Security",
       "message": "Encryption not available on this platform.",
-      "remediation": "",
+      "remediation": "Export without a password and encrypt the file elsewhere, or run the export on another platform.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2735"
     },
@@ -5998,7 +5998,7 @@
       "severity": "warning",
       "category": "Security",
       "message": "Weak (RC4) encryption requested.",
-      "remediation": "",
+      "remediation": "Choose AES encryption with 256 bits unless an old viewer has to open the file.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2736"
     },
@@ -6010,7 +6010,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Media not embedded; poster frames drawn.",
-      "remediation": "",
+      "remediation": "Nothing is needed. Deliver the media files on their own, or export to HTML, which plays them.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2737"
     },
@@ -6022,7 +6022,7 @@
       "severity": "error",
       "category": "Signature",
       "message": "Signature does not fit the reserved space (required size given).",
-      "remediation": "",
+      "remediation": "Reserve at least the size that the message names in the signature options.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2738"
     },
@@ -6034,7 +6034,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "The selection produces no pages.",
-      "remediation": "",
+      "remediation": "Select slides that are not hidden, or set IncludeHidden on the page selection.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2801"
     },
@@ -6046,7 +6046,7 @@
       "severity": "info",
       "category": "Limits",
       "message": "Raster-island resolution reduced to the pixel limit.",
-      "remediation": "",
+      "remediation": "Nothing is needed. For more detail, make the effect or the blended shape smaller, or raise the pixel limit of the export.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2802"
     },
@@ -6058,7 +6058,7 @@
       "severity": "error",
       "category": "Compatibility",
       "message": "Font may not be embedded and Restricted = Error.",
-      "remediation": "",
+      "remediation": "Set the option for restricted fonts to outlines or images, or give the text another font with formatText.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2803"
     },
@@ -6070,7 +6070,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Link with a forbidden scheme dropped.",
-      "remediation": "",
+      "remediation": "Remove the link or give it an https address with setHyperlink.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2804"
     },
@@ -6082,7 +6082,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Link to an end-show action or an unexported slide dropped.",
-      "remediation": "",
+      "remediation": "Export the target too, show it with setSlideHidden, or remove the link with setHyperlink.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2805"
     },
@@ -6094,7 +6094,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Path extension does not match the explicit variant.",
-      "remediation": "",
+      "remediation": "Use .xps for the variant of Microsoft and .oxps for OpenXPS, or leave the variant to the extension.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2806"
     },
@@ -6106,7 +6106,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Radial gradient with focal radius or outside focal point rasterized.",
-      "remediation": "",
+      "remediation": "Nothing is needed for the look: the fill is an image. For sharp output, use a gradient whose focus is in the shape.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2807"
     },
@@ -6118,7 +6118,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Luminosity mask rasterized.",
-      "remediation": "",
+      "remediation": "Nothing is needed for the look: the part is an image. Export to PDF, which has such masks, for sharp output.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2808"
     },
@@ -6130,7 +6130,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Media not embedded; poster frames drawn.",
-      "remediation": "",
+      "remediation": "Nothing is needed. Deliver the media files on their own, or export to HTML, which plays them.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2809"
     },
@@ -6142,7 +6142,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Subsetting failed; font embedded in full.",
-      "remediation": "",
+      "remediation": "Nothing is needed; the file is greater. A newer version of the font often helps.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2810"
     },
@@ -6166,7 +6166,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "The presentation changed during export.",
-      "remediation": "",
+      "remediation": "Finish the changes first, or export a copy, and start the export again.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2901"
     },
@@ -6178,7 +6178,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Callback ID collided and was suffixed.",
-      "remediation": "",
+      "remediation": "Give every shape an ID of its own in the callback. Links to the ID in the message lead to the first element.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2902"
     },
@@ -6190,7 +6190,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Characters not allowed in XML removed.",
-      "remediation": "",
+      "remediation": "Nothing is needed. Remove the control characters from the text with setText.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2903"
     },
@@ -6202,7 +6202,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Effects dropped (Effects = Drop).",
-      "remediation": "",
+      "remediation": "Set the option for effects to filters or images when shadows, glows and soft edges have to be seen.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2904"
     },
@@ -6214,7 +6214,7 @@
       "severity": "info",
       "category": "Limits",
       "message": "Raster-island resolution reduced to the pixel limit.",
-      "remediation": "",
+      "remediation": "Nothing is needed. For more detail, make the effect or the blended shape smaller, or raise the pixel limit of the export.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2905"
     },
@@ -6226,7 +6226,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Text written as outlines by the hybrid rule.",
-      "remediation": "",
+      "remediation": "Nothing is needed: the look is exact, and an invisible text over the outlines keeps them searchable.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2906"
     },
@@ -6238,7 +6238,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Link with a forbidden scheme dropped.",
-      "remediation": "",
+      "remediation": "Remove the link or give it an https address with setHyperlink.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2907"
     },
@@ -6250,7 +6250,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Slide link or navigation action dropped in a single-slide export.",
-      "remediation": "",
+      "remediation": "Export the whole deck, whose files link to each other, or remove the link with setHyperlink.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2908"
     },
@@ -6262,7 +6262,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "A formatting callback threw.",
-      "remediation": "",
+      "remediation": "Correct the callback: the exception with its type and message is in the diagnostic.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2909"
     },
@@ -6274,7 +6274,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Event handlers dropped because AllowEventAttributes is off.",
-      "remediation": "",
+      "remediation": "Set AllowEventAttributes only for files that no stranger can write to, or leave the handlers out.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2910"
     },
@@ -6286,7 +6286,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Font may not be embedded; its text written as outlines.",
-      "remediation": "",
+      "remediation": "Nothing is needed for the look. Give the text an embeddable font with formatText to keep it as text.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2911"
     },
@@ -6298,7 +6298,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "EMF glyph mode fell back to outlines.",
-      "remediation": "",
+      "remediation": "Nothing is needed for the look. Leave the text mode at outlines when the file goes to other computers.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2912"
     },
@@ -6310,7 +6310,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "The selection produces no pages.",
-      "remediation": "",
+      "remediation": "Select slides that are not hidden, or set IncludeHidden on the page selection.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2913"
     },
@@ -6322,7 +6322,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Media not embedded; poster frames drawn.",
-      "remediation": "",
+      "remediation": "Nothing is needed. Deliver the media files on their own, or export to HTML, which plays them.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2914"
     },
@@ -6334,7 +6334,7 @@
       "severity": "error",
       "category": "Limits",
       "message": "Output exceeded ResourceLimits.MaxExportBytes (default 256 MiB per file).",
-      "remediation": "",
+      "remediation": "Lower the resolution of pictures, write them as files of their own, or raise MaxExportBytes for a trusted presentation.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2915"
     },
@@ -6346,7 +6346,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "The presentation changed during export.",
-      "remediation": "",
+      "remediation": "Finish the changes first, or export a copy, and start the export again.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3001"
     },
@@ -6358,7 +6358,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "URL with a forbidden scheme dropped.",
-      "remediation": "",
+      "remediation": "Remove the link or give it an https address with setHyperlink.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3002"
     },
@@ -6370,7 +6370,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Custom CSS was dropped as a whole because it has a construct that can load a resource, run script or end the style element.",
-      "remediation": "",
+      "remediation": "Remove imports, addresses and closing tags from the custom CSS. Give fonts and pictures to the export as options instead.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3003"
     },
@@ -6382,7 +6382,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "A hook left elements open; they were closed.",
-      "remediation": "",
+      "remediation": "Close every element that the hook opens; the place is in the message.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3004"
     },
@@ -6394,7 +6394,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "A hook threw.",
-      "remediation": "",
+      "remediation": "Correct the hook: the exception with its type and message is in the diagnostic.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3005"
     },
@@ -6406,7 +6406,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "A resource was ignored by the resource policy.",
-      "remediation": "",
+      "remediation": "Allow the kind of file in the resource policy, or embed the files in the page.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3006"
     },
@@ -6418,7 +6418,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "The output encoding cannot represent some characters; references written.",
-      "remediation": "",
+      "remediation": "Nothing is needed in a browser. Use UTF-8, the default, for a page that people read as text.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3007"
     },
@@ -6430,7 +6430,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Clipboard format forced UTF-8.",
-      "remediation": "",
+      "remediation": "Nothing is needed. Leave out the encoding when the page goes to the clipboard.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3008"
     },
@@ -6442,7 +6442,7 @@
       "severity": "info",
       "category": "Limits",
       "message": "Media too large to embed; linked.",
-      "remediation": "",
+      "remediation": "Deliver the media file with the page, or raise MaxEmbeddedBytes.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3009"
     },
@@ -6454,7 +6454,7 @@
       "severity": "error",
       "category": "Limits",
       "message": "Resource too large for a single-file export.",
-      "remediation": "",
+      "remediation": "Export to a folder or a ZIP file, whose pages have their files next to them, or raise MaxEmbeddedBytes.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3010"
     },
@@ -6466,7 +6466,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Animation effects fell back (list attached).",
-      "remediation": "",
+      "remediation": "Nothing is needed when a simpler effect is fine. Otherwise choose another effect with setAnimation, such as wipe or fly.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3011"
     },
@@ -6478,7 +6478,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Transitions fell back to fade.",
-      "remediation": "",
+      "remediation": "Nothing is needed when a fade is fine. Otherwise choose push, wipe, cover, split or zoom with setTransition.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3012"
     },
@@ -6490,7 +6490,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Transition sounds skipped.",
-      "remediation": "",
+      "remediation": "Nothing is needed. Add the sound as audio on the slide when it has to be heard.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3013"
     },
@@ -6502,7 +6502,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "Template render error (missing trusted value, strict-mode miss).",
-      "remediation": "",
+      "remediation": "Correct the template at the line and column in the message, or give the model the value that it names.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3014"
     },
@@ -6514,7 +6514,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "Template compile error (key, line, column).",
-      "remediation": "",
+      "remediation": "Correct the template with the key in the message at the line and column that it names.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3015"
     },
@@ -6526,7 +6526,7 @@
       "severity": "error",
       "category": "Limits",
       "message": "Template limit exceeded.",
-      "remediation": "",
+      "remediation": "Shorten the loop or the nesting in the template, or raise the limit when the template is your own.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3016"
     },
@@ -6538,7 +6538,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Merged table cells flattened in Markdown.",
-      "remediation": "",
+      "remediation": "Nothing is needed when that reads well. Otherwise split the merged cells, or export to HTML, which has them.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3017"
     },
@@ -6550,7 +6550,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Links omitted in XAML.",
-      "remediation": "",
+      "remediation": "Nothing is needed. Export to HTML or PDF when the links are needed.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3018"
     },
@@ -6562,7 +6562,7 @@
       "severity": "error",
       "category": "Limits",
       "message": "GIF output exceeds MaxExportBytes.",
-      "remediation": "",
+      "remediation": "Export fewer slides, a smaller frame size or a lower frame rate, or raise MaxExportBytes.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3019"
     },
@@ -6574,7 +6574,7 @@
       "severity": "error",
       "category": "Limits",
       "message": "Frame count exceeds MaxFrames.",
-      "remediation": "",
+      "remediation": "Export fewer slides or a lower frame rate, or raise MaxFrames when there is enough space.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3020"
     },
@@ -6586,7 +6586,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "The selection produces no pages.",
-      "remediation": "",
+      "remediation": "Select slides that are not hidden, or set IncludeHidden on the page selection.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3021"
     },
@@ -6598,7 +6598,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Markdown flavor cannot express a construct ({construct}); fallback used.",
-      "remediation": "",
+      "remediation": "Choose the flavor github, which has tables, strikethrough and math, or accept the simpler form.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3022"
     },
@@ -6933,7 +6933,7 @@
       "chapter": 31,
       "severity": "warning",
       "category": "MinorFormattingLoss",
-      "message": "URL scheme not allowed.",
+      "message": "URL scheme not allowed: {scheme}.",
       "remediation": "A URL uses a scheme that the import options do not allow, so it was not followed. Allow the scheme in the resource options when the source is trusted, or use a data URL or an allowed scheme.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3134"
@@ -6945,7 +6945,7 @@
       "chapter": 31,
       "severity": "warning",
       "category": "Security",
-      "message": "External resource not resolved or rejected.",
+      "message": "External resource not resolved or rejected: {uri}.",
       "remediation": "An external resource was not resolved, or the resolver or a limit rejected it. Provide the resource through the resource resolver, embed it as a data URL, or raise the resource limits for a trusted source.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3135"
@@ -10294,7 +10294,7 @@
       "severity": null,
       "category": null,
       "message": "Unknown format, or its package is not referenced.",
-      "remediation": "Lists available formats",
+      "remediation": "Use one of the names in expected; describeExportFormats lists every format with its options.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2701"
     },
@@ -10306,7 +10306,7 @@
       "severity": null,
       "category": null,
       "message": "Selection invalid or empty (bad range, non-slide ref, only hidden slides).",
-      "remediation": "Suggests includeHidden: true when every selected slide is hidden",
+      "remediation": "Read the deck again for the refs of its slides, or use positions such as 1-3,5. Set includeHidden to true when every selected slide is hidden.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2702"
     },
@@ -10318,7 +10318,7 @@
       "severity": null,
       "category": null,
       "message": "Option combination conflicts with the compliance profile.",
-      "remediation": "Names the conflicting fields and a compatible alternative (for example remove encryption or use pdf-1.7)",
+      "remediation": "Leave out the member that jsonPointer names, for example encryption, or use the compliance pdf-1.7.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2703"
     },
@@ -10330,7 +10330,7 @@
       "severity": null,
       "category": null,
       "message": "Output target missing or refused by the host.",
-      "remediation": "States the allowed roots when the host provides them",
+      "remediation": "Use a target inside the places that the host allows, as expected or the message says. Set overwrite only when the user wants the file replaced.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2704"
     },
@@ -10342,7 +10342,7 @@
       "severity": null,
       "category": null,
       "message": "Inline secret refused, or a secret reference cannot be resolved.",
-      "remediation": "Asks for a host secret reference",
+      "remediation": "Never write a password in a request: ask the user for the name of a secret of the host, and give it in userPasswordRef or ownerPasswordRef.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2705"
     },
@@ -10354,7 +10354,7 @@
       "severity": null,
       "category": null,
       "message": "Accessibility prerequisite missing (language, alternate text, document title).",
-      "remediation": "suggestedOps: setProperties with language or title, setAltText per offending ref",
+      "remediation": "Apply the suggestedOps: setProperties for the language or the title, and setAltText for every element that is listed.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2706"
     },
@@ -10366,7 +10366,7 @@
       "severity": null,
       "category": null,
       "message": "A font cannot be embedded and fonts.restricted is error.",
-      "remediation": "Lists fonts and run refs; suggests fonts.restricted: \"outline\" or formatText with an embeddable font",
+      "remediation": "Set pdf.fonts.restricted to outline, or give the text an embeddable font with formatText.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2707"
     },
@@ -10378,7 +10378,7 @@
       "severity": null,
       "category": null,
       "message": "Export failed while writing.",
-      "remediation": "Carries the PS27xx diagnostic code",
+      "remediation": "Look up the code at the start of the message, correct what it names and send the request again. No file was kept.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2708"
     },
@@ -10390,7 +10390,7 @@
       "severity": null,
       "category": null,
       "message": "Export cancelled, or a host time or size budget exceeded.",
-      "remediation": "States the budget",
+      "remediation": "Export fewer slides at once, or use a lower picture resolution; the message has the limit.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2709"
     },
@@ -10402,7 +10402,7 @@
       "severity": null,
       "category": null,
       "message": "Signature requested but the host has no signing service for certificateRef.",
-      "remediation": "Asks the user to configure signing",
+      "remediation": "Leave signature out, or ask the user to set up a signing service in the host.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2710"
     },
@@ -10414,7 +10414,7 @@
       "severity": null,
       "category": null,
       "message": "Variant conflicts with the output target's extension, or a field is not valid for the variant.",
-      "remediation": "States the variant implied by the extension",
+      "remediation": "Use .xps with the variant xps and .oxps with the variant oxps, or leave variant out: the extension then decides.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2801"
     },
@@ -10426,7 +10426,7 @@
       "severity": null,
       "category": null,
       "message": "A font cannot be embedded and fonts.restricted is error.",
-      "remediation": "Lists fonts and run refs; suggests outline or formatText with an embeddable font",
+      "remediation": "Set xps.fonts.restricted to outline, or give the text an embeddable font with formatText.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2802"
     },
@@ -10438,7 +10438,7 @@
       "severity": null,
       "category": null,
       "message": "A shapes entry is not a shape on an exported slide.",
-      "remediation": "Lists the nearest valid refs",
+      "remediation": "Use one of the refs in expected, which are the nearest shapes, or read the deck again.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2901"
     },
@@ -10450,7 +10450,7 @@
       "severity": null,
       "category": null,
       "message": "A shapeAttributes entry is invalid (ID not an XML name or duplicate, bad class token or data name).",
-      "remediation": "Names the field and the rule",
+      "remediation": "Correct the member that jsonPointer names: an id starts with a letter and is used once, and data names are lower case letters, digits and hyphens.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2902"
     },
@@ -10462,7 +10462,7 @@
       "severity": null,
       "category": null,
       "message": "A multi-file export (several pages, shapes or external resources) targets a single file.",
-      "remediation": "Suggests a directory or ZIP target",
+      "remediation": "Use a target that ends in .zip, or select one slide and keep pictures and fonts inside the file.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2903"
     },
@@ -10474,7 +10474,7 @@
       "severity": null,
       "category": null,
       "message": "The request tries to set event handlers or scripts.",
-      "remediation": "States that handlers are only available through the typed API with opt-in",
+      "remediation": "Leave the handlers out. Code that uses the library can set them with a callback; a request cannot.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2904"
     },
@@ -10486,7 +10486,7 @@
       "severity": null,
       "category": null,
       "message": "A template override does not compile.",
-      "remediation": "Template key, line, column and message",
+      "remediation": "Correct the template at the line and column that the message names, or leave it out for the built-in one.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa3001"
     },
@@ -10498,7 +10498,7 @@
       "severity": null,
       "category": null,
       "message": "A shapeAttributes entry is invalid.",
-      "remediation": "The field and the rule",
+      "remediation": "Correct the member that jsonPointer names; the message has the rule for its value.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa3002"
     },
@@ -10510,7 +10510,7 @@
       "severity": null,
       "category": null,
       "message": "Frame or GIF limits would be exceeded (count or size estimate).",
-      "remediation": "Suggests a lower frame rate or smaller frame size",
+      "remediation": "Ask for fewer times or steps, a lower frame rate or a smaller frame size.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa3003"
     },
@@ -10522,7 +10522,7 @@
       "severity": null,
       "category": null,
       "message": "The request supplies hooks, trusted HTML, scripts or a custom engine.",
-      "remediation": "These are typed-API only",
+      "remediation": "Leave the member out. Only code that uses the library can set it.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa3004"
     },
@@ -10534,7 +10534,7 @@
       "severity": null,
       "category": null,
       "message": "convertTextToHtml target has no text body.",
-      "remediation": "Nearest text-bearing ref",
+      "remediation": "Use a ref in expected, which are the nearest elements with text, or read the deck again.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa3005"
     },
@@ -10546,7 +10546,7 @@
       "severity": null,
       "category": null,
       "message": "renderAnimationFrames times or steps are out of range.",
-      "remediation": "The slide duration and step count",
+      "remediation": "Use times and steps inside the ranges in expected, which are those of the slide.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa3006"
     },
@@ -13318,7 +13318,7 @@
       "severity": "warning",
       "category": null,
       "message": "A font used in the deck may not be embedded (fsType restricted or bitmap-only); its text will be drawn as outlines or pixels.",
-      "remediation": "formatText on the affected runs with the theme's body or heading font when that is embeddable",
+      "remediation": "Apply the suggested formatText, which uses the font of the theme. Without a suggestion the theme font cannot be embedded either: choose a font that can.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl2701"
     },
@@ -13330,7 +13330,7 @@
       "severity": "info",
       "category": null,
       "message": "PDF/A-1 target: transparent content will be flattened into images.",
-      "remediation": "hint suggests pdfa-2b",
+      "remediation": "Export with the compliance pdfa-2b, which keeps transparency, or give the shapes opaque colors with setFill.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl2702"
     },
@@ -13342,7 +13342,7 @@
       "severity": "warning",
       "category": null,
       "message": "Hyperlink targets a slide that is hidden or not selected, so the link will be dropped.",
-      "remediation": "setSlideHidden with hidden: false on the target, or setHyperlink with no target",
+      "remediation": "Apply the suggested operation: setSlideHidden shows the target, and setHyperlink without a target removes the link. Selecting the target too also clears it.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl2703"
     },
@@ -13354,7 +13354,7 @@
       "severity": "warning",
       "category": null,
       "message": "Hyperlink uses javascript:, vbscript: or data: and will be dropped.",
-      "remediation": "setHyperlink with no target",
+      "remediation": "Apply the suggested setHyperlink, which removes the link, or give it an https address.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl2704"
     },
@@ -13366,7 +13366,7 @@
       "severity": "info",
       "category": null,
       "message": "Picture resolution at placed size exceeds 1.1 × sufficientResolution; reports the estimated saving.",
-      "remediation": "",
+      "remediation": "Nothing is needed: the export makes the picture smaller. Set images.sufficientResolution higher when the file is for large prints.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl2705"
     },
@@ -13378,7 +13378,7 @@
       "severity": "error",
       "category": null,
       "message": "Accessibility profile without a document language.",
-      "remediation": "setProperties with language set to the dominant text language",
+      "remediation": "Apply the suggested setProperties, or set pdf.metadata.language in the request.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl2706"
     },
@@ -13390,7 +13390,7 @@
       "severity": "error",
       "category": null,
       "message": "Accessibility profile without a document title property.",
-      "remediation": "setProperties with title set to the first slide's title text",
+      "remediation": "Apply the suggested setProperties, or set pdf.metadata.title in the request.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl2707"
     },
@@ -13402,7 +13402,7 @@
       "severity": "info",
       "category": null,
       "message": "OLE objects present, embedding requested, and the profile forbids embedded files.",
-      "remediation": "hint suggests pdfa-3b or pdfa-4f",
+      "remediation": "Use the compliance pdfa-3b or pdfa-4f, which allow embedded files, or leave out attachments.embedOleData.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl2708"
     },
@@ -13414,7 +13414,7 @@
       "severity": "info",
       "category": null,
       "message": "Audio or video present; the PDF will show poster frames only.",
-      "remediation": "",
+      "remediation": "Nothing is needed when the pictures are enough. Export to html or html5 for pages that play the media.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl2709"
     },
@@ -13426,7 +13426,7 @@
       "severity": "info",
       "category": null,
       "message": "Content XPS cannot express as vectors (blend modes, non-gradient luminosity masks, shape gradients, focal-radius radial gradients) will be rasterized.",
-      "remediation": "hint suggests PDF for full vector fidelity",
+      "remediation": "Nothing is needed for the look. Export to pdf, which keeps these parts as vectors, when the file is zoomed or printed large.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl2801"
     },
@@ -13438,7 +13438,7 @@
       "severity": "info",
       "category": null,
       "message": "Effects SVG filters cannot reproduce in the chosen profile will be rasterized, or dropped with effects: \"drop\".",
-      "remediation": "hint suggests effects: \"raster\" or preset: \"wysiwyg\"",
+      "remediation": "Nothing is needed when images are fine. Set svg.effects to raster, or the preset wysiwyg, when the effects are dropped and have to be seen.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl2901"
     },
@@ -13450,7 +13450,7 @@
       "severity": "info",
       "category": null,
       "message": "Text that the hybrid rule writes as outlines (complex scripts, vertical text, contextual substitutions).",
-      "remediation": "hint explains that overlay text keeps it searchable",
+      "remediation": "Nothing is needed: the look is exact, and an invisible text over the outlines keeps them searchable and selectable.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl2902"
     },
@@ -13462,7 +13462,7 @@
       "severity": "info",
       "category": null,
       "message": "EMF GDI fallback will rasterize transparent, blended or gradient content.",
-      "remediation": "hint suggests mode: \"emfPlusOnly\" for EMF+ consumers",
+      "remediation": "Set emf.mode to emfPlusOnly when the program that reads the file knows EMF+, as Office does, or make the fills opaque with setFill.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl2903"
     },
@@ -13474,7 +13474,7 @@
       "severity": "info",
       "category": null,
       "message": "Animation effects the HTML5 player will play as fallbacks.",
-      "remediation": "hint lists the fallback used",
+      "remediation": "Nothing is needed when a simpler effect is fine. Otherwise choose an effect such as fade, wipe or fly with setAnimation.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl3001"
     },
@@ -13486,7 +13486,7 @@
       "severity": "info",
       "category": null,
       "message": "Transitions not in the supported set will play as fade (HTML5, GIF, frames).",
-      "remediation": "setTransition with a supported type on the listed slides",
+      "remediation": "Apply the suggested setTransition, which sets the fade that is seen anyway, or choose push, wipe, cover, split or zoom.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl3002"
     },
@@ -13498,7 +13498,7 @@
       "severity": "warning",
       "category": null,
       "message": "Media larger than maxEmbeddedBytes or linked from the web will be missing from an offline single-file page.",
-      "remediation": "hint suggests media.files: \"link\" with a folder target",
+      "remediation": "Write the media as files next to the page (Media.Files of the export options), or raise MaxEmbeddedBytes. Embed linked media with replaceMedia.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl3003"
     },
@@ -13510,7 +13510,7 @@
       "severity": "info",
       "category": null,
       "message": "The Markdown flavor cannot express constructs the deck uses (tables, strikethrough, math, superscript).",
-      "remediation": "hint suggests flavor: \"github\"",
+      "remediation": "Choose the flavor github, which has tables, strikethrough and math, or accept the simpler form.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl3004"
     },
@@ -13522,7 +13522,7 @@
       "severity": "warning",
       "category": null,
       "message": "Estimated GIF size or frame count exceeds 25 MB or 3,000 frames.",
-      "remediation": "hint suggests a smaller frame size or rate",
+      "remediation": "Export fewer slides, a smaller frame size or a lower frame rate, or leave out the animations of shapes.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl3005"
     },
@@ -13534,7 +13534,7 @@
       "severity": "info",
       "category": null,
       "message": "Text in fonts excluded from embedding or not embeddable will use browser fallback fonts or outlines.",
-      "remediation": "",
+      "remediation": "Give the text an embeddable font with formatText, or take the family off the excluded ones. Otherwise readers see a font of their system or outlines.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl3006"
     },

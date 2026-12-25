@@ -474,92 +474,92 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS2603](../../reference/codes.md#ps2603) | warning | Native context creation failed; managed backend used. | _not written yet_ |
 | [PS2604](../../reference/codes.md#ps2604) | warning | Native render failed for a page (status and message); page rendered by the managed backend. | _not written yet_ |
 | [PS2605](../../reference/codes.md#ps2605) | info | Native core not enabled for this RID or CPU by the gate; managed backend used. | _not written yet_ |
-| [PS2701](../../reference/codes.md#ps2701) | error | Option conflicts with the resolved profile (unsupported combination, encryption with PDF/A, RC4 with PDF 2.0, …). | _not written yet_ |
-| [PS2702](../../reference/codes.md#ps2702) | info | Automatic adjustment applied (setting and value named). | _not written yet_ |
-| [PS2703](../../reference/codes.md#ps2703) | error | Page size outside 3–14,400 pt and /UserUnit not available. | _not written yet_ |
-| [PS2704](../../reference/codes.md#ps2704) | error | The selection produces no pages. | _not written yet_ |
-| [PS2705](../../reference/codes.md#ps2705) | error | Export resource limit reached (pages, objects, buffered signing size). | _not written yet_ |
-| [PS2706](../../reference/codes.md#ps2706) | warning | Value clamped to an implementation limit. | _not written yet_ |
-| [PS2707](../../reference/codes.md#ps2707) | warning | Nesting limit reached; subtree rasterized. | _not written yet_ |
-| [PS2708](../../reference/codes.md#ps2708) | warning | Display-list resource missing or invalid; command skipped. | _not written yet_ |
-| [PS2709](../../reference/codes.md#ps2709) | warning | Invalid embedded ICC profile dropped. | _not written yet_ |
-| [PS2710](../../reference/codes.md#ps2710) | info | Raster island resolution reduced to the pixel limit. | _not written yet_ |
-| [PS2711](../../reference/codes.md#ps2711) | info | Gradient repetition limit reached; fill rasterized. | _not written yet_ |
-| [PS2712](../../reference/codes.md#ps2712) | info | Pattern tile too small or too many tiles; fill rasterized. | _not written yet_ |
-| [PS2713](../../reference/codes.md#ps2713) | info | JPEG variant cannot pass through; re-encoded. | _not written yet_ |
-| [PS2714](../../reference/codes.md#ps2714) | info | Color-key mask ignored for an image with alpha. | _not written yet_ |
-| [PS2715](../../reference/codes.md#ps2715) | info | Image below one pixel at target size skipped. | _not written yet_ |
-| [PS2716](../../reference/codes.md#ps2716) | warning | Image above the pixel limit downsampled. | _not written yet_ |
-| [PS2717](../../reference/codes.md#ps2717) | error | Font may not be embedded and Restricted = Error. | _not written yet_ |
-| [PS2718](../../reference/codes.md#ps2718) | warning | Subsetting failed; font embedded in full. | _not written yet_ |
-| [PS2719](../../reference/codes.md#ps2719) | warning | Font program unreadable; text drawn as outlines. | _not written yet_ |
-| [PS2720](../../reference/codes.md#ps2720) | warning | Link with a forbidden scheme dropped. | _not written yet_ |
-| [PS2721](../../reference/codes.md#ps2721) | info | Link to a slide that is not exported dropped. | _not written yet_ |
-| [PS2722](../../reference/codes.md#ps2722) | info | End-show action has no PDF equivalent; dropped. | _not written yet_ |
-| [PS2723](../../reference/codes.md#ps2723) | info | Link region with zero area dropped. | _not written yet_ |
-| [PS2724](../../reference/codes.md#ps2724) | error | Document language unknown for a profile that requires it. | _not written yet_ |
-| [PS2725](../../reference/codes.md#ps2725) | info | Characters not allowed in XML removed from metadata. | _not written yet_ |
-| [PS2726](../../reference/codes.md#ps2726) | error | Extension added content the profile forbids. | _not written yet_ |
-| [PS2727](../../reference/codes.md#ps2727) | info | Formula has no MathML; alternate text only. | _not written yet_ |
-| [PS2728](../../reference/codes.md#ps2728) | error | Figure or formula without alternate text under an accessibility profile. | _not written yet_ |
-| [PS2729](../../reference/codes.md#ps2729) | error | Heading levels skip under PDF/UA. | _not written yet_ |
-| [PS2730](../../reference/codes.md#ps2730) | warning | Untagged content wrapped as an artifact. | _not written yet_ |
-| [PS2731](../../reference/codes.md#ps2731) | error | Password contains characters the algorithm cannot encode. | _not written yet_ |
-| [PS2732](../../reference/codes.md#ps2732) | warning | Owner password equals user password; permissions not enforceable. | _not written yet_ |
-| [PS2733](../../reference/codes.md#ps2733) | info | Permission flags ignored by revision 2. | _not written yet_ |
-| [PS2734](../../reference/codes.md#ps2734) | warning | High-quality print permission without print permission. | _not written yet_ |
-| [PS2735](../../reference/codes.md#ps2735) | error | Encryption not available on this platform. | _not written yet_ |
-| [PS2736](../../reference/codes.md#ps2736) | warning | Weak (RC4) encryption requested. | _not written yet_ |
-| [PS2737](../../reference/codes.md#ps2737) | info | Media not embedded; poster frames drawn. | _not written yet_ |
-| [PS2738](../../reference/codes.md#ps2738) | error | Signature does not fit the reserved space (required size given). | _not written yet_ |
-| [PS2801](../../reference/codes.md#ps2801) | error | The selection produces no pages. | _not written yet_ |
-| [PS2802](../../reference/codes.md#ps2802) | info | Raster-island resolution reduced to the pixel limit. | _not written yet_ |
-| [PS2803](../../reference/codes.md#ps2803) | error | Font may not be embedded and Restricted = Error. | _not written yet_ |
-| [PS2804](../../reference/codes.md#ps2804) | warning | Link with a forbidden scheme dropped. | _not written yet_ |
-| [PS2805](../../reference/codes.md#ps2805) | info | Link to an end-show action or an unexported slide dropped. | _not written yet_ |
-| [PS2806](../../reference/codes.md#ps2806) | warning | Path extension does not match the explicit variant. | _not written yet_ |
-| [PS2807](../../reference/codes.md#ps2807) | info | Radial gradient with focal radius or outside focal point rasterized. | _not written yet_ |
-| [PS2808](../../reference/codes.md#ps2808) | info | Luminosity mask rasterized. | _not written yet_ |
-| [PS2809](../../reference/codes.md#ps2809) | info | Media not embedded; poster frames drawn. | _not written yet_ |
-| [PS2810](../../reference/codes.md#ps2810) | warning | Subsetting failed; font embedded in full. | _not written yet_ |
+| [PS2701](../../reference/codes.md#ps2701) | error | Option conflicts with the resolved profile (unsupported combination, encryption with PDF/A, RC4 with PDF 2.0, …). | Leave out the option that the message names, or choose a standard that has it: PDF 1.7 has all of them. |
+| [PS2702](../../reference/codes.md#ps2702) | info | Automatic adjustment applied (setting and value named). | Nothing is needed: the file has the value in the message. To keep the own value, choose a standard that allows it. |
+| [PS2703](../../reference/codes.md#ps2703) | error | Page size outside 3–14,400 pt and /UserUnit not available. | Set a slide size from 3 to 14,400 points, or write PDF 1.6 or later, which has a unit for greater pages. |
+| [PS2704](../../reference/codes.md#ps2704) | error | The selection produces no pages. | Select slides that are not hidden, or set IncludeHidden on the page selection. |
+| [PS2705](../../reference/codes.md#ps2705) | error | Export resource limit reached (pages, objects, buffered signing size). | Export fewer slides, or raise the limit that the message names if the presentation comes from a source that you trust. |
+| [PS2706](../../reference/codes.md#ps2706) | warning | Value clamped to an implementation limit. | Check the slide in the message: a shape far outside the slide or a font of thousands of points is the usual cause. |
+| [PS2707](../../reference/codes.md#ps2707) | warning | Nesting limit reached; subtree rasterized. | Nothing is needed for the look. For sharp output, ungroup the deepest groups of the slide with ungroup. |
+| [PS2708](../../reference/codes.md#ps2708) | warning | Display-list resource missing or invalid; command skipped. | Compare the page with the slide. Replace the picture that the message names when it is damaged. |
+| [PS2709](../../reference/codes.md#ps2709) | warning | Invalid embedded ICC profile dropped. | Save the picture again with a valid color profile, or without one, and replace it in the slide. |
+| [PS2710](../../reference/codes.md#ps2710) | info | Raster island resolution reduced to the pixel limit. | Nothing is needed. For more detail, make the effect or the blended shape smaller, or raise the pixel limit of the export. |
+| [PS2711](../../reference/codes.md#ps2711) | info | Gradient repetition limit reached; fill rasterized. | Nothing is needed for the look. For sharp output, give the gradient a longer path or fewer repetitions. |
+| [PS2712](../../reference/codes.md#ps2712) | info | Pattern tile too small or too many tiles; fill rasterized. | Nothing is needed for the look. For sharp output, give the tile a greater scale. |
+| [PS2713](../../reference/codes.md#ps2713) | info | JPEG variant cannot pass through; re-encoded. | Nothing is needed. To avoid a second loss of quality, save the picture as a baseline JPEG or as PNG. |
+| [PS2714](../../reference/codes.md#ps2714) | info | Color-key mask ignored for an image with alpha. | Nothing is needed when the picture looks right. Otherwise remove the transparent color of the picture. |
+| [PS2715](../../reference/codes.md#ps2715) | info | Image below one pixel at target size skipped. | Nothing is needed. Delete the picture with deleteElement if it is a leftover. |
+| [PS2716](../../reference/codes.md#ps2716) | warning | Image above the pixel limit downsampled. | Nothing is needed for screens. For large prints, raise the pixel limit of the export. |
+| [PS2717](../../reference/codes.md#ps2717) | error | Font may not be embedded and Restricted = Error. | Set the option for restricted fonts to outlines or images, or give the text another font with formatText. |
+| [PS2718](../../reference/codes.md#ps2718) | warning | Subsetting failed; font embedded in full. | Nothing is needed; the file is greater. A newer version of the font often helps. |
+| [PS2719](../../reference/codes.md#ps2719) | warning | Font program unreadable; text drawn as outlines. | Install a complete version of the font, or give the text another font with formatText. The outlines look right but cannot be searched. |
+| [PS2720](../../reference/codes.md#ps2720) | warning | Link with a forbidden scheme dropped. | Remove the link or give it an https address with setHyperlink. |
+| [PS2721](../../reference/codes.md#ps2721) | info | Link to a slide that is not exported dropped. | Export the target too, show it with setSlideHidden, or remove the link with setHyperlink. |
+| [PS2722](../../reference/codes.md#ps2722) | info | End-show action has no PDF equivalent; dropped. | Nothing is needed. Remove the action with setHyperlink if the button has no other use in the file. |
+| [PS2723](../../reference/codes.md#ps2723) | info | Link region with zero area dropped. | Give the shape a size with setBounds, or remove the link. |
+| [PS2724](../../reference/codes.md#ps2724) | error | Document language unknown for a profile that requires it. | Set the language in the metadata options, or give the presentation one with setProperties. |
+| [PS2725](../../reference/codes.md#ps2725) | info | Characters not allowed in XML removed from metadata. | Nothing is needed. Set the property again without control characters with setProperties. |
+| [PS2726](../../reference/codes.md#ps2726) | error | Extension added content the profile forbids. | Turn the extension off for this standard, or choose a standard that allows what the message names. |
+| [PS2727](../../reference/codes.md#ps2727) | info | Formula has no MathML; alternate text only. | Give the shape of the formula a description with setAltText that says the formula in words. |
+| [PS2728](../../reference/codes.md#ps2728) | error | Figure or formula without alternate text under an accessibility profile. | Describe the element in the message with setAltText, or mark it as decorative. |
+| [PS2729](../../reference/codes.md#ps2729) | error | Heading levels skip under PDF/UA. | Give the slides titles, or let the export repair the levels, so that the headings go down one level at a time. |
+| [PS2730](../../reference/codes.md#ps2730) | warning | Untagged content wrapped as an artifact. | Check that the part in the message is decoration. If it has content, give it alternative text with setAltText. |
+| [PS2731](../../reference/codes.md#ps2731) | error | Password contains characters the algorithm cannot encode. | Use a password without control characters, and for the old RC4 encryption only Latin letters, digits and signs. |
+| [PS2732](../../reference/codes.md#ps2732) | warning | Owner password equals user password; permissions not enforceable. | Set an owner password that is not the same as the user password. |
+| [PS2733](../../reference/codes.md#ps2733) | info | Permission flags ignored by revision 2. | Choose AES encryption with 256 bits, which has all of the permissions. |
+| [PS2734](../../reference/codes.md#ps2734) | warning | High-quality print permission without print permission. | Allow printing too, or remove the permission for high quality printing. |
+| [PS2735](../../reference/codes.md#ps2735) | error | Encryption not available on this platform. | Export without a password and encrypt the file elsewhere, or run the export on another platform. |
+| [PS2736](../../reference/codes.md#ps2736) | warning | Weak (RC4) encryption requested. | Choose AES encryption with 256 bits unless an old viewer has to open the file. |
+| [PS2737](../../reference/codes.md#ps2737) | info | Media not embedded; poster frames drawn. | Nothing is needed. Deliver the media files on their own, or export to HTML, which plays them. |
+| [PS2738](../../reference/codes.md#ps2738) | error | Signature does not fit the reserved space (required size given). | Reserve at least the size that the message names in the signature options. |
+| [PS2801](../../reference/codes.md#ps2801) | error | The selection produces no pages. | Select slides that are not hidden, or set IncludeHidden on the page selection. |
+| [PS2802](../../reference/codes.md#ps2802) | info | Raster-island resolution reduced to the pixel limit. | Nothing is needed. For more detail, make the effect or the blended shape smaller, or raise the pixel limit of the export. |
+| [PS2803](../../reference/codes.md#ps2803) | error | Font may not be embedded and Restricted = Error. | Set the option for restricted fonts to outlines or images, or give the text another font with formatText. |
+| [PS2804](../../reference/codes.md#ps2804) | warning | Link with a forbidden scheme dropped. | Remove the link or give it an https address with setHyperlink. |
+| [PS2805](../../reference/codes.md#ps2805) | info | Link to an end-show action or an unexported slide dropped. | Export the target too, show it with setSlideHidden, or remove the link with setHyperlink. |
+| [PS2806](../../reference/codes.md#ps2806) | warning | Path extension does not match the explicit variant. | Use .xps for the variant of Microsoft and .oxps for OpenXPS, or leave the variant to the extension. |
+| [PS2807](../../reference/codes.md#ps2807) | info | Radial gradient with focal radius or outside focal point rasterized. | Nothing is needed for the look: the fill is an image. For sharp output, use a gradient whose focus is in the shape. |
+| [PS2808](../../reference/codes.md#ps2808) | info | Luminosity mask rasterized. | Nothing is needed for the look: the part is an image. Export to PDF, which has such masks, for sharp output. |
+| [PS2809](../../reference/codes.md#ps2809) | info | Media not embedded; poster frames drawn. | Nothing is needed. Deliver the media files on their own, or export to HTML, which plays them. |
+| [PS2810](../../reference/codes.md#ps2810) | warning | Subsetting failed; font embedded in full. | Nothing is needed; the file is greater. A newer version of the font often helps. |
 | [PS2811](../../reference/codes.md#ps2811) | info | The XPS option {option} is not written by this version. | Set DocumentOutline to false and Thumbnail to null to say that the package needs neither. |
-| [PS2901](../../reference/codes.md#ps2901) | error | The presentation changed during export. | _not written yet_ |
-| [PS2902](../../reference/codes.md#ps2902) | warning | Callback ID collided and was suffixed. | _not written yet_ |
-| [PS2903](../../reference/codes.md#ps2903) | info | Characters not allowed in XML removed. | _not written yet_ |
-| [PS2904](../../reference/codes.md#ps2904) | info | Effects dropped (Effects = Drop). | _not written yet_ |
-| [PS2905](../../reference/codes.md#ps2905) | info | Raster-island resolution reduced to the pixel limit. | _not written yet_ |
-| [PS2906](../../reference/codes.md#ps2906) | info | Text written as outlines by the hybrid rule. | _not written yet_ |
-| [PS2907](../../reference/codes.md#ps2907) | warning | Link with a forbidden scheme dropped. | _not written yet_ |
-| [PS2908](../../reference/codes.md#ps2908) | info | Slide link or navigation action dropped in a single-slide export. | _not written yet_ |
-| [PS2909](../../reference/codes.md#ps2909) | error | A formatting callback threw. | _not written yet_ |
-| [PS2910](../../reference/codes.md#ps2910) | warning | Event handlers dropped because AllowEventAttributes is off. | _not written yet_ |
-| [PS2911](../../reference/codes.md#ps2911) | info | Font may not be embedded; its text written as outlines. | _not written yet_ |
-| [PS2912](../../reference/codes.md#ps2912) | info | EMF glyph mode fell back to outlines. | _not written yet_ |
-| [PS2913](../../reference/codes.md#ps2913) | error | The selection produces no pages. | _not written yet_ |
-| [PS2914](../../reference/codes.md#ps2914) | info | Media not embedded; poster frames drawn. | _not written yet_ |
-| [PS2915](../../reference/codes.md#ps2915) | error | Output exceeded ResourceLimits.MaxExportBytes (default 256 MiB per file). | _not written yet_ |
-| [PS3001](../../reference/codes.md#ps3001) | error | The presentation changed during export. | _not written yet_ |
-| [PS3002](../../reference/codes.md#ps3002) | warning | URL with a forbidden scheme dropped. | _not written yet_ |
-| [PS3003](../../reference/codes.md#ps3003) | warning | Custom CSS was dropped as a whole because it has a construct that can load a resource, run script or end the style element. | _not written yet_ |
-| [PS3004](../../reference/codes.md#ps3004) | warning | A hook left elements open; they were closed. | _not written yet_ |
-| [PS3005](../../reference/codes.md#ps3005) | error | A hook threw. | _not written yet_ |
-| [PS3006](../../reference/codes.md#ps3006) | info | A resource was ignored by the resource policy. | _not written yet_ |
-| [PS3007](../../reference/codes.md#ps3007) | info | The output encoding cannot represent some characters; references written. | _not written yet_ |
-| [PS3008](../../reference/codes.md#ps3008) | info | Clipboard format forced UTF-8. | _not written yet_ |
-| [PS3009](../../reference/codes.md#ps3009) | info | Media too large to embed; linked. | _not written yet_ |
-| [PS3010](../../reference/codes.md#ps3010) | error | Resource too large for a single-file export. | _not written yet_ |
-| [PS3011](../../reference/codes.md#ps3011) | info | Animation effects fell back (list attached). | _not written yet_ |
-| [PS3012](../../reference/codes.md#ps3012) | info | Transitions fell back to fade. | _not written yet_ |
-| [PS3013](../../reference/codes.md#ps3013) | info | Transition sounds skipped. | _not written yet_ |
-| [PS3014](../../reference/codes.md#ps3014) | error | Template render error (missing trusted value, strict-mode miss). | _not written yet_ |
-| [PS3015](../../reference/codes.md#ps3015) | error | Template compile error (key, line, column). | _not written yet_ |
-| [PS3016](../../reference/codes.md#ps3016) | error | Template limit exceeded. | _not written yet_ |
-| [PS3017](../../reference/codes.md#ps3017) | info | Merged table cells flattened in Markdown. | _not written yet_ |
-| [PS3018](../../reference/codes.md#ps3018) | info | Links omitted in XAML. | _not written yet_ |
-| [PS3019](../../reference/codes.md#ps3019) | error | GIF output exceeds MaxExportBytes. | _not written yet_ |
-| [PS3020](../../reference/codes.md#ps3020) | error | Frame count exceeds MaxFrames. | _not written yet_ |
-| [PS3021](../../reference/codes.md#ps3021) | error | The selection produces no pages. | _not written yet_ |
-| [PS3022](../../reference/codes.md#ps3022) | info | Markdown flavor cannot express a construct ({construct}); fallback used. | _not written yet_ |
+| [PS2901](../../reference/codes.md#ps2901) | error | The presentation changed during export. | Finish the changes first, or export a copy, and start the export again. |
+| [PS2902](../../reference/codes.md#ps2902) | warning | Callback ID collided and was suffixed. | Give every shape an ID of its own in the callback. Links to the ID in the message lead to the first element. |
+| [PS2903](../../reference/codes.md#ps2903) | info | Characters not allowed in XML removed. | Nothing is needed. Remove the control characters from the text with setText. |
+| [PS2904](../../reference/codes.md#ps2904) | info | Effects dropped (Effects = Drop). | Set the option for effects to filters or images when shadows, glows and soft edges have to be seen. |
+| [PS2905](../../reference/codes.md#ps2905) | info | Raster-island resolution reduced to the pixel limit. | Nothing is needed. For more detail, make the effect or the blended shape smaller, or raise the pixel limit of the export. |
+| [PS2906](../../reference/codes.md#ps2906) | info | Text written as outlines by the hybrid rule. | Nothing is needed: the look is exact, and an invisible text over the outlines keeps them searchable. |
+| [PS2907](../../reference/codes.md#ps2907) | warning | Link with a forbidden scheme dropped. | Remove the link or give it an https address with setHyperlink. |
+| [PS2908](../../reference/codes.md#ps2908) | info | Slide link or navigation action dropped in a single-slide export. | Export the whole deck, whose files link to each other, or remove the link with setHyperlink. |
+| [PS2909](../../reference/codes.md#ps2909) | error | A formatting callback threw. | Correct the callback: the exception with its type and message is in the diagnostic. |
+| [PS2910](../../reference/codes.md#ps2910) | warning | Event handlers dropped because AllowEventAttributes is off. | Set AllowEventAttributes only for files that no stranger can write to, or leave the handlers out. |
+| [PS2911](../../reference/codes.md#ps2911) | info | Font may not be embedded; its text written as outlines. | Nothing is needed for the look. Give the text an embeddable font with formatText to keep it as text. |
+| [PS2912](../../reference/codes.md#ps2912) | info | EMF glyph mode fell back to outlines. | Nothing is needed for the look. Leave the text mode at outlines when the file goes to other computers. |
+| [PS2913](../../reference/codes.md#ps2913) | error | The selection produces no pages. | Select slides that are not hidden, or set IncludeHidden on the page selection. |
+| [PS2914](../../reference/codes.md#ps2914) | info | Media not embedded; poster frames drawn. | Nothing is needed. Deliver the media files on their own, or export to HTML, which plays them. |
+| [PS2915](../../reference/codes.md#ps2915) | error | Output exceeded ResourceLimits.MaxExportBytes (default 256 MiB per file). | Lower the resolution of pictures, write them as files of their own, or raise MaxExportBytes for a trusted presentation. |
+| [PS3001](../../reference/codes.md#ps3001) | error | The presentation changed during export. | Finish the changes first, or export a copy, and start the export again. |
+| [PS3002](../../reference/codes.md#ps3002) | warning | URL with a forbidden scheme dropped. | Remove the link or give it an https address with setHyperlink. |
+| [PS3003](../../reference/codes.md#ps3003) | warning | Custom CSS was dropped as a whole because it has a construct that can load a resource, run script or end the style element. | Remove imports, addresses and closing tags from the custom CSS. Give fonts and pictures to the export as options instead. |
+| [PS3004](../../reference/codes.md#ps3004) | warning | A hook left elements open; they were closed. | Close every element that the hook opens; the place is in the message. |
+| [PS3005](../../reference/codes.md#ps3005) | error | A hook threw. | Correct the hook: the exception with its type and message is in the diagnostic. |
+| [PS3006](../../reference/codes.md#ps3006) | info | A resource was ignored by the resource policy. | Allow the kind of file in the resource policy, or embed the files in the page. |
+| [PS3007](../../reference/codes.md#ps3007) | info | The output encoding cannot represent some characters; references written. | Nothing is needed in a browser. Use UTF-8, the default, for a page that people read as text. |
+| [PS3008](../../reference/codes.md#ps3008) | info | Clipboard format forced UTF-8. | Nothing is needed. Leave out the encoding when the page goes to the clipboard. |
+| [PS3009](../../reference/codes.md#ps3009) | info | Media too large to embed; linked. | Deliver the media file with the page, or raise MaxEmbeddedBytes. |
+| [PS3010](../../reference/codes.md#ps3010) | error | Resource too large for a single-file export. | Export to a folder or a ZIP file, whose pages have their files next to them, or raise MaxEmbeddedBytes. |
+| [PS3011](../../reference/codes.md#ps3011) | info | Animation effects fell back (list attached). | Nothing is needed when a simpler effect is fine. Otherwise choose another effect with setAnimation, such as wipe or fly. |
+| [PS3012](../../reference/codes.md#ps3012) | info | Transitions fell back to fade. | Nothing is needed when a fade is fine. Otherwise choose push, wipe, cover, split or zoom with setTransition. |
+| [PS3013](../../reference/codes.md#ps3013) | info | Transition sounds skipped. | Nothing is needed. Add the sound as audio on the slide when it has to be heard. |
+| [PS3014](../../reference/codes.md#ps3014) | error | Template render error (missing trusted value, strict-mode miss). | Correct the template at the line and column in the message, or give the model the value that it names. |
+| [PS3015](../../reference/codes.md#ps3015) | error | Template compile error (key, line, column). | Correct the template with the key in the message at the line and column that it names. |
+| [PS3016](../../reference/codes.md#ps3016) | error | Template limit exceeded. | Shorten the loop or the nesting in the template, or raise the limit when the template is your own. |
+| [PS3017](../../reference/codes.md#ps3017) | info | Merged table cells flattened in Markdown. | Nothing is needed when that reads well. Otherwise split the merged cells, or export to HTML, which has them. |
+| [PS3018](../../reference/codes.md#ps3018) | info | Links omitted in XAML. | Nothing is needed. Export to HTML or PDF when the links are needed. |
+| [PS3019](../../reference/codes.md#ps3019) | error | GIF output exceeds MaxExportBytes. | Export fewer slides, a smaller frame size or a lower frame rate, or raise MaxExportBytes. |
+| [PS3020](../../reference/codes.md#ps3020) | error | Frame count exceeds MaxFrames. | Export fewer slides or a lower frame rate, or raise MaxFrames when there is enough space. |
+| [PS3021](../../reference/codes.md#ps3021) | error | The selection produces no pages. | Select slides that are not hidden, or set IncludeHidden on the page selection. |
+| [PS3022](../../reference/codes.md#ps3022) | info | Markdown flavor cannot express a construct ({construct}); fallback used. | Choose the flavor github, which has tables, strikethrough and math, or accept the simpler form. |
 | [PS3101](../../reference/codes.md#ps3101) | warning | Cross-reference rebuilt by scanning; {objects} objects recovered. | The cross-reference table or stream was missing or damaged, so the importer rebuilt it by scanning the file for objects. The result is normally complete; re-save the PDF from its source application, or repair it with a PDF tool, to remove the warning. |
 | [PS3102](../../reference/codes.md#ps3102) | warning | Stream /Length wrong; corrected. | The /Length entry of a stream did not match its data, so the importer found the real end of the stream by scanning. No content is lost; re-export the PDF with a conforming writer to correct the entry. |
 | [PS3103](../../reference/codes.md#ps3103) | warning | Missing, free or cyclic reference read as null. | An indirect reference pointed to a missing, free or self-referencing object and was read as null, so the content that depends on it may be absent. Check the page for missing items and re-export the PDF from its source. |
@@ -587,8 +587,8 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS3131](../../reference/codes.md#ps3131) | warning | CSS property, at-rule or value form {property} not supported (once per name). | A CSS property, at-rule or value form is not supported and was ignored; it is reported once per name. Express the style with the supported CSS subset, or format the result after the import. |
 | [PS3132](../../reference/codes.md#ps3132) | warning | Invalid CSS value for {property} (once per property). | A CSS property has an invalid value and was ignored; it is reported once per property. Correct the value in the HTML or style sheet. |
 | [PS3133](../../reference/codes.md#ps3133) | warning | Unknown or failing encoding; fallback used. | The declared or detected character encoding is unknown or failed to decode, so the fallback encoding was used and characters may be wrong. Declare a valid charset in the document, or pass UTF-8 text. |
-| [PS3134](../../reference/codes.md#ps3134) | warning | URL scheme not allowed. | A URL uses a scheme that the import options do not allow, so it was not followed. Allow the scheme in the resource options when the source is trusted, or use a data URL or an allowed scheme. |
-| [PS3135](../../reference/codes.md#ps3135) | warning | External resource not resolved or rejected. | An external resource was not resolved, or the resolver or a limit rejected it. Provide the resource through the resource resolver, embed it as a data URL, or raise the resource limits for a trusted source. |
+| [PS3134](../../reference/codes.md#ps3134) | warning | URL scheme not allowed: {scheme}. | A URL uses a scheme that the import options do not allow, so it was not followed. Allow the scheme in the resource options when the source is trusted, or use a data URL or an allowed scheme. |
+| [PS3135](../../reference/codes.md#ps3135) | warning | External resource not resolved or rejected: {uri}. | An external resource was not resolved, or the resolver or a limit rejected it. Provide the resource through the resource resolver, embed it as a data URL, or raise the resource limits for a trusted source. |
 | [PS3136](../../reference/codes.md#ps3136) | warning | Image omitted from a text body. | An image cannot be placed inside a text body, so it was left out. Import the HTML as slides, which can hold pictures, or add the picture after the import. |
 | [PS3137](../../reference/codes.md#ps3137) | warning | Nesting or attribute limit reached. | The nesting depth or the number of attributes of an element exceeded the HTML import limit, so the structure was flattened or attributes were dropped. Simplify the HTML, or raise the limit for a trusted source. |
 | [PS3150](../../reference/codes.md#ps3150) | warning | Formula without cached value and not recalculated. | A formula has no cached value and the import does not recalculate, so the cell has no value. Open the workbook in a spreadsheet application and save it to store the values, then import it again. |
@@ -872,28 +872,28 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA2502](../../reference/codes.md#psa2502) | operation error | The pixel format is not valid for the format and strict conversion was requested. | _not written yet_ |
 | [PSA2503](../../reference/codes.md#psa2503) | operation error | The compression is not valid for the format. | _not written yet_ |
 | [PSA2504](../../reference/codes.md#psa2504) | operation error | The background color is invalid. | _not written yet_ |
-| [PSA2701](../../reference/codes.md#psa2701) | operation error | Unknown format, or its package is not referenced. | Lists available formats |
-| [PSA2702](../../reference/codes.md#psa2702) | operation error | Selection invalid or empty (bad range, non-slide ref, only hidden slides). | Suggests includeHidden: true when every selected slide is hidden |
-| [PSA2703](../../reference/codes.md#psa2703) | operation error | Option combination conflicts with the compliance profile. | Names the conflicting fields and a compatible alternative (for example remove encryption or use pdf-1.7) |
-| [PSA2704](../../reference/codes.md#psa2704) | operation error | Output target missing or refused by the host. | States the allowed roots when the host provides them |
-| [PSA2705](../../reference/codes.md#psa2705) | operation error | Inline secret refused, or a secret reference cannot be resolved. | Asks for a host secret reference |
-| [PSA2706](../../reference/codes.md#psa2706) | operation error | Accessibility prerequisite missing (language, alternate text, document title). | suggestedOps: setProperties with language or title, setAltText per offending ref |
-| [PSA2707](../../reference/codes.md#psa2707) | operation error | A font cannot be embedded and fonts.restricted is error. | Lists fonts and run refs; suggests fonts.restricted: "outline" or formatText with an embeddable font |
-| [PSA2708](../../reference/codes.md#psa2708) | operation error | Export failed while writing. | Carries the PS27xx diagnostic code |
-| [PSA2709](../../reference/codes.md#psa2709) | operation error | Export cancelled, or a host time or size budget exceeded. | States the budget |
-| [PSA2710](../../reference/codes.md#psa2710) | operation error | Signature requested but the host has no signing service for certificateRef. | Asks the user to configure signing |
-| [PSA2801](../../reference/codes.md#psa2801) | operation error | Variant conflicts with the output target's extension, or a field is not valid for the variant. | States the variant implied by the extension |
-| [PSA2802](../../reference/codes.md#psa2802) | operation error | A font cannot be embedded and fonts.restricted is error. | Lists fonts and run refs; suggests outline or formatText with an embeddable font |
-| [PSA2901](../../reference/codes.md#psa2901) | operation error | A shapes entry is not a shape on an exported slide. | Lists the nearest valid refs |
-| [PSA2902](../../reference/codes.md#psa2902) | operation error | A shapeAttributes entry is invalid (ID not an XML name or duplicate, bad class token or data name). | Names the field and the rule |
-| [PSA2903](../../reference/codes.md#psa2903) | operation error | A multi-file export (several pages, shapes or external resources) targets a single file. | Suggests a directory or ZIP target |
-| [PSA2904](../../reference/codes.md#psa2904) | operation error | The request tries to set event handlers or scripts. | States that handlers are only available through the typed API with opt-in |
-| [PSA3001](../../reference/codes.md#psa3001) | operation error | A template override does not compile. | Template key, line, column and message |
-| [PSA3002](../../reference/codes.md#psa3002) | operation error | A shapeAttributes entry is invalid. | The field and the rule |
-| [PSA3003](../../reference/codes.md#psa3003) | operation error | Frame or GIF limits would be exceeded (count or size estimate). | Suggests a lower frame rate or smaller frame size |
-| [PSA3004](../../reference/codes.md#psa3004) | operation error | The request supplies hooks, trusted HTML, scripts or a custom engine. | These are typed-API only |
-| [PSA3005](../../reference/codes.md#psa3005) | operation error | convertTextToHtml target has no text body. | Nearest text-bearing ref |
-| [PSA3006](../../reference/codes.md#psa3006) | operation error | renderAnimationFrames times or steps are out of range. | The slide duration and step count |
+| [PSA2701](../../reference/codes.md#psa2701) | operation error | Unknown format, or its package is not referenced. | Use one of the names in expected; describeExportFormats lists every format with its options. |
+| [PSA2702](../../reference/codes.md#psa2702) | operation error | Selection invalid or empty (bad range, non-slide ref, only hidden slides). | Read the deck again for the refs of its slides, or use positions such as 1-3,5. Set includeHidden to true when every selected slide is hidden. |
+| [PSA2703](../../reference/codes.md#psa2703) | operation error | Option combination conflicts with the compliance profile. | Leave out the member that jsonPointer names, for example encryption, or use the compliance pdf-1.7. |
+| [PSA2704](../../reference/codes.md#psa2704) | operation error | Output target missing or refused by the host. | Use a target inside the places that the host allows, as expected or the message says. Set overwrite only when the user wants the file replaced. |
+| [PSA2705](../../reference/codes.md#psa2705) | operation error | Inline secret refused, or a secret reference cannot be resolved. | Never write a password in a request: ask the user for the name of a secret of the host, and give it in userPasswordRef or ownerPasswordRef. |
+| [PSA2706](../../reference/codes.md#psa2706) | operation error | Accessibility prerequisite missing (language, alternate text, document title). | Apply the suggestedOps: setProperties for the language or the title, and setAltText for every element that is listed. |
+| [PSA2707](../../reference/codes.md#psa2707) | operation error | A font cannot be embedded and fonts.restricted is error. | Set pdf.fonts.restricted to outline, or give the text an embeddable font with formatText. |
+| [PSA2708](../../reference/codes.md#psa2708) | operation error | Export failed while writing. | Look up the code at the start of the message, correct what it names and send the request again. No file was kept. |
+| [PSA2709](../../reference/codes.md#psa2709) | operation error | Export cancelled, or a host time or size budget exceeded. | Export fewer slides at once, or use a lower picture resolution; the message has the limit. |
+| [PSA2710](../../reference/codes.md#psa2710) | operation error | Signature requested but the host has no signing service for certificateRef. | Leave signature out, or ask the user to set up a signing service in the host. |
+| [PSA2801](../../reference/codes.md#psa2801) | operation error | Variant conflicts with the output target's extension, or a field is not valid for the variant. | Use .xps with the variant xps and .oxps with the variant oxps, or leave variant out: the extension then decides. |
+| [PSA2802](../../reference/codes.md#psa2802) | operation error | A font cannot be embedded and fonts.restricted is error. | Set xps.fonts.restricted to outline, or give the text an embeddable font with formatText. |
+| [PSA2901](../../reference/codes.md#psa2901) | operation error | A shapes entry is not a shape on an exported slide. | Use one of the refs in expected, which are the nearest shapes, or read the deck again. |
+| [PSA2902](../../reference/codes.md#psa2902) | operation error | A shapeAttributes entry is invalid (ID not an XML name or duplicate, bad class token or data name). | Correct the member that jsonPointer names: an id starts with a letter and is used once, and data names are lower case letters, digits and hyphens. |
+| [PSA2903](../../reference/codes.md#psa2903) | operation error | A multi-file export (several pages, shapes or external resources) targets a single file. | Use a target that ends in .zip, or select one slide and keep pictures and fonts inside the file. |
+| [PSA2904](../../reference/codes.md#psa2904) | operation error | The request tries to set event handlers or scripts. | Leave the handlers out. Code that uses the library can set them with a callback; a request cannot. |
+| [PSA3001](../../reference/codes.md#psa3001) | operation error | A template override does not compile. | Correct the template at the line and column that the message names, or leave it out for the built-in one. |
+| [PSA3002](../../reference/codes.md#psa3002) | operation error | A shapeAttributes entry is invalid. | Correct the member that jsonPointer names; the message has the rule for its value. |
+| [PSA3003](../../reference/codes.md#psa3003) | operation error | Frame or GIF limits would be exceeded (count or size estimate). | Ask for fewer times or steps, a lower frame rate or a smaller frame size. |
+| [PSA3004](../../reference/codes.md#psa3004) | operation error | The request supplies hooks, trusted HTML, scripts or a custom engine. | Leave the member out. Only code that uses the library can set it. |
+| [PSA3005](../../reference/codes.md#psa3005) | operation error | convertTextToHtml target has no text body. | Use a ref in expected, which are the nearest elements with text, or read the deck again. |
+| [PSA3006](../../reference/codes.md#psa3006) | operation error | renderAnimationFrames times or steps are out of range. | Use times and steps inside the ranges in expected, which are those of the slide. |
 | [PSA3101](../../reference/codes.md#psa3101) | operation error | Import source unavailable. | Name a blob registered by the host, a data: URI, or a path inside the allowed roots |
 | [PSA3102](../../reference/codes.md#psa3102) | operation error | Source invalid or unsupported. | Check the source kind with describe_import_source |
 | [PSA3103](../../reference/codes.md#psa3103) | operation error | Source is encrypted. | Ask the user to supply the password to the host; agents never pass passwords |
@@ -1129,25 +1129,25 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL2405](../../reference/codes.md#psl2405) | info | Shapes that differ only in hue: overlapping or adjacent fills with grayscale difference below 3% and hue difference above 30° (meaning lost in grayscale print, WCAG 1.4.1). | _not written yet_ |
 | [PSL2406](../../reference/codes.md#psl2406) | info | Element invisible in black-and-white output (bwMode hidden or white on white) while visible in colour. | setBlackWhiteMode automatic |
 | [PSL2407](../../reference/codes.md#psl2407) | info | Slide with more than 50,000 display-list commands or raster islands over 25% of its area (slow fixed-layout export). | _not written yet_ |
-| [PSL2701](../../reference/codes.md#psl2701) | warning | A font used in the deck may not be embedded (fsType restricted or bitmap-only); its text will be drawn as outlines or pixels. | formatText on the affected runs with the theme's body or heading font when that is embeddable |
-| [PSL2702](../../reference/codes.md#psl2702) | info | PDF/A-1 target: transparent content will be flattened into images. | hint suggests pdfa-2b |
-| [PSL2703](../../reference/codes.md#psl2703) | warning | Hyperlink targets a slide that is hidden or not selected, so the link will be dropped. | setSlideHidden with hidden: false on the target, or setHyperlink with no target |
-| [PSL2704](../../reference/codes.md#psl2704) | warning | Hyperlink uses javascript:, vbscript: or data: and will be dropped. | setHyperlink with no target |
-| [PSL2705](../../reference/codes.md#psl2705) | info | Picture resolution at placed size exceeds 1.1 × sufficientResolution; reports the estimated saving. | _not written yet_ |
-| [PSL2706](../../reference/codes.md#psl2706) | error | Accessibility profile without a document language. | setProperties with language set to the dominant text language |
-| [PSL2707](../../reference/codes.md#psl2707) | error | Accessibility profile without a document title property. | setProperties with title set to the first slide's title text |
-| [PSL2708](../../reference/codes.md#psl2708) | info | OLE objects present, embedding requested, and the profile forbids embedded files. | hint suggests pdfa-3b or pdfa-4f |
-| [PSL2709](../../reference/codes.md#psl2709) | info | Audio or video present; the PDF will show poster frames only. | _not written yet_ |
-| [PSL2801](../../reference/codes.md#psl2801) | info | Content XPS cannot express as vectors (blend modes, non-gradient luminosity masks, shape gradients, focal-radius radial gradients) will be rasterized. | hint suggests PDF for full vector fidelity |
-| [PSL2901](../../reference/codes.md#psl2901) | info | Effects SVG filters cannot reproduce in the chosen profile will be rasterized, or dropped with effects: "drop". | hint suggests effects: "raster" or preset: "wysiwyg" |
-| [PSL2902](../../reference/codes.md#psl2902) | info | Text that the hybrid rule writes as outlines (complex scripts, vertical text, contextual substitutions). | hint explains that overlay text keeps it searchable |
-| [PSL2903](../../reference/codes.md#psl2903) | info | EMF GDI fallback will rasterize transparent, blended or gradient content. | hint suggests mode: "emfPlusOnly" for EMF+ consumers |
-| [PSL3001](../../reference/codes.md#psl3001) | info | Animation effects the HTML5 player will play as fallbacks. | hint lists the fallback used |
-| [PSL3002](../../reference/codes.md#psl3002) | info | Transitions not in the supported set will play as fade (HTML5, GIF, frames). | setTransition with a supported type on the listed slides |
-| [PSL3003](../../reference/codes.md#psl3003) | warning | Media larger than maxEmbeddedBytes or linked from the web will be missing from an offline single-file page. | hint suggests media.files: "link" with a folder target |
-| [PSL3004](../../reference/codes.md#psl3004) | info | The Markdown flavor cannot express constructs the deck uses (tables, strikethrough, math, superscript). | hint suggests flavor: "github" |
-| [PSL3005](../../reference/codes.md#psl3005) | warning | Estimated GIF size or frame count exceeds 25 MB or 3,000 frames. | hint suggests a smaller frame size or rate |
-| [PSL3006](../../reference/codes.md#psl3006) | info | Text in fonts excluded from embedding or not embeddable will use browser fallback fonts or outlines. | _not written yet_ |
+| [PSL2701](../../reference/codes.md#psl2701) | warning | A font used in the deck may not be embedded (fsType restricted or bitmap-only); its text will be drawn as outlines or pixels. | Apply the suggested formatText, which uses the font of the theme. Without a suggestion the theme font cannot be embedded either: choose a font that can. |
+| [PSL2702](../../reference/codes.md#psl2702) | info | PDF/A-1 target: transparent content will be flattened into images. | Export with the compliance pdfa-2b, which keeps transparency, or give the shapes opaque colors with setFill. |
+| [PSL2703](../../reference/codes.md#psl2703) | warning | Hyperlink targets a slide that is hidden or not selected, so the link will be dropped. | Apply the suggested operation: setSlideHidden shows the target, and setHyperlink without a target removes the link. Selecting the target too also clears it. |
+| [PSL2704](../../reference/codes.md#psl2704) | warning | Hyperlink uses javascript:, vbscript: or data: and will be dropped. | Apply the suggested setHyperlink, which removes the link, or give it an https address. |
+| [PSL2705](../../reference/codes.md#psl2705) | info | Picture resolution at placed size exceeds 1.1 × sufficientResolution; reports the estimated saving. | Nothing is needed: the export makes the picture smaller. Set images.sufficientResolution higher when the file is for large prints. |
+| [PSL2706](../../reference/codes.md#psl2706) | error | Accessibility profile without a document language. | Apply the suggested setProperties, or set pdf.metadata.language in the request. |
+| [PSL2707](../../reference/codes.md#psl2707) | error | Accessibility profile without a document title property. | Apply the suggested setProperties, or set pdf.metadata.title in the request. |
+| [PSL2708](../../reference/codes.md#psl2708) | info | OLE objects present, embedding requested, and the profile forbids embedded files. | Use the compliance pdfa-3b or pdfa-4f, which allow embedded files, or leave out attachments.embedOleData. |
+| [PSL2709](../../reference/codes.md#psl2709) | info | Audio or video present; the PDF will show poster frames only. | Nothing is needed when the pictures are enough. Export to html or html5 for pages that play the media. |
+| [PSL2801](../../reference/codes.md#psl2801) | info | Content XPS cannot express as vectors (blend modes, non-gradient luminosity masks, shape gradients, focal-radius radial gradients) will be rasterized. | Nothing is needed for the look. Export to pdf, which keeps these parts as vectors, when the file is zoomed or printed large. |
+| [PSL2901](../../reference/codes.md#psl2901) | info | Effects SVG filters cannot reproduce in the chosen profile will be rasterized, or dropped with effects: "drop". | Nothing is needed when images are fine. Set svg.effects to raster, or the preset wysiwyg, when the effects are dropped and have to be seen. |
+| [PSL2902](../../reference/codes.md#psl2902) | info | Text that the hybrid rule writes as outlines (complex scripts, vertical text, contextual substitutions). | Nothing is needed: the look is exact, and an invisible text over the outlines keeps them searchable and selectable. |
+| [PSL2903](../../reference/codes.md#psl2903) | info | EMF GDI fallback will rasterize transparent, blended or gradient content. | Set emf.mode to emfPlusOnly when the program that reads the file knows EMF+, as Office does, or make the fills opaque with setFill. |
+| [PSL3001](../../reference/codes.md#psl3001) | info | Animation effects the HTML5 player will play as fallbacks. | Nothing is needed when a simpler effect is fine. Otherwise choose an effect such as fade, wipe or fly with setAnimation. |
+| [PSL3002](../../reference/codes.md#psl3002) | info | Transitions not in the supported set will play as fade (HTML5, GIF, frames). | Apply the suggested setTransition, which sets the fade that is seen anyway, or choose push, wipe, cover, split or zoom. |
+| [PSL3003](../../reference/codes.md#psl3003) | warning | Media larger than maxEmbeddedBytes or linked from the web will be missing from an offline single-file page. | Write the media as files next to the page (Media.Files of the export options), or raise MaxEmbeddedBytes. Embed linked media with replaceMedia. |
+| [PSL3004](../../reference/codes.md#psl3004) | info | The Markdown flavor cannot express constructs the deck uses (tables, strikethrough, math, superscript). | Choose the flavor github, which has tables, strikethrough and math, or accept the simpler form. |
+| [PSL3005](../../reference/codes.md#psl3005) | warning | Estimated GIF size or frame count exceeds 25 MB or 3,000 frames. | Export fewer slides, a smaller frame size or a lower frame rate, or leave out the animations of shapes. |
+| [PSL3006](../../reference/codes.md#psl3006) | info | Text in fonts excluded from embedding or not embeddable will use browser fallback fonts or outlines. | Give the text an embeddable font with formatText, or take the family off the excluded ones. Otherwise readers see a font of their system or outlines. |
 | [PSL3101](../../reference/codes.md#psl3101) | info | Slide created by PDF import holds many shapes. | deleteSlide plus importPdfPages with mode: "pictureWithText" for the same page (needs provenance) |
 | [PSL3102](../../reference/codes.md#psl3102) | warning | Text contains U+FFFD or private-use characters produced by import. | Re-import the page with textMode: "outlines" or "hybrid" |
 | [PSL3103](../../reference/codes.md#psl3103) | info | Fragmented text: adjacent single-line text boxes with the same formatting that read as one paragraph or column. | mergeTextBoxes with those targets |

@@ -1,0 +1,1 @@
+<p hidden>a</p><p style="display:none">b</p><p style="visibility:hidden">c<span style="visibility:visible">d</span></p><details><summary>s</summary>e</details>

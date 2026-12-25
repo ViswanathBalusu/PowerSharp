@@ -3,6 +3,7 @@
 using System;
 using System.Threading;
 using PowerSharp.AgentInterface;
+using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Rendering.Vision;
 
@@ -37,6 +38,16 @@ public static class VisionExtensions
     public static VisionImage RenderForVision(this Slide slide, VisionRenderOptions? options = null, CancellationToken cancellationToken = default)
     {
         return VisionRenderer.Render(slide, options ?? new VisionRenderOptions(), fonts: null, cancellationToken);
+    }
+
+    /// <summary>Renders a slide with the fonts of a host.</summary>
+    /// <param name="slide">The slide.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+    /// <param name="cancellationToken">A token that cancels the rendering.</param>
+    internal static VisionImage RenderForVision(this Slide slide, VisionRenderOptions options, IFontProvider? fonts, CancellationToken cancellationToken)
+    {
+        return VisionRenderer.Render(slide, options, fonts, cancellationToken);
     }
 
     /// <summary>Renders many slides into one image, each with its number and ref, to look over a deck at little cost (FR-AIX-174).</summary>

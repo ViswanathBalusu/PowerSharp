@@ -25,6 +25,7 @@ internal sealed class LintTool(ToolsetOptions options) : Tool<LintArguments>(s_d
             "scope": { "type": "array", "items": { "type": "string" }, "description": "Refs to check, such as slide:256; the whole deck by default." },
             "rules": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^PSL[0-9]{4}$" }, "description": "Codes of the only rules to run, such as PSL3820." },
             "targetFormats": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "enum": ["ppt", "pps", "pot", "odp", "otp", "fodp"] }, "description": "Formats that the deck will be saved in. Reports what a save would lose (PSL2201 to PSL2203, PSL2301 to PSL2303), which takes about as long as the save." },
+            "ruleSet": { "type": "string", "pattern": "^export:(pdf|xps|svg|emf|png|jpeg|tiff|gif|html|html5|markdown|xaml|frames)(:.+)?$", "description": "Also checks what an export would lose or refuse: export: and the format, for pdf also a compliance, such as export:pdf:pdfa-2b." },
             "minSeverity": { "type": "string", "enum": ["info", "warning", "error"], "default": "info", "description": "The least severity to report." },
             "maxFindings": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 200, "description": "The most findings to return." }
             """),
@@ -43,6 +44,20 @@ internal sealed class LintTool(ToolsetOptions options) : Tool<LintArguments>(s_d
                 Limits = Session.Options.Limits,
                 TargetFormats = arguments.TargetFormats,
             };
+            if (arguments.RuleSet is { } profile)
+            {
+                if (!ExportLintProfile.TryParse(profile, out _))
+                {
+                    throw new ToolFailureException(ToolError.Of(PsaCodes.SchemaViolation, "The rule set is not known.") with
+                    {
+                        Pointer = "/ruleSet",
+                        Hint = "Use export: and a format (" + string.Join(", ", ExportLintProfile.Formats) + "), for pdf with a compliance after another colon, such as export:pdf:pdfa-2b.",
+                    });
+                }
+
+                lint = lint with { Profile = profile };
+            }
+
             if (arguments.Rules is { } rules)
             {
                 var enabled = new Dictionary<string, LintRuleSettings>(StringComparer.Ordinal);

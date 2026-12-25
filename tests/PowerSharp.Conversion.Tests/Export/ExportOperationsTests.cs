@@ -107,6 +107,8 @@ public sealed class ExportOperationsTests
     [DataRow("""{"format":"pdf","output":{"target":" "}}""", "PSA2704", "/output/target")]
     [DataRow("""{"format":"png","output":{"target":"a.png"}}""", "PSA2704", "/output/target")]
     [DataRow("""{"format":"frames","output":{"target":"a.png"}}""", "PSA2704", "/output/target")]
+    [DataRow("""{"format":"svg","output":{"target":"a.svg"}}""", "PSA2903", "/output/target")]
+    [DataRow("""{"format":"emf","output":{"target":"a.emf"}}""", "PSA2903", "/output/target")]
     [DataRow("""{"format":"pdf","ifMatchVersion":999999,"output":{"target":"a"}}""", "PSA3801", "/ifMatchVersion")]
     [DataRow("""{"format":"pdf","pdf":{"images":{"jpegQuality":900}},"output":{"target":"a"}}""", "PSA3806", "/pdf/images/jpegQuality")]
     public async Task WrongRequest_IsRefusedWithItsPlace_AndWritesNothing(string request, string code, string place)

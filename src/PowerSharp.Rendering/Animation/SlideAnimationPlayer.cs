@@ -50,6 +50,16 @@ public sealed class SlideAnimationPlayer : IDisposable
     /// <summary>Gets when each click step starts. The first one starts by itself after the transition.</summary>
     public IReadOnlyList<TimeSpan> StepStarts { get; }
 
+    /// <summary>Gets how long the transition and the animations take until all has settled, in milliseconds.</summary>
+    internal double Settled => _schedule.Settled;
+
+    /// <summary>Gets the look of the slide at a time, for a renderer with other options than the player.</summary>
+    /// <param name="milliseconds">The time since the start of the slide.</param>
+    internal SlideAnimationState GetState(double milliseconds)
+    {
+        return _schedule.GetState(milliseconds);
+    }
+
     /// <summary>Gets the drawing commands of the slide at a time.</summary>
     /// <param name="time">The time; one before the start or after the end is moved there.</param>
     /// <returns>The drawing commands, in points.</returns>

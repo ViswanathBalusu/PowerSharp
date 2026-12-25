@@ -612,7 +612,7 @@ SVG and EMF add no `DeckView` fields and no `ElementRef` steps; exported shape g
 |---|---|---|---|---|---|
 | PSL2901 | info | rendering | Effects SVG filters cannot reproduce in the chosen profile will be rasterized, or dropped with `effects: "drop"` | at least one; count per effect kind | none; hint suggests `effects: "raster"` or `preset: "wysiwyg"` |
 | PSL2902 | info | rendering | Text that the hybrid rule writes as outlines (complex scripts, vertical text, contextual substitutions) | at least one run; count and languages | none; hint explains that overlay text keeps it searchable |
-| PSL2903 | info | rendering | EMF GDI fallback will rasterize transparent, blended or gradient content | at least one; count | none; hint suggests `mode: "emfPlusOnly"` for EMF+ consumers |
+| PSL2903 | info | rendering | EMF GDI fallback will rasterize transparent, blended or gradient content (one transparent color is not reported: GDI draws it without loss) | at least one; count | none; hint suggests `mode: "emfPlusOnly"` for EMF+ consumers |
 
 ## 13. Open questions
 

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Text;
 using PowerSharp.Export.Svg.Diagnostics;
+using PowerSharp.Export.Svg.Lint;
 using PowerSharp.Export.Svg.Writer;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Colors;
@@ -66,6 +67,9 @@ internal sealed class SvgTextWriter
     /// <summary>Gets the writer of glyph outlines.</summary>
     public SvgGlyphOutlines Outlines { get; }
 
+    /// <summary>Gets what notes the runs that the hybrid rule writes as outlines, or <see langword="null"/>.</summary>
+    public SvgWriteLog? Log { get; init; }
+
     /// <summary>Gets the number of runs written as outlines.</summary>
     public int OutlinedRuns { get; private set; }
 
@@ -89,6 +93,11 @@ internal sealed class SvgTextWriter
         SvgTextVerdict verdict = SvgHybridTextPolicy.Judge(run, engine);
         if (verdict != SvgTextVerdict.Text)
         {
+            if (verdict != SvgTextVerdict.MissingGlyph)
+            {
+                Log?.AddOutlines(string.IsNullOrEmpty(run.Language) ? _language : run.Language);
+            }
+
             if (verdict != SvgTextVerdict.MissingGlyph && _reporter is { } reporter && reporter.IsEnabled(DiagnosticDescriptors.TextWrittenAsOutlinesByHybrid))
             {
                 reporter.Report(DiagnosticDescriptors.TextWrittenAsOutlinesByHybrid, deduplicationKey: "PS2906");

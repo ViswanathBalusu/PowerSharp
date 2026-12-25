@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/importHtmlSlides/1.0/importHtmlSlides.schema.json",
+  "title": "importHtmlSlides",
+  "description": "The Slides operation importHtmlSlides: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "importHtmlSlides",
+      "html": "<h1>Results</h1><p>Sales grew.</p><table><tr><th>Region<th>Sales<tr><td>North<td>12</table>"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "importHtmlSlides",
+      "description": "The operation name."
+    },
+    "html": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The HTML itself, at most 1 MiB. Give either html or source. No script runs and nothing is loaded from the network."
+    },
+    "source": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "blob": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(blob:)?[0-9a-fA-F]{8,64}$",
+          "description": "The hash of a file that the host put into the presentation."
+        },
+        "dataUri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^data:"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "A path that the host resolves."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Where the file comes from: exactly one of blob, dataUri and path. A file that needs a password is refused; the user gives the password to the host.",
+      "minProperties": 1,
+      "maxProperties": 1
+    },
+    "position": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "The index of the first new slide; at the end when absent. Not together with startSlide."
+    },
+    "startSlide": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A slide whose text the content continues before new slides are made after it."
+    },
+    "layout": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/layoutSelector"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The layout of the new slides, with a placeholder for text; the first one with a title and text when absent."
+    },
+    "splitAtHeading": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 6,
+      "description": "Headings up to this level start a slide and become its title: 1 for h1, 2 for h1 and h2, 0 for none; 1 when absent."
+    },
+    "overflow": {
+      "type": "string",
+      "enum": [
+        "split",
+        "shrink",
+        "none"
+      ],
+      "default": "split",
+      "description": "Continue content that is too much on another slide, make its text smaller, or let it run over."
+    },
+    "tablesAsShapes": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Make a table of each table; true when absent. false makes a paragraph of each row."
+    },
+    "images": {
+      "type": "string",
+      "enum": [
+        "ignore",
+        "altText",
+        "pictures"
+      ],
+      "default": "ignore",
+      "description": "Leave images out, use their alternative text, or make pictures of those in data URLs and of those that the host resolves."
+    },
+    "baseUri": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The absolute address that relative links and images start from; that of the base element of the document when absent."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ],
+  "$defs": {
+    "layoutSelector": {
+      "description": "A layout: its ref, or an object with its name, its type token as in a DeckView (title, obj, twoObj, secHead, titleOnly, blank, ...), or a hint that says what the slide is for.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "hint": {
+              "enum": [
+                "title",
+                "section",
+                "bullets",
+                "twoColumn",
+                "comparison",
+                "picture",
+                "chart",
+                "table",
+                "quote",
+                "blank",
+                "closing"
+              ]
+            }
+          },
+          "required": [
+            "hint"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

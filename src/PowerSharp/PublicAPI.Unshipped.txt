@@ -10885,6 +10885,8 @@ PowerSharp.AgentInterface.Lint.LintOptions.MaxFindingsPerRule.get -> int
 PowerSharp.AgentInterface.Lint.LintOptions.MaxFindingsPerRule.init -> void
 PowerSharp.AgentInterface.Lint.LintOptions.OnlyEnabledRules.get -> bool
 PowerSharp.AgentInterface.Lint.LintOptions.OnlyEnabledRules.init -> void
+PowerSharp.AgentInterface.Lint.LintOptions.Profile.get -> string?
+PowerSharp.AgentInterface.Lint.LintOptions.Profile.init -> void
 PowerSharp.AgentInterface.Lint.LintOptions.Rules.get -> System.Collections.Generic.IReadOnlyDictionary<string!, PowerSharp.AgentInterface.Lint.LintRuleSettings!>!
 PowerSharp.AgentInterface.Lint.LintOptions.Rules.init -> void
 PowerSharp.AgentInterface.Lint.LintOptions.Scope.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>?

@@ -157,3 +157,7 @@ static PowerSharp.Export.Xps.XpsImageOptions.operator !=(PowerSharp.Export.Xps.X
 static PowerSharp.Export.Xps.XpsImageOptions.operator ==(PowerSharp.Export.Xps.XpsImageOptions? left, PowerSharp.Export.Xps.XpsImageOptions? right) -> bool
 static PowerSharp.Export.Xps.XpsThumbnailOptions.operator !=(PowerSharp.Export.Xps.XpsThumbnailOptions? left, PowerSharp.Export.Xps.XpsThumbnailOptions? right) -> bool
 static PowerSharp.Export.Xps.XpsThumbnailOptions.operator ==(PowerSharp.Export.Xps.XpsThumbnailOptions? left, PowerSharp.Export.Xps.XpsThumbnailOptions? right) -> bool
+PowerSharp.Export.Xps.Lint.XpsLintModule
+PowerSharp.Export.Xps.Lint.XpsLintModule.Name.get -> string!
+PowerSharp.Export.Xps.Lint.XpsLintModule.Rules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ILintRule!>!
+PowerSharp.Export.Xps.Lint.XpsLintModule.XpsLintModule() -> void

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/emf-export-request/1.0/emf-export-request.schema.json",
+  "title": "EmfExportRequest",
+  "description": "The options of EMF files in an export request.",
+  "type": "object",
+  "properties": {
+    "mode": {
+      "enum": [
+        "dual",
+        "emfPlusOnly",
+        "gdiOnly",
+        null
+      ]
+    },
+    "text": {
+      "enum": [
+        "outlines",
+        "glyphs",
+        null
+      ]
+    },
+    "referenceDpi": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "rasterIslandDpi": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "images": {
+      "enum": [
+        "png",
+        "jpeg",
+        null
+      ]
+    },
+    "jpegQuality": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sufficientResolution": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "fileNamePattern": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "shapeExport": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "useFrameSize": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "useFrameRotation": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "shapes": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

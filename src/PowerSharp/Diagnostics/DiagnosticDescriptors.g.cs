@@ -3261,22 +3261,22 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Unknown or failing encoding; fallback used."),
         "ps3133");
 
-    /// <summary>PS3134 warning: URL scheme not allowed.</summary>
+    /// <summary>PS3134 warning: URL scheme not allowed: {scheme}.</summary>
     public static readonly DiagnosticDescriptor HtmlUrlRejected = new(
         DiagnosticCode.Parse("PS3134"),
         "HtmlUrlRejected",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
-        CompositeFormatTemplate.Parse("URL scheme not allowed."),
+        CompositeFormatTemplate.Parse("URL scheme not allowed: {scheme}."),
         "ps3134");
 
-    /// <summary>PS3135 warning: External resource not resolved or rejected.</summary>
+    /// <summary>PS3135 warning: External resource not resolved or rejected: {uri}.</summary>
     public static readonly DiagnosticDescriptor ImportResourceUnavailable = new(
         DiagnosticCode.Parse("PS3135"),
         "ImportResourceUnavailable",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
-        CompositeFormatTemplate.Parse("External resource not resolved or rejected."),
+        CompositeFormatTemplate.Parse("External resource not resolved or rejected: {uri}."),
         "ps3135");
 
     /// <summary>PS3136 warning: Image omitted from a text body.</summary>

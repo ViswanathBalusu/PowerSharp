@@ -9928,7 +9928,7 @@ Diagnostic, severity error, category Security, since 1.0.0
 
 Message: `Option conflicts with the resolved profile (unsupported combination, encryption with PDF/A, RC4 with PDF 2.0, …).`
 
-Remediation: _not written yet_
+Remediation: Leave out the option that the message names, or choose a standard that has it: PDF 1.7 has all of them.
 
 Requirements: FR-PDF-005, FR-PDF-290, FR-PDF-362
 
@@ -9940,7 +9940,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Automatic adjustment applied (setting and value named).`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed: the file has the value in the message. To keep the own value, choose a standard that allows it.
 
 Requirements: FR-PDF-005, FR-PDF-201, FR-PDF-296, FR-PDF-297, FR-PDF-361, FR-PDF-369, FR-PDF-372
 
@@ -9952,7 +9952,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `Page size outside 3–14,400 pt and /UserUnit not available.`
 
-Remediation: _not written yet_
+Remediation: Set a slide size from 3 to 14,400 points, or write PDF 1.6 or later, which has a unit for greater pages.
 
 Requirements: FR-PDF-013
 
@@ -9964,7 +9964,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `The selection produces no pages.`
 
-Remediation: _not written yet_
+Remediation: Select slides that are not hidden, or set IncludeHidden on the page selection.
 
 Requirements: FR-PDF-019
 
@@ -9976,7 +9976,7 @@ Diagnostic, severity error, category Limits, since 1.0.0
 
 Message: `Export resource limit reached (pages, objects, buffered signing size).`
 
-Remediation: _not written yet_
+Remediation: Export fewer slides, or raise the limit that the message names if the presentation comes from a source that you trust.
 
 <a id="ps2706"></a>
 
@@ -9986,7 +9986,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `Value clamped to an implementation limit.`
 
-Remediation: _not written yet_
+Remediation: Check the slide in the message: a shape far outside the slide or a font of thousands of points is the usual cause.
 
 Requirements: FR-PDF-043
 
@@ -9998,7 +9998,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `Nesting limit reached; subtree rasterized.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed for the look. For sharp output, ungroup the deepest groups of the slide with ungroup.
 
 Requirements: FR-PDF-066
 
@@ -10010,7 +10010,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Display-list resource missing or invalid; command skipped.`
 
-Remediation: _not written yet_
+Remediation: Compare the page with the slide. Replace the picture that the message names when it is damaged.
 
 <a id="ps2709"></a>
 
@@ -10020,7 +10020,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Invalid embedded ICC profile dropped.`
 
-Remediation: _not written yet_
+Remediation: Save the picture again with a valid color profile, or without one, and replace it in the slide.
 
 Requirements: FR-PDF-086
 
@@ -10032,7 +10032,7 @@ Diagnostic, severity info, category Limits, since 1.0.0
 
 Message: `Raster island resolution reduced to the pixel limit.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed. For more detail, make the effect or the blended shape smaller, or raise the pixel limit of the export.
 
 Requirements: FR-PDF-103
 
@@ -10044,7 +10044,7 @@ Diagnostic, severity info, category Limits, since 1.0.0
 
 Message: `Gradient repetition limit reached; fill rasterized.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed for the look. For sharp output, give the gradient a longer path or fewer repetitions.
 
 Requirements: FR-PDF-115
 
@@ -10056,7 +10056,7 @@ Diagnostic, severity info, category Limits, since 1.0.0
 
 Message: `Pattern tile too small or too many tiles; fill rasterized.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed for the look. For sharp output, give the tile a greater scale.
 
 Requirements: FR-PDF-134
 
@@ -10068,7 +10068,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `JPEG variant cannot pass through; re-encoded.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed. To avoid a second loss of quality, save the picture as a baseline JPEG or as PNG.
 
 Requirements: FR-PDF-143
 
@@ -10080,7 +10080,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Color-key mask ignored for an image with alpha.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed when the picture looks right. Otherwise remove the transparent color of the picture.
 
 Requirements: FR-PDF-151
 
@@ -10092,7 +10092,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Image below one pixel at target size skipped.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed. Delete the picture with deleteElement if it is a leftover.
 
 Requirements: FR-PDF-158
 
@@ -10104,7 +10104,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `Image above the pixel limit downsampled.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed for screens. For large prints, raise the pixel limit of the export.
 
 Requirements: FR-PDF-158
 
@@ -10116,7 +10116,7 @@ Diagnostic, severity error, category Compatibility, since 1.0.0
 
 Message: `Font may not be embedded and Restricted = Error.`
 
-Remediation: _not written yet_
+Remediation: Set the option for restricted fonts to outlines or images, or give the text another font with formatText.
 
 Requirements: FR-PDF-195
 
@@ -10128,7 +10128,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Subsetting failed; font embedded in full.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed; the file is greater. A newer version of the font often helps.
 
 Requirements: FR-PDF-208
 
@@ -10140,7 +10140,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Font program unreadable; text drawn as outlines.`
 
-Remediation: _not written yet_
+Remediation: Install a complete version of the font, or give the text another font with formatText. The outlines look right but cannot be searched.
 
 Requirements: FR-PDF-208
 
@@ -10152,7 +10152,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Link with a forbidden scheme dropped.`
 
-Remediation: _not written yet_
+Remediation: Remove the link or give it an https address with setHyperlink.
 
 Requirements: FR-PDF-231
 
@@ -10164,7 +10164,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Link to a slide that is not exported dropped.`
 
-Remediation: _not written yet_
+Remediation: Export the target too, show it with setSlideHidden, or remove the link with setHyperlink.
 
 Requirements: FR-PDF-004, FR-PDF-232
 
@@ -10176,7 +10176,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `End-show action has no PDF equivalent; dropped.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed. Remove the action with setHyperlink if the button has no other use in the file.
 
 Requirements: FR-PDF-233
 
@@ -10188,7 +10188,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Link region with zero area dropped.`
 
-Remediation: _not written yet_
+Remediation: Give the shape a size with setBounds, or remove the link.
 
 Requirements: FR-PDF-236
 
@@ -10200,7 +10200,7 @@ Diagnostic, severity error, category UnexpectedContent, since 1.0.0
 
 Message: `Document language unknown for a profile that requires it.`
 
-Remediation: _not written yet_
+Remediation: Set the language in the metadata options, or give the presentation one with setProperties.
 
 Requirements: FR-PDF-277
 
@@ -10212,7 +10212,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Characters not allowed in XML removed from metadata.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed. Set the property again without control characters with setProperties.
 
 Requirements: FR-PDF-280
 
@@ -10224,7 +10224,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `Extension added content the profile forbids.`
 
-Remediation: _not written yet_
+Remediation: Turn the extension off for this standard, or choose a standard that allows what the message names.
 
 Requirements: FR-PDF-286
 
@@ -10236,7 +10236,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Formula has no MathML; alternate text only.`
 
-Remediation: _not written yet_
+Remediation: Give the shape of the formula a description with setAltText that says the formula in words.
 
 <a id="ps2728"></a>
 
@@ -10246,7 +10246,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `Figure or formula without alternate text under an accessibility profile.`
 
-Remediation: _not written yet_
+Remediation: Describe the element in the message with setAltText, or mark it as decorative.
 
 Requirements: FR-PDF-336
 
@@ -10258,7 +10258,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `Heading levels skip under PDF/UA.`
 
-Remediation: _not written yet_
+Remediation: Give the slides titles, or let the export repair the levels, so that the headings go down one level at a time.
 
 Requirements: FR-PDF-339
 
@@ -10270,7 +10270,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Untagged content wrapped as an artifact.`
 
-Remediation: _not written yet_
+Remediation: Check that the part in the message is decoration. If it has content, give it alternative text with setAltText.
 
 Requirements: FR-PDF-340
 
@@ -10282,7 +10282,7 @@ Diagnostic, severity error, category Security, since 1.0.0
 
 Message: `Password contains characters the algorithm cannot encode.`
 
-Remediation: _not written yet_
+Remediation: Use a password without control characters, and for the old RC4 encryption only Latin letters, digits and signs.
 
 Requirements: FR-PDF-365
 
@@ -10294,7 +10294,7 @@ Diagnostic, severity warning, category Security, since 1.0.0
 
 Message: `Owner password equals user password; permissions not enforceable.`
 
-Remediation: _not written yet_
+Remediation: Set an owner password that is not the same as the user password.
 
 Requirements: FR-PDF-366
 
@@ -10306,7 +10306,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Permission flags ignored by revision 2.`
 
-Remediation: _not written yet_
+Remediation: Choose AES encryption with 256 bits, which has all of the permissions.
 
 Requirements: FR-PDF-367
 
@@ -10318,7 +10318,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `High-quality print permission without print permission.`
 
-Remediation: _not written yet_
+Remediation: Allow printing too, or remove the permission for high quality printing.
 
 Requirements: FR-PDF-368
 
@@ -10330,7 +10330,7 @@ Diagnostic, severity error, category Security, since 1.0.0
 
 Message: `Encryption not available on this platform.`
 
-Remediation: _not written yet_
+Remediation: Export without a password and encrypt the file elsewhere, or run the export on another platform.
 
 Requirements: FR-PDF-373
 
@@ -10342,7 +10342,7 @@ Diagnostic, severity warning, category Security, since 1.0.0
 
 Message: `Weak (RC4) encryption requested.`
 
-Remediation: _not written yet_
+Remediation: Choose AES encryption with 256 bits unless an old viewer has to open the file.
 
 Requirements: FR-PDF-378
 
@@ -10354,7 +10354,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Media not embedded; poster frames drawn.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed. Deliver the media files on their own, or export to HTML, which plays them.
 
 Requirements: FR-PDF-402
 
@@ -10366,7 +10366,7 @@ Diagnostic, severity error, category Signature, since 1.0.0
 
 Message: `Signature does not fit the reserved space (required size given).`
 
-Remediation: _not written yet_
+Remediation: Reserve at least the size that the message names in the signature options.
 
 Requirements: FR-PDF-467
 
@@ -10378,7 +10378,7 @@ Operation error, since 1.0.0
 
 Message: `Unknown format, or its package is not referenced.`
 
-Remediation: Lists available formats
+Remediation: Use one of the names in expected; describeExportFormats lists every format with its options.
 
 Requirements: FR-PDF-481, FR-WEB-399
 
@@ -10390,7 +10390,7 @@ Operation error, since 1.0.0
 
 Message: `Selection invalid or empty (bad range, non-slide ref, only hidden slides).`
 
-Remediation: Suggests includeHidden: true when every selected slide is hidden
+Remediation: Read the deck again for the refs of its slides, or use positions such as 1-3,5. Set includeHidden to true when every selected slide is hidden.
 
 <a id="psa2703"></a>
 
@@ -10400,7 +10400,7 @@ Operation error, since 1.0.0
 
 Message: `Option combination conflicts with the compliance profile.`
 
-Remediation: Names the conflicting fields and a compatible alternative (for example remove encryption or use pdf-1.7)
+Remediation: Leave out the member that jsonPointer names, for example encryption, or use the compliance pdf-1.7.
 
 <a id="psa2704"></a>
 
@@ -10410,7 +10410,7 @@ Operation error, since 1.0.0
 
 Message: `Output target missing or refused by the host.`
 
-Remediation: States the allowed roots when the host provides them
+Remediation: Use a target inside the places that the host allows, as expected or the message says. Set overwrite only when the user wants the file replaced.
 
 Requirements: FR-PDF-484
 
@@ -10422,7 +10422,7 @@ Operation error, since 1.0.0
 
 Message: `Inline secret refused, or a secret reference cannot be resolved.`
 
-Remediation: Asks for a host secret reference
+Remediation: Never write a password in a request: ask the user for the name of a secret of the host, and give it in userPasswordRef or ownerPasswordRef.
 
 Requirements: FR-PDF-483
 
@@ -10434,7 +10434,7 @@ Operation error, since 1.0.0
 
 Message: `Accessibility prerequisite missing (language, alternate text, document title).`
 
-Remediation: suggestedOps: setProperties with language or title, setAltText per offending ref
+Remediation: Apply the suggestedOps: setProperties for the language or the title, and setAltText for every element that is listed.
 
 <a id="psa2707"></a>
 
@@ -10444,7 +10444,7 @@ Operation error, since 1.0.0
 
 Message: `A font cannot be embedded and fonts.restricted is error.`
 
-Remediation: Lists fonts and run refs; suggests fonts.restricted: "outline" or formatText with an embeddable font
+Remediation: Set pdf.fonts.restricted to outline, or give the text an embeddable font with formatText.
 
 <a id="psa2708"></a>
 
@@ -10454,7 +10454,7 @@ Operation error, since 1.0.0
 
 Message: `Export failed while writing.`
 
-Remediation: Carries the PS27xx diagnostic code
+Remediation: Look up the code at the start of the message, correct what it names and send the request again. No file was kept.
 
 <a id="psa2709"></a>
 
@@ -10464,7 +10464,7 @@ Operation error, since 1.0.0
 
 Message: `Export cancelled, or a host time or size budget exceeded.`
 
-Remediation: States the budget
+Remediation: Export fewer slides at once, or use a lower picture resolution; the message has the limit.
 
 <a id="psa2710"></a>
 
@@ -10474,7 +10474,7 @@ Operation error, since 1.0.0
 
 Message: `Signature requested but the host has no signing service for certificateRef.`
 
-Remediation: Asks the user to configure signing
+Remediation: Leave signature out, or ask the user to set up a signing service in the host.
 
 <a id="psl2701"></a>
 
@@ -10484,7 +10484,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `A font used in the deck may not be embedded (fsType restricted or bitmap-only); its text will be drawn as outlines or pixels.`
 
-Remediation: formatText on the affected runs with the theme's body or heading font when that is embeddable
+Remediation: Apply the suggested formatText, which uses the font of the theme. Without a suggestion the theme font cannot be embedded either: choose a font that can.
 
 Requirements: FR-PDF-488, FR-SVG-155, FR-XPS-112
 
@@ -10496,7 +10496,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `PDF/A-1 target: transparent content will be flattened into images.`
 
-Remediation: hint suggests pdfa-2b
+Remediation: Export with the compliance pdfa-2b, which keeps transparency, or give the shapes opaque colors with setFill.
 
 <a id="psl2703"></a>
 
@@ -10506,7 +10506,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Hyperlink targets a slide that is hidden or not selected, so the link will be dropped.`
 
-Remediation: setSlideHidden with hidden: false on the target, or setHyperlink with no target
+Remediation: Apply the suggested operation: setSlideHidden shows the target, and setHyperlink without a target removes the link. Selecting the target too also clears it.
 
 Requirements: FR-SVG-155, FR-WEB-347, FR-XPS-112
 
@@ -10518,7 +10518,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Hyperlink uses javascript:, vbscript: or data: and will be dropped.`
 
-Remediation: setHyperlink with no target
+Remediation: Apply the suggested setHyperlink, which removes the link, or give it an https address.
 
 Requirements: FR-SVG-155, FR-WEB-347, FR-XPS-112
 
@@ -10530,7 +10530,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Picture resolution at placed size exceeds 1.1 × sufficientResolution; reports the estimated saving.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed: the export makes the picture smaller. Set images.sufficientResolution higher when the file is for large prints.
 
 <a id="psl2706"></a>
 
@@ -10540,7 +10540,7 @@ Lint rule, severity error, since 1.0.0
 
 Message: `Accessibility profile without a document language.`
 
-Remediation: setProperties with language set to the dominant text language
+Remediation: Apply the suggested setProperties, or set pdf.metadata.language in the request.
 
 <a id="psl2707"></a>
 
@@ -10550,7 +10550,7 @@ Lint rule, severity error, since 1.0.0
 
 Message: `Accessibility profile without a document title property.`
 
-Remediation: setProperties with title set to the first slide's title text
+Remediation: Apply the suggested setProperties, or set pdf.metadata.title in the request.
 
 <a id="psl2708"></a>
 
@@ -10560,7 +10560,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `OLE objects present, embedding requested, and the profile forbids embedded files.`
 
-Remediation: hint suggests pdfa-3b or pdfa-4f
+Remediation: Use the compliance pdfa-3b or pdfa-4f, which allow embedded files, or leave out attachments.embedOleData.
 
 <a id="psl2709"></a>
 
@@ -10570,7 +10570,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Audio or video present; the PDF will show poster frames only.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed when the pictures are enough. Export to html or html5 for pages that play the media.
 
 Requirements: FR-PDF-488, FR-SVG-155, FR-WEB-347, FR-XPS-112
 
@@ -10588,7 +10588,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `The selection produces no pages.`
 
-Remediation: _not written yet_
+Remediation: Select slides that are not hidden, or set IncludeHidden on the page selection.
 
 Requirements: FR-XPS-004
 
@@ -10600,7 +10600,7 @@ Diagnostic, severity info, category Limits, since 1.0.0
 
 Message: `Raster-island resolution reduced to the pixel limit.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed. For more detail, make the effect or the blended shape smaller, or raise the pixel limit of the export.
 
 Requirements: FR-XPS-056
 
@@ -10612,7 +10612,7 @@ Diagnostic, severity error, category Compatibility, since 1.0.0
 
 Message: `Font may not be embedded and Restricted = Error.`
 
-Remediation: _not written yet_
+Remediation: Set the option for restricted fonts to outlines or images, or give the text another font with formatText.
 
 Requirements: FR-XPS-071
 
@@ -10624,7 +10624,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Link with a forbidden scheme dropped.`
 
-Remediation: _not written yet_
+Remediation: Remove the link or give it an https address with setHyperlink.
 
 Requirements: FR-XPS-091
 
@@ -10636,7 +10636,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Link to an end-show action or an unexported slide dropped.`
 
-Remediation: _not written yet_
+Remediation: Export the target too, show it with setSlideHidden, or remove the link with setHyperlink.
 
 Requirements: FR-XPS-092
 
@@ -10648,7 +10648,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Path extension does not match the explicit variant.`
 
-Remediation: _not written yet_
+Remediation: Use .xps for the variant of Microsoft and .oxps for OpenXPS, or leave the variant to the extension.
 
 Requirements: FR-XPS-102
 
@@ -10660,7 +10660,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Radial gradient with focal radius or outside focal point rasterized.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed for the look: the fill is an image. For sharp output, use a gradient whose focus is in the shape.
 
 <a id="ps2808"></a>
 
@@ -10670,7 +10670,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Luminosity mask rasterized.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed for the look: the part is an image. Export to PDF, which has such masks, for sharp output.
 
 <a id="ps2809"></a>
 
@@ -10680,7 +10680,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Media not embedded; poster frames drawn.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed. Deliver the media files on their own, or export to HTML, which plays them.
 
 <a id="ps2810"></a>
 
@@ -10690,7 +10690,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Subsetting failed; font embedded in full.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed; the file is greater. A newer version of the font often helps.
 
 Requirements: FR-XPS-077
 
@@ -10714,7 +10714,7 @@ Operation error, since 1.0.0
 
 Message: `Variant conflicts with the output target's extension, or a field is not valid for the variant.`
 
-Remediation: States the variant implied by the extension
+Remediation: Use .xps with the variant xps and .oxps with the variant oxps, or leave variant out: the extension then decides.
 
 Requirements: FR-XPS-111, TR-XPS-012
 
@@ -10726,7 +10726,7 @@ Operation error, since 1.0.0
 
 Message: `A font cannot be embedded and fonts.restricted is error.`
 
-Remediation: Lists fonts and run refs; suggests outline or formatText with an embeddable font
+Remediation: Set xps.fonts.restricted to outline, or give the text an embeddable font with formatText.
 
 Requirements: FR-XPS-111, TR-XPS-012
 
@@ -10738,7 +10738,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Content XPS cannot express as vectors (blend modes, non-gradient luminosity masks, shape gradients, focal-radius radial gradients) will be rasterized.`
 
-Remediation: hint suggests PDF for full vector fidelity
+Remediation: Nothing is needed for the look. Export to pdf, which keeps these parts as vectors, when the file is zoomed or printed large.
 
 Requirements: FR-XPS-112, TR-XPS-012
 
@@ -10756,7 +10756,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `The presentation changed during export.`
 
-Remediation: _not written yet_
+Remediation: Finish the changes first, or export a copy, and start the export again.
 
 Requirements: FR-SVG-002
 
@@ -10768,7 +10768,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Callback ID collided and was suffixed.`
 
-Remediation: _not written yet_
+Remediation: Give every shape an ID of its own in the callback. Links to the ID in the message lead to the first element.
 
 Requirements: FR-SVG-016
 
@@ -10780,7 +10780,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Characters not allowed in XML removed.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed. Remove the control characters from the text with setText.
 
 Requirements: FR-SVG-019
 
@@ -10792,7 +10792,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Effects dropped (Effects = Drop).`
 
-Remediation: _not written yet_
+Remediation: Set the option for effects to filters or images when shadows, glows and soft edges have to be seen.
 
 Requirements: FR-SVG-045
 
@@ -10804,7 +10804,7 @@ Diagnostic, severity info, category Limits, since 1.0.0
 
 Message: `Raster-island resolution reduced to the pixel limit.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed. For more detail, make the effect or the blended shape smaller, or raise the pixel limit of the export.
 
 Requirements: FR-SVG-047
 
@@ -10816,7 +10816,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Text written as outlines by the hybrid rule.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed: the look is exact, and an invisible text over the outlines keeps them searchable.
 
 Requirements: FR-SVG-069
 
@@ -10828,7 +10828,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Link with a forbidden scheme dropped.`
 
-Remediation: _not written yet_
+Remediation: Remove the link or give it an https address with setHyperlink.
 
 Requirements: FR-SVG-081
 
@@ -10840,7 +10840,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Slide link or navigation action dropped in a single-slide export.`
 
-Remediation: _not written yet_
+Remediation: Export the whole deck, whose files link to each other, or remove the link with setHyperlink.
 
 Requirements: FR-SVG-082
 
@@ -10852,7 +10852,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `A formatting callback threw.`
 
-Remediation: _not written yet_
+Remediation: Correct the callback: the exception with its type and message is in the diagnostic.
 
 Requirements: FR-SVG-086
 
@@ -10864,7 +10864,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Event handlers dropped because AllowEventAttributes is off.`
 
-Remediation: _not written yet_
+Remediation: Set AllowEventAttributes only for files that no stranger can write to, or leave the handlers out.
 
 Requirements: FR-SVG-088
 
@@ -10876,7 +10876,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Font may not be embedded; its text written as outlines.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed for the look. Give the text an embeddable font with formatText to keep it as text.
 
 <a id="ps2912"></a>
 
@@ -10886,7 +10886,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `EMF glyph mode fell back to outlines.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed for the look. Leave the text mode at outlines when the file goes to other computers.
 
 Requirements: FR-SVG-127
 
@@ -10898,7 +10898,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `The selection produces no pages.`
 
-Remediation: _not written yet_
+Remediation: Select slides that are not hidden, or set IncludeHidden on the page selection.
 
 <a id="ps2914"></a>
 
@@ -10908,7 +10908,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Media not embedded; poster frames drawn.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed. Deliver the media files on their own, or export to HTML, which plays them.
 
 <a id="ps2915"></a>
 
@@ -10918,7 +10918,7 @@ Diagnostic, severity error, category Limits, since 1.0.0
 
 Message: `Output exceeded ResourceLimits.MaxExportBytes (default 256 MiB per file).`
 
-Remediation: _not written yet_
+Remediation: Lower the resolution of pictures, write them as files of their own, or raise MaxExportBytes for a trusted presentation.
 
 <a id="psa2901"></a>
 
@@ -10928,7 +10928,7 @@ Operation error, since 1.0.0
 
 Message: `A shapes entry is not a shape on an exported slide.`
 
-Remediation: Lists the nearest valid refs
+Remediation: Use one of the refs in expected, which are the nearest shapes, or read the deck again.
 
 Requirements: FR-SVG-151, TR-SVG-011
 
@@ -10940,7 +10940,7 @@ Operation error, since 1.0.0
 
 Message: `A shapeAttributes entry is invalid (ID not an XML name or duplicate, bad class token or data name).`
 
-Remediation: Names the field and the rule
+Remediation: Correct the member that jsonPointer names: an id starts with a letter and is used once, and data names are lower case letters, digits and hyphens.
 
 Requirements: FR-SVG-152
 
@@ -10952,7 +10952,7 @@ Operation error, since 1.0.0
 
 Message: `A multi-file export (several pages, shapes or external resources) targets a single file.`
 
-Remediation: Suggests a directory or ZIP target
+Remediation: Use a target that ends in .zip, or select one slide and keep pictures and fonts inside the file.
 
 Requirements: FR-SVG-154
 
@@ -10964,7 +10964,7 @@ Operation error, since 1.0.0
 
 Message: `The request tries to set event handlers or scripts.`
 
-Remediation: States that handlers are only available through the typed API with opt-in
+Remediation: Leave the handlers out. Code that uses the library can set them with a callback; a request cannot.
 
 Requirements: FR-SVG-153, TR-SVG-011
 
@@ -10976,7 +10976,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Effects SVG filters cannot reproduce in the chosen profile will be rasterized, or dropped with effects: "drop".`
 
-Remediation: hint suggests effects: "raster" or preset: "wysiwyg"
+Remediation: Nothing is needed when images are fine. Set svg.effects to raster, or the preset wysiwyg, when the effects are dropped and have to be seen.
 
 Requirements: FR-SVG-155, TR-SVG-011
 
@@ -10988,7 +10988,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Text that the hybrid rule writes as outlines (complex scripts, vertical text, contextual substitutions).`
 
-Remediation: hint explains that overlay text keeps it searchable
+Remediation: Nothing is needed: the look is exact, and an invisible text over the outlines keeps them searchable and selectable.
 
 <a id="psl2903"></a>
 
@@ -10998,7 +10998,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `EMF GDI fallback will rasterize transparent, blended or gradient content.`
 
-Remediation: hint suggests mode: "emfPlusOnly" for EMF+ consumers
+Remediation: Set emf.mode to emfPlusOnly when the program that reads the file knows EMF+, as Office does, or make the fills opaque with setFill.
 
 Requirements: FR-SVG-155, TR-SVG-011
 
@@ -11016,7 +11016,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `The presentation changed during export.`
 
-Remediation: _not written yet_
+Remediation: Finish the changes first, or export a copy, and start the export again.
 
 Requirements: FR-WEB-001
 
@@ -11028,7 +11028,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `URL with a forbidden scheme dropped.`
 
-Remediation: _not written yet_
+Remediation: Remove the link or give it an https address with setHyperlink.
 
 Requirements: FR-WEB-005
 
@@ -11040,7 +11040,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Custom CSS was dropped as a whole because it has a construct that can load a resource, run script or end the style element.`
 
-Remediation: _not written yet_
+Remediation: Remove imports, addresses and closing tags from the custom CSS. Give fonts and pictures to the export as options instead.
 
 Requirements: FR-WEB-034
 
@@ -11052,7 +11052,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `A hook left elements open; they were closed.`
 
-Remediation: _not written yet_
+Remediation: Close every element that the hook opens; the place is in the message.
 
 Requirements: FR-WEB-102
 
@@ -11064,7 +11064,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `A hook threw.`
 
-Remediation: _not written yet_
+Remediation: Correct the hook: the exception with its type and message is in the diagnostic.
 
 Requirements: FR-WEB-105
 
@@ -11076,7 +11076,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `A resource was ignored by the resource policy.`
 
-Remediation: _not written yet_
+Remediation: Allow the kind of file in the resource policy, or embed the files in the page.
 
 Requirements: FR-WEB-110
 
@@ -11088,7 +11088,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `The output encoding cannot represent some characters; references written.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed in a browser. Use UTF-8, the default, for a page that people read as text.
 
 <a id="ps3008"></a>
 
@@ -11098,7 +11098,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Clipboard format forced UTF-8.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed. Leave out the encoding when the page goes to the clipboard.
 
 Requirements: FR-WEB-137
 
@@ -11110,7 +11110,7 @@ Diagnostic, severity info, category Limits, since 1.0.0
 
 Message: `Media too large to embed; linked.`
 
-Remediation: _not written yet_
+Remediation: Deliver the media file with the page, or raise MaxEmbeddedBytes.
 
 Requirements: FR-WEB-091
 
@@ -11122,7 +11122,7 @@ Diagnostic, severity error, category Limits, since 1.0.0
 
 Message: `Resource too large for a single-file export.`
 
-Remediation: _not written yet_
+Remediation: Export to a folder or a ZIP file, whose pages have their files next to them, or raise MaxEmbeddedBytes.
 
 Requirements: FR-WEB-113
 
@@ -11134,7 +11134,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Animation effects fell back (list attached).`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed when a simpler effect is fine. Otherwise choose another effect with setAnimation, such as wipe or fly.
 
 Requirements: FR-WEB-164
 
@@ -11146,7 +11146,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Transitions fell back to fade.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed when a fade is fine. Otherwise choose push, wipe, cover, split or zoom with setTransition.
 
 Requirements: FR-WEB-168
 
@@ -11158,7 +11158,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Transition sounds skipped.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed. Add the sound as audio on the slide when it has to be heard.
 
 Requirements: FR-WEB-168
 
@@ -11170,7 +11170,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `Template render error (missing trusted value, strict-mode miss).`
 
-Remediation: _not written yet_
+Remediation: Correct the template at the line and column in the message, or give the model the value that it names.
 
 Requirements: FR-WEB-201, FR-WEB-204
 
@@ -11182,7 +11182,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `Template compile error (key, line, column).`
 
-Remediation: _not written yet_
+Remediation: Correct the template with the key in the message at the line and column that it names.
 
 Requirements: FR-WEB-203
 
@@ -11194,7 +11194,7 @@ Diagnostic, severity error, category Limits, since 1.0.0
 
 Message: `Template limit exceeded.`
 
-Remediation: _not written yet_
+Remediation: Shorten the loop or the nesting in the template, or raise the limit when the template is your own.
 
 Requirements: FR-WEB-206
 
@@ -11206,7 +11206,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Merged table cells flattened in Markdown.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed when that reads well. Otherwise split the merged cells, or export to HTML, which has them.
 
 Requirements: FR-WEB-239
 
@@ -11218,7 +11218,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Links omitted in XAML.`
 
-Remediation: _not written yet_
+Remediation: Nothing is needed. Export to HTML or PDF when the links are needed.
 
 Requirements: FR-WEB-281
 
@@ -11230,7 +11230,7 @@ Diagnostic, severity error, category Limits, since 1.0.0
 
 Message: `GIF output exceeds MaxExportBytes.`
 
-Remediation: _not written yet_
+Remediation: Export fewer slides, a smaller frame size or a lower frame rate, or raise MaxExportBytes.
 
 Requirements: FR-WEB-307
 
@@ -11242,7 +11242,7 @@ Diagnostic, severity error, category Limits, since 1.0.0
 
 Message: `Frame count exceeds MaxFrames.`
 
-Remediation: _not written yet_
+Remediation: Export fewer slides or a lower frame rate, or raise MaxFrames when there is enough space.
 
 Requirements: FR-WEB-325
 
@@ -11254,7 +11254,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `The selection produces no pages.`
 
-Remediation: _not written yet_
+Remediation: Select slides that are not hidden, or set IncludeHidden on the page selection.
 
 <a id="ps3022"></a>
 
@@ -11266,7 +11266,7 @@ Message: `Markdown flavor cannot express a construct ({construct}); fallback use
 
 Arguments: `construct`
 
-Remediation: _not written yet_
+Remediation: Choose the flavor github, which has tables, strikethrough and math, or accept the simpler form.
 
 <a id="psa3001"></a>
 
@@ -11276,7 +11276,7 @@ Operation error, since 1.0.0
 
 Message: `A template override does not compile.`
 
-Remediation: Template key, line, column and message
+Remediation: Correct the template at the line and column that the message names, or leave it out for the built-in one.
 
 Requirements: FR-WEB-341, TR-WEB-014
 
@@ -11288,7 +11288,7 @@ Operation error, since 1.0.0
 
 Message: `A shapeAttributes entry is invalid.`
 
-Remediation: The field and the rule
+Remediation: Correct the member that jsonPointer names; the message has the rule for its value.
 
 Requirements: FR-WEB-342
 
@@ -11300,7 +11300,7 @@ Operation error, since 1.0.0
 
 Message: `Frame or GIF limits would be exceeded (count or size estimate).`
 
-Remediation: Suggests a lower frame rate or smaller frame size
+Remediation: Ask for fewer times or steps, a lower frame rate or a smaller frame size.
 
 <a id="psa3004"></a>
 
@@ -11310,7 +11310,7 @@ Operation error, since 1.0.0
 
 Message: `The request supplies hooks, trusted HTML, scripts or a custom engine.`
 
-Remediation: These are typed-API only
+Remediation: Leave the member out. Only code that uses the library can set it.
 
 Requirements: FR-WEB-343
 
@@ -11322,7 +11322,7 @@ Operation error, since 1.0.0
 
 Message: `convertTextToHtml target has no text body.`
 
-Remediation: Nearest text-bearing ref
+Remediation: Use a ref in expected, which are the nearest elements with text, or read the deck again.
 
 Requirements: FR-WEB-344
 
@@ -11334,7 +11334,7 @@ Operation error, since 1.0.0
 
 Message: `renderAnimationFrames times or steps are out of range.`
 
-Remediation: The slide duration and step count
+Remediation: Use times and steps inside the ranges in expected, which are those of the slide.
 
 Requirements: FR-WEB-345, TR-WEB-014
 
@@ -11346,7 +11346,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Animation effects the HTML5 player will play as fallbacks.`
 
-Remediation: hint lists the fallback used
+Remediation: Nothing is needed when a simpler effect is fine. Otherwise choose an effect such as fade, wipe or fly with setAnimation.
 
 Requirements: FR-WEB-347, TR-WEB-014
 
@@ -11358,7 +11358,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Transitions not in the supported set will play as fade (HTML5, GIF, frames).`
 
-Remediation: setTransition with a supported type on the listed slides
+Remediation: Apply the suggested setTransition, which sets the fade that is seen anyway, or choose push, wipe, cover, split or zoom.
 
 <a id="psl3003"></a>
 
@@ -11368,7 +11368,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Media larger than maxEmbeddedBytes or linked from the web will be missing from an offline single-file page.`
 
-Remediation: hint suggests media.files: "link" with a folder target
+Remediation: Write the media as files next to the page (Media.Files of the export options), or raise MaxEmbeddedBytes. Embed linked media with replaceMedia.
 
 <a id="psl3004"></a>
 
@@ -11378,7 +11378,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `The Markdown flavor cannot express constructs the deck uses (tables, strikethrough, math, superscript).`
 
-Remediation: hint suggests flavor: "github"
+Remediation: Choose the flavor github, which has tables, strikethrough and math, or accept the simpler form.
 
 <a id="psl3005"></a>
 
@@ -11388,7 +11388,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Estimated GIF size or frame count exceeds 25 MB or 3,000 frames.`
 
-Remediation: hint suggests a smaller frame size or rate
+Remediation: Export fewer slides, a smaller frame size or a lower frame rate, or leave out the animations of shapes.
 
 <a id="psl3006"></a>
 
@@ -11398,7 +11398,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Text in fonts excluded from embedding or not embeddable will use browser fallback fonts or outlines.`
 
-Remediation: _not written yet_
+Remediation: Give the text an embeddable font with formatText, or take the family off the excluded ones. Otherwise readers see a font of their system or outlines.
 
 Requirements: FR-WEB-347, TR-WEB-014
 
@@ -11750,7 +11750,9 @@ Requirements: FR-IMP-340
 
 Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
-Message: `URL scheme not allowed.`
+Message: `URL scheme not allowed: {scheme}.`
+
+Arguments: `scheme`
 
 Remediation: A URL uses a scheme that the import options do not allow, so it was not followed. Allow the scheme in the resource options when the source is trusted, or use a data URL or an allowed scheme.
 
@@ -11762,7 +11764,9 @@ Requirements: FR-IMP-365
 
 Diagnostic, severity warning, category Security, since 1.0.0
 
-Message: `External resource not resolved or rejected.`
+Message: `External resource not resolved or rejected: {uri}.`
+
+Arguments: `uri`
 
 Remediation: An external resource was not resolved, or the resolver or a limit rejected it. Provide the resource through the resource resolver, embed it as a data URL, or raise the resource limits for a trusted source.
 

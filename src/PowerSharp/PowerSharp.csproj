@@ -40,12 +40,20 @@
     <InternalsVisibleTo Include="PowerSharp.Export.Pdf" />
     <!-- T27.21.01: its tests patch the placeholders of a signature in the spool of the presentation. -->
     <InternalsVisibleTo Include="PowerSharp.Export.Pdf.Tests" />
+    <!-- The options of the formats XPS, SVG and EMF in an export request are read and checked by the same code as those of PDF (T28.11.01, T29.15.01). -->
+    <InternalsVisibleTo Include="PowerSharp.Export.Xps" />
+    <InternalsVisibleTo Include="PowerSharp.Export.Xps.Tests" />
+    <InternalsVisibleTo Include="PowerSharp.Export.Svg" />
+    <InternalsVisibleTo Include="PowerSharp.Export.Svg.Tests" />
     <!-- The HTML5 export plays the compiled timeline in a browser: the runs of the effects with their targets (T30.15.02, FR-WEB-162). -->
     <InternalsVisibleTo Include="PowerSharp.Export.Web" />
+    <InternalsVisibleTo Include="PowerSharp.Export.Web.Tests" />
     <!-- The PDF import decrypts old files with the RC4 of this assembly, and reports a missing password like the other loaders (FR-IMP-080, FR-IMP-085). -->
     <InternalsVisibleTo Include="PowerSharp.Import.Pdf" />
     <!-- T31.16.01: its tests draw the slides that an import made, whose images are in the blob store of the presentation. -->
     <InternalsVisibleTo Include="PowerSharp.Import.Pdf.Tests" />
+    <!-- The HTML import reads data: URLs, sources and errors of operations and the overflow of a text with the types that the other importers use (T31.25.05, T31.28.02). -->
+    <InternalsVisibleTo Include="PowerSharp.Import.Html" />
     <!-- The agent tools return the published schemas, the template view and operation errors, and turn on the history of a deck that the host opened (T39.01.01, T39.01.02). -->
     <InternalsVisibleTo Include="PowerSharp.Ai" />
     <!-- The lossless ODP suite asks the conversion planner for the loss of each element; the public report merges them (T23.19.03, TR-ODP-005). -->

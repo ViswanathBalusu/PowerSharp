@@ -45,11 +45,8 @@ internal static class PdfRequestMapper
             return new PdfExportOptions();
         }
 
-        bool keepsResolution = element.TryGetProperty("images", out JsonElement images)
-            && images.ValueKind == JsonValueKind.Object
-            && images.TryGetProperty("sufficientResolution", out JsonElement resolution)
-            && resolution.ValueKind == JsonValueKind.Null;
-        var check = new Checks(errors);
+        bool keepsResolution = ExportRequestJson.IsNull(element, "images", "sufficientResolution");
+        var check = new ExportRequestChecks(errors);
         CheckSignature(request.Signature, check);
         var defaults = new PdfExportOptions();
         return new PdfExportOptions
@@ -87,7 +84,7 @@ internal static class PdfRequestMapper
         return standard;
     }
 
-    private static PdfFontOptions Fonts(PdfFontsRequest? request, Checks check)
+    private static PdfFontOptions Fonts(PdfFontsRequest? request, ExportRequestChecks check)
     {
         var defaults = new PdfFontOptions();
         if (request is null)
@@ -119,7 +116,7 @@ internal static class PdfRequestMapper
         };
     }
 
-    private static PdfImageOptions Images(PdfImagesRequest? request, bool keepsResolution, Checks check)
+    private static PdfImageOptions Images(PdfImagesRequest? request, bool keepsResolution, ExportRequestChecks check)
     {
         var defaults = new PdfImageOptions();
         if (request is null)
@@ -159,7 +156,7 @@ internal static class PdfRequestMapper
         };
     }
 
-    private static PdfCompressionOptions Compression(PdfCompressionRequest? request, Checks check)
+    private static PdfCompressionOptions Compression(PdfCompressionRequest? request, ExportRequestChecks check)
     {
         var defaults = new PdfCompressionOptions();
         check.Range(request?.MaxObjectsPerObjectStream, 1, 1000, "/pdf/compression/maxObjectsPerObjectStream");
@@ -178,7 +175,7 @@ internal static class PdfRequestMapper
         };
     }
 
-    private static PdfNavigationOptions Navigation(PdfNavigationRequest? request, Checks check)
+    private static PdfNavigationOptions Navigation(PdfNavigationRequest? request, ExportRequestChecks check)
     {
         var defaults = new PdfNavigationOptions();
         if (request is null)
@@ -208,7 +205,7 @@ internal static class PdfRequestMapper
         };
     }
 
-    private static PdfMetadataOptions Metadata(PdfMetadataRequest? request, Checks check)
+    private static PdfMetadataOptions Metadata(PdfMetadataRequest? request, ExportRequestChecks check)
     {
         var defaults = new PdfMetadataOptions();
         if (request is null)
@@ -267,7 +264,7 @@ internal static class PdfRequestMapper
         };
     }
 
-    private static PdfEncryptionOptions? Encryption(PdfEncryptionRequest? request, Checks check)
+    private static PdfEncryptionOptions? Encryption(PdfEncryptionRequest? request, ExportRequestChecks check)
     {
         if (request is null)
         {
@@ -275,20 +272,7 @@ internal static class PdfRequestMapper
         }
 
         var defaults = new PdfEncryptionOptions();
-        PdfEncryptionAlgorithm algorithm = defaults.Algorithm;
-        if (request.Algorithm is { } name)
-        {
-            int index = Array.FindIndex(s_algorithms, item => item.Name == name);
-            if (index < 0)
-            {
-                check.Refuse("/pdf/encryption/algorithm", "The value is not one of the names.", [.. s_algorithms.Select(static item => item.Name)]);
-            }
-            else
-            {
-                algorithm = s_algorithms[index].Value;
-            }
-        }
-
+        PdfEncryptionAlgorithm algorithm = check.Choice(request.Algorithm, s_algorithms, defaults.Algorithm, "/pdf/encryption/algorithm");
         if (request.UserPasswordRef is null && request.OwnerPasswordRef is null)
         {
             check.Refuse("/pdf/encryption", "An encryption names a password.", ["userPasswordRef"]);
@@ -319,7 +303,7 @@ internal static class PdfRequestMapper
         };
     }
 
-    private static void CheckSignature(PdfSignatureRequest? request, Checks check)
+    private static void CheckSignature(PdfSignatureRequest? request, ExportRequestChecks check)
     {
         if (request is null)
         {
@@ -338,42 +322,5 @@ internal static class PdfRequestMapper
     private static string Shown(string text)
     {
         return Primitives.Diagnostics.MessageText.Sanitize(text.Length > MaxNameLength ? text[..MaxNameLength] : text);
-    }
-
-    // Collects what is outside its range. A text that was given is never repeated: it may be a secret in the wrong place.
-    private sealed class Checks(ICollection<OpError> errors)
-    {
-        public void Range(double? value, double min, double max, string pointer)
-        {
-            if (value is { } number && !(number >= min && number <= max))
-            {
-                errors.Add(ExportRequestJson.Error(
-                    PsaCodes.ValueOutOfRange, pointer, "The value is outside its range.",
-                    [string.Create(CultureInfo.InvariantCulture, $"{min} to {max}")], number.ToString(CultureInfo.InvariantCulture)));
-            }
-        }
-
-        public void Text(string? value, int max, string pointer)
-        {
-            if (value?.Length > max)
-            {
-                errors.Add(ExportRequestJson.Error(
-                    PsaCodes.ValueOutOfRange, pointer, "The text is too long.",
-                    [string.Create(CultureInfo.InvariantCulture, $"at most {max} characters")], string.Create(CultureInfo.InvariantCulture, $"{value.Length} characters")));
-            }
-        }
-
-        public void Name(string? value, string[] names, string pointer)
-        {
-            if (value is not null && Array.IndexOf(names, value) < 0)
-            {
-                Refuse(pointer, "The value is not one of the names.", names);
-            }
-        }
-
-        public void Refuse(string pointer, string detail, IReadOnlyList<string> expected)
-        {
-            errors.Add(ExportRequestJson.Error(PsaCodes.SchemaViolation, pointer, detail, expected));
-        }
     }
 }

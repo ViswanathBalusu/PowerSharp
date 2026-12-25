@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/xps-export-request/1.0/xps-export-request.schema.json",
+  "title": "XpsExportRequest",
+  "description": "The options of an XPS file in an export request.",
+  "type": "object",
+  "properties": {
+    "variant": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "fonts": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "embedding": {
+          "enum": [
+            "subset",
+            "full",
+            null
+          ]
+        },
+        "obfuscate": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "restricted": {
+          "enum": [
+            "outline",
+            "raster",
+            "error",
+            null
+          ]
+        },
+        "syntheticBold": {
+          "enum": [
+            "glyphsWithOutlineStroke",
+            "styleSimulation",
+            null
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "images": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "jpegQuality": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "passThroughJpeg": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sufficientResolution": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "metafilesAsPng": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "metafileRasterDpi": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rasterIslandDpi": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "documentOutline": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "thumbnail": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "maxLongEdge": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "format": {
+          "enum": [
+            "png",
+            "jpeg",
+            null
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "coreProperties": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "reuseSharedContent": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "zipCompression": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

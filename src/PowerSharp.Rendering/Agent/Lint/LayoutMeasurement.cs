@@ -9,10 +9,12 @@ using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.Charts;
 using PowerSharp.Formatting;
+using PowerSharp.Graphics;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Charts;
+using PowerSharp.Rendering.Fonts;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.RichText;
@@ -146,10 +148,55 @@ public sealed class LayoutMeasurement(RenderOptions? options = null) : ILayoutMe
         }
     }
 
+    /// <summary>Gets the drawing of a slide, for the rules that look at what an exporter gets.</summary>
+    internal DisplayList GetDisplayList(Slide slide, CancellationToken cancellationToken)
+    {
+        lock (_gate)
+        {
+            return Scenes.GetPage(slide, cancellationToken).DisplayList;
+        }
+    }
+
     /// <summary>Gets the fonts that a presentation is measured with.</summary>
     internal IFontProvider GetFonts(Presentation presentation)
     {
         return Scenes.GetSession(presentation).FontProvider;
+    }
+
+    /// <summary>Gets the fonts that draw the text of slides, in the order of their first use, for the exporters that tell which of them a file does not have.</summary>
+    /// <param name="slides">The slides, all of one presentation.</param>
+    /// <param name="cancellationToken">Cancels the walk.</param>
+    /// <returns>The families, each with whether its license lets a file embed it, and where it is used.</returns>
+    internal IReadOnlyList<(string Family, bool CanEmbed, IReadOnlyList<ElementRef> Refs)> GetFontPlaces(IEnumerable<Slide> slides, CancellationToken cancellationToken)
+    {
+        Slide[] all = [.. slides];
+        if (all.Length == 0)
+        {
+            return [];
+        }
+
+        var fonts = new List<(string Family, bool CanEmbed, Text.RefList Refs)>();
+        var places = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (DeckFontUse use in DeckFontUse.Of(all, GetFonts(all[0].HomePresentation), cancellationToken))
+        {
+            if (use.Use.Item.Face is not { } face)
+            {
+                continue;
+            }
+
+            bool canEmbed = FontNotEmbeddableRule.CanEmbed(face);
+            if (!places.TryGetValue(face.FamilyName, out int index))
+            {
+                places.Add(face.FamilyName, index = fonts.Count);
+                fonts.Add((face.FamilyName, canEmbed, new Text.RefList()));
+            }
+
+            // One style of a family may have another license than the others.
+            fonts[index].Refs.Add(use.Ref);
+            fonts[index] = fonts[index] with { CanEmbed = fonts[index].CanEmbed && canEmbed };
+        }
+
+        return [.. fonts.Select(static font => (font.Family, font.CanEmbed, font.Refs.Refs))];
     }
 
     // The drawing of one slide is kept: the rules ask for the slides one after the other.

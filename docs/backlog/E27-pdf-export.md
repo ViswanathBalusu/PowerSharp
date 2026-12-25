@@ -1529,7 +1529,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.22.01 — Request envelope contracts and schema
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-PDF-481, FR-PDF-493
@@ -1569,7 +1569,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.22.05 — Dry run and result JSON
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T27.22.03
 - Spec: FR-PDF-485, FR-PDF-486
@@ -1579,7 +1579,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.22.06 — describeExportFormats
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T27.22.03
 - Spec: FR-PDF-487
@@ -1589,7 +1589,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.22.07 — DeckView export summary
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T27.22.03
 - Spec: FR-PDF-490
@@ -1611,27 +1611,27 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.23.01 — Export lint profiles
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T27.22.03
 - Spec: FR-PDF-488
-- Files: src/PowerSharp.Rendering/Export/Lint/ExportLintProfile.cs
+- Files: src/PowerSharp/Agent/Lint/Export/ExportLintProfile.cs
 - Done when: `LintOptions.Profile = export:<format>[:<compliance>]` selects the export rules and raises PSL3801, PSL3810 and PSL3812 to error under accessibility profiles.
-- Tests: tests/PowerSharp.Rendering.Tests/Export/Lint/ExportLintProfileTests.cs (profile parsing, severity escalation).
+- Tests: tests/PowerSharp.Tests/Agent/Lint/Export/ExportLintProfileTests.cs (profile parsing, severity escalation).
 
 #### T27.23.02 — Core preflight rules
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T27.23.01
 - Spec: FR-PDF-488
-- Files: src/PowerSharp/Lint/Export/HiddenLinkTargetRule.cs, src/PowerSharp/Lint/Export/ForbiddenLinkSchemeRule.cs, src/PowerSharp/Lint/Export/MissingLanguageRule.cs, src/PowerSharp/Lint/Export/MissingDocumentTitleRule.cs, src/PowerSharp/Lint/Export/EmbeddedFilesForbiddenRule.cs, src/PowerSharp/Lint/Export/MediaNotExportedRule.cs
+- Files: src/PowerSharp/Agent/Lint/Export/HiddenLinkTargetRule.cs, src/PowerSharp/Agent/Lint/Export/ForbiddenLinkSchemeRule.cs, src/PowerSharp/Agent/Lint/Export/MissingLanguageRule.cs, src/PowerSharp/Agent/Lint/Export/MissingDocumentTitleRule.cs, src/PowerSharp/Agent/Lint/Export/EmbeddedFilesForbiddenRule.cs, src/PowerSharp/Agent/Lint/Export/MediaNotExportedRule.cs
 - Done when: PSL2703, PSL2704, PSL2706, PSL2707, PSL2708 and PSL2709 run without `PowerSharp.Rendering`, with the suggested operations of spec §12.5.
-- Tests: tests/PowerSharp.Tests/Lint/Export/CorePreflightRuleTests.cs (fixtures and fix verification per rule).
+- Tests: tests/PowerSharp.Tests/Agent/Lint/Export/CorePreflightRuleTests.cs (fixtures and fix verification per rule).
 
 #### T27.23.03 — Rendering preflight rules
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T27.23.01, T27.09.06
 - Spec: FR-PDF-488
@@ -1641,11 +1641,11 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.23.04 — Code catalog entries
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T27.23.02, T27.23.03
 - Spec: FR-PDF-489
-- Files: docs/codes/PSA27xx.md, docs/codes/PSL27xx.md, docs/codes/PS27xx.md
+- Files: docs/agents/codes/PSA27xx.md, docs/agents/codes/PSL27xx.md, docs/agents/codes/PS27xx.md
 - Done when: Every `PS27xx`, `PSA27xx` and `PSL27xx` code has a catalog entry with cause and remediation, checked by the catalog completeness test.
 - Tests: The FR-AIX-091 catalog completeness test passes for chapter 27 codes.
 

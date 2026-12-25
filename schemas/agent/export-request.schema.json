@@ -200,6 +200,60 @@
     "pdf": {
       "type": "object",
       "description": "The options of a PDF file: the schema pdf-export-request."
+    },
+    "xps": {
+      "type": "object",
+      "description": "The options of an XPS file: the schema xps-export-request."
+    },
+    "svg": {
+      "type": "object",
+      "description": "The options of SVG files: the schema svg-export-request."
+    },
+    "emf": {
+      "type": "object",
+      "description": "The options of EMF files: the schema emf-export-request."
+    },
+    "png": {
+      "type": "object",
+      "description": "The options of PNG images: the schema raster-options."
+    },
+    "jpeg": {
+      "type": "object",
+      "description": "The options of JPEG images: the schema raster-options."
+    },
+    "tiff": {
+      "type": "object",
+      "description": "The options of a TIFF file: the schema tiff-options."
+    },
+    "gif": {
+      "type": "object",
+      "maxProperties": 0,
+      "description": "The options of an animated GIF. The defaults are used; the object has no members yet."
+    },
+    "html": {
+      "type": "object",
+      "maxProperties": 0,
+      "description": "The options of an HTML page. The defaults are used; the object has no members yet."
+    },
+    "html5": {
+      "type": "object",
+      "maxProperties": 0,
+      "description": "The options of an HTML page with animations. The defaults are used; the object has no members yet."
+    },
+    "markdown": {
+      "type": "object",
+      "maxProperties": 0,
+      "description": "The options of a Markdown file. The defaults are used; the object has no members yet."
+    },
+    "xaml": {
+      "type": "object",
+      "maxProperties": 0,
+      "description": "The options of XAML files. The defaults are used; the object has no members yet."
+    },
+    "frames": {
+      "type": "object",
+      "maxProperties": 0,
+      "description": "The options of the frames of a show. The defaults are used; the object has no members yet."
     }
   },
   "required": [

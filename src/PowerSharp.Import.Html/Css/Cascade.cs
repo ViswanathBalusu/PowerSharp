@@ -162,9 +162,9 @@ internal sealed class Cascade
         var valueDiagnostics = new CssValueDiagnostics(diagnostics);
         var expander = new DeclarationExpander(valueDiagnostics, options.BaseFontSizePoints, options.ViewportWidthPoints, options.ViewportHeightPoints);
 
-        // The UA style sheet has its own parser, so that nothing in it can be reported or can use up the once-per-name budget of the document's.
-        var uaParser = new DeclarationParser(limits, guard, null, DeclarationExpander.SupportedProperties);
-        var uaReader = new StyleSheetReader(limits, guard, uaParser, expander, new CssValueDiagnostics(null));
+        // The UA style sheet has its own parser, so that nothing in it can be reported or can use up the once-per-name budget of the document's. The limits of the caller are for the document.
+        var uaParser = new DeclarationParser(HtmlImportLimits.Default, guard, null, DeclarationExpander.SupportedProperties);
+        var uaReader = new StyleSheetReader(HtmlImportLimits.Default, guard, uaParser, expander, new CssValueDiagnostics(null));
         List<StyleRule> uaRules = [];
         uaReader.Read(UserAgentStyles.StructuralSheet, StyleOrigin.UserAgent, truncated: false, uaRules);
         uaReader.Read(UserAgentStyles.SemanticSheet, StyleOrigin.UserAgentSemantic, truncated: false, uaRules);
@@ -193,6 +193,21 @@ internal sealed class Cascade
         }
 
         return new Cascade(guard, parser, expander, uaIndex, authorIndex, options) { AuthorRuleCount = authorRules };
+    }
+
+    /// <summary>Gets a cascade with the same style sheets and diagnostics for text with another base font size. Nothing is read again.</summary>
+    /// <param name="baseFontSizePoints">The font size of the initial style.</param>
+    /// <returns>The cascade.</returns>
+    public Cascade WithBaseSize(double baseFontSizePoints)
+    {
+        var options = new CascadeOptions
+        {
+            BaseFontSizePoints = baseFontSizePoints,
+            ViewportWidthPoints = _options.ViewportWidthPoints,
+            ViewportHeightPoints = _options.ViewportHeightPoints,
+            ApplyStyleElements = _options.ApplyStyleElements,
+        };
+        return new Cascade(_guard, _declarations, _expander, _userAgent, _author, options) { AuthorRuleCount = AuthorRuleCount };
     }
 
     /// <summary>Computes the style of one element.</summary>

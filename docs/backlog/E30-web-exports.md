@@ -1196,7 +1196,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.26.01 — convertTextToHtml
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.10.04
 - Spec: FR-WEB-344
@@ -1206,7 +1206,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.26.02 — renderAnimationFrames
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.22.04
 - Spec: FR-WEB-345
@@ -1216,11 +1216,11 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.26.03 — Web preflight rules
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T27.23.01
 - Spec: FR-WEB-347
-- Files: src/PowerSharp.Export.Web/Lint/AnimationFallbackRule.cs, src/PowerSharp/Lint/Export/UnsupportedTransitionRule.cs, src/PowerSharp/Lint/Export/OfflineMediaRule.cs, src/PowerSharp/Lint/Export/MarkdownFlavorRule.cs, src/PowerSharp.Export.Web/Lint/GifBudgetRule.cs, src/PowerSharp.Export.Web/Lint/WebFontFallbackRule.cs, docs/codes/PS30xx.md, docs/codes/PSA30xx.md, docs/codes/PSL30xx.md
+- Files: src/PowerSharp.Export.Web/Lint/AnimationFallbackRule.cs, src/PowerSharp/Agent/Lint/Export/UnsupportedTransitionRule.cs, src/PowerSharp/Agent/Lint/Export/OfflineMediaRule.cs, src/PowerSharp/Agent/Lint/Export/MarkdownFlavorRule.cs, src/PowerSharp.Export.Web/Lint/GifBudgetRule.cs, src/PowerSharp.Export.Web/Lint/WebFontFallbackRule.cs, docs/codes/PS30xx.md, docs/codes/PSA30xx.md, docs/codes/PSL30xx.md
 - Done when: PSL3001–PSL3006 run under the web profiles with the shared rules, PSL3002 suggests `setTransition`, and every chapter 30 code has a catalog entry.
 - Tests: tests/PowerSharp.Export.Web.Tests/Lint/WebPreflightRuleTests.cs.
 

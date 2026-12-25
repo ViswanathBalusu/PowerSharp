@@ -147,6 +147,20 @@ internal sealed class LintRun
             }
         }
 
+        _ = ExportLintProfile.TryParse(_options.Profile, out ExportLintProfile? profile);
+        foreach (string id in profile?.Rules ?? [])
+        {
+            if (!_options.Rules.ContainsKey(id) && !_registry.TryGetRule(id, out _))
+            {
+                _notes.Add(
+                    new LintNote(
+                        LintNoteKind.RuleNotRegistered,
+                        id,
+                        null,
+                        "The profile has the rule " + id + ", which no registered module contributes, so it did not run. A dry run of the export has the rules of its format."));
+            }
+        }
+
         var rules = new List<ActiveRule>();
         foreach ((ILintRule rule, LintRuleDescriptor descriptor) in _registry.Entries)
         {
@@ -154,8 +168,9 @@ internal sealed class LintRun
 
             // Checked even when the rule does not run, so that a mistake in the options does not depend on what else they say.
             LintValue[] thresholds = ThresholdsOf(descriptor, settings);
-            bool isEnabled = settings?.Enabled ?? (descriptor.EnabledByDefault && !_options.OnlyEnabledRules);
-            if (!isEnabled)
+            bool isOfProfile = profile?.Runs(descriptor.Id) == true;
+            bool isEnabled = settings?.Enabled ?? (isOfProfile || (descriptor.EnabledByDefault && !_options.OnlyEnabledRules));
+            if (!isEnabled || (!isOfProfile && ExportLintProfile.IsExportRule(descriptor.Id)))
             {
                 continue;
             }
@@ -172,7 +187,7 @@ internal sealed class LintRun
                 continue;
             }
 
-            rules.Add(new ActiveRule(rule, descriptor, settings?.Severity ?? descriptor.DefaultSeverity, thresholds.AsReadOnly()));
+            rules.Add(new ActiveRule(rule, descriptor, settings?.Severity ?? (profile?.Raises(descriptor.Id) == true ? DiagnosticSeverity.Error : descriptor.DefaultSeverity), thresholds.AsReadOnly()));
         }
 
         return rules;

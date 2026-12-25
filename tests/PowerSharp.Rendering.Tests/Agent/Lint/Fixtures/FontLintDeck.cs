@@ -55,9 +55,12 @@ internal sealed class FontLintDeck : IDisposable
         return body;
     }
 
+    /// <summary>Gets or sets the options of the runs.</summary>
+    public LintOptions Options { get; set; } = LintOptions.Default;
+
     public LintFinding[] Findings(string rule)
     {
-        LintReport report = new DeckLinter(new LintRuleRegistryBuilder().Add(new RenderingLintModule(_measurement)).Build()).Lint(Presentation);
+        LintReport report = new DeckLinter(new LintRuleRegistryBuilder().Add(new RenderingLintModule(_measurement)).Build()).Lint(Presentation, Options);
         LintNote[] failed = [.. report.Notes.Where(static note => note.Kind == LintNoteKind.RuleFailed)];
         Assert.IsEmpty(failed, string.Join("; ", failed.Select(static note => note.Message)));
         return [.. report.Findings.Where(finding => finding.RuleId == rule)];

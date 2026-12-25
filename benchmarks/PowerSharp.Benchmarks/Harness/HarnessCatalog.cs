@@ -8,6 +8,7 @@ using PowerSharp.Benchmarks.Enhancements;
 using PowerSharp.Benchmarks.Export;
 using PowerSharp.Benchmarks.Formats;
 using PowerSharp.Benchmarks.Graphics;
+using PowerSharp.Benchmarks.Import;
 using PowerSharp.Benchmarks.Limits;
 using PowerSharp.Benchmarks.Load;
 using PowerSharp.Benchmarks.Mcp;
@@ -74,6 +75,7 @@ public static class HarnessCatalog
             .. VbaBenchmarks.Create(),
             .. RenderCacheBenchmarks.Create(),
             .. MarkdownImportBenchmarks.Create(),
+            .. HtmlImportBenchmarks.Create(),
             .. XliffScanBenchmarks.Create(),
             .. StateUpdateBenchmarks.Create(),
             .. RunStartBenchmarks.Create(),

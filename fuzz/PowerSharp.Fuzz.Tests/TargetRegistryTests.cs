@@ -18,7 +18,7 @@ public sealed class TargetRegistryTests
         "cff-charstrings", "chart-render", "chart-style", "charts", "command-line", "crypt-session", "cryptoapi-signature", "css-declarations", "custom-geometry",
         "data-spaces", "deck-as-code", "detector", "detector-cfb", "detector-zip", "document-model", "door-a2a-request", "door-a2ui-action", "door-agui-input",
         "door-interaction-response", "door-operations", "element-ref", "embedded-programs", "emf-export", "encryption-info", "eot", "flat-opc", "formatting", "glb", "gltf-mesh",
-        "guide-formula", "icc", "image-bmp", "image-decode", "image-gif", "image-ico", "image-import", "image-jpeg", "image-png", "image-sniffer", "image-tiff",
+        "guide-formula", "html-import", "icc", "image-bmp", "image-decode", "image-gif", "image-ico", "image-import", "image-jpeg", "image-png", "image-sniffer", "image-tiff",
         "image-webp", "inkml", "label-info", "latex", "markdown", "markdown-blocks", "markdown-import", "markdown-inlines", "markdown-link-references", "markdown-subset",
         "mathml", "mce", "media-probe", "metafile", "metafile-emf", "metafile-emfplus", "metafile-wmf", "motion-path", "mtx", "mtx-blocks", "number-format",
         "odf-document", "odf-encryption", "odf-geometry", "odf-manifest", "odf-package", "ole-compobj", "ole-embedded", "ole-native", "omml", "opc-content-types",

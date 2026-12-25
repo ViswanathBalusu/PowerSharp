@@ -3,6 +3,7 @@
 using System;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Conversion;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Rendering.Lint;
@@ -17,7 +18,13 @@ internal sealed class DeckTools : IDisposable
     public DeckTools(CommandContext context)
     {
         _measurement = new LayoutMeasurement(context.Options.ToExecution().Own(new RenderOptions()));
-        Linter = new DeckLinter(new LintRuleRegistryBuilder().AddCore().Add(new RenderingLintModule(_measurement)).Build());
+        LintRuleRegistryBuilder rules = new LintRuleRegistryBuilder().AddCore().Add(new RenderingLintModule(_measurement));
+        foreach (ILintRuleModule module in ExportLintModules.All)
+        {
+            rules = rules.Add(module);
+        }
+
+        Linter = new DeckLinter(rules.Build());
         Engine = new OperationEngine(OperationRegistry.Core, null, Linter);
     }
 

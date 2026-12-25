@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -42,6 +43,49 @@ public sealed record ExportRequest
 
     /// <summary>Gets the parameters of the format <c>pdf</c>, whose schema is <c>pdf-export-request</c>.</summary>
     public JsonElement? Pdf { get; init; }
+
+    /// <summary>Gets the parameters of the format <c>xps</c>, whose schema is <c>xps-export-request</c>.</summary>
+    public JsonElement? Xps { get; init; }
+
+    /// <summary>Gets the parameters of the format <c>svg</c>, whose schema is <c>svg-export-request</c>.</summary>
+    public JsonElement? Svg { get; init; }
+
+    /// <summary>Gets the parameters of the format <c>emf</c>, whose schema is <c>emf-export-request</c>.</summary>
+    public JsonElement? Emf { get; init; }
+
+    /// <summary>Gets the parameters of the format <c>png</c>, whose schema is <c>raster-options</c>.</summary>
+    public JsonElement? Png { get; init; }
+
+    /// <summary>Gets the parameters of the format <c>jpeg</c>, whose schema is <c>raster-options</c>.</summary>
+    public JsonElement? Jpeg { get; init; }
+
+    /// <summary>Gets the parameters of the format <c>tiff</c>, whose schema is <c>tiff-options</c>.</summary>
+    public JsonElement? Tiff { get; init; }
+
+    /// <summary>Gets the parameters of the format <c>gif</c> (spec 30 section 12.1).</summary>
+    public JsonElement? Gif { get; init; }
+
+    /// <summary>Gets the parameters of the format <c>html</c> (spec 30 section 12.1).</summary>
+    public JsonElement? Html { get; init; }
+
+    /// <summary>Gets the parameters of the format <c>html5</c> (spec 30 section 12.1).</summary>
+    public JsonElement? Html5 { get; init; }
+
+    /// <summary>Gets the parameters of the format <c>markdown</c> (spec 30 section 12.1).</summary>
+    public JsonElement? Markdown { get; init; }
+
+    /// <summary>Gets the parameters of the format <c>xaml</c> (spec 30 section 12.1).</summary>
+    public JsonElement? Xaml { get; init; }
+
+    /// <summary>Gets the parameters of the format <c>frames</c> (spec 30 section 12.1).</summary>
+    public JsonElement? Frames { get; init; }
+
+    /// <summary>Gets the parameters of every format by the name of the format, which is also the name of the member; <see langword="null"/> for those that the request does not have.</summary>
+    internal IReadOnlyList<(string Format, JsonElement? Options)> FormatOptions =>
+    [
+        ("pdf", Pdf), ("xps", Xps), ("svg", Svg), ("emf", Emf), ("png", Png), ("jpeg", Jpeg), ("tiff", Tiff), ("gif", Gif), ("html", Html), ("html5", Html5), ("markdown", Markdown), ("xaml", Xaml),
+        ("frames", Frames),
+    ];
 }
 
 /// <summary>Where an export goes.</summary>

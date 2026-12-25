@@ -34,6 +34,28 @@ public sealed class ExportRequestSchemaTests
     }
 
     [TestMethod]
+    [DataRow("pdf")]
+    [DataRow("xps")]
+    [DataRow("svg")]
+    [DataRow("emf")]
+    [DataRow("png")]
+    [DataRow("jpeg")]
+    [DataRow("tiff")]
+    [DataRow("gif")]
+    [DataRow("html")]
+    [DataRow("html5")]
+    [DataRow("markdown")]
+    [DataRow("xaml")]
+    [DataRow("frames")]
+    public void EveryFormat_HasAMemberWithItsName(string format)
+    {
+        string json = "{\"format\":\"" + format + "\",\"" + format + "\":{}}";
+        ExportRequest request = Read(json);
+        Assert.AreEqual(json, JsonSerializer.Serialize(request, ExportJsonContext.Default.ExportRequest));
+        Assert.AreEqual(format, request.FormatOptions.Single(static item => item.Options is not null).Format);
+    }
+
+    [TestMethod]
     [DataRow("""{"format":"pdf","color":1}""", "/color")]
     [DataRow("""{"format":"pdf","output":{"target":"a","path":"b"}}""", "/output/path")]
     [DataRow("""{"format":"pdf","layout":{"kind":"poster"}}""", "/layout/kind")]

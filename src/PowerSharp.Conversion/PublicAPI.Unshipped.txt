@@ -719,3 +719,5 @@ static PowerSharp.Conversion.PdfProvenance.Export(PowerSharp.Presentation! prese
 PowerSharp.Conversion.RenderingFidelityProbe
 PowerSharp.Conversion.RenderingFidelityProbe.Measure(PowerSharp.Slide! slide, System.ReadOnlyMemory<byte> pagePng, PowerSharp.Primitives.Geometry.RectangleF area, System.Threading.CancellationToken ct) -> double?
 PowerSharp.Conversion.RenderingFidelityProbe.RenderingFidelityProbe(PowerSharp.Rendering.RenderOptions? render = null) -> void
+PowerSharp.Conversion.ExportLintModules
+static PowerSharp.Conversion.ExportLintModules.All.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ILintRuleModule!>!

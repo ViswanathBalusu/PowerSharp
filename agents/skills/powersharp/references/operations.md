@@ -1328,6 +1328,14 @@ No members of its own.
 {"op":"duplicateSlide","slide":"slide:256"}
 ```
 
+### importHtmlSlides
+
+`html` string, `source` object, `position` integer, `startSlide` string, `layout` layoutSelector, `splitAtHeading` integer, `overflow` (split | shrink | none), `tablesAsShapes` boolean, `images` (ignore | altText | pictures), `baseUri` string.
+
+```json
+{"op":"importHtmlSlides","html":"<h1>Results</h1><p>Sales grew.</p><table><tr><th>Region<th>Sales<tr><td>North<td>12</table>"}
+```
+
 ### importSlides
 
 `source`* object, `slides`* slideSelection, `position` integer, `layoutPolicy` (matchDestination | keepSourceFormatting | useLayout), `layout` layoutSelector, `targetMaster` string, `includeNotes` boolean, `includeComments` boolean, `replaceNotesMaster` boolean, `section` string.
@@ -1708,6 +1716,14 @@ No members of its own.
 
 ```json
 {"op":"highlightText","find":"risk","color":"#FFFF00"}
+```
+
+### importHtml
+
+`target`* string, `html` string, `source` object, `insert` (append | replace | at), `paragraph` integer, `baseUri` string, `images` (ignore | altText), `inheritFormatting` boolean.
+
+```json
+{"op":"importHtml","target":"slide:257/shape:4","html":"<p>Sales grew by <b>12 %</b>.</p><ul><li>North</li><li>South</li></ul>","insert":"replace"}
 ```
 
 ### insertField

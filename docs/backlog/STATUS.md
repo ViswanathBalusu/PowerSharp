@@ -30,11 +30,11 @@
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 162 | 141 | 0 | 0 | 250.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 103 | 0 | 0 | 172 |
 | [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 80 | 0 | 0 | 180 |
-| [E27](E27-pdf-export.md) | PDF export | 26 | 146 | 127 | 0 | 0 | 210.3 |
-| [E28](E28-xps-export.md) | XPS export | 14 | 50 | 41 | 0 | 0 | 58.5 |
-| [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 57 | 0 | 0 | 83.5 |
-| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 84 | 0 | 0 | 143 |
-| [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 171 | 0 | 0 | 330.3 |
+| [E27](E27-pdf-export.md) | PDF export | 26 | 146 | 135 | 0 | 0 | 210.3 |
+| [E28](E28-xps-export.md) | XPS export | 14 | 50 | 44 | 0 | 0 | 58.5 |
+| [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 60 | 0 | 0 | 83.5 |
+| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 87 | 0 | 0 | 143 |
+| [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 180 | 1 | 0 | 330.3 |
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 88 | 70 | 0 | 0 | 106 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 28 | 0 | 0 | 49.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 68 | 57 | 0 | 0 | 84.3 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 104 | 0 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 220 | 204 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 138 | 0 | 0 | 253 |
-| **Total** | | 929 | 4882 | 4245 | 1 | 1 | 7156.5 |
+| **Total** | | 929 | 4882 | 4271 | 2 | 1 | 7156.5 |
 
 Requirements defined in the spec: 8865.
 

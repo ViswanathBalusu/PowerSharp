@@ -61,6 +61,22 @@ internal static class ExportRequestJson
         return new OpError(code, null, null, pointer, PsaCodes.Format(code, detail), target, expected ?? [], found, hint ?? PsaCodes.DefaultHint(code));
     }
 
+    /// <summary>Tells whether a member is there and <c>null</c>, which some options tell from a missing one: a resolution of <c>null</c> keeps every pixel.</summary>
+    /// <param name="json">The JSON of the part.</param>
+    /// <param name="path">The names that lead to the member.</param>
+    public static bool IsNull(JsonElement json, params ReadOnlySpan<string> path)
+    {
+        foreach (string name in path)
+        {
+            if (json.ValueKind != JsonValueKind.Object || !json.TryGetProperty(name, out json))
+            {
+                return false;
+            }
+        }
+
+        return json.ValueKind == JsonValueKind.Null;
+    }
+
     /// <summary>Gets the camel-case names of an enumeration.</summary>
     public static IReadOnlyList<string> NamesOf(Type type)
     {
@@ -83,6 +99,21 @@ internal static class ExportRequestJson
             if (inner.Kind == JsonTypeInfoKind.Object && member.Value.ValueKind == JsonValueKind.Object && FindUnknown(member.Value, inner, pointer) is { } nested)
             {
                 return nested;
+            }
+
+            if (inner is { Kind: JsonTypeInfoKind.Enumerable, ElementType: { } element } && member.Value.ValueKind == JsonValueKind.Array
+                && contract.Options.GetTypeInfo(element) is { Kind: JsonTypeInfoKind.Object } item)
+            {
+                int index = 0;
+                foreach (JsonElement value in member.Value.EnumerateArray())
+                {
+                    if (value.ValueKind == JsonValueKind.Object && FindUnknown(value, item, pointer + "/" + index.ToString(CultureInfo.InvariantCulture)) is { } inside)
+                    {
+                        return inside;
+                    }
+
+                    index++;
+                }
             }
         }
 

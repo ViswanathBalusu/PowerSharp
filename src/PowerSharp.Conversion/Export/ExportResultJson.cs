@@ -46,6 +46,9 @@ internal sealed record ExportOutcome
 
     /// <summary>Gets the diagnostics.</summary>
     public IReadOnlyList<Diagnostic> Diagnostics { get; init; } = [];
+
+    /// <summary>Gets the findings of the preflight as JSON.</summary>
+    public IReadOnlyList<JsonElement> Preflight { get; init; } = [];
 }
 
 /// <summary>Writes the <c>ExportResult</c> of spec 27 section 12.6 and the error of a request that was refused (spec 38 section 6.3).</summary>
@@ -83,8 +86,12 @@ internal static class ExportResultJson
                 WriteStatistics(writer, statistics);
             }
 
-            // The rules of the preflight come with S27.23.
             writer.WriteStartArray("preflight");
+            foreach (JsonElement finding in outcome.Preflight)
+            {
+                finding.WriteTo(writer);
+            }
+
             writer.WriteEndArray();
         });
     }
