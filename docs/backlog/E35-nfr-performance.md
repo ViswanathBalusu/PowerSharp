@@ -160,7 +160,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S35.02, S07.01, S09.01, S11.01, S13.01, S14.01, S36.02
+- Depends on: T35.02.07, S07.01, S09.01, S11.01, S13.01, S14.01, T36.02.07
 - Spec: FR-NFR-050..053
 - Story: As a performance engineer, I want deterministic decks for every size class, so that budgets are measured on identical inputs everywhere.
 - Acceptance criteria:
@@ -506,7 +506,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S35.02, S02.03
+- Depends on: T35.02.07, T02.03.03
 - Spec: FR-NFR-070..074, NFR-NFR-266
 - Story: As a maintainer, I want performance regressions blocked or reported automatically, so that budgets do not erode as features land.
 - Acceptance criteria:

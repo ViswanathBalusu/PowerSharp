@@ -267,6 +267,13 @@
           "PowerSharp.Text": "[0.1.0-dev, )"
         }
       },
+      "powersharp.samples.deckdiff": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.samples.distributedrendercache": {
         "type": "Project",
         "dependencies": {

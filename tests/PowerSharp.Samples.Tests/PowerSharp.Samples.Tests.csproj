@@ -23,6 +23,7 @@
     <ProjectReference Include="..\..\samples\Text\BulletsAndNumbering\BulletsAndNumbering.csproj" />
     <ProjectReference Include="..\..\samples\Text\FieldsAndFooters\FieldsAndFooters.csproj" />
     <ProjectReference Include="..\..\samples\Text\FormattingPreservingReplace\FormattingPreservingReplace.csproj" />
+    <ProjectReference Include="..\..\samples\PowerSharp.Samples.DeckDiff\PowerSharp.Samples.DeckDiff.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.DistributedRenderCache\PowerSharp.Samples.DistributedRenderCache.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.Provenance\PowerSharp.Samples.Provenance.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />

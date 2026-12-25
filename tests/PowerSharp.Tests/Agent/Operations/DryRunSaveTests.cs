@@ -14,6 +14,7 @@ using PowerSharp.Formats;
 using PowerSharp.Objects;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -102,6 +103,10 @@ public sealed class DryRunSaveTests
         ["addZoom"] = $$"""{ "op": "addZoom", "parent": "@S1", "kind": "slide", "target": "@S2", "bounds": {{Box}} }""",
         ["alignShapes"] = """{ "op": "alignShapes", "targets": [ "@A", "@B" ], "alignment": "top" }""",
         ["applyBrandKit"] = """{ "op": "applyBrandKit", "kit": { "gridSpacing": 36 } }""",
+        ["fixReadingOrder"] = """{ "op": "setZOrder", "targets": [ "@Text" ], "action": "bringToFront" }, { "op": "fixReadingOrder", "targets": [ "@S1" ] }""",
+        ["fixTableHeaders"] = """{ "op": "setCellFormat", "target": "@Table", "range": { "row": 0, "column": 0, "columnSpan": 3 }, "format": { "fill": "accent1" } }, { "op": "fixTableHeaders" }""",
+        ["fixAltText"] = """{ "op": "fixAltText" }""",
+        ["fixContrast"] = """{ "op": "fixContrast", "apply": true }""",
         ["autoFitTable"] = """{ "op": "autoFitTable", "target": "@Table", "mode": "columns" }""",
         ["connectShapes"] = """{ "op": "connectShapes", "connector": "@Link", "start": { "shape": "@B", "site": 0 }, "end": { "shape": "@C", "site": 1 } }""",
         ["cropImage"] = """{ "op": "cropImage", "target": "@Photo", "crop": { "left": 0.1 } }""",
@@ -391,6 +396,27 @@ public sealed class DryRunSaveTests
         }
     }
 
+    /// <summary>Stands for the measurement of the rendering package: black for the first run of the shape Text.</summary>
+    private sealed class Contrast : ITextFitService, IContrastProposer
+    {
+        public TextFitReport Apply(Presentation presentation, AutofitRecompute scope, CancellationToken cancellationToken)
+        {
+            return new TextFitReport(0, 0);
+        }
+
+        public TextFitMeasurement Measure(ModelNode textOwner, CancellationToken cancellationToken)
+        {
+            return new TextFitMeasurement(false, Ratio.One, Ratio.Zero, Length.Zero);
+        }
+
+        public IReadOnlyList<ContrastProposal>? Propose(Slide slide, RefScopeSet? scope, CancellationToken cancellationToken)
+        {
+            return slide.Shapes.Shapes.FirstOrDefault(static shape => shape.Name == "Text") is { } text && (scope is null || scope.Contains(ElementRef.Of(text)))
+                ? [new ContrastProposal(ElementRef.Parse(ElementRef.Of(text) + "/text/para:0/run:0"), 1.234, 4.5, ColorSpec.FromSrgb(0, 0, 0), 21)]
+                : [];
+        }
+    }
+
     private static void AssertSameParts(byte[] expected, byte[] actual)
     {
         CollectionAssert.AreEqual(ObjectDecks.PartNames(expected), ObjectDecks.PartNames(actual));
@@ -404,7 +430,7 @@ public sealed class DryRunSaveTests
 
     internal static ApplyResult Apply(Presentation deck, string batch, bool dryRun, bool atomic = true)
     {
-        var options = new ApplyOptions(DryRun: dryRun) { Resources = new MediaOps.Files(new Dictionary<string, byte[]> { ["cat.png"] = PictureDeck.Png(5, 5) }), Atomic = atomic, SourceDecks = new Dictionary<string, Presentation> { ["brand"] = Presentation.Create() }, Layout = new LayoutServices { TableFit = new Fitter(), SmartArt = new SmartArt.FakeLayoutService() } };
+        var options = new ApplyOptions(DryRun: dryRun) { Resources = new MediaOps.Files(new Dictionary<string, byte[]> { ["cat.png"] = PictureDeck.Png(5, 5) }), Atomic = atomic, SourceDecks = new Dictionary<string, Presentation> { ["brand"] = Presentation.Create() }, Layout = new LayoutServices { TableFit = new Fitter(), TextFit = new Contrast(), SmartArt = new SmartArt.FakeLayoutService() } };
         RequestReadResult read = RequestReader.Read("{ \"ops\": [ " + Resolve(deck, batch) + " ] }", OperationRegistry.Core, null);
         Assert.IsNotNull(read.Request, "The request cannot be read: " + string.Join("; ", read.Errors));
         return deck.Apply(read.Request!.Operations, options);

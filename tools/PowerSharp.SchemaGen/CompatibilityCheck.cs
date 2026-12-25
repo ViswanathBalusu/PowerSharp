@@ -223,7 +223,10 @@ internal static class SchemaIds
 {
     private const string FileSuffix = ".schema.json";
 
-    /// <summary>Reads <c>https://schemas.powersharp.dev/agent/{name}/{major}.{minor}/{last segment}.schema.json</c>.</summary>
+    // The schemas of the command line, which people write.
+    private const string CliIdBase = "https://schemas.powersharp.dev/cli/";
+
+    /// <summary>Reads <c>https://schemas.powersharp.dev/agent/{name}/{major}.{minor}/{last segment}.schema.json</c>, or the same below <c>cli</c>.</summary>
     /// <param name="id">The <c>$id</c>.</param>
     /// <param name="name">The document name.</param>
     /// <param name="version">The version.</param>
@@ -232,12 +235,13 @@ internal static class SchemaIds
     {
         name = string.Empty;
         version = default;
-        if (!id.StartsWith(SchemaGenerator.IdBase, StringComparison.Ordinal) || !id.EndsWith(FileSuffix, StringComparison.Ordinal))
+        string idBase = id.StartsWith(CliIdBase, StringComparison.Ordinal) ? CliIdBase : SchemaGenerator.IdBase;
+        if (!id.StartsWith(idBase, StringComparison.Ordinal) || !id.EndsWith(FileSuffix, StringComparison.Ordinal))
         {
             return false;
         }
 
-        string[] parts = id[SchemaGenerator.IdBase.Length..].Split('/');
+        string[] parts = id[idBase.Length..].Split('/');
         if (parts.Length < 3)
         {
             return false;

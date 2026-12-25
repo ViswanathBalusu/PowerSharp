@@ -218,6 +218,18 @@
       "$ref": "#/$defs/operation-fitText"
     },
     {
+      "$ref": "#/$defs/operation-fixAltText"
+    },
+    {
+      "$ref": "#/$defs/operation-fixContrast"
+    },
+    {
+      "$ref": "#/$defs/operation-fixReadingOrder"
+    },
+    {
+      "$ref": "#/$defs/operation-fixTableHeaders"
+    },
+    {
       "$ref": "#/$defs/operation-formatText"
     },
     {
@@ -7711,6 +7723,211 @@
       ],
       "title": "fitText",
       "description": "The Fonts operation fitText: idempotent."
+    },
+    "operation-fixAltText": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "fixAltText"
+        },
+        {
+          "op": "fixAltText",
+          "targets": [
+            "slide:257"
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "fixAltText",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Refs of slides or of shapes on slides; every slide when absent."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "fixAltText",
+      "description": "The Accessibility operation fixAltText: idempotent."
+    },
+    "operation-fixContrast": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "fixContrast"
+        },
+        {
+          "op": "fixContrast",
+          "targets": [
+            "slide:257"
+          ],
+          "apply": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "fixContrast",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Refs of slides or of elements on slides; every slide when absent."
+        },
+        "apply": {
+          "type": "boolean",
+          "description": "true gives the text the proposed colors; when false or absent the result only has the proposals."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "fixContrast",
+      "description": "The Accessibility operation fixContrast: idempotent."
+    },
+    "operation-fixReadingOrder": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "fixReadingOrder"
+        },
+        {
+          "op": "fixReadingOrder",
+          "targets": [
+            "slide:257"
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "fixReadingOrder",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Refs of slides, which get the visual order completely. When absent, the slides that PSL3811 reports."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "fixReadingOrder",
+      "description": "The Accessibility operation fixReadingOrder: it changes the presentation and is not idempotent."
+    },
+    "operation-fixTableHeaders": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "fixTableHeaders"
+        },
+        {
+          "op": "fixTableHeaders",
+          "targets": [
+            "slide:257/shape:4"
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "fixTableHeaders",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Refs of slides, groups or tables; every table of the slides when absent."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "fixTableHeaders",
+      "description": "The Accessibility operation fixTableHeaders: idempotent."
     },
     "operation-formatText": {
       "type": "object",

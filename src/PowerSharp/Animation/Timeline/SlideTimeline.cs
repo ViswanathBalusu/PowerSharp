@@ -104,6 +104,14 @@ public sealed partial class SlideTimeline
         return at.EndlessBegin >= 0 ? TimeValue.Indefinite : TimeValue.FromMilliseconds((uint)Math.Clamp(Math.Ceiling(at.Settled - at.Start), 0, TimeValue.MaxMilliseconds));
     }
 
+    /// <summary>Gets how long the effects of a step that end take, whatever goes on until the next click.</summary>
+    internal TimeSpan GetSettledTime(int step)
+    {
+        Check(step);
+        TimelineStep at = _schedule.Steps[step];
+        return TimelineTime.ToTimeSpan(Math.Max(at.Settled - at.Start, 0));
+    }
+
     private static double SettledAfter(TimelineStep step, double cap)
     {
         return Math.Max(step.Settled, step.EndlessBegin < 0 ? 0 : step.EndlessBegin + cap) - step.Start;

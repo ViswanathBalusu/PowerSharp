@@ -920,7 +920,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA3303](../../reference/codes.md#psa3303) | operation error | Changing macro code needs approval, which was not given or was denied. | Ask the host application to approve it. |
 | [PSA3304](../../reference/codes.md#psa3304) | operation error | A document module cannot be removed. | _not written yet_ |
 | [PSA3305](../../reference/codes.md#psa3305) | operation error | The macro source cannot be encoded in the code page of the project. | _not written yet_ |
-| [PSA3401](../../reference/codes.md#psa3401) | operation error | A scope ref is not a slide. | _not written yet_ |
+| [PSA3401](../../reference/codes.md#psa3401) | operation error | A scope ref is not a slide. | No operation raises this code any more. Give refs of slides, layouts, masters, notes or shapes as the scope of the operation. |
 | [PSA3701](../../reference/codes.md#psa3701) | operation error | Requested format or feature is out of scope. | Lists the register's alternatives, for example html5, gif or pdf instead of swf |
 | [PSA3702](../../reference/codes.md#psa3702) | operation error | Map-chart change needs geodata PowerSharp cannot obtain. | Supply region geometry through the chart APIs of 16 or keep the cached data |
 | [PSA3801](../../reference/codes.md#psa3801) | operation error | The batch was made against a version of the deck that is no longer current. | Read the deck again and rebuild the batch. |
@@ -1175,14 +1175,14 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL3802](../../reference/codes.md#psl3802) | info | Empty placeholder left on a slide. | _not written yet_ |
 | [PSL3803](../../reference/codes.md#psl3803) | info | Duplicate slide titles. | _not written yet_ |
 | [PSL3810](../../reference/codes.md#psl3810) | error | Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1); for charts the suggested fix is applyChartSummary (16). | _not written yet_ |
-| [PSL3811](../../reference/codes.md#psl3811) | warning | Reading order differs from visual order by more than a threshold (WCAG 1.3.2). | _not written yet_ |
-| [PSL3812](../../reference/codes.md#psl3812) | warning | Table without a header row (WCAG 1.3.1). | _not written yet_ |
+| [PSL3811](../../reference/codes.md#psl3811) | warning | Reading order differs from visual order by more than a threshold (WCAG 1.3.2). | Apply the suggested fixReadingOrder, which orders the shapes of the slide without a change of what is in front. Without a suggestion shapes overlap or a group is seen between others: move them apart or ungroup, then run fixReadingOrder for the slide. |
+| [PSL3812](../../reference/codes.md#psl3812) | warning | Table without a header row (WCAG 1.3.1). | Apply the suggested fixTableHeaders. Without a suggestion the first row looks like the others: if it has the headers, set the option firstRow with setTableStyle, and if it is data, insert a row with headers. |
 | [PSL3813](../../reference/codes.md#psl3813) | warning | Hyperlink text is not descriptive ("click here", bare URL) (WCAG 2.4.4). | _not written yet_ |
 | [PSL3814](../../reference/codes.md#psl3814) | info | Text without a language tag where the deck mixes languages (WCAG 3.1.2). | _not written yet_ |
 | [PSL3820](../../reference/codes.md#psl3820) | error | Text overflows its shape or placeholder (amount in points and lines). | _not written yet_ |
 | [PSL3821](../../reference/codes.md#psl3821) | warning | Shape fully or partly outside the slide. | _not written yet_ |
 | [PSL3822](../../reference/codes.md#psl3822) | warning | Text shapes overlap. | _not written yet_ |
-| [PSL3823](../../reference/codes.md#psl3823) | warning | Text contrast below WCAG 2.2 AA (4.5:1, or 3:1 for large text) against the effective background (WCAG 1.4.3); chart text is excluded and checked by the chart rules of 17. | _not written yet_ |
+| [PSL3823](../../reference/codes.md#psl3823) | warning | Text contrast below WCAG 2.2 AA (4.5:1, or 3:1 for large text) against the effective background (WCAG 1.4.3); chart text is excluded and checked by the chart rules of 17. | Apply the suggested operation, or let fixContrast propose the nearest color of the theme for every such text of the deck and apply it with apply set to true. Over a picture or a gradient with no color that works, put a plain fill behind the text. |
 | [PSL3824](../../reference/codes.md#psl3824) | info | Font size below the configured minimum (default 12 pt); chart text is excluded and checked by the chart rules of 17. | _not written yet_ |
 | [PSL3825](../../reference/codes.md#psl3825) | info | Elements nearly aligned (within 2 pt) but not aligned. | _not written yet_ |
 | [PSL3826](../../reference/codes.md#psl3826) | warning | Picture distorted (aspect ratio changed more than 2%). | _not written yet_ |

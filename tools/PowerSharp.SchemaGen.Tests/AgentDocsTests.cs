@@ -341,6 +341,20 @@ public sealed partial class AgentDocsTests
             text);
         Assert.Contains("- `deck-view`: The deck. Second sentence.\n", text);
         Assert.Contains("[Schema versioning](../schema-versioning.md)", text);
+        Assert.DoesNotContain("## Command line", text);
+    }
+
+    [TestMethod]
+    public void PublishedSchemas_ListsTheSchemasOfTheCommandLine()
+    {
+        using var directory = new TempDirectory();
+        const string Id = "https://schemas.powersharp.dev/cli/findings/1.0/findings.schema.json";
+        File.WriteAllText(Path.Combine(directory.Path, "findings.schema.json"), "{\"$id\":\"" + Id + "\",\"title\":\"Findings\",\"description\":\"What validate | lint write.\"}\n");
+
+        string text = PublishedSchemasWriter.Write(SampleContent() with { CliSchemas = AgentDocsLoader.ReadCliSchemas(directory.Path) });
+
+        Assert.EndsWith("| `findings` | 1.0 | `" + Id + "` | What validate \\| lint write. |\n", text);
+        Assert.IsEmpty(AgentDocsLoader.ReadCliSchemas(Path.Combine(directory.Path, "missing")));
     }
 
     // ------------------------------------------------------------------ the references of the agent skill

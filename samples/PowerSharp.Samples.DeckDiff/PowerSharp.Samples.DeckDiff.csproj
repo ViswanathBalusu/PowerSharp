@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Sample for FR-ENH-001 and FR-ENH-005 (T40.39.01): compares two versions of a deck, writes the summary in Markdown and the visual diff, and
+    merges two edited versions. Tested by tests/PowerSharp.Samples.Tests; the guide is docs/guides/diff-and-merge.md.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.Samples.DeckDiff</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Samples.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -35,7 +35,7 @@ internal sealed class MarkdownImportTarget : IFuzzTarget
     public FuzzRunResult Run(ReadOnlySpan<byte> input, OperationScope scope)
     {
         ArgumentNullException.ThrowIfNull(scope);
-        MarkdownImportResult result = MarkdownImporter.Import(TextInput.Decode(input), cancellationToken: scope.Cancellation);
+        MarkdownImportResult result = MarkdownImporter.Import(TextInput.Decode(input), options: new MarkdownImportOptions { EnableInlineMath = true }, cancellationToken: scope.Cancellation);
         using Presentation? deck = result.Presentation;
         if (result.Report.Errors.FirstOrDefault(static error => error.Code != "PSA4004") is { } other)
         {

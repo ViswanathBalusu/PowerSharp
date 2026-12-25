@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
+using PowerSharp.Accessibility;
 using PowerSharp.AgentInterface.Lint.Rules;
 using PowerSharp.Charts;
 using PowerSharp.Primitives.Geometry;
@@ -148,9 +149,10 @@ internal sealed class ChunkTextBuilder(Presentation presentation, CancellationTo
             return shapes;
         }
 
+        bool rightToLeft = placed[0].FindAncestor<Slide>() is { } slide ? ReadingOrder.IsRightToLeft(slide) : presentation.Settings.EffectiveRightToLeft;
         var order = VisualReadingOrder.Arrange(
             [.. placed.Select(static shape => shape.GetSlideBounds()).Select(static box => new ReadingBox(box.Left.Emu, box.Top.Emu, box.Right.Emu, box.Bottom.Emu))],
-            presentation.Settings.EffectiveRightToLeft, ReadingOrderRule.DefaultRowOverlapPercent, cancellationToken, Array.FindIndex(placed, ReadingOrderRule.IsTitle));
+            rightToLeft, ReadingOrderRule.DefaultRowOverlapPercent, cancellationToken, Array.FindIndex(placed, ReadingOrder.IsTitle));
         (long misordered, long comparable) = order.CountMisorderedPairs(cancellationToken);
         return comparable == 0 || 100.0 * misordered / comparable <= ReadingOrderRule.DefaultMaxMisorderedPercent
             ? shapes

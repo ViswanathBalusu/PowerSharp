@@ -54,10 +54,10 @@ internal static class EnhancementCatalog
         Operation("addProvenance", "PSA4009"),
         Tool("readProvenance", null, null),
         Tool("scanSecurity", null, "security-report"),
-        Operation("fixReadingOrder"),
-        Operation("fixTableHeaders"),
-        Operation("fixContrast"),
-        Operation("fixAltText"),
+        Existing("fixReadingOrder"),
+        Existing("fixTableHeaders"),
+        Existing("fixContrast", "PSA2401"),
+        Existing("fixAltText"),
         Tool("exportOperationLog", null, "operation-log-entry"),
         Destructive("replayOperationLog", true, "PSA4001"),
         Tool("estimateRehearsal", null, null),
@@ -89,6 +89,12 @@ internal static class EnhancementCatalog
     private static EnhancementEntry Operation(string name, params string[] codes)
     {
         return new EnhancementEntry(name, OperationFlags.None, codes, null, null);
+    }
+
+    // The same, with its schemas.
+    private static EnhancementEntry Existing(string name, params string[] codes)
+    {
+        return new EnhancementEntry(name, OperationFlags.None, codes, "operations/" + name, Result);
     }
 
     private static EnhancementEntry Destructive(string name, bool exists, params string[] codes)

@@ -213,14 +213,14 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL3802` EmptyPlaceholderLeftOnSlide (info): Empty placeholder left on a slide.
 - `PSL3803` DuplicateSlideTitles (info): Duplicate slide titles.
 - `PSL3810` MissingAltText (error): Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1); for charts the suggested fix is applyChartSummary (16).
-- `PSL3811` ReadingOrderDiffersFromVisualOrder (warning): Reading order differs from visual order by more than a threshold (WCAG 1.3.2).
-- `PSL3812` TableWithoutHeaderRow (warning): Table without a header row (WCAG 1.3.1).
+- `PSL3811` ReadingOrderDiffersFromVisualOrder (warning): Apply the suggested fixReadingOrder, which orders the shapes of the slide without a change of what is in front. Without a suggestion shapes overlap or a group is seen between others: move them apart or ungroup, then run fixReadingOrder for the slide.
+- `PSL3812` TableWithoutHeaderRow (warning): Apply the suggested fixTableHeaders. Without a suggestion the first row looks like the others: if it has the headers, set the option firstRow with setTableStyle, and if it is data, insert a row with headers.
 - `PSL3813` HyperlinkTextIsNotDescriptive (warning): Hyperlink text is not descriptive ("click here", bare URL) (WCAG 2.4.4).
 - `PSL3814` TextWithoutLanguageTagWhereDeck (info): Text without a language tag where the deck mixes languages (WCAG 3.1.2).
 - `PSL3820` TextOverflowsItsShapeOrPlaceholder (error): Text overflows its shape or placeholder (amount in points and lines).
 - `PSL3821` ShapeFullyOrPartlyOutsideSlide (warning): Shape fully or partly outside the slide.
 - `PSL3822` TextShapesOverlap (warning): Text shapes overlap.
-- `PSL3823` TextContrastBelowWCAG22 (warning): Text contrast below WCAG 2.2 AA (4.5:1, or 3:1 for large text) against the effective background (WCAG 1.4.3); chart text is excluded and checked by the chart rules of 17.
+- `PSL3823` TextContrastBelowWCAG22 (warning): Apply the suggested operation, or let fixContrast propose the nearest color of the theme for every such text of the deck and apply it with apply set to true. Over a picture or a gradient with no color that works, put a plain fill behind the text.
 - `PSL3824` FontSizeBelowConfiguredMinimum (info): Font size below the configured minimum (default 12 pt); chart text is excluded and checked by the chart rules of 17.
 - `PSL3825` ElementsNearlyAligned (info): Elements nearly aligned (within 2 pt) but not aligned.
 - `PSL3826` PictureDistorted (warning): Picture distorted (aspect ratio changed more than 2%).
@@ -530,7 +530,7 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA3303` MacroApprovalRequired: Ask the host application to approve it.
 - `PSA3304` DocumentModuleNotRemovable: A document module cannot be removed.
 - `PSA3305` MacroSourceNotEncodable: The macro source cannot be encoded in the code page of the project.
-- `PSA3401` ScopeRefNotASlide: A scope ref is not a slide.
+- `PSA3401` ScopeRefNotASlide: No operation raises this code any more. Give refs of slides, layouts, masters, notes or shapes as the scope of the operation.
 - `PSA3701` RequestedFormatOrFeatureIsOut: Lists the register's alternatives, for example html5, gif or pdf instead of swf
 - `PSA3702` MapChartChangeNeedsGeodataPowerSharp: Supply region geometry through the chart APIs of 16 or keep the cached data
 - `PSA3801` StaleVersion: Read the deck again and rebuild the batch.

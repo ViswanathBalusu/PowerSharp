@@ -6,6 +6,40 @@ Each entry of `ops` is an object. `op` names the operation, and the other member
 its result, and operations that make something take `as`: a later operation of the same request writes `$name` where a ref goes. `overrideLocks` changes a locked shape. The tool
 `get_schema` with the name `operations/{op}` gives the full schema with all limits.
 
+## Accessibility
+
+### fixAltText
+
+`targets` list of string.
+
+```json
+{"op":"fixAltText"}
+```
+
+### fixContrast
+
+`targets` list of string, `apply` boolean.
+
+```json
+{"op":"fixContrast"}
+```
+
+### fixReadingOrder
+
+`targets` list of string.
+
+```json
+{"op":"fixReadingOrder"}
+```
+
+### fixTableHeaders
+
+`targets` list of string.
+
+```json
+{"op":"fixTableHeaders"}
+```
+
 ## Animation
 
 ### animateIntent

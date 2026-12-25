@@ -5,10 +5,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using System.Threading;
-using PowerSharp.Equations;
+using PowerSharp.Accessibility;
+using PowerSharp.AgentInterface.Operations;
+using PowerSharp.AgentInterface.Operations.Accessibility;
 using PowerSharp.Primitives.Diagnostics;
-using PowerSharp.Primitives.Geometry;
-using PowerSharp.RichText;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Lint.Rules;
@@ -27,9 +27,8 @@ namespace PowerSharp.AgentInterface.Lint.Rules;
 /// <para>
 /// <b>Visual order</b> is that of <see cref="VisualReadingOrder"/>: the title placeholder comes first wherever it is (FR-ENH-221), as in the
 /// layout Picture with Caption, whose picture is left of the title; the shapes are grouped into rows, the rows go from top to bottom, and the
-/// shapes of a row go from left to right, or from right to left when the presentation is right to left (<c>p:presentation@rtl</c>,
-/// <see cref="PresentationSettings.EffectiveRightToLeft"/>). The deck setting is the only direction the rule looks at: it does not guess
-/// the direction of a slide from its text.
+/// shapes of a row go from left to right, or from right to left (<see cref="ReadingOrder.IsRightToLeft"/>): in a presentation that is right
+/// to left (<c>p:presentation@rtl</c>), and on a slide whose letters are mostly of scripts that are written that way.
 /// </para>
 /// <para>
 /// <b>What takes part.</b> A shape is left out when a reader would not meet it in sequence: a hidden shape or a shape inside a hidden group,
@@ -54,9 +53,9 @@ namespace PowerSharp.AgentInterface.Lint.Rules;
 /// </para>
 /// <para>
 /// <b>Suggested order:</b> the value <c>suggestedOrder</c> lists the IDs of the shapes that take part in the visual order, separated by
-/// spaces, cut after 64 characters with an ellipsis as every text value is (FR-DIA-007). No operation is suggested: the one that moves shapes
-/// in the z-order is <c>setZOrder</c> with <c>moveTo</c> (T09.14.03, chapter 09), and it does not exist yet. The task that adds it adds the
-/// suggestion here (the rule is not in the list of FR-AIX-052).
+/// spaces, cut after 64 characters with an ellipsis as every text value is (FR-DIA-007). <c>fixReadingOrder</c> for the slide is suggested
+/// when it clears the finding. It does not when shapes that overlap would have to pass each other, which changes what the slide looks like,
+/// or when the shapes of a group are seen between others.
 /// </para>
 /// </remarks>
 internal sealed class ReadingOrderRule : ILintRule
@@ -71,9 +70,7 @@ internal sealed class ReadingOrderRule : ILintRule
     internal const double DefaultMaxMisorderedPercent = 10;
 
     /// <summary>The default of <see cref="RowOverlapPercent"/>.</summary>
-    internal const double DefaultRowOverlapPercent = 50;
-
-    private const int CancellationInterval = 1024;
+    internal const double DefaultRowOverlapPercent = ReadingOrder.RowOverlapPercent;
 
     private static readonly LintRuleDescriptor s_descriptor = new(
         "PSL3811",
@@ -115,14 +112,14 @@ internal sealed class ReadingOrderRule : ILintRule
 
         List<Shape> shapes = [];
         List<ReadingBox> boxes = [];
-        Collect(slide, shapes, boxes, context.CancellationToken);
+        ReadingOrder.Collect(slide, shapes, boxes, context.CancellationToken);
         if (shapes.Count < 2)
         {
             return;
         }
 
-        bool rightToLeft = context.Presentation.Settings.EffectiveRightToLeft;
-        int title = shapes.FindIndex(IsTitle);
+        bool rightToLeft = ReadingOrder.IsRightToLeft(slide);
+        int title = shapes.FindIndex(ReadingOrder.IsTitle);
         var order = VisualReadingOrder.Arrange(boxes.ToArray(), rightToLeft, context.GetThreshold(RowOverlapPercent), context.CancellationToken, title);
         (long misordered, long comparable) = order.CountMisorderedPairs(context.CancellationToken);
         if (comparable == 0)
@@ -147,13 +144,17 @@ internal sealed class ReadingOrderRule : ILintRule
                 new LintValue("misorderedPercent", Math.Round(percent, 2, MidpointRounding.AwayFromZero)),
                 new LintValue("direction", rightToLeft ? "right to left" : "left to right"),
                 new LintValue("suggestedOrder", SuggestedOrder(shapes, order.Sequence)),
-            ]);
+            ],
+            Fix(context, slide, target));
     }
 
-    /// <summary>Whether a shape is the title placeholder, which is read first.</summary>
-    internal static bool IsTitle(Shape shape)
+    // The operation is suggested only when it clears the finding: shapes that overlap keep their order, and a group stays together.
+    private static DeckOperation[] Fix(LintContext context, Slide slide, ElementRef target)
     {
-        return shape.Placeholder is { Type: PlaceholderType.Title or PlaceholderType.CenteredTitle };
+        return context.GetThreshold(RowOverlapPercent) == ReadingOrder.RowOverlapPercent
+            && ReadingOrder.Plan(slide, context.CancellationToken).MisorderedPercentAfter <= context.GetThreshold(MaxMisorderedPercent)
+            ? [new FixReadingOrderOperation { Targets = [target.ToString()] }]
+            : [];
     }
 
     private static string SuggestedOrder(List<Shape> shapes, int[] sequence)
@@ -177,113 +178,6 @@ internal sealed class ReadingOrderRule : ILintRule
         }
 
         return builder.ToString();
-    }
-
-    private static void Collect(Slide slide, List<Shape> shapes, List<ReadingBox> boxes, CancellationToken cancellationToken)
-    {
-        // A group comes before its shapes, so a hidden group is known when its shapes are met.
-        var hiddenGroups = new HashSet<GroupShape>(ReferenceEqualityComparer.Instance);
-        int count = 0;
-        foreach (Shape shape in slide.Shapes.Descendants())
-        {
-            if (++count % CancellationInterval == 0)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-            }
-
-            bool hidden = shape.IsHidden || (shape.ParentGroup is { } parent && hiddenGroups.Contains(parent));
-            if (shape is GroupShape group)
-            {
-                if (hidden)
-                {
-                    _ = hiddenGroups.Add(group);
-                }
-
-                continue;
-            }
-
-            if (hidden || !TakesPart(shape))
-            {
-                continue;
-            }
-
-            Rect2D bounds = shape.GetSlideBounds();
-            if (bounds.IsEmpty)
-            {
-                continue;
-            }
-
-            shapes.Add(shape);
-            boxes.Add(new ReadingBox(bounds.Left.Emu, bounds.Top.Emu, bounds.Right.Emu, bounds.Bottom.Emu));
-        }
-    }
-
-    private static bool TakesPart(Shape shape)
-    {
-        if (shape.IsDecorative || shape.Kind is ShapeKind.Connector or ShapeKind.Ink or ShapeKind.InkActions or ShapeKind.Group)
-        {
-            return false;
-        }
-
-        if (shape.Placeholder is { Type: PlaceholderType.DateTime or PlaceholderType.SlideNumber or PlaceholderType.Footer or PlaceholderType.Header })
-        {
-            return false;
-        }
-
-        // Only a shape that can hold a text body tells whether it holds text; see the remarks.
-        if (shape is not ITextBodyOwner owner || HasText(owner.TextBody))
-        {
-            return true;
-        }
-
-        if (shape.Placeholder is not null)
-        {
-            return false;
-        }
-
-        return shape.Kind is not (ShapeKind.AutoShape or ShapeKind.TextBox)
-            || !string.IsNullOrWhiteSpace(shape.AltText)
-            || !string.IsNullOrWhiteSpace(shape.AltTextTitle);
-    }
-
-    private static bool HasText(TextBody? body)
-    {
-        if (body is null)
-        {
-            return false;
-        }
-
-        foreach (Paragraph paragraph in body.Paragraphs)
-        {
-            foreach (InlineItem item in paragraph.Items)
-            {
-                switch (item)
-                {
-                    case Run run when HasVisibleCharacter(run.Text):
-                    case TextField field when HasVisibleCharacter(field.CachedText):
-                    case MathItem:
-                    case PreservedInline:
-                        return true;
-                    default:
-                        break;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    private static bool HasVisibleCharacter(string text)
-    {
-        foreach (char c in text)
-        {
-            if (!(char.IsWhiteSpace(c) || c is '\u200B' or '\u2060' or '\uFEFF'))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 }
 

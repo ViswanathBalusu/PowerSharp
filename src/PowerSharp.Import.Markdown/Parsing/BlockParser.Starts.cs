@@ -18,7 +18,7 @@ internal sealed partial class BlockParser
             return 1;
         }
 
-        if (TryStartAtxHeading() || TryStartFencedCode() || TryStartHtmlBlock(container) || TryStartSetextHeading(container) || TryStartThematicBreak())
+        if (TryStartAtxHeading() || TryStartFencedCode() || TryStartMath() || TryStartHtmlBlock(container) || TryStartSetextHeading(container) || TryStartThematicBreak())
         {
             return 2;
         }

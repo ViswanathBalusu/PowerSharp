@@ -931,6 +931,17 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Done when: Repeated-space handling, empty-line removal and the three line-ending styles apply to all output including code blocks and tables.
 - Tests: tests/PowerSharp.Export.Web.Tests/Markdown/MarkdownTextPostProcessorTests.cs (each mode on runs of 2 to 5 spaces, entity versus U+00A0 per flavor).
 
+#### T30.20.05 — The profile PowerSharpRoundTrip
+
+- Status: todo
+- Priority: P2
+- Estimate: M
+- Depends on: T30.20.04
+- Spec: FR-ENH-065
+- Files: src/PowerSharp.Export.Web/Markdown/MarkdownProfile.cs, src/PowerSharp.Export.Web/Markdown/MarkdownRoundTripWriter.cs
+- Done when: The profile writes what the Markdown importer reads back: layouts and notes as comments, fenced code with its language, and formulas with `$$`; and what it cannot write is reported.
+- Tests: tests/PowerSharp.Export.Web.Tests/Markdown/MarkdownRoundTripWriterTests.cs.
+
 ### S30.21 — LLM-friendly Markdown profile
 
 - Status: todo

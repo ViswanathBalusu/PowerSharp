@@ -53,6 +53,21 @@ internal static class PublishedSchemasWriter
             Line("- `" + schema.Name + "`: " + (schema.Description.Length > 0 ? schema.Description : schema.Title));
         }
 
+        if (content.CliSchemas.Count > 0)
+        {
+            Line();
+            Line("## Command line");
+            Line();
+            Line("What `powersharp` writes with `--json` and reads from its option files. The documents are checked in below `schemas/cli`; the rules for versions and addresses are the same.");
+            Line();
+            Line("| Document | Version | Address | What it describes |");
+            Line("|---|---|---|---|");
+            foreach (SchemaEntry schema in content.CliSchemas)
+            {
+                Line("| `" + schema.Name + "` | " + schema.Version + " | `" + schema.Id + "` | " + (schema.Description.Length > 0 ? schema.Description : schema.Title).Replace("|", "\\|", StringComparison.Ordinal) + " |");
+            }
+        }
+
         return text.ToString();
     }
 }

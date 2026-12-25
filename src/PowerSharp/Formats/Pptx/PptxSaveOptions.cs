@@ -52,6 +52,16 @@ public sealed partial record PptxSaveOptions
     /// </summary>
     public bool ForceRewrite { get; init; }
 
+    /// <summary>
+    /// Gets a value that tells whether the operation log of the presentation is written into the package (spec 40 FR-ENH-263), as the part <c>/powersharp/oplog/log.jsonl</c>, which Office ignores and keeps. The default is
+    /// <see langword="false"/>.
+    /// </summary>
+    /// <remarks>
+    /// The log names who made a change and holds the text of every operation, also text that was removed from the deck since, so do not turn it on for a file that leaves the people who may know that. A presentation without a log
+    /// (<see cref="LoadOptions.EnableOperationLog"/>), and one that saves only some of its slides, gets none. A log that was in the loaded package is kept as it is unless it is written anew.
+    /// </remarks>
+    public bool EmbedOperationLog { get; init; }
+
     /// <summary>Gets how the parts of a numbered family are named (FR-PPTX-063). The default is <see cref="PartNamingPolicy.Preserve"/>.</summary>
     public PartNamingPolicy PartNaming { get; init; } = PartNamingPolicy.Preserve;
 

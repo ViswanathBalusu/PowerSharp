@@ -63,9 +63,14 @@ internal sealed class LayoutLintDeck : System.IDisposable
     public void Apply(LintFinding finding)
     {
         Assert.IsNotEmpty(finding.SuggestedOps);
-        var options = new ApplyOptions { Lint = false, Layout = RenderingLayoutServices.Create(_deck.Fonts) };
-        ApplyResult result = new OperationEngine(OperationRegistry.Core).Apply(Presentation, [.. finding.SuggestedOps], options);
+        ApplyResult result = Apply([.. finding.SuggestedOps]);
         Assert.AreEqual(ApplyStatus.Applied, result.Status, string.Join("; ", result.Errors));
+    }
+
+    /// <summary>Applies operations with the layout services and the test font.</summary>
+    public ApplyResult Apply(DeckOperation[] operations)
+    {
+        return new OperationEngine(OperationRegistry.Core).Apply(Presentation, operations, new ApplyOptions { Lint = false, Layout = RenderingLayoutServices.Create(_deck.Fonts) });
     }
 
     /// <summary>Applies the suggestion of the one finding of a rule and checks that the rule then finds nothing.</summary>

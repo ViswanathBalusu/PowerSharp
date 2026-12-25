@@ -4,9 +4,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Builder;
 using PowerSharp.Formats;
 using PowerSharp.Primitives;
+using PowerSharp.Rendering.Accessibility;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Text.Fonts;
@@ -15,7 +17,7 @@ using PowerSharp.Text.Layout;
 namespace PowerSharp.Rendering.Text;
 
 /// <summary>Recomputes autofit values and the extents of shapes that follow their text (FR-LYT-265). It keeps no state between calls.</summary>
-internal sealed class TextFitService : ITextFitService, ITextOverflowProbe, ITextFitter
+internal sealed class TextFitService : ITextFitService, ITextOverflowProbe, ITextFitter, IContrastProposer
 {
     private readonly IFontProvider? _fonts;
 
@@ -27,6 +29,12 @@ internal sealed class TextFitService : ITextFitService, ITextOverflowProbe, ITex
     }
 
     private IFontProvider Fonts => _fonts ?? SharedFonts.Provider;
+
+    /// <inheritdoc/>
+    public IReadOnlyList<ContrastProposal>? Propose(Slide slide, RefScopeSet? scope, CancellationToken cancellationToken)
+    {
+        return ContrastFixer.Propose(slide, scope, Fonts, cancellationToken);
+    }
 
     /// <inheritdoc/>
     public TextFitReport Apply(Presentation presentation, AutofitRecompute scope, CancellationToken cancellationToken)

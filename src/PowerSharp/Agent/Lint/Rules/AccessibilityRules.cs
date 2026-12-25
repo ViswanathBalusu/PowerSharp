@@ -5,8 +5,10 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using PowerSharp.Accessibility;
 using PowerSharp.AgentInterface.Lint.SmartArt;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.AgentInterface.Operations.Accessibility;
 using PowerSharp.AgentInterface.Operations.Charts;
 using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.AgentInterface.Views;
@@ -179,7 +181,13 @@ internal static class AccessibilityRules
             {
                 if (table.Rows.Count > 1 && !table.Options.FirstRow && ElementRef.TryOf(table, out ElementRef? reference))
                 {
-                    context.Report(reference, "None of the {rows} rows is marked as the header.", [new LintValue("rows", table.Rows.Count)]);
+                    // A first row that looks like the others may be data, so nothing is suggested then.
+                    bool looksLikeHeader = HeaderRowDetector.Examine(table, out _) == HeaderRowEvidence.Distinct;
+                    context.Report(
+                        reference,
+                        "None of the {rows} rows is marked as the header.",
+                        [new LintValue("rows", table.Rows.Count)],
+                        looksLikeHeader ? [new FixTableHeadersOperation { Targets = [reference.ToString()] }] : []);
                 }
             }
         }

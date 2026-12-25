@@ -12,9 +12,9 @@ public sealed class AstTests
     private static readonly string[] s_expectedConcreteTypes =
     [
         "DocumentNode", "BlockQuoteNode", "ListNode", "ListItemNode", "ThematicBreakNode", "AtxHeadingNode",
-        "SetextHeadingNode", "IndentedCodeBlockNode", "FencedCodeBlockNode", "HtmlBlockNode",
+        "SetextHeadingNode", "IndentedCodeBlockNode", "FencedCodeBlockNode", "MathBlockNode", "HtmlBlockNode",
         "LinkReferenceDefinitionNode", "ParagraphNode", "TableNode", "TableRowNode", "TableCellNode", "TextNode",
-        "CodeSpanNode", "EmphasisNode", "StrongNode", "StrikethroughNode", "LinkNode", "ImageNode", "AutolinkNode",
+        "CodeSpanNode", "MathSpanNode", "EmphasisNode", "StrongNode", "StrikethroughNode", "LinkNode", "ImageNode", "AutolinkNode",
         "RawHtmlNode", "SoftBreakNode", "HardBreakNode", "TaskListMarkerNode",
     ];
 
@@ -493,6 +493,7 @@ public sealed class AstTests
             new SetextHeadingNode(s_span, 2),
             new IndentedCodeBlockNode(s_span, "x"),
             new FencedCodeBlockNode(s_span, '`', 3),
+            new MathBlockNode(s_span),
             new HtmlBlockNode(s_span, HtmlBlockKind.BlockElement),
             new LinkReferenceDefinitionNode(s_span, "l", "/u"),
             new ParagraphNode(s_span),
@@ -501,6 +502,7 @@ public sealed class AstTests
             new TableCellNode(s_span),
             new TextNode(s_span, "t"),
             new CodeSpanNode(s_span, "c"),
+            new MathSpanNode(s_span, "x"),
             new EmphasisNode(s_span),
             new StrongNode(s_span),
             new StrikethroughNode(s_span),
@@ -655,6 +657,12 @@ public sealed class AstTests
             base.VisitFencedCodeBlock(node);
         }
 
+        public override void VisitMathBlock(MathBlockNode node)
+        {
+            Visited.Add(nameof(MathBlockNode));
+            base.VisitMathBlock(node);
+        }
+
         public override void VisitHtmlBlock(HtmlBlockNode node)
         {
             Visited.Add(nameof(HtmlBlockNode));
@@ -701,6 +709,12 @@ public sealed class AstTests
         {
             Visited.Add(nameof(CodeSpanNode));
             base.VisitCodeSpan(node);
+        }
+
+        public override void VisitMathSpan(MathSpanNode node)
+        {
+            Visited.Add(nameof(MathSpanNode));
+            base.VisitMathSpan(node);
         }
 
         public override void VisitEmphasis(EmphasisNode node)

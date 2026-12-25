@@ -107,6 +107,17 @@
         { "op": "group", "targets": [ "$g2", "$d" ], "as": "g3" }
       ]
     },
-    { "do": "fix", "note": "At most two levels are wanted here", "rule": "PSL0910", "thresholds": { "PSL0910": { "maxDepth": 2 } } }
+    { "do": "fix", "note": "At most two levels are wanted here", "rule": "PSL0910", "thresholds": { "PSL0910": { "maxDepth": 2 } } },
+    {
+      "do": "apply",
+      "note": "Boxes that were added from the bottom to the top",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Order" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "5in", "width": "2in", "height": "1in" }, "text": "Last" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "5in", "y": "2in", "width": "2in", "height": "1in" }, "text": "Second" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "2in", "height": "1in" }, "text": "First" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL3811" }
   ]
 }

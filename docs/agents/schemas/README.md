@@ -99,6 +99,10 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/embedLinkedImages` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/embedLinkedImages/1.0/embedLinkedImages.schema.json` |
 | `operations/embedWorkbook` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/embedWorkbook/1.0/embedWorkbook.schema.json` |
 | `operations/fitText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/fitText/1.0/fitText.schema.json` |
+| `operations/fixAltText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/fixAltText/1.0/fixAltText.schema.json` |
+| `operations/fixContrast` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/fixContrast/1.0/fixContrast.schema.json` |
+| `operations/fixReadingOrder` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/fixReadingOrder/1.0/fixReadingOrder.schema.json` |
+| `operations/fixTableHeaders` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/fixTableHeaders/1.0/fixTableHeaders.schema.json` |
 | `operations/formatText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/formatText/1.0/formatText.schema.json` |
 | `operations/generateCaptions` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/generateCaptions/1.0/generateCaptions.schema.json` |
 | `operations/group` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/group/1.0/group.schema.json` |
@@ -361,6 +365,10 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/embedLinkedImages`: The Pictures operation embedLinkedImages: idempotent.
 - `operations/embedWorkbook`: The Charts operation embedWorkbook: it changes the presentation and is not idempotent.
 - `operations/fitText`: The Fonts operation fitText: idempotent.
+- `operations/fixAltText`: The Accessibility operation fixAltText: idempotent.
+- `operations/fixContrast`: The Accessibility operation fixContrast: idempotent.
+- `operations/fixReadingOrder`: The Accessibility operation fixReadingOrder: it changes the presentation and is not idempotent.
+- `operations/fixTableHeaders`: The Accessibility operation fixTableHeaders: idempotent.
 - `operations/formatText`: The Text operation formatText: idempotent.
 - `operations/generateCaptions`: The Media operation generateCaptions: it changes the presentation and is not idempotent. Lets the caption generator of the host write a caption track. A dry run never calls the generator: it checks the operation and warns PSA1517 that a real run generates the captions.
 - `operations/group`: The Shapes operation group: it changes the presentation and is not idempotent.
@@ -531,3 +539,19 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `security-report`: The JSON that the tool scanSecurity answers: active content, disguised files and deceptive links that a static scan found, and what it could not look at (spec 40 section 12).
 - `template-view`: The JSON of a TemplateView: the slide size, themes and layouts that a deck offers for new slides (FR-AIX-122).
 - `tiff-options`: The JSON that TiffOptions.FromJson reads: how the pages of a presentation become one TIFF file (spec 25 FR-RAS-400). A member that is missing keeps its default.
+
+## Command line
+
+What `powersharp` writes with `--json` and reads from its option files. The documents are checked in below `schemas/cli`; the rules for versions and addresses are the same.
+
+| Document | Version | Address | What it describes |
+|---|---|---|---|
+| `code-result` | 1.0 | `https://schemas.powersharp.dev/cli/code-result/1.0/code-result.schema.json` | What powersharp code export --json and powersharp code import --json write. |
+| `compress-result` | 1.0 | `https://schemas.powersharp.dev/cli/compress-result/1.0/compress-result.schema.json` | What powersharp compress --json writes. |
+| `convert-options` | 1.0 | `https://schemas.powersharp.dev/cli/convert-options/1.0/convert-options.schema.json` | The file of --options of powersharp convert (spec 34 section 4.8, FR-LOW-158). Options of the command line come before those of the file. The members of layout, slideFrame and pdf are those of an export request (spec 27 section 12). |
+| `convert-result` | 1.0 | `https://schemas.powersharp.dev/cli/convert-result/1.0/convert-result.schema.json` | What powersharp convert --json writes: one result for each input, in the order of the inputs. |
+| `findings` | 1.0 | `https://schemas.powersharp.dev/cli/findings/1.0/findings.schema.json` | What powersharp validate --json writes. |
+| `inspect-result` | 1.0 | `https://schemas.powersharp.dev/cli/inspect-result/1.0/inspect-result.schema.json` | What powersharp inspect --json writes. A fact that cannot be known, such as the slides of an encrypted file without its password, is null. |
+| `lint-config` | 1.0 | `https://schemas.powersharp.dev/cli/lint-config/1.0/lint-config.schema.json` | The file of --config of powersharp lint (spec 34 section 4.8, FR-LOW-151). |
+| `merge-result` | 1.0 | `https://schemas.powersharp.dev/cli/merge-result/1.0/merge-result.schema.json` | What powersharp merge --json writes. |
+| `render-result` | 1.0 | `https://schemas.powersharp.dev/cli/render-result/1.0/render-result.schema.json` | What powersharp render --json writes. The map of an image with marks follows the schema mark-map; the map of a contact sheet has the result of the tool render_contact_sheet. |

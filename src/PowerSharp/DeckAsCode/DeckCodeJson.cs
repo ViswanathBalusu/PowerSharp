@@ -19,9 +19,14 @@ internal static class DeckCodeJson
 
     private static readonly JsonSchemaLimits s_limits = new() { MaxSteps = 1_000_000_000 };
 
-    /// <summary>Reads one document. The caller disposes it.</summary>
+    /// <summary>Reads one document. The caller disposes it. A byte order mark, which some editors write, is no part of it.</summary>
     public static JsonDocument Parse(ReadOnlyMemory<byte> utf8, string? file)
     {
+        if (utf8.Span.StartsWith("\uFEFF"u8))
+        {
+            utf8 = utf8[3..];
+        }
+
         try
         {
             return JsonDocument.Parse(utf8, s_strict);

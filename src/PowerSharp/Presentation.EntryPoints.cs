@@ -6,6 +6,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using PowerSharp.AgentInterface.History;
 using PowerSharp.Defaults;
 using PowerSharp.Formats;
 using PowerSharp.Formats.Pptx;
@@ -465,7 +466,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
 
         if (options.EnableOperationLog)
         {
-            _ = presentation.EnableOperationLog(options.OperationLog, options.TimeProvider);
+            EmbeddedOperationLogPart.Restore(presentation, presentation.EnableOperationLog(options.OperationLog, options.TimeProvider));
         }
 
         return presentation;

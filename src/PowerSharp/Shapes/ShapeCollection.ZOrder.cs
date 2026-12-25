@@ -347,7 +347,7 @@ public sealed partial class ShapeCollection
     }
 
     // Whether two measured rectangles overlap: they share area, or, along an axis on which one of them has no extent, they touch or cross.
-    private static bool Overlaps(Rect2D a, Rect2D b)
+    internal static bool Overlaps(Rect2D a, Rect2D b)
     {
         return OverlapsOnAxis(a.Left.Emu, a.Right.Emu, b.Left.Emu, b.Right.Emu)
             && OverlapsOnAxis(a.Top.Emu, a.Bottom.Emu, b.Top.Emu, b.Bottom.Emu);

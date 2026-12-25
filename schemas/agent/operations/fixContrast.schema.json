@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/fixContrast/1.0/fixContrast.schema.json",
+  "title": "fixContrast",
+  "description": "The Accessibility operation fixContrast: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "fixContrast"
+    },
+    {
+      "op": "fixContrast",
+      "targets": [
+        "slide:257"
+      ],
+      "apply": true
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "fixContrast",
+      "description": "The operation name."
+    },
+    "targets": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Refs of slides or of elements on slides; every slide when absent."
+    },
+    "apply": {
+      "type": "boolean",
+      "description": "true gives the text the proposed colors; when false or absent the result only has the proposals."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

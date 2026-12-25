@@ -102,6 +102,13 @@ internal abstract class MarkdownVisitor
         DefaultVisit(node);
     }
 
+    /// <summary>Visits a formula that stands alone.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitMathBlock(MathBlockNode node)
+    {
+        DefaultVisit(node);
+    }
+
     /// <summary>Visits an HTML block.</summary>
     /// <param name="node">The node.</param>
     public virtual void VisitHtmlBlock(HtmlBlockNode node)
@@ -154,6 +161,13 @@ internal abstract class MarkdownVisitor
     /// <summary>Visits a code span.</summary>
     /// <param name="node">The node.</param>
     public virtual void VisitCodeSpan(CodeSpanNode node)
+    {
+        DefaultVisit(node);
+    }
+
+    /// <summary>Visits a formula in text.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitMathSpan(MathSpanNode node)
     {
         DefaultVisit(node);
     }

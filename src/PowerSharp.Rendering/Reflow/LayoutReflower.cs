@@ -14,7 +14,8 @@ namespace PowerSharp.Rendering.Reflow;
 
 /// <summary>
 /// Brings the placeholders of masters, layouts and slides to another slide size (T40.18.01, FR-ENH-121): each is anchored to its nearest slide edges by <see cref="ReflowAxis"/>. A placeholder without
-/// a place of its own goes on inheriting, so it follows the placeholder of its layout; one with its own place is mapped like the others. Text sizes and all other shapes stay as they are.
+/// a place of its own goes on inheriting, so it follows the placeholder of its layout; one with its own place is mapped like the others. Text sizes stay, and all other shapes are the work of
+/// <see cref="ShapeReflower"/>.
 /// </summary>
 internal static class LayoutReflower
 {
@@ -61,7 +62,7 @@ internal static class LayoutReflower
     }
 
     // A shape that is turned by about a quarter covers the slide with its height and width exchanged, about the same centre.
-    private static (Point2D Offset, Size2D Extent) Map(ShapeFrame frame, ReflowAxis horizontal, ReflowAxis vertical)
+    internal static (Point2D Offset, Size2D Extent) Map(ShapeFrame frame, ReflowAxis horizontal, ReflowAxis vertical)
     {
         (long x, long y) = (frame.Offset.X.Emu, frame.Offset.Y.Emu);
         (long width, long height) = (frame.Extent.Width.Emu, frame.Extent.Height.Emu);
@@ -84,7 +85,7 @@ internal static class LayoutReflower
         return (new Point2D(new Length(x), new Length(y)), new Size2D(new Length(width), new Length(height)));
     }
 
-    private static IEnumerable<SlideBase> Pages(Presentation presentation)
+    internal static IEnumerable<SlideBase> Pages(Presentation presentation)
     {
         foreach (SlideMaster master in presentation.Masters)
         {
@@ -101,8 +102,8 @@ internal static class LayoutReflower
         }
     }
 
-    /// <summary>The new place of a placeholder.</summary>
-    private sealed record Move(Shape Shape, DeclaredTransform? Declared, Point2D Offset, Size2D Before, Size2D Extent)
+    /// <summary>The new place of a shape that is no group.</summary>
+    internal sealed record Move(Shape Shape, DeclaredTransform? Declared, Point2D Offset, Size2D Before, Size2D Extent)
     {
         public void Apply()
         {

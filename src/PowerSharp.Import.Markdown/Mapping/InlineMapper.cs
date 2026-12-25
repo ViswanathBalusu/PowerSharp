@@ -13,10 +13,12 @@ namespace PowerSharp.Import.Markdown.Mapping;
 internal static class InlineMapper
 {
     /// <summary>Returns the text with the marks of the subset.</summary>
-    public static string Markdown(MarkdownNode node)
+    /// <param name="node">The node.</param>
+    /// <param name="formula">Gives the text that stands for a formula, or <see langword="null"/> for its source as code.</param>
+    public static string Markdown(MarkdownNode node, Func<MathSpanNode, string>? formula = null)
     {
         var text = new StringBuilder();
-        Append(text, node, marks: true);
+        Append(text, node, marks: true, formula ?? (static math => Code(math.Literal)));
         return text.ToString().Trim();
     }
 
@@ -24,7 +26,7 @@ internal static class InlineMapper
     public static string Plain(MarkdownNode node)
     {
         var text = new StringBuilder();
-        Append(text, node, marks: false);
+        Append(text, node, marks: false, static math => "$" + math.Literal + "$");
         return text.ToString().Trim();
     }
 
@@ -43,7 +45,7 @@ internal static class InlineMapper
         return fence + code + fence;
     }
 
-    private static void Append(StringBuilder text, MarkdownNode node, bool marks)
+    private static void Append(StringBuilder text, MarkdownNode node, bool marks, Func<MathSpanNode, string> formula)
     {
         foreach (MarkdownNode child in node.Children)
         {
@@ -55,18 +57,21 @@ internal static class InlineMapper
                 case CodeSpanNode code:
                     _ = text.Append(marks ? Code(code.Literal) : code.Literal);
                     break;
+                case MathSpanNode math:
+                    _ = text.Append(formula(math));
+                    break;
                 case SoftBreakNode or HardBreakNode:
                     _ = text.Append(' ');
                     break;
                 case EmphasisNode:
-                    Wrap(text, child, marks ? "*" : string.Empty, marks);
+                    Wrap(text, child, marks ? "*" : string.Empty, marks, formula);
                     break;
                 case StrongNode:
-                    Wrap(text, child, marks ? "**" : string.Empty, marks);
+                    Wrap(text, child, marks ? "**" : string.Empty, marks, formula);
                     break;
                 case LinkNode link when marks && IsWebAddress(link.Destination):
                     _ = text.Append('[');
-                    Append(text, link, marks);
+                    Append(text, link, marks, formula);
                     _ = text.Append("](").Append(link.Destination).Append(')');
                     break;
                 case AutolinkNode auto:
@@ -75,16 +80,16 @@ internal static class InlineMapper
                 case ImageNode or RawHtmlNode or TaskListMarkerNode:
                     break;
                 default:
-                    Append(text, child, marks);
+                    Append(text, child, marks, formula);
                     break;
             }
         }
     }
 
-    private static void Wrap(StringBuilder text, MarkdownNode node, string mark, bool marks)
+    private static void Wrap(StringBuilder text, MarkdownNode node, string mark, bool marks, Func<MathSpanNode, string> formula)
     {
         _ = text.Append(mark);
-        Append(text, node, marks);
+        Append(text, node, marks, formula);
         _ = text.Append(mark);
     }
 

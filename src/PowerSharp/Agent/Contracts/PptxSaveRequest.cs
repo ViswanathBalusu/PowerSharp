@@ -48,6 +48,9 @@ public sealed record PptxSaveRequest
     /// <summary>Gets <see cref="PptxSaveOptions.ForceRewrite"/>.</summary>
     public bool? ForceRewrite { get; init; }
 
+    /// <summary>Gets <see cref="PptxSaveOptions.EmbedOperationLog"/>.</summary>
+    public bool? EmbedOperationLog { get; init; }
+
     /// <summary>Gets <see cref="PptxSaveOptions.PartNaming"/>.</summary>
     public PartNamingPolicy? PartNaming { get; init; }
 
@@ -89,6 +92,7 @@ public sealed record PptxSaveRequest
             Conformance = Set(options.Conformance, s_defaults.Conformance),
             Thumbnail = Set(options.Thumbnail, s_defaults.Thumbnail),
             ForceRewrite = Set(options.ForceRewrite, s_defaults.ForceRewrite),
+            EmbedOperationLog = Set(options.EmbedOperationLog, s_defaults.EmbedOperationLog),
             PartNaming = Set(options.PartNaming, s_defaults.PartNaming),
             Macros = Set(options.Macros, s_defaults.Macros),
             StrictContent = Set(options.StrictContent, s_defaults.StrictContent),
@@ -155,6 +159,7 @@ public sealed record PptxSaveRequest
             Conformance = Conformance ?? s_defaults.Conformance,
             Thumbnail = Thumbnail ?? s_defaults.Thumbnail,
             ForceRewrite = ForceRewrite ?? s_defaults.ForceRewrite,
+            EmbedOperationLog = EmbedOperationLog ?? s_defaults.EmbedOperationLog,
             PartNaming = PartNaming ?? s_defaults.PartNaming,
             Macros = Macros ?? s_defaults.Macros,
             StrictContent = StrictContent ?? s_defaults.StrictContent,

@@ -276,6 +276,24 @@ internal abstract class CodeBlockNode : BlockNode
     }
 }
 
+/// <summary>A formula between two pairs of dollar signs that stands alone, an extension of the importer.</summary>
+internal sealed class MathBlockNode : CodeBlockNode
+{
+    /// <summary>Creates a formula.</summary>
+    /// <param name="span">The source region, including the dollar signs.</param>
+    /// <param name="literal">The LaTeX between them.</param>
+    public MathBlockNode(SourceSpan span, string literal = "")
+        : base(span, literal)
+    {
+    }
+
+    /// <inheritdoc />
+    public override void Accept(MarkdownVisitor visitor)
+    {
+        visitor.VisitMathBlock(this);
+    }
+}
+
 /// <summary>An indented code block (CommonMark 0.31.2, section 4.4).</summary>
 internal sealed class IndentedCodeBlockNode : CodeBlockNode
 {

@@ -47,16 +47,23 @@ internal static class ContrastFixSuggester
     }
 
     /// <summary>Gets the ratio of a run: that against all but the worst tenth of its backgrounds, which are mostly edges.</summary>
-    internal static double Ratio(TextRunMeasurement run, ColorF? background = null)
+    internal static double Ratio(TextRunMeasurement run)
     {
-        if (background is { } one)
-        {
-            return Ratio(run.Color, one);
-        }
+        return RatioWith(run, run.Color);
+    }
 
-        double[] ratios = [.. run.Backgrounds.Select(sample => Ratio(run.Color, sample))];
+    /// <summary>Gets the ratio that a run would have with another color.</summary>
+    internal static double RatioWith(TextRunMeasurement run, ColorF color)
+    {
+        double[] ratios = [.. run.Backgrounds.Select(sample => Ratio(color, sample))];
         Array.Sort(ratios);
         return ratios[ratios.Length / 10];
+    }
+
+    /// <summary>Gets the ratio that a run needs: large text, of 18 points or of 14 points and bold, needs less.</summary>
+    internal static double Required(TextRunMeasurement run, double normal, double large)
+    {
+        return run.FontSizePoints >= 18 || (run.IsBold && run.FontSizePoints >= 14) ? large : normal;
     }
 
     /// <summary>Suggests the operations for the runs of one element that lack contrast.</summary>
@@ -90,7 +97,7 @@ internal static class ContrastFixSuggester
         };
         ColorF text = failing[0].Color;
         (ColorSpec Spec, ColorF Color)? best = colors
-            .Where(candidate => failing.All(run => Ratio(run, candidate.Color) >= required(run)))
+            .Where(candidate => failing.All(run => RatioWith(run, candidate.Color) >= required(run)))
             .OrderBy(candidate => Distance(candidate.Color, text))
             .Cast<(ColorSpec, ColorF)?>()
             .FirstOrDefault();
@@ -106,7 +113,8 @@ internal static class ContrastFixSuggester
             : [];
     }
 
-    private static IEnumerable<(ColorSpec Spec, ColorF Color)> Candidates(EffectiveTheme theme)
+    /// <summary>Gets the colors of the theme with the tints and shades that the color pickers offer.</summary>
+    internal static IEnumerable<(ColorSpec Spec, ColorF Color)> Candidates(EffectiveTheme theme)
     {
         foreach (SchemeColor slot in s_slots)
         {

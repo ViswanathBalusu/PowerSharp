@@ -23,7 +23,13 @@ internal enum InlineExtensions
     /// <summary>GFM extended autolinks: <c>www.</c> and <c>http(s)://</c> links and e-mail addresses without angle brackets.</summary>
     ExtendedAutolinks = 2,
 
-    /// <summary>Every extension the inline parser implements.</summary>
+    /// <summary>Formulas between <c>$$</c> that stand alone, which the block parser reads.</summary>
+    MathBlocks = 4,
+
+    /// <summary>Formulas between <c>$</c> in text.</summary>
+    InlineMath = 8,
+
+    /// <summary>Every extension of GFM.</summary>
     All = Strikethrough | ExtendedAutolinks,
 }
 
@@ -44,6 +50,9 @@ internal enum InlineItemKind
 
     /// <summary>A code span.</summary>
     Code,
+
+    /// <summary>A formula.</summary>
+    Math,
 
     /// <summary>Raw inline HTML.</summary>
     Html,
@@ -294,6 +303,7 @@ internal sealed partial class InlineParser
     private static readonly SearchValues<char> s_specialStrikethrough = SearchValues.Create("\n\\`*_[]!<&~");
     private static readonly SearchValues<char> s_specialAutolinks = SearchValues.Create("\n\\`*_[]!<&w:");
     private static readonly SearchValues<char> s_specialAll = SearchValues.Create("\n\\`*_[]!<&~w:");
+    private static readonly SearchValues<char> s_specialMath = SearchValues.Create("\n\\`*_[]!<&~w:$");
 
     private readonly MarkdownLimits _limits;
     private readonly DiagnosticsReporter _diagnostics;
@@ -302,6 +312,7 @@ internal sealed partial class InlineParser
     private readonly LinkReferenceMap _references;
     private readonly bool _strikethrough;
     private readonly bool _extendedAutolinks;
+    private readonly bool _math;
     private readonly SearchValues<char> _specialCharacters;
     private readonly DelimiterStack _stack = new();
     private readonly InlineItem _root;
@@ -327,7 +338,8 @@ internal sealed partial class InlineParser
         _references = references;
         _strikethrough = (extensions & InlineExtensions.Strikethrough) != 0;
         _extendedAutolinks = (extensions & InlineExtensions.ExtendedAutolinks) != 0;
-        _specialCharacters = SpecialCharacters(_strikethrough, _extendedAutolinks);
+        _math = (extensions & InlineExtensions.InlineMath) != 0;
+        _specialCharacters = _math ? s_specialMath : SpecialCharacters(_strikethrough, _extendedAutolinks);
 
         int start = 0;
         int end = _subject.Length;
@@ -477,6 +489,7 @@ internal sealed partial class InlineParser
                 '~' when _strikethrough => HandleDelimiters(c),
                 'w' when _extendedAutolinks => ParseExtendedWww() || ParseString(),
                 ':' when _extendedAutolinks => ParseExtendedUrl() || ParseString(),
+                '$' when _math => ParseMath(),
                 '[' => ParseOpenBracket(),
                 '!' => ParseBang(),
                 ']' => ParseCloseBracket(),
@@ -642,6 +655,54 @@ internal sealed partial class InlineParser
         }
 
         AppendText(start, afterOpen, null);
+        return true;
+    }
+
+    /// <summary>
+    /// A formula: a dollar sign with no white space behind it, up to the next one with no white space before it and no digit behind it, so that prices stay text. GitHub also has backticks inside the dollar signs.
+    /// </summary>
+    private bool ParseMath()
+    {
+        int start = _pos;
+        int open = start + 1;
+        if (open >= _end || _subject[open] == '$')
+        {
+            // Two or more dollar signs in text are text.
+            while (open < _end && _subject[open] == '$')
+            {
+                open++;
+            }
+
+            AppendText(start, open, null);
+            _pos = open;
+            return true;
+        }
+
+        if (char.IsWhiteSpace(_subject[open]))
+        {
+            return false;
+        }
+
+        // Only the next dollar sign can close, so a text with many of them is read once.
+        int close = open;
+        while (close < _end && _subject[close] != '$')
+        {
+            close += _subject[close] == '\\' ? 2 : 1;
+        }
+
+        if (close >= _end || char.IsWhiteSpace(_subject[close - 1]) || (close + 1 < _end && (char.IsAsciiDigit(_subject[close + 1]) || _subject[close + 1] == '$')))
+        {
+            return false;
+        }
+
+        string literal = _subject[open..close].Replace('\n', ' ');
+        if (literal.Length > 2 && literal[0] == '`' && literal[^1] == '`')
+        {
+            literal = literal.Trim('`');
+        }
+
+        Append(InlineItemKind.Math, start, close + 1).Literal = literal;
+        _pos = close + 1;
         return true;
     }
 
@@ -1469,6 +1530,9 @@ internal sealed partial class InlineParser
                     break;
                 case InlineItemKind.Code:
                     AppendTo(parent, new CodeSpanNode(span, item.Literal!));
+                    break;
+                case InlineItemKind.Math:
+                    AppendTo(parent, new MathSpanNode(span, item.Literal!));
                     break;
                 case InlineItemKind.Html:
                     AppendTo(parent, new RawHtmlNode(span, item.Literal!));

@@ -83,4 +83,15 @@ internal sealed class OperationLogRecorder
         _entries.Add(entry);
         return entry;
     }
+
+    /// <summary>Puts the entries of an earlier session in front of an empty log; the next entry gets the number after theirs.</summary>
+    /// <param name="entries">The entries, the oldest first.</param>
+    internal void Restore(IReadOnlyList<OperationLogEntry> entries)
+    {
+        _entries.AddRange(entries);
+        foreach (OperationLogEntry entry in entries)
+        {
+            _nextSequence = Math.Max(_nextSequence, entry.Sequence == long.MaxValue ? entry.Sequence : entry.Sequence + 1);
+        }
+    }
 }

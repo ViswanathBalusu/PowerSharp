@@ -264,7 +264,7 @@ internal static class TextTargets
             : null;
     }
 
-    private static Shape? ShapeOf(ModelNode? node)
+    internal static Shape? ShapeOf(ModelNode? node)
     {
         for (ModelNode? current = node; current is not null; current = current.Parent)
         {

@@ -14,9 +14,11 @@ namespace PowerSharp.Rendering.Lint;
 internal sealed class ContrastRule(ILayoutMeasurement measurement) : LayoutRule(
     "PSL3823",
     measurement,
-    new LintThreshold(Normal, 4.5, 1, 21, "The contrast ratio that text needs."),
-    new LintThreshold(Large, 3, 1, 21, "The contrast ratio that large text needs: 18 points, or 14 points and bold."))
+    new LintThreshold(Normal, MinRatio, 1, 21, "The contrast ratio that text needs."),
+    new LintThreshold(Large, MinLargeRatio, 1, 21, "The contrast ratio that large text needs: 18 points, or 14 points and bold."))
 {
+    internal const double MinRatio = 4.5;
+    internal const double MinLargeRatio = 3;
     private const string Normal = "minRatio";
     private const string Large = "minLargeRatio";
 
@@ -29,7 +31,7 @@ internal sealed class ContrastRule(ILayoutMeasurement measurement) : LayoutRule(
         HashSet<ElementRef> charts = ChartsOf(context);
         double Required(TextRunMeasurement run)
         {
-            return run.FontSizePoints >= 18 || (run.IsBold && run.FontSizePoints >= 14) ? large : normal;
+            return ContrastFixSuggester.Required(run, normal, large);
         }
 
         foreach (ElementMeasurement element in slide.Elements)

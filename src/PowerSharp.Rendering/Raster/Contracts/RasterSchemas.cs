@@ -49,7 +49,7 @@ internal static class RasterSchemas
             For<RasterOptionsContract>("blackWhite", "How 1-bit output is made black and white.", null, Name(s_raster.BlackWhite)),
             For<RasterOptionsContract>("indexedDither", "How the colors of indexed output are dithered.", null, Name(s_raster.IndexedDither)),
             For<RasterOptionsContract>("simulation", "The color vision to simulate.", null, Name(s_raster.Simulation)),
-            For<RasterOptionsContract>("jpegQuality", "The quality of JPEG and lossy output.", "\"minimum\": 1, \"maximum\": 100", Number(s_raster.JpegQuality)),
+            For<RasterOptionsContract>("jpegQuality", "The quality of JPEG and lossy WebP. WebP keeps every pixel when it is left out; any value below 100 makes it lossy, also the default of JPEG.", "\"minimum\": 1, \"maximum\": 100", Number(s_raster.JpegQuality)),
             For<RasterOptionsContract>("pngCompression", "How much time PNG compression takes for a smaller file.", null, Name(s_raster.PngCompression)),
             For<RasterOptionsContract>("tiffCompression", "The compression of TIFF. The CCITT ones need the pixel format indexed1.", null, Name(s_raster.TiffCompression)),
             For<RasterOptionsContract>("backend", "What draws the page.", null, Name(s_raster.Backend)),

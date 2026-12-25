@@ -195,7 +195,7 @@ The operation catalog is the union of this chapter's generic operations (section
 | PSL3802 | info | core | Empty placeholder left on a slide |
 | PSL3803 | info | core | Duplicate slide titles |
 | PSL3810 | error | core | Non-decorative picture, chart, SmartArt or graphic without alt text (WCAG 1.1.1); for charts the suggested fix is `applyChartSummary` ([16](16-charts-model-data.md)). Until that operation exists, and for all other graphics, the fix is `setAltText` with the title of the alternative text when it has one. Without a title there is no suggested operation: the message says to look at the graphic first (`RenderForVision` with `Crop`) and then to write `setAltText`, or `setDecorative` only when it carries no information. `setDecorative` is never suggested, because it hides an informative graphic from blind readers and agents apply suggestions without looking. Alternative text on a group covers its members |
-| PSL3811 | warning | core | Reading order differs from visual order by more than a threshold (WCAG 1.3.2) |
+| PSL3811 | warning | core | Reading order differs from visual order by more than a threshold (WCAG 1.3.2). A slide runs from right to left when the presentation or most letters of the slide do |
 | PSL3812 | warning | core | Table without a header row (WCAG 1.3.1) |
 | PSL3813 | warning | core | Hyperlink text is not descriptive ("click here", bare URL) (WCAG 2.4.4); the phrases are a fixed English list |
 | PSL3814 | info | core | Text without a language tag where the deck mixes languages (WCAG 3.1.2). Only languages that runs declare themselves count, and regions do not: `en-US` and `en-GB` are one language. Each shape is reported once |

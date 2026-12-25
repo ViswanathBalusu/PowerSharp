@@ -24,18 +24,18 @@ internal static class ChangeSummaryWriter
         [ChangeKind.SlidesHidden] = "setSlideHidden",
         [ChangeKind.Text] = "setText insertText deleteText replaceText insertParagraph deleteParagraph moveParagraph mergeParagraphs splitParagraph insertField importXliff",
         [ChangeKind.Notes] = "setNotes deleteNotes",
-        [ChangeKind.AltText] = "setAltText setDecorative",
-        [ChangeKind.Arrangement] = "setBounds alignShapes distributeShapes setRotation setFlip setZOrder group ungroup scalePicture rerouteConnector",
+        [ChangeKind.AltText] = "setAltText setDecorative fixAltText",
+        [ChangeKind.Arrangement] = "setBounds alignShapes distributeShapes setRotation setFlip setZOrder group ungroup scalePicture rerouteConnector fixReadingOrder",
         [ChangeKind.ElementsAdded] = "addShape addPicture addPlaceholder addTable addChart addChartShape addSmartArt addMedia addModel3D addOleObject addInk addZoom addActiveXControl"
             + " duplicateShape connectShapes convertTextToSmartArt",
         [ChangeKind.ElementsDeleted] = "deleteElement",
         [ChangeKind.Tables] = "setCells setCellFormat setColumnWidth setRowHeight insertRows insertColumns deleteRows deleteColumns mergeCells splitCell autoFitTable setTableStyle"
-            + " setTableBackground",
+            + " setTableBackground fixTableHeaders",
         [ChangeKind.Charts] = "setChartData setChartExOptions setChartLayout setChartLines setChartOptions setChartStyle setChartText setChartTitle setChartType setAxis setLegend"
             + " setDataLabels setDataTable setErrorBars setPointFormat setPointValue setSeriesFormat setSeriesType addSeries deleteSeries moveSeries switchRowColumn refreshChartData"
             + " applyChartSummary removeTrendline setWorkbookCells embedWorkbook linkExternalWorkbook",
         [ChangeKind.Formatting] = "formatText highlightText copyFormat setFill setLine setEffects set3D setView3D setGeometry setCustomGeometry setShapeStyle setParagraphFormat setBullets"
-            + " setTextBodyFormat setTextStyle setAutofit fitText setBackground resetSlide setImageEffects cropImage replaceFont applyTypography",
+            + " fixContrast setTextBodyFormat setTextStyle setAutofit fitText setBackground resetSlide setImageEffects cropImage replaceFont applyTypography",
         [ChangeKind.Design] = "applyLayout applyTheme applyDesign applyColorVariant applyBrandKit addLayout renameLayout deleteLayout deleteMaster removeUnusedLayouts removeUnusedMasters"
             + " renameTheme setThemeColors setThemeFonts setThemeFormatStyle setThemeOverride clearThemeOverride setColorMap convertColorsToTheme",
         [ChangeKind.Animation] = "setAnimation animateIntent moveAnimation removeAnimation clearAnimations setAnimationTiming setEffectBehaviors setMotionPath setTextBuild"

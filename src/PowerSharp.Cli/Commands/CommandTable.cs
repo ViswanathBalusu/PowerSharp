@@ -46,7 +46,7 @@ internal sealed record CommandContext(
 internal sealed class CommandTable(params IReadOnlyList<CommandSpec> commands)
 {
     /// <summary>Gets the commands of the program.</summary>
-    /// <param name="formats">The forms of findings, which give <c>inspect</c>, <c>validate</c> and <c>lint</c> their options.</param>
+    /// <param name="formats">The forms of findings, which give <c>inspect</c>, <c>validate</c>, <c>lint</c> and <c>scan</c> their options.</param>
     public static CommandTable Create(OutputFormatTable formats)
     {
         return new CommandTable(
@@ -56,6 +56,7 @@ internal sealed class CommandTable(params IReadOnlyList<CommandSpec> commands)
             ValidateCommand.Create(formats),
             ApplyCommand.Spec,
             LintCommand.Create(formats),
+            ScanCommand.Create(formats),
             MergeCommand.Spec,
             CompressCommand.Spec,
             DiffCommand.Spec,

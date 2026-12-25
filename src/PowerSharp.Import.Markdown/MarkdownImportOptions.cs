@@ -60,6 +60,13 @@ public sealed record MarkdownImportOptions
     /// <summary>Gets a value indicating whether fenced code in a known language gets colors of the theme. The default is <see langword="true"/>.</summary>
     public bool HighlightCode { get; init; } = true;
 
+    /// <summary>Gets a value indicating whether text between single dollar signs, as in <c>$x^2$</c>, is a formula in LaTeX. The default is <see langword="false"/>.</summary>
+    /// <remarks>
+    /// A formula begins at a dollar sign with no white space behind it and ends at the next one with no white space before it and no digit behind it. Formulas between two pairs of dollar signs that stand alone,
+    /// and fenced code of the language <c>math</c>, are always formulas. LaTeX that cannot be read stays as monospace text, with a note.
+    /// </remarks>
+    public bool EnableInlineMath { get; init; }
+
     /// <summary>
     /// Gets the limits of the import, of which it reads those of Markdown, such as <see cref="EnhancementLimits.MaxMarkdownInputLength"/> (FR-ENH-401). The default is
     /// <see cref="EnhancementLimits.Default"/>.

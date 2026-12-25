@@ -7,7 +7,9 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.AgentInterface.Builder;
+using PowerSharp.Equations;
 using PowerSharp.Import.Markdown.FrontMatter;
+using PowerSharp.Import.Markdown.Parsing;
 using PowerSharp.Import.Markdown.Syntax;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Resources;
@@ -29,6 +31,14 @@ internal sealed record OutlineSource(string Item, int StartLine, int EndLine);
 /// <param name="Code">The code.</param>
 internal sealed record OutlineCode(string Item, string Language, string Code);
 
+/// <summary>A formula of a slide, which stands in its text as code until <see cref="MathMapper.Apply"/> puts it there.</summary>
+/// <param name="Item">The JSON Pointer of the slide.</param>
+/// <param name="Shown">The text that stands for it.</param>
+/// <param name="Source">The LaTeX, on one line.</param>
+/// <param name="Math">The formula.</param>
+/// <param name="Line">Its first line.</param>
+internal sealed record OutlineFormula(string Item, string Shown, string Source, MathItem Math, int Line);
+
 /// <summary>The outline of a document, the images the resolver gave by source, and what was left out.</summary>
 internal sealed record OutlineResult(DeckOutline Outline, IReadOnlyDictionary<string, ResourceContent> Images, IReadOnlyList<OutlineNote> Notes)
 {
@@ -37,6 +47,9 @@ internal sealed record OutlineResult(DeckOutline Outline, IReadOnlyDictionary<st
 
     /// <summary>Gets the code blocks, in order.</summary>
     public IReadOnlyList<OutlineCode> Code { get; init; } = [];
+
+    /// <summary>Gets the formulas, in order.</summary>
+    public IReadOnlyList<OutlineFormula> Formulas { get; init; } = [];
 
     /// <summary>Gets the front matter.</summary>
     public required FrontMatterResult FrontMatter { get; init; }
@@ -59,11 +72,13 @@ internal sealed class OutlineMapper
     private readonly List<OutlineNote> _notes = [];
     private readonly List<OutlineSource> _sources = [];
     private readonly List<OutlineCode> _code = [];
+    private readonly MathMapper _math;
 
     private OutlineMapper(MarkdownImportOptions options, int lineOffset)
     {
         _options = options;
         _lineOffset = lineOffset;
+        _math = new MathMapper(Note, lineOffset);
     }
 
     public static Task<OutlineResult> MapAsync(string markdown, MarkdownImportOptions? options = null, CancellationToken cancellationToken = default)
@@ -79,7 +94,8 @@ internal sealed class OutlineMapper
         var mapper = new OutlineMapper(options, front.BodyStartLine - 1);
         mapper._notes.AddRange(front.Problems.Select(static problem => new OutlineNote(problem.Line, problem.Message)));
 
-        DocumentNode document = Parsing.MarkdownParser.Parse(front.Body, MarkdownLimits.From(options.Limits)).Document;
+        InlineExtensions extensions = InlineExtensions.All | InlineExtensions.MathBlocks | (options.EnableInlineMath ? InlineExtensions.InlineMath : InlineExtensions.None);
+        DocumentNode document = MarkdownParser.Parse(front.Body, MarkdownLimits.From(options.Limits), extensions).Document;
         IReadOnlyList<SlideChunk> chunks = SlideSplitter.Split(document, options.SplitOn);
         var slides = new List<OutlineSlide>();
         foreach (SlideChunk chunk in chunks)
@@ -101,7 +117,7 @@ internal sealed class OutlineMapper
             Theme = TextOf(front, "theme"),
             Slides = slides,
         };
-        return new OutlineResult(outline, mapper._images, mapper._notes) { Sources = mapper._sources, Code = mapper._code, FrontMatter = front };
+        return new OutlineResult(outline, mapper._images, mapper._notes) { Sources = mapper._sources, Code = mapper._code, Formulas = mapper._math.Formulas, FrontMatter = front };
     }
 
     /// <summary>Returns a value of the front matter as text: <c>title: 2026</c> is a text too. An empty value is none.</summary>
@@ -127,6 +143,23 @@ internal sealed class OutlineMapper
         {
             _sources.Add(new OutlineSource(item, span.StartLine + _lineOffset, span.EndLine + _lineOffset));
         }
+    }
+
+    // The text of a node, whose formulas become text that stands for them.
+    private string Text(MarkdownNode node, string slide)
+    {
+        return InlineMapper.Markdown(node, math => _math.Map(slide, math, math.Literal, isDisplay: false));
+    }
+
+    // Titles and cells are plain text for the builder.
+    private string Plain(MarkdownNode node)
+    {
+        if (node.Descendants().OfType<MathSpanNode>().Any())
+        {
+            Note(node, "A formula in a title, a subtitle or a table cell stays text.");
+        }
+
+        return InlineMapper.Plain(node);
     }
 
     private void Note(MarkdownNode node, string message)
@@ -193,19 +226,20 @@ internal sealed class OutlineMapper
             switch (block)
             {
                 case HeadingNode heading when title is null:
-                    title = InlineMapper.Plain(heading);
+                    title = Plain(heading);
                     titleSpan = heading.Span;
                     break;
                 case HeadingNode heading:
-                    body.Add("**" + InlineMapper.Markdown(heading) + "**");
+                    body.Add("**" + Text(heading, item) + "**");
                     bodySpan = bodySpan.Union(heading.Span);
                     break;
                 case ParagraphNode paragraph:
-                    if (InlineMapper.Markdown(paragraph) is { Length: > 0 } text)
+                    bool isSubtitle = chunk.Kind == SlideChunkKind.Title && subtitle is null && title is not null;
+                    if ((isSubtitle ? Plain(paragraph) : Text(paragraph, item)) is { Length: > 0 } text)
                     {
-                        if (chunk.Kind == SlideChunkKind.Title && subtitle is null && title is not null)
+                        if (isSubtitle)
                         {
-                            subtitle = InlineMapper.Plain(paragraph);
+                            subtitle = text;
                             subtitleSpan = paragraph.Span;
                         }
                         else
@@ -218,7 +252,7 @@ internal sealed class OutlineMapper
                     break;
                 case ListNode list:
                     int before = body.Count;
-                    bullets.AddRange(Bullets(list, body, item + "/bullets", bullets.Count, bulletSources));
+                    bullets.AddRange(Bullets(list, body, item, item + "/bullets", bullets.Count, bulletSources));
                     if (body.Count > before)
                     {
                         // Code inside the list became text of the body.
@@ -231,7 +265,7 @@ internal sealed class OutlineMapper
                     table = new OutlineTable
                     {
                         HeaderRow = true,
-                        Rows = [.. grid.Children.OfType<TableRowNode>().Select(static row => (IReadOnlyList<string>)[.. row.Children.OfType<TableCellNode>().Select(InlineMapper.Plain)])],
+                        Rows = [.. grid.Children.OfType<TableRowNode>().Select(row => (IReadOnlyList<string>)[.. row.Children.OfType<TableCellNode>().Select(Plain)])],
                     };
                     break;
                 case TableNode grid:
@@ -244,6 +278,10 @@ internal sealed class OutlineMapper
                         queue.Enqueue(inner);
                     }
 
+                    break;
+                case MathBlockNode or FencedCodeBlockNode { Language: MathMapper.Language }:
+                    bodySpan = bodySpan.Union(block.Span);
+                    body.Add(_math.Map(item, block, ((CodeBlockNode)block).Literal, isDisplay: true));
                     break;
                 case CodeBlockNode code:
                     bodySpan = bodySpan.Union(code.Span);
@@ -295,7 +333,7 @@ internal sealed class OutlineMapper
     }
 
     // The items of a list with the items of the lists inside them; other blocks of an item join its text.
-    private List<OutlineBullet> Bullets(ListNode list, List<string> body, string parent, int first, List<OutlineSource> sources)
+    private List<OutlineBullet> Bullets(ListNode list, List<string> body, string slide, string parent, int first, List<OutlineSource> sources)
     {
         var result = new List<OutlineBullet>();
         foreach (ListItemNode item in list.Children.OfType<ListItemNode>())
@@ -308,11 +346,15 @@ internal sealed class OutlineMapper
             {
                 if (block is ListNode nested)
                 {
-                    inner.AddRange(Bullets(nested, body, pointer + "/items", inner.Count, sources));
+                    inner.AddRange(Bullets(nested, body, slide, pointer + "/items", inner.Count, sources));
                 }
                 else if (block is InlineContentBlockNode content)
                 {
-                    text.Add(InlineMapper.Markdown(content));
+                    text.Add(Text(content, slide));
+                }
+                else if (block is MathBlockNode math)
+                {
+                    text.Add(_math.Map(slide, math, math.Literal, isDisplay: false));
                 }
                 else if (block is CodeBlockNode code)
                 {

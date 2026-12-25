@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/fixTableHeaders/1.0/fixTableHeaders.schema.json",
+  "title": "fixTableHeaders",
+  "description": "The Accessibility operation fixTableHeaders: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "fixTableHeaders"
+    },
+    {
+      "op": "fixTableHeaders",
+      "targets": [
+        "slide:257/shape:4"
+      ]
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "fixTableHeaders",
+      "description": "The operation name."
+    },
+    "targets": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Refs of slides, groups or tables; every table of the slides when absent."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

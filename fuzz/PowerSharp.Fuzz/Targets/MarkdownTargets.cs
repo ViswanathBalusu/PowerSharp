@@ -35,7 +35,7 @@ internal static class MarkdownGrammar
     }
 }
 
-/// <summary>The whole Markdown parser: <see cref="MarkdownParser"/> with every GFM inline extension.</summary>
+/// <summary>The whole Markdown parser: <see cref="MarkdownParser"/> with every GFM inline extension and formulas.</summary>
 internal sealed class MarkdownDocumentTarget : IFuzzTarget
 {
     public string Name => "markdown";
@@ -51,7 +51,7 @@ internal sealed class MarkdownDocumentTarget : IFuzzTarget
     public FuzzRunResult Run(ReadOnlySpan<byte> input, OperationScope scope)
     {
         ArgumentNullException.ThrowIfNull(scope);
-        BlockParseResult result = MarkdownParser.Parse(TextInput.Decode(input), MarkdownLimits.Default, InlineExtensions.All, scope.Diagnostics);
+        BlockParseResult result = MarkdownParser.Parse(TextInput.Decode(input), MarkdownLimits.Default, InlineExtensions.All | InlineExtensions.MathBlocks | InlineExtensions.InlineMath, scope.Diagnostics);
         return new FuzzRunResult(MarkdownGrammar.CountNodes(result.Document), TextInput.Ok);
     }
 }

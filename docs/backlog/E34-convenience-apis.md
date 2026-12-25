@@ -705,7 +705,7 @@
 
 #### T34.11.03 — Catalog entries and CLI schemas
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T34.11.02
 - Spec: FR-LOW-201, FR-LOW-202

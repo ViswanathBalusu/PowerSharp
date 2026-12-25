@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.AgentInterface.History;
 using PowerSharp.Packaging.Namespaces;
 using System;
 using System.Collections.Generic;
@@ -1387,7 +1388,7 @@ internal sealed class PptxPresentationSaver
             package = labels.RelatePackage(package);
         }
 
-        _package = KeepThumbnailTypeAsLoaded(RestorePreserved(null, PlanThumbnail(package), null));
+        _package = KeepThumbnailTypeAsLoaded(RestorePreserved(null, PlanOperationLog(PlanThumbnail(package)), null));
     }
 
     /// <summary>Gets the slide that a thumbnail shows (FR-PPTX-211).</summary>
@@ -1440,6 +1441,28 @@ internal sealed class PptxPresentationSaver
 
         RelationshipCollection relationships = ToCollection(null, package);
         _ = relationships.AddInternal(TypeOf(PartKind.Thumbnail), name);
+        return [.. relationships];
+    }
+
+    private ImmutableArray<Relationship> PlanOperationLog(ImmutableArray<Relationship> package)
+    {
+        if (!_options.Pptx.EmbedOperationLog || _subset is not null || _presentation.OperationLog is not { Count: > 0 } entries)
+        {
+            return package;
+        }
+
+        // A log that was loaded is written in its place.
+        Relationship? loaded = package.FirstOrDefault(EmbeddedOperationLogPart.IsLog);
+        PartName name = loaded?.ResolvedTarget ?? EmbeddedOperationLogPart.Name;
+        _drafts[name] = new PartDraft(name, PartKind.Unknown, EmbeddedOperationLogPart.ContentType, []) { Blob = _blobs.Get(_blobs.Add(EmbeddedOperationLogPart.Write(entries))) };
+        _ = _names.Reserve(name);
+        if (loaded is not null)
+        {
+            return package;
+        }
+
+        RelationshipCollection relationships = ToCollection(null, package);
+        _ = relationships.AddInternal(EmbeddedOperationLogPart.RelationshipType, name);
         return [.. relationships];
     }
 

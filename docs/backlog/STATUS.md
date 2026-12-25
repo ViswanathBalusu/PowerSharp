@@ -3,7 +3,7 @@
 
 | Epic | Title | Stories | Tasks | Done | In progress | Blocked | Est. (task-days) |
 |---|---|---|---|---|---|---|---|
-| [E00](E00-program-setup.md) | Program setup and governance | 5 | 12 | 10 | 0 | 0 | 13 |
+| [E00](E00-program-setup.md) | Program setup and governance | 6 | 13 | 10 | 0 | 1 | 17 |
 | [E01](E01-architecture-skeleton.md) | Architecture skeleton and API conventions | 9 | 30 | 30 | 0 | 0 | 39.5 |
 | [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 33 | 0 | 0 | 97 |
 | [E03](E03-display-list.md) | Display list and rendering contract | 15 | 93 | 90 | 0 | 0 | 135.3 |
@@ -33,19 +33,19 @@
 | [E27](E27-pdf-export.md) | PDF export | 26 | 145 | 111 | 0 | 0 | 209.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 40 | 0 | 0 | 58.5 |
 | [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 53 | 0 | 0 | 83.5 |
-| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 98 | 79 | 0 | 0 | 141 |
+| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 79 | 0 | 0 | 143 |
 | [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 140 | 0 | 0 | 330.3 |
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 87 | 65 | 0 | 0 | 105 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 25 | 0 | 0 | 49.8 |
-| [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 68 | 52 | 0 | 0 | 84.3 |
+| [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 68 | 53 | 0 | 0 | 84.3 |
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 100 | 24 | 0 | 0 | 129.3 |
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 72 | 0 | 0 | 179 |
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 14 | 0 | 0 | 51.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 97 | 91 | 0 | 0 | 142.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 60 | 0 | 0 | 148.5 |
-| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 218 | 130 | 0 | 0 | 327 |
+| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 219 | 146 | 0 | 0 | 328 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 113 | 0 | 0 | 253 |
-| **Total** | | 928 | 4869 | 3897 | 0 | 0 | 7134.5 |
+| **Total** | | 929 | 4872 | 3914 | 0 | 1 | 7141.5 |
 
 Requirements defined in the spec: 8863.
 

@@ -741,7 +741,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.11.04 — Math blocks
 
-- Status: todo
+- Status: done
 - Milestone: M4
 - Estimate: S
 - Depends on: T40.11.03, S19.06
@@ -787,7 +787,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Milestone: M6
 - Priority: P2
 - Estimate: M
-- Depends on: T40.11.06, S30.18, S30.20
+- Depends on: T40.11.06, T30.20.05
 - Spec: FR-ENH-065
 - Files: tests/PowerSharp.Import.Markdown.Tests/RoundTrip/MarkdownRoundTripTests.cs
 - Done when: Decks built from the fixture Markdown documents and exported with the Markdown exporter in `PowerSharpRoundTrip` mode re-import to decks whose `DeckView` `Content` equals the first import.
@@ -1240,7 +1240,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.18.02 — Non-placeholder shapes
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.18.01
 - Spec: FR-ENH-121
@@ -1745,7 +1745,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.25.07 — The scan command
 
-- Status: todo
+- Status: done
 - Milestone: M6
 - Estimate: S
 - Depends on: T40.25.06
@@ -1916,17 +1916,17 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.28.01 — Visual reading-order algorithm
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-221
 - Files: src/PowerSharp/Accessibility/ReadingOrder.cs
-- Done when: Per spec 40 §6, shapes cluster into rows by vertical overlap of at least 50% of the smaller height, rows order top-down, shapes within a row by x (reversed when the slide's dominant language is RTL), with the title placeholder first, then other placeholders in layout order, then the remaining shapes; groups order recursively.
+- Done when: Per spec 40 §6, shapes cluster into rows by vertical overlap of at least 50% of the smaller height, rows order top-down, shapes within a row by x (reversed when the slide's dominant language is RTL), with the title placeholder first, and all other shapes by their place; groups order recursively.
 - Tests: tests/PowerSharp.Tests/Accessibility/ReadingOrderTests.cs (two-column slide, RTL slide, title not first in z-order, nested group).
 
 #### T40.28.02 — The fixReadingOrder operation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.28.01
 - Spec: FR-ENH-221, FR-ENH-900
@@ -1936,7 +1936,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.28.03 — The fixTableHeaders operation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-222, FR-ENH-900
@@ -1946,17 +1946,17 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.28.04 — The fixContrast operation
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: S24.01, S38.12
 - Spec: FR-ENH-223, FR-ENH-900
-- Files: src/PowerSharp.Rendering/Accessibility/ContrastFixer.cs, src/PowerSharp.Rendering/Agent/FixContrastOperation.cs
+- Files: src/PowerSharp.Rendering/Accessibility/ContrastFixer.cs (the measurement, behind `IContrastProposer`), and the operation in src/PowerSharp with its neighbours
 - Done when: For each PSL3823 finding, the effective background under the text (solid fill, gradient sampled at the text bounds, or a render sample for pictures) is computed, the nearest theme slot or palette color meeting 4.5:1 (3:1 for large text) is chosen with the contrast and CIEDE2000 helpers of chapter 04, and `fixContrast` (`targets`, `apply`) returns the proposal and applies it when requested.
 - Tests: tests/PowerSharp.Rendering.Tests/Accessibility/ContrastFixerTests.cs (solid, gradient and picture backgrounds; applied fix clears PSL3823).
 
 #### T40.28.05 — The fixAltText operation without AI
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-224, FR-ENH-900
@@ -1966,7 +1966,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.28.06 — Remediation fixtures
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.28.02, T40.28.03, T40.28.04, T40.28.05
 - Spec: TR-ENH-011
@@ -2102,7 +2102,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.30.05 — Embedded operation-log part
 
-- Status: todo
+- Status: done
 - Milestone: M4
 - Priority: P2
 - Estimate: S
@@ -2114,13 +2114,24 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.30.06 — Operation-log test suite
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.30.04
 - Spec: TR-ENH-013
 - Files: tests/PowerSharp.Tests/OperationLog/OperationLogSuiteTests.cs
 - Done when: Generated sessions of 50 random valid operations are logged, exported, imported and replayed onto the original deck with byte-identical saved output; version-mismatch and rebase cases and schema validation of every exported line are covered.
 - Tests: tests/PowerSharp.Tests/OperationLog/OperationLogSuiteTests.cs.
+
+#### T40.30.07 — Embedded log in inspection, sanitizing and redaction
+
+- Status: todo
+- Milestone: M4
+- Estimate: S
+- Depends on: T40.30.05
+- Spec: FR-ENH-263, FR-ENH-080, FR-ENH-082, FR-ENH-084
+- Files: src/PowerSharp/Inspection/Detectors/PackageDetectors.cs, src/PowerSharp/Privacy/Redactor.cs
+- Done when: `Inspect` reports an embedded operation log with its size, `Sanitize` removes it with a category of its own or that of the metadata, a redaction leaves neither the old texts nor the names of actors in it, and this holds for the log in memory that the next save would embed as well.
+- Tests: tests/PowerSharp.Tests/Privacy/OperationLogPrivacyTests.cs (a deck whose log has an e-mail address that no slide shows any more; after each function no part of the saved package contains it).
 
 ### S40.31 — Rehearsal estimates and speaker aids
 
@@ -2146,7 +2157,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.31.02 — Animation, transition and media durations
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.31.01, S15.01, S15.06, S20.03
 - Spec: FR-ENH-280
@@ -2156,7 +2167,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.31.03 — Notes readability findings
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.31.01
 - Spec: FR-ENH-281
@@ -2485,7 +2496,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.36.04 — PSL40xx fixture harness
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.36.02
 - Spec: TR-ENH-018
@@ -2549,12 +2560,12 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.37.05 — Deck-as-code fuzz target and path tests
 
-- Status: todo
+- Status: done
 - Milestone: M6
 - Estimate: S
 - Depends on: T40.05.04
 - Spec: FR-ENH-406
-- Files: fuzz/PowerSharp.Fuzz.DeckAsCode/DeckAsCodeTarget.cs, tests/PowerSharp.Tests/DeckAsCode/HostileFolderTests.cs
+- Files: fuzz/PowerSharp.Fuzz/Targets/DeckAsCodeTarget.cs, tests/PowerSharp.Tests/DeckAsCode/HostileFolderTests.cs
 - Done when: A target imports arbitrary single-file documents; tests cover path traversal, absolute paths, symlinks, huge counts and huge files, all rejected before any model is built.
 - Tests: tests/PowerSharp.Tests/DeckAsCode/HostileFolderTests.cs.
 
@@ -2667,7 +2678,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.39.01 — Diff, merge and visual-diff guide
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.02.03, T40.03.03
 - Spec: FR-ENH-001, FR-ENH-005

@@ -1,0 +1,4 @@
+3 changes: changes.md, slide-1.png, slide-2.png
+Merged: Grow by twelve percent, Two new offices
+Merged: no, conflicts: 1
+Theirs: Grow by five percent, One new office, Decide in May

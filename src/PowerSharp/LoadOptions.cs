@@ -178,8 +178,8 @@ public sealed record LoadOptions : OptionsBase
 
     /// <summary>
     /// Gets a value that tells whether the loaded presentation records each batch of operations that the operations engine applies to it in an
-    /// operation log, <c>Presentation.OperationLog</c> (spec 40 FR-ENH-260). The log starts when the load is complete. The default is
-    /// <see langword="false"/>. Timestamps come from <see cref="TimeProvider"/>.
+    /// operation log, <c>Presentation.OperationLog</c> (spec 40 FR-ENH-260). The log starts when the load is complete, with the entries of the
+    /// log that the package holds (<c>PptxSaveOptions.EmbedOperationLog</c>), if there is one that can be read. The default is <see langword="false"/>. Timestamps come from <see cref="TimeProvider"/>.
     /// </summary>
     public bool EnableOperationLog { get; init; }
 

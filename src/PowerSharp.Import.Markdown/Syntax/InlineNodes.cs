@@ -89,6 +89,29 @@ internal sealed class CodeSpanNode : InlineNode
     }
 }
 
+/// <summary>A formula between dollar signs in text, an extension that is off by default.</summary>
+internal sealed class MathSpanNode : InlineNode
+{
+    /// <summary>Creates a formula.</summary>
+    /// <param name="span">The source region, including the dollar signs.</param>
+    /// <param name="literal">The LaTeX between them, with line endings converted to spaces.</param>
+    public MathSpanNode(SourceSpan span, string literal)
+        : base(span)
+    {
+        ArgumentNullException.ThrowIfNull(literal);
+        Literal = literal;
+    }
+
+    /// <summary>Gets the LaTeX.</summary>
+    public string Literal { get; }
+
+    /// <inheritdoc />
+    public override void Accept(MarkdownVisitor visitor)
+    {
+        visitor.VisitMathSpan(this);
+    }
+}
+
 /// <summary>Emphasis (CommonMark 0.31.2, section 6.2).</summary>
 internal sealed class EmphasisNode : InlineContainerNode
 {

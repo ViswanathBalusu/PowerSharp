@@ -61,6 +61,18 @@
         { "op": "setColumnWidth", "target": "$t", "columns": 0, "width": "26pt" }
       ]
     },
-    { "do": "fix", "rule": "PSL1304" }
+    { "do": "fix", "rule": "PSL1304" },
+    {
+      "do": "apply",
+      "note": "A bold first row that is not marked as the header",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Headers" }, "as": "s" },
+        { "op": "addTable", "parent": "$s", "bounds": { "x": "1in", "y": "2in", "width": "8in" }, "data": [ [ "Region", "Sales" ], [ "North", "1" ], [ "South", "2" ] ], "as": "t" },
+        { "op": "setTableStyle", "target": "$t", "options": { "firstRow": false } },
+        { "op": "formatText", "target": "$t/cell:r0c0/text", "format": { "bold": true } },
+        { "op": "formatText", "target": "$t/cell:r0c1/text", "format": { "bold": true } }
+      ]
+    },
+    { "do": "fix", "note": "The table of slide 5 has no row that is clearly a header", "rule": "PSL3812", "scope": [ "slide:262" ] }
   ]
 }

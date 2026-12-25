@@ -45,6 +45,12 @@
       ],
       "description": "Write every part again, also the unchanged ones that are copied by default."
     },
+    "embedOperationLog": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
     "partNaming": {
       "enum": [
         "preserve",

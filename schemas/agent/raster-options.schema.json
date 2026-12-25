@@ -200,7 +200,7 @@
       "minimum": 1,
       "maximum": 100,
       "default": 90,
-      "description": "The quality of JPEG and lossy output."
+      "description": "The quality of JPEG and lossy WebP. WebP keeps every pixel when it is left out; any value below 100 makes it lossy, also the default of JPEG."
     },
     "pngCompression": {
       "enum": [

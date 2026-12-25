@@ -131,13 +131,18 @@ internal static class DeckCodeFolder
         {
             using var stream = new FileStream(file.FullName, FileMode.Open, FileAccess.Read, FileShare.Read);
             most = Math.Min(most, limits.MaxTotalBytes - total);
-            using var content = new MemoryStream((int)Math.Clamp(stream.Length, 0, Math.Min(most, 1 << 20)));
+            if (stream.Length > most)
+            {
+                throw TooLarge(path);
+            }
+
+            using var content = new MemoryStream((int)Math.Min(stream.Length, 1 << 20));
             byte[] buffer = new byte[81_920];
             for (int read; (read = stream.Read(buffer)) > 0;)
             {
                 if (content.Length + read > most)
                 {
-                    throw DeckAsCodeException.Create(path, string.Empty, "The file is larger than an import reads.");
+                    throw TooLarge(path);
                 }
 
                 content.Write(buffer, 0, read);
@@ -145,6 +150,11 @@ internal static class DeckCodeFolder
 
             total += content.Length;
             return content.ToArray();
+        }
+
+        static DeckAsCodeException TooLarge(string path)
+        {
+            return DeckAsCodeException.Create(path, string.Empty, "The file is larger than an import reads.");
         }
     }
 

@@ -34,7 +34,7 @@ internal static class MarkdownParser
         ArgumentNullException.ThrowIfNull(markdown);
         limits ??= MarkdownLimits.Default;
         diagnostics ??= DiagnosticsOptions.Default.CreateReporter();
-        BlockParseResult result = BlockParser.Parse(markdown, limits, diagnostics);
+        BlockParseResult result = BlockParser.Parse(markdown, limits, diagnostics, (extensions & InlineExtensions.MathBlocks) != 0);
         InlineParser.ParseDocument(result.Document, result.References, extensions, limits, diagnostics);
         return result;
     }

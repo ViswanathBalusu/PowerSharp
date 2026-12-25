@@ -58,6 +58,7 @@ internal sealed partial class BlockParser
 
     private readonly MarkdownLimits _limits;
     private readonly DiagnosticsReporter _diagnostics;
+    private readonly bool _math;
     private readonly LineReader _reader;
     private readonly string _text;
     private readonly LinkReferenceMap _references = new();
@@ -89,9 +90,12 @@ internal sealed partial class BlockParser
     private bool _indented;
     private bool _blank;
     private bool _partiallyConsumedTab;
+    private int _mathScanEnd;
+    private bool _mathScanFound;
 
-    private BlockParser(string markdown, MarkdownLimits limits, DiagnosticsReporter diagnostics)
+    private BlockParser(string markdown, MarkdownLimits limits, DiagnosticsReporter diagnostics, bool math)
     {
+        _math = math;
         _limits = limits;
         _diagnostics = diagnostics;
         _reader = new LineReader(markdown);
@@ -113,6 +117,7 @@ internal sealed partial class BlockParser
         SetextHeading,
         IndentedCode,
         FencedCode,
+        Math,
         Html,
         Paragraph,
         Table,
@@ -122,12 +127,13 @@ internal sealed partial class BlockParser
     /// <param name="markdown">The source.</param>
     /// <param name="limits">The limits, or <see langword="null"/> for <see cref="MarkdownLimits.Default"/>.</param>
     /// <param name="diagnostics">The reporter that receives PS0511 before a limit exception is thrown, or <see langword="null"/> for a reporter of default options.</param>
+    /// <param name="math">Whether formulas between two pairs of dollar signs are blocks, which CommonMark does not know.</param>
     /// <returns>The block tree and the link reference definitions.</returns>
     /// <exception cref="ResourceLimitExceededException">
     /// The source is longer than <see cref="MarkdownLimits.MaxInputLength"/>, or block containers nest deeper than
     /// <see cref="MarkdownLimits.MaxBlockDepth"/>.
     /// </exception>
-    public static BlockParseResult Parse(string markdown, MarkdownLimits? limits = null, DiagnosticsReporter? diagnostics = null)
+    public static BlockParseResult Parse(string markdown, MarkdownLimits? limits = null, DiagnosticsReporter? diagnostics = null, bool math = false)
     {
         ArgumentNullException.ThrowIfNull(markdown);
         limits ??= MarkdownLimits.Default;
@@ -137,7 +143,7 @@ internal sealed partial class BlockParser
             diagnostics.ThrowLimitExceeded(new LimitId(MarkdownLimits.InputLengthLimitName), limits.MaxInputLength, markdown.Length);
         }
 
-        return new BlockParser(markdown, limits, diagnostics).Run();
+        return new BlockParser(markdown, limits, diagnostics, math).Run();
     }
 
     private static bool IsSpaceOrTab(char c)
@@ -147,7 +153,7 @@ internal sealed partial class BlockParser
 
     private static bool AcceptsLines(BlockKind kind)
     {
-        return kind is BlockKind.Paragraph or BlockKind.IndentedCode or BlockKind.FencedCode or BlockKind.Html;
+        return kind is BlockKind.Paragraph or BlockKind.IndentedCode or BlockKind.FencedCode or BlockKind.Math or BlockKind.Html;
     }
 
     private static bool IsContainer(BlockKind kind)
@@ -167,7 +173,7 @@ internal sealed partial class BlockParser
 
     private static bool IsMaybeSpecial(char c)
     {
-        return c is '#' or '`' or '~' or '*' or '+' or '_' or '=' or '<' or '>' or '-' or '|' or ':' or (>= '0' and <= '9');
+        return c is '#' or '$' or '`' or '~' or '*' or '+' or '_' or '=' or '<' or '>' or '-' or '|' or ':' or (>= '0' and <= '9');
     }
 
     private BlockParseResult Run()
@@ -486,6 +492,9 @@ internal sealed partial class BlockParser
 
                 return 0;
 
+            case BlockKind.Math:
+                return ContinueMath(block);
+
             case BlockKind.Html:
                 return _blank && block.HtmlKind is 6 or 7 ? 1 : 0;
 
@@ -641,9 +650,9 @@ internal sealed partial class BlockParser
     private void AddLine()
     {
         BlockState tip = _tip;
-        if (tip.Kind == BlockKind.FencedCode && tip.StartLine == _lineNumber)
+        if (tip.Kind is BlockKind.FencedCode or BlockKind.Math && tip.StartLine == _lineNumber)
         {
-            // The rest of the opening line is the info string, which the block kept when it opened.
+            // The block kept the rest of the opening line, which is the info string of a fence, when it opened.
             return;
         }
 
@@ -671,6 +680,7 @@ internal sealed partial class BlockParser
                 break;
             case BlockKind.FencedCode:
             case BlockKind.IndentedCode:
+            case BlockKind.Math:
             case BlockKind.Html:
                 FinalizeCodeOrHtml(block);
                 break;
@@ -808,6 +818,8 @@ internal sealed partial class BlockParser
         public int FenceOffset { get; set; }
 
         public int HtmlKind { get; set; }
+
+        public bool IsClosed { get; set; }
 
         public TableAlignment[]? Alignments { get; set; }
     }

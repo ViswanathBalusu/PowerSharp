@@ -74,7 +74,11 @@ internal sealed record CatalogCode(string Code, string Name, bool IsLintRule, st
 /// <param name="Schemas">Every schema document, generated and hand-written, in ordinal order of the paths.</param>
 /// <param name="Api">The public API of the agent interface, in ordinal order of the namespaces.</param>
 /// <param name="Codes">The operation errors and lint rules of the code catalog, in ordinal order of the codes.</param>
-internal sealed record AgentDocsContent(IReadOnlyList<SchemaEntry> Schemas, IReadOnlyList<ApiNamespace> Api, IReadOnlyList<CatalogCode> Codes);
+internal sealed record AgentDocsContent(IReadOnlyList<SchemaEntry> Schemas, IReadOnlyList<ApiNamespace> Api, IReadOnlyList<CatalogCode> Codes)
+{
+    /// <summary>Gets the schemas of the command line, which people write, in ordinal order of the paths.</summary>
+    public IReadOnlyList<SchemaEntry> CliSchemas { get; init; } = [];
+}
 
 /// <summary>Reads the sources of the agent documents from a repository tree.</summary>
 internal static class AgentDocsLoader
@@ -93,6 +97,9 @@ internal static class AgentDocsLoader
         "PowerSharp.Rendering.Reflow",
         "PowerSharp.Rendering.Vision",
     ];
+
+    /// <summary>The directory of the schemas of the command line below the repository root (spec 34 section 4.8).</summary>
+    public const string CliSchemasPath = "schemas/cli";
 
     private const string RemovedMarker = "*REMOVED*";
 
@@ -122,7 +129,26 @@ internal static class AgentDocsLoader
             }
         }
 
-        return new AgentDocsContent([.. schemas.Values], ReadPublicApi(root, ApiNamespaces), ReadCodeCatalog(Path.Combine(root, CodeCatalogPath.Replace('/', Path.DirectorySeparatorChar))));
+        return new AgentDocsContent([.. schemas.Values], ReadPublicApi(root, ApiNamespaces), ReadCodeCatalog(Path.Combine(root, CodeCatalogPath.Replace('/', Path.DirectorySeparatorChar))))
+        {
+            CliSchemas = ReadCliSchemas(Path.Combine(root, CliSchemasPath.Replace('/', Path.DirectorySeparatorChar))),
+        };
+    }
+
+    /// <summary>Reads the schemas of the command line.</summary>
+    /// <param name="directory">The directory. One that does not exist has none.</param>
+    /// <returns>The entries in ordinal order of the names.</returns>
+    /// <exception cref="SchemaGenException">A file is not a schema document with a versioned <c>$id</c>.</exception>
+    public static IReadOnlyList<SchemaEntry> ReadCliSchemas(string directory)
+    {
+        return !Directory.Exists(directory)
+            ? []
+            :
+            [
+                .. Directory.GetFiles(directory, "*.schema.json")
+                    .Select(static file => SchemaEntry.FromText(Path.GetFileName(file), File.ReadAllText(file, Encoding.UTF8), handWritten: true))
+                    .OrderBy(static schema => schema.Name, StringComparer.Ordinal),
+            ];
     }
 
     /// <summary>Reads the operation errors and lint rules of the agent code catalog.</summary>

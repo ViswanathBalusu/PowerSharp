@@ -12670,7 +12670,7 @@ Operation error, since 1.0.0
 
 Message: `A scope ref is not a slide.`
 
-Remediation: _not written yet_
+Remediation: No operation raises this code any more. Give refs of slides, layouts, masters, notes or shapes as the scope of the operation.
 
 <a id="psl3401"></a>
 
@@ -12966,7 +12966,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Reading order differs from visual order by more than a threshold (WCAG 1.3.2).`
 
-Remediation: _not written yet_
+Remediation: Apply the suggested fixReadingOrder, which orders the shapes of the slide without a change of what is in front. Without a suggestion shapes overlap or a group is seen between others: move them apart or ungroup, then run fixReadingOrder for the slide.
 
 Requirements: FR-ANI-954
 
@@ -12978,7 +12978,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Table without a header row (WCAG 1.3.1).`
 
-Remediation: _not written yet_
+Remediation: Apply the suggested fixTableHeaders. Without a suggestion the first row looks like the others: if it has the headers, set the option firstRow with setTableStyle, and if it is data, insert a row with headers.
 
 <a id="psl3813"></a>
 
@@ -13044,7 +13044,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Text contrast below WCAG 2.2 AA (4.5:1, or 3:1 for large text) against the effective background (WCAG 1.4.3); chart text is excluded and checked by the chart rules of 17.`
 
-Remediation: _not written yet_
+Remediation: Apply the suggested operation, or let fixContrast propose the nearest color of the theme for every such text of the deck and apply it with apply set to true. Over a picture or a gradient with no color that works, put a plain fill behind the text.
 
 Requirements: FR-CHR-178, FR-CORE-216, FR-FMT-431, FR-SMA-333, NFR-NFR-214
 

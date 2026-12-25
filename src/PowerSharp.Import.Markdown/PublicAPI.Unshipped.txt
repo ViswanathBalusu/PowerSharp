@@ -31,6 +31,8 @@ PowerSharp.Import.Markdown.MarkdownBuildReport.Notes.init -> void
 PowerSharp.Import.Markdown.MarkdownBuildReport.Sources.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Import.Markdown.MarkdownSourceRange!>!
 PowerSharp.Import.Markdown.MarkdownBuildReport.Sources.init -> void
 PowerSharp.Import.Markdown.MarkdownBuildReport.ToJson() -> string!
+PowerSharp.Import.Markdown.MarkdownImportOptions.EnableInlineMath.get -> bool
+PowerSharp.Import.Markdown.MarkdownImportOptions.EnableInlineMath.init -> void
 PowerSharp.Import.Markdown.MarkdownImportOptions.HighlightCode.get -> bool
 PowerSharp.Import.Markdown.MarkdownImportOptions.HighlightCode.init -> void
 PowerSharp.Import.Markdown.MarkdownImportOptions.Layout.get -> PowerSharp.Formats.LayoutServices!

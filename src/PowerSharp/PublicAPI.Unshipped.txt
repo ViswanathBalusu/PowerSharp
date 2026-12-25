@@ -6953,7 +6953,9 @@ PowerSharp.Formats.Pptx.PptxSaveOptions.Conformance.get -> PowerSharp.Formats.Pp
 PowerSharp.Formats.Pptx.PptxSaveOptions.Conformance.init -> void
 PowerSharp.Formats.Pptx.PptxSaveOptions.Equals(PowerSharp.Formats.Pptx.PptxSaveOptions? other) -> bool
 PowerSharp.Formats.Pptx.PptxSaveOptions.ForceRewrite.get -> bool
+PowerSharp.Formats.Pptx.PptxSaveOptions.EmbedOperationLog.get -> bool
 PowerSharp.Formats.Pptx.PptxSaveOptions.ForceRewrite.init -> void
+PowerSharp.Formats.Pptx.PptxSaveOptions.EmbedOperationLog.init -> void
 PowerSharp.Formats.Pptx.PptxSaveOptions.Macros.get -> PowerSharp.Formats.Pptx.MacroPolicy
 PowerSharp.Formats.Pptx.PptxSaveOptions.Macros.init -> void
 PowerSharp.Formats.Pptx.PptxSaveOptions.PartNaming.get -> PowerSharp.Formats.Pptx.PartNamingPolicy
@@ -14682,7 +14684,9 @@ PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Conformance.init -> void
 PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Thumbnail.get -> PowerSharp.Formats.Pptx.ThumbnailPolicy?
 PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Thumbnail.init -> void
 PowerSharp.AgentInterface.Contracts.PptxSaveRequest.ForceRewrite.get -> bool?
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.EmbedOperationLog.get -> bool?
 PowerSharp.AgentInterface.Contracts.PptxSaveRequest.ForceRewrite.init -> void
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.EmbedOperationLog.init -> void
 PowerSharp.AgentInterface.Contracts.PptxSaveRequest.PartNaming.get -> PowerSharp.Formats.Pptx.PartNamingPolicy?
 PowerSharp.AgentInterface.Contracts.PptxSaveRequest.PartNaming.init -> void
 PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Macros.get -> PowerSharp.Formats.Pptx.MacroPolicy?
@@ -16022,6 +16026,56 @@ PowerSharp.Tables.TableCellBounds.Width.get -> PowerSharp.Primitives.Length
 PowerSharp.Tables.TableCellBounds.Width.init -> void
 static PowerSharp.Tables.TableCellBounds.operator !=(PowerSharp.Tables.TableCellBounds left, PowerSharp.Tables.TableCellBounds right) -> bool
 static PowerSharp.Tables.TableCellBounds.operator ==(PowerSharp.Tables.TableCellBounds left, PowerSharp.Tables.TableCellBounds right) -> bool
+override PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation!
+override PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation
+PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation.FixReadingOrderOperation() -> void
+PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation.Equals(PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation.Targets.init -> void
+static PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation.operator !=(PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation? left, PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation.operator ==(PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation? left, PowerSharp.AgentInterface.Operations.Accessibility.FixReadingOrderOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation!
+override PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation
+PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation.FixTableHeadersOperation() -> void
+PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation.Equals(PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation.Targets.init -> void
+static PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation.operator !=(PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation? left, PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation.operator ==(PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation? left, PowerSharp.AgentInterface.Operations.Accessibility.FixTableHeadersOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation!
+override PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation
+PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation.Apply.get -> bool
+PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation.Apply.init -> void
+PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation.FixContrastOperation() -> void
+PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation.Equals(PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation.Targets.init -> void
+static PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation.operator !=(PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation? left, PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation.operator ==(PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation? left, PowerSharp.AgentInterface.Operations.Accessibility.FixContrastOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation!
+override PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation
+PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation.FixAltTextOperation() -> void
+PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation.Equals(PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation.Targets.init -> void
+static PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation.operator !=(PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation? left, PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation.operator ==(PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation? left, PowerSharp.AgentInterface.Operations.Accessibility.FixAltTextOperation? right) -> bool
 override PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation!
 override PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation.Equals(object? obj) -> bool
 override PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation.GetHashCode() -> int
@@ -27788,6 +27842,36 @@ PowerSharp.Animation.MirrorAxis.Horizontal = 0 -> PowerSharp.Animation.MirrorAxi
 PowerSharp.Animation.MirrorAxis.Vertical = 1 -> PowerSharp.Animation.MirrorAxis
 PowerSharp.Animation.MotionPath.Mirror(PowerSharp.Animation.MirrorAxis axis) -> PowerSharp.Animation.MotionPath!
 PowerSharp.Animation.SlideTiming.Mirror(PowerSharp.Animation.MirrorAxis axis) -> void
+PowerSharp.Rehearsal.NotesReadability
+const PowerSharp.Rehearsal.NotesReadability.MaxAverageSentenceWords = 25 -> double
+const PowerSharp.Rehearsal.NotesReadability.MaxSlideWords = 200 -> double
+const PowerSharp.Rehearsal.NotesReadability.RuleId = "notesReadability" -> string!
+static PowerSharp.Rehearsal.NotesReadability.Check(PowerSharp.Presentation! presentation, PowerSharp.Rehearsal.RehearsalOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Reporting.Finding!>!
+PowerSharp.Rehearsal.SlideTimeEstimator
+static PowerSharp.Rehearsal.SlideTimeEstimator.Estimate(PowerSharp.Slide! slide, PowerSharp.Rehearsal.RehearsalOptions? options = null) -> PowerSharp.Rehearsal.SlideTimeEstimate!
+PowerSharp.Rehearsal.SlideTimeEstimate
+PowerSharp.Rehearsal.SlideTimeEstimate.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Rehearsal.SlideTimeEstimate.HasUnknownDurations.get -> bool
+PowerSharp.Rehearsal.SlideTimeEstimate.Media.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rehearsal.SlideMediaTime!>!
+PowerSharp.Rehearsal.SlideTimeEstimate.SpeakingTime.get -> System.TimeSpan
+PowerSharp.Rehearsal.SlideTimeEstimate.TransitionTime.get -> System.TimeSpan
+PowerSharp.Rehearsal.SlideTimeEstimate.AnimationTime.get -> System.TimeSpan
+PowerSharp.Rehearsal.SlideTimeEstimate.MediaTime.get -> System.TimeSpan
+PowerSharp.Rehearsal.SlideTimeEstimate.Total.get -> System.TimeSpan
+PowerSharp.Rehearsal.SlideMediaTime
+PowerSharp.Rehearsal.SlideMediaTime.<Clone>$() -> PowerSharp.Rehearsal.SlideMediaTime!
+PowerSharp.Rehearsal.SlideMediaTime.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Ref, out System.TimeSpan? Duration) -> void
+PowerSharp.Rehearsal.SlideMediaTime.SlideMediaTime(PowerSharp.AgentInterface.ElementRef! Ref, System.TimeSpan? Duration) -> void
+PowerSharp.Rehearsal.SlideMediaTime.Equals(PowerSharp.Rehearsal.SlideMediaTime? other) -> bool
+PowerSharp.Rehearsal.SlideMediaTime.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Rehearsal.SlideMediaTime.Ref.init -> void
+PowerSharp.Rehearsal.SlideMediaTime.Duration.get -> System.TimeSpan?
+PowerSharp.Rehearsal.SlideMediaTime.Duration.init -> void
+override PowerSharp.Rehearsal.SlideMediaTime.Equals(object? obj) -> bool
+override PowerSharp.Rehearsal.SlideMediaTime.GetHashCode() -> int
+override PowerSharp.Rehearsal.SlideMediaTime.ToString() -> string!
+static PowerSharp.Rehearsal.SlideMediaTime.operator !=(PowerSharp.Rehearsal.SlideMediaTime? left, PowerSharp.Rehearsal.SlideMediaTime? right) -> bool
+static PowerSharp.Rehearsal.SlideMediaTime.operator ==(PowerSharp.Rehearsal.SlideMediaTime? left, PowerSharp.Rehearsal.SlideMediaTime? right) -> bool
 PowerSharp.Rehearsal.RehearsalOptions
 PowerSharp.Rehearsal.RehearsalOptions.CjkCharactersPerWord.get -> double
 PowerSharp.Rehearsal.RehearsalOptions.CjkCharactersPerWord.init -> void

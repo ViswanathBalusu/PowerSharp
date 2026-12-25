@@ -1,9 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using System.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Lint.Rules;
+using PowerSharp.AgentInterface.Operations;
+using PowerSharp.AgentInterface.Operations.Accessibility;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
@@ -83,7 +86,22 @@ public sealed class ReadingOrderRuleTests
             new[] { "shapes=3", "comparablePairs=3", "misorderedPairs=3", "misorderedPercent=100", "direction=left to right", "suggestedOrder=" + order },
             finding.Values.Select(static value => value.Name + "=" + value).ToArray());
         Assert.AreEqual("maxMisorderedPercent=10 rowOverlapPercent=50", string.Join(' ', finding.Thresholds.Select(static value => value.Name + "=" + value)));
-        Assert.IsEmpty(finding.SuggestedOps);
+        var fix = (FixReadingOrderOperation)finding.SuggestedOps.Single();
+        Assert.AreEqual("slide:256", fix.Targets!.Single());
+        Assert.AreEqual(ApplyStatus.Applied, presentation.Apply(finding.SuggestedOps).Status);
+        Assert.IsEmpty(Run(presentation));
+    }
+
+    // Moving a shape before the one that it covers would hide it, so nothing is suggested that does not help.
+    [TestMethod]
+    [Requirement("FR-ENH-221")]
+    public void Slide_WhoseShapesOverlap_IsReportedWithoutAnOperation()
+    {
+        using Presentation presentation = NewDeck(out Slide slide);
+        _ = AddText(slide.Shapes.Shapes, "panel", 0, 100, 1000, 500);
+        _ = AddText(slide.Shapes.Shapes, "label", 0, 0, 1000, 200);
+
+        Assert.IsEmpty(Run(presentation).Single().SuggestedOps);
     }
 
     // The layout Picture with Caption: the picture is left of the title, and the caption is below the title.

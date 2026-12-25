@@ -72,7 +72,10 @@ public sealed class RasterSchemaTests
             .Where(static property => property.Value.TryGetProperty("default", out _))
             .Select(static property => $"\"{property.Name}\":{property.Value.GetProperty("default").GetRawText()}")) + "}";
         Assert.IsEmpty(Validate("raster-options", json));
-        Assert.AreEqual(defaults.ToJson(), (RasterOptions.FromJson(json) with { Format = defaults.Format }).ToJson().Replace("\"format\":\"png\"", string.Empty, StringComparison.Ordinal));
+
+        // The format and the quality are the exceptions: a value that was set counts as set, also when it is the default (FR-RAS-328).
+        Assert.AreEqual((defaults with { Format = defaults.Format, JpegQuality = defaults.JpegQuality }).ToJson(), RasterOptions.FromJson(json).ToJson());
+        Assert.AreEqual("{\"format\":\"png\",\"jpegQuality\":90}", RasterOptions.FromJson(json).ToJson());
     }
 
     [TestMethod]

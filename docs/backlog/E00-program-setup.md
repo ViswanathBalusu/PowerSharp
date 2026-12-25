@@ -200,3 +200,25 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 - Files: .github/workflows/release.yml, docs/decisions.md
 - Done when: The release workflow reads `docs/decisions.md` and refuses to publish unless D-001 (license) and D-011 (legal review) have status `decided` and `approved`.
 - Tests: Dry-run of the release workflow on a test tag with D-011 pending fails with a clear message.
+
+### S00.06 — No mention of other products
+
+- Status: todo
+- Milestone: M7
+- Priority: P0
+- Depends on: none
+- Spec: FR-GEN-001
+- Story: As the project owner, I want the repository and its history to name no other presentation library, so that PowerSharp stands on its own when it is released.
+- Acceptance criteria:
+  1. A search of the files, their paths, the commit messages and every old version of every file finds no name of the product that ADR-0006 is about.
+  2. Nothing is pushed over the public history before the owner has seen the result and agreed.
+
+#### T00.06.01 — Remove the other product from the files and the Git history
+
+- Status: blocked (by the owner's decision of 2026-12-24: the last task, after all others are finished)
+- Estimate: L
+- Depends on: none
+- Spec: FR-GEN-001
+- Files: docs/research, docs/migration, docs/legal, docs/spec, docs/backlog, tools/MigrationMap, tools/MigrationMap.Tests, tools/PowerSharp.SpecTool, tools/corpus, src/PowerSharp.Migration.Analyzers, schemas/compat, .gitignore, README.md, AGENTS.md
+- Done when: The feature inventory, the migration map with its generator, the coverage tables of the chapters with their check, and the migration analyzers and facade with their tasks are gone; the clean-room rule, the ignore rule and the check of deck producers in the corpus tool work without a name; every commit is rewritten the same way after a full backup; and the owner has agreed to the push, which needs a new clone on every computer, a rebuild of the branches of open pull requests, and a request to GitHub to delete its copies of old commits.
+- Tests: A search of all objects and messages of the rewritten repository has no hit; the file tree of the last commit is the same before and after the rewrite; the build and all tests pass.
