@@ -25,9 +25,9 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
     private readonly List<SignatureRequest> _queued = [];
     private readonly HashSet<PartName> _removed = [];
 
-    // The signatures of an ODF document are elements of one file, so the place in it says which one was removed.
-    private readonly HashSet<int> _removedOdf = [];
-    private readonly ConditionalWeakTable<DigitalSignature, object> _odfPlaces = [];
+    // The signatures of an ODF or a binary file are in no part of their own, so the place in the list says which one was removed.
+    private readonly HashSet<int> _removedPlaces = [];
+    private readonly ConditionalWeakTable<DigitalSignature, object> _places = [];
     private IReadOnlyList<DigitalSignature>? _loaded;
 
     internal SignatureCollection()
@@ -43,8 +43,8 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
     /// <summary>Gets what verifies the signatures of the loaded VBA project (FR-SEC-174, FR-VBA-127).</summary>
     internal Func<VerificationOptions?, IReadOnlyList<VbaSignatureResult>>? VbaSignatures { get; set; }
 
-    /// <summary>Gets what verifies the document signatures of a loaded ODF package (FR-ODP-360), or <see langword="null"/> for another format.</summary>
-    internal Func<VerificationOptions?, IReadOnlyList<DigitalSignature>>? OdfSignatures { get; set; }
+    /// <summary>Gets what verifies the signatures of a loaded ODF package (FR-ODP-360) or binary file (FR-SEC-170, FR-SEC-171), or <see langword="null"/> for another format and a file without any.</summary>
+    internal Func<VerificationOptions?, IReadOnlyList<DigitalSignature>>? FileSignatures { get; set; }
 
     /// <summary>Gets what computes the queued signatures; a save with requests and no signer is refused. The presentation sets <see cref="PackageSigner"/>.</summary>
     internal ISignatureSigner? Signer { get; set; }
@@ -55,11 +55,11 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
     /// <summary>Gets whether <see cref="Clear"/> was called: the save writes no signature of the loaded package, not even one that cannot be read.</summary>
     internal bool IsCleared { get; private set; }
 
-    /// <summary>Gets whether signatures of the loaded ODF document are left that the caller did not remove; a save that cannot keep them reports them.</summary>
-    internal bool LeavesOdfSignatures => !IsCleared && (_removedOdf.Count == 0 || Loaded.Any(static signature => signature.Kind == SignatureKind.OdfXmlDsig));
+    /// <summary>Gets whether signatures of the loaded ODF or binary file are left that the caller did not remove; a save that cannot keep them reports them.</summary>
+    internal bool LeavesFileSignatures => !IsCleared && (_removedPlaces.Count == 0 || Loaded.Any(static signature => IsOfFile(signature)));
 
-    /// <summary>Gets whether every signature of the loaded ODF document is still wanted.</summary>
-    internal bool KeepsOdfSignatures => !IsCleared && _removedOdf.Count == 0;
+    /// <summary>Gets whether every signature of the loaded ODF or binary file is still wanted.</summary>
+    internal bool KeepsFileSignatures => !IsCleared && _removedPlaces.Count == 0;
 
     private IReadOnlyList<DigitalSignature> Loaded => _loaded ??= Verify();
 
@@ -82,7 +82,7 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
     /// <summary>
     /// Removes a signature of the loaded document (FR-SEC-162): the next saves leave out its signature part, the relationship to it and the parts that
     /// only it led to; with the last signature the origin part goes too. The other signatures stay valid. An OpenDocument presentation has its signatures in one
-    /// file, which the next saves then leave out as a whole; they report the signatures that were not removed.
+    /// file, and those of a PPT file hold only while the file stays as it is. So the next saves leave out all of them, and report the signatures that were not removed.
     /// </summary>
     /// <param name="signature">The signature: one that this collection or <see cref="Verify"/> returned.</param>
     /// <exception cref="ArgumentNullException"><paramref name="signature"/> is <see langword="null"/>.</exception>
@@ -92,13 +92,13 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
     public void Remove(DigitalSignature signature)
     {
         ArgumentNullException.ThrowIfNull(signature);
-        if (signature.Kind == SignatureKind.OdfXmlDsig && _odfPlaces.TryGetValue(signature, out object? place) && _removedOdf.Add((int)place))
+        if (IsOfFile(signature) && _places.TryGetValue(signature, out object? place) && _removedPlaces.Add((int)place))
         {
-            _loaded = [.. Loaded.Where(loaded => !(_odfPlaces.TryGetValue(loaded, out object? other) && (int)other == (int)place))];
+            _loaded = [.. Loaded.Where(loaded => !(_places.TryGetValue(loaded, out object? other) && (int)other == (int)place))];
             return;
         }
 
-        if (signature.Kind == SignatureKind.OdfXmlDsig || signature.Part is not { } part || !Contains(signature))
+        if (IsOfFile(signature) || signature.Part is not { } part || !Contains(signature))
         {
             throw new ArgumentException("The signature is not a package signature of this presentation, or it was removed before.", nameof(signature));
         }
@@ -144,14 +144,14 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
             }
         }
 
-        if (!IsCleared && OdfSignatures is { } verifyOdf)
+        if (!IsCleared && FileSignatures is { } verifyFile)
         {
             int place = 0;
-            foreach (DigitalSignature signature in verifyOdf(options))
+            foreach (DigitalSignature signature in verifyFile(options))
             {
-                if (!_removedOdf.Contains(place))
+                if (!_removedPlaces.Contains(place))
                 {
-                    _odfPlaces.Add(signature, place);
+                    _places.Add(signature, place);
                     results.Add(signature);
                 }
 
@@ -176,6 +176,11 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
     IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
+    }
+
+    private static bool IsOfFile(DigitalSignature signature)
+    {
+        return signature.Kind is SignatureKind.OdfXmlDsig or SignatureKind.BinaryXmlDsig or SignatureKind.BinaryCryptoApi;
     }
 
     // Verify with other options returns other objects for the same signatures. The certificate and the name of the part tell them from those of another file.

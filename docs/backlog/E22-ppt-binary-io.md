@@ -1443,7 +1443,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.23.02 — Private tag reader
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.23.01, T22.16.03
 - Spec: FR-PPT-370
@@ -1581,7 +1581,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Status: todo
 - Milestone: M5
 - Priority: P1
-- Depends on: S22.21, S36.02, S36.03
+- Depends on: S22.21, T36.02.04, T36.02.06, T36.02.07, T36.02.09, S36.03
 - Spec: TR-PPT-001..006, FR-PPT-404
 - Story: As the project owner, I want PPT support proven on a broad licensed corpus against PowerPoint itself, so that M5 claims are evidence-based.
 - Acceptance criteria:
@@ -1592,7 +1592,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 - Status: todo
 - Estimate: M
-- Depends on: S36.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-PPT-001
 - Files: corpus/ppt/manifest.json, docs/corpus/ppt.md
 - Done when: At least 400 licensed PPT files are catalogued by source application, version and feature tags, with PowerPoint-converted PPTX and reference renders for each.

@@ -5012,7 +5012,8 @@
     "estimate": null,
     "dependsOn": [
       "S04.03",
-      "S02.03"
+      "T02.03.02",
+      "T02.03.03"
     ],
     "file": "E04-core-primitives.md",
     "line": 743
@@ -13400,7 +13401,10 @@
     "estimate": "S",
     "dependsOn": [
       "T09.07.03",
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E09-shapes-geometry.md",
     "line": 542
@@ -14520,7 +14524,10 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E09-shapes-geometry.md",
     "line": 1265
@@ -15070,7 +15077,10 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E09-shapes-geometry.md",
     "line": 1625
@@ -17859,7 +17869,10 @@
     "estimate": null,
     "dependsOn": [
       "S10.05",
-      "S36.02",
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09",
       "S36.03",
       "S36.05"
     ],
@@ -17876,7 +17889,10 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E10-fill-line-effects-3d.md",
     "line": 1487
@@ -17958,7 +17974,10 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E10-fill-line-effects-3d.md",
     "line": 1538
@@ -23134,7 +23153,10 @@
     "dependsOn": [
       "S12.03",
       "S12.08",
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E12-fonts-text-layout.md",
     "line": 1532
@@ -24010,7 +24032,10 @@
     "estimate": null,
     "dependsOn": [
       "S13.02",
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E13-tables.md",
     "line": 180
@@ -25204,7 +25229,10 @@
     "dependsOn": [
       "S13.05",
       "S13.06",
-      "S36.02",
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09",
       "S36.03",
       "S36.05"
     ],
@@ -25221,7 +25249,10 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E13-tables.md",
     "line": 964
@@ -26782,7 +26813,7 @@
     "id": "T14.11.05",
     "title": "PICT interpreter",
     "parent": "S14.11",
-    "status": "todo",
+    "status": "done",
     "milestone": "M7",
     "priority": "P3",
     "estimate": "M",
@@ -28027,7 +28058,10 @@
       "S14.01",
       "S14.10",
       "S36.03",
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E14-pictures-imaging.md",
     "line": 1759
@@ -30459,7 +30493,10 @@
       "S15.11",
       "S15.12",
       "S15.13",
-      "S36.02",
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09",
       "S36.03",
       "S36.05"
     ],
@@ -30476,7 +30513,10 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E15-media-ole-ink-zoom.md",
     "line": 1305
@@ -30554,7 +30594,10 @@
     "priority": "P1",
     "estimate": "M",
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E15-media-ole-ink-zoom.md",
     "line": 1357
@@ -30967,7 +31010,10 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E16-charts-model-data.md",
     "line": 137
@@ -34950,7 +34996,10 @@
     "estimate": null,
     "dependsOn": [
       "S17.06",
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E17-charts-rendering.md",
     "line": 393
@@ -36745,7 +36794,10 @@
       "S17.15",
       "S17.18",
       "S16.02",
-      "S36.02",
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09",
       "S36.04"
     ],
     "file": "E17-charts-rendering.md",
@@ -38705,7 +38757,8 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S18.11",
+      "T18.11.04",
+      "T18.11.07",
       "S18.18",
       "S18.19",
       "S18.21"
@@ -38809,7 +38862,8 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S18.11",
+      "T18.11.04",
+      "T18.11.07",
       "S18.18",
       "S18.19",
       "S18.20",
@@ -38925,7 +38979,8 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S18.11",
+      "T18.11.04",
+      "T18.11.07",
       "S18.18",
       "S18.19",
       "S18.21",
@@ -40108,7 +40163,8 @@
     "estimate": null,
     "dependsOn": [
       "S18.09",
-      "S18.11",
+      "T18.11.04",
+      "T18.11.07",
       "S18.17",
       "S18.22",
       "S38.03"
@@ -40363,7 +40419,10 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E18-smartart.md",
     "line": 1983
@@ -40713,7 +40772,8 @@
     "estimate": null,
     "dependsOn": [
       "S18.09",
-      "S18.11",
+      "T18.11.04",
+      "T18.11.07",
       "S18.14",
       "S18.25"
     ],
@@ -43852,7 +43912,10 @@
       "S20.05",
       "S20.06",
       "S20.07",
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E20-animation-transitions.md",
     "line": 685
@@ -45882,7 +45945,10 @@
     "dependsOn": [
       "S20.01",
       "S20.02",
-      "S36.02",
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09",
       "S36.03",
       "S36.05",
       "S36.06"
@@ -50616,7 +50682,7 @@
     "id": "T22.23.02",
     "title": "Private tag reader",
     "parent": "S22.23",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "M",
@@ -50825,7 +50891,10 @@
     "estimate": null,
     "dependsOn": [
       "S22.21",
-      "S36.02",
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09",
       "S36.03"
     ],
     "file": "E22-ppt-binary-io.md",
@@ -50841,7 +50910,10 @@
     "priority": "P1",
     "estimate": "M",
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E22-ppt-binary-io.md",
     "line": 1591
@@ -53264,7 +53336,10 @@
     "estimate": null,
     "dependsOn": [
       "S23.17",
-      "S36.02",
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09",
       "S36.03",
       "S36.04"
     ],
@@ -53281,7 +53356,10 @@
     "priority": "P1",
     "estimate": "M",
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E23-odp-io.md",
     "line": 1444
@@ -57973,7 +58051,8 @@
     "estimate": "S",
     "dependsOn": [
       "T25.13.03",
-      "S02.03"
+      "T02.03.02",
+      "T02.03.03"
     ],
     "file": "E25-raster-backend.md",
     "line": 1012
@@ -58207,7 +58286,7 @@
     "id": "T25.15.04",
     "title": "Fuzz triage and regression inputs",
     "parent": "S25.15",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P0",
     "estimate": "S",
@@ -58570,7 +58649,8 @@
     "priority": "P1",
     "estimate": "S",
     "dependsOn": [
-      "S02.03"
+      "T02.03.02",
+      "T02.03.03"
     ],
     "file": "E25-raster-backend.md",
     "line": 1410
@@ -68356,7 +68436,10 @@
     "estimate": "S",
     "dependsOn": [
       "T31.04.06",
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E31-import.md",
     "line": 333
@@ -68464,7 +68547,10 @@
     "estimate": "M",
     "dependsOn": [
       "T31.05.05",
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E31-import.md",
     "line": 405
@@ -70040,7 +70126,10 @@
     "estimate": "S",
     "dependsOn": [
       "T31.18.04",
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E31-import.md",
     "line": 1431
@@ -70728,7 +70817,10 @@
     "estimate": "S",
     "dependsOn": [
       "T31.24.07",
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E31-import.md",
     "line": 1883
@@ -71307,7 +71399,10 @@
       "S31.19",
       "S31.25",
       "S31.27",
-      "S36.02",
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09",
       "S36.03",
       "S36.04"
     ],
@@ -71324,7 +71419,10 @@
     "priority": "P1",
     "estimate": "M",
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E31-import.md",
     "line": 2253
@@ -72517,7 +72615,7 @@
     "id": "T32.09.05",
     "title": "Signatures of a loaded PPT file in the signature list",
     "parent": "S32.09",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -72983,7 +73081,10 @@
       "T32.06.02",
       "T32.06.05",
       "T32.06.06",
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E32-security.md",
     "line": 955
@@ -72998,7 +73099,10 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E32-security.md",
     "line": 967
@@ -73820,7 +73924,10 @@
     "dependsOn": [
       "S33.03",
       "S33.04",
-      "S36.02",
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09",
       "S36.06"
     ],
     "file": "E33-vba.md",
@@ -73867,7 +73974,10 @@
     "estimate": "M",
     "dependsOn": [
       "T33.04.02",
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E33-vba.md",
     "line": 445
@@ -75301,7 +75411,8 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S02.03"
+      "T02.03.02",
+      "T02.03.03"
     ],
     "file": "E35-nfr-performance.md",
     "line": 24
@@ -75345,7 +75456,8 @@
     "estimate": "S",
     "dependsOn": [
       "T35.01.01",
-      "S02.03"
+      "T02.03.02",
+      "T02.03.03"
     ],
     "file": "E35-nfr-performance.md",
     "line": 56
@@ -75549,7 +75661,10 @@
     "estimate": "S",
     "dependsOn": [
       "T35.03.02",
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E35-nfr-performance.md",
     "line": 190
@@ -75999,7 +76114,8 @@
     "priority": "P1",
     "estimate": "S",
     "dependsOn": [
-      "S02.03"
+      "T02.03.02",
+      "T02.03.03"
     ],
     "file": "E35-nfr-performance.md",
     "line": 464
@@ -76215,7 +76331,10 @@
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E35-nfr-performance.md",
     "line": 608
@@ -76364,7 +76483,8 @@
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "S02.03"
+      "T02.03.02",
+      "T02.03.03"
     ],
     "file": "E35-nfr-performance.md",
     "line": 710
@@ -76408,7 +76528,8 @@
     "estimate": null,
     "dependsOn": [
       "S02.06",
-      "S02.03"
+      "T02.03.02",
+      "T02.03.03"
     ],
     "file": "E35-nfr-performance.md",
     "line": 740
@@ -76453,7 +76574,8 @@
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "S02.03"
+      "T02.03.02",
+      "T02.03.03"
     ],
     "file": "E35-nfr-performance.md",
     "line": 772
@@ -76694,7 +76816,10 @@
     "estimate": "S",
     "dependsOn": [
       "S12.03",
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E35-nfr-performance.md",
     "line": 926
@@ -76755,7 +76880,10 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E35-nfr-performance.md",
     "line": 968
@@ -76849,7 +76977,8 @@
     "estimate": null,
     "dependsOn": [
       "S01.08",
-      "S02.03"
+      "T02.03.02",
+      "T02.03.03"
     ],
     "file": "E35-nfr-performance.md",
     "line": 1028
@@ -76879,7 +77008,8 @@
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "S02.03"
+      "T02.03.02",
+      "T02.03.03"
     ],
     "file": "E35-nfr-performance.md",
     "line": 1050
@@ -77963,7 +78093,10 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S36.02",
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09",
       "S38.02"
     ],
     "file": "E36-testing-conformance.md",
@@ -78593,7 +78726,10 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E36-testing-conformance.md",
     "line": 976
@@ -79203,7 +79339,7 @@
     "id": "T36.25.03",
     "title": "Cross-format reporting",
     "parent": "S36.25",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -80592,7 +80728,10 @@
     "estimate": "S",
     "dependsOn": [
       "T38.02.01",
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E38-ai-agent-interface.md",
     "line": 158
@@ -83958,7 +84097,10 @@
     "estimate": "M",
     "dependsOn": [
       "T39.16.01",
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E39-ai-services-mcp.md",
     "line": 1209

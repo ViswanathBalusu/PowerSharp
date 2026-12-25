@@ -30,6 +30,7 @@ using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Security.Rc4;
+using PowerSharp.Security.Signatures;
 
 namespace PowerSharp.Formats.Ppt;
 
@@ -200,7 +201,15 @@ internal sealed class PptPresentationLoader
         context.Sounds.RegisterAll();
         bool isComplete = AttachBinaries(ppt, info);
         var source = PptSourceDocument.Read(ppt.Streams, _presentation.Blobs);
-        _presentation.PptSource = source is { HasSignatures: true } && isComplete ? source with { SignedFile = Keep(file) } : source;
+        if (source is { HasSignatures: true })
+        {
+            // The list of the signatures says what the file had, also when the load left out content; only a complete one can be written again.
+            BlobId signed = Keep(file);
+            _presentation.Security.Signatures.FileSignatures = BinarySignatures.CreateVerifier(_presentation.Blobs, signed, _options);
+            source = isComplete ? source with { SignedFile = signed } : source;
+        }
+
+        _presentation.PptSource = source;
         SlideShowSettingsMapper.Apply(document.Reader, document.Record, _presentation);
         ViewSettingsMapper.Apply(document.Reader, info.DocInfo, ppt.Store.LastViewType, _presentation);
         ProgTagMapper.ApplyDocument(document.Reader, info.DocInfo, _presentation, _reporter);

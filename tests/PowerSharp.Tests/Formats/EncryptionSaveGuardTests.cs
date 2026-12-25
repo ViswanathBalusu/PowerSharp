@@ -3,6 +3,7 @@
 using System.Text;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats;
+using PowerSharp.Formats.Ppt.Writer;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Security;
 using PowerSharp.Testing;
@@ -150,6 +151,23 @@ public sealed class EncryptionSaveGuardTests
         presentation.Save(output, DocumentFormat.Pptx, Strong(out CollectingDiagnosticsSink sink));
         Assert.IsFalse(sink.Diagnostics.Any(static diagnostic => diagnostic.Code.Value == "PS3201"));
         CollectionAssert.AreEqual(new byte[] { 0xD0, 0xCF, 0x11, 0xE0 }, output.ToArray()[..4]);
+    }
+
+    [TestMethod]
+    [Requirement("FR-SEC-079")]
+    public void RequireStrongEncryption_IsAlsoCheckedByTheBinaryWriter()
+    {
+        using Presentation presentation = Protected();
+        using var stream = new MemoryStream();
+
+        FeatureNotSupportedException thrown = Assert.ThrowsExactly<FeatureNotSupportedException>(
+            () => PptPresentationSaver.Save(presentation, stream, DocumentFormat.Ppt, Strong(out _)));
+
+        Assert.AreEqual("PS3201", thrown.Code.Value);
+        Assert.AreEqual(0L, stream.Length);
+        presentation.Security.RemovePassword();
+        PptPresentationSaver.Save(presentation, stream, DocumentFormat.Ppt, Strong(out _));
+        Assert.IsGreaterThan(0L, stream.Length);
     }
 
     private static SaveOptions Strong(out CollectingDiagnosticsSink sink)

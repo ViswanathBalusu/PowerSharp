@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Buffers.Binary;
+using System.IO.Compression;
 using System.Numerics;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Imaging.Metafiles;
@@ -651,5 +653,90 @@ public sealed class PictTests
         using var stream = new MemoryStream();
         image.Encode(stream, new JpegEncoderOptions { Quality = 95 });
         return stream.ToArray();
+    }
+
+    // The form in which the reader of PPT files keeps a PICT: the header of the blip in front of the picture, which is compressed or not.
+    [TestMethod]
+    [Requirement("FR-PPT-175")]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void PictureOfABinaryFile_IsDrawnFromBehindItsHeader(bool isCompressed)
+    {
+        byte[] picture = PaintedPicture();
+        byte[] blip = WithBlipHeader(picture, isCompressed);
+
+        Assert.AreEqual(ImageFormat.Pict, ImageSniffer.DetectFormat(blip));
+        Assert.IsTrue(ImageSniffer.TryIdentify(blip, out ImageInfo? info));
+        Assert.AreEqual(new SizeF(72, 36), info.VectorSizePoints);
+        using var image = new MetafileSampler(blip);
+        AssertColors(image, (15, 15, Black), (50, 50, White));
+        AssertClean(image);
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-175")]
+    public void PictureOfABinaryFile_ThatIsDamaged_IsRefused()
+    {
+        byte[] damaged = WithBlipHeader(PaintedPicture(), isCompressed: true);
+        damaged.AsSpan(40).Fill(0xFF);
+        byte[] smaller = WithBlipHeader(PaintedPicture(), isCompressed: true);
+        smaller[0]--;
+
+        foreach (byte[] blip in (byte[][])[damaged, smaller])
+        {
+            _ = Assert.ThrowsExactly<ImageDecodeException>(() => MetafileInterpreter.Interpret(blip, new MetafileOptions()));
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-IMG-170")]
+    public void HeaderOfABinaryFile_IsRecognizedAsAWhole()
+    {
+        byte[] blip = WithBlipHeader(PaintedPicture(), isCompressed: true);
+        foreach ((int offset, byte value) in ((int, byte)[])[(33, 0), (32, 1), (12, 0), (34, 0x79), (35, 0x9D)])
+        {
+            byte[] other = [.. blip];
+            other[offset] = value;
+            if (offset == 12)
+            {
+                other.AsSpan(12, 4).Clear();
+            }
+
+            Assert.AreEqual(ImageFormat.Unknown, ImageSniffer.DetectFormat(other), $"at {offset}");
+        }
+
+        Assert.AreEqual(ImageFormat.Unknown, ImageSniffer.DetectFormat(blip.AsSpan(0, 40)));
+    }
+
+    // A black square of 20 units at 10, 10: paintRect.
+    private static byte[] PaintedPicture()
+    {
+        return Start().Rect(0x31, 10, 10, 30, 30).ToArray();
+    }
+
+    // OfficeArtMetafileHeader ([MS-ODRAW] 2.2.31): the size, the bounds, the size to draw in, the stored size, the compression and the filter.
+    private static byte[] WithBlipHeader(byte[] picture, bool isCompressed)
+    {
+        byte[] stored = picture;
+        if (isCompressed)
+        {
+            using var output = new MemoryStream();
+            using (var zlib = new ZLibStream(output, CompressionLevel.Optimal, leaveOpen: true))
+            {
+                zlib.Write(picture);
+            }
+
+            stored = output.ToArray();
+        }
+
+        byte[] header = new byte[34];
+        foreach ((int offset, int value) in ((int, int)[])[(0, picture.Length), (12, 100), (16, 100), (20, 914_400), (24, 457_200), (28, stored.Length)])
+        {
+            BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(offset), value);
+        }
+
+        header[32] = (byte)(isCompressed ? 0 : 0xFE);
+        header[33] = 0xFE;
+        return [.. header, .. stored];
     }
 }

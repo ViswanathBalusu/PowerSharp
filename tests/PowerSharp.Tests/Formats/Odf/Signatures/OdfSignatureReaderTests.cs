@@ -320,7 +320,7 @@ public sealed class OdfSignatureReaderTests
     {
         IReadOnlyList<DigitalSignature> found = Verify(Package(Signatures(new Signer())));
         using var presentation = PowerSharp.Presentation.Create();
-        presentation.Security.Signatures.OdfSignatures = _ => found;
+        presentation.Security.Signatures.FileSignatures = _ => found;
 
         Assert.AreSame(found[0], Assert.ContainsSingle(presentation.Security.Signatures));
         presentation.Security.Signatures.Clear();

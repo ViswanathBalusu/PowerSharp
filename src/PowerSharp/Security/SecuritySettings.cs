@@ -280,6 +280,27 @@ public sealed class SecuritySettings : ModelNode
         _wasEncryptedToOpenPgp = true;
     }
 
+    /// <summary>
+    /// Gives a presentation that the library loaded from a copy in memory the protection of the original: its password with the encryption that it is saved with, and the record that
+    /// it was encrypted to OpenPGP recipients. It changes no version and records no mutation.
+    /// </summary>
+    /// <param name="original">The settings of the original, or <see langword="null"/> when they were never created.</param>
+    internal void TakeProtectionOf(SecuritySettings? original)
+    {
+        if (original is null)
+        {
+            return;
+        }
+
+        SecretValue? password = original._password is { } value ? SecretValue.FromChars(value.AsSpan()) : null;
+        Release();
+        _password = password;
+        _settings = original._settings;
+        _encryption = original._encryption;
+        _encryptDocumentProperties = original._encryptDocumentProperties;
+        _wasEncryptedToOpenPgp = original._wasEncryptedToOpenPgp;
+    }
+
     /// <summary>Clears the password; the presentation calls it when it is disposed. The encryption stays reported.</summary>
     internal void Release()
     {

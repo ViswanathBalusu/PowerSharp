@@ -7,6 +7,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Security.Rc4;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -23,7 +24,7 @@ internal static class PptPresentationSaver
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">An option is invalid.</exception>
     /// <exception cref="InvalidOperationException">The presentation has no slide master, or the caller wants no signature to be left out and one would be.</exception>
-    /// <exception cref="FeatureNotSupportedException">The loss policy is <see cref="Conversion.ConversionLossPolicy.Fail"/> and something would be lost.</exception>
+    /// <exception cref="FeatureNotSupportedException">The loss policy is <see cref="Conversion.ConversionLossPolicy.Fail"/> and something would be lost, or the caller requires strong encryption (PS3201), which the format does not have.</exception>
     internal static void Save(Presentation presentation, Stream stream, DocumentFormat format, SaveOptions options, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(presentation);
@@ -38,6 +39,12 @@ internal static class PptPresentationSaver
         using var scope = new OperationScope(options.Limits, options.Diagnostics.CreateReporter(), options.Progress, options.TimeProvider, cancellation: cancellationToken);
         scope.Run(save =>
         {
+            // The save methods of the presentation refuse too, before a target file exists. This is for every other caller, and also for a loaded file that is written again.
+            if (options.Security.RequireStrongEncryption && presentation.ExistingSecurity is { HasPassword: true })
+            {
+                throw PptPersistEncryptor.Refused(save.Diagnostics, new DiagnosticLocation(PartName: PptStreamSet.PowerPointDocumentName));
+            }
+
             PptConversionPlan plan = PptConversionPlanner.Default.PlanForSave(presentation, options.Ppt, format, save, options);
             if (plan.Unchanged is { } unchanged)
             {

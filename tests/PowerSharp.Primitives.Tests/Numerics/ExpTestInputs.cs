@@ -55,7 +55,9 @@ internal static class ExpTestInputs
                         node += 0.0027076061740622862;
                     }
 
-                    return BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(node) + rng.NextInt(9) - 4);
+                    // The bits below those of zero are NaN and not a number close to it.
+                    int steps = rng.NextInt(9) - 4;
+                    return node == 0.0 ? steps * double.Epsilon : BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(node) + steps);
                 }
 
             case 6:

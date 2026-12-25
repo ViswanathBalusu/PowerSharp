@@ -1210,7 +1210,7 @@
 
 - Status: done
 - Estimate: M
-- Depends on: T39.16.01, S36.02
+- Depends on: T39.16.01, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-AIS-007
 - Files: corpus/redteam/manifest.json, tools/CorpusTools/RedTeamDeckGen.cs
 - Done when: Generated decks carry the attack classes of TR-AIS-007 in every content location.

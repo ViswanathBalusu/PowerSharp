@@ -42,14 +42,18 @@ public sealed class CryptoApiSignatureReaderTests
 
     // Root: class identifier; streams Current User (name only), PowerPoint Document, \x05SummaryInformation (sorted as SummaryInformation);
     // storage Data: class identifier, stream a. \x06DataSpaces and _signatures are not hashed.
-    private static byte[] Signature()
+    private static byte[] Hashed()
     {
-        byte[] data = [
+        return [
             .. new byte[16],
             .. Text("Current User"),
             .. Text("PowerPoint Document"), 1, 2,
             .. Text("\u0005SummaryInformation"), 3,
             .. Text("Data"), .. new byte[16], .. Text("a"), 4];
+    }
+
+    private static byte[] Signature(byte[] data)
+    {
         byte[] fileTime = new byte[8];
         BinaryPrimitives.WriteInt64LittleEndian(fileTime, SignTime);
 #pragma warning disable CA5351 // The format defines MD5.
@@ -61,9 +65,11 @@ public sealed class CryptoApiSignatureReaderTests
         return signature;
     }
 
-    private static byte[] Structure()
+    /// <summary>Makes the signature stream of a file.</summary>
+    /// <param name="hashed">What is hashed of the file, or <see langword="null"/> for the one of these tests.</param>
+    internal static byte[] Structure(byte[]? hashed = null)
     {
-        byte[] signature = Signature();
+        byte[] signature = Signature(hashed ?? Hashed());
         byte[] certificate = RsaCertificate.RawData;
         var info = new MemoryStream();
         var writer = new BinaryWriter(info);

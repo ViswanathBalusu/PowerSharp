@@ -110,7 +110,7 @@ public sealed partial class Presentation
             }
 
             OdfMacroPreserver.ReportDropped(odf.Macros, reporter);
-            if (odf.SignatureFiles > 0 && ExistingSecurity?.Signatures.LeavesOdfSignatures != false)
+            if (odf.SignatureFiles > 0 && ExistingSecurity?.Signatures.LeavesFileSignatures != false)
             {
                 reporter.Report(DiagnosticDescriptors.DocumentSignaturesRemovedBecauseContentChanged, new DiagnosticLocation(PartName: OdfSignatureReader.SignaturePath));
             }

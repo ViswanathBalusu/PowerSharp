@@ -8,20 +8,24 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Agents.Stores.FileSystem;
+using PowerSharp.Ai;
 
 namespace PowerSharp.Agents;
 
-/// <summary>A copy of a stream of a client in a temporary file, which can be read more than once. Only the owner of the process can read the file, and it is gone when it is closed.</summary>
+/// <summary>
+/// A copy of a stream of a client, or of a deck, in a temporary file, which can be read more than once. Only the owner of the process can read the file, and it is gone when it is closed. The copy of
+/// a deck that is saved with encryption is in memory instead.
+/// </summary>
 internal sealed class SpoolFile : IAsyncDisposable
 {
     private const int BufferSize = 64 * 1024;
 
-    private readonly FileStream _file;
+    private readonly Stream _file;
 
     /// <summary>Says from the first bytes of a stream how long it may be.</summary>
     internal delegate long HeadLimit(ReadOnlySpan<byte> head);
 
-    private SpoolFile(FileStream file)
+    private SpoolFile(Stream file)
     {
         _file = file;
     }
@@ -71,6 +75,29 @@ internal sealed class SpoolFile : IAsyncDisposable
         }
     }
 
+    /// <summary>Copies a deck for the host itself, without its encryption (FR-SEC-060). The deck stays as it is.</summary>
+    internal static async ValueTask<SpoolFile> OfDeckAsync(Presentation deck, CancellationToken cancellationToken)
+    {
+        SpoolFile file = PlainDeckCopy.IsProtected(deck) ? new SpoolFile(new MemoryStream()) : Create();
+        bool isComplete = false;
+        try
+        {
+            await PlainDeckCopy.WriteAsync(deck, file._file, cancellationToken).ConfigureAwait(false);
+            isComplete = true;
+            return file;
+        }
+        finally
+        {
+            if (!isComplete)
+            {
+                await file.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+    }
+
+    /// <summary>Gets whether the content is in memory only.</summary>
+    internal bool IsInMemory => _file is MemoryStream;
+
     /// <summary>Gets the size in bytes.</summary>
     internal long Length => _file.Length;
 
@@ -109,7 +136,7 @@ internal sealed class SpoolFile : IAsyncDisposable
     }
 
     // Apart from the read, whose failures are those of the client.
-    private static async ValueTask WriteAsync(FileStream file, ReadOnlyMemory<byte> bytes, CancellationToken cancellationToken)
+    private static async ValueTask WriteAsync(Stream file, ReadOnlyMemory<byte> bytes, CancellationToken cancellationToken)
     {
         try
         {

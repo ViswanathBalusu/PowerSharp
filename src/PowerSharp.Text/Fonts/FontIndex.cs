@@ -618,7 +618,8 @@ internal sealed class FontFileHash
     {
         lock (_gate)
         {
-            DateTime writtenUtc = File.GetLastWriteTimeUtc(path);
+            // The time of a link is its own and not that of the font.
+            DateTime writtenUtc = File.GetLastWriteTimeUtc(new FileInfo(path).LinkTarget is null ? path : DirectoryTraversalGuard.ResolveRealPath(path));
             if (_hash is null || writtenUtc != _writtenUtc)
             {
                 using Stream stream = open();

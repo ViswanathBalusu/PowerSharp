@@ -159,7 +159,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 - Status: todo
 - Estimate: S
-- Depends on: T38.02.01, S36.02
+- Depends on: T38.02.01, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: FR-AIX-013
 - Files: src/PowerSharp/Agent/Views/ITokenEstimator.cs, src/PowerSharp/Agent/Views/HeuristicTokenEstimator.cs, corpus/tokens/manifest.json
 - Done when: The heuristic of spec §5.3 is implemented without allocation and stays within ±15% of recorded reference counts on the token corpus.

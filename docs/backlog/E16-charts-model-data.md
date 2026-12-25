@@ -138,7 +138,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 - Status: todo
 - Estimate: M
-- Depends on: S36.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-CHM-001, FR-CHM-410, FR-CHM-412, FR-CHM-413
 - Files: corpus/charts/manifest.json, tests/PowerSharp.Conformance/Charts/ChartRoundTripTests.cs
 - Done when: The manifest lists at least 400 charts covering every preset of spec 16 §6.4, every extended layout, every extension row of table 5.9, external links, user shapes, Strict files and files from producers other than PowerPoint, each tagged by feature; the suite loads and saves each file through the S36.03 harness and reports no semantic XML difference in the slide, chart, chartEx, style, drawing and workbook parts, and unchanged bytes for untouched workbooks.

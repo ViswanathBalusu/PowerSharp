@@ -4,6 +4,7 @@ using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
 using PowerSharp.Security.OpenPgp;
+using PowerSharp.Testing.Security;
 
 namespace PowerSharp.Tests.Security.OpenPgp;
 
@@ -14,15 +15,7 @@ namespace PowerSharp.Tests.Security.OpenPgp;
 internal static class OpenPgpVectors
 {
     /// <summary>The public key that the reference implementation made: a P-256 key for signatures, and a P-256 and an RSA subkey for encryption.</summary>
-    internal const string PublicKey =
-        "mFIEaVW5ABMIKoZIzj0DAQcCAwTsg32BQEGPvIdE3eD06xBgHobLWhXQkeGTT/7swxH5B8qxeUDwRENzMyz99NNJfLzP+7j6+L+YTblzYERPT2tDtARlY2RoiKMEExMIAEsWIQSYaGZEq0tqZMx+og1lvGlZ" +
-        "YmUn1AUCaVW5ABsUgAAAAAAEAA5tYW51MiwyLjUrMS4xMiwwLDMCGyMCCwkCFQgCFgICHgUCF4AACgkQZbxpWWJlJ9TYGgD9FljzeO9+KJTbbP4f2oPPbpoWHkeIcHCmPNUGCq77kKcA/j2EQ9iq3ffCtPkE" +
-        "hPMpV1bvv1keFF1gEFZFeXs6kYFruFYEaVW5ABIIKoZIzj0DAQcCAwSIbWO4qCvpap86d5C52blBtkF5/yP+drSgEpZd45bmpn9NDfTCIwfLQSzTFQTjhWaYc2BajurpWlS8WbSTnS8oAwEIB4iUBBgTCAA8" +
-        "FiEEmGhmRKtLamTMfqINZbxpWWJlJ9QFAmlVuQAbFIAAAAAABAAObWFudTIsMi41KzEuMTIsMCwzAhsMAAoJEGW8aVliZSfUTFMBAIm/iHjSlkXtjWS5i+EMV0C9I1ZKpWY1j9ejc68G2wn1AQDjaCEPX7Fr" +
-        "733GEoZS7+AExWU9kodbxrk/p7wAwsj/LbkBDQRpVbkAAQgA7dc8M/zlusD6Cvq6hdWQ+ci0MzH5cXzjAVeEv5bLkyrSFlrIv7V+rgF7I6qdzHbgDGDnEUPAU6eZlwzY62ipOfcTo7IMICYNQTeOPpIbflRx" +
-        "5LQ4vGZyfNOcU1RF2PRj04YlFLLS8PIfx5ipqUexuMQCv79j3Yd5/kVtnv36Hiaur6pu3+shHkA8VrNlwVa4RdcsXzpqqQpCesyvC6jo/II4Y6o2nFO+LvHlteomfHzfIMbnjO4O71wQEiVP5maMCSDfFkUG" +
-        "yCKe2IBw8vkv1WYHT3relj0lI0chy/spMigfbSdb3Bdf73NDkvKajtR2lhWlUSrat2TfYi1oPjF/cQARAQABiJQEGBMIADwWIQSYaGZEq0tqZMx+og1lvGlZYmUn1AUCaVW5ABsUgAAAAAAEAA5tYW51Miwy" +
-        "LjUrMS4xMiwwLDMCGwwACgkQZbxpWWJlJ9TxdwD/ZG34GeNlpaggUtoTtNTVM3JSJ1QGaZlaFeUSw2Qh/wcA/ioQeZTJGcE+I6EaC6TcZjUEc3omI+6Lzi+IJFWdnUpu";
+    internal const string PublicKey = ProtectedDecks.PublicKey;
 
     /// <summary>To the P-256 subkey, compressed with ZLIB.</summary>
     internal const string Ecdh =

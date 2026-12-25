@@ -17,7 +17,7 @@
 | [E11](E11-text-model.md) | Text model | 29 | 136 | 134 | 0 | 0 | 188.5 |
 | [E12](E12-fonts-text-layout.md) | Fonts and text layout engine | 28 | 157 | 136 | 0 | 0 | 301 |
 | [E13](E13-tables.md) | Tables | 19 | 92 | 86 | 0 | 0 | 103.5 |
-| [E14](E14-pictures-imaging.md) | Pictures and imaging | 30 | 167 | 147 | 0 | 0 | 282.8 |
+| [E14](E14-pictures-imaging.md) | Pictures and imaging | 30 | 167 | 148 | 0 | 0 | 282.8 |
 | [E15](E15-media-ole-ink-zoom.md) | Media, OLE, ActiveX, ink and zoom | 24 | 119 | 105 | 0 | 0 | 142.5 |
 | [E16](E16-charts-model-data.md) | Charts: model, data, workbook | 30 | 204 | 189 | 0 | 0 | 352.3 |
 | [E17](E17-charts-rendering.md) | Charts: layout and rendering | 34 | 167 | 155 | 0 | 0 | 233.5 |
@@ -25,39 +25,39 @@
 | [E19](E19-math.md) | Math (OMML) | 24 | 103 | 83 | 0 | 0 | 159 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 191 | 0 | 0 | 317.3 |
 | [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 106 | 0 | 0 | 153 |
-| [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 119 | 0 | 0 | 222 |
+| [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 120 | 0 | 0 | 222 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 122 | 113 | 0 | 0 | 196.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 162 | 131 | 0 | 0 | 250.8 |
-| [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 99 | 0 | 0 | 172 |
+| [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 100 | 0 | 0 | 172 |
 | [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 78 | 0 | 0 | 180 |
 | [E27](E27-pdf-export.md) | PDF export | 26 | 145 | 124 | 0 | 0 | 209.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 40 | 0 | 0 | 58.5 |
 | [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 55 | 0 | 0 | 83.5 |
 | [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 81 | 0 | 0 | 143 |
 | [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 164 | 0 | 0 | 330.3 |
-| [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 88 | 68 | 0 | 0 | 106 |
+| [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 88 | 69 | 0 | 0 | 106 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 25 | 0 | 0 | 49.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 68 | 53 | 0 | 0 | 84.3 |
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 100 | 35 | 0 | 0 | 129.3 |
-| [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 75 | 0 | 0 | 179 |
+| [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 76 | 0 | 0 | 179 |
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 14 | 0 | 0 | 51.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 97 | 91 | 0 | 0 | 142.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 99 | 0 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 219 | 191 | 0 | 0 | 328 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 130 | 0 | 0 | 253 |
-| **Total** | | 929 | 4874 | 4108 | 0 | 1 | 7144.5 |
+| **Total** | | 929 | 4874 | 4113 | 0 | 1 | 7144.5 |
 
-Requirements defined in the spec: 8864.
+Requirements defined in the spec: 8865.
 
 ## Next ready tasks
 
+- T04.11.01 (M0, P0, S) — Determinism vectors and golden hash
+- T04.11.03 (M0, P0, S) — Accuracy audit of deterministic functions
 - T02.06.07 (M1, P0, S) — Pack job in CI
 - T07.12.05 (M1, P0, S) — PowerPoint and LibreOffice acceptance
 - T07.16.07 (M1, P0, S) — Comment round-trip and unit fixtures
 - T08.11.02 (M1, P0, S) — Default theme acceptance
-- T21.16.04 (M1, P0, S) — Verbatim copy and determinism
-- T21.16.06 (M1, P0, M) — Microsoft 365 content fixtures
-- T21.16.07 (M1, P0, S) — LibreOffice cross-check
-- T11.26.01 (M1, P1, S) — Effective-value benchmarks
-- T21.07.05 (M1, P1, S) — Strict acceptance
-- T02.04.05 (M2, P0, S) — M2 render-to-PNG step
+- T09.07.05 (M1, P0, S) — PowerPoint verification of repaired files
+- T09.18.01 (M1, P0, M) — Shape corpus
+- T10.22.01 (M1, P0, M) — Formatting corpus
+- T10.22.04 (M1, P0, M) — Effective-chain conformance

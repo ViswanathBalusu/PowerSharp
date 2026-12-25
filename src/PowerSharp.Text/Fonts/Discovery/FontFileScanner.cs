@@ -300,12 +300,19 @@ internal sealed class FontFileScanner
         DateTime lastWrite;
         try
         {
-            length = _measure(file);
-            lastWrite = file.LastWriteTimeUtc;
+            // The size and the time of a link are its own; those of the font are at its target.
+            FileInfo content = file.LinkTarget is null ? file : new FileInfo(DirectoryTraversalGuard.ResolveRealPath(full));
+            if (!content.Exists || (!ReferenceEquals(content, file) && content.LinkTarget is not null))
+            {
+                return false;
+            }
+
+            length = _measure(content);
+            lastWrite = content.LastWriteTimeUtc;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            // A dangling link or a file that disappeared during the scan.
+            // A file that disappeared during the scan.
             return false;
         }
 

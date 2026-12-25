@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using System.Reflection;
+using System.Runtime.InteropServices;
 
 namespace PowerSharp.Conformance.Determinism;
 
@@ -19,8 +20,23 @@ public sealed record EnvironmentVariation(string Culture, string TimeZone, strin
 {
     private static int s_parallelism = 1;
 
+    /// <summary>
+    /// Gets the instruction sets that the runtime of the child does not use, as assignments of its configuration without the prefix <c>DOTNET_</c>, separated by semicolons
+    /// (<c>EnableAVX2=0</c>), or an empty string. The runtime reads them at its start, so the parent sets them; a child cannot apply them to itself.
+    /// </summary>
+    public string InstructionSets { get; init; } = string.Empty;
+
     /// <summary>Gets the variation of the harness: Turkish casing, a zone with a 45-minute offset, another directory and more threads.</summary>
     public static EnvironmentVariation Altered { get; } = new("tr-TR", "Pacific/Chatham", "varied directory", Environment.ProcessorCount + 7, 4);
+
+    /// <summary>
+    /// Gets the settings of <see cref="InstructionSets"/> that change what the code of this processor uses: on x64 no vectors at all, those of 128 bits, those of 256 bits
+    /// without and with AVX2; on Arm64 no vectors at all, and none of the extensions of the base set. The names are those of the runtime (<c>clrconfignames.h</c>); one that a
+    /// runtime does not know has no effect, so both names of the AVX-512 switch are there. <c>DeterminismVariationTests</c> checks that a setting took effect.
+    /// </summary>
+    public static IReadOnlyList<string> InstructionSetSettings { get; } = RuntimeInformation.ProcessArchitecture == Architecture.Arm64
+        ? ["EnableHWIntrinsic=0", "EnableArm64Aes=0;EnableArm64Atomics=0;EnableArm64Crc32=0;EnableArm64Dczva=0;EnableArm64Dp=0;EnableArm64Rdm=0;EnableArm64Rcpc=0;EnableArm64Sha1=0;EnableArm64Sha256=0;EnableArm64Sve=0"]
+        : ["EnableHWIntrinsic=0", "EnableAVX=0", "EnableAVX2=0", "EnableAVX512=0;EnableAVX512F=0"];
 
     /// <summary>Gets the degree of parallelism of this process: 1, or that of the variation in a child that applied one.</summary>
     public static int CurrentMaxDegreeOfParallelism => s_parallelism;
@@ -28,18 +44,29 @@ public sealed record EnvironmentVariation(string Culture, string TimeZone, strin
     /// <inheritdoc/>
     public override string ToString()
     {
-        return string.Create(CultureInfo.InvariantCulture, $"{Culture}, {TimeZone}, directory '{Folder}', {MinThreads} threads, parallelism {MaxDegreeOfParallelism}");
+        return string.Create(CultureInfo.InvariantCulture, $"{Culture}, {TimeZone}, directory '{Folder}', {MinThreads} threads, parallelism {MaxDegreeOfParallelism}{(InstructionSets.Length > 0 ? ", " + InstructionSets : string.Empty)}");
     }
 
     internal string Serialize()
     {
-        return string.Join('|', Culture, TimeZone, Folder, MinThreads.ToString(CultureInfo.InvariantCulture), MaxDegreeOfParallelism.ToString(CultureInfo.InvariantCulture));
+        return string.Join('|', Culture, TimeZone, Folder, MinThreads.ToString(CultureInfo.InvariantCulture), MaxDegreeOfParallelism.ToString(CultureInfo.InvariantCulture), InstructionSets);
     }
 
     internal static EnvironmentVariation Parse(string text)
     {
         string[] fields = text.Split('|');
-        return new EnvironmentVariation(fields[0], fields[1], fields[2], int.Parse(fields[3], CultureInfo.InvariantCulture), int.Parse(fields[4], CultureInfo.InvariantCulture));
+        return new EnvironmentVariation(fields[0], fields[1], fields[2], int.Parse(fields[3], CultureInfo.InvariantCulture), int.Parse(fields[4], CultureInfo.InvariantCulture)) { InstructionSets = fields[5] };
+    }
+
+    /// <summary>Adds the variables of the variation to the environment of a child process that is about to start.</summary>
+    internal void AddTo(IDictionary<string, string?> environment)
+    {
+        environment["TZ"] = TimeZone;
+        foreach (string setting in InstructionSets.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            string[] assignment = setting.Split('=');
+            environment["DOTNET_" + assignment[0]] = assignment[1];
+        }
     }
 
     /// <summary>

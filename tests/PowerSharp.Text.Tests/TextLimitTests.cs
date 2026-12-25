@@ -281,23 +281,16 @@ public sealed class TextLimitTests
     [Requirement("FR-LYT-434")]
     public void ResolveRealPath_PlainDirectory_IsItsFullPathWithoutATrailingSeparator()
     {
-        string root = Path.Combine(Path.GetTempPath(), "ps-textlimits-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(root);
-        try
-        {
-            string expected = Path.GetFullPath(root);
+        // The temporary folder of macOS is itself behind a link; the one of the test utilities is the real one.
+        using var temp = new TestTempDirectory();
+        string expected = temp.Path;
 
-            Assert.AreEqual(expected, DirectoryTraversalGuard.ResolveRealPath(root));
-            Assert.AreEqual(expected, DirectoryTraversalGuard.ResolveRealPath(root + Path.DirectorySeparatorChar));
-            Assert.AreEqual(expected, DirectoryTraversalGuard.ResolveRealPath(Path.Combine(root, "x", "..")));
-            string filesystemRoot = Path.GetPathRoot(expected)!;
-            Assert.AreEqual(filesystemRoot, DirectoryTraversalGuard.ResolveRealPath(filesystemRoot), "A root keeps its separator.");
-            Assert.AreEqual(Path.Combine(expected, "missing"), DirectoryTraversalGuard.ResolveRealPath(Path.Combine(root, "missing")));
-        }
-        finally
-        {
-            DeleteTree(root);
-        }
+        Assert.AreEqual(expected, DirectoryTraversalGuard.ResolveRealPath(expected));
+        Assert.AreEqual(expected, DirectoryTraversalGuard.ResolveRealPath(expected + Path.DirectorySeparatorChar));
+        Assert.AreEqual(expected, DirectoryTraversalGuard.ResolveRealPath(Path.Combine(expected, "x", "..")));
+        string filesystemRoot = Path.GetPathRoot(expected)!;
+        Assert.AreEqual(filesystemRoot, DirectoryTraversalGuard.ResolveRealPath(filesystemRoot), "A root keeps its separator.");
+        Assert.AreEqual(Path.Combine(expected, "missing"), DirectoryTraversalGuard.ResolveRealPath(Path.Combine(expected, "missing")));
     }
 
     [TestMethod]

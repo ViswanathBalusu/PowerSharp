@@ -65,9 +65,17 @@ internal static class SlideReader
             HeadersFootersMapper.Apply(settings, slide.HeaderFooter, slide);
         }
 
-        context.Comments.Read(reader, container, slide);
-        _ = TransitionReader.Read(reader, container, slide, context.Sounds, context.Reporter);
-        TimingSourceSelector.Apply(context, reader, container, slide, drawing.Shapes, sink.Animated);
+        // The private copy of what the binary format cannot hold counts before the records, which have less of the same.
+        var original = DowngradedOoxmlTagReader.Open(context, reader, container);
+        original?.RestoreShapes(slide);
+        if (original?.RestoreSlide(slide) != true)
+        {
+            context.Comments.Read(reader, container, slide);
+            _ = TransitionReader.Read(reader, container, slide, context.Sounds, context.Reporter);
+            TimingSourceSelector.Apply(
+                context, reader, container, slide, original is null ? drawing.Shapes : original.Follow(drawing.Shapes), original?.Follow(sink.Animated) ?? sink.Animated);
+        }
+
         PageRecords.PreserveUnknown(context, reader, container, slide);
     }
 

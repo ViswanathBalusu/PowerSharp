@@ -31,7 +31,7 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// <para>
 /// <b>Elements.</b> A relationship of the package of the type <see cref="ShapeRelationship"/> leads to each shape with a loss, in the order of the shape tree. The part has the element
 /// that the shape has in the shape tree of a PPTX slide, with its <c>mc:AlternateContent</c> if there is one, and its <c>p:cNvPr</c> has the ID of the shape. A shape in a group that is
-/// there itself is not repeated. A relationship of the type <see cref="SlideRelationship"/> leads to a <c>p:sld</c> with the transition and the timing of a slide that loses one of
+/// there itself is not repeated. The ID of the relationship says where the shape was (<see cref="DowngradedShapePlace"/>). A relationship of the type <see cref="SlideRelationship"/> leads to a <c>p:sld</c> with the transition and the timing of a slide that loses one of
 /// them or a comment; its relationships lead to the comments and their authors too.
 /// </para>
 /// <para>
@@ -256,9 +256,9 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
         using var package = OpcPackage.Create();
         var copied = new HashSet<PartName>();
         int number = 0;
-        foreach (XElement element in FindElements(root, slide, shapes))
+        foreach ((Shape shape, XElement element) in FindElements(root, slide, shapes))
         {
-            AddElement(ShapeRelationship, element, [], null);
+            AddElement(ShapeRelationship, element, [], null, DowngradedShapePlace.Of(shape).ToString());
         }
 
         if (isSlideDowngraded)
@@ -275,7 +275,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
 
         return content.ToArray();
 
-        void AddElement(string type, XElement element, IEnumerable<Relationship> implicitOnes, IEnumerable<Relationship>? ofMain)
+        void AddElement(string type, XElement element, IEnumerable<Relationship> implicitOnes, IEnumerable<Relationship>? ofMain, string? id = null)
         {
             number++;
             OpcPart part = package.AddPart(PartName.Parse(string.Create(CultureInfo.InvariantCulture, $"/ppt/elements/element{number}.xml")), ElementContentType);
@@ -297,7 +297,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
                 Relate(part.Relationships, relationship, part.Relationships.NextId());
             }
 
-            _ = package.Relationships.AddInternal(type, part.Name);
+            _ = package.Relationships.AddInternal(type, part.Name, id);
         }
 
         void Relate(RelationshipCollection relationships, Relationship relationship, string id)
@@ -359,21 +359,21 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
     }
 
     // Finds the elements by the IDs of the shapes. A file can have an ID twice; then the shapes and the elements with the ID have the same order.
-    private static List<XElement> FindElements(XElement root, Slide slide, List<Shape> shapes)
+    private static List<(Shape Shape, XElement Element)> FindElements(XElement root, Slide slide, List<Shape> shapes)
     {
         var wanted = new HashSet<Shape>(shapes, ReferenceEqualityComparer.Instance);
         ILookup<string, XElement> elements = root.Descendants()
             .Where(static element => element.Name.LocalName == "cNvPr" && element.Parent?.Parent is not null && !element.Ancestors(s_compatibility + "Fallback").Any())
             .ToLookup(static element => element.Attribute("id")?.Value ?? string.Empty, static element => element.Parent!.Parent!, StringComparer.Ordinal);
         var seen = new Dictionary<uint, int>();
-        var found = new List<XElement>(shapes.Count);
+        var found = new List<(Shape Shape, XElement Element)>(shapes.Count);
         foreach (Shape shape in slide.Shapes.Descendants())
         {
             int before = seen.GetValueOrDefault(shape.Id);
             seen[shape.Id] = before + 1;
             if (wanted.Contains(shape) && elements[shape.Id.ToString(CultureInfo.InvariantCulture)].ElementAtOrDefault(before) is { } element)
             {
-                found.Add(Detach(element.Parent is { } choice && choice.Name == s_compatibility + "Choice" ? choice.Parent! : element, root));
+                found.Add((shape, Detach(element.Parent is { } choice && choice.Name == s_compatibility + "Choice" ? choice.Parent! : element, root)));
             }
         }
 

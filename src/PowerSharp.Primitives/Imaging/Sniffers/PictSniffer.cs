@@ -9,7 +9,8 @@ namespace PowerSharp.Primitives.Imaging.Sniffers;
 /// <summary>
 /// Reads the picture frame of a version 2 PICT (spec 14 section 6.6): the version opcode follows the 10-byte size and
 /// frame header at offset 10, 522 (after a 512-byte application header) or 512. The frame is the eight bytes in front
-/// of the opcode (top, left, bottom, right as big-endian 16-bit integers); a PICT is 72 dots per inch.
+/// of the opcode (top, left, bottom, right as big-endian 16-bit integers); a PICT is 72 dots per inch. A PICT of a binary
+/// Office file has the header that <see cref="PictBlipHeader"/> reads in front, which states the size.
 /// </summary>
 internal static class PictSniffer
 {
@@ -19,6 +20,13 @@ internal static class PictSniffer
 
     internal static bool TryRead(ref SniffReader reader, ref SniffedImage image)
     {
+        if (reader.TryRead(0, PictBlipHeader.SignatureLength, out ReadOnlySpan<byte> head) && PictBlipHeader.TryRead(head, out SizeF size))
+        {
+            image.SetDensity(DotsPerInch, DotsPerInch, primary: true);
+            image.VectorSize = size;
+            return true;
+        }
+
         if (!TryFindOpcode(ref reader, 10, out long opcode)
             && !TryFindOpcode(ref reader, 522, out opcode)
             && !TryFindOpcode(ref reader, 512, out opcode))

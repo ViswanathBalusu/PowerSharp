@@ -36,7 +36,7 @@ internal static class BinarySignaturePolicy
         ArgumentNullException.ThrowIfNull(options);
         return presentation.PptSource?.SignedFile is { } file
             && presentation.LoadedVersion == presentation.Version
-            && !IsCleared(presentation)
+            && presentation.ExistingSecurity is not { Signatures.KeepsFileSignatures: false }
             && !PropertyUpdatePolicy.RemovesPersonalInfo(presentation)
             && !ChangesContent(options)
             ? presentation.Blobs.Get(file)
@@ -49,7 +49,7 @@ internal static class BinarySignaturePolicy
     internal static bool LosesSignatures(Presentation presentation)
     {
         ArgumentNullException.ThrowIfNull(presentation);
-        return presentation.PptSource is { HasSignatures: true } && !IsCleared(presentation);
+        return presentation.PptSource is { HasSignatures: true } && presentation.ExistingSecurity?.Signatures.LeavesFileSignatures != false;
     }
 
     /// <summary>Ends a save that would leave out a signature when the caller asked for that (<see cref="SignatureSavePolicy.Fail"/>).</summary>
@@ -72,11 +72,6 @@ internal static class BinarySignaturePolicy
                 throw new InvalidOperationException("Saving would invalidate the digital signatures of the binary file, and SaveOptions.Security.Signatures is Fail. Nothing was written.");
             }
         }
-    }
-
-    private static bool IsCleared(Presentation presentation)
-    {
-        return presentation.ExistingSecurity is { Signatures.IsCleared: true };
     }
 
     // What does not change the file: the loss policy and the collector, because a copy loses nothing.

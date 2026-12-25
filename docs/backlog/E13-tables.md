@@ -182,7 +182,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S13.02, S36.02
+- Depends on: S13.02, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: IR-TBL-005, FR-TBL-060..062, FR-TBL-064
 - Story: As a user of built-in styles, I want all 74 PowerPoint table styles available with faithful definitions, so that tables look the same in PowerSharp renders and in PowerPoint even when files omit the definitions.
 - Acceptance criteria:
@@ -954,7 +954,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S13.05, S13.06, S36.02, S36.03, S36.05
+- Depends on: S13.05, S13.06, T36.02.04, T36.02.06, T36.02.07, T36.02.09, S36.03, S36.05
 - Spec: TR-TBL-001, TR-TBL-003, TR-TBL-004, TR-TBL-006, TR-TBL-012
 - Story: As the project owner, I want tables proven lossless and edits proven PowerPoint-compatible on a corpus, so that G1 holds for tables.
 - Acceptance criteria:
@@ -965,7 +965,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 - Status: todo
 - Estimate: M
-- Depends on: S36.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-TBL-001, TR-TBL-006
 - Files: corpus/tables/manifest.json, corpus/tables/README.md
 - Done when: Licensed files cover every merge shape, inline and custom styles, all `a:tcPr` content, identifiers, extensions and damaged grids, tagged in the manifest.

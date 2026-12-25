@@ -1013,7 +1013,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 - Status: todo
 - Estimate: S
-- Depends on: T25.13.03, S02.03
+- Depends on: T25.13.03, T02.03.02, T02.03.03
 - Spec: TR-RAS-015, RR-RAS-012
 - Files: .github/workflows/ci.yml, tools/RasterHashCompare/RasterHashCompare.cs, tests/PowerSharp.Rendering.Tests/Raster/Conformance/HashCompareTests.cs
 - Done when: Each Tier 1 leg (win-x64, linux-x64, linux-arm64, osx-arm64) writes a JSON file with the SHA-256 surface hash of every scene × DPI and of the typical slide, uploads it as an artifact, and a gather job compares all files with `RasterHashCompare`, failing with the scene, DPI and RIDs of every mismatch; the gather job is part of the required `ci` aggregate check.
@@ -1158,7 +1158,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.15.04 — Fuzz triage and regression inputs
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T25.15.03
 - Spec: TR-RAS-012
@@ -1411,7 +1411,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 - Status: todo
 - Estimate: S
-- Depends on: S02.03
+- Depends on: T02.03.02, T02.03.03
 - Spec: FR-RAS-325, FR-RAS-327, FR-RAS-302, FR-RAS-303
 - Files: samples/PowerSharp.Samples.RasterOutput/PowerSharp.Samples.RasterOutput.csproj, samples/PowerSharp.Samples.RasterOutput/Program.cs, .github/workflows/ci.yml
 - Done when: The sample renders slide thumbnails to PNG, writes a multi-page TIFF (CCITT Group 4, `Indexed1`, `Auto` black and white), a 1-bit BMP and an indexed GIF from a team-authored deck, and prints each output's size and diagnostics; a CI step builds and runs it and verifies the file signatures and the TIFF page count.

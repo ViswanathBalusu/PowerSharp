@@ -44,12 +44,18 @@ public static class ImageSniffer
     /// <returns>
     /// The format, or <see cref="ImageFormat.Unknown"/> when no signature matches. <see cref="ImageFormat.Dib"/> is
     /// never returned because a headerless bitmap has no signature. SVGZ is reported as <see cref="ImageFormat.Svg"/>.
+    /// A PICT of a binary Office file is recognized with its <c>OfficeArtMetafileHeader</c> in front, compressed or not.
     /// </returns>
     public static ImageFormat DetectFormat(ReadOnlySpan<byte> head)
     {
         if (head.Length < 2)
         {
             return ImageFormat.Unknown;
+        }
+
+        if (PictBlipHeader.TryRead(head, out _))
+        {
+            return ImageFormat.Pict;
         }
 
         ReadOnlySpan<byte> signature = head.Length > SignatureBytes ? head.Slice(0, SignatureBytes) : head;

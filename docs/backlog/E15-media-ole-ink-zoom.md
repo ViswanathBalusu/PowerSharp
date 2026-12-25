@@ -1295,7 +1295,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S15.02, T15.08.03, T15.08.05, T15.08.06, S15.09, S15.11, S15.12, S15.13, S36.02, S36.03, S36.05
+- Depends on: S15.02, T15.08.03, T15.08.05, T15.08.06, S15.09, S15.11, S15.12, S15.13, T36.02.04, T36.02.06, T36.02.07, T36.02.09, S36.03, S36.05
 - Spec: TR-MED-001, TR-MED-002, TR-MED-004, TR-MED-005, TR-MED-006, TR-MED-008, TR-MED-015
 - Story: As the project owner, I want media and objects proven lossless and working in PowerPoint, so that G1 holds for rich content.
 - Acceptance criteria:
@@ -1306,7 +1306,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 - Status: todo
 - Estimate: M
-- Depends on: S36.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-MED-001, TR-MED-002, TR-MED-008
 - Files: corpus/media/manifest.json, corpus/objects/manifest.json, corpus/media/README.md
 - Done when: Licensed files cover every case of TR-MED-001, plus container samples and redistributable GLB models, tagged in the manifests.
@@ -1358,7 +1358,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 - Status: todo
 - Estimate: M
-- Depends on: S36.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-MED-009
 - Files: corpus/visual/objects/media-ole.pptx, corpus/visual/objects/ink.pptx, corpus/visual/objects/zoom.pptx, corpus/visual/objects/README.md
 - Done when: Team-made decks with posters, previews, placeholders, zooms, pens, highlighters and legacy diagrams have PowerPoint reference renders.

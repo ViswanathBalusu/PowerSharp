@@ -45,11 +45,11 @@ internal sealed class DeckCodeWriter
         _root = Follow(package.Relationships, "officeDocument").FirstOrDefault() ?? throw new InvalidOperationException("The saved deck has no main part.");
     }
 
-    /// <summary>Makes the files. The deck stays as it is.</summary>
+    /// <summary>Makes the files. The deck stays as it is. The files are plain text also when the deck has a password: who has it open can read all of it.</summary>
     public static DeckCode Write(Presentation presentation)
     {
         using var stream = new MemoryStream();
-        presentation.Save(stream, FormatOf(presentation));
+        presentation.WritePlainPackage(stream, FormatOf(presentation));
         stream.Position = 0;
         using var scope = new OperationScope(ResourceLimits.TrustedDesktop, new DiagnosticsReporter(DiagnosticsSinks.Null));
         using var package = OpcPackage.Open(stream, new PackageReadOptions(), scope);

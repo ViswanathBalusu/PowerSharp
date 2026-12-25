@@ -183,6 +183,22 @@ internal static class DashboardJson
             }
 
             json.WriteEndArray();
+            if (run.AcceptedLosses.Count > 0)
+            {
+                json.WriteStartArray("acceptedLosses");
+                foreach (AcceptedLoss loss in run.AcceptedLosses)
+                {
+                    json.WriteStartObject();
+                    json.WriteString("ruleId", loss.RuleId);
+                    json.WriteString("description", loss.Description);
+                    json.WriteNumber("files", loss.Files);
+                    json.WriteNumber("differences", loss.Differences);
+                    json.WriteEndObject();
+                }
+
+                json.WriteEndArray();
+            }
+
             json.WriteEndObject();
         }
 
@@ -351,6 +367,21 @@ internal static class DashboardRender
             {
                 md.Append("| ").Append(TrxSummary.Markdown(run.Harness)).Append(" | ").Append(TrxSummary.Markdown(run.Subset)).Append(" | ").Append(FilesText(run)).Append(" | ")
                     .Append(Count(run.FailingFiles)).Append(" | ").Append(Dashboard.Percent(run.PassRate)).Append(" | ").Append(Count(run.Errors)).Append(" | ").Append(Count(run.Warnings)).Append(" |\n");
+            }
+
+            md.Append('\n');
+        }
+
+        if (dashboard.Harnesses.Any(h => h.AcceptedLosses.Count > 0))
+        {
+            md.Append("### Accepted losses of other formats\n\n| Harness | Subset | Rule | Loss | Files | Differences |\n|---|---|---|---|---:|---:|\n");
+            foreach (HarnessRun run in dashboard.Harnesses)
+            {
+                foreach (AcceptedLoss loss in run.AcceptedLosses)
+                {
+                    md.Append("| ").Append(TrxSummary.Markdown(run.Harness)).Append(" | ").Append(TrxSummary.Markdown(run.Subset)).Append(" | ").Append(TrxSummary.Markdown(loss.RuleId)).Append(" | ")
+                        .Append(TrxSummary.Markdown(loss.Description)).Append(" | ").Append(Count(loss.Files)).Append(" | ").Append(Dashboard.Number(loss.Differences)).Append(" |\n");
+                }
             }
 
             md.Append('\n');
@@ -624,6 +655,21 @@ internal static class DashboardRender
                 html.Append("<tr><td>").Append(TrxSummary.Html(run.Harness)).Append("</td><td>").Append(TrxSummary.Html(run.Subset)).Append("</td><td class=\"n\">").Append(FilesText(run)).Append("</td>")
                     .Append(Cell(run.FailingFiles, "bad")).Append("<td class=\"n\">").Append(Dashboard.Percent(run.PassRate)).Append("</td>")
                     .Append(Cell(run.Errors, "bad")).Append(Cell(run.Warnings, "warn")).Append("<td>").Append(run.ExecutionSuccessful ? "yes" : "<span class=\"bad\">no</span>").Append("</td></tr>\n");
+            }
+
+            html.Append("</table>\n");
+        }
+
+        if (dashboard.Harnesses.Any(h => h.AcceptedLosses.Count > 0))
+        {
+            html.Append("<h2>Accepted losses of other formats</h2>\n<table>\n<tr><th>Harness</th><th>Subset</th><th>Rule</th><th>Loss</th><th>Files</th><th>Differences</th></tr>\n");
+            foreach (HarnessRun run in dashboard.Harnesses)
+            {
+                foreach (AcceptedLoss loss in run.AcceptedLosses)
+                {
+                    html.Append("<tr><td>").Append(TrxSummary.Html(run.Harness)).Append("</td><td>").Append(TrxSummary.Html(run.Subset)).Append("</td><td>").Append(TrxSummary.Html(loss.RuleId)).Append("</td><td>")
+                        .Append(TrxSummary.Html(loss.Description)).Append("</td><td class=\"n\">").Append(Count(loss.Files)).Append("</td><td class=\"n\">").Append(Dashboard.Number(loss.Differences)).Append("</td></tr>\n");
+                }
             }
 
             html.Append("</table>\n");

@@ -687,7 +687,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S20.05, S20.06, S20.07, S36.02
+- Depends on: S20.05, S20.06, S20.07, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: FR-ANI-170..181, FR-ANI-280..286
 - Story: As a document-generation developer, I want a catalog of named effect presets with templates the team authored from PowerPoint files it created, so that I can add the effects people use most by name and PowerPoint shows them as those presets.
 - Acceptance criteria:
@@ -2094,7 +2094,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S20.01, S20.02, S36.02, S36.03, S36.05, S36.06
+- Depends on: S20.01, S20.02, T36.02.04, T36.02.06, T36.02.07, T36.02.09, S36.03, S36.05, S36.06
 - Spec: TR-ANI-001..005, TR-ANI-009, TR-ANI-014
 - Story: As a maintainer, I want corpus round-trips, schema validation, PowerPoint checks, fuzzing and editing-invariant suites for animation, so that regressions in timing and transitions are caught before release.
 - Acceptance criteria:

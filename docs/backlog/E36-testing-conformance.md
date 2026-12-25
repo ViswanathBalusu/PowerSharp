@@ -547,7 +547,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Status: todo
 - Milestone: M1
 - Priority: P1
-- Depends on: S36.02, S38.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09, S38.02
 - Spec: FR-TST-390..393, SR-TST-008
 - Story: As the DeckView implementer, I want a multilingual token corpus with reference counts, so that the default token estimator's accuracy is measured rather than assumed.
 - Acceptance criteria:
@@ -978,7 +978,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Status: todo
 - Milestone: M2
 - Priority: P1
-- Depends on: S36.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: FR-TST-370..373, SR-TST-009
 - Story: As an implementer of Unicode, codecs and SVG, I want public conformance suites fetched, pinned and runnable, so that algorithms are checked against the authorities' own test data.
 - Acceptance criteria:
@@ -1394,7 +1394,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.25.03 — Cross-format reporting
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.25.01, T36.18.02
 - Spec: FR-TST-096

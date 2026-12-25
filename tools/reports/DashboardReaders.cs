@@ -285,6 +285,13 @@ internal sealed record MetricDistribution(string Name, int Count, double Min, do
 /// <param name="Count">Results of the rule.</param>
 internal sealed record RuleCount(string RuleId, string RuleName, int Count);
 
+/// <summary>What a rule of the round trips through other formats accepted (FR-TST-096), from the notes that have the number.</summary>
+/// <param name="RuleId">The rule ID, for example <c>NR-22-02</c>.</param>
+/// <param name="Description">What is lost, from the rule table of the log.</param>
+/// <param name="Files">The number of files with such a loss.</param>
+/// <param name="Differences">The number of differences in these files.</param>
+internal sealed record AcceptedLoss(string RuleId, string Description, int Files, double Differences);
+
 /// <summary>One run of one harness, from a SARIF log.</summary>
 /// <param name="Harness">The tool name, for example <c>powersharp-roundtrip</c>.</param>
 /// <param name="Subset">The corpus subset the run used, or <c>(not recorded)</c>.</param>
@@ -301,6 +308,7 @@ internal sealed record RuleCount(string RuleId, string RuleName, int Count);
 /// <param name="Metrics">Distribution per metric, ordered by name.</param>
 /// <param name="Findings">The findings that the dashboard lists, in rule and file order.</param>
 /// <param name="FailingCorpusIds">The corpus IDs with an error result, ordered ordinally.</param>
+/// <param name="AcceptedLosses">What each rule accepted, ordered by rule ID; these notes are neither in <paramref name="Rules"/> nor in <paramref name="Findings"/>.</param>
 internal sealed record HarnessRun(
     string Harness,
     string Subset,
@@ -316,7 +324,8 @@ internal sealed record HarnessRun(
     IReadOnlyList<RuleCount> Rules,
     IReadOnlyList<MetricDistribution> Metrics,
     IReadOnlyList<FindingRow> Findings,
-    IReadOnlyList<string> FailingCorpusIds)
+    IReadOnlyList<string> FailingCorpusIds,
+    IReadOnlyList<AcceptedLoss> AcceptedLosses)
 {
     /// <summary>Gets the key that identifies the run between two nights: harness and subset.</summary>
     public string Key => Harness + "/" + Subset;
@@ -491,6 +500,7 @@ internal static class HarnessReader
     {
         string harness = "(unnamed)";
         Dictionary<string, string> ruleNames = new(StringComparer.Ordinal);
+        Dictionary<string, string> descriptions = new(StringComparer.Ordinal);
         if (run.TryGetProperty("tool", out JsonElement tool) && tool.TryGetProperty("driver", out JsonElement driver))
         {
             harness = StringOf(driver, "name") ?? harness;
@@ -501,6 +511,7 @@ internal static class HarnessReader
                     if (StringOf(rule, "id") is { } id)
                     {
                         ruleNames[id] = StringOf(rule, "name") ?? string.Empty;
+                        descriptions[id] = rule.TryGetProperty("shortDescription", out JsonElement description) ? StringOf(description, "text") ?? string.Empty : string.Empty;
                     }
                 }
             }
@@ -546,12 +557,20 @@ internal static class HarnessReader
         Dictionary<string, int> perRule = new(StringComparer.Ordinal);
         Dictionary<string, List<double>> metrics = new(StringComparer.Ordinal);
         List<FindingRow> findings = [];
+        SortedDictionary<string, AcceptedLoss> losses = new(StringComparer.Ordinal);
         if (run.TryGetProperty("results", out JsonElement results) && results.ValueKind == JsonValueKind.Array)
         {
             foreach (JsonElement result in results.EnumerateArray())
             {
                 string ruleId = StringOf(result, "ruleId") ?? "(no rule)";
                 string level = StringOf(result, "level") ?? "warning";
+                if (level == "note" && AcceptedDifferences(result) is { } accepted)
+                {
+                    AcceptedLoss before = losses.GetValueOrDefault(ruleId) ?? new AcceptedLoss(ruleId, descriptions.GetValueOrDefault(ruleId, string.Empty), 0, 0);
+                    losses[ruleId] = before with { Files = before.Files + 1, Differences = before.Differences + accepted };
+                    continue;
+                }
+
                 perRule[ruleId] = perRule.GetValueOrDefault(ruleId) + 1;
                 (string Id, string? Part)? file = ParseCorpusUri(FirstUri(result), manifests.Known);
                 switch (level)
@@ -626,7 +645,21 @@ internal static class HarnessReader
                 .ThenBy(f => f.CorpusId ?? string.Empty, StringComparer.Ordinal)
                 .ThenBy(f => f.Part ?? string.Empty, StringComparer.Ordinal)
                 .Take(maxListedFindings)],
-            [.. failing.Order(StringComparer.Ordinal)]);
+            [.. failing.Order(StringComparer.Ordinal)],
+            [.. losses.Values]);
+    }
+
+    // The number that the harness of the cross-format round trips writes into a note, one note for each file and rule.
+    private static double? AcceptedDifferences(JsonElement result)
+    {
+        return result.TryGetProperty("properties", out JsonElement properties)
+            && properties.ValueKind == JsonValueKind.Object
+            && properties.TryGetProperty("acceptedDifferences", out JsonElement number)
+            && number.ValueKind == JsonValueKind.Number
+            && number.TryGetDouble(out double value)
+            && double.IsFinite(value)
+            ? value
+            : null;
     }
 
     private static MetricDistribution Distribution(string name, List<double> values)

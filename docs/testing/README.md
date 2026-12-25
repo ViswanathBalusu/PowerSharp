@@ -20,7 +20,7 @@ Other kinds:
 | `tests/PowerSharp.Agent.Tests` | agent task suite: goals with scripts and checks ([format](../../tests/PowerSharp.Agent.Tests/Scenarios/ScenarioFormat.md)) | the format exists |
 | `fuzz/PowerSharp.Fuzz` | fuzz targets ([guide](fuzzing.md)) | exists |
 
-Guides of the harnesses: [round trips](round-trip.md), [visual tests](visual.md) and [their triage](visual-triage.md), [fuzzing](fuzzing.md).
+Guides of the harnesses: [round trips](round-trip.md), [visual tests](visual.md) and [their triage](visual-triage.md), [fuzzing](fuzzing.md) and the triage of [scene](fuzz-triage-scene.md) and [raster](raster-fuzzing.md) findings.
 
 Shared settings live in [tests/Directory.Build.props](../../tests/Directory.Build.props). A test project does not set its target framework, analyzers or `InvariantGlobalization`; it references packages without a version (central package management). New test projects need an entry in `PowerSharp.slnx`.
 

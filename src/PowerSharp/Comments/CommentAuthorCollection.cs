@@ -193,6 +193,37 @@ public sealed class CommentAuthorCollection : ModelCollection<CommentAuthor>
         return author;
     }
 
+    /// <summary>Gives an author the IDs that another part of the file has for it, where it has none.</summary>
+    /// <param name="author">An author of this collection.</param>
+    /// <param name="legacyId">The legacy ID, or <see langword="null"/> for none.</param>
+    /// <param name="modernId">The modern ID, or <see langword="null"/> for none.</param>
+    /// <returns><see langword="false"/>, and nothing changes, when the author has such an ID already or another author has the same.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="author"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="author"/> is not in this collection.</exception>
+    internal bool TryTakeIds(CommentAuthor author, uint? legacyId, Guid? modernId)
+    {
+        ThrowIfNotMember(author);
+        if ((legacyId is { } usedLegacy && (author.LegacyId is not null || IsLegacyIdUsed(usedLegacy)))
+            || (modernId is { } usedModern && (author.ModernId is not null || IsModernIdUsed(usedModern))))
+        {
+            return false;
+        }
+
+        if (legacyId is { } legacy)
+        {
+            _legacyIds.TryReserve(legacy, Journal);
+            author.SetLegacyId(legacy);
+        }
+
+        if (modernId is { } modern)
+        {
+            _presentation.Ids.TryReserveGuid(modern);
+            author.SetModernId(modern);
+        }
+
+        return true;
+    }
+
     /// <summary>Returns whether a legacy author ID was reserved or allocated, also for an author that was removed.</summary>
     /// <param name="id">The ID.</param>
     /// <returns><see langword="true"/> when the ID is used and will not be allocated again.</returns>

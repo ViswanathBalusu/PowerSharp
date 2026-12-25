@@ -546,7 +546,8 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
             }
 
             PlaceholderDrawing.WriteTags(data, shape.Shape, text);
-            if (context.Plan.WritesRoundTripRecords && shape.Shape is { HasId: true, Id: not 0 } known && known.Id != id)
+            // The private copies of downgraded shapes name them by their IDs too.
+            if ((context.Plan.WritesRoundTripRecords || context.Options.PreserveDowngradedOoxml) && shape.Shape is { HasId: true, Id: not 0 } known && known.Id != id)
             {
                 data.BeginAtom((ushort)RecordType.RoundTripShapeId12Atom);
                 data.WriteUInt32(known.Id);

@@ -334,7 +334,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 - Status: todo
 - Estimate: S
-- Depends on: T31.04.06, S36.02
+- Depends on: T31.04.06, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-IMP-003
 - Files: tests/PowerSharp.Import.Pdf.Tests/Filters/FilterVectorTests.cs, corpus/pdf/filters/manifest.json
 - Done when: A data-driven suite runs every filter over licensed vectors registered in the corpus manifest, including CCITT fixtures.
@@ -406,7 +406,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 - Status: todo
 - Estimate: M
-- Depends on: T31.05.05, S36.02
+- Depends on: T31.05.05, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-IMP-004
 - Files: tests/PowerSharp.Import.Pdf.Tests/Security/DecryptionMatrixTests.cs, corpus/pdf/encrypted/manifest.json
 - Done when: Fixtures produced by an external encryption tool cover every method, revision, password kind, `/EncryptMetadata false` and crypt-filter combination, each decrypting to the expected content hash.
@@ -1432,7 +1432,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 - Status: todo
 - Estimate: S
-- Depends on: T31.18.04, S36.02
+- Depends on: T31.18.04, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-IMP-009
 - Files: tests/PowerSharp.Import.Pdf.Tests/Accuracy/TableDetectionAccuracyTests.cs, corpus/pdf/tables/manifest.json
 - Done when: Cell-level precision and recall are computed against ground-truth annotations and gated at 0.90 and 0.80.
@@ -1884,7 +1884,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 - Status: todo
 - Estimate: S
-- Depends on: T31.24.07, S36.02
+- Depends on: T31.24.07, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: FR-IMP-349, TR-IMP-011
 - Files: src/PowerSharp.Import.Html/Api/ClipboardFragment.cs, tests/PowerSharp.Import.Html.Tests/Conformance/Html5LibTokenizerTests.cs
 - Done when: CF_HTML headers and fragment comments limit import to the fragment with inherited ancestor styles, and the html5lib tokenizer suite runs with a known-deviation list.
@@ -2243,7 +2243,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S31.19, S31.25, S31.27, S36.02, S36.03, S36.04
+- Depends on: S31.19, S31.25, S31.27, T36.02.04, T36.02.06, T36.02.07, T36.02.09, S36.03, S36.04
 - Spec: TR-IMP-005..008, TR-IMP-012..015, FR-IMP-005
 - Story: As the project owner, I want measurable import quality on licensed corpora, so that fidelity regressions are caught and release claims are backed by data.
 - Acceptance criteria:
@@ -2254,7 +2254,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 - Status: todo
 - Estimate: M
-- Depends on: S36.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-IMP-007, TR-IMP-008
 - Files: corpus/pdf/import/manifest.json, tools/CorpusTools/PdfGroundTruth.cs
 - Done when: The licensed corpus categories of TR-IMP-007 are registered with reference renders from the chosen external renderer and text ground truth.

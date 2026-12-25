@@ -8,6 +8,8 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
 using PowerSharp.Testing.Harness;
+using PowerSharp.Testing.Reporting;
+using PowerSharp.Testing.Snapshots;
 
 namespace PowerSharp.Conformance.Tests;
 
@@ -140,6 +142,17 @@ public sealed class CrossFormatTests
         Assert.AreEqual("PS2241:effect.glow PS2243:line.dash", string.Join(' ', report.Files[0].ReportedLosses));
         Assert.AreEqual("PS2243:line.dash", string.Join(' ', report.Files[0].UnseenLosses));
         Assert.Contains("\nNR-22-91: 2 in 2 files: A glow is lost", report.ToString());
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-481")]
+    public void Report_AsSarif_MatchesTheGoldenFile()
+    {
+        CrossFormatReport report = Chain(
+            static package => Edit(Edit(LoseGlow(package), Slide, "id=\"7\"", "id=\"1025\""), Slide, "name=\"Other\"", "name=\"Lost\""), "PS2241:effect.glow")
+            .RunFiles(new KeyValuePair<string, byte[]>("accepted", s_deck.Value), new KeyValuePair<string, byte[]>("failed", Edit(s_deck.Value, Slide, "name=\"Box\"", "name=\"Other\"")));
+
+        Snapshot.Match(SarifLog.Create(report.ToSarif(new Dictionary<string, string> { ["PowerSharp"] = "0.0.0" })).ToJson(), extension: ".json");
     }
 
     [TestMethod]

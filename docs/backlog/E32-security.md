@@ -26,7 +26,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Milestone: M5
 - Priority: P0
 - Depends on: S32.03, S06.04, S01.07
-- Spec: FR-SEC-002, FR-SEC-010, FR-SEC-020..031, FR-SEC-040..044, FR-SEC-050..058, SR-SEC-001..005, NFR-SEC-001..003
+- Spec: FR-SEC-002, FR-SEC-010, FR-SEC-020..031, FR-SEC-040..044, FR-SEC-050..058, FR-SEC-060, SR-SEC-001..005, NFR-SEC-001..003
 - Story: As a compliance engineer, I want password-protected PPTX files decrypted and produced with agile SHA-512/AES-256 encryption and integrity checks, so that protected decks can be processed and created without Office.
 - Acceptance criteria:
   1. PowerPoint-encrypted fixtures of the variant that current PowerPoint writes open with the right password and fail with `InvalidPasswordException` otherwise; the older variants follow in S32.18.
@@ -98,7 +98,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Status: done
 - Estimate: L
 - Depends on: T32.01.05, T32.03.06
-- Spec: FR-SEC-050, FR-SEC-051, FR-SEC-052, FR-SEC-053, FR-SEC-055, FR-SEC-056, FR-SEC-057, FR-SEC-058, SR-SEC-001, SR-SEC-002, SR-SEC-005
+- Spec: FR-SEC-050, FR-SEC-051, FR-SEC-052, FR-SEC-053, FR-SEC-055, FR-SEC-056, FR-SEC-057, FR-SEC-058, FR-SEC-060, SR-SEC-001, SR-SEC-002, SR-SEC-005
 - Files: src/PowerSharp/Security/Encryption/AgileEncryptor.cs, src/PowerSharp/Security/Encryption/DataSpacesWriter.cs, src/PowerSharp/Security/Encryption/EncryptedContainerWriter.cs
 - Done when: Saving with a password writes the data spaces, agile `EncryptionInfo` (Office's XML layout) and `EncryptedPackage` with HMAC, streaming from the plaintext blob, for every OOXML presentation format; removing the password writes a plain package; the test random source gives byte-identical output.
 - Tests: tests/PowerSharp.Tests/Security/Encryption/AgileEncryptorTests.cs round-trips through the reader, asserts determinism with the test source, and compares the data-space streams byte for byte with streams built from the [MS-OFFCRYPTO] structures; the comparison with a PowerPoint-written file is T32.01.09.
@@ -653,7 +653,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.09.05 — Signatures of a loaded PPT file in the signature list
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T32.09.01, T32.09.02, T32.09.03
 - Spec: FR-SEC-170, FR-SEC-171
@@ -957,7 +957,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Status: todo
 - Milestone: M5
 - Priority: P0
-- Depends on: S32.01, S32.02, T32.06.02, T32.06.05, T32.06.06, S36.02
+- Depends on: S32.01, S32.02, T32.06.02, T32.06.05, T32.06.06, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-SEC-001..005, TR-SEC-008, NFR-SEC-001..004
 - Story: As the project owner, I want security behaviour proven against Office and LibreOffice and measured, so that compliance claims are evidence-based.
 - Acceptance criteria:
@@ -968,7 +968,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 - Status: todo
 - Estimate: M
-- Depends on: S36.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-SEC-001
 - Files: corpus/security/manifest.json, docs/corpus/security.md
 - Done when: PowerPoint-made fixtures cover every encryption variant, write-protection form, signature algorithm and label form, with passwords and certificates stored as test secrets.

@@ -328,7 +328,9 @@ public static class Redactor
                 {
                     Pptx = new PptxSaveOptions { SmartArtDrawing = SmartArtSavePolicy.KeepStale },
                 };
-                PptxPresentationSaver.Save(_presentation, saved, DocumentFormat.Pptx, options, _cancellation);
+
+                // Without encryption, or the search would look at the container and find nothing.
+                PptxPresentationSaver.SaveCopy(_presentation, saved, options, _cancellation, DocumentFormat.Pptx);
             }
             catch (Exception exception) when (exception is PowerSharpException or IOException or InvalidOperationException or NotSupportedException or ArgumentException && exception is not ObjectDisposedException)
             {

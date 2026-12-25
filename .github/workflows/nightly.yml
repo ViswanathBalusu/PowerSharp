@@ -115,6 +115,8 @@ jobs:
         env:
           RID: ${{ matrix.rid }}
           PART: ${{ matrix.part }}
+          # T36.25.03: one leg writes the SARIF logs of the cross-format round trips for the dashboard.
+          POWERSHARP_HARNESS_LOGS: ${{ matrix.rid == 'win-x86' && matrix.part == 'conformance' && format('{0}/artifacts/harness', github.workspace) || '' }}
         run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- test --ci --rid "$RID" --part "$PART"
       - name: Summarize the test results
         if: always()
@@ -171,6 +173,14 @@ jobs:
           path: |
             artifacts/test-results/**
             !artifacts/test-results/**/*.cobertura.xml
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload the harness logs
+        if: always() && matrix.rid == 'win-x86' && matrix.part == 'conformance'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: harness-crossformat
+          path: artifacts/harness/*.sarif
           if-no-files-found: warn
           retention-days: 14
       - name: Upload the code coverage (Cobertura)
@@ -956,6 +966,7 @@ jobs:
           bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Tests.Benchmarks" || status=1
           bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Rendering.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Rendering.Tests.Benchmarks" || status=1
           bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Text.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Text.Tests.Benchmarks" || status=1
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Imaging.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Imaging.Tests.Benchmarks" || status=1
           bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Export.Svg.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Svg.Tests.Benchmarks" || status=1
           bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Export.Pdf.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Pdf.Tests.Benchmarks" || status=1
           bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Export.Xps.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Xps.Tests.Benchmarks" || status=1
@@ -1070,8 +1081,8 @@ jobs:
   # this job, with `gh` and the job token.
   #
   # Inputs: outcomes.json of every leg (test-results-<rid>-<part>), the Cobertura reports of one RID (coverage-win-x86-<part>: every leg runs
-  # the same tests, so one leg gives exact numbers instead of a sum), the harness SARIF logs (artifacts named harness-*, none
-  # of the jobs above produces them yet; the fuzzing statistics come from the latest fuzz-nightly run, T36.23.03) and the dashboard.json of the previous night (artifact nightly-dashboard), which the
+  # the same tests, so one leg gives exact numbers instead of a sum), the harness SARIF logs (artifacts named harness-*: the
+  # cross-format round trips of the test job, T36.25.03; the fuzzing statistics come from the latest fuzz-nightly run, T36.23.03) and the dashboard.json of the previous night (artifact nightly-dashboard), which the
   # regression rules compare with. Corpus files are referenced by corpus ID only (FR-TST-483); findings of the fuzzers are
   # counted, never listed, and never reach an issue (FR-TST-503).
   dashboard:

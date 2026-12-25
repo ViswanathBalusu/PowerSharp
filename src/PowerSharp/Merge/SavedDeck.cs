@@ -64,11 +64,11 @@ internal sealed class SavedDeck : IDisposable
     /// <summary>Gets the saved file.</summary>
     public byte[] Bytes { get; }
 
-    /// <summary>Saves a deck, which stays as it is.</summary>
+    /// <summary>Saves a deck, which stays as it is. The bytes have no encryption, also when the deck has a password: they are for the merge alone.</summary>
     public static SavedDeck Of(Presentation presentation)
     {
         using var stream = new MemoryStream();
-        presentation.Save(stream, presentation.VbaProject is null ? DocumentFormat.Pptx : DocumentFormat.Pptm);
+        presentation.WritePlainPackage(stream, presentation.VbaProject is null ? DocumentFormat.Pptx : DocumentFormat.Pptm);
         return new SavedDeck(stream.ToArray());
     }
 

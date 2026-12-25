@@ -41,13 +41,13 @@ internal sealed class BroughtTargets(PresentationSessionOptions session)
     }
 
     /// <summary>Compares the deck with what the batch makes of it.</summary>
-    /// <param name="save">Writes the deck as it is to a stream.</param>
+    /// <param name="copy">Copies the deck as it is to a file, which this call deletes.</param>
     /// <param name="batch">The batch, which was accepted when it was tried.</param>
     /// <param name="sources">The decks that the batch takes something from.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>Whether it brings such a target. Also <see langword="true"/> when that cannot be found out: nobody can then say that there is none.</returns>
     internal async ValueTask<bool> FindAsync(
-        Func<Stream, ValueTask> save, ApplyRequest batch, IReadOnlyDictionary<string, Presentation> sources, CancellationToken cancellationToken)
+        Func<ValueTask<SpoolFile>> copy, ApplyRequest batch, IReadOnlyDictionary<string, Presentation> sources, CancellationToken cancellationToken)
     {
         try
         {
@@ -56,20 +56,19 @@ internal sealed class BroughtTargets(PresentationSessionOptions session)
                 return false;
             }
 
-            var before = SpoolFile.Create();
+            SpoolFile before = await copy().ConfigureAwait(false);
             await using (before.ConfigureAwait(false))
             {
-                await save(before.Rewind()).ConfigureAwait(false);
                 Dictionary<string, int> known = Read(before.Rewind(), cancellationToken);
-                Presentation copy = await LoadAsync(before, cancellationToken).ConfigureAwait(false);
-                await using (copy.ConfigureAwait(false))
+                Presentation tried = await LoadAsync(before, cancellationToken).ConfigureAwait(false);
+                await using (tried.ConfigureAwait(false))
                 {
-                    if (!Apply(copy, batch, sources, cancellationToken))
+                    if (!Apply(tried, batch, sources, cancellationToken))
                     {
                         return true;
                     }
 
-                    return (await ReadAsync(copy, cancellationToken).ConfigureAwait(false)).Any(target => target.Value > known.GetValueOrDefault(target.Key));
+                    return (await ReadAsync(tried, cancellationToken).ConfigureAwait(false)).Any(target => target.Value > known.GetValueOrDefault(target.Key));
                 }
             }
         }
@@ -105,7 +104,7 @@ internal sealed class BroughtTargets(PresentationSessionOptions session)
     /// <summary>Loads a presentation of its own from a file that a deck was written to.</summary>
     internal ValueTask<Presentation> LoadAsync(SpoolFile file, CancellationToken cancellationToken)
     {
-        return Presentation.LoadAsync(file.Rewind(), new LoadOptions { Limits = session.Limits, SourceAccess = SourceAccess.CopyToTemp }, cancellationToken);
+        return Presentation.LoadAsync(file.Rewind(), new LoadOptions { Limits = session.Limits, SourceAccess = file.IsInMemory ? SourceAccess.LoadIntoMemory : SourceAccess.CopyToTemp }, cancellationToken);
     }
 
     private bool Apply(Presentation copy, ApplyRequest batch, IReadOnlyDictionary<string, Presentation> sources, CancellationToken cancellationToken)
@@ -139,10 +138,9 @@ internal sealed class BroughtTargets(PresentationSessionOptions session)
 
     private async ValueTask<Dictionary<string, int>> ReadAsync(Presentation deck, CancellationToken cancellationToken)
     {
-        var file = SpoolFile.Create();
+        SpoolFile file = await SpoolFile.OfDeckAsync(deck, cancellationToken).ConfigureAwait(false);
         await using (file.ConfigureAwait(false))
         {
-            await deck.SaveAsync(file.Rewind(), DocumentFormat.Pptx, cancellationToken: cancellationToken).ConfigureAwait(false);
             return Read(file.Rewind(), cancellationToken);
         }
     }

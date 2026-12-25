@@ -35,12 +35,12 @@ internal static class IntegrityPass
     {
         using var saved = new MemoryStream();
         DocumentFormat format = presentation.IsVbaProjectLoaded || presentation.VbaProject is not null ? DocumentFormat.Pptm : DocumentFormat.Pptx;
-        PptxPresentationSaver.Save(
+        PptxPresentationSaver.SaveCopy(
             presentation,
             saved,
-            format,
             new SaveOptions { Pptx = new PptxSaveOptions { SmartArtDrawing = SmartArtSavePolicy.KeepStale } },
-            cancellationToken);
+            cancellationToken,
+            format);
         saved.Position = 0;
         using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null), cancellation: cancellationToken);
         using var package = OpcPackage.Open(saved, PackageReadOptions.Default, scope);

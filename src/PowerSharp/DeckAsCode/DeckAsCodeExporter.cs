@@ -12,6 +12,7 @@ namespace PowerSharp.DeckAsCode;
 /// Writes a deck as text files that people and version control compare (spec 40 section 4.2): the names, texts, places and common formats of the shapes as JSON, and everything else as markup, so that
 /// <see cref="DeckAsCodeImporter"/> makes the same deck again.
 /// </summary>
+/// <remarks>The files are plain text, also when the presentation has a password or was opened with an OpenPGP key.</remarks>
 /// <example>
 /// <code>DeckAsCodeExporter.ToFolder(presentation, "deck");
 /// using Presentation again = DeckAsCodeImporter.FromFolder("deck");</code>

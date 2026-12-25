@@ -98,22 +98,14 @@ internal sealed class ExternalDoorPolicy(WorkspaceCatalog workspaces, AgentHostO
                     continue;
                 }
 
-                var file = SpoolFile.Create();
+                SpoolFile file = await session.UseWhileAsync(deck, open => SpoolFile.OfDeckAsync(open.Presentation, cancellationToken), cancellationToken).ConfigureAwait(false);
                 await using (file.ConfigureAwait(false))
                 {
-                    _ = await session.UseWhileAsync(
-                        deck,
-                        async open =>
-                        {
-                            await open.Presentation.SaveAsync(file.Rewind(), DocumentFormat.Pptx, cancellationToken: cancellationToken).ConfigureAwait(false);
-                            return true;
-                        },
-                        cancellationToken).ConfigureAwait(false);
                     sources.Add(name, await _brought.LoadAsync(file, cancellationToken).ConfigureAwait(false));
                 }
             }
 
-            return await _brought.FindAsync(stream => access.WriteAsync(stream, cancellationToken), batch, sources, cancellationToken).ConfigureAwait(false);
+            return await _brought.FindAsync(() => access.CopyAsync(cancellationToken), batch, sources, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception exception) when (exception is PowerSharpException or DeckNotOpenException)
         {

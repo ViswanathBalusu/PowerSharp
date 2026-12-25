@@ -1264,7 +1264,7 @@ Registered with [05](05-diagnostics-limits-resources.md):
 | FR-LYT-431 | `COLR` v1 paint graphs MUST be checked for cycles and limited to `Layout.MaxColorGlyphDepth` and `Layout.MaxColorGlyphPaints`. | P0 | M3 | U, F |
 | FR-LYT-432 | `SVG ` glyph documents MUST be interpreted with the secure settings of [14] (no external references, no scripts, no animation). | P0 | M3 | U |
 | FR-LYT-433 | Fonts MUST never execute code: no hinting interpreter, no installation into the operating system, no loading through platform font APIs. | P0 | M2 | A |
-| FR-LYT-434 | Font discovery MUST detect directory cycles and stop at `Font.MaxDirectoryDepth`. | P0 | M2 | U |
+| FR-LYT-434 | Font discovery MUST identify a directory by its real path, with every link on the path resolved, enter each directory once, and stop at `Font.MaxDirectoryDepth`. The size and the time of a font that is a link to a file are those of its target. | P0 | M2 | U |
 | FR-LYT-435 | Every font parser and decoder MUST survive the fuzzing campaign of TR-LYT-002. | P0 | M2 | F |
 
 ## 9. Non-functional requirements

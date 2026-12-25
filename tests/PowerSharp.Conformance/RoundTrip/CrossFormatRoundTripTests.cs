@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Reflection;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf;
 using PowerSharp.Formats.Ppt;
@@ -10,6 +11,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Reporting;
 using PresentationLoadOptions = PowerSharp.LoadOptions;
 using PresentationSaveOptions = PowerSharp.SaveOptions;
 
@@ -21,6 +23,8 @@ namespace PowerSharp.Conformance.RoundTrip;
 [Requirement("FR-TST-096")]
 public sealed class CrossFormatRoundTripTests
 {
+    private const string LogVariable = "POWERSHARP_HARNESS_LOGS";
+
     /// <summary>Gets or sets the context.</summary>
     public TestContext TestContext { get; set; } = null!;
 
@@ -32,7 +36,7 @@ public sealed class CrossFormatRoundTripTests
     public void ReportedLosses_AreCountedByTheRulesThatNameThem(string profile, string counted)
     {
         var rules = CrossFormatProfile.Load(profile);
-        CrossFormatReport report = new CrossFormatRoundTrip(Steps(profile == "pptx-ppt" ? DocumentFormat.Ppt : DocumentFormat.Odp), rules).RunFiles(new KeyValuePair<string, byte[]>("deck", BuildDeck()));
+        CrossFormatReport report = new CrossFormatRoundTrip(Steps(profile == "pptx-ppt" ? DocumentFormat.Ppt : DocumentFormat.Odp), rules).RunFiles(new KeyValuePair<string, byte[]>("generated-deck", BuildDeck()));
 
         CrossFormatFileResult file = report.Files.Single();
         TestContext.WriteLine(report.ToString());
@@ -41,6 +45,13 @@ public sealed class CrossFormatRoundTripTests
         foreach (string loss in file.ReportedLosses)
         {
             Assert.IsTrue(rules.Rules.Any(rule => rule.Explains(loss)), "No rule names " + loss);
+        }
+
+        // The dashboard of the night shows the log (T36.25.03).
+        if (Environment.GetEnvironmentVariable(LogVariable) is { Length: > 0 } folder)
+        {
+            string version = typeof(Presentation).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown";
+            SarifLog.Create(report.ToSarif(new Dictionary<string, string> { ["PowerSharp"] = version })).WriteTo(Path.Combine(folder, "crossformat-" + profile + ".sarif"));
         }
 
         // PPT has no glow, and ODF no theme.

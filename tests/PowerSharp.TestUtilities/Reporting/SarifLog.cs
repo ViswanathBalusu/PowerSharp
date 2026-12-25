@@ -281,7 +281,14 @@ public sealed record HarnessInvocation(
     bool ExecutionSuccessful = true,
     string? CommandLine = null,
     DateTimeOffset? StartTimeUtc = null,
-    DateTimeOffset? EndTimeUtc = null);
+    DateTimeOffset? EndTimeUtc = null)
+{
+    /// <summary>
+    /// Gets the numbers that the harness recorded, such as <c>files</c>, the number of files that were checked, from which the dashboard computes the pass rate (FR-TST-482);
+    /// <see langword="null"/> when there are none. Every number must be finite.
+    /// </summary>
+    public IReadOnlyDictionary<string, double>? Counts { get; init; }
+}
 
 /// <summary>
 /// Builds the <see cref="SarifRun"/> of one harness (SR-TST-005): the driver carries the harness name and the whole
@@ -419,13 +426,19 @@ public sealed class SarifRunBuilder
             toolVersions.Add(tool.Key, tool.Value);
         }
 
+        JsonObject properties = new() { ["subset"] = subset, ["toolVersions"] = toolVersions };
+        if (SarifProperties.Create(invocation.Counts) is { } counts)
+        {
+            properties["counts"] = counts;
+        }
+
         return new SarifInvocation
         {
             ExecutionSuccessful = invocation.ExecutionSuccessful,
             CommandLine = invocation.CommandLine,
             StartTimeUtc = FormatTimestamp(invocation.StartTimeUtc),
             EndTimeUtc = FormatTimestamp(invocation.EndTimeUtc),
-            Properties = SarifProperties.Sorted(new JsonObject { ["subset"] = subset, ["toolVersions"] = toolVersions }),
+            Properties = SarifProperties.Sorted(properties),
         };
     }
 

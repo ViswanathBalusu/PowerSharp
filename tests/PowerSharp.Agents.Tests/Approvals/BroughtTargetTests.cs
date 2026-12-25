@@ -15,6 +15,7 @@ using PowerSharp.Objects;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Security;
 
 namespace PowerSharp.Agents.Tests.Approvals;
 
@@ -134,7 +135,7 @@ public sealed class BroughtTargetTests
         ApplyRequest batch = TestHost.Request(operation);
         Assert.IsTrue(BroughtTargets.CanBring(batch.Operations));
         Assert.IsTrue(await new BroughtTargets(PowerSharp.Ai.PresentationSessionOptions.Default).FindAsync(
-            async stream => await target.SaveAsync(stream, DocumentFormat.Pptx), batch, new Dictionary<string, Presentation>(), CancellationToken.None));
+            () => SpoolFile.OfDeckAsync(target, CancellationToken.None), batch, new Dictionary<string, Presentation>(), CancellationToken.None));
         Assert.HasCount(2, target.Slides);
 
         // The deck takes it, although a copy of the deck that nobody has read the embedded file of does not.
@@ -150,11 +151,39 @@ public sealed class BroughtTargetTests
         ApplyRequest batch = TestHost.Request(Import.Replace("DECK", "deck-1", StringComparison.Ordinal));
         var brought = new BroughtTargets(PowerSharp.Ai.PresentationSessionOptions.Default);
         Assert.IsTrue(await brought.FindAsync(
-            async stream => await target.SaveAsync(stream, DocumentFormat.Pptx), batch, new Dictionary<string, Presentation>(), CancellationToken.None), "There is no such source.");
+            () => SpoolFile.OfDeckAsync(target, CancellationToken.None), batch, new Dictionary<string, Presentation>(), CancellationToken.None), "There is no such source.");
 
         using var source = Presentation.Load(new MemoryStream(Hide("a link of the slide")));
         Assert.IsTrue(await brought.FindAsync(
-            async stream => await stream.WriteAsync("no presentation"u8.ToArray()), batch, new Dictionary<string, Presentation> { ["deck-1"] = source }, CancellationToken.None));
+            async () => (await SpoolFile.CreateAsync(new MemoryStream("no presentation"u8.ToArray()), 100, CancellationToken.None))!, batch, new Dictionary<string, Presentation> { ["deck-1"] = source }, CancellationToken.None));
+    }
+
+    // The host reads such a deck like any other. Its copy has no encryption, so it is in no file.
+    [TestMethod]
+    [DataRow(DeckProtection.Password)]
+    [DataRow(DeckProtection.OpenPgp)]
+    [Requirement("FR-SEC-058")]
+    [Requirement("FR-SEC-009")]
+    public async Task ADeckWithEncryption_IsCheckedInMemory(DeckProtection protection)
+    {
+        using var plain = Presentation.Load(new MemoryStream(TestHost.Deck(DocumentFormat.Pptx, "One")));
+        using Presentation target = ProtectedDecks.Open(plain, protection);
+        ApplyRequest batch = TestHost.Request(Import.Replace("DECK", "deck-1", StringComparison.Ordinal));
+        var brought = new BroughtTargets(PowerSharp.Ai.PresentationSessionOptions.Default);
+
+        foreach ((string hidden, bool leadsOutside) in new[] { ("a link of another slide", false), ("a link of the slide", true) })
+        {
+            using var open = Presentation.Load(new MemoryStream(Hide(hidden)));
+            using Presentation source = protection == DeckProtection.Password ? ProtectedDecks.Open(open, protection) : Presentation.Load(new MemoryStream(Hide(hidden)));
+            Assert.AreEqual(leadsOutside, await brought.FindAsync(
+                () => SpoolFile.OfDeckAsync(target, CancellationToken.None), batch, new Dictionary<string, Presentation> { ["deck-1"] = source }, CancellationToken.None), hidden);
+        }
+
+        await using SpoolFile ofProtected = await SpoolFile.OfDeckAsync(target, CancellationToken.None);
+        await using SpoolFile ofPlain = await SpoolFile.OfDeckAsync(plain, CancellationToken.None);
+        Assert.IsTrue(ofProtected.IsInMemory);
+        Assert.IsFalse(ofPlain.IsInMemory);
+        Assert.IsTrue(ProtectedDecks.IsProtected(target, protection));
     }
 
     [TestMethod]

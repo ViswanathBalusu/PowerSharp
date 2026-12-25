@@ -135,7 +135,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T35.05.06` | Measured for S, and for M and L with linked resources: a single page of the M deck is refused (PS3010), because its video is over the limit |
 | `T35.09.01` | The gate is a command of the benchmark tool; the workflow is missing. A quick run of all benchmarks takes about 17 minutes, mostly warm-up, and has a deadline of 10, so pull requests need a selection |
 | `T36.02.08` | The groups `hostile` and `malformed` are filled; `m0-smoke` and `m1-roundtrip` need a person who reviews the privacy of each deck |
-| `T14.12.04` | The kernels, the switch and the harness are done, also for Arm. Lanczos takes 52.5 ms on a busy M2 Max; the budget of 25 ms (NFR-IMG-005) is for 256-bit vectors: run `ResampleBenchmarks.Measure()` on x64. |
+| `T14.12.04` | The kernels, the switch and the harness are done, also for Arm, and the benchmark of resizing runs in the nightly job. NFR-IMG-005 probably does not hold: on an M2 Max under load the scalar code takes 4.4 to 4.7 times as long as the vectors (4 are allowed), and wider vectors make that worse. It is checked only on a processor with 256-bit vectors, so expect a red night. Either the scalar code gets faster or the owner changes the number |
 | `T14.27.04` | The nightly job is there (16 targets, 60 minutes each) and the cancellation is tested; its test, a planted crash that opens an issue, needs GitHub |
 | `T24.28.04` | The seeds are in `fuzz/regressions/`; the clean run of 24 hours is missing |
 | `T14.11.01`, `T14.11.02`, `T14.11.04` | AVIF, JPEG XL and JPEG XR need tables of standards that are not in the repository, and files with reference decodes |
@@ -146,6 +146,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T17.01.05`, `T17.02.05` | Comparison between platforms in CI; the vector-only guard per chart kind |
 | `T16.03.01`, `T16.17.08` | Done but for the reference files of PowerPoint (`"reference": null` in every scenario) |
 | `T18.11.05` | 13 of the 14 quick styles exist. No file of the corpus declares SunsetScene (`3d8`) and the gallery of PowerPoint 16 does not list it: it needs a file that uses it |
+| `T18.12.02`, `T18.12.03`, `T18.12.05`, `T18.12.06`, S18.13, S18.14 | The other 27 layouts of the 1.0 subset. Each needs its positions measured in PowerPoint first (`tools/SmartArtIdentity/LayoutOracle.cs` write, vary, read); no deck of the corpus has a built-in layout, so without PowerPoint they cannot be checked |
 | `T18.13.03`, `T18.24.04`, `T18.26.04` | Checked layouts, budgets for agents, rule PSL1801 |
 | `T20.13.06`, `T19.20.01`, `T19.21.01` | Edits of charts with chart animations, the deck of equations and the comparison of equations need PowerPoint |
 | `S41.10` | Done on macOS with Node.js 24.24.0. Open: the changed `web` workflow has not run on GitHub yet, no real model and no screen reader was tried (S41.18), and the content security policy blocks an identity provider whose token endpoint is on another origin than its authority. Firefox of Playwright starts here only with `HOME` set to an empty folder |
@@ -154,12 +155,15 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T41.03.07` | Done but for the 200 ms, which nothing measures: the tests avoid real time and show that a run ends while the model or a tool hangs |
 | `T41.11.07` | An unknown kind of question is shown as plain text. The A2UI renderer needs a new npm package (D-170) |
 | `T41.17.03` | The size check is part of every build; the speed tests pass here and wait for the first nightly run of the `perf` job |
-| `T41.03.09` | The golden file of a scripted run and the network guard are there in every test project of the epic, and the weekly hash job runs the scripted runs; the first comparison between platforms in CI is missing |
+| `T41.03.09` | The golden file of a scripted run and the network guard are there in every test project of the epic, and the weekly hash job runs the scripted runs; its first comparison between platforms is missing |
 | `T39.17.05` | The red-team and HTTP suites are wired into the workflows, which a test of PowerSharp.Eng.Tests checks; they did not run on GitHub yet |
 | `T39.06.07` | The prompt catalog and the public features are there; the guide and its sample program are missing |
 | `T39.21.01` | Waits for D-167 (package of Microsoft Agent Framework) |
 | `T40.39.05` | The guides and the sample are there; embedding is shown for PNG only until `T40.23.01` to `T40.23.05` are done, and a SARIF finding does not name the deck in the repository, so a code host cannot place it |
-| `T24.25.08` | Only the CI legs are missing |
+| `T24.25.08` | The suites are done; their hashes still have to match on every Tier 1 leg of `ci.yml` |
+| `T25.13.03`, `T12.23.05` | The suites and their committed hashes are done and pass on osx-arm64; the other legs of `ci.yml` and the weekly job `instruction sets` have not run them yet |
+| `T25.14.08` | Passes at 0 and 128 bits on osx-arm64. The widths of 256 and 512 bits need x64, one runner with AVX-512 |
+| `T27.24.03` | The job `determinism` of `ci.yml` compares the outputs of the four platforms; its first run is missing. If only the lines `deflate` and the packed files differ, the deflater of the runtime is not the same everywhere, and FR-PDF-391 needs one of our own (D-034) |
 | `T25.15.01` | The managed renderer is compared with PowerPoint on 473 of 476 slides of the corpus: median SSIM 0.9743 (M2 asks for 0.95), fifth percentile 0.899 (0.92 for 1.0). All 114 slides below 0.95 are charts, the lowest `charts-axes` slide 64 with 0.746. Three slides have no picture. Missing: the scene corpus of `T24.26.01` and a run of the nightly job |
 | `T25.15.03` | Done; T25.15.05 cured the memory of dashed strokes on very long paths in the managed renderer, and the native stroker does the same |
 | `T07.16.07`, `T32.04.02` | The code and its tests exist; missing are comment decks of PowerPoint 365 and three files of PowerPoint 2007 |
@@ -170,15 +174,15 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T40.19.06` | `exportXliff` and `importXliff` are there; the schema test needs the XLIFF 2.1 core schema in the standards cache (a download with its hash in `tests/external-suites.json`) |
 | `T40.35.01` | The catalog lists all 29 names of spec 40 section 12; those that have no operation or tool yet get their schemas with the task that implements them |
 | `T40.25.05` | SARIF is tested against a hand-made part of the schema (`tests/fixtures/schemas/sarif-schema-2.1.0-subset.json`); the official schema has to come into the standards cache (a download with its hash in `tests/external-suites.json`) |
-| `T24.25.08` | The suites are done; the snapshots still have to match on every Tier 1 CI leg |
 | `T24.06.07`, `T12.23.03` | 3D text was never compared with PowerPoint; the visual layout fixtures need its reference pictures |
 | `T12.26.03` | The transcript of `samples/Fonts/DeterministicRendering` holds a pixel hash that was measured on macOS arm64 only |
 | `T21.07.05` | The automated part is done. A new PowerPoint run is open, because the Strict and first-edition output changed after the run of 2026-12-22: [strict-output.md](testing/manual/strict-output.md) |
 | `T21.16.04` | The tests are done; the comparison between Windows and Linux is in `weekly.yml` and was never run |
+| S36.25 | The report of the chains is done (`T36.25.03`). A plain deck still has 548 differences through PPT and 138 through ODP that no rule names: text styles that the writers state explicitly, statistics of the document, view and show settings |
+| `T36.25.02` | Not started: it needs a validator for ODF of a third party, pinned by its digest, and the permission to download it |
 | `T21.16.05` | Done but for the losses that `PartKindPreservationTests` still lists: marks and alternate content inside some frames, and the place of kept content among its siblings in some lists |
 | `T21.16.06` | The Microsoft 365 fixtures are made by hand; parts that only PowerPoint makes (Loop, cameo, live feed) are missing |
 | `T21.14.04` | Encrypted round trips are tested, with PowerPoint's files too; the output was not opened in PowerPoint |
-| `T14.11.05` | The interpreter is there and draws PICT pictures of PPTX files. A PICT blip of a PPT file is kept with its metafile header (FR-PPT-175), so it is not recognised and not drawn yet; no file of the corpus has one, and the tests build their pictures |
 | `T26.14.04`, `T26.14.05`, `T26.14.07` | The commands `cargo xtask test --sanitize address` and `--miri`, the jobs of `native.yml` and `_native-gate.yml` are written. Missing: green runs on GitHub, runs with a planted leak and a planted read past the end, and a release workflow that calls the gate |
 | `T26.14.06` | The inventory exists; the guard waits for `T26.14.03` and a release workflow |
 | `T14.11.01`, `T14.11.04` | The AV1 specification and ITU-T T.832 are not in the cache of standards; their tables cannot be derived |
@@ -189,7 +193,6 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T21.16.07` | `tools/LibreOfficeCheck` opened 716 files made from 179 decks in LibreOffice on a Mac without a new error. The nightly job `libreoffice` did not run yet, and without the corpus it only says that files are missing |
 | `T25.14.05` | Every effect with a blur of 8 pixels (σ) or less meets the bound of 0.995. Wider blurs give 0.988 to 0.992 for the alpha against the exact kernel, because they are three boxes; open question 8 of spec 25 says what can be decided |
 | `T25.19.03` | The documentation is complete and the review is written (D-172); the sign-off of the owner is missing |
-| `T36.25.03` | The chains PPTX to PPT and to ODP and back run and count their losses by rule. A plain deck still has differences that no rule names: text styles that the writers state explicitly, statistics of the document, view and show settings |
 | `FR-PPT-012` | To check: `SlideWriter.WritePreserved` writes a preserved `ProgBinaryTag` of another program directly into the slide, while [MS-PPT] has it inside `SlideProgTagsContainer` |
 | `T27.15.06`, `T27.16.07`, `T18.32.03`, `T27.17.06`, `T27.21.06` | veraPDF was never run here; the nightly job runs it. Signed files were checked with pdfsig, OpenSSL and qpdf. pdfsig does not know document time-stamps and shows that of B-LTA as "not yet verified" |
 | `T28.10.03`, `T28.14.02` | XPS schemas; publishing with NativeAOT |

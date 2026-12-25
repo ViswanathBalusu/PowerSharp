@@ -130,7 +130,7 @@ internal sealed class OdpPresentationLoader
             BlobId? signed = opened?.KeepSigned(blobs, scope.Cancellation);
             if (signed is { } archive)
             {
-                presentation.Security.Signatures.OdfSignatures = OdfSignatureReader.CreateVerifier(blobs, archive, options);
+                presentation.Security.Signatures.FileSignatures = OdfSignatureReader.CreateVerifier(blobs, archive, options);
             }
 
             new OdpPresentationLoader(options, scope, presentation, actual, parts) { _signed = signed, _isEncrypted = opened?.Encryption is not null }.Run();

@@ -4,6 +4,9 @@ using System.Buffers.Binary;
 using PowerSharp.Formats.Ppt.Pictures;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Imaging;
+using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Formats.Ppt.Drawing;
 
@@ -96,6 +99,36 @@ public sealed class MetafileBlipTests
         // The bytes behind the identifier: the header of 34 bytes and the compressed picture.
         CollectionAssert.AreEqual(blip[24..], BlipStoreReaderTests.Bytes(fixture, image));
         Assert.AreEqual("PS2219", string.Join(' ', fixture.Codes));
+    }
+
+    // The image knows its format and size, and is written to a PPT file as it was, also when a PPTX file came in between.
+    [TestMethod]
+    [Requirement("FR-PPT-175")]
+    [Requirement("FR-IMG-384")]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void Pict_IsRecognizedAndWrittenBack(bool isCompressed)
+    {
+        // The size, the frame, and the version of a picture that draws nothing.
+        byte[] blip = BlipRecords.Metafile(0xF01C, 0x542, [0, 0, 0, 0, 0, 0, 0, 36, 0, 72, 0x00, 0x11, 0x02, 0xFF, 0x0C, 0x00, .. new byte[24], 0x00, 0xFF], isCompressed);
+        using var presentation = Presentation.Create();
+        PresentationImage image = presentation.Images.Add(blip.AsMemory(24));
+        _ = presentation.Slides.Add(presentation.Masters[0].Layouts[0]).Shapes.Shapes.AddPicture(image.Reference);
+
+        Assert.AreEqual(ImageFormat.Pict, image.Format);
+        Assert.AreEqual(new SizeF(72, 36), image.Info.VectorSizePoints);
+        using Presentation through = RoundTrip(RoundTrip(presentation, DocumentFormat.Pptx), DocumentFormat.Ppt);
+        PictureFrame frame = through.Slides[0].Shapes.Shapes.OfType<PictureFrame>().Single();
+        PresentationImage read = through.Images.FindForUse(frame.Fill.Blip.Image!.Value)!;
+        CollectionAssert.AreEqual(blip[24..], read.ReadAllBytes().ToArray());
+        Assert.AreEqual("image/x-pict", read.ContentType);
+    }
+
+    private static Presentation RoundTrip(Presentation presentation, DocumentFormat format)
+    {
+        using var file = new MemoryStream();
+        presentation.Save(file, format);
+        return Presentation.Load(file.ToArray(), new LoadOptions { Format = format });
     }
 
     [TestMethod]

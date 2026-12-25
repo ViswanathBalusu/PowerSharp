@@ -205,6 +205,40 @@ public sealed class DashboardTests
     }
 
     [TestMethod]
+    [Requirement("FR-TST-096")]
+    [Requirement("FR-TST-482")]
+    public void AcceptedLossesOfOtherFormats_AreSummedByRuleAndShown()
+    {
+        static HarnessFinding Loss(string rule, string file, double differences)
+        {
+            return new HarnessFinding(rule, "Lost", file, Metrics: new Dictionary<string, double> { ["acceptedDifferences"] = differences });
+        }
+
+        SarifRunBuilder builder = new SarifRunBuilder(
+            "powersharp-crossformat",
+            [.. HarnessRules.RoundTrip, new HarnessRule("NR-22-02", "AcceptedLoss", "A glow | is lost", SarifLevel.Note, "FR-TST-096"), new HarnessRule("NR-22-05", "AcceptedLoss", "Tags are lost", SarifLevel.Note, "FR-TST-096")])
+            .WithInvocation(new HarnessInvocation("pptx-ppt-pptx", new Dictionary<string, string>()) { Counts = new Dictionary<string, double> { ["files"] = 4 } })
+            .AddFinding(Loss("NR-22-02", "a", 3))
+            .AddFinding(Loss("NR-22-02", "b", 2))
+            .AddFinding(Loss("NR-22-05", "b", 1))
+            .AddFinding(new HarnessFinding("PSH-RT-004", "XML differs", "b"));
+        using TestTempDirectory temp = new();
+        SarifLog.Create(builder.Build()).WriteTo(temp.GetPath("logs", "crossformat.sarif"));
+
+        IReadOnlyList<HarnessRun> runs = HarnessReader.ReadAll([temp.GetPath("logs")], CorpusManifestIndex.Empty, 10);
+        HarnessRun run = runs.Single();
+        var dashboard = Dashboard.Create(s_options, OutcomesReader.ReadAll([Fixture("outcomes")]), runs, null, PreviousDashboard.Empty);
+
+        Assert.AreEqual(75.0, run.PassRate);
+        Assert.AreEqual("NR-22-02 A glow | is lost 2 5; NR-22-05 Tags are lost 1 1", string.Join("; ", run.AcceptedLosses.Select(static loss => $"{loss.RuleId} {loss.Description} {loss.Files} {loss.Differences}")));
+        Assert.AreEqual("PSH-RT-004", run.Findings.Single().RuleId, "a loss that a rule accepts is no finding");
+        Assert.IsEmpty(run.Metrics);
+        StringAssert.Contains(DashboardRender.RenderMarkdown(dashboard), "| powersharp-crossformat | pptx-ppt-pptx | NR-22-05 | Tags are lost | 1 | 1 |");
+        StringAssert.Contains(DashboardRender.RenderHtml(dashboard), "<td>NR-22-02</td><td>A glow | is lost</td><td class=\"n\">2</td><td class=\"n\">5</td>");
+        StringAssert.Contains(DashboardJson.Render(dashboard), "\"acceptedLosses\"");
+    }
+
+    [TestMethod]
     [Requirement("FR-TST-483")]
     public void HarnessReader_NonRedistributableFile_KeepsTheIdOnly()
     {

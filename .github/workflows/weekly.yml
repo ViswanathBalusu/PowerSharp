@@ -125,6 +125,56 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+  # T25.13.03, T25.14.08, T12.23.05: the committed hashes and golden files of pictures, codecs and text on a processor that has less. The legs of ci.yml have whatever vectors their runner
+  # offers, so the other kernels run there only where a test can choose them (`ForcedSimdWidth`); here the runtime is told not to use the instruction sets, for all code. The names are those of
+  # EnvironmentVariation.InstructionSetSettings, whose test shows that the runtime takes them.
+  instruction-sets:
+    name: instruction sets (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: x64 without vectors
+            os: ubuntu-latest
+            settings: DOTNET_EnableHWIntrinsic=0
+          - name: x64 with 128 bits
+            os: ubuntu-latest
+            settings: DOTNET_EnableAVX=0
+          - name: x64 without AVX2
+            os: ubuntu-latest
+            settings: DOTNET_EnableAVX2=0
+          - name: x64 without AVX-512
+            os: ubuntu-latest
+            settings: DOTNET_EnableAVX512=0 DOTNET_EnableAVX512F=0
+          - name: arm64 without vectors
+            os: ubuntu-24.04-arm
+            settings: DOTNET_EnableHWIntrinsic=0
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      # The settings are for the tests and not for the compiler, which is slow without vectors.
+      - name: Build the tests
+        run: |
+          for project in PowerSharp.Imaging.Tests PowerSharp.Rendering.Tests PowerSharp.Text.Tests; do
+            bash eng/ci/annotate.sh dotnet build "tests/$project" -c Release
+          done
+      - name: Compare with the committed hashes
+        env:
+          SETTINGS: ${{ matrix.settings }}
+        run: |
+          bash eng/ci/annotate.sh env $SETTINGS dotnet test --project tests/PowerSharp.Imaging.Tests -c Release --no-build
+          bash eng/ci/annotate.sh env $SETTINGS dotnet test --project tests/PowerSharp.Rendering.Tests -c Release --no-build --filter "FullyQualifiedName~Raster"
+          bash eng/ci/annotate.sh env $SETTINGS dotnet test --project tests/PowerSharp.Text.Tests -c Release --no-build --filter "FullyQualifiedName~Layout"
+
   # T36.16.03 (FR-TST-280): every Tier 1 leg writes the SHA-256 of each determinism output and uploads it; determinism-compare fails when two
   # RIDs differ, naming the subject and the pair. The Windows leg also moves the zone of the throwaway runner, the platform setting of
   # FR-TST-281; on Linux and macOS TZ does that.
@@ -171,6 +221,7 @@ jobs:
           export POWERSHARP_DETERMINISM_HASHES="$PWD/artifacts/determinism/$RID.tsv"
           if [ "$RUNNER_OS" = "Windows" ]; then POWERSHARP_DETERMINISM_HASHES=$(cygpath -w "$POWERSHARP_DETERMINISM_HASHES"); fi
           dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~Determinism"
+          # The runners have no corpus: the exports take the font that the tests build (DeterminismFonts), and the list says so.
           # A scripted run of the agent host: its events, state, threads and deck (T41.03.09, TR-AGT-018). It adds its hashes to the file that the tests above have written.
           dotnet test --project tests/PowerSharp.Agents.Tests -c Release --filter "FullyQualifiedName~RunDeterminismTests"
       - name: Upload the hashes

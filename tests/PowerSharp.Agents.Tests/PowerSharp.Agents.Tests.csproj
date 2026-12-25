@@ -16,6 +16,8 @@
     <ProjectReference Include="..\PowerSharp.Agents.TestKit\PowerSharp.Agents.TestKit.csproj" />
     <ProjectReference Include="..\PowerSharp.Ai.TestKit\PowerSharp.Ai.TestKit.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+    <!-- Decks with a password and decks that were opened with an OpenPGP key. -->
+    <Compile Include="..\PowerSharp.Tests\Security\ProtectedDecks.cs" Link="Shared\ProtectedDecks.cs" />
   </ItemGroup>
 
 </Project>

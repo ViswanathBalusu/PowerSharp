@@ -131,8 +131,9 @@ internal static class MetroBlobReader
         return isFound ? new MetroOverhang(sides[0], sides[1], sides[2], sides[3]) : null;
     }
 
-    // What the reader of PPTX files leaves until somebody asks for it is read now, because the package is gone then.
-    private static void ReadLateParts(ShapeCollection shapes)
+    /// <summary>Reads now what the reader of PPTX files leaves until somebody asks for it, because the package is gone then.</summary>
+    /// <param name="shapes">The shapes.</param>
+    internal static void ReadLateParts(ShapeCollection shapes)
     {
         foreach (Shape shape in ShapeCollection.ListSubtrees(shapes))
         {
@@ -143,7 +144,7 @@ internal static class MetroBlobReader
                     _ = frame.Diagram.Drawing;
                     break;
                 case ChartFrame frame:
-                    _ = frame.Chart;
+                    frame.Chart.Data.DetachWorkbookSource();
                     break;
                 default:
                     break;

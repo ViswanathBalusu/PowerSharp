@@ -347,7 +347,11 @@ internal sealed class PptPersistEncryptor : IDisposable
         _cipher.Dispose();
     }
 
-    private static FeatureNotSupportedException Refused(DiagnosticsReporter reporter, DiagnosticLocation location)
+    /// <summary>Reports PS3201 as an error, for a save that requires strong encryption (FR-SEC-079).</summary>
+    /// <param name="reporter">The reporter of the save.</param>
+    /// <param name="location">The place that the diagnostic names.</param>
+    /// <returns>The exception to throw.</returns>
+    internal static FeatureNotSupportedException Refused(DiagnosticsReporter reporter, DiagnosticLocation location)
     {
         DiagnosticDescriptor descriptor = DiagnosticDescriptors.WeakLegacyEncryptionReadOrWritten;
         var exception = new FeatureNotSupportedException(

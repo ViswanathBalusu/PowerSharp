@@ -1434,7 +1434,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 - Status: todo
 - Milestone: M5
 - Priority: P1
-- Depends on: S23.17, S36.02, S36.03, S36.04
+- Depends on: S23.17, T36.02.04, T36.02.06, T36.02.07, T36.02.09, S36.03, S36.04
 - Spec: TR-ODP-001, TR-ODP-002, TR-ODP-004..006, TR-ODP-008, TR-ODP-009, RR-ODP-001..005
 - Story: As the project owner, I want ODF support proven against LibreOffice and PowerPoint on a broad corpus, so that M5 claims rest on evidence.
 - Acceptance criteria:
@@ -1445,7 +1445,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 - Status: todo
 - Estimate: M
-- Depends on: S36.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-ODP-001
 - Files: corpus/odf/manifest.json, docs/corpus/odf.md
 - Done when: At least 400 licensed ODP, OTP and FODP files are catalogued by producer, version and feature tags, with LibreOffice reference renders and PowerPoint conversions.

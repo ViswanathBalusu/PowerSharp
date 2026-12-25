@@ -106,7 +106,7 @@ internal sealed class HostApprovalHandler(
     private async ValueTask<bool> FindBroughtAsync(ApplyRequest batch, CancellationToken cancellationToken)
     {
         IReadOnlyDictionary<string, Presentation> sources = await decks.OpenSourcesAsync(batch.Operations, cancellationToken).ConfigureAwait(false);
-        return await brought.FindAsync(stream => decks.WriteAsync(stream, cancellationToken), batch, sources, cancellationToken).ConfigureAwait(false);
+        return await brought.FindAsync(() => decks.CopyAsync(cancellationToken), batch, sources, cancellationToken).ConfigureAwait(false);
     }
 
     private Question Ask(ApprovalRequest request, ChangeImpact? impact, IReadOnlyList<ElementRef> deck, ObservedVersion proposed, bool brings)

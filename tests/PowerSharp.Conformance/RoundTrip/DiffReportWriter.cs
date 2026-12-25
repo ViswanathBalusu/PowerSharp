@@ -126,6 +126,14 @@ public static partial class DiffReportWriter
         File.WriteAllText(Path.Combine(directory, "differences.json"), ToJson(format, results));
     }
 
+    /// <summary>Replaces absolute paths of the machine in a text.</summary>
+    /// <param name="value">The text.</param>
+    /// <returns>The text with <c>(path)</c> for each.</returns>
+    internal static string WithoutPaths(string value)
+    {
+        return Clean(value)!;
+    }
+
     private static IEnumerable<IGrouping<string, RoundTripFinding>> Parts(RoundTripFileResult result)
     {
         return result.Failures.GroupBy(static f => f.Part, StringComparer.Ordinal);

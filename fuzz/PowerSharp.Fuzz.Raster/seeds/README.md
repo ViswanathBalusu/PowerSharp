@@ -12,4 +12,4 @@ The target ([`RasterFuzzTarget.cs`](../RasterFuzzTarget.cs), T25.15.03, TR-RAS-0
 
 No seed files are stored here. The built-in seeds are one input for each scene of [`tests/scenes`](../../../tests/scenes/README.md), whose files are embedded in the fuzzer, 16 generated lists, one invalid list of each kind, and pictures at and above the limits.
 
-A fixed finding becomes a regression input in `fuzz/regressions/raster/` ([README](../../regressions/README.md)).
+A fixed finding becomes a regression input in [`fuzz/regressions/raster/`](../../regressions/raster/README.md); the steps are in [docs/testing/raster-fuzzing.md](../../../docs/testing/raster-fuzzing.md).

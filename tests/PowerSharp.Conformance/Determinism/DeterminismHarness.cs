@@ -194,7 +194,7 @@ public static class DeterminismHarness
             }
 
             start.Environment[JobVariable] = jobFile;
-            start.Environment["TZ"] = variation.TimeZone;
+            variation.AddTo(start.Environment);
             using Process child = Process.Start(start)!;
             Task<string> output = child.StandardOutput.ReadToEndAsync();
             Task<string> error = child.StandardError.ReadToEndAsync();

@@ -94,8 +94,9 @@ internal static class ProgTagMapper
             {
                 _ = tags().AddLoaded(tag.Name, tag.StringValue, reporter);
             }
-            else if (!IsExtension(tag.Name))
+            else if (!IsExtension(tag.Name) && tag.Name != Writer.DowngradedOoxmlTagWriter.TagName)
             {
+                // The private tag is about the slide as it was read. Its reader has used it, and in a later save it could bring back what an edit took away.
                 PreservedRecords.Add(node, reader, tag.Record);
             }
         }

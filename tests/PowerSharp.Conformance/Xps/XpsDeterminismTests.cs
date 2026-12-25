@@ -9,7 +9,6 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
-using PowerSharp.Testing.Fonts;
 
 namespace PowerSharp.Conformance.Xps;
 
@@ -85,7 +84,7 @@ public sealed class XpsDeterminismTests
         var defaults = new XpsExportOptions { Variant = variant };
         XpsExportOptions options = defaults with
         {
-            Rendering = defaults.Rendering with { Fonts = TestFonts.Options },
+            Rendering = defaults.Rendering with { Fonts = DeterminismFonts.Options, Time = new TestClock() },
             Runtime = defaults.Runtime with { MaxDegreeOfParallelism = degree },
         };
         using var output = new MemoryStream();

@@ -157,7 +157,8 @@ internal sealed class PptxPresentationSaver
 
     private bool Force => _options.Pptx.ForceRewrite;
 
-    private SignatureCollection? Signatures => _isCopy ? null : _presentation.ExistingSecurity?.Signatures;
+    // What the caller removed is left out of a copy too; what the next save has to sign is not for it.
+    private SignatureCollection? Signatures => _presentation.ExistingSecurity?.Signatures;
 
     /// <summary>Saves a presentation.</summary>
     /// <param name="presentation">The presentation.</param>
@@ -223,17 +224,22 @@ internal sealed class PptxPresentationSaver
         }
     }
 
-    /// <summary>Saves a presentation for a reader in the library: with its macros, and without its password and its signatures, whatever its security asks for (FR-PPT-370).</summary>
+    /// <summary>Saves a presentation for a reader in the library: without encryption, and without the signatures of the next save, whatever its security asks for (FR-PPT-370).</summary>
     /// <param name="presentation">The presentation.</param>
     /// <param name="output">Receives the package.</param>
     /// <param name="options">The options.</param>
     /// <param name="cancellationToken">Cancels the save.</param>
-    internal static void SaveCopy(Presentation presentation, Stream output, SaveOptions options, CancellationToken cancellationToken)
+    /// <param name="format">The format. The default keeps the macros.</param>
+    internal static void SaveCopy(Presentation presentation, Stream output, SaveOptions options, CancellationToken cancellationToken, DocumentFormat format = DocumentFormat.Pptm)
     {
         using OperationScope scope = PptxWriter.CreateScope(options, cancellationToken);
         try
         {
-            scope.Run(save => new PptxPresentationSaver(presentation, DocumentFormat.Pptm, options, save) { _isCopy = true }.Run(output));
+            scope.Run(save =>
+            {
+                new PptxPresentationSaver(presentation, format, options, save) { _isCopy = true }.Run(output);
+                save.Diagnostics.ThrowIfAborted();
+            });
         }
         finally
         {
@@ -330,7 +336,7 @@ internal sealed class PptxPresentationSaver
             ThrowNotSupported("Writing a password-protected presentation as flat XML (call Security.RemovePassword first)", "E32");
         }
 
-        if (Signatures is { Queued.Count: > 0 } signatures)
+        if (!_isCopy && Signatures is { Queued.Count: > 0 } signatures)
         {
             SignatureStage.RequireSignable(signatures.Queued);
             if (signatures.Signer is null || _format == DocumentFormat.PptxFlatXml)
@@ -1824,7 +1830,7 @@ internal sealed class PptxPresentationSaver
 
     private void WritePlain(Stream output, PartPlan plan, DraftContent content, IRawEntrySource? source)
     {
-        if (Signatures is { Queued.Count: > 0, Signer: { } signer } signatures)
+        if (!_isCopy && Signatures is { Queued.Count: > 0, Signer: { } signer } signatures)
         {
             // Signing is the last stage: the signer reads the finished package (FR-SEC-164).
             SignatureStage.Run(signer, signatures.Queued, complete => _ = PptxWriter.WritePackage(complete, plan, content, source, _settings, _scope), _settings.Zip, _blobs, output, _scope);

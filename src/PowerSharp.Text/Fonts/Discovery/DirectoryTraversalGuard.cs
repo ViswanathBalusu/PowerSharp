@@ -28,8 +28,8 @@ internal enum DirectoryAdmission
 /// </summary>
 /// <remarks>
 /// <para>
-/// A directory is identified by its real path: a directory that is a link (a symbolic link, or a junction) is replaced by its final
-/// target before it is compared, so a link back to an ancestor, a link to itself and a chain of links are all recognized as the directory
+/// A directory is identified by its real path: every link (a symbolic link, or a junction) in its path is replaced by its
+/// target before it is compared, so a link back to an ancestor, a link to itself, a chain of links and a folder below a link are all recognized as the directory
 /// they lead to. A directory is entered at most once per walk, which also keeps a directory that two links lead to from being scanned
 /// twice. A link whose target cannot be resolved keeps its own path. The comparison ignores case on Windows and macOS.
 /// </para>
@@ -42,6 +42,9 @@ internal enum DirectoryAdmission
 /// </remarks>
 internal sealed class DirectoryTraversalGuard
 {
+    // As many as Linux follows for one path.
+    private const int MaxLinks = 40;
+
     private readonly DiagnosticsReporter _reporter;
     private readonly Func<string, string> _identify;
     private readonly HashSet<string> _entered;
@@ -131,29 +134,43 @@ internal sealed class DirectoryTraversalGuard
     }
 
     /// <summary>
-    /// Resolves the real path of a directory: its full path, or, when it is a link, the full path of its final target. A link that cannot be
-    /// resolved, or a directory that cannot be examined, keeps its full path.
+    /// Resolves the real path of a directory or a file: its full path in which every link, also one above the directory, is replaced by its target. A relative target counts from the real path of the
+    /// folder that holds the link, as in the file system. A link that cannot be resolved, or a directory that cannot be examined, keeps its own path.
     /// </summary>
-    /// <param name="path">The path of the directory.</param>
-    /// <returns>The identity of the directory, without a trailing separator.</returns>
+    /// <param name="path">The path.</param>
+    /// <returns>The real path, without a trailing separator.</returns>
     internal static string ResolveRealPath(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
-        string full = Path.GetFullPath(path);
+        int links = 0;
+        return Resolve(Path.GetFullPath(path), ref links);
+    }
+
+    private static string Resolve(string full, ref int links)
+    {
+        full = Path.TrimEndingDirectorySeparator(full);
+        if (Path.GetDirectoryName(full) is not { } parent)
+        {
+            return full;
+        }
+
+        string own = Path.Join(Resolve(parent, ref links), Path.GetFileName(full));
+        string? target = null;
         try
         {
-            FileSystemInfo? target = new DirectoryInfo(full).ResolveLinkTarget(returnFinalTarget: true);
+            target = new DirectoryInfo(own).LinkTarget;
             if (target is not null)
             {
-                full = Path.GetFullPath(target.FullName);
+                target = Path.GetFullPath(target, Path.GetDirectoryName(own)!);
             }
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            // The link cannot be resolved (a dangling or looping link, or no access): the directory keeps its own path.
+            // The link cannot be read: the directory keeps its own path.
+            target = null;
         }
 
-        string root = Path.GetPathRoot(full) ?? string.Empty;
-        return full.Length > root.Length ? full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) : full;
+        // Links that lead in a circle end here.
+        return target is null || ++links > MaxLinks ? own : Resolve(target, ref links);
     }
 }

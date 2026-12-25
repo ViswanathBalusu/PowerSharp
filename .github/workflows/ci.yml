@@ -200,6 +200,16 @@ jobs:
           $bin = Join-Path $directory "qpdf-$env:QPDF_VERSION-msvc64/bin"
           Add-Content -Path $env:GITHUB_PATH -Value $bin
           & (Join-Path $bin "qpdf.exe") --version
+      # T27.24.03: the leg of the conformance tests writes the hash of every deterministic output for the determinism job.
+      - name: Ask the conformance tests for the hashes of the outputs
+        if: matrix.part == 'conformance'
+        env:
+          RID: ${{ matrix.rid }}
+        run: |
+          mkdir -p artifacts/determinism
+          file="$PWD/artifacts/determinism/$RID.tsv"
+          if [ "$RUNNER_OS" = "Windows" ]; then file=$(cygpath -w "$file"); fi
+          echo "POWERSHARP_DETERMINISM_HASHES=$file" >> "$GITHUB_ENV"
       # Build.cs test --ci: restore (locked), build, then every test project of the part through powersharp-flaky (tools/flaky, T36.12.01):
       # `dotnet test --solution`, one test project at a time, into artifacts/test-results/attempt1 with TRX, crash and hang dumps and, because CI=true,
       # Cobertura coverage (tests/Directory.Build.props, tests/coverage.runsettings); the failed tests run once more into
@@ -214,6 +224,14 @@ jobs:
           RID: ${{ matrix.rid }}
           PART: ${{ matrix.part }}
         run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- test --ci --rid "$RID" --part "$PART"
+      - name: Upload the hashes of the outputs
+        if: matrix.part == 'conformance' && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: determinism-${{ matrix.rid }}
+          path: artifacts/determinism/
+          if-no-files-found: error
+          retention-days: 14
       # T02.03.04, T36.18.01: the summary of the TRX files (counts per suite, failed and flaky tests with the first line of
       # the message, slowest tests) goes to the job summary and, as HTML pages, to artifacts/test-summary; the failed tests are
       # annotations too (--annotate), which can be read through the public API without signing in. The step only
@@ -256,6 +274,36 @@ jobs:
           path: artifacts/test-summary/
           if-no-files-found: ignore
           retention-days: 14
+
+  # T27.24.03 (TR-PDF-023, FR-PDF-391, FR-PKG-063): the outputs of the four RIDs have the same bytes. A difference names the subject, the input and the two RIDs. When a file differs and its
+  # line "(unpacked)" does not, only the deflater of the runtime differs; the subject "deflate" is the deflater alone. The weekly job of the same name has other time zones and the agent run too.
+  determinism:
+    name: determinism (compare RIDs)
+    needs: test
+    # A leg that failed still leaves the others to compare; the missing RID is then reported.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Read only: gh run download fetches the hashes of the legs of this run.
+      actions: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Download the hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --pattern 'determinism-*' --dir artifacts/determinism
+      - name: Compare the hashes of the RIDs
+        run: bash eng/ci/annotate.sh dotnet run tools/determinism/CompareHashes.cs -- artifacts/determinism win-x64 linux-x64 linux-arm64 osx-arm64
 
   # Pull requests only: the two reports of the reviewer, from the linux-x64 legs (they are the same on every RID).
   pr-reports:
@@ -712,6 +760,7 @@ jobs:
       - format
       - build
       - test
+      - determinism
       - pr-reports
       - layering
       - public-api

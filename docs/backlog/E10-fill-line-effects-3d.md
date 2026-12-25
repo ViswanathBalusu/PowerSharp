@@ -1477,7 +1477,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S10.05, S36.02, S36.03, S36.05
+- Depends on: S10.05, T36.02.04, T36.02.06, T36.02.07, T36.02.09, S36.03, S36.05
 - Spec: TR-FMT-001, TR-FMT-002, TR-FMT-011, TR-FMT-016
 - Story: As the project owner, I want formatting proven lossless and correctly inherited on a real corpus, so that G1 holds for styling.
 - Acceptance criteria:
@@ -1488,7 +1488,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 - Status: todo
 - Estimate: M
-- Depends on: S36.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-FMT-001
 - Files: corpus/formatting/manifest.json, corpus/formatting/README.md
 - Done when: Licensed files cover every element and attribute of chapter 10 section 5, including Microsoft 365 extensions, each tagged in the manifest.
@@ -1539,7 +1539,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 - Status: todo
 - Estimate: M
-- Depends on: S36.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-FMT-003, TR-FMT-005, TR-FMT-006, TR-FMT-008
 - Files: corpus/visual/formatting/gradients.pptx, corpus/visual/formatting/picture-fills.pptx, corpus/visual/formatting/lines.pptx, corpus/visual/formatting/effects.pptx, corpus/visual/formatting/README.md
 - Done when: Team-made decks cover the combinations of TR-FMT-003, TR-FMT-005, TR-FMT-006 and TR-FMT-008, with PowerPoint reference renders captured on the reference runner.

@@ -33,7 +33,7 @@ public sealed class BinarySignaturePolicyTests
     private const string Removed = "PS3203";
     private static readonly byte[] s_legacySignature = [1, 2, 3, 4, 5];
 
-    private static byte[] Deck(string? password = null)
+    internal static byte[] Deck(string? password = null)
     {
         using var presentation = Presentation.Create();
         var bounds = new Rect2D(Length.FromCentimeters(2), Length.FromCentimeters(3), Length.FromCentimeters(6), Length.FromCentimeters(4));
@@ -68,7 +68,7 @@ public sealed class BinarySignaturePolicyTests
     }
 
     // Signs the streams of a file as [MS-OFFCRYPTO] 2.5.2.4 says and adds a signature of the older kind, whose content only has to stay.
-    private static byte[] Sign(byte[] file)
+    internal static byte[] Sign(byte[] file)
     {
         return Read(file, static (root, scope) =>
         {

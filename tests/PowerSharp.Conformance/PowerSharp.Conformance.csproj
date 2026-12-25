@@ -26,6 +26,11 @@
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
+  <!-- T27.24.03: the font of the determinism tests for machines without the corpus. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Import.Pdf.Tests\Fixtures\TrueTypeFontWriter.cs" Link="Determinism\TrueTypeFontWriter.cs" />
+  </ItemGroup>
+
   <!--
     T06.07.04: the damaged archives of tools/bombs/GenerateDamagedZips.cs (a file-based app) are regenerated in process, so the generator is
     compiled in as a source file, and the committed manifest is copied next to the test assembly. The ZIP builder comes from the test utilities.

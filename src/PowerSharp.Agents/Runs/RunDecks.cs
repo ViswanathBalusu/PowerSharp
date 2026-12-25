@@ -69,11 +69,11 @@ internal sealed class RunDecks(WorkspaceCatalog workspaces, AgentRun run, Attach
         return await access.ReadAsync(read, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Writes the deck as it is to a stream, as a file that nobody keeps. It does not count as a save.</summary>
-    internal async ValueTask WriteAsync(Stream stream, CancellationToken cancellationToken)
+    /// <summary>Copies the deck as it is to a file that nobody keeps, for the host itself. It does not count as a save.</summary>
+    internal async ValueTask<SpoolFile> CopyAsync(CancellationToken cancellationToken)
     {
         using WorkspaceAccess access = await workspaces.AcquireAsync(run.Context.Principal, run.Context.WorkspaceId, exclusive: false, cancellationToken).ConfigureAwait(false);
-        await access.WriteAsync(stream, cancellationToken).ConfigureAwait(false);
+        return await access.CopyAsync(cancellationToken).ConfigureAwait(false);
     }
 
     // The session of the attached decks has its own locks.

@@ -857,7 +857,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S18.11, S18.18, S18.19, S18.21
+- Depends on: T18.11.04, T18.11.07, S18.18, S18.19, S18.21
 - Spec: FR-SMA-094, FR-SMA-095, FR-SMA-097
 - Story: As a document-generation developer, I want the common list and process layouts, so that typical bullet and step diagrams look as PowerPoint draws them.
 - Acceptance criteria:
@@ -929,7 +929,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S18.11, S18.18, S18.19, S18.20, S18.21
+- Depends on: T18.11.04, T18.11.07, S18.18, S18.19, S18.20, S18.21
 - Spec: FR-SMA-094, FR-SMA-095, FR-SMA-097, FR-SMA-230..234
 - Story: As a document-generation developer, I want cycle, organization-chart, hierarchy, Venn and target layouts, so that relationship and reporting-line diagrams are available.
 - Acceptance criteria:
@@ -1011,7 +1011,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S18.11, S18.18, S18.19, S18.21, S18.09
+- Depends on: T18.11.04, T18.11.07, S18.18, S18.19, S18.21, S18.09
 - Spec: FR-SMA-094, FR-SMA-095, FR-SMA-097, FR-SMA-030
 - Story: As a document-generation developer, I want matrix, pyramid and picture-caption layouts, so that the 1.0 subset covers every gallery category.
 - Acceptance criteria:
@@ -1827,7 +1827,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S18.09, S18.11, S18.17, S18.22, S38.03
+- Depends on: S18.09, T18.11.04, T18.11.07, S18.17, S18.22, S38.03
 - Spec: FR-SMA-310..322, FR-AIX-030, TR-AIX-002, TR-SMA-013
 - Story: As an AI agent, I want operations for every SmartArt capability, so that I can create and edit diagrams through validated, reversible batches.
 - Acceptance criteria:
@@ -1984,7 +1984,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 - Status: todo
 - Estimate: M
-- Depends on: S36.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-SMA-002
 - Files: corpus/smartart/manifest.json, corpus/smartart/README.md
 - Done when: The corpus contains team-created files for each 1.0 layout at 1, 3, 7 and 12 nodes, every color and quick style on two layouts, edit-scenario pairs, picture layouts with images, licensed third-party decks and generated stress files, each with license and provenance in the manifest.
@@ -2231,7 +2231,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S18.09, S18.11, S18.14, S18.25
+- Depends on: S18.09, T18.11.04, T18.11.07, S18.14, S18.25
 - Spec: FR-SMA-260..262, FR-SMA-265..268, TR-SMA-021
 - Story: As an AI agent or document generator, I want SmartArt built from outline text with a layout chosen from the shape of the content, and diagrams turned back into bullets, so that content moves between text and diagrams without hand-picking layouts.
 - Acceptance criteria:

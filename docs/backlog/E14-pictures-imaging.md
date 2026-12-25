@@ -873,7 +873,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.11.05 — PICT interpreter
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-384
@@ -1761,7 +1761,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S14.01, S14.10, S36.03, S36.02
+- Depends on: S14.01, S14.10, S36.03, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-IMG-014, TR-IMG-022, TR-IMG-024, SR-IMG-009
 - Story: As a maintainer, I want a picture round-trip corpus with PowerPoint-authored files, so that regressions in picture mapping are caught before release.
 - Acceptance criteria:

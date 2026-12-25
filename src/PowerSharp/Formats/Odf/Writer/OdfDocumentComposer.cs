@@ -410,7 +410,7 @@ internal sealed class OdfDocumentComposer
             _losses.Report(DiagnosticDescriptors.OOXMLSignaturesDropped, "signature");
         }
 
-        if (_presentation.OdfSource is { SignatureFiles: > 0 } && _presentation.ExistingSecurity?.Signatures.LeavesOdfSignatures != false)
+        if (_presentation.OdfSource is { SignatureFiles: > 0 } && _presentation.ExistingSecurity?.Signatures.LeavesFileSignatures != false)
         {
             _losses.Report(DiagnosticDescriptors.DocumentSignaturesRemovedBecauseContentChanged, "odf.signature");
         }

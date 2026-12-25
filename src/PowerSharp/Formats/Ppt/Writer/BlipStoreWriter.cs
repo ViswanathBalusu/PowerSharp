@@ -46,6 +46,10 @@ internal sealed class BlipStoreWriter
     private const int MaxInstance = 0xFFF;
     private const int MaxBulletPictures = 0xFFF;
     private const string PictContentType = "image/x-pict";
+    private const int MetafileHeaderSize = 34;
+
+    // Where PICT data without the header has it, at offset 10.
+    private static ReadOnlySpan<byte> PictVersion => [0x00, 0x11, 0x02, 0xFF];
 
     // A converted vector picture has 192 pixels to the inch, and at most this many on a side.
     private const int PixelsPerInch = 192;
@@ -301,7 +305,28 @@ internal sealed class BlipStoreWriter
     private static bool HasForm(PresentationImage image)
     {
         return image.Format is ImageFormat.Png or ImageFormat.Jpeg or ImageFormat.Tiff or ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Bmp or ImageFormat.Dib
-            || image.ContentType == PictContentType;
+            || IsKeptPict(image);
+    }
+
+    // A PICT with the header of the metafile in front, as the load of a PPT file keeps it. A PPTX file in between gives it another content type.
+    private static bool IsKeptPict(PresentationImage image)
+    {
+        if (image.ContentType == PictContentType)
+        {
+            return true;
+        }
+
+        if (image.Format != ImageFormat.Pict)
+        {
+            return false;
+        }
+
+        Span<byte> head = stackalloc byte[MetafileHeaderSize];
+        using Stream content = image.OpenRead();
+        return content.ReadAtLeast(head, head.Length, throwOnEndOfStream: false) == head.Length
+            && head[^1] == NoFilter
+            && head[^2] is 0 or NoFilter // Deflated or stored.
+            && !head[10..].StartsWith(PictVersion);
     }
 
     // The picture that needs no conversion, when the model has more than one.
@@ -403,7 +428,7 @@ internal sealed class BlipStoreWriter
     private StoredBlip? Create(PresentationImage image)
     {
         _scope.Cancellation.ThrowIfCancellationRequested();
-        if (image.ContentType == PictContentType)
+        if (IsKeptPict(image))
         {
             // The load kept the header of the metafile in front of the picture.
             byte[] id = ComputeUid(image.OpenRead);

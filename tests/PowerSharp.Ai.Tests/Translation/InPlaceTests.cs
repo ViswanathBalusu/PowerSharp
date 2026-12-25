@@ -5,6 +5,7 @@ using PowerSharp.Ai.Tests.Features;
 using PowerSharp.Disclosure;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Security;
 
 namespace PowerSharp.Ai.Tests.Translation;
 
@@ -26,6 +27,27 @@ public sealed class InPlaceTests
         Assert.AreEqual(version, deck.Version);
         Assert.AreEqual("Hello", TextOf(deck));
         Assert.AreEqual("HELLO", TextOf(copy));
+    }
+
+    [TestMethod]
+    [DataRow(DeckProtection.Password, false)]
+    [DataRow(DeckProtection.Password, true)]
+    [DataRow(DeckProtection.OpenPgp, false)]
+    [DataRow(DeckProtection.OpenPgp, true)]
+    [Requirement("FR-SEC-058")]
+    [Requirement("FR-ODP-349")]
+    public async Task ADeckWithEncryption_IsTranslated_AndTheResultIsAsProtected(DeckProtection protection, bool inPlace)
+    {
+        using Presentation plain = Deck();
+        using Presentation deck = ProtectedDecks.Open(plain, protection);
+        using ScriptedChatClient client = FakeModel.Translator(static text => text.ToUpperInvariant());
+
+        TranslationResult result = await PresentationAssistant.TranslateAsync(deck, "de-DE", new TranslateOptions { Client = client, InPlace = inPlace });
+
+        using Presentation translated = result.Presentation;
+        Assert.AreEqual("HELLO", TextOf(translated));
+        Assert.IsTrue(ProtectedDecks.IsProtected(translated, protection));
+        Assert.IsTrue(ProtectedDecks.IsProtected(deck, protection));
     }
 
     [TestMethod]

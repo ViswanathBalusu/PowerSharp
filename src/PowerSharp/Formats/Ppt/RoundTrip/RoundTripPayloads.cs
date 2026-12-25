@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Xml;
@@ -95,10 +96,11 @@ internal sealed class RoundTripPayloads : IDisposable
 
     /// <summary>Opens a package.</summary>
     /// <param name="content">The bytes of the ZIP archive.</param>
+    /// <param name="findSlide">Gives the slide that a part name stands for, or <see langword="null"/> for a package whose links are not read: the binary records have them.</param>
     /// <returns>The package.</returns>
-    internal RoundTripPackage Open(ReadOnlyMemory<byte> content)
+    internal RoundTripPackage Open(ReadOnlyMemory<byte> content, Func<PartName, Slide?>? findSlide = null)
     {
-        return new RoundTripPackage(PptReader.OpenZipPayload(content, _scope), _presentation, Context);
+        return new RoundTripPackage(PptReader.OpenZipPayload(content, _scope), _presentation, Context, findSlide);
     }
 
     /// <summary>Opens the XML text of a record, on its root element.</summary>
@@ -129,14 +131,18 @@ internal sealed class RoundTripPackage
     private readonly OpcPackage _package;
     private readonly PartGraph _graph;
     private readonly BinaryPartRegistrar _binaries;
-    private readonly HyperlinkPartBindings _links = new();
+    private readonly HyperlinkPartBindings _links;
 
     /// <summary>Initializes the package.</summary>
     /// <param name="package">The opened package.</param>
     /// <param name="presentation">The presentation that is built.</param>
     /// <param name="context">The context of the XML readers.</param>
-    internal RoundTripPackage(OpcPackage package, Presentation presentation, PptxReadContext context)
+    /// <param name="findSlide">Gives the slide that a part name stands for, or <see langword="null"/> to read no links.</param>
+    internal RoundTripPackage(OpcPackage package, Presentation presentation, PptxReadContext context, Func<PartName, Slide?>? findSlide = null)
     {
+        _links = findSlide is null
+            ? new HyperlinkPartBindings()
+            : new HyperlinkPartBindings { SlideOfPart = findSlide, CustomShowById = presentation.CustomShows.FindById, ReadAudio = ReadAudio };
         _package = package;
         _presentation = presentation;
         _context = context;
@@ -153,6 +159,9 @@ internal sealed class RoundTripPackage
 
     /// <summary>Gets the reader of the images.</summary>
     internal ImagePartReader Images { get; }
+
+    /// <summary>Gets the relationships of the package, in their order.</summary>
+    internal IReadOnlyList<PartGraphEdge> PackageEdges => _graph.PackageEdges;
 
     /// <summary>Finds the part that the package names with a relationship.</summary>
     /// <param name="type">The end of the relationship type, behind the last slash.</param>
@@ -238,13 +247,28 @@ internal sealed class RoundTripPackage
             },
             new ChartPartResolver(relationships, _package.GetPart, Images.CreateHost, CreateLinks, late));
         using var canonical = CanonicalNodeWriter.ForRead(shapes, _context.Scope);
-        read(new PageReadOptions { ShapeSeams = shapes.Seams, BlipHost = shapes.Blips, HyperlinkHost = links, Canonical = canonical.Write }, shapes);
+        read(new PageReadOptions { ShapeSeams = shapes.Seams, BlipHost = shapes.Blips, HyperlinkHost = links, Canonical = canonical.Write, FindSound = id => FindBinary(part, id) }, shapes);
     }
 
     private static bool Is(PartGraphEdge edge, string type)
     {
         string name = edge.Relationship.Type;
         return name.Length > type.Length && name[^(type.Length + 1)] == '/' && name.EndsWith(type, StringComparison.Ordinal);
+    }
+
+    // The sound of a link, which the model holds in memory.
+    private ReadOnlyMemory<byte>? ReadAudio(PartName name)
+    {
+        if (!_binaries.TryGet(name, out RegisteredBinaryPart? binary))
+        {
+            return null;
+        }
+
+        using Stream content = _presentation.Blobs.Get(_binaries.GetBlobId(binary!)).OpenRead();
+        _context.Scope.Budget.Charge(LimitIds.MemoryBudgetBytes, content.Length);
+        using var copy = new MemoryStream();
+        content.CopyTo(copy);
+        return copy.ToArray();
     }
 
     private RelationshipHyperlinkHost CreateLinks(RelationshipCollection relationships)

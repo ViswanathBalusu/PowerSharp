@@ -395,7 +395,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S17.06, S36.02
+- Depends on: S17.06, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-CHR-020, FR-CHR-030
 - Story: As the project owner, I want the scaling constants proven against PowerPoint, so that axis bounds match on real decks rather than on assumptions.
 - Acceptance criteria:
@@ -1665,7 +1665,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S17.21, S17.15, S17.18, S16.02, S36.02, S36.04
+- Depends on: S17.21, S17.15, S17.18, S16.02, T36.02.04, T36.02.06, T36.02.07, T36.02.09, S36.04
 - Spec: TR-CHR-001, TR-CHR-002, TR-CHR-010, TR-CHR-021, TR-CHR-029, TR-CHR-037
 - Story: As the project owner, I want every chart type compared with PowerPoint's own renders, so that rendering fidelity is measured rather than assumed.
 - Acceptance criteria:

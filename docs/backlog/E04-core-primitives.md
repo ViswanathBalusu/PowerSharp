@@ -745,7 +745,7 @@
 - Status: todo
 - Milestone: M0
 - Priority: P0
-- Depends on: S04.03, S02.03
+- Depends on: S04.03, T02.03.02, T02.03.03
 - Spec: NFR-CORE-008, TR-CORE-007, FR-CORE-112, FR-CORE-197
 - Story: As the owner of deterministic output, I want proof that every primitive computes the same bits on every platform, so that saved files never differ between servers.
 - Acceptance criteria:

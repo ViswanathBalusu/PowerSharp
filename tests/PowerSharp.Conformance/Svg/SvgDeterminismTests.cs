@@ -10,7 +10,6 @@ using PowerSharp.Export.Svg;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
-using PowerSharp.Testing.Fonts;
 
 namespace PowerSharp.Conformance.Svg;
 
@@ -67,7 +66,7 @@ public sealed class SvgDeterminismTests
         page = page with
         {
             Text = text,
-            Rendering = page.Rendering with { Fonts = TestFonts.Options },
+            Rendering = page.Rendering with { Fonts = DeterminismFonts.Options, Time = new TestClock() },
             Runtime = page.Runtime with { MaxDegreeOfParallelism = degree },
         };
         var output = new MemoryExportOutput();
@@ -81,7 +80,7 @@ public sealed class SvgDeterminismTests
         EmfExportOptions page = EmfExportOptions.Default;
         page = page with
         {
-            Rendering = page.Rendering with { Fonts = TestFonts.Options },
+            Rendering = page.Rendering with { Fonts = DeterminismFonts.Options, Time = new TestClock() },
             Runtime = page.Runtime with { MaxDegreeOfParallelism = degree },
         };
         var output = new MemoryExportOutput();

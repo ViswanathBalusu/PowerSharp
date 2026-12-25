@@ -1,9 +1,5 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Security.Cryptography;
-using PowerSharp.Conformance.Agent;
-using PowerSharp.Conformance.Svg;
-using PowerSharp.Conformance.Xps;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
 using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
@@ -27,7 +23,7 @@ public sealed class DeterminismChildTests
 
 /// <summary>
 /// The hashes of the outputs for the comparison across RIDs (T36.16.03): when <c>POWERSHARP_DETERMINISM_HASHES</c> names a file, every
-/// registered subject, and those of <see cref="Pptx.VerbatimAndDeterminismTests"/>, <see cref="ApplyDeterminismTests"/> and the XPS, SVG and EMF exports, runs once over the inputs and its lines go to the file (<c>tools/determinism/CompareHashes.cs</c>); otherwise nothing runs.
+/// subject of <see cref="DeterminismHashes"/> runs once over the inputs and its lines go to the file (<c>tools/determinism/CompareHashes.cs</c>); otherwise nothing runs.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.RoundTrip)]
@@ -43,15 +39,8 @@ public sealed class DeterminismHashTests
             return;
         }
 
-        List<string> lines = [];
-        foreach (DeterminismSubject subject in (DeterminismSubject[])[.. DeterminismSubjects.All, .. Pptx.VerbatimAndDeterminismTests.Subjects, ApplyDeterminismTests.Subject, .. XpsDeterminismTests.Subjects, .. SvgDeterminismTests.Subjects])
-        {
-            foreach ((string name, byte[] data) in DeterminismTests.Inputs())
-            {
-                lines.Add(subject.Name + "\t" + name + "\t" + Convert.ToHexString(SHA256.HashData(subject.Produce(data))));
-            }
-        }
-
+        List<string> lines = [.. DeterminismDecks.Built().Concat(DeterminismTests.CorpusInputs()).SelectMany(static input => DeterminismHashes.Lines(input.Name, input.Data))];
+        Assert.IsNotEmpty(lines);
         File.WriteAllLines(file, lines);
     }
 }
@@ -78,6 +67,14 @@ public sealed class DeterminismTests
         return
         [
             ("minimal", MinimalPptx.Transitional()),
+            .. CorpusInputs(),
+        ];
+    }
+
+    internal static (string Name, byte[] Data)[] CorpusInputs()
+    {
+        return
+        [
             .. CorpusApi.Query("format:pptx and not malformed and not hostile")
                 .Where(static f => f.IsCached && f.Id.StartsWith("team-authored/", StringComparison.Ordinal))
                 .Select(static f => (f.Id, f.ReadAllBytes())),

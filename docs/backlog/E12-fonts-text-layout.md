@@ -1534,7 +1534,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S12.03, S12.08, S36.02
+- Depends on: S12.03, S12.08, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-LYT-001, TR-LYT-003, TR-LYT-004
 - Story: As a maintainer, I want conformance files and a large shaping expectation suite in CI, so that regressions in any script are caught immediately.
 - Acceptance criteria:

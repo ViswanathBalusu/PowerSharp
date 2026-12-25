@@ -222,7 +222,10 @@ public static class PresentationAssistant
     {
         using var file = new MemoryStream();
         var save = new SaveOptions { Layout = new LayoutServices { FontEmbedding = RenderingLayoutServices.Default.FontEmbedding } };
-        await presentation.SaveAsync(file, presentation.VbaProject is null ? DocumentFormat.Pptx : DocumentFormat.Pptm, save, cancellationToken).ConfigureAwait(false);
-        return Presentation.Load(file.ToArray(), new LoadOptions { Password = presentation.Security.Password });
+        await Task.Run(() => presentation.WritePlainPackage(file, presentation.VbaProject is null ? DocumentFormat.Pptx : DocumentFormat.Pptm, save, cancellationToken), cancellationToken)
+            .ConfigureAwait(false);
+        var copy = Presentation.Load(file.ToArray());
+        copy.Security.TakeProtectionOf(presentation.ExistingSecurity);
+        return copy;
     }
 }

@@ -415,7 +415,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 - Status: todo
 - Milestone: M5
 - Priority: P1
-- Depends on: S33.03, S33.04, S36.02, S36.06
+- Depends on: S33.03, S33.04, T36.02.04, T36.02.06, T36.02.07, T36.02.09, S36.06
 - Spec: FR-VBA-180..185, TR-VBA-002..008, NFR-VBA-001..005
 - Story: As the project owner, I want VBA handling bounded, safe and proven on a corpus, so that macro files cannot harm users and round-trips are reliable.
 - Acceptance criteria:
@@ -446,7 +446,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 - Status: todo
 - Estimate: M
-- Depends on: T33.04.02, S36.02
+- Depends on: T33.04.02, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-VBA-002, TR-VBA-004
 - Files: corpus/vba/manifest.json, tests/PowerSharp.Conformance/Vba/VbaRoundTripTests.cs
 - Done when: A corpus of macro-enabled PPTM and PPT fixtures (all module kinds, reference kinds, non-ASCII, locked, all signature schemes) round-trips verbatim unchanged and drops macros correctly on macro-free save.

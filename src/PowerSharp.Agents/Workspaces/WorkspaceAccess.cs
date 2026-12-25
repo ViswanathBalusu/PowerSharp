@@ -46,16 +46,10 @@ internal sealed class WorkspaceAccess(WorkspaceLoader loader, Workspace workspac
         return Session.UseWhileAsync(Deck, deck => read(deck.Presentation), cancellationToken);
     }
 
-    /// <summary>Writes the deck as it is to a stream, as a file that nobody keeps. It does not count as a save, and the deck stays as it is.</summary>
-    internal async ValueTask WriteAsync(Stream stream, CancellationToken cancellationToken)
+    /// <summary>Copies the deck as it is to a file that nobody keeps, for the host itself. It does not count as a save, and the deck stays as it is.</summary>
+    internal ValueTask<SpoolFile> CopyAsync(CancellationToken cancellationToken)
     {
-        _ = await ReadWhileAsync(
-            async deck =>
-            {
-                await deck.SaveAsync(stream, DocumentFormat.Pptx, cancellationToken: cancellationToken).ConfigureAwait(false);
-                return true;
-            },
-            cancellationToken).ConfigureAwait(false);
+        return ReadWhileAsync(deck => SpoolFile.OfDeckAsync(deck, cancellationToken), cancellationToken);
     }
 
     /// <summary>Works with the deck and what belongs to it. Only for what leaves the deck as it is, or tells the session about its changes itself.</summary>

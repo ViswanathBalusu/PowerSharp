@@ -15,6 +15,8 @@
     <Compile Include="..\PowerSharp.Tests\Diagnostics\RepositoryFiles.cs" Link="Shared\RepositoryFiles.cs" />
     <!-- The decks of the red-team corpus (T39.18.02). -->
     <Compile Include="..\..\tools\CorpusTools\RedTeamDeckGen.cs" Link="Safety\RedTeamDeckGen.cs" />
+    <!-- Decks with a password and decks that were opened with an OpenPGP key. -->
+    <Compile Include="..\PowerSharp.Tests\Security\ProtectedDecks.cs" Link="Shared\ProtectedDecks.cs" />
   </ItemGroup>
 
 </Project>

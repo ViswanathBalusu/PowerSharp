@@ -110,6 +110,15 @@ public sealed partial class ChartData
         _open = open;
     }
 
+    /// <summary>Reads the bytes of the embedded workbook now, because the package that has them is about to be closed.</summary>
+    internal void DetachWorkbookSource()
+    {
+        if (ReadWorkbookBytes() is { } bytes)
+        {
+            _open = () => new MemoryStream(bytes, writable: false);
+        }
+    }
+
     /// <summary>Records that the chart was read from a part.</summary>
     /// <param name="partName">The name of the part.</param>
     internal void LoadPartName(string? partName)

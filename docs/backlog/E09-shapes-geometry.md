@@ -543,7 +543,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 - Status: todo
 - Estimate: S
-- Depends on: T09.07.03, S36.02
+- Depends on: T09.07.03, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: SR-SHP-082
 - Files: corpus/shapes/duplicate-ids/README.md, tests/PowerSharp.Conformance/Shapes/DuplicateIdConformanceTests.cs
 - Done when: Repaired corpus files open in PowerPoint (Windows runner) without the repair prompt, recorded in the corpus manifest.
@@ -1266,7 +1266,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 - Status: todo
 - Estimate: M
-- Depends on: S36.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-SHP-004, TR-SHP-007
 - Files: corpus/shapes/manifest.json, corpus/shapes/README.md
 - Done when: The corpus holds licensed files covering every shape kind, all lock attributes, partial and full transforms, nested groups, AlternateContent shapes, shape extensions, every preset token and duplicate-ID cases, each tagged in the manifest.
@@ -1626,7 +1626,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 - Status: todo
 - Estimate: M
-- Depends on: S36.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-SHP-008
 - Files: corpus/visual/shapes/presets.pptx, corpus/visual/shapes/README.md
 - Done when: A team-authored deck shows each preset at the TR-SHP-001 sizes filled and stroked, with PowerPoint reference renders captured on the Windows reference runner.

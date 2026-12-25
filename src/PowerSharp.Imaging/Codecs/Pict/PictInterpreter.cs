@@ -35,12 +35,25 @@ internal static class PictInterpreter
     }
 
     /// <summary>Plays a picture.</summary>
-    /// <param name="data">The bytes, for which <see cref="IsPicture"/> is true, with or without the 512 bytes in front of a file.</param>
+    /// <param name="data">
+    /// The bytes, for which <see cref="IsPicture"/> is true, with or without the 512 bytes in front of a file, or with the header of a binary Office file.
+    /// </param>
     /// <param name="session">The options, limits and counts.</param>
-    /// <returns>The image, or <see langword="null"/> when its frame is empty.</returns>
+    /// <returns>The image, or <see langword="null"/> when its frame is empty or what follows the header is no picture.</returns>
     internal static VectorImage? Interpret(ReadOnlySpan<byte> data, MetafileSession session)
     {
         int version = FindVersion(data);
+        if (version < 0)
+        {
+            data = PictBlip.GetPicture(data, session);
+            version = FindVersion(data);
+        }
+
+        if (version < 0)
+        {
+            return null;
+        }
+
         var reader = new PictReader(data, version - FrameBytes);
         GdiBox frame = reader.Box();
         if (!(frame.Width > 0 && frame.Height > 0))
@@ -62,7 +75,7 @@ internal static class PictInterpreter
         return new VectorImage(builder.Build(), size, new RectangleF(0, 0, size.Width, size.Height));
     }
 
-    // Where the sniffer looks for the version.
+    // Where the sniffer looks for the version; -1 when it is at none of the places.
     private static int FindVersion(ReadOnlySpan<byte> data)
     {
         foreach (int offset in (ReadOnlySpan<int>)[10, 522, 512])
@@ -73,7 +86,7 @@ internal static class PictInterpreter
             }
         }
 
-        throw new ArgumentException("The data is no version 2 picture.", nameof(data));
+        return -1;
     }
 
     // The header of an extended version 2 picture has the version -2, a reserved word, two resolutions and the rectangle.

@@ -26,7 +26,7 @@ namespace PowerSharp.AgentInterface.Builder;
 /// <summary>Turns an outline into a finished deck without a model (spec 38 section 9, FR-AIX-070).</summary>
 /// <remarks>
 /// <para>
-/// The template is copied and its slides are left out; it is never changed. Every slide gets the layout that suits it best (<see cref="LayoutScore"/>), its content goes
+/// The template is copied and its slides are left out; it is never changed. A template with a password gives a deck that is saved with it too, until <c>Security.RemovePassword</c> is called. Every slide gets the layout that suits it best (<see cref="LayoutScore"/>), its content goes
 /// into the placeholders, and placeholders that stay empty are removed. A slide with more pieces than any layout holds, or with too much text for the readable
 /// size, continues on slides titled "&lt;title&gt; (cont.)". The notes stay with the first one.
 /// </para>
@@ -67,7 +67,7 @@ public static class DeckBuilder
             return Failed(problem);
         }
 
-        Presentation presentation = Start(outline, template);
+        Presentation presentation = Start(outline, template, cancellationToken);
         bool built = false;
         try
         {
@@ -144,7 +144,7 @@ public static class DeckBuilder
     }
 
     // The IDs of the deck follow from the outline.
-    private static Presentation Start(DeckOutline outline, Presentation? template)
+    private static Presentation Start(DeckOutline outline, Presentation? template, CancellationToken cancellationToken)
     {
         var create = new CreateOptions { IdSeed = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(outline.ToJson())).AsSpan(0, 16)) };
         Presentation presentation;
@@ -155,9 +155,12 @@ public static class DeckBuilder
         else
         {
             using var copy = new MemoryStream();
-            template.Save(copy, DocumentFormat.Pptx);
+            template.WritePlainPackage(copy, DocumentFormat.Pptx, null, cancellationToken);
             copy.Position = 0;
             presentation = Presentation.Create(create with { Template = copy });
+
+            // The new deck has content of the template, so it is no less protected.
+            presentation.Security.TakeProtectionOf(template.ExistingSecurity);
         }
 
         presentation.Properties.Core.Created = null;
