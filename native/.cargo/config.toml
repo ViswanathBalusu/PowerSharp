@@ -17,7 +17,8 @@
 rustflags = ["-C", "target-feature=+crt-static", "-C", "link-arg=/Brepro"]
 
 # Linux and Android: a content-derived build ID (SHA-1 of the output), which also ties a stripped library to its
-# separate symbol file (FR-PLT-035). Apple linkers derive LC_UUID from the content of the output.
+# separate symbol file (FR-PLT-035). Apple linkers derive LC_UUID from the content of the output. Their install name, which
+# holds the path of the output, is set by crates/powersharp-render/build.rs.
 [target.'cfg(any(target_os = "linux", target_os = "android"))']
 rustflags = ["-C", "link-arg=-Wl,--build-id=sha1"]
 

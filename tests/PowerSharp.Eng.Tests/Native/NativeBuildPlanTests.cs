@@ -125,6 +125,41 @@ public sealed class NativeBuildPlanTests
     }
 
     [TestMethod]
+    [DataRow("osx-arm64", true)]
+    [DataRow("osx-x64", true)]
+    [DataRow("linux-x64", false)]
+    [DataRow("win-x64", false)]
+    public void Plan_MakesTheObjectPathsOfAppleRelative(string rid, bool isApple)
+    {
+        NativeBuildPlan plan = NativeBuildPlanner.Create(Options(NativeRids.Find(rid)!));
+
+        string config = plan.Arguments[plan.Arguments.ToList().IndexOf("--config") + 1];
+        Assert.AreEqual(isApple, config.Contains("'-Clink-arg=-Wl,-oso_prefix,.'", StringComparison.Ordinal));
+        Assert.AreEqual("1", plan.Environment["ZERO_AR_DATE"]);
+    }
+
+    [TestMethod]
+    public void ResolveLinks_FollowsEveryLinkOnTheWay()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            // A link needs a right that a user of Windows does not always have, and the paths of Windows stay as they are.
+            Assert.AreEqual(Path.GetFullPath(Base), NativeBuildPlanner.ResolveLinks(Base));
+            return;
+        }
+
+        using TempFolder folder = new();
+        folder.Write("real/inner/file.txt", "x");
+        File.CreateSymbolicLink(folder.Combine("real/second"), folder.Combine("real/inner"));
+        File.CreateSymbolicLink(folder.Combine("first"), folder.Combine("real"));
+
+        string real = NativeBuildPlanner.ResolveLinks(folder.Combine("real/inner"));
+        Assert.AreEqual(real, NativeBuildPlanner.ResolveLinks(folder.Combine("first/second")));
+        Assert.AreEqual(real + "/missing", NativeBuildPlanner.ResolveLinks(folder.Combine("first/second/missing")));
+        Assert.EndsWith("/real/inner", real);
+    }
+
+    [TestMethod]
     public void Plan_RemapsATargetDirectoryOutsideTheWorkspaceAndOnlyThen()
     {
         NativeRid rid = NativeRids.Find("linux-arm64")!;

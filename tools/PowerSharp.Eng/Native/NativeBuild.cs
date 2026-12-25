@@ -110,7 +110,16 @@ internal static class NativeBuildPlanner
 
         // The remapping is added with --config, so that it is joined with the rustflags of .cargo/config.toml. The RUSTFLAGS
         // variable would replace those, and with them the build-ID and timestamp flags.
-        string flags = string.Join(", ", remaps.Select(static remap => "'" + remap.Argument + "'"));
+        IEnumerable<string> flagList = remaps.Select(static remap => remap.Argument);
+        if (options.Rid.Triple.Contains("-apple-", StringComparison.Ordinal))
+        {
+            // The linker of Apple computes LC_UUID before the symbols are stripped, from a list of the object files too. Their paths
+            // become relative to the workspace, where rustc runs. The dot stands for that folder with its links resolved, which the
+            // linker compares with: a temporary folder of macOS is behind a link.
+            flagList = flagList.Append("-Clink-arg=-Wl,-oso_prefix,.");
+        }
+
+        string flags = string.Join(", ", flagList.Select(static flag => "'" + flag + "'"));
         string rustflags = "target." + options.Rid.Triple + ".rustflags=[" + flags + "]";
 
         List<string> arguments =
@@ -128,6 +137,9 @@ internal static class NativeBuildPlanner
         {
             ["SOURCE_DATE_EPOCH"] = options.SourceDateEpoch.ToString(CultureInfo.InvariantCulture),
             ["CARGO_INCREMENTAL"] = "0",
+
+            // The same list has the times of the object files, unless the linker of Apple is told to leave them out.
+            ["ZERO_AR_DATE"] = "1",
             ["CARGO_HOME"] = cargoHome,
             ["RUSTUP_HOME"] = rustupHome,
             ["CARGO_TERM_COLOR"] = "never",
@@ -146,6 +158,32 @@ internal static class NativeBuildPlanner
 
         string artifact = Path.Combine(target, options.Rid.Triple, "release", options.Rid.Artifact);
         return new NativeBuildPlan(options.CargoExecutable, arguments, workspace, environment, removed, remaps, artifact);
+    }
+
+    /// <summary>
+    /// The full path of a folder with the links on the way to it resolved. rustc writes such paths into the debug information, so a
+    /// path to remap needs the same form: the temporary folder of macOS is <c>/var/...</c>, which is a link to <c>/private/var/...</c>.
+    /// Parts that do not exist stay as they are, and so do paths of Windows.
+    /// </summary>
+    public static string ResolveLinks(string path)
+    {
+        string full = Path.GetFullPath(path);
+        if (OperatingSystem.IsWindows())
+        {
+            return full;
+        }
+
+        string resolved = "/";
+        foreach (string part in full.Split('/', StringSplitOptions.RemoveEmptyEntries))
+        {
+            string next = Path.Combine(resolved, part);
+            string? target = Directory.Exists(next) ? new DirectoryInfo(next).ResolveLinkTarget(returnFinalTarget: true)?.FullName : null;
+
+            // The target of a link can have links on its own way.
+            resolved = target is null ? next : ResolveLinks(target);
+        }
+
+        return resolved;
     }
 
     private static string Normalize(string path)

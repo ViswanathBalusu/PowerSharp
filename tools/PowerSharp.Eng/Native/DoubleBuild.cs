@@ -60,7 +60,7 @@ internal static class DoubleBuild
         List<string> roots = [];
         foreach (string name in CheckoutNames)
         {
-            string checkout = Path.GetFullPath(Path.Combine(options.WorkDirectory, name));
+            string checkout = NativeBuildPlanner.ResolveLinks(Path.Combine(options.WorkDirectory, name));
             string workspace = Path.Combine(checkout, WorkspaceFolder);
             CopyWorkspace(options.WorkspaceDirectory, workspace);
             roots.Add(checkout);

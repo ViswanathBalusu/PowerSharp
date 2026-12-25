@@ -96,7 +96,7 @@ internal sealed class NativeBuildCommand : Command
             return ExitUsage;
         }
 
-        workspace = Path.GetFullPath(workspace);
+        workspace = NativeBuildPlanner.ResolveLinks(workspace);
         (long? epoch, string? problem) = NativeEnvironment.ResolveSourceDateEpoch(epochOption, workspace);
         if (epoch is null)
         {
@@ -110,7 +110,7 @@ internal sealed class NativeBuildCommand : Command
             plan = NativeBuildPlanner.Create(new NativeBuildOptions(
                 row,
                 workspace,
-                Path.GetFullPath(targetDirectory ?? Path.Combine(workspace, "target")),
+                NativeBuildPlanner.ResolveLinks(targetDirectory ?? Path.Combine(workspace, "target")),
                 NativeEnvironment.CargoHome(),
                 NativeEnvironment.RustupHome(),
                 epoch.Value,

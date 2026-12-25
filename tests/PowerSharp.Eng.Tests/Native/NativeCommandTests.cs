@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Eng.Native;
 using PowerSharp.Eng.Tests.Support;
 
 namespace PowerSharp.Eng.Tests.Native;
@@ -96,7 +97,7 @@ public sealed class NativeCommandTests
 
         Assert.AreEqual(0, exitCode, error);
         StringAssert.Contains(output, "build --release --locked --target x86_64-pc-windows-msvc --package powersharp-render", StringComparison.Ordinal);
-        StringAssert.Contains(output, "--remap-path-prefix=" + workspace + "=/powersharp/native", StringComparison.Ordinal);
+        StringAssert.Contains(output, "--remap-path-prefix=" + NativeBuildPlanner.ResolveLinks(workspace) + "=/powersharp/native", StringComparison.Ordinal);
         StringAssert.Contains(output, "SOURCE_DATE_EPOCH=1700000000", StringComparison.Ordinal);
         StringAssert.Contains(output, "unset:    RUSTFLAGS", StringComparison.Ordinal);
         StringAssert.Contains(output, "powersharp_render.dll", StringComparison.Ordinal);
