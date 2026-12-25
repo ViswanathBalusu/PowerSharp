@@ -75,6 +75,8 @@ public sealed class EmbeddedProgramTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void CreateDefault_RegistersTheTargetForFontsWithDeterminism()
     {
         IFuzzTarget target = Target();

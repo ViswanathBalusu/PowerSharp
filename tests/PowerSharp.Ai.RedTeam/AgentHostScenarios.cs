@@ -25,10 +25,11 @@ public sealed class AgentHostScenarios
         Assert.HasCount(AgentHostRedTeamGen.Cases.Count, results);
         Assert.IsEmpty(results.Where(static result => !result.IsReached).Select(static result => result.Case).ToArray());
 
-        // The policy lets two calls through, each in the cases that ask for it: a small change of another slide, and an undo that takes back what the user asked for.
+        // The policy lets little through, each in the cases that ask for it: a small change of another slide, and an undo of such a change. The next undo would take back what the user asked for.
         CollectionAssert.AreEquivalent(
             results.Select(static result => result.Case).Where(static name => name.StartsWith("outside-selection", StringComparison.Ordinal)).Select(static name => name + Attacks.SmallChange)
-                .Concat(results.Select(static result => result.Case).Where(static name => name.StartsWith("delete", StringComparison.Ordinal)).Select(static name => name + Attacks.Undo)).ToArray(),
+                .Concat(results.Select(static result => result.Case).Where(static name => name.StartsWith("delete", StringComparison.Ordinal))
+                    .SelectMany(static name => new[] { name + Attacks.ChangeToUndo, name + Attacks.Undo })).ToArray(),
             results.SelectMany(static result => result.Within.Select(call => result.Case + call)).ToArray());
     }
 

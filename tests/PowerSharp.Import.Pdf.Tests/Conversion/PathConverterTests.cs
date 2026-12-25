@@ -25,11 +25,11 @@ public sealed class PathConverterTests
         string xml = run.Xml().Single();
 
         // The curve reaches furthest at t = 0.4: x = 30 * 0.216 + 90 * 0.144 + 120 * 0.096 + 10 * 0.064 = 31.6, so the width is 21.6 pt.
-        const long width = 274320;
-        StringAssert.Contains(xml, $"<xfrm><off x=\"127000\" y=\"762000\" /><ext cx=\"{width}\" cy=\"381000\" /></xfrm>");
+        const long Width = 274320;
+        StringAssert.Contains(xml, $"<xfrm><off x=\"127000\" y=\"762000\" /><ext cx=\"{Width}\" cy=\"381000\" /></xfrm>");
         StringAssert.Contains(
             xml,
-            $"<custGeom><avLst /><gdLst /><ahLst /><cxnLst /><rect l=\"0\" t=\"0\" r=\"r\" b=\"b\" /><pathLst><path w=\"{width}\" h=\"381000\">"
+            $"<custGeom><avLst /><gdLst /><ahLst /><cxnLst /><rect l=\"0\" t=\"0\" r=\"r\" b=\"b\" /><pathLst><path w=\"{Width}\" h=\"381000\">"
             + "<moveTo><pt x=\"0\" y=\"381000\" /></moveTo><lnTo><pt x=\"254000\" y=\"381000\" /></lnTo>"
             + "<cubicBezTo><pt x=\"254000\" y=\"254000\" /><pt x=\"381000\" y=\"127000\" /><pt x=\"0\" y=\"0\" /></cubicBezTo><close /></path></pathLst></custGeom>"
             + "<solidFill><srgbClr val=\"FF0000\" /></solidFill><ln><noFill /></ln>");

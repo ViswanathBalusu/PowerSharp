@@ -27,7 +27,7 @@ public sealed class WriterUniquenessTests
     private const string SlidePart = "/ppt/slides/slide1.xml";
     private const string P = "http://schemas.openxmlformats.org/presentationml/2006/main";
 
-    private static readonly string[] ExpectedIds = ["1", "2", "3", "4"];
+    private static readonly string[] s_expectedIds = ["1", "2", "3", "4"];
 
     private static string Write(ShapeTree tree)
     {
@@ -74,7 +74,7 @@ public sealed class WriterUniquenessTests
         string text = Write(TreeOf(3));
 
         string[] ids = [.. XElement.Parse(text).Descendants(XName.Get("cNvPr", P)).Select(static element => (string)element.Attribute("id")!)];
-        CollectionAssert.AreEqual(ExpectedIds, ids);
+        CollectionAssert.AreEqual(s_expectedIds, ids);
     }
 
     [TestMethod]

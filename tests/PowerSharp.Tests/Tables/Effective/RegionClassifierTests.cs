@@ -23,29 +23,29 @@ public sealed class RegionClassifierTests
         for (int bits = 0; bits < 128; bits++)
         {
             var options = new TableOptions((bits & 1) != 0, (bits & 2) != 0, (bits & 4) != 0, (bits & 8) != 0, (bits & 16) != 0, (bits & 32) != 0, (bits & 64) != 0);
-            (int[] RowOdd, int[] RowEven) = Bands(options.FirstRow, options.LastRow);
-            (int[] ColumnOdd, int[] ColumnEven) = Bands(options.FirstColumn, options.LastColumn);
+            (int[] rowOdd, int[] rowEven) = Bands(options.FirstRow, options.LastRow);
+            (int[] columnOdd, int[] columnEven) = Bands(options.FirstColumn, options.LastColumn);
             for (int r = 0; r < 5; r++)
             {
                 for (int c = 0; c < 5; c++)
                 {
                     var expected = new List<TableRegion> { TableRegion.WholeTable };
-                    if (options.BandedColumns && ColumnOdd.Contains(c))
+                    if (options.BandedColumns && columnOdd.Contains(c))
                     {
                         expected.Add(TableRegion.Band1Vertical);
                     }
 
-                    if (options.BandedColumns && ColumnEven.Contains(c))
+                    if (options.BandedColumns && columnEven.Contains(c))
                     {
                         expected.Add(TableRegion.Band2Vertical);
                     }
 
-                    if (options.BandedRows && RowOdd.Contains(r))
+                    if (options.BandedRows && rowOdd.Contains(r))
                     {
                         expected.Add(TableRegion.Band1Horizontal);
                     }
 
-                    if (options.BandedRows && RowEven.Contains(r))
+                    if (options.BandedRows && rowEven.Contains(r))
                     {
                         expected.Add(TableRegion.Band2Horizontal);
                     }

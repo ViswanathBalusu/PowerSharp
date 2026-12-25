@@ -258,8 +258,7 @@ public sealed partial class DeckMutationPathTests
         Assert.IsGreaterThan(50, members.Length, "The sketch was not read: " + string.Join(", ", members));
         string[] missing = [.. members.Where(member => !api.Any(line => Regex.IsMatch(line, @"^(\w+ )*PowerSharp\.Agents\." + Regex.Escape(member) + @"(\.get | = |\()")))];
 
-        // Tools that a client brings are a task of their own, which is not done. When it is, this fails and the exception goes.
-        CollectionAssert.AreEqual((string[])["RunRequest.ClientTools"], missing, "The public API lacks: " + string.Join(", ", missing));
+        Assert.IsEmpty(missing, "The public API lacks: " + string.Join(", ", missing));
     }
 
     private static async Task CheckAsync(string member, Func<RunTest, Task> call, bool changes)

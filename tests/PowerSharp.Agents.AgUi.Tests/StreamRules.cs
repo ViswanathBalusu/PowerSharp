@@ -47,6 +47,8 @@ internal static class StreamRules
         string first = TypeOf(events[0]);
         Assert.IsTrue(first is "RUN_STARTED" or "RUN_ERROR", all);
         var texts = new HashSet<string>();
+        var thoughts = new HashSet<string>();
+        var spans = new HashSet<string>();
         var calls = new HashSet<string>();
         var steps = new List<string>();
         byte[]? state = null;
@@ -78,6 +80,24 @@ internal static class StreamRules
                     break;
                 case "TEXT_MESSAGE_END":
                     Assert.IsTrue(texts.Remove(Id("messageId")), all);
+                    break;
+                case "REASONING_START":
+                    Assert.IsTrue(spans.Add(Id("messageId")), all);
+                    break;
+                case "REASONING_MESSAGE_START":
+                    Assert.Contains(Id("messageId"), spans, all);
+                    Assert.IsTrue(thoughts.Add(Id("messageId")), all);
+                    break;
+                case "REASONING_MESSAGE_CONTENT":
+                    Assert.Contains(Id("messageId"), thoughts, all);
+                    Assert.AreNotEqual(string.Empty, Id("delta"));
+                    break;
+                case "REASONING_MESSAGE_END":
+                    Assert.IsTrue(thoughts.Remove(Id("messageId")), all);
+                    break;
+                case "REASONING_END":
+                    Assert.DoesNotContain(Id("messageId"), thoughts, all);
+                    Assert.IsTrue(spans.Remove(Id("messageId")), all);
                     break;
                 case "TOOL_CALL_START":
                     Assert.IsTrue(calls.Add(Id("toolCallId")), all);
@@ -115,6 +135,8 @@ internal static class StreamRules
         }
 
         Assert.IsEmpty(texts, all);
+        Assert.IsEmpty(thoughts, all);
+        Assert.IsEmpty(spans, all);
         Assert.IsEmpty(calls, all);
         Assert.IsEmpty(steps, all);
         return state is null ? null : JsonElement.Parse(state);

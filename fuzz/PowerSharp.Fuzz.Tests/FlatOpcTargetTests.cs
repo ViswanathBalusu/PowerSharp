@@ -157,6 +157,8 @@ public sealed class FlatOpcTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void ADeckCutAtEveryTenthByte_IsNeverAFinding()
     {
         byte[] deck = Target().Seeds[0].ToArray();

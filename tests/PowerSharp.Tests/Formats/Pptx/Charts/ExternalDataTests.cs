@@ -77,8 +77,8 @@ public sealed class ExternalDataTests
     [TestMethod]
     public void ATargetThatIsNoUri_HasNoAddress_AndIsKept()
     {
-        const string target = "http://[not a host/book.xlsx";
-        ChartDeck deck = Deck("oleObject", target);
+        const string Target = "http://[not a host/book.xlsx";
+        ChartDeck deck = Deck("oleObject", Target);
         using Presentation presentation = deck.Load(new LoadOptions { Resources = new FailingResolver() });
         Chart chart = ChartDeck.FrameOf(presentation).Chart;
 
@@ -86,7 +86,7 @@ public sealed class ExternalDataTests
         Assert.AreEqual((ChartDataSourceKind.ExternalWorkbook, null, WorkbookFormat.Unknown), (chart.Data.SourceKind, chart.Data.ExternalWorkbook, chart.Data.WorkbookFormat));
 
         chart.PlotVisibleOnly = !chart.PlotVisibleOnly;
-        Assert.AreEqual("oleObject=" + target, Link(ChartDeck.Save(presentation), "chart1.xml"));
+        Assert.AreEqual("oleObject=" + Target, Link(ChartDeck.Save(presentation), "chart1.xml"));
     }
 
     [TestMethod]

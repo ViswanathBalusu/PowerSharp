@@ -59,6 +59,12 @@ public sealed record CloneOptions
     public bool IncludeNotes { get; init; } = true;
 
     /// <summary>
+    /// Gets a value indicating whether the notes master of the source, with its theme, takes the place of the one of the target; the default is <see langword="false"/>. When the source has
+    /// none, the target loses its own unless a slide has notes, which need one (INV-DOM-4). Copies within one presentation ignore it.
+    /// </summary>
+    public bool ReplaceNotesMaster { get; init; }
+
+    /// <summary>
     /// Gets the section that the copies join (FR-DOM-288), or <see langword="null"/> for the section of the slide before them. When the position is outside the section, the copies go to its
     /// nearer end.
     /// </summary>

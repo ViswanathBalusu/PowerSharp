@@ -105,7 +105,8 @@ internal sealed class AttachedDecks : IDisposable
         _lock.Dispose();
     }
 
-    private static string? NameOf(DeckOperation operation)
+    /// <summary>Gets the handle of the deck that an operation takes something from, or <see langword="null"/>.</summary>
+    internal static string? NameOf(DeckOperation operation)
     {
         return operation switch
         {

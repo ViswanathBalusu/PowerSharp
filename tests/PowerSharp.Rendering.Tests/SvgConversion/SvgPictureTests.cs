@@ -69,8 +69,9 @@ public sealed class SvgPictureTests
             width="180" height="60"><rect x="2" y="2" width="176" height="56" rx="28" fill="#00695c" stroke="#80cbc4" stroke-width="3"/>
             <text x="90" y="37" text-anchor="middle" font-family="Arial" font-size="20" fill="#fff">Save <tspan font-weight="bold" fill="#ffeb3b">40%</tspan> today</text></svg>
             """),
+        // Wide enough for the font of a machine without Georgia: text that the edge of the picture cuts off is no text box.
         ("note", 7, 0, 0, 0.97, Open + """
-            width="220" height="150"><g font-family="Georgia" fill="#263238"><text x="10" y="28" font-size="22">Quarterly <tspan fill="#c62828" text-decoration="underline">review</tspan></text>
+            width="240" height="150"><g font-family="Georgia" fill="#263238"><text x="10" y="28" font-size="22">Quarterly <tspan fill="#c62828" text-decoration="underline">review</tspan></text>
             <text x="10" y="50" font-size="13" font-style="italic"><tspan>Numbers, plans, people</tspan><tspan x="10" dy="17">and what comes next</tspan></text>
             <text x="10" y="92" font-size="14" letter-spacing="2">WIDE TITLE</text><text x="10" y="114" font-size="16">E = mc<tspan dy="-6" font-size="10">2</tspan><tspan dy="6"> and H</tspan><tspan baseline-shift="sub" font-size="10">2</tspan>O</text>
             <text x="210" y="140" font-size="11" text-anchor="end" text-decoration="line-through">page 3</text><text x="10" y="140" font-size="11" xml:space="preserve">left   over</text></g></svg>

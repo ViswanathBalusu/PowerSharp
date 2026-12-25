@@ -103,8 +103,8 @@ public sealed class ColrIslandTests
         }
 
         Assert.AreEqual(2, islands.Count);
-        const int size = PageSize * 2;
-        byte[] full = RenderFull(page, size);
+        const int Size = PageSize * 2;
+        byte[] full = RenderFull(page, Size);
         var backend = new ManagedRasterBackend();
         foreach (IslandImageResource resource in islands)
         {
@@ -115,7 +115,7 @@ public sealed class ColrIslandTests
             for (int y = 0; y < island.PixelSize.Height; y++)
             {
                 ReadOnlySpan<byte> row = island.Image.Pixels.Slice(y * island.Image.Stride, island.PixelSize.Width * 4);
-                CollectionAssert.AreEqual(full.AsSpan((((top + y) * size) + left) * 4, row.Length).ToArray(), row.ToArray(), $"{resource} row {y}");
+                CollectionAssert.AreEqual(full.AsSpan((((top + y) * Size) + left) * 4, row.Length).ToArray(), row.ToArray(), $"{resource} row {y}");
                 painted |= row.IndexOfAnyExcept((byte)0) >= 0;
             }
 

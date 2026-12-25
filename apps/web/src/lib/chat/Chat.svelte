@@ -8,6 +8,7 @@
   import type { ChatSession } from './chatSession.svelte';
   import Composer from './Composer.svelte';
   import Message from './Message.svelte';
+  import Plan from './Plan.svelte';
   import RunStatus from './RunStatus.svelte';
 
   let { workspace, state: deck, chat, view }: { workspace: string; state: AgentUiState; chat: ChatSession; view: DeckView } = $props();
@@ -84,6 +85,7 @@
   </div>
 
   <footer>
+    {#if deck.plan !== null}<Plan plan={deck.plan} />{/if}
     <RunStatus
       run={deck.run}
       isStreaming={chat.isStreaming}

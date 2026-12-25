@@ -137,7 +137,7 @@ public sealed class AskUserToolTests
             new ChatScript().Respond("Hello."),
             options => options with { Tools = options.Tools with { Include = ["find_text"], ReadOnly = true }, Approval = new ApprovalPolicy { Mode = ApprovalMode.None } }));
         RunTest.AssertCompleted(await test.RunAsync());
-        CollectionAssert.AreEqual((string[])["ask_user", "find_text"], test.Model.Requests[0].ToolNames.ToArray());
+        CollectionAssert.AreEqual((string[])["ask_user", "find_text", "update_plan"], test.Model.Requests[0].ToolNames.ToArray());
     }
 
     [TestMethod]

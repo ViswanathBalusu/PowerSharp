@@ -217,9 +217,9 @@ public sealed class ProgressInfoTests
     [TestMethod]
     public void Json_MissingOptionalMembers_ReadAsNull()
     {
-        const string json = """{"phase":"Writing","fraction":0.5,"completed":2,"unit":"Slides"}""";
+        const string Json = """{"phase":"Writing","fraction":0.5,"completed":2,"unit":"Slides"}""";
 
-        ProgressInfo value = JsonSerializer.Deserialize<ProgressInfo>(json, s_web);
+        ProgressInfo value = JsonSerializer.Deserialize<ProgressInfo>(Json, s_web);
 
         Assert.AreEqual(new ProgressInfo(ProgressPhase.Writing, 0.5, 2, null, ProgressUnit.Slides), value);
     }

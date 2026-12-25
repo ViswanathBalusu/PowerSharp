@@ -8,9 +8,15 @@ test('the slides are shown on the whole screen, by pointer and by keyboard', asy
   const picture = view.getByRole('img');
   await expect(picture).toHaveAttribute('alt', 'Slide 1: Q3 review');
   await expect(view.getByRole('button', { name: 'Previous slide' })).toBeDisabled();
-  const box = (await picture.boundingBox())!;
-  const size = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
-  expect(Math.min(Math.abs(box.width - size.width), Math.abs(box.height - size.height))).toBeLessThan(2);
+  // The browser needs a moment to give the page the whole screen, so both sizes are read at once and until they agree.
+  await expect
+    .poll(() =>
+      picture.evaluate((image) => {
+        const box = image.getBoundingClientRect();
+        return Math.min(Math.abs(box.width - innerWidth), Math.abs(box.height - innerHeight));
+      }),
+    )
+    .toBeLessThan(2);
 
   await view.getByRole('button', { name: 'Next slide' }).click();
   await expect(picture).toHaveAttribute('alt', /^Slide 2/);

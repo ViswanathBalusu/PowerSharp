@@ -6,19 +6,41 @@
   import { getApp } from './context';
 
   // A raster image of the server. It is fetched with the token and shown through a blob: address (FR-AGT-414, FR-AGT-511).
-  let { path, alt, aspect, lazy = false, brief = false }: { path: string | null; alt: string; aspect: number; lazy?: boolean; brief?: boolean } = $props();
+  // What it shows has a subject, such as a slide. A picture of another subject is never shown under its name: until its own is there, the stand-in takes the place, when there is one.
+  let {
+    path,
+    alt,
+    aspect,
+    lazy = false,
+    brief = false,
+    subject = '',
+    standIn = null,
+    onshown,
+  }: {
+    path: string | null;
+    alt: string;
+    aspect: number;
+    lazy?: boolean;
+    brief?: boolean;
+    subject?: string;
+    standIn?: string | null;
+    onshown?: (url: string | null) => void;
+  } = $props();
 
   const { api } = getApp();
-  let url = $state.raw<string | null>(null);
+  let drawn = $state.raw<{ url: string; subject: string } | null>(null);
+  let asked = untrack(() => subject);
   let error = $state.raw<ApiError | null>(null);
   let isNear = $state(false);
   let frame = $state<HTMLElement>();
+  const url = $derived(drawn?.subject === subject ? drawn.url : standIn);
 
   const image = new BlobImage(
     (from, signal) => api.picture(from, signal),
     (next) => {
-      url = next;
+      drawn = next === null ? null : { url: next, subject: asked };
       error = null;
+      onshown?.(next);
     },
     (thrown) => (error = toApiError(thrown)),
   );
@@ -37,7 +59,12 @@
 
   $effect(() => {
     const next = path;
-    if (!lazy || isNear) untrack(() => image.show(next));
+    const of = subject;
+    if (!lazy || isNear)
+      untrack(() => {
+        asked = of;
+        image.show(next);
+      });
   });
 
   $effect(() => () => image.dispose());

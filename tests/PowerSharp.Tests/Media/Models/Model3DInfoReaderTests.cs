@@ -58,10 +58,10 @@ public sealed class Model3DInfoReaderTests
     public void Bounds_FollowTheNodesOfTheDefaultScene()
     {
         // The parent moves by (10,0,0) and scales by 2; the child turns a quarter around z: x' = -y, y' = x. The third node is in the other scene only.
-        const string half = "0.7071067811865476";
+        const string Half = "0.7071067811865476";
         Model3DInfo info = Read(
             Mesh + ",\"scene\":1,\"scenes\":[{\"nodes\":[2]},{\"nodes\":[0]}],\"nodes\":[{\"translation\":[10,0,0],\"scale\":[2,2,2],\"children\":[1]},"
-            + "{\"mesh\":0,\"rotation\":[0,0," + half + "," + half + "]},{\"mesh\":0,\"translation\":[-900,0,0]}]");
+            + "{\"mesh\":0,\"rotation\":[0,0," + Half + "," + Half + "]},{\"mesh\":0,\"translation\":[-900,0,0]}]");
 
         Box3D bounds = info.Bounds!.Value;
         Assert.AreEqual(6, bounds.MinX, 1e-9);
@@ -109,16 +109,16 @@ public sealed class Model3DInfoReaderTests
     [TestMethod]
     public void Limits_EmptyTheInformation_OrTheBounds()
     {
-        const string scene = ",\"scenes\":[{\"nodes\":[0,1,2]}],\"nodes\":[{\"mesh\":0},{\"mesh\":0},{\"mesh\":0}]";
+        const string Scene = ",\"scenes\":[{\"nodes\":[0,1,2]}],\"nodes\":[{\"mesh\":0},{\"mesh\":0},{\"mesh\":0}]";
 
-        Assert.AreEqual(3, Read(Mesh + scene, maxObjects: 3).Nodes);
-        Assert.AreSame(Model3DInfo.Empty, Read(Mesh + scene, maxObjects: 2));
+        Assert.AreEqual(3, Read(Mesh + Scene, maxObjects: 3).Nodes);
+        Assert.AreSame(Model3DInfo.Empty, Read(Mesh + Scene, maxObjects: 2));
 
         // Two nodes of a mesh with two primitives are four boxes.
-        const string twice = "\"meshes\":[{\"primitives\":[{\"attributes\":{\"POSITION\":0}},{\"attributes\":{\"POSITION\":0}}]}],\"accessors\":[{\"min\":[0,0,0],\"max\":[1,1,1]}],"
+        const string Twice = "\"meshes\":[{\"primitives\":[{\"attributes\":{\"POSITION\":0}},{\"attributes\":{\"POSITION\":0}}]}],\"accessors\":[{\"min\":[0,0,0],\"max\":[1,1,1]}],"
             + "\"scenes\":[{\"nodes\":[0,1]}],\"nodes\":[{\"mesh\":0},{\"mesh\":0}]";
-        Assert.IsNull(Read(twice, maxObjects: 3).Bounds);
-        Assert.IsNotNull(Read(twice, maxObjects: 4).Bounds);
+        Assert.IsNull(Read(Twice, maxObjects: 3).Bounds);
+        Assert.IsNotNull(Read(Twice, maxObjects: 4).Bounds);
     }
 
     [TestMethod]

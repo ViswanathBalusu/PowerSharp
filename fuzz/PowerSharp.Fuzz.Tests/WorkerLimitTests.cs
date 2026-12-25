@@ -169,6 +169,8 @@ public sealed class WorkerLimitTests
 
     [TestMethod]
     [Requirement("FR-TST-501")]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void ALoopPastTheProcessorTimeLimit_IsKilledByTheOperatingSystemAndRecorded_AndTheNextInputGetsANewWorker()
     {
         RequireEnforcement();

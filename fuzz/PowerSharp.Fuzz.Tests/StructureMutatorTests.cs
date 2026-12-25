@@ -73,6 +73,8 @@ public sealed class StructureMutatorTests
     [TestMethod]
     [Requirement("FR-TST-212")]
     [TestCategory(TestCategories.Determinism)]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void Mutate_ValidSeed_RespectsTheLimitKeepsTheInputAndIsDeterministic()
     {
         foreach ((IMutator mutator, string name, byte[] seed) in Cases())

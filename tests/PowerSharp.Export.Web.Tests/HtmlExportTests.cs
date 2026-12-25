@@ -50,13 +50,13 @@ public sealed class HtmlExportTests
     [TestMethod]
     public void DeckText_NeverBecomesMarkup()
     {
-        const string attack = "</style></svg><script>alert(1)</script>\"' onload=x";
-        using Presentation deck = HtmlDeck.Create([attack]);
-        deck.Properties.Core.Title = attack;
-        deck.Properties.Core.Subject = attack;
+        const string Attack = "</style></svg><script>alert(1)</script>\"' onload=x";
+        using Presentation deck = HtmlDeck.Create([Attack]);
+        deck.Properties.Core.Title = Attack;
+        deck.Properties.Core.Subject = Attack;
         Shape shape = HtmlDeck.Shape(deck, 0, 0);
-        shape.AltText = attack;
-        shape.Name = attack;
+        shape.AltText = Attack;
+        shape.Name = Attack;
 
         foreach (HtmlSemanticLayer layer in Enum.GetValues<HtmlSemanticLayer>())
         {

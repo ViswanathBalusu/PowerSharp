@@ -45,6 +45,7 @@ PowerSharp.Agents.AgentHost.RestoreSnapshotAsync(PowerSharp.Agents.UserHistoryEd
 PowerSharp.Agents.AgentHost.ResumeRunAsync(PowerSharp.Agents.ResumeRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<PowerSharp.Agents.AgentEvent!>!
 PowerSharp.Agents.AgentHost.StartRunAsync(PowerSharp.Agents.RunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<PowerSharp.Agents.AgentEvent!>!
 PowerSharp.Agents.AgentHost.Threads.get -> PowerSharp.Agents.IThreadCatalog!
+PowerSharp.Agents.AgentHost.ToolNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 PowerSharp.Agents.AgentHost.UndoAsync(PowerSharp.Agents.UserHistoryEdit! edit, int steps = 1, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.UserEditResult!>
 PowerSharp.Agents.AgentHost.UndoToCheckpointAsync(PowerSharp.Agents.UserHistoryEdit! edit, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.UserEditResult!>
 PowerSharp.Agents.AgentHost.WaitForRunAsync(PowerSharp.Agents.Principal! principal, string! runId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
@@ -146,6 +147,8 @@ PowerSharp.Agents.AgentHostOptions.Limits.get -> PowerSharp.Agents.AgentHostLimi
 PowerSharp.Agents.AgentHostOptions.Limits.init -> void
 PowerSharp.Agents.AgentHostOptions.LogContent.get -> bool
 PowerSharp.Agents.AgentHostOptions.LogContent.init -> void
+PowerSharp.Agents.AgentHostOptions.Reasoning.get -> PowerSharp.Agents.ReasoningPolicy
+PowerSharp.Agents.AgentHostOptions.Reasoning.init -> void
 PowerSharp.Agents.AgentHostOptions.RunFailure.get -> System.Action<PowerSharp.Agents.RunContext!, System.Exception!>?
 PowerSharp.Agents.AgentHostOptions.RunFailure.init -> void
 PowerSharp.Agents.AgentHostOptions.Session.get -> PowerSharp.Ai.PresentationSessionOptions!
@@ -839,8 +842,36 @@ PowerSharp.Agents.Principal.Equals(PowerSharp.Agents.Principal? other) -> bool
 PowerSharp.Agents.Principal.Id.get -> string!
 PowerSharp.Agents.Principal.Id.init -> void
 PowerSharp.Agents.Principal.Principal(string! Id, string? DisplayName = null) -> void
+PowerSharp.Agents.PrincipalStorage
+PowerSharp.Agents.PrincipalStorage.Delete() -> void
+PowerSharp.Agents.PrincipalStorage.Dispose() -> void
+PowerSharp.Agents.PrincipalStorage.ListFiles() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.PrincipalStorageFile!>!
+PowerSharp.Agents.PrincipalStorageFile
+PowerSharp.Agents.PrincipalStorageFile.<Clone>$() -> PowerSharp.Agents.PrincipalStorageFile!
+PowerSharp.Agents.PrincipalStorageFile.Bytes.get -> long
+PowerSharp.Agents.PrincipalStorageFile.Bytes.init -> void
+PowerSharp.Agents.PrincipalStorageFile.Deconstruct(out string! Path, out long Bytes, out bool IsLink) -> void
+PowerSharp.Agents.PrincipalStorageFile.Equals(PowerSharp.Agents.PrincipalStorageFile? other) -> bool
+PowerSharp.Agents.PrincipalStorageFile.IsLink.get -> bool
+PowerSharp.Agents.PrincipalStorageFile.IsLink.init -> void
+PowerSharp.Agents.PrincipalStorageFile.Path.get -> string!
+PowerSharp.Agents.PrincipalStorageFile.Path.init -> void
+PowerSharp.Agents.PrincipalStorageFile.PrincipalStorageFile(string! Path, long Bytes, bool IsLink) -> void
 PowerSharp.Agents.RandomIdSource
 PowerSharp.Agents.RandomIdSource.NextValue(PowerSharp.Agents.EntityKind kind) -> System.UInt128
+PowerSharp.Agents.ReasoningDelta
+PowerSharp.Agents.ReasoningDelta.Equals(PowerSharp.Agents.ReasoningDelta? other) -> bool
+PowerSharp.Agents.ReasoningDelta.MessageId.get -> string!
+PowerSharp.Agents.ReasoningDelta.Text.get -> string!
+PowerSharp.Agents.ReasoningEnded
+PowerSharp.Agents.ReasoningEnded.Equals(PowerSharp.Agents.ReasoningEnded? other) -> bool
+PowerSharp.Agents.ReasoningEnded.MessageId.get -> string!
+PowerSharp.Agents.ReasoningPolicy
+PowerSharp.Agents.ReasoningPolicy.Forwarded = 1 -> PowerSharp.Agents.ReasoningPolicy
+PowerSharp.Agents.ReasoningPolicy.Hidden = 0 -> PowerSharp.Agents.ReasoningPolicy
+PowerSharp.Agents.ReasoningStarted
+PowerSharp.Agents.ReasoningStarted.Equals(PowerSharp.Agents.ReasoningStarted? other) -> bool
+PowerSharp.Agents.ReasoningStarted.MessageId.get -> string!
 PowerSharp.Agents.ResumeRequest
 PowerSharp.Agents.ResumeRequest.<Clone>$() -> PowerSharp.Agents.ResumeRequest!
 PowerSharp.Agents.ResumeRequest.Client.get -> PowerSharp.Agents.ClientState?
@@ -937,7 +968,7 @@ PowerSharp.Agents.RunRequest.Client.get -> PowerSharp.Agents.ClientState?
 PowerSharp.Agents.RunRequest.Client.init -> void
 PowerSharp.Agents.RunRequest.Context.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.ClientContextEntry!>!
 PowerSharp.Agents.RunRequest.Context.init -> void
-PowerSharp.Agents.RunRequest.Deconstruct(out PowerSharp.Agents.Principal! Principal, out string! WorkspaceId, out string! ThreadId, out System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.UserInput!>! Input, out PowerSharp.Agents.ClientState? Client, out PowerSharp.Agents.ChangeChannel Channel) -> void
+PowerSharp.Agents.RunRequest.Deconstruct(out PowerSharp.Agents.Principal! Principal, out string! WorkspaceId, out string! ThreadId, out System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.UserInput!>! Input, out PowerSharp.Agents.ClientState? Client, out PowerSharp.Agents.ChangeChannel Channel, out System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.ClientToolDeclaration!>? ClientTools) -> void
 PowerSharp.Agents.RunRequest.EarlierMessages.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.EarlierMessage!>!
 PowerSharp.Agents.RunRequest.EarlierMessages.init -> void
 PowerSharp.Agents.RunRequest.Equals(PowerSharp.Agents.RunRequest? other) -> bool
@@ -949,7 +980,7 @@ PowerSharp.Agents.RunRequest.Position.get -> PowerSharp.Agents.ThreadPosition?
 PowerSharp.Agents.RunRequest.Position.init -> void
 PowerSharp.Agents.RunRequest.Principal.get -> PowerSharp.Agents.Principal!
 PowerSharp.Agents.RunRequest.Principal.init -> void
-PowerSharp.Agents.RunRequest.RunRequest(PowerSharp.Agents.Principal! Principal, string! WorkspaceId, string! ThreadId, System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.UserInput!>! Input, PowerSharp.Agents.ClientState? Client = null, PowerSharp.Agents.ChangeChannel Channel = PowerSharp.Agents.ChangeChannel.Api) -> void
+PowerSharp.Agents.RunRequest.RunRequest(PowerSharp.Agents.Principal! Principal, string! WorkspaceId, string! ThreadId, System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.UserInput!>! Input, PowerSharp.Agents.ClientState? Client = null, PowerSharp.Agents.ChangeChannel Channel = PowerSharp.Agents.ChangeChannel.Api, System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.ClientToolDeclaration!>? ClientTools = null) -> void
 PowerSharp.Agents.RunRequest.ThreadId.get -> string!
 PowerSharp.Agents.RunRequest.ThreadId.init -> void
 PowerSharp.Agents.RunRequest.WorkspaceId.get -> string!
@@ -1680,6 +1711,21 @@ override PowerSharp.Agents.PlanSummary.ToString() -> string!
 override PowerSharp.Agents.Principal.Equals(object? obj) -> bool
 override PowerSharp.Agents.Principal.GetHashCode() -> int
 override PowerSharp.Agents.Principal.ToString() -> string!
+override PowerSharp.Agents.PrincipalStorageFile.Equals(object? obj) -> bool
+override PowerSharp.Agents.PrincipalStorageFile.GetHashCode() -> int
+override PowerSharp.Agents.PrincipalStorageFile.ToString() -> string!
+override PowerSharp.Agents.ReasoningDelta.<Clone>$() -> PowerSharp.Agents.ReasoningDelta!
+override PowerSharp.Agents.ReasoningDelta.Equals(object? obj) -> bool
+override PowerSharp.Agents.ReasoningDelta.GetHashCode() -> int
+override PowerSharp.Agents.ReasoningDelta.ToString() -> string!
+override PowerSharp.Agents.ReasoningEnded.<Clone>$() -> PowerSharp.Agents.ReasoningEnded!
+override PowerSharp.Agents.ReasoningEnded.Equals(object? obj) -> bool
+override PowerSharp.Agents.ReasoningEnded.GetHashCode() -> int
+override PowerSharp.Agents.ReasoningEnded.ToString() -> string!
+override PowerSharp.Agents.ReasoningStarted.<Clone>$() -> PowerSharp.Agents.ReasoningStarted!
+override PowerSharp.Agents.ReasoningStarted.Equals(object? obj) -> bool
+override PowerSharp.Agents.ReasoningStarted.GetHashCode() -> int
+override PowerSharp.Agents.ReasoningStarted.ToString() -> string!
 override PowerSharp.Agents.ResumeRequest.Equals(object? obj) -> bool
 override PowerSharp.Agents.ResumeRequest.GetHashCode() -> int
 override PowerSharp.Agents.ResumeRequest.ToString() -> string!
@@ -1884,6 +1930,9 @@ override sealed PowerSharp.Agents.InteractionRequested.Equals(PowerSharp.Agents.
 override sealed PowerSharp.Agents.InteractionResolved.Equals(PowerSharp.Agents.AgentEvent? other) -> bool
 override sealed PowerSharp.Agents.MessagesSnapshot.Equals(PowerSharp.Agents.AgentEvent? other) -> bool
 override sealed PowerSharp.Agents.OutlineReviewPayload.Equals(PowerSharp.Agents.InteractionPayload? other) -> bool
+override sealed PowerSharp.Agents.ReasoningDelta.Equals(PowerSharp.Agents.AgentEvent? other) -> bool
+override sealed PowerSharp.Agents.ReasoningEnded.Equals(PowerSharp.Agents.AgentEvent? other) -> bool
+override sealed PowerSharp.Agents.ReasoningStarted.Equals(PowerSharp.Agents.AgentEvent? other) -> bool
 override sealed PowerSharp.Agents.RunBudget.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 override sealed PowerSharp.Agents.RunFailed.Equals(PowerSharp.Agents.AgentEvent? other) -> bool
 override sealed PowerSharp.Agents.RunFinished.Equals(PowerSharp.Agents.AgentEvent? other) -> bool
@@ -2011,7 +2060,16 @@ static PowerSharp.Agents.PlanSummary.operator !=(PowerSharp.Agents.PlanSummary? 
 static PowerSharp.Agents.PlanSummary.operator ==(PowerSharp.Agents.PlanSummary? left, PowerSharp.Agents.PlanSummary? right) -> bool
 static PowerSharp.Agents.Principal.operator !=(PowerSharp.Agents.Principal? left, PowerSharp.Agents.Principal? right) -> bool
 static PowerSharp.Agents.Principal.operator ==(PowerSharp.Agents.Principal? left, PowerSharp.Agents.Principal? right) -> bool
+static PowerSharp.Agents.PrincipalStorage.Open(string! dataRoot, PowerSharp.Agents.Principal! principal) -> PowerSharp.Agents.PrincipalStorage!
+static PowerSharp.Agents.PrincipalStorageFile.operator !=(PowerSharp.Agents.PrincipalStorageFile? left, PowerSharp.Agents.PrincipalStorageFile? right) -> bool
+static PowerSharp.Agents.PrincipalStorageFile.operator ==(PowerSharp.Agents.PrincipalStorageFile? left, PowerSharp.Agents.PrincipalStorageFile? right) -> bool
 static PowerSharp.Agents.RandomIdSource.Instance.get -> PowerSharp.Agents.RandomIdSource!
+static PowerSharp.Agents.ReasoningDelta.operator !=(PowerSharp.Agents.ReasoningDelta? left, PowerSharp.Agents.ReasoningDelta? right) -> bool
+static PowerSharp.Agents.ReasoningDelta.operator ==(PowerSharp.Agents.ReasoningDelta? left, PowerSharp.Agents.ReasoningDelta? right) -> bool
+static PowerSharp.Agents.ReasoningEnded.operator !=(PowerSharp.Agents.ReasoningEnded? left, PowerSharp.Agents.ReasoningEnded? right) -> bool
+static PowerSharp.Agents.ReasoningEnded.operator ==(PowerSharp.Agents.ReasoningEnded? left, PowerSharp.Agents.ReasoningEnded? right) -> bool
+static PowerSharp.Agents.ReasoningStarted.operator !=(PowerSharp.Agents.ReasoningStarted? left, PowerSharp.Agents.ReasoningStarted? right) -> bool
+static PowerSharp.Agents.ReasoningStarted.operator ==(PowerSharp.Agents.ReasoningStarted? left, PowerSharp.Agents.ReasoningStarted? right) -> bool
 static PowerSharp.Agents.ResumeRequest.operator !=(PowerSharp.Agents.ResumeRequest? left, PowerSharp.Agents.ResumeRequest? right) -> bool
 static PowerSharp.Agents.ResumeRequest.operator ==(PowerSharp.Agents.ResumeRequest? left, PowerSharp.Agents.ResumeRequest? right) -> bool
 static PowerSharp.Agents.RunBudget.Default.get -> PowerSharp.Agents.RunBudget!
@@ -2143,3 +2201,50 @@ virtual PowerSharp.Agents.UserInput.PrintMembers(System.Text.StringBuilder! buil
 virtual PowerSharp.Agents.WorkspaceEvent.EqualityContract.get -> System.Type!
 virtual PowerSharp.Agents.WorkspaceEvent.Equals(PowerSharp.Agents.WorkspaceEvent? other) -> bool
 virtual PowerSharp.Agents.WorkspaceEvent.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.Agents.ClientToolDeclaration
+PowerSharp.Agents.ClientToolDeclaration.<Clone>$() -> PowerSharp.Agents.ClientToolDeclaration!
+PowerSharp.Agents.ClientToolDeclaration.ClientToolDeclaration(string! Name, string! Description, System.Text.Json.JsonElement Parameters) -> void
+PowerSharp.Agents.ClientToolDeclaration.Deconstruct(out string! Name, out string! Description, out System.Text.Json.JsonElement Parameters) -> void
+PowerSharp.Agents.ClientToolDeclaration.Equals(PowerSharp.Agents.ClientToolDeclaration? other) -> bool
+PowerSharp.Agents.ClientToolDeclaration.Name.get -> string!
+PowerSharp.Agents.ClientToolDeclaration.Name.init -> void
+PowerSharp.Agents.ClientToolDeclaration.Description.get -> string!
+PowerSharp.Agents.ClientToolDeclaration.Description.init -> void
+PowerSharp.Agents.ClientToolDeclaration.Parameters.get -> System.Text.Json.JsonElement
+PowerSharp.Agents.ClientToolDeclaration.Parameters.init -> void
+override PowerSharp.Agents.ClientToolDeclaration.Equals(object? obj) -> bool
+override PowerSharp.Agents.ClientToolDeclaration.GetHashCode() -> int
+override PowerSharp.Agents.ClientToolDeclaration.ToString() -> string!
+static PowerSharp.Agents.ClientToolDeclaration.operator !=(PowerSharp.Agents.ClientToolDeclaration? left, PowerSharp.Agents.ClientToolDeclaration? right) -> bool
+static PowerSharp.Agents.ClientToolDeclaration.operator ==(PowerSharp.Agents.ClientToolDeclaration? left, PowerSharp.Agents.ClientToolDeclaration? right) -> bool
+PowerSharp.Agents.ClientToolResult
+PowerSharp.Agents.ClientToolResult.<Clone>$() -> PowerSharp.Agents.ClientToolResult!
+PowerSharp.Agents.ClientToolResult.ClientToolResult(string! ToolCallId, string! Result, bool IsError = false) -> void
+PowerSharp.Agents.ClientToolResult.Deconstruct(out string! ToolCallId, out string! Result, out bool IsError) -> void
+PowerSharp.Agents.ClientToolResult.Equals(PowerSharp.Agents.ClientToolResult? other) -> bool
+PowerSharp.Agents.ClientToolResult.ToolCallId.get -> string!
+PowerSharp.Agents.ClientToolResult.ToolCallId.init -> void
+PowerSharp.Agents.ClientToolResult.Result.get -> string!
+PowerSharp.Agents.ClientToolResult.Result.init -> void
+PowerSharp.Agents.ClientToolResult.IsError.get -> bool
+PowerSharp.Agents.ClientToolResult.IsError.init -> void
+override PowerSharp.Agents.ClientToolResult.Equals(object? obj) -> bool
+override PowerSharp.Agents.ClientToolResult.GetHashCode() -> int
+override PowerSharp.Agents.ClientToolResult.ToString() -> string!
+static PowerSharp.Agents.ClientToolResult.operator !=(PowerSharp.Agents.ClientToolResult? left, PowerSharp.Agents.ClientToolResult? right) -> bool
+static PowerSharp.Agents.ClientToolResult.operator ==(PowerSharp.Agents.ClientToolResult? left, PowerSharp.Agents.ClientToolResult? right) -> bool
+PowerSharp.Agents.RunRequest.ClientTools.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.ClientToolDeclaration!>?
+PowerSharp.Agents.RunRequest.ClientTools.init -> void
+PowerSharp.Agents.RunRequest.ClientToolResults.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.ClientToolResult!>!
+PowerSharp.Agents.RunRequest.ClientToolResults.init -> void
+PowerSharp.Agents.ThreadToolCall.IsClientCall.get -> bool
+PowerSharp.Agents.ThreadToolCall.IsClientCall.init -> void
+PowerSharp.Agents.AgentHostOptions.AllowClientTools.get -> bool
+PowerSharp.Agents.AgentHostOptions.AllowClientTools.init -> void
+PowerSharp.Agents.AgentHostLimits.MaxClientTools.get -> int
+PowerSharp.Agents.AgentHostLimits.MaxClientTools.init -> void
+PowerSharp.Agents.AgentHostLimits.MaxClientToolBytes.get -> int
+PowerSharp.Agents.AgentHostLimits.MaxClientToolBytes.init -> void
+PowerSharp.Agents.AgentHostLimits.MaxClientToolResultBytes.get -> int
+PowerSharp.Agents.AgentHostLimits.MaxClientToolResultBytes.init -> void
+PowerSharp.Agents.RunFinished.PendingToolCallIds.get -> System.Collections.Generic.IReadOnlyList<string!>?

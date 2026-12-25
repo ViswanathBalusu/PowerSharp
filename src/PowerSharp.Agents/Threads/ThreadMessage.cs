@@ -48,7 +48,12 @@ public sealed record AssistantMessage(string Id, DateTimeOffset CreatedAt, strin
 /// <param name="Id">The ID of the call, which the model or its client made.</param>
 /// <param name="Name">The name of the tool.</param>
 /// <param name="Arguments">The arguments as JSON text.</param>
-public sealed record ThreadToolCall(string Id, string Name, string Arguments);
+public sealed record ThreadToolCall(string Id, string Name, string Arguments)
+{
+    /// <summary>Gets whether the host handed the call to the client, which executes it and gives the result (FR-AGT-107).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsClientCall { get; init; }
+}
 
 /// <summary>What a tool answered.</summary>
 /// <param name="Id">The ID.</param>

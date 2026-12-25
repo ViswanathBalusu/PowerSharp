@@ -6,6 +6,7 @@
   import { getApp } from '../shell/context';
   import Failure from '../shell/Failure.svelte';
   import type { DeckView } from '../workspaces/deckView.svelte';
+  import A2uiFallback from './A2uiFallback.svelte';
   import Approval from './Approval.svelte';
   import Choice from './Choice.svelte';
   import ExpiryTimer from './ExpiryTimer.svelte';
@@ -86,6 +87,8 @@
       <OutlineReview outline={payload.outline} replacedSlides={payload.replacedSlides} explanation={payload.explanation ?? null} {disabled} onrespond={respond} />
     {:else if payload.type === 'choice'}
       <Choice options={payload.options} {disabled} onrespond={respond} />
+    {:else if payload.type !== 'input'}
+      <A2uiFallback responseSchema={interaction.responseSchema} {disabled} onrespond={respond} />
     {:else}
       {@const fields = fieldsOf(interaction.responseSchema)}
       {#if fields !== null}

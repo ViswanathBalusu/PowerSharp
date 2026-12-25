@@ -95,8 +95,8 @@ public sealed partial class Html5PageWriterTests
         deck.Slides[1].Shapes.Shapes[0].ClickAction = Hyperlink.ToUrl("data:text/html," + Evil, allowUnsafeScheme: true);
         deck.Slides[0].EnsureNotes().Text = Evil;
         InteractiveSequence sequence = deck.Slides[0].GetOrCreateTiming().AddInteractiveSequence(shapes[0]);
-        _ = sequence.AddEffect(shapes[1], Html5Deck.s_fadeIn, EffectTrigger.OnClick);
-        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.s_fadeIn);
+        _ = sequence.AddEffect(shapes[1], Html5Deck.FadeIn, EffectTrigger.OnClick);
+        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.FadeIn);
 
         string markup = Html5Deck.Export(deck, new Html5ExportOptions { Notes = new HtmlNotesOptions(HtmlSidePlacement.Below, HtmlSidePlacement.None, true) });
         Assert.DoesNotContain("javascript:", markup);
@@ -163,7 +163,7 @@ public sealed partial class Html5PageWriterTests
         {
             for (int k = 0; k < 3; k++)
             {
-                _ = Html5Deck.Add(deck, i, k, Html5Deck.s_flyIn);
+                _ = Html5Deck.Add(deck, i, k, Html5Deck.FlyIn);
             }
         }
 
@@ -177,7 +177,7 @@ public sealed partial class Html5PageWriterTests
     private static Presentation CreateDeck()
     {
         Presentation deck = Html5Deck.Create(2, 1);
-        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.s_flyIn);
+        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.FlyIn);
         deck.Slides[1].GetOrCreateTransition().Set(TransitionKind.Push);
         deck.Slides[0].Shapes.Shapes[1].ClickAction = Hyperlink.ToUrl("https://example.org/");
         return deck;

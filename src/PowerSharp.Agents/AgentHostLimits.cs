@@ -109,6 +109,15 @@ public sealed record AgentHostLimits : OptionsBase
     /// <summary>Gets the most bytes that the descriptions and values of <see cref="RunRequest.Context"/> take together (FR-AGT-220).</summary>
     public int MaxClientContextBytes { get; init; } = 8 * 1024;
 
+    /// <summary>Gets the most tools that a client brings to a run (FR-AGT-107).</summary>
+    public int MaxClientTools { get; init; } = 32;
+
+    /// <summary>Gets the most bytes that the descriptions and schemas of <see cref="RunRequest.ClientTools"/> take together (FR-AGT-107).</summary>
+    public int MaxClientToolBytes { get; init; } = 64 * 1024;
+
+    /// <summary>Gets the most bytes of one result of a tool of the client (FR-AGT-107). <see cref="AgentHostOptions.Tools"/> bounds its tokens, too.</summary>
+    public int MaxClientToolResultBytes { get; init; } = 256 * 1024;
+
     /// <summary>Gets how long after the last change a workspace is saved (FR-AGT-027). The default is 5 seconds.</summary>
     public TimeSpan SaveDelay { get; init; } = TimeSpan.FromSeconds(5);
 
@@ -152,6 +161,9 @@ public sealed record AgentHostLimits : OptionsBase
         RequireAtLeast(MaxJsonStringBytes, 1, nameof(MaxJsonStringBytes));
         RequireAtLeast(MaxJsonArrayItems, 1, nameof(MaxJsonArrayItems));
         RequireAtLeast(MaxClientContextBytes, 0, nameof(MaxClientContextBytes));
+        RequireAtLeast(MaxClientTools, 1, nameof(MaxClientTools));
+        RequireAtLeast(MaxClientToolBytes, 1, nameof(MaxClientToolBytes));
+        RequireAtLeast(MaxClientToolResultBytes, 1, nameof(MaxClientToolResultBytes));
         if (SaveDelay == Timeout.InfiniteTimeSpan)
         {
             ThrowInvalid(nameof(SaveDelay), "A workspace must be saved some time after a change.");

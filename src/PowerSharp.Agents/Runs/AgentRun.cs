@@ -140,6 +140,9 @@ internal sealed class AgentRun : IStateObserver
         state.Update(current => current with
         {
             Run = Summarize(current.Run, usage),
+
+            // The plan of an earlier run says nothing about this one.
+            Plan = current.Run?.Id == Id ? current.Plan : null,
             Interactions = open.Length == 0 && current.Interactions.Count == 0 ? current.Interactions : Array.AsReadOnly(open),
         });
         if (!ReferenceEquals(state, _followed) && state.Attach(this))

@@ -20,6 +20,7 @@
     <InternalsVisibleTo Include="PowerSharp.Tools.Tests" />
     <InternalsVisibleTo Include="powersharp-flaky" />
     <InternalsVisibleTo Include="powersharp-eng" />
+    <InternalsVisibleTo Include="PowerSharp.Eng.Tests" />
   </ItemGroup>
 
 </Project>

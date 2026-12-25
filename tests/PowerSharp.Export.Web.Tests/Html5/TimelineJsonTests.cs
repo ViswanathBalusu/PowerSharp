@@ -22,7 +22,7 @@ public sealed class TimelineJsonTests
         using Presentation deck = Html5Deck.Create(1);
         deck.Slides[0].GetOrCreateTransition().Set(TransitionKind.Push, new SideDirectionOptions(SideDirection.Left));
         deck.Slides[0].GetOrCreateTransition().Duration = TimeSpan.FromMilliseconds(700);
-        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.s_fadeIn);
+        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.FadeIn);
         string slide = deck.Slides[0].Id.ToString(CultureInfo.InvariantCulture);
         string layer = "a1-" + deck.Slides[0].Shapes.Shapes[0].Id.ToString(CultureInfo.InvariantCulture);
 

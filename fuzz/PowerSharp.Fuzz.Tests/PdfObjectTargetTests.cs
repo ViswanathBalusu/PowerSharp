@@ -74,6 +74,8 @@ public sealed class PdfObjectTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void Outcomes_FlagWhatTheInputReached()
     {
         Assert.AreEqual(Label(0), Run("<< /A 1 >> [1 2 R]").Outcome);
@@ -100,6 +102,8 @@ public sealed class PdfObjectTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void BuiltInSeeds_PassTheOracle()
     {
         foreach (ReadOnlyMemory<byte> seed in Target().Seeds)

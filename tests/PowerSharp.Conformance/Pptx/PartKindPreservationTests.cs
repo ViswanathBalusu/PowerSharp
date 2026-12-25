@@ -203,7 +203,7 @@ public sealed partial class PartKindPreservationTests
             + "<p:cxnSp><p:nvCxnSpPr><p:cNvPr id=\"4\" name=\"Line\"/><p:cNvCxnSpPr><a:stCxn id=\"2\" idx=\"0\"/></p:cNvCxnSpPr><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"9\" cy=\"9\"/></a:xfrm><a:prstGeom prst=\"line\"><a:avLst/></a:prstGeom></p:spPr></p:cxnSp></p:grpSp>"
             + "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"5\" name=\"Table\"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp=\"1\"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"100\" cy=\"100\"/></p:xfrm>"
             + "<a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"><a:tbl><a:tblPr firstRow=\"1\"/><a:tblGrid><a:gridCol w=\"100\"/></a:tblGrid><a:tr h=\"100\"><a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang=\"en-US\"/></a:p></a:txBody><a:tcPr/></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>";
-        static string page(string root, string rest, string more = "")
+        static string Page(string root, string rest, string more = "")
         {
             return "<p:" + root + Ns + "><p:cSld name=\"n\"><p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree>" + Head + Body + more + "</p:spTree>" + Ext + "</p:cSld>" + rest + "</p:" + root + ">";
         }
@@ -212,13 +212,13 @@ public sealed partial class PartKindPreservationTests
         const string Ovr = "<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>";
         const string Level = "<a:lvl1pPr algn=\"l\"><a:defRPr sz=\"1800\"/></a:lvl1pPr>";
         return new RepairDeck()
-            .With(RepairDeck.Slide1, page("sld", Ovr + "<p:transition spd=\"slow\"><p:fade/></p:transition><p:timing><p:tnLst><p:par><p:cTn id=\"1\" dur=\"indefinite\" restart=\"never\" nodeType=\"tmRoot\"/></p:par></p:tnLst></p:timing>", More))
-            .With(RepairDeck.Slide2, page("sld", Ovr).Replace("</p:spTree>", "</p:spTree><p:custDataLst><p:tags r:id=\"rId2\"/></p:custDataLst>", StringComparison.Ordinal))
-            .With(RepairDeck.Layout1, page("sldLayout", Ovr + "<p:hf dt=\"0\"/>"))
-            .With(RepairDeck.Master1, page("sldMaster", Map + "<p:sldLayoutIdLst><p:sldLayoutId id=\"2147483649\" r:id=\"rId1\"/><p:sldLayoutId id=\"2147483650\" r:id=\"rId2\"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle>" + Level + "</p:titleStyle><p:bodyStyle>" + Level + "</p:bodyStyle><p:otherStyle>" + Level + "</p:otherStyle></p:txStyles>"))
-            .With(RepairDeck.Notes1, page("notes", Ovr))
-            .With(RepairDeck.NotesMaster1, page("notesMaster", Map + "<p:notesStyle>" + Level + "</p:notesStyle>"))
-            .With(RepairDeck.HandoutMaster1, page("handoutMaster", Map))
+            .With(RepairDeck.Slide1, Page("sld", Ovr + "<p:transition spd=\"slow\"><p:fade/></p:transition><p:timing><p:tnLst><p:par><p:cTn id=\"1\" dur=\"indefinite\" restart=\"never\" nodeType=\"tmRoot\"/></p:par></p:tnLst></p:timing>", More))
+            .With(RepairDeck.Slide2, Page("sld", Ovr).Replace("</p:spTree>", "</p:spTree><p:custDataLst><p:tags r:id=\"rId2\"/></p:custDataLst>", StringComparison.Ordinal))
+            .With(RepairDeck.Layout1, Page("sldLayout", Ovr + "<p:hf dt=\"0\"/>"))
+            .With(RepairDeck.Master1, Page("sldMaster", Map + "<p:sldLayoutIdLst><p:sldLayoutId id=\"2147483649\" r:id=\"rId1\"/><p:sldLayoutId id=\"2147483650\" r:id=\"rId2\"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle>" + Level + "</p:titleStyle><p:bodyStyle>" + Level + "</p:bodyStyle><p:otherStyle>" + Level + "</p:otherStyle></p:txStyles>"))
+            .With(RepairDeck.Notes1, Page("notes", Ovr))
+            .With(RepairDeck.NotesMaster1, Page("notesMaster", Map + "<p:notesStyle>" + Level + "</p:notesStyle>"))
+            .With(RepairDeck.HandoutMaster1, Page("handoutMaster", Map))
             .With(RepairDeck.Comments1, "<p:cmLst xmlns:p=\"" + P + "\"><p:cm authorId=\"0\" dt=\"2026-01-02T03:04:05.000\" idx=\"1\"><p:pos x=\"10\" y=\"10\"/><p:text>note</p:text></p:cm></p:cmLst>")
             .With(RepairDeck.Tags1, "<p:tagLst xmlns:p=\"" + P + "\"><p:tag name=\"A\" val=\"1\"/><p:tag name=\"B\" val=\"2\"/></p:tagLst>")
             .With(RepairDeck.PresProps, "<p:presentationPr" + Ns + "><p:showPr loop=\"1\" showNarration=\"1\"><p:present/><p:sldAll/><p:penClr><a:srgbClr val=\"FF0000\"/></p:penClr></p:showPr><p:clrMru><a:srgbClr val=\"010203\"/></p:clrMru></p:presentationPr>")

@@ -19,7 +19,7 @@ internal sealed partial class ThreadCatalog
         // A run starts with the workspace alone, so none does while this has it as a reader.
         using WorkspaceAccess access = await AcquireAsync(principal, workspaceId, cancellationToken).ConfigureAwait(false);
         RequireNoRun(access.Workspace, threadId);
-        return await ChangeAsync(access, threadId, position, (_, _, _) => [], cancellationToken).ConfigureAwait(false);
+        return await ChangeAsync(access, threadId, position, (_, _, _, _) => [], cancellationToken).ConfigureAwait(false);
     }
 
     private static void RequireNoRun(Workspace workspace, string threadId)

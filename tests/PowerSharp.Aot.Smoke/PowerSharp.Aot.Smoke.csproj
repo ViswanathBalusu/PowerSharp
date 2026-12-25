@@ -12,8 +12,12 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>PowerSharp.Aot.Smoke</RootNamespace>
     <PublishAot>true</PublishAot>
-    <!-- The Tier 1 RIDs (spec 02 section 3): restore resolves all of them, so packages.lock.json is complete for locked restore on every CI leg. -->
-    <RuntimeIdentifiers>win-x64;linux-x64;linux-arm64;osx-arm64</RuntimeIdentifiers>
+    <!--
+      The Tier 1 and Tier 2 RIDs (spec 02 section 3) of the legs of ci.yml and nightly.yml. The SDK adds the RID of the host to this list, so a
+      host whose RID is not in it fails the locked restore of the whole solution with NU1004. For the same reason a locked restore must not get
+      "-r": that RID would replace the list here and give one to every referenced library, and none of the lock files matches that.
+    -->
+    <RuntimeIdentifiers>win-x64;win-arm64;win-x86;linux-x64;linux-arm64;linux-musl-x64;linux-musl-arm64;osx-x64;osx-arm64</RuntimeIdentifiers>
     <InvariantGlobalization>true</InvariantGlobalization>
     <TrimMode>full</TrimMode>
     <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>

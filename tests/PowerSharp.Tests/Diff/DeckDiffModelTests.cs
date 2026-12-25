@@ -258,9 +258,9 @@ public sealed class DeckDiffModelTests
     [TestMethod]
     public void Equality_DeeplyNestedValue_DoesNotOverflowTheStack()
     {
-        const int depth = 5_000;
-        string text = new string('[', depth) + new string(']', depth);
-        var options = new JsonDocumentOptions { MaxDepth = depth + 1 };
+        const int Depth = 5_000;
+        string text = new string('[', Depth) + new string(']', Depth);
+        var options = new JsonDocumentOptions { MaxDepth = Depth + 1 };
         using var first = JsonDocument.Parse(text, options);
         using var second = JsonDocument.Parse(text, options);
 

@@ -93,8 +93,13 @@ public sealed class EndpointMappingTests
             _ = application.MapPowerSharpAgUi(AgUiTest.Pattern, host).WithMetadata(policy);
         });
         var endpoints = (IEndpointRouteBuilder)test.Server.Application;
-        Endpoint endpoint = Assert.ContainsSingle(endpoints.DataSources.SelectMany(source => source.Endpoints));
-        Assert.Contains(policy, endpoint.Metadata);
+        Endpoint[] all = [.. endpoints.DataSources.SelectMany(source => source.Endpoints)];
+        Assert.HasCount(2, all, "The runs and what the endpoint can do.");
+        foreach (Endpoint endpoint in all)
+        {
+            Assert.Contains(policy, endpoint.Metadata, endpoint.DisplayName);
+        }
+
         using HttpResponseMessage response = await test.SendAsync("{}");
         Assert.AreEqual(418, (int)response.StatusCode, "The middleware of the application sees the endpoint before it runs.");
     }

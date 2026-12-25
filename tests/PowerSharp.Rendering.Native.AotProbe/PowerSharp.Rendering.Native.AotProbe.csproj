@@ -8,8 +8,8 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <PublishAot>true</PublishAot>
-    <!-- With osx-arm64: the SDK adds the RID of a macOS host by itself, and packages.lock.json would differ there. -->
-    <RuntimeIdentifiers>win-x64;linux-x64;osx-arm64</RuntimeIdentifiers>
+    <!-- Every RID of a CI leg: the SDK adds the RID of the host by itself, and a RID that packages.lock.json does not have fails the locked restore. -->
+    <RuntimeIdentifiers>win-x64;win-arm64;win-x86;linux-x64;linux-arm64;linux-musl-x64;linux-musl-arm64;osx-x64;osx-arm64</RuntimeIdentifiers>
     <TrimMode>full</TrimMode>
     <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
     <TrimmerSingleWarn>false</TrimmerSingleWarn>

@@ -98,13 +98,13 @@ public sealed class LimitSpecScanTests
     [Requirement("FR-DIA-139")]
     public void Check_LimitRegisteredByTwoChapters_IsFoundAtTheSecond()
     {
-        const string again = """
+        const string Again = """
             | Limit | Default |
             |---|---|
             | `MaxMasters` | 1000 |
             """;
 
-        LimitFinding finding = Single(LimitSpecScan.Check(s_catalog, Chapters((5, Chapter05), (7, Chapter07), (9, again), (34, Chapter34))));
+        LimitFinding finding = Single(LimitSpecScan.Check(s_catalog, Chapters((5, Chapter05), (7, Chapter07), (9, Again), (34, Chapter34))));
 
         Assert.AreEqual(LimitFindingKind.Duplicate, finding.Kind);
         Assert.AreEqual(9, finding.Chapter);
@@ -213,7 +213,7 @@ public sealed class LimitSpecScanTests
     [Requirement("FR-DIA-139")]
     public void ReadRows_ReadsOnlyTablesWhoseFirstHeaderCellIsLimit()
     {
-        const string text = """
+        const string Text = """
             | Name | Default |
             |---|---|
             | `MaxIgnored` | 1 |
@@ -238,7 +238,7 @@ public sealed class LimitSpecScanTests
             | `MaxNoDefault` | none |
             """;
 
-        SpecLimitRow[] rows = [.. LimitSpecScan.ReadRows(Chapters((12, text)))];
+        SpecLimitRow[] rows = [.. LimitSpecScan.ReadRows(Chapters((12, Text)))];
 
         string[] actual = [.. rows.Select(r => r.Name + "=" + r.DefaultText)];
         CollectionAssert.AreEqual(s_readRows, actual);

@@ -33,7 +33,8 @@ public enum BuildHostOs
 /// <param name="HostOs">The operating system the plan runs on.</param>
 /// <param name="RunId">The CI run identifier (<c>GITHUB_RUN_ID</c>) that the CI test step stores in <c>outcomes.json</c>, or <see langword="null"/>.</param>
 /// <param name="Commit">The commit (<c>GITHUB_SHA</c>) that the CI test step stores in <c>outcomes.json</c>, or <see langword="null"/>.</param>
-public sealed record BuildOptions(string Rid, string Configuration, bool Ci, bool Coverage, BuildHostOs HostOs, string? RunId = null, string? Commit = null)
+/// <param name="Part">The part of the test projects that the test step runs (<see cref="BuildPlan.TestParts"/>), or <see langword="null"/> for all of them.</param>
+public sealed record BuildOptions(string Rid, string Configuration, bool Ci, bool Coverage, BuildHostOs HostOs, string? RunId = null, string? Commit = null, string? Part = null)
 {
     /// <summary>Whether the test step collects coverage.</summary>
     public bool CollectCoverage => Coverage || Ci;
@@ -96,11 +97,19 @@ public sealed class BuildPlan
     /// <summary>The folder of the TRX files, dumps and outcomes of the CI test step (<c>powersharp-flaky run --results</c>).</summary>
     public const string TestResultsFolder = "artifacts/test-results";
 
+    /// <summary>
+    /// The folder of the solution filters <c>&lt;part&gt;.slnf</c>. Each test project of the solution is in exactly one, so that the parts together are
+    /// the whole test run (<c>TestPartsTests</c>). CI runs every part on a runner of its own: one runner needs too long for all of them.
+    /// </summary>
+    public const string TestPartsFolder = "eng/test-parts";
+
     /// <summary>The last line the smoke app prints when every step passed (TR-PLT-006).</summary>
     public const string SmokeDoneLine = "SMOKE DONE PASS";
 
     /// <summary>Directory whose <c>vswhere.exe</c> the NativeAOT linker of a Windows host needs on <c>PATH</c>.</summary>
     public const string VswhereDirectory = @"C:\Program Files (x86)\Microsoft Visual Studio\Installer";
+
+    private static readonly string[] s_testParts = ["conformance", "core", "export", "rendering", "tools"];
 
     private static readonly string[] s_allSteps =
     [
@@ -145,6 +154,9 @@ public sealed class BuildPlan
         Options = options;
         Steps = steps;
     }
+
+    /// <summary>The names of the parts of the test run.</summary>
+    public static IReadOnlyList<string> TestParts => s_testParts;
 
     /// <summary>The command words in help order.</summary>
     public static IReadOnlyList<BuildCommandInfo> Commands => s_commands;
@@ -239,7 +251,9 @@ public sealed class BuildPlan
         IReadOnlyList<string> linkerPath = options.HostOs == BuildHostOs.Windows ? [VswhereDirectory] : [];
 
         List<string> restore = ["restore", Solution];
-        List<string> aotRestore = ["restore", SmokeProject, "-r", rid];
+        // No "-r": it would set the runtime identifiers of every referenced project too, and a locked restore refuses that
+        // (NU1004). The project lists the RIDs of all legs, so this restore has the assets that "publish -r" needs.
+        List<string> aotRestore = ["restore", SmokeProject];
         if (options.Ci)
         {
             restore.Add("--locked-mode");
@@ -249,13 +263,22 @@ public sealed class BuildPlan
         // On CI the test step is the retry wrapper powersharp-flaky (T36.12.01, FR-TST-460, FR-TST-463): it runs the same
         // `dotnet test` arguments (flaky adds the `test` word) into artifacts/test-results/attempt1, retries the failed tests once into attempt2, writes
         // outcomes.json and flaky.md, and fails only for a test that failed on both attempts. Locally the plain command runs.
-        List<string> test = ["test", "--solution", Solution, "-c", configuration, "--no-build"];
+        string testSolution = options.Part is null ? Solution : TestPartsFolder + "/" + options.Part + ".slnf";
+        List<string> test = ["test", "--solution", testSolution, "-c", configuration, "--no-build"];
+        if (options.Ci)
+        {
+            // A runner has three or four processors, and one test project uses all of them. Two at a time only make each test slower,
+            // until tests exceed their 10 seconds. The merged copies of the reports would be read by nobody.
+            test.AddRange(["--max-parallel-test-modules", "1", "--no-artifact-post-processing"]);
+        }
+
         if (options.CollectCoverage)
         {
             test.Add("-p:PowerSharpCoverage=true");
         }
 
-        string testTitle = "run every test project (TRX report, crash and hang dumps" + (options.CollectCoverage ? ", coverage" : string.Empty) + ")";
+        string projects = options.Part is null ? "every test project" : "the test projects of the part " + options.Part;
+        string testTitle = "run " + projects + " (TRX report, crash and hang dumps" + (options.CollectCoverage ? ", coverage" : string.Empty) + ")";
         if (options.Ci)
         {
             List<string> flaky = ["run", "--project", "tools/flaky", "-c", configuration, "--", "run", "--results", TestResultsFolder, "--summary", TestResultsFolder + "/flaky.md"];
@@ -272,7 +295,7 @@ public sealed class BuildPlan
             flaky.Add("--");
             flaky.AddRange(test.Skip(1));
             test = flaky;
-            testTitle = "run every test project, retrying failed tests once (powersharp-flaky run: TRX report, crash and hang dumps, coverage)";
+            testTitle = "run " + projects + ", retrying failed tests once (powersharp-flaky run: TRX report, crash and hang dumps, coverage)";
         }
 
         return
@@ -293,7 +316,7 @@ public sealed class BuildPlan
             Step(options, "sbom", "validate the SBOM of every package and derive CycloneDX (powersharp-eng sbom-convert)", "dotnet", EngineRun(configuration, "sbom-convert", "artifacts/packages", "--output", "artifacts/sbom", "--skip", "PowerSharp.SpecTool")),
             Step(options, "verify-tools", "install every packed .NET tool and run its --version (powersharp-eng verify-tools)", "dotnet", EngineRun(configuration, "verify-tools", "artifacts/packages")),
             Step(options, "verify-packages", "verify the package contents against eng/package-layouts.json (powersharp-eng verify-packages)", "dotnet", EngineRun(configuration, "verify-packages", "artifacts/packages")),
-            Step(options, "aot-restore", "restore the AOT smoke app for " + rid + (options.Ci ? " (locked)" : string.Empty), "dotnet", aotRestore),
+            Step(options, "aot-restore", "restore the AOT smoke app for every RID" + (options.Ci ? " (locked)" : string.Empty), "dotnet", aotRestore),
             Step(options, "aot-publish", "publish the AOT smoke app for " + rid, "dotnet", ["publish", SmokeProject, "-c", configuration, "-r", rid, "--no-restore", "-o", smokeOutput], linkerPath),
             Step(options, "aot-run", "run the AOT smoke app and require " + SmokeDoneLine, smokeExecutable, [], requiredOutputLine: SmokeDoneLine),
         ];
@@ -359,7 +382,7 @@ public sealed class BuildCommandLine
     public static string Usage()
     {
         StringBuilder builder = new();
-        builder.Append("usage: dotnet run tools/Build/Build.cs -- <command> [--rid <rid>] [--configuration <c>] [--coverage] [--ci] [--dry-run]\n\n");
+        builder.Append("usage: dotnet run tools/Build/Build.cs -- <command> [--rid <rid>] [--configuration <c>] [--part <part>] [--coverage] [--ci] [--dry-run]\n\n");
         builder.Append("commands:\n");
         foreach (BuildCommandInfo info in BuildPlan.Commands)
         {
@@ -370,6 +393,7 @@ public sealed class BuildCommandLine
         builder.Append("options:\n");
         builder.Append("  --rid <rid>            runtime identifier of the AOT smoke app (default: the host's)\n");
         builder.Append("  --configuration <c>    build configuration (default: Release); -c is the short form\n");
+        builder.Append("  --part <part>          test only one part of the test projects: ").AppendJoin(", ", BuildPlan.TestParts).Append(" (default: all)\n");
         builder.Append("  --coverage             collect Cobertura code coverage in the test step (always on with --ci)\n");
         builder.Append("  --ci                   run as CI does: locked restore and CI=true (default: on when CI=true is set)\n");
         builder.Append("  --dry-run              print the plan and run nothing\n\n");
@@ -393,6 +417,7 @@ public sealed class BuildCommandLine
         bool ci = ciFromEnvironment;
         bool coverage = false;
         bool dryRun = false;
+        string? part = null;
 
         for (int i = 0; i < args.Count; i++)
         {
@@ -410,7 +435,7 @@ public sealed class BuildCommandLine
                 case "--coverage":
                     coverage = true;
                     break;
-                case "--rid" or "--configuration" or "-c":
+                case "--rid" or "--configuration" or "-c" or "--part":
                     if (i + 1 >= args.Count)
                     {
                         return Fail($"{arg} needs a value");
@@ -420,6 +445,10 @@ public sealed class BuildCommandLine
                     if (arg == "--rid")
                     {
                         rid = args[i];
+                    }
+                    else if (arg == "--part")
+                    {
+                        part = args[i];
                     }
                     else
                     {
@@ -463,7 +492,12 @@ public sealed class BuildCommandLine
             return Fail($"'{configuration}' is not a configuration name");
         }
 
-        return new BuildCommandLine(command, new BuildOptions(rid, configuration, ci, coverage, hostOs, runId, commit), dryRun, false, null);
+        if (part is not null && !BuildPlan.TestParts.Contains(part, StringComparer.Ordinal))
+        {
+            return Fail($"'{part}' is not a part of the test run ({string.Join(", ", BuildPlan.TestParts)})");
+        }
+
+        return new BuildCommandLine(command, new BuildOptions(rid, configuration, ci, coverage, hostOs, runId, commit, part), dryRun, false, null);
     }
 
     private static BuildCommandLine Fail(string message)

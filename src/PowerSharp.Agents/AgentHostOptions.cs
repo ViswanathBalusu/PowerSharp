@@ -63,6 +63,9 @@ public sealed record AgentHostOptions : OptionsBase
     /// </summary>
     public IAiDisclosureHook? Disclosure { get; init; }
 
+    /// <summary>Gets whether the readers of a run see the reasoning of its model. The default is <see cref="ReasoningPolicy.Hidden"/> (FR-AGT-217).</summary>
+    public ReasoningPolicy Reasoning { get; init; }
+
     /// <summary>Gets whether spans hold the messages for and from the model and the arguments and results of tools. The default is <see langword="false"/>, because they are content of users.</summary>
     public bool LogContent { get; init; }
 
@@ -95,6 +98,12 @@ public sealed record AgentHostOptions : OptionsBase
         get;
         init => field = value is null ? null! : Array.AsReadOnly<string>([.. value]);
     } = [];
+
+    /// <summary>
+    /// Gets whether a client may bring tools that it executes itself (<see cref="RunRequest.ClientTools"/>, FR-AGT-107). The default is <see langword="false"/>. The descriptions of such tools reach the
+    /// model as the client wrote them, and their results as data; switch it on only when the clients are to be trusted with what a model reads.
+    /// </summary>
+    public bool AllowClientTools { get; init; }
 
     /// <summary>Gets the decks that a workspace can start from. The value is a copy that no caller can change.</summary>
     public IReadOnlyList<WorkspaceTemplate> Templates
@@ -134,6 +143,11 @@ public sealed record AgentHostOptions : OptionsBase
         Approval.Validate();
         RequireNotNull(Budget, nameof(Budget));
         Budget.Validate();
+        if (!Enum.IsDefined(Reasoning))
+        {
+            ThrowInvalid(nameof(Reasoning), "The value is not one of ReasoningPolicy.");
+        }
+
         RequireNotNull(Context, nameof(Context));
         Context.Validate();
         RequireNotNull(Limits, nameof(Limits));
@@ -211,9 +225,33 @@ public sealed record AgentHostOptions : OptionsBase
         }
 
         using var session = new PresentationSession(Session);
-        var exports = new ExportHostServices(NoOutputs.Instance, ExportSecretResolvers.None);
+        ExportHostServices exports = CheckExports();
         Check(nameof(ExtraTools), new ToolsetOptions { Session = session, AdditionalTools = ExtraTools, Exporter = ExportService.Exporter, ExportHost = exports });
         Check(nameof(Tools), Tools with { Session = session, Exporter = ExportService.Exporter, ExportHost = exports });
+    }
+
+    /// <summary>Gets the names of the tools of every run. The settings are valid.</summary>
+    internal IReadOnlyList<string> GetToolNames()
+    {
+        using var session = new PresentationSession(Session);
+        ToolsetOptions tools = Tools with { Session = session, Exporter = ExportService.Exporter, ExportHost = CheckExports() };
+        return Array.AsReadOnly<string>(
+        [
+            .. PowerSharpTools.Create(tools).Concat(ExtraTools).Select(static tool => tool.Name).Concat(HostToolRegistry.Names).Order(StringComparer.Ordinal),
+        ]);
+    }
+
+    /// <summary>Gets the names that no tool of a client may have: those of the tools of PowerSharp and of the application, also when a run is not offered them, and those of the host.</summary>
+    internal IReadOnlyList<string> GetTakenToolNames()
+    {
+        using var session = new PresentationSession(Session);
+        var all = new ToolsetOptions { Session = session, AdditionalTools = ExtraTools, IncludeReportTools = true, Exporter = ExportService.Exporter, ExportHost = CheckExports() };
+        return [.. PowerSharpTools.Create(all).Select(static tool => tool.Name), .. HostToolRegistry.Names];
+    }
+
+    private static ExportHostServices CheckExports()
+    {
+        return new ExportHostServices(NoOutputs.Instance, ExportSecretResolvers.None);
     }
 
     private static void Check(string name, ToolsetOptions tools)

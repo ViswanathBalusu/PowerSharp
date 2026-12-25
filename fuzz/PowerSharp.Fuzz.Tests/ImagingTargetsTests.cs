@@ -63,6 +63,8 @@ public sealed class ImagingTargetsTests
 
     [TestMethod]
     [Requirement("FR-IMG-703")]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void DeeplyNestedAndExpandingSvg_IsRefusedOrCut_WithoutCrashing()
     {
         const string Ns = "xmlns='http://www.w3.org/2000/svg'";

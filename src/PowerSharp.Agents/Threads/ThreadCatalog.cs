@@ -117,20 +117,20 @@ internal sealed partial class ThreadCatalog(AgentHostOptions options, WorkspaceC
     internal ValueTask<AgentThread> AppendAsync(
         WorkspaceAccess access, string threadId, Func<Func<string>, DateTimeOffset, IReadOnlyList<ThreadMessage>> messages, CancellationToken cancellationToken)
     {
-        return ChangeAsync(access, threadId, null, (_, newId, now) => messages(newId, now), cancellationToken);
+        return ChangeAsync(access, threadId, null, (_, _, newId, now) => messages(newId, now), cancellationToken);
     }
 
     /// <summary>Goes back to a position, if there is one, and adds messages, all in one step.</summary>
     /// <param name="access">The workspace, whose lock the caller has.</param>
     /// <param name="threadId">The ID of the thread.</param>
     /// <param name="position">Where to go back to, or <see langword="null"/> to go on at the end.</param>
-    /// <param name="messages">Makes the messages from the IDs that the thread has, the source of new ones and the time.</param>
+    /// <param name="messages">Makes the messages from the IDs that the thread has, its messages after going back, the source of new ones and the time.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     internal async ValueTask<AgentThread> ChangeAsync(
         WorkspaceAccess access,
         string threadId,
         ThreadPosition? position,
-        Func<IReadOnlySet<string>, Func<string>, DateTimeOffset, IReadOnlyList<ThreadMessage>> messages,
+        Func<IReadOnlySet<string>, IReadOnlyList<ThreadMessage>, Func<string>, DateTimeOffset, IReadOnlyList<ThreadMessage>> messages,
         CancellationToken cancellationToken)
     {
         Principal principal = access.Workspace.Owner.Principal;
@@ -143,7 +143,7 @@ internal sealed partial class ThreadCatalog(AgentHostOptions options, WorkspaceC
             DateTimeOffset now = options.TimeProvider.GetUtcNow();
             IReadOnlyList<ThreadMessage> present = position is null ? thread.Messages : Detach(thread.Messages, position);
             var ids = new HashSet<string>(thread.Messages.Select(message => message.Id), StringComparer.Ordinal);
-            IReadOnlyList<ThreadMessage> added = messages(ids, () => EntityId.New(options.IdSource, EntityKind.Message), now);
+            IReadOnlyList<ThreadMessage> added = messages(ids, present, () => EntityId.New(options.IdSource, EntityKind.Message), now);
             if (added.Count > options.Limits.MaxMessagesPerThread - thread.Messages.Count)
             {
                 throw HostErrors.Rejected("The thread would have more messages than the host allows. Start another thread.");

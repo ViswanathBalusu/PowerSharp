@@ -25,12 +25,16 @@ public static class AgUiEndpointRouteBuilderExtensions
     /// client that sends fewer of them than the thread has goes back to that point: the model does not see the later messages any more, and the deck stays as it is.
     /// </para>
     /// <para>When the client closes the stream, the run is cancelled. What it changed before stays in the deck and can be undone.</para>
+    /// <para>
+    /// A GET at the route with <c>/capabilities</c> after it says what the endpoint can do: the version of the protocol, the kinds of questions, the names of the tools, the limits and the
+    /// optional features that are on. It needs a principal as well, and the policies on the builder hold for both.
+    /// </para>
     /// </remarks>
     /// <param name="endpoints">The routes of the application.</param>
     /// <param name="pattern">The route, for example <c>/agui</c>.</param>
     /// <param name="host">The host, which the application disposes after it has stopped.</param>
     /// <param name="options">The settings, or <see langword="null"/> for the defaults.</param>
-    /// <returns>The endpoint, to add policies of the application to it.</returns>
+    /// <returns>Both endpoints, to add policies of the application to them.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="endpoints"/>, <paramref name="pattern"/> or <paramref name="host"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The settings are invalid.</exception>
     public static IEndpointConventionBuilder MapPowerSharpAgUi(
@@ -42,7 +46,29 @@ public static class AgUiEndpointRouteBuilderExtensions
         options ??= AgUiOptions.Default;
         options.Validate();
 
-        // The overload for a RequestDelegate binds nothing by reflection.
-        return endpoints.MapPost(pattern, (RequestDelegate)new AgUiEndpoint(host, options).HandleAsync);
+        // The overloads for a RequestDelegate bind nothing by reflection.
+        return new Builders(
+            endpoints.MapPost(pattern, (RequestDelegate)new AgUiEndpoint(host, options).HandleAsync),
+            endpoints.MapGet(pattern.TrimEnd('/') + CapabilitiesEndpoint.Suffix, (RequestDelegate)new CapabilitiesEndpoint(host, options).HandleAsync));
+    }
+
+    // A policy that the application adds must not leave one of the endpoints open.
+    private sealed class Builders(params IEndpointConventionBuilder[] all) : IEndpointConventionBuilder
+    {
+        public void Add(Action<EndpointBuilder> convention)
+        {
+            foreach (IEndpointConventionBuilder builder in all)
+            {
+                builder.Add(convention);
+            }
+        }
+
+        public void Finally(Action<EndpointBuilder> finallyConvention)
+        {
+            foreach (IEndpointConventionBuilder builder in all)
+            {
+                builder.Finally(finallyConvention);
+            }
+        }
     }
 }

@@ -8,16 +8,18 @@ namespace PowerSharp.Agents;
 /// <param name="Principal">Who asks. The application makes it from the authenticated request.</param>
 /// <param name="WorkspaceId">The workspace.</param>
 /// <param name="ThreadId">The thread, which belongs to the workspace.</param>
-/// <param name="Input">What the person says: at least one text or file.</param>
+/// <param name="Input">What the person says: at least one text or file, or nothing when <see cref="RunRequest.ClientToolResults"/> let the conversation go on.</param>
 /// <param name="Client">What the person looks at, or <see langword="null"/>. Nobody has checked it; the host drops what the deck does not have.</param>
 /// <param name="Channel">The door through which the request came. The application sets it, never the client.</param>
+/// <param name="ClientTools">The tools that the client executes, or <see langword="null"/>. They count for this run only, and only when <see cref="AgentHostOptions.AllowClientTools"/> says so (FR-AGT-107).</param>
 public sealed record RunRequest(
     Principal Principal,
     string WorkspaceId,
     string ThreadId,
     IReadOnlyList<UserInput> Input,
     ClientState? Client = null,
-    ChangeChannel Channel = ChangeChannel.Api)
+    ChangeChannel Channel = ChangeChannel.Api,
+    IReadOnlyList<ClientToolDeclaration>? ClientTools = null)
 {
     /// <summary>
     /// Gets the ID that the client gave its message, or <see langword="null"/>. The message keeps it when it is 1 to 128 letters, digits, <c>-</c>, <c>_</c> and <c>.</c> and the
@@ -39,6 +41,12 @@ public sealed record RunRequest(
     /// and it is not kept (FR-AGT-220).
     /// </summary>
     public IReadOnlyList<ClientContextEntry> Context { get; init; } = [];
+
+    /// <summary>
+    /// Gets the results of the calls that the last run of the thread left to the client (<see cref="RunFinished.PendingToolCallIds"/>). Without <see cref="Input"/> every such call needs one; with a new
+    /// message those that are missing count as not executed.
+    /// </summary>
+    public IReadOnlyList<ClientToolResult> ClientToolResults { get; init; } = [];
 }
 
 /// <summary>A message of a person that no run has answered.</summary>

@@ -15,14 +15,14 @@ public sealed class ChunkContractTests
     [TestMethod]
     public void Chunk_RoundTripsThroughJson()
     {
-        const string json =
+        const string Json =
             """{"id":"c1","text":"Plan","metadata":{"deckTitle":"Deck","slideId":256,"slideIndex":0,"section":"Data","refs":["slide:256/shape:2"],"language":"en-US"}}""";
 
-        var chunk = DeckChunk.FromJson(json);
+        var chunk = DeckChunk.FromJson(Json);
 
         Assert.AreEqual(ElementRef.Parse("slide:256/shape:2"), Assert.ContainsSingle(chunk.Metadata.Refs));
         Assert.AreEqual(256u, chunk.Metadata.SlideId);
-        Assert.AreEqual(json, chunk.ToJson());
+        Assert.AreEqual(Json, chunk.ToJson());
     }
 
     [TestMethod]

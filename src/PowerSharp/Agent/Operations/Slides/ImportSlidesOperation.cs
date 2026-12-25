@@ -125,6 +125,12 @@ public sealed record ImportSlidesOperation() : DeckOperation("importSlides")
     /// <summary>Gets a value indicating whether the comments are copied; <see langword="true"/> by default.</summary>
     public bool? IncludeComments { get; init; }
 
+    /// <summary>
+    /// Gets a value indicating whether the notes master of the source, with its theme, takes the place of the one here; <see langword="false"/> by default. When the source has none, the one here
+    /// goes unless a slide has notes.
+    /// </summary>
+    public bool? ReplaceNotesMaster { get; init; }
+
     /// <summary>Gets the ref of the section of this presentation that the slides join.</summary>
     public string? Section { get; init; }
 }
@@ -278,10 +284,17 @@ internal static class ImportSlidesOperations
             },
             IncludeNotes = operation.IncludeNotes ?? true,
             IncludeComments = operation.IncludeComments ?? true,
+            ReplaceNotesMaster = operation.ReplaceNotesMaster ?? false,
             TargetMaster = master,
             TargetSection = section,
         };
         Slide[] slides = operation.Slides.Refs is { } refs ? [.. refs.Select(reference => Find(deck, reference, context.Resolver)!)] : [.. deck.Slides];
+        ElementRef? notesMaster = presentation.NotesMaster is { } before ? ElementRef.Of(before) : null;
+        if (options.ReplaceNotesMaster && notesMaster is not null)
+        {
+            context.ReportChanging(notesMaster);
+        }
+
         ImportResult result = presentation.Importer.ImportSlides(deck, slides, operation.Position ?? presentation.Slides.Count, options);
         foreach (Slide slide in result.Slides)
         {
@@ -301,6 +314,27 @@ internal static class ImportSlidesOperations
         if (section is not null)
         {
             context.ReportChanged(SlideTargets.RefOf(section));
+        }
+
+        if (options.ReplaceNotesMaster)
+        {
+            ReportNotesMaster(notesMaster, presentation.NotesMaster, context);
+        }
+    }
+
+    private static void ReportNotesMaster(ElementRef? before, NotesMaster? after, ApplyContext context)
+    {
+        if (after is null && before is not null)
+        {
+            context.ReportDeleted(before);
+        }
+        else if (after is not null && before is null)
+        {
+            context.ReportCreated(ElementRef.Of(after));
+        }
+        else if (after is not null)
+        {
+            context.ReportChanged(ElementRef.Of(after));
         }
     }
 

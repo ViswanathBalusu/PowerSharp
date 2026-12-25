@@ -103,7 +103,7 @@ public sealed class PlayerAccessibilityTests
     {
         using Presentation deck = Html5Deck.Create(2, 1);
         deck.Slides[0].Shapes.Shapes[0].Name = "<img src=x onerror=alert(1)>";
-        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.s_fadeIn);
+        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.FadeIn);
         await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck), Ct);
         _ = await page.EvalAsync("window.told=[];new MutationObserver(()=>told.push(document.querySelector('.ps-status').textContent)).observe(document.querySelector('.ps-status'),{childList:true});''", Ct);
 
@@ -142,7 +142,7 @@ public sealed class PlayerAccessibilityTests
     public async Task TheAddress_HasThePlace(string hash, string expected)
     {
         using Presentation deck = Html5Deck.Create(1, 1);
-        _ = Html5Deck.Add(deck, 1, 0, Html5Deck.s_appear);
+        _ = Html5Deck.Add(deck, 1, 0, Html5Deck.Appear);
         await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck), Ct, hash: hash);
         string length = await page.EvalAsync("history.length", Ct);
         Assert.AreEqual(expected, await page.EvalAsync(Place, Ct));

@@ -1,7 +1,12 @@
 //! The choice of the kernels (FR-NAT-150, FR-NAT-152).
 
+#[cfg(any(
+    target_arch = "x86_64",
+    all(target_arch = "aarch64", target_endian = "little")
+))]
+use crate::detect;
 use crate::kernels::Kernels;
-use crate::{detect, scalar};
+use crate::scalar;
 
 /// An instruction set with kernels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

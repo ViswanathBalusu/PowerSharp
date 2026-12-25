@@ -14,6 +14,7 @@ internal static class HostResults
     internal const string Interrupted = """{"status":"interrupted","note":"The run ended while the tool was at work. Look at the deck before you rely on what it did."}""";
     internal const string Unanswered = """{"status":"notExecuted","note":"The run ended before the person answered. Nothing was changed by this call."}""";
     internal const string BrokenOff = """{"status":"interrupted","note":"The host ended before the tool had a result. Look at the deck before you rely on what it did."}""";
+    internal const string NoClientResult = """{"status":"notExecuted","note":"The client gave no result for this call, and the person went on with a new message."}""";
 
     /// <summary>Makes the result of a change that the person declined.</summary>
     /// <param name="comment">What the person said about it, or <see langword="null"/>. It is data for the model like every result.</param>

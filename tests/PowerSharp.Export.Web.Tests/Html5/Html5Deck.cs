@@ -16,11 +16,11 @@ namespace PowerSharp.Export.Web.Tests.Html5;
 /// <summary>Decks with animations, and what the tests read from a page with a player.</summary>
 internal static partial class Html5Deck
 {
-    public static readonly EffectPresetKey s_appear = EffectPresets.Resolve(EffectType.Appear, effectClass: EffectClass.Entrance);
-    public static readonly EffectPresetKey s_fadeIn = EffectPresets.Resolve(EffectType.Fade, effectClass: EffectClass.Entrance);
-    public static readonly EffectPresetKey s_fadeOut = EffectPresets.Resolve(EffectType.Fade, effectClass: EffectClass.Exit);
-    public static readonly EffectPresetKey s_flyIn = EffectPresets.Resolve(EffectType.Fly, EffectSubtype.Bottom, EffectClass.Entrance);
-    public static readonly EffectPresetKey s_spin = EffectPresets.Resolve(EffectType.Spin, effectClass: EffectClass.Emphasis);
+    public static readonly EffectPresetKey Appear = EffectPresets.Resolve(EffectType.Appear, effectClass: EffectClass.Entrance);
+    public static readonly EffectPresetKey FadeIn = EffectPresets.Resolve(EffectType.Fade, effectClass: EffectClass.Entrance);
+    public static readonly EffectPresetKey FadeOut = EffectPresets.Resolve(EffectType.Fade, effectClass: EffectClass.Exit);
+    public static readonly EffectPresetKey FlyIn = EffectPresets.Resolve(EffectType.Fly, EffectSubtype.Bottom, EffectClass.Entrance);
+    public static readonly EffectPresetKey Spin = EffectPresets.Resolve(EffectType.Spin, effectClass: EffectClass.Emphasis);
 
     /// <summary>Creates a deck whose slides have rectangles of 100 x 60 points at x = 100, 300, 500 and y = 100.</summary>
     public static Presentation Create(params int[] shapes)

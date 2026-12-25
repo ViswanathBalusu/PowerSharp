@@ -678,17 +678,17 @@ public sealed class CommonFontPolicyTests
             bool fixedPitch = false)
         {
             advance ??= static g => 400 + g;
-            const int glyphCount = 98;
+            const int GlyphCount = 98;
             Dictionary<string, byte[]> tables = new()
             {
                 ["OS/2"] = Os2(weight, widthClass, italic),
                 ["cmap"] = Cmap(mapTilde, symbolCmap),
                 ["glyf"] = new byte[4],
                 ["head"] = Head(unitsPerEm, weight >= 600, italic),
-                ["hhea"] = Hhea(ascender, descender, glyphCount),
-                ["hmtx"] = Hmtx(glyphCount, advance),
-                ["loca"] = new byte[(glyphCount + 1) * 2],
-                ["maxp"] = Maxp(glyphCount),
+                ["hhea"] = Hhea(ascender, descender, GlyphCount),
+                ["hmtx"] = Hmtx(GlyphCount, advance),
+                ["loca"] = new byte[(GlyphCount + 1) * 2],
+                ["maxp"] = Maxp(GlyphCount),
                 ["name"] = Name(family, postScriptName, weight, italic),
                 ["post"] = Post(italicAngle, fixedPitch),
             };

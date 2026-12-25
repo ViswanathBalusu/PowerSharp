@@ -34,7 +34,14 @@ internal sealed class ResumeHandler(AgentHostOptions options, WorkspaceCatalog w
         if (run.Cancellation.Reason == RunStop.None && run.State == RunState.Waiting)
         {
             // Before the lock: a check can read the deck.
-            await run.Interactions.CheckAsync(responses, cancellationToken).ConfigureAwait(false);
+            try
+            {
+                await run.Interactions.CheckAsync(responses, cancellationToken).ConfigureAwait(false);
+            }
+            catch (AgentHostException) when (run.Interactions.FindSegment(digest) is not null)
+            {
+                // The same call came twice at the same time, and the other one was accepted since this one looked.
+            }
         }
 
         Action answer;

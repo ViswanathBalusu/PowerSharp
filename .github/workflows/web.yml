@@ -11,6 +11,7 @@
 #                install scripts, advisories, import graph), the tests of those checks, the type check, lint, the unit tests and the build.
 #   e2e          the web app against the agent server with the scripted model in Chromium, Firefox and WebKit (TR-AGT-012, TR-AGT-013).
 #   interop      the official AG-UI client and the official A2A client SDK against the agent server (TR-AGT-004, TR-AGT-006).
+#   perf         how fast the built app answers a person, in Chromium; nightly and by hand only (NFR-AGT-008).
 #   web-success  the aggregate check. It runs always, so a pull request that matches no path still gets a result: the heavy jobs are
 #                then skipped, and a skipped job is a pass. Branch protection requires it next to `ci-success` (FR-PLT-085); a new job
 #                of this workflow MUST be added to its `needs`.
@@ -143,17 +144,17 @@ jobs:
       # Allow-list, licenses, install scripts, exact versions, registry and advisories of high or critical severity (check-policy.mjs, needs
       # the registry), then the import graph of the shipped entry points (check-imports.mjs).
       - name: Policy checks
-        run: npm run check
+        run: bash ../../eng/ci/annotate.sh npm run check
       - name: Tests of the policy checks
-        run: npm run test:policy
+        run: bash ../../eng/ci/annotate.sh npm run test:policy
       - name: Type check
-        run: npm run typecheck
+        run: bash ../../eng/ci/annotate.sh npm run typecheck
       - name: Lint
-        run: npm run lint
+        run: bash ../../eng/ci/annotate.sh npm run lint
       - name: Unit tests
-        run: npm test
+        run: bash ../../eng/ci/annotate.sh npm test
       - name: Build
-        run: npm run build
+        run: bash ../../eng/ci/annotate.sh npm run build
       - name: Upload the built web app
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -204,7 +205,7 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Build the web app
         working-directory: apps/web
-        run: npm run build
+        run: bash ../../eng/ci/annotate.sh npm run build
       # D-147 gap: the browsers are downloaded by Playwright (a development package, pinned by the lock file) from its own CDN, and no
       # digest of the download is pinned or checked here. Pending owner decision D-147; the step stays the only unpinned download.
       - name: Install the Playwright browser
@@ -213,7 +214,7 @@ jobs:
           BROWSER: ${{ matrix.browser }}
         run: npx --no-install playwright install --with-deps "$BROWSER"
       - name: Publish the agent server
-        run: dotnet publish apps/agent-server/PowerSharp.AgentServer.csproj -c Release -o artifacts/agent-server
+        run: bash eng/ci/annotate.sh dotnet publish apps/agent-server/PowerSharp.AgentServer.csproj -c Release -o artifacts/agent-server
       - name: End-to-end tests
         working-directory: apps/web
         env:
@@ -266,12 +267,61 @@ jobs:
         working-directory: apps/web
         run: npm ci --ignore-scripts
       - name: Publish the agent server
-        run: dotnet publish apps/agent-server/PowerSharp.AgentServer.csproj -c Release -o artifacts/agent-server
+        run: bash eng/ci/annotate.sh dotnet publish apps/agent-server/PowerSharp.AgentServer.csproj -c Release -o artifacts/agent-server
       - name: Interoperability tests
         working-directory: apps/web
         env:
           AGENT_SERVER_DLL: ${{ github.workspace }}/artifacts/agent-server/PowerSharp.AgentServer.dll
-        run: npm run test:interop
+        run: bash ../../eng/ci/annotate.sh npm run test:interop
+
+  # How fast the built app answers a person (T41.17.03, NFR-AGT-008), in Chromium, which reports the largest paint. Times on a shared runner vary, so it is part of the nightly run and
+  # of a manual one, and not of a pull request. The size of the first page (NFR-AGT-007) is part of every build (scripts/check-budgets.mjs).
+  perf:
+    name: perf
+    needs: changes
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-web-${{ runner.os }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-web-${{ runner.os }}-
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: apps/web/.nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install the packages from the lock file
+        working-directory: apps/web
+        run: npm ci --ignore-scripts
+      - name: Build the web app
+        working-directory: apps/web
+        run: npm run build
+      # The same unpinned download as in the e2e job (D-147).
+      - name: Install the Playwright browser
+        working-directory: apps/web
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Publish the agent server
+        run: dotnet publish apps/agent-server/PowerSharp.AgentServer.csproj -c Release -o artifacts/agent-server
+      - name: Performance tests
+        working-directory: apps/web
+        env:
+          AGENT_SERVER_DLL: ${{ github.workspace }}/artifacts/agent-server/PowerSharp.AgentServer.dll
+        run: npm run test:perf
 
   # The one check of this workflow that branch protection requires, next to `ci-success`. It always runs, so a pull request that
   # touches no web path still gets a result. A skipped job (no path matched) is fine; a failed or cancelled one is not.
@@ -283,6 +333,7 @@ jobs:
       - check
       - e2e
       - interop
+      - perf
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

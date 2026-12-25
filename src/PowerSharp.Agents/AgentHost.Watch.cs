@@ -133,7 +133,7 @@ public sealed partial class AgentHost
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="channel"/> is not a defined value.</exception>
     public IApprovalHandler GetApprovalHandler(ChangeChannel channel)
     {
-        return Enum.IsDefined(channel) ? new ExternalDoorPolicy(_workspaces, Options.Approval, channel) : throw new ArgumentOutOfRangeException(nameof(channel));
+        return Enum.IsDefined(channel) ? new ExternalDoorPolicy(_workspaces, Options, channel) : throw new ArgumentOutOfRangeException(nameof(channel));
     }
 
     private async IAsyncEnumerable<WorkspaceEvent> ReadAsync(

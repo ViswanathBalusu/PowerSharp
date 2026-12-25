@@ -260,6 +260,8 @@ public sealed class CampaignStatisticsTests
 
     [TestMethod]
     [Requirement("FR-TST-242")]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void Command_KeepsTheStatisticsAcrossNights_AndWritesTheReports()
     {
         using var temp = new TestTempDirectory();

@@ -19,6 +19,8 @@ public sealed class OmmlTargetTests
     private const string Zone = "<a14:m><m:oMath><m:r><m:t>x</m:t></m:r></m:oMath></a14:m>";
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void EverySeed_IsAnEquation_ThatComesBack()
     {
         foreach (ReadOnlyMemory<byte> seed in Target().Seeds)

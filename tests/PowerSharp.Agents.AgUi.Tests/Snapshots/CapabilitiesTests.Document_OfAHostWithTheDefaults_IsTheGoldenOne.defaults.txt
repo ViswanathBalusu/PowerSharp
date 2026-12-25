@@ -1,0 +1,48 @@
+{
+  "protocolVersion": "1.0",
+  "interactionKinds": [
+    "approval",
+    "outlineReview",
+    "input",
+    "choice"
+  ],
+  "tools": [
+    "apply_operations",
+    "ask_user",
+    "build_from_outline",
+    "describe_presentation",
+    "describe_slide",
+    "describe_template",
+    "explain_formatting",
+    "explain_text_layout",
+    "export_presentation",
+    "find_text",
+    "get_schema",
+    "lint_presentation",
+    "measure_text",
+    "render_contact_sheet",
+    "render_slide",
+    "undo",
+    "update_plan"
+  ],
+  "limits": {
+    "requestBytes": 4194304,
+    "requestMessages": 500,
+    "jsonDepth": 64,
+    "jsonStringBytes": 1048576,
+    "jsonArrayItems": 10000,
+    "contextBytes": 8192,
+    "messagesPerThread": 2000,
+    "threadsPerWorkspace": 50,
+    "deckUploadBytes": 536870912,
+    "fileUploadBytes": 26214400,
+    "uploadsPerWorkspace": 20,
+    "modelCallsPerRun": 40,
+    "toolCallsPerRun": 120,
+    "runMilliseconds": 600000,
+    "interactionMilliseconds": 1800000
+  },
+  "features": [
+    "a2ui"
+  ]
+}

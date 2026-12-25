@@ -1264,7 +1264,7 @@ No members of its own.
 
 ### importSlides
 
-`source`* object, `slides`* slideSelection, `position` integer, `layoutPolicy` (matchDestination | keepSourceFormatting | useLayout), `layout` layoutSelector, `targetMaster` string, `includeNotes` boolean, `includeComments` boolean, `section` string.
+`source`* object, `slides`* slideSelection, `position` integer, `layoutPolicy` (matchDestination | keepSourceFormatting | useLayout), `layout` layoutSelector, `targetMaster` string, `includeNotes` boolean, `includeComments` boolean, `replaceNotesMaster` boolean, `section` string.
 
 ```json
 {"op":"importSlides","source":{"handle":"q3"},"slides":["slide:256"],"layoutPolicy":"keepSourceFormatting"}

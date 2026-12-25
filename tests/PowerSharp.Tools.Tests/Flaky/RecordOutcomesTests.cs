@@ -31,7 +31,7 @@ public sealed class RecordOutcomesTests
 
         string json = RecordOutcomes.ToJson(tests, 2, s_metadata);
 
-        const string expected = """
+        const string Expected = """
             {
               "schema": "powersharp-test-outcomes/1",
               "run": {
@@ -87,7 +87,7 @@ public sealed class RecordOutcomesTests
             }
 
             """;
-        Assert.AreEqual(expected.ReplaceLineEndings("\n"), json);
+        Assert.AreEqual(Expected.ReplaceLineEndings("\n"), json);
     }
 
     [TestMethod]

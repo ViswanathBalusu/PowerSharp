@@ -2,6 +2,7 @@
 
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using PowerSharp.Eng.Build;
 using PowerSharp.Eng.Tests.Support;
 using PowerSharp.Eng.Workflows;
 
@@ -9,12 +10,13 @@ namespace PowerSharp.Eng.Tests.Workflows;
 
 /// <summary>
 /// T39.17.05 and T39.18.03: the conformance suite of the MCP server and the red-team suite run on every pull request and every night. The test step runs the
-/// whole solution, so this holds as long as the projects are in it, no filter keeps a pull request out, and the step can fail the job.
+/// whole solution, one part in each leg of its matrix, so this holds as long as the projects are in it, every part has a leg (and every project a part,
+/// <c>TestPartsTests</c>), no filter keeps a pull request out, and the step can fail the job.
 /// </summary>
 [TestClass]
 public sealed class SuiteWiringTests
 {
-    private const string Test = "dotnet run tools/Build/Build.cs -- test --ci";
+    private const string Test = "bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- test --ci";
 
     [TestMethod]
     [DataRow("PowerSharp.Mcp.Conformance")]
@@ -56,6 +58,12 @@ public sealed class SuiteWiringTests
         Assert.DoesNotContain("\n        if:", step);
         Assert.DoesNotContain("continue-on-error", step);
         Assert.DoesNotContain("--filter", step);
+        Assert.Contains("PART: ${{ matrix.part }}", step);
+        Assert.Contains(" --part \"$PART\"\n", step + "\n");
+        string job = workflow[..workflow.IndexOf(step, StringComparison.Ordinal)];
+        string matrix = job[job.LastIndexOf("      matrix:\n", StringComparison.Ordinal)..];
+        Assert.Contains("\n        part: [" + string.Join(", ", BuildPlan.TestParts) + "]\n", matrix);
+        Assert.DoesNotContain("exclude:", matrix);
     }
 
     private static string Read(string name)

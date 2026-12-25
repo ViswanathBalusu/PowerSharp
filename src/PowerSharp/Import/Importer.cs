@@ -75,6 +75,11 @@ public sealed class Importer
             _pending = copies;
             RunBatch(() =>
             {
+                if (options.ReplaceNotesMaster && source.NotesMaster is { } notesMaster)
+                {
+                    SetNotesMaster(notesMaster, importer);
+                }
+
                 bool[] looks = new bool[copies.Length];
                 for (int i = 0; i < copies.Length; i++)
                 {
@@ -105,9 +110,18 @@ public sealed class Importer
 
                 importer.Complete();
                 SlideCloner.Place(copies, index, options);
+                if (options.ReplaceNotesMaster && source.NotesMaster is null && !_target.Slides.Any(static slide => slide.Notes is not null))
+                {
+                    _target.RemoveNotesMaster();
+                }
             });
             return new ImportResult(copies, layouts, warnings.Diagnostics);
         });
+    }
+
+    private void SetNotesMaster(NotesMaster source, ShapeImporter importer)
+    {
+        _ = _target.SetNotesMaster(PageCloner.Clone(source, importer));
     }
 
     /// <summary>Copies a layout of another presentation into a master (FR-DOM-053).</summary>

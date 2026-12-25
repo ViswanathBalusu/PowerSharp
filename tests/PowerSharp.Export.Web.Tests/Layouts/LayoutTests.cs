@@ -133,7 +133,7 @@ public sealed class SlideShowLayoutTests
     {
         using Presentation deck = HtmlDeck.Create(["A"], ["B"], ["C"]);
         string page = HtmlDeck.Export(deck, new HtmlExportOptions { Layout = HtmlLayout.SlideShow });
-        const string script = """
+        const string Script = """
             <script>
             const seen = [];
             const note = () => seen.push(document.querySelector('.ps-position').textContent + ' ' + [...document.querySelectorAll('.ps-slide')].filter(s => s.offsetParent !== null).map(s => s.id).join(','));
@@ -150,7 +150,7 @@ public sealed class SlideShowLayoutTests
             </script>
             """;
 
-        string result = HtmlDeck.RunInBrowser(page.Replace("</body>", script + "</body>", StringComparison.Ordinal), TestContext.CancellationToken);
+        string result = HtmlDeck.RunInBrowser(page.Replace("</body>", Script + "</body>", StringComparison.Ordinal), TestContext.CancellationToken);
 
         Assert.AreEqual(
             "1 / 3 slide-1|2 / 3 slide-2|3 / 3 slide-3|3 / 3 slide-3|2 / 3 slide-2|3 / 3 slide-3|1 / 3 slide-1|1 / 3 slide-1|1 / 3 slide-1|2 / 3 slide-2|2 of 3: Slide 2",

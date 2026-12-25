@@ -36,8 +36,8 @@ public sealed class PlayerStepTests
     public async Task Keys_StepThroughTheEffectsAndTheSlides()
     {
         using Presentation deck = Html5Deck.Create(2, 1);
-        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.s_fadeIn);
-        _ = Html5Deck.Add(deck, 0, 1, Html5Deck.s_fadeIn, EffectTrigger.AfterPrevious);
+        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.FadeIn);
+        _ = Html5Deck.Add(deck, 0, 1, Html5Deck.FadeIn, EffectTrigger.AfterPrevious);
         await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck), Ct);
         string first = Opacity(deck, 0, 0);
         string second = Opacity(deck, 0, 1);
@@ -67,7 +67,7 @@ public sealed class PlayerStepTests
     public async Task AutoPlay_GoesOnAfterTheTimeOfTheSlide_AndStartsAgain()
     {
         using Presentation deck = Html5Deck.Create(1, 1);
-        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.s_fadeIn, ms: 400);
+        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.FadeIn, ms: 400);
         deck.Slides[0].GetOrCreateTransition().AdvanceAfter = TimeSpan.FromSeconds(1);
         deck.Slides[1].GetOrCreateTransition().AdvanceAfter = TimeSpan.FromSeconds(2);
         await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck, new Html5ExportOptions { Player = new Html5PlayerOptions { AutoPlay = true, Loop = true } }), Ct);
@@ -86,7 +86,7 @@ public sealed class PlayerStepTests
     public async Task AHiddenPage_StandsStill()
     {
         using Presentation deck = Html5Deck.Create(1);
-        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.s_fadeIn);
+        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.FadeIn);
         await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck), Ct);
         string first = Opacity(deck, 0, 0);
         await page.KeyAsync(" ", Ct);
@@ -116,8 +116,8 @@ public sealed class PlayerStepTests
     {
         using Presentation deck = Html5Deck.Create(2);
         InteractiveSequence sequence = deck.Slides[0].GetOrCreateTiming().AddInteractiveSequence(deck.Slides[0].Shapes.Shapes[0]);
-        _ = sequence.AddEffect(deck.Slides[0].Shapes.Shapes[1], Html5Deck.s_fadeIn, EffectTrigger.OnClick, new EffectOptions { Duration = TimeSpan.FromMilliseconds(500) });
-        _ = sequence.AddEffect(deck.Slides[0].Shapes.Shapes[1], Html5Deck.s_fadeOut, EffectTrigger.OnClick, new EffectOptions { Duration = TimeSpan.FromMilliseconds(500) });
+        _ = sequence.AddEffect(deck.Slides[0].Shapes.Shapes[1], Html5Deck.FadeIn, EffectTrigger.OnClick, new EffectOptions { Duration = TimeSpan.FromMilliseconds(500) });
+        _ = sequence.AddEffect(deck.Slides[0].Shapes.Shapes[1], Html5Deck.FadeOut, EffectTrigger.OnClick, new EffectOptions { Duration = TimeSpan.FromMilliseconds(500) });
         string second = Opacity(deck, 0, 1);
         await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck, new Html5ExportOptions { Player = new Html5PlayerOptions { Controls = false } }), Ct);
         Assert.AreEqual("hidden", await page.EvalAsync(second, Ct));
@@ -148,7 +148,7 @@ public sealed class PlayerStepTests
         shapes[1].ClickAction = Hyperlink.NextSlide;
         shapes[2].ClickAction = Hyperlink.EndShow;
         deck.Slides[2].Shapes.Shapes[0].ClickAction = Hyperlink.PreviousSlide;
-        _ = Html5Deck.Add(deck, 2, 1, Html5Deck.s_fadeIn);
+        _ = Html5Deck.Add(deck, 2, 1, Html5Deck.FadeIn);
         await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck, new Html5ExportOptions { Player = new Html5PlayerOptions { Controls = false } }), Ct);
 
         await page.ClickAsync(150, 130, Ct);
@@ -184,8 +184,8 @@ public sealed class PlayerStepTests
     public async Task AnEndlessEffect_RunsUntilTheNextClick()
     {
         using Presentation deck = Html5Deck.Create(2);
-        Html5Deck.Add(deck, 0, 0, Html5Deck.s_spin, ms: 1000).Timing.Repeat = EffectRepeat.UntilNextClick;
-        _ = Html5Deck.Add(deck, 0, 1, Html5Deck.s_appear);
+        Html5Deck.Add(deck, 0, 0, Html5Deck.Spin, ms: 1000).Timing.Repeat = EffectRepeat.UntilNextClick;
+        _ = Html5Deck.Add(deck, 0, 1, Html5Deck.Appear);
         await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck), Ct);
         const string Running = "document.querySelector('.ps-stage').getAnimations({subtree:true}).some(a=>a.effect.getTiming().iterations===Infinity)";
 
@@ -205,7 +205,7 @@ public sealed class PlayerStepTests
     public async Task WithTheClockOfTheBrowser_AStepRunsToItsEnd()
     {
         using Presentation deck = Html5Deck.Create(1, 1);
-        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.s_flyIn, ms: 200);
+        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.FlyIn, ms: 200);
         deck.Slides[1].GetOrCreateTransition().Set(TransitionKind.Push);
         deck.Slides[1].GetOrCreateTransition().Duration = TimeSpan.FromMilliseconds(200);
         await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck), Ct, hasClock: false);

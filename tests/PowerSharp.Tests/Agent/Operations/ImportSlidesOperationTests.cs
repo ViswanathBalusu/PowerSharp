@@ -46,6 +46,48 @@ public sealed class ImportSlidesOperationTests
     }
 
     [TestMethod]
+    public void NotesMaster_ComesFromTheSource_OnlyWhenAsked()
+    {
+        using var source = Presentation.Load(s_source);
+        source.EnsureNotesMaster().Theme.Name = "Notes of the source";
+        source.NotesMaster!.Shapes.Shapes[0].Name = "Marked";
+        using Presentation deck = Deck();
+        deck.EnsureNotesMaster().Theme.Name = "Notes of the deck";
+
+        Assert.AreEqual(ApplyStatus.Applied, Import(deck, source, replace: null).Status);
+        Assert.AreEqual("Notes of the deck", deck.NotesMaster!.Theme.Name);
+
+        ApplyResult result = Import(deck, source, replace: true);
+        Assert.AreEqual(ApplyStatus.Applied, result.Status, ErrorText(result));
+        CollectionAssert.Contains(result.Operations[0].Changed.Select(static item => item.ToString()).ToArray(), "notesMaster");
+        using Presentation again = ImportDecks.Reload(deck);
+        Assert.AreEqual("Notes of the source", again.NotesMaster!.Theme.Name);
+        Assert.AreEqual("Marked", again.NotesMaster.Shapes.Shapes[0].Name);
+        Assert.AreEqual(source.NotesMaster.Shapes.Shapes.Count, again.NotesMaster.Shapes.Shapes.Count);
+    }
+
+    [TestMethod]
+    public void NotesMaster_OfASourceWithoutOne_GoesUnlessASlideHasNotes()
+    {
+        using var source = Presentation.Create();
+        using Presentation deck = Deck();
+        _ = deck.EnsureNotesMaster();
+        foreach (Slide slide in deck.Slides)
+        {
+            slide.RemoveNotes();
+        }
+
+        _ = deck.Slides[0].EnsureNotes();
+        Assert.IsTrue(Import(deck, source, replace: true).Succeeded);
+        Assert.IsNotNull(deck.NotesMaster);
+
+        deck.Slides[0].RemoveNotes();
+        ApplyResult result = Import(deck, source, replace: true);
+        Assert.IsNull(deck.NotesMaster);
+        Assert.AreEqual("notesMaster", result.Operations[0].Deleted.Single().ToString());
+    }
+
+    [TestMethod]
     public void WarningsOfTheImport_AreThoseOfTheOperation()
     {
         using var source = Presentation.Load(s_source);
@@ -132,5 +174,11 @@ public sealed class ImportSlidesOperationTests
         using Presentation deck = ImportDecks.Create();
         deck.Masters[0].Theme.Name = "Other look";
         return ImportDecks.Save(deck);
+    }
+
+    private static ApplyResult Import(Presentation deck, Presentation source, bool? replace)
+    {
+        string member = replace is { } value ? ", \"replaceNotesMaster\": " + (value ? "true" : "false") : string.Empty;
+        return Engine.Apply(deck, Read("""{ "op": "importSlides", "source": { "handle": "q3" }, "slides": "all" """ + member + " }"), Options(source));
     }
 }

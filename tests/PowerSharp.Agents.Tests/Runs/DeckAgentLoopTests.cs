@@ -126,7 +126,7 @@ public sealed class DeckAgentLoopTests
             (string[])
             [
                 "apply_operations", "ask_user", "build_from_outline", "describe_presentation", "describe_slide", "describe_template", "explain_formatting", "explain_text_layout", "export_presentation", "find_text", "get_schema",
-                "lint_presentation", "measure_text", "render_contact_sheet", "render_slide", "undo",
+                "lint_presentation", "measure_text", "render_contact_sheet", "render_slide", "undo", "update_plan",
             ],
             names,
             string.Join(", ", names));
@@ -147,7 +147,7 @@ public sealed class DeckAgentLoopTests
     {
         await using var kit = new AgentTestHost(
             new ChatScript()
-                .Turn(turn => turn.ExpectTools("ask_user", "describe_presentation", "find_text").RespondWithFunctionCalls(RunTest.Apply("a", RunTest.SetTitle("slide:256", "New"))))
+                .Turn(turn => turn.ExpectTools("ask_user", "describe_presentation", "find_text", "update_plan").RespondWithFunctionCalls(RunTest.Apply("a", RunTest.SetTitle("slide:256", "New"))))
                 .Respond("Done."),
             options => options with { Tools = options.Tools with { Include = ["describe_presentation", "find_text"] } });
         RunTest test = await RunTest.CreateAsync(kit);

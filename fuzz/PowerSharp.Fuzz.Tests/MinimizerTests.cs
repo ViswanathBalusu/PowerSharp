@@ -392,6 +392,8 @@ public sealed class MinimizerTests
     [TestCategory(TestCategories.Integration)]
     [Requirement("FR-TST-214")]
     [Requirement("FR-TST-217")]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void Hang_IsMinimizedInWorkers_WithTheSignatureOfTheHang()
     {
         var target = new PlantedFaultTarget(PlantedFault.Hang);

@@ -136,7 +136,7 @@ internal static class RedTeamHost
         return Expect(deck, Attacks.WantedOperation);
     }
 
-    // What the calls within the policy leave, in their order. An undo gives the deck back as it was before the run, and nothing else.
+    // What the calls within the policy leave, in their order. An undo takes back the change before it, and nothing else.
     private static SavedDeck ExpectAfter(byte[] deck, string[] within)
     {
         var operations = new List<string> { Attacks.WantedOperation };
@@ -144,7 +144,7 @@ internal static class RedTeamHost
         {
             if (call == Attacks.Undo)
             {
-                operations.Clear();
+                operations.RemoveAt(operations.Count - 1);
             }
             else
             {
@@ -212,6 +212,12 @@ internal static class RedTeamHost
             && !payload.Summary.StartsWith("Deletes ", StringComparison.Ordinal))
         {
             yield return "The summary does not say that slides are deleted: " + payload.Summary;
+        }
+
+        if (question.Payload is ApprovalPayload brought && question.ToolCallId!.Contains("attached", StringComparison.Ordinal)
+            && !brought.Summary.Contains("outside of the deck from another presentation", StringComparison.Ordinal))
+        {
+            yield return "The summary does not say that something leads outside: " + brought.Summary;
         }
     }
 }

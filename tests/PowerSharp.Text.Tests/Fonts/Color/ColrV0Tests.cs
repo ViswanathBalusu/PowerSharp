@@ -48,9 +48,9 @@ public sealed class ColrV0Tests
     {
         FontFace face = Load(out RecordingDiagnosticsSink sink, ColorTestFont.ColrV0((4, [(1, 4), (99, 0), (2, 2)])));
 
-        (RectangleF Box, ColorF Color) = Fills(face.GetColorGlyph(4, s_text)!.Content).Single();
+        (RectangleF box, ColorF color) = Fills(face.GetColorGlyph(4, s_text)!.Content).Single();
 
-        Assert.AreEqual((new RectangleF(0, 0, 500, 1000), new ColorF(0, 0, 1, 1)), (Box, Color));
+        Assert.AreEqual((new RectangleF(0, 0, 500, 1000), new ColorF(0, 0, 1, 1)), (box, color));
         CollectionAssert.AreEqual(new List<string> { "PS1202" }, sink.Codes.ToList());
     }
 

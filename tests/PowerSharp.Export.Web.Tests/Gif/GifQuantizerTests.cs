@@ -88,7 +88,7 @@ public sealed class GifQuantizerTests
     {
         using Presentation deck = GifShow.Create();
         deck.Slides[0].Background.SetFill(GifShow.Gradient());
-        GifExportOptions options = GifShow.s_options with { FrameSize = new PixelSize(480, 270), TransitionFramesPerSecond = 5, Palette = palette, Dither = dither, OptimizeFrames = false };
+        GifExportOptions options = GifShow.Options with { FrameSize = new PixelSize(480, 270), TransitionFramesPerSecond = 5, Palette = palette, Dither = dither, OptimizeFrames = false };
         byte[] file = GifShow.Export(deck, options, out GifExportResult result);
 
         double worst = 1;

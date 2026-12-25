@@ -17270,7 +17270,7 @@
       "type": "SmartArt.ISmartArtShape",
       "kind": "type",
       "typeKind": "interface",
-      "powerSharp": "`SmartArtDrawingShape` (read-only cache); shape type through `SmartArtShapeFormat.SetGeometry`; text through the node's `Text`",
+      "powerSharp": "`SmartArtDrawingShape` (cache; edits belong to the data model); shape type through `SmartArtShapeFormat.SetGeometry`; text through the node's `Text`",
       "status": "mapped",
       "requirements": [
         "FR-SMA-029",
@@ -17420,7 +17420,7 @@
       "type": "SmartArt.SmartArtShape",
       "kind": "type",
       "typeKind": "class",
-      "powerSharp": "`SmartArtDrawingShape` (read-only cache); shape type through `SmartArtShapeFormat.SetGeometry`; text through the node's `Text`",
+      "powerSharp": "`SmartArtDrawingShape` (cache; edits belong to the data model); shape type through `SmartArtShapeFormat.SetGeometry`; text through the node's `Text`",
       "status": "mapped",
       "requirements": [
         "FR-SMA-029",

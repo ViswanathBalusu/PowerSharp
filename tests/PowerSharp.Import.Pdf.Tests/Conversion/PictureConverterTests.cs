@@ -149,10 +149,10 @@ public sealed class PictureConverterTests
     [DataRow(false)]
     public void AMaskWithAPattern_IsDrawnWhenThereIsARasterizer(bool hasRasterizer)
     {
-        const string resources = "/XObject << /M 5 0 R >> /Pattern << /P << /PatternType 2 /Shading << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [20 0 80 0] "
+        const string Resources = "/XObject << /M 5 0 R >> /Pattern << /P << /PatternType 2 /Shading << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [20 0 80 0] "
             + "/Function << /FunctionType 2 /Domain [0 1] /C0 [1 0 0] /C1 [0 0 1] /N 1 >> >> >> >>";
         using var run = new EditableRun(
-            "/Pattern cs /P scn 60 0 0 40 20 30 cm /M Do", resources, hasRasterizer, objects: ("<< /Subtype /Image /ImageMask true /Width 8 /Height 2 /BitsPerComponent 1 >>", [0xF0, 0x0F]));
+            "/Pattern cs /P scn 60 0 0 40 20 30 cm /M Do", Resources, hasRasterizer, objects: ("<< /Subtype /Image /ImageMask true /Width 8 /Height 2 /BitsPerComponent 1 >>", [0xF0, 0x0F]));
         Assert.AreEqual("Picture", run.Kinds);
         if (hasRasterizer)
         {

@@ -104,6 +104,8 @@ public sealed class StackSignatureTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void Create_AsyncMethod_FoldsTheStateMachineIntoTheMethod()
     {
         StackSignature signature = SignatureOf(() => Throwers.ThroughAsync().GetAwaiter().GetResult());

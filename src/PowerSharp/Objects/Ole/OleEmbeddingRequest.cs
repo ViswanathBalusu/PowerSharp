@@ -76,21 +76,21 @@ internal static class OleEmbeddingFactory
     // A 48 by 64 page with a folded corner as a gray-scale PNG (W3C PNG specification).
     private static byte[] DefaultIcon()
     {
-        const int width = 48;
-        const int height = 64;
-        const int fold = 14;
-        byte[] rows = new byte[(width + 1) * height];
-        for (int y = 0; y < height; y++)
+        const int Width = 48;
+        const int Height = 64;
+        const int Fold = 14;
+        byte[] rows = new byte[(Width + 1) * Height];
+        for (int y = 0; y < Height; y++)
         {
-            for (int x = 0; x < width; x++)
+            for (int x = 0; x < Width; x++)
             {
-                int corner = x - (width - fold) - y;
-                bool isEdge = x is 0 or width - 1 || y is 0 or height - 1 || corner == 0 || (y == fold && x >= width - fold) || (x == width - fold && y <= fold);
-                rows[(y * (width + 1)) + 1 + x] = corner > 0 || isEdge ? (byte)(isEdge ? 0x60 : 0xFF) : (byte)0xEE;
+                int corner = x - (Width - Fold) - y;
+                bool isEdge = x is 0 or Width - 1 || y is 0 or Height - 1 || corner == 0 || (y == Fold && x >= Width - Fold) || (x == Width - Fold && y <= Fold);
+                rows[(y * (Width + 1)) + 1 + x] = corner > 0 || isEdge ? (byte)(isEdge ? 0x60 : 0xFF) : (byte)0xEE;
             }
         }
 
-        return EncodeGrayPng(width, height, rows);
+        return EncodeGrayPng(Width, Height, rows);
     }
 
     /// <summary>Writes a gray-scale PNG of 8 bits (W3C PNG specification).</summary>

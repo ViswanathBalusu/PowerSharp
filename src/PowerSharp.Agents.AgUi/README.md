@@ -22,6 +22,8 @@ app.MapPowerSharpAgUi("/agent", host).RequireAuthorization();
 - **Which deck.** `threadId` names a conversation of the principal. A new one belongs to the workspace in `forwardedProps.powersharp.workspaceId`, or to a new, empty one.
 - **History and state.** Both live on the server. From `messages` only new messages of the person count, and how much of the thread the client still has: when it sends less, the conversation goes back to that message. From `state` only the member `client` counts, which says what the person looks at.
 - **Files.** A part of a message with the source `{"type":"file","provider":"powersharp","value":"<upload ID>"}` attaches an uploaded file. Other sources are skipped.
+- **What it can do.** GET at the route with `/capabilities` after it answers with the protocol version, the kinds of questions, the names of the tools, the limits and the optional features that are on. Your policies hold for it as well.
+- **Reasoning.** What the model writes about its own reasoning is not sent. With `AgentHostOptions.Reasoning = ReasoningPolicy.Forwarded` it comes as the reasoning events of AG-UI. The thread never keeps it.
 - **Leaving.** A client that closes the stream cancels its run. What the run changed before stays, and can be undone.
 
 A client that sends `forwardedProps.powersharp.a2ui` with the ID of the basic catalog of A2UI 1.0 gets each question and report also as an `ACTIVITY_SNAPSHOT` of the type `powersharp:a2ui`: `surfaceId`, `interactionId` (or null), `text` and the A2UI `messages`. When the renderer raises `powersharp.resolve`, resume with `context.interactionId` and `context.response`.

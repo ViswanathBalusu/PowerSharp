@@ -23,15 +23,16 @@ npm ci --ignore-scripts   # install exactly what the lock file says
 npm run typecheck         # svelte-check with TypeScript strict mode
 npm run lint              # eslint (TypeScript and Svelte)
 npm test                  # vitest
-npm run build             # static files in dist/
+npm run build             # static files in dist/; fails when the first page takes more than 150 KiB of script or 30 KiB of style (gzip)
 npm run dev               # Vite development server
 npm run check             # npm policy: allow-list, licenses, install scripts, advisories, import graph; and texts outside of the message catalogs
 npm run test:policy       # tests of the policy checks and of the lint rules against HTML (node --test)
 npm run test:e2e          # Playwright: the built app against the agent server, in Chromium, Firefox and WebKit
+npm run test:perf         # how fast the built app answers a person, in Chromium, one test after the other (nightly)
 npm run test:interop      # the official AG-UI and A2A clients against the agent server
 ```
 
-The last two start the agent server themselves, on loopback, with a scripted model (`tests/support/scriptedModel.ts`: a small server that speaks the chat-completions format, so no model and no key is needed). Before them, build the server in Release (`dotnet build apps/agent-server -c Release`, or set `AGENT_SERVER_DLL` to a published `PowerSharp.AgentServer.dll`), run `npm run build`, and once `npx --no-install playwright install chromium firefox webkit`. One engine: `npm run test:e2e -- --project=webkit`.
+The last three start the agent server themselves, on loopback, with a scripted model (`tests/support/scriptedModel.ts`: a small server that speaks the chat-completions format, so no model and no key is needed). Before them, build the server in Release (`dotnet build apps/agent-server -c Release`, or set `AGENT_SERVER_DLL` to a published `PowerSharp.AgentServer.dll`), run `npm run build`, and once `npx --no-install playwright install chromium firefox webkit`. One engine: `npm run test:e2e -- --project=webkit`.
 
 To look at the app without a model, start `node tests/support/scriptedModel.ts --port 5301` and the agent server with `--web dist` and the settings `POWERSHARP_AGENT_SERVER_Model__Address=http://127.0.0.1:5301/v1`, `POWERSHARP_AGENT_SERVER_Model__Name=scripted` and any text as `POWERSHARP_AGENT_SERVER_Model__Key`, then open the address that the server prints. "Make me a deck", "shorter", "delete", "who is it for", "ask me", "export", "long answer", "what would you change" and "fail" have scripts.
 

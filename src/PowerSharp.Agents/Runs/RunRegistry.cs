@@ -17,6 +17,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
     private readonly Lock _lock = new();
     private readonly HashSet<AgentRun> _active = [];
     private readonly ResumeHandler _resume = new(options, workspaces);
+    private readonly ClientTools _clientTools = new(options);
     private bool _isClosed;
 
     /// <summary>Gets or sets what is called at each point where a run can be stopped. It is for tests.</summary>
@@ -27,7 +28,11 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
     {
         ClientStateValidator.Validate(request.Client);
         ClientContext.Validate(request.Context, options.Limits);
-        NewMessage[] news = [.. request.EarlierMessages.Select((message, i) => Read(message, i)), Read(request.Input, "/input", request.MessageId)];
+        IReadOnlyList<ClientTool> clientTools = _clientTools.Read(request.ClientTools);
+
+        // Results of the client let the conversation go on without a word of the person.
+        bool hasMessage = request.Input.Count > 0 || request.EarlierMessages.Count > 0 || request.ClientToolResults.Count == 0;
+        NewMessage[] news = hasMessage ? [.. request.EarlierMessages.Select((message, i) => Read(message, i)), Read(request.Input, "/input", request.MessageId)] : [];
         using WorkspaceAccess access = await workspaces.AcquireAsync(request.Principal, request.WorkspaceId, exclusive: true, cancellationToken).ConfigureAwait(false);
         Workspace workspace = access.Workspace;
         if (workspace.Run is { IsActive: true } present)
@@ -44,7 +49,11 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
 
         string id = EntityId.New(options.IdSource, EntityKind.Run);
         AgentThread thread = await threads.ChangeAsync(
-            access, request.ThreadId, request.Position, (present, newId, now) => ToMessages(news, id, present, newId, now), cancellationToken).ConfigureAwait(false);
+            access,
+            request.ThreadId,
+            request.Position,
+            (ids, present, newId, now) => [.. _clientTools.Answer(present, request.ClientToolResults, hasMessage, id, newId, now), .. ToMessages(news, id, ids, newId, now)],
+            cancellationToken).ConfigureAwait(false);
 
         // From here on the run exists and nothing cancels its start.
         var context = new RunContext(workspace.Owner.Principal, workspace.Id, request.ThreadId, id, request.Channel);
@@ -71,7 +80,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
             // Without the note a restart would not tell the person that the run broke off. That is no reason not to start it, and the next try is scheduled.
         }
 
-        _ = Task.Run(() => ExecuteAsync(run, thread, request), CancellationToken.None);
+        _ = Task.Run(() => ExecuteAsync(run, thread, request, clientTools), CancellationToken.None);
         return (run, events);
     }
 
@@ -161,7 +170,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         }
     }
 
-    private async Task ExecuteAsync(AgentRun run, AgentThread thread, RunRequest request)
+    private async Task ExecuteAsync(AgentRun run, AgentThread thread, RunRequest request, IReadOnlyList<ClientTool> clientTools)
     {
         var transcript = new RunTranscript(thread, options.Limits.MaxMessagesPerThread);
         var recorder = new InteractionRecorder(options, run, transcript);
@@ -170,10 +179,12 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         using AgentTelemetry.RunSpan span = telemetry.StartRun();
         AgentHostException? failure = null;
         RunState state = RunState.Completed;
+        IReadOnlyList<string> pending = [];
         try
         {
             await TakeSnapshotAsync(run).ConfigureAwait(false);
-            await new DeckAgentLoop(options, workspaces, exports, run, transcript, gate, telemetry).RunAsync(request.Client, request.Context).ConfigureAwait(false);
+            pending = await new DeckAgentLoop(options, workspaces, exports, run, transcript, gate, telemetry)
+                .RunAsync(request.Client, request.Context, clientTools).ConfigureAwait(false);
         }
         catch (Exception exception)
         {
@@ -191,7 +202,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
 
         try
         {
-            (state, failure) = await FinishAsync(run, transcript, recorder, span, state, failure).ConfigureAwait(false);
+            (state, failure) = await FinishAsync(run, transcript, recorder, span, state, failure, pending).ConfigureAwait(false);
         }
         catch (Exception exception)
         {
@@ -202,7 +213,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
             Tell(run, failure);
             told = failure;
             EndSpan(span, run, state, failure);
-            run.Finish(ToEvent(state, failure, run.Usage));
+            run.Finish(ToEvent(state, failure, run.Usage, []));
         }
 
         // The store failed at the end of a run that was in order until then.
@@ -249,11 +260,11 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
 
     // Nothing cancels the end of a run: it is what makes a cancelled run leave everything in order.
     private async ValueTask<(RunState State, AgentHostException? Failure)> FinishAsync(
-        AgentRun run, RunTranscript transcript, InteractionRecorder recorder, AgentTelemetry.RunSpan span, RunState state, AgentHostException? failure)
+        AgentRun run, RunTranscript transcript, InteractionRecorder recorder, AgentTelemetry.RunSpan span, RunState state, AgentHostException? failure, IReadOnlyList<string> pending)
     {
         using WorkspaceAccess access = await workspaces.AcquireAsync(run.Context.Principal, run.Context.WorkspaceId, exclusive: true, CancellationToken.None).ConfigureAwait(false);
         CloseInteractions(run, recorder);
-        AnswerOpenCalls(run, transcript);
+        AnswerOpenCalls(run, transcript, pending);
         List<ThreadMessage> messages = transcript.GetUnsaved();
         try
         {
@@ -282,7 +293,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         RunUsage usage = run.Usage;
         run.Report(access, usage);
         EndSpan(span, run, state, failure);
-        run.Finish(ToEvent(state, failure, usage));
+        run.Finish(ToEvent(state, failure, usage, pending));
         return (state, failure);
 
         // Only a run that would have been completed fails because of the store: what ended another one is what its owner has to know.
@@ -319,15 +330,15 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         }
     }
 
-    // Every call in a thread has a result: a model does not take a conversation in which one is missing, and a person sees that nothing more comes.
-    private void AnswerOpenCalls(AgentRun run, RunTranscript transcript)
+    // Every call in a thread has a result, except those that wait for the client: a model does not take a conversation in which one is missing, and a person sees that nothing more comes.
+    private void AnswerOpenCalls(AgentRun run, RunTranscript transcript, IReadOnlyList<string> pending)
     {
         if (transcript.Turns[^1] is not { Assistant: { } answer } turn)
         {
             return;
         }
 
-        foreach (ThreadToolCall call in answer.ToolCalls.Where(call => turn.ResultOf(call.Id) is null))
+        foreach (ThreadToolCall call in answer.ToolCalls.Where(call => turn.ResultOf(call.Id) is null && !pending.Contains(call.Id, StringComparer.Ordinal)))
         {
             string result = turn.Messages.OfType<InteractionMessage>().Any(message => message.ToolCallId == call.Id && message.AnsweredBy is null)
                 ? HostResults.Unanswered
@@ -338,10 +349,10 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         }
     }
 
-    private static AgentEvent ToEvent(RunState state, AgentHostException? failure, RunUsage usage)
+    private static AgentEvent ToEvent(RunState state, AgentHostException? failure, RunUsage usage, IReadOnlyList<string> pending)
     {
         return failure is null
-            ? new RunFinished(state == RunState.Cancelled ? RunOutcome.Cancelled : RunOutcome.Completed, [], usage)
+            ? new RunFinished(state == RunState.Cancelled ? RunOutcome.Cancelled : RunOutcome.Completed, [], usage) { PendingToolCallIds = pending.Count == 0 ? null : pending }
             : new RunFailed(failure.Code.ToString(), failure.Message, failure.Hint, usage);
     }
 

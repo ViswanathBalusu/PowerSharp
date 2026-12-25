@@ -89,18 +89,18 @@ internal static class OleObjectWriter
     // The document names that PowerPoint gives to the parts, with the type of the content or, for data that came without one, of the ProgID (SR-MED-028).
     private static (string Stem, string Extension, string ContentType) DescribePackage(OleEmbeddedData data, string? progId)
     {
-        const string word = "Microsoft_Word_Document";
-        const string excel = "Microsoft_Excel_Worksheet";
-        const string powerPoint = "Microsoft_PowerPoint_Presentation";
-        const string openXml = "application/vnd.openxmlformats-officedocument.";
+        const string Word = "Microsoft_Word_Document";
+        const string Excel = "Microsoft_Excel_Worksheet";
+        const string PowerPoint = "Microsoft_PowerPoint_Presentation";
+        const string OpenXml = "application/vnd.openxmlformats-officedocument.";
         (string Stem, string Extension, string ContentType)? known = progId switch
         {
-            "Excel.Sheet.12" => (excel, "xlsx", openXml + "spreadsheetml.sheet"),
-            "Excel.SheetMacroEnabled.12" => (excel, "xlsm", "application/vnd.ms-excel.sheet.macroEnabled.12"),
-            "Word.Document.12" => (word, "docx", openXml + "wordprocessingml.document"),
-            "Word.DocumentMacroEnabled.12" => (word, "docm", "application/vnd.ms-word.document.macroEnabled.12"),
-            "PowerPoint.Show.12" => (powerPoint, "pptx", openXml + "presentationml.presentation"),
-            "PowerPoint.ShowMacroEnabled.12" => (powerPoint, "pptm", "application/vnd.ms-powerpoint.presentation.macroEnabled.12"),
+            "Excel.Sheet.12" => (Excel, "xlsx", OpenXml + "spreadsheetml.sheet"),
+            "Excel.SheetMacroEnabled.12" => (Excel, "xlsm", "application/vnd.ms-excel.sheet.macroEnabled.12"),
+            "Word.Document.12" => (Word, "docx", OpenXml + "wordprocessingml.document"),
+            "Word.DocumentMacroEnabled.12" => (Word, "docm", "application/vnd.ms-word.document.macroEnabled.12"),
+            "PowerPoint.Show.12" => (PowerPoint, "pptx", OpenXml + "presentationml.presentation"),
+            "PowerPoint.ShowMacroEnabled.12" => (PowerPoint, "pptm", "application/vnd.ms-powerpoint.presentation.macroEnabled.12"),
             _ => null,
         };
         return (known?.Stem ?? "package", data.Extension ?? known?.Extension ?? "bin", data.ContentType ?? known?.ContentType ?? PackageContentType);

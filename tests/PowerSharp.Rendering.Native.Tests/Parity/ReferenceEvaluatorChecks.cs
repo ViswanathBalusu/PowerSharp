@@ -33,12 +33,12 @@ public sealed class ReferenceEvaluatorChecks
     [DynamicData(nameof(Scenes))]
     public void Scene_AtRandomPoints_IsWithinOneStepOfTheReference(string name)
     {
-        const int dpi = 96;
+        const int Dpi = 96;
         ConformanceScene scene = ConformanceScenes.Load(name);
         var api = new RecordingNativeApi(NativeBuild.ApiOrInconclusive());
-        RgbaImage image = SceneReference.Render(scene.List, dpi, new RecordingFactory(api));
+        RgbaImage image = SceneReference.Render(scene.List, Dpi, new RecordingFactory(api));
         Assert.AreEqual(PsStatus.Ok, api.Renders.Single().Status, api.Renders[0].Error);
-        var reference = new SceneReference(scene.List, dpi);
+        var reference = new SceneReference(scene.List, Dpi);
         var random = new Random(26_19_04);
         int compared = 0;
         for (int i = 0; i < Points * 10 && compared < Points; i++)

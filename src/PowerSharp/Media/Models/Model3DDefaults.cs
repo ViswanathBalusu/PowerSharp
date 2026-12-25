@@ -66,11 +66,11 @@ internal static class Model3DDefaults
     /// <returns>A gray-scale PNG.</returns>
     public static byte[] Placeholder()
     {
-        const int size = 128;
-        byte[] rows = new byte[(size + 1) * size];
-        for (int y = 0; y < size; y++)
+        const int Size = 128;
+        byte[] rows = new byte[(Size + 1) * Size];
+        for (int y = 0; y < Size; y++)
         {
-            rows.AsSpan((y * (size + 1)) + 1, size).Fill(0xF2);
+            rows.AsSpan((y * (Size + 1)) + 1, Size).Fill(0xF2);
         }
 
         // The corners of an isometric cube.
@@ -85,12 +85,12 @@ internal static class Model3DDefaults
             {
                 int x = x0 + ((x1 - x0) * i / steps);
                 int y = y0 + ((y1 - y0) * i / steps);
-                rows[(y * (size + 1)) + 1 + x] = 0x60;
-                rows[(y * (size + 1)) + 2 + x] = 0x60;
+                rows[(y * (Size + 1)) + 1 + x] = 0x60;
+                rows[(y * (Size + 1)) + 2 + x] = 0x60;
             }
         }
 
-        return OleEmbeddingFactory.EncodeGrayPng(size, size, rows);
+        return OleEmbeddingFactory.EncodeGrayPng(Size, Size, rows);
     }
 
     // A box that gives finite distances: not inverted, not a point and not beyond what a scene can hold.

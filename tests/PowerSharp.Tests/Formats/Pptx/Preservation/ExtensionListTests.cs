@@ -404,15 +404,15 @@ public sealed class ExtensionListTests
     [TestMethod]
     public void TryGet_FindsAnExtensionUnderEachOfTheParentsOfItsRow()
     {
-        const string uri = "{a12fa001-ac4f-418d-ae19-62706e023703}";
+        const string Uri = "{a12fa001-ac4f-418d-ae19-62706e023703}";
 
         foreach (string local in new[] { "hlinkClick", "hlinkHover", "hlinkMouseOver" })
         {
-            Assert.IsTrue(PptxExtensions.Default.TryGet(A, local, uri, out PptxExtensionRow? row), local);
+            Assert.IsTrue(PptxExtensions.Default.TryGet(A, local, Uri, out PptxExtensionRow? row), local);
             Assert.AreEqual("ahyp:hlinkClr", row.Element);
         }
 
-        Assert.IsFalse(PptxExtensions.Default.TryGet(P, "hlinkClick", uri, out _));
+        Assert.IsFalse(PptxExtensions.Default.TryGet(P, "hlinkClick", Uri, out _));
     }
 
     [TestMethod]

@@ -61,8 +61,8 @@ public static class FormatResolutionBenchmarks
     /// <returns>The bytes per shape; the requirement counts only references, so the shared records themselves are spread over the shapes.</returns>
     public static BudgetResult SharedReferences(int shapes = 1000)
     {
-        long formatted = Retained(Save(shapes, formatted: true));
-        long plain = Retained(Save(shapes, formatted: false));
+        long formatted = MedianRetained(Save(shapes, formatted: true));
+        long plain = MedianRetained(Save(shapes, formatted: false));
         return new BudgetResult(
             string.Create(CultureInfo.InvariantCulture, $"NFR-FMT-006 bytes per shape that identical formatting adds, {shapes} shapes"),
             0,
@@ -88,6 +88,14 @@ public static class FormatResolutionBenchmarks
         using var stream = new MemoryStream();
         presentation.Save(stream, DocumentFormat.Pptx);
         return stream.ToArray();
+    }
+
+    // What another thread or a first use of a type leaves on the heap during one load is not of the deck: the middle one of five loads is without it.
+    private static long MedianRetained(byte[] deck)
+    {
+        long[] loads = [Retained(deck), Retained(deck), Retained(deck), Retained(deck), Retained(deck)];
+        Array.Sort(loads);
+        return loads[2];
     }
 
     private static long Retained(byte[] deck)

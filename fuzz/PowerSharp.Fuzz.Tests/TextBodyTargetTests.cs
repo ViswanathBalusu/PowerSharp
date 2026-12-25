@@ -59,6 +59,8 @@ public sealed class TextBodyTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void EverySeed_IsReadAndWrittenToAFixedPoint()
     {
         foreach (ReadOnlyMemory<byte> seed in Target().Seeds)

@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.AI;
+using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Ai;
 
 namespace PowerSharp.Agents;
@@ -30,15 +31,9 @@ internal abstract class HostTool(ToolDefinition definition) : AIFunctionDeclarat
     internal async ValueTask<ToolOutcome> CallAsync(ModelToolCall call, CancellationToken cancellationToken)
     {
         var arguments = JsonElement.Parse(call.Json);
-        if (definition.Validator.Validate(arguments) is { IsValid: false } result)
+        if (Check(definition.Validator, arguments) is { } error)
         {
-            return ToolOutcome.Failure(new ToolError(result.Violations[0].Code, result.Violations[0].Message)
-            {
-                Pointer = result.Violations[0].InstancePointer,
-                Expected = result.Violations[0].Expected,
-                Found = result.Violations[0].Found,
-                Hint = result.Violations[0].Hint,
-            });
+            return ToolOutcome.Failure(error);
         }
 
         try
@@ -51,14 +46,31 @@ internal abstract class HostTool(ToolDefinition definition) : AIFunctionDeclarat
         }
     }
 
+    /// <summary>Gets what is wrong with the arguments of a call, or <see langword="null"/>.</summary>
+    internal static ToolError? Check(JsonSchemaValidator validator, JsonElement arguments)
+    {
+        return validator.Validate(arguments) is { IsValid: false } result
+            ? new ToolError(result.Violations[0].Code, result.Violations[0].Message)
+            {
+                Pointer = result.Violations[0].InstancePointer,
+                Expected = result.Violations[0].Expected,
+                Found = result.Violations[0].Found,
+                Hint = result.Violations[0].Hint,
+            }
+            : null;
+    }
+
     private protected abstract ValueTask<ToolOutcome> RunAsync(string callId, JsonElement arguments, CancellationToken cancellationToken);
 }
 
 /// <summary>Makes the host tools of a run. Their names are those of <see cref="ReservedToolNames"/> (FR-AGT-904).</summary>
 internal static class HostToolRegistry
 {
-    internal static IReadOnlyList<HostTool> Create(InteractionGate gate)
+    /// <summary>Gets the names of the tools that <see cref="Create"/> makes.</summary>
+    internal static IReadOnlyList<string> Names { get; } = [ReservedToolNames.AskUser, ReservedToolNames.UpdatePlan];
+
+    internal static IReadOnlyList<HostTool> Create(InteractionGate gate, WorkspaceCatalog workspaces, AgentRun run)
     {
-        return [new AskUserTool(gate)];
+        return [new AskUserTool(gate), new UpdatePlanTool(workspaces, run)];
     }
 }

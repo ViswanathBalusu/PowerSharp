@@ -16,7 +16,7 @@ public sealed class ExceptionTests
 {
     private static readonly DiagnosticCode s_code = DiagnosticCode.Parse("PS0610");
 
-    private static readonly Type[] DerivedTypes =
+    private static readonly Type[] s_derivedTypes =
     [
         typeof(UnsupportedFormatException),
         typeof(CorruptDocumentException),
@@ -26,12 +26,12 @@ public sealed class ExceptionTests
         typeof(FeatureNotSupportedException),
     ];
 
-    private static IEnumerable<Type> AllTypes => DerivedTypes.Append(typeof(PowerSharpException));
+    private static IEnumerable<Type> AllTypes => s_derivedTypes.Append(typeof(PowerSharpException));
 
     [TestMethod]
     public void Hierarchy_EveryDerivedType_DerivesDirectlyFromPowerSharpException()
     {
-        foreach (Type type in DerivedTypes)
+        foreach (Type type in s_derivedTypes)
         {
             Assert.AreSame(typeof(PowerSharpException), type.BaseType, type.Name);
         }
@@ -53,7 +53,7 @@ public sealed class ExceptionTests
     [TestMethod]
     public void Hierarchy_DerivedTypes_AreSealedAndTheBaseIsExtensible()
     {
-        foreach (Type type in DerivedTypes)
+        foreach (Type type in s_derivedTypes)
         {
             Assert.IsTrue(type.IsSealed, type.Name);
         }

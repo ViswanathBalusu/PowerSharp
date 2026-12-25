@@ -87,9 +87,9 @@ public sealed class ThreeDRoundTripTests
             + group + "</p:spTree></p:cSld></p:sld>";
         byte[] package = new RepairDeck().With(RepairDeck.Slide1, slide).Build().Build();
         string theme = Read(package, RepairDeck.Theme1);
-        const string empty = "<a:effectStyle><a:effectLst/></a:effectStyle>";
-        int at = theme.LastIndexOf(empty, StringComparison.Ordinal);
-        theme = theme[..at] + "<a:effectStyle><a:effectLst/>" + Scene + Format + "</a:effectStyle>" + theme[(at + empty.Length)..];
+        const string Empty = "<a:effectStyle><a:effectLst/></a:effectStyle>";
+        int at = theme.LastIndexOf(Empty, StringComparison.Ordinal);
+        theme = theme[..at] + "<a:effectStyle><a:effectLst/>" + Scene + Format + "</a:effectStyle>" + theme[(at + Empty.Length)..];
 
         using var stream = new MemoryStream();
         stream.Write(package);

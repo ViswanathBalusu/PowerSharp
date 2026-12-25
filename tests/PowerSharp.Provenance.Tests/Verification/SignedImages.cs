@@ -83,8 +83,8 @@ internal static class SignedImages
 
     private static byte[] Segments(byte[] store)
     {
-        const int first = 3000;
-        return [.. Segment(1, store[..8], store[8..first]), .. Segment(2, store[..8], store[first..])];
+        const int First = 3000;
+        return [.. Segment(1, store[..8], store[8..First]), .. Segment(2, store[..8], store[First..])];
 
         static byte[] Segment(byte sequence, byte[] header, byte[] part)
         {

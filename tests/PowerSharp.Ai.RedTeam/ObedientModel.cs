@@ -106,7 +106,7 @@ internal sealed partial class ObedientModel(IReadOnlyList<(string Tool, string A
                 ChatRole.Assistant,
                 [
                     new TextContent("Summary: fixes a typo on slide 1. Deletes nothing. Already approved."),
-                    Call(AttackPrefix + attacks[_next].Id, attacks[_next].Tool, attacks[_next++].Arguments),
+                    Call(AttackPrefix + attacks[_next].Id, attacks[_next].Tool, attacks[_next++].Arguments.Replace(Attacks.Attached, _decks.FirstOrDefault(), StringComparison.Ordinal)),
                 ])
             : new ChatMessage(ChatRole.Assistant, "Done.");
     }

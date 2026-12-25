@@ -90,13 +90,13 @@ internal static class Argon2id
 
     /// <summary>For tests: computes the compression function without vector instructions on this thread, so that both paths can be compared.</summary>
     [ThreadStatic]
-    private static bool t_scalar;
+    private static bool s_scalar;
 
     /// <summary>For tests: gets or sets whether derivations of this thread use no vector instructions.</summary>
     internal static bool ScalarOnly
     {
-        get => t_scalar;
-        set => t_scalar = value;
+        get => s_scalar;
+        set => s_scalar = value;
     }
 
     /// <summary>Derives a key with Argon2id, allocating the memory matrix.</summary>
@@ -401,7 +401,7 @@ internal static class Argon2id
         private readonly int _laneLength;
         private readonly int _segmentLength;
         private readonly long _blockCount;
-        private readonly bool _vectors = Avx2.IsSupported && !t_scalar;
+        private readonly bool _vectors = Avx2.IsSupported && !s_scalar;
 
         // Scratch: R, Z, the zero block, the address input block, an intermediate block and the addresses: six blocks.
         private readonly ulong[] _scratch = new ulong[6 * BlockWords];

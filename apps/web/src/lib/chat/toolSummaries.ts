@@ -106,6 +106,7 @@ const WORDS: Record<string, [running: MessageKey, done: MessageKey | ((call: Too
   measure_text: ['step.measure', 'step.measureDone'],
   get_schema: ['step.schema', 'step.schemaDone'],
   ask_user: ['step.ask', 'step.askDone'],
+  update_plan: ['step.plan', 'step.planDone'],
   undo: ['step.undo', 'step.undoDone'],
   export_presentation: ['step.export', 'step.exportDone'],
 };

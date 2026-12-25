@@ -31,10 +31,10 @@ public sealed class SrtConverterTests
     [TestMethod]
     public void Convert_Windows1252AndUtf16_AreDecoded()
     {
-        const string srt = "1\n00:00:00,000 --> 00:00:01,000\ncaf\u00E9\n";
+        const string Srt = "1\n00:00:00,000 --> 00:00:01,000\ncaf\u00E9\n";
 
-        Assert.Contains("caf\u00E9", Convert(srt, Encoding.Latin1));
-        Assert.Contains("caf\u00E9", Encoding.UTF8.GetString(SrtConverter.Convert([0xFF, 0xFE, .. Encoding.Unicode.GetBytes(srt)])));
+        Assert.Contains("caf\u00E9", Convert(Srt, Encoding.Latin1));
+        Assert.Contains("caf\u00E9", Encoding.UTF8.GetString(SrtConverter.Convert([0xFF, 0xFE, .. Encoding.Unicode.GetBytes(Srt)])));
     }
 
     [TestMethod]

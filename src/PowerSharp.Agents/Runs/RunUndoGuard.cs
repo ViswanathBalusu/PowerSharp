@@ -17,6 +17,21 @@ internal sealed class RunUndoGuard
     private readonly Lock _lock = new();
     private readonly HashSet<long> _own = [];
     private long _lastForeign = -1;
+    private bool _hasUndone;
+
+    /// <summary>
+    /// Gets whether the latest change was an undo of the run. Another one would take back a second batch, which a person decides about however many calls it is made in (D-166).
+    /// </summary>
+    internal bool HasUndone
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _hasUndone;
+            }
+        }
+    }
 
     /// <summary>Notes a change of the deck.</summary>
     /// <param name="commit">The change.</param>
@@ -25,6 +40,7 @@ internal sealed class RunUndoGuard
     {
         lock (_lock)
         {
+            _hasUndone = isOwn && commit.Kind == SessionCommitKind.Undo;
             if (!isOwn)
             {
                 // What was done before cannot be the latest change any more.

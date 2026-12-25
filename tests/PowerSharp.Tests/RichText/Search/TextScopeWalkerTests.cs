@@ -189,7 +189,7 @@ public sealed class TextScopeWalkerTests
             + "<p:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"2000\" cy=\"1000\"/></p:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\">"
             + "<a:tbl><a:tblGrid><a:gridCol w=\"1000\"/><a:gridCol w=\"1000\"/></a:tblGrid>" + Row("@c00", "@c01") + Row("@c10", "@c11") + "</a:tbl>"
             + "</a:graphicData></a:graphic></p:graphicFrame>";
-        const string items = "<p:txBody><a:bodyPr/><a:p><a:r><a:t>ab</a:t></a:r><x:inline xmlns:x=\"urn:test:x\"/>"
+        const string Items = "<p:txBody><a:bodyPr/><a:p><a:r><a:t>ab</a:t></a:r><x:inline xmlns:x=\"urn:test:x\"/>"
             + "<a:fld id=\"{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}\" type=\"slidenum\"><a:t>12</a:t></a:fld><a:br/><a:r><a:t>c</a:t></a:r></a:p></p:txBody>";
         var deck = new SmartArtDeck
         {
@@ -197,7 +197,7 @@ public sealed class TextScopeWalkerTests
                 + "<dgm:cxnLst>" + Connection(11, 0, 2, 1) + Connection(10, 0, 1, 0) + Connection(12, 1, 3, 0) + Connection(13, 0, 4, 2) + "</dgm:cxnLst>"
                 + SmartArtDeck.Link,
             MoreShapes = Group(10, TextShape(11, "@g1") + Group(12, TextShape(13, "@g2"))) + table
-                + Box(30, "Bare", string.Empty) + Box(31, "Items", items) + TextShape(32, "@last"),
+                + Box(30, "Bare", string.Empty) + Box(31, "Items", Items) + TextShape(32, "@last"),
         };
         Presentation presentation = deck.Load();
         Slide first = presentation.Slides[0];

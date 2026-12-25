@@ -80,6 +80,14 @@ internal static class AtomicFile
         DeleteDirectoryQuietly(files, aside);
     }
 
+    /// <summary>As <see cref="DeleteDirectory"/>, for a caller who has to know that nothing is left.</summary>
+    internal static void DeleteDirectoryOrFail(IStoreFiles files, string path)
+    {
+        string aside = Aside(path, DeletedDirectory);
+        files.MoveDirectory(path, aside);
+        files.DeleteDirectory(aside);
+    }
+
     /// <summary>Deletes what an earlier process left behind in a directory.</summary>
     internal static void Clean(IStoreFiles files, string directory)
     {

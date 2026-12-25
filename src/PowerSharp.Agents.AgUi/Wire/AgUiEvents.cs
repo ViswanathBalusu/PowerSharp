@@ -18,6 +18,11 @@ namespace PowerSharp.Agents.AgUi;
 [JsonDerivedType(typeof(TextMessageStartEvent), "TEXT_MESSAGE_START")]
 [JsonDerivedType(typeof(TextMessageContentEvent), "TEXT_MESSAGE_CONTENT")]
 [JsonDerivedType(typeof(TextMessageEndEvent), "TEXT_MESSAGE_END")]
+[JsonDerivedType(typeof(ReasoningStartEvent), "REASONING_START")]
+[JsonDerivedType(typeof(ReasoningMessageStartEvent), "REASONING_MESSAGE_START")]
+[JsonDerivedType(typeof(ReasoningMessageContentEvent), "REASONING_MESSAGE_CONTENT")]
+[JsonDerivedType(typeof(ReasoningMessageEndEvent), "REASONING_MESSAGE_END")]
+[JsonDerivedType(typeof(ReasoningEndEvent), "REASONING_END")]
 [JsonDerivedType(typeof(ToolCallStartEvent), "TOOL_CALL_START")]
 [JsonDerivedType(typeof(ToolCallArgsEvent), "TOOL_CALL_ARGS")]
 [JsonDerivedType(typeof(ToolCallEndEvent), "TOOL_CALL_END")]
@@ -44,6 +49,16 @@ internal sealed record TextMessageStartEvent(string MessageId, string Role) : Ag
 internal sealed record TextMessageContentEvent(string MessageId, string Delta) : AgUiEvent;
 
 internal sealed record TextMessageEndEvent(string MessageId) : AgUiEvent;
+
+internal sealed record ReasoningStartEvent(string MessageId) : AgUiEvent;
+
+internal sealed record ReasoningMessageStartEvent(string MessageId, string Role) : AgUiEvent;
+
+internal sealed record ReasoningMessageContentEvent(string MessageId, string Delta) : AgUiEvent;
+
+internal sealed record ReasoningMessageEndEvent(string MessageId) : AgUiEvent;
+
+internal sealed record ReasoningEndEvent(string MessageId) : AgUiEvent;
 
 internal sealed record ToolCallStartEvent(string ToolCallId, string ToolCallName, string ParentMessageId) : AgUiEvent;
 

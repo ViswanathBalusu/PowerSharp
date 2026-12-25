@@ -14,7 +14,7 @@ namespace PowerSharp.Tests.Options;
 [Requirement("IR-TXT-006")]
 public sealed class OptionsTests
 {
-    private static readonly Type[] CoreOptionsTypes = [typeof(LoadOptions), typeof(SaveOptions), typeof(CreateOptions)];
+    private static readonly Type[] s_coreOptionsTypes = [typeof(LoadOptions), typeof(SaveOptions), typeof(CreateOptions)];
 
     // ---- Defaults ----
 
@@ -108,7 +108,7 @@ public sealed class OptionsTests
     [TestMethod]
     public void Convention_CoreOptions_DeriveFromOptionsBase()
     {
-        foreach (Type type in CoreOptionsTypes)
+        foreach (Type type in s_coreOptionsTypes)
         {
             Assert.IsTrue(typeof(OptionsBase).IsAssignableFrom(type), type.Name);
         }
@@ -145,7 +145,7 @@ public sealed class OptionsTests
     [TestMethod]
     public void Convention_CoreOptions_AreInTheRootNamespaceOfTheCoreAssembly()
     {
-        foreach (Type type in CoreOptionsTypes)
+        foreach (Type type in s_coreOptionsTypes)
         {
             Assert.AreEqual("PowerSharp", type.Namespace, type.Name);
             Assert.AreEqual("PowerSharp", type.Assembly.GetName().Name, type.Name);

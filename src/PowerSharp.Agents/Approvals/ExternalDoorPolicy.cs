@@ -1,12 +1,14 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Ai;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Agents;
 
@@ -14,9 +16,10 @@ namespace PowerSharp.Agents;
 /// The rules of a host for changes that come through a door without runs, such as an MCP server (FR-AGT-365): which of them need a person, by the same policy and the same dry run
 /// as in a run, and that nothing is taken back but the latest changes of that door. It asks nobody: a front end that can ask does, and without one such a change is refused.
 /// </summary>
-internal sealed class ExternalDoorPolicy(WorkspaceCatalog workspaces, ApprovalPolicy policy, ChangeChannel channel) : IApprovalTriage
+internal sealed class ExternalDoorPolicy(WorkspaceCatalog workspaces, AgentHostOptions options, ChangeChannel channel) : IApprovalTriage
 {
-    private readonly ApprovalDecider _decider = new(policy, policy.ModeFor(channel));
+    private readonly ApprovalDecider _decider = new(options.Approval, options.Approval.ModeFor(channel));
+    private readonly BroughtTargets _brought = new(options.Session);
 
     public async ValueTask<ApprovalDecision> RequestApprovalAsync(ApprovalRequest request, CancellationToken cancellationToken)
     {
@@ -52,7 +55,7 @@ internal sealed class ExternalDoorPolicy(WorkspaceCatalog workspaces, ApprovalPo
         using WorkspaceAccess access = await workspaces.AcquireAsync(principal, Workspace.IdOf(deck), exclusive: true, cancellationToken).ConfigureAwait(false);
         (ElementRef[] slides, ChangeSet[] history) = await access.UseAsync(
             static open => (open.Presentation.Slides.Select(ElementRef.Of).ToArray(), open.History.ChangeSets.ToArray()), cancellationToken).ConfigureAwait(false);
-        if (request.Tool == ToolDispatcher.UndoName && !access.Workspace.UndoGuardOf(channel).MayUndo(history, StepsOf(request.Arguments)))
+        if (request.Tool == ToolDispatcher.UndoName && !access.Workspace.UndoGuardOf(channel).MayUndo(history, ApprovalDecider.StepsOf(request.Arguments)))
         {
             throw new ToolFailureException(ToolError.Of(PsaCodes.StaleRead) with
             {
@@ -62,7 +65,8 @@ internal sealed class ExternalDoorPolicy(WorkspaceCatalog workspaces, ApprovalPo
         }
 
         ChangeImpact? impact = request.DryRun is { } dryRun ? ImpactAnalyzer.Analyze(dryRun) : null;
-        if (_decider.Decide(request, impact, slides.Length) == ApprovalNeed.None)
+        bool brings = _decider.Inspects(request) && await FindBroughtAsync(access, request.Batch!, cancellationToken).ConfigureAwait(false);
+        if (_decider.Decide(request, impact, slides.Length, brings, access.Workspace.UndoGuardOf(channel).HasUndone) == ApprovalNeed.None)
         {
             return (ApprovalDecision.Approved, request);
         }
@@ -75,14 +79,53 @@ internal sealed class ExternalDoorPolicy(WorkspaceCatalog workspaces, ApprovalPo
         {
             Summary = impact is null
                 ? request.Summary
-                : ImpactSummaryWriter.Write(ImpactSummaryWriter.Order(impact.Slides, slides), impact, ExternalTargets.IsIn(request.Arguments)),
+                : ImpactSummaryWriter.Write(ImpactSummaryWriter.Order(impact.Slides, slides), impact, ExternalTargets.IsIn(request.Arguments), brings),
             DeckVersion = request.DeckVersion == before ? after : request.DeckVersion,
         });
     }
 
-    private static int StepsOf(JsonElement arguments)
+    // Slides can come from another workspace of the same person that is in memory. It has its own lock, so it is copied before it is looked at.
+    private async ValueTask<bool> FindBroughtAsync(WorkspaceAccess access, ApplyRequest batch, CancellationToken cancellationToken)
     {
-        // The tool has checked them against its schema.
-        return arguments.ValueKind == JsonValueKind.Object && arguments.TryGetProperty("steps"u8, out JsonElement steps) ? steps.GetInt32() : 1;
+        PresentationSession session = access.Workspace.Owner.Session;
+        var sources = new Dictionary<string, Presentation>(StringComparer.Ordinal);
+        try
+        {
+            foreach (string name in batch.Operations.Select(AttachedDecks.NameOf).OfType<string>().Distinct(StringComparer.Ordinal).Take(options.Session.MaxOpenDecks))
+            {
+                if (!DeckHandle.TryParse(name, out DeckHandle deck) || !session.Contains(deck))
+                {
+                    continue;
+                }
+
+                var file = SpoolFile.Create();
+                await using (file.ConfigureAwait(false))
+                {
+                    _ = await session.UseWhileAsync(
+                        deck,
+                        async open =>
+                        {
+                            await open.Presentation.SaveAsync(file.Rewind(), DocumentFormat.Pptx, cancellationToken: cancellationToken).ConfigureAwait(false);
+                            return true;
+                        },
+                        cancellationToken).ConfigureAwait(false);
+                    sources.Add(name, await _brought.LoadAsync(file, cancellationToken).ConfigureAwait(false));
+                }
+            }
+
+            return await _brought.FindAsync(stream => access.WriteAsync(stream, cancellationToken), batch, sources, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is PowerSharpException or DeckNotOpenException)
+        {
+            // Closed in the meantime, or it cannot be read again: nobody can tell what it brings.
+            return true;
+        }
+        finally
+        {
+            foreach (Presentation source in sources.Values)
+            {
+                source.Dispose();
+            }
+        }
     }
 }

@@ -24,6 +24,8 @@ public sealed class PdfEncryptionTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void BuiltInSeeds_ReachTheirRevisionAndPassTheOracle()
     {
         IReadOnlyList<ReadOnlyMemory<byte>> seeds = Target().Seeds;

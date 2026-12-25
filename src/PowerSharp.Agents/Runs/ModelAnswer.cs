@@ -19,9 +19,10 @@ internal sealed class ModelAnswer
     private const int MaxContents = 10_000;
 
     private readonly StringBuilder _text = new();
+    private readonly PieceJoiner _pieces = new();
+    private readonly PieceJoiner _reasoningPieces = new();
     private readonly long _maxBytes;
     private long _bytes;
-    private char? _half;
 
     internal ModelAnswer(long maxBytes)
     {
@@ -41,8 +42,14 @@ internal sealed class ModelAnswer
     /// <summary>Gets or sets the calls after the host has checked them.</summary>
     internal IReadOnlyList<ModelToolCall> Calls { get; set; } = [];
 
-    /// <summary>Gets what the model has to get back of its reasoning. Nobody else sees it.</summary>
+    /// <summary>Gets what the model has to get back of its reasoning.</summary>
     internal List<AIContent> Reasoning { get; private set; } = [];
+
+    /// <summary>Gets the text of the reasoning in the last piece, which may be empty.</summary>
+    internal string NewReasoning { get; private set; } = string.Empty;
+
+    /// <summary>Gets or sets the ID of the reasoning that is being told, or <see langword="null"/>.</summary>
+    internal string? ReasoningId { get; set; }
 
     internal UsageDetails? Usage { get; private set; }
 
@@ -59,13 +66,14 @@ internal sealed class ModelAnswer
         ModelId = update.ModelId ?? ModelId;
         FinishReason = update.FinishReason?.Value ?? FinishReason;
         var text = new StringBuilder();
+        var reasoningText = new StringBuilder();
         foreach (AIContent content in update.Contents)
         {
             switch (content)
             {
                 case TextContent piece:
                     Count(piece.Text.Length * 3L);
-                    Clean(piece.Text, text);
+                    _pieces.Add(piece.Text, text);
                     break;
                 case FunctionCallContent call:
                     Count(256 + (call.Name?.Length ?? 0));
@@ -74,6 +82,7 @@ internal sealed class ModelAnswer
                 case TextReasoningContent reasoning:
                     Count(64 + (3L * reasoning.Text.Length) + (reasoning.ProtectedData?.Length ?? 0));
                     Reasoning.Add(reasoning);
+                    _reasoningPieces.Add(reasoning.Text, reasoningText);
                     break;
                 case UsageContent usage:
                     (Usage ??= new UsageDetails()).Add(usage.Details);
@@ -87,6 +96,7 @@ internal sealed class ModelAnswer
             }
         }
 
+        NewReasoning = reasoningText.ToString();
         _ = _text.Append(text);
         return text.ToString();
     }
@@ -100,14 +110,10 @@ internal sealed class ModelAnswer
             Reasoning = [.. Reasoning.Select(piece => new ChatResponseUpdate(ChatRole.Assistant, [piece])).ToChatResponse().Messages.SelectMany(message => message.Contents)];
         }
 
-        if (_half is null)
-        {
-            return string.Empty;
-        }
-
-        _half = null;
-        _ = _text.Append('\uFFFD');
-        return "\uFFFD";
+        NewReasoning = _reasoningPieces.Complete();
+        string rest = _pieces.Complete();
+        _ = _text.Append(rest);
+        return rest;
     }
 
     /// <summary>Checks the calls, gives them their IDs and reads their arguments.</summary>
@@ -160,30 +166,42 @@ internal sealed class ModelAnswer
     }
 
     // Joins the halves of a character that a client cut in two, and replaces a half that stays alone.
-    private void Clean(string piece, StringBuilder text)
+    private sealed class PieceJoiner
     {
-        foreach (char c in piece)
+        private char? _half;
+
+        internal void Add(string piece, StringBuilder text)
         {
-            if (_half is { } high)
+            foreach (char c in piece)
             {
-                _half = null;
-                if (char.IsLowSurrogate(c))
+                if (_half is { } high)
                 {
-                    _ = text.Append(high).Append(c);
-                    continue;
+                    _half = null;
+                    if (char.IsLowSurrogate(c))
+                    {
+                        _ = text.Append(high).Append(c);
+                        continue;
+                    }
+
+                    _ = text.Append('\uFFFD');
                 }
 
-                _ = text.Append('\uFFFD');
+                if (char.IsHighSurrogate(c))
+                {
+                    _half = c;
+                }
+                else
+                {
+                    _ = text.Append(char.IsLowSurrogate(c) ? '\uFFFD' : c);
+                }
             }
+        }
 
-            if (char.IsHighSurrogate(c))
-            {
-                _half = c;
-            }
-            else
-            {
-                _ = text.Append(char.IsLowSurrogate(c) ? '\uFFFD' : c);
-            }
+        internal string Complete()
+        {
+            bool isTorn = _half is not null;
+            _half = null;
+            return isTorn ? "\uFFFD" : string.Empty;
         }
     }
 }

@@ -19,6 +19,7 @@ internal sealed class Segment : IAsyncDisposable
     private readonly string _threadId;
     private readonly StateEvents _state;
     private readonly EventMapper _mapper;
+    private readonly ReasoningEvents _reasoning = new();
     private readonly A2uiActivities? _surfaces;
     private readonly TimeSpan _interval;
     private readonly PeriodicTimer _silence;
@@ -88,6 +89,11 @@ internal sealed class Segment : IAsyncDisposable
                 return;
             }
 
+            foreach (AgUiEvent thought in _reasoning.Map(item))
+            {
+                await SendAsync(writer, thought, cancellationToken).ConfigureAwait(false);
+            }
+
             if (_mapper.Map(item) is { } mapped)
             {
                 await SendAsync(writer, mapped, cancellationToken).ConfigureAwait(false);
@@ -112,7 +118,7 @@ internal sealed class Segment : IAsyncDisposable
     /// <summary>Closes what is open, so that an error can end the stream.</summary>
     internal async ValueTask CloseAsync(SseWriter writer, CancellationToken cancellationToken)
     {
-        foreach (AgUiEvent end in _mapper.Close())
+        foreach (AgUiEvent end in (AgUiEvent[])[.. _reasoning.Close(), .. _mapper.Close()])
         {
             await SendAsync(writer, end, cancellationToken).ConfigureAwait(false);
         }

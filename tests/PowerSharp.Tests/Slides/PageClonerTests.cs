@@ -60,7 +60,7 @@ public sealed class PageClonerTests
     {
         using var presentation = Presentation.Create();
         SlideLayout layout = presentation.Layouts[1];
-        layout.Background.Properties = new BackgroundProperties(Fill.Picture(presentation.Images.Add(Png).Reference, new StretchMode(RelativeRect.None)));
+        layout.Background.Properties = new BackgroundProperties(Fill.Picture(presentation.Images.Add(s_png).Reference, new StretchMode(RelativeRect.None)));
         layout.Preserve = true;
         layout.ShowMasterShapes = false;
         layout.HeaderFooter = new HeaderFooterFlags(Header: false);
@@ -122,7 +122,7 @@ public sealed class PageClonerTests
         Assert.HasCount(1, other.Masters);
     }
 
-    private static readonly byte[] Png =
+    private static readonly byte[] s_png =
     [
         0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
         0, 0, 0, 13, (byte)'I', (byte)'H', (byte)'D', (byte)'R', 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 0, 0, 0, 0,

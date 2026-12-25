@@ -21,7 +21,7 @@ public sealed class AnimationViewSnapshotTests
     [TestMethod]
     [DataRow(DetailLevel.Full, "full")]
     [DataRow(DetailLevel.Outline, "outline")]
-    public void animation_effects(DetailLevel detail, string name)
+    public void AnimationEffects(DetailLevel detail, string name)
     {
         using var deck = new AnimationViewDeck();
         Slide slide = deck.Slide;
@@ -35,7 +35,7 @@ public sealed class AnimationViewSnapshotTests
     [TestMethod]
     [DataRow(DetailLevel.Full, "full")]
     [DataRow(DetailLevel.Outline, "outline")]
-    public void animation_transitions(DetailLevel detail, string name)
+    public void AnimationTransitions(DetailLevel detail, string name)
     {
         using var presentation = Presentation.Create();
         foreach (TransitionKind kind in Enum.GetValues<TransitionKind>().Where(static kind => kind is not (TransitionKind.None or TransitionKind.Unknown)))

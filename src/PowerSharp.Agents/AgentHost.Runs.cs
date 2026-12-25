@@ -13,6 +13,14 @@ public sealed partial class AgentHost
     /// <summary>Gets the runs, for tests.</summary>
     internal RunRegistry Runs { get; }
 
+    private IReadOnlyList<string>? _toolNames;
+
+    /// <summary>
+    /// Gets the names of the tools that every run of this host is offered, in the order in which the model gets them: those of PowerSharp that <see cref="AgentHostOptions.Tools"/> lets through,
+    /// <see cref="AgentHostOptions.ExtraTools"/>, and the tools of the host itself.
+    /// </summary>
+    public IReadOnlyList<string> ToolNames => _toolNames ??= Options.GetToolNames();
+
     /// <summary>
     /// Starts a run of the deck agent in a workspace: the message of the person goes into the thread, and the agent works on the deck until it is finished
     /// (spec 41 section 6.1).
@@ -51,6 +59,7 @@ public sealed partial class AgentHost
         ArgumentNullException.ThrowIfNull(request.Input, nameof(request));
         ArgumentNullException.ThrowIfNull(request.EarlierMessages, nameof(request));
         ArgumentNullException.ThrowIfNull(request.Context, nameof(request));
+        ArgumentNullException.ThrowIfNull(request.ClientToolResults, nameof(request));
         return Enum.IsDefined(request.Channel) ? RunAsync(request, cancellationToken) : throw new ArgumentOutOfRangeException(nameof(request));
     }
 

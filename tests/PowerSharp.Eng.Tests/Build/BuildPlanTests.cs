@@ -66,8 +66,8 @@ public sealed class BuildPlanTests
                   dotnet run --project tools/PowerSharp.Eng -c Release -- sbom-convert artifacts/packages --output artifacts/sbom --skip PowerSharp.SpecTool
             15. verify-tools: install every packed .NET tool and run its --version (powersharp-eng verify-tools)
                   dotnet run --project tools/PowerSharp.Eng -c Release -- verify-tools artifacts/packages
-            16. aot-restore: restore the AOT smoke app for linux-x64
-                  dotnet restore tests/PowerSharp.Aot.Smoke -r linux-x64
+            16. aot-restore: restore the AOT smoke app for every RID
+                  dotnet restore tests/PowerSharp.Aot.Smoke
             17. aot-publish: publish the AOT smoke app for linux-x64
                   dotnet publish tests/PowerSharp.Aot.Smoke -c Release -r linux-x64 --no-restore -o artifacts/aot/linux-x64
             18. aot-run: run the AOT smoke app and require SMOKE DONE PASS
@@ -85,8 +85,8 @@ public sealed class BuildPlanTests
 
         const string Expected = """
             plan 'aot': configuration Release, rid osx-arm64, ci no
-             1. aot-restore: restore the AOT smoke app for osx-arm64
-                  dotnet restore tests/PowerSharp.Aot.Smoke -r osx-arm64
+             1. aot-restore: restore the AOT smoke app for every RID
+                  dotnet restore tests/PowerSharp.Aot.Smoke
              2. aot-publish: publish the AOT smoke app for osx-arm64
                   dotnet publish tests/PowerSharp.Aot.Smoke -c Release -r osx-arm64 --no-restore -o artifacts/aot/osx-arm64
              3. aot-run: run the AOT smoke app and require SMOKE DONE PASS
@@ -104,8 +104,8 @@ public sealed class BuildPlanTests
 
         const string Expected = """
             plan 'aot': configuration Release, rid linux-x64, ci yes
-             1. aot-restore: restore the AOT smoke app for linux-x64 (locked)
-                  dotnet restore tests/PowerSharp.Aot.Smoke -r linux-x64 --locked-mode
+             1. aot-restore: restore the AOT smoke app for every RID (locked)
+                  dotnet restore tests/PowerSharp.Aot.Smoke --locked-mode
                   env CI=true
              2. aot-publish: publish the AOT smoke app for linux-x64
                   dotnet publish tests/PowerSharp.Aot.Smoke -c Release -r linux-x64 --no-restore -o artifacts/aot/linux-x64
@@ -275,9 +275,28 @@ public sealed class BuildPlanTests
 
         BuildStep test = plan.Steps.Single(static step => step.Id == "test");
         Assert.AreEqual(
-            "dotnet run --project tools/flaky -c Release -- run --results artifacts/test-results --summary artifacts/test-results/flaky.md -- --solution PowerSharp.slnx -c Release --no-build -p:PowerSharpCoverage=true",
+            "dotnet run --project tools/flaky -c Release -- run --results artifacts/test-results --summary artifacts/test-results/flaky.md -- --solution PowerSharp.slnx -c Release --no-build --max-parallel-test-modules 1 --no-artifact-post-processing -p:PowerSharpCoverage=true",
             test.CommandLine);
         StringAssert.Contains(test.Title, "retrying failed tests once", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public void Test_OfAPart_RunsItsSolutionFilter_AfterABuildOfTheWholeSolution()
+    {
+        var line = BuildCommandLine.Parse(["test", "--part", "core"], "linux-x64", BuildHostOs.Linux, ciFromEnvironment: false);
+
+        var plan = BuildPlan.Create(line.Command!, line.Options!);
+        Assert.AreEqual("dotnet test --solution eng/test-parts/core.slnf -c Release --no-build", plan.Steps[^1].CommandLine);
+        Assert.AreEqual("run the test projects of the part core (TRX report, crash and hang dumps)", plan.Steps[^1].Title);
+        Assert.StartsWith("dotnet build PowerSharp.slnx ", plan.Steps[1].CommandLine);
+    }
+
+    [TestMethod]
+    public void Parse_OfAnUnknownPart_IsAnError()
+    {
+        var line = BuildCommandLine.Parse(["test", "--part", "none"], "linux-x64", BuildHostOs.Linux, ciFromEnvironment: false);
+
+        Assert.AreEqual("'none' is not a part of the test run (conformance, core, export, rendering, tools)", line.Error);
     }
 
     [TestMethod]

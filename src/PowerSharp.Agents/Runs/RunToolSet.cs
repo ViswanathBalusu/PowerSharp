@@ -10,7 +10,7 @@ using PowerSharp.Ai;
 namespace PowerSharp.Agents;
 
 /// <summary>
-/// The tools of a run (FR-AGT-094): those of PowerSharp on the deck of the workspace, filtered by the settings of the host, the extra tools of the host and the host tools. None of
+/// The tools of a run (FR-AGT-094): those of PowerSharp on the deck of the workspace, filtered by the settings of the host, the extra tools of the host, the host tools and those of the client. None of
 /// PowerSharp's tools reads or writes files, uses the network, runs code or starts a process (FR-AGT-108).
 /// </summary>
 internal sealed class RunToolSet : IDisposable
@@ -19,7 +19,7 @@ internal sealed class RunToolSet : IDisposable
     private readonly Dictionary<string, AIFunctionDeclaration> _tools = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ExtraToolAdapter> _extra = new(StringComparer.Ordinal);
 
-    internal RunToolSet(AgentHostOptions options, ISharedDecks decks, AgentRun run, InteractionGate gate, RunExporter exporter)
+    internal RunToolSet(AgentHostOptions options, ISharedDecks decks, WorkspaceCatalog workspaces, AgentRun run, InteractionGate gate, RunExporter exporter, IReadOnlyList<ClientTool> clientTools)
     {
         _session = new PresentationSession(options.Session, decks);
         ToolsetOptions tools = options.Tools with
@@ -40,8 +40,13 @@ internal sealed class RunToolSet : IDisposable
             _extra.Add(tool.Name, new ExtraToolAdapter(options, run, tool));
         }
 
-        // The settings of the application filter its tools and those of PowerSharp. These belong to every run (FR-AGT-900).
-        foreach (HostTool tool in HostToolRegistry.Create(gate))
+        // The settings of the application filter its tools and those of PowerSharp. These belong to every run (FR-AGT-900, FR-AGT-901).
+        foreach (HostTool tool in HostToolRegistry.Create(gate, workspaces, run))
+        {
+            _tools.Add(tool.Name, tool);
+        }
+
+        foreach (ClientTool tool in clientTools)
         {
             _tools.Add(tool.Name, tool);
         }
@@ -64,6 +69,12 @@ internal sealed class RunToolSet : IDisposable
     internal ExtraToolAdapter? FindExtra(string name)
     {
         return _extra.GetValueOrDefault(name);
+    }
+
+    /// <summary>Tells whether the client executes a call: it names one of its tools, and the arguments are in order.</summary>
+    internal bool IsForClient(ModelToolCall call)
+    {
+        return Find(call.Name) is ClientTool tool && tool.Check(call) is null;
     }
 
     public void Dispose()

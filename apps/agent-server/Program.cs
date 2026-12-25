@@ -37,6 +37,11 @@ internal static class Program
             return 0;
         }
 
+        if (PrincipalDataCommand.IsAsked(args))
+        {
+            return PrincipalDataCommand.Run(args, Console.Out, Console.Error);
+        }
+
         try
         {
             await using WebApplication app = AgentServerApplication.Build(args);

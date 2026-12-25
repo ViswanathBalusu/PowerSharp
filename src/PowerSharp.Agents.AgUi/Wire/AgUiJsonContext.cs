@@ -16,6 +16,7 @@ namespace PowerSharp.Agents.AgUi;
 [JsonSerializable(typeof(AgUiEvent))]
 [JsonSerializable(typeof(ClientState))]
 [JsonSerializable(typeof(ProblemDocument))]
+[JsonSerializable(typeof(CapabilitiesDocument))]
 internal sealed partial class AgUiJsonContext : JsonSerializerContext;
 
 /// <summary>Writes events and problem documents.</summary>
@@ -32,6 +33,8 @@ internal static class AgUiJson
 
     private static JsonTypeInfo<ProblemDocument> Problem { get; } = (JsonTypeInfo<ProblemDocument>)s_options.GetTypeInfo(typeof(ProblemDocument));
 
+    private static JsonTypeInfo<CapabilitiesDocument> Capabilities { get; } = (JsonTypeInfo<CapabilitiesDocument>)s_options.GetTypeInfo(typeof(CapabilitiesDocument));
+
     internal static byte[] Write(AgUiEvent item)
     {
         return JsonSerializer.SerializeToUtf8Bytes(item, Event);
@@ -45,6 +48,11 @@ internal static class AgUiJson
     internal static byte[] Write(ProblemDocument problem)
     {
         return JsonSerializer.SerializeToUtf8Bytes(problem, Problem);
+    }
+
+    internal static byte[] Write(CapabilitiesDocument document)
+    {
+        return JsonSerializer.SerializeToUtf8Bytes(document, Capabilities);
     }
 
     // Nothing here is put into HTML, so the letters of every script stay as they are. Line ends are escaped in any case, which the event stream depends on.

@@ -15,7 +15,7 @@ namespace PowerSharp.Export.Web.Tests.Gif;
 internal static class GifShow
 {
     /// <summary>Options for small and quick files.</summary>
-    public static readonly GifExportOptions s_options = new()
+    public static readonly GifExportOptions Options = new()
     {
         FrameSize = new PixelSize(96, 54),
         TransitionFramesPerSecond = 10,
@@ -29,7 +29,7 @@ internal static class GifShow
     public static Presentation Create()
     {
         Presentation deck = Html5Deck.Create(2, 2);
-        _ = Html5Deck.Add(deck, 0, 1, Html5Deck.s_fadeIn, ms: 300);
+        _ = Html5Deck.Add(deck, 0, 1, Html5Deck.FadeIn, ms: 300);
         AutoShape large = deck.Slides[1].Shapes.Shapes.AddAutoShape(PresetShape.Rectangle, HtmlDeck.Box(0, 200, 960, 340));
         large.Format.Fill = Gradient();
         SlideTransition transition = deck.Slides[1].GetOrCreateTransition();

@@ -130,8 +130,8 @@ public sealed class VerifierTests
     {
         // The signer also leaves out the image data behind the manifest.
         byte[] whole = SignedImages.Png();
-        const int start = 33;
-        byte[] file = SignedImages.Png(exclusion: new DataHashRange(start, whole.Length - start));
+        const int Start = 33;
+        byte[] file = SignedImages.Png(exclusion: new DataHashRange(Start, whole.Length - Start));
 
         VerificationResult result = ProvenanceVerifier.Verify(file);
 

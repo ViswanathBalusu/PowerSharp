@@ -363,7 +363,7 @@ Result:
 
 ### importSlides
 
-Copies slides of another deck. The source is a deck that the host opened under a `handle`, or a `blob` that this deck holds. `layoutPolicy` says whether the slides take the layouts of this deck, bring their own or use `layout`.
+Copies slides of another deck. The source is a deck that the host opened under a `handle`, or a `blob` that this deck holds. `layoutPolicy` says whether the slides take the layouts of this deck, bring their own or use `layout`. `replaceNotesMaster` also puts the notes master of the source in the place of the one here.
 
 ```json
 { "op": "importSlides", "source": { "handle": "other" }, "slides": [ "slide:256" ], "layoutPolicy": "matchDestination" }

@@ -56,10 +56,10 @@ public sealed class MarkdownLimitsFromEnhancementTests
     public void Parse_TableWiderThanTheLimitOfTheRecord_StaysAParagraph()
     {
         var limits = MarkdownLimits.From(EnhancementLimits.Default with { MaxMarkdownTableColumns = 2 });
-        const string table = "|a|b|c|\n|-|-|-|\n|1|2|3|\n";
+        const string Table = "|a|b|c|\n|-|-|-|\n|1|2|3|\n";
 
-        BlockParseResult narrow = MarkdownParser.Parse(table, limits);
-        BlockParseResult wide = MarkdownParser.Parse(table);
+        BlockParseResult narrow = MarkdownParser.Parse(Table, limits);
+        BlockParseResult wide = MarkdownParser.Parse(Table);
 
         Assert.HasCount(1, narrow.Document.Children);
         Assert.HasCount(1, wide.Document.Children);

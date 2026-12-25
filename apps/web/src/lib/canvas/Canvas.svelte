@@ -154,7 +154,7 @@
         onpointermove={point}
         onpointerleave={() => (hovered = null)}
       >
-        <Picture {path} {aspect} alt={slideName(slide)} />
+        <Picture {path} {aspect} alt={slideName(slide)} subject={slide.ref} standIn={view.thumbnails.get(slide.ref) ?? null} />
         {#if map !== null}<SelectionOverlay {map} selection={view.selection} {hovered} />{/if}
         {#if held !== null}
           {#key held.ref}

@@ -21,7 +21,7 @@ internal sealed class LayoutTraceRecorder
 
     // The recorders that this thread made; a test reads it to see that a layout without a trace makes none.
     [ThreadStatic]
-    private static int t_created;
+    private static int s_created;
 
     private readonly DefinitionPaths _paths;
     private readonly Dictionary<(LayoutItem? Item, TraceStep Step, object? Element), string> _steps = [];
@@ -29,10 +29,10 @@ internal sealed class LayoutTraceRecorder
     internal LayoutTraceRecorder(LayoutDefinition definition)
     {
         _paths = new DefinitionPaths(definition.Root);
-        t_created++;
+        s_created++;
     }
 
-    internal static int Created => t_created;
+    internal static int Created => s_created;
 
     internal void Rule(LayoutItem item, Rule rule, double from, double to)
     {

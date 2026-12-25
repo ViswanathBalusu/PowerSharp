@@ -218,8 +218,8 @@ public sealed class OleObjectReaderTests
 
         frames[0].ObjectName = "Deck";
         byte[] saved = ObjectDecks.Save(presentation);
-        const string part = "ppt/embeddings/Microsoft_PowerPoint_Presentation.pptx";
-        CollectionAssert.AreEqual(ObjectDecks.Part(deck, part), ObjectDecks.Part(saved, part));
+        const string PartName = "ppt/embeddings/Microsoft_PowerPoint_Presentation.pptx";
+        CollectionAssert.AreEqual(ObjectDecks.Part(deck, PartName), ObjectDecks.Part(saved, PartName));
         Assert.AreEqual("Deck Deck Presentation Presentation", string.Join(' ', Objects(saved).Select(static element => element.Attribute("name")!.Value)));
     }
 }

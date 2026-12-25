@@ -86,6 +86,8 @@ public sealed class PsdlDecoderTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void EveryGoldenFile_IsDecodedWithItsGlyphRunsAndPassesTheOracle()
     {
         foreach (string file in GoldenFiles)
@@ -102,6 +104,8 @@ public sealed class PsdlDecoderTargetTests
     // ------------------------------------------------------------------ rejection is an outcome
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void AGoldenFileCutAtEveryOffset_IsRejectedWithoutAFinding()
     {
         byte[] golden = File.ReadAllBytes(Path.Combine(GoldenFolder, SmallGolden + ".psdl"));

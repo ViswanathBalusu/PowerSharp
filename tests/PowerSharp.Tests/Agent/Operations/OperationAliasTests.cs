@@ -127,7 +127,7 @@ public sealed partial class OperationAliasTests
         ApplyResult actual = DryRunSaveTests.Apply(deck, declarations + Join(aliased.AsArray()), dryRun: false);
 
         CollectionAssert.AreEqual(Outcome(expected), Outcome(actual), string.Join("; ", actual.Errors));
-        Assert.AreEqual(DryRunSaveTests.s_refused.Contains(name.Split('/')[0]) ? ApplyStatus.Rejected : ApplyStatus.Applied, actual.Status, string.Join("; ", actual.Errors));
+        Assert.AreEqual(DryRunSaveTests.Refused.Contains(name.Split('/')[0]) ? ApplyStatus.Rejected : ApplyStatus.Applied, actual.Status, string.Join("; ", actual.Errors));
         foreach ((string expectedPart, string actualPart) in Parts(plain).Zip(Parts(deck)))
         {
             Assert.AreEqual(expectedPart, actualPart);
@@ -204,7 +204,7 @@ public sealed partial class OperationAliasTests
 
     private static string BatchOf(string name)
     {
-        return s_more.TryGetValue(name, out string? more) ? more.Replace("@fade", Fade, StringComparison.Ordinal).Replace("@numbers", Numbers, StringComparison.Ordinal) : DryRunSaveTests.s_batches[name];
+        return s_more.TryGetValue(name, out string? more) ? more.Replace("@fade", Fade, StringComparison.Ordinal).Replace("@numbers", Numbers, StringComparison.Ordinal) : DryRunSaveTests.Batches[name];
     }
 
     private static JsonArray Parse(string batch)

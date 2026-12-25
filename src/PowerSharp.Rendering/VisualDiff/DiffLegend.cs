@@ -54,19 +54,19 @@ internal static class DiffLegend
     /// <param name="ink">The color of the text.</param>
     internal static void Draw(DisplayListBuilder builder, IReadOnlyList<DiffLegendRow> rows, int hidden, PixelBounds area, PaintId ink)
     {
-        const int badgeHeight = 16;
-        int badgeWidth = rows.Max(static row => row.Number is { } number ? (int?)MarkGlyphs.GetBadgeWidth(number, badgeHeight) : null) ?? 0;
+        const int BadgeHeight = 16;
+        int badgeWidth = rows.Max(static row => row.Number is { } number ? (int?)MarkGlyphs.GetBadgeWidth(number, BadgeHeight) : null) ?? 0;
         int y = area.Y;
         foreach (DiffLegendRow row in rows)
         {
             int x = area.X;
             if (row.Number is { } number)
             {
-                MarkOverlay.DrawBadge(builder, number, new PixelBounds(x, y + 2, MarkGlyphs.GetBadgeWidth(number, badgeHeight), badgeHeight), DiffOverlay.GetColor(row.Kind));
+                MarkOverlay.DrawBadge(builder, number, new PixelBounds(x, y + 2, MarkGlyphs.GetBadgeWidth(number, BadgeHeight), BadgeHeight), DiffOverlay.GetColor(row.Kind));
             }
 
             x += badgeWidth > 0 ? badgeWidth + Gap : 0;
-            DiffOverlay.Draw(builder, row.Kind, new PixelBounds(x, y + 3, SampleWidth, badgeHeight - 2));
+            DiffOverlay.Draw(builder, row.Kind, new PixelBounds(x, y + 3, SampleWidth, BadgeHeight - 2));
             x += SampleWidth + Gap;
             Write(row.Text, x);
             y += RowHeight;

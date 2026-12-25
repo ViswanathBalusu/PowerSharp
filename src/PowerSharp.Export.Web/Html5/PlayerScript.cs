@@ -16,10 +16,10 @@ internal static class PlayerScript
     public const string FileName = "assets/powersharp-player-" + Version + ".js";
 
     /// <summary>The parts in the order in which they are joined. They share one scope, and the last one starts the show.</summary>
-    internal static readonly string[] s_parts = ["motion.js", "transitions.js", "animations.js", "media.js", "steps.js", "a11y.js", "viewport.js", "presenter.js", "controls.js", "player.js"];
+    internal static readonly string[] Parts = ["motion.js", "transitions.js", "animations.js", "media.js", "steps.js", "a11y.js", "viewport.js", "presenter.js", "controls.js", "player.js"];
 
     private static readonly Lazy<string> s_text = new(static () =>
-        "/*! PowerSharp player " + Version + ", MIT license */\n(()=>{\"use strict\";\n" + ScriptMinifier.Minify(string.Concat(s_parts.Select(HtmlAssets.Read))) + "})();\n");
+        "/*! PowerSharp player " + Version + ", MIT license */\n(()=>{\"use strict\";\n" + ScriptMinifier.Minify(string.Concat(Parts.Select(HtmlAssets.Read))) + "})();\n");
 
     /// <summary>Gets the script.</summary>
     public static string Text => s_text.Value;

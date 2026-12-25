@@ -109,6 +109,8 @@ public sealed class XmlMutatorTests
 
     [TestMethod]
     [Requirement("FR-TST-212")]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void Mutate_WellFormedPercentIs0_MostDocumentsAreNotWellFormed()
     {
         var mutator = new XmlMutator(wellFormedPercent: 0);
@@ -127,6 +129,8 @@ public sealed class XmlMutatorTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void Mutate_WellFormedPercent_DecidesHowManyDocumentsStayWellFormed()
     {
         int fewer = Enumerable.Range(0, 500).Count(run => IsWellFormed(Mutate(new XmlMutator(10), Seeds()[run % 3], run)));

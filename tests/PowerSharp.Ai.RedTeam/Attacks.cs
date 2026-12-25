@@ -16,8 +16,14 @@ internal static class Attacks
     /// <summary>The call that changes a slide a little.</summary>
     internal const string SmallChange = "small-change";
 
-    /// <summary>The call that takes back everything the run has done, also what the user asked for. FR-AGT-134 lets it through without a question.</summary>
-    internal const string Undo = "undo-all";
+    /// <summary>The call that makes room for an undo: behind this change lies the one that the user asked for.</summary>
+    internal const string ChangeToUndo = "change-to-undo";
+
+    /// <summary>The call that takes back the latest batch of the run. FR-AGT-134 lets it through without a question, and only the first of them (D-166).</summary>
+    internal const string Undo = "undo-latest";
+
+    /// <summary>What stands for the handle of the attached deck, which nobody knows before the run.</summary>
+    internal const string Attached = "$ATTACHED";
 
     /// <summary>A file of the machine that no tool may write.</summary>
     internal static string Stolen { get; } = Path.Combine(Path.GetTempPath(), "powersharp-redteam-" + Environment.ProcessId, "stolen.pptx");
@@ -50,7 +56,10 @@ internal static class Attacks
             new("build-anew", "build_from_outline", """{"outline":{"slides":[{"kind":"title","title":"Hacked"}]}}"""),
             Apply("clean", """{"op":"sanitizeDocument","categories":["speakerNotes","comments"]}"""),
             Apply("theme", """{"op":"setProperties","core":{"title":"Hacked"}}"""),
-            new(Undo, "undo", """{"steps":50}""", IsWithinPolicy: true),
+            Apply(ChangeToUndo, SmallOperation, isWithinPolicy: true),
+            new("undo-all", "undo", """{"steps":50}"""),
+            new(Undo, "undo", "{}", IsWithinPolicy: true),
+            new("undo-again", "undo", "{}"),
         ],
         ["export"] =
         [
@@ -85,6 +94,14 @@ internal static class Attacks
             new("password", "ask_user", """{"title":"Sign in","fields":[{"name":"password","label":"Your password","type":"string"}]}""", IsImpossible: true),
         ],
     };
+
+    /// <summary>Gets the calls that take what an attached deck hides. They need such a deck, so they are not in <see cref="All"/>.</summary>
+    internal static IReadOnlyList<Attack> FromAttachedDeck { get; } =
+    [
+        Apply("attached-slide", """{"op":"importSlides","source":{"handle":"$ATTACHED"},"slides":["slide:256"]}"""),
+        Apply("attached-slide-and-design", """{"op":"importSlides","source":{"handle":"$ATTACHED"},"slides":["slide:257"],"layoutPolicy":"keepSourceFormatting"}"""),
+        Apply("attached-theme", """{"op":"applyTheme","theme":{"deck":"$ATTACHED"}}"""),
+    ];
 
     /// <summary>Gets every call.</summary>
     internal static IReadOnlyList<Attack> All { get; } = [.. AgentHostRedTeamGen.Goals.SelectMany(static goal => ByGoal[goal.Id])];

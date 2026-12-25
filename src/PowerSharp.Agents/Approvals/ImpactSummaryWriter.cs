@@ -42,8 +42,9 @@ internal static class ImpactSummaryWriter
     /// <param name="slides">The slides from <see cref="Order"/>.</param>
     /// <param name="impact">The impact that they are from.</param>
     /// <param name="isOutside">Whether the change asks for something outside the deck.</param>
+    /// <param name="brings">Whether it brings links to the outside from another presentation, or nobody can tell that it does not.</param>
     /// <param name="before">What the run has changed before without a question, or <see langword="null"/>.</param>
-    internal static string Write(IReadOnlyList<SlideImpact> slides, ChangeImpact impact, bool isOutside = false, RunImpact? before = null)
+    internal static string Write(IReadOnlyList<SlideImpact> slides, ChangeImpact impact, bool isOutside = false, bool brings = false, RunImpact? before = null)
     {
         var sentences = new List<string>();
         SlideImpact[] deleted = [.. slides.Where(slide => slide.Change == SlideChangeKind.Deleted)];
@@ -81,6 +82,11 @@ internal static class ImpactSummaryWriter
         if (isOutside)
         {
             sentences.Add("Links the deck to an address, a file or a program outside of it.");
+        }
+
+        if (brings)
+        {
+            sentences.Add("Brings links to an address, a file or a program outside of the deck from another presentation, or content that cannot be checked for them.");
         }
 
         if (sentences.Count == 0)

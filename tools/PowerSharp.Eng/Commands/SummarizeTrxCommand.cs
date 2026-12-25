@@ -6,7 +6,7 @@ using TrxFormatException = PowerSharp.Reports.TrxFormatException;
 namespace PowerSharp.Eng.Commands;
 
 /// <summary>
-/// <c>powersharp-eng summarize-trx [--input path]... [--retry path]... [--summary file] [--html dir] [--title text]</c>:
+/// <c>powersharp-eng summarize-trx [--input path]... [--retry path]... [--summary file] [--html dir] [--title text] [--annotate]</c>:
 /// appends the Markdown summary of the test results, with the failed tests (class, method, first line of the message),
 /// to the job summary of a GitHub Actions step (T02.03.04, FR-PLT-053). A thin wrapper around <c>tools/reports</c>
 /// (T36.18.01). The defaults are the folders of <c>powersharp-flaky run</c>, which the CI test step uses:
@@ -14,7 +14,7 @@ namespace PowerSharp.Eng.Commands;
 /// <c>--summary</c>, else to the file named by <c>$GITHUB_STEP_SUMMARY</c>, else to standard output. Failed tests are
 /// reported, not judged: the exit code is 0 unless an input cannot be read or an output cannot be written (2), because
 /// the test step decides whether the job fails. Missing result folders are not an error: the step also runs after a
-/// failed build.
+/// failed build. With <c>--annotate</c> the failed tests are also printed as workflow commands, which GitHub shows as annotations.
 /// </summary>
 internal sealed class SummarizeTrxCommand : Command
 {
@@ -31,6 +31,7 @@ internal sealed class SummarizeTrxCommand : Command
         string? summaryFile = null;
         string? htmlDirectory = null;
         string title = "Test results";
+        bool annotate = false;
 
         for (int i = 0; i < args.Count; i++)
         {
@@ -39,6 +40,12 @@ internal sealed class SummarizeTrxCommand : Command
             {
                 WriteUsage(output);
                 return ExitOk;
+            }
+
+            if (arg == "--annotate")
+            {
+                annotate = true;
+                continue;
             }
 
             if (arg is not ("--input" or "--retry" or "--summary" or "--html" or "--title"))
@@ -87,6 +94,11 @@ internal sealed class SummarizeTrxCommand : Command
         try
         {
             TrxSummaryResult result = TrxSummary.Write(inputs, retries, title, summaryFile, htmlDirectory, output);
+            if (annotate)
+            {
+                output.Write(result.Annotations);
+            }
+
             output.WriteLine(TrxSummary.StatusLine(result));
             return ExitOk;
         }
@@ -109,12 +121,13 @@ internal sealed class SummarizeTrxCommand : Command
 
     private static void WriteUsage(TextWriter output)
     {
-        output.WriteLine("usage: powersharp-eng summarize-trx [--input <trx|dir>]... [--retry <trx|dir>]... [--summary <file>] [--html <dir>] [--title <text>]");
+        output.WriteLine("usage: powersharp-eng summarize-trx [--input <trx|dir>]... [--retry <trx|dir>]... [--summary <file>] [--html <dir>] [--title <text>] [--annotate]");
         output.WriteLine("  --input    TRX files or directories of the first attempt (default: artifacts/test-results/attempt1)");
         output.WriteLine("  --retry    TRX files or directories of a retry attempt (default: artifacts/test-results/attempt2 when no --input is given)");
         output.WriteLine("  --summary  file the Markdown is appended to (default: $GITHUB_STEP_SUMMARY, else standard output)");
         output.WriteLine("  --html     also write index.html and one page per suite into this directory");
         output.WriteLine("  --title    heading of the summary (default: Test results)");
+        output.WriteLine("  --annotate  also print the failed tests as annotations of a GitHub Actions step");
         output.WriteLine("The summary is rendered by tools/reports (powersharp-reports trx-summary).");
     }
 }

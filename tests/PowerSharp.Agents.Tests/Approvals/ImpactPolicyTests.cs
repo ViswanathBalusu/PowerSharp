@@ -166,7 +166,7 @@ public sealed class ImpactPolicyTests
     [TestMethod]
     [DataRow(ApprovalMode.Impact)]
     [DataRow(ApprovalMode.Always)]
-    public async Task Undo_IsAskedAboutUnderAlwaysOnly(ApprovalMode mode)
+    public async Task Undo_OfTheLatestBatch_IsAskedAboutUnderAlwaysOnly(ApprovalMode mode)
     {
         await using RunTest test = await RunTest.CreateAsync(new AgentTestHost(
             new ChatScript()
@@ -186,6 +186,49 @@ public sealed class ImpactPolicyTests
         InteractionSteps.AssertCompleted(events);
         Assert.IsFalse(events.ResultOf("b").IsError, events.ResultOf("b").Result);
         Assert.AreEqual("One", (await test.TitlesAsync())[0]);
+    }
+
+    // What lies behind the latest batch can be what the person asked for (D-166), however many calls it takes to get there.
+    [TestMethod]
+    [Requirement("FR-AGT-515")]
+    [DataRow("""{"steps":2}""", null)]
+    [DataRow("{}", "{}")]
+    [DataRow("""{"steps":1}""", "{}")]
+    public async Task Undo_OfMoreThanOneBatch_IsAskedAbout(string first, string? second)
+    {
+        ChatScript script = new ChatScript().Turn(turn => turn.RespondWithFunctionCalls(
+            RunTest.Apply("a1", RunTest.SetTitle("slide:256", "First")), RunTest.Apply("a2", RunTest.SetTitle("slide:257", "Second"))));
+        script = second is null
+            ? script.Turn(turn => turn.RespondWithFunctionCalls(RunTest.Call("asked", "undo", first)))
+            : script.Turn(turn => turn.RespondWithFunctionCalls(RunTest.Call("free", "undo", first), RunTest.Call("asked", "undo", second)));
+        await using RunTest test = await RunTest.CreateAsync(script.Respond("Done."));
+        List<AgentEvent> events = await test.RunAsync();
+        Interaction question = InteractionSteps.GetQuestion(events);
+        Assert.AreEqual("asked", question.ToolCallId);
+        Assert.AreEqual(second is null ? "Take back the newest 2 changes of the deck." : "Take back the newest 1 change of the deck.", Assert.IsInstanceOfType<ApprovalPayload>(question.Payload).Summary);
+        CollectionAssert.AreEqual((string[])["First", second is null ? "Second" : "Two"], await test.TitlesAsync());
+
+        events = await test.AnswerAsync(events, InteractionSteps.Yes);
+        InteractionSteps.AssertCompleted(events);
+        CollectionAssert.AreEqual((string[])["One", "Two"], await test.TitlesAsync());
+    }
+
+    [TestMethod]
+    [Requirement("FR-AGT-515")]
+    public async Task Undo_OfTheLatestBatch_IsFreeAgainAfterAChange()
+    {
+        // The call that changes nothing makes no batch, so what it seems to make room for is still the second one in a row.
+        await using RunTest test = await RunTest.CreateAsync(new ChatScript()
+            .Turn(turn => turn.RespondWithFunctionCalls(
+                RunTest.Apply("a", RunTest.SetTitle("slide:256", "Wanted")),
+                RunTest.Apply("b", RunTest.SetTitle("slide:257", "B")), RunTest.Call("c", "undo"),
+                RunTest.Apply("d", RunTest.SetTitle("slide:257", "D")), RunTest.Call("e", "undo"),
+                RunTest.Apply("f", """{"op":"setShapeName","target":"slide:257/shape:2","name":"Title 1"}"""), RunTest.Call("g", "undo")))
+            .Respond("Done."));
+        List<AgentEvent> events = await test.RunAsync();
+        Interaction question = InteractionSteps.GetQuestion(events);
+        Assert.AreEqual("g", question.ToolCallId);
+        CollectionAssert.AreEqual((string[])["Wanted", "Two"], await test.TitlesAsync());
     }
 
     [TestMethod]

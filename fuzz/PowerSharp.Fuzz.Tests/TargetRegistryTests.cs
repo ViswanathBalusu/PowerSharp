@@ -63,6 +63,8 @@ public sealed class TargetRegistryTests
 
     [TestMethod]
     [Requirement("FR-TST-213")]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void DefaultTargets_Seeds_PassTheOracle()
     {
         List<string> failures = [];
@@ -85,6 +87,8 @@ public sealed class TargetRegistryTests
     [TestMethod]
     [Requirement("FR-TST-218")]
     [TestCategory(TestCategories.Fuzz)]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void DefaultTargets_ShortCampaign_FindsNothingAndGrowsTheCorpus()
     {
         // A small, fixed-seed version of the smoke run: every target accepts the mutated inputs of 500 steps without a finding.

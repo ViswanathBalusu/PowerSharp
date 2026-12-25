@@ -10,7 +10,7 @@ export default defineConfig({
   workers: process.env['CI'] === undefined ? 3 : 2,
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  reporter: process.env['CI'] === undefined ? [['list']] : [['list'], ['html', { open: 'never' }]],
+  reporter: process.env['CI'] === undefined ? [['list']] : [['list'], ['github'], ['html', { open: 'never' }]],
   use: {
     // A trace would have the key of the server in it.
     trace: 'off',

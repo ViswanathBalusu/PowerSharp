@@ -3,7 +3,7 @@
 # Every job that builds or tests calls the local build entry point, so a CI step and a local run use the same
 # commands and settings (FR-PLT-028, T02.03.06):
 #
-#   dotnet run tools/Build/Build.cs -- <restore|format|build|test|layering|spec|audit|pack|aot|all> [--rid R] [--ci] [--coverage]
+#   dotnet run tools/Build/Build.cs -- <restore|format|build|test|layering|spec|audit|pack|package|aot|all> [--rid R] [--ci] [--coverage]
 #
 # `dotnet run tools/Build/Build.cs -- <command> --dry-run` prints the steps a job runs. CI=true (set below) switches
 # the build to locked restore, warnings as errors and Cobertura coverage.
@@ -86,7 +86,7 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
       - name: Format, source policy and workflow lint
-        run: dotnet run tools/Build/Build.cs -- format --ci
+        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- format --ci
 
   # Release build with locked restore and warnings as errors (RS0016/RS0017 public API errors, banned APIs, trim and AOT analyzers).
   build:
@@ -112,12 +112,12 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
       - name: Build
-        run: dotnet run tools/Build/Build.cs -- build --ci
+        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- build --ci
       # Every samples/**/*.csproj (built by the step above) runs with `dotnet run --no-build`; its standard output must equal
       # the <Name>.expected.txt next to the project, apart from line endings and whitespace at the end of the text
       # (powersharp-eng run-samples, docs/dev/building.md). A sample that differs, crashes or has no expected file fails the job.
       - name: Run the samples and check their output
-        run: dotnet run --project tools/PowerSharp.Eng -c Release -- run-samples --configuration Release --no-build
+        run: bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.Eng -c Release -- run-samples --configuration Release --no-build
       - name: Upload the build log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -128,18 +128,19 @@ jobs:
           retention-days: 7
 
   # Every unit and integration test project on the Tier 1 RIDs (FR-PLT-011). Each leg runs on a runner of its own
-  # RID: windows-latest (x64), ubuntu-latest (x64), ubuntu-24.04-arm (arm64) and macos-latest (arm64).
+  # RID: windows-latest (x64), ubuntu-latest (x64), ubuntu-24.04-arm (arm64) and macos-latest (arm64). One runner needs more than 40 minutes
+  # for all test projects, so each RID has a leg for each part of them: the solution filters eng/test-parts/<part>.slnf, which hold every test
+  # project once (TestPartsTests of tests/PowerSharp.Eng.Tests).
   test:
-    name: test (${{ matrix.rid }})
+    name: test (${{ matrix.rid }}, ${{ matrix.part }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
-    permissions:
-      contents: read
-      # Read only: gh run list and gh run download fetch the Cobertura reports of the last run on the default branch (coverage gate).
-      actions: read
+    # More than the 40 minutes of the test step, so that a step that runs out of time still gets its summary.
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
+        rid: [win-x64, linux-x64, linux-arm64, osx-arm64]
+        part: [conformance, core, export, rendering, tools]
         include:
           - rid: win-x64
             os: windows-latest
@@ -153,9 +154,6 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # A pull request needs the history of its base branch for `git diff origin/<base>...HEAD` below (0 = full history);
-          # other runs need none. Written as `not a pull request && 1 || 0` because 0 is falsy in an expression.
-          fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
           persist-credentials: false
       - name: Install the .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -174,11 +172,12 @@ jobs:
       # open every encrypted export with qpdf and are inconclusive when qpdf is not on PATH, so every Tier 1 leg installs it first.
       # Linux and macOS take the package of the runner image's package manager; Windows takes the pinned official release, whose
       # SHA-256 (from the release's qpdf-<version>.sha256 file) is checked before anything is unpacked.
-      - name: Install qpdf (Linux)
+      # The fonts of an image are not promised. Without any, a page has no text, which many tests look for.
+      - name: Install qpdf and fonts (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends qpdf
+          sudo apt-get install -y --no-install-recommends qpdf fonts-liberation
           qpdf --version
       - name: Install qpdf (macOS)
         if: runner.os == 'macOS'
@@ -201,8 +200,8 @@ jobs:
           $bin = Join-Path $directory "qpdf-$env:QPDF_VERSION-msvc64/bin"
           Add-Content -Path $env:GITHUB_PATH -Value $bin
           & (Join-Path $bin "qpdf.exe") --version
-      # Build.cs test --ci: restore (locked), build, then every test project through powersharp-flaky (tools/flaky, T36.12.01):
-      # `dotnet test --solution` into artifacts/test-results/attempt1 with TRX, crash and hang dumps and, because CI=true,
+      # Build.cs test --ci: restore (locked), build, then every test project of the part through powersharp-flaky (tools/flaky, T36.12.01):
+      # `dotnet test --solution`, one test project at a time, into artifacts/test-results/attempt1 with TRX, crash and hang dumps and, because CI=true,
       # Cobertura coverage (tests/Directory.Build.props, tests/coverage.runsettings); the failed tests run once more into
       # attempt2. A test that passes on the retry is reported as flaky (outcomes.json, flaky.md) and does not fail the job;
       # a test that fails twice, or a crash, does. The workflow has no path filter, so two suites that a change must not get
@@ -210,88 +209,32 @@ jobs:
       # TR-AIS-002) and tests/PowerSharp.Ai.RedTeam (T39.18.03, TR-AIS-003, TR-AGT-010), whose test Gate_WholeSuite_HasNoViolation
       # fails with every violation. SuiteWiringTests of tests/PowerSharp.Eng.Tests holds both.
       - name: Test
+        timeout-minutes: 40
         env:
           RID: ${{ matrix.rid }}
-        run: dotnet run tools/Build/Build.cs -- test --ci --rid "$RID"
+          PART: ${{ matrix.part }}
+        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- test --ci --rid "$RID" --part "$PART"
       # T02.03.04, T36.18.01: the summary of the TRX files (counts per suite, failed and flaky tests with the first line of
-      # the message, slowest tests) goes to the job summary and, as HTML pages, to artifacts/test-summary. The step only
+      # the message, slowest tests) goes to the job summary and, as HTML pages, to artifacts/test-summary; the failed tests are
+      # annotations too (--annotate), which can be read through the public API without signing in. The step only
       # reports; the Test step decides whether the job fails.
       - name: Summarize the test results
         if: always()
         env:
           RID: ${{ matrix.rid }}
+          PART: ${{ matrix.part }}
         run: |
-          dotnet run --project tools/PowerSharp.Eng -c Release -- summarize-trx --html artifacts/test-summary --title "Test results $RID"
+          dotnet run --project tools/PowerSharp.Eng -c Release -- summarize-trx --html artifacts/test-summary --title "Test results $RID $PART" --annotate
           if [ -f artifacts/test-results/flaky.md ]; then cat artifacts/test-results/flaky.md >> "$GITHUB_STEP_SUMMARY"; fi
           # T39.18.03: what each class of the red-team corpus came to.
           report=$(find artifacts/test-results -name redteam-report.md -print -quit)
           if [ -n "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; fi
-      # Pull requests only, on one leg (linux-x64): the two reports below are the same on every leg, so one summary is enough.
-      # FR-TST-303: the golden files (folders named Snapshots) that the pull request adds, changes, deletes or renames,
-      # for the reviewer of the job summary. The base branch comes in through the environment, not into the script text.
-      - name: Summarize the changed snapshots
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && matrix.rid == 'linux-x64' }}
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          mkdir -p artifacts
-          git -c core.quotepath=false diff --name-status "origin/$BASE_REF...HEAD" \
-            | dotnet run --project tools/reports -c Release --no-build -- snapshot-summary --changes - --markdown artifacts/snapshots.md
-          cat artifacts/snapshots.md >> "$GITHUB_STEP_SUMMARY"
-      # T36.11.02, FR-TST-441, FR-TST-442: the coverage gate. The Cobertura reports are the <Project>.cobertura.xml files that the
-      # test projects write into artifacts/test-results/attempt1 (powersharp-flaky runs attempt 2 without coverage). The targets
-      # are eng/coverage-targets.json: a missed target is a warning before M7 and an error from M7 on. The comparison with the
-      # base branch (an assembly that the pull request touches must not lose more than 0.5 points of line coverage, unless the
-      # description has a `Coverage-Justification:` line) needs the reports of the default branch: they are the artifact
-      # coverage-linux-x64 of the last successful push run of this workflow (14 days of retention). Without one, for example in
-      # the first fortnight or after a quiet one, the step still checks the targets and says that it has no base.
-      # The pull request description reaches the step through the environment (it is text of the author, never script text).
-      - name: Coverage gate
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && matrix.rid == 'linux-x64' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          BASE_REF: ${{ github.base_ref }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          PR_BODY: ${{ github.event.pull_request.body }}
-          RID: ${{ matrix.rid }}
-        run: |
-          mkdir -p artifacts
-          git -c core.quotepath=false diff --name-only "origin/$BASE_REF...HEAD" > artifacts/changed.txt
-          printf '%s\n' "$PR_BODY" > artifacts/pr.md
-          args=(--coverage artifacts/test-results/attempt1 --changed artifacts/changed.txt --pr-description artifacts/pr.md
-                --markdown artifacts/coverage-gate.md --json artifacts/coverage-gate.json)
-          base_run=$(gh run list --workflow ci.yml --branch "$DEFAULT_BRANCH" --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)
-          if [ -n "$base_run" ] && gh run download "$base_run" --name "coverage-$RID" --dir artifacts/coverage-base; then
-            args+=(--base artifacts/coverage-base)
-            echo "Base coverage: run $base_run."
-          else
-            echo "::notice::No coverage of the default branch is available; the gate checks the targets only."
-          fi
-          set +e
-          dotnet run --project tools/coverage -c Release --no-build -- gate "${args[@]}"
-          status=$?
-          set -e
-          if [ -f artifacts/coverage-gate.md ]; then cat artifacts/coverage-gate.md >> "$GITHUB_STEP_SUMMARY"; fi
-          exit "$status"
-      - name: Upload the snapshot summary and the coverage gate result
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && matrix.rid == 'linux-x64' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: pr-reports-${{ matrix.rid }}
-          path: |
-            artifacts/snapshots.md
-            artifacts/coverage-gate.md
-            artifacts/coverage-gate.json
-            artifacts/changed.txt
-          if-no-files-found: ignore
-          retention-days: 14
       # One artifact of the folder of the run: TRX files of both attempts, crash and hang dumps (*.dmp), outcomes.json and flaky.md.
       - name: Upload the test results (TRX, dumps, outcomes)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-results-${{ matrix.rid }}
+          name: test-results-${{ matrix.rid }}-${{ matrix.part }}
           path: |
             artifacts/test-results/**
             !artifacts/test-results/**/*.cobertura.xml
@@ -301,7 +244,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-${{ matrix.rid }}
+          name: coverage-${{ matrix.rid }}-${{ matrix.part }}
           path: artifacts/test-results/**/*.cobertura.xml
           if-no-files-found: warn
           retention-days: 14
@@ -309,8 +252,100 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-summary-${{ matrix.rid }}
+          name: test-summary-${{ matrix.rid }}-${{ matrix.part }}
           path: artifacts/test-summary/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Pull requests only: the two reports of the reviewer, from the linux-x64 legs (they are the same on every RID).
+  pr-reports:
+    name: pr-reports
+    needs: test
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Read only: gh run list and gh run download fetch the Cobertura reports of this run and of the last run on the default branch (coverage gate).
+      actions: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # `git diff origin/<base>...HEAD` below needs the history of the base branch.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        if: env.COLD_CACHE != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      # FR-TST-303: the golden files (folders named Snapshots) that the pull request adds, changes, deletes or renames,
+      # for the reviewer of the job summary. The base branch comes in through the environment, not into the script text.
+      - name: Summarize the changed snapshots
+        if: ${{ !cancelled() }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          mkdir -p artifacts
+          git -c core.quotepath=false diff --name-status "origin/$BASE_REF...HEAD" \
+            | dotnet run --project tools/reports -c Release -- snapshot-summary --changes - --markdown artifacts/snapshots.md
+          cat artifacts/snapshots.md >> "$GITHUB_STEP_SUMMARY"
+      # T36.11.02, FR-TST-441, FR-TST-442: the coverage gate. The Cobertura reports are the <Project>.cobertura.xml files that the
+      # test projects of every linux-x64 leg wrote (powersharp-flaky runs attempt 2 without coverage), so the job waits for them all. The targets
+      # are eng/coverage-targets.json: a missed target is a warning before M7 and an error from M7 on. The comparison with the
+      # base branch (an assembly that the pull request touches must not lose more than 0.5 points of line coverage, unless the
+      # description has a `Coverage-Justification:` line) needs the reports of the default branch: they are the artifacts
+      # coverage-linux-x64-<part> of the last successful push run of this workflow (14 days of retention). Without one, for example in
+      # the first fortnight or after a quiet one, the step still checks the targets and says that it has no base.
+      # The pull request description reaches the step through the environment (it is text of the author, never script text).
+      - name: Coverage gate
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BASE_REF: ${{ github.base_ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          RID: linux-x64
+        run: |
+          mkdir -p artifacts
+          git -c core.quotepath=false diff --name-only "origin/$BASE_REF...HEAD" > artifacts/changed.txt
+          printf '%s\n' "$PR_BODY" > artifacts/pr.md
+          gh run download "$GITHUB_RUN_ID" --pattern "coverage-$RID-*" --dir artifacts/coverage
+          args=(--coverage artifacts/coverage --changed artifacts/changed.txt --pr-description artifacts/pr.md
+                --markdown artifacts/coverage-gate.md --json artifacts/coverage-gate.json)
+          base_run=$(gh run list --workflow ci.yml --branch "$DEFAULT_BRANCH" --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)
+          if [ -n "$base_run" ] && gh run download "$base_run" --pattern "coverage-$RID-*" --dir artifacts/coverage-base; then
+            args+=(--base artifacts/coverage-base)
+            echo "Base coverage: run $base_run."
+          else
+            echo "::notice::No coverage of the default branch is available; the gate checks the targets only."
+          fi
+          set +e
+          dotnet run --project tools/coverage -c Release -- gate "${args[@]}"
+          status=$?
+          set -e
+          if [ -f artifacts/coverage-gate.md ]; then cat artifacts/coverage-gate.md >> "$GITHUB_STEP_SUMMARY"; fi
+          exit "$status"
+      - name: Upload the snapshot summary and the coverage gate result
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-reports-linux-x64
+          path: |
+            artifacts/snapshots.md
+            artifacts/coverage-gate.md
+            artifacts/coverage-gate.json
+            artifacts/changed.txt
           if-no-files-found: ignore
           retention-days: 14
 
@@ -338,7 +373,7 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
       - name: Layering tests
-        run: dotnet run tools/Build/Build.cs -- layering --ci
+        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- layering --ci
       - name: Upload the test results (TRX)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -431,13 +466,13 @@ jobs:
           RID: ${{ matrix.rid }}
         run: |
           mkdir -p artifacts/aot
-          dotnet run tools/Build/Build.cs -- aot --ci --rid "$RID" 2>&1 | tee "artifacts/aot/smoke-$RID.log"
+          bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- aot --ci --rid "$RID" 2>&1 | tee "artifacts/aot/smoke-$RID.log"
       # T27.25.04, NFR-PDF-008: the PDF export adds less than 3 MB to a trimmed NativeAOT app.
       - name: Gate the size that the PDF export adds
         env:
           RID: ${{ matrix.rid }}
         run: |
-          dotnet run tools/aot/PdfSize.cs -- --rid "$RID" --out "artifacts/aot-size/pdf-$RID.json"
+          bash eng/ci/annotate.sh dotnet run tools/aot/PdfSize.cs -- --rid "$RID" --out "artifacts/aot-size/pdf-$RID.json"
       - name: Report the SMOKE lines
         if: always()
         env:
@@ -497,19 +532,19 @@ jobs:
             nuget-${{ runner.os }}-${{ runner.arch }}-
       # Build.cs spec: powersharp-spec spec validate and backlog validate.
       - name: Validate the spec and the backlog
-        run: dotnet run tools/Build/Build.cs -- spec --ci
+        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- spec --ci
       - name: Coverage gate (every inventoried Aspose.Slides type is mapped)
-        run: dotnet run --project tools/PowerSharp.SpecTool -c Release -- spec coverage
+        run: bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.SpecTool -c Release -- spec coverage
       # T00.03.02: STATUS.md and index.json are generated; a pull request must commit them up to date.
       - name: Backlog status is up to date
         run: |
-          dotnet run --project tools/PowerSharp.SpecTool -c Release -- backlog status
-          git diff --exit-code -- docs/backlog/STATUS.md docs/backlog/index.json
+          bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.SpecTool -c Release -- backlog status
+          bash eng/ci/annotate.sh git diff --exit-code -- docs/backlog/STATUS.md docs/backlog/index.json
       - name: Validate the corpus manifests
-        run: dotnet run --project tools/corpus -c Release -- validate
+        run: bash eng/ci/annotate.sh dotnet run --project tools/corpus -c Release -- validate
       # T36.04.06, FR-TST-147: every regression baseline has an approval with a justification, and no truth baseline has one.
       - name: Validate the baseline manifests
-        run: dotnet run --project tools/visual -c Release -- validate
+        run: bash eng/ci/annotate.sh dotnet run --project tools/visual -c Release -- validate
       # T05.01.06: registry, generated descriptor files, spec code tables and raise sites agree, and no code that the
       # default branch has is removed (compared with its registry; skipped when it has none yet).
       - name: Validate the diagnostic code registry
@@ -518,9 +553,9 @@ jobs:
         run: |
           previous="$RUNNER_TEMP/registry.main.json"
           if git fetch --quiet --depth=1 origin "$DEFAULT_BRANCH" && git show FETCH_HEAD:eng/diagnostics/registry.json > "$previous" 2>/dev/null; then
-            dotnet run tools/CodeRegistry/CodeRegistry.cs -- validate --previous "$previous"
+            bash eng/ci/annotate.sh dotnet run tools/CodeRegistry/CodeRegistry.cs -- validate --previous "$previous"
           else
-            dotnet run tools/CodeRegistry/CodeRegistry.cs -- validate
+            bash eng/ci/annotate.sh dotnet run tools/CodeRegistry/CodeRegistry.cs -- validate
           fi
 
   # Generated files must equal a regeneration from their inputs.
@@ -548,40 +583,40 @@ jobs:
             nuget-${{ runner.os }}-${{ runner.arch }}-
       # T37.05.05: the migration map is generated from the spec and the research catalog; fails on findings or drift.
       - name: Migration map is up to date
-        run: dotnet run --project tools/MigrationMap -c Release -- check
+        run: bash eng/ci/annotate.sh dotnet run --project tools/MigrationMap -c Release -- check
       # T12.07.02: the Unicode tables under src/PowerSharp.Text/Unicode/Generated. The step waits for the generator
       # (TrieBuilder.cs) to exist; it runs offline against the committed UCD files in eng/unicode.
       - name: Unicode tables are up to date
         if: hashFiles('tools/UnicodeGen/TrieBuilder.cs') != ''
-        run: dotnet run tools/UnicodeGen/UnicodeGen.cs -- generate --check
+        run: bash eng/ci/annotate.sh dotnet run tools/UnicodeGen/UnicodeGen.cs -- generate --check
       # T04.03.03: the preset color enumeration and tables are generated from eng/data/st-presetcolorval.tsv; fails on drift.
       - name: Preset colors are up to date
-        run: dotnet run tools/CodeGen/PresetColors.cs -- --check
+        run: bash eng/ci/annotate.sh dotnet run tools/CodeGen/PresetColors.cs -- --check
       # T05.02.01: ResourceLimits and LimitIds are generated from the limit catalog eng/limits/limits.json (SR-DIA-007); fails on drift.
       - name: Resource limits are up to date
-        run: dotnet run tools/CodeGen/Limits.cs -- --check
+        run: bash eng/ci/annotate.sh dotnet run tools/CodeGen/Limits.cs -- --check
       # T11.07.01, FR-TXT-164: the month and day names of date fields are generated from pinned Unicode CLDR files (downloaded from the official
       # cldr-json distribution when not in eng/cldr, verified by SHA-256); fails on drift.
       - name: Calendar names are up to date
-        run: dotnet run tools/CldrGen/CldrGen.cs -- calendar --check
+        run: bash eng/ci/annotate.sh dotnet run tools/CldrGen/CldrGen.cs -- calendar --check
       # T31.11.02, T31.12.03: the glyph list, the encodings and the CMap archive of the PDF import are generated from the pinned files of Adobe in
       # eng/adobe, verified by SHA-256; fails on drift.
       - name: PDF font data is up to date
-        run: dotnet run tools/PdfDataGen/PdfDataGen.cs -- generate --check
+        run: bash eng/ci/annotate.sh dotnet run tools/PdfDataGen/PdfDataGen.cs -- generate --check
       # T38.10.02, FR-AIX-201: the JSON schemas of the agent interface under schemas/agent are generated from the contracts by
       # tools/PowerSharp.SchemaGen (and embedded in the PowerSharp assembly). The step fails, with exit code 3 and the files named,
       # when a generated schema is missing or differs, a schema file has no contract, or a hand-written schema is missing. The test
       # tools/PowerSharp.SchemaGen.Tests (SchemaDriftTests) makes the same comparison in the `test` job.
       - name: Agent schemas are up to date
-        run: dotnet run --project tools/PowerSharp.SchemaGen -c Release -- generate --check
+        run: bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.SchemaGen -c Release -- generate --check
       # T38.10.03, FR-AIX-202: every schema must carry the version increase its changes against schemas/baseline/agent (the
       # previous release) need: minor for additions, major for removals and type changes. Exit code 4 lists the changes.
       - name: Agent schema versions follow the compatibility policy
-        run: dotnet run --project tools/PowerSharp.SchemaGen -c Release -- compat
+        run: bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.SchemaGen -c Release -- compat
       # T37.01.01, FR-CMP-001: docs/out-of-scope.md is generated from docs/out-of-scope/register.json (validated by
       # schemas/compat/out-of-scope-register.schema.json); fails on a schema violation, a broken rule or a stale page.
       - name: Out-of-scope register page is up to date
-        run: dotnet run --project tools/OutOfScope -c Release -- check
+        run: bash eng/ci/annotate.sh dotnet run --project tools/OutOfScope -c Release -- check
 
   # Build.cs audit: locked restore, then powersharp-eng audit-deps (allow-list, framework references, licenses).
   dependency-audit:
@@ -607,7 +642,7 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
       - name: Audit the dependency closure
-        run: dotnet run tools/Build/Build.cs -- audit --ci
+        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- audit --ci
       - name: Upload the audit report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -617,7 +652,43 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  # The one check that branch protection requires. A skipped job (public-api outside pull requests) is fine; a failed
+  # Packs every package twice and compares the runs, verifies the contents, validates the SBOMs and installs every .NET tool
+  # package (Build.cs: restore, build, pack, pack-again, compare-packages, verify-packages, sbom, verify-tools; T02.06.07).
+  pack:
+    name: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        if: env.COLD_CACHE != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Pack, compare, verify and install the tools
+        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- package --ci
+      - name: Upload packages and SBOMs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: |
+            artifacts/packages
+            artifacts/sbom
+          if-no-files-found: error
+          retention-days: 7
+
+  # The one check that branch protection requires. A skipped job (public-api and pr-reports outside pull requests) is fine; a failed
   # or cancelled one is not.
   ci-success:
     name: ci-success
@@ -626,12 +697,14 @@ jobs:
       - format
       - build
       - test
+      - pr-reports
       - layering
       - public-api
       - aot-smoke
       - spec
       - generated
       - dependency-audit
+      - pack
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

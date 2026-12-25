@@ -21,10 +21,11 @@ internal sealed class DeckAgentLoop(
     private readonly RunCancellation _cancellation = run.Cancellation;
     private readonly RunBudgetTracker _budget = run.Budget;
 
-    /// <summary>Works until the model is finished.</summary>
+    /// <summary>Works until the model is finished or calls a tool of the client.</summary>
+    /// <returns>The calls that the client has to execute.</returns>
     /// <exception cref="OperationCanceledException">The run was stopped.</exception>
     /// <exception cref="AgentHostException">The run cannot go on.</exception>
-    internal async Task RunAsync(ClientState? client, IReadOnlyList<ClientContextEntry> clientContext)
+    internal async Task<IReadOnlyList<string>> RunAsync(ClientState? client, IReadOnlyList<ClientContextEntry> clientContext, IReadOnlyList<ClientTool> clientTools)
     {
         _cancellation.Checkpoint("context");
         IReadOnlyList<StoredFile> uploads;
@@ -48,9 +49,9 @@ internal sealed class DeckAgentLoop(
         using var sources = new AttachedDecks(options, run.Context, uploads);
         DisclosureBinding? disclosure = options.Disclosure is { } hook ? new DisclosureBinding(hook, options.TimeProvider, run.Id) : null;
         var decks = new RunDecks(workspaces, run, sources, disclosure);
-        using var tools = new RunToolSet(options, decks, run, gate, new RunExporter(exports, workspace, run, decks));
+        using var tools = new RunToolSet(options, decks, workspaces, run, gate, new RunExporter(exports, workspace, run, decks), clientTools);
         var decider = new ApprovalDecider(options.Approval, options.Approval.ModeFor(run.Context.Channel));
-        var dispatcher = new ToolDispatcher(tools, run, new ApprovalExecutor(decider, gate, run, decks, transcript, new ApprovalPreviewRenderer(options)), telemetry);
+        var dispatcher = new ToolDispatcher(tools, run, new ApprovalExecutor(decider, gate, run, decks, transcript, new ApprovalPreviewRenderer(options), new BroughtTargets(options.Session)), telemetry);
         var failures = new RepeatedFailureGuard(options.Budget.MaxRepeatedFailures);
         IChatClient chat = CreateClient();
         while (true)
@@ -65,7 +66,7 @@ internal sealed class DeckAgentLoop(
             {
                 _budget.CheckTokens();
                 await ReportAsync().ConfigureAwait(false);
-                return;
+                return [];
             }
 
             disclosure?.Observe(chat, answer);
@@ -74,7 +75,12 @@ internal sealed class DeckAgentLoop(
             _budget.CheckTokens();
             _budget.TakeToolCalls(answer.Calls.Count);
             await ReportAsync().ConfigureAwait(false);
-            await CallToolsAsync(answer, dispatcher, failures).ConfigureAwait(false);
+            await CallToolsAsync([.. answer.Calls.Where(call => !tools.IsForClient(call))], dispatcher, failures).ConfigureAwait(false);
+            IReadOnlyList<string> pending = HandOver([.. answer.Calls.Where(tools.IsForClient)], dispatcher);
+            if (pending.Count > 0)
+            {
+                return pending;
+            }
         }
     }
 
@@ -159,14 +165,26 @@ internal sealed class DeckAgentLoop(
                 span.End(answer);
             }
 
-            End(answer);
+            End(answer, tools);
         }
     }
 
     private void Emit(ModelAnswer answer, string text)
     {
+        if (options.Reasoning == ReasoningPolicy.Forwarded && answer.NewReasoning.Length > 0)
+        {
+            if (answer.ReasoningId is null)
+            {
+                answer.ReasoningId = NewMessageId();
+                run.Events.Add(new ReasoningStarted(answer.ReasoningId));
+            }
+
+            run.Events.Add(new ReasoningDelta(answer.ReasoningId, answer.NewReasoning));
+        }
+
         if (text.Length > 0)
         {
+            EndReasoning(answer);
             if (answer.MessageId is null)
             {
                 answer.MessageId = NewMessageId();
@@ -177,9 +195,19 @@ internal sealed class DeckAgentLoop(
         }
     }
 
-    // Closes what was opened and keeps what a subscriber has seen, also when the answer broke off.
-    private void End(ModelAnswer answer)
+    private void EndReasoning(ModelAnswer answer)
     {
+        if (answer.ReasoningId is { } id)
+        {
+            answer.ReasoningId = null;
+            run.Events.Add(new ReasoningEnded(id));
+        }
+    }
+
+    // Closes what was opened and keeps what a subscriber has seen, also when the answer broke off. The reasoning is not kept.
+    private void End(ModelAnswer answer, RunToolSet tools)
+    {
+        EndReasoning(answer);
         if (answer.HasText)
         {
             run.Events.Add(new TextEnded(answer.MessageId!));
@@ -192,7 +220,7 @@ internal sealed class DeckAgentLoop(
 
         string id = answer.MessageId ??= NewMessageId();
         bool hasRoom = transcript.HasRoom(1 + answer.Calls.Count);
-        ThreadToolCall[] calls = hasRoom ? [.. answer.Calls.Select(call => new ThreadToolCall(call.Id, call.Name, call.Json))] : [];
+        ThreadToolCall[] calls = hasRoom ? [.. answer.Calls.Select(call => new ThreadToolCall(call.Id, call.Name, call.Json) { IsClientCall = tools.IsForClient(call) })] : [];
         var message = new AssistantMessage(id, options.TimeProvider.GetUtcNow(), run.Id, answer.Text, Array.AsReadOnly(calls));
         transcript.Add(new ConversationTurn(message, reasoning: answer.Reasoning));
         if (!hasRoom)
@@ -209,15 +237,15 @@ internal sealed class DeckAgentLoop(
     }
 
     // Read-only calls that follow each other run together; a change waits for all calls before it and holds up all after it. The results are told in the order of the calls.
-    private async ValueTask CallToolsAsync(ModelAnswer answer, ToolDispatcher dispatcher, RepeatedFailureGuard failures)
+    private async ValueTask CallToolsAsync(IReadOnlyList<ModelToolCall> all, ToolDispatcher dispatcher, RepeatedFailureGuard failures)
     {
         ConversationTurn turn = transcript.Turns[^1];
-        for (int first = 0; first < answer.Calls.Count;)
+        for (int first = 0; first < all.Count;)
         {
             int next = first + 1;
-            if (dispatcher.IsReadOnly(answer.Calls[first]))
+            if (dispatcher.IsReadOnly(all[first]))
             {
-                while (next < answer.Calls.Count && dispatcher.IsReadOnly(answer.Calls[next]))
+                while (next < all.Count && dispatcher.IsReadOnly(all[next]))
                 {
                     next++;
                 }
@@ -228,7 +256,7 @@ internal sealed class DeckAgentLoop(
             var calls = new Task<ToolOutcome>[next - first];
             for (int i = 0; i < calls.Length; i++)
             {
-                ModelToolCall call = answer.Calls[first + i];
+                ModelToolCall call = all[first + i];
                 turn.MarkStarted(call.Id);
                 calls[i] = Task.Run(() => dispatcher.CallAsync(call, _cancellation.Token));
             }
@@ -237,11 +265,9 @@ internal sealed class DeckAgentLoop(
             await Task.WhenAll((Task[])calls).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
             for (int i = 0; i < calls.Length; i++)
             {
-                ModelToolCall call = answer.Calls[first + i];
+                ModelToolCall call = all[first + i];
                 ToolOutcome outcome = await calls[i].ConfigureAwait(false);
-                string id = NewMessageId();
-                turn.Add(ToMessage(id, options.TimeProvider.GetUtcNow(), run.Id, call.Id, outcome.Json, outcome.IsError), outcome.Images);
-                run.Events.Add(new ToolCallResult(id, call.Id, call.Name, outcome.Json, outcome.IsError));
+                AddResult(turn, call, outcome);
                 if (outcome.IsError)
                 {
                     failures.OnFailure(call.Name, call.Json, version);
@@ -251,6 +277,29 @@ internal sealed class DeckAgentLoop(
             _cancellation.Checkpoint("result");
             first = next;
         }
+    }
+
+    // The calls of the client come last, whatever their place in the answer: what the host does itself is done and told before the run ends for them.
+    private IReadOnlyList<string> HandOver(IReadOnlyList<ModelToolCall> calls, ToolDispatcher dispatcher)
+    {
+        if (calls.Count == 0 || dispatcher.GetDecline() is not { } decline)
+        {
+            return [.. calls.Select(call => call.Id)];
+        }
+
+        foreach (ModelToolCall call in calls)
+        {
+            AddResult(transcript.Turns[^1], call, decline);
+        }
+
+        return [];
+    }
+
+    private void AddResult(ConversationTurn turn, ModelToolCall call, ToolOutcome outcome)
+    {
+        string id = NewMessageId();
+        turn.Add(ToMessage(id, options.TimeProvider.GetUtcNow(), run.Id, call.Id, outcome.Json, outcome.IsError), outcome.Images);
+        run.Events.Add(new ToolCallResult(id, call.Id, call.Name, outcome.Json, outcome.IsError));
     }
 
     private string NewMessageId()

@@ -111,6 +111,22 @@ internal static class PageCloner
         return copy;
     }
 
+    /// <summary>Copies the notes master of another presentation with its theme. The copy is not yet the notes master.</summary>
+    /// <param name="source">The notes master.</param>
+    /// <param name="importer">The import.</param>
+    /// <returns>The copy.</returns>
+    internal static NotesMaster Clone(NotesMaster source, ShapeImporter importer)
+    {
+        var copy = new NotesMaster(importer.Target) { CreationId = importer.Target.Ids.NewCreationId() };
+        copy.HeaderFooter = source.HeaderFooter;
+        copy.Theme = source.Theme.Clone();
+        copy.ColorMap = source.ColorMap.Clone();
+        copy.NotesStyle.CopyFrom(source.NotesStyle, CreateMap(source, copy, importer));
+        CopyGuides(source.Guides, copy.Guides);
+        CopyPage(source, copy, importer);
+        return copy;
+    }
+
     private static ThemeOverride? Clone(ThemeOverride? source)
     {
         return source is null ? null : new ThemeOverride { Colors = source.Colors?.Clone(), Fonts = source.Fonts?.Clone(), Formats = source.Formats?.Clone() };

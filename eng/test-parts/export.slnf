@@ -1,0 +1,29 @@
+{
+  "solution": {
+    "path": "..\\..\\PowerSharp.slnx",
+    "projects": [
+      "tests\\PowerSharp.Agent.Scenarios\\PowerSharp.Agent.Scenarios.csproj",
+      "tests\\PowerSharp.Agent.Tests\\PowerSharp.Agent.Tests.csproj",
+      "tests\\PowerSharp.AgentServer.Tests\\PowerSharp.AgentServer.Tests.csproj",
+      "tests\\PowerSharp.Agents.A2A.Tests\\PowerSharp.Agents.A2A.Tests.csproj",
+      "tests\\PowerSharp.Agents.AgUi.Tests\\PowerSharp.Agents.AgUi.Tests.csproj",
+      "tests\\PowerSharp.Agents.Tests\\PowerSharp.Agents.Tests.csproj",
+      "tests\\PowerSharp.Ai.RedTeam\\PowerSharp.Ai.RedTeam.csproj",
+      "tests\\PowerSharp.Ai.TestKit.Tests\\PowerSharp.Ai.TestKit.Tests.csproj",
+      "tests\\PowerSharp.Ai.Tests\\PowerSharp.Ai.Tests.csproj",
+      "tests\\PowerSharp.Ai.Tokenizers.Tests\\PowerSharp.Ai.Tokenizers.Tests.csproj",
+      "tests\\PowerSharp.Cli.Tests\\PowerSharp.Cli.Tests.csproj",
+      "tests\\PowerSharp.Conversion.Tests\\PowerSharp.Conversion.Tests.csproj",
+      "tests\\PowerSharp.Export.Pdf.Tests\\PowerSharp.Export.Pdf.Tests.csproj",
+      "tests\\PowerSharp.Export.Svg.Tests\\PowerSharp.Export.Svg.Tests.csproj",
+      "tests\\PowerSharp.Export.Web.Tests\\PowerSharp.Export.Web.Tests.csproj",
+      "tests\\PowerSharp.Export.Xps.Tests\\PowerSharp.Export.Xps.Tests.csproj",
+      "tests\\PowerSharp.Extensions.Logging.Tests\\PowerSharp.Extensions.Logging.Tests.csproj",
+      "tests\\PowerSharp.Integration.Tests\\PowerSharp.Integration.Tests.csproj",
+      "tests\\PowerSharp.Mcp.Conformance\\PowerSharp.Mcp.Conformance.csproj",
+      "tests\\PowerSharp.Mcp.Tests\\PowerSharp.Mcp.Tests.csproj",
+      "tests\\PowerSharp.Mcp.Tool.Tests\\PowerSharp.Mcp.Tool.Tests.csproj",
+      "tests\\PowerSharp.Provenance.Tests\\PowerSharp.Provenance.Tests.csproj"
+    ]
+  }
+}

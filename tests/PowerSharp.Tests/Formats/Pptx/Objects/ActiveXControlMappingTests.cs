@@ -37,16 +37,16 @@ public sealed class ActiveXControlMappingTests
 
     internal static byte[] Deck(string ocx, byte[]? binary = null)
     {
-        const string open = "<p:control name=\"Player1\" r:id=\"rIdOcx\" imgW=\"500\" imgH=\"600\" foo:bar=\"1\" xmlns:foo=\"urn:foo\">";
-        const string controls =
-            "<p:controls><mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"><mc:Choice xmlns:v=\"urn:schemas-microsoft-com:vml\" Requires=\"v\">" + open + "</p:control></mc:Choice>"
-            + "<mc:Fallback>" + open + "<p:pic><p:nvPicPr><p:cNvPr id=\"2\" name=\"Player1\"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed=\"rIdPic\"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>"
+        const string Open = "<p:control name=\"Player1\" r:id=\"rIdOcx\" imgW=\"500\" imgH=\"600\" foo:bar=\"1\" xmlns:foo=\"urn:foo\">";
+        const string Controls =
+            "<p:controls><mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"><mc:Choice xmlns:v=\"urn:schemas-microsoft-com:vml\" Requires=\"v\">" + Open + "</p:control></mc:Choice>"
+            + "<mc:Fallback>" + Open + "<p:pic><p:nvPicPr><p:cNvPr id=\"2\" name=\"Player1\"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed=\"rIdPic\"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>"
             + "<p:spPr><a:xfrm><a:off x=\"1000\" y=\"2000\"/><a:ext cx=\"3000\" cy=\"4000\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr></p:pic></p:control></mc:Fallback></mc:AlternateContent></p:controls>";
         string relationships = "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
             + ObjectDecks.Relationship("rId1", "http://schemas.microsoft.com/office/2006/relationships/activeXControlBinary", "activeX1.bin") + "</Relationships>";
         return ObjectDecks.Edit(
             ObjectDecks.Plain(out _, out _),
-            slide => slide.Replace("</p:spTree>", "</p:spTree>" + controls, StringComparison.Ordinal),
+            slide => slide.Replace("</p:spTree>", "</p:spTree>" + Controls, StringComparison.Ordinal),
             ObjectDecks.Relationship("rIdOcx", ControlType, "../activeX/activeX1.xml") + ObjectDecks.Relationship("rIdPic", ObjectDecks.ImageType, "../media/ocx1.png"),
             (ControlPart, "application/vnd.ms-office.activeX+xml", Encoding.UTF8.GetBytes(ocx)),
             ("ppt/activeX/activeX1.bin", "application/vnd.ms-office.activeX", binary ?? s_binary),

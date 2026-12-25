@@ -30,6 +30,8 @@ public sealed class PdfPageTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void Seeds_ReachWhatTheyAreFor()
     {
         string[] expected = ["ok-path", "ok-path", "ok-image", "ok-shading", "ok-group-mask-path-tiling", "ok-link-path", "ok-drawnText-text", "ok-path-text"];
@@ -38,6 +40,8 @@ public sealed class PdfPageTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void BuiltInSeeds_PassTheOracle()
     {
         foreach (ReadOnlyMemory<byte> seed in Target().Seeds)
@@ -50,6 +54,8 @@ public sealed class PdfPageTargetTests
 
     [TestMethod]
     [TestCategory(TestCategories.Fuzz)]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void ShortCampaign_FindsNothing()
     {
         FuzzCampaignResult result = new Engine().Run(Target(), new FuzzCampaignOptions { Seed = 20261223, MaxInputs = 2_000, MaxDuration = TimeSpan.FromSeconds(60) });

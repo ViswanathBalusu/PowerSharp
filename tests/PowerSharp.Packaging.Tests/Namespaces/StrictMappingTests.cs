@@ -127,10 +127,10 @@ public sealed class StrictMappingTests
         }
 
         // A Strict URI of a vocabulary that the table does not list is in the Strict family but is not mapped.
-        const string wordStrict = "http://purl.oclc.org/ooxml/wordprocessingml/main";
-        Assert.IsTrue(OoxmlNamespaces.IsStrictFamily(wordStrict));
-        Assert.IsFalse(OoxmlNamespaces.IsStrict(wordStrict));
-        Assert.AreEqual(wordStrict, OoxmlNamespaces.ToTransitional(wordStrict));
+        const string WordStrict = "http://purl.oclc.org/ooxml/wordprocessingml/main";
+        Assert.IsTrue(OoxmlNamespaces.IsStrictFamily(WordStrict));
+        Assert.IsFalse(OoxmlNamespaces.IsStrict(WordStrict));
+        Assert.AreEqual(WordStrict, OoxmlNamespaces.ToTransitional(WordStrict));
 
         // The comparison is exact: case, a trailing slash and a different scheme are other URIs.
         Assert.AreEqual(StrictP.ToUpperInvariant(), OoxmlNamespaces.ToTransitional(StrictP.ToUpperInvariant()));
@@ -363,10 +363,10 @@ public sealed class StrictMappingTests
     [TestMethod]
     public void RelationshipsReader_MapsStrictTypesWhenAsked()
     {
-        const string slide = "http://purl.oclc.org/ooxml/officeDocument/relationships/slide";
+        const string Slide = "http://purl.oclc.org/ooxml/officeDocument/relationships/slide";
         string xml = $"<Relationships xmlns=\"{RelsNs}\">"
             + $"<Relationship Id=\"rId1\" Type=\"{StrictOfficeDocument}\" Target=\"ppt/presentation.xml\"/>"
-            + $"<Relationship Id=\"rId2\" Type=\"{slide}\" Target=\"slides/slide1.xml\"/>"
+            + $"<Relationship Id=\"rId2\" Type=\"{Slide}\" Target=\"slides/slide1.xml\"/>"
             + "<Relationship Id=\"rId3\" Type=\"http://purl.oclc.org/ooxml/officeDocument/relationships/extendedProperties\" Target=\"docProps/app.xml\"/>"
             + "<Relationship Id=\"rId4\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\"/>"
             + $"<Relationship Id=\"rId5\" Type=\"{TransitionalOfficeDocument}\" Target=\"ppt/other.xml\"/>"
@@ -380,7 +380,7 @@ public sealed class StrictMappingTests
         Assert.AreEqual(TransitionalOfficeDocument, read[0].Type);
         Assert.AreEqual(StrictOfficeDocument, read[0].OriginalType);
         Assert.AreEqual("http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide", read[1].Type);
-        Assert.AreEqual(slide, read[1].OriginalType);
+        Assert.AreEqual(Slide, read[1].OriginalType);
         Assert.AreEqual("http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties", read[2].Type);
         Assert.AreEqual("http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties", read[3].Type);
         Assert.IsNull(read[3].OriginalType, "OPC relationship types are identical in both classes.");
@@ -408,17 +408,17 @@ public sealed class StrictMappingTests
     public void RelationshipsReader_NormalizesBeforeTheKnownTypeCheck()
     {
         // The known type is Transitional; the written type is Strict with the case of a letter changed in the name: not the same type, and not known.
-        const string known = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide";
+        const string Known = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide";
         string xml = $"<Relationships xmlns=\"{RelsNs}\">"
             + "<Relationship Id=\"rId1\" Type=\"http://purl.oclc.org/ooxml/officeDocument/relationships/slide\" Target=\"s1.xml\"/>"
             + "<Relationship Id=\"rId2\" Type=\"http://purl.oclc.org/ooxml/officeDocument/relationships/Slide\" Target=\"s2.xml\"/>"
             + "</Relationships>";
         using OperationScope scope = NewScope(out CollectingDiagnosticsSink sink);
 
-        RelationshipCollection read = Read(xml, scope, new RelationshipsReadOptions { NormalizeStrictTypes = true, KnownTypes = [known] });
+        RelationshipCollection read = Read(xml, scope, new RelationshipsReadOptions { NormalizeStrictTypes = true, KnownTypes = [Known] });
 
-        Assert.AreEqual(known, read[0].Type);
-        Assert.AreEqual(known, read[1].Type, "The case of a known type is fixed after the mapping, as for a Transitional type (PS0634).");
+        Assert.AreEqual(Known, read[0].Type);
+        Assert.AreEqual(Known, read[1].Type, "The case of a known type is fixed after the mapping, as for a Transitional type (PS0634).");
         Assert.AreEqual(1, sink.Diagnostics.Count(static d => d.Code.Value == "PS0634"));
     }
 

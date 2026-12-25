@@ -32,6 +32,24 @@ test('a pointer selects the topmost element and goes down with each click', asyn
   expect(outline.width).toBeCloseTo((first!.bounds.width * now.width) / 1280, 0);
 });
 
+test('a slide that is opened shows its own small picture until the large one is there', async ({ app, page }) => {
+  await app.open('Stand-in');
+  await expect(app.thumbnail(4).locator('img')).toBeVisible();
+  const large = Promise.withResolvers<void>();
+  await page.route(/\/slides\/259\/image\?/, async (route) => {
+    if (Number(new URL(route.request().url()).searchParams.get('width')) >= 500) await large.promise;
+    await route.continue();
+  });
+  const small = await app.thumbnail(4).locator('img').getAttribute('src');
+  await app.thumbnail(4).click();
+  const image = app.canvas.locator('img');
+  await expect(image).toHaveAttribute('alt', /^Slide 4: /);
+  await expect(image).toHaveAttribute('src', small!);
+  large.resolve();
+  await expect(image).not.toHaveAttribute('src', small!);
+  await expect(image).toHaveAttribute('alt', /^Slide 4: /);
+});
+
 test('the picture has the pixels of the screen, and comes anew only for another size or rev', async ({ app, page }) => {
   const images: URL[] = [];
   page.on('request', (request) => {

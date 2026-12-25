@@ -43,10 +43,10 @@ public sealed class DigitalSourceTypeWriterTests
 
         Assert.AreEqual(Generated, DigitalSourceTypeWriter.Read(marked!));
         int added = marked!.Length - file.Length;
-        const int place = 20;
-        Assert.AreEqual(0xE1, marked[place + 1]);
-        Assert.AreEqual(added - 2, BinaryPrimitives.ReadUInt16BigEndian(marked.AsSpan(place + 2)));
-        CollectionAssert.AreEqual(file, (byte[])[.. marked[..place], .. marked[(place + added)..]], "All other bytes stay.");
+        const int Place = 20;
+        Assert.AreEqual(0xE1, marked[Place + 1]);
+        Assert.AreEqual(added - 2, BinaryPrimitives.ReadUInt16BigEndian(marked.AsSpan(Place + 2)));
+        CollectionAssert.AreEqual(file, (byte[])[.. marked[..Place], .. marked[(Place + added)..]], "All other bytes stay.");
     }
 
     [TestMethod]

@@ -1012,7 +1012,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.09.03 — The web workflow
 
-- Status: review (the pull-request runs and their links wait until the repository has a GitHub remote; every npm step passes locally and lint-workflows is clean)
+- Status: done
 - Estimate: S
 - Depends on: T41.09.02
 - Spec: FR-PLT-085, FR-PLT-081
@@ -1473,7 +1473,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.13.11 — Restore what no slide holds
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.13.01
 - Spec: FR-AGT-030
@@ -1549,7 +1549,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.15.01 — Client tools in the host
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-AGT-107
@@ -1569,7 +1569,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.15.03 — Capabilities document
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-AGT-216
@@ -1579,7 +1579,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.15.04 — Reasoning events
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-AGT-217
@@ -1589,7 +1589,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.15.05 — The update_plan host tool and the plan view
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-AGT-901, FR-AGT-437
@@ -1665,7 +1665,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.16.06 — Approval for imported links and long undos
 
-- Status: todo
+- Status: done
 - Priority: P0
 - Estimate: S
 - Depends on: T41.16.02
@@ -1710,7 +1710,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.17.03 — Web app size and speed budgets
 
-- Status: todo
+- Status: review (first nightly run of the job `perf` on GitHub)
 - Estimate: M
 - Depends on: none
 - Spec: NFR-AGT-007, NFR-AGT-008
@@ -1750,7 +1750,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.17.07 — Data removal verb
 
-- Status: todo
+- Status: done
 - Priority: P2
 - Estimate: S
 - Depends on: none

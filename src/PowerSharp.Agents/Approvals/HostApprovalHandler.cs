@@ -35,8 +35,10 @@ internal sealed class ClosedApprovalHandler : IApprovalHandler
 /// <param name="callId">The ID of the call.</param>
 /// <param name="explanation">What the model said with the call, or <see langword="null"/>.</param>
 /// <param name="previews">Draws the slides before and after the change.</param>
+/// <param name="brought">Finds the targets that slides or a theme bring.</param>
 internal sealed class HostApprovalHandler(
-    ApprovalDecider decider, InteractionGate gate, AgentRun run, RunDecks decks, PowerSharpToolFunction tool, string callId, string? explanation, ApprovalPreviewRenderer previews) : IApprovalHandler
+    ApprovalDecider decider, InteractionGate gate, AgentRun run, RunDecks decks, PowerSharpToolFunction tool, string callId, string? explanation, ApprovalPreviewRenderer previews,
+    BroughtTargets brought) : IApprovalHandler
 {
     /// <summary>Gets what the change does, or <see langword="null"/> when it has no dry run or was not made ready.</summary>
     internal ChangeImpact? Impact { get; private set; }
@@ -61,7 +63,8 @@ internal sealed class HostApprovalHandler(
             ElementRef[] slides = await decks.ReadAsync(static deck => deck.Slides.Select(ElementRef.Of).ToArray(), cancellationToken).ConfigureAwait(false);
             ChangeImpact? impact = request.DryRun is { } dryRun ? ImpactAnalyzer.Analyze(dryRun) : null;
             Impact = impact;
-            ApprovalNeed need = decider.Decide(request, impact, slides.Length);
+            bool brings = decider.Inspects(request) && await FindBroughtAsync(request.Batch!, cancellationToken).ConfigureAwait(false);
+            ApprovalNeed need = decider.Decide(request, impact, slides.Length, brings, run.UndoGuard.HasUndone);
             if (need == ApprovalNeed.None)
             {
                 return ApprovalDecision.Approved with { DeckVersion = proposed.Value };
@@ -69,7 +72,7 @@ internal sealed class HostApprovalHandler(
 
             Question question = need == ApprovalNeed.Review
                 ? OutlineReview.Ask((BuildFromOutlineTool)tool, request, slides.Length, explanation)
-                : Ask(request, impact, slides, proposed);
+                : Ask(request, impact, slides, proposed, brings);
             (Interaction interaction, InteractionResponse response) = await gate.AskAsync(question, callId, cancellationToken).ConfigureAwait(false);
             (IsApproved, Comment) = ReadDecision(response);
             IsDeclined = !IsApproved;
@@ -99,12 +102,19 @@ internal sealed class HostApprovalHandler(
             : (false, null);
     }
 
-    private Question Ask(ApprovalRequest request, ChangeImpact? impact, IReadOnlyList<ElementRef> deck, ObservedVersion proposed)
+    // What was tried on the deck is made on a copy, so nobody has to wait for it but the run.
+    private async ValueTask<bool> FindBroughtAsync(ApplyRequest batch, CancellationToken cancellationToken)
+    {
+        IReadOnlyDictionary<string, Presentation> sources = await decks.OpenSourcesAsync(batch.Operations, cancellationToken).ConfigureAwait(false);
+        return await brought.FindAsync(stream => decks.WriteAsync(stream, cancellationToken), batch, sources, cancellationToken).ConfigureAwait(false);
+    }
+
+    private Question Ask(ApprovalRequest request, ChangeImpact? impact, IReadOnlyList<ElementRef> deck, ObservedVersion proposed, bool brings)
     {
         bool isExport = tool is ExportTool;
         SlideImpact[] slides = impact is null ? [] : ImpactSummaryWriter.Order(impact.Slides, deck);
         bool isOutside = !isExport && ExternalTargets.IsIn(request.Arguments);
-        string summary = impact is null ? request.Summary : ImpactSummaryWriter.Write(slides, impact, isOutside, decider.Run);
+        string summary = impact is null ? request.Summary : ImpactSummaryWriter.Write(slides, impact, isOutside, brings, decider.Run);
         var payload = new ApprovalPayload(
             tool.Name,
             summary,

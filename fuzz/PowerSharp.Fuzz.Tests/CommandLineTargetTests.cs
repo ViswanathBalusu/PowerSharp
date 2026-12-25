@@ -17,6 +17,8 @@ namespace PowerSharp.Fuzz.Tests;
 public sealed class CommandLineTargetTests
 {
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void SeedsAndTheirPrefixes_PassTheOracle()
     {
         Assert.IsTrue(TargetRegistry.CreateDefault().TryGet("command-line", out IFuzzTarget? target), "The target is not registered.");

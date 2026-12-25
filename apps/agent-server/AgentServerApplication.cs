@@ -3,6 +3,7 @@
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.Configuration;
@@ -139,14 +140,12 @@ public static class AgentServerApplication
     {
         new HealthEndpoints(services.Options, composition.Models is not null, services.Limiter, clock, logger).Map(endpoints);
         ProtectedResourceMetadata.Map(endpoints, services.Options);
-        _ = endpoints.MapPowerSharpAgUi("/agui", services.Host).WithRules(new EndpointRules
-        {
-            // The agent can read, change and export, so a token that starts it must allow all of that.
-            Access = AccessGroups.Read | AccessGroups.Write | AccessGroups.Export,
-            Body = RequestBody.Json,
-            Effect = DeckEffect.Deck,
-            IsRun = true,
-        });
+
+        // The agent can read, change and export, so a token that starts it must allow all of that. What it can do is only read.
+        var run = new EndpointRules { Access = AccessGroups.Read | AccessGroups.Write | AccessGroups.Export, Body = RequestBody.Json, Effect = DeckEffect.Deck, IsRun = true };
+        var read = new EndpointRules();
+        endpoints.MapPowerSharpAgUi("/agui", services.Host).Add(endpoint =>
+            endpoint.Metadata.Add(endpoint.Metadata.OfType<IHttpMethodMetadata>().Any(static methods => methods.HttpMethods.Contains(HttpMethods.Get)) ? read : run));
         if (services.Options.HasA2A)
         {
             A2ADoor.Map(endpoints, services);

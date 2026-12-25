@@ -1,8 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using PowerSharp.Eng.Commands;
 using PowerSharp.Eng.Reporting;
 using PowerSharp.Eng.Tests.Support;
+using PowerSharp.Reports;
+using TrxSummary = PowerSharp.Eng.Reporting.TrxSummary;
 
 namespace PowerSharp.Eng.Tests.Reporting;
 
@@ -199,6 +202,43 @@ public sealed class TrxSummaryTests
     }
 
     [TestMethod]
+    public void Annotate_PrintsAnErrorForEachFailedTest_WithItsMessageAndPlace()
+    {
+        using TempFolder folder = new();
+        folder.Write("results/attempt1/Fixture.Tests_net10.0_x64.trx", SampleTrx);
+        folder.Write("results/attempt2/Fixture.Tests_net10.0_x64.trx", RetryTrx);
+
+        (int exitCode, string output, _) = Run(
+            "--input", folder.Combine("results", "attempt1"), "--retry", folder.Combine("results", "attempt2"), "--summary", folder.Combine("summary.md"), "--title", "Test results win-x64", "--annotate");
+
+        Assert.AreEqual(0, exitCode);
+        string[] lines = [.. Normalize(output).Split('\n').Where(static line => line.StartsWith("::", StringComparison.Ordinal))];
+        Assert.HasCount(3, lines);
+        Assert.AreEqual(
+            "::error title=Fixture.Tests%3A Fixture.Tests.ParserTests.Parse_Fails::Assert.AreEqual failed. Expected:<3>. Actual:<4>.%0ASecond line of the message.%0Aat Fixture.Tests.ParserTests.Parse_Fails()",
+            lines[0]);
+        Assert.AreEqual("::warning title=1 tests failed and passed on the retry::Fixture.Tests: Fixture.Tests.RowTests.Rows (a | b)", lines[1]);
+        Assert.AreEqual("::notice title=Test results win-x64::Fixture.Tests: 4 tests, 1 failed, 1 flaky, 1 skipped, 0 s", lines[2]);
+    }
+
+    [TestMethod]
+    public void Annotate_WithMoreFailuresThanGitHubKeeps_NamesTheRestInTheLastError()
+    {
+        static SuiteSummary Suite(string name, int failed)
+        {
+            return new SuiteSummary(name, [.. Enumerable.Range(0, failed).Select(index => new TestRecord(
+                name, "C", "M", "M" + index.ToString("D2", CultureInfo.InvariantCulture), TestOutcome.Failed, [TestOutcome.Failed], TimeSpan.Zero, "100% wrong", null))]);
+        }
+
+        string[] lines = TestAnnotations.Render([Suite("A", 11), Suite("B", 1)], "t").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+
+        Assert.HasCount(TestAnnotations.MaxErrors + 1, lines);
+        Assert.AreEqual("::error title=A%3A C.M00::100%25 wrong", lines[0]);
+        Assert.AreEqual("::error title=B%3A C.M00::100%25 wrong", lines[1]);
+        Assert.AreEqual("::error title=3 more failed tests::A: C.M08%0AA: C.M09%0AA: C.M10", lines[9]);
+    }
+
+    [TestMethod]
     public void NoResultsFolder_IsNotAnError_AndSaysSo()
     {
         using TempFolder folder = new();
@@ -253,6 +293,6 @@ public sealed class TrxSummaryTests
     {
         Assert.AreEqual("artifacts/test-results/attempt1", TrxSummary.DefaultInput);
         Assert.AreEqual("artifacts/test-results/attempt2", TrxSummary.DefaultRetry);
-        Assert.AreEqual("summarize-trx: 3 tests, 1 failed, 0 flaky", TrxSummary.StatusLine(new TrxSummaryResult(3, 1, 0, string.Empty)));
+        Assert.AreEqual("summarize-trx: 3 tests, 1 failed, 0 flaky", TrxSummary.StatusLine(new TrxSummaryResult(3, 1, 0, string.Empty, string.Empty)));
     }
 }

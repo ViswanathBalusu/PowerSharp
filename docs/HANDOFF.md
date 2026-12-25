@@ -136,6 +136,8 @@ Code for most of these exists; look for it first and finish what is named here. 
 | D-165 | A browser cannot sign in to a server with bearer tokens until this is decided; the loopback mode works |
 | `T41.06.08` | Done; the conformance suite ran on macOS arm64 only so far, the other Tier 1 legs wait for CI |
 | `T41.03.07` | Done but for the 200 ms, which nothing measures: the tests avoid real time and show that a run ends while the model or a tool hangs |
+| `T41.11.07` | An unknown kind of question is shown as plain text. The A2UI renderer needs a new npm package (D-170) |
+| `T41.17.03` | The size check is part of every build; the speed tests pass here and wait for the first nightly run of the `perf` job |
 | `T41.03.09` | The golden file of a scripted run and the network guard are there in every test project of the epic, and the weekly hash job runs the scripted runs; the first comparison between platforms in CI is missing |
 | `T39.17.05` | The red-team and HTTP suites are wired into the workflows, which a test of PowerSharp.Eng.Tests checks; they did not run on GitHub yet |
 | `T39.06.07` | The prompt catalog is there; the guide waits for the first public feature that calls a model |

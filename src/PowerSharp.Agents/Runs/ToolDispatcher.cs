@@ -36,6 +36,12 @@ internal sealed class ToolDispatcher(RunToolSet tools, AgentRun run, ApprovalExe
         return call.Error is not null || tools.Find(call.Name) is null or PowerSharpToolFunction { Annotations.ReadOnly: true };
     }
 
+    /// <summary>Gets the answer to the calls that the client must not get any more, because the person declined a change in the same answer of the model.</summary>
+    internal ToolOutcome? GetDecline()
+    {
+        return executor.GetDecline();
+    }
+
     internal async Task<ToolOutcome> CallAsync(ModelToolCall call, CancellationToken cancellationToken)
     {
         AIFunctionDeclaration? tool = tools.Find(call.Name);
@@ -71,6 +77,12 @@ internal sealed class ToolDispatcher(RunToolSet tools, AgentRun run, ApprovalExe
         if (call.Error is { } error)
         {
             return ToolOutcome.Failure(error);
+        }
+
+        // The loop hands the calls in order to the client, unless the person declined a change before them.
+        if (tool is ClientTool client)
+        {
+            return client.Check(call) is { } wrong ? ToolOutcome.Failure(wrong) : executor.GetDecline() ?? ToolOutcome.Failure(ToolError.Of(AgentHostCodes.ToolNotAllowed));
         }
 
         // The person who answers a question of the model decides about no change, so it can be asked after a decline.

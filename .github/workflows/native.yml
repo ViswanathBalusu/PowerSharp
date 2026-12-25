@@ -61,7 +61,7 @@ env:
   DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
   # Versions of the supply-chain tools, installed with `cargo install --locked`. Change a version in a reviewed pull
   # request; the cache key below contains both, so a change installs the new one.
-  CARGO_DENY_VERSION: "0.18.5"
+  CARGO_DENY_VERSION: "0.18.9"
   CARGO_ABOUT_VERSION: "0.8.2"
   # The nightly compiler of the ThreadSanitizer job (T26.10.05); change it together with native/rust-toolchain.toml.
   RUST_NIGHTLY: nightly-2026-12-01
@@ -108,19 +108,19 @@ jobs:
           cargo --version
       - name: Format
         working-directory: native
-        run: cargo fmt --all --check
+        run: bash ../eng/ci/annotate.sh cargo fmt --all --check
       - name: Clippy
         working-directory: native
-        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+        run: bash ../eng/ci/annotate.sh cargo clippy --workspace --all-targets --locked -- -D warnings
       # `cargo xtask test` checks the toolchain pin, edition 2024 and the disallowed-lint allows, runs
       # `cargo test --workspace --locked`, builds the release library and checks that it exports only ps_get_api
       # (T26.01.06, FR-NAT-003, FR-NAT-006).
       - name: Test
         working-directory: native
-        run: cargo xtask test --rid "${{ matrix.rid }}"
+        run: bash ../eng/ci/annotate.sh cargo xtask test --rid "${{ matrix.rid }}"
       - name: Build the release library
         working-directory: native
-        run: cargo xtask build --rid "${{ matrix.rid }}" --out ../artifacts/native-xtask
+        run: bash ../eng/ci/annotate.sh cargo xtask build --rid "${{ matrix.rid }}" --out ../artifacts/native-xtask
 
   # FR-PLT-033: each host RID is built twice from different checkout paths and the SHA-256 of the native assets is
   # compared. The tool prints the hashes, writes them next to the asset and exits 1 when the builds differ.
@@ -165,7 +165,7 @@ jobs:
           rustup toolchain install "$channel" --profile minimal --no-self-update
           echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
       - name: Build twice and compare
-        run: dotnet run --project tools/PowerSharp.Eng/PowerSharp.Eng.csproj --configuration Release -- native-double-build --rid "${{ matrix.rid }}" --out artifacts/native
+        run: bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.Eng/PowerSharp.Eng.csproj --configuration Release -- native-double-build --rid "${{ matrix.rid }}" --out artifacts/native
       - name: Upload the native asset and its hash
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -211,22 +211,28 @@ jobs:
           echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
       - name: Build the native core
         working-directory: native
-        run: cargo build --release --locked
+        run: bash ../eng/ci/annotate.sh cargo build --release --locked
       # The libraries of the fallback tests and of the negative parity test (T26.09.06, T26.13.01, T26.17.04): without some
       # features, with another ABI version, and with one wrong pixel in a thousand. Without them those tests are inconclusive.
       - name: Build the libraries that the tests expect to fail
         working-directory: native
         run: |
-          build() { cargo build --release --locked -p powersharp-render --target-dir "target/$1" --features "$2"; }
+          build() { bash ../eng/ci/annotate.sh cargo build --release --locked -p powersharp-render --target-dir "target/$1" --features "$2"; }
           build unsupported test-disable-sweep,test-disable-operators,test-disable-blur
           build abi2 test-abi-major-2
           build perturb parity-perturb
       # Every test of the binding, because this is the only workflow that has the library: parity, the equivalence of the
       # threads and SIMD paths (T26.17.06) and the fallbacks.
+      # Without a font a page has no text to compare.
+      - name: Install fonts
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-liberation
       - name: Compare the rasterizers
         env:
           POWERSHARP_PARITY_OUTPUT: ${{ github.workspace }}/artifacts/parity
-        run: dotnet test --project tests/PowerSharp.Rendering.Native.Tests -c Release
+        run: bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Rendering.Native.Tests -c Release
       - name: Upload the parity report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -304,11 +310,12 @@ jobs:
       - name: Draw with several threads
         working-directory: native
         env:
-          RUSTFLAGS: -Zsanitizer=thread
+          # The job `checks` denies the warnings of the pinned toolchain; the nightly one has other lints, which must not stop this job.
+          RUSTFLAGS: -Zsanitizer=thread --cap-lints=warn
           TSAN_OPTIONS: halt_on_error=1
         run: |
-          cargo test --release --locked -Zbuild-std --target x86_64-unknown-linux-gnu -p powersharp-render --test threads_equivalence
-          cargo test --release --locked -Zbuild-std --target x86_64-unknown-linux-gnu -p ps-compose --test bands --test tiles --test pool
+          bash ../eng/ci/annotate.sh cargo test --release --locked -Zbuild-std --target x86_64-unknown-linux-gnu -p powersharp-render --test threads_equivalence
+          bash ../eng/ci/annotate.sh cargo test --release --locked -Zbuild-std --target x86_64-unknown-linux-gnu -p ps-compose --test bands --test tiles --test pool
 
   # T26.17.01: the header against the layout baseline of 32-bit pointers, with MSVC for x86 and gcc for ARM. The tests are
   # compiled and linked, which is when the assertions are checked, but only the Windows ones can run here.
@@ -345,7 +352,7 @@ jobs:
           echo "CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_LINKER=arm-linux-gnueabihf-gcc" >> "$GITHUB_ENV"
       - name: Check the layouts
         working-directory: native
-        run: cargo test --locked -p ps-abi-tests --target "${{ matrix.target }}" ${{ matrix.arguments }}
+        run: bash ../eng/ci/annotate.sh cargo test --locked -p ps-abi-tests --target "${{ matrix.target }}" ${{ matrix.arguments }}
 
   # FR-PLT-031, FR-PLT-036, FR-PLT-037: cargo-deny (licences, RustSec advisories, sources, bans) and cargo-about (the
   # notices file must equal what the locked graph of the shipped crate, powersharp-render, generates; the build-only
@@ -380,10 +387,10 @@ jobs:
           cargo install cargo-about --version "$CARGO_ABOUT_VERSION" --locked
       - name: cargo deny check
         working-directory: native
-        run: cargo deny --locked check --config deny.toml
+        run: bash ../eng/ci/annotate.sh cargo deny --locked check --config deny.toml
       - name: cargo about generate
         working-directory: native
-        run: cargo about generate --manifest-path crates/powersharp-render/Cargo.toml --locked --fail --config about.toml --output-file THIRD-PARTY-NOTICES.txt about.hbs
+        run: bash ../eng/ci/annotate.sh cargo about generate --manifest-path crates/powersharp-render/Cargo.toml --locked --fail --config about.toml --output-file THIRD-PARTY-NOTICES.txt about.hbs
       - name: Fail when the committed notices are stale
         run: |
           if ! git diff --exit-code -- native/THIRD-PARTY-NOTICES.txt; then

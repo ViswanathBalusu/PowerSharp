@@ -22,6 +22,8 @@ public sealed class AgentDoorTargetTests
     [DataRow("door-operations", "read", 4)]
     [DataRow("door-interaction-response", "taken", 6)]
     [DataRow("door-a2ui-action", "taken", 4)]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void Seeds_AreReadOrRefusedAsDocumented(string target, string good, int count)
     {
         IFuzzTarget door = Target(target);

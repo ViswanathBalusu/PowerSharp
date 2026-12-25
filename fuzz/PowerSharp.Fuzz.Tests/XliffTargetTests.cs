@@ -47,6 +47,8 @@ public sealed class XliffTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void Seeds_ReachTheOutcomesTheyWereWrittenFor()
     {
         // The deck has five texts: two paragraphs, a comment, an alternative text and its title. Bit n of the last part is the issue kind n:
@@ -87,6 +89,8 @@ public sealed class XliffTargetTests
 
     [TestMethod]
     [TestCategory(TestCategories.Fuzz)]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void ShortCampaign_FindsNothing()
     {
         FuzzCampaignResult result = new Engine().Run(Target(), new FuzzCampaignOptions { Seed = 20261218, MaxInputs = 3_000, MaxDuration = TimeSpan.FromSeconds(60) });

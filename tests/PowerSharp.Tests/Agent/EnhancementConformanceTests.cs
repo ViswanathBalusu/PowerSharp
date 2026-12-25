@@ -67,7 +67,7 @@ public sealed class EnhancementConformanceTests
         ["exportOperationLog"] = static deck =>
         {
             using var logged = Presentation.Load(new MemoryStream(DryRunSaveTests.Saved(deck)), new LoadOptions { EnableOperationLog = true });
-            _ = DryRunSaveTests.Apply(logged, DryRunSaveTests.s_batches["setAltText"], dryRun: false);
+            _ = DryRunSaveTests.Apply(logged, DryRunSaveTests.Batches["setAltText"], dryRun: false);
             return ExportOperationLogTool.Run(logged).Log;
         },
         ["deriveBrandKit"] = static deck => DeriveBrandKitTool.Run("d", _ => deck).Kit,
@@ -86,7 +86,7 @@ public sealed class EnhancementConformanceTests
         ["fixContrast PSA2401"] = static deck => deck.Apply([new FixContrastOperation()]).Errors.Select(static error => (string?)error.Code),
         ["resizeSlides PSA3806"] = static deck => Errors(deck, """{ "op": "resizeSlides", "size": { "width": 914399, "height": "10in" }, "mode": "scale" }"""),
         ["importXliff PSA4008"] = static deck => Errors(deck, """{ "op": "importXliff", "xliff": "<xliff/>" }"""),
-        ["replayOperationLog PSA4001"] = static deck => Errors(deck, """{ "op": "setAltText", "target": "@A", "altText": "First" }, """ + DryRunSaveTests.s_batches["replayOperationLog"]),
+        ["replayOperationLog PSA4001"] = static deck => Errors(deck, """{ "op": "setAltText", "target": "@A", "altText": "First" }, """ + DryRunSaveTests.Batches["replayOperationLog"]),
     };
 
     public static IEnumerable<string> Present => EnhancementCatalog.Entries.Select(static entry => entry.Name).Where(static name => !s_elsewhere.ContainsKey(name));
@@ -129,7 +129,7 @@ public sealed class EnhancementConformanceTests
     [Timeout(TestTimeouts.Slow)]
     public void AnOperation_ChangesNothingWhenItIsDryOrTheBatchFails(string name)
     {
-        string batch = DryRunSaveTests.s_batches[name];
+        string batch = DryRunSaveTests.Batches[name];
         using Presentation deck = DryRunSaveTests.Load();
         long version = deck.Version;
 

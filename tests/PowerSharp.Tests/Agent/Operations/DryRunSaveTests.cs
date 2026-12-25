@@ -49,7 +49,7 @@ public sealed class DryRunSaveTests
     private const string Box = """{ "x": 100, "y": 100, "width": 914400, "height": 914400 }""";
     private const string Extension = "urn:test:extension";
 
-    internal static readonly Dictionary<string, string> s_batches = new(StringComparer.Ordinal)
+    internal static readonly Dictionary<string, string> Batches = new(StringComparer.Ordinal)
     {
         ["addCaptions"] = """{ "op": "addCaptions", "target": "@Film", "source": { "dataUri": "data:text/vtt;base64,V0VCVlRUCgowMDowMC4wMDAgLS0+IDAwOjAxLjAwMApIaQo=" }, "format": "vtt", "label": "Two" }""",
         ["addComment"] = """{ "op": "addComment", "slide": "@S1", "text": "Look", "author": { "name": "Ada" }, "as": "c" }""",
@@ -292,7 +292,7 @@ public sealed class DryRunSaveTests
 
     // No layout of the library with a definition has a shape for a picture yet, so this operation can only be refused. The font operations need the rendering
     // package or an embedded font; FontOperationMatrixTests covers them there.
-    internal static readonly HashSet<string> s_refused = new(StringComparer.Ordinal) { "setSmartArtNodePicture", "compressImages", "refreshSvgFallbacks", "importSlides", "embedFont", "removeEmbeddedFont", "compressEmbeddedFonts", "fitText" };
+    internal static readonly HashSet<string> Refused = new(StringComparer.Ordinal) { "setSmartArtNodePicture", "compressImages", "refreshSvgFallbacks", "importSlides", "embedFont", "removeEmbeddedFont", "compressEmbeddedFonts", "fitText" };
 
     private static readonly Lazy<byte[]> s_package = new(Package);
 
@@ -303,14 +303,14 @@ public sealed class DryRunSaveTests
     [Timeout(60_000, CooperativeCancellation = true)] // The first row pays the start-up of the whole library.
     public void DryRun_LeavesTheSavedBytesAsTheyWere(string name)
     {
-        Assert.IsTrue(s_batches.TryGetValue(name, out string? batch), "Add a row for the operation " + name + " to DryRunSaveTests.");
+        Assert.IsTrue(Batches.TryGetValue(name, out string? batch), "Add a row for the operation " + name + " to DryRunSaveTests.");
         byte[] untouched = Saved(Load());
 
         Presentation dry = Load();
         long version = dry.Version;
         ApplyResult result = Apply(dry, batch!, dryRun: true);
 
-        ApplyStatus expected = s_refused.Contains(name) ? ApplyStatus.Rejected : ApplyStatus.Applied;
+        ApplyStatus expected = Refused.Contains(name) ? ApplyStatus.Rejected : ApplyStatus.Applied;
         Assert.AreEqual(expected, result.Status, string.Join("; ", result.Errors));
         Assert.AreEqual(version, dry.Version);
         AssertSameParts(untouched, Saved(dry));
@@ -338,7 +338,7 @@ public sealed class DryRunSaveTests
         byte[] untouched = Saved(Load());
         Presentation deck = Load();
 
-        ApplyResult result = Apply(deck, s_batches["setAltText"] + """, { "op": "setRotation", "target": "slide:999/shape:1", "degrees": 1 }""", dryRun: false);
+        ApplyResult result = Apply(deck, Batches["setAltText"] + """, { "op": "setRotation", "target": "slide:999/shape:1", "degrees": 1 }""", dryRun: false);
 
         Assert.AreEqual(ApplyStatus.Rejected, result.Status);
         AssertSameParts(untouched, Saved(deck));
@@ -348,11 +348,11 @@ public sealed class DryRunSaveTests
     public void FailedOperationOfANonAtomicBatch_LeavesItsPartsAsTheyWere()
     {
         Presentation expected = Load();
-        _ = Apply(expected, s_batches["setAltText"], dryRun: false);
+        _ = Apply(expected, Batches["setAltText"], dryRun: false);
         Presentation deck = Load();
 
         // The second operation edits the master and then fails, so only the slide may be written anew.
-        ApplyResult result = Apply(deck, s_batches["setAltText"] + """, { "op": "setTextStyle", "target": "@M", "style": "body", "level": 1, "run": { "size": 0.5 } }""", dryRun: false, atomic: false);
+        ApplyResult result = Apply(deck, Batches["setAltText"] + """, { "op": "setTextStyle", "target": "@M", "style": "body", "level": 1, "run": { "size": 0.5 } }""", dryRun: false, atomic: false);
 
         Assert.AreEqual(1, result.Errors.Count, string.Join("; ", result.Errors));
         AssertSameParts(Saved(expected), Saved(deck));
@@ -362,11 +362,11 @@ public sealed class DryRunSaveTests
     public void DryRunAfterAnEdit_KeepsTheEdit()
     {
         Presentation expected = Load();
-        _ = Apply(expected, s_batches["setAltText"], dryRun: false);
+        _ = Apply(expected, Batches["setAltText"], dryRun: false);
         Presentation deck = Load();
-        _ = Apply(deck, s_batches["setAltText"], dryRun: false);
+        _ = Apply(deck, Batches["setAltText"], dryRun: false);
 
-        _ = Apply(deck, s_batches["setRotation"], dryRun: true);
+        _ = Apply(deck, Batches["setRotation"], dryRun: true);
 
         AssertSameParts(Saved(expected), Saved(deck));
     }
@@ -512,7 +512,7 @@ public sealed class DryRunSaveTests
 
         if (batch.Contains("@log", StringComparison.Ordinal))
         {
-            var entry = new PowerSharp.AgentInterface.History.OperationLogEntry(1, default, null, deck.Version, deck.Version + 1, "[" + Resolve(deck, s_batches["setAltText"]) + "]");
+            var entry = new PowerSharp.AgentInterface.History.OperationLogEntry(1, default, null, deck.Version, deck.Version + 1, "[" + Resolve(deck, Batches["setAltText"]) + "]");
             string log = PowerSharp.AgentInterface.History.OperationLogJsonl.ToText([entry]);
             batch = batch.Replace("@log", System.Text.Json.JsonEncodedText.Encode(log).ToString(), StringComparison.Ordinal);
         }
@@ -579,7 +579,7 @@ public sealed class DryRunSaveTests
             """
             { "op": "addShape", "parent": "@S1", "kind": "connector", "name": "Link", "start": { "shape": "@A", "site": 3 }, "end": { "shape": "@B", "site": 1 } },
             { "op": "addCaptions", "target": "@Film", "source": { "dataUri": "data:text/vtt;base64,V0VCVlRUCgowMDowMC4wMDAgLS0+IDAwOjAxLjAwMApIaQo=" }, "format": "vtt", "label": "One" },
-            """ + string.Join(", ", s_batches["addOleObject"], s_batches["addInk"], s_batches["addZoom"], """{ "op": "addZoom", "parent": "@S1", "kind": "summary", "target": [ "section:1", "section:2" ], "bounds": { "x": 0, "y": 0, "width": 4000000, "height": 2000000 } }"""),
+            """ + string.Join(", ", Batches["addOleObject"], Batches["addInk"], Batches["addZoom"], """{ "op": "addZoom", "parent": "@S1", "kind": "summary", "target": [ "section:1", "section:2" ], "bounds": { "x": 0, "y": 0, "width": 4000000, "height": 2000000 } }"""),
             dryRun: false);
         Assert.AreEqual(ApplyStatus.Applied, made.Status, string.Join("; ", made.Errors));
 

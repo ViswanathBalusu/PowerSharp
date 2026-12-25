@@ -10,17 +10,19 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && npm run check:budgets",
     "preview": "vite preview",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:perf": "playwright test --config playwright.perf.config.ts",
     "test:interop": "node --test tests/interop/agui.interop.ts tests/interop/a2a.interop.ts",
     "test:policy": "node --test scripts/*.test.mjs",
     "check:policy": "node scripts/check-policy.mjs",
     "check:imports": "node scripts/check-imports.mjs",
     "check:messages": "node scripts/check-messages.mjs",
+    "check:budgets": "node scripts/check-budgets.mjs",
     "check": "npm run check:policy && npm run check:imports && npm run check:messages"
   },
   "dependencies": {

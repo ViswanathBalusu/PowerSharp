@@ -1,0 +1,2 @@
+deck.xps: MsXps, 2 pages, written
+deck.oxps: OpenXps, 2 pages, written

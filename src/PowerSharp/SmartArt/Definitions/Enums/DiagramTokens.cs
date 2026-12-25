@@ -14,57 +14,57 @@ namespace PowerSharp.SmartArt;
 /// </summary>
 internal static class DiagramTokens
 {
-    private static readonly string[] s_AlgorithmType = ["composite", "conn", "cycle", "hierChild", "hierRoot", "pyra", "lin", "sp", "tx", "snake"];
-    private static readonly string[] s_ChildOrder = ["b", "t"];
-    private static readonly string[] s_OutputShapeType = ["none", "conn"];
-    private static readonly string[] s_ParameterId = ["horzAlign", "vertAlign", "chDir", "chAlign", "secChAlign", "linDir", "secLinDir", "stElem", "bendPt", "connRout", "begSty", "endSty", "dim", "rotPath", "ctrShpMap", "nodeHorzAlign", "nodeVertAlign", "fallback", "txDir", "pyraAcctPos", "pyraAcctTxMar", "txBlDir", "txAnchorHorz", "txAnchorVert", "txAnchorHorzCh", "txAnchorVertCh", "parTxLTRAlign", "parTxRTLAlign", "shpTxLTRAlignCh", "shpTxRTLAlignCh", "autoTxRot", "grDir", "flowDir", "contDir", "bkpt", "off", "hierAlign", "bkPtFixedVal", "stBulletLvl", "stAng", "spanAng", "ar", "lnSpPar", "lnSpAfParP", "lnSpCh", "lnSpAfChP", "rtShortDist", "alignTx", "pyraLvlNode", "pyraAcctBkgdNode", "pyraAcctTxNode", "srcNode", "dstNode", "begPts", "endPts"];
-    private static readonly string[] s_ConstraintType = ["none", "alignOff", "begMarg", "bendDist", "begPad", "b", "bMarg", "bOff", "ctrX", "ctrXOff", "ctrY", "ctrYOff", "connDist", "diam", "endMarg", "endPad", "h", "hArH", "hOff", "l", "lMarg", "lOff", "r", "rMarg", "rOff", "primFontSz", "pyraAcctRatio", "secFontSz", "sibSp", "secSibSp", "sp", "stemThick", "t", "tMarg", "tOff", "userA", "userB", "userC", "userD", "userE", "userF", "userG", "userH", "userI", "userJ", "userK", "userL", "userM", "userN", "userO", "userP", "userQ", "userR", "userS", "userT", "userU", "userV", "userW", "userX", "userY", "userZ", "w", "wArH", "wOff"];
-    private static readonly string[] s_ConstraintRelationship = ["self", "ch", "des"];
-    private static readonly string[] s_BoolOperator = ["none", "equ", "gte", "lte"];
-    private static readonly string[] s_AxisType = ["self", "ch", "des", "desOrSelf", "par", "ancst", "ancstOrSelf", "followSib", "precedSib", "follow", "preced", "root", "none"];
-    private static readonly string[] s_ElementTypeFilter = ["all", "doc", "node", "norm", "nonNorm", "asst", "nonAsst", "parTrans", "pres", "sibTrans"];
-    private static readonly string[] s_FunctionType = ["cnt", "pos", "revPos", "posEven", "posOdd", "var", "depth", "maxDepth"];
-    private static readonly string[] s_FunctionOperator = ["equ", "neq", "gt", "lt", "gte", "lte"];
-    private static readonly string[] s_LayoutVariableKind = ["none", "orgChart", "chMax", "chPref", "bulEnabled", "dir", "hierBranch", "animOne", "animLvl", "resizeHandles"];
-    private static readonly string[] s_LayoutDirection = ["norm", "rev"];
-    private static readonly string[] s_OrgChartBranchStyle = ["std", "hang", "l", "r", "init"];
-    private static readonly string[] s_AnimateOne = ["none", "one", "branch"];
-    private static readonly string[] s_AnimateLevel = ["none", "lvl", "ctr"];
-    private static readonly string[] s_ResizeHandles = ["exact", "rel"];
-    private static readonly string[] s_DiagramHorizontalAlignment = ["l", "ctr", "r", "none"];
-    private static readonly string[] s_DiagramVerticalAlignment = ["t", "mid", "b", "none"];
-    private static readonly string[] s_DiagramChildDirection = ["horz", "vert"];
-    private static readonly string[] s_DiagramChildAlignment = ["t", "b", "l", "r"];
-    private static readonly string[] s_DiagramSecondaryChildAlignment = ["none", "t", "b", "l", "r"];
-    private static readonly string[] s_DiagramLinearDirection = ["fromL", "fromR", "fromT", "fromB"];
-    private static readonly string[] s_DiagramSecondaryLinearDirection = ["none", "fromL", "fromR", "fromT", "fromB"];
-    private static readonly string[] s_DiagramStartingElement = ["node", "trans"];
-    private static readonly string[] s_DiagramRotationPath = ["none", "alongPath"];
-    private static readonly string[] s_DiagramCenterShapeMapping = ["none", "fNode"];
-    private static readonly string[] s_DiagramBendPoint = ["beg", "def", "end"];
-    private static readonly string[] s_DiagramConnectorRouting = ["stra", "bend", "curve", "longCurve"];
-    private static readonly string[] s_DiagramArrowheadStyle = ["auto", "arr", "noArr"];
-    private static readonly string[] s_DiagramConnectorDimension = ["1D", "2D", "cust"];
-    private static readonly string[] s_DiagramConnectorPoint = ["auto", "bCtr", "ctr", "midL", "midR", "tCtr", "bL", "bR", "tL", "tR", "radial"];
-    private static readonly string[] s_DiagramNodeHorizontalAlignment = ["l", "ctr", "r"];
-    private static readonly string[] s_DiagramNodeVerticalAlignment = ["t", "mid", "b"];
-    private static readonly string[] s_DiagramFallbackDimension = ["1D", "2D"];
-    private static readonly string[] s_DiagramTextDirection = ["fromT", "fromB"];
-    private static readonly string[] s_DiagramPyramidAccentPosition = ["bef", "aft"];
-    private static readonly string[] s_DiagramPyramidAccentTextMargin = ["step", "stack"];
-    private static readonly string[] s_DiagramTextBlockDirection = ["horz", "vert"];
-    private static readonly string[] s_DiagramTextAnchorHorizontal = ["none", "ctr"];
-    private static readonly string[] s_DiagramTextAnchorVertical = ["t", "mid", "b"];
-    private static readonly string[] s_DiagramTextAlignment = ["l", "ctr", "r"];
-    private static readonly string[] s_DiagramAutoTextRotation = ["none", "upr", "grav"];
-    private static readonly string[] s_DiagramGrowDirection = ["tL", "tR", "bL", "bR"];
-    private static readonly string[] s_DiagramFlowDirection = ["row", "col"];
-    private static readonly string[] s_DiagramContinueDirection = ["revDir", "sameDir"];
-    private static readonly string[] s_DiagramBreakpoint = ["endCnv", "bal", "fixed"];
-    private static readonly string[] s_DiagramOffset = ["ctr", "off"];
-    private static readonly string[] s_DiagramHierarchyAlignment = ["tL", "tR", "tCtrCh", "tCtrDes", "bL", "bR", "bCtrCh", "bCtrDes", "lT", "lB", "lCtrCh", "lCtrDes", "rT", "rB", "rCtrCh", "rCtrDes"];
-    private static readonly string[] s_ColorApplicationMethod = ["span", "cycle", "repeat"];
-    private static readonly string[] s_HueDirection = ["cw", "ccw"];
+    private static readonly string[] s_algorithmType = ["composite", "conn", "cycle", "hierChild", "hierRoot", "pyra", "lin", "sp", "tx", "snake"];
+    private static readonly string[] s_childOrder = ["b", "t"];
+    private static readonly string[] s_outputShapeType = ["none", "conn"];
+    private static readonly string[] s_parameterId = ["horzAlign", "vertAlign", "chDir", "chAlign", "secChAlign", "linDir", "secLinDir", "stElem", "bendPt", "connRout", "begSty", "endSty", "dim", "rotPath", "ctrShpMap", "nodeHorzAlign", "nodeVertAlign", "fallback", "txDir", "pyraAcctPos", "pyraAcctTxMar", "txBlDir", "txAnchorHorz", "txAnchorVert", "txAnchorHorzCh", "txAnchorVertCh", "parTxLTRAlign", "parTxRTLAlign", "shpTxLTRAlignCh", "shpTxRTLAlignCh", "autoTxRot", "grDir", "flowDir", "contDir", "bkpt", "off", "hierAlign", "bkPtFixedVal", "stBulletLvl", "stAng", "spanAng", "ar", "lnSpPar", "lnSpAfParP", "lnSpCh", "lnSpAfChP", "rtShortDist", "alignTx", "pyraLvlNode", "pyraAcctBkgdNode", "pyraAcctTxNode", "srcNode", "dstNode", "begPts", "endPts"];
+    private static readonly string[] s_constraintType = ["none", "alignOff", "begMarg", "bendDist", "begPad", "b", "bMarg", "bOff", "ctrX", "ctrXOff", "ctrY", "ctrYOff", "connDist", "diam", "endMarg", "endPad", "h", "hArH", "hOff", "l", "lMarg", "lOff", "r", "rMarg", "rOff", "primFontSz", "pyraAcctRatio", "secFontSz", "sibSp", "secSibSp", "sp", "stemThick", "t", "tMarg", "tOff", "userA", "userB", "userC", "userD", "userE", "userF", "userG", "userH", "userI", "userJ", "userK", "userL", "userM", "userN", "userO", "userP", "userQ", "userR", "userS", "userT", "userU", "userV", "userW", "userX", "userY", "userZ", "w", "wArH", "wOff"];
+    private static readonly string[] s_constraintRelationship = ["self", "ch", "des"];
+    private static readonly string[] s_boolOperator = ["none", "equ", "gte", "lte"];
+    private static readonly string[] s_axisType = ["self", "ch", "des", "desOrSelf", "par", "ancst", "ancstOrSelf", "followSib", "precedSib", "follow", "preced", "root", "none"];
+    private static readonly string[] s_elementTypeFilter = ["all", "doc", "node", "norm", "nonNorm", "asst", "nonAsst", "parTrans", "pres", "sibTrans"];
+    private static readonly string[] s_functionType = ["cnt", "pos", "revPos", "posEven", "posOdd", "var", "depth", "maxDepth"];
+    private static readonly string[] s_functionOperator = ["equ", "neq", "gt", "lt", "gte", "lte"];
+    private static readonly string[] s_layoutVariableKind = ["none", "orgChart", "chMax", "chPref", "bulEnabled", "dir", "hierBranch", "animOne", "animLvl", "resizeHandles"];
+    private static readonly string[] s_layoutDirection = ["norm", "rev"];
+    private static readonly string[] s_orgChartBranchStyle = ["std", "hang", "l", "r", "init"];
+    private static readonly string[] s_animateOne = ["none", "one", "branch"];
+    private static readonly string[] s_animateLevel = ["none", "lvl", "ctr"];
+    private static readonly string[] s_resizeHandles = ["exact", "rel"];
+    private static readonly string[] s_diagramHorizontalAlignment = ["l", "ctr", "r", "none"];
+    private static readonly string[] s_diagramVerticalAlignment = ["t", "mid", "b", "none"];
+    private static readonly string[] s_diagramChildDirection = ["horz", "vert"];
+    private static readonly string[] s_diagramChildAlignment = ["t", "b", "l", "r"];
+    private static readonly string[] s_diagramSecondaryChildAlignment = ["none", "t", "b", "l", "r"];
+    private static readonly string[] s_diagramLinearDirection = ["fromL", "fromR", "fromT", "fromB"];
+    private static readonly string[] s_diagramSecondaryLinearDirection = ["none", "fromL", "fromR", "fromT", "fromB"];
+    private static readonly string[] s_diagramStartingElement = ["node", "trans"];
+    private static readonly string[] s_diagramRotationPath = ["none", "alongPath"];
+    private static readonly string[] s_diagramCenterShapeMapping = ["none", "fNode"];
+    private static readonly string[] s_diagramBendPoint = ["beg", "def", "end"];
+    private static readonly string[] s_diagramConnectorRouting = ["stra", "bend", "curve", "longCurve"];
+    private static readonly string[] s_diagramArrowheadStyle = ["auto", "arr", "noArr"];
+    private static readonly string[] s_diagramConnectorDimension = ["1D", "2D", "cust"];
+    private static readonly string[] s_diagramConnectorPoint = ["auto", "bCtr", "ctr", "midL", "midR", "tCtr", "bL", "bR", "tL", "tR", "radial"];
+    private static readonly string[] s_diagramNodeHorizontalAlignment = ["l", "ctr", "r"];
+    private static readonly string[] s_diagramNodeVerticalAlignment = ["t", "mid", "b"];
+    private static readonly string[] s_diagramFallbackDimension = ["1D", "2D"];
+    private static readonly string[] s_diagramTextDirection = ["fromT", "fromB"];
+    private static readonly string[] s_diagramPyramidAccentPosition = ["bef", "aft"];
+    private static readonly string[] s_diagramPyramidAccentTextMargin = ["step", "stack"];
+    private static readonly string[] s_diagramTextBlockDirection = ["horz", "vert"];
+    private static readonly string[] s_diagramTextAnchorHorizontal = ["none", "ctr"];
+    private static readonly string[] s_diagramTextAnchorVertical = ["t", "mid", "b"];
+    private static readonly string[] s_diagramTextAlignment = ["l", "ctr", "r"];
+    private static readonly string[] s_diagramAutoTextRotation = ["none", "upr", "grav"];
+    private static readonly string[] s_diagramGrowDirection = ["tL", "tR", "bL", "bR"];
+    private static readonly string[] s_diagramFlowDirection = ["row", "col"];
+    private static readonly string[] s_diagramContinueDirection = ["revDir", "sameDir"];
+    private static readonly string[] s_diagramBreakpoint = ["endCnv", "bal", "fixed"];
+    private static readonly string[] s_diagramOffset = ["ctr", "off"];
+    private static readonly string[] s_diagramHierarchyAlignment = ["tL", "tR", "tCtrCh", "tCtrDes", "bL", "bR", "bCtrCh", "bCtrDes", "lT", "lB", "lCtrCh", "lCtrDes", "rT", "rB", "rCtrCh", "rCtrDes"];
+    private static readonly string[] s_colorApplicationMethod = ["span", "cycle", "repeat"];
+    private static readonly string[] s_hueDirection = ["cw", "ccw"];
 
     /// <summary>Returns the member for a token, or <c>Unknown</c>.</summary>
     internal static TEnum Parse<TEnum>(string token)
@@ -160,257 +160,257 @@ internal static class DiagramTokens
     {
         if (type == typeof(AlgorithmType))
         {
-            return s_AlgorithmType;
+            return s_algorithmType;
         }
 
         if (type == typeof(ChildOrder))
         {
-            return s_ChildOrder;
+            return s_childOrder;
         }
 
         if (type == typeof(OutputShapeType))
         {
-            return s_OutputShapeType;
+            return s_outputShapeType;
         }
 
         if (type == typeof(ParameterId))
         {
-            return s_ParameterId;
+            return s_parameterId;
         }
 
         if (type == typeof(ConstraintType))
         {
-            return s_ConstraintType;
+            return s_constraintType;
         }
 
         if (type == typeof(ConstraintRelationship))
         {
-            return s_ConstraintRelationship;
+            return s_constraintRelationship;
         }
 
         if (type == typeof(BoolOperator))
         {
-            return s_BoolOperator;
+            return s_boolOperator;
         }
 
         if (type == typeof(AxisType))
         {
-            return s_AxisType;
+            return s_axisType;
         }
 
         if (type == typeof(ElementTypeFilter))
         {
-            return s_ElementTypeFilter;
+            return s_elementTypeFilter;
         }
 
         if (type == typeof(FunctionType))
         {
-            return s_FunctionType;
+            return s_functionType;
         }
 
         if (type == typeof(FunctionOperator))
         {
-            return s_FunctionOperator;
+            return s_functionOperator;
         }
 
         if (type == typeof(LayoutVariableKind))
         {
-            return s_LayoutVariableKind;
+            return s_layoutVariableKind;
         }
 
         if (type == typeof(LayoutDirection))
         {
-            return s_LayoutDirection;
+            return s_layoutDirection;
         }
 
         if (type == typeof(OrgChartBranchStyle))
         {
-            return s_OrgChartBranchStyle;
+            return s_orgChartBranchStyle;
         }
 
         if (type == typeof(AnimateOne))
         {
-            return s_AnimateOne;
+            return s_animateOne;
         }
 
         if (type == typeof(AnimateLevel))
         {
-            return s_AnimateLevel;
+            return s_animateLevel;
         }
 
         if (type == typeof(ResizeHandles))
         {
-            return s_ResizeHandles;
+            return s_resizeHandles;
         }
 
         if (type == typeof(DiagramHorizontalAlignment))
         {
-            return s_DiagramHorizontalAlignment;
+            return s_diagramHorizontalAlignment;
         }
 
         if (type == typeof(DiagramVerticalAlignment))
         {
-            return s_DiagramVerticalAlignment;
+            return s_diagramVerticalAlignment;
         }
 
         if (type == typeof(DiagramChildDirection))
         {
-            return s_DiagramChildDirection;
+            return s_diagramChildDirection;
         }
 
         if (type == typeof(DiagramChildAlignment))
         {
-            return s_DiagramChildAlignment;
+            return s_diagramChildAlignment;
         }
 
         if (type == typeof(DiagramSecondaryChildAlignment))
         {
-            return s_DiagramSecondaryChildAlignment;
+            return s_diagramSecondaryChildAlignment;
         }
 
         if (type == typeof(DiagramLinearDirection))
         {
-            return s_DiagramLinearDirection;
+            return s_diagramLinearDirection;
         }
 
         if (type == typeof(DiagramSecondaryLinearDirection))
         {
-            return s_DiagramSecondaryLinearDirection;
+            return s_diagramSecondaryLinearDirection;
         }
 
         if (type == typeof(DiagramStartingElement))
         {
-            return s_DiagramStartingElement;
+            return s_diagramStartingElement;
         }
 
         if (type == typeof(DiagramRotationPath))
         {
-            return s_DiagramRotationPath;
+            return s_diagramRotationPath;
         }
 
         if (type == typeof(DiagramCenterShapeMapping))
         {
-            return s_DiagramCenterShapeMapping;
+            return s_diagramCenterShapeMapping;
         }
 
         if (type == typeof(DiagramBendPoint))
         {
-            return s_DiagramBendPoint;
+            return s_diagramBendPoint;
         }
 
         if (type == typeof(DiagramConnectorRouting))
         {
-            return s_DiagramConnectorRouting;
+            return s_diagramConnectorRouting;
         }
 
         if (type == typeof(DiagramArrowheadStyle))
         {
-            return s_DiagramArrowheadStyle;
+            return s_diagramArrowheadStyle;
         }
 
         if (type == typeof(DiagramConnectorDimension))
         {
-            return s_DiagramConnectorDimension;
+            return s_diagramConnectorDimension;
         }
 
         if (type == typeof(DiagramConnectorPoint))
         {
-            return s_DiagramConnectorPoint;
+            return s_diagramConnectorPoint;
         }
 
         if (type == typeof(DiagramNodeHorizontalAlignment))
         {
-            return s_DiagramNodeHorizontalAlignment;
+            return s_diagramNodeHorizontalAlignment;
         }
 
         if (type == typeof(DiagramNodeVerticalAlignment))
         {
-            return s_DiagramNodeVerticalAlignment;
+            return s_diagramNodeVerticalAlignment;
         }
 
         if (type == typeof(DiagramFallbackDimension))
         {
-            return s_DiagramFallbackDimension;
+            return s_diagramFallbackDimension;
         }
 
         if (type == typeof(DiagramTextDirection))
         {
-            return s_DiagramTextDirection;
+            return s_diagramTextDirection;
         }
 
         if (type == typeof(DiagramPyramidAccentPosition))
         {
-            return s_DiagramPyramidAccentPosition;
+            return s_diagramPyramidAccentPosition;
         }
 
         if (type == typeof(DiagramPyramidAccentTextMargin))
         {
-            return s_DiagramPyramidAccentTextMargin;
+            return s_diagramPyramidAccentTextMargin;
         }
 
         if (type == typeof(DiagramTextBlockDirection))
         {
-            return s_DiagramTextBlockDirection;
+            return s_diagramTextBlockDirection;
         }
 
         if (type == typeof(DiagramTextAnchorHorizontal))
         {
-            return s_DiagramTextAnchorHorizontal;
+            return s_diagramTextAnchorHorizontal;
         }
 
         if (type == typeof(DiagramTextAnchorVertical))
         {
-            return s_DiagramTextAnchorVertical;
+            return s_diagramTextAnchorVertical;
         }
 
         if (type == typeof(DiagramTextAlignment))
         {
-            return s_DiagramTextAlignment;
+            return s_diagramTextAlignment;
         }
 
         if (type == typeof(DiagramAutoTextRotation))
         {
-            return s_DiagramAutoTextRotation;
+            return s_diagramAutoTextRotation;
         }
 
         if (type == typeof(DiagramGrowDirection))
         {
-            return s_DiagramGrowDirection;
+            return s_diagramGrowDirection;
         }
 
         if (type == typeof(DiagramFlowDirection))
         {
-            return s_DiagramFlowDirection;
+            return s_diagramFlowDirection;
         }
 
         if (type == typeof(DiagramContinueDirection))
         {
-            return s_DiagramContinueDirection;
+            return s_diagramContinueDirection;
         }
 
         if (type == typeof(DiagramBreakpoint))
         {
-            return s_DiagramBreakpoint;
+            return s_diagramBreakpoint;
         }
 
         if (type == typeof(DiagramOffset))
         {
-            return s_DiagramOffset;
+            return s_diagramOffset;
         }
 
         if (type == typeof(DiagramHierarchyAlignment))
         {
-            return s_DiagramHierarchyAlignment;
+            return s_diagramHierarchyAlignment;
         }
 
         if (type == typeof(ColorApplicationMethod))
         {
-            return s_ColorApplicationMethod;
+            return s_colorApplicationMethod;
         }
 
         if (type == typeof(HueDirection))
         {
-            return s_HueDirection;
+            return s_hueDirection;
         }
 
         throw new ArgumentException("The type has no token table.", nameof(type));

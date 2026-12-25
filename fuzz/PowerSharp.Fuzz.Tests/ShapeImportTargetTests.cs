@@ -33,6 +33,8 @@ public sealed class ShapeImportTargetTests
 
     [TestMethod]
     [TestCategory(TestCategories.Fuzz)]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void ShortCampaign_FindsNothing()
     {
         FuzzCampaignResult result = new Engine().Run(Target(), new FuzzCampaignOptions { Seed = 20261222, MaxInputs = 400, MaxDuration = TimeSpan.FromSeconds(60) });

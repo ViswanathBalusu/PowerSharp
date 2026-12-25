@@ -19,20 +19,20 @@ internal sealed class RunTranscript
     private int _nextCall;
     private int _saved;
 
-    /// <summary>Makes the conversation from the thread, whose last message is the one that begins the run.</summary>
+    /// <summary>Makes the conversation from the thread. It ends with the message that begins the run, or with the results of the client that let the conversation go on.</summary>
     internal RunTranscript(AgentThread thread, int maxMessages)
     {
         _stored = thread.Messages.Count;
         _maxMessages = maxMessages;
         _turns = ConversationTurn.Of(thread.Messages);
-        Current = _turns[^1];
+        Current = _turns.Last(turn => turn.User is not null);
         _callIds = new HashSet<string>(thread.Messages.OfType<AssistantMessage>().SelectMany(message => message.ToolCalls).Select(call => call.Id), System.StringComparer.Ordinal);
     }
 
     /// <summary>Gets all turns, the oldest first.</summary>
     internal IReadOnlyList<ConversationTurn> Turns => _turns;
 
-    /// <summary>Gets the turn with the message of the person that began the run.</summary>
+    /// <summary>Gets the turn with the message of the person that the run answers.</summary>
     internal ConversationTurn Current { get; }
 
     internal void Add(ConversationTurn turn)

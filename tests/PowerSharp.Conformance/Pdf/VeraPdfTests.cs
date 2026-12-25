@@ -78,6 +78,7 @@ public sealed class VeraPdfTests
 
     // The control of the job: a file that claims nothing, with fonts that are not all embedded, fails the check of an archive level.
     [TestMethod]
+    [Timeout(300_000, CooperativeCancellation = true)]
     public void FileThatIsNotPdfA_IsReportedByTheValidator()
     {
         using Presentation deck = PdfUaTests.RichDeck();

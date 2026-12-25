@@ -23,6 +23,10 @@ internal static class ServerConfiguration
                                 Decks that a new workspace can start from.
           --export-schemas <directory>
                                 Write the JSON Schemas of the REST API, the state and the questions, and end.
+          --principal-data <ID> List what is stored for one principal, and end. The ID is the one in
+                                principals/*/principal.json of the data directory; it is "local" for a server without
+                                bearer tokens. The server must not be running.
+          --delete-all-of-it    With --principal-data: delete everything that it lists. This cannot be undone.
           --version             Show the version.
           --help                Show this text.
 

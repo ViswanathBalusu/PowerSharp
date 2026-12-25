@@ -125,6 +125,50 @@ public sealed class SnapshotTests
     }
 
     [TestMethod]
+    [DataRow(
+        """{"op":"setNotes","slide":"slide:256","text":"Slowly."},{"op":"setThemeColors","master":"notesMaster","colors":{"accent1":"#112233"}}""",
+        """{"op":"setThemeColors","master":"notesMaster","colors":{"accent1":"#445566"}},{"op":"deleteElement","targets":["notesMaster/shape:2"]}""",
+        DisplayName = "notes master changed")]
+    [DataRow("", """{"op":"setNotes","slide":"slide:256","text":"Slowly."}""", DisplayName = "notes master added")]
+    [DataRow(
+        """{"op":"addSection","name":"Start","firstSlide":"slide:256"},{"op":"addSection","name":"End","firstSlide":"slide:257"},{"op":"addSection","name":"Later"},"""
+        + """{"op":"addSection","name":"Between","index":1},{"op":"addSection","name":"First of all","index":0}""",
+        """{"op":"deleteSection","section":"section:3"},{"op":"deleteSection","section":"section:4"},{"op":"deleteSection","section":"section:5"},{"op":"renameSection","section":"section:1","name":"Other"}""",
+        DisplayName = "empty sections")]
+    [DataRow(
+        """{"op":"setProperties","core":{"identifier":"A 1","version":"2","contentType":"plan"},"extended":{"company":"Example","manager":"Kim"}}""",
+        """{"op":"setProperties","core":{"identifier":null,"version":"3","contentType":"other"},"extended":{"company":"Other","manager":null,"hyperlinkBase":"https://example.com/"}}""",
+        DisplayName = "core and extended properties")]
+    [DataRow(
+        """{"op":"setProperties","custom":{"Text":"one","Number":7,"Large":{"type":"int64","value":5000000000},"Part":0.1,"Whole":{"type":"double","value":3}"""
+        + ""","Checked":true,"Day":{"type":"dateTime","value":"2026-12-24T09:30:15Z"},"Same":"same"}}""",
+        """{"op":"setProperties","custom":{"Text":"two","Number":{"type":"double","value":7},"Large":null,"Part":0.2,"Whole":3,"Checked":false,"Day":null,"New":"new"}}""",
+        DisplayName = "custom properties")]
+    public async Task Restore_BringsBackWhatNoSlideHolds_AndUndoTakesItAway(string first, string then)
+    {
+        await using var host = new AgentHost(TestHost.Options());
+        string workspace = await host.CreateAsync(TestHost.Ann, "One", "Two");
+        if (first.Length > 0)
+        {
+            _ = await host.ApplyAsync(TestHost.Ann, workspace, first);
+        }
+
+        string before = await RestAsync(host, workspace);
+        Assert.IsNotNull(await host.CreateCheckpointAsync(await EditOf(host, workspace), "Before"));
+        _ = await host.ApplyAsync(TestHost.Ann, workspace, then);
+        string after = await RestAsync(host, workspace);
+        Assert.AreNotEqual(before, after);
+
+        UserEditResult restored = await host.RestoreSnapshotAsync(await EditOf(host, workspace), 1);
+
+        Assert.IsNull(restored.ErrorCode, string.Join("; ", restored.Apply!.Errors));
+        Assert.AreEqual(before, await RestAsync(host, workspace));
+
+        Assert.AreEqual(1, (await host.UndoAsync(await EditOf(host, workspace))).Steps);
+        Assert.AreEqual(after, await RestAsync(host, workspace));
+    }
+
+    [TestMethod]
     public async Task Restore_AfterAReload_UsesTheStore()
     {
         using var directory = new TestTempDirectory();
@@ -219,6 +263,24 @@ public sealed class SnapshotTests
         Stream? deck = await test.Host.Options.WorkspaceStore.OpenSnapshotAsync(TestHost.Ann, test.Workspace, number, CancellationToken.None);
         Assert.IsNotNull(deck);
         return await TestHost.TitlesAsync(deck);
+    }
+
+    // What no slide holds.
+    private static async Task<string> RestAsync(AgentHost host, string workspace)
+    {
+        using WorkspaceAccess access = await host.Catalog().AcquireAsync(TestHost.Ann, workspace, exclusive: false, CancellationToken.None);
+        return await access.ReadAsync(
+            deck => string.Join(
+                "\n",
+                (string[])
+                [
+                    $"notes master: {deck.NotesMaster?.Theme.Colors.Accent1} {deck.NotesMaster?.Shapes.Descendants().Count()}",
+                    .. deck.Sections.Select(section => $"section: {section.Name} {section.Slides.Count}"),
+                    $"core: {deck.Properties.Core.Identifier} {deck.Properties.Core.Version} {deck.Properties.Core.ContentType}",
+                    $"extended: {deck.Properties.Extended.Company} {deck.Properties.Extended.Manager} {deck.Properties.Extended.HyperlinkBase}",
+                    .. deck.Properties.Custom.OrderBy(property => property.Name, StringComparer.Ordinal).Select(property => $"custom: {property.Name} {property.Value.Kind} {property.Value}"),
+                ]),
+            CancellationToken.None);
     }
 
     // What a person sees of a deck, without the IDs, which are other ones in a restored deck.

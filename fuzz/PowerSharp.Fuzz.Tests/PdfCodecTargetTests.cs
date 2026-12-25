@@ -22,6 +22,8 @@ public sealed class PdfCodecTargetTests
     [TestMethod]
     [DataRow("pdf-jbig2")]
     [DataRow("pdf-jpx")]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void Seeds_DecodeCompletely(string name)
     {
         foreach (ReadOnlyMemory<byte> seed in Target(name).Seeds)

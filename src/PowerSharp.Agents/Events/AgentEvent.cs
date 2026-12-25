@@ -21,6 +21,9 @@ namespace PowerSharp.Agents;
 [JsonDerivedType(typeof(TextStarted), "textStarted")]
 [JsonDerivedType(typeof(TextDelta), "textDelta")]
 [JsonDerivedType(typeof(TextEnded), "textEnded")]
+[JsonDerivedType(typeof(ReasoningStarted), "reasoningStarted")]
+[JsonDerivedType(typeof(ReasoningDelta), "reasoningDelta")]
+[JsonDerivedType(typeof(ReasoningEnded), "reasoningEnded")]
 [JsonDerivedType(typeof(ToolCallStarted), "toolCallStarted")]
 [JsonDerivedType(typeof(ToolCallArgs), "toolCallArgs")]
 [JsonDerivedType(typeof(ToolCallEnded), "toolCallEnded")]
@@ -134,6 +137,48 @@ public sealed record TextEnded : AgentEvent
     }
 
     /// <summary>Gets the ID of the message.</summary>
+    public string MessageId { get; }
+}
+
+/// <summary>The model began to reason. It is told only when the host allows it (<see cref="AgentHostOptions.Reasoning"/>).</summary>
+public sealed record ReasoningStarted : AgentEvent
+{
+    internal ReasoningStarted(string messageId)
+    {
+        MessageId = messageId;
+    }
+
+    /// <summary>Gets the ID of this piece of reasoning. The thread has no message with it.</summary>
+    public string MessageId { get; }
+}
+
+/// <summary>The next piece of the reasoning of the model.</summary>
+public sealed record ReasoningDelta : AgentEvent
+{
+    internal ReasoningDelta(string messageId, string text)
+    {
+        MessageId = messageId;
+        Text = text;
+    }
+
+    /// <summary>Gets the ID of this piece of reasoning.</summary>
+    public string MessageId { get; }
+
+    /// <summary>Gets the piece, which is never empty.</summary>
+    public string Text { get; }
+
+    internal override int Size => Overhead + (3 * Text.Length);
+}
+
+/// <summary>The model went on to its answer, or the run ended.</summary>
+public sealed record ReasoningEnded : AgentEvent
+{
+    internal ReasoningEnded(string messageId)
+    {
+        MessageId = messageId;
+    }
+
+    /// <summary>Gets the ID of this piece of reasoning. The thread has no message with it.</summary>
     public string MessageId { get; }
 }
 
@@ -344,7 +389,14 @@ public sealed record RunFinished : AgentEvent
     /// <summary>Gets what the run has used so far.</summary>
     public RunUsage Usage { get; }
 
-    internal override int Size => Overhead + (2 * Interactions.Sum(item => item.Size));
+    /// <summary>
+    /// Gets the calls that the client has to execute (FR-AGT-107); there are none unless the request had <see cref="RunRequest.ClientTools"/>. The conversation goes on with
+    /// <see cref="RunRequest.ClientToolResults"/> or with a new message.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? PendingToolCallIds { get; internal init; }
+
+    internal override int Size => Overhead + (2 * Interactions.Sum(item => item.Size)) + (2 * (PendingToolCallIds?.Sum(id => id.Length) ?? 0));
 
     internal override bool IsLast => true;
 }

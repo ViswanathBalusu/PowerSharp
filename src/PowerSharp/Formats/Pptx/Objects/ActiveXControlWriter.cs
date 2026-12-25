@@ -78,13 +78,13 @@ internal static class ActiveXControlWriter
         XElement Control()
         {
             // The size in the control is in whole hundredths of a millimeter.
-            const long unit = WindowsMediaPlayerTemplate.EmuPerHimetric;
+            const long Unit = WindowsMediaPlayerTemplate.EmuPerHimetric;
             return new XElement(
                 p + "control",
                 new XAttribute("name", OoxmlValues.EncodeXstring(control.Name)),
                 new XAttribute(XName.Get("id", PptxNames.Relationships), relationshipId),
-                new XAttribute("imgW", (control.Frame.Width.Emu / unit * unit).ToString(CultureInfo.InvariantCulture)),
-                new XAttribute("imgH", (control.Frame.Height.Emu / unit * unit).ToString(CultureInfo.InvariantCulture)));
+                new XAttribute("imgW", (control.Frame.Width.Emu / Unit * Unit).ToString(CultureInfo.InvariantCulture)),
+                new XAttribute("imgH", (control.Frame.Height.Emu / Unit * Unit).ToString(CultureInfo.InvariantCulture)));
         }
 
         XElement withPicture = Control();

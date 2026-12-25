@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using Microsoft.Extensions.AI;
+using PowerSharp.Agents.TestKit;
 using PowerSharp.Ai.TestKit;
 using PowerSharp.Testing;
 
@@ -14,7 +15,8 @@ public sealed class RunUndoGuardTests
     [TestMethod]
     public async Task Undo_OwnBatches_TakesThemBack()
     {
-        await using RunTest test = await RunTest.CreateAsync(
+        // Without questions: whether a person is asked about more than one batch is the matter of the policy.
+        await using RunTest test = await RunTest.CreateAsync(new AgentTestHost(
             new ChatScript()
                 .Turn(turn => turn.RespondWithFunctionCalls(
                     RunTest.Apply("a", RunTest.SetTitle("slide:256", "A")),
@@ -22,7 +24,8 @@ public sealed class RunUndoGuardTests
                     RunTest.Apply("c", RunTest.SetTitle("slide:257", "C")),
                     RunTest.Call("d", "undo"),
                     RunTest.Call("e", "undo", """{"steps":2}""")))
-                .Respond("Done."));
+                .Respond("Done."),
+            options => options with { Approval = new ApprovalPolicy { Mode = ApprovalMode.None } }));
         List<AgentEvent> events = await test.RunAsync();
         RunTest.AssertCompleted(events);
         Assert.IsFalse(events.OfType<ToolCallResult>().Any(item => item.IsError), string.Concat(events.OfType<ToolCallResult>().Select(item => item.Result)));

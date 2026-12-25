@@ -36,6 +36,8 @@ public sealed class CustomGeometryTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void CreateDefault_RegistersTheTarget()
     {
         IFuzzTarget target = Target();

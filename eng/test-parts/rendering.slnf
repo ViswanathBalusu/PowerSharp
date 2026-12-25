@@ -1,0 +1,9 @@
+{
+  "solution": {
+    "path": "..\\..\\PowerSharp.slnx",
+    "projects": [
+      "tests\\PowerSharp.Rendering.Native.Tests\\PowerSharp.Rendering.Native.Tests.csproj",
+      "tests\\PowerSharp.Rendering.Tests\\PowerSharp.Rendering.Tests.csproj"
+    ]
+  }
+}

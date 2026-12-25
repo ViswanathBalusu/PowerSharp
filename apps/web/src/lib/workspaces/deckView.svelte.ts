@@ -1,3 +1,4 @@
+import { SvelteMap } from 'svelte/reactivity';
 import type { AgentUiState, ClientState, Ref, SlideSummary } from '../api/types';
 import { t } from '../i18n/t';
 
@@ -11,6 +12,9 @@ export class DeckView {
   tellsSlide = $state(true);
   /** Whether the page goes along with the agent (FR-AGT-406). */
   follows = $state(true);
+
+  /** The small pictures that the page has, by slide. One of them is shown at once when its slide is opened, until the large one is there (NFR-AGT-008). */
+  readonly thumbnails = new SvelteMap<Ref, string>();
 
   private wanted = $state.raw<{ ref: Ref; index: number } | null>(null);
 
@@ -41,6 +45,12 @@ export class DeckView {
     if (ref !== this.slide?.ref) this.selection = [];
     this.wanted = { ref, index };
     this.tellsSlide = true;
+  }
+
+  /** Notes the address of the small picture of a slide, or that it is gone. */
+  keepThumbnail(ref: Ref, url: string | null): void {
+    if (url === null) this.thumbnails.delete(ref);
+    else this.thumbnails.set(ref, url);
   }
 
   /** Goes on or back by some slides. */

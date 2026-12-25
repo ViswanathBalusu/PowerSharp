@@ -53,9 +53,10 @@ public sealed class EventMapperTests
             Make<RunFailed>("PSA3809", "The run has failed.", null!, s_before),
         ];
 
-        // Every kind of event is here, or in the test of the state.
+        // Every kind of event is here, or in the tests of the state and of the reasoning.
         CollectionAssert.AreEquivalent(
-            typeof(AgentEvent).Assembly.GetTypes().Where(type => type.BaseType == typeof(AgentEvent) && type != typeof(StateSnapshot) && type != typeof(StateDelta)).ToArray(),
+            typeof(AgentEvent).Assembly.GetTypes().Where(type => type.BaseType == typeof(AgentEvent) && type != typeof(StateSnapshot) && type != typeof(StateDelta)
+                && type != typeof(ReasoningStarted) && type != typeof(ReasoningDelta) && type != typeof(ReasoningEnded)).ToArray(),
             events.Select(item => item.GetType()).Distinct().ToArray());
         var mapper = new EventMapper("client-thread", "client-run", new StateEvents(null), s_before);
         var golden = new StringBuilder();

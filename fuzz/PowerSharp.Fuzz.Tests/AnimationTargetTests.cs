@@ -33,6 +33,8 @@ public sealed class AnimationTargetTests
     [DataRow("animation-filter")]
     [DataRow("animation-formula")]
     [DataRow("motion-path")]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void SeedsAndTinyInputs_PassTheOracle(string name)
     {
         IFuzzTarget target = Target(name);
@@ -75,6 +77,8 @@ public sealed class AnimationTargetTests
     [TestCategory(TestCategories.Fuzz)]
     [DataRow("animation-timing", 300)]
     [DataRow("animation-filter", 1500)]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void ShortCampaign_FindsNothingAndGrowsTheCorpus(string name, int inputs)
     {
         IFuzzTarget target = Target(name);

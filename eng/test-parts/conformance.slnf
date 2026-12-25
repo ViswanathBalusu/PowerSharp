@@ -1,0 +1,9 @@
+{
+  "solution": {
+    "path": "..\\..\\PowerSharp.slnx",
+    "projects": [
+      "tests\\PowerSharp.Conformance.Tests\\PowerSharp.Conformance.Tests.csproj",
+      "tests\\PowerSharp.Conformance\\PowerSharp.Conformance.csproj"
+    ]
+  }
+}

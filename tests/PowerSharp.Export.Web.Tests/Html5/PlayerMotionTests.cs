@@ -28,7 +28,7 @@ public sealed class PlayerMotionTests
     public async Task AViewerWhoWantsLessMotion_SeesTheEndStates(bool respects, string expected)
     {
         using Presentation deck = Html5Deck.Create(1, 1);
-        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.s_flyIn);
+        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.FlyIn);
         deck.Slides[1].GetOrCreateTransition().Set(TransitionKind.Push);
         string markup = Html5Deck.Export(deck, new Html5ExportOptions { Player = new Html5PlayerOptions { RespectReducedMotion = respects } });
         await using BrowserPage page = await BrowserPage.OpenAsync(markup, Ct, isReduced: true);

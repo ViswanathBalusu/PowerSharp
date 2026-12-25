@@ -72,11 +72,11 @@ public sealed partial class ProvenanceTests
     [TestMethod]
     public void Hash_FindsADisguisedCopy()
     {
-        const string original = "<d:x xmlns:d=\"urn:d\" uniqueId=\"a\"><d:title val=\"A\"/><d:node name=\"n\" type=\"t\"><d:leaf/></d:node></d:x>";
-        const string copy = "<x xmlns=\"urn:d\" uniqueId=\"b\">\n  <!-- ours -->\n  <title val=\"B\"/>\n  <node type=\"t\" name=\"n\">\n    <leaf/>\n  </node>\n</x>";
+        const string Original = "<d:x xmlns:d=\"urn:d\" uniqueId=\"a\"><d:title val=\"A\"/><d:node name=\"n\" type=\"t\"><d:leaf/></d:node></d:x>";
+        const string Copy = "<x xmlns=\"urn:d\" uniqueId=\"b\">\n  <!-- ours -->\n  <title val=\"B\"/>\n  <node type=\"t\" name=\"n\">\n    <leaf/>\n  </node>\n</x>";
 
-        Assert.AreEqual(Hash(XElement.Parse(original)), Hash(XElement.Parse(copy)));
-        Assert.AreNotEqual(Hash(XElement.Parse(original)), Hash(XElement.Parse(copy.Replace("\"n\"", "\"m\"", StringComparison.Ordinal))));
+        Assert.AreEqual(Hash(XElement.Parse(Original)), Hash(XElement.Parse(Copy)));
+        Assert.AreNotEqual(Hash(XElement.Parse(Original)), Hash(XElement.Parse(Copy.Replace("\"n\"", "\"m\"", StringComparison.Ordinal))));
     }
 
     [TestMethod]

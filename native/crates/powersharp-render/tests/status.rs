@@ -41,8 +41,9 @@ fn read_last_error(ctx: *const PsContext, capacity: usize) -> (usize, Vec<c_char
     (length, buffer)
 }
 
+/// `c_char` is `u8` on some targets and `i8` on others, so a cast would be needless on one of them.
 fn bytes(buffer: &[c_char]) -> Vec<u8> {
-    buffer.iter().map(|&byte| byte as u8).collect()
+    buffer.iter().map(|byte| byte.to_ne_bytes()[0]).collect()
 }
 
 // ----- status codes and the Error enum -----

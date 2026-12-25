@@ -136,6 +136,8 @@ public sealed class PptxReaderTargetTests
     [TestMethod]
     [Requirement("FR-TST-218")]
     [TestCategory(TestCategories.Fuzz)]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void SmokeRun_10000Inputs_FindsNothing_AndEveryFamilyOfMutationRuns()
     {
         IFuzzTarget target = Target();

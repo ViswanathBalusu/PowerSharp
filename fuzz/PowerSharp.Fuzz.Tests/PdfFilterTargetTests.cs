@@ -52,6 +52,8 @@ public sealed class PdfFilterTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void BuiltInSeeds_PassTheOracle()
     {
         foreach (ReadOnlyMemory<byte> seed in Target().Seeds)

@@ -1,0 +1,18 @@
+{
+  "solution": {
+    "path": "..\\..\\PowerSharp.slnx",
+    "projects": [
+      "tests\\PowerSharp.Graphics.Tests\\PowerSharp.Graphics.Tests.csproj",
+      "tests\\PowerSharp.Imaging.Tests\\PowerSharp.Imaging.Tests.csproj",
+      "tests\\PowerSharp.Import.Html.Tests\\PowerSharp.Import.Html.Tests.csproj",
+      "tests\\PowerSharp.Import.Markdown.Tests\\PowerSharp.Import.Markdown.Tests.csproj",
+      "tests\\PowerSharp.Import.Pdf.Tests\\PowerSharp.Import.Pdf.Tests.csproj",
+      "tests\\PowerSharp.Packaging.Tests\\PowerSharp.Packaging.Tests.csproj",
+      "tests\\PowerSharp.Primitives.Tests.InvariantOff\\PowerSharp.Primitives.Tests.InvariantOff.csproj",
+      "tests\\PowerSharp.Primitives.Tests\\PowerSharp.Primitives.Tests.csproj",
+      "tests\\PowerSharp.TestUtilities.Tests\\PowerSharp.TestUtilities.Tests.csproj",
+      "tests\\PowerSharp.Tests\\PowerSharp.Tests.csproj",
+      "tests\\PowerSharp.Text.Tests\\PowerSharp.Text.Tests.csproj"
+    ]
+  }
+}

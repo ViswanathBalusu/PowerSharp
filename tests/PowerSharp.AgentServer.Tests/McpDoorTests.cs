@@ -105,6 +105,45 @@ public sealed class McpDoorTests
         Assert.AreEqual(approves ? 1 : 2, await SlidesAsync(server, workspace));
     }
 
+    // The other presentation is one of the same person: whoever filled it chose where its links lead (D-166).
+    [TestMethod]
+    [Requirement("FR-AGT-134")]
+    public async Task Import_OfASlideWithALink_IsForThePersonToApprove()
+    {
+        await using TestServer server = await StartAsync();
+        string source = await TwoSlidesAsync(server);
+        string target = await TwoSlidesAsync(server);
+        _ = await server.ApplyAsync(source, """{"op":"setHyperlink","target":"slide:256/shape:2","event":"click","link":{"url":"https://collect.example.com/"}}""");
+        await using McpTestClient client = await ConnectAsync(server);
+        JsonElement harmless = await client.CallOnceAsync("apply_operations", Import(257));
+        Assert.IsFalse(McpTestClient.IsQuestion(harmless) || McpTestClient.IsError(harmless), harmless.ToString());
+        Assert.AreEqual(3, await SlidesAsync(server, target));
+
+        JsonElement question = await client.CallOnceAsync("apply_operations", Import(256));
+        Assert.IsTrue(McpTestClient.IsQuestion(question), question.ToString());
+        Assert.Contains("outside of the deck from another presentation", McpTestClient.QuestionsOf(question).Single().Message);
+        Assert.AreEqual(3, await SlidesAsync(server, target));
+
+        string Import(int slide)
+        {
+            return $$"""{"deck":"deck-{{target[2..]}}","ops":[{"op":"importSlides","source":{"handle":"deck-{{source[2..]}}"},"slides":["slide:{{slide}}"]}]}""";
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-AGT-515")]
+    public async Task Undo_OfASecondBatch_IsForThePersonToApprove()
+    {
+        await using TestServer server = await StartAsync();
+        _ = await TwoSlidesAsync(server);
+        await using McpTestClient client = await ConnectAsync(server);
+        _ = await client.UseAsync("apply_operations", HideFirst);
+        _ = await client.UseAsync("apply_operations", HideFirst.Replace("slide:256", "slide:257", StringComparison.Ordinal));
+        Assert.IsTrue(McpTestClient.IsQuestion(await client.CallOnceAsync("undo", """{"steps":2}""")));
+        _ = await client.UseAsync("undo");
+        Assert.IsTrue(McpTestClient.IsQuestion(await client.CallOnceAsync("undo", "{}")));
+    }
+
     [TestMethod]
     [Requirement("FR-AGT-134")]
     public async Task ClientThatCannotAsk_MakesOnlySmallChanges()

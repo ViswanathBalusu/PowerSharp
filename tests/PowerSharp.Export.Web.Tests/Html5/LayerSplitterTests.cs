@@ -24,8 +24,8 @@ public sealed partial class LayerSplitterTests
     public void OnlyAnimatedShapes_HaveAGroup_InTheOrderOfTheSlide()
     {
         using Presentation deck = Html5Deck.Create(3);
-        _ = Html5Deck.Add(deck, 0, 2, Html5Deck.s_fadeIn);
-        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.s_fadeIn);
+        _ = Html5Deck.Add(deck, 0, 2, Html5Deck.FadeIn);
+        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.FadeIn);
 
         string page = Html5Deck.Export(deck);
 
@@ -64,7 +64,7 @@ public sealed partial class LayerSplitterTests
         Paragraph(deck, 1);
         for (int k = 1; k < 5; k++)
         {
-            _ = Html5Deck.Add(deck, 0, k, Html5Deck.s_spin);
+            _ = Html5Deck.Add(deck, 0, k, Html5Deck.Spin);
         }
 
         string split = Html5Deck.Export(deck, options);
@@ -87,12 +87,12 @@ public sealed partial class LayerSplitterTests
     {
         CancellationToken ct = TestContext.CancellationToken;
         using Presentation deck = Html5Deck.Create(3, 1);
-        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.s_fadeIn);
-        _ = Html5Deck.Add(deck, 0, 1, Html5Deck.s_fadeOut);
-        Html5Deck.Add(deck, 0, 2, Html5Deck.s_fadeIn).AfterAnimation = AfterAnimation.Dim(ColorSpec.FromSrgb(1, 2, 3));
+        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.FadeIn);
+        _ = Html5Deck.Add(deck, 0, 1, Html5Deck.FadeOut);
+        Html5Deck.Add(deck, 0, 2, Html5Deck.FadeIn).AfterAnimation = AfterAnimation.Dim(ColorSpec.FromSrgb(1, 2, 3));
 
         // The color comes with the next click.
-        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.s_spin);
+        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.Spin);
         await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck), ct, hasScript: false);
 
         // The protocol still reads the page.
@@ -103,7 +103,7 @@ public sealed partial class LayerSplitterTests
 
     private static void Paragraph(Presentation deck, int paragraph)
     {
-        _ = deck.Slides[0].GetOrCreateTiming().MainSequence.AddEffect(((AutoShape)deck.Slides[0].Shapes.Shapes[0]).TextBody!.Paragraphs[paragraph], Html5Deck.s_spin, EffectTrigger.OnClick);
+        _ = deck.Slides[0].GetOrCreateTiming().MainSequence.AddEffect(((AutoShape)deck.Slides[0].Shapes.Shapes[0]).TextBody!.Paragraphs[paragraph], Html5Deck.Spin, EffectTrigger.OnClick);
     }
 
     private static async Task<RgbaImage> CaptureAsync(string markup, CancellationToken ct)

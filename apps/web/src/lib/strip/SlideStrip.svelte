@@ -102,7 +102,7 @@
             ondrop: drop,
           })}>
           <span class="number">{slide.index}</span>
-          <span class="picture"><Picture path={api.slideImagePath(workspace, slide, deck.workspace.etag, size)} alt="" {aspect} lazy brief /></span>
+          <span class="picture"><Picture path={api.slideImagePath(workspace, slide, deck.workspace.etag, size)} alt="" {aspect} lazy brief onshown={(url) => view.keepThumbnail(slide.ref, url)} /></span>
           <span class="title">
             <bdi>{slide.title === undefined || slide.title === '' ? t('strip.noTitle') : slide.title}</bdi>
             {#if slide.hidden}<span class="note">{t('strip.hidden')}</span>{/if}

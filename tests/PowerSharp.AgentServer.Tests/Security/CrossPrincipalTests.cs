@@ -15,7 +15,7 @@ namespace PowerSharp.AgentServer.Tests.Security;
 public sealed class CrossPrincipalTests
 {
     // The endpoints whose address names no resource. A new one without an ID belongs here, and into the test of what it gives.
-    private static readonly string[] s_withoutId = ["GET /api/v1/config", "GET /api/v1/templates", "GET /api/v1/workspaces", "GET /healthz", "GET /readyz", "POST /api/v1/workspaces"];
+    private static readonly string[] s_withoutId = ["GET /agui/capabilities", "GET /api/v1/config", "GET /api/v1/templates", "GET /api/v1/workspaces", "GET /healthz", "GET /readyz", "POST /api/v1/workspaces"];
 
     [TestMethod]
     public async Task EveryEndpoint_WithTheIdsOfAnother_IsAsIfTheyWereNotThere()

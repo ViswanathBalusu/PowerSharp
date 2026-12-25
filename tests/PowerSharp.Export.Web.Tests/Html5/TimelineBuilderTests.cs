@@ -31,10 +31,10 @@ public sealed class TimelineBuilderTests
     public void Triggers_PutEffectsInStepsWithDelays()
     {
         using Presentation deck = Html5Deck.Create(3);
-        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.s_fadeIn, EffectTrigger.AfterPrevious);
-        _ = Html5Deck.Add(deck, 0, 1, Html5Deck.s_fadeIn);
-        _ = Html5Deck.Add(deck, 0, 2, Html5Deck.s_fadeIn, EffectTrigger.WithPrevious, delay: 200);
-        _ = Html5Deck.Add(deck, 0, 1, Html5Deck.s_fadeOut, EffectTrigger.AfterPrevious);
+        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.FadeIn, EffectTrigger.AfterPrevious);
+        _ = Html5Deck.Add(deck, 0, 1, Html5Deck.FadeIn);
+        _ = Html5Deck.Add(deck, 0, 2, Html5Deck.FadeIn, EffectTrigger.WithPrevious, delay: 200);
+        _ = Html5Deck.Add(deck, 0, 1, Html5Deck.FadeOut, EffectTrigger.AfterPrevious);
 
         JsonNode data = Export(deck, out WebExportResult result);
         JsonArray steps = data["slides"]![0]!["steps"]!.AsArray();
@@ -59,7 +59,7 @@ public sealed class TimelineBuilderTests
     public void AFlight_MovesFromBelowTheSlide()
     {
         using Presentation deck = Html5Deck.Create(1);
-        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.s_flyIn);
+        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.FlyIn);
 
         JsonNode effect = Html5Deck.EffectOf(Export(deck, out _), 0, 1);
 
@@ -78,8 +78,8 @@ public sealed class TimelineBuilderTests
         Slide slide = deck.Slides[0];
         slide.Shapes.Shapes[0].Name = "Open <b>";
         InteractiveSequence sequence = slide.GetOrCreateTiming().AddInteractiveSequence(slide.Shapes.Shapes[0]);
-        _ = sequence.AddEffect(slide.Shapes.Shapes[1], Html5Deck.s_fadeIn, EffectTrigger.OnClick);
-        _ = sequence.AddEffect(slide.Shapes.Shapes[1], Html5Deck.s_fadeOut, EffectTrigger.OnClick);
+        _ = sequence.AddEffect(slide.Shapes.Shapes[1], Html5Deck.FadeIn, EffectTrigger.OnClick);
+        _ = sequence.AddEffect(slide.Shapes.Shapes[1], Html5Deck.FadeOut, EffectTrigger.OnClick);
 
         string page = Html5Deck.Export(deck);
         JsonArray triggers = Html5Deck.ReadData(page)["slides"]![0]!["triggers"]!.AsArray();
@@ -98,10 +98,10 @@ public sealed class TimelineBuilderTests
     public void AfterEffects_HideOrDimTheTarget()
     {
         using Presentation deck = Html5Deck.Create(3);
-        Html5Deck.Add(deck, 0, 0, Html5Deck.s_fadeIn).AfterAnimation = AfterAnimation.HideAfterAnimation;
-        Html5Deck.Add(deck, 0, 1, Html5Deck.s_fadeIn).AfterAnimation = AfterAnimation.HideOnNextClick;
-        Html5Deck.Add(deck, 0, 2, Html5Deck.s_fadeIn).AfterAnimation = AfterAnimation.Dim(ColorSpec.FromSrgb(1, 2, 3));
-        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.s_spin);
+        Html5Deck.Add(deck, 0, 0, Html5Deck.FadeIn).AfterAnimation = AfterAnimation.HideAfterAnimation;
+        Html5Deck.Add(deck, 0, 1, Html5Deck.FadeIn).AfterAnimation = AfterAnimation.HideOnNextClick;
+        Html5Deck.Add(deck, 0, 2, Html5Deck.FadeIn).AfterAnimation = AfterAnimation.Dim(ColorSpec.FromSrgb(1, 2, 3));
+        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.Spin);
 
         JsonNode data = Export(deck, out _);
         Assert.AreEqual("hide", Html5Deck.EffectOf(data, 0, 1)["after"]!.GetValue<string>());
@@ -117,10 +117,10 @@ public sealed class TimelineBuilderTests
     public void Repeats_AreInTheTracks_AndEndlessOnesInThePlayer()
     {
         using Presentation deck = Html5Deck.Create(2);
-        AnimationEffect twice = Html5Deck.Add(deck, 0, 0, Html5Deck.s_spin, ms: 1000);
+        AnimationEffect twice = Html5Deck.Add(deck, 0, 0, Html5Deck.Spin, ms: 1000);
         twice.Timing.Repeat = EffectRepeat.Count(2);
         twice.Timing.AutoReverse = true;
-        AnimationEffect endless = Html5Deck.Add(deck, 0, 1, Html5Deck.s_spin, ms: 1000);
+        AnimationEffect endless = Html5Deck.Add(deck, 0, 1, Html5Deck.Spin, ms: 1000);
         endless.Timing.Repeat = EffectRepeat.UntilEndOfSlide;
 
         JsonNode data = Export(deck, out _);
@@ -137,7 +137,7 @@ public sealed class TimelineBuilderTests
     public void ATextByLetters_HasALayerForEach()
     {
         using Presentation deck = HtmlDeck.Create(["ABD"]);
-        _ = deck.Slides[0].GetOrCreateTiming().MainSequence.AddEffect(deck.Slides[0].Shapes.Shapes[0], Html5Deck.s_fadeIn, EffectTrigger.OnClick, new EffectOptions
+        _ = deck.Slides[0].GetOrCreateTiming().MainSequence.AddEffect(deck.Slides[0].Shapes.Shapes[0], Html5Deck.FadeIn, EffectTrigger.OnClick, new EffectOptions
         {
             Duration = TimeSpan.FromMilliseconds(500),
             TextIteration = new TextIteration(IterationUnit.Letter, false, Ratio.FromPercent(10)),

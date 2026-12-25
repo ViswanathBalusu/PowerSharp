@@ -50,6 +50,8 @@ public sealed class DetectorTargetTests
     [DataRow("detector", FuzzInputFormat.Bytes)]
     [DataRow("detector-zip", FuzzInputFormat.Zip)]
     [DataRow("detector-cfb", FuzzInputFormat.Cfb)]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void Targets_AreRegisteredWithTheFormatOfTheirMutator(string name, FuzzInputFormat format)
     {
         IFuzzTarget target = Target(name);
@@ -79,6 +81,8 @@ public sealed class DetectorTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void MixtureSeeds_HaveTheFormatOfTheirFirstContainerOrNoneAtAll()
     {
         IReadOnlyList<ReadOnlyMemory<byte>> seeds = Target("detector").Seeds;
@@ -142,6 +146,8 @@ public sealed class DetectorTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void ArchiveSeedCutAtEveryLength_IsNeverAFinding()
     {
         byte[] seed = Target("detector-zip").Seeds[0].ToArray();
@@ -155,6 +161,8 @@ public sealed class DetectorTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void CompoundFileSeedCutAtEveryLength_IsNeverAFinding()
     {
         byte[] seed = Target("detector-cfb").Seeds[0].ToArray();
@@ -172,6 +180,8 @@ public sealed class DetectorTargetTests
     [DataRow("detector-zip")]
     [DataRow("detector-cfb")]
     [TestCategory(TestCategories.Fuzz)]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void ThreeThousandSeededMutations_FindNothingAndGrowTheCorpus(string name)
     {
         IFuzzTarget target = Target(name);

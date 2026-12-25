@@ -88,7 +88,7 @@ public static class SweepLine
     private const int CancellationInterval = 1024;
 
     [ThreadStatic]
-    private static Workspace? t_workspace;
+    private static Workspace? s_workspace;
 
     /// <summary>Snaps a point to the grid: each coordinate divided by the grid step and rounded to the nearest integer, halves to even.</summary>
     /// <param name="point">The point.</param>
@@ -146,8 +146,8 @@ public static class SweepLine
         cancellationToken.ThrowIfCancellationRequested();
 
         // Taken from the thread and put back after success, so that a call inside another one or an exception never meets lists in use.
-        Workspace space = t_workspace ?? new Workspace();
-        t_workspace = null;
+        Workspace space = s_workspace ?? new Workspace();
+        s_workspace = null;
         List<SweepSegment> segments = space.Segments;
         _ = segments.EnsureCapacity(points.Length);
         foreach (FlatSubpath subpath in subpaths)
@@ -184,7 +184,7 @@ public static class SweepLine
 
         if (space.TryClear())
         {
-            t_workspace = space;
+            s_workspace = space;
         }
     }
 

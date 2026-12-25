@@ -87,6 +87,12 @@
         "null"
       ]
     },
+    "replaceNotesMaster": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
     "section": {
       "type": [
         "string",

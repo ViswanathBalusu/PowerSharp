@@ -12,7 +12,8 @@ namespace PowerSharp.Eng.Reporting;
 /// <param name="Failed">The number of tests that failed on every attempt.</param>
 /// <param name="Flaky">The number of tests that failed and then passed on the retry.</param>
 /// <param name="Markdown">The Markdown text that was written or printed.</param>
-internal sealed record TrxSummaryResult(int Tests, int Failed, int Flaky, string Markdown);
+/// <param name="Annotations">The failed tests as workflow commands of GitHub Actions (<see cref="TestAnnotations"/>).</param>
+internal sealed record TrxSummaryResult(int Tests, int Failed, int Flaky, string Markdown, string Annotations);
 
 /// <summary>
 /// The job summary of the test results (T02.03.04, FR-PLT-053), a thin wrapper around <c>tools/reports</c> (T36.18.01):
@@ -86,7 +87,7 @@ internal static class TrxSummary
             File.AppendAllText(summaryFile, markdown + "\n", new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         }
 
-        return new TrxSummaryResult(suites.Sum(static s => s.Total), suites.Sum(static s => s.Failed), suites.Sum(static s => s.Flaky), markdown);
+        return new TrxSummaryResult(suites.Sum(static s => s.Total), suites.Sum(static s => s.Failed), suites.Sum(static s => s.Flaky), markdown, TestAnnotations.Render(suites, title));
     }
 
     /// <summary>Formats the one status line the command prints.</summary>

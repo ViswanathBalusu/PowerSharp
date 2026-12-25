@@ -412,11 +412,11 @@ public sealed class TransformReaderTests
     [TestMethod]
     public void CreateGraphicFrameReader_TakesThePXfrmOfAGraphicFrame()
     {
-        const string tree =
+        const string Tree =
             "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"9\" name=\"Table\"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>"
             + "<p:xfrm rot=\"60000\"><a:off x=\"1\" y=\"2\"/><a:ext cx=\"3\" cy=\"4\"/></p:xfrm>"
             + "<a:graphic><a:graphicData uri=\"urn:example\"/></a:graphic></p:graphicFrame>";
-        string xml = "<p:sld xmlns:p=\"" + P + "\" xmlns:a=\"" + A + "\"><p:cSld><p:spTree>" + tree + "</p:spTree></p:cSld></p:sld>";
+        string xml = "<p:sld xmlns:p=\"" + P + "\" xmlns:a=\"" + A + "\"><p:cSld><p:spTree>" + Tree + "</p:spTree></p:cSld></p:sld>";
         var sink = new CollectingDiagnosticsSink();
         var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(sink));
         var context = new PptxReadContext(scope);

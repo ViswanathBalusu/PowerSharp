@@ -41,6 +41,8 @@ public sealed class LatexTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void AShortCampaign_FindsNothing()
     {
         FuzzCampaignResult result = new Engine().Run(Target(), new FuzzCampaignOptions { Seed = 20261224, MaxInputs = 1500, MaxDuration = TimeSpan.FromSeconds(60) });

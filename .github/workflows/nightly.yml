@@ -63,13 +63,16 @@ defaults:
 jobs:
   # Legs that run directly on the runner. A leg with `dotnet-arch` installs that architecture of the SDK and runtime and
   # puts it first on PATH, so `dotnet` (and the test host it starts) has the architecture of the RID.
+  # Each RID has a leg for each part of the test projects, as in ci.yml (eng/test-parts/<part>.slnf). The smoke app runs in the leg `core`.
   test:
-    name: test (${{ matrix.rid }})
+    name: test (${{ matrix.rid }}, ${{ matrix.part }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
+        rid: [win-x86, win-arm64, osx-x64]
+        part: [conformance, core, export, rendering, tools]
         include:
           - rid: win-x86
             os: windows-latest
@@ -103,31 +106,34 @@ jobs:
         run: dotnet --info
       # T36.05.01, FR-TST-195: the published schemas are never in git. Without them the schema tests are inconclusive.
       - name: Fetch the published schemas
-        run: dotnet run tools/suites/FetchSuites.cs
+        run: bash eng/ci/annotate.sh dotnet run tools/suites/FetchSuites.cs
       # Build.cs test --ci: restore (locked), build, then every test project through powersharp-flaky (failed tests run once
       # more; a test that passes on the retry is flaky and does not fail the job) with TRX, crash and hang dumps and Cobertura
       # coverage, into artifacts/test-results (see the test job of ci.yml).
       - name: Test
+        timeout-minutes: 45
         env:
           RID: ${{ matrix.rid }}
-        run: dotnet run tools/Build/Build.cs -- test --ci --rid "$RID"
+          PART: ${{ matrix.part }}
+        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- test --ci --rid "$RID" --part "$PART"
       - name: Summarize the test results
         if: always()
         env:
           RID: ${{ matrix.rid }}
+          PART: ${{ matrix.part }}
         run: |
-          dotnet run --project tools/PowerSharp.Eng -c Release -- summarize-trx --html artifacts/test-summary --title "Test results $RID"
+          dotnet run --project tools/PowerSharp.Eng -c Release -- summarize-trx --html artifacts/test-summary --title "Test results $RID $PART" --annotate
           if [ -f artifacts/test-results/flaky.md ]; then cat artifacts/test-results/flaky.md >> "$GITHUB_STEP_SUMMARY"; fi
       # The smoke app runs even when a test failed, so one night shows both results.
       - name: Publish and run the AOT smoke app
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.part == 'core' }}
         env:
           RID: ${{ matrix.rid }}
         run: |
           mkdir -p artifacts/aot
-          dotnet run tools/Build/Build.cs -- aot --ci --rid "$RID" 2>&1 | tee "artifacts/aot/smoke-$RID.log"
+          bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- aot --ci --rid "$RID" 2>&1 | tee "artifacts/aot/smoke-$RID.log"
       - name: Report the SMOKE lines
-        if: always()
+        if: always() && matrix.part == 'core'
         env:
           RID: ${{ matrix.rid }}
         run: |
@@ -139,7 +145,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Record the binary size
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.part == 'core' }}
         env:
           RID: ${{ matrix.rid }}
         run: |
@@ -152,7 +158,7 @@ jobs:
       # T21.17.03, TR-PPTX-008: every extension of the corpus with its parent and whether the extension table knows it. The corpus is not public, so a
       # runner without its cache publishes a report that says how many files are missing. One runner is enough.
       - name: Report the extensions of the corpus
-        if: always() && matrix.rid == 'win-arm64'
+        if: always() && matrix.rid == 'win-arm64' && matrix.part == 'core'
         run: |
           dotnet run tools/ExtensionScan/ExtensionScan.cs -- --output artifacts/test-results/extensions.md
           cat artifacts/test-results/extensions.md >> "$GITHUB_STEP_SUMMARY"
@@ -161,7 +167,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-results-${{ matrix.rid }}
+          name: test-results-${{ matrix.rid }}-${{ matrix.part }}
           path: |
             artifacts/test-results/**
             !artifacts/test-results/**/*.cobertura.xml
@@ -171,7 +177,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-${{ matrix.rid }}
+          name: coverage-${{ matrix.rid }}-${{ matrix.part }}
           path: artifacts/test-results/**/*.cobertura.xml
           if-no-files-found: warn
           retention-days: 14
@@ -179,12 +185,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-summary-${{ matrix.rid }}
+          name: test-summary-${{ matrix.rid }}-${{ matrix.part }}
           path: artifacts/test-summary/
           if-no-files-found: ignore
           retention-days: 14
       - name: Upload the binary size and the smoke log
-        if: always()
+        if: always() && matrix.part == 'core'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: aot-smoke-${{ matrix.rid }}
@@ -196,7 +202,7 @@ jobs:
 
   # The Alpine (musl) legs. The dotnet commands run in a long-lived container named alpine-leg (see the header).
   test-musl:
-    name: test (${{ matrix.rid }})
+    name: test (${{ matrix.rid }}, ${{ matrix.part }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
@@ -206,6 +212,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        rid: [linux-musl-x64, linux-musl-arm64]
+        part: [conformance, core, export, rendering, tools]
         include:
           - rid: linux-musl-x64
             os: ubuntu-latest
@@ -234,13 +242,13 @@ jobs:
             "$ALPINE_SDK_IMAGE" tail -f /dev/null
           docker exec "$CONTAINER" uname -m
           docker exec "$CONTAINER" cat /etc/alpine-release
-      # bash and curl for dotnet-install, git for the repository (the workspace belongs to another user than root). The .NET 10
+      # Fonts for the tests that look at drawn text, bash and curl for dotnet-install, git for the repository (the workspace belongs to another user than root). The .NET 10
       # SDK goes into the same dotnet folder; --skip-non-versioned-files keeps the `dotnet` host of SDK 11, and global.json
       # still selects SDK 11.0.101.
       - name: Install the .NET 10 SDK next to SDK 11
         run: |
           docker exec "$CONTAINER" sh -eu -c '
-            apk add --no-cache bash curl git
+            apk add --no-cache bash curl git font-liberation
             git config --global --add safe.directory /work
             curl -fsSL --retry 5 https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
             dotnet_root=$(dirname "$(readlink -f "$(command -v dotnet)")")
@@ -249,29 +257,32 @@ jobs:
             dotnet --version
           '
       - name: Test
+        timeout-minutes: 45
         env:
           RID: ${{ matrix.rid }}
-        run: docker exec "$CONTAINER" dotnet run tools/Build/Build.cs -- test --ci --rid "$RID"
+          PART: ${{ matrix.part }}
+        run: bash eng/ci/annotate.sh docker exec "$CONTAINER" dotnet run tools/Build/Build.cs -- test --ci --rid "$RID" --part "$PART"
       # The summary is written inside the workspace and appended to the job summary here: the summary file of a step is
       # not reachable from the container.
       - name: Summarize the test results
         if: always()
         env:
           RID: ${{ matrix.rid }}
+          PART: ${{ matrix.part }}
         run: |
-          docker exec "$CONTAINER" dotnet run --project tools/PowerSharp.Eng -c Release -- summarize-trx --html artifacts/test-summary --title "Test results $RID" --summary artifacts/test-summary.md
+          docker exec "$CONTAINER" dotnet run --project tools/PowerSharp.Eng -c Release -- summarize-trx --html artifacts/test-summary --title "Test results $RID $PART" --summary artifacts/test-summary.md --annotate
           if [ -f artifacts/test-summary.md ]; then cat artifacts/test-summary.md >> "$GITHUB_STEP_SUMMARY"; fi
           if [ -f artifacts/test-results/flaky.md ]; then cat artifacts/test-results/flaky.md >> "$GITHUB_STEP_SUMMARY"; fi
       # The smoke app runs even when a test failed, so one night shows both results.
       - name: Publish and run the AOT smoke app
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.part == 'core' }}
         env:
           RID: ${{ matrix.rid }}
         run: |
           mkdir -p artifacts/aot
-          docker exec "$CONTAINER" dotnet run tools/Build/Build.cs -- aot --ci --rid "$RID" 2>&1 | tee "artifacts/aot/smoke-$RID.log"
+          bash eng/ci/annotate.sh docker exec "$CONTAINER" dotnet run tools/Build/Build.cs -- aot --ci --rid "$RID" 2>&1 | tee "artifacts/aot/smoke-$RID.log"
       - name: Report the SMOKE lines
-        if: always()
+        if: always() && matrix.part == 'core'
         env:
           RID: ${{ matrix.rid }}
         run: |
@@ -283,7 +294,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Record the binary size
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.part == 'core' }}
         env:
           RID: ${{ matrix.rid }}
         run: |
@@ -300,7 +311,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-results-${{ matrix.rid }}
+          name: test-results-${{ matrix.rid }}-${{ matrix.part }}
           path: |
             artifacts/test-results/**
             !artifacts/test-results/**/*.cobertura.xml
@@ -310,7 +321,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-${{ matrix.rid }}
+          name: coverage-${{ matrix.rid }}-${{ matrix.part }}
           path: artifacts/test-results/**/*.cobertura.xml
           if-no-files-found: warn
           retention-days: 14
@@ -318,12 +329,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-summary-${{ matrix.rid }}
+          name: test-summary-${{ matrix.rid }}-${{ matrix.part }}
           path: artifacts/test-summary/
           if-no-files-found: ignore
           retention-days: 14
       - name: Upload the binary size and the smoke log
-        if: always()
+        if: always() && matrix.part == 'core'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: aot-smoke-${{ matrix.rid }}
@@ -713,6 +724,11 @@ jobs:
           key: nuget-nightly-verapdf-${{ hashFiles('**/packages.lock.json') }}
           restore-keys: |
             nuget-nightly-verapdf-
+      # Without a font a page has no text, and a tagged file without it is refused.
+      - name: Install fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-liberation
       - name: Write the veraPDF command
         run: |
           docker pull "$VERAPDF_IMAGE"
@@ -728,7 +744,7 @@ jobs:
         run: |
           export POWERSHARP_VERAPDF="$PWD/artifacts/verapdf/verapdf"
           export POWERSHARP_VERAPDF_REPORTS="$PWD/artifacts/verapdf/reports"
-          dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.Pdf.VeraPdfTests|FullyQualifiedName~PowerSharp.Conformance.Pdf.PdfUaTests"
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.Pdf.VeraPdfTests|FullyQualifiedName~PowerSharp.Conformance.Pdf.PdfUaTests"
       - name: Upload the veraPDF reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -800,7 +816,7 @@ jobs:
           path: artifacts/visual-svg
           if-no-files-found: ignore
 
-  # The benchmarks at the sizes of their budgets (T17.28.01, spec 17 TR-CHR-033). Nothing fails on a time: the runners differ too much. The artifacts of the nights are the trend.
+  # The benchmarks at the sizes of their budgets (T17.28.01, spec 17 TR-CHR-033). The tests of shapes and of formatting (T09.24.01, T10.24.02) fail when a budget is exceeded, the others only write their times. The artifacts of the nights are the trend.
   # The sizes and allocations of the SVG, EMF, PDF and XPS exports are the same on every runner, so they fail the night when they grow by more than 10% since the night before (T29.17.01, TR-SVG-013, T27.25.01, T28.13.01).
   benchmarks:
     name: benchmarks
@@ -829,18 +845,23 @@ jobs:
           key: nuget-nightly-benchmarks-${{ hashFiles('**/packages.lock.json') }}
           restore-keys: |
             nuget-nightly-benchmarks-
+      # Without a font a page has no text, and the benchmarks would measure empty pages.
+      - name: Install fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-liberation
       - name: Run the benchmarks
         run: |
           mkdir -p artifacts/benchmarks
           export POWERSHARP_BENCHMARK="$PWD/artifacts/benchmarks/results.txt"
           # A budget that is exceeded fails the step after every project has run and the results are in the summary.
           status=0
-          dotnet test --project tests/PowerSharp.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Tests.Benchmarks" || status=1
-          dotnet test --project tests/PowerSharp.Rendering.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Rendering.Tests.Benchmarks" || status=1
-          dotnet test --project tests/PowerSharp.Text.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Text.Tests.Benchmarks" || status=1
-          dotnet test --project tests/PowerSharp.Export.Svg.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Svg.Tests.Benchmarks" || status=1
-          dotnet test --project tests/PowerSharp.Export.Pdf.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Pdf.Tests.Benchmarks" || status=1
-          dotnet test --project tests/PowerSharp.Export.Xps.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Xps.Tests.Benchmarks" || status=1
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Tests.Benchmarks" || status=1
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Rendering.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Rendering.Tests.Benchmarks" || status=1
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Text.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Text.Tests.Benchmarks" || status=1
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Export.Svg.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Svg.Tests.Benchmarks" || status=1
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Export.Pdf.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Pdf.Tests.Benchmarks" || status=1
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Export.Xps.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Xps.Tests.Benchmarks" || status=1
           cat "$POWERSHARP_BENCHMARK" >> "$GITHUB_STEP_SUMMARY"
           exit $status
       # The newest earlier night that has results, as the dashboard job below finds its previous dashboard. Without one the gate has nothing to compare with and passes.
@@ -878,7 +899,7 @@ jobs:
   # a job summary and one issue per regression. Library code never opens an issue: the only place that does is the last step of
   # this job, with `gh` and the job token.
   #
-  # Inputs: outcomes.json of every leg (test-results-<rid>), the Cobertura report of one leg (coverage-win-x86: every leg runs
+  # Inputs: outcomes.json of every leg (test-results-<rid>-<part>), the Cobertura reports of one RID (coverage-win-x86-<part>: every leg runs
   # the same tests, so one leg gives exact numbers instead of a sum), the harness SARIF logs (artifacts named harness-*, none
   # of the jobs above produces them yet; the fuzzing statistics come from the latest fuzz-nightly run, T36.23.03) and the dashboard.json of the previous night (artifact nightly-dashboard), which the
   # regression rules compare with. Corpus files are referenced by corpus ID only (FR-TST-483); findings of the fuzzers are
@@ -918,8 +939,8 @@ jobs:
       # Build.cs build --ci: locked restore and the Release build of the solution. It builds the reports and coverage tools
       # (run below with --no-build) and every test assembly, which the requirement report reads.
       - name: Build the tools and the test assemblies
-        run: dotnet run tools/Build/Build.cs -- build --ci
-      # With --pattern, gh puts every artifact into a folder of its own named like the artifact (test-results-win-x86), which
+        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- build --ci
+      # With --pattern, gh puts every artifact into a folder of its own named like the artifact (test-results-win-x86-core), which
       # the dashboard reads as the leg. A pattern that matches nothing is not an error here: the dashboard shows what exists.
       - name: Download the results of this run
         env:
@@ -963,8 +984,10 @@ jobs:
       - name: Coverage of the nightly legs
         run: |
           mkdir -p artifacts/gate
+          coverage=()
+          for part in artifacts/coverage-nightly/coverage-win-x86-*; do coverage+=(--coverage "$part"); done
           dotnet run --project tools/coverage -c Release --no-build -- gate \
-            --coverage artifacts/coverage-nightly/coverage-win-x86 \
+            "${coverage[@]}" \
             --markdown artifacts/gate/gate.md --json artifacts/gate/gate.json \
             || echo "The coverage gate has no result (exit code $?)."
       - name: Build the dashboard

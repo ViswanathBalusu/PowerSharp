@@ -386,7 +386,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.01 — Nightly Tier 2 test matrix
 
-- Status: review (first nightly run on GitHub; runner labels windows-11-arm and macos-15-intel unconfirmed)
+- Status: review (first nightly run on GitHub that gets to the tests; both runner labels work)
 - Estimate: M
 - Depends on: none
 - Spec: FR-PLT-011, FR-PLT-010
@@ -578,7 +578,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.07.02 — Reproducible builds and the double-build check
 
-- Status: review (double build on linux-x64, linux-arm64 and osx-arm64 in the first native.yml run)
+- Status: review (double build on linux-x64 and osx-arm64 in the next native.yml run; linux-arm64 passed)
 - Estimate: S
 - Depends on: T02.07.01
 - Spec: FR-PLT-030, FR-PLT-033, NFR-NFR-203

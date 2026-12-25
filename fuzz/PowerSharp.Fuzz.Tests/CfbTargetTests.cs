@@ -48,6 +48,8 @@ public sealed class CfbTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void Target_IsRegisteredForCompoundFilesWithADeterminismCheck()
     {
         IFuzzTarget target = Target();
@@ -191,6 +193,8 @@ public sealed class CfbTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void APresentationSeedCutAtEveryLength_IsNeverAFinding()
     {
         byte[] seed = Target().Seeds[0].ToArray();

@@ -1,13 +1,8 @@
 <Project>
   <!--
-    This folder holds the tests of tools/OutOfScope but lives under tools/, whose folder rule gives the kind
-    "tool". Tests need the kind "test": InvariantGlobalization to prove culture independence, and the same
-    policy as the projects under tests/. This file sets the kind and then imports the root settings, exactly as
-    tests/Directory.Build.props does for its folder.
+    This folder holds the tests of tools/OutOfScope but lives under tools/, whose folder rule gives the kind "tool". The settings of
+    tests/ make it a test project like the ones there: the kind "test", TRX reports, crash and hang dumps, coverage in CI, the time limit
+    of 10 seconds for each test and class-level parallelism (tests/testconfig.json).
   -->
-  <PropertyGroup Condition="'$(PowerSharpProjectKind)' == ''">
-    <PowerSharpProjectKind>test</PowerSharpProjectKind>
-  </PropertyGroup>
-
-  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <Import Project="../../tests/Directory.Build.props" />
 </Project>

@@ -106,12 +106,12 @@ public sealed class TabLayoutTests
         // Positions are from the right edge: the text of a "left" stop ends at it, that of a "right" stop starts at it.
         LayoutParagraphStyle left = Stop(100, LayoutTabAlignment.Left) with { RightToLeft = true };
         LayoutParagraphStyle right = Stop(100, LayoutTabAlignment.Right) with { RightToLeft = true };
-        const string text = "\u05D0\t\u05D1\u05D1";
+        const string Text = "\u05D0\t\u05D1\u05D1";
 
-        Assert.AreEqual(90f, X(Break(text, left, 300), 2), 1e-3f);
-        Assert.AreEqual(100f, X(Break(text, right, 300), 2), 1e-3f);
-        Assert.AreEqual(100f, X(Break(text, left, 300, options: s_specification), 2), 1e-3f);
-        Assert.AreEqual(72f, X(Break(text, new LayoutParagraphStyle { RightToLeft = true }, 300), 2), 1e-3f);
+        Assert.AreEqual(90f, X(Break(Text, left, 300), 2), 1e-3f);
+        Assert.AreEqual(100f, X(Break(Text, right, 300), 2), 1e-3f);
+        Assert.AreEqual(100f, X(Break(Text, left, 300, options: s_specification), 2), 1e-3f);
+        Assert.AreEqual(72f, X(Break(Text, new LayoutParagraphStyle { RightToLeft = true }, 300), 2), 1e-3f);
     }
 
     [TestMethod]

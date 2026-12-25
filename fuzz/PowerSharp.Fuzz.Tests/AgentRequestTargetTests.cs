@@ -48,6 +48,8 @@ public sealed class AgentRequestTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void CreateDefault_RegistersTheAgentRequestTarget()
     {
         IFuzzTarget target = Target();
@@ -151,6 +153,8 @@ public sealed class AgentRequestTargetTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void SeedFiles_PassTheOracle()
     {
         List<byte[]> files = SeedFiles();

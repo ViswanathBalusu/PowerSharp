@@ -74,7 +74,7 @@ public sealed class IslandParityTests
                     Assert.Fail($"commands {first}, {count} {background}: not drawn by the core: {api.Renders.LastOrDefault()}");
                 }
 
-                if (ParityAssert.Difference(managed.Render(request), actual, info(name)) is { } difference)
+                if (ParityAssert.Difference(managed.Render(request), actual, Info(name)) is { } difference)
                 {
                     failures.Add($"commands {first}, {count} {background}: {difference}");
                 }
@@ -83,7 +83,7 @@ public sealed class IslandParityTests
 
         Assert.IsEmpty(failures, string.Join(Environment.NewLine, failures));
 
-        static ConformanceTolerance info(string name)
+        static ConformanceTolerance Info(string name)
         {
             return ConformanceScenes.All.First(scene => scene.Name == name).Tolerance;
         }

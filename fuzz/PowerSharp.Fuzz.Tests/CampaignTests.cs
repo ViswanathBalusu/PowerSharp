@@ -491,6 +491,8 @@ public sealed class CampaignTests
     [TestMethod]
     [Requirement("FR-TST-240")]
     [Requirement("NFR-TST-006")]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void Command_ShortCampaign_FindsTheBug_KeepsTheCorpusAndReportsRates()
     {
         using var temp = new TestTempDirectory();

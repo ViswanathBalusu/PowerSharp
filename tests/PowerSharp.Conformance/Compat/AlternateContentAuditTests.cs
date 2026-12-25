@@ -79,7 +79,7 @@ public sealed partial class AlternateContentAuditTests
     [TestMethod]
     public void Audit_ReportsExactlyTheUnguardedMarkup()
     {
-        const string xml = "<p:sld xmlns:p=\"urn:p\" xmlns:mc=\"" + Mc + "\" xmlns:n=\"http://schemas.microsoft.com/office/powerpoint/2010/main\""
+        const string Xml = "<p:sld xmlns:p=\"urn:p\" xmlns:mc=\"" + Mc + "\" xmlns:n=\"http://schemas.microsoft.com/office/powerpoint/2010/main\""
             + " xmlns:o=\"http://schemas.microsoft.com/office/2006/metadata\">"
             + "<o:old/><n:bare><n:child/></n:bare>"
             + "<p:extLst><p:ext><n:inExtension/></p:ext></p:extLst><p:ext><n:notAList/></p:ext>"
@@ -89,7 +89,7 @@ public sealed partial class AlternateContentAuditTests
             + "</p:sld>";
         var violations = new List<string>();
 
-        Walk(XElement.Parse(xml), "x", violations);
+        Walk(XElement.Parse(Xml), "x", violations);
 
         CollectionAssert.AreEqual(
             s_unguarded, violations);

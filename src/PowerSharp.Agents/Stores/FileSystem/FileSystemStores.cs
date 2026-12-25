@@ -100,6 +100,7 @@ public sealed class FileSystemStores : IDisposable
     // Only names that a write or a deletion gives are touched. A workspace without its record is not one of them: it is reported when it is used, and never deleted.
     private static void Clean(IStoreFiles files, StoreLayout layout)
     {
+        AtomicFile.Clean(files, layout.Principals);
         foreach (string principal in files.ListDirectories(layout.Principals))
         {
             string directory = Path.Combine(layout.Principals, principal);

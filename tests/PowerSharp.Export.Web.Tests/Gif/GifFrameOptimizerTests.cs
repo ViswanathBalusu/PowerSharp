@@ -32,7 +32,7 @@ public sealed class GifFrameOptimizerTests
     public void OptimizedFrames_ShowTheSamePictures(GifPalette palette, GifDither dither)
     {
         using Presentation deck = GifShow.Create();
-        GifExportOptions options = GifShow.s_options with { Palette = palette, Dither = dither };
+        GifExportOptions options = GifShow.Options with { Palette = palette, Dither = dither };
 
         byte[] optimized = GifShow.Export(deck, options, out GifExportResult small);
         byte[] whole = GifShow.Export(deck, options with { OptimizeFrames = false }, out GifExportResult large);
@@ -57,7 +57,7 @@ public sealed class GifFrameOptimizerTests
     {
         using Presentation deck = GifShow.Create();
         var progress = new List<string>();
-        GifExportOptions options = GifShow.s_options with { LoopCount = 3, Runtime = new ExportRuntimeOptions { Progress = new Reports(progress) } };
+        GifExportOptions options = GifShow.Options with { LoopCount = 3, Runtime = new ExportRuntimeOptions { Progress = new Reports(progress) } };
 
         byte[] file = GifShow.Export(deck, options, out GifExportResult result);
 
@@ -82,7 +82,7 @@ public sealed class GifFrameOptimizerTests
     {
         using Presentation deck = HtmlDeck.Create([], [], []);
         deck.Slides[1].Hidden = true;
-        GifExportOptions options = GifShow.s_options with { DefaultSlideDuration = TimeSpan.FromMinutes(6) };
+        GifExportOptions options = GifShow.Options with { DefaultSlideDuration = TimeSpan.FromMinutes(6) };
 
         byte[] file = GifShow.Export(deck, options, out GifExportResult result);
 
@@ -108,7 +108,7 @@ public sealed class GifFrameOptimizerTests
             transition.Duration = TimeSpan.FromMilliseconds(400);
         }
 
-        List<(long Start, byte[] Pixels)> frames = GifShow.Play(GifShow.Export(deck, GifShow.s_options with { FrameSize = new PixelSize(60, 60) }, out _));
+        List<(long Start, byte[] Pixels)> frames = GifShow.Play(GifShow.Export(deck, GifShow.Options with { FrameSize = new PixelSize(60, 60) }, out _));
 
         Assert.AreSequenceEqual(new byte[] { 255, 255, 255, 255 }, frames[0].Pixels[..4]);
         Assert.AreSequenceEqual(new byte[] { 10, 120, 60, 255 }, frames[1].Pixels[..4]);
@@ -123,7 +123,7 @@ public sealed class GifFrameOptimizerTests
     {
         using Presentation deck = GifShow.Create();
         var sink = new CollectingDiagnosticsSink();
-        GifExportOptions options = GifShow.s_options with { Palette = palette, Runtime = new ExportRuntimeOptions { Diagnostics = sink } };
+        GifExportOptions options = GifShow.Options with { Palette = palette, Runtime = new ExportRuntimeOptions { Diagnostics = sink } };
         byte[] file = GifShow.Export(deck, options, out _);
         using var output = new MemoryStream();
 
@@ -148,7 +148,7 @@ public sealed class GifFrameOptimizerTests
     {
         using Presentation deck = GifShow.Create();
         var sink = new CollectingDiagnosticsSink();
-        GifExportOptions options = GifShow.s_options with { Palette = palette, Rendering = HtmlDeck.Hermetic() with { Diagnostics = sink } };
+        GifExportOptions options = GifShow.Options with { Palette = palette, Rendering = HtmlDeck.Hermetic() with { Diagnostics = sink } };
         using var output = new MemoryStream();
 
         using Presentation film = HtmlDeck.Create([.. Enumerable.Repeat(Array.Empty<string>(), 40)]);
@@ -179,7 +179,7 @@ public sealed class GifFrameOptimizerTests
     {
         using Presentation deck = GifShow.Create();
         var progress = new Action(() => deck.Slides[1].Hidden = true);
-        GifExportOptions options = GifShow.s_options with { Runtime = new ExportRuntimeOptions { Progress = new Changes(progress) } };
+        GifExportOptions options = GifShow.Options with { Runtime = new ExportRuntimeOptions { Progress = new Changes(progress) } };
 
         WebExportException exception = Assert.ThrowsExactly<WebExportException>(() => _ = deck.SaveAsGif(new MemoryStream(), options));
 

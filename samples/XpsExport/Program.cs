@@ -25,7 +25,8 @@ try
     foreach (string name in new[] { "deck.xps", "deck.oxps" })
     {
         XpsExportResult result = presentation.SaveAsXps(Path.Combine(directory.FullName, name));
-        Console.WriteLine($"{name}: {result.Variant}, {result.Summary.PageCount} pages, {result.Summary.BytesWritten} bytes");
+        // The size depends on the fonts of the computer, so only its presence is printed.
+        Console.WriteLine($"{name}: {result.Variant}, {result.Summary.PageCount} pages, {(result.Summary.BytesWritten > 0 ? "written" : "empty")}");
     }
 }
 finally

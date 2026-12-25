@@ -95,6 +95,9 @@
                     },
                     "arguments": {
                       "type": "string"
+                    },
+                    "isClientCall": {
+                      "type": "boolean"
                     }
                   },
                   "required": [

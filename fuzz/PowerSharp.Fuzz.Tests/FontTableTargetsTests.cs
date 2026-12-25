@@ -413,6 +413,8 @@ public sealed class FontTableTargetsTests
     [DataRow("sfnt")]
     [DataRow("shaping")]
     [DataRow("shaping-layout")]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void ShortCampaign_FindsNothingAndGrowsTheCorpus(string name)
     {
         IFuzzTarget target = Target(name);

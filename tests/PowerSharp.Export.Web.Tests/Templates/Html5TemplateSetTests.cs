@@ -127,8 +127,8 @@ public sealed class Html5TemplateSetTests
     private static Presentation Deck(string kind)
     {
         Presentation deck = Html5Deck.Create(2, 1);
-        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.s_fadeIn);
-        _ = Html5Deck.Add(deck, 0, 1, Html5Deck.s_fadeOut);
+        _ = Html5Deck.Add(deck, 0, 0, Html5Deck.FadeIn);
+        _ = Html5Deck.Add(deck, 0, 1, Html5Deck.FadeOut);
         deck.Slides[1].GetOrCreateTransition().Set(TransitionKind.Push);
         deck.Properties.Core.Title = kind == "hostile" ? Hostile : "Bericht";
         if (kind != "plain")
