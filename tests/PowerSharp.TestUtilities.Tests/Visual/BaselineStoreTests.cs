@@ -183,6 +183,10 @@ public sealed class BaselineStoreTests
         }
 
         JsonNode definitions = schema["$defs"]!;
+        ReferenceProvenance origin = new(ReferenceProvenance.MacOS, "27.3", "manual", "2026-12-25", new string('c', 64), false, "Display P3");
+        JsonNode provenance = JsonNode.Parse(BaselineManifest.Empty.With(Entry(BaselineManifest.PowerPoint, new string('a', 64)) with { Provenance = origin }).ToJson())!["entries"]![0]!["provenance"]!;
+        Same(definitions["provenance"]!, provenance);
+        entry["provenance"] = provenance.DeepClone();
         Same(definitions["entry"]!, entry);
         Same(definitions["settings"]!, entry["settings"]!);
         Same(definitions["mask"]!, entry["masks"]![0]!);
@@ -194,6 +198,6 @@ public sealed class BaselineStoreTests
     {
         var store = BaselineStore.Open(ExternalSuites.FindRepositoryRoot(AppContext.BaseDirectory));
 
-        Assert.AreEqual(string.Empty, string.Join('\n', store.Manifests.SelectMany(static pair => pair.Value.Validate(pair.Key))));
+        Assert.AreEqual(string.Empty, string.Join('\n', store.Manifests.SelectMany(static pair => pair.Value.Validate(pair.Key, committed: true))));
     }
 }

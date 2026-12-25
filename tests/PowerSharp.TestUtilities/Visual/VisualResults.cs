@@ -92,6 +92,12 @@ public sealed record VisualResults
     /// <summary>Gets the fifth percentile of the SSIM against truth baselines, or <see langword="null"/> without any.</summary>
     public double? TruthFifthPercentile { get; init; }
 
+    /// <summary>
+    /// Gets the note that comparisons with PowerPoint were skipped, and for how many pages and why (FR-TST-175), or <see langword="null"/> when each page has its picture. A
+    /// run with a note passes on its regression baselines, and says nothing about PowerPoint for those pages.
+    /// </summary>
+    public string? TruthSkipped { get; init; }
+
     /// <summary>Gets what the subset as a whole misses.</summary>
     public required IReadOnlyList<string> SubsetFailures { get; init; }
 

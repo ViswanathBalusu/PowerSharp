@@ -39,7 +39,7 @@ Everything builds. The first test below always fails, two more fail now and then
 
 ## Not possible on the Mac as before
 
-- Measurements in PowerPoint were made with PowerPoint for Windows through COM automation, which macOS does not have. Tasks that need new measurements stay open or run on the Windows PC.
+- Measurements in PowerPoint were made with PowerPoint for Windows through COM automation, which macOS does not have. Tasks that need new measurements stay open or run on the Windows PC. PowerPoint for macOS can open files and export slides through AppleScript (`tools/reference-render`); this was not tried with a real PowerPoint yet.
 - PowerPoint writes the account holder's name into files. Remove it before a deck enters the store.
 
 ## Known open points
@@ -170,6 +170,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T33.07.02` | Done; no VBA signature made by Office was available, the tests sign with their own certificates |
 | `T21.21.02` | Deferred slide parsing gave different results and was not kept |
 | `T10.13.01`, `T10.13.03` | Picture corrections and sketched lines are drawn and tested; the comparison with PowerPoint (SSIM) needs reference pictures, `docs/research/picture-corrections.md` says how to make them |
+| `T36.15.01`, `T36.15.02`, `T36.15.05` | The reference tool for Windows and macOS, the script for the runner and the nightly job are written. Missing: a run with PowerPoint (`m0-smoke` has no members until the privacy reviews are done: use `--query` or `--id`), a run of `Provision.ps1` on Windows, and `powersharp-corpus fetch --exclude-group`, without which the job has no files (FR-TST-500). Unknown is the width of the PNG files of PowerPoint for macOS: any other width than 1920 is refused |
 | `T27.15.06`, `T27.16.07`, `T18.32.03`, `T27.17.06`, `T27.21.06` | veraPDF was never run here; the nightly job runs it. Signed files were checked with pdfsig, OpenSSL and qpdf. pdfsig does not know document time-stamps and shows that of B-LTA as "not yet verified" |
 | `T28.10.03`, `T28.14.02` | XPS schemas; publishing with NativeAOT |
 | `T28.13.03`, `T27.25.04` | Met on osx-arm64 (the PDF export adds 2.06 MB, limit 3 MB); the other Tier 1 RIDs run in CI only |

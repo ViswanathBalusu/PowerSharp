@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    powersharp-reference-render: makes the truth baselines with PowerPoint and checks that PowerPoint opens files without a repair (S36.15, spec 36 section 6.9). It starts
+    processes and drives PowerPoint, which library code never does (constraint C3). The model of the manifests is that of the harness in tests/PowerSharp.TestUtilities, the
+    license rules are those of tools/corpus. Never packed or published (IsPackable stays false). TargetFramework, LangVersion, Nullable, analyzers and versions come from the
+    repository root.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>powersharp-reference-render</AssemblyName>
+    <RootNamespace>PowerSharp.ReferenceRenderTool</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Tools.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\corpus\Corpus.csproj" />
+    <ProjectReference Include="..\..\tests\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+  <!-- The Windows session runs this script in Windows PowerShell, which has COM late binding. -->
+  <ItemGroup>
+    <None Include="WindowsSession.ps1" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

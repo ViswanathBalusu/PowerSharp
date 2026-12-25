@@ -77,6 +77,7 @@ public static class HarnessRules
         new("PSH-RT-008", "SubjectFailed", "Loading or saving the file threw an exception.", SarifLevel.Error, "FR-TST-090"),
         new("PSH-RT-009", "PackageUnreadable", "The input or the output is no archive, or no package whose parts, content types and relationships can be told apart.", SarifLevel.Error, "FR-TST-091"),
         new("PSH-RT-010", "ContainerDifference", "The ZIP container differs in something that is not a part and no normalization rule accepts the difference.", SarifLevel.Error, "FR-TST-092"),
+        new("PSH-RT-011", "PowerPointRepair", "PowerPoint did not open the output without a repair, or found another number of slides in it.", SarifLevel.Error, "FR-TST-097"),
     ];
 
     /// <summary>Gets the rules of the schema validation harness.</summary>

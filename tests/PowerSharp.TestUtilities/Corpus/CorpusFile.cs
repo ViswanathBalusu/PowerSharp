@@ -84,6 +84,12 @@ public sealed class CorpusFile
     /// </summary>
     public bool SchemaValid { get; internal init; } = true;
 
+    /// <summary>
+    /// Gets a value indicating whether the manifest expects PowerPoint to open the file without a repair (<c>expectations.opensWithoutRepair</c>); an entry without the property
+    /// expects it.
+    /// </summary>
+    public bool OpensWithoutRepair { get; internal init; } = true;
+
     /// <summary>Gets the tags that were added by hand; they are also in <see cref="Tags"/>.</summary>
     public IReadOnlyList<string> ManualTags { get; }
 

@@ -56,12 +56,13 @@ public sealed class BaselineStore
 
     /// <summary>Finds the baselines of a page.</summary>
     /// <param name="page">The page.</param>
+    /// <param name="platform">The platform of the truth baseline (<see cref="ReferenceProvenance.Platforms"/>).</param>
     /// <returns>Both kinds; <see langword="null"/> for a kind that does not exist.</returns>
-    public (BaselineEntry? Truth, BaselineEntry? Regression) Find(VisualPage page)
+    public (BaselineEntry? Truth, BaselineEntry? Regression) Find(VisualPage page, string platform = ReferenceProvenance.Windows)
     {
         ArgumentNullException.ThrowIfNull(page);
         BaselineEntry[] entries = _manifests.TryGetValue(page.Group, out BaselineManifest? manifest) ? [.. manifest.Entries.Where(entry => entry.Page == page)] : [];
-        return (Array.Find(entries, static entry => entry.Kind == BaselineKind.Truth), Array.Find(entries, static entry => entry.Kind == BaselineKind.Regression));
+        return (Array.Find(entries, entry => entry.Platform == platform), Array.Find(entries, static entry => entry.Kind == BaselineKind.Regression));
     }
 
     /// <summary>Reads the image of a baseline.</summary>
@@ -91,6 +92,24 @@ public sealed class BaselineStore
     {
         ArgumentNullException.ThrowIfNull(png);
         return Put(png);
+    }
+
+    /// <summary>Tells whether the cache or the store has the image of a baseline. Its hash is checked when it is read.</summary>
+    /// <param name="entry">The baseline.</param>
+    /// <returns><see langword="true"/> when one of them has it.</returns>
+    public bool HasImage(BaselineEntry entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return Folders().Any(folder => File.Exists(BlobPath(folder, entry.Sha256)));
+    }
+
+    /// <summary>Stores the list of the font files of a reference render under its hash in the cache and, when there is one, the store.</summary>
+    /// <param name="text">The list.</param>
+    /// <returns>The hash.</returns>
+    public string PutFontList(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return Put(Encoding.UTF8.GetBytes(text));
     }
 
     /// <summary>Stores a display list under its hash in the cache and, when there is one, the store. It holds the text of the document, so it is no more public than the document.</summary>

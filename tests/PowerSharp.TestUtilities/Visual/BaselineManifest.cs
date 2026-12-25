@@ -65,6 +65,29 @@ public sealed record VisualSettings(int Width, double Dpi, string ColorMode)
 /// <param name="Justification">The requirement ID, task ID or issue number that justifies the change.</param>
 public sealed record BaselineApproval(string Approver, string Date, string Reason, string Justification);
 
+/// <summary>
+/// Where a picture of PowerPoint comes from (FR-TST-171). PowerPoint for Windows and PowerPoint for macOS lay out and draw the same slide differently, so a page can have one
+/// truth baseline of each, and a run compares with those of one platform only.
+/// </summary>
+/// <param name="Platform">The platform of PowerPoint: one of <see cref="ReferenceProvenance.Platforms"/>.</param>
+/// <param name="OsVersion">The version of the operating system.</param>
+/// <param name="Runner">The version of the runner image, or <c>manual</c> for a computer that no image describes.</param>
+/// <param name="Date">The date of the export, <c>yyyy-MM-dd</c>.</param>
+/// <param name="FontsSha256">The SHA-256 of the list of the installed font files, a text file in the store.</param>
+/// <param name="BundledFontsOnly">Whether the computer had no font but the bundled test fonts and those of the operating system and PowerPoint (FR-TST-172).</param>
+/// <param name="ColorProfile">The name of the color profile in the exported files, or <see langword="null"/> when they have none, which means sRGB.</param>
+public sealed record ReferenceProvenance(string Platform, string OsVersion, string Runner, string Date, string FontsSha256, bool BundledFontsOnly, string? ColorProfile = null)
+{
+    /// <summary>PowerPoint for Windows, the platform of the reference runner (FR-TST-170).</summary>
+    public const string Windows = "windows";
+
+    /// <summary>PowerPoint for macOS.</summary>
+    public const string MacOS = "macos";
+
+    /// <summary>Gets the platforms.</summary>
+    public static IReadOnlyList<string> Platforms { get; } = [Windows, MacOS];
+}
+
 /// <summary>One baseline (SR-TST-003).</summary>
 public sealed record BaselineEntry
 {
@@ -103,6 +126,16 @@ public sealed record BaselineEntry
     /// <summary>Gets the approval. A regression baseline has one; a truth baseline has none.</summary>
     public BaselineApproval? Approval { get; init; }
 
+    /// <summary>Gets where the picture of PowerPoint comes from. Only a truth baseline has it; a committed one must (<see cref="BaselineManifest.Validate"/>).</summary>
+    public ReferenceProvenance? Provenance { get; init; }
+
+    /// <summary>
+    /// Gets the platform of PowerPoint, or <see langword="null"/> for a regression baseline. A truth baseline without provenance is of Windows: such entries exist only in the
+    /// memory of suites that read the picture archives of the corpus, and all of those were made there.
+    /// </summary>
+    [JsonIgnore]
+    public string? Platform => Kind == BaselineKind.Truth ? Provenance?.Platform ?? ReferenceProvenance.Windows : null;
+
     /// <summary>Gets the page.</summary>
     [JsonIgnore]
     public VisualPage Page => new(Corpus, PageKind, PageIndex);
@@ -134,7 +167,8 @@ public sealed partial class BaselineManifest
             .OrderBy(static entry => entry.Corpus, StringComparer.Ordinal)
             .ThenBy(static entry => entry.PageKind, StringComparer.Ordinal)
             .ThenBy(static entry => entry.PageIndex)
-            .ThenBy(static entry => entry.Renderer, StringComparer.Ordinal)];
+            .ThenBy(static entry => entry.Renderer, StringComparer.Ordinal)
+            .ThenBy(static entry => entry.Platform, StringComparer.Ordinal)];
     }
 
     /// <summary>Gets a manifest without entries.</summary>
@@ -143,7 +177,7 @@ public sealed partial class BaselineManifest
     /// <summary>Gets the kinds of pages.</summary>
     public static IReadOnlyList<string> PageKinds { get; } = ["slide", "notes", "handout", "shape"];
 
-    /// <summary>Gets the entries, sorted by corpus ID, page and renderer.</summary>
+    /// <summary>Gets the entries, sorted by corpus ID, page, renderer and platform.</summary>
     public IReadOnlyList<BaselineEntry> Entries { get; }
 
     /// <summary>Reads a manifest. It checks only the form of the file; <see cref="Validate"/> checks the rules.</summary>
@@ -163,22 +197,23 @@ public sealed partial class BaselineManifest
         return JsonSerializer.Serialize(new BaselineFile { Schema = "manifest.schema.json", Entries = Entries }, BaselineJson.Default.BaselineFile) + "\n";
     }
 
-    /// <summary>Adds an entry, or replaces the one of the same page and renderer.</summary>
+    /// <summary>Adds an entry, or replaces the one of the same page, renderer and platform.</summary>
     /// <param name="entry">The entry.</param>
     /// <returns>The new manifest.</returns>
     public BaselineManifest With(BaselineEntry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
-        return new BaselineManifest(Entries.Where(other => other.Page != entry.Page || other.Renderer != entry.Renderer).Append(entry));
+        return new BaselineManifest(Entries.Where(other => other.Page != entry.Page || other.Renderer != entry.Renderer || other.Platform != entry.Platform).Append(entry));
     }
 
     /// <summary>Checks the rules of SR-TST-003 and FR-TST-147.</summary>
     /// <param name="group">The group that the file is named after.</param>
+    /// <param name="committed">Whether the entries are those of a file in the repository, where each picture of PowerPoint names its origin (FR-TST-174).</param>
     /// <returns>One line for each violation; empty when the manifest is valid.</returns>
-    public IReadOnlyList<string> Validate(string group)
+    public IReadOnlyList<string> Validate(string group, bool committed = false)
     {
         List<string> problems = [];
-        HashSet<(VisualPage, string)> seen = [];
+        HashSet<(VisualPage, string, string?)> seen = [];
         foreach (BaselineEntry entry in Entries)
         {
             void Report(bool wrong, string text)
@@ -197,12 +232,20 @@ public sealed partial class BaselineManifest
             Report(entry.Settings.Width < 1 || !(entry.Settings.Dpi > 0) || string.IsNullOrWhiteSpace(entry.Settings.ColorMode), "the settings are incomplete");
             Report(!Sha256Pattern().IsMatch(entry.Sha256), "sha256 is no lower-case SHA-256");
             Report(entry.DisplayListSha256 is { } list && !Sha256Pattern().IsMatch(list), "displayListSha256 is no lower-case SHA-256");
-            Report(!seen.Add((entry.Page, entry.Renderer)), "the page has two baselines of this renderer");
+            Report(!seen.Add((entry.Page, entry.Renderer, entry.Platform)), "the page has two baselines of this renderer");
             Report((entry.Masks ?? []).Any(static mask => mask.X < 0 || mask.Y < 0 || mask.Width < 1 || mask.Height < 1 || string.IsNullOrWhiteSpace(mask.Reason)), "a mask has no size or no reason");
             if (entry.Renderer == PowerPoint)
             {
                 Report(entry.DisplayListSha256 is not null, "a truth baseline has no display list");
                 Report(entry.Approval is not null, "a truth baseline cannot be approved; it changes only with the reference tool (FR-TST-173)");
+                Report(committed && entry.Provenance is null, "a truth baseline needs its provenance");
+                if (entry.Provenance is { } provenance)
+                {
+                    Report(!ReferenceProvenance.Platforms.Contains(provenance.Platform), $"the platform is not one of {string.Join(", ", ReferenceProvenance.Platforms)}");
+                    Report(string.IsNullOrWhiteSpace(provenance.OsVersion) || string.IsNullOrWhiteSpace(provenance.Runner), "the provenance has no version of the system or no runner");
+                    Report(!Sha256Pattern().IsMatch(provenance.FontsSha256), "fontsSha256 is no lower-case SHA-256");
+                    Report(!DateOnly.TryParseExact(provenance.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _), "the date of the export is not yyyy-MM-dd");
+                }
             }
             else if (entry.Approval is not { } approval)
             {
@@ -210,6 +253,7 @@ public sealed partial class BaselineManifest
             }
             else
             {
+                Report(entry.Provenance is not null, "only a truth baseline has a provenance");
                 Report(string.IsNullOrWhiteSpace(approval.Approver) || string.IsNullOrWhiteSpace(approval.Reason), "the approval has no approver or no reason");
                 Report(!DateOnly.TryParseExact(approval.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _), "the date of the approval is not yyyy-MM-dd");
                 Report(!IsJustification(approval.Justification), "the justification names no requirement (FR-TXT-042), task (T11.24.01), decision (D-112) or issue (#123)");

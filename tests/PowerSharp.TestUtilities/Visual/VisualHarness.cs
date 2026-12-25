@@ -15,6 +15,9 @@ public sealed record VisualHarnessOptions
     /// <summary>Gets the settings of pages without a baseline; other pages use the settings of their baseline.</summary>
     public VisualSettings Settings { get; init; } = VisualSettings.Default;
 
+    /// <summary>Gets the platform whose pictures of PowerPoint are the truth. The pictures of another platform are never mixed into the same median.</summary>
+    public string TruthPlatform { get; init; } = ReferenceProvenance.Windows;
+
     /// <summary>Gets the folder of the results and of the pictures of failing pages, or <see langword="null"/> to write nothing.</summary>
     public string? OutputDirectory { get; init; }
 
@@ -55,7 +58,8 @@ public sealed class VisualHarness
     {
         ArgumentNullException.ThrowIfNull(pages);
         Thresholds thresholds = _options.Thresholds;
-        PageResult[] results = [.. pages.Select(RunPage)];
+        VisualPage[] all = [.. pages];
+        PageResult[] results = [.. all.Select(RunPage)];
         double[] truth = [.. results.SelectMany(static page => page.Baselines).Where(static result => result.Kind == Name(BaselineKind.Truth) && result.Metrics is not null).Select(static result => result.Metrics!.Ssim)];
         List<string> failures = [];
         double? median = truth.Length == 0 ? null : Thresholds.Median(truth);
@@ -78,6 +82,7 @@ public sealed class VisualHarness
             TruthMedian = median,
             TruthFifthPercentile = fifth,
             SubsetFailures = failures,
+            TruthSkipped = TruthAvailability.Create(_baselines, all, _options.TruthPlatform).Note,
         };
         if (_options.OutputDirectory is { } folder)
         {
@@ -134,7 +139,7 @@ public sealed class VisualHarness
 
     private PageResult RunPage(VisualPage page)
     {
-        (BaselineEntry? truth, BaselineEntry? regression) = _baselines.Find(page);
+        (BaselineEntry? truth, BaselineEntry? regression) = _baselines.Find(page, _options.TruthPlatform);
         VisualSettings settings = (truth ?? regression)?.Settings ?? _options.Settings;
         string? listPath = null;
         DisplayListChange? change = null;

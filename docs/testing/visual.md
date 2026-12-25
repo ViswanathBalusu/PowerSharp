@@ -13,7 +13,7 @@ How to add a renderer or a suite to the visual regression harness (spec 36 secti
 
 The tests are in the test project of the assembly that draws, with the category `Visual` (FR-TST-002).
 
-PowerPoint's pictures are made with PowerPoint on Windows and nothing else. A picture of PowerSharp or of LibreOffice is never a truth baseline.
+The truth is PowerPoint on Windows. PowerPoint for macOS draws the same slide differently, so its pictures are baselines of their own platform, and a run compares with one platform only (`VisualHarnessOptions.TruthPlatform`). A picture of PowerSharp or of LibreOffice is never a truth baseline.
 
 ## Registering a renderer
 

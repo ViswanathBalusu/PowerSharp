@@ -157,6 +157,13 @@
           "powersharp-reports": "[0.1.0-dev, )"
         }
       },
+      "powersharp-reference-render": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.TestUtilities": "[0.1.0-dev, )",
+          "powersharp-corpus": "[0.1.0-dev, )"
+        }
+      },
       "powersharp-reports": {
         "type": "Project"
       },

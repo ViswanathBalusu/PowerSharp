@@ -140,7 +140,7 @@ internal static class Cli
         int count = 0;
         foreach ((string group, BaselineManifest manifest) in store.Manifests)
         {
-            foreach (string problem in manifest.Validate(group))
+            foreach (string problem in manifest.Validate(group, committed: true))
             {
                 output.WriteLine($"corpus/baselines/{group}.json: {problem}");
                 count++;

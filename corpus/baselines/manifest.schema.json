@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "PowerSharp baseline manifest",
-  "description": "The visual baselines of one group of corpus files: corpus/baselines/<group>.json (SR-TST-003). The images are PNG files in the corpus store, named by their SHA-256, never in git (FR-TST-146). Entries are sorted by corpus, pageKind, pageIndex and renderer. The rules that JSON Schema cannot express are checked by tools/visual (powersharp-visual validate). Spec 36, FR-TST-145 to FR-TST-148.",
+  "description": "The visual baselines of one group of corpus files: corpus/baselines/<group>.json (SR-TST-003). The images are PNG files in the corpus store, named by their SHA-256, never in git (FR-TST-146). Entries are sorted by corpus, pageKind, pageIndex, renderer and platform. The rules that JSON Schema cannot express are checked by tools/visual (powersharp-visual validate). Spec 36, FR-TST-145 to FR-TST-148.",
   "type": "object",
   "required": ["entries"],
   "additionalProperties": false,
@@ -26,11 +26,27 @@
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "displayListSha256": { "description": "The display list of the approved run, a text file in the corpus store (FR-TST-149).", "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "masks": { "type": "array", "items": { "$ref": "#/$defs/mask" } },
-        "approval": { "$ref": "#/$defs/approval" }
+        "approval": { "$ref": "#/$defs/approval" },
+        "provenance": { "$ref": "#/$defs/provenance" }
       },
       "if": { "properties": { "renderer": { "const": "powersharp" } } },
-      "then": { "required": ["approval"] },
-      "else": { "properties": { "approval": false, "displayListSha256": false } }
+      "then": { "required": ["approval"], "properties": { "provenance": false } },
+      "else": { "required": ["provenance"], "properties": { "approval": false, "displayListSha256": false } }
+    },
+    "provenance": {
+      "description": "Where a picture of PowerPoint comes from (FR-TST-171). A page can have one truth baseline for each platform.",
+      "type": "object",
+      "required": ["platform", "osVersion", "runner", "date", "fontsSha256", "bundledFontsOnly"],
+      "additionalProperties": false,
+      "properties": {
+        "platform": { "description": "The platform of PowerPoint. The reference runner is Windows (FR-TST-170).", "enum": ["windows", "macos"] },
+        "osVersion": { "$ref": "#/$defs/text" },
+        "runner": { "description": "The version of the runner image, or manual.", "$ref": "#/$defs/text" },
+        "date": { "type": "string", "format": "date" },
+        "fontsSha256": { "description": "The list of the installed font files, a text file in the corpus store.", "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "bundledFontsOnly": { "description": "Whether only the bundled test fonts were installed beside those of the system and of PowerPoint (FR-TST-172).", "type": "boolean" },
+        "colorProfile": { "description": "The name of the color profile in the exported files; absent for sRGB.", "$ref": "#/$defs/text" }
+      }
     },
     "settings": {
       "type": "object",

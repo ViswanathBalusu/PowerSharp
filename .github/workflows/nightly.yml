@@ -816,6 +816,59 @@ jobs:
           path: artifacts/visual-svg
           if-no-files-found: ignore
 
+  # PowerPoint opens the outputs of the PPTX round trip and must not repair one (T36.15.05, FR-TST-097). The reference runner (eng/reference-runner, decision D-010) is a computer
+  # with a desktop and a licensed PowerPoint, so the job is skipped until the repository variable REFERENCE_RUNNER says that it exists. It runs for the default branch only, because
+  # a self-hosted runner must not run code that nobody reviewed (FR-TST-502, FR-TST-504).
+  powerpoint:
+    name: PowerPoint opens the round trip
+    if: ${{ vars.REFERENCE_RUNNER == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: [self-hosted, Windows, powerpoint]
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the runner
+        run: ./eng/reference-runner/Provision.ps1 -Step Verify
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      # No step fetches the corpus yet: the corpus tool can only fetch everything, and hostile files must not come to a runner with a network (FR-TST-500). Without files in
+      # corpus/.cache the test is inconclusive, and the summary fails the job because PowerPoint was not asked.
+      - name: Build the reference tool
+        run: dotnet build tools/reference-render/ReferenceRender.csproj -c Release
+      - name: Open the outputs in PowerPoint
+        run: |
+          $env:POWERSHARP_REFERENCE_RENDER = "$PWD\tools\reference-render\bin\Release\net10.0\powersharp-reference-render.dll"
+          dotnet test --project tests/PowerSharp.Conformance -c Release --results-directory artifacts/powerpoint --report-trx --filter "FullyQualifiedName~PowerSharp.Conformance.RoundTrip.PowerPointOpenCheckTests"
+      # The dashboard does not wait for this job, because the runner can be off; the summary of the run has the result.
+      - name: Write the summary
+        if: ${{ !cancelled() }}
+        run: |
+          $file = Get-ChildItem artifacts/powerpoint -Recurse -Filter open-check-results.json -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $file) { Write-Output "PowerPoint was not asked."; exit 1 }
+          $report = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+          $lines = @("PowerPoint $($report.version) ($($report.build)): $(@($report.results | Where-Object outcome -eq 'Opened').Count) of $(@($report.results).Count) files opened without a repair.", "")
+          $lines += $report.results | Where-Object outcome -ne 'Opened' | ForEach-Object { "- $($_.item.corpus) ($($_.item.name)): $($_.outcome)" }
+          $lines | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+      # The reports only: the lists, the results and the SARIF log. The outputs stay on the runner.
+      - name: Upload the reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: harness-powerpoint
+          path: |
+            artifacts/powerpoint/**/open-check-results.json
+            artifacts/powerpoint/**/*.sarif
+            artifacts/powerpoint/**/*.trx
+          if-no-files-found: warn
+
   # The benchmarks at the sizes of their budgets (T17.28.01, spec 17 TR-CHR-033). The tests of shapes and of formatting (T09.24.01, T10.24.02) fail when a budget is exceeded, the others only write their times. The artifacts of the nights are the trend.
   # The sizes and allocations of the SVG, EMF, PDF and XPS exports are the same on every runner, so they fail the night when they grow by more than 10% since the night before (T29.17.01, TR-SVG-013, T27.25.01, T28.13.01).
   benchmarks:

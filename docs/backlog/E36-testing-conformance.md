@@ -888,7 +888,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Depends on: T36.04.04
 - Spec: FR-TST-170, FR-TST-171, FR-TST-176
 - Files: tools/reference-render/ReferenceRender.cs, tools/reference-render/PowerPointSession.cs, tools/reference-render/README.md
-- Done when: A Windows-only tool outside the library opens corpus files read-only in PowerPoint through automation, records repair prompts, exports slides (and optionally notes pages and handouts) as 1920-pixel-wide PNGs, records versions, settings and fonts, uploads images and writes truth-baseline manifest entries, with a 120-second per-file timeout (spec 36 §6.9).
+- Done when: A tool outside the library (Windows, and macOS as FR-TST-170 allows) opens corpus files read-only in PowerPoint through automation, records repair prompts, exports slides (and optionally notes pages and handouts) as 1920-pixel-wide PNGs, records versions, settings and fonts, uploads images and writes truth-baseline manifest entries, with a 120-second per-file timeout (spec 36 §6.9).
 - Tests: A dry run on the `m0-smoke` subset on the reference runner, with the manifest diff recorded in the PR.
 
 #### T36.15.02 — Reference runner provisioning
@@ -903,7 +903,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.15.03 — Reference regeneration on PowerPoint changes
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.15.01
 - Spec: FR-TST-173
@@ -913,7 +913,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.15.04 — License filter and fallback
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.15.01, T36.04.05
 - Spec: FR-TST-174, FR-TST-175

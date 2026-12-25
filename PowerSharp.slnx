@@ -158,6 +158,7 @@
     <Project Path="tools/PowerSharp.SchemaGen.Tests/PowerSharp.SchemaGen.Tests.csproj" />
     <Project Path="tools/PowerSharp.SchemaGen/PowerSharp.SchemaGen.csproj" />
     <Project Path="tools/PowerSharp.SpecTool/PowerSharp.SpecTool.csproj" />
+    <Project Path="tools/reference-render/ReferenceRender.csproj" />
     <Project Path="tools/reports/Reports.csproj" />
     <Project Path="tools/visual/Visual.csproj" />
   </Folder>

@@ -88,7 +88,8 @@ public sealed class TriageTests
     [TestMethod]
     [DataRow("\"justification\": \"T36.04.06\"", "\"justification\": \"because\"", "justification")]
     [DataRow("\"renderer\": \"powersharp\"", "\"renderer\": \"powerpoint\"", "truth baseline cannot be approved")]
-    public void Validate_RejectsAnApprovalAgainstTheRules(string old, string changed, string message)
+    [DataRow("\"platform\": \"windows\"", "\"platform\": \"linux\"", "platform")]
+    public void Validate_RejectsWhatIsAgainstTheRules(string old, string changed, string message)
     {
         using var fixture = new Fixture();
         Assert.AreEqual(VisualCli.Success, fixture.Tool("validate").Code);
@@ -207,6 +208,7 @@ public sealed class TriageTests
                 Sha256 = store.PutImage(TestPng.Write(image)),
                 Masks = [new MaskRegion(40, 40, 4, 4, "the date")],
                 Approval = renderer == BaselineManifest.PowerPoint ? null : new BaselineApproval("A. Maintainer", "2026-12-01", "First", "T36.04.06"),
+                Provenance = renderer == BaselineManifest.PowerPoint ? new ReferenceProvenance(ReferenceProvenance.Windows, "10.0.26100", "2026.12-1", "2026-12-01", new string('a', 64), true) : null,
             });
         }
     }

@@ -38,6 +38,11 @@ internal static class Triage
             }
         }
 
+        if (results.TruthSkipped is { } note)
+        {
+            output.WriteLine(note);
+        }
+
         foreach (string failure in results.SubsetFailures)
         {
             output.WriteLine();

@@ -270,13 +270,13 @@ public static class AgentTaskSuite { public static AgentSuiteReport Run(IEnumera
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-TST-170 | Truth baselines MUST be produced by Microsoft PowerPoint on a dedicated Windows reference runner (decision D-010) with a tool outside the library code; constraint C3 applies to library code only. | P0 | M2 | M |
-| FR-TST-171 | The reference tool MUST export each slide (and, when a subset asks, notes pages and handouts) as PNG at 1920 pixels width, recording PowerPoint version and build, export settings, installed fonts and runner image version. | P0 | M2 | M |
-| FR-TST-172 | The reference runner MUST have exactly the bundled test fonts installed, plus fonts embedded in the corpus file being rendered, so that both renderers lay out text with the same fonts. | P0 | M2 | M |
+| FR-TST-170 | Truth baselines MUST be produced by Microsoft PowerPoint with a tool outside the library code; constraint C3 applies to library code only. The reference platform is Windows, on a dedicated reference runner (decision D-010). The tool MAY also run PowerPoint for macOS. A picture of one platform is never a baseline of the other: a page can have one truth baseline for each platform, and a run compares with one platform only, by default Windows. The thresholds of FR-TST-144 apply to Windows. | P0 | M2 | M |
+| FR-TST-171 | The reference tool MUST export each slide (and, when a subset asks and the platform can, notes pages and handouts) as PNG at 1920 pixels width, recording platform, PowerPoint version and build, operating system version, export settings, installed font files, color profile and runner image version. A picture of another width MUST be refused, not scaled. The tool MUST store the pixels only, because the exported files can name the account. | P0 | M2 | M |
+| FR-TST-172 | The reference runner MUST have exactly the bundled test fonts installed, plus fonts embedded in the corpus file being rendered, so that both renderers lay out text with the same fonts. On a computer that is not the reference runner the baseline MUST record that other fonts were installed (`bundledFontsOnly` false). | P0 | M2 | M |
 | FR-TST-173 | Truth baselines MUST be regenerated when the PowerPoint build changes, and differences between old and new truth baselines MUST be reported separately, so that PowerPoint changes are not mistaken for PowerSharp regressions. | P1 | M2 | M |
 | FR-TST-174 | Truth baselines MUST be produced only for corpus files whose license allows it, and stored with their provenance. | P0 | M2 | C |
 | FR-TST-175 | When the reference runner is unavailable, visual runs MUST compare against regression baselines only and report that truth comparisons were skipped. | P1 | M2 | V |
-| FR-TST-176 | The reference tool MUST record whether PowerPoint opened each file without a repair prompt, which provides the "opens without repair" check of goal G1. | P0 | M2 | M |
+| FR-TST-176 | The reference tool MUST record whether PowerPoint opened each file without a repair prompt, which provides the "opens without repair" check of goal G1. The tool MUST NOT answer a dialog of PowerPoint or of the operating system, change a permission, or touch a presentation that it did not open. On Windows it opens files with the repair switched off, so PowerPoint refuses such a file. PowerPoint for macOS asks a person: the file is recorded as "no answer", and the run ends. | P0 | M2 | M |
 
 ### 4.9 Schema validation harness
 
@@ -429,7 +429,7 @@ This chapter defines the formats of test artifacts, not document formats.
 |---|---|---|---|---|
 | SR-TST-001 | Corpus manifests MUST be JSON documents `corpus/manifest/<source-group>.json`, one per source group, valid against `corpus/manifest.schema.json` (JSON Schema 2020-12), with entries sorted by ID. | P0 | M0 | C |
 | SR-TST-002 | A manifest entry MUST contain `id` (`<source-group>/<name>`, stable), `sha256`, `size`, `format`, `source` (URL or `team`), `license` (SPDX expression or `LicenseRef-permission-<n>`), `attribution`, `producer` (application, version, build), `tags`, `manualTags`, `expectations` (`opensWithoutRepair`, `schemaValid`, `knownIssues`), `redistributable`, `privacyReview` (reviewer, date), `added`, `status` (`active` or `retired`) and optional `notes`. | P0 | M0 | C |
-| SR-TST-003 | Baseline manifests MUST record per page: corpus ID, page kind and index, renderer (`powerpoint` or `powersharp`), renderer version and build, settings (width, DPI, color mode), image SHA-256, masks with reasons, approval (approver, date, reason, justification) and optionally the SHA-256 of the display-list text (`displayListSha256`). | P0 | M1 | C |
+| SR-TST-003 | Baseline manifests MUST record per page: corpus ID, page kind and index, renderer (`powerpoint` or `powersharp`), renderer version and build, settings (width, DPI, color mode), image SHA-256, masks with reasons, approval (approver, date, reason, justification), for a truth baseline the provenance (`platform` `windows` or `macos`, `osVersion`, `runner`, `date`, `fontsSha256`, `bundledFontsOnly` and, when it is not sRGB, `colorProfile`), and optionally the SHA-256 of the display-list text (`displayListSha256`). | P0 | M1 | C |
 | SR-TST-004 | `corpus/known-issues.json` entries MUST contain corpus ID, harness, difference signature or rule, issue link and expiry milestone. | P1 | M1 | C |
 | SR-TST-005 | Harness SARIF logs MUST set `tool.driver.name` to the harness name, list the harness rule table in `tool.driver.rules`, and write results with `ruleId`, `level`, `message`, a location whose artifact URI is `corpus://<id>/<part>` with a region when known, and `properties` holding the metrics; `invocations` MUST record the subset and tool versions. | P1 | M1 | C |
 | SR-TST-006 | Fuzz findings MUST be stored as `<target>/<signature-hash>/` with `input.bin`, `minimized.bin`, `stack.txt` and `meta.json` (target, engine and version, seed, first and last seen). | P1 | M1 | C |
@@ -515,12 +515,13 @@ Each CI run stores per-test outcomes (pass, fail, flaky after retry). A nightly 
 
 ### 6.9 Reference render production
 
-The reference tool runs on the Windows reference runner with a licensed PowerPoint (D-010):
+The reference tool (`tools/reference-render`) drives a licensed PowerPoint through one interface with two sessions: COM automation on the Windows reference runner (D-010), and AppleScript on macOS.
 
-1. Reset PowerPoint settings to a fixed profile (no add-ins, default view, fixed locale).
-2. For each corpus file of the requested subset: open read-only; record whether PowerPoint reported a repair; export every slide to PNG at 1920 pixels width; optionally export notes pages and handouts.
-3. Hash each image, write the baseline manifest entries with versions and settings, and upload images to the store.
-4. Close without saving. A file that hangs past 120 seconds is recorded as a reference failure.
+1. The settings profile of the runner is fixed (no add-ins, no start screen, no graphics acceleration, fixed locale); `eng/reference-runner/Provision.ps1` writes and verifies it. On macOS the tool changes no setting.
+2. The tool stops when a presentation is open that it did not open.
+3. For each corpus file of the requested subset whose license allows it, in one PowerPoint: open a write-protected copy read-only; record the number of slides and whether PowerPoint refused the file; export every slide to PNG at 1920 pixels width; optionally export notes pages (Windows only; no version exports a handout as a picture).
+4. Close without saving. A file that takes more than 120 seconds is recorded as a reference failure. On Windows the tool then ends the PowerPoint that it started and starts another; on macOS the run ends, because PowerPoint may wait for a person.
+5. Hash each picture, write the baseline manifest entries with versions, settings and provenance, and copy the pictures to the store when the call names one. A file is recorded with all its pages or not at all.
 
 ### 6.10 Agent scenario execution
 

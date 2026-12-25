@@ -19,6 +19,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="PowerSharp.Tools.Tests" />
+    <!-- The license rules decide what the reference tool renders (T36.15.04). -->
+    <InternalsVisibleTo Include="powersharp-reference-render" />
   </ItemGroup>
 
   <!-- The schema harness (T36.05.04): 'add' records whether a file is valid against the ECMA-376 schemas. -->
