@@ -572,7 +572,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Status: todo
 - Milestone: M6
 - Priority: P2
-- Depends on: S32.06
+- Depends on: T32.06.02, T32.06.05, T32.06.06
 - Spec: FR-SEC-146
 - Story: As an archivist, I want long-term signature levels, so that signatures stay verifiable after certificates expire.
 - Acceptance criteria:
@@ -864,7 +864,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Status: todo
 - Milestone: M5
 - Priority: P1
-- Depends on: S32.04, S32.06, S32.10, S38.02, S38.03, S38.04, S39.01
+- Depends on: T32.04.03, T32.04.04, T32.04.05, T32.06.02, T32.06.05, T32.06.06, S32.10, S38.02, S38.03, S38.04, S39.01
 - Spec: FR-SEC-300..306
 - Story: As an AI agent, I want to see and manage a deck's protection, signatures and labels without ever handling raw secrets, so that I can follow security instructions safely and with human approval.
 - Acceptance criteria:
@@ -947,7 +947,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Status: todo
 - Milestone: M5
 - Priority: P0
-- Depends on: S32.01, S32.02, S32.06, S36.02
+- Depends on: S32.01, S32.02, T32.06.02, T32.06.05, T32.06.06, S36.02
 - Spec: TR-SEC-001..005, TR-SEC-008, NFR-SEC-001..004
 - Story: As the project owner, I want security behaviour proven against Office and LibreOffice and measured, so that compliance claims are evidence-based.
 - Acceptance criteria:

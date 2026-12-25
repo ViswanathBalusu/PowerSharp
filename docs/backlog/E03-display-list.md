@@ -832,7 +832,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 - Status: todo
 - Estimate: S
-- Depends on: T03.10.04, T03.11.01, S35.02
+- Depends on: T03.10.04, T03.11.01, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-DLS-002
 - Files: benchmarks/PowerSharp.Benchmarks/Graphics/PsdlBenchmarks.cs
 - Done when: Benchmarks encode and decode the typical slide; medians are under 0.5 ms each on the reference runner and are recorded in the nightly performance trend.
@@ -865,7 +865,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 - Status: todo
 - Estimate: S
-- Depends on: T03.11.01, S35.02
+- Depends on: T03.11.01, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-DLS-001
 - Files: benchmarks/PowerSharp.Benchmarks/Graphics/DisplayListBuildBenchmarks.cs
 - Done when: The benchmark builds the typical slide after warm-up; the median is under 2 ms on the reference runner and results feed the nightly performance trend.

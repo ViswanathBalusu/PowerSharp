@@ -1072,7 +1072,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 - Status: todo
 - Milestone: M2
 - Priority: P1
-- Depends on: S38.02, S38.03, S35.02
+- Depends on: S38.02, S38.03, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-AIX-001..004
 - Story: As an agent developer, I want the agent interface fast and AOT-safe, so that interactive loops and native tools work.
 - Acceptance criteria:

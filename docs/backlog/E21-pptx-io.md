@@ -1287,7 +1287,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Status: todo
 - Milestone: M7
 - Priority: P2
-- Depends on: S21.19
+- Depends on: T21.19.02, T21.19.03, T21.19.04, T21.19.05
 - Spec: FR-PPTX-034, FR-PPTX-035, NFR-PPTX-007
 - Story: As a batch-conversion operator on many-core servers, I want slide parts parsed in parallel or on demand, so that very large decks load faster.
 - Acceptance criteria:

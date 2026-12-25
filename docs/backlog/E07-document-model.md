@@ -1566,7 +1566,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S36.03, S36.05, S21.04, S07.16, S07.17
+- Depends on: S36.03, S36.05, S21.04, T07.16.05, T07.16.06, S07.17
 - Spec: TR-DOM-001, TR-DOM-011, TR-DOM-014, TR-DOM-015
 - Story: As the project owner, I want the document model's round-trip and determinism guarantees enforced in CI, so that regressions are caught on every change.
 - Acceptance criteria:

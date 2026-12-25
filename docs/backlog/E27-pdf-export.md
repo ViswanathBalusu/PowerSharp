@@ -1159,7 +1159,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S27.15, S27.16
+- Depends on: T27.15.02, T27.15.03, T27.15.04, T27.15.05, T27.16.02, T27.16.04, T27.16.05, T27.16.06
 - Spec: FR-PDF-297, FR-PDF-298, FR-PDF-342..344, FR-PDF-440..443, TR-PDF-020
 - Story: As a compliance engineer following the latest standards, I want PDF 2.0 output with PDF/A-4, PDF/UA-2 and WTPDF, so that exports meet current archival and accessibility rules.
 - Acceptance criteria:
@@ -1436,7 +1436,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Status: todo
 - Milestone: M3
 - Priority: P2
-- Depends on: S27.15, S27.16, S27.18
+- Depends on: T27.15.02, T27.15.03, T27.15.04, T27.15.05, T27.16.02, T27.16.04, T27.16.05, T27.16.06, S27.18
 - Spec: FR-PDF-039, FR-PDF-460..469, TR-PDF-027
 - Story: As a compliance engineer, I want exported PDFs signed with PAdES baseline signatures from my own key, HSM or cloud signer, so that recipients can verify origin and integrity long term.
 - Acceptance criteria:
@@ -1644,7 +1644,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Status: todo
 - Milestone: M3
 - Priority: P0
-- Depends on: S27.15, S27.16, S36.04, S36.06, S36.16
+- Depends on: T27.15.02, T27.15.03, T27.15.04, T27.15.05, T27.16.02, T27.16.04, T27.16.05, T27.16.06, S36.04, S36.06, S36.16
 - Spec: TR-PDF-002, TR-PDF-003, TR-PDF-010, TR-PDF-023, TR-PDF-026, RR-PDF-001..014
 - Story: As a maintainer, I want automated visual, structural, determinism and fuzz checks for PDF output, so that regressions are caught before release.
 - Acceptance criteria:

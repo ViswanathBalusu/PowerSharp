@@ -878,7 +878,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Status: todo
 - Milestone: M5
 - Priority: P1
-- Depends on: S22.03, S22.08, S15.01, S15.07, S15.08, S15.09
+- Depends on: S22.03, S22.08, S15.01, S15.07, T15.08.03, T15.08.05, T15.08.06, S15.09
 - Spec: FR-PPT-230..240
 - Story: As a content-processing developer, I want sounds, movies, embedded objects, controls and the VBA project from PPT files, so that nothing embedded is lost when converting or inspecting decks.
 - Acceptance criteria:

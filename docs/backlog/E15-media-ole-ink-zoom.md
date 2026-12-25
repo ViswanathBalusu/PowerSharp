@@ -1099,7 +1099,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S15.17, S15.08, S15.09, S15.10, S15.11, S15.12, S15.13
+- Depends on: S15.17, T15.08.03, T15.08.05, T15.08.06, S15.09, S15.10, S15.11, S15.12, S15.13
 - Spec: FR-MED-305, FR-MED-414..420, TR-MED-011
 - Story: As an AI agent, I want to create and edit embedded objects, zooms, ink, controls and 3D models through operations, so that every object kind is reachable without the typed API.
 - Acceptance criteria:
@@ -1243,7 +1243,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S15.04, S15.08, S15.12, S15.13, S05.01, S05.02, S36.06
+- Depends on: S15.04, T15.08.03, T15.08.05, T15.08.06, S15.12, S15.13, S05.01, S05.02, S36.06
 - Spec: FR-MED-300..303, TR-MED-014
 - Story: As a server operator, I want media and object parsing bounded, fuzzed and incapable of executing content or reaching the network, so that hostile decks are safe to process.
 - Acceptance criteria:
@@ -1295,7 +1295,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S15.02, S15.08, S15.09, S15.11, S15.12, S15.13, S36.02, S36.03, S36.05
+- Depends on: S15.02, T15.08.03, T15.08.05, T15.08.06, S15.09, S15.11, S15.12, S15.13, S36.02, S36.03, S36.05
 - Spec: TR-MED-001, TR-MED-002, TR-MED-004, TR-MED-005, TR-MED-006, TR-MED-008, TR-MED-015
 - Story: As the project owner, I want media and objects proven lossless and working in PowerPoint, so that G1 holds for rich content.
 - Acceptance criteria:

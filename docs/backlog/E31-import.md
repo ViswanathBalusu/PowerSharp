@@ -1987,7 +1987,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S16.03, S06.02, S08.01, S32.01
+- Depends on: T16.03.04, T16.03.05, T16.03.06, S06.02, S08.01, S32.01
 - Spec: FR-IMP-410..424, FR-IMP-426, FR-IMP-430..436, SR-IMP-100..104, SR-IMP-109, SR-IMP-115
 - Story: As a reporting developer, I want to read workbook cells with their values, formats and styles, so that tables and charts can be built from Excel data exactly as Excel shows it.
 - Acceptance criteria:
@@ -1998,7 +1998,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 - Status: todo
 - Estimate: M
-- Depends on: S16.03, S32.01
+- Depends on: T16.03.04, T16.03.05, T16.03.06, S32.01
 - Spec: FR-IMP-410, FR-IMP-411, SR-IMP-100
 - Files: src/PowerSharp/Spreadsheets/Workbook.cs, src/PowerSharp/Spreadsheets/Worksheet.cs, src/PowerSharp/Spreadsheets/DefinedName.cs
 - Done when: `Workbook.Open` reads the four package kinds in both namespaces, decrypts with a password, lists worksheets and chart sheets with visibility, defined names and the date system, and parses worksheets lazily.
@@ -2079,7 +2079,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S31.26, S13.01, S16.01, S16.02, S16.03
+- Depends on: S31.26, S13.01, S16.01, S16.02, T16.03.04, T16.03.05, T16.03.06
 - Spec: FR-IMP-440..448, FR-IMP-450..460, SR-IMP-105..108, SR-IMP-110..112, SR-IMP-114
 - Story: As a reporting developer, I want Excel ranges and charts on slides as native tables and charts, so that decks show workbook data with Excel's formatting and stay editable.
 - Acceptance criteria:
@@ -2140,7 +2140,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 - Status: todo
 - Estimate: M
-- Depends on: T31.27.05, S16.03
+- Depends on: T31.27.05, T16.03.04, T16.03.05, T16.03.06
 - Spec: FR-IMP-454, FR-IMP-455, FR-IMP-456, SR-IMP-112
 - Files: src/PowerSharp/Spreadsheets/Import/EmbeddedWorkbookBuilder.cs
 - Done when: `Full` re-packages the source without VBA and external links, `ReferencedRangesOnly` writes a minimal workbook keeping sheet names and used names, and `None` embeds nothing.
@@ -2325,7 +2325,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Status: todo
 - Milestone: M7
 - Priority: P2
-- Depends on: S31.19, S31.25, S31.27, S35.02
+- Depends on: S31.19, S31.25, S31.27, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-IMP-001..010, NFR-NFR-260, NFR-NFR-261
 - Story: As a server developer, I want import budgets measured and documented with samples, so that I can size services and adopt the importers quickly.
 - Acceptance criteria:
@@ -2336,7 +2336,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 - Status: todo
 - Estimate: S
-- Depends on: S35.02
+- Depends on: T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-IMP-001, NFR-IMP-002, NFR-IMP-003
 - Files: benchmarks/PowerSharp.Benchmarks/Import/PdfImportBenchmarks.cs
 - Done when: Editable page, picture page and large-document open benchmarks report time and allocations against their budgets.
@@ -2356,7 +2356,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 - Status: todo
 - Estimate: S
-- Depends on: S35.02
+- Depends on: T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-IMP-006, NFR-IMP-007, NFR-IMP-008
 - Files: benchmarks/PowerSharp.Benchmarks/Import/HtmlImportBenchmarks.cs, benchmarks/PowerSharp.Benchmarks/Import/WorkbookBenchmarks.cs
 - Done when: HTML import, tokenizer throughput, workbook open and describe, table and chart import and number formatting are measured against budgets.

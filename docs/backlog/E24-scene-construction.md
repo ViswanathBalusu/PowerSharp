@@ -1819,7 +1819,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S36.04, S24.20
+- Depends on: S36.04, T24.20.03, T24.20.04
 - Spec: TR-SCN-002, TR-SCN-008..009, TR-SCN-012..014
 - Story: As the project owner, I want scene output compared with PowerPoint renders on a licensed corpus and on feature fixtures, so that visual fidelity is measured and protected release by release.
 - Acceptance criteria:
@@ -1919,7 +1919,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 - Status: todo
 - Estimate: M
-- Depends on: T24.27.01, T24.14.03, T24.03.08, S35.02
+- Depends on: T24.27.01, T24.14.03, T24.03.08, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-SCN-001, NFR-SCN-006, NFR-SCN-007, TR-SCN-019
 - Files: benchmarks/PowerSharp.Benchmarks/Scene/SceneBuildBenchmarks.cs, benchmarks/PowerSharp.Benchmarks/Scene/ThumbnailBenchmarks.cs
 - Done when: `IBenchmark` classes declaring their budget IDs measure the typical slide's scene build (budget 3 ms), `RenderThumbnail(256)` of a typical slide on the managed backend (15 ms) and warping 100 glyphs (5 ms) on the reference runner after warm-up; results feed the nightly trend and an exceeded budget fails the nightly job.
@@ -1930,7 +1930,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Status: todo
 - Milestone: M3
 - Estimate: S
-- Depends on: T24.27.01, T24.09.05, T24.11.04, S35.02
+- Depends on: T24.27.01, T24.09.05, T24.11.04, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-SCN-003
 - Files: benchmarks/PowerSharp.Benchmarks/Scene/PageLayoutBenchmarks.cs
 - Done when: Nightly benchmarks show a notes page building in under 4 ms and a six-slot handout page with cached slide sub-lists in under 2 ms on the reference runner.
@@ -1950,7 +1950,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 - Status: todo
 - Estimate: M
-- Depends on: T24.27.01, T24.19.01, S35.02
+- Depends on: T24.27.01, T24.19.01, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-SCN-002
 - Files: benchmarks/PowerSharp.Benchmarks/Scene/ParallelBuildBenchmarks.cs
 - Done when: Building all pages of the 100-slide deck takes under 300 ms with four threads and is at least 3× faster than with one thread on the reference runner; contention hot spots in shared caches found with the chapter 35 trace capture are fixed.
@@ -2025,7 +2025,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S24.20
+- Depends on: T24.20.03, T24.20.04
 - Spec: FR-SCN-490..494, TR-SCN-020
 - Story: As an application developer, I want a rendering guide, runnable samples and complete agent catalog entries, so that I can use sessions, page layouts and tagged output without reading the specification.
 - Acceptance criteria:

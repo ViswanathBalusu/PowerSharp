@@ -552,7 +552,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Status: todo
 - Milestone: M4
 - Estimate: M
-- Depends on: S16.03
+- Depends on: T16.03.04, T16.03.05, T16.03.06
 - Spec: FR-ENH-045
 - Files: src/PowerSharp/Binding/Charts/ChartBinder.cs
 - Done when: A chart with `bind:path` takes `{ "categories": […], "series": [{ "name": …, "values": […] }] }`, resizes the series and category ranges, writes values to the embedded workbook and refreshes the chart caches, keeping series formatting by index (new series reuse the last series' formatting).
@@ -2596,7 +2596,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S35.02
+- Depends on: T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-ENH-001..008
 - Story: As a server developer, I want the enhancement features benchmarked against their budgets every night, so that agent loops and batch jobs stay fast.
 - Acceptance criteria:
@@ -2744,7 +2744,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S40.01, S40.13, S16.01, S16.03
+- Depends on: S40.01, S40.13, S16.01, T16.03.04, T16.03.05, T16.03.06
 - Spec: FR-ENH-001, FR-ENH-010, FR-ENH-084
 - Story: As a reviewer comparing or redacting decks with charts, I want chart changes reported and chart data redacted, so that diffs and redacted copies cover chart content once the chart model exists.
 - Acceptance criteria:

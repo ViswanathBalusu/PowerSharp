@@ -820,7 +820,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 - Status: todo
 - Milestone: M2
 - Priority: P1
-- Depends on: S05.02, S05.03, S05.04, S35.02
+- Depends on: S05.02, S05.03, S05.04, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-DIA-001..006, NFR-DIA-010, TR-DIA-014
 - Story: As a server developer, I want diagnostics, limits, progress and resolution to cost almost nothing, so that safety does not slow conversions down.
 - Acceptance criteria:

@@ -1012,7 +1012,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 - Status: todo
 - Milestone: M2
 - Priority: P1
-- Depends on: S06.09, S06.04, S06.03, S35.02
+- Depends on: S06.09, S06.04, S06.03, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-PKG-001..011, TR-PKG-018
 - Story: As a server developer, I want packaging to be fast and memory-flat, so that huge decks convert without memory spikes.
 - Acceptance criteria:

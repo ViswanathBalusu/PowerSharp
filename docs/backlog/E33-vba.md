@@ -487,7 +487,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 - Status: todo
 - Milestone: M7
 - Priority: P3
-- Depends on: S33.07, S32.06
+- Depends on: S33.07, T32.06.02, T32.06.05, T32.06.06
 - Spec: FR-VBA-126
 - Story: As an enterprise user, I want PowerSharp to sign VBA projects, so that macro-enabled decks can be distributed signed without PowerPoint.
 - Acceptance criteria:

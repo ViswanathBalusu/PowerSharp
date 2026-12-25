@@ -2097,7 +2097,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M7
 - Priority: P1
-- Depends on: S18.22, S18.23, S35.02, S35.09
+- Depends on: S18.22, S18.23, T35.02.03, T35.02.05, T35.02.06, T35.02.07, S35.09
 - Spec: NFR-SMA-001..008, TR-SMA-019
 - Story: As a server developer, I want SmartArt loading, layout and rendering within fixed budgets, so that decks with many diagrams convert quickly.
 - Acceptance criteria:

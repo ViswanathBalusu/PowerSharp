@@ -1255,7 +1255,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S09.02, S09.04, S09.05, S09.07, S36.03, S36.05
+- Depends on: S09.02, S09.04, S09.05, T09.07.03, T09.07.06, S36.03, S36.05
 - Spec: TR-SHP-004, TR-SHP-007, TR-SHP-015, SR-SHP-082
 - Story: As the project owner, I want shapes proven lossless on a real corpus, so that G1 holds for shape content.
 - Acceptance criteria:

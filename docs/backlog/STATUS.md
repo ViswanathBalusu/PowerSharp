@@ -55,9 +55,9 @@ Requirements defined in the spec: 8863.
 - T04.12.02 (M1, P0, S) — Color round-trip fixtures
 - T07.12.05 (M1, P0, S) — PowerPoint and LibreOffice acceptance
 - T07.16.07 (M1, P0, S) — Comment round-trip and unit fixtures
+- T07.24.05 (M1, P0, S) — Schema validation of saved parts
+- T08.11.02 (M1, P0, S) — Default theme acceptance
+- T08.11.03 (M1, P0, S) — Schema validation of theme parts
 - T21.16.04 (M1, P0, S) — Verbatim copy and determinism
 - T21.16.06 (M1, P0, M) — Microsoft 365 content fixtures
 - T21.16.07 (M1, P0, S) — LibreOffice cross-check
-- T07.26.02 (M1, P1, S) — Placeholder, clone and import benchmarks
-- T11.26.01 (M1, P1, S) — Effective-value benchmarks
-- T21.07.05 (M1, P1, S) — Strict acceptance

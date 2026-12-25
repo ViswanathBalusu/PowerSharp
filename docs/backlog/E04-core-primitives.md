@@ -872,7 +872,7 @@
 - Status: todo
 - Milestone: M2
 - Priority: P1
-- Depends on: S04.05, S04.06, S04.03, S35.02
+- Depends on: S04.05, S04.06, S04.03, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-CORE-001..010, TR-CORE-015
 - Story: As a server developer, I want parsing, formatting and color resolution to be allocation-free and fast, so that large decks load and save quickly.
 - Acceptance criteria:

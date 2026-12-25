@@ -2354,7 +2354,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S16.02, S16.03, S36.06
+- Depends on: S16.02, T16.03.04, T16.03.05, T16.03.06, S36.06
 - Spec: NFR-CHM-001..012, FR-CHM-900..909, TR-CHM-018, TR-CHM-023
 - Story: As a server developer, I want chart and workbook processing bounded, safe and fast, so that untrusted decks cannot exhaust resources or reach the network and large charts stay responsive.
 - Acceptance criteria:

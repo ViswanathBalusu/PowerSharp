@@ -686,7 +686,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S36.03, S36.05, S36.06, S08.03, S07.12
+- Depends on: S36.03, S36.05, S36.06, S08.03, T07.12.02, T07.12.03, T07.12.04
 - Spec: TR-THM-001, TR-THM-007, TR-THM-009
 - Story: As the project owner, I want theme correctness and robustness enforced in CI, so that theme regressions and hostile theme files are caught.
 - Acceptance criteria:
@@ -707,7 +707,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 - Status: todo
 - Estimate: S
-- Depends on: S07.12, S36.05
+- Depends on: T07.12.02, T07.12.03, T07.12.04, S36.05
 - Spec: TR-THM-007
 - Files: tests/PowerSharp.Conformance/Themes/DefaultThemeAcceptanceTests.cs, docs/testing/manual/default-theme.md
 - Done when: A deck created with `Create()` using the default theme and its dark variant validates against the schemas, and the manual record notes that PowerPoint opens it without repair.

@@ -1014,7 +1014,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Status: todo
 - Milestone: M2
 - Priority: P1
-- Depends on: S10.04, S10.10
+- Depends on: S10.04, T10.10.05, T10.10.07, T10.10.08
 - Spec: FR-FMT-187, RR-FMT-036, RR-FMT-038, TR-FMT-010
 - Story: As a deck author, I want bevels, contours and materials approximated in renders, so that 3D-styled shapes look close to PowerPoint in images and PDFs.
 - Acceptance criteria:
@@ -1529,7 +1529,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S10.07, S10.08, S10.10, S36.04
+- Depends on: S10.07, S10.08, T10.10.05, T10.10.07, T10.10.08, S36.04
 - Spec: RR-FMT-039, TR-FMT-003, TR-FMT-004, TR-FMT-005, TR-FMT-006, TR-FMT-008
 - Story: As the project owner, I want fills, lines and effects compared with PowerPoint renders, so that G3 holds for formatting.
 - Acceptance criteria:

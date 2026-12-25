@@ -1377,7 +1377,7 @@
 - Status: todo
 - Milestone: M7
 - Priority: P1
-- Depends on: S39.02, S35.02
+- Depends on: S39.02, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-AIS-001, FR-AIS-010, FR-AIS-102
 - Story: As an agent developer, I want fast tool calls and AOT-clean packages, so that MCP and tools work in native and interactive settings.
 - Acceptance criteria:
