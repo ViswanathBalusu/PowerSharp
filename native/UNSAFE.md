@@ -4,55 +4,56 @@
 `unsafe` block and function in the `src` folders of the crates, with the comment that says why it is sound. The reason of a
 function is its `# Safety` section: what the caller has to guarantee. Review a new line here as closely as the code it names.
 
-111 blocks, 46 functions and other items.
+112 blocks, 46 functions and other items.
 
 ## powersharp-render
 
 | Where | What | Why it is sound |
 |---|---|---|
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L95):95 | function | `out` must be null or point to memory that is valid for a write of one pointer and suitably aligned. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L111):111 | block | `out` is not null (checked above) and the caller guarantees it is valid and aligned for one pointer write. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L131):131 | function | `ctx` and `list` must satisfy [`handles::kind_of`]. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L137):137 | block | the contract of `kind_of` is part of this function's contract. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L141):141 | block | as above. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L151):151 | function | The arguments are as `powersharp_render.h` asks for `context_create`. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L156):156 | block | the pointers satisfy the ABI contract of `context_create`: null or valid. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L164):164 | function | The arguments are as `powersharp_render.h` asks for `context_destroy`. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L166):166 | block | the ABI contract of `context_destroy`: null or a context of this library that no thread uses any more. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L174):174 | function | The arguments are as `powersharp_render.h` asks for `display_list_load`. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L181):181 | block | the caller passes null or a live context. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L183):183 | block | the pointers satisfy the ABI contract of `display_list_load`: null or valid. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L193):193 | function | The arguments are as `powersharp_render.h` asks for `display_list_release`. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L195):195 | block | the ABI contract of `display_list_release`: null or a list of this library that no context uses any more. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L203):203 | function | The arguments are as `powersharp_render.h` asks for `render_page`. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L212):212 | block | the caller passes null or a live context. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L215):215 | block | the handles are null or handles of this library (the ABI contract). |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L224):224 | block | the ABI contract of `render_page`: live handles, readable structs, a target whose pixels the call owns. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L233):233 | function | The arguments are as `powersharp_render.h` asks for `render_island`. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L242):242 | block | the caller passes null or a live context. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L245):245 | block | the handles are null or handles of this library (the ABI contract). |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L254):254 | block | the ABI contract of `render_island`: live handles, readable structs, a target whose pixels the call owns. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L262):262 | function | The arguments are as `powersharp_render.h` asks for `resample`. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L269):269 | block | the caller passes null or a live context. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L272):272 | block | the ABI contract of `resample`: a live handle, readable descriptions, pixels that the call may use. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L280):280 | function | The arguments are as `powersharp_render.h` asks for `blur`. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L287):287 | block | the caller passes null or a live context. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L290):290 | block | the ABI contract of `blur`: a live handle, a readable description, pixels that the call owns. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L299):299 | function | The arguments are as `powersharp_render.h` asks for `last_error`. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L305):305 | block | the caller passes null or a live context, and null or `capacity` writable bytes (the ABI contract). |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L314):314 | function | `sink` must be null or the pointer that a `get_glyph_outline` got from a context that is still live, and the call must come from the thread that got it. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L319):319 | block | the sink lives as long as its context (this function's contract), and only shared references to it exist. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L326):326 | function | The arguments are as `powersharp_render.h` asks for `path_sink_move`. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L328):328 | block | the ABI contract of the path-sink functions. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L335):335 | function | The arguments are as `powersharp_render.h` asks for `path_sink_line`. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L337):337 | block | the ABI contract of the path-sink functions. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L344):344 | function | The arguments are as `powersharp_render.h` asks for `path_sink_quad`. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L346):346 | block | the ABI contract of the path-sink functions. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L353):353 | function | The arguments are as `powersharp_render.h` asks for `path_sink_cubic`. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L363):363 | block | the ABI contract of the path-sink functions. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L370):370 | function | The arguments are as `powersharp_render.h` asks for `path_sink_close`. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L372):372 | block | the ABI contract of the path-sink functions. |
-| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L392):392 | block | `out` is a valid, aligned local pointer. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L96):96 | function | `out` must be null or point to memory that is valid for a write of one pointer and suitably aligned. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L112):112 | block | `out` is not null (checked above) and the caller guarantees it is valid and aligned for one pointer write. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L132):132 | function | `ctx` and `list` must satisfy [`handles::kind_of`]. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L138):138 | block | the contract of `kind_of` is part of this function's contract. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L142):142 | block | as above. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L152):152 | function | The arguments are as `powersharp_render.h` asks for `context_create`. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L157):157 | block | the pointers satisfy the ABI contract of `context_create`: null or valid. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L165):165 | function | The arguments are as `powersharp_render.h` asks for `context_destroy`. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L167):167 | block | the ABI contract of `context_destroy`: null or a context of this library that no thread uses any more. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L175):175 | function | The arguments are as `powersharp_render.h` asks for `display_list_load`. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L182):182 | block | the caller passes null or a live context. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L184):184 | block | the pointers satisfy the ABI contract of `display_list_load`: null or valid. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L194):194 | function | The arguments are as `powersharp_render.h` asks for `display_list_release`. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L196):196 | block | the ABI contract of `display_list_release`: null or a list of this library that no context uses any more. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L204):204 | function | The arguments are as `powersharp_render.h` asks for `render_page`. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L213):213 | block | the caller passes null or a live context. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L216):216 | block | the handles are null or handles of this library (the ABI contract). |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L225):225 | block | the ABI contract of `render_page`: live handles, readable structs, a target whose pixels the call owns. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L234):234 | function | The arguments are as `powersharp_render.h` asks for `render_island`. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L243):243 | block | the caller passes null or a live context. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L246):246 | block | the handles are null or handles of this library (the ABI contract). |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L255):255 | block | the ABI contract of `render_island`: live handles, readable structs, a target whose pixels the call owns. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L263):263 | function | The arguments are as `powersharp_render.h` asks for `resample`. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L270):270 | block | the caller passes null or a live context. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L273):273 | block | the ABI contract of `resample`: a live handle, readable descriptions, pixels that the call may use. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L281):281 | function | The arguments are as `powersharp_render.h` asks for `blur`. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L288):288 | block | the caller passes null or a live context. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L291):291 | block | the ABI contract of `blur`: a live handle, a readable description, pixels that the call owns. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L300):300 | function | The arguments are as `powersharp_render.h` asks for `last_error`. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L306):306 | block | the caller passes null or a live context, and null or `capacity` writable bytes (the ABI contract). |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L315):315 | function | `sink` must be null, the pointer that a `get_glyph_outline` got from a context that is still live, or a pointer that [`handles::kind_of`] may read, and the call must come from the thread that got it. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L317):317 | block | the contract of `kind_of` is part of this function's contract. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L321):321 | block | the sink lives as long as its context (this function's contract), and only shared references to it exist. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L328):328 | function | The arguments are as `powersharp_render.h` asks for `path_sink_move`. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L330):330 | block | the ABI contract of the path-sink functions. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L337):337 | function | The arguments are as `powersharp_render.h` asks for `path_sink_line`. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L339):339 | block | the ABI contract of the path-sink functions. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L346):346 | function | The arguments are as `powersharp_render.h` asks for `path_sink_quad`. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L348):348 | block | the ABI contract of the path-sink functions. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L355):355 | function | The arguments are as `powersharp_render.h` asks for `path_sink_cubic`. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L365):365 | block | the ABI contract of the path-sink functions. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L372):372 | function | The arguments are as `powersharp_render.h` asks for `path_sink_close`. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L374):374 | block | the ABI contract of the path-sink functions. |
+| [crates/powersharp-render/src/api.rs](crates/powersharp-render/src/api.rs#L394):394 | block | `out` is a valid, aligned local pointer. |
 | [crates/powersharp-render/src/callbacks.rs](crates/powersharp-render/src/callbacks.rs#L38):38 | function | `T` must be a `repr(C)` struct whose first field is the `u32` size and that is valid for every bit pattern that the caller may pass; `pointer` must be null or valid for the read of as many bytes as its `size` field states. |
 | [crates/powersharp-render/src/callbacks.rs](crates/powersharp-render/src/callbacks.rs#L46):46 | block | not null and aligned; the caller guarantees that the leading `u32` is readable. |
 | [crates/powersharp-render/src/callbacks.rs](crates/powersharp-render/src/callbacks.rs#L54):54 | block | the struct states at least the size of `T`, which the caller guarantees to be readable. |
@@ -102,23 +103,23 @@ function is its `# Safety` section: what the caller has to guarantee. Review a n
 | [crates/powersharp-render/src/ffi.rs](crates/powersharp-render/src/ffi.rs#L81):81 | function | `buffer` must be null or valid for writes of `capacity` bytes. |
 | [crates/powersharp-render/src/ffi.rs](crates/powersharp-render/src/ffi.rs#L94):94 | block | `buffer` is not null and `capacity` is at least 1, so the first byte is writable. |
 | [crates/powersharp-render/src/ffi.rs](crates/powersharp-render/src/ffi.rs#L99):99 | block | `head` has `count <= capacity - 1` readable bytes; `buffer` is valid for `capacity` bytes and cannot overlap the message, which lives in Rust-owned memory. The NUL goes to offset `count < capacity`, still inside the buffer. |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L70):70 | function | `handle` must be null or point to at least eight readable bytes. Every handle of this library qualifies, and so does any other object of at least that size; a pointer to a block that was freed is the caller's bug (see the module comment). |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L79):79 | block | `tag` is not null and aligned, and the caller guarantees eight readable bytes. |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L93):93 | function | `ctx` must satisfy [`kind_of`]; when it is a live context it must stay valid for `'a`. Other threads may use it at the same time: [`crate::context::acquire`] keeps their calls apart. |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L95):95 | block | the contract of this function is that of `kind_of`. |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L97):97 | block | the tag says this is a live context and the caller guarantees it stays valid for `'a`. |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L111):111 | function | `list` must satisfy [`kind_of`]; when it is a live display list it must stay valid for `'a`. |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L113):113 | block | the contract of this function is that of `kind_of`. |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L115):115 | block | the tag says this is a live display list and the caller guarantees it stays valid for `'a`. |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L133):133 | block | the layout has a non-zero size (checked above). |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L138):138 | block | `block` is not null and was allocated for exactly `Layout::new::<T>()`, so it is valid and aligned for `T`. |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L147):147 | function | `block` must come from [`allocate`] for the same `T` and must not be used afterwards. |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L149):149 | block | `Box<T>` frees with `Layout::new::<T>()` from the global allocator, which is what `allocate` used. |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L163):163 | block | every pointer is to a live object of at least eight bytes. |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L176):176 | block | offset 1 is misaligned for `u64`, so `kind_of` returns before it reads. |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L190):190 | block | both objects are alive on the stack. |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L202):202 | block | the pointers are to live stack objects or null. |
-| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L217):217 | block | `block` was just allocated and is freed once. |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L75):75 | function | `handle` must be null or point to at least eight readable bytes. Every handle of this library qualifies, and so does any other object of at least that size; a pointer to a block that was freed is the caller's bug (see the module comment). |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L84):84 | block | `tag` is not null and aligned, and the caller guarantees eight readable bytes. |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L99):99 | function | `ctx` must satisfy [`kind_of`]; when it is a live context it must stay valid for `'a`. Other threads may use it at the same time: [`crate::context::acquire`] keeps their calls apart. |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L101):101 | block | the contract of this function is that of `kind_of`. |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L103):103 | block | the tag says this is a live context and the caller guarantees it stays valid for `'a`. |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L117):117 | function | `list` must satisfy [`kind_of`]; when it is a live display list it must stay valid for `'a`. |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L119):119 | block | the contract of this function is that of `kind_of`. |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L121):121 | block | the tag says this is a live display list and the caller guarantees it stays valid for `'a`. |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L139):139 | block | the layout has a non-zero size (checked above). |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L144):144 | block | `block` is not null and was allocated for exactly `Layout::new::<T>()`, so it is valid and aligned for `T`. |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L153):153 | function | `block` must come from [`allocate`] for the same `T` and must not be used afterwards. |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L155):155 | block | `Box<T>` frees with `Layout::new::<T>()` from the global allocator, which is what `allocate` used. |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L171):171 | block | every pointer is to a live object of at least eight bytes. |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L185):185 | block | offset 1 is misaligned for `u64`, so `kind_of` returns before it reads. |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L199):199 | block | both objects are alive on the stack. |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L211):211 | block | the pointers are to live stack objects or null. |
+| [crates/powersharp-render/src/handles.rs](crates/powersharp-render/src/handles.rs#L226):226 | block | `block` was just allocated and is freed once. |
 | [crates/powersharp-render/src/kernels.rs](crates/powersharp-render/src/kernels.rs#L32):32 | function | `ctx` must satisfy [`context::acquire`]. `source` and `target` must be null or valid for the reads of [`surface::read_image_desc`] and [`surface::read_surface_desc`]; their pixels must satisfy [`surface::image_ref`] and [`surface::surface_mut`], where memory that both describe is refused before it is used. |
 | [crates/powersharp-render/src/kernels.rs](crates/powersharp-render/src/kernels.rs#L40):40 | block | part of this function's contract. |
 | [crates/powersharp-render/src/kernels.rs](crates/powersharp-render/src/kernels.rs#L43):43 | block | as above, for the two descriptions. |
