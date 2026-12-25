@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/reflow-preview/1.0/reflow-preview.schema.json",
+  "title": "ReflowPreview",
+  "description": "The JSON that the tool previewReflow answers beside its pictures: which shapes a new slide size moves and which then stand badly (spec 40 section 12).",
+  "type": "object",
+  "properties": {
+    "widthEmu": {
+      "type": "integer",
+      "description": "The width of the slides after the change."
+    },
+    "heightEmu": {
+      "type": "integer",
+      "description": "The height of the slides after the change."
+    },
+    "mode": {
+      "enum": [
+        "scale",
+        "fit",
+        "stretch",
+        "reflow"
+      ]
+    },
+    "slides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "The slide."
+          },
+          "number": {
+            "type": "integer",
+            "description": "The place of the slide in the deck, from 1."
+          },
+          "image": {
+            "type": "integer",
+            "description": "The index of its picture, from 0."
+          },
+          "moved": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The shapes that get another place or size. The marks of the picture are on them."
+          }
+        },
+        "required": [
+          "ref",
+          "number",
+          "image",
+          "moved"
+        ]
+      },
+      "description": "The slides that were asked for, in the order of the pictures."
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The shape that the warning is about."
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "description": "What resizeSlides would report, such as PSA4007 for a shape that lies outside the slide or over a placeholder. They are about all slides."
+    }
+  },
+  "required": [
+    "widthEmu",
+    "heightEmu",
+    "mode",
+    "slides",
+    "warnings"
+  ]
+}

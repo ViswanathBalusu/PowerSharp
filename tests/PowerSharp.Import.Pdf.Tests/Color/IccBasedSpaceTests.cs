@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Tests.Color;
 using PowerSharp.Import.Pdf.Color;
 using PowerSharp.Import.Pdf.Color.Functions;
 using PowerSharp.Import.Pdf.Syntax;
@@ -128,6 +129,43 @@ public sealed class IccBasedSpaceTests
 
         using PdfTestDocument rgb = Open(Intents, "/N 3", IccProfile.Srgb.Data.ToArray());
         Assert.IsNull(OutputIntent.FindCmyk(rgb.Document));
+    }
+
+    [TestMethod]
+    public void AValidCmykProfile_Converts()
+    {
+        using PdfTestDocument document = Open(string.Empty, "/N 4 /Alternate /DeviceCMYK", IccTestLut.Printer("CMYK", 4, 6, wide: true));
+        var space = (IccBasedSpace)Read(document)!;
+
+        Assert.IsNotNull(space.Transform, "The profile is used and not its alternate.");
+        Assert.AreEqual(4, space.Components);
+        AssertPrinter(space);
+        Assert.AreEqual(0, document.Count("PS3104"));
+    }
+
+    [TestMethod]
+    [DataRow("/N 4")]
+    [DataRow("")]
+    public void AnOutputIntentWithACmykProfile_DrivesDeviceCmyk(string entries)
+    {
+        const string Intents = "/OutputIntents [<< /S /GTS_PDFX >> << /S /GTS_PDFX /DestOutputProfile 3 0 R >>]";
+        using PdfTestDocument document = Open(Intents, entries, IccTestLut.Printer("CMYK", 4, 6, wide: true));
+
+        AssertPrinter(Read(document, "/DeviceCMYK")!);
+        AssertPrinter(Read(document, "[/DeviceCMYK]")!);
+        Assert.IsInstanceOfType<DeviceRgbSpace>(Read(document, "/DeviceRGB"));
+    }
+
+    // The printer of the profile: its paper is white, its cyan is the dull blue of the table and not the pure one of the formula, and its black ink is dark.
+    private static void AssertPrinter(PdfColorSpace space)
+    {
+        Assert.AreEqual(new PdfRgb(255, 255, 255), space.ToRgb([0, 0, 0, 0]));
+        PdfRgb cyan = space.ToRgb([1, 0, 0, 0]);
+        Assert.IsLessThan(200, cyan.G);
+        Assert.IsGreaterThan(cyan.G, cyan.B);
+        Assert.IsLessThan(cyan.G, cyan.R);
+        PdfRgb black = space.ToRgb([0, 0, 0, 1]);
+        Assert.IsLessThan(80, black.G);
     }
 
     [TestMethod]

@@ -2935,3 +2935,46 @@ PowerSharp.Rendering.Raster.RasterImageInfo.PresentationVersion.get -> long
 PowerSharp.Rendering.Raster.RasterImageInfo.PresentationVersion.init -> void
 PowerSharp.Rendering.Vision.VisualDiffRenderer
 static PowerSharp.Rendering.Vision.VisualDiffRenderer.RenderVisualDiff(this PowerSharp.Diffing.DeckDiff! diff, PowerSharp.Presentation! before, PowerSharp.Presentation! after, PowerSharp.Rendering.Vision.VisionRenderOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IEnumerable<PowerSharp.Rendering.Vision.VisionImage!>!
+PowerSharp.Rendering.Reflow.ReflowReport
+PowerSharp.Rendering.Reflow.ReflowReport.<Clone>$() -> PowerSharp.Rendering.Reflow.ReflowReport!
+PowerSharp.Rendering.Reflow.ReflowReport.RefittedBodies.get -> int
+PowerSharp.Rendering.Reflow.ReflowReport.RefittedBodies.init -> void
+PowerSharp.Rendering.Reflow.ReflowReport.Unplaced.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Reflow.UnplacedShape!>!
+PowerSharp.Rendering.Reflow.ReflowReport.Unplaced.init -> void
+PowerSharp.Rendering.Reflow.ReflowReport.Deconstruct(out int RefittedBodies, out System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Reflow.UnplacedShape!>! Unplaced) -> void
+PowerSharp.Rendering.Reflow.ReflowReport.Equals(PowerSharp.Rendering.Reflow.ReflowReport? other) -> bool
+PowerSharp.Rendering.Reflow.ReflowReport.ReflowReport(int RefittedBodies, System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Reflow.UnplacedShape!>! Unplaced) -> void
+override PowerSharp.Rendering.Reflow.ReflowReport.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Reflow.ReflowReport.GetHashCode() -> int
+override PowerSharp.Rendering.Reflow.ReflowReport.ToString() -> string!
+static PowerSharp.Rendering.Reflow.ReflowReport.operator !=(PowerSharp.Rendering.Reflow.ReflowReport? left, PowerSharp.Rendering.Reflow.ReflowReport? right) -> bool
+static PowerSharp.Rendering.Reflow.ReflowReport.operator ==(PowerSharp.Rendering.Reflow.ReflowReport? left, PowerSharp.Rendering.Reflow.ReflowReport? right) -> bool
+PowerSharp.Rendering.Reflow.UnplacedShape
+PowerSharp.Rendering.Reflow.UnplacedShape.<Clone>$() -> PowerSharp.Rendering.Reflow.UnplacedShape!
+PowerSharp.Rendering.Reflow.UnplacedShape.Shape.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Rendering.Reflow.UnplacedShape.Shape.init -> void
+PowerSharp.Rendering.Reflow.UnplacedShape.Placeholder.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Rendering.Reflow.UnplacedShape.Placeholder.init -> void
+PowerSharp.Rendering.Reflow.UnplacedShape.Share.get -> double
+PowerSharp.Rendering.Reflow.UnplacedShape.Share.init -> void
+PowerSharp.Rendering.Reflow.UnplacedShape.WasSoBefore.get -> bool
+PowerSharp.Rendering.Reflow.UnplacedShape.WasSoBefore.init -> void
+PowerSharp.Rendering.Reflow.UnplacedShape.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Shape, out PowerSharp.AgentInterface.ElementRef? Placeholder, out double Share, out bool WasSoBefore) -> void
+PowerSharp.Rendering.Reflow.UnplacedShape.Equals(PowerSharp.Rendering.Reflow.UnplacedShape? other) -> bool
+PowerSharp.Rendering.Reflow.UnplacedShape.UnplacedShape(PowerSharp.AgentInterface.ElementRef! Shape, PowerSharp.AgentInterface.ElementRef? Placeholder, double Share, bool WasSoBefore) -> void
+override PowerSharp.Rendering.Reflow.UnplacedShape.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Reflow.UnplacedShape.GetHashCode() -> int
+override PowerSharp.Rendering.Reflow.UnplacedShape.ToString() -> string!
+static PowerSharp.Rendering.Reflow.UnplacedShape.operator !=(PowerSharp.Rendering.Reflow.UnplacedShape? left, PowerSharp.Rendering.Reflow.UnplacedShape? right) -> bool
+static PowerSharp.Rendering.Reflow.UnplacedShape.operator ==(PowerSharp.Rendering.Reflow.UnplacedShape? left, PowerSharp.Rendering.Reflow.UnplacedShape? right) -> bool
+PowerSharp.Rendering.Reflow.UnplacedShape.Describe() -> string!
+PowerSharp.Rendering.Reflow.ReflowExtensions
+PowerSharp.Rendering.Reflow.PreviewReflowTool
+PowerSharp.Rendering.Reflow.PreviewReflowResult
+PowerSharp.Rendering.Reflow.PreviewReflowResult.Images.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Vision.VisionImage!>!
+PowerSharp.Rendering.Reflow.PreviewReflowResult.Report.get -> string?
+PowerSharp.Rendering.Reflow.PreviewReflowResult.ErrorCode.get -> string?
+PowerSharp.Rendering.Reflow.PreviewReflowResult.JsonPointer.get -> string?
+PowerSharp.Rendering.Reflow.PreviewReflowResult.ErrorMessage.get -> string?
+static PowerSharp.Rendering.Reflow.ReflowExtensions.ReflowSlides(this PowerSharp.Presentation! presentation, PowerSharp.SlideSize size, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Reflow.ReflowReport!
+static PowerSharp.Rendering.Reflow.PreviewReflowTool.Run(PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson! size, PowerSharp.SlideResizeMode mode, System.Collections.Generic.IReadOnlyList<string!>? slides = null, PowerSharp.Rendering.Vision.VisionRenderOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Reflow.PreviewReflowResult!

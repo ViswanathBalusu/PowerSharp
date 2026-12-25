@@ -167,6 +167,37 @@ public sealed class SvgLinkWriterTests
 
     // ------------------------------------------------------------------ the element (FR-SVG-080)
 
+    // The region has no text, so without a name a screen reader has nothing to say about the link (TR-SVG-006).
+    [TestMethod]
+    [Requirement("TR-SVG-006")]
+    [DataRow("Opens the \"report\"", "Opens the &quot;report&quot;")]
+    [DataRow(null, "https://example.com/a")]
+    [DataRow("  ", "https://example.com/a")]
+    public void AnAccessibleLink_IsNamedAfterItsTipOrItsTarget(string? tip, string expected)
+    {
+        var body = new SvgPageBuffer();
+        var links = new SvgLinkWriter(body, new SvgGroupWriter(body, new SvgDefinitions()), SvgProfile.Svg2, writesNames: true);
+
+        Assert.IsTrue(links.WriteUri(Rectangle(0f, 0f, 4f, 2f), "https://example.com/a", null, tip));
+        Assert.IsTrue(links.WriteEmail(Rectangle(0f, 0f, 4f, 2f), "a@example.com", "Hello", tip));
+
+        string markup = Inner(body);
+        StringAssert.Contains(markup, "<a href=\"https://example.com/a\" aria-label=\"" + expected + "\">", StringComparison.Ordinal);
+        StringAssert.Contains(markup, "<a href=\"mailto:a@example.com?subject=Hello\" aria-label=\"" + (string.IsNullOrWhiteSpace(tip) ? "a@example.com" : expected) + "\">", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    [Requirement("TR-SVG-006")]
+    public void AnAccessibleLink_Svg11_SaysThatItIsALink()
+    {
+        var body = new SvgPageBuffer();
+        var links = new SvgLinkWriter(body, new SvgGroupWriter(body, new SvgDefinitions()), SvgProfile.Svg11, writesNames: true);
+
+        Assert.IsTrue(links.WriteUri(Rectangle(0f, 0f, 4f, 2f), "slide-2.svg", null, "Next"));
+
+        StringAssert.StartsWith(Inner(body), "<a xlink:href=\"slide-2.svg\" role=\"link\" aria-label=\"Next\">", StringComparison.Ordinal);
+    }
+
     [TestMethod]
     [Requirement("FR-SVG-080")]
     [Requirement("SR-SVG-005")]

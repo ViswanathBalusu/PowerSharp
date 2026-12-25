@@ -14,6 +14,6 @@ public enum SlideResizeMode
     /// <summary>Content is scaled by one factor per axis; font sizes, line widths and effect lengths take the smaller one.</summary>
     Stretch = 2,
 
-    /// <summary>Content is laid out again for the new size. Not supported yet.</summary>
+    /// <summary>Content is laid out again for the new size (FR-ENH-121). It measures text, so it needs <c>PowerSharp.Rendering</c>: <c>ReflowSlides</c>, or the operation <c>resizeSlides</c> with its layout services.</summary>
     Reflow = 3,
 }

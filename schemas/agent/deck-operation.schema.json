@@ -10023,10 +10023,20 @@
                     "null"
                   ],
                   "description": "Keep the thumbnail, encrypted; by default an encrypted file has none."
+                },
+                "openPgpRecipients": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Encrypt to these people instead of with a password: the binary OpenPGP public key of each in Base64. Needs odf13 or odf14, and not fodp."
                 }
               },
               "additionalProperties": false,
-              "description": "How a deck with a password is encrypted. The password is not an option."
+              "description": "How a deck with a password, or with OpenPGP recipients, is encrypted. The password is not an option."
             },
             "lossPolicy": {
               "type": [
@@ -11675,7 +11685,7 @@
             "stretch",
             "reflow"
           ],
-          "description": "scale fills the new size with one factor, so parts may leave the slide; fit keeps everything on it; stretch scales width and height on their own; reflow is not supported yet and is refused."
+          "description": "scale fills the new size with one factor, so parts may leave the slide; fit keeps everything on it; stretch scales width and height on their own; reflow keeps text sizes and the distances to the slide edges, fits the text and warns with PSA4007 about shapes that then stand badly."
         },
         "id": {
           "type": [

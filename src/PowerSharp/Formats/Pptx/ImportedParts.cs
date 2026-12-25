@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
+using PowerSharp.Charts;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Media;
 using PowerSharp.Formats.Pptx.Parts;
@@ -247,7 +248,8 @@ internal sealed class ShapeHomeImport
 
         if (shape.AlternateContent is { } info)
         {
-            CarryBlock(info.Block, images);
+            // The picture for programs that do not know the chart shows what a redaction masked, and nothing writes it any more.
+            CarryBlock(info.Block, images, withParts: shape is not ChartFrame { IsFallbackRedacted: true });
         }
 
         if (shape is GroupShape { PreservedOrNull: { } kept })
@@ -280,7 +282,7 @@ internal sealed class ShapeHomeImport
         }
     }
 
-    private void CarryBlock(PreservedPayload payload, List<(string RelationshipId, ImageReference Image)> images)
+    private void CarryBlock(PreservedPayload payload, List<(string RelationshipId, ImageReference Image)> images, bool withParts = true)
     {
         if (!Source.Layout.AlternateContent.TryGetBlock(payload, out AlternateContentBlock? block) || _blocks.Exists(known => known.Payload.IsSameEntryAs(payload)))
         {
@@ -290,7 +292,10 @@ internal sealed class ShapeHomeImport
         AlternateContentBlock copy = block!.CopyWithStandIns(StandInFor, KeptPageLinks.Drop);
         DropsPageLink |= !string.Equals(copy.Record.RawXml, block.Record.RawXml, StringComparison.Ordinal);
         _blocks.Add(copy);
-        CarryXml(copy.Record.RawXml, images);
+        if (withParts)
+        {
+            CarryXml(copy.Record.RawXml, images);
+        }
     }
 
     private void CarryAll(ImmutableArray<string> extensions, List<(string RelationshipId, ImageReference Image)> images)

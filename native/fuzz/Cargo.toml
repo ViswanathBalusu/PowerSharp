@@ -20,6 +20,16 @@ powersharp-render = { path = "../crates/powersharp-render" }
 ps-dl = { path = "../crates/ps-dl" }
 
 [[bin]]
+name = "abi_sequence"
+path = "fuzz_targets/abi_sequence.rs"
+test = false
+
+[[bin]]
+name = "blur"
+path = "fuzz_targets/blur.rs"
+test = false
+
+[[bin]]
 name = "decode"
 path = "fuzz_targets/decode.rs"
 test = false
@@ -27,6 +37,11 @@ test = false
 [[bin]]
 name = "render_commands"
 path = "fuzz_targets/render_commands.rs"
+test = false
+
+[[bin]]
+name = "resample"
+path = "fuzz_targets/resample.rs"
 test = false
 
 [lints.rust]

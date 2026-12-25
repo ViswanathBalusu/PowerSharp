@@ -21,7 +21,8 @@ internal static class MarkSelector
     /// <param name="view">The image.</param>
     /// <param name="maxSummaryLength">The most characters of the text about a chart.</param>
     /// <param name="animations">The moment of the animations that the image shows, or <see langword="null"/>.</param>
-    internal static List<MarkMapEntry> Select(Slide slide, SceneMetrics metrics, MarkScope scope, VisionView view, int maxSummaryLength, SlideAnimationState? animations = null)
+    /// <param name="only">The only elements to list, or <see langword="null"/> for all of the scope.</param>
+    internal static List<MarkMapEntry> Select(Slide slide, SceneMetrics metrics, MarkScope scope, VisionView view, int maxSummaryLength, SlideAnimationState? animations = null, IReadOnlySet<ElementRef>? only = null)
     {
         ILookup<uint, ElementRef>? effects = animations is null ? null : GetEffects(slide, animations);
         var shapes = new Dictionary<ElementRef, Shape>();
@@ -38,7 +39,7 @@ internal static class MarkSelector
         foreach (ElementMetrics element in metrics.Elements)
         {
             ShapeKind? kind = shapes.TryGetValue(element.Ref, out Shape? shape) ? shape.Kind : nodes.Contains(element.Ref) ? ShapeKind.SmartArt : null;
-            if (kind is { } marked && element.VisualBounds.IsFinite)
+            if (kind is { } marked && element.VisualBounds.IsFinite && only?.Contains(element.Ref) != false)
             {
                 PixelBounds bounds = view.ToPixels(element.VisualBounds);
                 if (bounds.Intersects(view.Image))

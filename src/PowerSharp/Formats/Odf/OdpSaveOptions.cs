@@ -114,7 +114,8 @@ public sealed record OdpSaveOptions : OptionsBase
     /// <see cref="Version"/>, <see cref="TableStyles"/>, <see cref="LossPolicy"/> or <see cref="Extensions"/> has an undefined value; <see cref="Flat"/> and
     /// <see cref="Template"/> are both set; <see cref="Encryption"/> is <see langword="null"/> or invalid (its
     /// <see cref="ArgumentException.ParamName"/> is <c>Encryption</c>); or <see cref="OdfEncryptionOptions.Cipher"/> is
-    /// <see cref="OdfCipher.Aes256Gcm"/> while <see cref="Version"/> is not <see cref="OdfVersion.Odf14"/>.
+    /// <see cref="OdfCipher.Aes256Gcm"/> while <see cref="Version"/> is not <see cref="OdfVersion.Odf14"/>,
+    /// or it has <see cref="OdfEncryptionOptions.OpenPgpRecipients"/> while <see cref="Version"/> is <see cref="OdfVersion.Odf12"/>.
     /// </exception>
     public override void Validate()
     {
@@ -156,6 +157,11 @@ public sealed record OdpSaveOptions : OptionsBase
         if (Encryption.Cipher == OdfCipher.Aes256Gcm && Version != OdfVersion.Odf14)
         {
             ThrowInvalid(nameof(Encryption), "The cipher Aes256Gcm requires Version to be Odf14.");
+        }
+
+        if (Encryption.OpenPgpRecipients.Count > 0 && Version == OdfVersion.Odf12)
+        {
+            ThrowInvalid(nameof(Encryption), "OpenPGP recipients require Version to be Odf13 or Odf14.");
         }
     }
 

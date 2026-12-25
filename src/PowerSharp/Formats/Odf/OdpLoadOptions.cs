@@ -1,7 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Primitives;
+using PowerSharp.Security;
 
 namespace PowerSharp.Formats.Odf;
 
@@ -49,10 +52,27 @@ public sealed record OdpLoadOptions : OptionsBase
     /// </summary>
     public bool ReportConversion { get; init; } = true;
 
+    /// <summary>
+    /// Gets the private keys that open a document which is encrypted to OpenPGP recipients instead of with a password (FR-ODP-349). The default is none. Whichever of them is a
+    /// recipient of the document is used. The keys stay the caller's.
+    /// </summary>
+    /// <remarks>
+    /// The presentation remembers that it was encrypted to OpenPGP recipients, but not for whom, because nothing in the file proves it. Every save to a document format then
+    /// throws <see cref="PowerSharp.Primitives.Diagnostics.FeatureNotSupportedException"/> and writes nothing, unless it names the recipients again in
+    /// <see cref="OdfEncryptionOptions.OpenPgpRecipients"/> (.odp or .otp), a password was set (<see cref="SecuritySettings.SetPassword"/>), or
+    /// <see cref="SecuritySettings.RemovePassword"/> was called to allow a plain document. Exports to PDF, images and the like are not affected, as with a password.
+    /// </remarks>
+    public IReadOnlyList<OpenPgpPrivateKey> OpenPgpKeys { get; init; } = [];
+
     /// <inheritdoc/>
-    /// <exception cref="ArgumentException"><see cref="UnitlessGradientAngles"/> is not a member of <see cref="UnitlessAngleMode"/>.</exception>
+    /// <exception cref="ArgumentException"><see cref="UnitlessGradientAngles"/> is not a member of <see cref="UnitlessAngleMode"/>, or <see cref="OpenPgpKeys"/> is or contains <see langword="null"/>.</exception>
     public override void Validate()
     {
+        if (OpenPgpKeys is null || OpenPgpKeys.Contains(null!))
+        {
+            ThrowInvalid(nameof(OpenPgpKeys), "The OpenPGP keys must not be null.");
+        }
+
         if (!Enum.IsDefined(UnitlessGradientAngles))
         {
             ThrowInvalid(

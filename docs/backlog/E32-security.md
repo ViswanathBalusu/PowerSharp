@@ -581,7 +581,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.08.01 — Certificate and revocation values
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T32.06.06
 - Spec: FR-SEC-146
@@ -591,7 +591,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.08.02 — Archive timestamps
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T32.08.01
 - Spec: FR-SEC-146
@@ -633,7 +633,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.09.03 — Preserving and removing binary signatures
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T32.09.01, T22.18.03
 - Spec: FR-SEC-172
@@ -650,6 +650,16 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Files: src/PowerSharp/Security/Signatures/VbaSignatureAdapter.cs
 - Done when: VBA project signatures from E33 appear in `Signatures` with kind `VbaProject` and E33's validity.
 - Tests: tests/PowerSharp.Tests/Security/Signatures/VbaSignatureAdapterTests.cs with a signed PPTM fixture.
+
+#### T32.09.05 — Signatures of a loaded PPT file in the signature list
+
+- Status: todo
+- Estimate: S
+- Depends on: T32.09.01, T32.09.02, T32.09.03
+- Spec: FR-SEC-170, FR-SEC-171
+- Files: src/PowerSharp/Security/Signatures/SignatureCollection.cs, src/PowerSharp/Formats/Ppt/PptPresentationLoader.cs
+- Done when: `Presentation.Security.Signatures` of a loaded PPT file lists the signatures of `_xmlsignatures` and `_signatures`, read from the kept file (`PptSourceDocument.SignedFile`), and their verification gives the result of `BinaryXmlSignatureReader` and `CryptoApiSignatureReader`; today only tests call the two readers.
+- Tests: tests/PowerSharp.Tests/Security/Signatures/BinarySignatureListTests.cs with the signed files that the tests of T32.09.01 and T32.09.02 build: listed, valid, invalid after a changed stream, and empty for a file without signatures.
 
 ### S32.10 — Sensitivity labels
 

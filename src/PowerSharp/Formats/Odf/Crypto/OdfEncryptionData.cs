@@ -62,6 +62,9 @@ internal enum OdfKeyDerivation
     /// <c>urn:oasis:names:tc:opendocument:xmlns:manifest:1.5#argon2id</c> of the next ODF edition, or the bare name.
     /// </summary>
     Argon2id,
+
+    /// <summary><c>PGP</c>: no derivation. The key of the entry is the session key of the package, which <c>manifest:encrypted-key</c> holds for each OpenPGP recipient (FR-ODP-349; <see cref="OdfPgpKeyInfo"/>).</summary>
+    OpenPgp,
 }
 
 /// <summary>The checksum that lets a reader tell a wrong password from a damaged entry (FR-ODP-343).</summary>
@@ -248,7 +251,7 @@ internal sealed record OdfEncryptionData(
     {
         if (HasKeyInfo)
         {
-            return Unsupported("The entry uses OpenPGP encryption (manifest:keyinfo), which is not supported.", partName);
+            return Unsupported("The entry has a key of its own (manifest:keyinfo in its encryption data), which is not supported.", partName);
         }
 
         OdfEntryCipher cipher = Cipher;
@@ -269,7 +272,11 @@ internal sealed record OdfEncryptionData(
         }
 
         OdfStartKeyHash start = StartKeyHash;
-        if (start is OdfStartKeyHash.Unknown or OdfStartKeyHash.Sha512 || (cipher == OdfEntryCipher.BlowfishCfb && start != OdfStartKeyHash.Sha1))
+        if (derivation == OdfKeyDerivation.OpenPgp)
+        {
+            // The session key is used as it is, so there is no start key.
+        }
+        else if (start is OdfStartKeyHash.Unknown or OdfStartKeyHash.Sha512 || (cipher == OdfEntryCipher.BlowfishCfb && start != OdfStartKeyHash.Sha1))
         {
             return Unsupported("The entry uses a start key hash that is not supported.", partName);
         }
@@ -307,6 +314,11 @@ internal sealed record OdfEncryptionData(
             return OdfKeyDerivation.Pbkdf2HmacSha1;
         }
 
+        if (trimmed.Equals(OdfPgpKeyInfo.DerivationName, StringComparison.Ordinal))
+        {
+            return OdfKeyDerivation.OpenPgp;
+        }
+
         // Argon2id is named by a URN that ends in ":argon2id" (LibreOffice's experimental one) or "#argon2id" (the next ODF edition), or by the bare name.
         return trimmed.Equals(Argon2idSuffix, StringComparison.OrdinalIgnoreCase)
             || trimmed.EndsWith(":" + Argon2idSuffix, StringComparison.OrdinalIgnoreCase)
@@ -341,12 +353,12 @@ internal sealed record OdfEncryptionData(
                 partName);
         }
 
-        if (Salt.IsDefaultOrEmpty)
+        if (derivation != OdfKeyDerivation.OpenPgp && Salt.IsDefaultOrEmpty)
         {
             return Damaged("The key derivation of the entry has no salt.", partName);
         }
 
-        if ((derivation == OdfKeyDerivation.Argon2id ? CheckArgon2(partName) : CheckPbkdf2(partName)) is { } derivationProblem)
+        if (CheckDerivation(derivation, partName) is { } derivationProblem)
         {
             return derivationProblem;
         }
@@ -367,6 +379,16 @@ internal sealed record OdfEncryptionData(
         }
 
         return null;
+    }
+
+    private EncryptionRejection? CheckDerivation(OdfKeyDerivation derivation, string partName)
+    {
+        return derivation switch
+        {
+            OdfKeyDerivation.OpenPgp => null,
+            OdfKeyDerivation.Argon2id => CheckArgon2(partName),
+            _ => CheckPbkdf2(partName),
+        };
     }
 
     private EncryptionRejection? CheckPbkdf2(string partName)
@@ -472,6 +494,49 @@ internal static class OdfEncryption
         }
 
         return info;
+    }
+
+    /// <summary>
+    /// Opens the session key of a package that is encrypted to OpenPGP recipients (FR-ODP-349), after everything that cannot be decrypted was rejected (<see cref="Classify"/>).
+    /// </summary>
+    /// <param name="manifest">The manifest of the package.</param>
+    /// <param name="format">The format of the package.</param>
+    /// <param name="options">The load options with the private keys.</param>
+    /// <param name="scope">The operation scope.</param>
+    /// <returns>The session key, which the caller clears; <see langword="null"/> when a password encrypts the package, or nothing does.</returns>
+    /// <exception cref="UnsupportedFormatException">The encryption is not supported (PS2336).</exception>
+    /// <exception cref="CorruptDocumentException">The encryption data is damaged, or some entries need a password and others the session key (PS3208).</exception>
+    /// <exception cref="EncryptedDocumentException">None of the given keys opens the package.</exception>
+    public static byte[]? OpenSessionKey(OdfManifest manifest, DocumentFormat format, LoadOptions options, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(scope);
+        string? mixed = null;
+        bool any = false;
+        foreach (ManifestEntry entry in manifest.Entries)
+        {
+            if (entry.Encryption is { } data)
+            {
+                bool isOpenPgp = data.KeyDerivation == OdfKeyDerivation.OpenPgp;
+                any |= isOpenPgp;
+                mixed ??= isOpenPgp ? null : entry.FullPath;
+            }
+        }
+
+        if (!any)
+        {
+            return null;
+        }
+
+        EncryptedContainerInfo info = Classify(manifest, format);
+        if (info.Rejection is null && mixed is not null)
+        {
+            info = info with { Rejection = new EncryptionRejection(DiagnosticDescriptors.InvalidEncryptionParametersOrStructure, "Some entries are encrypted with a password and others to OpenPGP keys.", mixed, IsStructural: true) };
+        }
+
+        EncryptedContainerDetector.ThrowIfRejected(info, scope.Diagnostics);
+        return OdfPgpKeyInfo.Open(manifest.EncryptedKeys, options.Odp.OpenPgpKeys, scope);
     }
 
     /// <summary>

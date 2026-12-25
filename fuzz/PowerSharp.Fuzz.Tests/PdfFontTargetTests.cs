@@ -22,6 +22,13 @@ public sealed class PdfFontTargetTests
     [DataRow("pdf-type1", 0, "ok-encrypted")]
     [DataRow("pdf-type1", 1, "ok-encrypted")]
     [DataRow("pdf-type1", 2, "ok")]
+    [DataRow("pdf-font-isolation", 0, "ok-type1-glyphs-text-path-PS3104")]
+    [DataRow("pdf-font-isolation", 3, "ok-cff-glyphs-text-path")]
+    [DataRow("pdf-font-isolation", 4, "ok-truetype-glyphs-text-path")]
+    [DataRow("pdf-font-isolation", 5, "ok-tounicode-text-path")]
+    [DataRow("pdf-font-isolation", 6, "ok-cmap-text-path")]
+    [DataRow("pdf-font-isolation", 7, "ok-cid-cff-glyphs-text-path")]
+    [DataRow("pdf-font-isolation", 8, "ok-function-text-path")]
     public void Seeds_ReachTheirOutcome(string name, int seed, string outcome)
     {
         IFuzzTarget target = Target(name);
@@ -34,11 +41,43 @@ public sealed class PdfFontTargetTests
         Assert.AreEqual(outcome, result.Outcome, result.ToString());
     }
 
+    // What is damaged is not read, and the rest of the page is as it is without the damage; the target compares it (T31.23.03, TR-IMP-010).
+    [TestMethod]
+    [Requirement("FR-IMP-506")]
+    public void ADamagedFontOrFunction_LeavesTheRestOfThePage()
+    {
+        IFuzzTarget target = Target("pdf-font-isolation");
+        for (byte kind = 0; kind < 7; kind++)
+        {
+            foreach (byte[] data in (byte[][])[[], [0], [.. Enumerable.Repeat((byte)0xFF, 600)], [.. "endstream endobj 8 0 obj << >> endobj 4 0 obj << >> stream"u8]])
+            {
+                FuzzExecution execution = Engine.RunInput(target, [kind, .. data]);
+
+                Assert.IsNull(execution.Verdict.Primary, $"kind {kind}: {execution.Verdict.Primary?.Kind} {execution.Verdict.Primary?.Message}");
+            }
+        }
+    }
+
     [TestMethod]
     [TestCategory(TestCategories.Fuzz)]
     [DataRow("pdf-cmap")]
     [DataRow("pdf-type1")]
     public void ShortCampaign_FindsNothing(string name)
+    {
+        RunShortCampaign(name);
+    }
+
+    // Every input reads a whole file, so the same number of inputs takes longer.
+    [TestMethod]
+    [TestCategory(TestCategories.Fuzz)]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
+    public void ShortCampaignOfWholeFiles_FindsNothing()
+    {
+        RunShortCampaign("pdf-font-isolation");
+    }
+
+    private static void RunShortCampaign(string name)
     {
         IFuzzTarget target = Target(name);
 

@@ -840,12 +840,12 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
         run: npx --no-install playwright install --with-deps "$BROWSER"
-      - name: Compare the exports
+      - name: Compare the exports and check them with axe-core
         env:
           BROWSER: ${{ matrix.browser }}
         run: |
           dotnet test --project tests/PowerSharp.Export.Svg.Tests -c Release --results-directory artifacts/visual-svg \
-            --filter "FullyQualifiedName~PowerSharp.Export.Svg.Tests.Visual.SvgVisualTests"
+            --filter "FullyQualifiedName~PowerSharp.Export.Svg.Tests.Visual.SvgVisualTests|FullyQualifiedName~PowerSharp.Export.Svg.Tests.Visual.SvgAccessibilityTests"
           report="$(find artifacts/visual-svg -path "*Fixture_LooksLikeTheManagedRasterizer-*" -name ssim.md -ipath "*-$BROWSER/*" | head -n 1)"
           if [ -z "$report" ]; then
             echo "No slide was compared in $BROWSER." >&2

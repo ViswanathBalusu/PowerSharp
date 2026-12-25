@@ -145,7 +145,7 @@ internal static class IccTestProfile
         return U32(unchecked((uint)(int)Math.Round(value * 65536)));
     }
 
-    /// <summary>The profiles whose reference colours <see cref="MatrixTrcTests"/> records.</summary>
+    /// <summary>The profiles whose reference colours <c>MatrixTrcTests</c> records.</summary>
     internal static IReadOnlyList<(string Name, byte[] Data)> Corpus()
     {
         ushort[] table = new ushort[33];

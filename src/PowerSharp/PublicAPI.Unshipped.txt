@@ -5276,6 +5276,8 @@ PowerSharp.Formats.Odf.OdfEncryptionOptions.EncryptThumbnail.get -> bool
 PowerSharp.Formats.Odf.OdfEncryptionOptions.EncryptThumbnail.init -> void
 PowerSharp.Formats.Odf.OdfEncryptionOptions.Equals(PowerSharp.Formats.Odf.OdfEncryptionOptions? other) -> bool
 PowerSharp.Formats.Odf.OdfEncryptionOptions.OdfEncryptionOptions() -> void
+PowerSharp.Formats.Odf.OdfEncryptionOptions.OpenPgpRecipients.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Security.OpenPgpRecipient!>!
+PowerSharp.Formats.Odf.OdfEncryptionOptions.OpenPgpRecipients.init -> void
 PowerSharp.Formats.Odf.OdfEncryptionOptions.Pbkdf2Iterations.get -> int
 PowerSharp.Formats.Odf.OdfEncryptionOptions.Pbkdf2Iterations.init -> void
 PowerSharp.Formats.Odf.OdfExtensions
@@ -5289,6 +5291,8 @@ PowerSharp.Formats.Odf.OdfVersion.Odf14 = 2 -> PowerSharp.Formats.Odf.OdfVersion
 PowerSharp.Formats.Odf.OdpLoadOptions
 PowerSharp.Formats.Odf.OdpLoadOptions.Equals(PowerSharp.Formats.Odf.OdpLoadOptions? other) -> bool
 PowerSharp.Formats.Odf.OdpLoadOptions.OdpLoadOptions() -> void
+PowerSharp.Formats.Odf.OdpLoadOptions.OpenPgpKeys.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Security.OpenPgpPrivateKey!>!
+PowerSharp.Formats.Odf.OdpLoadOptions.OpenPgpKeys.init -> void
 PowerSharp.Formats.Odf.OdpLoadOptions.ReadExtensions.get -> bool
 PowerSharp.Formats.Odf.OdpLoadOptions.ReadExtensions.init -> void
 PowerSharp.Formats.Odf.OdpLoadOptions.ReportConversion.get -> bool
@@ -6590,6 +6594,8 @@ PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.Encryption.get -> PowerS
 PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.Encryption.init -> void
 PowerSharp.AgentInterface.Operations.OdpSaveOptionsJson.EmbedFonts.init -> void
 PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson!
+PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.OpenPgpRecipients.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.OpenPgpRecipients.init -> void
 PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.Pbkdf2Iterations.get -> int?
 PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.Pbkdf2Iterations.init -> void
 PowerSharp.AgentInterface.Operations.OdfEncryptionOptionsJson.OdfEncryptionOptionsJson() -> void
@@ -9544,6 +9550,7 @@ override PowerSharp.Security.LabelOptions.GetHashCode() -> int
 override PowerSharp.Security.LabelOptions.ToString() -> string!
 static PowerSharp.Security.LabelOptions.operator !=(PowerSharp.Security.LabelOptions? left, PowerSharp.Security.LabelOptions? right) -> bool
 static PowerSharp.Security.LabelOptions.operator ==(PowerSharp.Security.LabelOptions? left, PowerSharp.Security.LabelOptions? right) -> bool
+static PowerSharp.Security.OpenPgpRecipient.FromPublicKey(System.ReadOnlySpan<byte> publicKey) -> PowerSharp.Security.OpenPgpRecipient!
 PowerSharp.Formatting.LineProperties.Dash.get -> PowerSharp.Formatting.LineDash?
 PowerSharp.Formatting.LineProperties.Dash.init -> void
 ~override PowerSharp.Formatting.DashStop.Equals(object obj) -> bool
@@ -14595,6 +14602,12 @@ override PowerSharp.Security.SignatureRequest.GetHashCode() -> int
 override PowerSharp.Security.SignatureRequest.ToString() -> string!
 PowerSharp.Security.ITimestampClient
 PowerSharp.Security.ITimestampClient.GetTimestampTokenAsync(System.ReadOnlyMemory<byte> digest, System.Security.Cryptography.HashAlgorithmName hash, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>
+PowerSharp.Security.OpenPgpPrivateKey
+PowerSharp.Security.OpenPgpPrivateKey.KeyId.get -> string!
+PowerSharp.Security.OpenPgpPrivateKey.OpenPgpPrivateKey(System.ReadOnlySpan<byte> publicKey, System.Security.Cryptography.AsymmetricAlgorithm! privateKey) -> void
+PowerSharp.Security.OpenPgpRecipient
+PowerSharp.Security.OpenPgpRecipient.ExpiresAt.get -> System.DateTimeOffset?
+PowerSharp.Security.OpenPgpRecipient.KeyId.get -> string!
 PowerSharp.Security.SecuritySettings.Signatures.get -> PowerSharp.Security.SignatureCollection!
 PowerSharp.Security.SecuritySettings.GetRiskSummary() -> PowerSharp.Security.SecurityRiskSummary!
 PowerSharp.Security.SignatureAlgorithmChoice
@@ -15111,10 +15124,29 @@ PowerSharp.Security.SignatureSavePolicy.RemoveInvalidated = 0 -> PowerSharp.Secu
 override PowerSharp.Security.SecuritySaveOptions.ToString() -> string!
 static PowerSharp.Security.SecuritySaveOptions.operator !=(PowerSharp.Security.SecuritySaveOptions? left, PowerSharp.Security.SecuritySaveOptions? right) -> bool
 static PowerSharp.Security.SecuritySaveOptions.operator ==(PowerSharp.Security.SecuritySaveOptions? left, PowerSharp.Security.SecuritySaveOptions? right) -> bool
+static PowerSharp.Security.SignatureValidationData.operator !=(PowerSharp.Security.SignatureValidationData? left, PowerSharp.Security.SignatureValidationData? right) -> bool
+static PowerSharp.Security.SignatureValidationData.operator ==(PowerSharp.Security.SignatureValidationData? left, PowerSharp.Security.SignatureValidationData? right) -> bool
 override PowerSharp.Security.SecuritySaveOptions.GetHashCode() -> int
 override PowerSharp.Security.SecuritySaveOptions.Equals(object? obj) -> bool
+override PowerSharp.Security.SignatureValidationData.Equals(object? obj) -> bool
+override PowerSharp.Security.SignatureValidationData.GetHashCode() -> int
+override PowerSharp.Security.SignatureValidationData.ToString() -> string!
 PowerSharp.Security.SecuritySaveOptions.Equals(PowerSharp.Security.SecuritySaveOptions? other) -> bool
 PowerSharp.Security.SecuritySaveOptions.<Clone>$() -> PowerSharp.Security.SecuritySaveOptions!
+PowerSharp.Security.SignatureRequest.ValidationData.get -> PowerSharp.Security.SignatureValidationDataCallback?
+PowerSharp.Security.SignatureRequest.ValidationData.init -> void
+PowerSharp.Security.SignatureValidationData
+PowerSharp.Security.SignatureValidationData.<Clone>$() -> PowerSharp.Security.SignatureValidationData!
+PowerSharp.Security.SignatureValidationData.Certificates.get -> System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<byte>>!
+PowerSharp.Security.SignatureValidationData.Certificates.init -> void
+PowerSharp.Security.SignatureValidationData.Crls.get -> System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<byte>>!
+PowerSharp.Security.SignatureValidationData.Crls.init -> void
+PowerSharp.Security.SignatureValidationData.Deconstruct(out System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<byte>>! Certificates, out System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<byte>>! OcspResponses, out System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<byte>>! Crls) -> void
+PowerSharp.Security.SignatureValidationData.Equals(PowerSharp.Security.SignatureValidationData? other) -> bool
+PowerSharp.Security.SignatureValidationData.OcspResponses.get -> System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<byte>>!
+PowerSharp.Security.SignatureValidationData.OcspResponses.init -> void
+PowerSharp.Security.SignatureValidationData.SignatureValidationData(System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<byte>>! Certificates, System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<byte>>! OcspResponses, System.Collections.Generic.IReadOnlyList<System.ReadOnlyMemory<byte>>! Crls) -> void
+PowerSharp.Security.SignatureValidationDataCallback
 PowerSharp.SmartArt.SmartArtDiagram.AddNode(string? text = null) -> PowerSharp.SmartArt.SmartArtNode!
 PowerSharp.SmartArt.SmartArtDiagram.InsertNode(int position, string? text = null) -> PowerSharp.SmartArt.SmartArtNode!
 PowerSharp.SmartArt.SmartArtNode.AddChild(string? text = null) -> PowerSharp.SmartArt.SmartArtNode!
@@ -26966,6 +26998,7 @@ static PowerSharp.Charts.TableBindingOptions.operator ==(PowerSharp.Charts.Table
 virtual PowerSharp.Charts.ChartDataBinding.EqualityContract.get -> System.Type!
 virtual PowerSharp.Charts.ChartDataBinding.Equals(PowerSharp.Charts.ChartDataBinding? other) -> bool
 virtual PowerSharp.Charts.ChartDataBinding.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.Security.SignatureValidationDataCallback.Invoke(System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>! chain, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Security.SignatureValidationData!>
 PowerSharp.Tables.Table.InsertColumns(int index, int count, PowerSharp.Tables.FormatSource source = PowerSharp.Tables.FormatSource.Before, bool keepTableWidth = true) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableColumn!>!
 PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.KeepTableWidth.get -> bool?
 override PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation!

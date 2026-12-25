@@ -18,7 +18,7 @@ const DRAW_BUDGET: usize = 64 << 20;
 /// The side of the page that is drawn.
 const SIDE: u32 = 256;
 
-fn options(budget: usize) -> PsContextOptions {
+pub(crate) fn options(budget: usize) -> PsContextOptions {
     PsContextOptions {
         size: size_of::<PsContextOptions>() as u32,
         max_threads: 1,

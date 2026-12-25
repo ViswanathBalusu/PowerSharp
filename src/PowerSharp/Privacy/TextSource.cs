@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using PowerSharp.AgentInterface;
+using PowerSharp.Charts;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives;
 
@@ -71,6 +72,9 @@ internal abstract class TextSource
 
     /// <summary>Gets why the text cannot be masked, or <see langword="null"/>.</summary>
     public PiiNotCoveredReason? Blocked { get; init; }
+
+    /// <summary>Gets or sets the frame of the chart that holds the text, or <see langword="null"/>.</summary>
+    public ChartFrame? Chart { get; set; }
 
     /// <summary>Masks ranges of the text.</summary>
     /// <param name="ranges">The ranges, sorted, without overlap.</param>

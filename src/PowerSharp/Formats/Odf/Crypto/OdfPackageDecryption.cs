@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
 using System.Threading;
 using PowerSharp.Formats.Odf.Manifest;
 using PowerSharp.Formats.Odf.Signatures;
@@ -39,7 +40,7 @@ internal sealed class OdfPackageDecryption : IDisposable
     /// <summary>Gets the package to read. No entry of it is encrypted.</summary>
     internal OdfPackage Package { get; private set; }
 
-    /// <summary>Gets the password that opened the package, or <see langword="null"/> when it was not encrypted. It is cleared with this object.</summary>
+    /// <summary>Gets the password that opened the package, or <see langword="null"/> when it was not encrypted or an OpenPGP key opened it. It is cleared with this object.</summary>
     internal SecretValue? Password { get; private set; }
 
     /// <summary>Gets the description of the encryption, or <see langword="null"/> when there was none.</summary>
@@ -141,17 +142,8 @@ internal sealed class OdfPackageDecryption : IDisposable
     {
         OdfPackage encrypted = Package;
         OdfManifest manifest = encrypted.GetManifest();
-        SecretValue password = OdfEncryption.Unlock(
-            manifest,
-            encrypted.Format,
-            options,
-            scope,
-            OdfEntryDecryptor.CreatePasswordVerifier(manifest, entry => OpenRaw(encrypted, scope, entry), scope, blowfish))!;
-        _owned.Add(password);
-        Password = password;
+        using OdfEntryDecryptor decryptor = Unlock(encrypted, manifest, options, scope, blowfish);
         Encryption = Describe(manifest);
-
-        using var decryptor = new OdfEntryDecryptor(password, scope, blowfish);
         using FileStream copy = scope.TemporaryFiles.Create("odf", options.Blobs.TemporaryDirectory);
         // The load has one phase, which is the reading of the presentation; this copy is a silent one.
         using ProgressScope silent = new ProgressReporter(null, scope.TimeProvider).BeginPhase(ProgressPhase.Writing, 1, null, ProgressUnit.Bytes);
@@ -194,6 +186,31 @@ internal sealed class OdfPackageDecryption : IDisposable
         var plain = OdfPackage.Open(reading, scope);
         _owned.Add(plain);
         Package = plain;
+    }
+
+    private OdfEntryDecryptor Unlock(OdfPackage encrypted, OdfManifest manifest, LoadOptions options, OperationScope scope, OdfEntryCipherFactory blowfish)
+    {
+        if (OdfEncryption.OpenSessionKey(manifest, encrypted.Format, options, scope) is { } sessionKey)
+        {
+            try
+            {
+                return OdfEntryDecryptor.ForSessionKey(sessionKey, scope);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(sessionKey);
+            }
+        }
+
+        SecretValue password = OdfEncryption.Unlock(
+            manifest,
+            encrypted.Format,
+            options,
+            scope,
+            OdfEntryDecryptor.CreatePasswordVerifier(manifest, entry => OpenRaw(encrypted, scope, entry), scope, blowfish))!;
+        _owned.Add(password);
+        Password = password;
+        return new OdfEntryDecryptor(password, scope, blowfish);
     }
 
     private static Stream OpenRaw(OdfPackage package, OperationScope scope, ManifestEntry entry)

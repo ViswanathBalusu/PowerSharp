@@ -306,18 +306,19 @@ internal sealed class SvgDocumentWriter : IDisposable
             return;
         }
 
-        var writer = new SvgLinkWriter(body, new SvgGroupWriter(body, definitions), _options.Profile, Reporter);
+        var writer = new SvgLinkWriter(body, new SvgGroupWriter(body, definitions), _options.Profile, Reporter, _options.Accessibility);
         foreach (LinkRegion region in regions)
         {
             ct.ThrowIfCancellationRequested();
             Path area = PathTransform.Transform(region.Region, region.ToPage);
             LinkTarget target = region.Target;
+            string? name = target.ScreenTip;
             _ = target.Kind switch
             {
-                LinkTargetKind.Email => writer.WriteEmail(area, target.EmailAddress, target.EmailSubject),
-                LinkTargetKind.Page => writer.WriteUri(area, resolver.ResolvePage(target.PageIndex!.Value, pageIndex, region.ElementRef), region.ElementRef),
-                LinkTargetKind.NamedAction => writer.WriteUri(area, resolver.ResolveJump(target.Action!.Value, pageIndex, region.ElementRef), region.ElementRef),
-                _ => writer.WriteUri(area, target.Uri, region.ElementRef),
+                LinkTargetKind.Email => writer.WriteEmail(area, target.EmailAddress, target.EmailSubject, name),
+                LinkTargetKind.Page => writer.WriteUri(area, resolver.ResolvePage(target.PageIndex!.Value, pageIndex, region.ElementRef), region.ElementRef, name),
+                LinkTargetKind.NamedAction => writer.WriteUri(area, resolver.ResolveJump(target.Action!.Value, pageIndex, region.ElementRef), region.ElementRef, name),
+                _ => writer.WriteUri(area, target.Uri, region.ElementRef, name),
             };
         }
     }

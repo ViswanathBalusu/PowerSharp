@@ -72,6 +72,9 @@ internal sealed record SignedInfoReferenceResult(int Index, string? Uri, string?
     /// <summary>Gets the <c>Algorithm</c> of each <c>Transform</c>, in order, as far as they were read.</summary>
     internal IReadOnlyList<string> Transforms { get; init; } = [];
 
+    /// <summary>Gets the prefix list of the exclusive canonicalization of the reference, or <see langword="null"/>.</summary>
+    internal string? PrefixList { get; init; }
+
     /// <summary>Gets a value indicating whether the reference verified.</summary>
     internal bool IsValid => Status == SignedInfoReferenceStatus.Valid;
 }
@@ -439,6 +442,6 @@ internal static class SignedInfoVerifier
         using HashAlgorithm hash = digest.CreateHash();
         byte[] actual = canonicalization.LoadElement(target!, includeComments: false, prefixList).GetDigestedOutput(hash);
         bool equal = CryptographicOperations.FixedTimeEquals(actual, expected);
-        return result with { Target = target, Status = equal ? SignedInfoReferenceStatus.Valid : SignedInfoReferenceStatus.DigestMismatch };
+        return result with { Target = target, PrefixList = prefixList, Status = equal ? SignedInfoReferenceStatus.Valid : SignedInfoReferenceStatus.DigestMismatch };
     }
 }

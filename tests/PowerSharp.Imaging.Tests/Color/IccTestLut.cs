@@ -7,7 +7,7 @@ namespace PowerSharp.Imaging.Tests.Color;
 /// <summary>Builds synthetic profiles with lookup tables after ICC.1:2022 sections 10.10 to 10.13: a printer of invented inks, a CIELAB space, and an RGB device.</summary>
 internal static class IccTestLut
 {
-    /// <summary>The profiles whose reference colours <see cref="LutProfileTests"/> records.</summary>
+    /// <summary>The profiles whose reference colours <c>LutProfileTests</c> records.</summary>
     internal static IReadOnlyList<(string Name, byte[] Data)> Corpus()
     {
         return

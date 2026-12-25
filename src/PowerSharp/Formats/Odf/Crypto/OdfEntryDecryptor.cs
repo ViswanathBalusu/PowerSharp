@@ -62,7 +62,8 @@ internal sealed class OdfEntryDecryptor : IDisposable
     /// <summary>The size of the chunks in which the ciphertext is read and decrypted: 16 KiB.</summary>
     internal const int DefaultChunkBytes = 16 * 1024;
 
-    private readonly SecretValue _password;
+    private readonly SecretValue? _password;
+    private readonly byte[]? _sessionKey;
     private readonly OperationScope _scope;
     private readonly OdfEntryCipherFactory? _blowfish;
     private readonly int _chunkBytes;
@@ -96,8 +97,29 @@ internal sealed class OdfEntryDecryptor : IDisposable
         _chunkBytes = chunkBytes;
     }
 
+    private OdfEntryDecryptor(OperationScope scope, byte[] sessionKey)
+    {
+        _sessionKey = sessionKey;
+        _scope = scope;
+        _chunkBytes = DefaultChunkBytes;
+
+        // The OpenPGP message has an integrity code, so the key is the right one, and what does not match it is damaged.
+        _confirmed = 1;
+    }
+
     /// <summary>Gets a value indicating whether a checksum has matched: the password is then known to be the right one.</summary>
     internal bool IsPasswordConfirmed => Volatile.Read(ref _confirmed) != 0;
+
+    /// <summary>Creates a decryptor for a package that is encrypted to OpenPGP recipients (FR-ODP-349).</summary>
+    /// <param name="sessionKey">The session key of the package; the decryptor keeps a copy until it is disposed.</param>
+    /// <param name="scope">The operation scope.</param>
+    /// <returns>The decryptor, which the caller disposes.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="scope"/> is <see langword="null"/>.</exception>
+    internal static OdfEntryDecryptor ForSessionKey(ReadOnlySpan<byte> sessionKey, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+        return new OdfEntryDecryptor(scope, sessionKey.ToArray());
+    }
 
     /// <summary>
     /// Finds the entry that tells a wrong password from a right one: the first encrypted entry of the manifest, in manifest order, that has a
@@ -260,6 +282,7 @@ internal sealed class OdfEntryDecryptor : IDisposable
         {
             Clear(ref _startSha1);
             Clear(ref _startSha256);
+            CryptographicOperations.ZeroMemory(_sessionKey);
         }
 
         lock (_argon2Gate)
@@ -428,6 +451,17 @@ internal sealed class OdfEntryDecryptor : IDisposable
     // The key of an entry: PBKDF2-HMAC-SHA1 or Argon2id of the start key with the salt of the entry (FR-ODP-341, FR-ODP-347).
     private void DeriveKey(OdfEncryptionData data, string partName, Span<byte> key)
     {
+        if ((data.KeyDerivation == OdfKeyDerivation.OpenPgp) != (_sessionKey is not null))
+        {
+            ThrowUnsupported(partName, "The entry is not encrypted with the kind of key that opened the package.");
+        }
+
+        if (_sessionKey is not null)
+        {
+            _sessionKey.CopyTo(key);
+            return;
+        }
+
         byte[] startKey = GetStartKey(data.StartKeyHash);
         if (data.KeyDerivation == OdfKeyDerivation.Argon2id)
         {
@@ -484,8 +518,8 @@ internal sealed class OdfEntryDecryptor : IDisposable
         {
             ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
             return hash == OdfStartKeyHash.Sha256
-                ? _startSha256 ??= Hash(_password, sha256: true)
-                : _startSha1 ??= Hash(_password, sha256: false);
+                ? _startSha256 ??= Hash(_password!, sha256: true)
+                : _startSha1 ??= Hash(_password!, sha256: false);
         }
     }
 

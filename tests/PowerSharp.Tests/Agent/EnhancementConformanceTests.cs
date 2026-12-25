@@ -41,13 +41,16 @@ public sealed class EnhancementConformanceTests
         ["readProvenance"] = "PowerSharp.Provenance.Tests",
         ["importDeckAsCode"] = "SingleFileTests",
         ["extractBindingSchema"] = "T40.09.04",
-        ["previewReflow"] = "S40.18",
+        ["previewReflow"] = "PreviewReflowToolTests of PowerSharp.Rendering.Tests",
     };
 
-    // The codes of an entry that exists, but not yet the part of it that gives the code.
+    // Entries of another package that have a schema here, because all schemas are embedded in this assembly. The named tests match the result with it.
+    private static readonly HashSet<string> s_schemaHere = new(StringComparer.Ordinal) { "previewReflow" };
+
+    // The codes that an entry gives only with the services of another package, and the tests that show it.
     private static readonly Dictionary<string, string> s_laterCodes = new(StringComparer.Ordinal)
     {
-        ["resizeSlides PSA4007"] = "The mode reflow is refused with PSA3806 until S40.18.",
+        ["resizeSlides PSA4007"] = "The mode reflow needs the layout services of PowerSharp.Rendering: ReflowOperationTests of PowerSharp.Rendering.Tests.",
     };
 
     // The result of each tool for the deck of DryRunSaveTests, with the text that its output schema describes.
@@ -102,7 +105,7 @@ public sealed class EnhancementConformanceTests
         foreach (string name in s_elsewhere.Keys)
         {
             EnhancementEntry entry = Entry(name);
-            Assert.IsTrue(entry.InputSchema is null && entry.OutputSchema is null, name + " has a schema, so it needs fixtures here.");
+            Assert.IsTrue(entry.InputSchema is null && entry.OutputSchema is null != s_schemaHere.Contains(name), name + " has a schema, so it needs fixtures here.");
             Assert.IsFalse(OperationRegistry.Core.TryGetDescriptor(name, out _), name + " is registered, so it needs fixtures here.");
         }
     }

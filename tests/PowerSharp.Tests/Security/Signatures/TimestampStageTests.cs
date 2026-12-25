@@ -24,7 +24,7 @@ public sealed class TimestampStageTests
 
     private static readonly DateTimeOffset s_time = new(2026, 12, 20, 8, 6, 0, TimeSpan.Zero);
 
-    private sealed class Tsa(Func<byte[], HashAlgorithmName, byte[]> answer) : ITimestampClient
+    internal sealed class Tsa(Func<byte[], HashAlgorithmName, byte[]> answer) : ITimestampClient
     {
         public List<(byte[] Digest, HashAlgorithmName Hash)> Requests { get; } = [];
 
@@ -35,7 +35,7 @@ public sealed class TimestampStageTests
         }
     }
 
-    private static byte[] Token(byte[] imprint, string hashOid = Sha256Oid, X509Certificate2? authority = null, DateTimeOffset? time = null, bool includeCertificate = true)
+    internal static byte[] Token(byte[] imprint, string hashOid = Sha256Oid, X509Certificate2? authority = null, DateTimeOffset? time = null, bool includeCertificate = true)
     {
         X509Certificate2 tsa = authority ?? TsaCertificate;
         var info = new Rfc3161TimestampTokenInfo(new Oid("1.3.6.1.4.1.311.97.1.0"), new Oid(hashOid), imprint, new byte[] { 0x07 }, time ?? s_time);

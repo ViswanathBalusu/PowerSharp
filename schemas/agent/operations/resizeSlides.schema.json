@@ -28,7 +28,7 @@
         "stretch",
         "reflow"
       ],
-      "description": "scale fills the new size with one factor, so parts may leave the slide; fit keeps everything on it; stretch scales width and height on their own; reflow is not supported yet and is refused."
+      "description": "scale fills the new size with one factor, so parts may leave the slide; fit keeps everything on it; stretch scales width and height on their own; reflow keeps text sizes and the distances to the slide edges, fits the text and warns with PSA4007 about shapes that then stand badly."
     },
     "id": {
       "type": [

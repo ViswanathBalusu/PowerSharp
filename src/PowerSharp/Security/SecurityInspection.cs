@@ -114,7 +114,7 @@ internal sealed record SecurityInspection(
 
     /// <summary>
     /// Gets a value indicating whether a password opens the document: it is encrypted with a password scheme, and the scheme is not the extensible
-    /// one (which can be any key encryptor) and not rights management (spec 07 <c>IsPasswordProtected</c>).
+    /// one (which can be any key encryptor), not OpenPGP and not rights management (spec 07 <c>IsPasswordProtected</c>).
     /// </summary>
-    internal bool IsPasswordProtected => Container.IsEncrypted && Container.Scheme != EncryptedContainerScheme.Extensible && !IsIrmProtected;
+    internal bool IsPasswordProtected => Container.IsEncrypted && Container.Scheme != EncryptedContainerScheme.Extensible && !Container.NeedsOpenPgpKey && !IsIrmProtected;
 }

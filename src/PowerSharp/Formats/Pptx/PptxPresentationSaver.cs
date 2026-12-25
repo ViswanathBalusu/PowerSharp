@@ -337,12 +337,6 @@ internal sealed class PptxPresentationSaver
             {
                 ThrowNotSupported("Signing", "E32");
             }
-
-            // B-LT and B-LTA (FR-SEC-146) are not built yet; they are refused and never written as a lower level.
-            if (signatures.Queued.Any(static request => request.Level > XadesLevel.BaselineT))
-            {
-                ThrowNotSupported("Signing above the XAdES level B-T", "E32");
-            }
         }
     }
 

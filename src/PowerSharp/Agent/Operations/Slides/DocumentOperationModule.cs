@@ -195,7 +195,7 @@ internal static class DocumentSchemaConstraints
             Example(typeof(SetPropertiesOperation), """{ "op": "setProperties", "core": { "title": "Quarterly results", "language": "en-US" }, "custom": { "Reviewed": true } }"""),
             Example(typeof(SetSlideSizeOperation), """{ "op": "setSlideSize", "preset": "widescreen", "scaling": "ensureFit" }"""),
             Example(typeof(ResizeSlidesOperation), """{ "op": "resizeSlides", "size": "widescreen", "mode": "fit" }"""),
-            new(typeof(ResizeSlidesOperation), "mode", """{ "description": "scale fills the new size with one factor, so parts may leave the slide; fit keeps everything on it; stretch scales width and height on their own; reflow is not supported yet and is refused." }"""),
+            new(typeof(ResizeSlidesOperation), "mode", """{ "description": "scale fills the new size with one factor, so parts may leave the slide; fit keeps everything on it; stretch scales width and height on their own; reflow keeps text sizes and the distances to the slide edges, fits the text and warns with PSA4007 about shapes that then stand badly." }"""),
             Example(typeof(SetFirstSlideNumberOperation), """{ "op": "setFirstSlideNumber", "value": 0 }"""),
             new(typeof(SetFirstSlideNumberOperation), "value", """{ "minimum": 0, "maximum": 9999 }"""),
             Example(typeof(SetPresentationSettingsOperation), """{ "op": "setPresentationSettings", "removePersonalInfoOnSave": true }"""),

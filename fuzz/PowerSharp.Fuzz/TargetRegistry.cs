@@ -59,6 +59,7 @@ public sealed class TargetRegistry
             .Register(new PdfJpxTarget())
             .Register(new PdfCMapTarget())
             .Register(new PdfType1Target())
+            .Register(new PdfFontIsolationTarget())
 
             // PowerSharp
             .Register(new ElementRefTarget())

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Text.Json;
 using PowerSharp.AgentInterface;
 using PowerSharp.Rendering.Raster;
@@ -92,6 +93,9 @@ public sealed partial record VisionRenderOptions
 
     /// <summary>Gets how many pixels around the element of <see cref="Crop"/> are shown at least, where the slide has them.</summary>
     public int CropPaddingPx { get; init; } = 16;
+
+    /// <summary>Gets the only elements of <see cref="MarkScope"/> that are marked and listed, or <see langword="null"/> for all of them.</summary>
+    internal IReadOnlySet<ElementRef>? MarkOnly { get; init; }
 
     /// <summary>Gets how the slide is drawn. An overlay of these options is drawn below the marks.</summary>
     public RenderOptions Render { get; init; } = new();

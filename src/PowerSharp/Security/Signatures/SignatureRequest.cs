@@ -59,6 +59,12 @@ public sealed record SignatureRequest(X509Certificate2 Certificate)
     /// <summary>Gets the client that obtains time-stamps; needed for <see cref="XadesLevel.BaselineT"/> and above.</summary>
     public ITimestampClient? TimestampClient { get; init; }
 
+    /// <summary>
+    /// Gets what obtains the certificates and the revocation status of the signer and of the time-stamping authority; needed for
+    /// <see cref="XadesLevel.BaselineLT"/> and above. A save fails when the data does not show that the certificates are not revoked.
+    /// </summary>
+    public SignatureValidationDataCallback? ValidationData { get; init; }
+
     /// <summary>Gets the role of the signer (XAdES).</summary>
     public string? SignerRole { get; init; }
 

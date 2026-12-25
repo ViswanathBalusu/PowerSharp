@@ -85,6 +85,11 @@ internal sealed class PackageSigner : ISignatureSigner
         Reference(signedInfo, null, XadesVerifier.SignedPropertiesType, XadesBuilder.SignedPropertiesId, signedProperties, digest);
 
         Complete(signedInfo, signatureValue, signedProperties, request, method, time, scope);
+        if (request.Level == XadesLevel.BaselineLTA)
+        {
+            var unsigned = (XmlElement)signedProperties.NextSibling!.FirstChild!;
+            ArchiveTimestamp.Append(signature, unsigned, [packageObject, officeObject, signedProperties], request, time, scope);
+        }
 
         using var buffer = new MemoryStream();
         using (XmlWriter writer = SafeXml.CreateWriter(buffer, SafeXmlWriterOptions.Default))
@@ -100,7 +105,7 @@ internal sealed class PackageSigner : ISignatureSigner
         return buffer.ToArray();
     }
 
-    /// <summary>Computes the signature value over the finished <c>SignedInfo</c>, and obtains the time-stamp when the request asks for one.</summary>
+    /// <summary>Computes the signature value over the finished <c>SignedInfo</c>, and obtains the time-stamp and the validation data when the request asks for them.</summary>
     /// <param name="signedInfo">The <c>SignedInfo</c> element with all its references.</param>
     /// <param name="signatureValue">The empty <c>SignatureValue</c> element.</param>
     /// <param name="signedProperties">The XAdES <c>SignedProperties</c> element.</param>
@@ -121,9 +126,15 @@ internal sealed class PackageSigner : ISignatureSigner
     {
         byte[] hash = method.Digest.HashData(Canonical(signedInfo, form));
         signatureValue.AppendChild(signedInfo.OwnerDocument.CreateTextNode(Convert.ToBase64String(SignatureAlgorithmSelector.Sign(request.Certificate, method, hash))));
-        if (request.Level == XadesLevel.BaselineT)
+        if (request.Level == XadesLevel.BaselineB)
         {
-            TimestampStage.Append((XmlElement)signedProperties.ParentNode!, signatureValue, request, time, scope);
+            return;
+        }
+
+        (XmlElement timestamp, ReadOnlyMemory<byte> token) = TimestampStage.Append((XmlElement)signedProperties.ParentNode!, signatureValue, request, time, scope);
+        if (request.Level >= XadesLevel.BaselineLT)
+        {
+            XadesLongTerm.Append(timestamp, token, request, time, scope);
         }
     }
 

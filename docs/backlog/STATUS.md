@@ -26,16 +26,16 @@
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 190 | 0 | 0 | 317.3 |
 | [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 103 | 0 | 0 | 153 |
 | [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 119 | 0 | 0 | 222 |
-| [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 122 | 112 | 0 | 0 | 196.3 |
+| [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 122 | 113 | 0 | 0 | 196.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 162 | 131 | 0 | 0 | 250.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 99 | 0 | 0 | 172 |
 | [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 78 | 0 | 0 | 180 |
 | [E27](E27-pdf-export.md) | PDF export | 26 | 145 | 124 | 0 | 0 | 209.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 40 | 0 | 0 | 58.5 |
-| [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 54 | 0 | 0 | 83.5 |
+| [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 55 | 0 | 0 | 83.5 |
 | [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 80 | 0 | 0 | 143 |
-| [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 141 | 0 | 0 | 330.3 |
-| [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 87 | 65 | 0 | 0 | 105 |
+| [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 144 | 0 | 0 | 330.3 |
+| [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 88 | 68 | 0 | 0 | 106 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 25 | 0 | 0 | 49.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 68 | 53 | 0 | 0 | 84.3 |
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 100 | 35 | 0 | 0 | 129.3 |
@@ -43,9 +43,9 @@
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 14 | 0 | 0 | 51.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 97 | 91 | 0 | 0 | 142.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 83 | 0 | 0 | 150.5 |
-| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 219 | 153 | 0 | 0 | 328 |
+| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 219 | 155 | 0 | 0 | 328 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 121 | 0 | 0 | 253 |
-| **Total** | | 929 | 4873 | 4005 | 0 | 1 | 7143.5 |
+| **Total** | | 929 | 4874 | 4015 | 0 | 1 | 7144.5 |
 
 Requirements defined in the spec: 8864.
 

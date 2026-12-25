@@ -901,7 +901,7 @@ internal sealed class OdfDocumentComposer
             _ => _losses.Report(DiagnosticDescriptors.DocumentSignaturesRemovedBecauseContentChanged, "odf.macroSignature"),
             _presentation.Blobs,
             _scope,
-            keepsSignatures: !_profile.IsFlat && !source.IsEncrypted && _presentation.ExistingSecurity is not { HasPassword: true });
+            keepsSignatures: !_profile.IsFlat && !source.IsEncrypted && _options.Encryption.OpenPgpRecipients.Count == 0 && _presentation.ExistingSecurity is not { HasPassword: true });
     }
 
     // ---- Parts ----

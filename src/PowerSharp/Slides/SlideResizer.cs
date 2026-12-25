@@ -12,7 +12,7 @@ public sealed partial class Presentation
     /// <param name="mode">How the content follows.</param>
     /// <remarks>The call is one change that undo takes back as a whole.</remarks>
     /// <exception cref="ArgumentOutOfRangeException">A dimension is out of range, or the preset or <paramref name="mode"/> is not a member of its enumeration.</exception>
-    /// <exception cref="NotSupportedException"><paramref name="mode"/> is <see cref="SlideResizeMode.Reflow"/>, which is not supported yet.</exception>
+    /// <exception cref="NotSupportedException"><paramref name="mode"/> is <see cref="SlideResizeMode.Reflow"/>, which measures text: use <c>ReflowSlides</c> of <c>PowerSharp.Rendering</c>.</exception>
     public void ResizeSlides(SlideSize size, SlideResizeMode mode)
     {
         ModelProperty.ThrowIfUndefined(mode, nameof(mode));
@@ -34,7 +34,7 @@ public sealed partial class Presentation
                 StretchSlides(size);
                 break;
             default:
-                throw new NotSupportedException("Reflow is not supported yet. Use Scale, Fit or Stretch.");
+                throw new NotSupportedException("Reflow measures text. Use ReflowSlides of the package PowerSharp.Rendering, or the mode Scale, Fit or Stretch.");
         }
     }
 }

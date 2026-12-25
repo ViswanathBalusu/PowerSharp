@@ -9,7 +9,9 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf;
+using PowerSharp.Formats.Odf.Crypto;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Security;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -121,9 +123,36 @@ public sealed record OdpSaveOptionsJson
                 string range = MessageText.Invariant(OdfEncryptionOptions.MinPbkdf2Iterations) + " to " + MessageText.Invariant(OdfEncryptionOptions.MaxPbkdf2Iterations);
                 Add("/encryption/pbkdf2Iterations", "The number of iterations is not from " + range + ".", [range], MessageText.Invariant(encryption.Pbkdf2Iterations.Value), "Leave the option out for the default.");
             }
+
+            Recipients(encryption.OpenPgpRecipients ?? []);
         }
 
         return errors;
+
+        void Recipients(IReadOnlyList<string> keys)
+        {
+            const string Pointer = "/encryption/openPgpRecipients";
+            if (keys.Count > OdfPgpKeyInfo.MaxKeys)
+            {
+                string most = MessageText.Invariant(OdfPgpKeyInfo.MaxKeys);
+                Add(Pointer, "There are more than " + most + " recipients.", ["at most " + most], MessageText.Invariant(keys.Count), "Name fewer recipients.");
+                return;
+            }
+
+            if (keys.Count > 0 && (format == DocumentFormat.Fodp || Version == VersionNames[0]))
+            {
+                Add(Pointer, "OpenPGP recipients need the format odp or otp and the version odf13 or odf14.", VersionNames[1..], format == DocumentFormat.Fodp ? "fodp" : VersionNames[0], "Change the format or the version, or leave the recipients out.");
+            }
+
+            for (int i = 0; i < keys.Count; i++)
+            {
+                if (OdfEncryptionOptionsJson.ToRecipient(keys[i]) is null)
+                {
+                    Add(Pointer + "/" + MessageText.Invariant(i), "The recipient is not an OpenPGP public key in Base64 that can encrypt with RSA, or with ECDH and a NIST or Brainpool curve.",
+                        ["the Base64 of an exported binary public key"], MessageText.Invariant(keys[i]?.Length ?? 0) + " characters", "Export the public key in binary form, without armor, and write it in Base64.");
+                }
+            }
+        }
 
         void Name(string pointer, string? value, string[] names, string what)
         {
@@ -173,6 +202,9 @@ public sealed record OdpSaveOptionsJson
                     Cipher = Value(Encryption.Cipher, CipherNames, defaults.Encryption.Cipher),
                     Pbkdf2Iterations = Encryption.Pbkdf2Iterations ?? defaults.Encryption.Pbkdf2Iterations,
                     EncryptThumbnail = Encryption.EncryptThumbnail ?? defaults.Encryption.EncryptThumbnail,
+                    OpenPgpRecipients = Encryption.OpenPgpRecipients is null
+                        ? defaults.Encryption.OpenPgpRecipients
+                        : [.. Encryption.OpenPgpRecipients.Select(static key => OdfEncryptionOptionsJson.ToRecipient(key) ?? throw new InvalidOperationException("The options were not validated."))],
                 },
             LossPolicy = Value(LossPolicy, PolicyNames, defaults.LossPolicy),
         };
@@ -198,6 +230,24 @@ public sealed record OdfEncryptionOptionsJson
 
     /// <summary>Gets <see cref="OdfEncryptionOptions.EncryptThumbnail"/>.</summary>
     public bool? EncryptThumbnail { get; init; }
+
+    /// <summary>Gets <see cref="OdfEncryptionOptions.OpenPgpRecipients"/>: the binary OpenPGP public key of each recipient in Base64. A public key is no secret.</summary>
+    public IReadOnlyList<string>? OpenPgpRecipients { get; init; }
+
+    /// <summary>Reads a recipient.</summary>
+    /// <param name="key">The Base64 text.</param>
+    /// <returns>The recipient, or <see langword="null"/> when the text is no key that encrypts.</returns>
+    internal static OpenPgpRecipient? ToRecipient(string? key)
+    {
+        try
+        {
+            return key is null ? null : OpenPgpRecipient.FromPublicKey(Convert.FromBase64String(key));
+        }
+        catch (Exception exception) when (exception is FormatException or ArgumentException)
+        {
+            return null;
+        }
+    }
 }
 
 /// <summary>The published schema of <see cref="OdpSaveOptionsJson"/> and what its generation adds to the shape of the type.</summary>
@@ -233,11 +283,12 @@ internal static class OdpSaveOptionsSchema
                 Describe("writeObjectReplacements", "Write a PNG beside every chart and embedded object; true by default."),
                 Describe("writeSvgRasterFallback", "Write a PNG beside every SVG image; true by default."),
                 Describe("embedFonts", "Embed the fonts that allow it; false by default."),
-                Describe("encryption", "How a deck with a password is encrypted. The password is not an option."),
+                Describe("encryption", "How a deck with a password, or with OpenPGP recipients, is encrypted. The password is not an option."),
                 Describe("lossPolicy", Names(OdpSaveOptionsJson.PolicyNames) + "; approximateAndReport by default. With fail a save that would lose content writes nothing."),
                 new(typeof(OdfEncryptionOptionsJson), "cipher", """{ "description": "aes256Cbc (default), or aes256Gcm with the version odf14." }"""),
                 new(typeof(OdfEncryptionOptionsJson), "pbkdf2Iterations", """{ "description": "10000 to 10000000; 100000 by default." }"""),
                 new(typeof(OdfEncryptionOptionsJson), "encryptThumbnail", """{ "description": "Keep the thumbnail, encrypted; by default an encrypted file has none." }"""),
+                new(typeof(OdfEncryptionOptionsJson), "openPgpRecipients", """{ "description": "Encrypt to these people instead of with a password: the binary OpenPGP public key of each in Base64. Needs odf13 or odf14, and not fodp." }"""),
             ]));
     }
 

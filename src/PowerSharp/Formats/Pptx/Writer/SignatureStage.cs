@@ -65,6 +65,11 @@ internal static class SignatureStage
                 throw SignatureAlgorithmSelector.Refused(certificate, "is to sign with a time-stamp, and the request has no TimestampClient");
             }
 
+            if (request.Level >= XadesLevel.BaselineLT && request.ValidationData is null)
+            {
+                throw SignatureAlgorithmSelector.Refused(certificate, "is to sign with validation data, and the request has no ValidationData");
+            }
+
             _ = SignatureAlgorithmSelector.Select(certificate, request.Algorithm, request.Hash);
             OfficeObjectBuilder.Validate(request);
             XadesBuilder.Validate(request);

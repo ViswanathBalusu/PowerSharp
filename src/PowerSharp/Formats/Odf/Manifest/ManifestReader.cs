@@ -128,6 +128,10 @@ internal static partial class ManifestReader
             {
                 ReadFileEntry(reader, state);
             }
+            else if (reader.NodeType == XmlNodeType.Element && IsManifestElement(reader, "encrypted-key") && state.EncryptedKeys.Count < OdfPgpKeyInfo.MaxKeys)
+            {
+                state.EncryptedKeys.Add(OdfPgpKeyInfo.Read(reader));
+            }
             else
             {
                 reader.Skip();
@@ -346,6 +350,8 @@ internal static partial class ManifestReader
 
         public string? Version { get; set; }
 
+        public ImmutableArray<OdfPgpKeyInfo>.Builder EncryptedKeys { get; } = ImmutableArray.CreateBuilder<OdfPgpKeyInfo>();
+
         public static DiagnosticLocation Here(XmlReader reader)
         {
             if (reader is IXmlLineInfo info && info.HasLineInfo())
@@ -379,7 +385,7 @@ internal static partial class ManifestReader
 
         public OdfManifestParse ToResult(OdfManifestStatus status, int? line, int? column)
         {
-            return new OdfManifestParse(status, Version, _entries.ToImmutable(), line is > 0 ? line : null, column is > 0 ? column : null);
+            return new OdfManifestParse(status, Version, _entries.ToImmutable(), line is > 0 ? line : null, column is > 0 ? column : null) { EncryptedKeys = EncryptedKeys.ToImmutable() };
         }
     }
 }

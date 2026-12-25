@@ -11,4 +11,10 @@
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
+  <!-- The builders of synthetic ICC profiles, so that a CMYK profile is tested without a profile file (T31.08.02). -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Imaging.Tests\Color\IccTestLut.cs" Link="Color\IccTestLut.cs" />
+    <Compile Include="..\PowerSharp.Imaging.Tests\Color\IccTestProfile.cs" Link="Color\IccTestProfile.cs" />
+  </ItemGroup>
+
 </Project>

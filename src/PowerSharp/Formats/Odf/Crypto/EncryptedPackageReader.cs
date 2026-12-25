@@ -4,6 +4,7 @@ using System;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Security.Cryptography;
 using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Manifest;
@@ -56,14 +57,14 @@ internal sealed class EncryptedPackageReader : IDisposable
     private readonly int _depth;
     private int _disposed;
 
-    private EncryptedPackageReader(ZipPackageReader zip, ZipPackageEntry zipEntry, ManifestEntry entry, OperationScope scope, int depth)
+    private EncryptedPackageReader(ZipPackageReader zip, ZipPackageEntry zipEntry, ManifestEntry entry, ImmutableArray<OdfPgpKeyInfo> encryptedKeys, OperationScope scope, int depth)
     {
         _zip = zip;
         _zipEntry = zipEntry;
         Entry = entry;
         _scope = scope;
         _depth = depth;
-        Manifest = new OdfManifest(null, isReconstructed: false, [entry], ImmutableArray<string>.Empty);
+        Manifest = new OdfManifest(null, isReconstructed: false, [entry], ImmutableArray<string>.Empty) { EncryptedKeys = encryptedKeys };
     }
 
     /// <summary>Gets the manifest entry of the inner package: its size and encryption data.</summary>
@@ -123,7 +124,7 @@ internal sealed class EncryptedPackageReader : IDisposable
                 {
                     if (string.Equals(entry.FullPath, EntryName, StringComparison.Ordinal) && entry.Encryption is not null)
                     {
-                        return new EncryptedPackageReader(zip, zipEntry, entry, scope, depth);
+                        return new EncryptedPackageReader(zip, zipEntry, entry, parse.EncryptedKeys, scope, depth);
                     }
                 }
             }
@@ -185,13 +186,26 @@ internal sealed class EncryptedPackageReader : IDisposable
         // One level of nesting, entered before a byte of the inner package is read; the level that was entered is the depth of the result.
         using DepthScope level = _scope.Budget.EnterInheritedDepth(LimitIds.MaxEmbeddedPackageDepth, _depth, location);
 
-        using SecretValue? password = OdfEncryption.Unlock(
-            Manifest,
-            DocumentFormat.Odp,
-            options,
-            _scope,
-            OdfEntryDecryptor.CreatePasswordVerifier(Manifest, _ => _zip.OpenEntry(_zipEntry), _scope, blowfishFactory));
-        using var decryptor = new OdfEntryDecryptor(password!, _scope, blowfishFactory);
+        byte[]? sessionKey = OdfEncryption.OpenSessionKey(Manifest, DocumentFormat.Odp, options, _scope);
+        OdfEntryDecryptor? withSessionKey;
+        try
+        {
+            withSessionKey = sessionKey is null ? null : OdfEntryDecryptor.ForSessionKey(sessionKey, _scope);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(sessionKey);
+        }
+
+        using SecretValue? password = withSessionKey is not null
+            ? null
+            : OdfEncryption.Unlock(
+                Manifest,
+                DocumentFormat.Odp,
+                options,
+                _scope,
+                OdfEntryDecryptor.CreatePasswordVerifier(Manifest, _ => _zip.OpenEntry(_zipEntry), _scope, blowfishFactory));
+        using OdfEntryDecryptor decryptor = withSessionKey ?? new OdfEntryDecryptor(password!, _scope, blowfishFactory);
 
         PackageSource? source = null;
         Stream? reading = null;
@@ -210,7 +224,7 @@ internal sealed class EncryptedPackageReader : IDisposable
                 ThrowNested();
             }
 
-            return _scope.Register(new OdfDecryptedPackage(inner, reading, source, level.Depth, password!));
+            return _scope.Register(new OdfDecryptedPackage(inner, reading, source, level.Depth, password));
         }
         catch
         {
@@ -242,20 +256,20 @@ internal sealed class OdfDecryptedPackage : IDisposable
     private readonly PackageSource _source;
     private int _disposed;
 
-    internal OdfDecryptedPackage(OdfPackage package, Stream reading, PackageSource source, int nestingDepth, SecretValue password)
+    internal OdfDecryptedPackage(OdfPackage package, Stream reading, PackageSource source, int nestingDepth, SecretValue? password)
     {
         Package = package;
         _reading = reading;
         _source = source;
         NestingDepth = nestingDepth;
-        Password = SecretValue.FromChars(password.AsSpan());
+        Password = password is null ? null : SecretValue.FromChars(password.AsSpan());
     }
 
     /// <summary>Gets the inner package, which the caller reads as any ODF package.</summary>
     internal OdfPackage Package { get; }
 
-    /// <summary>Gets the password that opened the package: a copy that is cleared when this object is disposed.</summary>
-    internal SecretValue Password { get; }
+    /// <summary>Gets the password that opened the package: a copy that is cleared when this object is disposed. It is <see langword="null"/> when an OpenPGP key opened it.</summary>
+    internal SecretValue? Password { get; }
 
     /// <summary>Gets the nesting depth of the inner package: one more than that of the outer archive.</summary>
     internal int NestingDepth { get; }
@@ -279,7 +293,7 @@ internal sealed class OdfDecryptedPackage : IDisposable
             Package.Dispose();
             _reading.Dispose();
             _source.Dispose();
-            Password.Dispose();
+            Password?.Dispose();
         }
     }
 }

@@ -600,7 +600,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.08.02 — ICCBased spaces and output intents
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.08.01
 - Spec: FR-IMP-140, FR-IMP-142
@@ -1770,7 +1770,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.23.03 — Fuzzing content, fonts, CMaps and functions
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.23.02
 - Spec: TR-IMP-010, FR-IMP-506
@@ -1780,7 +1780,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.23.04 — Fuzzing JPEG 2000 and JBIG2
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.23.02, T31.10.07
 - Spec: TR-IMP-010

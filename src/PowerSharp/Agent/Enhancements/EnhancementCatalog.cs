@@ -65,7 +65,7 @@ internal static class EnhancementCatalog
         Operation("importDeckAsCode", "PSA4012"),
         Tool("extractBindingSchema", null, null),
         Tool("deriveBrandKit", null, "brand-kit", "PSA4010"),
-        Tool("previewReflow", null, null, "PSA4007"),
+        Tool("previewReflow", null, "reflow-preview", "PSA4007"),
         Tool("checkAccessibility", null, "accessibility-report"),
     ];
 

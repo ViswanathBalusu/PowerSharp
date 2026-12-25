@@ -119,7 +119,7 @@ internal static partial class ManifestReader
         }
 
         InferEntries(zip, scope, listed, entries);
-        return new OdfManifest(parse.Version, false, entries.ToImmutable(), absent.ToImmutable());
+        return new OdfManifest(parse.Version, false, entries.ToImmutable(), absent.ToImmutable()) { EncryptedKeys = parse.EncryptedKeys };
     }
 
     // A listed file is present when the archive has an item of that name (readable or not: why it cannot be read was reported when the archive

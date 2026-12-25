@@ -9,6 +9,7 @@ using PowerSharp.AgentInterface.Builder;
 using PowerSharp.Formats;
 using PowerSharp.Primitives;
 using PowerSharp.Rendering.Accessibility;
+using PowerSharp.Rendering.Reflow;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Text.Fonts;
@@ -17,7 +18,7 @@ using PowerSharp.Text.Layout;
 namespace PowerSharp.Rendering.Text;
 
 /// <summary>Recomputes autofit values and the extents of shapes that follow their text (FR-LYT-265). It keeps no state between calls.</summary>
-internal sealed class TextFitService : ITextFitService, ITextOverflowProbe, ITextFitter, IContrastProposer
+internal sealed class TextFitService : ITextFitService, ITextOverflowProbe, ITextFitter, IContrastProposer, IDeckReflower
 {
     private readonly IFontProvider? _fonts;
 
@@ -34,6 +35,14 @@ internal sealed class TextFitService : ITextFitService, ITextOverflowProbe, ITex
     public IReadOnlyList<ContrastProposal>? Propose(Slide slide, RefScopeSet? scope, CancellationToken cancellationToken)
     {
         return ContrastFixer.Propose(slide, scope, Fonts, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public IReadOnlyList<ReflowProblem> Reflow(Presentation presentation, SlideSize size, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        ReflowReport report = ReflowPass.Reflow(presentation, size, SharedFonts.For(presentation, Fonts), cancellationToken);
+        return [.. report.Unplaced.Select(static shape => new ReflowProblem(shape.Shape, shape.Describe()))];
     }
 
     /// <inheritdoc/>

@@ -92,6 +92,30 @@ public sealed class OdpSaveOptionsSchemaTests
     }
 
     [TestMethod]
+    [Requirement("FR-ODP-349")]
+    public void Recipients_AreReadAndChecked()
+    {
+        const string Key = PowerSharp.Tests.Security.OpenPgp.OpenPgpVectors.PublicKey;
+        static OdpSaveOptionsJson With(string? version, params string[] keys)
+        {
+            return new() { Version = version, Encryption = new OdfEncryptionOptionsJson { OpenPgpRecipients = keys } };
+        }
+
+        OdpSaveOptionsJson options = With(null, Key);
+        Assert.IsEmpty(options.Validate(DocumentFormat.Odp));
+        Assert.AreEqual("4932CDF0A7B734C3", options.ToOptions().Encryption.OpenPgpRecipients.Single().KeyId);
+        Assert.IsEmpty(With("odf12").Validate(DocumentFormat.Fodp));
+
+        OpError wrong = With(null, Key, "AAAA", "*").Validate(DocumentFormat.Odp)[0];
+        Assert.AreEqual("PSA2301", wrong.Code);
+        Assert.AreEqual("/encryption/openPgpRecipients/1", wrong.JsonPointer);
+        Assert.AreEqual("/encryption/openPgpRecipients/2", With(null, Key, Key, "*").Validate(DocumentFormat.Odp).Single().JsonPointer);
+        Assert.AreEqual("/encryption/openPgpRecipients", With("odf12", Key).Validate(DocumentFormat.Odp).Single().JsonPointer);
+        Assert.AreEqual("/encryption/openPgpRecipients", With(null, Key).Validate(DocumentFormat.Fodp).Single().JsonPointer);
+        Assert.AreEqual("/encryption/openPgpRecipients", With(null, new string[1025]).Validate(DocumentFormat.Odp).Single().JsonPointer);
+    }
+
+    [TestMethod]
     [DataRow("""{"version":"1.3"}""", "/version", "1.3")]
     [DataRow("""{"version":"ODF13"}""", "/version", "ODF13")]
     [DataRow("""{"extensions":["libreOffice","calligra"]}""", "/extensions/1", "calligra")]

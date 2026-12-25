@@ -96,6 +96,7 @@ internal sealed class OdfEntryEncryptor : IDisposable
     private readonly int _compressionLevel;
     private readonly int? _maxDegreeOfParallelism;
     private readonly object _gcmGate = new();
+    private readonly bool _usesSessionKey;
     private byte[]? _startKey;
     private byte[]? _gcmKey;
     private byte[]? _gcmSalt;
@@ -120,11 +121,26 @@ internal sealed class OdfEntryEncryptor : IDisposable
         IRandomSource? random = null,
         int compressionLevel = 6,
         int? maxDegreeOfParallelism = null)
+        : this(options, store, scope, random, compressionLevel, maxDegreeOfParallelism)
+    {
+        SecretValue.ValidatePassword(password);
+        _startKey = OdfEntryDecryptor.Hash(password, sha256: true);
+    }
+
+    // The session key takes the place of the start key: it is the key of every entry.
+    private OdfEntryEncryptor(byte[] sessionKey, OdfEncryptionOptions options, BlobStore store, OperationScope scope)
+        : this(options, store, scope, random: null, compressionLevel: 6, maxDegreeOfParallelism: null)
+    {
+        _startKey = sessionKey;
+        _usesSessionKey = true;
+        EncryptedKeys = OdfPgpKeyInfo.Create(sessionKey, options.OpenPgpRecipients, scope.TimeProvider.GetUtcNow());
+    }
+
+    private OdfEntryEncryptor(OdfEncryptionOptions options, BlobStore store, OperationScope scope, IRandomSource? random, int compressionLevel, int? maxDegreeOfParallelism)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(scope);
-        SecretValue.ValidatePassword(password);
         options.Validate();
         ArgumentOutOfRangeException.ThrowIfNegative(compressionLevel);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(compressionLevel, 9);
@@ -139,14 +155,37 @@ internal sealed class OdfEntryEncryptor : IDisposable
         _random = random ?? RandomSource.System;
         _compressionLevel = compressionLevel;
         _maxDegreeOfParallelism = maxDegreeOfParallelism;
-        _startKey = OdfEntryDecryptor.Hash(password, sha256: true);
     }
+
+    /// <summary>Gets the session key for each OpenPGP recipient, which the manifest holds (FR-ODP-349); empty when a password encrypts the package.</summary>
+    internal ImmutableArray<OdfPgpKeyInfo> EncryptedKeys { get; } = [];
 
     /// <summary>Gets the store that holds the ciphertext of the entries. The package writer also puts what it must keep for the archive there.</summary>
     internal BlobStore Store { get; }
 
     /// <summary>Gets a value indicating whether the thumbnail is encrypted with the other entries; otherwise it is left out of the package.</summary>
     internal bool EncryptsThumbnail => _options.EncryptThumbnail;
+
+    /// <summary>Creates an encryptor for the OpenPGP recipients of the options (FR-ODP-349): a random session key encrypts every entry and is itself encrypted to each recipient.</summary>
+    /// <param name="options">The encryption options with the recipients.</param>
+    /// <param name="store">The store that receives the ciphertext of the entries.</param>
+    /// <param name="scope">The operation scope.</param>
+    /// <returns>The encryptor.</returns>
+    /// <exception cref="ArgumentException">The options are invalid, or the key of a recipient has expired.</exception>
+    internal static OdfEntryEncryptor ForRecipients(OdfEncryptionOptions options, BlobStore store, OperationScope scope)
+    {
+        byte[] sessionKey = GC.AllocateUninitializedArray<byte>(OdfPgpKeyInfo.SessionKeyBytes, pinned: true);
+        RandomSource.System.Fill(sessionKey);
+        try
+        {
+            return new OdfEntryEncryptor(sessionKey, options, store, scope);
+        }
+        catch
+        {
+            CryptographicOperations.ZeroMemory(sessionKey);
+            throw;
+        }
+    }
 
     /// <summary>
     /// Tells whether an entry of the package is encrypted: every entry except <c>mimetype</c>, the manifest and the other files of
@@ -228,12 +267,12 @@ internal sealed class OdfEntryEncryptor : IDisposable
 
         // The random values are drawn first and in order, so the output does not depend on which thread gets to an entry first. AES-GCM draws the
         // salt of the save once, before the nonces of the first call.
-        byte[]? gcmKey = gcm ? GetGcmKey(startKey) : null;
+        byte[]? gcmKey = !gcm ? null : _usesSessionKey ? startKey : GetGcmKey(startKey);
         byte[][] salts = new byte[inputs.Count][];
         byte[][] vectors = new byte[inputs.Count][];
         for (int index = 0; index < inputs.Count; index++)
         {
-            salts[index] = gcm ? _gcmSalt! : RandomSource.GetBytes(_random, SaltBytes);
+            salts[index] = _usesSessionKey ? [] : gcm ? _gcmSalt! : RandomSource.GetBytes(_random, SaltBytes);
             vectors[index] = RandomSource.GetBytes(_random, gcm ? OdfGcmCipher.NonceBytes : SaltBytes);
         }
 
@@ -356,7 +395,7 @@ internal sealed class OdfEntryEncryptor : IDisposable
                 Argon2Iterations: OdfGcmCipher.DefaultArgon2.Iterations,
                 Argon2MemoryKiB: OdfGcmCipher.DefaultArgon2.MemoryKiB,
                 Argon2Lanes: OdfGcmCipher.DefaultArgon2.Lanes);
-            return new OdfEncryptedEntry(input.Path, Store.Get(id), data, plainLength);
+            return new OdfEncryptedEntry(input.Path, Store.Get(id), _usesSessionKey ? WithSessionKey(data) : data, plainLength);
         }
         finally
         {
@@ -376,7 +415,15 @@ internal sealed class OdfEntryEncryptor : IDisposable
         OdfEncryptingStream stream;
         try
         {
-            Rfc2898DeriveBytes.Pbkdf2(startKey, salt, key, iterations, HashAlgorithmName.SHA1);
+            if (_usesSessionKey)
+            {
+                startKey.CopyTo(key);
+            }
+            else
+            {
+                Rfc2898DeriveBytes.Pbkdf2(startKey, salt, key, iterations, HashAlgorithmName.SHA1);
+            }
+
             stream = new OdfEncryptingStream(source, key, vector, _compressionLevel, partName, _scope);
         }
         catch
@@ -404,8 +451,25 @@ internal sealed class OdfEntryEncryptor : IDisposable
                 IterationCount: iterations,
                 Salt: ImmutableArray.Create(salt),
                 HasKeyInfo: false);
-            return new OdfEncryptedEntry(input.Path, Store.Get(id), data, stream.PlainLength);
+            return new OdfEncryptedEntry(input.Path, Store.Get(id), _usesSessionKey ? WithSessionKey(data) : data, stream.PlainLength);
         }
+    }
+
+    // The schema gives an entry under the session key a derivation of the name PGP and nothing else about its key.
+    private static OdfEncryptionData WithSessionKey(OdfEncryptionData data)
+    {
+        return new OdfEncryptionData(
+            data.ChecksumType,
+            data.Checksum,
+            data.AlgorithmName,
+            data.InitialisationVector,
+            StartKeyGenerationName: null,
+            StartKeySize: null,
+            KeyDerivationName: OdfPgpKeyInfo.DerivationName,
+            KeySize: null,
+            IterationCount: null,
+            Salt: [],
+            HasKeyInfo: false);
     }
 
     [DoesNotReturn]

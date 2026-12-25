@@ -229,7 +229,7 @@ public static class AgentTaskSuite { public static AgentSuiteReport Run(IEnumera
 | FR-TST-093 | The harness MUST also run load, save, load, save and require the two saved outputs to be byte-identical. | P0 | M1 | R |
 | FR-TST-094 | The harness MUST record per-file results (pass, fail with differences, known issue), compare them with the previous run, and fail CI on regressions while reporting new passes. | P0 | M1 | R |
 | FR-TST-095 | Known issues MUST be listed in `corpus/known-issues.json` with file ID, harness, difference signature, issue link and expiry milestone; an expired entry MUST fail the run. | P1 | M1 | C |
-| FR-TST-096 | The harness MUST support cross-format round trips (PPTX to PPT to PPTX, PPTX to ODP to PPTX) with normalization profiles defined by chapters 22 and 23. | P1 | M5 | R |
+| FR-TST-096 | The harness MUST support cross-format round trips (PPTX to PPT to PPTX, PPTX to ODP to PPTX) with normalization profiles defined by chapters 22 and 23. A rule of a profile names the loss codes of which a step has to report one; a loss that nobody reported fails the file. | P1 | M5 | R |
 | FR-TST-097 | Nightly, the round-trip subset's outputs MUST be opened in PowerPoint on the reference runner and any repair prompt MUST fail the file (goal G1). | P0 | M2 | C |
 | FR-TST-098 | Difference reports MUST show for each difference the part, the element path, the expected and actual values and minimal context, in HTML and JSON. | P1 | M1 | U |
 

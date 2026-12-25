@@ -51,13 +51,13 @@ internal enum CertificateDigestStatus
     NotChecked,
 }
 
-/// <summary>The outcome of one <c>SignatureTimeStamp</c> (FR-SEC-118, RFC 3161).</summary>
+/// <summary>The outcome of one <c>SignatureTimeStamp</c>, or of a token of an <c>ArchiveTimeStamp</c> (FR-SEC-118, RFC 3161).</summary>
 internal enum TimestampStatus
 {
-    /// <summary>The token is a well-formed RFC 3161 token whose message imprint is the digest of the canonical <c>SignatureValue</c> and whose signature verifies.</summary>
+    /// <summary>The token is a well-formed RFC 3161 token whose message imprint is the digest of what the time-stamp covers and whose signature verifies.</summary>
     Valid,
 
-    /// <summary>The message imprint is not the digest of the canonical <c>SignatureValue</c>: the token is for another signature value.</summary>
+    /// <summary>The message imprint is not the digest of what the time-stamp covers: the token is for something else, or the signature changed since.</summary>
     ImprintMismatch,
 
     /// <summary>The CMS signature of the token does not verify with the certificate of the time-stamping authority.</summary>
@@ -72,14 +72,14 @@ internal enum TimestampStatus
     /// <summary>The token is larger than <see cref="XadesVerifier.MaxTimestampTokenBytes"/> (FR-SEC-230).</summary>
     TooLarge,
 
-    /// <summary>The token uses a hash, a canonicalization or an encoding the verifier does not apply, or is an <c>XMLTimeStamp</c>.</summary>
+    /// <summary>The token uses a hash, a canonicalization or an encoding the verifier does not apply, is an <c>XMLTimeStamp</c>, or says itself what it covers.</summary>
     Unsupported,
 
     /// <summary>The signature has more than <see cref="XadesVerifier.MaxTimestamps"/> time-stamps; this one was not checked.</summary>
     NotChecked,
 }
 
-/// <summary>The outcome of one <c>SignatureTimeStamp</c>.</summary>
+/// <summary>The outcome of one time-stamp token.</summary>
 /// <param name="Status">The outcome.</param>
 internal sealed record XadesTimestamp(TimestampStatus Status)
 {
@@ -136,8 +136,14 @@ internal sealed record XadesVerification(XadesStatus Status)
     /// <summary>Gets a value indicating whether the unsigned properties hold <c>RevocationValues</c>.</summary>
     internal bool HasRevocationValues { get; init; }
 
+    /// <summary>Gets the outcome of each token of each XAdES 1.4.1 <c>ArchiveTimeStamp</c>, in document order.</summary>
+    internal IReadOnlyList<XadesTimestamp> ArchiveTimestamps { get; init; } = [];
+
     /// <summary>Gets a value indicating whether the unsigned properties hold an XAdES 1.4.1 <c>ArchiveTimeStamp</c>.</summary>
-    internal bool HasArchiveTimestamp { get; init; }
+    internal bool HasArchiveTimestamp => ArchiveTimestamps.Count > 0;
+
+    /// <summary>Gets the <c>UnsignedSignatureProperties</c> element, when present; <see cref="XadesLongTerm.Read"/> reads the values in it.</summary>
+    internal XmlElement? UnsignedSignatureProperties { get; init; }
 
     /// <summary>Gets the detected baseline level (ETSI EN 319 132-1), or <see langword="null"/> when the signature is not a covered B-B signature.</summary>
     internal XadesLevel? Level { get; init; }
@@ -158,7 +164,7 @@ internal sealed record XadesVerification(XadesStatus Status)
                 return false;
             }
 
-            foreach (XadesTimestamp timestamp in SignatureTimestamps)
+            foreach (XadesTimestamp timestamp in (IEnumerable<XadesTimestamp>)[.. SignatureTimestamps, .. ArchiveTimestamps])
             {
                 if (!timestamp.IsValid)
                 {
@@ -193,6 +199,10 @@ internal sealed record XadesVerification(XadesStatus Status)
 /// imprint must be the digest of the <c>SignatureValue</c> element canonicalized with the <c>CanonicalizationMethod</c> of the time-stamp (inclusive
 /// C14N 1.0 when absent), and whose CMS signature must verify with the certificate of the time-stamping authority, taken from the token or from
 /// certificates the caller gives. Whether that authority is trusted is chain evaluation (FR-SEC-115); nothing is fetched (FR-SEC-121).
+/// </para>
+/// <para>
+/// An <c>ArchiveTimeStamp</c> holds tokens of the same kind over the whole signature with its earlier unsigned properties (<see cref="ArchiveTimestamp"/>). One
+/// that lists what it covers with <c>Include</c> elements, or that covers a file outside the signature, is not checked and gives no trust.
 /// </para>
 /// <para>
 /// The level is B-B for covered signed properties with a signing certificate and a signing time, B-T with at least one signature time-stamp, B-LT when
@@ -276,7 +286,7 @@ internal static class XadesVerifier
         var timestamps = new List<XadesTimestamp>();
         bool certificateValues = false;
         bool revocationValues = false;
-        bool archive = false;
+        var archives = new List<XadesTimestamp>();
         if (unsigned is not null)
         {
             XmlElement signatureValue = SignatureValueOf(signature);
@@ -290,9 +300,20 @@ internal static class XadesVerifier
                 if (Is(element, Xades132Namespace, "SignatureTimeStamp"))
                 {
                     scope.Cancellation.ThrowIfCancellationRequested();
-                    timestamps.Add(timestamps.Count < MaxTimestamps
-                        ? CheckTimestamp(element, signatureValue, extraCertificates, algorithms)
-                        : new XadesTimestamp(TimestampStatus.NotChecked));
+                    if (timestamps.Count < MaxTimestamps)
+                    {
+                        // Clause 6.3 requirement n: only one token in each.
+                        List<XadesTimestamp> found = CheckTimestamp(
+                            element,
+                            (canonicalization, hash) => hash.HashData(canonicalization.CanonicalizeElement(signatureValue, canonicalization.WithComments, prefixList: null)),
+                            extraCertificates,
+                            algorithms);
+                        timestamps.Add(found.Count == 1 ? found[0] : new XadesTimestamp(TimestampStatus.Malformed));
+                    }
+                    else
+                    {
+                        timestamps.Add(new XadesTimestamp(TimestampStatus.NotChecked));
+                    }
                 }
                 else if (Is(element, Xades132Namespace, "CertificateValues"))
                 {
@@ -302,9 +323,23 @@ internal static class XadesVerifier
                 {
                     revocationValues = true;
                 }
-                else if (Is(element, Xades141Namespace, "ArchiveTimeStamp"))
+                else if (Is(element, Xades141Namespace, ArchiveTimestamp.ElementName))
                 {
-                    archive = true;
+                    scope.Cancellation.ThrowIfCancellationRequested();
+                    if (archives.Count >= MaxTimestamps)
+                    {
+                        archives.Add(new XadesTimestamp(TimestampStatus.NotChecked));
+                        continue;
+                    }
+
+                    List<ArchiveTimestamp.SignedElement>? references = SignedElements(signedInfo);
+                    archives.AddRange(references is null
+                        ? [new XadesTimestamp(TimestampStatus.Unsupported)]
+                        : CheckTimestamp(
+                            element,
+                            (canonicalization, hash) => ArchiveTimestamp.ComputeImprint(signature, unsigned, element, references, canonicalization, hash),
+                            extraCertificates,
+                            algorithms));
                 }
             }
         }
@@ -317,7 +352,7 @@ internal static class XadesVerifier
         {
             level = timestamps.Count == 0 ? XadesLevel.BaselineB
                 : !(certificateValues && revocationValues) ? XadesLevel.BaselineT
-                : archive ? XadesLevel.BaselineLTA
+                : archives.Count > 0 ? XadesLevel.BaselineLTA
                 : XadesLevel.BaselineLT;
         }
 
@@ -333,7 +368,8 @@ internal static class XadesVerifier
             SignatureTimestamps = timestamps,
             HasCertificateValues = certificateValues,
             HasRevocationValues = revocationValues,
-            HasArchiveTimestamp = archive,
+            ArchiveTimestamps = archives,
+            UnsignedSignatureProperties = unsigned,
             Level = level,
             Algorithms = algorithms,
         };
@@ -520,44 +556,66 @@ internal static class XadesVerifier
         return method is not null && value is not null;
     }
 
-    // SignatureTimeStamp = ds:CanonicalizationMethod?, EncapsulatedTimeStamp (XAdES GenericTimeStampType; Include is for other time-stamps).
-    private static XadesTimestamp CheckTimestamp(XmlElement timestamp, XmlElement signatureValue, X509Certificate2Collection? extraCertificates, List<AlgorithmUse> algorithms)
+    // What the references of SignedInfo refer to, or null when one of them is not resolved or stands outside the signature.
+    private static List<ArchiveTimestamp.SignedElement>? SignedElements(SignedInfoVerification signedInfo)
+    {
+        var elements = new List<ArchiveTimestamp.SignedElement>(signedInfo.References.Count);
+        foreach (SignedInfoReferenceResult reference in signedInfo.References)
+        {
+            if (reference.Target is not { } target || reference.IsExternal)
+            {
+                return null;
+            }
+
+            elements.Add(new ArchiveTimestamp.SignedElement(
+                target, reference.Transforms.Count == 0 ? null : CanonicalizationAlgorithm.FromUri(reference.Transforms[0]), reference.PrefixList));
+        }
+
+        return elements;
+    }
+
+    // Include*, ds:CanonicalizationMethod?, EncapsulatedTimeStamp+ (XAdESTimeStampType): one outcome for each token, or one for what is wrong with the element.
+    private static List<XadesTimestamp> CheckTimestamp(
+        XmlElement timestamp, Func<CanonicalizationAlgorithm, DigestAlgorithm, byte[]> getImprint, X509Certificate2Collection? extraCertificates, List<AlgorithmUse> algorithms)
     {
         XmlElement? canonicalizationMethod = null;
-        XmlElement? encapsulated = null;
+        var tokens = new List<XmlElement>();
         for (XmlNode? child = timestamp.FirstChild; child is not null; child = child.NextSibling)
         {
             if (child is not XmlElement element)
             {
                 if (child.NodeType is XmlNodeType.Text or XmlNodeType.CDATA && !string.IsNullOrWhiteSpace(child.Value))
                 {
-                    return new XadesTimestamp(TimestampStatus.Malformed);
+                    return Only(TimestampStatus.Malformed);
                 }
 
                 continue;
             }
 
-            if (canonicalizationMethod is null && encapsulated is null && ManifestReferenceVerifier.IsDsig(element, "CanonicalizationMethod"))
+            if (canonicalizationMethod is null && tokens.Count == 0 && ManifestReferenceVerifier.IsDsig(element, "CanonicalizationMethod"))
             {
                 canonicalizationMethod = element;
             }
-            else if (encapsulated is null && Is(element, Xades132Namespace, "EncapsulatedTimeStamp"))
+            else if (Is(element, Xades132Namespace, "EncapsulatedTimeStamp"))
             {
-                encapsulated = element;
-            }
-            else if (Is(element, Xades132Namespace, "XMLTimeStamp"))
-            {
-                return new XadesTimestamp(TimestampStatus.Unsupported);
+                if (tokens.Count == MaxTimestamps)
+                {
+                    return Only(TimestampStatus.NotChecked);
+                }
+
+                tokens.Add(element);
             }
             else
             {
-                return new XadesTimestamp(TimestampStatus.Malformed);
+                // Include has a meaning in an archive time-stamp of a signature that lies apart from what it signs, and none in a signature time-stamp.
+                bool isUnsupported = Is(element, Xades132Namespace, "XMLTimeStamp") || (Is(element, Xades132Namespace, "Include") && !Is(timestamp, Xades132Namespace, "SignatureTimeStamp"));
+                return Only(isUnsupported ? TimestampStatus.Unsupported : TimestampStatus.Malformed);
             }
         }
 
-        if (encapsulated is null)
+        if (tokens.Count == 0)
         {
-            return new XadesTimestamp(TimestampStatus.Malformed);
+            return Only(TimestampStatus.Malformed);
         }
 
         CanonicalizationAlgorithm canonicalization = CanonicalizationAlgorithm.C14N10;
@@ -566,17 +624,28 @@ internal static class XadesVerifier
             string? uri = canonicalizationMethod.GetAttributeNode("Algorithm")?.Value;
             if (uri is null)
             {
-                return new XadesTimestamp(TimestampStatus.Malformed);
+                return Only(TimestampStatus.Malformed);
             }
 
             if (CanonicalizationAlgorithm.FromUri(uri) is not { } named || named.IsExclusive && canonicalizationMethod.HasChildNodes)
             {
-                return new XadesTimestamp(TimestampStatus.Unsupported);
+                return Only(TimestampStatus.Unsupported);
             }
 
             canonicalization = named;
         }
 
+        return tokens.ConvertAll(token => CheckToken(token, hash => getImprint(canonicalization, hash), extraCertificates, algorithms));
+
+        static List<XadesTimestamp> Only(TimestampStatus status)
+        {
+            return [new XadesTimestamp(status)];
+        }
+    }
+
+    private static XadesTimestamp CheckToken(
+        XmlElement encapsulated, Func<DigestAlgorithm, byte[]> getImprint, X509Certificate2Collection? extraCertificates, List<AlgorithmUse> algorithms)
+    {
         if (encapsulated.GetAttributeNode("Encoding") is { } encoding && !string.Equals(encoding.Value, DerEncoding, StringComparison.Ordinal))
         {
             return new XadesTimestamp(TimestampStatus.Unsupported);
@@ -597,7 +666,7 @@ internal static class XadesVerifier
         }
 
         algorithms.Add(new AlgorithmUse(hash!.Uri, IsSupported: true, hash.IsSha1));
-        byte[] imprint = hash.HashData(canonicalization.CanonicalizeElement(signatureValue, canonicalization.WithComments, prefixList: null));
+        byte[] imprint = getImprint(hash);
         result = result with { Hash = hash.Name };
         if (!CryptographicOperations.FixedTimeEquals(imprint, info.GetMessageHash().Span))
         {
@@ -660,7 +729,11 @@ internal static class XadesVerifier
         }
     }
 
-    private static bool TryGetHash(string? oid, out DigestAlgorithm? digest)
+    /// <summary>Gets the digest algorithm of an object identifier.</summary>
+    /// <param name="oid">The identifier.</param>
+    /// <param name="digest">The algorithm: SHA-1, SHA-256, SHA-384 or SHA-512.</param>
+    /// <returns>Whether it is known.</returns>
+    internal static bool TryGetHash(string? oid, out DigestAlgorithm? digest)
     {
         digest = oid switch
         {

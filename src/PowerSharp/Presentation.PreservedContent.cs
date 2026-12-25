@@ -11,6 +11,7 @@ using PowerSharp.Formats.Odf.Scripts;
 using PowerSharp.Formats.Odf.Signatures;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Formats.Ppt.RoundTrip;
+using PowerSharp.Formats.Ppt.Writer;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Opc;
@@ -121,6 +122,12 @@ public sealed partial class Presentation
             foreach (PptPreservedPart part in ppt.Parts)
             {
                 policy.DropPart(part.Entry.Name, new DiagnosticLocation(PartName: part.Entry.Name));
+            }
+
+            // The signatures of a binary file cover its streams, which the other format does not have (FR-SEC-172).
+            if (BinarySignaturePolicy.LosesSignatures(this))
+            {
+                reporter.Report(DiagnosticDescriptors.SignaturesRemovedOrKeptInvalidBecause);
             }
         }
 

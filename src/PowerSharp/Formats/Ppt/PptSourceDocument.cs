@@ -11,11 +11,17 @@ namespace PowerSharp.Formats.Ppt;
 
 /// <summary>What a presentation keeps of the binary file that it was loaded from: the streams and storages of the root that no reader knows (FR-PPT-004), for the next save to a binary format.</summary>
 /// <param name="Parts">The streams and storages, whose contents are in the blob store of the presentation.</param>
-/// <param name="HasSignatures">Whether the file was signed. A save writes other bytes, so the signatures are not kept.</param>
+/// <param name="HasSignatures">Whether the file was signed. A save that writes other bytes does not keep the signatures (<see cref="Writer.BinarySignaturePolicy"/>).</param>
 internal sealed record PptSourceDocument(IReadOnlyList<PptPreservedPart> Parts, bool HasSignatures)
 {
     private const string XmlSignatures = "_xmlsignatures";
     private const string Signatures = "_signatures";
+
+    /// <summary>
+    /// Gets the loaded file as a whole when it was signed, which an unchanged save writes again (FR-SEC-172); <see langword="null"/> for a file without signatures and for one of
+    /// which the load left out content.
+    /// </summary>
+    public BlobId? SignedFile { get; init; }
 
     /// <summary>Copies what a file has besides the parts that are read.</summary>
     /// <param name="streams">The streams of the file, which is open.</param>

@@ -62,7 +62,7 @@ internal static class VisionRenderer
         var view = VisionView.Create(built, options, part);
         IReadOnlyList<MarkMapEntry> entries = options.MarkScope == MarkScope.ChartElements
             ? MarkSelector.SelectParts(ChartMarkProvider.Find(slide, built.Metrics, dispatch.Session, options.MaxPointMarks, ct), view, options.MaxSummaryLength)
-            : MarkSelector.Select(slide, built.Metrics, options.MarkScope, view, options.MaxSummaryLength, scene.AnimationState);
+            : MarkSelector.Select(slide, built.Metrics, options.MarkScope, view, options.MaxSummaryLength, scene.AnimationState, options.MarkOnly);
         if (overlay is not null && entries.Count > 0)
         {
             List<PixelBounds> text = TextAreas.Find(built.DisplayList, view);

@@ -1,7 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using PowerSharp.Formats.Odf.Crypto;
 using PowerSharp.Primitives;
+using PowerSharp.Security;
 
 namespace PowerSharp.Formats.Odf;
 
@@ -16,8 +20,8 @@ public enum OdfCipher
 }
 
 /// <summary>
-/// Settings of the encryption of an ODP, OTP or FODP package; they apply when the presentation has a password (spec 23 section 3.3,
-/// IR-ODP-001). Flat documents are not encrypted, so the settings do not apply to <see cref="OdpSaveOptions.Flat"/> output.
+/// Settings of the encryption of an ODP, OTP or FODP package; they apply when the presentation has a password or
+/// <see cref="OpenPgpRecipients"/> are given (spec 23 section 3.3, IR-ODP-001). Flat documents are not encrypted, so the settings do not apply to <see cref="OdpSaveOptions.Flat"/> output.
 /// </summary>
 /// <remarks>
 /// The record is immutable; change a copy with a <c>with</c> expression. <see cref="Validate"/> checks the members that this record owns;
@@ -50,16 +54,27 @@ public sealed record OdfEncryptionOptions : OptionsBase
     /// </summary>
     public bool EncryptThumbnail { get; init; }
 
+    /// <summary>
+    /// Gets the OpenPGP keys of the people who can open the document, each with its own private key and without a password (FR-ODP-349). The default is none: the password of
+    /// the presentation encrypts the document. A document has either recipients or a password, and recipients need <see cref="OdfVersion.Odf13"/> or a later edition.
+    /// </summary>
+    public IReadOnlyList<OpenPgpRecipient> OpenPgpRecipients { get; init; } = [];
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
     /// <see cref="Cipher"/> is not a member of <see cref="OdfCipher"/>, or <see cref="Pbkdf2Iterations"/> is outside
-    /// <see cref="MinPbkdf2Iterations"/> to <see cref="MaxPbkdf2Iterations"/>.
+    /// <see cref="MinPbkdf2Iterations"/> to <see cref="MaxPbkdf2Iterations"/>, or <see cref="OpenPgpRecipients"/> is or contains <see langword="null"/> or has more than 1,024 members.
     /// </exception>
     public override void Validate()
     {
         if (!Enum.IsDefined(Cipher))
         {
             ThrowInvalid(nameof(Cipher), FormattableString.Invariant($"The cipher must be Aes256Cbc or Aes256Gcm, but is {(int)Cipher}."));
+        }
+
+        if (OpenPgpRecipients is null || OpenPgpRecipients.Contains(null!) || OpenPgpRecipients.Count > OdfPgpKeyInfo.MaxKeys)
+        {
+            ThrowInvalid(nameof(OpenPgpRecipients), FormattableString.Invariant($"The OpenPGP recipients must not be null and at most {OdfPgpKeyInfo.MaxKeys}."));
         }
 
         if (Pbkdf2Iterations is < MinPbkdf2Iterations or > MaxPbkdf2Iterations)

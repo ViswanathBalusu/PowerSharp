@@ -223,7 +223,7 @@ internal sealed class StructureLossRules : IPptLossRule
     // A save writes other bytes than those that were signed, and the format has no form for the hash of the password to modify.
     private static void PlanProtection(Presentation presentation, PptLossRecorder recorder)
     {
-        if (presentation.PptSource is { HasSignatures: true })
+        if (BinarySignaturePolicy.LosesSignatures(presentation))
         {
             recorder.Report(DiagnosticDescriptors.SignaturesRemovedOrKeptInvalidBecause.Code.ToString(), ConversionLossKind.Dropped, LossSeverity.Major, "signature", "omitted, because the content of the file is new");
         }

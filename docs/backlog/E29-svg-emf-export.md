@@ -767,7 +767,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.16.03 — Accessibility checks in the browser
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T29.16.01, T29.10.03
 - Spec: TR-SVG-006

@@ -141,7 +141,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 | FR-ENH-081 | Each inspection finding MUST carry a category, refs, a size or count, and the sanitize option that removes it. | P1 | M3 | U |
 | FR-ENH-082 | `Sanitize` MUST remove exactly the categories selected in `SanitizeOptions` and report every removal. | P1 | M3 | U |
 | FR-ENH-083 | Deterministic PII detectors MUST find e-mail addresses, phone numbers (E.164 and common national formats), payment card numbers (Luhn-checked), IBANs (checksum-checked), IP addresses, and configurable regex patterns, in all text including notes, comments, alt text, properties and chart data. | P1 | M3 | U |
-| FR-ENH-084 | Redaction MUST replace matched text with a configurable mask while preserving run formatting, and MUST also redact cached copies (chart caches, SmartArt drawings, thumbnails regenerated or removed). Every place that holds text MUST be either redacted or named in the report as not covered, with the reason: not examined (pictures, media, fonts, macros, binary objects), a number that cannot hold a mask, not writable, or still in the saved file. The redaction searches the file that a save gives, embedded packages included, before it reports. | P1 | M3 | U |
+| FR-ENH-084 | Redaction MUST replace matched text with a configurable mask while preserving run formatting, and MUST also redact cached copies (chart caches, SmartArt drawings, thumbnails regenerated or removed). Every place that holds text MUST be either redacted or named in the report as not covered, with the reason: not examined (pictures, media, fonts, macros, binary objects), a number that cannot hold a mask, not writable, or still in the saved file. The redaction searches the file that a save gives, embedded packages included, before it reports. In charts, the names of worksheets, the headers of tables and the captions that charts cache from them are masked, and the formulas follow the new names; the picture for programs that do not know an extended chart is replaced when anything of its chart was masked. | P1 | M3 | U |
 | FR-ENH-085 | AI-based entity detection MAY be plugged in from `PowerSharp.Ai` through `IPiiDetector`. | P2 | M6 | U |
 
 ### 4.6 EN-06 Brand kits
@@ -361,7 +361,7 @@ Operations (envelope and validation per [38](38-ai-agent-interface.md)):
 | `inspectDocument` (read-only tool) | categories | — |
 | `sanitizeDocument` | categories, PII patterns, mask | PSA4005 unknown category |
 | `checkBrandKit` (read-only tool) / `applyBrandKit` | kit JSON or `fromTemplate` | PSA4006 invalid kit, PSA4013 violation not fixed (warning) |
-| `resizeSlides` | `size` (preset name, or `width` and `height`), `mode` (`scale`/`fit`/`stretch`/`reflow`), both required | PSA3806 size out of range, or `reflow` until S40.18; PSA4007 reflow left shapes unplaced (warning) |
+| `resizeSlides` | `size` (preset name, or `width` and `height`), `mode` (`scale`/`fit`/`stretch`/`reflow`), both required | PSA3806 size out of range, or `reflow` without the layout services of PowerSharp.Rendering; PSA4007 reflow left shapes unplaced (warning) |
 | `exportXliff` / `importXliff` / `pseudoLocalize` | language, unit granularity, factor | PSA4008 malformed XLIFF |
 | `mirrorForRtl` | target language, keep-unmirrored refs | — |
 | `addProvenance` / `readProvenance` | assertions, credential handle | PSA4009 no credential configured |

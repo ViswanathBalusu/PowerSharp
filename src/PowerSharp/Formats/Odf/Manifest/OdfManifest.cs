@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using PowerSharp.Formats.Odf.Crypto;
 
 namespace PowerSharp.Formats.Odf.Manifest;
 
@@ -35,6 +36,9 @@ internal sealed record OdfManifestParse(
     int? ErrorLine = null,
     int? ErrorColumn = null)
 {
+    /// <summary>Gets the session keys that the manifest holds for OpenPGP recipients (FR-ODP-349).</summary>
+    public ImmutableArray<OdfPgpKeyInfo> EncryptedKeys { get; init; } = [];
+
     /// <summary>
     /// Gets the media type of the root entry (<c>manifest:full-path</c> <c>/</c>), trimmed, or <see langword="null"/> when there is no such entry or it has
     /// none. It is available for a malformed manifest as far as the root entry was read (FR-ODP-002).
@@ -100,6 +104,9 @@ internal sealed class OdfManifest
 
     /// <summary>Gets a value indicating whether the manifest was missing or malformed and the entries were made from the ZIP archive (PS2302).</summary>
     public bool IsReconstructed { get; }
+
+    /// <summary>Gets the session keys that the manifest holds for OpenPGP recipients (FR-ODP-349); empty when the package has none.</summary>
+    public ImmutableArray<OdfPgpKeyInfo> EncryptedKeys { get; init; } = [];
 
     /// <summary>Gets the entries: those of the manifest in its order (a root that the manifest lacks is inferred and comes first), then the inferred ones in archive order.</summary>
     public ImmutableArray<ManifestEntry> Entries { get; }

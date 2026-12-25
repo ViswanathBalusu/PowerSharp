@@ -121,7 +121,7 @@ internal sealed class PptPresentationLoader
             presentation.AdoptBlobStore(blobs);
             presentation.SourceFormat = format;
             decryptor.RecordIn(presentation.Security, encryptsDocumentProperties: properties is not null);
-            new PptPresentationLoader(options, pptOptions, format, scope, presentation).Run(reader, properties);
+            new PptPresentationLoader(options, pptOptions, format, scope, presentation).Run(reader, properties, file);
             return presentation;
         }
         catch
@@ -163,7 +163,7 @@ internal sealed class PptPresentationLoader
         return content;
     }
 
-    private void Run(PptReader ppt, EncryptedSummaryContent? properties)
+    private void Run(PptReader ppt, EncryptedSummaryContent? properties, Stream file)
     {
         var classifier = new RecordClassifier(_reporter);
         if (ppt.Store.TryGet(ppt.Directory.DocumentPersistId, PersistObjectRecordKind.Document, out PersistObject document) != PersistLookupStatus.Found)
@@ -198,8 +198,9 @@ internal sealed class PptPresentationLoader
         // The flags of the media count only where the timing that was read says nothing.
         context.Media.ApplyPlayback();
         context.Sounds.RegisterAll();
-        AttachBinaries(ppt, info);
-        _presentation.PptSource = PptSourceDocument.Read(ppt.Streams, _presentation.Blobs);
+        bool isComplete = AttachBinaries(ppt, info);
+        var source = PptSourceDocument.Read(ppt.Streams, _presentation.Blobs);
+        _presentation.PptSource = source is { HasSignatures: true } && isComplete ? source with { SignedFile = Keep(file) } : source;
         SlideShowSettingsMapper.Apply(document.Reader, document.Record, _presentation);
         ViewSettingsMapper.Apply(document.Reader, info.DocInfo, ppt.Store.LastViewType, _presentation);
         ProgTagMapper.ApplyDocument(document.Reader, info.DocInfo, _presentation, _reporter);
@@ -265,8 +266,15 @@ internal sealed class PptPresentationLoader
         return index;
     }
 
-    // As for PPTX, DropEmbeddedBinaries drops the macros; objects and controls are kept and reported.
-    private void AttachBinaries(PptReader ppt, DocumentContainerInfo info)
+    // The streams were read by their places in the file, so its position is free.
+    private BlobId Keep(Stream file)
+    {
+        file.Position = 0;
+        return _presentation.Blobs.Add(file);
+    }
+
+    // As for PPTX, DropEmbeddedBinaries drops the macros; objects and controls are kept and reported. Returns whether nothing was dropped.
+    private bool AttachBinaries(PptReader ppt, DocumentContainerInfo info)
     {
         var load = new LoadContext(_options, _reporter);
         if (VbaStorageLocator.Find(info.DocInfo, ppt.Store, ppt.Limits, _reporter) is { } project && !load.TryDrop(EmbeddedBinaryKind.VbaProject))
@@ -276,6 +284,7 @@ internal sealed class PptPresentationLoader
 
         load.ReportDroppedBinaries();
         load.ReportKeptBinaries(Count(ExternalObjectKind.OleEmbed), Count(ExternalObjectKind.Control));
+        return load.DroppedCount == 0;
 
         int Count(ExternalObjectKind kind)
         {

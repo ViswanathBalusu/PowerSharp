@@ -104,6 +104,9 @@ internal sealed record EncryptedContainerInfo(
     /// <summary>Gets the result for a container that is not encrypted.</summary>
     internal static EncryptedContainerInfo NotEncrypted { get; } = new(EncryptedContainerScheme.None);
 
+    /// <summary>Gets a value indicating whether the container is encrypted to OpenPGP recipients (FR-ODP-349), so that a private key opens it and not a password.</summary>
+    internal bool NeedsOpenPgpKey { get; init; }
+
     /// <summary>Gets a value indicating whether the container is encrypted, whether or not the scheme is supported.</summary>
     internal bool IsEncrypted => Scheme != EncryptedContainerScheme.None;
 

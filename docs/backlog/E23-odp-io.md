@@ -1275,7 +1275,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.21.01 — OpenPGP session keys
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T23.14.01
 - Spec: FR-ODP-349

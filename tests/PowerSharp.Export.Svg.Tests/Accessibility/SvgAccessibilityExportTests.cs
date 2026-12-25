@@ -22,7 +22,7 @@ namespace PowerSharp.Export.Svg.Tests.Accessibility;
 /// <summary>
 /// Tests of the accessibility markup as the page emitter writes it (T29.10.04, FR-SVG-083 to FR-SVG-085, SR-SVG-006, TR-SVG-006): the groups of structure tags, the attributes
 /// of shape groups from the model, the root attributes and the title, and the order of the elements. The expected markup is written out from the spec; where a test reads the output back it
-/// does so with <see cref="XDocument"/>. The structural check at the end stands in for the automated accessibility check of TR-SVG-006 (axe-core in the browser harness, which does not exist yet):
+/// does so with <see cref="XDocument"/>. The structural check at the end needs no browser, unlike the check with axe-core in <c>SvgAccessibilityTests</c>:
 /// it applies the rules of the SVG accessibility mapping that the markup can break by itself.
 /// </summary>
 [TestClass]

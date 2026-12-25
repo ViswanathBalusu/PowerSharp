@@ -48,7 +48,7 @@ namespace PowerSharp.Security;
 /// </para>
 /// <para>
 /// An ODF package is encrypted when any manifest entry has encryption data. A whole-package archive is found first
-/// (<see cref="EncryptedPackageReader.TryOpen"/>) and is classified from its one manifest entry; the inner package is never decrypted here. OpenPGP key transport (<c>manifest:keyinfo</c>) is rejected with
+/// (<see cref="EncryptedPackageReader.TryOpen"/>) and is classified from its one manifest entry; the inner package is never decrypted here. OpenPGP recipients (<c>manifest:encrypted-key</c>) are supported; a <c>manifest:keyinfo</c> in the encryption data of an entry is rejected with
 /// PS2336, the code of chapter 23 for unsupported ODF encryption (FR-ODP-349); the algorithms of the entries are judged by the ODF decryptor.
 /// </para>
 /// </remarks>
@@ -273,7 +273,7 @@ internal static class EncryptedContainerDetector
     /// <param name="format">The format of the package: <see cref="DocumentFormat.Odp"/> or <see cref="DocumentFormat.Otp"/>.</param>
     /// <returns>
     /// <see cref="EncryptedContainerScheme.None"/> when no entry is encrypted; <see cref="EncryptedContainerScheme.Odf"/> when some are; the same
-    /// with a PS2336 rejection when an encrypted entry uses OpenPGP key transport.
+    /// with a PS2336 rejection when an encrypted entry has a <c>manifest:keyinfo</c> of its own.
     /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="manifest"/> is <see langword="null"/>.</exception>
     internal static EncryptedContainerInfo ClassifyOdf(OdfManifest manifest, DocumentFormat format)
@@ -284,14 +284,16 @@ internal static class EncryptedContainerDetector
             return EncryptedContainerInfo.NotEncrypted;
         }
 
+        bool needsKey = false;
         foreach (ManifestEntry entry in manifest.Entries)
         {
+            needsKey |= entry.Encryption?.KeyDerivation == OdfKeyDerivation.OpenPgp;
             if (entry.Encryption is { HasKeyInfo: true })
             {
                 return Rejected(
                     EncryptedContainerScheme.Odf,
                     DiagnosticDescriptors.UnsupportedEncryptionAlgorithm,
-                    "The package uses OpenPGP encryption (manifest:keyinfo), which is not supported.",
+                    "An entry of the package has a key of its own (manifest:keyinfo in its encryption data), which is not supported.",
                     OdfFormatDetection.ManifestEntryName,
                     isStructural: false,
                     format,
@@ -299,7 +301,7 @@ internal static class EncryptedContainerDetector
             }
         }
 
-        return new EncryptedContainerInfo(EncryptedContainerScheme.Odf, format);
+        return new EncryptedContainerInfo(EncryptedContainerScheme.Odf, format) { NeedsOpenPgpKey = needsKey };
     }
 
     /// <summary>Throws the rejection of an <see cref="EncryptedContainerInfo"/>, after reporting its diagnostic (FR-DIA-112).</summary>

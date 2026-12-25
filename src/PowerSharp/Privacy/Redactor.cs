@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.History;
+using PowerSharp.Charts;
 using PowerSharp.Formats;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives.Diagnostics;
@@ -174,37 +175,35 @@ public static class Redactor
         public PiiReport Redact()
         {
             var report = new ReportBuilder(keepsText: false);
-            var found = new List<(TextSource Source, IReadOnlyList<PiiMatch> Matches)>();
-            foreach (TextSource source in Content.Sources)
-            {
-                IReadOnlyList<PiiMatch> matches = _scanner.Scan(source.Text);
-                if (matches.Count == 0)
-                {
-                    continue;
-                }
-
-                if (source.Blocked is { } reason)
-                {
-                    report.AddUncovered(new UncoveredPlace(source.Place, reason, source.Ref, source.PartName), matches.Count);
-                }
-                else
-                {
-                    found.Add((source, matches));
-                }
-            }
-
+            List<(TextSource Source, IReadOnlyList<PiiMatch> Matches)> found = Search();
             bool hasLog = _presentation.HasOperationLog;
-            if (found.Count == 0 && !hasLog)
+            bool isMasked = found.Exists(static item => item.Source.Blocked is null);
+            if (!isMasked && !hasLog)
             {
+                _ = TakeWritable(found, report);
                 return report.Create(isRedacted: true, SearchSaved(report, wasRedacted: true), hasLog);
             }
 
             AddLog(report);
             using var transaction = ImportTransaction.Begin(_presentation);
             _presentation.RemoveOperationLog();
+            HashSet<ChartFrame> renamed = RedactCharts(found, report);
+            if (renamed.Count > 0)
+            {
+                // The workbooks have other bytes now.
+                _content = null;
+                found = Search();
+            }
+
+            found = TakeWritable(found, report);
             if (found.Count > 0)
             {
-                Apply(found, report);
+                Apply(found, report, renamed);
+            }
+
+            if (isMasked)
+            {
+                _presentation.RemovePreservedParts(Content.Thumbnails);
             }
 
             bool isVerified = SearchSaved(report, wasRedacted: true);
@@ -212,7 +211,53 @@ public static class Redactor
             return report.Create(isRedacted: true, isVerified, hasLog);
         }
 
-        private void Apply(List<(TextSource Source, IReadOnlyList<PiiMatch> Matches)> found, ReportBuilder report)
+        private List<(TextSource Source, IReadOnlyList<PiiMatch> Matches)> Search()
+        {
+            return [.. Content.Sources.Select(source => (source, _scanner.Scan(source.Text))).Where(static item => item.Item2.Count > 0)];
+        }
+
+        // Reports what cannot hold a mask and gives the rest.
+        private static List<(TextSource Source, IReadOnlyList<PiiMatch> Matches)> TakeWritable(List<(TextSource Source, IReadOnlyList<PiiMatch> Matches)> found, ReportBuilder report)
+        {
+            foreach ((TextSource source, IReadOnlyList<PiiMatch> matches) in found)
+            {
+                if (source.Blocked is { } reason)
+                {
+                    report.AddUncovered(new UncoveredPlace(source.Place, reason, source.Ref, source.PartName), matches.Count);
+                }
+            }
+
+            return found.FindAll(static item => item.Source.Blocked is null);
+        }
+
+        // Masks the names in the workbooks and drops the fallback pictures. What was found in a chart with such a name is reported here, because the walk finds less in it afterwards.
+        private HashSet<ChartFrame> RedactCharts(List<(TextSource Source, IReadOnlyList<PiiMatch> Matches)> found, ReportBuilder report)
+        {
+            var mask = new MaskWriter(_options.Mask);
+            var renamed = new HashSet<ChartFrame>(ReferenceEqualityComparer.Instance);
+            foreach (IGrouping<ChartFrame?, (TextSource Source, IReadOnlyList<PiiMatch> Matches)> chart in found.Where(static item => item.Source is { Chart: not null, Blocked: null }).GroupBy(static item => item.Source.Chart))
+            {
+                _cancellation.ThrowIfCancellationRequested();
+                ChartFrame frame = chart.Key!;
+                if (chart.Any(static item => item.Source.Place is PiiPlace.ChartText or PiiPlace.ChartData))
+                {
+                    ChartRedactor.DropFallbackPicture(frame);
+                }
+
+                if (chart.Any(static item => item.Source.Place == PiiPlace.ChartWorkbook) && ChartRedactor.RedactNames(frame.Chart, _scanner, mask))
+                {
+                    _ = renamed.Add(frame);
+                    foreach ((TextSource source, IReadOnlyList<PiiMatch> matches) in chart)
+                    {
+                        report.Add(source, matches);
+                    }
+                }
+            }
+
+            return renamed;
+        }
+
+        private void Apply(List<(TextSource Source, IReadOnlyList<PiiMatch> Matches)> found, ReportBuilder report, HashSet<ChartFrame> reported)
         {
             var mask = new MaskWriter(_options.Mask);
             var units = new HashSet<RedactionUnit>(ReferenceEqualityComparer.Instance);
@@ -222,7 +267,10 @@ public static class Redactor
                 _cancellation.ThrowIfCancellationRequested();
                 if (source.Apply(PiiScanner.Union(matches), mask))
                 {
-                    report.Add(source, matches);
+                    if (source.Chart is null || !reported.Contains(source.Chart))
+                    {
+                        report.Add(source, matches);
+                    }
                 }
                 else
                 {
@@ -244,8 +292,6 @@ public static class Redactor
                     report.AddUncovered(new UncoveredPlace(source.Place, PiiNotCoveredReason.NotWritable, source.Ref, source.PartName), 1);
                 }
             }
-
-            _presentation.RemovePreservedParts(Content.Thumbnails);
         }
 
         // The packages around a changed text are all written again, from the inside out.

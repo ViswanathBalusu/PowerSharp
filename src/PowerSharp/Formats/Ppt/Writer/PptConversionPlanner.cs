@@ -10,6 +10,7 @@ using PowerSharp.AgentInterface;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Writer.Losses;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
@@ -270,6 +271,9 @@ internal sealed class PptConversionPlan
     /// <summary>Gets the parts of the file that a save has to write; <see langword="null"/> for a preview and for a plan that failed.</summary>
     internal PptPackageParts? Parts { get; init; }
 
+    /// <summary>Gets the loaded file when the save writes it again byte for byte (<see cref="BinarySignaturePolicy"/>), or <see langword="null"/>.</summary>
+    internal IBlobSource? Unchanged { get; init; }
+
     /// <summary>Returns the losses that the plan recorded for an element, in the order the rules reported them.</summary>
     /// <param name="element">The element: the presentation, a page or a shape of the presentation that was planned.</param>
     /// <returns>The losses; empty for an element without any.</returns>
@@ -436,6 +440,13 @@ internal sealed class PptConversionPlanner
         var forms = new FrameForms(presentation, save?.Layout, options.LossPolicy, cancellationToken);
         var recorder = new PptLossRecorder(presentation, options, targetFormat, forms);
         int elements = 0;
+        if (_writes && BinarySignaturePolicy.FindUnchangedFile(presentation, (save ?? new SaveOptions()) with { Ppt = options }) is { } unchanged)
+        {
+            return new PptConversionPlan(targetFormat, options.LossPolicy, version, elements, recorder.BuildReport(presentation.SourceFormat ?? DocumentFormat.Unknown), recorder.Elements, null)
+            {
+                Unchanged = unchanged,
+            };
+        }
 
         VisitElement(presentation, recorder, ref elements);
         foreach (SlideMaster master in presentation.Masters)
@@ -504,6 +515,7 @@ internal sealed class PptConversionPlanner
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="targetFormat"/> is not a PPT format, or <paramref name="options"/> is invalid.</exception>
     /// <exception cref="FeatureNotSupportedException">The policy is <see cref="ConversionLossPolicy.Fail"/> and the plan has a loss above information level (carrying its code, the PPT format and the ref of the element).</exception>
+    /// <exception cref="InvalidOperationException">The caller wants no signature to be left out, and one would be.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     internal PptConversionPlan PlanForSave(Presentation presentation, PptSaveOptions options, DocumentFormat targetFormat, OperationScope scope, SaveOptions? save = null)
     {
@@ -511,6 +523,7 @@ internal sealed class PptConversionPlanner
         PptConversionPlan plan = Plan(presentation, options, targetFormat, save, scope, scope.Cancellation);
         options.ReportCollector?.Deliver(plan.Report);
         plan.ThrowIfFailed(scope.Diagnostics);
+        BinarySignaturePolicy.RequireKept(plan.Report, save ?? new SaveOptions());
         plan.Report.ReportDiagnostics(scope.Diagnostics);
         return plan;
     }

@@ -4,20 +4,24 @@ using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Views;
+using PowerSharp.Formats;
 using PowerSharp.Primitives;
 
 namespace PowerSharp.AgentInterface.Operations.Deck;
 
 /// <summary>
 /// Changes the slide size and brings the content of the slides, layouts and masters to it (<c>resizeSlides</c>, spec 40 section 12, FR-ENH-120); the same as
-/// <see cref="Presentation.ResizeSlides"/>.
+/// <see cref="Presentation.ResizeSlides"/>, and with the mode <c>reflow</c> the same as <c>ReflowSlides</c> of <c>PowerSharp.Rendering</c> (FR-ENH-121).
 /// </summary>
 public sealed record ResizeSlidesOperation() : DeckOperation("resizeSlides")
 {
     /// <summary>Gets the new size.</summary>
     public required SlideSizeJson Size { get; init; }
 
-    /// <summary>Gets how the content follows. <see cref="SlideResizeMode.Reflow"/> is refused until it is supported.</summary>
+    /// <summary>
+    /// Gets how the content follows. <see cref="SlideResizeMode.Reflow"/> needs the layout services of <c>PowerSharp.Rendering</c>, and gives a warning <c>PSA4007</c> for each shape that then lies outside the slide or
+    /// over a placeholder.
+    /// </summary>
     [JsonConverter(typeof(SlideResizeModeConverter))]
     public required SlideResizeMode Mode { get; init; }
 }
@@ -140,16 +144,16 @@ internal static class ResizeSlidesOperations
     {
         DeckOperations.CheckSide(operation.Size.Width, context, "/size/width");
         DeckOperations.CheckSide(operation.Size.Height, context, "/size/height");
-        if (operation.Mode == SlideResizeMode.Reflow)
+        if (operation.Mode == SlideResizeMode.Reflow && context.Layout.TextFit is not IDeckReflower)
         {
             context.Report(
                 PsaCodes.ValueOutOfRange,
                 "/mode",
-                "The mode reflow is not supported yet.",
+                "The mode reflow lays text out, which needs the layout services of the package PowerSharp.Rendering.",
                 ElementRef.Deck.ToString(),
                 s_modes,
                 "reflow",
-                "Use fit to keep everything on the slide, scale to fill it, or stretch to scale width and height on their own.");
+                "Reference PowerSharp.Rendering and set ApplyOptions.Layout to RenderingLayoutServices.Default, or use fit to keep everything on the slide.");
         }
     }
 
@@ -167,7 +171,19 @@ internal static class ResizeSlidesOperations
             ForEachPage(presentation, context.ReportChanging);
         }
 
-        presentation.ResizeSlides(size, operation.Mode);
+        if (operation.Mode == SlideResizeMode.Reflow && pagesChange)
+        {
+            foreach (ReflowProblem problem in ((IDeckReflower)context.Layout.TextFit!).Reflow(presentation, size, context.Scope.Cancellation))
+            {
+                context.ReportWarning("PSA4007", string.Empty, problem.Message, problem.Shape.ToString());
+            }
+        }
+        else
+        {
+            // Without another width or height there is nothing to lay out, only the name of the size can change.
+            presentation.ResizeSlides(size, operation.Mode == SlideResizeMode.Reflow ? SlideResizeMode.Fit : operation.Mode);
+        }
+
         context.ReportChanged(ElementRef.Deck);
         if (pagesChange)
         {

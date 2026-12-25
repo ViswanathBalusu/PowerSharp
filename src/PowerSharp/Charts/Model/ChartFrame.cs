@@ -18,6 +18,7 @@ public sealed class ChartFrame : GraphicFrame, IPreviewImageOwner
     private Func<ChartFrame, Chart>? _read;
     private Chart? _chart;
     private PictureFill? _preview;
+    private bool _isFallbackRedacted;
 
     /// <summary>Initializes a frame whose chart is read later.</summary>
     /// <param name="graphicDataUri">The <c>a:graphicData@uri</c>.</param>
@@ -82,6 +83,15 @@ public sealed class ChartFrame : GraphicFrame, IPreviewImageOwner
         set => ModelProperty.Set(this, ref _preview, value);
     }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether the picture of the <c>mc:Fallback</c> branch that the frame was read with shows text that a redaction masked (FR-ENH-084). Nothing writes or shows that picture any more.
+    /// </summary>
+    internal bool IsFallbackRedacted
+    {
+        get => _isFallbackRedacted;
+        set => ModelProperty.Set(this, ref _isFallbackRedacted, value);
+    }
+
     /// <summary>Copies the frame with its chart. A chart that was not read yet is read by each copy on its own.</summary>
     /// <param name="cloner">What the copy of the chart translates, or <see langword="null"/> for a copy in the same presentation.</param>
     /// <param name="onTextCloned">Gets each text of the chart with its copy.</param>
@@ -99,7 +109,7 @@ public sealed class ChartFrame : GraphicFrame, IPreviewImageOwner
             }
         }
 
-        var copy = new ChartFrame(GraphicDataUri, (cloner ?? new ChartCloner(onTextCloned: onTextCloned)).Clone(Chart));
+        var copy = new ChartFrame(GraphicDataUri, (cloner ?? new ChartCloner(onTextCloned: onTextCloned)).Clone(Chart)) { _isFallbackRedacted = _isFallbackRedacted };
         if (cloner is null && OdfDocument is not null && !Chart.IsChanged)
         {
             // Within the presentation the document and the picture are the same files.

@@ -53024,7 +53024,7 @@
     "id": "T23.21.01",
     "title": "OpenPGP session keys",
     "parent": "S23.21",
-    "status": "todo",
+    "status": "done",
     "milestone": "M7",
     "priority": "P3",
     "estimate": "L",
@@ -65755,7 +65755,7 @@
     "id": "T29.16.03",
     "title": "Accessibility checks in the browser",
     "parent": "S29.16",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -68754,7 +68754,7 @@
     "id": "T31.08.02",
     "title": "ICCBased spaces and output intents",
     "parent": "S31.08",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -70556,7 +70556,7 @@
     "id": "T31.23.03",
     "title": "Fuzzing content, fonts, CMaps and functions",
     "parent": "S31.23",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -70571,7 +70571,7 @@
     "id": "T31.23.04",
     "title": "Fuzzing JPEG 2000 and JBIG2",
     "parent": "S31.23",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -72410,7 +72410,7 @@
     "id": "T32.08.01",
     "title": "Certificate and revocation values",
     "parent": "S32.08",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "M",
@@ -72425,7 +72425,7 @@
     "id": "T32.08.02",
     "title": "Archive timestamps",
     "parent": "S32.08",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "S",
@@ -72486,7 +72486,7 @@
     "id": "T32.09.03",
     "title": "Preserving and removing binary signatures",
     "parent": "S32.09",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -72513,6 +72513,23 @@
     "line": 644
   },
   {
+    "kind": "task",
+    "id": "T32.09.05",
+    "title": "Signatures of a loaded PPT file in the signature list",
+    "parent": "S32.09",
+    "status": "todo",
+    "milestone": "M5",
+    "priority": "P1",
+    "estimate": "S",
+    "dependsOn": [
+      "T32.09.01",
+      "T32.09.02",
+      "T32.09.03"
+    ],
+    "file": "E32-security.md",
+    "line": 654
+  },
+  {
     "kind": "story",
     "id": "S32.10",
     "title": "Sensitivity labels",
@@ -72526,7 +72543,7 @@
       "S07.05"
     ],
     "file": "E32-security.md",
-    "line": 654
+    "line": 664
   },
   {
     "kind": "task",
@@ -72539,7 +72556,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E32-security.md",
-    "line": 666
+    "line": 676
   },
   {
     "kind": "task",
@@ -72554,7 +72571,7 @@
       "T32.10.01"
     ],
     "file": "E32-security.md",
-    "line": 676
+    "line": 686
   },
   {
     "kind": "task",
@@ -72569,7 +72586,7 @@
       "T32.10.02"
     ],
     "file": "E32-security.md",
-    "line": 686
+    "line": 696
   },
   {
     "kind": "task",
@@ -72585,7 +72602,7 @@
       "T22.03.05"
     ],
     "file": "E32-security.md",
-    "line": 696
+    "line": 706
   },
   {
     "kind": "task",
@@ -72601,7 +72618,7 @@
       "T32.03.04"
     ],
     "file": "E32-security.md",
-    "line": 706
+    "line": 716
   },
   {
     "kind": "story",
@@ -72616,7 +72633,7 @@
       "S32.03"
     ],
     "file": "E32-security.md",
-    "line": 716
+    "line": 726
   },
   {
     "kind": "task",
@@ -72631,7 +72648,7 @@
       "T32.03.02"
     ],
     "file": "E32-security.md",
-    "line": 728
+    "line": 738
   },
   {
     "kind": "task",
@@ -72647,7 +72664,7 @@
       "T32.03.04"
     ],
     "file": "E32-security.md",
-    "line": 738
+    "line": 748
   },
   {
     "kind": "task",
@@ -72662,7 +72679,7 @@
       "T32.01.01"
     ],
     "file": "E32-security.md",
-    "line": 748
+    "line": 758
   },
   {
     "kind": "story",
@@ -72677,7 +72694,7 @@
       "S15.07"
     ],
     "file": "E32-security.md",
-    "line": 758
+    "line": 768
   },
   {
     "kind": "task",
@@ -72690,7 +72707,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E32-security.md",
-    "line": 770
+    "line": 780
   },
   {
     "kind": "task",
@@ -72705,7 +72722,7 @@
       "T32.12.01"
     ],
     "file": "E32-security.md",
-    "line": 780
+    "line": 790
   },
   {
     "kind": "task",
@@ -72720,7 +72737,7 @@
       "T32.12.02"
     ],
     "file": "E32-security.md",
-    "line": 790
+    "line": 800
   },
   {
     "kind": "story",
@@ -72736,7 +72753,7 @@
       "S32.05"
     ],
     "file": "E32-security.md",
-    "line": 800
+    "line": 810
   },
   {
     "kind": "task",
@@ -72751,7 +72768,7 @@
       "T32.01.01"
     ],
     "file": "E32-security.md",
-    "line": 812
+    "line": 822
   },
   {
     "kind": "task",
@@ -72767,7 +72784,7 @@
       "T32.02.04"
     ],
     "file": "E32-security.md",
-    "line": 822
+    "line": 832
   },
   {
     "kind": "task",
@@ -72782,7 +72799,7 @@
       "T32.03.01"
     ],
     "file": "E32-security.md",
-    "line": 832
+    "line": 842
   },
   {
     "kind": "task",
@@ -72798,7 +72815,7 @@
       "T32.12.01"
     ],
     "file": "E32-security.md",
-    "line": 842
+    "line": 852
   },
   {
     "kind": "task",
@@ -72813,7 +72830,7 @@
       "T32.05.07"
     ],
     "file": "E32-security.md",
-    "line": 852
+    "line": 862
   },
   {
     "kind": "story",
@@ -72838,7 +72855,7 @@
       "S39.01"
     ],
     "file": "E32-security.md",
-    "line": 862
+    "line": 872
   },
   {
     "kind": "task",
@@ -72855,7 +72872,7 @@
       "T32.12.03"
     ],
     "file": "E32-security.md",
-    "line": 875
+    "line": 885
   },
   {
     "kind": "task",
@@ -72870,7 +72887,7 @@
       "T32.03.01"
     ],
     "file": "E32-security.md",
-    "line": 885
+    "line": 895
   },
   {
     "kind": "task",
@@ -72886,7 +72903,7 @@
       "T32.04.03"
     ],
     "file": "E32-security.md",
-    "line": 895
+    "line": 905
   },
   {
     "kind": "task",
@@ -72902,7 +72919,7 @@
       "T32.10.01"
     ],
     "file": "E32-security.md",
-    "line": 905
+    "line": 915
   },
   {
     "kind": "task",
@@ -72918,7 +72935,7 @@
       "T32.06.05"
     ],
     "file": "E32-security.md",
-    "line": 915
+    "line": 925
   },
   {
     "kind": "task",
@@ -72934,7 +72951,7 @@
       "T32.14.05"
     ],
     "file": "E32-security.md",
-    "line": 925
+    "line": 935
   },
   {
     "kind": "task",
@@ -72949,7 +72966,7 @@
       "T32.14.06"
     ],
     "file": "E32-security.md",
-    "line": 935
+    "line": 945
   },
   {
     "kind": "story",
@@ -72969,7 +72986,7 @@
       "S36.02"
     ],
     "file": "E32-security.md",
-    "line": 945
+    "line": 955
   },
   {
     "kind": "task",
@@ -72984,7 +73001,7 @@
       "S36.02"
     ],
     "file": "E32-security.md",
-    "line": 957
+    "line": 967
   },
   {
     "kind": "task",
@@ -73000,7 +73017,7 @@
       "T32.06.07"
     ],
     "file": "E32-security.md",
-    "line": 967
+    "line": 977
   },
   {
     "kind": "task",
@@ -73015,7 +73032,7 @@
       "T32.15.01"
     ],
     "file": "E32-security.md",
-    "line": 977
+    "line": 987
   },
   {
     "kind": "task",
@@ -73030,7 +73047,7 @@
       "T32.01.07"
     ],
     "file": "E32-security.md",
-    "line": 987
+    "line": 997
   },
   {
     "kind": "story",
@@ -73045,7 +73062,7 @@
       "S32.14"
     ],
     "file": "E32-security.md",
-    "line": 997
+    "line": 1007
   },
   {
     "kind": "task",
@@ -73060,7 +73077,7 @@
       "T32.14.07"
     ],
     "file": "E32-security.md",
-    "line": 1009
+    "line": 1019
   },
   {
     "kind": "task",
@@ -73075,7 +73092,7 @@
       "T32.06.05"
     ],
     "file": "E32-security.md",
-    "line": 1019
+    "line": 1029
   },
   {
     "kind": "task",
@@ -73090,7 +73107,7 @@
       "T32.14.07"
     ],
     "file": "E32-security.md",
-    "line": 1029
+    "line": 1039
   },
   {
     "kind": "story",
@@ -73106,7 +73123,7 @@
       "S32.09"
     ],
     "file": "E32-security.md",
-    "line": 1039
+    "line": 1049
   },
   {
     "kind": "task",
@@ -73121,7 +73138,7 @@
       "T32.01.02"
     ],
     "file": "E32-security.md",
-    "line": 1051
+    "line": 1061
   },
   {
     "kind": "task",
@@ -73136,7 +73153,7 @@
       "T32.09.01"
     ],
     "file": "E32-security.md",
-    "line": 1061
+    "line": 1071
   },
   {
     "kind": "task",
@@ -73151,7 +73168,7 @@
       "T32.17.01"
     ],
     "file": "E32-security.md",
-    "line": 1071
+    "line": 1081
   },
   {
     "kind": "story",
@@ -73167,7 +73184,7 @@
       "S32.02"
     ],
     "file": "E32-security.md",
-    "line": 1081
+    "line": 1091
   },
   {
     "kind": "task",
@@ -73182,7 +73199,7 @@
       "T32.01.09"
     ],
     "file": "E32-security.md",
-    "line": 1093
+    "line": 1103
   },
   {
     "kind": "task",
@@ -73197,7 +73214,7 @@
       "T32.02.06"
     ],
     "file": "E32-security.md",
-    "line": 1103
+    "line": 1113
   },
   {
     "kind": "epic",
@@ -86127,7 +86144,7 @@
     "id": "T40.18.04",
     "title": "The previewReflow tool and reflow mode of resizeSlides",
     "parent": "S40.18",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P2",
     "estimate": "S",
@@ -88313,7 +88330,7 @@
     "id": "T40.40.02",
     "title": "Redaction of chart caches and embedded workbooks",
     "parent": "S40.40",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "S",

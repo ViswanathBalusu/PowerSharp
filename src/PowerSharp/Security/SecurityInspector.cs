@@ -122,6 +122,11 @@ internal static class SecurityInspector
             }
 
             EncryptedContainerDetector.ThrowIfRejected(container, scope.Diagnostics);
+            if (container.NeedsOpenPgpKey)
+            {
+                return false;
+            }
+
             source.Position = 0;
             using IPasswordVerifier verifier = effective.OpenVerifier(container, source, scope) ?? throw NoVerifier(container, scope);
             scope.Cancellation.ThrowIfCancellationRequested();

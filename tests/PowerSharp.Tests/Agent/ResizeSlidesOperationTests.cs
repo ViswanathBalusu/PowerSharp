@@ -119,11 +119,12 @@ public sealed class ResizeSlidesOperationTests
     }
 
     [TestMethod]
-    public void Reflow_IsRefusedUntilItIsSupported()
+    public void Reflow_IsRefusedWithoutTheServicesThatMeasureText()
     {
         OpError error = Error("""{ "op": "resizeSlides", "size": "widescreen", "mode": "reflow" }""", "PSA3806", "/mode");
 
         Assert.AreEqual("scale, fit, stretch", string.Join(", ", error.Expected));
+        Assert.Contains("RenderingLayoutServices.Default", error.Hint!);
     }
 
     [TestMethod]

@@ -271,7 +271,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     /// <exception cref="UnsupportedFormatException">
     /// The extension of <paramref name="path"/> names no native format, or no writer is registered for the format.
     /// </exception>
-    /// <exception cref="FeatureNotSupportedException">The writer of the format is not implemented yet.</exception>
+    /// <exception cref="FeatureNotSupportedException">The writer of the format is not implemented yet, or the presentation would lose its encryption (<see cref="PowerSharp.Security.SecuritySettings"/>); nothing was written.</exception>
     /// <exception cref="IOException">The file cannot be written.</exception>
     /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
     public void Save(string path, SaveOptions? options = null)
@@ -288,7 +288,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     /// <exception cref="UnsupportedFormatException">
     /// <paramref name="format"/> is <see cref="DocumentFormat.Unknown"/>, or no writer is registered for it.
     /// </exception>
-    /// <exception cref="FeatureNotSupportedException">The writer of the format is not implemented yet.</exception>
+    /// <exception cref="FeatureNotSupportedException">The writer of the format is not implemented yet, or the presentation would lose its encryption (<see cref="PowerSharp.Security.SecuritySettings"/>); nothing was written.</exception>
     /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
     public void Save(Stream stream, DocumentFormat format, SaveOptions? options = null)
     {
@@ -308,7 +308,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     /// <exception cref="UnsupportedFormatException">
     /// <paramref name="format"/> is <see cref="DocumentFormat.Unknown"/>, or no writer is registered for it.
     /// </exception>
-    /// <exception cref="FeatureNotSupportedException">The writer of the format is not implemented yet.</exception>
+    /// <exception cref="FeatureNotSupportedException">The writer of the format is not implemented yet, or the presentation would lose its encryption (<see cref="PowerSharp.Security.SecuritySettings"/>); nothing was written.</exception>
     /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     public ValueTask SaveAsync(Stream stream, DocumentFormat format, SaveOptions? options = null, CancellationToken cancellationToken = default)
@@ -546,8 +546,11 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
     /// <param name="formats">The writers to route to.</param>
     /// <param name="cancellationToken">A token that cancels the save.</param>
+    /// <param name="isCopyInMemory">
+    /// Whether the library itself loads the document again from memory as a copy of this presentation. The caller then records in the copy that it was encrypted to OpenPGP recipients.
+    /// </param>
     /// <returns>A task that completes when the document has been written.</returns>
-    internal ValueTask SaveAsync(Stream stream, DocumentFormat format, SaveOptions? options, FormatTable formats, CancellationToken cancellationToken)
+    internal ValueTask SaveAsync(Stream stream, DocumentFormat format, SaveOptions? options, FormatTable formats, CancellationToken cancellationToken, bool isCopyInMemory = false)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         RequireWritable(stream);
@@ -555,7 +558,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         ArgumentNullException.ThrowIfNull(formats);
         SaveOptions effective = Resolve(options);
         IPresentationWriter writer = formats.GetWriter(format);
-        RequireEncryption(writer, format, effective);
+        RequireEncryption(writer, format, effective, isCopyInMemory);
         RequireSigning(writer, format, effective);
         if (cancellationToken.IsCancellationRequested)
         {

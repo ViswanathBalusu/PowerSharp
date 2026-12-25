@@ -323,7 +323,7 @@ internal sealed class OdfPackageWriter
         WriteMimetype(zip);
         using (Stream entry = zip.CreateEntry(ManifestName, EntryCompression.Default, XmlMediaType))
         {
-            ManifestWriter.Write(entry, _version, _mediaType, manifest);
+            ManifestWriter.Write(entry, _version, _mediaType, manifest, _encryptor?.EncryptedKeys);
         }
 
         using RentedBuffer<byte> buffer = _scope.Buffers.Rent<byte>(CopyBufferLength);

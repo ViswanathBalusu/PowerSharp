@@ -21,6 +21,11 @@ namespace PowerSharp.Security;
 /// parameters or both, and <see cref="RemovePassword"/> makes the next save write a plain document (FR-SEC-058).
 /// </para>
 /// <para>
+/// A presentation that was opened with an OpenPGP key (FR-ODP-349) has no password, and it does not know for whom it was encrypted. It is not saved as a plain document
+/// without a word: a save throws <see cref="FeatureNotSupportedException"/> unless it names recipients (<see cref="Formats.Odf.OdfEncryptionOptions.OpenPgpRecipients"/>), a
+/// password was set, or <see cref="RemovePassword"/> was called.
+/// </para>
+/// <para>
 /// The password is held in a <see cref="SecretValue"/> that the settings own: <see cref="SetPassword"/> copies the value of the caller,
 /// who still disposes the original. The password is never readable through the public API (IR-SEC-002); it is cleared by
 /// <see cref="RemovePassword"/> and when the presentation is disposed.
@@ -36,6 +41,7 @@ public sealed class SecuritySettings : ModelNode
     private EncryptionSettings? _settings;
     private SecretValue? _password;
     private bool _encryptDocumentProperties = true;
+    private bool _wasEncryptedToOpenPgp;
     private ModifyVerifier? _writeProtection;
 
     /// <summary>Initializes settings of a document that is not encrypted. The presentation creates them.</summary>
@@ -46,8 +52,8 @@ public sealed class SecuritySettings : ModelNode
 
     /// <summary>
     /// Gets the encryption that the presentation has and that the next save writes: the encryption it was loaded with, or the one
-    /// <see cref="SetPassword"/> set. <see langword="null"/> when the presentation is not encrypted. The value describes the scheme only and
-    /// carries no salt, key or password.
+    /// <see cref="SetPassword"/> set. <see langword="null"/> when the presentation is not encrypted, and when it was opened with an OpenPGP key and has no password. The value
+    /// describes the scheme only and carries no salt, key or password.
     /// </summary>
     public EncryptionInfo? Encryption => _encryption;
 
@@ -104,6 +110,12 @@ public sealed class SecuritySettings : ModelNode
     internal EncryptionSettings? CurrentSettings => _settings;
 
     /// <summary>
+    /// Gets a value indicating whether the presentation comes from a document that was encrypted to OpenPGP recipients, and <see cref="RemovePassword"/> was not called since. The
+    /// guard of every save then refuses to write a plain document. For whom it was encrypted is not recorded.
+    /// </summary>
+    internal bool WasEncryptedToOpenPgp => _wasEncryptedToOpenPgp;
+
+    /// <summary>
     /// Gets the password that the next save encrypts with, or <see langword="null"/> when the presentation is not encrypted. The value is
     /// owned by these settings; a writer reads it and never disposes it.
     /// </summary>
@@ -145,17 +157,18 @@ public sealed class SecuritySettings : ModelNode
     }
 
     /// <summary>
-    /// Makes the next save write a plain document (FR-SEC-058): the password and the recorded encryption are cleared. Does nothing when
-    /// the presentation is not encrypted.
+    /// Makes the next save write a plain document (FR-SEC-058): the password and the recorded encryption are cleared, and so is the record that the presentation was opened with
+    /// an OpenPGP key (FR-ODP-349), which has no password but is not saved as a plain document either until this call. Does nothing when the presentation is not encrypted.
     /// </summary>
     public void RemovePassword()
     {
-        if (_password is null && _encryption is null)
+        if (_password is null && _encryption is null && !_wasEncryptedToOpenPgp)
         {
             return;
         }
 
         Clear();
+        _wasEncryptedToOpenPgp = false;
         OnChanged(ChangeKind.Property);
     }
 
@@ -257,6 +270,14 @@ public sealed class SecuritySettings : ModelNode
         _encryption = encryption;
         _encryptDocumentProperties = encryptDocumentProperties;
         previous?.Dispose();
+    }
+
+    /// <summary>
+    /// Records that the document was encrypted to OpenPGP recipients (FR-ODP-349). The reader calls it while it fills the model: it changes no version and records no mutation.
+    /// </summary>
+    internal void RecordOpenPgp()
+    {
+        _wasEncryptedToOpenPgp = true;
     }
 
     /// <summary>Clears the password; the presentation calls it when it is disposed. The encryption stays reported.</summary>

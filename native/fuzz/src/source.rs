@@ -39,6 +39,28 @@ impl<'a> Source<'a> {
         f32::from(self.byte()) / 255.0
     }
 
+    /// Any number: mostly one of [`Source::number`], sometimes one that is not finite or a negative zero.
+    pub fn any_number(&mut self) -> f32 {
+        match self.below(16) {
+            12 => f32::NAN,
+            13 => f32::INFINITY,
+            14 => f32::NEG_INFINITY,
+            15 => f32::from_bits(self.word()),
+            _ => self.number(),
+        }
+    }
+
+    /// The size that a caller gives a struct: mostly the right one, else a larger, a smaller or any one.
+    pub fn struct_size(&mut self, right: usize) -> u32 {
+        let right = right as u32;
+        match self.below(8) {
+            0..=4 => right,
+            5 => right + 1 + u32::from(self.byte()),
+            6 => u32::from(self.byte()) % right,
+            _ => self.word(),
+        }
+    }
+
     /// A finite number: mostly one on or near the page, sometimes any at all.
     pub fn number(&mut self) -> f32 {
         let kind = self.byte();

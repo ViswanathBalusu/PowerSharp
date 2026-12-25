@@ -3,6 +3,8 @@
 using System;
 using System.IO;
 using System.Threading;
+using PowerSharp.Diagnostics;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 
@@ -20,7 +22,7 @@ internal static class PptPresentationSaver
     /// <param name="cancellationToken">Cancels the save.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">An option is invalid.</exception>
-    /// <exception cref="InvalidOperationException">The presentation has no slide master.</exception>
+    /// <exception cref="InvalidOperationException">The presentation has no slide master, or the caller wants no signature to be left out and one would be.</exception>
     /// <exception cref="FeatureNotSupportedException">The loss policy is <see cref="Conversion.ConversionLossPolicy.Fail"/> and something would be lost.</exception>
     internal static void Save(Presentation presentation, Stream stream, DocumentFormat format, SaveOptions options, CancellationToken cancellationToken = default)
     {
@@ -37,9 +39,34 @@ internal static class PptPresentationSaver
         scope.Run(save =>
         {
             PptConversionPlan plan = PptConversionPlanner.Default.PlanForSave(presentation, options.Ppt, format, save, options);
-            PptPackageWriter.Write(plan.Parts!, format, options.Ppt.RootStorageClassId, stream, save);
+            if (plan.Unchanged is { } unchanged)
+            {
+                WriteAgain(unchanged, presentation, stream, save);
+            }
+            else
+            {
+                PptPackageWriter.Write(plan.Parts!, format, options.Ppt.RootStorageClassId, stream, save);
+            }
+
             save.Diagnostics.ThrowIfAborted();
             return true;
         });
+    }
+
+    // The loaded file with its signatures, which nothing changed (FR-SEC-172). One with a password has the same password again.
+    private static void WriteAgain(IBlobSource file, Presentation presentation, Stream stream, OperationScope scope)
+    {
+        if (presentation.ExistingSecurity is { HasPassword: true })
+        {
+            scope.Diagnostics.Report(DiagnosticDescriptors.WeakLegacyEncryptionReadOrWritten, new DiagnosticLocation(PartName: PptStreamSet.PowerPointDocumentName));
+        }
+
+        using Stream content = file.OpenRead();
+        byte[] buffer = new byte[81920];
+        for (int count = content.Read(buffer); count > 0; count = content.Read(buffer))
+        {
+            scope.Cancellation.ThrowIfCancellationRequested();
+            stream.Write(buffer, 0, count);
+        }
     }
 }

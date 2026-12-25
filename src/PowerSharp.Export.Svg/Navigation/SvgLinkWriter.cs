@@ -38,6 +38,10 @@ internal enum SvgLinkVerdict
 /// The link is written where the <c>Link</c> command stands, so it covers what was drawn before it and is covered by what is drawn after it, as the order of the display list says.
 /// </para>
 /// <para>
+/// <b>Name.</b> The region holds no text, so an accessible export gives the element an <c>aria-label</c>: the screen tip of the link, or where it leads (TR-SVG-006, WCAG 2.2 success criterion 2.4.4).
+/// Tools that know <c>&lt;a href&gt;</c> only do not see a link in <c>xlink:href</c> and allow no name on it, so an element of <see cref="SvgProfile.Svg11"/> says <c>role="link"</c> as well.
+/// </para>
+/// <para>
 /// <b>Policy (FR-SVG-081).</b> The schemes <c>javascript</c>, <c>vbscript</c> and <c>data</c> are dropped in every configuration. The scheme is read the way a browser reads it: white
 /// space and control characters at the start are ignored, tab, line feed and carriage return are ignored anywhere, the letters are compared without regard to case, and a scheme whose
 /// letters are broken up by white space, controls or invisible format characters (<c>java&lt;tab&gt;script:</c>) is the scheme without them. The URI is then read a second time with the
@@ -83,15 +87,17 @@ internal sealed class SvgLinkWriter
     private readonly SvgGroupWriter _groups;
     private readonly string _hrefAttribute;
     private readonly DiagnosticsReporter? _diagnostics;
+    private readonly bool _writesNames;
 
     /// <summary>Creates a writer.</summary>
     /// <param name="body">The buffer that receives the markup of the page body.</param>
     /// <param name="groups">The group writer of the page, whose pending transforms are written before a link.</param>
     /// <param name="profile">The profile: <c>xlink:href</c> for <see cref="SvgProfile.Svg11"/> (the root declares the XLink namespace), <c>href</c> for <see cref="SvgProfile.Svg2"/>.</param>
     /// <param name="diagnostics">The reporter of <c>PS2907</c>, or <see langword="null"/> to report nothing.</param>
+    /// <param name="writesNames">Whether each link gets a name for assistive technology.</param>
     /// <exception cref="ArgumentNullException"><paramref name="body"/> or <paramref name="groups"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="profile"/> is not a defined profile.</exception>
-    public SvgLinkWriter(SvgPageBuffer body, SvgGroupWriter groups, SvgProfile profile, DiagnosticsReporter? diagnostics = null)
+    public SvgLinkWriter(SvgPageBuffer body, SvgGroupWriter groups, SvgProfile profile, DiagnosticsReporter? diagnostics = null, bool writesNames = false)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(groups);
@@ -104,22 +110,24 @@ internal sealed class SvgLinkWriter
         _body = body;
         _groups = groups;
         _diagnostics = diagnostics;
+        _writesNames = writesNames;
     }
 
     /// <summary>Writes the region of a link whose target is a URI.</summary>
     /// <param name="region">The region, in the current space of the page.</param>
     /// <param name="uri">The target, or <see langword="null"/> or empty for none.</param>
     /// <param name="elementRef">The canonical ref of the element that holds the link, for the diagnostic, or <see langword="null"/>.</param>
+    /// <param name="name">What assistive technology calls the link, or <see langword="null"/> or empty for its target.</param>
     /// <returns><see langword="true"/> when an <c>&lt;a&gt;</c> was written; <see langword="false"/> when the target is absent or forbidden (<c>PS2907</c>) or the region is empty.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="region"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A coordinate of the region is not finite.</exception>
-    public bool WriteUri(Path region, string? uri, string? elementRef = null)
+    public bool WriteUri(Path region, string? uri, string? elementRef = null, string? name = null)
     {
         ArgumentNullException.ThrowIfNull(region);
         switch (CheckUri(uri, out string? href))
         {
             case SvgLinkVerdict.Allowed:
-                return WriteRegion(region, href!);
+                return WriteRegion(region, href!, name);
             case SvgLinkVerdict.ForbiddenScheme:
                 ReportDropped(elementRef);
                 return false;
@@ -132,14 +140,15 @@ internal sealed class SvgLinkWriter
     /// <param name="region">The region, in the current space of the page.</param>
     /// <param name="address">The address; a leading <c>mailto:</c> is not repeated. Absent or empty: no link.</param>
     /// <param name="subject">The subject, or <see langword="null"/> or empty for none.</param>
+    /// <param name="name">What assistive technology calls the link, or <see langword="null"/> or empty for the address.</param>
     /// <returns><see langword="true"/> when an <c>&lt;a&gt;</c> was written; <see langword="false"/> when there is no address or the region is empty.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="region"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A coordinate of the region is not finite.</exception>
-    public bool WriteEmail(Path region, string? address, string? subject)
+    public bool WriteEmail(Path region, string? address, string? subject, string? name = null)
     {
         ArgumentNullException.ThrowIfNull(region);
         string? href = CreateMailto(address, subject);
-        return href is not null && WriteRegion(region, href);
+        return href is not null && WriteRegion(region, href, string.IsNullOrWhiteSpace(name) ? address : name);
     }
 
     /// <summary>Decides whether a URI may be written and gives its encoded form (FR-SVG-081).</summary>
@@ -227,7 +236,7 @@ internal sealed class SvgLinkWriter
         Address,
     }
 
-    private bool WriteRegion(Path region, string href)
+    private bool WriteRegion(Path region, string href, string? name)
     {
         if (region.IsEmpty)
         {
@@ -236,6 +245,16 @@ internal sealed class SvgLinkWriter
 
         _groups.Flush();
         _ = _body.StartElement("a").Attribute(_hrefAttribute, href);
+        if (_writesNames)
+        {
+            if (_hrefAttribute != "href")
+            {
+                _ = _body.Attribute("role", "link");
+            }
+
+            _ = _body.Attribute("aria-label", string.IsNullOrWhiteSpace(name) ? href : name);
+        }
+
         if (!SvgPathData.StartShape(_body, region, FillRule.NonZero))
         {
             // Cannot happen after the check above; the element must not be left open.

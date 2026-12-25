@@ -4,6 +4,8 @@
 //! - [`targets`]: what a target does with an input.
 //! - [`source`] and [`generate`]: lists that are valid by construction, from the bytes of an input.
 //! - [`core`](mod@crate::api): the calls of the C ABI.
+//! - [`pixels`]: pictures with right and wrong descriptions, and `resample` and `blur` on them.
+//! - [`sequence`]: calls in any order with handles that are live, null or of another kind.
 //! - [`budget_alloc`]: the allocator that refuses what the budget does not allow.
 //! - [`driver`]: mutates inputs and keeps those that reach new code.
 
@@ -14,7 +16,9 @@ pub mod driver;
 #[path = "gen.rs"]
 pub mod generate;
 // The builder of the decoder tests, of which this uses a part.
+pub mod pixels;
 #[path = "../../crates/ps-dl/tests/support/mod.rs"]
 mod psdl;
+pub mod sequence;
 pub mod source;
 pub mod targets;

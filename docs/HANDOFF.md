@@ -72,10 +72,9 @@ Everything builds. Two tests fail now and then, and the rest pass:
 - `T22.24.04`: the architecture test is there; `MacPptTests` needs two files saved by PowerPoint 2004 for Mac, which the corpus does not have.
 - The ODF saver does not use `FallbackPictureReader` yet, so an ODP file has no picture for a chart that it cannot write (PS2348, FR-ODP-406).
 
-### S31.22 and S31.23, PDF import (`T31.22.05`, `T31.23.03`, `T31.23.04` not begun)
+### S31.22 and S31.23, PDF import (`T31.22.05` not begun)
 
 - `T31.22.05` (`FontRebuilder`): the option has no name in the spec yet. Usable: `EmbeddingPolicy.Decide`, `EmbeddedFontEncoder` (in Rendering, which the import project does not reference) and `EmbeddedProgram.Face`. A bare CFF font has no OS/2 table, so `fsType` reads 0 and the font would wrongly look free to embed: treat "no table" as "not allowed".
-- `T31.23.03`, `T31.23.04` (fuzzing): the `Pdf*` targets exist. Missing is the check of coverage against each "Done when". `PdfImportMode.Auto` has no target, because every public method refuses it.
 - Passwords with characters outside ASCII still pass through a string in `Security/Aes256KeyDerivation.cs`.
 
 ### S23.11, charts in OpenDocument (not begun)
@@ -95,7 +94,7 @@ Everything builds. Two tests fail now and then, and the rest pass:
 
 ## Limits of finished work that a reader may not expect
 
-- Redaction (S40.13) does not find personal names or postal addresses, and does not examine pictures, media, macros or ink; the report names what was not examined. `sanitizeDocument` and the rule PSL4044 use it since 2026-12-24; `ChartRedactor` is `T40.40.02`. Its default mask differs from `PiiRedactionOptions.DefaultMask`; make them the same.
+- Redaction (S40.13) does not find personal names or postal addresses, and does not examine pictures, media, macros or ink; the report names what was not examined. `sanitizeDocument` and the rule PSL4044 use it since 2026-12-24; Its default mask differs from `PiiRedactionOptions.DefaultMask`; make them the same.
 - The schemas of the tests lack `pc:docMk` and `pc:sldMk` of modern comments, so the sanitizer tests accept the errors that the untouched deck has. Sanitizing removes the records of AI-made content; the metadata of the pictures still says it, and the result names that.
 - AI marks (S40.24, S39.15): `T39.15.01` has its records, and the features now have result types (`AiFeatureResult.Changes`): it can be finished. `T40.24.02` verifies pictures; the manifest of the deck itself is only found and gets the status `notChecked`, because its binding to a PPTX is open (`T40.23.04`, D-014), and `readProvenance` is no tool of PowerSharp.Ai or PowerSharp.Mcp, which do not refer to PowerSharp.Provenance. `T39.06.07` has `docs/ai/prompts.md`; its guide can be written now. The verifier checks no revocation, no time-stamps and no manifests of ingredients.
 - Thumbnails are drawn larger and averaged since 2026-12-24, because lines came out several times too heavy (now SSIM 0.976 or more for every deck). They take 2 to 24 ms on a busy M2 Max; NFR-SCN-006 (15 ms for a typical slide) has to be measured on an idle computer: `charts-axes` had 17.8 ms and `charts-labels` 23.9 ms.
@@ -152,7 +151,8 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T25.15.01` | The managed renderer is compared with PowerPoint on 473 of 476 slides of the corpus: median SSIM 0.9743 (M2 asks for 0.95), fifth percentile 0.899 (0.92 for 1.0). All 114 slides below 0.95 are charts, the lowest `charts-axes` slide 64 with 0.746. Three slides have no picture. Missing: the scene corpus of `T24.26.01` and a run of the nightly job |
 | `T25.15.03` | Done; T25.15.05 cured the memory of dashed strokes on very long paths in the managed renderer, and the native stroker does the same |
 | `T07.16.07`, `T32.04.02` | The code and its tests exist; missing are comment decks of PowerPoint 365 and three files of PowerPoint 2007 |
-| `T12.21.04` | 120 of the 240 CPU minutes are run without a finding (`woff`, `woff2`, `woff2-tables`, 40 minutes each); missing are `eot`, `mtx` and `mtx-blocks` |
+| `T12.21.04` | About 188 of the 240 CPU minutes are run without a finding, partly estimated: `woff`, `woff2` and `woff2-tables` 40 minutes each, `eot`, `mtx` and `mtx-blocks` 21 to 26 minutes each. About 52 minutes of the last three are missing |
+| `T26.14.02` | The targets `resample`, `blur` and `abi_sequence` ran more than 100,000 inputs each here without a finding; the nightly job is `T26.14.03` |
 | `T30.19.03` | Done, but the escape corpus is read back with our own CommonMark parser; the check with cmark-gfm waits for D-075 |
 | `T12.24.03`, `T12.24.04` | The benchmarks are there; one budget is missed (MicroType Express), T12.24.06 is the cure, and the nightly job fails until then |
 | `T40.19.06` | `exportXliff` and `importXliff` are there; the schema test needs the XLIFF 2.1 core schema in the standards cache (a download with its hash in `tests/external-suites.json`) |
@@ -185,10 +185,11 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T28.12.03`, `T28.12.04`, `T29.16.04` | Determinism, golden files and the fuzz targets `xps-export`, `svg-export` and `emf-export` are there, and SVG text extraction in a browser. Text extraction from the markup and with MuPDF is tested; the MuPDF part was never run, and the other Tier 1 RIDs are missing |
 | `T28.13.01`, `T27.25.01` | Benchmarks and the lines of the nightly gate are written; the budgets need an idle computer, and the gate has not read them in a run. The nightly job fetches no corpus fonts, so the CJK benchmark is inconclusive there |
 | `T28.12.01` | The visual harness is there (`docs/testing/visual.md`, in the test project of the assembly that draws, FR-TST-002); the MuPDF renderer is missing |
-| `T30.03.03`, `T30.11.04`, `T30.19.03` | Chart data table; axe-core (needs an ADR); escaping compared with a reference implementation |
+| `T30.03.03`, `T30.11.04`, `T30.19.03` | Chart data table; axe-core, a development package of `apps/web` that `SvgAccessibilityTests` already uses; escaping compared with a reference implementation |
 | `T30.28.03` | The AOT app of the web exports was published and run for osx-arm64 only; the three other Tier 1 RIDs are missing |
 | `T30.28.01`, `T30.28.02`, `T30.24.03` | Benchmarks not begun; browser tests need Playwright; no XAML page was loaded in WPF, which needs Windows |
-| `T31.08.02` | CMYK ICC profiles need FR-IMG-615 (M6) |
+| `T33.11.01` | Needs a macro project that Office signed. [MS-OSHARED] 2.3.2.4.3.2 asks for the DER encoding of `SigDataV1Serialized` but gives it the sizes of a packed structure, and [MS-OVBA] 2.4.2.6 does not say whether the quotation marks of a property value are hashed. The reader accepts both forms; a writer has to choose |
+| `T32.17.02` | Needs a PPT file that PowerPoint signed: [MS-OFFCRYPTO] 2.5.2.4 does not give the form of the `URI` of a manifest reference to a stream |
 | `T32.06.07` | No signature made by PowerPoint; PowerPoint accepts only XAdES `SigningCertificate` version 1 |
 | `T23.22.03` | LibreOffice 26.8.4 opened all 1,392 files of the schema suite without repair (`eng/interop/odp-open-in-libreoffice.sh`). Missing: PowerPoint and the CI job |
 | `T23.25.04` | 13 flat documents made by LibreOffice are in `tests/PowerSharp.Conformance/Odf/Pairs`. It writes no witness for black and white circled, full-width and Thai digits, Devanagari vowels, the actions `last-visited-page` and `none`, and the AutoLayout of an organization chart |

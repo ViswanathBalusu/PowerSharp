@@ -47,13 +47,14 @@ internal static class ManifestWriter
     /// <param name="version">The edition of ODF that the package is written for.</param>
     /// <param name="packageMediaType">The media type of the package, written as that of the root entry (<c>/</c>).</param>
     /// <param name="entries">The entries below the root, in the order in which they are written; none of them is the root.</param>
+    /// <param name="encryptedKeys">The session key of the package, encrypted to each of its OpenPGP recipients (FR-ODP-349), or <see langword="null"/>.</param>
     /// <exception cref="ArgumentNullException">An argument or an entry is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is not a member of <see cref="OdfVersion"/>.</exception>
     /// <exception cref="ArgumentException">
-    /// An entry has no path, is the root, repeats a path, or is encrypted without <see cref="ManifestEntry.Size"/>; or its encryption data asks
-    /// for OpenPGP, which is not written yet, or has some but not all of the Argon2id parameters.
+    /// An entry has no path, is the root, repeats a path, or is encrypted without <see cref="ManifestEntry.Size"/>; or its encryption data has
+    /// a <c>manifest:keyinfo</c> child, which the format does not define, or some but not all of the Argon2id parameters.
     /// </exception>
-    public static void Write(Stream output, OdfVersion version, string packageMediaType, IReadOnlyList<ManifestEntry> entries)
+    public static void Write(Stream output, OdfVersion version, string packageMediaType, IReadOnlyList<ManifestEntry> entries, IReadOnlyList<OdfPgpKeyInfo>? encryptedKeys = null)
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(packageMediaType);
@@ -86,6 +87,12 @@ internal static class ManifestWriter
 
         declarations.WriteTo(writer);
         writer.WriteAttributeString(Prefix, "version", OdfNamespaces.ManifestUri, versionText);
+        foreach (OdfPgpKeyInfo key in encryptedKeys ?? [])
+        {
+            // The schema has them before the first file.
+            key.Write(writer, Prefix);
+        }
+
         WriteEntry(writer, new ManifestEntry(ManifestEntry.RootPath, packageMediaType, versionText), versionText);
         foreach (ManifestEntry entry in entries)
         {
@@ -123,7 +130,7 @@ internal static class ManifestWriter
 
             if (data.HasKeyInfo)
             {
-                return "The encryption data of " + entry.FullPath + " uses OpenPGP, which the manifest writer does not write yet.";
+                return "The encryption data of " + entry.FullPath + " has a manifest:keyinfo element, which the format does not define there.";
             }
 
             if (data.Argon2Parameters is null && (data.Argon2Iterations is not null || data.Argon2MemoryKiB is not null || data.Argon2Lanes is not null))

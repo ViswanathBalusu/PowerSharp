@@ -39,7 +39,14 @@ internal static class StaleCacheTracker
         return isStale;
     }
 
-    private static bool Covers(ChartCacheWriter caches, string formula, Worksheet sheet, int row, int column)
+    /// <summary>Tells whether a reference leads to a cell.</summary>
+    /// <param name="caches">Resolves the reference.</param>
+    /// <param name="formula">The reference.</param>
+    /// <param name="sheet">The worksheet of the cell.</param>
+    /// <param name="row">The zero-based row.</param>
+    /// <param name="column">The zero-based column.</param>
+    /// <returns><see langword="true"/> when the cell is one of those that the reference names.</returns>
+    internal static bool Covers(ChartCacheWriter caches, string formula, Worksheet sheet, int row, int column)
     {
         return caches.TryResolveWhole(formula, out IReadOnlyList<ReferenceBlock>? blocks)
             && blocks.Any(block => ReferenceEquals(block.Sheet, sheet) && row >= block.FirstRow && row <= block.LastRow && column >= block.FirstColumn && column <= block.LastColumn);

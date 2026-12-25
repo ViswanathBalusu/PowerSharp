@@ -1260,7 +1260,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.18.04 — The previewReflow tool and reflow mode of resizeSlides
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.18.03, T40.17.03
 - Spec: FR-ENH-122, RR-ENH-002, FR-ENH-903
@@ -2763,7 +2763,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.40.02 — Redaction of chart caches and embedded workbooks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.13.05, S16.23
 - Spec: FR-ENH-084

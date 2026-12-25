@@ -123,7 +123,9 @@ public sealed class SignatureStageTests
         presentation.Security.Signatures.Add(new SignatureRequest(RsaCertificate) { Level = XadesLevel.BaselineLT, TimestampClient = client });
         var output = new MemoryStream();
 
-        Assert.ThrowsExactly<FeatureNotSupportedException>(() => presentation.Save(output, DocumentFormat.Pptx));
+        // B-LT needs the callback for the validation data (FR-SEC-146).
+        ArgumentException thrown = Assert.ThrowsExactly<ArgumentException>(() => presentation.Save(output, DocumentFormat.Pptx));
+        Assert.Contains("ValidationData", thrown.Message);
         Assert.AreEqual(0L, output.Length);
         Assert.AreEqual(0, client.Calls);
     }

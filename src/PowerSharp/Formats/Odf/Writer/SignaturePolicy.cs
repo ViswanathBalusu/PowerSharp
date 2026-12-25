@@ -41,6 +41,7 @@ internal static class SignaturePolicy
             && presentation.SourceFormat == format
             && presentation.LoadedVersion == presentation.Version
             && presentation.ExistingSecurity is not ({ HasPassword: true } or { Signatures.KeepsOdfSignatures: false })
+            && options.Odp.Encryption.OpenPgpRecipients.Count == 0
             && !PropertyUpdatePolicy.RemovesPersonalInfo(presentation)
             && !ChangesContent(options)
             ? presentation.Blobs.Get(file)
@@ -70,7 +71,7 @@ internal static class SignaturePolicy
         }
     }
 
-    // What does not change the file: the loss policy, the collector, and the cipher of a document that has no password.
+    // What does not change the file: the loss policy, the collector, and the cipher of a document that is not encrypted.
     private static bool ChangesContent(SaveOptions options)
     {
         OdpSaveOptions odp = options.Odp with

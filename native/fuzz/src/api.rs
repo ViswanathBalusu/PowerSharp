@@ -14,7 +14,7 @@ use powersharp_render::ps_get_api;
 const LAST_STATUS: PsStatus = -10;
 
 /// The table of the library.
-fn table() -> &'static PsApi {
+pub(crate) fn table() -> &'static PsApi {
     let mut out: *const PsApi = ptr::null();
     // SAFETY: `out` is a valid out pointer.
     assert_eq!(unsafe { ps_get_api(1, 0, &mut out) }, PS_OK);
@@ -23,7 +23,7 @@ fn table() -> &'static PsApi {
 }
 
 /// Fails for a status that is not defined, and for `PS_ERR_INTERNAL`, which is a bug of the library by definition.
-fn check(status: PsStatus) -> PsStatus {
+pub(crate) fn check(status: PsStatus) -> PsStatus {
     assert!(
         status <= PS_OK && status > LAST_STATUS,
         "the status is {status}"
@@ -145,14 +145,7 @@ impl Context {
             stride,
             format: PS_FORMAT_RGBA8_PREMUL,
         };
-        let callbacks = PsCallbacks {
-            size: size_of::<PsCallbacks>() as u32,
-            user: ptr::from_mut(recorder).cast(),
-            get_image: Some(get_image),
-            release_image: Some(release_image),
-            get_glyph_outline: Some(get_outline),
-            cancel_flag: ptr::null(),
-        };
+        let callbacks = recorder.callbacks();
         let mut result = PsRenderResult {
             size: size_of::<PsRenderResult>() as u32,
             degraded_flags: 0,
@@ -223,6 +216,18 @@ impl Drop for List {
 }
 
 impl Recorder {
+    /// The callbacks that record in this recorder, which has to live as long as they are used.
+    pub(crate) fn callbacks(&mut self) -> PsCallbacks {
+        PsCallbacks {
+            size: size_of::<PsCallbacks>() as u32,
+            user: ptr::from_mut(self).cast(),
+            get_image: Some(get_image),
+            release_image: Some(release_image),
+            get_glyph_outline: Some(get_outline),
+            cancel_flag: ptr::null(),
+        }
+    }
+
     /// Records a call; whether it fails.
     fn record(&mut self, call: (u32, u32, u32)) -> bool {
         self.calls.push(call);

@@ -71,14 +71,15 @@ internal static class OdfSigner
             Refuse(reporter, "Signing an encrypted OpenDocument presentation is not supported. Nothing was written. Call Security.RemovePassword, or save it without a signature.");
         }
 
-        SignatureStage.RequireSignable(requests);
         foreach (SignatureRequest request in requests)
         {
             if (request.Level > XadesLevel.BaselineT)
             {
-                Refuse(reporter, "Signing above the XAdES level B-T is not implemented. Nothing was written.");
+                Refuse(reporter, "Signing an OpenDocument presentation above the XAdES level B-T is not implemented. Nothing was written.");
             }
         }
+
+        SignatureStage.RequireSignable(requests);
     }
 
     /// <summary>Writes the package, signs it and writes the signed package. Nothing reaches the output before every signature is made.</summary>

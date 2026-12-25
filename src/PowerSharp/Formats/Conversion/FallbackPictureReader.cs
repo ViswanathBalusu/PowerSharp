@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml;
+using PowerSharp.Charts;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formatting;
 using PowerSharp.Packaging.Opc;
@@ -24,12 +25,12 @@ internal static class FallbackPictureReader
 
     /// <summary>Reads the first picture of the fallback of a shape.</summary>
     /// <param name="shape">The shape.</param>
-    /// <returns>The picture, or <see langword="null"/> when the shape was read without a fallback, or it has no picture that can be found.</returns>
+    /// <returns>The picture, or <see langword="null"/> when the shape was read without a fallback, it has no picture that can be found, or a redaction masked what the picture shows.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="shape"/> is <see langword="null"/>.</exception>
     internal static FramePicture? Read(Shape shape)
     {
         ArgumentNullException.ThrowIfNull(shape);
-        if (shape.AlternateContent is not { IsFallbackSelected: false, Block: { Text: { } text } block })
+        if (shape.AlternateContent is not { IsFallbackSelected: false, Block: { Text: { } text } block } || shape is ChartFrame { IsFallbackRedacted: true })
         {
             return null;
         }

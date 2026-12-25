@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using PowerSharp.Formats;
@@ -52,15 +53,20 @@ internal sealed class PdfType1Target : IFuzzTarget
         ArgumentNullException.ThrowIfNull(scope);
         var guard = new LimitGuard(scope) { Aggregator = new ImportDiagnosticAggregator(scope.Diagnostics, Name) };
         string raw = Load(input.ToArray(), guard);
-        string encrypted = string.Empty;
-        int start = input.IndexOf("eexec"u8);
-        if (start >= 0 && start + 6 <= input.Length)
-        {
-            start += 6;
-            encrypted = Load([.. input[..start], .. Encrypt(input[start..])], guard);
-        }
+        string encrypted = TryEncrypt(input, out byte[]? font) ? Load(font, guard) : string.Empty;
 
         return new FuzzRunResult(1, $"{TextInput.Ok}{(raw.Length > 0 ? "-raw" : string.Empty)}{(encrypted.Length > 0 ? "-encrypted" : string.Empty)}", $"{raw}/{encrypted}");
+    }
+
+    /// <summary>Encrypts what follows the operator <c>eexec</c>, as a font program has it; a change of plain text keeps its meaning then.</summary>
+    /// <param name="program">The font program with a plain private part.</param>
+    /// <param name="font">The font program.</param>
+    /// <returns><see langword="false"/> when the input has no such operator.</returns>
+    internal static bool TryEncrypt(ReadOnlySpan<byte> program, [NotNullWhen(true)] out byte[]? font)
+    {
+        int start = program.IndexOf("eexec"u8) + 6;
+        font = start >= 6 && start <= program.Length ? [.. program[..start], .. Encrypt(program[start..])] : null;
+        return font is not null;
     }
 
     private static string Load(byte[] data, LimitGuard guard)

@@ -38,10 +38,15 @@ public sealed partial class Presentation
     }
 
     // The one guard of every save: a presentation that asks for encryption (it has a password until RemovePassword is called, FR-SEC-058) is
-    // only handed to a writer that declares that it encrypts. It runs before a target file is created and before any byte is written.
-    private void RequireEncryption(IPresentationWriter writer, DocumentFormat format, SaveOptions options)
+    // only handed to a writer that declares that it encrypts. It runs before a target file is created and before any byte is written. A copy in memory for
+    // the library itself, whose settings then say the same as these, is not a document that leaves without protection.
+    private void RequireEncryption(IPresentationWriter writer, DocumentFormat format, SaveOptions options, bool isCopyInMemory = false)
     {
         RequireStrongEncryption(format, options);
+        if (!isCopyInMemory)
+        {
+            RequireOpenPgpDecision(writer, format, options);
+        }
 
         // The PPTX writer encrypts, but the flat XML form of a package has no encrypted form.
         if (ExistingSecurity is not { HasPassword: true } || (writer is IEncryptingPresentationWriter && format != DocumentFormat.PptxFlatXml))
@@ -50,6 +55,20 @@ public sealed partial class Presentation
         }
 
         Refuse(options, FormattableString.Invariant($"Encrypting a document is not implemented for the format {format} (spec 32). Nothing was written. Call Security.RemovePassword to write a plain document."));
+    }
+
+    // A presentation that was opened with an OpenPGP key does not know for whom it was encrypted, so a save cannot encrypt it again by itself (FR-ODP-349). It does not
+    // write a plain document without a word either: the caller names recipients, sets a password or removes the protection.
+    private void RequireOpenPgpDecision(IPresentationWriter writer, DocumentFormat format, SaveOptions options)
+    {
+        if (ExistingSecurity is not { WasEncryptedToOpenPgp: true, HasPassword: false }
+            || (format is DocumentFormat.Odp or DocumentFormat.Otp && options.Odp.Encryption.OpenPgpRecipients.Count > 0 && writer is IEncryptingPresentationWriter))
+        {
+            return;
+        }
+
+        Refuse(options, FormattableString.Invariant(
+            $"The presentation was encrypted to OpenPGP recipients, and this save would write the format {format} without encryption. Nothing was written. Name the recipients in OdfEncryptionOptions.OpenPgpRecipients and save as .odp or .otp, set a password with Security.SetPassword, or call Security.RemovePassword to write a plain document."));
     }
 
     // A caller can ask that no password is trusted to a weak scheme (FR-SEC-079): the binary formats have only RC4 CryptoAPI, and a package can be kept in the

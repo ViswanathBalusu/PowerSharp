@@ -37,7 +37,7 @@ internal sealed class ChartExFallbackWriter : IFallbackGenerator
     public bool MustWrite(ShapeWriteServices services, Shape shape)
     {
         return shape is ChartFrame frame
-            && (Replaces(frame, Policy) || (frame.ChartKind == ChartKind.Extended && Policy == ExtendedChartFallback.SnapshotWhenChanged && ChartDirtyTracker.IsChanged(frame)));
+            && (Replaces(frame, Policy) || frame.IsFallbackRedacted || (frame.ChartKind == ChartKind.Extended && Policy == ExtendedChartFallback.SnapshotWhenChanged && ChartDirtyTracker.IsChanged(frame)));
     }
 
     /// <inheritdoc/>
@@ -47,6 +47,17 @@ internal sealed class ChartExFallbackWriter : IFallbackGenerator
         if (shape is not ChartFrame { ChartKind: ChartKind.Extended } frame)
         {
             return false;
+        }
+
+        if (frame.IsFallbackRedacted && Policy != ExtendedChartFallback.Placeholder)
+        {
+            // Whatever the option says, the picture that was read shows what was masked.
+            if (!TryWritePicture(services, frame))
+            {
+                ChartExPlaceholder.Write(services, frame);
+            }
+
+            return true;
         }
 
         switch (Policy)

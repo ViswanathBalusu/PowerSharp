@@ -41,9 +41,16 @@ internal static class MergeScaler
         var stream = new MemoryStream();
         DocumentFormat format = presentation.VbaProject is null ? DocumentFormat.Pptx : DocumentFormat.Pptm;
         var options = new SaveOptions { Layout = new Formats.LayoutServices { FontEmbedding = RenderingLayoutServices.Default.FontEmbedding } };
-        presentation.SaveAsync(stream, format, options, ct).AsTask().GetAwaiter().GetResult();
+        presentation.SaveAsync(stream, format, options, Formats.FormatTable.BuiltIn, ct, isCopyInMemory: true).AsTask().GetAwaiter().GetResult();
         ct.ThrowIfCancellationRequested();
         stream.Position = 0;
-        return Presentation.Load(stream, new LoadOptions { Password = presentation.Security.Password });
+        var copy = Presentation.Load(stream, new LoadOptions { Password = presentation.Security.Password });
+        if (presentation.ExistingSecurity is { WasEncryptedToOpenPgp: true })
+        {
+            // The copy is saved in the place of the original, so it is no less protected.
+            copy.Security.RecordOpenPgp();
+        }
+
+        return copy;
     }
 }

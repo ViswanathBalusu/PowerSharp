@@ -55,7 +55,8 @@ internal enum ChainProblems
 /// </para>
 /// <para>
 /// A signature time-stamp is trusted when the token verified (<see cref="XadesVerifier"/>) and the certificate of its authority chains under the policy
-/// at the verification time. The signing certificate is then evaluated at the time of the earliest trusted time-stamp, which proves that the signature
+/// at the verification time, or at the time of a trusted archive time-stamp. Certificates and revocation values that the signature carries are used for the
+/// chains (<see cref="RevocationEvidence"/>). The signing certificate is then evaluated at the time of the earliest trusted time-stamp, which proves that the signature
 /// existed then; without one, at <see cref="VerificationOptions.VerificationTime"/> or the current time of the operation (FR-SEC-115). The signing
 /// time that the signer claims is never used as the time of evaluation.
 /// </para>
@@ -197,8 +198,11 @@ internal static class SignatureVerifier
     /// <param name="caller">The caller's policy, or <see langword="null"/>.</param>
     /// <param name="time">The time of evaluation.</param>
     /// <param name="extra">Untrusted certificates that may be intermediates, added to a copy of the policy's extra store.</param>
+    /// <param name="evidence">Revocation values for certificates whose status the platform does not know, or <see langword="null"/>. A policy that does not check revocation does not use them.</param>
+    /// <param name="now">The time of the verification, after which no value was issued; without it, <paramref name="time"/>.</param>
     /// <returns>The problems; <see cref="ChainProblems.None"/> for a trusted chain.</returns>
-    internal static ChainProblems EvaluateChain(X509Certificate2 certificate, X509ChainPolicy? caller, DateTimeOffset time, IEnumerable<X509Certificate2> extra)
+    internal static ChainProblems EvaluateChain(
+        X509Certificate2 certificate, X509ChainPolicy? caller, DateTimeOffset time, IEnumerable<X509Certificate2> extra, RevocationEvidence? evidence = null, DateTimeOffset? now = null)
     {
         ArgumentNullException.ThrowIfNull(certificate);
         ArgumentNullException.ThrowIfNull(extra);
@@ -222,21 +226,40 @@ internal static class SignatureVerifier
                 return ChainProblems.Untrusted;
             }
 
-            ChainProblems problems = ChainProblems.None;
+            ChainProblems whole = ChainProblems.None;
             foreach (X509ChainStatus status in chain.ChainStatus)
             {
-                problems |= Map(status.Status);
+                whole |= Map(status.Status);
             }
 
-            foreach (X509ChainElement element in chain.ChainElements)
+            RevocationEvidence? usable = policy.RevocationMode == X509RevocationMode.NoCheck ? null : evidence;
+            ChainProblems stated = ChainProblems.None;
+            ChainProblems problems = ChainProblems.None;
+            for (int i = 0; i < chain.ChainElements.Count; i++)
             {
-                foreach (X509ChainStatus status in element.ChainElementStatus)
+                ChainProblems found = ChainProblems.None;
+                foreach (X509ChainStatus status in chain.ChainElements[i].ChainElementStatus)
                 {
-                    problems |= Map(status.Status);
+                    found |= Map(status.Status);
                 }
+
+                stated |= found;
+                if (usable is not null && i + 1 < chain.ChainElements.Count)
+                {
+                    found = usable.Check(chain.ChainElements[i].Certificate, chain.ChainElements[i + 1].Certificate, time, now ?? time) switch
+                    {
+                        RevocationStatus.Good => found & ~ChainProblems.RevocationUnknown,
+                        RevocationStatus.Revoked => found | ChainProblems.Revoked,
+                        _ => found,
+                    };
+                }
+
+                problems |= found;
             }
 
-            if ((!built && problems == ChainProblems.None) || chain.ChainElements.Count > MaxChainLength)
+            // The chain repeats what its certificates say, and there the values of the signature have settled what they could.
+            problems |= whole & ~(stated & ChainProblems.RevocationUnknown);
+            if ((!built && (whole | stated) == ChainProblems.None) || chain.ChainElements.Count > MaxChainLength)
             {
                 problems |= ChainProblems.Untrusted;
             }
@@ -352,9 +375,12 @@ internal static class SignatureVerifier
             TimestampInfo? timestamp = null;
             if (certificate is not null)
             {
-                timestamp = EvaluateTimestamps(xades, options.ChainPolicy, verificationTime, keyInfo, problems);
+                using RevocationEvidence evidence = xades.UnsignedSignatureProperties is { } unsigned ? XadesLongTerm.Read(unsigned) : new RevocationEvidence();
+                List<X509Certificate2> others = Others(keyInfo, certificate);
+                others.AddRange(evidence.Certificates);
+                timestamp = EvaluateTimestamps(xades, options.ChainPolicy, verificationTime, [.. keyInfo, .. evidence.Certificates], evidence, problems);
                 DateTimeOffset evaluationTime = timestamp is { IsTrusted: true } trusted ? trusted.Time : verificationTime;
-                CheckChain(EvaluateChain(certificate, options.ChainPolicy, evaluationTime, Others(keyInfo, certificate)), problems, outcome);
+                CheckChain(EvaluateChain(certificate, options.ChainPolicy, evaluationTime, others, evidence, verificationTime), problems, outcome);
             }
 
             (List<string> covered, List<string> uncovered, bool coversDocument) = content.Coverage(manifest);
@@ -619,7 +645,7 @@ internal static class SignatureVerifier
             outcome.Fail(problems, SignatureProblemKind.MalformedSignature);
         }
 
-        foreach (XadesTimestamp timestamp in xades.SignatureTimestamps)
+        foreach (XadesTimestamp timestamp in (IEnumerable<XadesTimestamp>)[.. xades.SignatureTimestamps, .. xades.ArchiveTimestamps])
         {
             switch (timestamp.Status)
             {
@@ -675,52 +701,70 @@ internal static class SignatureVerifier
         }
     }
 
-    // The time-stamps that verified, each trusted when its authority chains under the policy at the verification time; the earliest trusted one, else
-    // the first that verified, is the one reported.
+    // The signature time-stamps that verified, each trusted when its authority chains under the policy; the earliest trusted one, else the first that verified,
+    // is the one reported. An archive time-stamp covers what stands before it, so its authority is evaluated at the verification time, or at the time of a later
+    // trusted one, and the authority of a signature time-stamp at the time of the first trusted archive time-stamp.
     private static TimestampInfo? EvaluateTimestamps(
         XadesVerification xades,
         X509ChainPolicy? policy,
         DateTimeOffset verificationTime,
-        List<X509Certificate2> keyInfo,
+        List<X509Certificate2> extra,
+        RevocationEvidence evidence,
         ProblemList problems)
     {
+        DateTimeOffset time = verificationTime;
+        for (int i = xades.ArchiveTimestamps.Count - 1; i >= 0; i--)
+        {
+            if (Evaluate(xades.ArchiveTimestamps[i]) is { IsTrusted: true } archive && archive.Time < time)
+            {
+                time = archive.Time;
+            }
+        }
+
         TimestampInfo? trusted = null;
         TimestampInfo? first = null;
         foreach (XadesTimestamp timestamp in xades.SignatureTimestamps)
         {
-            if (timestamp is not { IsValid: true, Time: { } time, Hash: { } hash })
+            if (Evaluate(timestamp) is not { } info)
             {
                 continue;
+            }
+
+            first ??= info;
+            if (info.IsTrusted && (trusted is null || info.Time < trusted.Time))
+            {
+                trusted = info;
+            }
+        }
+
+        return trusted ?? first;
+
+        TimestampInfo? Evaluate(XadesTimestamp timestamp)
+        {
+            if (timestamp is not { IsValid: true, Time: { } stamped, Hash: { } hash })
+            {
+                return null;
             }
 
             bool isTrusted = false;
             if (timestamp.SignerCertificate is { } authority)
             {
-                var intermediates = new List<X509Certificate2>(keyInfo);
+                var intermediates = new List<X509Certificate2>(extra);
                 if (timestamp.TokenCertificates is { } carried)
                 {
                     intermediates.AddRange(carried);
                 }
 
-                isTrusted = EvaluateChain(authority, policy, verificationTime, intermediates) == ChainProblems.None;
+                isTrusted = EvaluateChain(authority, policy, time, intermediates, evidence, verificationTime) == ChainProblems.None;
             }
 
-            var info = new TimestampInfo(time, hash, timestamp.SignerCertificate, isTrusted);
-            first ??= info;
-            if (isTrusted)
-            {
-                if (trusted is null || time < trusted.Time)
-                {
-                    trusted = info;
-                }
-            }
-            else
+            if (!isTrusted)
             {
                 problems.Add(SignatureProblemKind.TimestampUntrusted);
             }
-        }
 
-        return trusted ?? first;
+            return new TimestampInfo(stamped, hash, timestamp.SignerCertificate, isTrusted);
+        }
     }
 
     internal static void CheckChain(ChainProblems chain, ProblemList problems, Outcome outcome)

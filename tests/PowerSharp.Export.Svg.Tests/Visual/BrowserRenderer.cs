@@ -38,7 +38,7 @@ public enum BrowserEngine
 internal sealed class BrowserRenderer : IAsyncDisposable
 {
     // The document is ready when its embedded fonts are.
-    private const string FontsReady = "document.fonts.ready.then(() => 1)";
+    private const string FontsReady = "document.fonts.ready.then(() => \"ready\")";
 
     private static readonly TimeSpan s_patience = TimeSpan.FromSeconds(60);
 
@@ -121,15 +121,37 @@ internal sealed class BrowserRenderer : IAsyncDisposable
     {
         using var patience = CancellationTokenSource.CreateLinkedTokenSource(ct);
         patience.CancelAfter(s_patience);
-        string url = new Uri(file).AbsoluteUri;
-        string png = _engine switch
-        {
-            BrowserEngine.Chromium => await RenderChromiumAsync(url, width, height, patience.Token),
-            BrowserEngine.Firefox => await RenderFirefoxAsync(url, width, height, patience.Token),
-            _ => await RenderWebKitAsync(url, width, height, patience.Token),
-        };
+        await OpenAsync(new Uri(file).AbsoluteUri, width, height, patience.Token);
+        string png = await CaptureAsync(width, height, patience.Token);
         byte[] pixels = SvgPictureScene.Pixels(Convert.FromBase64String(png), out int columns, out int rows);
         return new RgbaImage(columns, rows, pixels);
+    }
+
+    /// <summary>Opens a page and evaluates a script in it.</summary>
+    /// <param name="file">The path of the page.</param>
+    /// <param name="expression">An expression that gives a promise of a text.</param>
+    /// <param name="ct">Ends the wait.</param>
+    /// <returns>The text.</returns>
+    /// <exception cref="InvalidOperationException">The script threw an exception.</exception>
+    public async Task<string> EvaluateAsync(string file, string expression, CancellationToken ct)
+    {
+        using var patience = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        patience.CancelAfter(s_patience);
+        await OpenAsync(new Uri(file).AbsoluteUri, 1280, 800, patience.Token);
+        return await EvaluateAsync(expression, patience.Token);
+    }
+
+    /// <summary>Gets the roles and names of the open page as the browser gives them to assistive technology. Only Chromium offers its accessibility tree.</summary>
+    /// <param name="ct">Ends the wait.</param>
+    /// <returns>The nodes in the order of the tree, without those that it ignores.</returns>
+    public async Task<IReadOnlyList<(string Role, string Name)>> ReadAccessibilityTreeAsync(CancellationToken ct)
+    {
+        Assert.AreEqual(BrowserEngine.Chromium, _engine);
+        using var patience = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        patience.CancelAfter(s_patience);
+        JsonNode tree = await SendAsync("Accessibility.getFullAXTree", [], patience.Token);
+        return [.. tree["nodes"]!.AsArray().Where(static node => node!["ignored"]?.GetValue<bool>() != true)
+            .Select(static node => (node!["role"]?["value"]?.GetValue<string>() ?? string.Empty, node["name"]?["value"]?.GetValue<string>() ?? string.Empty))];
     }
 
     /// <inheritdoc/>
@@ -345,36 +367,68 @@ internal sealed class BrowserRenderer : IAsyncDisposable
         return await address.Task.WaitAsync(ct);
     }
 
-    private async Task<string> RenderChromiumAsync(string url, int width, int height, CancellationToken ct)
+    // Opens a page and waits for its fonts.
+    private async Task OpenAsync(string url, int width, int height, CancellationToken ct)
     {
-        _ = await SendAsync("Emulation.setDeviceMetricsOverride", new() { ["width"] = width, ["height"] = height, ["deviceScaleFactor"] = 1, ["mobile"] = false }, ct);
-        _received.Clear();
-        _ = await SendAsync("Page.navigate", new() { ["url"] = url }, ct);
-        _ = await WaitAsync(static found => Method(found) == "Page.loadEventFired", ct);
-        _ = await SendAsync("Runtime.evaluate", new() { ["expression"] = FontsReady, ["awaitPromise"] = true, ["returnByValue"] = true }, ct);
-        return Text(await SendAsync("Page.captureScreenshot", new() { ["format"] = "png" }, ct), "data");
+        switch (_engine)
+        {
+            case BrowserEngine.Chromium:
+                _ = await SendAsync("Emulation.setDeviceMetricsOverride", new() { ["width"] = width, ["height"] = height, ["deviceScaleFactor"] = 1, ["mobile"] = false }, ct);
+                _received.Clear();
+                _ = await SendAsync("Page.navigate", new() { ["url"] = url }, ct);
+                _ = await WaitAsync(static found => Method(found) == "Page.loadEventFired", ct);
+                break;
+            case BrowserEngine.Firefox:
+                _ = await SendAsync("browsingContext.setViewport",
+                    new() { ["context"] = _page, ["viewport"] = new JsonObject { ["width"] = width, ["height"] = height }, ["devicePixelRatio"] = 1 }, ct);
+                _ = await SendAsync("browsingContext.navigate", new() { ["context"] = _page, ["url"] = url, ["wait"] = "complete" }, ct);
+                break;
+            default:
+                _ = await SendAsync("Emulation.setDeviceMetricsOverride", new() { ["width"] = width, ["height"] = height, ["fixedLayout"] = false, ["deviceScaleFactor"] = 1 }, ct);
+                _received.Clear();
+                _ = await SendAsync("Playwright.navigate", new() { ["url"] = url, ["pageProxyId"] = _page }, ct);
+                _ = await WaitAsync(static found => Inner(found) is { } inner && Method(inner) == "Page.loadEventFired", ct);
+                break;
+        }
+
+        _ = await EvaluateAsync(FontsReady, ct);
     }
 
-    private async Task<string> RenderFirefoxAsync(string url, int width, int height, CancellationToken ct)
+    // The three protocols wrap the value of the promise in the same way.
+    private async Task<string> EvaluateAsync(string expression, CancellationToken ct)
     {
-        _ = await SendAsync("browsingContext.setViewport",
-            new() { ["context"] = _page, ["viewport"] = new JsonObject { ["width"] = width, ["height"] = height }, ["devicePixelRatio"] = 1 }, ct);
-        _ = await SendAsync("browsingContext.navigate", new() { ["context"] = _page, ["url"] = url, ["wait"] = "complete" }, ct);
-        _ = await SendAsync("script.evaluate", new() { ["expression"] = FontsReady, ["target"] = new JsonObject { ["context"] = _page }, ["awaitPromise"] = true }, ct);
-        return Text(await SendAsync("browsingContext.captureScreenshot", new() { ["context"] = _page }, ct), "data");
+        JsonNode reply;
+        switch (_engine)
+        {
+            case BrowserEngine.Chromium:
+                reply = await SendAsync("Runtime.evaluate", new() { ["expression"] = expression, ["awaitPromise"] = true, ["returnByValue"] = true }, ct);
+                break;
+            case BrowserEngine.Firefox:
+                reply = await SendAsync("script.evaluate", new() { ["expression"] = expression, ["target"] = new JsonObject { ["context"] = _page }, ["awaitPromise"] = true }, ct);
+                break;
+            default:
+                JsonNode promise = await SendToTargetAsync("Runtime.evaluate", new() { ["expression"] = expression }, ct);
+                reply = await SendToTargetAsync("Runtime.awaitPromise", new() { ["promiseObjectId"] = Text(promise["result"]!, "objectId"), ["returnByValue"] = true }, ct);
+                Assert.AreNotEqual(true, reply["wasThrown"]?.GetValue<bool>(), reply.ToJsonString());
+                break;
+        }
+
+        return Text(reply["result"]!, "value");
     }
 
-    private async Task<string> RenderWebKitAsync(string url, int width, int height, CancellationToken ct)
+    private async Task<string> CaptureAsync(int width, int height, CancellationToken ct)
     {
-        _ = await SendAsync("Emulation.setDeviceMetricsOverride", new() { ["width"] = width, ["height"] = height, ["fixedLayout"] = false, ["deviceScaleFactor"] = 1 }, ct);
-        _received.Clear();
-        _ = await SendAsync("Playwright.navigate", new() { ["url"] = url, ["pageProxyId"] = _page }, ct);
-        _ = await WaitAsync(static found => Inner(found) is { } inner && Method(inner) == "Page.loadEventFired", ct);
-        JsonNode promise = await SendToTargetAsync("Runtime.evaluate", new() { ["expression"] = FontsReady }, ct);
-        _ = await SendToTargetAsync("Runtime.awaitPromise", new() { ["promiseObjectId"] = Text(promise["result"]!, "objectId"), ["returnByValue"] = true }, ct);
-        JsonNode picture = await SendToTargetAsync("Page.snapshotRect", new() { ["x"] = 0, ["y"] = 0, ["width"] = width, ["height"] = height, ["coordinateSystem"] = "Viewport" }, ct);
-        string data = Text(picture, "dataURL");
-        return data[(data.IndexOf(',', StringComparison.Ordinal) + 1)..];
+        switch (_engine)
+        {
+            case BrowserEngine.Chromium:
+                return Text(await SendAsync("Page.captureScreenshot", new() { ["format"] = "png" }, ct), "data");
+            case BrowserEngine.Firefox:
+                return Text(await SendAsync("browsingContext.captureScreenshot", new() { ["context"] = _page }, ct), "data");
+            default:
+                JsonNode picture = await SendToTargetAsync("Page.snapshotRect", new() { ["x"] = 0, ["y"] = 0, ["width"] = width, ["height"] = height, ["coordinateSystem"] = "Viewport" }, ct);
+                string data = Text(picture, "dataURL");
+                return data[(data.IndexOf(',', StringComparison.Ordinal) + 1)..];
+        }
     }
 
     private async Task<JsonNode> SendAsync(string method, JsonObject parameters, CancellationToken ct)

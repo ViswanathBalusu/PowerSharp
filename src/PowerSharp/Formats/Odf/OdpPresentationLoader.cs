@@ -121,6 +121,11 @@ internal sealed class OdpPresentationLoader
             {
                 presentation.Security.RecordLoaded(encryption, password);
             }
+            else if (opened?.Encryption is not null)
+            {
+                // Without a password an OpenPGP key opened it. The file does not prove for whom it was encrypted, so only the fact is kept.
+                presentation.Security.RecordOpenPgp();
+            }
 
             BlobId? signed = opened?.KeepSigned(blobs, scope.Cancellation);
             if (signed is { } archive)
