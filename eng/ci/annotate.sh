@@ -29,7 +29,7 @@ clean() {
 
 errors="$(clean | awk '
   /^(##|::)/ { next }
-  /(^|[ :])error( [A-Z]+[0-9]+)?:/ || /^error(\[E[0-9]+\])?[: ]/ || /^(failed|FAILED|FAIL|DIFFERENT|CRASHED)[: ]/ || /^Unhandled exception/ || /panicked at/ || /^SMOKE .*FAIL/ || /^Build\.cs .*failed/ {
+  /(^|[ :])error( [A-Z]+[0-9]+)?:/ || /^error(\[E[0-9]+\])?[: ]/ || /^(failed|FAILED|FAIL|DIFFERENT|CRASHED)[: ]/ || /^not ok / || /^Unhandled exception/ || /panicked at/ || /^SMOKE .*FAIL/ || /^Build\.cs .*failed/ {
     if (!seen[$0]++ && ++count <= 40) { print substr($0, 1, 400); place = 3; message = /^failed / ? 5 : 0 }
     next
   }
