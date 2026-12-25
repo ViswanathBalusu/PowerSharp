@@ -84,6 +84,26 @@ public sealed partial class Worksheet
 
     internal ChartWorkbook Workbook { get; }
 
+    /// <summary>Gets the hidden rows, in no order.</summary>
+    internal IReadOnlyCollection<int> HiddenRows
+    {
+        get
+        {
+            EnsureLoaded();
+            return _hiddenRows;
+        }
+    }
+
+    /// <summary>Gets the hidden columns, in no order.</summary>
+    internal IReadOnlyCollection<int> HiddenColumns
+    {
+        get
+        {
+            EnsureLoaded();
+            return _hiddenColumns;
+        }
+    }
+
     /// <summary>Gets the cells of the worksheet. A worksheet that was read from a package is parsed here, on the first access (FR-CHM-270).</summary>
     internal CellStore Store
     {

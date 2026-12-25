@@ -45,6 +45,24 @@ internal static class LocaleTags
     }
 
     /// <summary>
+    /// Tells whether the bits above the LCID of a tag ask for a calendar other than the Gregorian one, or for digits other than the Western ones:
+    /// <c>[$-1070000]</c> is the Thai Buddhist calendar with Western digits. The engine always shows the Gregorian calendar with Western digits.
+    /// </summary>
+    /// <param name="lcid">The number of the tag, or -1 when it has none.</param>
+    /// <returns><see langword="true"/> when the tag asks for something that the engine does not have.</returns>
+    public static bool AsksForCalendarOrDigits(int lcid)
+    {
+        if (lcid < 0)
+        {
+            return false;
+        }
+
+        // 1, 2 and 9 to 12 are the Gregorian calendars of a language, such as the US English and the Arabic one.
+        int calendar = (lcid >> 16) & 0xFF;
+        return (lcid >> 24) > 1 || calendar is not (0 or 1 or 2 or 9 or 10 or 11 or 12);
+    }
+
+    /// <summary>
     /// Gets the culture whose names a section uses: the table of the first <c>[$-LCID]</c> or <c>[$sym-LCID]</c> tag of the section that the
     /// LCID table lists, or the context culture (rule 5 of section 6.13.12). System tags and tags without an LCID do not select names.
     /// </summary>

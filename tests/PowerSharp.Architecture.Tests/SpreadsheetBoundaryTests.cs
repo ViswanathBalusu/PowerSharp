@@ -8,14 +8,18 @@ using PowerSharp.Testing;
 namespace PowerSharp.Architecture.Tests;
 
 /// <summary>
-/// The workbook and formula engine does not know the chart model, so that the workbook view of chapter 31 can use it (T16.03.06, IR-CHM-003): no type of
-/// <c>PowerSharp.Spreadsheet</c> names a type of <c>PowerSharp.Charts</c> in a signature, a local or an instruction.
+/// The workbook and formula engine knows neither the chart model nor the workbook view of chapter 31, so that both can use it (T16.03.06, IR-CHM-003): no type of
+/// <c>PowerSharp.Spreadsheet</c> and the namespaces below it names a type of <c>PowerSharp.Charts</c> or <c>PowerSharp.Spreadsheet.Import</c> in a signature, a local or an instruction.
+/// The view itself, <c>PowerSharp.Spreadsheet.Import</c> (spec 31 section 3.7), makes tables and charts of workbooks and is no part of the engine.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("IR-CHM-003")]
 public sealed class SpreadsheetBoundaryTests
 {
+    private const string Engine = "PowerSharp.Spreadsheet";
+    private const string View = "PowerSharp.Spreadsheet.Import";
+    private const string Charts = "PowerSharp.Charts";
     private const BindingFlags All = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
     private static readonly Dictionary<short, OpCode> s_opCodes = typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
@@ -23,25 +27,58 @@ public sealed class SpreadsheetBoundaryTests
         .ToDictionary(static code => code.Value);
 
     [TestMethod]
-    public void TheSpreadsheetNamespace_RefersToNoChartType()
+    public void TheEngine_RefersToNoChartTypeAndNoTypeOfTheImport()
     {
-        string path = RepositoryReader.ReadCompiledAssemblies().Single(static assembly => assembly.Name == "PowerSharp").Path;
-        Type[] types = [.. Assembly.LoadFrom(path).GetTypes().Where(static type => IsIn(type, "PowerSharp.Spreadsheet"))];
-        var violations = new SortedSet<string>(StringComparer.Ordinal);
+        Type[] types = [.. LibraryTypes().Where(static type => IsIn(type, Engine) && !IsIn(type, View))];
 
+        SortedSet<string> violations = FindReferences(types, Charts, View);
+
+        Assert.IsGreaterThan(100, types.Length, "Too few types were found; the check would pass without checking anything.");
+        Assert.IsEmpty(violations, Environment.NewLine + string.Join(Environment.NewLine, violations));
+    }
+
+    [TestMethod]
+    [DataRow(typeof(ProbeOfAProperty))]
+    [DataRow(typeof(ProbeOfASignature))]
+    [DataRow(typeof(ProbeOfALocal))]
+    [DataRow(typeof(ProbeOfAnInstruction))]
+    [DataRow(typeof(ProbeOfATypeArgument))]
+    public void TheCheck_FindsEachKindOfReference(Type probe)
+    {
+        Assert.IsNotEmpty(FindReferences([probe], "System.Text"));
+        Assert.IsEmpty(FindReferences([probe], "System.Tex"));
+    }
+
+    // The import does what the engine must not do, so the same check has to find it in the library.
+    [TestMethod]
+    public void TheCheck_FindsTheChartsAndTheEngineInTheImport()
+    {
+        Type[] types = [.. LibraryTypes().Where(static type => IsIn(type, View))];
+
+        Assert.IsNotEmpty(FindReferences(types, Charts));
+        Assert.IsNotEmpty(FindReferences([.. types.Where(static type => type.Name == "WorkbookImporter")], View));
+    }
+
+    private static Type[] LibraryTypes()
+    {
+        return Assembly.LoadFrom(RepositoryReader.ReadCompiledAssemblies().Single(static assembly => assembly.Name == "PowerSharp").Path).GetTypes();
+    }
+
+    private static SortedSet<string> FindReferences(Type[] types, params string[] namespaces)
+    {
+        var found = new SortedSet<string>(StringComparer.Ordinal);
         foreach (Type type in types)
         {
             foreach (Type referenced in References(type))
             {
-                if (Parts(referenced).Any(static part => IsIn(part, "PowerSharp.Charts")))
+                if (Parts(referenced).Any(part => namespaces.Any(name => IsIn(part, name))))
                 {
-                    _ = violations.Add($"{type.FullName} refers to {referenced}.");
+                    _ = found.Add($"{type.FullName} refers to {referenced}.");
                 }
             }
         }
 
-        Assert.IsGreaterThan(100, types.Length, "Too few types were found; the check would pass without checking anything.");
-        Assert.IsEmpty(violations, Environment.NewLine + string.Join(Environment.NewLine, violations));
+        return found;
     }
 
     private static bool IsIn(Type type, string name)
@@ -157,5 +194,37 @@ public sealed class SpreadsheetBoundaryTests
                 _ => 4,
             };
         }
+    }
+
+    private sealed class ProbeOfAProperty
+    {
+        public System.Text.StringBuilder? Text { get; set; }
+    }
+
+    private abstract class ProbeOfASignature
+    {
+        public abstract void Run(System.Text.StringBuilder text);
+    }
+
+    private static class ProbeOfALocal
+    {
+        public static int Run(object value)
+        {
+            var text = value as System.Text.StringBuilder;
+            return text is null ? 0 : text.Length + text.Capacity;
+        }
+    }
+
+    private static class ProbeOfAnInstruction
+    {
+        public static int Run()
+        {
+            return System.Text.Encoding.UTF8.CodePage;
+        }
+    }
+
+    private abstract class ProbeOfATypeArgument
+    {
+        public abstract Dictionary<string, List<System.Text.StringBuilder[]>> Run();
     }
 }

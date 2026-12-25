@@ -210,7 +210,7 @@ internal static class WorkbookPackageReader
 
         if (format == WorkbookFormat.Unknown)
         {
-            return Unreadable(holder, format, partName);
+            return Unreadable(holder, format, partName) with { IsOtherDocument = true };
         }
 
         WorkbookPartData? data;
@@ -356,17 +356,15 @@ internal static class WorkbookPackageReader
 
     private static WorkbookReadResult Unreadable(WorkbookPackageSource holder, WorkbookFormat format, string? partName)
     {
-        holder.Scope.Diagnostics.Report(
-            DiagnosticDescriptors.WorkbookMissingOrCorrupt,
-            holder.Owner ?? (partName is null ? null : new DiagnosticLocation(PartName: partName)));
-        return new WorkbookReadResult(format, WorkbookReadStatus.Unreadable, null);
+        DiagnosticLocation? location = holder.Owner ?? (partName is null ? null : new DiagnosticLocation(PartName: partName));
+        holder.Scope.Diagnostics.Report(DiagnosticDescriptors.WorkbookMissingOrCorrupt, location);
+        return new WorkbookReadResult(format, WorkbookReadStatus.Unreadable, null) { Location = location };
     }
 
     private static WorkbookReadResult NotEditable(WorkbookPackageSource holder, WorkbookFormat format, string? partName)
     {
-        holder.Scope.Diagnostics.Report(
-            DiagnosticDescriptors.WorkbookNotEditable,
-            holder.Owner ?? (partName is null ? null : new DiagnosticLocation(PartName: partName)));
-        return new WorkbookReadResult(format, WorkbookReadStatus.NotEditable, null);
+        DiagnosticLocation? location = holder.Owner ?? (partName is null ? null : new DiagnosticLocation(PartName: partName));
+        holder.Scope.Diagnostics.Report(DiagnosticDescriptors.WorkbookNotEditable, location);
+        return new WorkbookReadResult(format, WorkbookReadStatus.NotEditable, null) { Location = location };
     }
 }

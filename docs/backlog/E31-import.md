@@ -1564,7 +1564,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.20.05 — Provenance on imported tables and charts
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.01.02, T31.27.06
 - Spec: FR-IMP-007, SR-IMP-116
@@ -1574,7 +1574,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.20.06 — Table refresh
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.20.05
 - Spec: FR-IMP-449
@@ -1584,7 +1584,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.20.07 — Chart refresh
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.20.05
 - Spec: FR-IMP-461
@@ -1728,7 +1728,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.22.06 — Structured references to Excel tables
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.26.02
 - Spec: FR-IMP-425, SR-IMP-113
@@ -1996,7 +1996,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.26.01 — Workbook and worksheet listing
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T16.03.04, T16.03.05, T16.03.06, S32.01
 - Spec: FR-IMP-410, FR-IMP-411, SR-IMP-100
@@ -2006,7 +2006,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.26.02 — Reference parser
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.26.01
 - Spec: FR-IMP-412, FR-IMP-413
@@ -2016,7 +2016,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.26.03 — Cell values, shared strings, formulas and dates
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.26.01
 - Spec: FR-IMP-414, FR-IMP-415, FR-IMP-416, FR-IMP-417, SR-IMP-101, SR-IMP-102, SR-IMP-103
@@ -2036,7 +2036,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.26.05 — Cell styles and colors
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.26.03, S08.01
 - Spec: FR-IMP-421, FR-IMP-422, SR-IMP-104, SR-IMP-109
@@ -2056,7 +2056,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.26.07 — Locale tags and unsupported tokens
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.26.06
 - Spec: FR-IMP-433, FR-IMP-435
@@ -2066,7 +2066,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.26.08 — GetRange, Describe and CSV
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.26.02, T31.26.05, T31.26.06
 - Spec: FR-IMP-423, FR-IMP-424, FR-IMP-426, SR-IMP-115
@@ -2088,7 +2088,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.27.01 — Table geometry from ranges
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.26.08, S13.01
 - Spec: FR-IMP-440, FR-IMP-448
@@ -2098,7 +2098,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.27.02 — Cell text, fonts and alignment
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.27.01
 - Spec: FR-IMP-441, FR-IMP-442, SR-IMP-105, SR-IMP-106, SR-IMP-114
@@ -2108,7 +2108,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.27.03 — Fills, borders, merges and headers
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.27.02
 - Spec: FR-IMP-443, FR-IMP-444, FR-IMP-445, FR-IMP-446, FR-IMP-447, SR-IMP-107, SR-IMP-108
@@ -2118,7 +2118,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.27.04 — Chart enumeration and anchors
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.26.01
 - Spec: FR-IMP-450, FR-IMP-451, FR-IMP-453, SR-IMP-110, SR-IMP-111
@@ -2128,7 +2128,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.27.05 — Chart part import
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.27.04, S16.02
 - Spec: FR-IMP-452, FR-IMP-459, FR-IMP-460
@@ -2138,7 +2138,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.27.06 — Embedded workbook policies
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.27.05, T16.03.04, T16.03.05, T16.03.06
 - Spec: FR-IMP-454, FR-IMP-455, FR-IMP-456, SR-IMP-112
@@ -2148,7 +2148,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.27.07 — Cache refresh and theme colors
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.27.06, T31.26.05
 - Spec: FR-IMP-457, FR-IMP-458
@@ -2190,7 +2190,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.28.03 — importWorkbookTable and importWorkbookChart operations
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.27.07, T38.03.08
 - Spec: FR-IMP-470, FR-IMP-473, FR-IMP-476, FR-IMP-477
@@ -2200,7 +2200,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.28.04 — refreshImported and mergeTextBoxes operations
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.28.03, T31.20.07
 - Spec: FR-IMP-474, FR-IMP-475
@@ -2220,7 +2220,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.28.06 — DeckView origin field
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.01.02, T38.02.01
 - Spec: FR-IMP-479

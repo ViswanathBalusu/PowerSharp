@@ -21,6 +21,7 @@ One file per category, named `<category>.tsv`:
 | `invalid.tsv` | invalid codes format as General | 6.13.1 |
 | `text.tsv` | text sections and `@` | 6.13.1 |
 | `locale.tsv` | locale and currency tags | 6.13.12 |
+| `cells.tsv` | the codes that cells of worksheets have most often, in the General mode of cells (T31.26.06) | 6.13 |
 
 ## Format
 

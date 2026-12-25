@@ -96,6 +96,24 @@ internal static class StructuredReferences
         return Select(sheet!, table!, specifier, formulaCell);
     }
 
+    /// <summary>Gets the cells of a table that a specifier selects, for a reference that is not in a cell.</summary>
+    /// <param name="sheet">The worksheet of the table.</param>
+    /// <param name="table">The table.</param>
+    /// <param name="text">The specifier with its outer brackets.</param>
+    /// <param name="range">The cells.</param>
+    /// <returns><see langword="false"/> when the text is not a specifier, or the table does not have what it asks for.</returns>
+    internal static bool TrySelect(Worksheet sheet, SpreadsheetTable table, string text, out GridRange range)
+    {
+        range = default;
+        if (!TryParse(text, out StructuredSpecifier specifier) || Select(sheet, table, specifier, null) is not { Kind: ReferenceValueKind.Blocks, Blocks: [ReferenceBlock block, ..] })
+        {
+            return false;
+        }
+
+        range = new GridRange(block.FirstRow, block.FirstColumn, block.LastRow, block.LastColumn);
+        return true;
+    }
+
     /// <summary>Finds a table of the workbook by its display name, or else by its name, without regard to case.</summary>
     /// <param name="workbook">The workbook.</param>
     /// <param name="name">The table name as a formula writes it.</param>

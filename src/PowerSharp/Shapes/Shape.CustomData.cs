@@ -28,4 +28,22 @@ public abstract partial class Shape
         CustomData created = Adopt(home is null ? new CustomData() : new CustomData(home));
         return Interlocked.CompareExchange(ref _customData, created, null) ?? created;
     }
+
+    /// <summary>
+    /// Moves the customer data of a shape that this one takes the place of during a load. The object moves and is not copied: the parts it refers to and the record of the tags part it was read from
+    /// name it.
+    /// </summary>
+    /// <param name="staging">The shape that was read; it is not used afterwards.</param>
+    internal void TakeCustomDataFrom(Shape staging)
+    {
+        if (staging._customData is not { } data)
+        {
+            return;
+        }
+
+        staging._customData = null;
+        data.Detach();
+        data.AttachTo(this);
+        _customData = data;
+    }
 }

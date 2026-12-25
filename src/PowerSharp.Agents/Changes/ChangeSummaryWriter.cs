@@ -22,12 +22,12 @@ internal static class ChangeSummaryWriter
         [ChangeKind.SlidesDeleted] = "deleteSlide",
         [ChangeKind.SlidesMoved] = "moveSlide moveSlidesToSection addSection renameSection deleteSection moveSection",
         [ChangeKind.SlidesHidden] = "setSlideHidden",
-        [ChangeKind.Text] = "setText insertText deleteText replaceText insertParagraph deleteParagraph moveParagraph mergeParagraphs splitParagraph insertField importXliff bindTemplate pseudoLocalize",
+        [ChangeKind.Text] = "mergeTextBoxes setText insertText deleteText replaceText insertParagraph deleteParagraph moveParagraph mergeParagraphs splitParagraph insertField importXliff bindTemplate pseudoLocalize",
         [ChangeKind.Notes] = "setNotes deleteNotes",
         [ChangeKind.AltText] = "setAltText setDecorative fixAltText",
         [ChangeKind.Arrangement] = "setBounds alignShapes distributeShapes setRotation setFlip setZOrder group ungroup scalePicture rerouteConnector fixReadingOrder mirrorForRtl",
         [ChangeKind.ElementsAdded] = "addShape addPicture addPlaceholder addTable addChart addChartShape addSmartArt addMedia addModel3D addOleObject addInk addZoom addActiveXControl"
-            + " duplicateShape connectShapes convertTextToSmartArt",
+            + " duplicateShape connectShapes convertTextToSmartArt importWorkbookTable importWorkbookChart",
         [ChangeKind.ElementsDeleted] = "deleteElement",
         [ChangeKind.Tables] = "setCells setCellFormat setColumnWidth setRowHeight insertRows insertColumns deleteRows deleteColumns mergeCells splitCell autoFitTable setTableStyle"
             + " setTableBackground fixTableHeaders",

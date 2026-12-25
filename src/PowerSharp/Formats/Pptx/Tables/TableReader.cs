@@ -468,7 +468,7 @@ internal sealed class TableReader
         }
     }
 
-    // The state of the staging frame: the non-visual properties, bwMode, the transform and the payloads, with what the readers of those keep beside the model.
+    // The state of the staging frame: the non-visual properties, the customer data, bwMode, the transform and the payloads, with what the readers of those keep beside the model.
     internal static void TakeOver(Shape staging, Shape table, NonVisualPropertiesReader? nonVisual, ShapeTransformTable? transforms)
     {
         if (staging.HasId)
@@ -487,6 +487,7 @@ internal sealed class TableReader
         table.Locks = staging.Locks;
         table.Placeholder = staging.Placeholder;
         table.CopyHyperlinksFrom(staging);
+        table.TakeCustomDataFrom(staging);
         if (staging.BlackWhiteModeToken is { } token)
         {
             table.SetBlackWhiteModeFromToken(token);

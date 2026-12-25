@@ -307,7 +307,7 @@ internal static class NumberFormatParser
                     if (i + 1 < end && (code[i + 1] == '1' || code[i + 1] == '2'))
                     {
                         // B1 and B2 select the Gregorian or the Hijri calendar. The Gregorian calendar is always used.
-                        tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Ignored));
+                        tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Ignored, Char: code[i + 1] == '2' ? NumberFormatToken.Approximated : '\0'));
                         i += 2;
                     }
                     else
@@ -350,7 +350,7 @@ internal static class NumberFormatParser
         }
 
         int run = RunLength(code, i, end, 'e');
-        tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Year, 4));
+        tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Year, 4, Char: NumberFormatToken.Approximated));
         return i + run;
     }
 
@@ -470,7 +470,7 @@ internal static class NumberFormatParser
         else if (IsIgnoredTag(content))
         {
             // Numeral systems ([DBNum1] to [DBNum4], [NatNum..]) are replaced by Western digits.
-            scan.Tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Ignored));
+            scan.Tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Ignored, Char: NumberFormatToken.Approximated));
         }
         else
         {

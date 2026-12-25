@@ -41,7 +41,7 @@ public sealed partial class TableOperationDocsTests
     public void EveryExample_Applies()
     {
         string[] examples = [.. Example().Matches(s_page).Select(static match => match.Groups[1].Value)];
-        Assert.AreEqual(13, examples.Length);
+        Assert.AreEqual(14, examples.Length);
         foreach (string example in examples)
         {
             (Presentation deck, Table table) = Deck(3, 3);

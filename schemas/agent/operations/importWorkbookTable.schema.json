@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/importWorkbookTable/1.0/importWorkbookTable.schema.json",
+  "title": "importWorkbookTable",
+  "description": "The Tables operation importWorkbookTable: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "importWorkbookTable",
+      "source": {
+        "path": "sales.xlsx"
+      },
+      "range": "Sales!A1:D12",
+      "slide": "slide:257"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "importWorkbookTable",
+      "description": "The operation name."
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "blob": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(blob:)?[0-9a-fA-F]{8,64}$",
+          "description": "The hash of a file that the host put into the presentation."
+        },
+        "dataUri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^data:"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "A path that the host resolves."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Where the file comes from: exactly one of blob, dataUri and path. A file that needs a password is refused; the user gives the password to the host.",
+      "minProperties": 1,
+      "maxProperties": 1
+    },
+    "range": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One range as an A1 reference with the name of its sheet, a defined name, or a table such as Table1[#All]. At most 10000 cells."
+    },
+    "slide": {
+      "type": "string"
+    },
+    "bounds": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/boundsValue"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The frame on the slide. Leave it out for the size that the content has in the workbook."
+    },
+    "applyCellStyles": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Keep the fonts, colors, fills and borders of the workbook; true when absent. false gives the table style of the deck."
+    },
+    "firstRowIsHeader": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether the first row names the columns; found out from its look when absent."
+    },
+    "includeHidden": {
+      "type": "boolean"
+    },
+    "recordProvenance": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Keep the hash of the source and the range or chart, so that it can be refreshed later; true when absent."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "source",
+    "range",
+    "slide"
+  ],
+  "$defs": {
+    "boundsValue": {
+      "type": "object",
+      "description": "A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "y": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "width": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "height": {
+          "$ref": "#/$defs/lengthValue"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "lengthValue": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "maxLength": 1024,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
+      "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
+    }
+  }
+}

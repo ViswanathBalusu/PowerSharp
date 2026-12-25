@@ -56,6 +56,7 @@ public sealed class NumberFormatSection
         for (int i = 0; i < tokens.Length; i++)
         {
             NumberFormatToken token = tokens[i];
+            IsApproximated |= token.Char == NumberFormatToken.Approximated && token.Kind is (NumberFormatTokenKind.Ignored or NumberFormatTokenKind.Year);
             switch (token.Kind)
             {
                 case NumberFormatTokenKind.Digit:
@@ -97,11 +98,15 @@ public sealed class NumberFormatSection
                 case NumberFormatTokenKind.Second:
                 case NumberFormatTokenKind.FractionalSeconds:
                 case NumberFormatTokenKind.Elapsed:
+                    isDateTime = true;
+                    break;
                 case NumberFormatTokenKind.EraName:
                     isDateTime = true;
+                    IsApproximated = true;
                     break;
                 case NumberFormatTokenKind.Locale:
                     isDateTime |= token.Char != '\0';
+                    IsApproximated |= LocaleTags.AsksForCalendarOrDigits(token.Count);
                     break;
                 default:
                     break;
@@ -189,6 +194,9 @@ public sealed class NumberFormatSection
 
     /// <summary>Gets a value indicating whether the section has a 12-hour designator (<c>AM/PM</c> or <c>A/P</c>).</summary>
     internal bool Has12HourDesignator { get; }
+
+    /// <summary>Gets a value indicating whether the section asks for an era, a calendar or a numeral system that the engine shows in the closest way it has.</summary>
+    internal bool IsApproximated { get; }
 
     /// <summary>Gets a value indicating whether the section is exactly the <c>General</c> format: one <c>General</c> token, no color and no condition.</summary>
     internal bool IsPlainGeneral => _tokens.Length == 1 && _tokens[0].Kind == NumberFormatTokenKind.General && ColorNumber is null && Condition is null;

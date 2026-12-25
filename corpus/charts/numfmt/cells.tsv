@@ -1,0 +1,112 @@
+# Codes as cells of worksheets have them, in the General mode of cells (T31.26.06). The expected texts follow from the rules of the section in the last column.
+code	value	date_system	culture	mode	expected	source
+0	n:0	1900	Invariant	Cell	0	spec-16-6.13
+0	n:0.4	1900	Invariant	Cell	0	spec-16-6.13
+0	n:0.5	1900	Invariant	Cell	1	spec-16-6.13
+0	n:-0.5	1900	Invariant	Cell	-1	spec-16-6.13
+0	n:1234.6	1900	Invariant	Cell	1235	spec-16-6.13
+0.00	n:3.14159	1900	Invariant	Cell	3.14	spec-16-6.13
+0.00	n:-3.14159	1900	Invariant	Cell	-3.14	spec-16-6.13
+0.00	n:10000000000	1900	Invariant	Cell	10000000000.00	spec-16-6.13
+0.00	n:0.005	1900	Invariant	Cell	0.01	spec-16-6.13
+#	n:0	1900	Invariant	Cell		spec-16-6.13
+#.##	n:0.5	1900	Invariant	Cell	.5	spec-16-6.13
+#.##	n:5	1900	Invariant	Cell	5.	spec-16-6.13
+#,##0	n:999	1900	Invariant	Cell	999	spec-16-6.13
+#,##0	n:1000	1900	Invariant	Cell	1,000	spec-16-6.13
+#,##0	n:1234567.89	1900	Invariant	Cell	1,234,568	spec-16-6.13
+#,##0	n:-1234	1900	Invariant	Cell	-1,234	spec-16-6.13
+#,##0.00	n:0	1900	Invariant	Cell	0.00	spec-16-6.13
+#,##0.00	n:1234.567	1900	Invariant	Cell	1,234.57	spec-16-6.13
+0,	n:12345	1900	Invariant	Cell	12	spec-16-6.13
+0.0,,	n:1234567	1900	Invariant	Cell	1.2	spec-16-6.13
+#,##0,"K"	n:1234567	1900	Invariant	Cell	1,235K	spec-16-6.13
+0%	n:0.256	1900	Invariant	Cell	26%	spec-16-6.13
+0.00%	n:0.12345	1900	Invariant	Cell	12.35%	spec-16-6.13
+0%	n:-0.5	1900	Invariant	Cell	-50%	spec-16-6.13
+00000	n:123	1900	Invariant	Cell	00123	spec-16-6.13
+000-00-0000	n:123456789	1900	Invariant	Cell	123-45-6789	spec-16-6.13
+(000) 000-0000	n:5551234567	1900	Invariant	Cell	(555) 123-4567	spec-16-6.13
+0.000	n:1.0005	1900	Invariant	Cell	1.001	spec-16-6.13
+0.??	n:1.5	1900	Invariant	Cell	1.5 	spec-16-6.13
+$#,##0.00	n:1234.5	1900	Invariant	Cell	$1,234.50	spec-16-6.13
+$#,##0.00;($#,##0.00)	n:-1234.5	1900	Invariant	Cell	($1,234.50)	spec-16-6.13
+#,##0;(#,##0)	n:-5	1900	Invariant	Cell	(5)	spec-16-6.13
+#,##0;(#,##0)	n:0	1900	Invariant	Cell	0	spec-16-6.13
+#,##0;[Red]-#,##0	n:-1234	1900	Invariant	Cell	-1,234	spec-16-6.13
+0;-0;"zero"	n:0	1900	Invariant	Cell	zero	spec-16-6.13
+0;-0;"zero"	n:3	1900	Invariant	Cell	3	spec-16-6.13
+0;-0;"zero"	n:-3	1900	Invariant	Cell	-3	spec-16-6.13
+0;;	n:-1	1900	Invariant	Cell		spec-16-6.13
+;;;	n:5	1900	Invariant	Cell		spec-16-6.13
+;;;	t:a	1900	Invariant	Cell		spec-16-6.13
+0;-0;0;"T: "@	t:abc	1900	Invariant	Cell	T: abc	spec-16-6.13
+@	t:abc	1900	Invariant	Cell	abc	spec-16-6.13
+@	n:12	1900	Invariant	Cell	12	spec-16-6.13
+"Qty: "0	n:7	1900	Invariant	Cell	Qty: 7	spec-16-6.13
+0" pcs"	n:-7	1900	Invariant	Cell	-7 pcs	spec-16-6.13
+0\\ x	n:2	1900	Invariant	Cell	2 x	spec-16-6.13
+0_)	n:5	1900	Invariant	Cell	5 	spec-16-6.13
+0.00E+00	n:12345	1900	Invariant	Cell	1.23E+04	spec-16-6.13
+0.00E+00	n:0.00012	1900	Invariant	Cell	1.20E-04	spec-16-6.13
+0.00E+00	n:0	1900	Invariant	Cell	0.00E+00	spec-16-6.13
+0E+0	n:1500	1900	Invariant	Cell	2E+3	spec-16-6.13
+##0.0E+0	n:12345	1900	Invariant	Cell	12.3E+3	spec-16-6.13
+0.0E-0	n:12345	1900	Invariant	Cell	1.2E4	spec-16-6.13
+0.0E-0	n:0.00123	1900	Invariant	Cell	1.2E-3	spec-16-6.13
+# ?/?	n:1.5	1900	Invariant	Cell	1 1/2	spec-16-6.13
+# ?/?	n:2.25	1900	Invariant	Cell	2 1/4	spec-16-6.13
+# ??/??	n:3.14159	1900	Invariant	Cell	3 14/99	spec-16-6.13
+# ?/2	n:1.5	1900	Invariant	Cell	1 1/2	spec-16-6.13
+# ?/4	n:1.25	1900	Invariant	Cell	1 1/4	spec-16-6.13
+# ?/8	n:2.625	1900	Invariant	Cell	2 5/8	spec-16-6.13
+?/?	n:1.5	1900	Invariant	Cell	3/2	spec-16-6.13
+# ??/100	n:1.5	1900	Invariant	Cell	1 50/100	spec-16-6.13
+yyyy-mm-dd	n:45351.5	1900	Invariant	Cell	2024-02-29	spec-16-6.13
+d/m/yy	n:45351.5	1900	Invariant	Cell	29/2/24	spec-16-6.13
+dd.mm.yyyy	n:45351.5	1900	Invariant	Cell	29.02.2024	spec-16-6.13
+mmm d, yyyy	n:45351.5	1900	Invariant	Cell	Feb 29, 2024	spec-16-6.13
+mmmm	n:45351.5	1900	Invariant	Cell	February	spec-16-6.13
+mmmmm	n:45351.5	1900	Invariant	Cell	F	spec-16-6.13
+ddd	n:45351.5	1900	Invariant	Cell	Thu	spec-16-6.13
+dddd	n:45351.5	1900	Invariant	Cell	Thursday	spec-16-6.13
+yy	n:45351.5	1900	Invariant	Cell	24	spec-16-6.13
+yyyy	n:45351.5	1900	Invariant	Cell	2024	spec-16-6.13
+d	n:45351.5	1900	Invariant	Cell	29	spec-16-6.13
+h:mm	n:45351.5	1900	Invariant	Cell	12:00	spec-16-6.13
+h AM/PM	n:45351.5	1900	Invariant	Cell	12 PM	spec-16-6.13
+hh:mm:ss	n:45351.5	1900	Invariant	Cell	12:00:00	spec-16-6.13
+m/d/yyyy h:mm	n:45351.5	1900	Invariant	Cell	2/29/2024 12:00	spec-16-6.13
+h:mm AM/PM	n:45351.5	1900	Invariant	Cell	12:00 PM	spec-16-6.13
+h:mm A/P	n:45351.5	1900	Invariant	Cell	12:00 P	spec-16-6.13
+h:mm	n:0.1	1900	Invariant	Cell	2:24	spec-16-6.13
+hh:mm:ss	n:0.1	1900	Invariant	Cell	02:24:00	spec-16-6.13
+h:mm AM/PM	n:0.1	1900	Invariant	Cell	2:24 AM	spec-16-6.13
+mm:ss	n:0.1	1900	Invariant	Cell	24:00	spec-16-6.13
+[h]:mm	n:1.5	1900	Invariant	Cell	36:00	spec-16-6.13
+[mm]:ss	n:0.1	1900	Invariant	Cell	144:00	spec-16-6.13
+[s]	n:0.001	1900	Invariant	Cell	86	spec-16-6.13
+[h]	n:2.5	1900	Invariant	Cell	60	spec-16-6.13
+h:mm:ss.00	n:0.5	1900	Invariant	Cell	12:00:00.00	spec-16-6.13
+ddd d mmm	n:45292	1900	Invariant	Cell	Mon 1 Jan	spec-16-6.13
+dd/mm/yyyy	n:45292	1900	Invariant	Cell	01/01/2024	spec-16-6.13
+"Week of "mmm d	n:45292	1900	Invariant	Cell	Week of Jan 1	spec-16-6.13
+mm	n:45292	1900	Invariant	Cell	01	spec-16-6.13
+m	n:45292	1900	Invariant	Cell	1	spec-16-6.13
+[>=1000]#,##0,"K";0	n:1500	1900	Invariant	Cell	2K	spec-16-6.13
+[>=1000]#,##0,"K";0	n:999	1900	Invariant	Cell	999	spec-16-6.13
+[<1]0%;0.0	n:0.5	1900	Invariant	Cell	50%	spec-16-6.13
+[<1]0%;0.0	n:2	1900	Invariant	Cell	2.0	spec-16-6.13
+[=1]"one";[=2]"two";0	n:1	1900	Invariant	Cell	one	spec-16-6.13
+[=1]"one";[=2]"two";0	n:2	1900	Invariant	Cell	two	spec-16-6.13
+[=1]"one";[=2]"two";0	n:3	1900	Invariant	Cell	3	spec-16-6.13
+[Red]0	n:5	1900	Invariant	Cell	5	spec-16-6.13
+[Color10]0.0	n:5	1900	Invariant	Cell	5.0	spec-16-6.13
+General	n:1234567.891	1900	Invariant	Cell	1234567.891	spec-16-6.13
+General	n:123456789012	1900	Invariant	Cell	1.23457E+11	spec-16-6.13
+General	n:12345678901	1900	Invariant	Cell	12345678901	spec-16-6.13
+General	n:0.0001	1900	Invariant	Cell	0.0001	spec-16-6.13
+General	n:100	1900	Invariant	Cell	100	spec-16-6.13
+General	b:TRUE	1900	Invariant	Cell	TRUE	spec-16-6.13
+General	e:#N/A	1900	Invariant	Cell	#N/A	spec-16-6.13
+0.00	t:text	1900	Invariant	Cell	text	spec-16-6.13

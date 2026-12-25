@@ -248,6 +248,12 @@
       "$ref": "#/$defs/operation-importSlides"
     },
     {
+      "$ref": "#/$defs/operation-importWorkbookChart"
+    },
+    {
+      "$ref": "#/$defs/operation-importWorkbookTable"
+    },
+    {
       "$ref": "#/$defs/operation-importXliff"
     },
     {
@@ -276,6 +282,9 @@
     },
     {
       "$ref": "#/$defs/operation-mergeParagraphs"
+    },
+    {
+      "$ref": "#/$defs/operation-mergeTextBoxes"
     },
     {
       "$ref": "#/$defs/operation-mirrorForRtl"
@@ -318,6 +327,9 @@
     },
     {
       "$ref": "#/$defs/operation-refreshChartData"
+    },
+    {
+      "$ref": "#/$defs/operation-refreshImported"
     },
     {
       "$ref": "#/$defs/operation-refreshSmartArtDrawing"
@@ -8624,6 +8636,258 @@
       "title": "importSlides",
       "description": "The Slides operation importSlides: it changes the presentation and is not idempotent."
     },
+    "operation-importWorkbookChart": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "importWorkbookChart",
+          "source": {
+            "path": "sales.xlsx"
+          },
+          "sheet": "Sales",
+          "chart": 0,
+          "slide": "slide:257",
+          "embedWorkbook": "referencedRanges"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "importWorkbookChart",
+          "description": "The operation name."
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "blob": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(blob:)?[0-9a-fA-F]{8,64}$",
+              "description": "The hash of a file that the host put into the presentation."
+            },
+            "dataUri": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^data:"
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "description": "A path that the host resolves."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Where the file comes from: exactly one of blob, dataUri and path. A file that needs a password is refused; the user gives the password to the host.",
+          "minProperties": 1,
+          "maxProperties": 1
+        },
+        "sheet": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chart": {
+          "description": "The name of the chart, or its position on the sheet from 0.",
+          "type": [
+            "string",
+            "integer"
+          ],
+          "minLength": 1,
+          "minimum": 0
+        },
+        "slide": {
+          "type": "string"
+        },
+        "bounds": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/boundsValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The frame on the slide. Leave it out for the size that the content has in the workbook."
+        },
+        "embedWorkbook": {
+          "type": "string",
+          "enum": [
+            "full",
+            "referencedRanges",
+            "none"
+          ],
+          "default": "full",
+          "description": "The workbook that the chart keeps: all of it, hidden sheets included; only the cells that the chart shows; or none, and then its data cannot be edited."
+        },
+        "themeColors": {
+          "type": "string",
+          "enum": [
+            "destination",
+            "source"
+          ],
+          "default": "destination",
+          "description": "Take colors and fonts from the theme of the deck, or keep those of the workbook."
+        },
+        "refreshCaches": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Show the present values of the cells instead of those saved with the chart; true when absent."
+        },
+        "recordProvenance": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Keep the hash of the source and the range or chart, so that it can be refreshed later; true when absent."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "source",
+        "sheet",
+        "chart",
+        "slide"
+      ],
+      "title": "importWorkbookChart",
+      "description": "The Charts operation importWorkbookChart: it changes the presentation and is not idempotent."
+    },
+    "operation-importWorkbookTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "importWorkbookTable",
+          "source": {
+            "path": "sales.xlsx"
+          },
+          "range": "Sales!A1:D12",
+          "slide": "slide:257"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "importWorkbookTable",
+          "description": "The operation name."
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "blob": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(blob:)?[0-9a-fA-F]{8,64}$",
+              "description": "The hash of a file that the host put into the presentation."
+            },
+            "dataUri": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^data:"
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "description": "A path that the host resolves."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Where the file comes from: exactly one of blob, dataUri and path. A file that needs a password is refused; the user gives the password to the host.",
+          "minProperties": 1,
+          "maxProperties": 1
+        },
+        "range": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One range as an A1 reference with the name of its sheet, a defined name, or a table such as Table1[#All]. At most 10000 cells."
+        },
+        "slide": {
+          "type": "string"
+        },
+        "bounds": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/boundsValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The frame on the slide. Leave it out for the size that the content has in the workbook."
+        },
+        "applyCellStyles": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Keep the fonts, colors, fills and borders of the workbook; true when absent. false gives the table style of the deck."
+        },
+        "firstRowIsHeader": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether the first row names the columns; found out from its look when absent."
+        },
+        "includeHidden": {
+          "type": "boolean"
+        },
+        "recordProvenance": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Keep the hash of the source and the range or chart, so that it can be refreshed later; true when absent."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "source",
+        "range",
+        "slide"
+      ],
+      "title": "importWorkbookTable",
+      "description": "The Tables operation importWorkbookTable: it changes the presentation and is not idempotent."
+    },
     "operation-importXliff": {
       "type": "object",
       "additionalProperties": false,
@@ -9476,6 +9740,61 @@
       ],
       "title": "mergeParagraphs",
       "description": "The Text operation mergeParagraphs: it changes the presentation and is not idempotent."
+    },
+    "operation-mergeTextBoxes": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "mergeTextBoxes",
+          "targets": [
+            "slide:257/shape:4",
+            "slide:257/shape:5"
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "mergeTextBoxes",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "maxItems": 100,
+          "description": "Text boxes of one slide, all in the same group or in none. The first one in the order stays."
+        },
+        "order": {
+          "enum": [
+            "reading",
+            "given"
+          ],
+          "default": "reading",
+          "description": "Join the texts as they are read on the slide, or as targets lists them."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "targets"
+      ],
+      "title": "mergeTextBoxes",
+      "description": "The Shapes operation mergeTextBoxes: destructive."
     },
     "operation-mirrorForRtl": {
       "type": "object",
@@ -10412,6 +10731,85 @@
       ],
       "title": "refreshChartData",
       "description": "The Charts operation refreshChartData: it changes the presentation and is not idempotent."
+    },
+    "operation-refreshImported": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "refreshImported",
+          "target": "slide:257/shape:4",
+          "source": {
+            "path": "sales.xlsx"
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "refreshImported",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string",
+          "description": "A table or chart that was imported with recordProvenance."
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "blob": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(blob:)?[0-9a-fA-F]{8,64}$",
+              "description": "The hash of a file that the host put into the presentation."
+            },
+            "dataUri": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^data:"
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "description": "A path that the host resolves."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Where the file comes from: exactly one of blob, dataUri and path. A file that needs a password is refused; the user gives the password to the host.",
+          "minProperties": 1,
+          "maxProperties": 1
+        },
+        "reapplyStyles": {
+          "type": "boolean",
+          "description": "Give the cells of a table the look of the workbook again. Formatting made on the slide is lost."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "source"
+      ],
+      "title": "refreshImported",
+      "description": "The Deck operation refreshImported: destructive, idempotent."
     },
     "operation-refreshSmartArtDrawing": {
       "type": "object",

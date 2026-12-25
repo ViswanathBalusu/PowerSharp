@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats;
 using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Xml;
@@ -180,7 +181,7 @@ internal static class StylesReader
         {
             using Stream stream = part.OpenRead();
             using XmlReader reader = new NamespaceNormalizingReader(SafeXml.CreateReader(stream, SafeXmlReaderOptions.Default, source.Scope, partName));
-            WorkbookStyles? styles = Read(reader, source.Scope.Diagnostics, partName, source.FormatCulture);
+            WorkbookStyles? styles = Read(reader, source.Scope.Diagnostics, partName, source.FormatCulture, source.StyleLimit);
             if (styles is not null)
             {
                 return styles;
@@ -200,9 +201,10 @@ internal static class StylesReader
     /// <param name="diagnostics">The reporter.</param>
     /// <param name="partName">The part name, for the location of reports.</param>
     /// <param name="culture">The culture whose built-in number formats the styles resolve to.</param>
+    /// <param name="limit">The most cell formats, or <see langword="null"/> for no limit.</param>
     /// <returns>The styles, or <see langword="null"/> when the root element is not <c>x:styleSheet</c>.</returns>
     /// <exception cref="XmlException">The part is not well-formed XML.</exception>
-    internal static WorkbookStyles? Read(XmlReader reader, DiagnosticsReporter diagnostics, string partName, NumberFormatCulture culture)
+    internal static WorkbookStyles? Read(XmlReader reader, DiagnosticsReporter diagnostics, string partName, NumberFormatCulture culture, ImportLimit? limit = null)
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(diagnostics);
@@ -240,7 +242,14 @@ internal static class StylesReader
                         ForEachChild(reader, "numFmt", () => ReadNumberFormat(reader, numberFormats, diagnostics, partName));
                         break;
                     case "cellXfs":
-                        ForEachChild(reader, "xf", () => cellFormatIds.Add(ReadCellFormatId(reader, diagnostics, partName)));
+                        ForEachChild(reader, "xf", () =>
+                        {
+                            cellFormatIds.Add(ReadCellFormatId(reader, diagnostics, partName));
+                            if (limit is { } most && cellFormatIds.Count > most.Value)
+                            {
+                                diagnostics.ThrowLimitExceeded(most.Id, most.Value, cellFormatIds.Count, new DiagnosticLocation(PartName: partName));
+                            }
+                        });
                         break;
                     case "colors":
                         indexedColors = ReadColors(reader, diagnostics, partName) ?? indexedColors;

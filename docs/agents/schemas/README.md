@@ -110,6 +110,8 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/group` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/group/1.0/group.schema.json` |
 | `operations/highlightText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/highlightText/1.0/highlightText.schema.json` |
 | `operations/importSlides` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/importSlides/1.0/importSlides.schema.json` |
+| `operations/importWorkbookChart` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/importWorkbookChart/1.0/importWorkbookChart.schema.json` |
+| `operations/importWorkbookTable` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/importWorkbookTable/1.0/importWorkbookTable.schema.json` |
 | `operations/importXliff` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/importXliff/1.0/importXliff.schema.json` |
 | `operations/insertColumns` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/insertColumns/1.0/insertColumns.schema.json` |
 | `operations/insertField` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/insertField/1.0/insertField.schema.json` |
@@ -120,6 +122,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/materializeFormatting` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/materializeFormatting/1.0/materializeFormatting.schema.json` |
 | `operations/mergeCells` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/mergeCells/1.0/mergeCells.schema.json` |
 | `operations/mergeParagraphs` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/mergeParagraphs/1.0/mergeParagraphs.schema.json` |
+| `operations/mergeTextBoxes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/mergeTextBoxes/1.0/mergeTextBoxes.schema.json` |
 | `operations/mirrorForRtl` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/mirrorForRtl/1.0/mirrorForRtl.schema.json` |
 | `operations/moveAnimation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/moveAnimation/1.0/moveAnimation.schema.json` |
 | `operations/moveParagraph` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/moveParagraph/1.0/moveParagraph.schema.json` |
@@ -134,6 +137,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/promoteSmartArtNode` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/promoteSmartArtNode/1.0/promoteSmartArtNode.schema.json` |
 | `operations/pseudoLocalize` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/pseudoLocalize/1.0/pseudoLocalize.schema.json` |
 | `operations/refreshChartData` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/refreshChartData/1.0/refreshChartData.schema.json` |
+| `operations/refreshImported` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/refreshImported/1.0/refreshImported.schema.json` |
 | `operations/refreshSmartArtDrawing` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/refreshSmartArtDrawing/1.0/refreshSmartArtDrawing.schema.json` |
 | `operations/refreshSvgFallbacks` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/refreshSvgFallbacks/1.0/refreshSvgFallbacks.schema.json` |
 | `operations/removeAnimation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/removeAnimation/1.0/removeAnimation.schema.json` |
@@ -382,6 +386,8 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/group`: The Shapes operation group: it changes the presentation and is not idempotent.
 - `operations/highlightText`: The Text operation highlightText: idempotent.
 - `operations/importSlides`: The Slides operation importSlides: it changes the presentation and is not idempotent.
+- `operations/importWorkbookChart`: The Charts operation importWorkbookChart: it changes the presentation and is not idempotent.
+- `operations/importWorkbookTable`: The Tables operation importWorkbookTable: it changes the presentation and is not idempotent.
 - `operations/importXliff`: The Deck operation importXliff: destructive, idempotent.
 - `operations/insertColumns`: The Tables operation insertColumns: it changes the presentation and is not idempotent.
 - `operations/insertField`: The Text operation insertField: it changes the presentation and is not idempotent.
@@ -392,6 +398,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/materializeFormatting`: The Text operation materializeFormatting: idempotent.
 - `operations/mergeCells`: The Tables operation mergeCells: it changes the presentation and is not idempotent.
 - `operations/mergeParagraphs`: The Text operation mergeParagraphs: it changes the presentation and is not idempotent.
+- `operations/mergeTextBoxes`: The Shapes operation mergeTextBoxes: destructive.
 - `operations/mirrorForRtl`: The Deck operation mirrorForRtl: destructive.
 - `operations/moveAnimation`: The Animation operation moveAnimation: it changes the presentation and is not idempotent.
 - `operations/moveParagraph`: The Text operation moveParagraph: it changes the presentation and is not idempotent.
@@ -406,6 +413,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/promoteSmartArtNode`: The SmartArt operation promoteSmartArtNode: it changes the presentation and is not idempotent.
 - `operations/pseudoLocalize`: The Deck operation pseudoLocalize: it changes the presentation and is not idempotent.
 - `operations/refreshChartData`: The Charts operation refreshChartData: it changes the presentation and is not idempotent.
+- `operations/refreshImported`: The Deck operation refreshImported: destructive, idempotent.
 - `operations/refreshSmartArtDrawing`: The SmartArt operation refreshSmartArtDrawing: idempotent.
 - `operations/refreshSvgFallbacks`: The Pictures operation refreshSvgFallbacks: idempotent.
 - `operations/removeAnimation`: The Animation operation removeAnimation: destructive.

@@ -26,6 +26,7 @@ namespace PowerSharp.Tests.Formats.Pptx;
 public sealed class ParallelSlideParserTests
 {
     private const int Degree = 4;
+    private static readonly TestClock s_clock = new();
 
     public static IEnumerable<object[]> FixtureIds => RepairFixtureCatalog.Fixtures.Select(static fixture => new object[] { fixture.Id });
 
@@ -164,6 +165,7 @@ public sealed class ParallelSlideParserTests
                 MaxDegreeOfParallelism = degree,
                 Limits = limits ?? ResourceLimits.Server,
                 Diagnostics = new DiagnosticsOptions { Sink = sink },
+                TimeProvider = s_clock, // The view shows the time of date fields.
             };
             using var presentation = Presentation.Load(package, options);
             foreach (LoadRepair repair in presentation.LoadReport.Repairs)

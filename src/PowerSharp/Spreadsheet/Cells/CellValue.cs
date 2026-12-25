@@ -119,4 +119,16 @@ public readonly record struct CellValue(CellValueKind Kind, double Number, strin
 
         return new CellValue(CellValueKind.Error, 0d, null, false, error);
     }
+
+    /// <summary>Gets the date and time that a number stands for.</summary>
+    /// <param name="system">The date system of the workbook.</param>
+    /// <returns>
+    /// The date, to the millisecond, or <see langword="null"/> when the value is not a number, is negative, is past the last day of the date system (31 December 9999), or is
+    /// one of the two days of the 1900 system that no calendar has: day 0 and 29 February 1900 (serial 60).
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="system"/> is not a member of <see cref="DateSystem"/>.</exception>
+    public DateTime? AsDateTime(DateSystem system)
+    {
+        return Kind == CellValueKind.Number && DateSerial.TryToDateTime(Number, system, out DateTime date) ? date : null;
+    }
 }

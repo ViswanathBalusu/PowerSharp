@@ -121,6 +121,14 @@ Fits columns, text or both to the content and reports what still overflows. It n
 { "op": "autoFitTable", "target": "@table", "mode": "columns" }
 ```
 
+## importWorkbookTable
+
+Adds a table with the texts and the look of a range of an Excel workbook or a CSV file. `source` has one of `blob`, `dataUri` and `path`. `range` is an A1 reference with the name of its sheet, a defined name or a table of the workbook. Hidden rows and columns are left out. `applyCellStyles` set to `false` gives the table style of the deck instead of the formats of the cells. The result has the import report. With `recordProvenance`, which is on, `refreshImported` can read the range again.
+
+```json
+{ "op": "importWorkbookTable", "source": { "dataUri": "data:text/csv;base64,UmVnaW9uLFJldmVudWUKTm9ydGgsMTIKU291dGgsOQo=" }, "range": "A1:B3", "slide": "@slide" }
+```
+
 ## Errors
 
 | Code | Meaning |

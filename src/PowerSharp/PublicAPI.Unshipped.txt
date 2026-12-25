@@ -28591,3 +28591,481 @@ static PowerSharp.Binding.TemplateBinding.Bind(this PowerSharp.Presentation! tem
 static PowerSharp.Binding.TemplateBinding.ExtractBindingSchema(this PowerSharp.Presentation! template) -> System.Text.Json.JsonElement
 static PowerSharp.Binding.UnresolvedBinding.operator !=(PowerSharp.Binding.UnresolvedBinding? left, PowerSharp.Binding.UnresolvedBinding? right) -> bool
 static PowerSharp.Binding.UnresolvedBinding.operator ==(PowerSharp.Binding.UnresolvedBinding? left, PowerSharp.Binding.UnresolvedBinding? right) -> bool
+PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson
+PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson!
+PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson.Blob.get -> string?
+PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson.Blob.init -> void
+PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson.DataUri.get -> string?
+PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson.DataUri.init -> void
+PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson.Equals(PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson.ImportSourceJson() -> void
+PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson.Path.get -> string?
+PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson.Path.init -> void
+PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation
+PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation.Equals(PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation.MergeTextBoxesOperation() -> void
+PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation.Order.get -> PowerSharp.AgentInterface.Operations.Importing.TextBoxOrder
+PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation.Order.init -> void
+PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation
+PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation.Equals(PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation.ReapplyStyles.get -> bool
+PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation.ReapplyStyles.init -> void
+PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation.RefreshImportedOperation() -> void
+PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation.Source.get -> PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson!
+PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation.Source.init -> void
+PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Importing.TextBoxOrder
+PowerSharp.AgentInterface.Operations.Importing.TextBoxOrder.Given = 1 -> PowerSharp.AgentInterface.Operations.Importing.TextBoxOrder
+PowerSharp.AgentInterface.Operations.Importing.TextBoxOrder.Reading = 0 -> PowerSharp.AgentInterface.Operations.Importing.TextBoxOrder
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.Bounds.get -> PowerSharp.AgentInterface.Operations.BoundsJson?
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.Bounds.init -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.Chart.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.Chart.init -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.EmbedWorkbook.get -> PowerSharp.Spreadsheet.Import.EmbeddedWorkbookPolicy
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.EmbedWorkbook.init -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.Equals(PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.ImportWorkbookChartOperation() -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.RecordProvenance.get -> bool?
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.RecordProvenance.init -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.RefreshCaches.get -> bool?
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.RefreshCaches.init -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.Sheet.get -> string!
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.Sheet.init -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.Slide.get -> string!
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.Slide.init -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.Source.get -> PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson!
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.Source.init -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.ThemeColors.get -> PowerSharp.Spreadsheet.Import.ThemeColorPolicy
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.ThemeColors.init -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.ApplyCellStyles.get -> bool?
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.ApplyCellStyles.init -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.Bounds.get -> PowerSharp.AgentInterface.Operations.BoundsJson?
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.Bounds.init -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.Equals(PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.FirstRowIsHeader.get -> bool?
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.FirstRowIsHeader.init -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.ImportWorkbookTableOperation() -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.IncludeHidden.get -> bool
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.IncludeHidden.init -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.Range.get -> string!
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.Range.init -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.RecordProvenance.get -> bool?
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.RecordProvenance.init -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.Slide.get -> string!
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.Slide.init -> void
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.Source.get -> PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson!
+PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.Source.init -> void
+PowerSharp.Spreadsheet.CellValue.AsDateTime(PowerSharp.Spreadsheet.DateSystem system) -> System.DateTime?
+PowerSharp.Spreadsheet.Import.CellAddress
+PowerSharp.Spreadsheet.Import.CellAddress.CellAddress() -> void
+PowerSharp.Spreadsheet.Import.CellAddress.CellAddress(int Row, int Column) -> void
+PowerSharp.Spreadsheet.Import.CellAddress.Column.get -> int
+PowerSharp.Spreadsheet.Import.CellAddress.Column.init -> void
+PowerSharp.Spreadsheet.Import.CellAddress.Deconstruct(out int Row, out int Column) -> void
+PowerSharp.Spreadsheet.Import.CellAddress.Equals(PowerSharp.Spreadsheet.Import.CellAddress other) -> bool
+PowerSharp.Spreadsheet.Import.CellAddress.Row.get -> int
+PowerSharp.Spreadsheet.Import.CellAddress.Row.init -> void
+PowerSharp.Spreadsheet.Import.CsvOptions
+PowerSharp.Spreadsheet.Import.CsvOptions.CsvOptions() -> void
+PowerSharp.Spreadsheet.Import.CsvOptions.Culture.get -> System.Globalization.CultureInfo?
+PowerSharp.Spreadsheet.Import.CsvOptions.Culture.init -> void
+PowerSharp.Spreadsheet.Import.CsvOptions.Delimiter.get -> char?
+PowerSharp.Spreadsheet.Import.CsvOptions.Delimiter.init -> void
+PowerSharp.Spreadsheet.Import.CsvOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.Spreadsheet.Import.CsvOptions.Diagnostics.init -> void
+PowerSharp.Spreadsheet.Import.CsvOptions.Equals(PowerSharp.Spreadsheet.Import.CsvOptions? other) -> bool
+PowerSharp.Spreadsheet.Import.CsvOptions.Limits.get -> PowerSharp.Spreadsheet.Import.WorkbookLimits!
+PowerSharp.Spreadsheet.Import.CsvOptions.Limits.init -> void
+PowerSharp.Spreadsheet.Import.CsvOptions.SheetName.get -> string!
+PowerSharp.Spreadsheet.Import.CsvOptions.SheetName.init -> void
+PowerSharp.Spreadsheet.Import.EmbeddedWorkbookPolicy
+PowerSharp.Spreadsheet.Import.EmbeddedWorkbookPolicy.Full = 0 -> PowerSharp.Spreadsheet.Import.EmbeddedWorkbookPolicy
+PowerSharp.Spreadsheet.Import.EmbeddedWorkbookPolicy.None = 2 -> PowerSharp.Spreadsheet.Import.EmbeddedWorkbookPolicy
+PowerSharp.Spreadsheet.Import.EmbeddedWorkbookPolicy.ReferencedRangesOnly = 1 -> PowerSharp.Spreadsheet.Import.EmbeddedWorkbookPolicy
+PowerSharp.Spreadsheet.Import.RangeReadOptions
+PowerSharp.Spreadsheet.Import.RangeReadOptions.<Clone>$() -> PowerSharp.Spreadsheet.Import.RangeReadOptions!
+PowerSharp.Spreadsheet.Import.RangeReadOptions.Culture.get -> System.Globalization.CultureInfo?
+PowerSharp.Spreadsheet.Import.RangeReadOptions.Culture.init -> void
+PowerSharp.Spreadsheet.Import.RangeReadOptions.Equals(PowerSharp.Spreadsheet.Import.RangeReadOptions? other) -> bool
+PowerSharp.Spreadsheet.Import.RangeReadOptions.IncludeHidden.get -> bool
+PowerSharp.Spreadsheet.Import.RangeReadOptions.IncludeHidden.init -> void
+PowerSharp.Spreadsheet.Import.RangeReadOptions.RangeReadOptions() -> void
+PowerSharp.Spreadsheet.Import.SheetVisibility
+PowerSharp.Spreadsheet.Import.SheetVisibility.Hidden = 1 -> PowerSharp.Spreadsheet.Import.SheetVisibility
+PowerSharp.Spreadsheet.Import.SheetVisibility.VeryHidden = 2 -> PowerSharp.Spreadsheet.Import.SheetVisibility
+PowerSharp.Spreadsheet.Import.SheetVisibility.Visible = 0 -> PowerSharp.Spreadsheet.Import.SheetVisibility
+PowerSharp.Spreadsheet.Import.ThemeColorPolicy
+PowerSharp.Spreadsheet.Import.ThemeColorPolicy.KeepSourceColors = 1 -> PowerSharp.Spreadsheet.Import.ThemeColorPolicy
+PowerSharp.Spreadsheet.Import.ThemeColorPolicy.UseDestinationTheme = 0 -> PowerSharp.Spreadsheet.Import.ThemeColorPolicy
+PowerSharp.Spreadsheet.Import.Workbook
+PowerSharp.Spreadsheet.Import.Workbook.DateSystem.get -> PowerSharp.Spreadsheet.DateSystem
+PowerSharp.Spreadsheet.Import.Workbook.DefinedNames.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.DefinedName!>!
+PowerSharp.Spreadsheet.Import.Workbook.Describe() -> PowerSharp.Spreadsheet.Import.WorkbookView!
+PowerSharp.Spreadsheet.Import.Workbook.Dispose() -> void
+PowerSharp.Spreadsheet.Import.Workbook.FindWorksheet(string! name) -> PowerSharp.Spreadsheet.Import.WorkbookSheet?
+PowerSharp.Spreadsheet.Import.Workbook.GetCell(string! reference) -> PowerSharp.Spreadsheet.Import.WorkbookCell
+PowerSharp.Spreadsheet.Import.Workbook.GetRange(string! reference, PowerSharp.Spreadsheet.Import.RangeReadOptions? options = null) -> PowerSharp.Spreadsheet.Import.WorkbookRange!
+PowerSharp.Spreadsheet.Import.Workbook.Worksheets.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Import.WorkbookSheet!>!
+PowerSharp.Spreadsheet.Import.WorkbookCell
+PowerSharp.Spreadsheet.Import.WorkbookCell.Address.get -> PowerSharp.Spreadsheet.Import.CellAddress
+PowerSharp.Spreadsheet.Import.WorkbookCell.Address.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookCell.Deconstruct(out string! Sheet, out PowerSharp.Spreadsheet.Import.CellAddress Address, out PowerSharp.Spreadsheet.CellValue Value, out string? Formula, out string! FormattedText, out int StyleIndex) -> void
+PowerSharp.Spreadsheet.Import.WorkbookCell.Equals(PowerSharp.Spreadsheet.Import.WorkbookCell other) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookCell.FormattedText.get -> string!
+PowerSharp.Spreadsheet.Import.WorkbookCell.FormattedText.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookCell.Formula.get -> string?
+PowerSharp.Spreadsheet.Import.WorkbookCell.Formula.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookCell.Name.get -> string!
+PowerSharp.Spreadsheet.Import.WorkbookCell.Sheet.get -> string!
+PowerSharp.Spreadsheet.Import.WorkbookCell.Sheet.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookCell.StyleIndex.get -> int
+PowerSharp.Spreadsheet.Import.WorkbookCell.StyleIndex.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookCell.Value.get -> PowerSharp.Spreadsheet.CellValue
+PowerSharp.Spreadsheet.Import.WorkbookCell.Value.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookCell.WorkbookCell() -> void
+PowerSharp.Spreadsheet.Import.WorkbookCell.WorkbookCell(string! Sheet, PowerSharp.Spreadsheet.Import.CellAddress Address, PowerSharp.Spreadsheet.CellValue Value, string? Formula, string! FormattedText, int StyleIndex) -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions
+PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.<Clone>$() -> PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions!
+PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.Bounds.get -> PowerSharp.Primitives.Geometry.Rect2D?
+PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.Bounds.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.EmbedWorkbook.get -> PowerSharp.Spreadsheet.Import.EmbeddedWorkbookPolicy?
+PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.EmbedWorkbook.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.Equals(PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions? other) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.RecordProvenance.get -> bool
+PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.RecordProvenance.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.RefreshCaches.get -> bool
+PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.RefreshCaches.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.ThemeColors.get -> PowerSharp.Spreadsheet.Import.ThemeColorPolicy
+PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.ThemeColors.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.WorkbookChartImportOptions() -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartImportResult
+PowerSharp.Spreadsheet.Import.WorkbookChartImportResult.<Clone>$() -> PowerSharp.Spreadsheet.Import.WorkbookChartImportResult!
+PowerSharp.Spreadsheet.Import.WorkbookChartImportResult.Chart.get -> PowerSharp.Charts.ChartFrame!
+PowerSharp.Spreadsheet.Import.WorkbookChartImportResult.Chart.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartImportResult.Deconstruct(out PowerSharp.Charts.ChartFrame! Chart, out PowerSharp.Formats.ImportReport! Report) -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartImportResult.Equals(PowerSharp.Spreadsheet.Import.WorkbookChartImportResult? other) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookChartImportResult.Report.get -> PowerSharp.Formats.ImportReport!
+PowerSharp.Spreadsheet.Import.WorkbookChartImportResult.Report.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartImportResult.WorkbookChartImportResult(PowerSharp.Charts.ChartFrame! Chart, PowerSharp.Formats.ImportReport! Report) -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartInfo
+PowerSharp.Spreadsheet.Import.WorkbookChartInfo.<Clone>$() -> PowerSharp.Spreadsheet.Import.WorkbookChartInfo!
+PowerSharp.Spreadsheet.Import.WorkbookChartInfo.AnchorBounds.get -> PowerSharp.Primitives.Geometry.Rect2D
+PowerSharp.Spreadsheet.Import.WorkbookChartInfo.AnchorBounds.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartInfo.ChartKind.get -> string!
+PowerSharp.Spreadsheet.Import.WorkbookChartInfo.ChartKind.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartInfo.Deconstruct(out int Index, out string! Name, out string! ChartKind, out PowerSharp.Primitives.Geometry.Rect2D AnchorBounds) -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartInfo.Equals(PowerSharp.Spreadsheet.Import.WorkbookChartInfo? other) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookChartInfo.Index.get -> int
+PowerSharp.Spreadsheet.Import.WorkbookChartInfo.Index.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartInfo.Name.get -> string!
+PowerSharp.Spreadsheet.Import.WorkbookChartInfo.Name.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartInfo.WorkbookChartInfo(int Index, string! Name, string! ChartKind, PowerSharp.Primitives.Geometry.Rect2D AnchorBounds) -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartSelector
+PowerSharp.Spreadsheet.Import.WorkbookChartSelector.Deconstruct(out string! Sheet, out string? Name, out int? Index) -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartSelector.Equals(PowerSharp.Spreadsheet.Import.WorkbookChartSelector other) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookChartSelector.Index.get -> int?
+PowerSharp.Spreadsheet.Import.WorkbookChartSelector.Index.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartSelector.Name.get -> string?
+PowerSharp.Spreadsheet.Import.WorkbookChartSelector.Name.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartSelector.Sheet.get -> string!
+PowerSharp.Spreadsheet.Import.WorkbookChartSelector.Sheet.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartSelector.WorkbookChartSelector() -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartSelector.WorkbookChartSelector(string! Sheet, string? Name = null, int? Index = null) -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartView
+PowerSharp.Spreadsheet.Import.WorkbookChartView.<Clone>$() -> PowerSharp.Spreadsheet.Import.WorkbookChartView!
+PowerSharp.Spreadsheet.Import.WorkbookChartView.AnchorRange.get -> string?
+PowerSharp.Spreadsheet.Import.WorkbookChartView.AnchorRange.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartView.Deconstruct(out int Index, out string! Name, out string! Kind, out string? AnchorRange) -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartView.Equals(PowerSharp.Spreadsheet.Import.WorkbookChartView? other) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookChartView.Index.get -> int
+PowerSharp.Spreadsheet.Import.WorkbookChartView.Index.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartView.Kind.get -> string!
+PowerSharp.Spreadsheet.Import.WorkbookChartView.Kind.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartView.Name.get -> string!
+PowerSharp.Spreadsheet.Import.WorkbookChartView.Name.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookChartView.WorkbookChartView(int Index, string! Name, string! Kind, string? AnchorRange) -> void
+PowerSharp.Spreadsheet.Import.WorkbookImporter
+PowerSharp.Spreadsheet.Import.WorkbookNameView
+PowerSharp.Spreadsheet.Import.WorkbookNameView.<Clone>$() -> PowerSharp.Spreadsheet.Import.WorkbookNameView!
+PowerSharp.Spreadsheet.Import.WorkbookNameView.Deconstruct(out string! Name, out string? Scope, out string! Reference, out bool Hidden) -> void
+PowerSharp.Spreadsheet.Import.WorkbookNameView.Equals(PowerSharp.Spreadsheet.Import.WorkbookNameView? other) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookNameView.Hidden.get -> bool
+PowerSharp.Spreadsheet.Import.WorkbookNameView.Hidden.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookNameView.Name.get -> string!
+PowerSharp.Spreadsheet.Import.WorkbookNameView.Name.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookNameView.Reference.get -> string!
+PowerSharp.Spreadsheet.Import.WorkbookNameView.Reference.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookNameView.Scope.get -> string?
+PowerSharp.Spreadsheet.Import.WorkbookNameView.Scope.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookNameView.WorkbookNameView(string! Name, string? Scope, string! Reference, bool Hidden) -> void
+PowerSharp.Spreadsheet.Import.WorkbookOpenOptions
+PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.Diagnostics.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.Equals(PowerSharp.Spreadsheet.Import.WorkbookOpenOptions? other) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.Limits.get -> PowerSharp.Spreadsheet.Import.WorkbookLimits!
+PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.Limits.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.MaximumDigitWidth.get -> int?
+PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.MaximumDigitWidth.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.Password.get -> PowerSharp.Security.SecretValue?
+PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.Password.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.RecalculateMissing.get -> bool
+PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.RecalculateMissing.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.WorkbookOpenOptions() -> void
+PowerSharp.Spreadsheet.Import.WorkbookRange
+PowerSharp.Spreadsheet.Import.WorkbookRange.Cells.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Import.WorkbookCell>!
+PowerSharp.Spreadsheet.Import.WorkbookRange.Columns.get -> System.Collections.Generic.IReadOnlyList<int>!
+PowerSharp.Spreadsheet.Import.WorkbookRange.End.get -> PowerSharp.Spreadsheet.Import.CellAddress?
+PowerSharp.Spreadsheet.Import.WorkbookRange.Rows.get -> System.Collections.Generic.IReadOnlyList<int>!
+PowerSharp.Spreadsheet.Import.WorkbookRange.Sheet.get -> string!
+PowerSharp.Spreadsheet.Import.WorkbookRange.Start.get -> PowerSharp.Spreadsheet.Import.CellAddress?
+PowerSharp.Spreadsheet.Import.WorkbookRange.this[int row, int column].get -> PowerSharp.Spreadsheet.Import.WorkbookCell
+PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions
+PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.<Clone>$() -> PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions!
+PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.Culture.get -> System.Globalization.CultureInfo?
+PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.Culture.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.EmbedWorkbook.get -> PowerSharp.Spreadsheet.Import.EmbeddedWorkbookPolicy?
+PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.EmbedWorkbook.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.MaxCells.get -> int
+PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.MaxCells.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.Equals(PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions? other) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.IncludeHidden.get -> bool
+PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.IncludeHidden.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.ReapplyStyles.get -> bool
+PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.ReapplyStyles.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.RefreshCaches.get -> bool
+PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.RefreshCaches.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.WorkbookRefreshOptions() -> void
+PowerSharp.Spreadsheet.Import.WorkbookSheet
+PowerSharp.Spreadsheet.Import.WorkbookSheet.Charts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Import.WorkbookChartInfo!>!
+PowerSharp.Spreadsheet.Import.WorkbookSheet.GetCell(int row, int column) -> PowerSharp.Spreadsheet.Import.WorkbookCell
+PowerSharp.Spreadsheet.Import.WorkbookSheet.GetCell(string! a1) -> PowerSharp.Spreadsheet.Import.WorkbookCell
+PowerSharp.Spreadsheet.Import.WorkbookSheet.GetColumnWidth(int column) -> PowerSharp.Primitives.Length
+PowerSharp.Spreadsheet.Import.WorkbookSheet.GetRowHeight(int row) -> PowerSharp.Primitives.Length
+PowerSharp.Spreadsheet.Import.WorkbookSheet.Index.get -> int
+PowerSharp.Spreadsheet.Import.WorkbookSheet.IsColumnHidden(int column) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookSheet.IsRowHidden(int row) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookSheet.Kind.get -> PowerSharp.Spreadsheet.Import.WorksheetKind
+PowerSharp.Spreadsheet.Import.WorkbookSheet.MergedRanges.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.CellRange>!
+PowerSharp.Spreadsheet.Import.WorkbookSheet.Name.get -> string!
+PowerSharp.Spreadsheet.Import.WorkbookSheet.UsedRangeEnd.get -> PowerSharp.Spreadsheet.Import.CellAddress?
+PowerSharp.Spreadsheet.Import.WorkbookSheet.UsedRangeStart.get -> PowerSharp.Spreadsheet.Import.CellAddress?
+PowerSharp.Spreadsheet.Import.WorkbookSheet.Visibility.get -> PowerSharp.Spreadsheet.Import.SheetVisibility
+PowerSharp.Spreadsheet.Import.WorkbookSheetView
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.<Clone>$() -> PowerSharp.Spreadsheet.Import.WorkbookSheetView!
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.Charts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Import.WorkbookChartView!>!
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.Charts.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.ColumnCount.get -> int
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.ColumnCount.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.Deconstruct(out string! Name, out PowerSharp.Spreadsheet.Import.WorksheetKind Kind, out PowerSharp.Spreadsheet.Import.SheetVisibility Visibility, out string? UsedRange, out int RowCount, out int ColumnCount, out System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Import.WorkbookChartView!>! Charts) -> void
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.Equals(PowerSharp.Spreadsheet.Import.WorkbookSheetView? other) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.Kind.get -> PowerSharp.Spreadsheet.Import.WorksheetKind
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.Kind.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.Name.get -> string!
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.Name.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.RowCount.get -> int
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.RowCount.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.UsedRange.get -> string?
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.UsedRange.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.Visibility.get -> PowerSharp.Spreadsheet.Import.SheetVisibility
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.Visibility.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookSheetView.WorkbookSheetView(string! Name, PowerSharp.Spreadsheet.Import.WorksheetKind Kind, PowerSharp.Spreadsheet.Import.SheetVisibility Visibility, string? UsedRange, int RowCount, int ColumnCount, System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Import.WorkbookChartView!>! Charts) -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.<Clone>$() -> PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions!
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.ApplyCellStyles.get -> bool
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.ApplyCellStyles.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.Bounds.get -> PowerSharp.Primitives.Geometry.Rect2D?
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.Bounds.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.Culture.get -> System.Globalization.CultureInfo?
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.Culture.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.Equals(PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions? other) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.FirstRowIsHeader.get -> bool?
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.FirstRowIsHeader.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.IncludeHidden.get -> bool
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.IncludeHidden.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.MaxCells.get -> int
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.MaxCells.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.RecordProvenance.get -> bool
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.RecordProvenance.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.ScaleToFitBounds.get -> bool
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.ScaleToFitBounds.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.TableStyle.get -> PowerSharp.Tables.TableStyleReference?
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.TableStyle.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.WorkbookTableImportOptions() -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableImportResult
+PowerSharp.Spreadsheet.Import.WorkbookTableImportResult.<Clone>$() -> PowerSharp.Spreadsheet.Import.WorkbookTableImportResult!
+PowerSharp.Spreadsheet.Import.WorkbookTableImportResult.Deconstruct(out PowerSharp.Tables.Table! Table, out PowerSharp.Formats.ImportReport! Report) -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableImportResult.Equals(PowerSharp.Spreadsheet.Import.WorkbookTableImportResult? other) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookTableImportResult.Report.get -> PowerSharp.Formats.ImportReport!
+PowerSharp.Spreadsheet.Import.WorkbookTableImportResult.Report.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableImportResult.Table.get -> PowerSharp.Tables.Table!
+PowerSharp.Spreadsheet.Import.WorkbookTableImportResult.Table.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableImportResult.WorkbookTableImportResult(PowerSharp.Tables.Table! Table, PowerSharp.Formats.ImportReport! Report) -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableView
+PowerSharp.Spreadsheet.Import.WorkbookTableView.<Clone>$() -> PowerSharp.Spreadsheet.Import.WorkbookTableView!
+PowerSharp.Spreadsheet.Import.WorkbookTableView.Deconstruct(out string! Name, out string! Range, out bool HasHeaderRow) -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableView.Equals(PowerSharp.Spreadsheet.Import.WorkbookTableView? other) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookTableView.HasHeaderRow.get -> bool
+PowerSharp.Spreadsheet.Import.WorkbookTableView.HasHeaderRow.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableView.Name.get -> string!
+PowerSharp.Spreadsheet.Import.WorkbookTableView.Name.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableView.Range.get -> string!
+PowerSharp.Spreadsheet.Import.WorkbookTableView.Range.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookTableView.WorkbookTableView(string! Name, string! Range, bool HasHeaderRow) -> void
+PowerSharp.Spreadsheet.Import.WorkbookView
+PowerSharp.Spreadsheet.Import.WorkbookView.<Clone>$() -> PowerSharp.Spreadsheet.Import.WorkbookView!
+PowerSharp.Spreadsheet.Import.WorkbookView.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Import.WorkbookSheetView!>! Sheets, out System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Import.WorkbookNameView!>! DefinedNames, out System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Import.WorkbookTableView!>! Tables) -> void
+PowerSharp.Spreadsheet.Import.WorkbookView.DefinedNames.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Import.WorkbookNameView!>!
+PowerSharp.Spreadsheet.Import.WorkbookView.DefinedNames.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookView.Equals(PowerSharp.Spreadsheet.Import.WorkbookView? other) -> bool
+PowerSharp.Spreadsheet.Import.WorkbookView.Sheets.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Import.WorkbookSheetView!>!
+PowerSharp.Spreadsheet.Import.WorkbookView.Sheets.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookView.Tables.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Import.WorkbookTableView!>!
+PowerSharp.Spreadsheet.Import.WorkbookView.Tables.init -> void
+PowerSharp.Spreadsheet.Import.WorkbookView.ToJson() -> string!
+PowerSharp.Spreadsheet.Import.WorkbookView.WorkbookView(System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Import.WorkbookSheetView!>! Sheets, System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Import.WorkbookNameView!>! DefinedNames, System.Collections.Generic.IReadOnlyList<PowerSharp.Spreadsheet.Import.WorkbookTableView!>! Tables) -> void
+PowerSharp.Spreadsheet.Import.WorksheetKind
+PowerSharp.Spreadsheet.Import.WorksheetKind.ChartSheet = 1 -> PowerSharp.Spreadsheet.Import.WorksheetKind
+PowerSharp.Spreadsheet.Import.WorksheetKind.Worksheet = 0 -> PowerSharp.Spreadsheet.Import.WorksheetKind
+override PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation!
+override PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation!
+override PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation!
+override PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation!
+override PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.CellAddress.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.CellAddress.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.CsvOptions.<Clone>$() -> PowerSharp.Spreadsheet.Import.CsvOptions!
+override PowerSharp.Spreadsheet.Import.CsvOptions.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.Import.CsvOptions.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.CsvOptions.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.CsvOptions.Validate() -> void
+override PowerSharp.Spreadsheet.Import.RangeReadOptions.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.Import.RangeReadOptions.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.RangeReadOptions.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.WorkbookCell.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.WorkbookChartImportResult.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.Import.WorkbookChartImportResult.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.WorkbookChartImportResult.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.WorkbookChartInfo.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.Import.WorkbookChartInfo.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.WorkbookChartInfo.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.WorkbookChartSelector.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.WorkbookChartView.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.Import.WorkbookChartView.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.WorkbookChartView.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.WorkbookNameView.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.Import.WorkbookNameView.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.WorkbookNameView.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.<Clone>$() -> PowerSharp.Spreadsheet.Import.WorkbookOpenOptions!
+override PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.Validate() -> void
+override PowerSharp.Spreadsheet.Import.WorkbookRange.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.WorkbookSheet.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.WorkbookSheetView.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.Import.WorkbookSheetView.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.WorkbookSheetView.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.WorkbookTableImportResult.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.Import.WorkbookTableImportResult.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.WorkbookTableImportResult.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.WorkbookTableView.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.Import.WorkbookTableView.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.WorkbookTableView.ToString() -> string!
+override PowerSharp.Spreadsheet.Import.WorkbookView.Equals(object? obj) -> bool
+override PowerSharp.Spreadsheet.Import.WorkbookView.GetHashCode() -> int
+override PowerSharp.Spreadsheet.Import.WorkbookView.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.Spreadsheet.Import.CsvOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson.operator !=(PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson? left, PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson.operator ==(PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson? left, PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation.operator !=(PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation? left, PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation.operator ==(PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation? left, PowerSharp.AgentInterface.Operations.Importing.MergeTextBoxesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation.operator !=(PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation? left, PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation.operator ==(PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation? left, PowerSharp.AgentInterface.Operations.Importing.RefreshImportedOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.operator !=(PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation? left, PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation.operator ==(PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation? left, PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookChartOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.operator !=(PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation? left, PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation.operator ==(PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation? left, PowerSharp.AgentInterface.Operations.Workbooks.ImportWorkbookTableOperation? right) -> bool
+static PowerSharp.Spreadsheet.Import.CellAddress.operator !=(PowerSharp.Spreadsheet.Import.CellAddress left, PowerSharp.Spreadsheet.Import.CellAddress right) -> bool
+static PowerSharp.Spreadsheet.Import.CellAddress.operator ==(PowerSharp.Spreadsheet.Import.CellAddress left, PowerSharp.Spreadsheet.Import.CellAddress right) -> bool
+static PowerSharp.Spreadsheet.Import.CsvOptions.Default.get -> PowerSharp.Spreadsheet.Import.CsvOptions!
+static PowerSharp.Spreadsheet.Import.CsvOptions.operator !=(PowerSharp.Spreadsheet.Import.CsvOptions? left, PowerSharp.Spreadsheet.Import.CsvOptions? right) -> bool
+static PowerSharp.Spreadsheet.Import.CsvOptions.operator ==(PowerSharp.Spreadsheet.Import.CsvOptions? left, PowerSharp.Spreadsheet.Import.CsvOptions? right) -> bool
+static PowerSharp.Spreadsheet.Import.RangeReadOptions.operator !=(PowerSharp.Spreadsheet.Import.RangeReadOptions? left, PowerSharp.Spreadsheet.Import.RangeReadOptions? right) -> bool
+static PowerSharp.Spreadsheet.Import.RangeReadOptions.operator ==(PowerSharp.Spreadsheet.Import.RangeReadOptions? left, PowerSharp.Spreadsheet.Import.RangeReadOptions? right) -> bool
+static PowerSharp.Spreadsheet.Import.Workbook.FromCsv(System.IO.Stream! csv, PowerSharp.Spreadsheet.Import.CsvOptions? options = null) -> PowerSharp.Spreadsheet.Import.Workbook!
+static PowerSharp.Spreadsheet.Import.Workbook.FromCsv(System.IO.TextReader! csv, PowerSharp.Spreadsheet.Import.CsvOptions? options = null) -> PowerSharp.Spreadsheet.Import.Workbook!
+static PowerSharp.Spreadsheet.Import.Workbook.Open(System.IO.Stream! stream, PowerSharp.Spreadsheet.Import.WorkbookOpenOptions? options = null) -> PowerSharp.Spreadsheet.Import.Workbook!
+static PowerSharp.Spreadsheet.Import.Workbook.Open(string! path, PowerSharp.Spreadsheet.Import.WorkbookOpenOptions? options = null) -> PowerSharp.Spreadsheet.Import.Workbook!
+static PowerSharp.Spreadsheet.Import.WorkbookCell.operator !=(PowerSharp.Spreadsheet.Import.WorkbookCell left, PowerSharp.Spreadsheet.Import.WorkbookCell right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookCell.operator ==(PowerSharp.Spreadsheet.Import.WorkbookCell left, PowerSharp.Spreadsheet.Import.WorkbookCell right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.Default.get -> PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions!
+static PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.operator !=(PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions? left, PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.operator ==(PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions? left, PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookChartImportResult.operator !=(PowerSharp.Spreadsheet.Import.WorkbookChartImportResult? left, PowerSharp.Spreadsheet.Import.WorkbookChartImportResult? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookChartImportResult.operator ==(PowerSharp.Spreadsheet.Import.WorkbookChartImportResult? left, PowerSharp.Spreadsheet.Import.WorkbookChartImportResult? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookChartInfo.operator !=(PowerSharp.Spreadsheet.Import.WorkbookChartInfo? left, PowerSharp.Spreadsheet.Import.WorkbookChartInfo? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookChartInfo.operator ==(PowerSharp.Spreadsheet.Import.WorkbookChartInfo? left, PowerSharp.Spreadsheet.Import.WorkbookChartInfo? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookChartSelector.operator !=(PowerSharp.Spreadsheet.Import.WorkbookChartSelector left, PowerSharp.Spreadsheet.Import.WorkbookChartSelector right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookChartSelector.operator ==(PowerSharp.Spreadsheet.Import.WorkbookChartSelector left, PowerSharp.Spreadsheet.Import.WorkbookChartSelector right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookChartView.operator !=(PowerSharp.Spreadsheet.Import.WorkbookChartView? left, PowerSharp.Spreadsheet.Import.WorkbookChartView? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookChartView.operator ==(PowerSharp.Spreadsheet.Import.WorkbookChartView? left, PowerSharp.Spreadsheet.Import.WorkbookChartView? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookImporter.ImportChart(PowerSharp.Shapes.ShapeCollection! shapes, PowerSharp.Spreadsheet.Import.Workbook! workbook, PowerSharp.Spreadsheet.Import.WorkbookChartSelector chart, PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions? options = null) -> PowerSharp.Spreadsheet.Import.WorkbookChartImportResult!
+static PowerSharp.Spreadsheet.Import.WorkbookImporter.ImportTable(PowerSharp.Shapes.ShapeCollection! shapes, PowerSharp.Spreadsheet.Import.Workbook! workbook, string! range, PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions? options = null) -> PowerSharp.Spreadsheet.Import.WorkbookTableImportResult!
+static PowerSharp.Spreadsheet.Import.WorkbookImporter.Refresh(PowerSharp.Shapes.Shape! importedTableOrChart, PowerSharp.Spreadsheet.Import.Workbook! workbook, PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions? options = null) -> PowerSharp.Formats.ImportReport!
+static PowerSharp.Spreadsheet.Import.WorkbookNameView.operator !=(PowerSharp.Spreadsheet.Import.WorkbookNameView? left, PowerSharp.Spreadsheet.Import.WorkbookNameView? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookNameView.operator ==(PowerSharp.Spreadsheet.Import.WorkbookNameView? left, PowerSharp.Spreadsheet.Import.WorkbookNameView? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.Default.get -> PowerSharp.Spreadsheet.Import.WorkbookOpenOptions!
+static PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.operator !=(PowerSharp.Spreadsheet.Import.WorkbookOpenOptions? left, PowerSharp.Spreadsheet.Import.WorkbookOpenOptions? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookOpenOptions.operator ==(PowerSharp.Spreadsheet.Import.WorkbookOpenOptions? left, PowerSharp.Spreadsheet.Import.WorkbookOpenOptions? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.Default.get -> PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions!
+static PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.operator !=(PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions? left, PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions.operator ==(PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions? left, PowerSharp.Spreadsheet.Import.WorkbookRefreshOptions? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookSheetView.operator !=(PowerSharp.Spreadsheet.Import.WorkbookSheetView? left, PowerSharp.Spreadsheet.Import.WorkbookSheetView? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookSheetView.operator ==(PowerSharp.Spreadsheet.Import.WorkbookSheetView? left, PowerSharp.Spreadsheet.Import.WorkbookSheetView? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.Default.get -> PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions!
+static PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.operator !=(PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions? left, PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions.operator ==(PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions? left, PowerSharp.Spreadsheet.Import.WorkbookTableImportOptions? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookTableImportResult.operator !=(PowerSharp.Spreadsheet.Import.WorkbookTableImportResult? left, PowerSharp.Spreadsheet.Import.WorkbookTableImportResult? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookTableImportResult.operator ==(PowerSharp.Spreadsheet.Import.WorkbookTableImportResult? left, PowerSharp.Spreadsheet.Import.WorkbookTableImportResult? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookTableView.operator !=(PowerSharp.Spreadsheet.Import.WorkbookTableView? left, PowerSharp.Spreadsheet.Import.WorkbookTableView? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookTableView.operator ==(PowerSharp.Spreadsheet.Import.WorkbookTableView? left, PowerSharp.Spreadsheet.Import.WorkbookTableView? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookView.operator !=(PowerSharp.Spreadsheet.Import.WorkbookView? left, PowerSharp.Spreadsheet.Import.WorkbookView? right) -> bool
+static PowerSharp.Spreadsheet.Import.WorkbookView.operator ==(PowerSharp.Spreadsheet.Import.WorkbookView? left, PowerSharp.Spreadsheet.Import.WorkbookView? right) -> bool
+~override PowerSharp.Spreadsheet.Import.CellAddress.Equals(object obj) -> bool
+~override PowerSharp.Spreadsheet.Import.WorkbookCell.Equals(object obj) -> bool
+~override PowerSharp.Spreadsheet.Import.WorkbookCell.ToString() -> string
+~override PowerSharp.Spreadsheet.Import.WorkbookChartSelector.Equals(object obj) -> bool
+~override PowerSharp.Spreadsheet.Import.WorkbookChartSelector.ToString() -> string

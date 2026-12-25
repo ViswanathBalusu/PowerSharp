@@ -97,7 +97,7 @@ public sealed class DeckViewContributors
     /// and Style fields; the Full level adds its own as they are implemented.
     /// </summary>
     public static DeckViewContributors Default { get; } =
-        new([.. OutlineContributor.All, .. ContentContributor.All, .. ContentContributor.Areas, .. LayoutContributor.All, new ShapeLayoutDescriber(), .. StyleContributor.All, .. FullContributor.All, new ShapeFullDescriber(), .. AnimationViewBuilder.All, .. DocumentModelViewBuilder.All, .. OdfDeckViewContributor.All]);
+        new([.. OutlineContributor.All, .. ContentContributor.All, .. ContentContributor.Areas, .. LayoutContributor.All, new ShapeLayoutDescriber(), .. StyleContributor.All, .. FullContributor.All, new ShapeFullDescriber(), .. AnimationViewBuilder.All, .. DocumentModelViewBuilder.All, .. OdfDeckViewContributor.All, .. PowerSharp.Formats.ImportDeckViewContributor.All]);
 
     /// <summary>Gets the registered contributors in registration order.</summary>
     public IReadOnlyList<IDeckViewContributor> Contributors { get; }

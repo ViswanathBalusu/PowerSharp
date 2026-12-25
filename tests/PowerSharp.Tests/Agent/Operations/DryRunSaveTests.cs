@@ -99,6 +99,10 @@ public sealed class DryRunSaveTests
         ["addOleObject"] = $$"""{ "op": "addOleObject", "parent": "@S1", "bounds": {{Box}}, "source": { "file": { "dataUri": "{{File1}}" }, "fileName": "a.txt" } }""",
         ["addPicture"] = $$"""{ "op": "addPicture", "target": "@S1", "source": { "dataUri": "{{Png}}" }, "bounds": {{Box}} }""",
         ["addChart"] = $$"""{ "op": "addChart", "slide": "@S1", "bounds": {{Box}}, "type": "clusteredColumn", "csv": "k,North\r\nQ1,1" }""",
+        ["refreshImported"] = """{ "op": "importWorkbookTable", "source": { "dataUri": "data:application/octet-stream;base64,@book" }, "range": "Data!A1:B3", "slide": "@S1", "as": "t" }, { "op": "refreshImported", "target": "$t", "source": { "dataUri": "data:application/octet-stream;base64,@book" } }""",
+        ["mergeTextBoxes"] = $$"""{ "op": "addShape", "parent": "@S1", "kind": "textBox", "bounds": {{Box}}, "text": "New", "as": "a" }, { "op": "addShape", "parent": "@S1", "kind": "textBox", "bounds": {{Box}}, "text": "Newer", "as": "b" }, { "op": "mergeTextBoxes", "targets": [ "$a", "$b" ] }""",
+        ["importWorkbookTable"] = """{ "op": "importWorkbookTable", "source": { "dataUri": "data:application/octet-stream;base64,@book" }, "range": "Data!A1:B3", "slide": "@S1" }""",
+        ["importWorkbookChart"] = """{ "op": "importWorkbookChart", "source": { "dataUri": "data:application/octet-stream;base64,@book" }, "sheet": "Data", "chart": "Chart 1", "slide": "@S1" }""",
         ["addShape"] = $$"""{ "op": "addShape", "parent": "@S1", "kind": "textBox", "bounds": {{Box}}, "text": "New" }""",
         ["addSmartArt"] = $$"""{ "op": "addSmartArt", "target": "@S2", "bounds": {{Box}}, "nodes": [ { "text": "One" } ] }""",
         ["addSmartArtNode"] = """{ "op": "addSmartArtNode", "target": "@Diagram", "text": "Ship" }""",
@@ -522,6 +526,11 @@ public sealed class DryRunSaveTests
 
         batch = batch.Replace("@theme", PowerSharp.Themes.BuiltInThemes.Names[^1], StringComparison.Ordinal);
         batch = batch.Replace("@wave", Convert.ToBase64String(MediaOps.Wave()), StringComparison.Ordinal);
+        if (batch.Contains("@book", StringComparison.Ordinal))
+        {
+            batch = batch.Replace("@book", Convert.ToBase64String(Spreadsheets.DrawingPackages.OneChart(Spreadsheets.DrawingPackages.BarChart())), StringComparison.Ordinal);
+        }
+
 
         return batch;
     }

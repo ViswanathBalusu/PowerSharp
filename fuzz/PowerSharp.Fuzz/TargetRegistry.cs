@@ -89,6 +89,7 @@ public sealed class TargetRegistry
             .Register(new ChartTarget())
             .Register(new ChartRenderTarget())
             .Register(new WorkbookPackageTarget())
+            .Register(new WorkbookImportTarget())
             .Register(new ChartStyleTarget())
             .Register(new OmmlTarget())
             .Register(new MathMLTarget())

@@ -21,8 +21,7 @@ internal sealed class WorkbookCellBudget
     /// <summary>The name of the limit in the exception and in PS0511.</summary>
     internal const string LimitName = "ChartWorkbookOptions.MaxCells";
 
-    private static readonly LimitId s_limit = new(LimitName);
-
+    private readonly LimitId _id;
     private readonly OperationScope _scope;
     private long _count;
 
@@ -31,15 +30,25 @@ internal sealed class WorkbookCellBudget
     /// <param name="scope">The operation, whose reporter receives PS0511.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     internal WorkbookCellBudget(ChartWorkbookOptions options, OperationScope scope)
+        : this(new LimitId(LimitName), (options ?? throw new ArgumentNullException(nameof(options))).MaxCells, scope)
     {
-        ArgumentNullException.ThrowIfNull(options);
+    }
+
+    /// <summary>Initializes a budget with a limit of its own, such as that of the workbook import.</summary>
+    /// <param name="id">The name of the limit in the exception and in PS0511.</param>
+    /// <param name="limit">The most cells.</param>
+    /// <param name="scope">The operation, whose reporter receives PS0511.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="scope"/> is <see langword="null"/>.</exception>
+    internal WorkbookCellBudget(LimitId id, long limit, OperationScope scope)
+    {
         ArgumentNullException.ThrowIfNull(scope);
-        Limit = options.MaxCells;
+        Limit = limit;
+        _id = id;
         _scope = scope;
     }
 
     /// <summary>Gets the most cells that the workbook may hold.</summary>
-    internal int Limit { get; }
+    internal long Limit { get; }
 
     /// <summary>Gets the number of cells charged so far.</summary>
     internal long Count => _count;
@@ -56,7 +65,7 @@ internal sealed class WorkbookCellBudget
         if (total > Limit)
         {
             _scope.Diagnostics.ThrowLimitExceeded(
-                s_limit,
+                _id,
                 Limit,
                 total,
                 partName is null ? null : new DiagnosticLocation(PartName: partName));

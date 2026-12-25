@@ -21,7 +21,7 @@ namespace PowerSharp.Spreadsheet.Package;
 /// <remarks>
 /// <para>
 /// <b>What is read.</b> <c>x:cols</c> (hidden columns and column styles) and <c>x:sheetData</c> (rows, with <c>hidden</c> and the row style, and
-/// cells). Everything else in the part is skipped; the writer preserves it from the original part. Rows and cells without <c>r</c> take the
+/// cells). A workbook that keeps its <see cref="SheetLayout"/> also gets sizes, outlines and the relationship of the drawing. Everything else in the part is skipped; the writer preserves it from the original part. Rows and cells without <c>r</c> take the
 /// position after the previous one. A cell takes room only when it has a value, a formula, a style or a formula detail, and each cell that takes room
 /// is charged to <see cref="WorkbookPackageSource.CellBudget"/> before it is stored, so a worksheet that holds more cells than
 /// <see cref="ChartWorkbookOptions.MaxCells"/> fails with <see cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException"/> without
@@ -42,11 +42,16 @@ internal static class WorksheetReader
     private const string RootPath = "/x:worksheet";
     private const string ColPath = "/x:worksheet/x:cols/x:col";
     private const string RowPath = "/x:worksheet/x:sheetData/x:row";
+    private const string SheetFormatPath = "/x:worksheet/x:sheetFormatPr";
     private const string CellPath = "/x:worksheet/x:sheetData/x:row/x:c";
     private const string FormulaPath = "/x:worksheet/x:sheetData/x:row/x:c/x:f";
     private const string ValuePath = "/x:worksheet/x:sheetData/x:row/x:c/x:v";
     private const string TablePartPath = "/x:worksheet/x:tableParts/x:tablePart";
     private const string TableType = OoxmlNamespaces.TransitionalRelationshipTypePrefix + "table";
+
+    // The largest width in characters that a column can have, and a bound for the sizes of a damaged part.
+    private const int MaxColumnWidth = 255;
+    private const double MaxSize = 1_000_000;
 
     private static readonly string[] s_otherFormulaAttributes = ["aca", "dt2D", "dtr", "del1", "del2", "r1", "r2", "bx"];
 
@@ -274,6 +279,9 @@ internal static class WorksheetReader
         private int _nextColumn;
         private int _rowsRead;
 
+        // The sizes and outlines, for a workbook that keeps them.
+        private readonly SheetLayout? _layout;
+
         // The style of the row that is being read when it has customFormat="1", else null (FR-CHM-274).
         private int? _rowStyle;
 
@@ -289,6 +297,10 @@ internal static class WorksheetReader
             _part = part;
             _partName = part.Name.Value;
             _dateSystem = worksheet.Workbook.DateSystem;
+            if (source.KeepLayout)
+            {
+                worksheet.Layout = _layout = new SheetLayout();
+            }
         }
 
         internal void ReadWorksheet(XmlReader reader)
@@ -329,10 +341,59 @@ internal static class WorksheetReader
                         ReadMergedCells(reader);
                         break;
                     default:
+                        ReadLayoutElement(reader);
                         reader.Skip();
                         break;
                 }
             }
+        }
+
+        // The elements that say how the grid looks; the caller skips the element.
+        private void ReadLayoutElement(XmlReader reader)
+        {
+            if (_layout is not { } layout)
+            {
+                return;
+            }
+
+            switch (reader.LocalName)
+            {
+                case "sheetFormatPr":
+                    layout.DefaultColumnWidth = ReadSize(reader, "defaultColWidth", SheetFormatPath);
+                    layout.DefaultRowHeight = ReadSize(reader, "defaultRowHeight", SheetFormatPath);
+                    layout.BaseColumnWidth = Math.Min(ReadIndex(reader, "baseColWidth", SheetFormatPath) ?? layout.BaseColumnWidth, MaxColumnWidth);
+                    layout.HidesUnlistedRows = SpreadsheetXml.ReadBoolean(reader, "zeroHeight", false, _scope.Diagnostics, _partName, SheetFormatPath);
+                    break;
+                case "autoFilter":
+                    layout.FilterRange = reader.GetAttribute("ref") is { } text && TryParseRange(text, out GridRange range) ? range : null;
+                    break;
+                case "conditionalFormatting":
+                    layout.HasConditionalFormatting = true;
+                    break;
+                case "drawing":
+                    layout.DrawingRelationshipId = reader.GetAttribute("id", WorkbookPartReader.RelationshipsNamespace);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        // A width in characters or a height in points: not negative and finite. Anything else is reported and reads as absent.
+        private double? ReadSize(XmlReader reader, string attribute, string path)
+        {
+            string? text = reader.GetAttribute(attribute);
+            if (text is null)
+            {
+                return null;
+            }
+
+            if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double size) && size >= 0 && size <= MaxSize)
+            {
+                return size;
+            }
+
+            SpreadsheetXml.Invalid(_scope.Diagnostics, _partName, reader, path, attribute);
+            return null;
         }
 
         private void ReadColumns(XmlReader reader)
@@ -357,6 +418,16 @@ internal static class WorksheetReader
                     {
                         _worksheet.SetColumnHidden(column, true);
                     }
+                }
+
+                if (_layout is { } layout)
+                {
+                    layout.Columns.Add(new ColumnLayout(
+                        min - 1,
+                        max - 1,
+                        ReadSize(reader, "width", ColPath),
+                        ReadIndex(reader, "outlineLevel", ColPath) ?? 0,
+                        SpreadsheetXml.ReadBoolean(reader, "collapsed", false, _scope.Diagnostics, _partName, ColPath)));
                 }
 
                 if (ReadIndex(reader, "style", ColPath) is { } style and not 0)
@@ -435,6 +506,11 @@ internal static class WorksheetReader
                 _worksheet.SetRowHidden(rowIndex, true);
             }
 
+            if (_layout is { } layout)
+            {
+                ReadRowLayout(reader, layout, rowIndex);
+            }
+
             int style = ReadIndex(reader, "s", RowPath) ?? 0;
             _rowStyle = null;
             if (SpreadsheetXml.ReadBoolean(reader, "customFormat", false, _scope.Diagnostics, _partName, RowPath))
@@ -444,6 +520,22 @@ internal static class WorksheetReader
             }
 
             ForEachElement(reader, "c", () => ReadCell(reader, rowIndex), skipAfter: false);
+        }
+
+        private void ReadRowLayout(XmlReader reader, SheetLayout layout, int rowIndex)
+        {
+            if (layout.HidesUnlistedRows)
+            {
+                _ = layout.ListedRows.Add(rowIndex);
+            }
+
+            double? height = ReadSize(reader, "ht", RowPath);
+            int level = ReadIndex(reader, "outlineLevel", RowPath) ?? 0;
+            bool collapsed = SpreadsheetXml.ReadBoolean(reader, "collapsed", false, _scope.Diagnostics, _partName, RowPath);
+            if (height is not null || level > 0 || collapsed)
+            {
+                layout.Rows[rowIndex] = new RowLayout(height, level, collapsed);
+            }
         }
 
         private void ReadCell(XmlReader reader, int rowIndex)
@@ -542,9 +634,20 @@ internal static class WorksheetReader
 
             // The number format comes from the style the cell has: its own, else its row's when the row has customFormat, else its column's, else
             // xf 0 (FR-CHM-274). StyleIndex stays what the file wrote, so that the writer writes the same s back.
-            ResolvedNumberFormat format = _source.Styles.Resolve(explicitStyle ?? _rowStyle ?? ColumnStyle(column));
+            int effectiveStyle = explicitStyle ?? _rowStyle ?? ColumnStyle(column);
+            ResolvedNumberFormat format = _source.Styles.Resolve(effectiveStyle);
             record.NumberFormat = format.Code;
             record.BuiltInNumberFormatId = format.BuiltInId;
+            if (_layout is not null)
+            {
+                // A workbook that is only read and never written shows the style that the cell has.
+                record.StyleIndex = effectiveStyle;
+                if (inline is { IsRich: true })
+                {
+                    _layout.AddInlineString(row, column, inline);
+                }
+            }
+
             _store.Put(row, column, record);
         }
 

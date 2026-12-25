@@ -1025,6 +1025,26 @@ The Slides operation importSlides: it changes the presentation and is not idempo
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/importSlides/1.0/importSlides.schema.json","title":"importSlides","description":"The Slides operation importSlides: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"importSlides","source":{"handle":"q3"},"slides":["slide:256"],"layoutPolicy":"keepSourceFormatting"}],"properties":{"op":{"type":"string","const":"importSlides","description":"The operation name."},"source":{"type":"object","properties":{"handle":{"type":["string","null"]},"blob":{"type":["string","null"]}},"additionalProperties":false},"slides":{"$ref":"#/$defs/slideSelection"},"position":{"type":["integer","null"],"minimum":0},"layoutPolicy":{"enum":["matchDestination","keepSourceFormatting","useLayout",null]},"layout":{"anyOf":[{"$ref":"#/$defs/layoutSelector"},{"type":"null"}]},"targetMaster":{"type":["string","null"]},"includeNotes":{"type":["boolean","null"]},"includeComments":{"type":["boolean","null"]},"replaceNotesMaster":{"type":["boolean","null"]},"section":{"type":["string","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","source","slides"],"$defs":{"layoutSelector":{"description":"A layout: its ref, or an object with its name, its type token as in a DeckView (title, obj, twoObj, secHead, titleOnly, blank, ...), or a hint that says what the slide is for.","anyOf":[{"type":"string"},{"type":"object","properties":{"name":{"type":"string"}},"required":["name"],"additionalProperties":false},{"type":"object","properties":{"type":{"type":"string"}},"required":["type"],"additionalProperties":false},{"type":"object","properties":{"hint":{"enum":["title","section","bullets","twoColumn","comparison","picture","chart","table","quote","blank","closing"]}},"required":["hint"],"additionalProperties":false}]},"slideSelection":{"description":"Every slide of the source, or a list of slide refs of the source.","anyOf":[{"const":"all"},{"type":"array","items":{"type":"string"},"minItems":1}]}}}
 ```
 
+### operations/importWorkbookChart 1.0
+
+`https://schemas.powersharp.dev/agent/operations/importWorkbookChart/1.0/importWorkbookChart.schema.json`
+
+The Charts operation importWorkbookChart: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/importWorkbookChart/1.0/importWorkbookChart.schema.json","title":"importWorkbookChart","description":"The Charts operation importWorkbookChart: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"importWorkbookChart","source":{"path":"sales.xlsx"},"sheet":"Sales","chart":0,"slide":"slide:257","embedWorkbook":"referencedRanges"}],"properties":{"op":{"type":"string","const":"importWorkbookChart","description":"The operation name."},"source":{"type":"object","properties":{"blob":{"type":["string","null"],"pattern":"^(blob:)?[0-9a-fA-F]{8,64}$","description":"The hash of a file that the host put into the presentation."},"dataUri":{"type":["string","null"],"pattern":"^data:"},"path":{"type":["string","null"],"minLength":1,"description":"A path that the host resolves."}},"additionalProperties":false,"description":"Where the file comes from: exactly one of blob, dataUri and path. A file that needs a password is refused; the user gives the password to the host.","minProperties":1,"maxProperties":1},"sheet":{"type":"string","minLength":1},"chart":{"description":"The name of the chart, or its position on the sheet from 0.","type":["string","integer"],"minLength":1,"minimum":0},"slide":{"type":"string"},"bounds":{"anyOf":[{"$ref":"#/$defs/boundsValue"},{"type":"null"}],"description":"The frame on the slide. Leave it out for the size that the content has in the workbook."},"embedWorkbook":{"type":"string","enum":["full","referencedRanges","none"],"default":"full","description":"The workbook that the chart keeps: all of it, hidden sheets included; only the cells that the chart shows; or none, and then its data cannot be edited."},"themeColors":{"type":"string","enum":["destination","source"],"default":"destination","description":"Take colors and fonts from the theme of the deck, or keep those of the workbook."},"refreshCaches":{"type":["boolean","null"],"description":"Show the present values of the cells instead of those saved with the chart; true when absent."},"recordProvenance":{"type":["boolean","null"],"description":"Keep the hash of the source and the range or chart, so that it can be refreshed later; true when absent."},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","source","sheet","chart","slide"],"$defs":{"boundsValue":{"type":"object","description":"A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.","properties":{"x":{"$ref":"#/$defs/lengthValue"},"y":{"$ref":"#/$defs/lengthValue"},"width":{"$ref":"#/$defs/lengthValue"},"height":{"$ref":"#/$defs/lengthValue"}},"required":["x","y","width","height"],"additionalProperties":false},"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
+```
+
+### operations/importWorkbookTable 1.0
+
+`https://schemas.powersharp.dev/agent/operations/importWorkbookTable/1.0/importWorkbookTable.schema.json`
+
+The Tables operation importWorkbookTable: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/importWorkbookTable/1.0/importWorkbookTable.schema.json","title":"importWorkbookTable","description":"The Tables operation importWorkbookTable: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"importWorkbookTable","source":{"path":"sales.xlsx"},"range":"Sales!A1:D12","slide":"slide:257"}],"properties":{"op":{"type":"string","const":"importWorkbookTable","description":"The operation name."},"source":{"type":"object","properties":{"blob":{"type":["string","null"],"pattern":"^(blob:)?[0-9a-fA-F]{8,64}$","description":"The hash of a file that the host put into the presentation."},"dataUri":{"type":["string","null"],"pattern":"^data:"},"path":{"type":["string","null"],"minLength":1,"description":"A path that the host resolves."}},"additionalProperties":false,"description":"Where the file comes from: exactly one of blob, dataUri and path. A file that needs a password is refused; the user gives the password to the host.","minProperties":1,"maxProperties":1},"range":{"type":"string","minLength":1,"description":"One range as an A1 reference with the name of its sheet, a defined name, or a table such as Table1[#All]. At most 10000 cells."},"slide":{"type":"string"},"bounds":{"anyOf":[{"$ref":"#/$defs/boundsValue"},{"type":"null"}],"description":"The frame on the slide. Leave it out for the size that the content has in the workbook."},"applyCellStyles":{"type":["boolean","null"],"description":"Keep the fonts, colors, fills and borders of the workbook; true when absent. false gives the table style of the deck."},"firstRowIsHeader":{"type":["boolean","null"],"description":"Whether the first row names the columns; found out from its look when absent."},"includeHidden":{"type":"boolean"},"recordProvenance":{"type":["boolean","null"],"description":"Keep the hash of the source and the range or chart, so that it can be refreshed later; true when absent."},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","source","range","slide"],"$defs":{"boundsValue":{"type":"object","description":"A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.","properties":{"x":{"$ref":"#/$defs/lengthValue"},"y":{"$ref":"#/$defs/lengthValue"},"width":{"$ref":"#/$defs/lengthValue"},"height":{"$ref":"#/$defs/lengthValue"}},"required":["x","y","width","height"],"additionalProperties":false},"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
+```
+
 ### operations/importXliff 1.0
 
 `https://schemas.powersharp.dev/agent/operations/importXliff/1.0/importXliff.schema.json`
@@ -1123,6 +1143,16 @@ The Text operation mergeParagraphs: it changes the presentation and is not idemp
 
 ```json
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/mergeParagraphs/1.0/mergeParagraphs.schema.json","title":"mergeParagraphs","description":"The Text operation mergeParagraphs: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"mergeParagraphs","target":"slide:256/shape:2/text/para:0"}],"properties":{"op":{"type":"string","const":"mergeParagraphs","description":"The operation name."},"target":{"type":"string"},"expectText":{"type":["string","null"]},"overrideLocks":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
+### operations/mergeTextBoxes 1.0
+
+`https://schemas.powersharp.dev/agent/operations/mergeTextBoxes/1.0/mergeTextBoxes.schema.json`
+
+The Shapes operation mergeTextBoxes: destructive.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/mergeTextBoxes/1.0/mergeTextBoxes.schema.json","title":"mergeTextBoxes","description":"The Shapes operation mergeTextBoxes: destructive.","type":"object","additionalProperties":false,"examples":[{"op":"mergeTextBoxes","targets":["slide:257/shape:4","slide:257/shape:5"]}],"properties":{"op":{"type":"string","const":"mergeTextBoxes","description":"The operation name."},"targets":{"type":"array","items":{"type":"string"},"minItems":2,"maxItems":100,"description":"Text boxes of one slide, all in the same group or in none. The first one in the order stays."},"order":{"enum":["reading","given"],"default":"reading","description":"Join the texts as they are read on the slide, or as targets lists them."},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","targets"]}
 ```
 
 ### operations/mirrorForRtl 1.0
@@ -1263,6 +1293,16 @@ The Charts operation refreshChartData: it changes the presentation and is not id
 
 ```json
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/refreshChartData/1.0/refreshChartData.schema.json","title":"refreshChartData","description":"The Charts operation refreshChartData: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"refreshChartData","target":"deck"}],"properties":{"op":{"type":"string","const":"refreshChartData","description":"The operation name."},"target":{"type":"string"},"mode":{"enum":["incremental","full",null]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
+### operations/refreshImported 1.0
+
+`https://schemas.powersharp.dev/agent/operations/refreshImported/1.0/refreshImported.schema.json`
+
+The Deck operation refreshImported: destructive, idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/refreshImported/1.0/refreshImported.schema.json","title":"refreshImported","description":"The Deck operation refreshImported: destructive, idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"refreshImported","target":"slide:257/shape:4","source":{"path":"sales.xlsx"}}],"properties":{"op":{"type":"string","const":"refreshImported","description":"The operation name."},"target":{"type":"string","description":"A table or chart that was imported with recordProvenance."},"source":{"type":"object","properties":{"blob":{"type":["string","null"],"pattern":"^(blob:)?[0-9a-fA-F]{8,64}$","description":"The hash of a file that the host put into the presentation."},"dataUri":{"type":["string","null"],"pattern":"^data:"},"path":{"type":["string","null"],"minLength":1,"description":"A path that the host resolves."}},"additionalProperties":false,"description":"Where the file comes from: exactly one of blob, dataUri and path. A file that needs a password is refused; the user gives the password to the host.","minProperties":1,"maxProperties":1},"reapplyStyles":{"type":"boolean","description":"Give the cells of a table the look of the workbook again. Formatting made on the slide is lost."},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","source"]}
 ```
 
 ### operations/refreshSmartArtDrawing 1.0
@@ -2800,6 +2840,8 @@ The operation named by the `op` member; its schema is the document `operations/{
 - [group](https://schemas.powersharp.dev/agent/operations/group/1.0/group.schema.json): The Shapes operation group: it changes the presentation and is not idempotent.
 - [highlightText](https://schemas.powersharp.dev/agent/operations/highlightText/1.0/highlightText.schema.json): The Text operation highlightText: idempotent.
 - [importSlides](https://schemas.powersharp.dev/agent/operations/importSlides/1.0/importSlides.schema.json): The Slides operation importSlides: it changes the presentation and is not idempotent.
+- [importWorkbookChart](https://schemas.powersharp.dev/agent/operations/importWorkbookChart/1.0/importWorkbookChart.schema.json): The Charts operation importWorkbookChart: it changes the presentation and is not idempotent.
+- [importWorkbookTable](https://schemas.powersharp.dev/agent/operations/importWorkbookTable/1.0/importWorkbookTable.schema.json): The Tables operation importWorkbookTable: it changes the presentation and is not idempotent.
 - [importXliff](https://schemas.powersharp.dev/agent/operations/importXliff/1.0/importXliff.schema.json): The Deck operation importXliff: destructive, idempotent.
 - [insertColumns](https://schemas.powersharp.dev/agent/operations/insertColumns/1.0/insertColumns.schema.json): The Tables operation insertColumns: it changes the presentation and is not idempotent.
 - [insertField](https://schemas.powersharp.dev/agent/operations/insertField/1.0/insertField.schema.json): The Text operation insertField: it changes the presentation and is not idempotent.
@@ -2810,6 +2852,7 @@ The operation named by the `op` member; its schema is the document `operations/{
 - [materializeFormatting](https://schemas.powersharp.dev/agent/operations/materializeFormatting/1.0/materializeFormatting.schema.json): The Text operation materializeFormatting: idempotent.
 - [mergeCells](https://schemas.powersharp.dev/agent/operations/mergeCells/1.0/mergeCells.schema.json): The Tables operation mergeCells: it changes the presentation and is not idempotent.
 - [mergeParagraphs](https://schemas.powersharp.dev/agent/operations/mergeParagraphs/1.0/mergeParagraphs.schema.json): The Text operation mergeParagraphs: it changes the presentation and is not idempotent.
+- [mergeTextBoxes](https://schemas.powersharp.dev/agent/operations/mergeTextBoxes/1.0/mergeTextBoxes.schema.json): The Shapes operation mergeTextBoxes: destructive.
 - [mirrorForRtl](https://schemas.powersharp.dev/agent/operations/mirrorForRtl/1.0/mirrorForRtl.schema.json): The Deck operation mirrorForRtl: destructive.
 - [moveAnimation](https://schemas.powersharp.dev/agent/operations/moveAnimation/1.0/moveAnimation.schema.json): The Animation operation moveAnimation: it changes the presentation and is not idempotent.
 - [moveParagraph](https://schemas.powersharp.dev/agent/operations/moveParagraph/1.0/moveParagraph.schema.json): The Text operation moveParagraph: it changes the presentation and is not idempotent.
@@ -2824,6 +2867,7 @@ The operation named by the `op` member; its schema is the document `operations/{
 - [promoteSmartArtNode](https://schemas.powersharp.dev/agent/operations/promoteSmartArtNode/1.0/promoteSmartArtNode.schema.json): The SmartArt operation promoteSmartArtNode: it changes the presentation and is not idempotent.
 - [pseudoLocalize](https://schemas.powersharp.dev/agent/operations/pseudoLocalize/1.0/pseudoLocalize.schema.json): The Deck operation pseudoLocalize: it changes the presentation and is not idempotent.
 - [refreshChartData](https://schemas.powersharp.dev/agent/operations/refreshChartData/1.0/refreshChartData.schema.json): The Charts operation refreshChartData: it changes the presentation and is not idempotent.
+- [refreshImported](https://schemas.powersharp.dev/agent/operations/refreshImported/1.0/refreshImported.schema.json): The Deck operation refreshImported: destructive, idempotent.
 - [refreshSmartArtDrawing](https://schemas.powersharp.dev/agent/operations/refreshSmartArtDrawing/1.0/refreshSmartArtDrawing.schema.json): The SmartArt operation refreshSmartArtDrawing: idempotent.
 - [refreshSvgFallbacks](https://schemas.powersharp.dev/agent/operations/refreshSvgFallbacks/1.0/refreshSvgFallbacks.schema.json): The Pictures operation refreshSvgFallbacks: idempotent.
 - [removeAnimation](https://schemas.powersharp.dev/agent/operations/removeAnimation/1.0/removeAnimation.schema.json): The Animation operation removeAnimation: destructive.
@@ -6320,6 +6364,44 @@ Trigger { get; init; } -> HyperlinkTriggers?
 override ToString() -> string
 ```
 
+### PowerSharp.AgentInterface.Operations.Importing
+
+#### ImportSourceJson
+
+```text
+Blob { get; init; } -> string?
+DataUri { get; init; } -> string?
+ImportSourceJson() -> void
+Path { get; init; } -> string?
+override ToString() -> string
+```
+
+#### MergeTextBoxesOperation
+
+```text
+MergeTextBoxesOperation() -> void
+Order { get; init; } -> TextBoxOrder
+Targets { get; init; } -> System.Collections.Generic.IReadOnlyList<string>
+override ToString() -> string
+```
+
+#### RefreshImportedOperation
+
+```text
+ReapplyStyles { get; init; } -> bool
+RefreshImportedOperation() -> void
+Source { get; init; } -> ImportSourceJson
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### TextBoxOrder
+
+```text
+Given = 1 -> TextBoxOrder
+Reading = 0 -> TextBoxOrder
+```
+
 ### PowerSharp.AgentInterface.Operations.Layouts
 
 #### AddLayoutOperation
@@ -8980,6 +9062,39 @@ override ToString() -> string
 ```text
 ThemeVariantJson(System.Text.Json.JsonElement Value) -> void
 Value { get; init; } -> System.Text.Json.JsonElement
+override ToString() -> string
+```
+
+### PowerSharp.AgentInterface.Operations.Workbooks
+
+#### ImportWorkbookChartOperation
+
+```text
+Bounds { get; init; } -> PowerSharp.AgentInterface.Operations.BoundsJson?
+Chart { get; init; } -> System.Text.Json.JsonElement
+EmbedWorkbook { get; init; } -> PowerSharp.Spreadsheet.Import.EmbeddedWorkbookPolicy
+ImportWorkbookChartOperation() -> void
+RecordProvenance { get; init; } -> bool?
+RefreshCaches { get; init; } -> bool?
+Sheet { get; init; } -> string
+Slide { get; init; } -> string
+Source { get; init; } -> PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson
+ThemeColors { get; init; } -> PowerSharp.Spreadsheet.Import.ThemeColorPolicy
+override ToString() -> string
+```
+
+#### ImportWorkbookTableOperation
+
+```text
+ApplyCellStyles { get; init; } -> bool?
+Bounds { get; init; } -> PowerSharp.AgentInterface.Operations.BoundsJson?
+FirstRowIsHeader { get; init; } -> bool?
+ImportWorkbookTableOperation() -> void
+IncludeHidden { get; init; } -> bool
+Range { get; init; } -> string
+RecordProvenance { get; init; } -> bool?
+Slide { get; init; } -> string
+Source { get; init; } -> PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson
 override ToString() -> string
 ```
 

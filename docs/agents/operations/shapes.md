@@ -190,6 +190,16 @@ Removes the hyperlinks and click or hover actions of every shape and text of the
 { "op": "removeHyperlinks", "scope": "deck", "trigger": "hover" }
 ```
 
+## mergeTextBoxes
+
+Joins 2 to 100 text boxes of one slide, such as the lines of an imported page. The first one gets the paragraphs of the others with their formatting and the frame around all of them; the others are deleted. `order` is `reading`, as the texts are read on the slide, or `given`, as `targets` lists them. The text boxes have to be in the same group or in none (`PSA3112`).
+
+```json
+{ "op": "addShape", "parent": "@slide", "kind": "textBox", "bounds": { "x": "1in", "y": "1in", "width": "4in", "height": "0.5in" }, "text": "First line", "as": "one" },
+{ "op": "addShape", "parent": "@slide", "kind": "textBox", "bounds": { "x": "1in", "y": "1.5in", "width": "4in", "height": "0.5in" }, "text": "Second line", "as": "two" },
+{ "op": "mergeTextBoxes", "targets": ["$one", "$two"] }
+```
+
 ## Error codes
 
 | Code | Meaning | What to do |

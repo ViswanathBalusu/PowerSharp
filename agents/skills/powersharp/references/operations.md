@@ -180,6 +180,14 @@ its result, and operations that make something take `as`: a later operation of t
 {"op":"embedWorkbook","target":"slide:256/shape:4/chart"}
 ```
 
+### importWorkbookChart
+
+`source`* object, `sheet`* string, `chart`* string or integer, `slide`* string, `bounds` boundsValue, `embedWorkbook` (full | referencedRanges | none), `themeColors` (destination | source), `refreshCaches` boolean, `recordProvenance` boolean.
+
+```json
+{"op":"importWorkbookChart","source":{"path":"sales.xlsx"},"sheet":"Sales","chart":0,"slide":"slide:257","embedWorkbook":"referencedRanges"}
+```
+
 ### linkExternalWorkbook
 
 `target`* string, `uri`* string, `autoUpdate` boolean, `refresh` boolean.
@@ -526,6 +534,14 @@ its result, and operations that make something take `as`: a later operation of t
 
 ```json
 {"op":"pseudoLocalize","asNewDeck":false}
+```
+
+### refreshImported
+
+`target`* string, `source`* object, `reapplyStyles` boolean.
+
+```json
+{"op":"refreshImported","target":"slide:257/shape:4","source":{"path":"sales.xlsx"}}
 ```
 
 ### removePreservedContent
@@ -1116,6 +1132,14 @@ No members of its own.
 {"op":"group","targets":["slide:256/shape:2","slide:256/shape:3"],"name":"Legend"}
 ```
 
+### mergeTextBoxes
+
+`targets`* list of string, `order` (reading | given).
+
+```json
+{"op":"mergeTextBoxes","targets":["slide:257/shape:4","slide:257/shape:5"]}
+```
+
 ### removeHyperlinks
 
 `scope`* preservedScope, `trigger` (any | click | hover).
@@ -1544,6 +1568,14 @@ No members of its own.
 
 ```json
 {"op":"deleteRows","target":"slide:256/shape:4","index":2}
+```
+
+### importWorkbookTable
+
+`source`* object, `range`* string, `slide`* string, `bounds` boundsValue, `applyCellStyles` boolean, `firstRowIsHeader` boolean, `includeHidden` boolean, `recordProvenance` boolean.
+
+```json
+{"op":"importWorkbookTable","source":{"path":"sales.xlsx"},"range":"Sales!A1:D12","slide":"slide:257"}
 ```
 
 ### insertColumns

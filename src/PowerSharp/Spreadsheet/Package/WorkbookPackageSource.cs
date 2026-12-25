@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
+using PowerSharp.Formats;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
@@ -29,7 +30,14 @@ internal enum WorkbookReadStatus
 /// <param name="Format">The format; <see cref="WorkbookFormat.Unknown"/> when nothing was recognized.</param>
 /// <param name="Status">How far the read got.</param>
 /// <param name="Workbook">The workbook when <paramref name="Status"/> is <see cref="WorkbookReadStatus.Loaded"/>, otherwise <see langword="null"/>.</param>
-internal sealed record WorkbookReadResult(WorkbookFormat Format, WorkbookReadStatus Status, ChartWorkbook? Workbook);
+internal sealed record WorkbookReadResult(WorkbookFormat Format, WorkbookReadStatus Status, ChartWorkbook? Workbook)
+{
+    /// <summary>Gets a value that tells whether the package is sound and its main part is that of another kind of document.</summary>
+    internal bool IsOtherDocument { get; init; }
+
+    /// <summary>Gets where the reader reported why the workbook is not read, or <see langword="null"/>.</summary>
+    internal DiagnosticLocation? Location { get; init; }
+}
 
 /// <summary>
 /// What a loaded <see cref="ChartWorkbook"/> keeps of its package so that worksheets, shared strings, styles and tables can be read when they are
@@ -96,6 +104,15 @@ internal sealed class WorkbookPackageSource : IDisposable
 
     /// <summary>Gets the count of loaded cells and the limit on it (<see cref="ChartWorkbookOptions.MaxCells"/>), charged by the worksheet reader.</summary>
     internal WorkbookCellBudget? CellBudget { get; set; }
+
+    /// <summary>Gets or sets a value that tells whether the worksheets keep their <see cref="SheetLayout"/>, which the import of ranges needs.</summary>
+    internal bool KeepLayout { get; set; }
+
+    /// <summary>Gets or sets the most entries of the shared strings, or <see langword="null"/> for no limit besides those of the XML.</summary>
+    internal ImportLimit? SharedStringLimit { get; set; }
+
+    /// <summary>Gets or sets the most cell formats of the styles, or <see langword="null"/> for no limit besides those of the XML.</summary>
+    internal ImportLimit? StyleLimit { get; set; }
 
     /// <summary>
     /// Gets the shared strings, read from the package the first time a cell names one (FR-CHM-272); the empty table when the workbook has no

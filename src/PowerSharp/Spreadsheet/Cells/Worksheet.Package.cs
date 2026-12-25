@@ -48,6 +48,18 @@ public sealed partial class Worksheet
         }
     }
 
+    /// <summary>Gets the sizes, outlines and drawing of the worksheet, or <see langword="null"/> when the workbook does not keep them (<see cref="WorkbookPackageSource.KeepLayout"/>).</summary>
+    internal SheetLayout? Layout
+    {
+        get
+        {
+            EnsureLoaded();
+            return field;
+        }
+
+        set;
+    }
+
     /// <summary>Marks the worksheet as one whose cells are read from the package when they are first needed (FR-CHM-270).</summary>
     /// <param name="source">The package of the workbook.</param>
     /// <param name="entry">The sheet entry of the worksheet.</param>

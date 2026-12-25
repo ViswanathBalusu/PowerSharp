@@ -234,6 +234,17 @@ public sealed partial class ChartData
         return true;
     }
 
+    /// <summary>Gives the chart an embedded workbook whose cells its caches show already: nothing is refreshed and nothing becomes stale.</summary>
+    /// <param name="package">The bytes of an xlsx package.</param>
+    internal void AttachWorkbook(byte[] package)
+    {
+        Change(() =>
+        {
+            AutoUpdate = false;
+            SetSource(ChartDataSourceKind.EmbeddedWorkbook, Spreadsheet.WorkbookFormat.Xlsx, null, package);
+        });
+    }
+
     /// <summary>Gives the chart the date system that was set on it, so that the workbook agrees (FR-CHM-348).</summary>
     internal void ApplyDateSystem()
     {

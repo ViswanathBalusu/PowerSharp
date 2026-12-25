@@ -83,7 +83,7 @@ internal static class WorksheetWriter
 
     /// <summary>
     /// Writes the part of a worksheet from the model, in schema order: <c>dimension</c>, <c>sheetViews</c>, <c>sheetFormatPr</c>,
-    /// <c>sheetData</c> and <c>tableParts</c> (section 5.13.3).
+    /// <c>cols</c> when columns are hidden, <c>sheetData</c> and <c>tableParts</c> (section 5.13.3).
     /// </summary>
     /// <param name="writer">The writer, at the start of the document.</param>
     /// <param name="sheet">The worksheet.</param>
@@ -112,6 +112,7 @@ internal static class WorksheetWriter
         writer.WriteAttributeString("defaultRowHeight", "15");
         writer.WriteEndElement();
 
+        WriteHiddenColumns(writer, sheet);
         writer.WriteStartElement("sheetData", SpreadsheetXml.Main);
         int currentRow = -1;
         for (int i = 0; i < stored.Length; i++)
@@ -128,6 +129,10 @@ internal static class WorksheetWriter
                 currentRow = cell.Row;
                 writer.WriteStartElement("row", SpreadsheetXml.Main);
                 writer.WriteAttributeString("r", Text(currentRow + 1));
+                if (sheet.IsRowHidden(currentRow))
+                {
+                    writer.WriteAttributeString("hidden", "1");
+                }
             }
 
             CellRecord record = cell.Record;
@@ -147,6 +152,37 @@ internal static class WorksheetWriter
         }
 
         writer.WriteEndElement();
+    }
+
+    // Hidden columns that are next to each other share an element. The width is the one of a new worksheet, which x:col needs.
+    private static void WriteHiddenColumns(XmlWriter writer, Worksheet sheet)
+    {
+        int[] hidden = [.. sheet.HiddenColumns.Order()];
+        for (int i = 0; i < hidden.Length; i++)
+        {
+            int first = i;
+            while (i + 1 < hidden.Length && hidden[i + 1] == hidden[i] + 1)
+            {
+                i++;
+            }
+
+            if (first == 0)
+            {
+                writer.WriteStartElement("cols", SpreadsheetXml.Main);
+            }
+
+            writer.WriteStartElement("col", SpreadsheetXml.Main);
+            writer.WriteAttributeString("min", Text(hidden[first] + 1));
+            writer.WriteAttributeString("max", Text(hidden[i] + 1));
+            writer.WriteAttributeString("width", "9.140625");
+            writer.WriteAttributeString("hidden", "1");
+            writer.WriteEndElement();
+        }
+
+        if (hidden.Length > 0)
+        {
+            writer.WriteEndElement();
+        }
     }
 
     /// <summary>Rewrites the part of an edited worksheet (SR-CHM-123, SR-CHM-124, SR-CHM-129).</summary>

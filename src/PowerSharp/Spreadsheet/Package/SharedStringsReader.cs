@@ -9,6 +9,7 @@ using System.Xml;
 using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Xml;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Spreadsheet.Package;
 
@@ -109,7 +110,7 @@ internal static class SharedStringsReader
         {
             using Stream stream = part.OpenRead();
             using XmlReader reader = new NamespaceNormalizingReader(SafeXml.CreateReader(stream, SafeXmlReaderOptions.Default, source.Scope, partName));
-            SharedStringTable? table = Read(reader);
+            SharedStringTable? table = Read(reader, count => CheckCount(source, count, partName));
             if (table is not null)
             {
                 return table;
@@ -126,9 +127,10 @@ internal static class SharedStringsReader
 
     /// <summary>Reads the shared-strings part.</summary>
     /// <param name="reader">The reader, positioned before the first node and presenting Transitional namespaces.</param>
+    /// <param name="counted">Is told the number of entries after each one, to end the read at a limit; <see langword="null"/> for none.</param>
     /// <returns>The table, or <see langword="null"/> when the root element is not <c>x:sst</c>.</returns>
     /// <exception cref="XmlException">The part is not well-formed XML.</exception>
-    internal static SharedStringTable? Read(XmlReader reader)
+    internal static SharedStringTable? Read(XmlReader reader, Action<int>? counted = null)
     {
         ArgumentNullException.ThrowIfNull(reader);
         if (reader.MoveToContent() != XmlNodeType.Element || reader.LocalName != "sst" || reader.NamespaceURI != SpreadsheetXml.Main)
@@ -155,6 +157,7 @@ internal static class SharedStringsReader
             if (reader.NamespaceURI == SpreadsheetXml.Main && reader.LocalName == "si")
             {
                 entries.Add(ReadItem(reader));
+                counted?.Invoke(entries.Count);
             }
             else
             {
@@ -270,6 +273,14 @@ internal static class SharedStringsReader
 
         reader.Read();
         return new SharedStringRun(text, properties);
+    }
+
+    private static void CheckCount(WorkbookPackageSource source, int count, string partName)
+    {
+        if (source.SharedStringLimit is { } limit && count > limit.Value)
+        {
+            source.Scope.Diagnostics.ThrowLimitExceeded(limit.Id, limit.Value, count, new DiagnosticLocation(PartName: partName));
+        }
     }
 
     private static OpcPart? FindPart(WorkbookPackageSource source)

@@ -37,7 +37,7 @@ namespace PowerSharp.Spreadsheet.Package;
 /// written without <c>t</c> in the shortest form that round-trips in invariant text ("0" for negative zero); text constants are shared strings,
 /// numbered in order of first use over worksheets, rows and columns (SR-CHM-125); a formula cell has <c>x:f</c> with the text as the model holds
 /// it, followed by its cached value, if any, as <c>str</c>, <c>b</c>, <c>e</c> or a number; <c>t="inlineStr"</c> and <c>t="d"</c> are never written.
-/// Hidden rows and columns, row heights and column widths are not in the model of a new workbook and are not written.
+/// Rows with cells and columns that are hidden are written so. Row heights and column widths are not in the model of a new workbook and are not written.
 /// </para>
 /// <para>
 /// <b>Determinism.</b> The text is built without the culture of the host and the package is saved by the deterministic ZIP writer of chapter 06

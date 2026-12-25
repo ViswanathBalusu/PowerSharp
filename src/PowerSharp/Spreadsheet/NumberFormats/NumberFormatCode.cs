@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace PowerSharp.Spreadsheet;
 
@@ -33,6 +34,7 @@ public sealed class NumberFormatCode
         IsGeneral = errors.Count > 0 || (sections.Length == 1 && first.IsPlainGeneral);
         IsDateTime = errors.Count == 0 && first.IsDateTime;
         IsPercent = errors.Count == 0 && first.IsPercent;
+        IsApproximated = errors.Count == 0 && sections.Any(static section => section.IsApproximated);
         IsText = errors.Count == 0 && sections.Length == 1 && first.Kind == NumberFormatSectionKind.Text;
     }
 
@@ -65,6 +67,9 @@ public sealed class NumberFormatCode
 
     /// <summary>Gets the reasons the code is invalid, in the order found. The list is empty for a valid code. Readers report a non-empty list as <c>PS1614</c>.</summary>
     public IReadOnlyList<string> Errors { get; }
+
+    /// <summary>Gets a value indicating whether a section asks for an era, a calendar or a numeral system, which shows in the closest way that the engine has.</summary>
+    internal bool IsApproximated { get; }
 
     /// <summary>Gets a value indicating whether any section has an effective condition.</summary>
     internal bool HasConditions { get; }

@@ -155,7 +155,7 @@ public sealed class ImagingTargetsTests
         return target.Run(input, scope);
     }
 
-    // Runs for 40 ms whatever the token says, and tells that it was cancelled.
+    // Goes on for 40 ms after the cancellation, and tells that it was cancelled. It waits for the cancellation, because on a busy computer a fixed time can be over before it comes.
     private sealed class DeafTarget : IFuzzTarget
     {
         public string Name => "deaf";
@@ -170,6 +170,11 @@ public sealed class ImagingTargetsTests
 
         public FuzzRunResult Run(ReadOnlySpan<byte> input, OperationScope scope)
         {
+            if (scope.CallerCancellation.CanBeCanceled)
+            {
+                _ = scope.CallerCancellation.WaitHandle.WaitOne(TimeSpan.FromSeconds(5));
+            }
+
             Thread.Sleep(40);
             scope.Cancellation.ThrowIfCancellationRequested();
             return new FuzzRunResult(1);

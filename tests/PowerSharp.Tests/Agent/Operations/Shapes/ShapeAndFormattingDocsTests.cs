@@ -47,7 +47,7 @@ public sealed partial class ShapeAndFormattingDocsTests
     }
 
     [TestMethod]
-    [DataRow("shapes.md", 23)]
+    [DataRow("shapes.md", 24)]
     [DataRow("formatting.md", 7)]
     public void EveryExample_Applies(string page, int count)
     {

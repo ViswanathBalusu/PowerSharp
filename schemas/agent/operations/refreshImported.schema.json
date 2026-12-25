@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/refreshImported/1.0/refreshImported.schema.json",
+  "title": "refreshImported",
+  "description": "The Deck operation refreshImported: destructive, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "refreshImported",
+      "target": "slide:257/shape:4",
+      "source": {
+        "path": "sales.xlsx"
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "refreshImported",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string",
+      "description": "A table or chart that was imported with recordProvenance."
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "blob": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(blob:)?[0-9a-fA-F]{8,64}$",
+          "description": "The hash of a file that the host put into the presentation."
+        },
+        "dataUri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^data:"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "A path that the host resolves."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Where the file comes from: exactly one of blob, dataUri and path. A file that needs a password is refused; the user gives the password to the host.",
+      "minProperties": 1,
+      "maxProperties": 1
+    },
+    "reapplyStyles": {
+      "type": "boolean",
+      "description": "Give the cells of a table the look of the workbook again. Formatting made on the slide is lost."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "source"
+  ]
+}

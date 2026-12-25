@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/mergeTextBoxes/1.0/mergeTextBoxes.schema.json",
+  "title": "mergeTextBoxes",
+  "description": "The Shapes operation mergeTextBoxes: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "mergeTextBoxes",
+      "targets": [
+        "slide:257/shape:4",
+        "slide:257/shape:5"
+      ]
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "mergeTextBoxes",
+      "description": "The operation name."
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 2,
+      "maxItems": 100,
+      "description": "Text boxes of one slide, all in the same group or in none. The first one in the order stays."
+    },
+    "order": {
+      "enum": [
+        "reading",
+        "given"
+      ],
+      "default": "reading",
+      "description": "Join the texts as they are read on the slide, or as targets lists them."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "targets"
+  ]
+}

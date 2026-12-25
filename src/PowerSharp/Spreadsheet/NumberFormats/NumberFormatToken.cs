@@ -123,4 +123,8 @@ internal readonly record struct NumberFormatToken(
     int Count = 0,
     string? Text = null,
     char Char = '\0',
-    NumberFormatDigitPart Part = NumberFormatDigitPart.None);
+    NumberFormatDigitPart Part = NumberFormatDigitPart.None)
+{
+    /// <summary>The <see cref="Char"/> of a token that asks for something the engine does not have and shows in the closest way it can: a calendar, an era year or a numeral system.</summary>
+    internal const char Approximated = '~';
+}

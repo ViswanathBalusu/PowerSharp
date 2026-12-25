@@ -31,6 +31,7 @@ public sealed class NumberFormatConformanceTests
         ["text"] = 30,
         ["locale"] = 12,
         ["invalid"] = 9,
+        ["cells"] = 110,
     };
 
     // The pairs of the formatter's own tests and the pairs that were measured with Excel.

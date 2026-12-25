@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 using PowerSharp.CorpusGen;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Ai.Tests.Tools;
@@ -22,7 +23,8 @@ public sealed class ResultSizeCorpusTests
     [DataRow(SizeClass.L)]
     public async Task ReadTools_CorpusDeck_StayWithinTheDefaultBudget(SizeClass size)
     {
-        using var session = new PresentationSession();
+        // The size of the results is measured, not the time: checking the L deck takes most of the default minute when the computer is busy.
+        using var session = new PresentationSession(new PresentationSessionOptions { Limits = ResourceLimits.Untrusted with { MaxDuration = TimeSpan.FromMinutes(5) } });
         using var file = new MemoryStream(CorpusGenerator.Generate(size));
         _ = await session.OpenAsync(file);
         var options = new ToolsetOptions { Session = session };

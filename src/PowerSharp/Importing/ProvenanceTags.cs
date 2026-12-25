@@ -387,7 +387,7 @@ public static class ProvenanceTags
         return tags.TryGetValue(name, out string? text) && ImportProvenance.IsValidText(text) ? text : null;
     }
 
-    private static string KindToken(ImportSourceKind kind)
+    internal static string KindToken(ImportSourceKind kind)
     {
         return kind switch
         {

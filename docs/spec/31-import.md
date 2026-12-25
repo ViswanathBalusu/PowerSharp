@@ -239,23 +239,22 @@ public sealed record HtmlSlidesImportResult(IReadOnlyList<Slide> Slides, ImportR
 
 ```csharp
 namespace PowerSharp.Spreadsheet.Import;   // core assembly; the namespace is fixed by docs/api/namespaces.md (C6): PowerSharp.Spreadsheets is dropped, the chart workbook of chapter 16 is PowerSharp.Spreadsheet
-                                           // Worksheet and CellValue below share their names with chapter 16 types: open question 13 of section 13
 
 public sealed class Workbook : IDisposable
 {
     public static Workbook Open(Stream stream, WorkbookOpenOptions? options = null);
     public static Workbook Open(string path, WorkbookOpenOptions? options = null);
-    public static Workbook FromCsv(TextReader csv, CsvOptions? options = null);       // one worksheet
-    public IReadOnlyList<Worksheet> Worksheets { get; }
+    public static Workbook FromCsv(TextReader csv, CsvOptions? options = null);       // one worksheet; also from a Stream
+    public IReadOnlyList<WorkbookSheet> Worksheets { get; }
     public IReadOnlyList<DefinedName> DefinedNames { get; }
     public DateSystem DateSystem { get; }                                          // Date1900, Date1904
-    public Worksheet? FindWorksheet(string name);                                  // case-insensitive, as Excel
+    public WorkbookSheet? FindWorksheet(string name);                                  // case-insensitive, as Excel
     public WorkbookCell GetCell(string reference);                                 // "B3" (first sheet), "'Q1 Data'!B3"
-    public CellRange GetRange(string reference, RangeReadOptions? options = null); // "Sheet1!A1:C5", a defined name
+    public WorkbookRange GetRange(string reference, RangeReadOptions? options = null); // "Sheet1!A1:C5", a defined name
     public WorkbookView Describe();                                                // JSON-friendly summary for agents
 }
 
-public sealed class Worksheet
+public sealed class WorkbookSheet
 {
     public string Name { get; }
     public int Index { get; }
@@ -285,7 +284,7 @@ public readonly record struct CellValue(CellValueKind Kind, double Number, strin
     public DateTime? AsDateTime(DateSystem system);            // null unless Kind == Number
 }
 
-public sealed record WorkbookChartInfo(int Index, string Name, string ChartKind, Rect AnchorBounds);
+public sealed record WorkbookChartInfo(int Index, string Name, string ChartKind, Rect2D AnchorBounds);
 
 public static class WorkbookImporter
 {
@@ -296,9 +295,9 @@ public static class WorkbookImporter
 
 public sealed record WorkbookTableImportOptions
 {
-    public Rect? Bounds { get; init; }                     // null: Excel sizes at the slide's top-left content area
+    public Rect2D? Bounds { get; init; }                     // null: Excel sizes at the slide's top-left content area
     public bool ApplyCellStyles { get; init; } = true;
-    public TableStyleRef? TableStyle { get; init; }        // used when ApplyCellStyles is false
+    public TableStyleReference? TableStyle { get; init; }        // used when ApplyCellStyles is false
     public bool? FirstRowIsHeader { get; init; }           // null: detect (bold or bordered first row)
     public bool IncludeHidden { get; init; }
     public bool ScaleToFitBounds { get; init; } = true;
@@ -309,8 +308,8 @@ public sealed record WorkbookTableImportOptions
 
 public sealed record WorkbookChartImportOptions
 {
-    public Rect? Bounds { get; init; }                     // null: the chart's anchor size, placed at the top-left
-    public EmbeddedWorkbookPolicy EmbedWorkbook { get; init; } = EmbeddedWorkbookPolicy.Full; // Full, ReferencedRangesOnly, None
+    public Rect2D? Bounds { get; init; }                     // null: the chart's anchor size, placed at the top-left
+    public EmbeddedWorkbookPolicy? EmbedWorkbook { get; init; } // Full, ReferencedRangesOnly, None; null: see FR-IMP-454
     public ThemeColorPolicy ThemeColors { get; init; } = ThemeColorPolicy.UseDestinationTheme; // or KeepSourceColors
     public bool RefreshCaches { get; init; } = true;
     public bool RecordProvenance { get; init; }
@@ -320,13 +319,21 @@ public readonly record struct WorkbookChartSelector(string Sheet, string? Name, 
 
 public sealed record WorkbookOpenOptions
 {
-    public string? Password { get; init; }                 // encrypted workbooks ([32])
+    public SecretValue? Password { get; init; }               // encrypted workbooks ([32])
     public bool RecalculateMissing { get; init; } = true;  // formula engine of [16] for cells without cached values
     public WorkbookLimits Limits { get; init; } = WorkbookLimits.Default;
     public DiagnosticsOptions Diagnostics { get; init; } = DiagnosticsOptions.Default;
 }
 
-public sealed record WorkbookRefreshOptions(bool ReapplyStyles = false, bool RefreshCaches = true);
+public sealed record WorkbookRefreshOptions
+{
+    public bool ReapplyStyles { get; init; }
+    public bool RefreshCaches { get; init; } = true;
+    public bool IncludeHidden { get; init; }
+    public CultureInfo? Culture { get; init; }
+    public int MaxCells { get; init; } = 10_000;           // the same rule as for the import (FR-IMP-448)
+    public EmbeddedWorkbookPolicy? EmbedWorkbook { get; init; } // null: see FR-IMP-461
+}
 ```
 
 `Workbook` is read-only and thread-safe for concurrent reads. Its parts are parsed lazily per worksheet; shared strings and styles are parsed once on first use.
@@ -343,7 +350,7 @@ public sealed record WorkbookRefreshOptions(bool ReapplyStyles = false, bool Ref
 | FR-IMP-004 | Recoverable problems MUST be reported as `PS31xx` diagnostics to the sink in options and counted in the import report; only the failures listed in section 8.1 MAY throw. | P1 | M6 | U |
 | FR-IMP-005 | Import MUST be deterministic: the same source bytes, options and font set MUST produce the same model, the same import report and byte-identical saved output (C8). | P1 | M6 | R |
 | FR-IMP-006 | Every import entry point MUST return an `ImportReport` whose units, counts, substitutions and diagnostic counts match what was created, and the report MUST serialize to JSON with a source-generated contract and a published schema. | P1 | M6 | U |
-| FR-IMP-007 | Enhancement: with `RecordProvenance`, created slides and shapes MUST carry provenance tags (`PowerSharp.Import.Kind`, `.Source` as the SHA-256 of the source bytes, `.Page`, `.Range`, `.Chart`, `.ImporterVersion`); without it no provenance tag MAY be written. | P2 | M6 | U |
+| FR-IMP-007 | Enhancement: with `RecordProvenance`, created slides and shapes MUST carry provenance tags (`PowerSharp.Import.Kind`, `.Source` as the SHA-256 of the source bytes, `.Page`, `.Range`, `.Chart`, `.ImporterVersion`); without it no provenance tag MAY be written. Charts carry one more tag, `PowerSharp.Import.EmbeddedWorkbook` (`full`, `referencedRanges` or `none`), which tells a refresh what the chart was given; a chart without it is refreshed with `ReferencedRangesOnly`. | P2 | M6 | U |
 | FR-IMP-008 | Importers MUST NOT access the network or the file system except through the `IResourceResolver` in options, and MUST NOT execute scripts, actions or macros found in sources. | P1 | M6 | U |
 | FR-IMP-009 | Import entry points MUST accept `Stream`, `ReadOnlyMemory<byte>` and path inputs (API7); a stream MUST be read to its end before parsing, checking the file-size limit before each block is kept. (A PDF file goes into memory, as its objects are found by position; it is not put into the blob store, which would keep it as long as the presentation lives.) | P1 | M6 | U |
 
@@ -685,7 +692,7 @@ public sealed record WorkbookRefreshOptions(bool ReapplyStyles = false, bool Ref
 | FR-IMP-412 | References MUST parse A1 cells with optional `$`, sheet-qualified forms with quoted names (`'Q1 ''Data'''!A1:B2`), ranges, whole columns (`A:C`) and rows (`1:3`) clipped to the used range (`PS3157`), and workbook- and sheet-scoped defined names, within columns A–XFD and rows 1–1,048,576; multi-area references MUST be rejected for tables. | P1 | M6 | U |
 | FR-IMP-413 | Sheet names MUST match case-insensitively with ordinal case folding, as Excel does. | P1 | M6 | U |
 | FR-IMP-414 | Cell values MUST be typed by `c@t`: `n` (default), `s` (shared string), `str`, `inlineStr`, `b`, `e` (every Excel error literal, including `#SPILL!` and `#CALC!`) and `d` (ISO 8601); absent cells MUST be `Empty`. | P1 | M6 | U |
-| FR-IMP-415 | Formula cells MUST expose the formula text (expanding shared formulas relative to their anchor) and the cached value; without a cached value the formula engine of [16](16-charts-model-data.md) MUST compute it when `RecalculateMissing` is set (default), and the value MUST be `Empty` with `PS3150` otherwise. | P1 | M6 | U |
+| FR-IMP-415 | Formula cells MUST expose the formula text (expanding shared formulas relative to their anchor) and the cached value; without a cached value the formula engine of [16](16-charts-model-data.md) MUST compute it when `RecalculateMissing` is set (default), and the value MUST be `Empty` with `PS3150` otherwise. Covered cells of a merged range keep their own (empty) value; `MergedRanges` lists the ranges. | P1 | M6 | U |
 | FR-IMP-416 | Rich-text shared strings MUST keep their runs with `b`, `i`, `u`, `strike`, `sz`, `color`, `rFont`, `vertAlign` and `scheme`; phonetic runs MUST be ignored. | P1 | M6 | U |
 | FR-IMP-417 | Numbers formatted with a date or time format MUST convert to dates in the workbook's date system (1900, including the nonexistent 1900-02-29 at serial 60, or 1904), and serials below 0 or above 2,958,465 MUST NOT convert. | P1 | M6 | U |
 | FR-IMP-418 | Hidden rows and columns, rows hidden by outline collapse and rows hidden by filters MUST be reported, and `RangeReadOptions.IncludeHidden = false` MUST skip them. | P1 | M6 | U |
@@ -696,7 +703,7 @@ public sealed record WorkbookRefreshOptions(bool ReapplyStyles = false, bool Ref
 | FR-IMP-423 | Enhancement: `Workbook.FromCsv` MUST parse RFC 4180 (quoted fields, doubled quotes, CR LF or LF, newlines inside quotes), detect the delimiter (comma, semicolon, tab or vertical bar) from the first 10 lines unless set, honour a BOM (default UTF-8), and type numbers with `CsvOptions.Culture` (default invariant). | P2 | M6 | U |
 | FR-IMP-424 | `Workbook.Describe` MUST return worksheets (name, kind, visibility, used range, row and column counts), charts (index, name, kind, anchor range), defined names (name, scope, reference) and tables (name, range, header row) as JSON with a published schema. | P1 | M6 | U |
 | FR-IMP-425 | Enhancement: structured references to Excel tables (`Table1[#All]`, `Table1[#Data]`, `Table1[#Headers]`, `Table1[Column]`, `Table1[[#Headers],[A]:[C]]`) MUST resolve to cell ranges from the table parts. | P3 | M6 | U |
-| FR-IMP-426 | `GetRange` MUST return the cells of a reference in row-major order with values, formulas, formatted text and styles. | P1 | M6 | U |
+| FR-IMP-426 | `GetRange` MUST return the cells of a reference in row-major order with values, formulas, formatted text and styles. A range MUST NOT take memory for addresses that the worksheet has no cell for: `Cells` makes empty cells when they are read. | P1 | M6 | U |
 
 ### 4.23 Number formats
 
@@ -722,8 +729,8 @@ public sealed record WorkbookRefreshOptions(bool ReapplyStyles = false, bool Ref
 | FR-IMP-445 | Merged ranges MUST become table merges, clipped to the imported range. | P1 | M6 | U |
 | FR-IMP-446 | `FirstRowIsHeader` MUST set the table's first-row flag, and when null the first row MUST count as a header when it is bold or has a bottom border that the second row lacks. | P1 | M6 | U |
 | FR-IMP-447 | Without `ApplyCellStyles` the table MUST use `TableStyle` (default: the presentation's default table style) with cell text and number formats only. | P1 | M6 | U |
-| FR-IMP-448 | A range with more than `MaxCells` cells MUST be rejected with `ArgumentException` before the target changes. | P1 | M6 | U |
-| FR-IMP-449 | Enhancement: `WorkbookImporter.Refresh` on a table with provenance tags MUST re-read its range, update cell text and values, add or remove trailing rows and columns, and keep slide-side formatting unless `ReapplyStyles` is set. | P2 | M6 | U |
+| FR-IMP-448 | A range with more than `MaxCells` cells MUST be rejected with `ArgumentException` before the target changes. `MaxCells` counts the cells that are shown and is checked before the limits of the workbook. A range without a shown cell is an `ArgumentException` too. `WorkbookRefreshOptions.MaxCells` has the same rule. | P1 | M6 | U |
+| FR-IMP-449 | Enhancement: `WorkbookImporter.Refresh` on a table with provenance tags MUST re-read its range, update cell text and values, add or remove trailing rows and columns, and keep slide-side formatting unless `ReapplyStyles` is set. A table that was imported by a defined name or a structured reference MUST remember that name, so that it grows with it. | P2 | M6 | U |
 
 ### 4.25 Chart import from workbooks
 
@@ -733,14 +740,14 @@ public sealed record WorkbookRefreshOptions(bool ReapplyStyles = false, bool Ref
 | FR-IMP-451 | `WorkbookChartSelector` MUST select by name (case-insensitive, first match) or zero-based index, and a missing chart MUST raise `ArgumentException` listing the available names. | P1 | M6 | U |
 | FR-IMP-452 | The chart part MUST be read by the ChartML reader of [16](16-charts-model-data.md) into the chart model with formatting, series formulas (`c:f`), caches and extension lists, and the chart style and color-style parts MUST be copied. | P1 | M6 | U |
 | FR-IMP-453 | The default chart size MUST come from the anchor (`twoCellAnchor` from and to cells with offsets through the column widths and row heights, `oneCellAnchor` extent, `absoluteAnchor` extent), placed at the top-left of the slide's content area unless `Bounds` is set. | P1 | M6 | U |
-| FR-IMP-454 | `EmbeddedWorkbookPolicy.Full` MUST embed the source workbook re-packaged as XLSX without its VBA project and external-link parts, with formulas unchanged. | P1 | M6 | U |
+| FR-IMP-454 | `EmbeddedWorkbookPolicy.Full` MUST embed the source workbook re-packaged as XLSX without its VBA project and external-link parts, with formulas unchanged. `EmbedWorkbook` is nullable: `null`, the default, MUST mean `Full` for a workbook that was not encrypted and `ReferencedRangesOnly` for one that was, because the embedded workbook is not encrypted; a policy that the caller names MUST be followed. `Full` also drops macro sheets and attached toolbars; formulas that name another workbook (`[n]`) stay as they are. `ReferencedRangesOnly` MUST keep hidden rows and columns hidden. | P1 | M6 | U |
 | FR-IMP-455 | `ReferencedRangesOnly` MUST embed a new workbook, written by the chart workbook writer of [16](16-charts-model-data.md), that holds only the referenced cells (values and number formats) on sheets with the original names and the defined names the formulas use, so references stay valid. | P1 | M6 | U |
 | FR-IMP-456 | `None` MUST import the chart with its caches and no embedded workbook. | P1 | M6 | U |
 | FR-IMP-457 | With `RefreshCaches`, `c:numCache`, `c:strCache` and chartex data caches MUST be recomputed from current cell values, using the cell number format when the chart format is source-linked. | P1 | M6 | U |
 | FR-IMP-458 | `UseDestinationTheme` MUST keep scheme-color and theme-font references so the chart adopts the presentation theme, and `KeepSourceColors` MUST resolve every scheme color, style-matrix reference and theme font against the workbook theme into explicit values. | P1 | M6 | U |
 | FR-IMP-459 | Pivot charts MUST import as static charts with their caches and the pivot source removed (`PS3153`), and charts with external data links MUST import with their caches (`PS3154`). | P2 | M6 | U |
 | FR-IMP-460 | A chart whose type the chart model of [16](16-charts-model-data.md) does not support MUST raise `FeatureNotSupportedException` with `PS3153`. | P1 | M6 | U |
-| FR-IMP-461 | Enhancement: `WorkbookImporter.Refresh` on a chart with provenance tags MUST re-read its series data into the embedded workbook and caches, report series-count changes, and keep the chart's formatting. | P2 | M6 | U |
+| FR-IMP-461 | Enhancement: `WorkbookImporter.Refresh` on a chart with provenance tags MUST re-read its series data into the embedded workbook and caches, report series-count changes, and keep the chart's formatting. Without a policy a refresh MUST NOT embed more than the chart was given: nothing if it has no workbook, and the whole workbook only if it was imported with `Full`, its workbook still has more than the referenced cells, and the source is not encrypted. Series that come or go are the units `addedSeries:<name>` and `removedSeries:<name>` of the report. | P2 | M6 | U |
 
 ### 4.26 AI surface
 
@@ -1152,7 +1159,7 @@ Epic exit criteria: all P1 rows of this chapter pass; the round-trip, visual and
 | Aspose.Slides type | PowerSharp equivalent | Requirements | Pri | Notes |
 |---|---|---|---|---|
 | `Import.PdfImportOptions` | `PdfImportOptions` record used by `PdfImporter.ImportPages`, `ImportPagesAsync` and `CreatePresentation` | FR-IMP-270..282, FR-IMP-330..334 | P1 | `DetectTables` maps to `PdfImportOptions.DetectTables`. The slide-collection members `AddFromPdf` map to `PdfImporter.ImportPages`. PowerSharp adds modes, page selection, fit, text grouping, structure-tree use and OCR hooks. |
-| `Import.ExcelWorkbookImporter` | `WorkbookImporter.ImportTable`, `ImportChart`, `Refresh` | FR-IMP-440..461 | P1 | Positions are `Rect` values in `Length` units; `embedAllWorkbook` maps to `EmbeddedWorkbookPolicy`; overloads taking paths or streams open a `Workbook` first. |
+| `Import.ExcelWorkbookImporter` | `WorkbookImporter.ImportTable`, `ImportChart`, `Refresh` | FR-IMP-440..461 | P1 | Positions are `Rect2D` values; `embedAllWorkbook` maps to `EmbeddedWorkbookPolicy`; overloads taking paths or streams open a `Workbook` first. |
 | `Excel.ExcelDataWorkbook`, `Excel.IExcelDataWorkbook` | `Workbook` with `Worksheet` | FR-IMP-410..426 | P1 | `GetCells(reference, skipHidden)` maps to `GetRange` with `IncludeHidden`; `GetCell` overloads to `Workbook.GetCell` and `Worksheet.GetCell`; `GetChartsFromWorksheet` to `Worksheet.Charts`; `GetWorksheetNames` to `Worksheets`. One sealed class, no interface. |
 | `Excel.ExcelDataCell`, `Excel.IExcelDataCell` | `WorkbookCell` (readonly record struct) with `CellValue` | FR-IMP-414..417, FR-IMP-430..436 | P1 | Typed value instead of `object`; `Name` is the A1 address; zero-based `Row` and `Column` in `CellAddress`. |
 | `Import.IExternalResourceResolver`, `Import.ExternalResourceResolver` | `IResourceResolver` of [05](05-diagnostics-limits-resources.md), with `data:` URIs resolved by default | FR-IMP-400..404 | P1 | The same resolver serves SVG pictures ([14](14-pictures-imaging.md)) and HTML import; no network access unless the caller's resolver provides it. |
@@ -1170,7 +1177,7 @@ Imported content is ordinary slides, shapes, tables and charts, so it appears th
 { "ref": "slide:271/shape:2",  "origin": { "kind": "workbook", "source": "51d0e7c3", "sheet": "Sales", "chart": "Chart 2" } }
 ```
 
-`source` is the first 8 hex digits of the source's SHA-256. Import adds no ref steps.
+`source` is the first 8 hex digits of the source's SHA-256. `importerVersion` is written for every kind. Import adds no ref steps.
 
 ### 12.2 Source views
 
@@ -1178,17 +1185,17 @@ Imported content is ordinary slides, shapes, tables and charts, so it appears th
 
 ### 12.3 Operations
 
-`SourceRef` is one of `{ "blob": "<sha256>" }` (registered by the host), `{ "dataUri": "data:…" }` (within the request size limit) or `{ "path": "…" }` (resolved by the host's resolver; sandboxed by the MCP server). `Bounds` is the bounds object of the shape operations of [09](09-shapes-geometry.md). Every operation returns the created refs and its `ImportReport` in the per-operation details.
+`SourceRef` is one of `{ "blob": "<sha256>" }` (registered by the host, or 8 to 64 hexadecimal digits of the hash of a blob in the presentation, with or without `blob:`), `{ "dataUri": "data:…" }` (within the request size limit) or `{ "path": "…" }` (resolved by the host's resolver; sandboxed by the MCP server). `Bounds` is the bounds object of the shape operations of [09](09-shapes-geometry.md). Every operation returns the created refs and its `ImportReport` in the per-operation details.
 
 | Operation | Parameters (type, range, default) | Validation and errors |
 |---|---|---|
 | `importPdfPages` | `source` SourceRef; `pages` string selection (default `"all"`); `mode` `editable`, `picture`, `pictureWithText` or `auto` (default `editable`); `position` integer 0 to slide count (default append); `layout` layout ref; `fit` `contain`, `cover`, `stretch` or `none`; `resizeSlides` boolean; `textGrouping` `lines`, `paragraphs` or `blocks`; `textMode` `editable`, `outlines` or `hybrid`; `detectTables` boolean (false); `semanticPlaceholders` boolean (false); `recordProvenance` boolean (true) | Source unavailable `PSA3101`; not a PDF or corrupt `PSA3102`; encrypted `PSA3103`; selection malformed or out of range `PSA3104`; permissions deny the mode `PSA3105`; more than 200 pages per operation `PSA3110`; picture mode without a rasterizer in the host `PSA3113`; layout not found `PSA3803` |
 | `importHtml` | `target` ref to a shape with a text body or its `text` step; `html` string up to 1 MiB, or `source` SourceRef; `insert` `append`, `replace` or `at` (default `append`); `paragraph` integer for `at`; `baseUri` string; `images` `ignore` or `altText`; `inheritFormatting` boolean (true) | Target missing `PSA3803`; target without a text body `PSA3804`; `paragraph` out of range `PSA3806`; input larger than 1 MiB `PSA3110`; source problems `PSA3101`/`PSA3102` |
 | `importHtmlSlides` | `html` or `source`; `position` integer; `startSlide` slide ref; `layout` layout ref; `splitAtHeading` integer 0–6 (default 1); `overflow` `split`, `shrink` or `none`; `tablesAsShapes` boolean (true); `images` `ignore`, `altText` or `pictures` | Layout without a body placeholder `PSA3111`; more than 200 slides produced `PSA3110`; plus the errors of `importHtml` |
-| `importWorkbookTable` | `source` SourceRef; `range` string (A1 reference or defined name); `slide` slide ref; `bounds` Bounds (optional); `applyCellStyles` boolean (true); `firstRowIsHeader` boolean or null; `includeHidden` boolean (false) | Workbook encrypted `PSA3103`; sheet not found `PSA3106` (with the sheet names in `expected`); range malformed or multi-area `PSA3107`; more than 10,000 cells `PSA3108` |
-| `importWorkbookChart` | `source` SourceRef; `sheet` string; `chart` string name or integer index; `slide` slide ref; `bounds` Bounds (optional); `embedWorkbook` `full`, `referencedRanges` or `none` (default `full`); `themeColors` `destination` or `source`; `refreshCaches` boolean (true) | Sheet not found `PSA3106`; chart not found `PSA3109` (with the chart names in `expected`); unsupported chart type `PSA3102` |
-| `refreshImported` | `target` ref to a table or chart; `source` SourceRef; `reapplyStyles` boolean (false) | Target without provenance tags, or source of a different kind `PSA3114`; range or chart no longer present `PSA3107`/`PSA3109` |
-| `mergeTextBoxes` | `targets` array of 2–100 shape refs on one slide; `order` `reading` or `given` (default `reading`) | A target missing `PSA3803`; not a text box, inside a different group, or on another slide `PSA3112` |
+| `importWorkbookTable` | `source` SourceRef; `range` string (A1 reference or defined name); `slide` slide ref; `bounds` Bounds (optional); `applyCellStyles` boolean (true); `firstRowIsHeader` boolean or null; `includeHidden` boolean (false); `recordProvenance` boolean (true). The source can also be CSV, by media type or extension | Workbook encrypted `PSA3103`; sheet not found `PSA3106` (with the sheet names in `expected`); range malformed or multi-area `PSA3107`; more than 10,000 cells `PSA3108` |
+| `importWorkbookChart` | `source` SourceRef; `sheet` string; `chart` string name or integer index; `slide` slide ref; `bounds` Bounds (optional); `embedWorkbook` `full`, `referencedRanges` or `none` (default `full`); `themeColors` `destination` or `source`; `refreshCaches` boolean (true); `recordProvenance` boolean (true) | Sheet not found `PSA3106`; chart not found `PSA3109` (with the chart names in `expected`); unsupported chart type `PSA3102` |
+| `refreshImported` | `target` ref to a table or chart; `source` SourceRef; `reapplyStyles` boolean (false) | Target without provenance tags, or source of a different kind `PSA3114`; range or chart no longer present `PSA3107`/`PSA3109`; more than 10,000 cells `PSA3108` |
+| `mergeTextBoxes` | `targets` array of 2–100 shape refs on one slide; `order` `reading` or `given` (default `reading`; hidden text boxes come last) | A target missing `PSA3803`; not a text box, inside a different group, or on another slide `PSA3112` |
 
 ### 12.4 Operation error codes
 
@@ -1236,8 +1243,8 @@ PSL3810 ([38](38-ai-agent-interface.md)) covers missing alt text on imported pic
 10. Sharing encoding tables and filter code with the PDF writer of [27](27-pdf-export.md) through source-linked internal files under `src/Shared/Pdf/`. Default: share tables only. Decided by E27 and E31.
 11. External reference renderer for the PDF visual corpus. Default: chosen in E36 among tools available to CI. Owner approves. Tracked as D-123.
 12. CMYK conversion without an output intent: the formula of section 6.3, or a bundled CMYK profile with a redistributable license. Default: the formula. Owner decides. Tracked as D-082.
-13. `Worksheet` and `CellValue` of section 3.7 (`PowerSharp.Spreadsheet.Import`) have the same names as the chart-workbook types of [16](16-charts-model-data.md) (`PowerSharp.Spreadsheet`), which a consumer importing both namespaces would see as ambiguous. Options: rename the import view types (for example `WorkbookSheet` and `WorkbookValue`), or reuse the chapter 16 types and add the missing members there. Section 3.7 keeps the current names until this is decided. Decides: E31.
-14. `WorkbookChartInfo.AnchorBounds`, `WorkbookTableImportOptions.Bounds` and `WorkbookChartImportOptions.Bounds` use an undefined type `Rect`. Likely `Rect2D` of `PowerSharp.Primitives.Geometry` ([04](04-core-primitives.md)); confirm, or define a worksheet-anchor type in cells. Decides: E31.
+13. Decided by E31: the view types of section 3.7 are `WorkbookSheet` and `WorkbookRange`, because `Worksheet` and `CellRange` are the names of the chart-workbook types of [16](16-charts-model-data.md) and a program that uses both namespaces would find them ambiguous.
+14. Decided by E31: `Bounds` and `AnchorBounds` of section 3.7 are `Rect2D` values of `PowerSharp.Primitives.Geometry` ([04](04-core-primitives.md)).
 15. `ImportReport` uses `ImportSourceKind` and `FontSubstitution`, which no chapter declares, and `PdfImportOptions.Pages` uses a one-based `PageSelection` that differs from the `PageSelection` of [24](24-scene-construction.md) (zero-based, `PowerSharp.Rendering`), a package `PowerSharp.Import.Pdf` does not reference. Declare `ImportSourceKind` and `FontSubstitution` next to `ImportReport` in `PowerSharp.Formats`, and rename the PDF type (for example `PdfPageSelection`) in `PowerSharp.Import.Pdf`. Decides: E31.
 16. Malformed PDF numbers, found by T31.02.01. FR-IMP-021 lists a leading `+` and a leading or trailing `.` among the forms to tolerate, but ISO 32000-2 §7.3.3 allows all three (`+123.6`, `4.`, `-.002`), so the lexer reports PS3104 only for repeated signs (the first sign wins), exponents, digits-less signs or periods (read as 0), trailing characters after a number (the longest valid number is taken and a new token starts), integers beyond `long` (read as reals) and unterminated strings. FR-IMP-021 should name these forms.
 17. Encoding labels without a .NET decoder, found by T31.24.01. FR-IMP-340 does not say how to treat a label in the Encoding Standard's table whose encoding has no .NET decoder (ISO-8859-10, -14 and -16); the default treats it as unknown, falls back and reports PS3133. FR-IMP-341 does not say whether MaxInputChars counts before or after NUL removal; the default counts before. The shared framework's code pages still differ from the standard's indexes at a few single-byte positions (ISO-8859-7, ISO-8859-8, macintosh, x-mac-cyrillic) and in invalid-sequence handling of multi-byte encodings; E31 decides whether to ship index tables.

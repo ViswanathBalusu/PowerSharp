@@ -115,6 +115,9 @@ Code for most of these exists; look for it first and finish what is named here. 
 |---|---|
 | `T08.13.01`, `T11.26.03`, `T13.17.01` to `.03`, `T15.22.04`, `T28.13.01` | Benchmarks or budgets that were missed or need an idle computer. Measured under load: removing a slide 29 ms (budget 1), scheme colors 436 ms (20) |
 | `T11.26.01` | Resolving takes 20 ms and 6.7 MB and a cached lookup 13 ns, under load, and both run in the nightly harness. The benchmarks of NFR-TXT-003 to NFR-TXT-007 (`TextMemoryBenchmarks`, `TextReaderBenchmarks`, `TextSearchBenchmarks`) are not in the harness yet, which TR-TXT-017 asks for |
+| `T31.26.04` | The code is there. The widths and heights of the fixtures were not compared with Excel; the default width of 64 pixels for the default font needs a measurement too |
+| `T31.26.06` | The engine is there; the suite `corpus/charts/numfmt` has more than 2,000 cases. The new ones for cells (`cells.tsv`) follow from the rules of spec 16, not from what Excel displays |
+| `T31.28.05`, `T31.28.07` | The half for workbooks is there without a schema; the other half needs the project of the PDF import and `importPdfPages` |
 | `T03.11.02` | Building the typical slide takes 0.49 ms (budget 2) and allocates 687,145 bytes (NFR-DLS-001 allows 512 KB) |
 | `T27.25.01` | The nightly job `harness benchmarks` keeps the trend. Under load an export of 50 slides takes 2.1 s (NFR-PDF-001 allows 1.5 s on an idle reference computer) |
 | `T04.14.02` | The numbers for x64 come from the first run of the nightly job `harness benchmarks` |
