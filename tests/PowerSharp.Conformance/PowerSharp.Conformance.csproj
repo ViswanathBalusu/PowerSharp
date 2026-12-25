@@ -112,6 +112,16 @@
     <None Include="..\..\corpus\fixtures\themes\fonts\expected.json" Link="Fixtures\theme-fonts-expected.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- T04.12.02: the slides with the color elements of the color round trip. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Primitives\Fixtures\colors-*.xml" LogicalName="Colors/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- T36.25.01: the profiles of the round trips through other formats. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Normalizations\pptx-ppt.json;Normalizations\pptx-odp.json" LogicalName="CrossFormat/%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <!-- T38.11.07: the batches that ApplyDeterminismTests applies; embedded, so that its child process has them too. -->
   <ItemGroup>
     <EmbeddedResource Include="Agent\Recordings\*.json" LogicalName="Recordings/%(Filename)%(Extension)" />

@@ -16,26 +16,38 @@ namespace PowerSharp.Rendering.Raster;
 /// How a page is rendered to an image: output size, resolution, format, background and colour post-processing (spec 25 section 3.3,
 /// FR-RAS-280, T25.09.01).
 /// </summary>
+/// <remarks>
+/// <para>
+/// The size of the image is resolved in this order: <see cref="Width"/> and <see cref="Height"/>, one of them with the other from the aspect ratio of the page, <see cref="Scale"/>, and
+/// <see cref="Dpi"/>. <see cref="MaxLongEdge"/> then reduces both sides, and each side is rounded to a whole pixel of at least 1. A size above
+/// <see cref="RasterLimits.MaxRenderDimension"/> is reduced, which <c>PS2501</c> reports; one above <see cref="RasterLimits.MaxRenderPixels"/> is reduced or refused as the limit says.
+/// </para>
+/// <para>
+/// Colours are blended as the W3C Recommendation Compositing and Blending Level 1 defines it, in sRGB. The vision simulation, the flattening of alpha and the conversion to
+/// <see cref="PixelFormat"/> come after the page is drawn, in this order, and are the same for every backend (FR-RAS-305).
+/// </para>
+/// <para>The record is immutable; change a copy with a <c>with</c> expression.</para>
+/// </remarks>
 public sealed record RasterOptions
 {
     private static readonly RasterOptions s_defaults = new();
 
-    /// <summary>Gets the width in pixels.</summary>
+    /// <summary>Gets the width in pixels, above 0, or <see langword="null"/> (the default) when it follows from the other options.</summary>
     public int? Width { get; init; }
 
-    /// <summary>Gets the height in pixels.</summary>
+    /// <summary>Gets the height in pixels, above 0, or <see langword="null"/> (the default) when it follows from the other options.</summary>
     public int? Height { get; init; }
 
-    /// <summary>Gets the pixels per point, used when neither width nor height is given.</summary>
+    /// <summary>Gets the pixels per point (1/72 inch), above 0, used when neither width nor height is given; <see langword="null"/> (the default) to use <see cref="Dpi"/>.</summary>
     public float? Scale { get; init; }
 
-    /// <summary>Gets the dots per inch, used when no size or scale is given.</summary>
+    /// <summary>Gets the resolution in dots per inch, above 0, used when no size or scale is given. The default is 96, which makes 4/3 pixels of a point.</summary>
     public float Dpi { get; init; } = 96f;
 
-    /// <summary>Gets the largest number of pixels of the longer side.</summary>
+    /// <summary>Gets the largest number of pixels of the longer side, above 0, or <see langword="null"/> (the default) for no such cap. It only reduces an image and keeps its proportions.</summary>
     public int? MaxLongEdge { get; init; }
 
-    /// <summary>Gets a value that tells whether the page keeps its aspect ratio when both width and height are given.</summary>
+    /// <summary>Gets a value that tells whether the page keeps its aspect ratio when both width and height are given: it is then fitted inside them. The default is <see langword="true"/>; otherwise the page is stretched.</summary>
     public bool PreserveAspectRatio { get; init; } = true;
 
     /// <summary>
@@ -52,34 +64,35 @@ public sealed record RasterOptions
         }
     } = RasterFormat.Png;
 
-    /// <summary>Gets the pixel format.</summary>
+    /// <summary>Gets the pixel format. The default is <see cref="RasterPixelFormat.Rgba32"/>. A file format that cannot hold it gets the nearest one that it can, which <c>PS2508</c> reports, or <c>PS2505</c> when alpha is lost.</summary>
     public RasterPixelFormat PixelFormat { get; init; } = RasterPixelFormat.Rgba32;
 
-    /// <summary>Gets what the page is drawn over.</summary>
+    /// <summary>Gets what the page is drawn over. The default is <see cref="RasterBackground.Page"/>. An output without alpha is flattened onto the background colour, white when there is none.</summary>
     public RasterBackground Background { get; init; } = RasterBackground.Page;
 
-    /// <summary>Gets the background colour; required when <see cref="Background"/> is <see cref="RasterBackground.Color"/>.</summary>
+    /// <summary>Gets the background colour, or <see langword="null"/> (the default); required when <see cref="Background"/> is <see cref="RasterBackground.Color"/>.</summary>
     public ColorF? BackgroundColor { get; init; }
 
-    /// <summary>Gets a value that tells whether edges are antialiased.</summary>
+    /// <summary>Gets a value that tells whether edges are antialiased. The default is <see langword="true"/>.</summary>
     public bool Antialias { get; init; } = true;
 
-    /// <summary>Gets the interpolation that replaces that of every image, or <see langword="null"/> to keep each one's own.</summary>
+    /// <summary>Gets the interpolation that replaces that of every image, or <see langword="null"/> (the default) to keep each one's own.</summary>
     public ImageInterpolation? InterpolationOverride { get; init; }
 
-    /// <summary>Gets the conversion to black and white of 1-bit output.</summary>
+    /// <summary>Gets the conversion to black and white of 1-bit output. The default is <see cref="BlackWhiteConversion.Auto"/>, which chooses by the content of the page.</summary>
     public BlackWhiteConversion BlackWhite { get; init; } = BlackWhiteConversion.Auto;
 
-    /// <summary>Gets the dithering of indexed output.</summary>
+    /// <summary>Gets the dithering of <see cref="RasterPixelFormat.Indexed4"/> and <see cref="RasterPixelFormat.Indexed8"/> output. The default is <see cref="DitherKind.FloydSteinberg"/>.</summary>
     public DitherKind IndexedDither { get; init; } = DitherKind.FloydSteinberg;
 
-    /// <summary>Gets the vision simulation.</summary>
+    /// <summary>Gets the vision simulation. The default is <see cref="VisionSimulation.None"/>.</summary>
     public VisionSimulation Simulation { get; init; } = VisionSimulation.None;
 
     /// <summary>
     /// Gets the quality of JPEG and of lossy WebP, 1 to 100. The default is 90, which is for JPEG only: WebP keeps every pixel unless this property was set to a
     /// value below 100.
     /// </summary>
+    /// <remarks>JPEG (ITU-T T.81) has no alpha channel, so transparent pixels are flattened, which <c>PS2505</c> reports. From a quality of 90 on, colour keeps the full resolution (4:4:4); below, it has half of it in both directions (4:2:0).</remarks>
     public int JpegQuality
     {
         get;
@@ -90,13 +103,13 @@ public sealed record RasterOptions
         }
     } = 90;
 
-    /// <summary>Gets the PNG compression level.</summary>
+    /// <summary>Gets the effort of the deflate compression of PNG files (W3C PNG Specification, Third Edition). The default is <see cref="CompressionLevel.Optimal"/>; it changes the size of the file and never the pixels.</summary>
     public CompressionLevel PngCompression { get; init; } = CompressionLevel.Optimal;
 
-    /// <summary>Gets the TIFF compression.</summary>
+    /// <summary>Gets the TIFF compression. The default is <see cref="TiffOutputCompression.Default"/>. A CCITT compression makes a 1-bit image, which <c>PS2507</c> reports.</summary>
     public TiffOutputCompression TiffCompression { get; init; } = TiffOutputCompression.Default;
 
-    /// <summary>Gets the raster backend.</summary>
+    /// <summary>Gets the raster backend. The default is <see cref="RasterBackendKind.Auto"/>, which is the managed one unless <see cref="RasterBackendOptions.Backends"/> has the factory of the native one.</summary>
     public RasterBackendKind Backend { get; init; } = RasterBackendKind.Auto;
 
     /// <summary>

@@ -31,6 +31,14 @@ internal sealed class PptWriteLosses(DiagnosticsReporter reporter, PptLossRecord
         return recorder?.IsOmitted(element, feature) == true;
     }
 
+    /// <summary>Tells whether an element loses something in the file, by the plan or by what the writers found until now (FR-PPT-370).</summary>
+    /// <param name="element">The element.</param>
+    /// <returns><see langword="true"/> when it has a loss.</returns>
+    internal bool IsDowngraded(object element)
+    {
+        return recorder?.Elements.ContainsKey(element) == true;
+    }
+
     /// <summary>Reports a loss.</summary>
     /// <param name="descriptor">The diagnostic.</param>
     /// <param name="kind">What happens.</param>

@@ -87,7 +87,7 @@ public sealed class CommentRoundTripTests
         return new Point2D(new Length(xPoints * 12_700L), new Length(yPoints * 12_700L));
     }
 
-    private static byte[] Fixture(CommentStorage storage)
+    internal static byte[] Fixture(CommentStorage storage)
     {
         OpcBuilder builder = MinimalPptx.CreateBuilder();
         _ = FixtureRoundTrip.Replace(

@@ -1862,7 +1862,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.27.02 — Conceptual guide
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T09.27.01
 - Spec: IR-SHP-012

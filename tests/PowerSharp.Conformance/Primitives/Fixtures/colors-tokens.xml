@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Copyright (c) PowerSharp contributors. Licensed under the MIT license. Tokens of ST_PresetColorVal that name the same color as another one, every token of ST_SchemeColorVal, and tokens of no schema. -->
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr/>
+      <p:sp><p:nvSpPr><p:cNvPr id="2" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="aqua"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="3" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="cyan"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="4" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="darkGrey"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="5" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="darkSlateGrey"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="6" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dimGrey"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="7" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkBlue"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="8" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkCyan"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="9" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkGoldenrod"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="10" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkGray"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="11" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkGreen"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="12" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkGrey"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="13" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkKhaki"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="14" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkMagenta"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="15" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkOliveGreen"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="16" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkOrange"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="17" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkOrchid"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="18" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkRed"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="19" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkSalmon"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="20" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkSeaGreen"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="21" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkSlateBlue"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="22" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkSlateGray"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="23" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkSlateGrey"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="24" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkTurquoise"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="25" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="dkViolet"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="26" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="fuchsia"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="27" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="grey"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="28" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="lightGrey"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="29" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="lightSlateGrey"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="30" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="ltBlue"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="31" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="ltCoral"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="32" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="ltCyan"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="33" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="ltGoldenrodYellow"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="34" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="ltGray"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="35" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="ltGreen"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="36" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="ltGrey"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="37" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="ltPink"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="38" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="ltSalmon"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="39" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="ltSeaGreen"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="40" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="ltSkyBlue"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="41" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="ltSlateGray"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="42" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="ltSlateGrey"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="43" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="ltSteelBlue"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="44" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="ltYellow"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="45" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="magenta"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="46" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="medAquamarine"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="47" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="medBlue"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="48" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="medOrchid"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="49" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="medPurple"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="50" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="medSeaGreen"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="51" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="medSlateBlue"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="52" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="medSpringGreen"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="53" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="medTurquoise"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="54" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="medVioletRed"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="55" name="preset alias"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="slateGrey"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="56" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="bg1"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="57" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="tx1"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="58" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="bg2"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="59" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="tx2"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="60" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="61" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="accent2"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="62" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="accent3"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="63" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="accent4"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="64" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="accent5"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="65" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="accent6"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="66" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="hlink"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="67" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="folHlink"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="68" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="69" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="dk1"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="70" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="lt1"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="71" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="dk2"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="72" name="scheme"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="lt2"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="73" name="unknown"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="notAColor"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="74" name="unknown"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="AliceBlue"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="75" name="unknown"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="accent7"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="76" name="unknown"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="Accent1"><a:lumMod val="75000"/></a:schemeClr></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="77" name="unknown"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:sysClr val="futureColor" lastClr="12AB9F"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="78" name="unknown"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:sysClr val="futureColor"/></a:solidFill></p:spPr></p:sp>
+    </p:spTree>
+  </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
+</p:sld>

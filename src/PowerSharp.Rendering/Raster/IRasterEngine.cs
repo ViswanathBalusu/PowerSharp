@@ -15,7 +15,10 @@ namespace PowerSharp.Rendering.Raster;
 /// What draws the commands of a page into pixels: the managed rasterizer or the native core (spec 25 section 4.15, FR-RAS-353). Everything
 /// else of an output (size, background, colour post-processing, encoding) is the same managed code for every engine (FR-RAS-305).
 /// </summary>
-/// <remarks>An engine can draw several pages at the same time on different threads, each into a surface of its own.</remarks>
+/// <remarks>
+/// An engine can draw several pages at the same time on different threads, each into a surface of its own. It composites as the W3C Recommendation Compositing and Blending Level 1 and, for
+/// groups and soft masks, ISO 32000-2, clause 11 define it.
+/// </remarks>
 [EditorBrowsable(EditorBrowsableState.Advanced)]
 public interface IRasterEngine : IRasterIslandRenderer, IDisposable
 {
@@ -64,16 +67,16 @@ public sealed record RasterDrawParameters
     /// <summary>Gets the budget of the render, whose reporter receives the diagnostics.</summary>
     public required ResourceBudget Budget { get; init; }
 
-    /// <summary>Gets the transform from page points to pixels.</summary>
+    /// <summary>Gets the transform from page points to pixels. The default is the identity, one pixel for each point.</summary>
     public Matrix3x2 DeviceTransform { get; init; } = Matrix3x2.Identity;
 
-    /// <summary>Gets a value that tells whether edges are antialiased.</summary>
+    /// <summary>Gets a value that tells whether edges are antialiased. The default is <see langword="true"/>.</summary>
     public bool Antialias { get; init; } = true;
 
-    /// <summary>Gets the interpolation that replaces that of every image, or <see langword="null"/> to keep each one's own.</summary>
+    /// <summary>Gets the interpolation that replaces that of every image, or <see langword="null"/> (the default) to keep each one's own.</summary>
     public ImageInterpolation? InterpolationOverride { get; init; }
 
-    /// <summary>Gets a value that tells whether the commands inside background artifacts are left out (<see cref="RasterBackground.Transparent"/>).</summary>
+    /// <summary>Gets a value that tells whether the commands inside background artifacts are left out (<see cref="RasterBackground.Transparent"/>). The default is <see langword="false"/>.</summary>
     public bool SkipBackgroundArtifacts { get; init; }
 
     // Leaves glyph runs out, so that the pixels under the text remain (the layout measurement of the lint rules).

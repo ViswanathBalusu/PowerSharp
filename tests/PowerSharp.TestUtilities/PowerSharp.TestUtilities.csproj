@@ -53,9 +53,10 @@
   <!--
     T36.03.02, T36.03.03 (SR-TST-010): the normalization rules, attribute types and schema defaults of the XML semantic diff. They belong to the conformance
     project, where the owning epics add their files; the diff itself lives here, so the files are embedded and every test project gets them with the code.
+    The profiles of the cross-format chains (T36.25.01) are not among them: they accept what a PPTX round trip must not lose.
   -->
   <ItemGroup>
-    <EmbeddedResource Include="..\PowerSharp.Conformance\Normalizations\*.json" LinkBase="Normalizations" LogicalName="Normalizations/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\PowerSharp.Conformance\Normalizations\*.json" Exclude="..\PowerSharp.Conformance\Normalizations\pptx-ppt.json;..\PowerSharp.Conformance\Normalizations\pptx-odp.json" LinkBase="Normalizations" LogicalName="Normalizations/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

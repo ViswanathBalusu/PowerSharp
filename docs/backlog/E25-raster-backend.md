@@ -991,7 +991,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.13.02 — Exact conformance test
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T25.13.01
 - Spec: TR-RAS-009, RR-RAS-014

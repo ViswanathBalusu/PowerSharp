@@ -106,7 +106,7 @@ public sealed class PropertiesRoundTripTests
             string.Join(',', Value("Slides"), Value("HiddenSlides"), Value("Paragraphs"), Value("Words"), Value("MMClips")));
     }
 
-    private static byte[] Fixture()
+    internal static byte[] Fixture()
     {
         OpcBuilder builder = MinimalPptx.CreateBuilder();
         OpcPart slide = FixtureRoundTrip.Replace(

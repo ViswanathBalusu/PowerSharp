@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "chain": ["pptx", "odp", "pptx"],
+  "description": "What a round trip from PPTX to ODP and back may change (FR-TST-096). A rule with losses accepts a difference only when a step of the chain reported one of them.",
+  "rules": [
+    {
+      "id": "NR-23-01",
+      "losses": ["PS2340"],
+      "elements": ["a:solidFill", "a:gradFill", "a:ln", "a:latin", "a:ea", "a:cs", "p:bg", "p:style", "a:buClr", "a:buFont"],
+      "description": "A theme color or font is the fixed value",
+      "justification": "FR-ODP-373: ODF has no theme. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-02",
+      "losses": ["PS2341"],
+      "parts": ["presentationml.slideMaster+xml", "presentationml.slideLayout+xml"],
+      "description": "Masters and layouts come from the master pages",
+      "justification": "FR-ODP-374: each pair of master and layout is a master page. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-03",
+      "losses": ["PS2342"],
+      "elements": ["a:effectLst", "a:effectDag", "a:scene3d", "a:sp3d"],
+      "description": "An effect, bevel, material or light of a shape is lost or approximated",
+      "justification": "FR-ODP-401: ODF has a shadow, and glow and soft edges only as extension. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-04",
+      "losses": ["PS2343", "PS2344"],
+      "elements": ["a:gradFill", "a:pattFill", "a:blipFill"],
+      "description": "A gradient has the nearest ODF style, and a pattern is a picture",
+      "justification": "FR-ODP-402: ODF has six gradient styles and no preset patterns. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-05",
+      "losses": ["PS2345"],
+      "elements": ["a:ln"],
+      "description": "A line is a single line of one color with the nearest dash",
+      "justification": "FR-ODP-403: ODF has no compound and no gradient lines. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-06",
+      "losses": ["PS2325", "PS2326", "PS2346"],
+      "elements": ["a:rPr", "a:endParaRPr", "a:defRPr", "a:pPr", "a:bodyPr", "a:lstStyle"],
+      "description": "A feature of text is approximated",
+      "justification": "FR-ODP-404: ODF has no gradient or picture fill of text and other list levels. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-07",
+      "losses": ["PS2347", "PS2348", "PS2349", "PS2359"],
+      "elements": ["p:graphicFrame", "p:pic", "p:grpSp", "p:sp", "p:contentPart", "mc:AlternateContent"],
+      "description": "A diagram, chart, equation or other object is a picture or a group of shapes",
+      "justification": "FR-ODP-405, FR-ODP-406: ODF has no form for the object. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-08",
+      "losses": ["PS2347", "PS2348", "PS2349", "PS2359"],
+      "parts": ["diagramData+xml", "diagramLayout+xml", "diagramStyle+xml", "diagramColors+xml", "drawingml.diagramDrawing+xml", "drawingml.chart+xml", "chartex+xml", "chartstyle+xml", "chartcolorstyle+xml", "inkml+xml", "model/gltf-binary"],
+      "kinds": ["MissingPart"],
+      "description": "The parts of an object that became a picture are gone",
+      "justification": "FR-ODP-405, FR-ODP-406: what NR-23-07 accepts on the slide, for the parts of the object. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-09",
+      "losses": ["PS2350"],
+      "elements": ["p:pic", "p:timing"],
+      "description": "A movie or sound has no trim, fade or bookmark",
+      "justification": "FR-ODP-408: ODF has no such options. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-10",
+      "losses": ["PS2351"],
+      "elements": ["a:tbl"],
+      "description": "A cell has the format of its table style as direct format",
+      "justification": "FR-ODP-409: with TableStyleOutput.DirectOnly the file gets the resolved cells. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-11",
+      "losses": ["PS2352"],
+      "elements": ["p14:sectionLst"],
+      "description": "The sections of the deck are gone",
+      "justification": "ODF has no sections; the round-trip extension of PowerSharp keeps them (FR-ODP-410). A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-12",
+      "losses": ["PS2353"],
+      "parts": ["comments+xml", "commentAuthors+xml", "vnd.ms-powerpoint.comments+xml", "vnd.ms-powerpoint.authors+xml"],
+      "description": "A threaded comment is a list of comments",
+      "justification": "FR-ODP-388: replies need the extension of the producer. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-13",
+      "losses": ["PS2354"],
+      "elements": ["p:timing"],
+      "description": "An animation is the nearest one of ODF",
+      "justification": "FR-ODP-411: SMIL and the extensions of LibreOffice have fewer behaviors. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-14",
+      "losses": ["PS2355"],
+      "elements": ["p:transition", "mc:AlternateContent"],
+      "description": "A transition is the nearest one of ODF",
+      "justification": "FR-ODP-411: SMIL and the extensions of LibreOffice have fewer transitions. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-15",
+      "losses": ["PS2356"],
+      "parts": ["application/xml", "customXmlProperties+xml"],
+      "kinds": ["MissingPart"],
+      "description": "A custom XML part is gone",
+      "justification": "ODF has no place for it; the round-trip extension of PowerSharp keeps it (FR-ODP-412). A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-16",
+      "losses": ["PS2357"],
+      "parts": ["presentationml.tags+xml"],
+      "kinds": ["MissingPart"],
+      "description": "The tags of a slide or shape are gone",
+      "justification": "ODF has no tags; the round-trip extension of PowerSharp keeps them (FR-ODP-412). A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-17",
+      "losses": ["PS2358"],
+      "parts": ["vbaProject", "vbaData+xml"],
+      "kinds": ["MissingPart"],
+      "description": "The macro project is gone",
+      "justification": "FR-ODP-413: ODF has no place for a VBA project. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-18",
+      "losses": ["PS2360"],
+      "elements": ["p:ph"],
+      "description": "A placeholder has the nearest type",
+      "justification": "FR-ODP-415: ODF has fewer kinds of placeholders. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-19",
+      "losses": ["PS2305:layout.unused"],
+      "parts": ["presentationml.slideLayout+xml"],
+      "description": "A layout that no slide uses is lost",
+      "justification": "FR-ODP-374: only the pairs of a master and a layout that slides use become master pages. A step has to report the layouts; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-20",
+      "losses": ["PS2305:layout.unused"],
+      "relationships": ["/slideLayout"],
+      "description": "The relationship to a layout that no slide uses is lost",
+      "justification": "FR-ODP-374: only the pairs of a master and a layout that slides use become master pages. A step has to report the layouts; without the report the difference fails."
+    },
+    {
+      "id": "NR-23-21",
+      "losses": ["PS2305:layout.unused"],
+      "elements": ["p:sldLayoutIdLst"],
+      "description": "The list of the layouts of a master has no layout that no slide uses",
+      "justification": "FR-ODP-374: only the pairs of a master and a layout that slides use become master pages. A step has to report the layouts; without the report the difference fails."
+    }
+  ]
+}

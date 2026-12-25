@@ -1615,7 +1615,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.24.05 — Schema validation of saved parts
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: S36.05, S21.04
 - Spec: TR-DOM-014

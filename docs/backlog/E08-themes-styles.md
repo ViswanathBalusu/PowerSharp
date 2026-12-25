@@ -715,7 +715,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.11.03 — Schema validation of theme parts
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: S36.05, T08.01.07
 - Spec: TR-THM-002

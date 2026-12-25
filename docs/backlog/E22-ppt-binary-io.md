@@ -1433,7 +1433,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.23.01 — Private tag writer
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.22.02
 - Spec: FR-PPT-370

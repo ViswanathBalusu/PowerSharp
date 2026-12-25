@@ -46,11 +46,13 @@ internal static class PptPresentationWriter
         var persist = new PersistWriter(writer, scope.Diagnostics);
         var plan = PptWritePlan.Create(presentation, options.WriteRoundTripRecords, persist.Allocate, request?.Slides);
         using var context = new PptWriteContext(presentation, options, scope, plan, stage ?? new PptDrawingStage(presentation, options, scope, services, losses), services, losses, request?.Forms);
+        using DowngradedOoxmlTagWriter? copies = options.PreserveDowngradedOoxml && request is { Encrypts: true } ? new DowngradedOoxmlTagWriter(context) : null;
         var pages = new List<byte[]>(plan.Pages.Length);
         foreach (PptPageEntry page in plan.Pages)
         {
             scope.Cancellation.ThrowIfCancellationRequested();
-            pages.Add(WritePage(page, context));
+            byte[] records = WritePage(page, context);
+            pages.Add(copies?.AddTag(page, records) ?? records);
         }
 
         context.Stage.AllocateStorages(persist.Allocate);

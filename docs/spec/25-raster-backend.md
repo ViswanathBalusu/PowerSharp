@@ -388,7 +388,7 @@ Further fixed conventions:
 
 Let C be the layer content (premultiplied), A its alpha, r radii in device pixels, and Gσ a Gaussian blur.
 
-- Soft edge: M = 1 where the distance between the centres of the pixel and of the nearest pixel with A = 0 exceeds 0.885 r + 0.5 pixel, else 0; M' = G_{r÷3}(M); C ← C × M'. Every pixel with A > 0 counts as content, however transparent it is, and keeps its own alpha apart from M'. The managed and the native core share these constants.
+- Soft edge: M = 1 where the distance between the centres of the pixel and of the nearest pixel with A = 0 exceeds 0.885 r + 0.5 pixel, else 0; M' = G_{r÷3}(M); C ← C × M'. Every pixel with A > 0 in the 8 bits of the layer counts as content, however transparent it is, and keeps its own alpha apart from M'. The managed and the native core share these constants.
 - Blur: C ← G_{r÷2}(C).
 - Inner shadow: S = G_{blur÷2}(shift(1 − A, distance, direction)) × colour; C ← C + S × A ÷ 255 composited source-atop.
 - Fill overlay: C ← blend(C, paint) within A.
@@ -524,7 +524,7 @@ Rendering does not change a deck, so this chapter adds no operations, `DeckView`
 5. JPEG subsampling rule (4:4:4 at quality 90 and above). Owner decides. Tracked as D-060.
 6. Default PNG compression level for servers (`Optimal` versus `Fastest`). Owner decides with benchmark data. Tracked as D-061.
 7. Raster-island default DPI (300) and pixel cap. Lead decides with E27.
-8. Three-box blur approximation above σ = 8 pixels and its parity impact. E25 and E26 decide together Measured by T25.05.06 on an edge-heavy scene: the largest difference from the exact kernel is 5/255, within the 16/255 rule, but only 95.0% (σ just above 8) to 99.8% (σ = 8.3) of pixels are within 2/255, short of the 99.9% of [03 §7](03-display-list.md). Either raise the switch point (`GaussianBlur.BoxApproximationThreshold`) or relax the 2/255 share for the box path.
+8. Three-box blur approximation above σ = 8 pixels and its parity impact. E25 and E26 decide together Measured by T25.05.06 on an edge-heavy scene: the largest difference from the exact kernel is 5/255, within the 16/255 rule, but only 95.0% (σ just above 8) to 99.8% (σ = 8.3) of pixels are within 2/255, short of the 99.9% of [03 §7](03-display-list.md). Either raise the switch point (`GaussianBlur.BoxApproximationThreshold`) or relax the 2/255 share for the box path. Measured by T25.14.05 against the exact double-precision kernel over a slanted shape with a hole (`EffectReferenceTests`): with σ of 8 pixels or less every effect has an SSIM of at least 0.995 in luminance and alpha; with σ from 8 to 17 pixels the boxes give 0.988 to 0.992 for the alpha of a blur and of an outer shadow, below TR-RAS-005. The backend agrees with the double-precision boxes at 0.995 and within 1/255.
 9. Luminosity soft masks with BT.709 coefficients versus the PDF blending-space luminosity. E25 and E27 decide.
 10. Lossless WebP by default. Owner decides. Tracked as D-062.
 11. Soft-edge extent: a soft edge needs about 1.25r of content beyond a clipped edge to fade correctly. The glow is resolved (T24.03.07): the measured formula (dilation by 0.46r, then a Gaussian with sigma = r/6 reaching 3 sigma) reaches 0.96r, so `EffectBounds` ([03 §4.5](03-display-list.md), FR-DLS-044) grows it by r. Still open for the soft edge: let the layer allocator (T25.05.08) keep 1.25r beyond the clip. E25 decides.

@@ -753,6 +753,50 @@ jobs:
           path: artifacts/verapdf/reports
           if-no-files-found: ignore
 
+  # The round-tripped corpus in a headless LibreOffice against the originals (T21.16.07, spec 21 TR-PPTX-013): a file that LibreOffice opens as it was and not as PowerSharp wrote it
+  # fails the job. The corpus is not public: a runner without its cache says how many files are missing.
+  libreoffice:
+    name: LibreOffice cross-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-libreoffice-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-libreoffice-
+      - name: Install LibreOffice
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-impress python3-uno
+      - name: Open the round-tripped corpus
+        run: |
+          code=0
+          dotnet run -c Release tools/LibreOfficeCheck/LibreOfficeCheck.cs -- --out "$RUNNER_TEMP/libreoffice" > "$RUNNER_TEMP/libreoffice.log" 2>&1 || code=$?
+          cat "$RUNNER_TEMP/libreoffice.log"
+          tail -n 1 "$RUNNER_TEMP/libreoffice.log" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -eq 3 ]; then code=0; fi
+          exit "$code"
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: libreoffice-report
+          path: ${{ runner.temp }}/libreoffice/report.tsv
+          if-no-files-found: ignore
+          retention-days: 14
+
   # The exported SVG in Chromium, Firefox and WebKit at 150 DPI against the managed rasterizer (T29.16.01, spec 29 TR-SVG-004, RR-SVG-001), one engine per job, for each profile, preset and
   # text mode. The tests drive the browsers themselves; Playwright's package, a development package of apps/web that its lock file pins, only installs them. An engine that did not install makes
   # its tests inconclusive, so the last step fails when no slide was compared. The deck that the test builds needs no corpus; the decks of the visual corpus are compared where their files are.

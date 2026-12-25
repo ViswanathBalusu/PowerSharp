@@ -133,6 +133,9 @@ internal sealed class PptxPresentationSaver
     private PartChangeTracker? _changes;
     private bool _trackChanges;
 
+    // The output is for the library itself, so it gets no password and no signature.
+    private bool _isCopy;
+
     // The plan of a save of a part of the slides, or null when every slide is saved.
     private SlideSubsetPlan? _subset;
 
@@ -154,7 +157,7 @@ internal sealed class PptxPresentationSaver
 
     private bool Force => _options.Pptx.ForceRewrite;
 
-    private SignatureCollection? Signatures => _presentation.ExistingSecurity?.Signatures;
+    private SignatureCollection? Signatures => _isCopy ? null : _presentation.ExistingSecurity?.Signatures;
 
     /// <summary>Saves a presentation.</summary>
     /// <param name="presentation">The presentation.</param>
@@ -213,6 +216,24 @@ internal sealed class PptxPresentationSaver
                 saver.Run(Stream.Null);
             });
             return saver!._changes;
+        }
+        finally
+        {
+            presentation.SourcePackage?.ReleaseCharges();
+        }
+    }
+
+    /// <summary>Saves a presentation for a reader in the library: with its macros, and without its password and its signatures, whatever its security asks for (FR-PPT-370).</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="output">Receives the package.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="cancellationToken">Cancels the save.</param>
+    internal static void SaveCopy(Presentation presentation, Stream output, SaveOptions options, CancellationToken cancellationToken)
+    {
+        using OperationScope scope = PptxWriter.CreateScope(options, cancellationToken);
+        try
+        {
+            scope.Run(save => new PptxPresentationSaver(presentation, DocumentFormat.Pptm, options, save) { _isCopy = true }.Run(output));
         }
         finally
         {
@@ -1795,7 +1816,7 @@ internal sealed class PptxPresentationSaver
     private void WriteTo(Stream output, PartPlan plan, DraftContent content, IRawEntrySource? source)
     {
         // A plan keeps no output, so there is nothing to encrypt.
-        if (_trackChanges || _presentation.ExistingSecurity is not { HasPassword: true } security)
+        if (_trackChanges || _isCopy || _presentation.ExistingSecurity is not { HasPassword: true } security)
         {
             WritePlain(output, plan, content, source);
             return;

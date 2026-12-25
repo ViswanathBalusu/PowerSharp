@@ -10,6 +10,10 @@ using PowerSharp.Rendering.Raster.Output.PostProcessing;
 namespace PowerSharp.Rendering.Raster;
 
 /// <summary>A rendered page: its pixels in memory, which can be saved as an image file (spec 25 section 3.3). Dispose it to release the pixels.</summary>
+/// <remarks>
+/// The image keeps the options that it was rendered with, which decide how it is written: PNG after the W3C PNG Specification (Third Edition), with the resolution in the <c>pHYs</c>
+/// chunk, TIFF after TIFF 6.0, JPEG after ITU-T T.81. The same image and format give the same bytes on every platform.
+/// </remarks>
 public sealed class RenderedImage : IDisposable
 {
     private readonly ConvertedPixels _pixels;

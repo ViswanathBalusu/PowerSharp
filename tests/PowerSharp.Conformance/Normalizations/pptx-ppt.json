@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "chain": ["pptx", "ppt", "pptx"],
+  "description": "What a round trip from PPTX to PPT and back may change (FR-TST-096). A rule with losses accepts a difference only when a step of the chain reported one of them.",
+  "rules": [
+    {
+      "id": "NR-22-01",
+      "losses": ["PS2240"],
+      "elements": ["a:p", "a:lstStyle", "a:bodyPr"],
+      "description": "A paragraph level, size or distance is the nearest one of the binary range",
+      "justification": "FR-PPT-352: the binary format has five levels and narrower ranges. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-02",
+      "losses": ["PS2241"],
+      "elements": ["a:effectLst", "a:effectDag", "a:scene3d", "a:sp3d"],
+      "description": "An effect, bevel, material or light of a shape is lost or approximated",
+      "justification": "FR-PPT-354: the binary format has one shadow and the old 3-D form. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-03",
+      "losses": ["PS2242"],
+      "elements": ["a:gradFill", "a:solidFill", "a:blip"],
+      "description": "A gradient has other stops, another path or no transparency of its stops, and a picture has no recoloring",
+      "justification": "FR-PPT-355: the binary shade arrays hold less than a gradient of DrawingML. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-04",
+      "losses": ["PS2243"],
+      "elements": ["a:ln"],
+      "description": "A line has one color and a preset dash",
+      "justification": "FR-PPT-356: the binary format has no gradient lines and no custom dashes. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-05",
+      "losses": ["PS2244", "PS2245", "PS2260", "PS2261", "PS2262", "PS2263"],
+      "elements": ["p:graphicFrame", "p:pic", "p:grpSp", "p:sp", "p:contentPart", "mc:AlternateContent"],
+      "description": "A diagram, chart, equation, ink, zoom or 3-D model is a picture or a group of shapes",
+      "justification": "FR-PPT-358 to FR-PPT-360, FR-PPT-366: the binary format has no records for them. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-06",
+      "losses": ["PS2244", "PS2245", "PS2260", "PS2261", "PS2262", "PS2263"],
+      "parts": ["diagramData+xml", "diagramLayout+xml", "diagramStyle+xml", "diagramColors+xml", "drawingml.diagramDrawing+xml", "drawingml.chart+xml", "chartex+xml", "chartstyle+xml", "chartcolorstyle+xml", "inkml+xml", "model/gltf-binary"],
+      "kinds": ["MissingPart"],
+      "description": "The parts of an object that became a picture are gone",
+      "justification": "FR-PPT-358 to FR-PPT-360, FR-PPT-366: what NR-22-05 accepts on the slide, for the parts of the object. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-07",
+      "losses": ["PS2246"],
+      "elements": ["p:pic", "p:timing"],
+      "description": "A movie or sound is linked, has no trim, fade or bookmark, or is a picture",
+      "justification": "FR-PPT-329: the binary format embeds sounds in WAV only. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-08",
+      "losses": ["PS2247"],
+      "elements": ["p:transition", "mc:AlternateContent"],
+      "description": "A transition is the nearest one of the binary table",
+      "justification": "FR-PPT-361 with the table of section 5.7. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-09",
+      "losses": ["PS2248"],
+      "elements": ["p:timing"],
+      "description": "An animation is the nearest one of the binary table",
+      "justification": "FR-PPT-361 with the table of section 6.7. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-10",
+      "losses": ["PS2249"],
+      "elements": ["a:tbl"],
+      "description": "A cell has the format of its table style as direct format",
+      "justification": "FR-PPT-362: the file gets the resolved cells. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-11",
+      "losses": ["PS2250"],
+      "elements": ["a:rPr", "a:endParaRPr", "a:defRPr", "a:lvl1pPr", "a:lvl2pPr", "a:lvl3pPr", "a:lvl4pPr", "a:lvl5pPr"],
+      "description": "A property of text is dropped or approximated",
+      "justification": "FR-PPT-353: text of the binary format has no highlight, outline, caps, spacing or fill other than one color. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-12",
+      "losses": ["PS2251"],
+      "elements": ["a:prstGeom", "a:custGeom"],
+      "description": "A preset geometry is a custom geometry",
+      "justification": "FR-PPT-357: the shape looks the same. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-13",
+      "losses": ["PS2253"],
+      "parts": ["comments+xml", "commentAuthors+xml", "vnd.ms-powerpoint.comments+xml", "vnd.ms-powerpoint.authors+xml"],
+      "description": "A threaded comment is a comment with its replies as quoted text",
+      "justification": "FR-PPT-364: the binary format has comments without threads. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-14",
+      "losses": ["PS2254"],
+      "elements": ["p14:sectionLst"],
+      "description": "The sections of the deck are gone",
+      "justification": "FR-PPT-363: the binary format has no structure for them. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-15",
+      "losses": ["PS2256"],
+      "elements": ["p:ph"],
+      "description": "A placeholder has the nearest type or direction",
+      "justification": "FR-PPT-368: the binary placeholder table has fewer types. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-16",
+      "losses": ["PS2257"],
+      "elements": ["a:hlinkClick", "a:hlinkMouseOver", "a:hlinkHover"],
+      "description": "A hyperlink has no target frame, history mark or color of its own",
+      "justification": "FR-PPT-368: the binary hyperlink has no such field. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-17",
+      "losses": ["PS2258"],
+      "elements": ["p:embeddedFontLst"],
+      "description": "An embedded font is gone",
+      "justification": "FR-PPT-367: a font is embedded again only when the options ask for it and its permissions allow it. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-18",
+      "losses": ["PS2258"],
+      "parts": ["application/x-fontdata"],
+      "kinds": ["MissingPart"],
+      "description": "The part of an embedded font is gone",
+      "justification": "FR-PPT-367, as NR-22-17. A step has to report the loss; without the report the difference fails."
+    },
+    {
+      "id": "NR-22-19",
+      "losses": ["PS2259"],
+      "parts": ["application/xml", "customXmlProperties+xml"],
+      "kinds": ["MissingPart"],
+      "description": "A custom XML part is gone",
+      "justification": "FR-PPT-365: the file has a place for custom XML only where FR-PPT-006 allows it. A step has to report the loss; without the report the difference fails."
+    }
+  ]
+}

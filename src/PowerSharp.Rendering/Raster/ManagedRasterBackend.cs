@@ -20,6 +20,16 @@ namespace PowerSharp.Rendering.Raster;
 /// raster output (FR-RAS-001).
 /// </para>
 /// <para>
+/// Layers, blend modes and composite operators follow the W3C Recommendation Compositing and Blending Level 1; groups that are isolated or knock out, and soft masks, follow the
+/// transparency model of ISO 32000-2, clause 11. Colours are blended in sRGB with premultiplied alpha and 8 bits for each channel. The same page and options give the same bytes on
+/// every platform and at every degree of parallelism.
+/// </para>
+/// <para>
+/// Lengths of a page are points (1/72 inch), sizes of images are pixels, and a page is drawn at <c>dots per inch ÷ 72</c> pixels for each point. The diagnostics are <c>PS2501</c> (size
+/// reduced), <c>PS2502</c> (layer or effect limit), <c>PS2503</c> (geometry that is not finite left out), <c>PS2504</c> (image not decoded), <c>PS2505</c> (alpha flattened) and
+/// <c>PS2508</c> (pixel format changed); they go to <see cref="RasterBackendOptions.Diagnostics"/>.
+/// </para>
+/// <para>
 /// An instance holds no state between pages other than the document that is open and the glyph masks, so the <c>Render</c> methods can run on
 /// several threads at once.
 /// </para>
@@ -121,7 +131,7 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
 
     /// <summary>Draws a page into a premultiplied image of a given size that starts transparent; the background colour of the page is not drawn.</summary>
     /// <param name="list">The page, which is stretched to the size.</param>
-    /// <param name="size">The size of the image in pixels.</param>
+    /// <param name="size">The size of the image in pixels, at least 1 × 1.</param>
     /// <param name="ct">The token that stops the render.</param>
     /// <returns>The image, <see cref="PixelFormat.Rgba32Premultiplied"/>; the caller disposes it.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="list"/> is <see langword="null"/>.</exception>

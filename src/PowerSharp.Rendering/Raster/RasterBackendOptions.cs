@@ -44,7 +44,7 @@ public sealed record RasterBackendOptions
     public IImageMaterializer? ImageMaterializer { get; init; }
 
     /// <summary>
-    /// Gets the sink that receives the diagnostics of the backend (<c>PS2501</c>, <c>PS2502</c>, <c>PS2503</c>), or
+    /// Gets the sink that receives the diagnostics of the backend (<c>PS2501</c> to <c>PS2508</c>), or
     /// <see langword="null"/> (the default) to report nothing.
     /// </summary>
     public IDiagnosticsSink? Diagnostics { get; init; }
@@ -89,7 +89,7 @@ public sealed record RasterBackendOptions
 
     /// <summary>Checks the options.</summary>
     /// <exception cref="ArgumentException">
-    /// <see cref="Limits"/> is <see langword="null"/> or has a negative or not-a-number limit, <see cref="GlyphCacheBytes"/> is
+    /// <see cref="Backends"/> or <see cref="PageOptions"/> is <see langword="null"/> or not valid, <see cref="Limits"/> is <see langword="null"/> or has a negative or not-a-number limit, <see cref="GlyphCacheBytes"/> is
     /// negative, <see cref="StrokeOutlineCacheBytes"/> is negative, or <see cref="ForcedSimdWidth"/> is not 0, 128, 256 or 512; <see cref="ArgumentException.ParamName"/> is the name of the
     /// property.
     /// </exception>

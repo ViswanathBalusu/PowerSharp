@@ -1374,7 +1374,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.25.01 — Cross-format profiles and runner
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.03.04
 - Spec: FR-TST-096

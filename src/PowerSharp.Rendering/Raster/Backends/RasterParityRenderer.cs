@@ -13,10 +13,10 @@ namespace PowerSharp.Rendering.Raster.Backends;
 /// <summary>What <see cref="RasterParityRenderer.RenderBoth"/> renders with.</summary>
 public sealed record RasterParityOptions
 {
-    /// <summary>Gets the options of the output, which both engines use. <see cref="RasterOptions.Backend"/> is not used.</summary>
+    /// <summary>Gets the options of the output, which both engines use. <see cref="RasterOptions.Backend"/> is not used. The default is a PNG at 96 dots per inch.</summary>
     public RasterOptions Raster { get; init; } = new();
 
-    /// <summary>Gets a value indicating whether every engine renders the page twice and the two surfaces and the two files must be equal byte for byte.</summary>
+    /// <summary>Gets a value indicating whether every engine renders the page twice and the two surfaces and the two files must be equal byte for byte. The default is <see langword="false"/>.</summary>
     public bool VerifyRepeatable { get; init; }
 }
 

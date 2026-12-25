@@ -807,7 +807,7 @@
 
 #### T04.12.02 — Color round-trip fixtures
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T04.08.03, T36.03.03
 - Spec: TR-CORE-010

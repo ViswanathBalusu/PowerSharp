@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Copyright (c) PowerSharp contributors. Licensed under the MIT license. Children and attributes that no version of the schema knows, on color elements and on transforms. -->
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:x="http://example.com/colors">
+  <p:cSld>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr/>
+      <p:sp><p:nvSpPr><p:cNvPr id="2" name="children"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:srgbClr val="336699"><x:first/><a:tint val="50000"/><x:between flag="1"><x:deep>text</x:deep></x:between><a:shade val="90000"/><x:last/></a:srgbClr></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="3" name="children"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="accent2"><x:only/></a:schemeClr></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="4" name="children"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:prstClr val="red"><a:alpha val="50000"/><a:extLst><a:ext uri="{5D3C9F0E-52A7-4C5B-9D1C-3C1B7E0F1A2B}"/></a:extLst></a:prstClr></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="5" name="attributes"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:srgbClr val="336699" extra="1" x:flag="yes"><a:tint val="50000" x:note="n"/><a:gray note="g"/></a:srgbClr></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="6" name="attributes"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:sysClr val="window" lastClr="FFFFFF" x:source="theme"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="7" name="attributes"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:hslClr hue="0" sat="0" lum="0" x:flag="no"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="8" name="attributes"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:scrgbClr r="0" g="0" b="0" x:flag="no"/></a:solidFill></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="9" name="attributes"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:solidFill><a:schemeClr val="tx1" x:flag="a &amp; b"><a:comp x:flag="c"/><x:child/><a:lumMod val="65000" x:flag="d"/></a:schemeClr></a:solidFill></p:spPr></p:sp>
+    </p:spTree>
+  </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
+</p:sld>
