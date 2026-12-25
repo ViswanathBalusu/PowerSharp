@@ -77,7 +77,7 @@ internal sealed class BoundsTracker
     // matrices must stay in the float range.
     private const double PlacementLimit = 1e30;
 
-    private readonly List<RectangleF> _bounds = [];
+    private readonly PooledBuffer<RectangleF> _bounds = new();
     private readonly List<Frame> _frames = [];
     private Box _clip = Box.Unbounded;
     private Box _rootPaint = Box.Empty;

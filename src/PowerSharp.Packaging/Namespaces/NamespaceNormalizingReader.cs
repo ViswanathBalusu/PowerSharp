@@ -48,6 +48,13 @@ public sealed class NamespaceNormalizingReader : XmlReader, IXmlLineInfo
         _inner = inner;
     }
 
+    /// <summary>Gets whether the whole part is known to be well-formed and within the limits, so that nobody has to read it to its end to find out.</summary>
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Advanced)]
+    public bool IsChecked => Plain is not null;
+
+    /// <summary>Gets the reader of a scanned part when this one reads from it.</summary>
+    internal Xml.PlainXmlReader? Plain => _inner as Xml.PlainXmlReader;
+
     /// <inheritdoc />
     public override int AttributeCount => _inner.AttributeCount;
 

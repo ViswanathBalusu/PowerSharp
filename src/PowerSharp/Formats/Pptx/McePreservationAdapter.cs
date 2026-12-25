@@ -6,6 +6,7 @@ using System.IO;
 using System.Text;
 using System.Xml;
 using PowerSharp.Packaging.Mce;
+using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
@@ -379,7 +380,8 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
         List<int>? lineStarts = null;
         try
         {
-            using var reader = XmlReader.Create(new StringReader(xml), CreateFragmentSettings());
+            XmlReaderSettings settings = CreateFragmentSettings();
+            using XmlReader reader = SafeXml.TryCreatePieceReader(xml, settings) ?? XmlReader.Create(new StringReader(xml), settings);
             while (reader.Read())
             {
                 if (reader.NodeType != XmlNodeType.Element)

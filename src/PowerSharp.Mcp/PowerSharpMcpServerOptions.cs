@@ -41,6 +41,10 @@ public sealed record PowerSharpMcpServerOptions : OptionsBase
     public bool AllowOverwriteWithoutApproval { get; init; }
 
     /// <summary>Gets the tools, the approval handler and the size budget. The server sets <see cref="ToolsetOptions.Session"/> itself, for each principal.</summary>
+    /// <remarks>
+    /// Without <see cref="ToolsetOptions.Approval"/> and with a client that shows no forms there is nobody to ask. Then destructive calls go on for a client on this machine, which is the
+    /// one to ask its user, and are refused when they come over HTTP under a name or an address that other machines can reach (D-140).
+    /// </remarks>
     public ToolsetOptions Tools { get; init; } = ToolsetOptions.Default;
 
     /// <summary>
@@ -68,6 +72,9 @@ public sealed record PowerSharpMcpServerOptions : OptionsBase
     /// </summary>
     public McpAuditOptions? Audit { get; init; }
 
+    /// <summary>Gets the model for tools that need one (FR-AIS-113), or <see langword="null"/>, the default, for none.</summary>
+    public McpModelOptions? Model { get; init; }
+
     /// <summary>Gets the clock of the timeouts and of the audit log.</summary>
     public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
 
@@ -93,6 +100,7 @@ public sealed record PowerSharpMcpServerOptions : OptionsBase
         Tools.Validate();
         Session.Validate();
         Audit?.Validate();
+        Model?.Validate();
         if (Audit is not null && Tools.UnexpectedError is null)
         {
             ThrowInvalid(nameof(Audit), "An audit log needs Tools.UnexpectedError, or nobody hears of a line that could not be written.");
@@ -103,7 +111,7 @@ public sealed record PowerSharpMcpServerOptions : OptionsBase
         RequireDuration(CallTimeout, nameof(CallTimeout));
     }
 
-    private static void RequireDuration(TimeSpan value, string name)
+    internal static void RequireDuration(TimeSpan value, string name)
     {
         // The upper bound is that of a timer.
         if (value != Timeout.InfiniteTimeSpan && (value <= TimeSpan.Zero || value.TotalMilliseconds > uint.MaxValue - 1))

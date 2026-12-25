@@ -78,7 +78,7 @@ internal sealed class ChartRenderInputBuilder
         _nonFinite += extended.SkippedCount;
         ChartValues? categories = _series.Select(static series => series.Categories).FirstOrDefault(static values => values.PointCount > 0);
         int count = Math.Min(groups.SelectMany(static group => group.Series).Select(static series => series.Values.Length).DefaultIfEmpty(0).Max(), _limits.MaxPlottedPointsPerChart);
-        ImmutableArray<string> labels = extended.Categories ?? GetCategories(categories, count);
+        ImmutableArray<string> labels = extended.Categories ?? (HasCategories() ? GetCategories(categories, count) : []);
         (int Before, int After) extra = GetExtraCategories(groups, count);
         return new ChartRenderInput
         {
@@ -374,6 +374,14 @@ internal sealed class ChartRenderInputBuilder
         }
 
         return numbers;
+    }
+
+    // The points of a scatter or bubble chart have no names, which are a string for each of them.
+    private bool HasCategories()
+    {
+        return _chart.PlotArea.DataTable is not null
+            || _chart.PlotArea.Axes.Any(static axis => axis.Kind != AxisKind.Value)
+            || !_chart.PlotArea.Groups.All(static group => group is ScatterChartGroup or BubbleChartGroup);
     }
 
     private ImmutableArray<string> GetCategories(ChartValues? source, int count)

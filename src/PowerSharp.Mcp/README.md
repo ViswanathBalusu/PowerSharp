@@ -21,6 +21,21 @@ await server.RunStdioAsync();
 
 The server reads and writes files only below `AllowedRoots`; without a directory it has no file access. Files are not isolated: every user of the server sees all files below these directories, unless `RootsOfPrincipal` gives each one its own. It serves protocol revision 2026-07-28, and older clients after their handshake. The program must write nothing else to standard output.
 
+## Build a host
+
+`McpServerBuilder` puts the settings together and runs the server over one or both transports:
+
+```csharp
+await using McpServerHost host = new McpServerBuilder()
+    .AllowDirectories(Path.GetFullPath("decks"))
+    .UseLimits(new McpServerLimits { MaxOpenDecks = 4 })
+    .UseHttp()
+    .Build();
+await host.RunAsync(stop);
+```
+
+`UseSessions` takes a session provider of your own, `UseApproval` an approval handler, and `UseModel` a model for tools that need one. No tool needs one yet.
+
 ## HTTP
 
 ```csharp
@@ -54,7 +69,7 @@ The library opens no connection itself, so your program fetches the keys. Tokens
 
 ## Approvals, progress and long calls
 
-- Before a tool deletes or overwrites something, the server asks the person through the client when the client can show a form, and otherwise the `Approval` handler in `Tools`. Without either, nobody is asked, and a save over an existing file is refused unless `AllowOverwriteWithoutApproval` is set.
+- Before a tool deletes or overwrites something, the server asks the person through the client when the client can show a form, and otherwise the `Approval` handler in `Tools`. Without either, a client on the same computer goes on without a question, because it is the one to ask, and a client that reaches the server from elsewhere is refused. A save over an existing file is refused in both cases unless `AllowOverwriteWithoutApproval` is set.
 - A call with a progress token gets progress messages, and a cancelled call leaves the deck as it was.
 - Clients that declare the Tasks extension get a task for `render_contact_sheet` and `build_from_outline`, and fetch the result later.
 - `Audit` turns on a log of the changing calls, without text of the decks. It covers the tools that you add, and needs `Tools.UnexpectedError`, which hears of a line that could not be written.

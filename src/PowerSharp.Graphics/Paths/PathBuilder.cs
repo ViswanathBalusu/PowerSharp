@@ -245,6 +245,15 @@ public sealed class PathBuilder
         return this;
     }
 
+    /// <summary>Makes room for lines and curves, so that a path whose size is known does not grow in steps.</summary>
+    /// <param name="verbs">The number of verbs.</param>
+    /// <param name="points">The number of points.</param>
+    internal void EnsureCapacity(int verbs, int points)
+    {
+        _ = _verbs.EnsureCapacity(verbs);
+        _ = _points.EnsureCapacity(points);
+    }
+
     /// <summary>Removes every verb and point and resets the current point to (0, 0), so the builder can build another path.</summary>
     /// <returns>This builder.</returns>
     public PathBuilder Clear()

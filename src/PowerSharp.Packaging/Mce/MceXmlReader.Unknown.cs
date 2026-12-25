@@ -202,7 +202,7 @@ public sealed partial class MceXmlReader
             HandleUnknown(isAttribute: false, namespaceUri);
         }
 
-        int count = _inner.AttributeCount;
+        int count = HasOnlyPlainAttributes ? 0 : _inner.AttributeCount;
         if (count == 0)
         {
             return;

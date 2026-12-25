@@ -12,6 +12,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Drawing;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
@@ -32,7 +33,8 @@ internal static class PageAnimationMapper
     /// <param name="findSound">Gives the audio that a relationship of the part leads to, or <see langword="null"/>.</param>
     /// <param name="context">The read context of the part.</param>
     /// <param name="partName">The part that diagnostics name.</param>
-    public static void Read(SlideBase page, PageSchema schema, Func<string, BlobId?>? findSound, PptxReadContext context, string? partName)
+    /// <param name="timingSource">The <c>p:timing</c> of the part and the payload that it became, when the part is still open and its text is in memory.</param>
+    public static void Read(SlideBase page, PageSchema schema, Func<string, BlobId?>? findSound, PptxReadContext context, string? partName, (PlainXmlElement Element, PreservedPayload Payload)? timingSource = null)
     {
         OperationScope scope = context.Scope;
         if (schema.GapOf(PptxNames.Transition) >= 0 && TransitionReader.Read(page, findSound, Report) is { } transition)
@@ -51,7 +53,7 @@ internal static class PageAnimationMapper
                 IsMediaFrame = id => page.Shapes.FindById(id) is PowerSharp.Media.MediaFrame,
                 Report = Report,
                 Limits = TimingLimits.From(scope.Limits),
-            });
+            }, timingSource);
             if (timing is not null)
             {
                 SetTiming(page, timing);

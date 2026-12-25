@@ -6,6 +6,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Xml;
 using PowerSharp.Packaging.Diagnostics;
+using PowerSharp.Packaging.Namespaces;
+using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
@@ -46,6 +48,13 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
 {
     // The reader of the part, or of the selected branch of an mc:AlternateContent while the processed view shows it.
     private XmlReader _inner;
+
+    // The reader of a scanned part below, and the reader between it and this one, which the processed view reads outside a branch.
+    private readonly PlainXmlReader? _plain;
+
+    // The one below the wrapped reader now, which reads the captured text of a branch while there is one.
+    private PlainXmlReader? _active;
+    private readonly XmlReader _outer;
     private readonly DiagnosticsReporter _diagnostics;
     private readonly string? _partName;
     private readonly int _maxDepth;
@@ -70,6 +79,9 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
         ArgumentNullException.ThrowIfNull(inner);
         ArgumentNullException.ThrowIfNull(scope);
         _inner = inner;
+        _outer = inner;
+        _plain = inner as PlainXmlReader ?? (inner as NamespaceNormalizingReader)?.Plain;
+        _active = _plain;
         _diagnostics = scope.Diagnostics;
         _partName = partName;
         _maxDepth = scope.Limits.MaxXmlDepth;
@@ -150,6 +162,9 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
 
     /// <summary>Gets the markup-compatibility contexts of the open elements of the input.</summary>
     internal MceContextStack Contexts => _contexts;
+
+    // Whether all attributes of the element that the wrapped reader is on are in no namespace, so that markup compatibility has nothing to do with them.
+    private bool HasOnlyPlainAttributes => _active is { HasOnlyPlainAttributes: true };
 
     /// <inheritdoc />
     public bool HasLineInfo()
@@ -461,7 +476,7 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
         string? mustUnderstand = null;
         string? preserveElements = null;
         string? preserveAttributes = null;
-        int count = _inner.AttributeCount;
+        int count = HasOnlyPlainAttributes ? 0 : _inner.AttributeCount;
         for (int i = 0; i < count; i++)
         {
             _inner.MoveToAttribute(i);

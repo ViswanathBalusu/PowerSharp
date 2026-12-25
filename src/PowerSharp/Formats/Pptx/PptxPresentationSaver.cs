@@ -83,6 +83,7 @@ internal sealed class PptxPresentationSaver
     private const string LostTarget = "NULL";
     private const string ImageDataRelationshipType = "http://schemas.microsoft.com/office/2007/relationships/hdphoto";
     private const string DiagramDataSuffix = "/diagramData";
+    private const string SlideLayoutSuffix = "/slideLayout";
     private const string DiagramDrawingRelationshipType = "http://schemas.microsoft.com/office/2007/relationships/diagramDrawing";
     private const string WaveContentType = "audio/x-wav";
     private const string UnknownContentType = "application/octet-stream";
@@ -983,7 +984,7 @@ internal sealed class PptxPresentationSaver
     // Adds a part whose XML is complete, with the relationships that are still in use.
     private void AddWritten(PartName name, PartKind kind, bool isLoaded, ImmutableArray<Relationship> relationships, PooledByteStream content)
     {
-        ImmutableArray<Relationship> used = isLoaded ? DropUnused(_loaded.FindPart(name)!, relationships, content) : relationships;
+        ImmutableArray<Relationship> used = isLoaded ? DropUnused(_loaded.FindPart(name)!, kind, relationships, content) : relationships;
 
         // The bytes stay where they are when that takes little memory. The store copies them, and moves large ones out of the memory.
         bool isKept = content.Length <= MaxKeptPart && _keptBytes + content.Length <= MaxKeptBytes;
@@ -1002,9 +1003,10 @@ internal sealed class PptxPresentationSaver
     }
 
     // A relationship goes when the XML of the source named it and the XML that replaces it does not. One that no XML ever named, such as the one to the layout, is the planner's concern.
-    private ImmutableArray<Relationship> DropUnused(OpcPart original, ImmutableArray<Relationship> relationships, PooledByteStream content)
+    private ImmutableArray<Relationship> DropUnused(OpcPart original, PartKind kind, ImmutableArray<Relationship> relationships, PooledByteStream content)
     {
-        var ids = relationships.Select(static relationship => relationship.Id).ToHashSet(StringComparer.Ordinal);
+        // Most slides have a relationship to their layout and no other, and then the part that is replaced is not decompressed.
+        var ids = relationships.Where(relationship => kind != PartKind.Slide || !relationship.Type.EndsWith(SlideLayoutSuffix, StringComparison.Ordinal)).Select(static relationship => relationship.Id).ToHashSet(StringComparer.Ordinal);
         if (ids.Count == 0)
         {
             return relationships;

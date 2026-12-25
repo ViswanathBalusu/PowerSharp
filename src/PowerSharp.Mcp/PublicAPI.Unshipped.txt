@@ -181,3 +181,67 @@ PowerSharp.Mcp.McpHostAuthentication.ResourceMetadata.get -> System.Uri?
 PowerSharp.Mcp.McpHostAuthentication.ResourceMetadata.init -> void
 PowerSharp.Mcp.McpHttpOptions.HostAuthentication.get -> PowerSharp.Mcp.McpHostAuthentication?
 PowerSharp.Mcp.McpHttpOptions.HostAuthentication.init -> void
+PowerSharp.Mcp.McpModelOptions
+PowerSharp.Mcp.McpModelOptions.Budget.get -> PowerSharp.Ai.AiBudget!
+PowerSharp.Mcp.McpModelOptions.Budget.init -> void
+PowerSharp.Mcp.McpModelOptions.Client.get -> Microsoft.Extensions.AI.IChatClient!
+PowerSharp.Mcp.McpModelOptions.Client.init -> void
+PowerSharp.Mcp.McpModelOptions.Equals(PowerSharp.Mcp.McpModelOptions? other) -> bool
+PowerSharp.Mcp.McpModelOptions.McpModelOptions() -> void
+PowerSharp.Mcp.McpModelOptions.ModelId.get -> string?
+PowerSharp.Mcp.McpModelOptions.ModelId.init -> void
+PowerSharp.Mcp.McpServerBuilder
+PowerSharp.Mcp.McpServerBuilder.AllowDirectories(params System.Collections.Generic.IReadOnlyList<string!>! directories) -> PowerSharp.Mcp.McpServerBuilder!
+PowerSharp.Mcp.McpServerBuilder.AllowDirectoriesOf(System.Func<string!, System.Collections.Generic.IReadOnlyList<string!>!>! directoriesOf) -> PowerSharp.Mcp.McpServerBuilder!
+PowerSharp.Mcp.McpServerBuilder.Build() -> PowerSharp.Mcp.McpServerHost!
+PowerSharp.Mcp.McpServerBuilder.McpServerBuilder(PowerSharp.Mcp.PowerSharpMcpServerOptions? options = null) -> void
+PowerSharp.Mcp.McpServerBuilder.UseApproval(PowerSharp.Ai.IApprovalHandler! approval) -> PowerSharp.Mcp.McpServerBuilder!
+PowerSharp.Mcp.McpServerBuilder.UseHttp(PowerSharp.Mcp.McpHttpOptions? options = null) -> PowerSharp.Mcp.McpServerBuilder!
+PowerSharp.Mcp.McpServerBuilder.UseLimits(PowerSharp.Mcp.McpServerLimits! limits) -> PowerSharp.Mcp.McpServerBuilder!
+PowerSharp.Mcp.McpServerBuilder.UseModel(PowerSharp.Mcp.McpModelOptions! model) -> PowerSharp.Mcp.McpServerBuilder!
+PowerSharp.Mcp.McpServerBuilder.UseSessions(PowerSharp.Ai.IPresentationSessionProvider! sessions) -> PowerSharp.Mcp.McpServerBuilder!
+PowerSharp.Mcp.McpServerBuilder.UseStdio() -> PowerSharp.Mcp.McpServerBuilder!
+PowerSharp.Mcp.McpServerHost
+PowerSharp.Mcp.McpServerHost.Address.get -> System.Uri?
+PowerSharp.Mcp.McpServerHost.DisposeAsync() -> System.Threading.Tasks.ValueTask
+PowerSharp.Mcp.McpServerHost.IsStdio.get -> bool
+PowerSharp.Mcp.McpServerHost.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+PowerSharp.Mcp.McpServerHost.Server.get -> PowerSharp.Mcp.PowerSharpMcpServer!
+PowerSharp.Mcp.McpServerHost.StartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+PowerSharp.Mcp.McpServerLimits
+PowerSharp.Mcp.McpServerLimits.CallTimeout.get -> System.TimeSpan
+PowerSharp.Mcp.McpServerLimits.CallTimeout.init -> void
+PowerSharp.Mcp.McpServerLimits.Content.get -> PowerSharp.Primitives.Limits.ResourceLimits!
+PowerSharp.Mcp.McpServerLimits.Content.init -> void
+PowerSharp.Mcp.McpServerLimits.DeckIdleTimeout.get -> System.TimeSpan
+PowerSharp.Mcp.McpServerLimits.DeckIdleTimeout.init -> void
+PowerSharp.Mcp.McpServerLimits.Equals(PowerSharp.Mcp.McpServerLimits? other) -> bool
+PowerSharp.Mcp.McpServerLimits.MaxFileBytes.get -> long
+PowerSharp.Mcp.McpServerLimits.MaxFileBytes.init -> void
+PowerSharp.Mcp.McpServerLimits.MaxOpenDecks.get -> int
+PowerSharp.Mcp.McpServerLimits.MaxOpenDecks.init -> void
+PowerSharp.Mcp.McpServerLimits.MaxRenderPixels.get -> long
+PowerSharp.Mcp.McpServerLimits.MaxRenderPixels.init -> void
+PowerSharp.Mcp.McpServerLimits.MaxResultTokens.get -> int
+PowerSharp.Mcp.McpServerLimits.MaxResultTokens.init -> void
+PowerSharp.Mcp.McpServerLimits.McpServerLimits() -> void
+PowerSharp.Mcp.PowerSharpMcpServerOptions.Model.get -> PowerSharp.Mcp.McpModelOptions?
+PowerSharp.Mcp.PowerSharpMcpServerOptions.Model.init -> void
+override PowerSharp.Mcp.McpModelOptions.<Clone>$() -> PowerSharp.Mcp.McpModelOptions!
+override PowerSharp.Mcp.McpModelOptions.Equals(object? obj) -> bool
+override PowerSharp.Mcp.McpModelOptions.GetHashCode() -> int
+override PowerSharp.Mcp.McpModelOptions.ToString() -> string!
+override PowerSharp.Mcp.McpModelOptions.Validate() -> void
+override PowerSharp.Mcp.McpServerLimits.<Clone>$() -> PowerSharp.Mcp.McpServerLimits!
+override PowerSharp.Mcp.McpServerLimits.Equals(object? obj) -> bool
+override PowerSharp.Mcp.McpServerLimits.GetHashCode() -> int
+override PowerSharp.Mcp.McpServerLimits.ToString() -> string!
+override PowerSharp.Mcp.McpServerLimits.Validate() -> void
+override sealed PowerSharp.Mcp.McpModelOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.Mcp.McpServerLimits.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.Mcp.McpModelOptions.operator !=(PowerSharp.Mcp.McpModelOptions? left, PowerSharp.Mcp.McpModelOptions? right) -> bool
+static PowerSharp.Mcp.McpModelOptions.operator ==(PowerSharp.Mcp.McpModelOptions? left, PowerSharp.Mcp.McpModelOptions? right) -> bool
+static PowerSharp.Mcp.McpServerLimits.Default.get -> PowerSharp.Mcp.McpServerLimits!
+static PowerSharp.Mcp.McpServerLimits.operator !=(PowerSharp.Mcp.McpServerLimits? left, PowerSharp.Mcp.McpServerLimits? right) -> bool
+static PowerSharp.Mcp.McpServerLimits.operator ==(PowerSharp.Mcp.McpServerLimits? left, PowerSharp.Mcp.McpServerLimits? right) -> bool
+PowerSharp.Mcp.McpServerBuilder.Configure(System.Func<PowerSharp.Mcp.PowerSharpMcpServerOptions!, PowerSharp.Mcp.PowerSharpMcpServerOptions!>! change) -> PowerSharp.Mcp.McpServerBuilder!

@@ -47,7 +47,7 @@ public sealed class MathBenchmarkTests
         Assert.HasCount(10, results);
     }
 
-    // The bytes do not depend on the load of the machine, so they are held here; the time follows them. One equation took 131 KB before, and 61 KB when this test was made.
+    // The bytes do not depend on the load of the machine, so they are held here; the time follows them. One equation took 131 KB at first, 61 KB with one reader for each part, and 50 KB since the pieces of a part are read by the plain reader too (T19.23.05).
     [TestMethod]
     [Requirement("NFR-MTH-003")]
     public void AnEquation_IsReadWithinItsShareOfMemory()
@@ -55,7 +55,7 @@ public sealed class MathBenchmarkTests
         const int Equations = 200;
         long bytes = MathIoBenchmarks.Read(Equations, 3).Bytes / Equations;
         TestContext.WriteLine(FormattableString.Invariant($"{bytes} bytes for each equation"));
-        Assert.IsLessThan(80 * 1024, bytes);
+        Assert.IsLessThan(56 * 1024, bytes);
     }
 
     // What a run and an equation take, counted as they are made: a run is within the 120 bytes of the budget, and an equation is mostly the arguments of its structures, each a node with a list.

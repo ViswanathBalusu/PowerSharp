@@ -171,6 +171,12 @@ public sealed partial class MceXmlReader
         {
             Consume(writer: null);
         }
+        else if (TryCopyPlain(out PlainXmlCopier copy))
+        {
+            string raw = Encoding.UTF8.GetString(copy.Written);
+            copy.Dispose();
+            DeliverIgnoredElement(_sink, raw, childIndex);
+        }
         else
         {
             var builder = new StringBuilder();
@@ -289,7 +295,7 @@ public sealed partial class MceXmlReader
     // document order (spec 06 section 6.7 step 4).
     private void HideIgnoredAttributes()
     {
-        if (_contexts.InScope(MceAttributeKind.Ignorable).IsEmpty)
+        if (_contexts.InScope(MceAttributeKind.Ignorable).IsEmpty || HasOnlyPlainAttributes)
         {
             return;
         }

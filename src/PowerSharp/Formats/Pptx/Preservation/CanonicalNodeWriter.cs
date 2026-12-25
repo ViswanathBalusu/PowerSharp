@@ -16,6 +16,7 @@ using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Packaging.Opc;
+using PowerSharp.Packaging.Xml;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
@@ -186,7 +187,7 @@ internal sealed class CanonicalNodeWriter : IDisposable
         xml.CopyTo(bytes.AsSpan(_root.Length));
         RootEnd.CopyTo(bytes.AsSpan(_root.Length + xml.Length));
         using (var stream = new MemoryStream(bytes, 0, length, writable: false))
-        using (var reader = XmlReader.Create(stream, s_settings))
+        using (XmlReader reader = SafeXml.TryCreatePieceReader(bytes, length, s_settings) ?? XmlReader.Create(stream, s_settings))
         {
             bool isRead = reader.Read();
             while (isRead)

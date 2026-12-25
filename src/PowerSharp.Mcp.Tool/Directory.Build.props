@@ -1,0 +1,18 @@
+<Project>
+  <!--
+    The native binary of eng/McpBinaries.targets (T39.08.03) is the same project, built once more with the property McpBinaryRid. That build has
+    folders of its own, because its restore has another result than that of the .NET tool, and a lock file for each runtime identifier, so that a
+    machine fetches only the compiler that it needs. The folders must be known before the SDK is imported, which is why they are here.
+  -->
+  <PropertyGroup Condition="'$(McpBinaryRid)' != ''">
+    <RuntimeIdentifier>$(McpBinaryRid)</RuntimeIdentifier>
+    <PublishAot>true</PublishAot>
+    <SelfContained>true</SelfContained>
+    <BaseIntermediateOutputPath>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'artifacts', 'mcp-binaries', 'obj', '$(McpBinaryRid)'))</BaseIntermediateOutputPath>
+    <BaseOutputPath>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'artifacts', 'mcp-binaries', 'bin', '$(McpBinaryRid)'))</BaseOutputPath>
+    <NuGetLockFilePath>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', '..', 'eng', 'mcp-binaries', '$(McpBinaryRid).lock.json'))</NuGetLockFilePath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+</Project>

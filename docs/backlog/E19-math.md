@@ -1271,7 +1271,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.23.04 — Smaller math nodes
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T19.23.03
 - Spec: NFR-MTH-005

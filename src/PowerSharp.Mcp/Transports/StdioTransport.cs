@@ -16,7 +16,7 @@ internal static class StdioTransport
     /// <summary>Serves the client of the process until standard input closes or the server is stopped.</summary>
     internal static async Task RunAsync(Func<Stream, Stream, CancellationToken, Task> serve, CancellationToken cancellationToken)
     {
-        Stream input = Console.OpenStandardInput();
+        using var input = new InterruptibleInput(Console.OpenStandardInput());
         Stream output = Console.OpenStandardOutput();
         await RunAsync(serve, input, output, cancellationToken).ConfigureAwait(false);
     }
@@ -29,7 +29,12 @@ internal static class StdioTransport
         try
         {
             await serve(input, output, cancellationToken).ConfigureAwait(false);
-            await output.FlushAsync(CancellationToken.None).ConfigureAwait(false);
+
+            // The connection may have closed the stream, and then it has written everything.
+            if (output.CanWrite)
+            {
+                await output.FlushAsync(CancellationToken.None).ConfigureAwait(false);
+            }
         }
         finally
         {

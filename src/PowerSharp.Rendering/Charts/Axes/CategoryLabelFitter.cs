@@ -77,6 +77,9 @@ internal sealed class CategoryLabelFitter
     // Of more labels than this only the longest are measured.
     private const int MaxMeasuredLabels = 256;
 
+    // How many lengths of labels are looked at before all labels are sorted.
+    private const int MaxLengthPasses = 16;
+
     private const string Ellipsis = "\u2026";
 
     // The space may be this share of a line too small for the last line.
@@ -97,8 +100,44 @@ internal sealed class CategoryLabelFitter
     internal static IEnumerable<string> GetLongest(IReadOnlyList<string> labels)
     {
         ArgumentNullException.ThrowIfNull(labels);
-        IEnumerable<string> distinct = labels.Distinct(StringComparer.Ordinal);
-        return labels.Count <= MaxMeasuredLabels ? distinct : distinct.OrderByDescending(static label => label.Length).Take(MaxMeasuredLabels);
+        return labels.Count <= MaxMeasuredLabels ? labels.Distinct(StringComparer.Ordinal) : GetLongestOfMany(labels);
+    }
+
+    // Goes through the labels once for each length, from the greatest one, so that only the labels that are taken are in a table. Labels of very many lengths are sorted instead.
+    private static IEnumerable<string> GetLongestOfMany(IReadOnlyList<string> labels)
+    {
+        var taken = new HashSet<string>(MaxMeasuredLabels, StringComparer.Ordinal);
+        var longest = new List<string>(MaxMeasuredLabels);
+        int above = int.MaxValue;
+        for (int pass = 0; pass < MaxLengthPasses; pass++)
+        {
+            int length = -1;
+            for (int i = 0; i < labels.Count; i++)
+            {
+                length = labels[i].Length < above ? Math.Max(length, labels[i].Length) : length;
+            }
+
+            for (int i = 0; i < labels.Count && length >= 0; i++)
+            {
+                if (labels[i].Length == length && taken.Add(labels[i]))
+                {
+                    longest.Add(labels[i]);
+                    if (longest.Count == MaxMeasuredLabels)
+                    {
+                        return longest;
+                    }
+                }
+            }
+
+            if (length < 0)
+            {
+                return longest;
+            }
+
+            above = length;
+        }
+
+        return labels.Distinct(StringComparer.Ordinal).OrderByDescending(static label => label.Length).Take(MaxMeasuredLabels);
     }
 
     /// <summary>Chooses how the labels are shown.</summary>

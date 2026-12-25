@@ -48,6 +48,7 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
 
     private readonly InvalidCharacterRecovery? _recovery;
     private readonly IDisposable? _input;
+    private readonly IDisposable? _buffer;
     private readonly DiagnosticsReporter _diagnostics;
     private readonly string? _partName;
     private readonly int _maxDepth;
@@ -69,13 +70,15 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
     /// <param name="partName">The part name that failures name, or <see langword="null"/>.</param>
     /// <param name="recovery">The recovery from forbidden characters, which this reader disposes, or <see langword="null"/> for none.</param>
     /// <param name="input">What the wrapped reader reads from, which this reader disposes after the wrapped reader (a pooled buffer goes back to its pool), or <see langword="null"/> for none.</param>
-    public LimitedXmlReader(XmlReader inner, OperationScope scope, string? partName, InvalidCharacterRecovery? recovery = null, IDisposable? input = null)
+    /// <param name="buffer">What the text is read from, which is given back when the reader is closed, or <see langword="null"/>.</param>
+    public LimitedXmlReader(XmlReader inner, OperationScope scope, string? partName, InvalidCharacterRecovery? recovery = null, IDisposable? input = null, IDisposable? buffer = null)
     {
         ArgumentNullException.ThrowIfNull(inner);
         ArgumentNullException.ThrowIfNull(scope);
         _inner = inner;
         _recovery = recovery;
         _input = input;
+        _buffer = buffer;
         _diagnostics = scope.Diagnostics;
         _partName = partName;
         ResourceLimits limits = scope.Limits;
@@ -222,6 +225,7 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
         _recovery?.Complete();
         _recovery?.Dispose();
         _input?.Dispose();
+        _buffer?.Dispose();
     }
 
     /// <inheritdoc />
@@ -344,6 +348,7 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
             _recovery?.Complete();
             _recovery?.Dispose();
             _input?.Dispose();
+            _buffer?.Dispose();
         }
 
         base.Dispose(disposing);

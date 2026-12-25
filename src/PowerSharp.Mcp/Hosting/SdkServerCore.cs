@@ -128,7 +128,7 @@ internal sealed class SdkServerCore : IMcpServerCore
         handlers.CallToolWithAlternateHandler = (request, token) => Guard(request, principal, caller =>
             http is not null && request.Params?.Name != http.Tool
                 ? throw new McpFailureException(McpFailureKind.InvalidParameters, "The name of the tool is not clear.")
-                : CallToolAsync(application, caller, request, token));
+                : CallToolAsync(application, caller with { IsRemote = http is { IsRemote: true } }, request, token));
         handlers.ListPromptsHandler = (request, token) => Guard(request, principal, async caller =>
         {
             McpPage<McpPrompt> page = await application.ListPromptsAsync(caller, request.Params?.Cursor, token).ConfigureAwait(false);

@@ -1068,7 +1068,7 @@ internal static class CommonSlideDataMapper
             AlternateContentLayout blocks = _preserver.Complete(Canonical);
             _ = AlternateContentShapeReader.Apply(blocks, _context.Scope, _reader.PartName);
             _ = MathShapeWrapperReader.ReportUnwrapped(_page.Shapes, _context.Scope, _reader.PartName);
-            PageAnimationMapper.Read(_page, _schema, _options.FindSound, _context, _reader.PartName);
+            PageAnimationMapper.Read(_page, _schema, _options.FindSound, _context, _reader.PartName, _recorder.Timing);
             RegisterHolders();
             return new PagePartLayout(
                 _reader.Mce.PartContext,

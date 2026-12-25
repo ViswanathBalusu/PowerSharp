@@ -31,6 +31,9 @@ public sealed class SafeXmlReaderResources
     private XmlReaderSettings? _settings;
     private XmlDtdPolicy _settingsDtd;
     private long _settingsMaxBytes;
+    private PlainXmlNames? _names;
+    private object? _keptFor;
+    private PlainXmlDocument? _kept;
 
     /// <summary>Initializes the resources.</summary>
     /// <param name="nameTable">The name table that every reader created from the resources atomizes its names in, or <see langword="null"/> for a new one.</param>
@@ -41,6 +44,36 @@ public sealed class SafeXmlReaderResources
 
     /// <summary>Gets the name table that the readers created from the resources atomize their names in.</summary>
     public XmlNameTable NameTable { get; }
+
+    /// <summary>Gets the names of the scanned parts. A document keeps the instance it was scanned with.</summary>
+    internal PlainXmlNames Names => _names = _names is { IsCrowded: false } names ? names : new PlainXmlNames(NameTable);
+
+    /// <summary>Keeps a scanned part for the next reader of the same part, in place of the one kept before.</summary>
+    /// <param name="part">What stands for the part, or <see langword="null"/> to keep nothing new.</param>
+    /// <param name="document">The part.</param>
+    internal void Keep(object? part, PlainXmlDocument document)
+    {
+        if (part is not null)
+        {
+            _kept?.Dispose();
+            (_keptFor, _kept) = (part, document);
+        }
+    }
+
+    /// <summary>Gives the scanned part that was kept, once.</summary>
+    /// <param name="part">What stands for the part.</param>
+    /// <returns>The part, which belongs to the caller now, or <see langword="null"/> when another one or none is there.</returns>
+    internal PlainXmlDocument? TakeKept(object part)
+    {
+        if (!ReferenceEquals(part, _keptFor))
+        {
+            return null;
+        }
+
+        PlainXmlDocument? document = _kept;
+        (_keptFor, _kept) = (null, null);
+        return document;
+    }
 
     /// <summary>Returns the settings of the framework reader for the options and the limits; the same instance while they do not change.</summary>
     internal XmlReaderSettings GetSettings(SafeXmlReaderOptions options, ResourceLimits limits)

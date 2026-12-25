@@ -2287,7 +2287,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.29.06 — Read timing within its budget
 
-- Status: todo
+- Status: review (2.86 to 3.02 ms on a computer of class R3; the time on R1 decides)
 - Estimate: M
 - Depends on: none
 - Spec: NFR-ANI-001

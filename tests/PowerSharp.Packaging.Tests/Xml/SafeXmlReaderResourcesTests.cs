@@ -403,8 +403,8 @@ public sealed class SafeXmlReaderResourcesTests
     {
         // The framework reader allocates a byte buffer and a character buffer of 4,096 for a stream whose length it does not know (12 KB); with the
         // length of a part of 300 bytes it allocates 3 to 4 KB less than that for each of them. The difference is not a limit of the library but proof
-        // that the length reaches the framework reader.
-        byte[] bytes = Encoding.UTF8.GetBytes("<?xml version=\"1.0\"?><Relationships xmlns=\"urn:r\"><Relationship Id=\"rId1\" Type=\"urn:t\" Target=\"a.xml\"/><Relationship Id=\"rId2\" Type=\"urn:t\" Target=\"b.xml\"/></Relationships>");
+        // that the length reaches the framework reader, which reads the part because of its comment.
+        byte[] bytes = Encoding.UTF8.GetBytes("<?xml version=\"1.0\"?><!-- c --><Relationships xmlns=\"urn:r\"><Relationship Id=\"rId1\" Type=\"urn:t\" Target=\"a.xml\"/><Relationship Id=\"rId2\" Type=\"urn:t\" Target=\"b.xml\"/></Relationships>");
         var resources = new SafeXmlReaderResources();
         using OperationScope scope = NewScope(new CollectingDiagnosticsSink());
 
@@ -413,7 +413,7 @@ public sealed class SafeXmlReaderResourcesTests
             long before = GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 20; i++)
             {
-                using var input = new MemoryStream(bytes);
+                using var input = new UnseekableStream(bytes);
                 using XmlReader reader = SafeXml.CreateReader(input, SafeXmlReaderOptions.Default, scope, PartName, resources, length);
                 while (reader.Read())
                 {
@@ -429,5 +429,11 @@ public sealed class SafeXmlReaderResourcesTests
         long withLength = Allocated(bytes.Length);
 
         Assert.IsTrue(withLength + 6000 < withoutLength, string.Create(CultureInfo.InvariantCulture, $"With the length {withLength} bytes, without it {withoutLength}."));
+    }
+
+    // A stream that can seek tells its length.
+    private sealed class UnseekableStream(byte[] bytes) : MemoryStream(bytes)
+    {
+        public override bool CanSeek => false;
     }
 }

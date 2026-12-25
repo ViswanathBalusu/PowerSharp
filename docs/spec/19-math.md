@@ -803,7 +803,7 @@ The limits are in the catalog of chapter 05. A model holds at most these values,
 | NFR-MTH-002 | Laying out a typical equation of 50 atoms MUST take under 0.5 ms after warm-up. | P1 | M4 | B |
 | NFR-MTH-003 | Reading and writing 1,000 equations of OMML MUST take under 50 ms each way. | P1 | M4 | B |
 | NFR-MTH-004 | Exporting a typical equation to MathML or LaTeX MUST take under 50 µs. | P2 | M4 | B |
-| NFR-MTH-005 | A math node MUST cost under 120 bytes plus its text. | P2 | M4 | B |
+| NFR-MTH-005 | A math run MUST cost under 120 bytes plus its text, and the nodes of an equation MUST cost under 240 bytes each on average (a structure is a node with argument nodes, each of which has a list). | P2 | M4 | B |
 | NFR-MTH-006 | Rendering a fallback picture MUST take under 30 ms per equation shape. | P2 | M4 | B |
 
 ## 10. Test and acceptance

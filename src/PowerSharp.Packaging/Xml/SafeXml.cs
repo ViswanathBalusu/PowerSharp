@@ -108,7 +108,62 @@ public static partial class SafeXml
         InvalidCharacterRecovery? recovery = options.RecoverInvalidCharacters && input.CanSeek
             ? InvalidCharacterRecovery.ForSeekable(input, options, scope, partName)
             : null;
-        return Create(input, options, scope, partName, recovery, resources, length);
+        return Create(input, options, scope, partName, recovery, resources, length ?? (resources is not null && input.CanSeek ? input.Length - input.Position : null), null);
+    }
+
+    /// <summary>
+    /// Creates a safe reader over a part that is read twice in a load, first to check it and then for the model. When the first reader had the whole part in memory, the second one takes it from there, so that the part is
+    /// decompressed and parsed once.
+    /// </summary>
+    /// <param name="part">What stands for the part; the second reader is asked for with the same object.</param>
+    /// <param name="open">Opens the part. It is not called when the part is in memory.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="scope">The operation, which gives the limits, the diagnostics and the cancellation.</param>
+    /// <param name="partName">The part name that diagnostics and limit failures name.</param>
+    /// <param name="resources">What the readers of the load share. It keeps one part.</param>
+    /// <param name="length">How many bytes the part has, when the caller knows, or <see langword="null"/>.</param>
+    /// <param name="isCheck">Whether this is the reader that checks the part.</param>
+    /// <param name="stream">The stream that was opened, which the caller disposes after the reader, or <see langword="null"/>.</param>
+    /// <returns>A reader positioned before the first node, which reads what a reader of the stream reads.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="part"/>, <paramref name="open"/>, <paramref name="options"/>, <paramref name="scope"/> or <paramref name="resources"/> is <see langword="null"/>.</exception>
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
+    public static XmlReader CreatePartReader(
+        object part,
+        Func<Stream> open,
+        SafeXmlReaderOptions options,
+        OperationScope scope,
+        string? partName,
+        SafeXmlReaderResources resources,
+        long? length,
+        bool isCheck,
+        out Stream? stream)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(open);
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(scope);
+        ArgumentNullException.ThrowIfNull(resources);
+        stream = null;
+        if (resources.TakeKept(part) is { } document)
+        {
+            return new PlainXmlReader(document, resources.GetSettings(options, scope.Limits), resources.NameTable);
+        }
+
+        Stream opened = open();
+        try
+        {
+            InvalidCharacterRecovery? recovery = options.RecoverInvalidCharacters && opened.CanSeek
+                ? InvalidCharacterRecovery.ForSeekable(opened, options, scope, partName)
+                : null;
+            XmlReader reader = Create(opened, options, scope, partName, recovery, resources, length, isCheck ? part : null);
+            stream = opened;
+            return reader;
+        }
+        catch
+        {
+            opened.Dispose();
+            throw;
+        }
     }
 
     /// <summary>
@@ -136,7 +191,7 @@ public static partial class SafeXml
                 throw new ArgumentException("The stream cannot be read.", nameof(open));
             }
 
-            return Create(first, options, scope, partName, recovery, null, null);
+            return Create(first, options, scope, partName, recovery, null, null, null);
         }
         catch
         {
@@ -145,14 +200,56 @@ public static partial class SafeXml
         }
     }
 
-    private static LimitedXmlReader Create(Stream input, SafeXmlReaderOptions options, OperationScope scope, string? partName, InvalidCharacterRecovery? recovery, SafeXmlReaderResources? resources, long? length)
+    /// <summary>
+    /// Creates a reader for a piece of XML that was read before and is in memory, which is quicker than the framework reader and gives the same nodes. The caller makes a framework reader when there is none.
+    /// </summary>
+    /// <param name="xml">The XML of one element.</param>
+    /// <param name="settings">The settings for the framework reader, of which the treatment of white space counts here.</param>
+    /// <returns>The reader, or <see langword="null"/> when the XML has something that only the framework reader reads, such as a comment, a reference to a character or an error.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="xml"/> or <paramref name="settings"/> is <see langword="null"/>.</exception>
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
+    public static XmlReader? TryCreatePieceReader(string xml, XmlReaderSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(settings);
+        PlainXmlNames names = PlainXmlNames.Shared;
+        return PlainXmlDocument.TryScan(xml, names) is { } document ? new PlainXmlReader(document, settings, names.Table) : null;
+    }
+
+    /// <summary>Creates a reader as <see cref="TryCreatePieceReader(string, XmlReaderSettings)"/> does for XML in UTF-8.</summary>
+    /// <param name="xml">The array with the XML of one element, which is not changed while the reader is used.</param>
+    /// <param name="length">The length of the XML.</param>
+    /// <param name="settings">The settings for the framework reader.</param>
+    /// <returns>The reader, or <see langword="null"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="xml"/> or <paramref name="settings"/> is <see langword="null"/>.</exception>
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
+    public static XmlReader? TryCreatePieceReader(byte[] xml, int length, XmlReaderSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(settings);
+        PlainXmlNames names = PlainXmlNames.Shared;
+        return PlainXmlDocument.TryScan(xml, length, isPooled: false, names, ResourceLimits.TrustedDesktop) is { } document ? new PlainXmlReader(document, settings, names.Table) : null;
+    }
+
+    private static XmlReader Create(Stream input, SafeXmlReaderOptions options, OperationScope scope, string? partName, InvalidCharacterRecovery? recovery, SafeXmlReaderResources? resources, long? length, object? keepFor)
     {
         DiagnosticLocation? location = partName is null ? null : new DiagnosticLocation(PartName: partName);
         var limited = new LimitedReadStream(input, scope.Budget, LimitIds.MaxXmlPartBytes, location, leaveOpen: true);
-        XmlEncodingPolicy.PreparedInput prepared = XmlEncodingPolicy.Prepare(limited, options, scope.Diagnostics, location, length ?? -1, pooled: true);
         XmlReaderSettings settings = resources is null ? CreateReaderSettings(options, scope.Limits) : resources.GetSettings(options, scope.Limits);
+        BufferedPart? buffered = null;
+        if (resources is not null && length is > 0 and <= PlainXmlDocument.MaxLength && length <= scope.Limits.MaxXmlPartBytes)
+        {
+            buffered = new BufferedPart(limited, (int)length);
+            if (buffered.TryScan(resources.Names, scope.Limits) is { } document)
+            {
+                resources.Keep(keepFor, document);
+                return new PlainXmlReader(document, settings, resources.NameTable, ownsDocument: keepFor is null);
+            }
+        }
+
+        XmlEncodingPolicy.PreparedInput prepared = XmlEncodingPolicy.Prepare(buffered ?? (Stream)limited, options, scope.Diagnostics, location, length ?? -1, pooled: true);
         XmlReader inner = prepared.Text is { } text ? XmlReader.Create(text, settings) : XmlReader.Create(prepared.Stream!, settings);
-        return new LimitedXmlReader(inner, scope, partName, recovery, prepared.Replay);
+        return new LimitedXmlReader(inner, scope, partName, recovery, prepared.Replay, buffered);
     }
 
     /// <summary>The settings of the framework reader (FR-PKG-440, FR-PKG-445).</summary>

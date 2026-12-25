@@ -123,6 +123,9 @@ internal sealed class BranchTrackingXmlWriter : XmlWriter
     /// </summary>
     public bool OmitsInheritedDeclarations { get; init; }
 
+    /// <summary>Gets or initializes the stream that the framework writer writes to in UTF-8, for <see cref="WriteRawAscii"/>; <see langword="null"/> when it is not known.</summary>
+    public Stream? Output { get; init; }
+
     /// <summary>Gets a value indicating whether a block is being compared or a payload waits for its place, so that the elements of what is written are counted.</summary>
     public bool IsCounting => _captures.Count > 0 || _placed.Count > 0;
 
@@ -344,6 +347,23 @@ internal sealed class BranchTrackingXmlWriter : XmlWriter
         }
 
         WriteRaw(new string(buffer, index, count));
+    }
+
+    /// <summary>Writes whole elements as <see cref="WriteRaw(string)"/> does, without a look at each character on the way.</summary>
+    /// <param name="xml">The elements in ASCII without control characters.</param>
+    public void WriteRawAscii(ReadOnlySpan<byte> xml)
+    {
+        if (Output is null || _inAttribute || IsCounting || !ReferenceEquals(_current, _target))
+        {
+            WriteRaw(Encoding.ASCII.GetString(xml));
+            return;
+        }
+
+        // The raw text, empty as it is, closes an open start tag. After the flush the framework writer has nothing that belongs in front of the bytes.
+        BeforeText();
+        _target.WriteRaw(string.Empty);
+        _target.Flush();
+        Output.Write(xml);
     }
 
     /// <inheritdoc />

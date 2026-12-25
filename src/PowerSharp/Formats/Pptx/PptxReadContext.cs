@@ -130,8 +130,8 @@ internal sealed class PptxReadContext
     public PptxPartReader OpenPart(OpcPart part, IMcePreservationSink? sink = null)
     {
         ArgumentNullException.ThrowIfNull(part);
-        Stream stream = part.OpenRead();
-        return Open(stream, part.Name.Value, sink, ownsStream: true, part.Length);
+        XmlReader safe = SafeXml.CreatePartReader(part, part.OpenRead, s_xmlOptions, Scope, part.Name.Value, _xmlResources, part.Length, isCheck: false, out Stream? stream);
+        return Open(safe, stream, part.Name.Value, sink);
     }
 
     /// <summary>Opens a stream of XML as a streaming reader of a part.</summary>
@@ -167,12 +167,43 @@ internal sealed class PptxReadContext
         return new NamespaceNormalizingReader(SafeXml.CreateReader(stream, ignoreDtd ? s_dtdIgnoringOptions : s_xmlOptions, Scope, partName, _xmlResources, length));
     }
 
+    /// <summary>
+    /// Opens a part without the markup-compatibility layer to check it before a mapper reads it (<see cref="OpenPart"/>), which then finds it in memory when it was short and plain enough.
+    /// </summary>
+    /// <param name="part">The part.</param>
+    /// <param name="ignoreDtd">Whether a document type declaration is passed over instead of being an <see cref="XmlException"/>.</param>
+    /// <param name="stream">The stream of the part, which the caller disposes after the reader, or <see langword="null"/>.</param>
+    /// <returns>The reader, positioned before the first node.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="part"/> is <see langword="null"/>.</exception>
+    public NamespaceNormalizingReader OpenForCheck(OpcPart part, bool ignoreDtd, out Stream? stream)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        return new NamespaceNormalizingReader(
+            SafeXml.CreatePartReader(part, part.OpenRead, ignoreDtd ? s_dtdIgnoringOptions : s_xmlOptions, Scope, part.Name.Value, _xmlResources, part.Length, isCheck: true, out stream));
+    }
+
     private PptxPartReader Open(Stream stream, string partName, IMcePreservationSink? sink, bool ownsStream, long? length)
     {
-        XmlReader? safe = null;
+        Stream? owned = ownsStream ? stream : null;
+        XmlReader safe;
         try
         {
             safe = SafeXml.CreateReader(stream, s_xmlOptions, Scope, partName, _xmlResources, length);
+        }
+        catch
+        {
+            owned?.Dispose();
+            throw;
+        }
+
+        return Open(safe, owned, partName, sink);
+    }
+
+    private PptxPartReader Open(XmlReader reader, Stream? owned, string partName, IMcePreservationSink? sink)
+    {
+        XmlReader? safe = reader;
+        try
+        {
             var normalized = new NamespaceNormalizingReader(safe);
             safe = null;
             MceXmlReader mce;
@@ -186,16 +217,12 @@ internal sealed class PptxReadContext
                 throw;
             }
 
-            return new PptxPartReader(mce, Names, Scope, partName, ownsStream ? stream : null, CancellationInterval);
+            return new PptxPartReader(mce, Names, Scope, partName, owned, CancellationInterval);
         }
         catch
         {
             safe?.Dispose();
-            if (ownsStream)
-            {
-                stream.Dispose();
-            }
-
+            owned?.Dispose();
             throw;
         }
     }

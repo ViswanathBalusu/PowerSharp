@@ -8,6 +8,7 @@ using System.IO;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Parts;
+using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Progress;
 
@@ -158,8 +159,8 @@ internal sealed class UnreadablePartRepairs
         root = (string.Empty, string.Empty, new DiagnosticLocation(PartName: part.Name.Value));
         try
         {
-            using Stream content = part.Part.OpenRead();
-            using XmlReader reader = _context.OpenUninterpreted(content, part.Name.Value, ignoreDtd, part.Part.Length);
+            using NamespaceNormalizingReader reader = _context.OpenForCheck(part.Part, ignoreDtd, out Stream? opened);
+            using Stream? content = opened;
             CancellationCheckpoint checkpoint = _context.Scope.CreateCheckpoint(PptxReadContext.CancellationInterval);
             while (reader.Read())
             {
@@ -167,12 +168,16 @@ internal sealed class UnreadablePartRepairs
                 if (root.LocalName.Length == 0 && reader.NodeType == XmlNodeType.Element)
                 {
                     DiagnosticLocation location = root.Location;
-                    if (reader is IXmlLineInfo info && info.HasLineInfo())
+                    if (reader.HasLineInfo())
                     {
-                        location = location with { Line = info.LineNumber, Column = info.LinePosition };
+                        location = location with { Line = reader.LineNumber, Column = reader.LinePosition };
                     }
 
                     root = (reader.NamespaceURI, reader.LocalName, location);
+                    if (reader.IsChecked)
+                    {
+                        break;
+                    }
                 }
             }
 

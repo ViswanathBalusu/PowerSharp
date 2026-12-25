@@ -8,6 +8,7 @@ using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Packaging.Mce;
+using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp.Formats.Pptx.Preservation;
@@ -167,6 +168,9 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
 
     /// <summary>Gets or sets a value indicating whether a block was left out since the caller reset it (<see cref="IsInText"/>).</summary>
     internal bool HasLeftOutBlock { get; set; }
+
+    /// <summary>Gets the last <c>p:timing</c> of the part and the payload that it became, or <see langword="null"/>; the element is valid while the reader is open.</summary>
+    internal (PlainXmlElement Element, PreservedPayload Payload)? Timing { get; private set; }
 
     private Frame Current => _frames[^1];
 
@@ -478,9 +482,11 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
         {
             // A timing has thousands of elements, so it does not become a string when there is no need.
             using var bytes = new PooledByteStream();
+            PlainXmlElement? element = _reader.Mce.TryGetPlainElement();
             _reader.ReadRawElement(bytes, out scope);
             if (_adapter.TryAddPlainElement(anchor, bytes.Written, scope, out string? startTag) is { } plain)
             {
+                Timing = element is null ? null : (element, plain);
                 _report?.AddPreserved(PreservedContentKind.Element);
                 if (!inExtension && !RawXmlScan.DeclaresOnly(startTag!, _isUnderstood) && HasNonIgnorableUnknown(plain, scope))
                 {

@@ -8,6 +8,7 @@ using System.Xml.Linq;
 using PowerSharp.Animation;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -47,10 +48,12 @@ internal static class TimingReader
     /// <summary>Reads the timing of a page from the payload that the page keeps of it.</summary>
     /// <param name="page">The page: a slide, a layout or a master.</param>
     /// <param name="context">The read.</param>
+    /// <param name="source">The element of the part and the payload that it became, when the part is still open and its text is in memory.</param>
     /// <returns>The timing, or <see langword="null"/> when the page has none.</returns>
-    public static SlideTiming? Read(SlideBase page, TimingReadContext context)
+    public static SlideTiming? Read(SlideBase page, TimingReadContext context, (PlainXmlElement Element, PreservedPayload Payload)? source = null)
     {
-        if (AnimationXml.FindPayload(page, PptxNames.Timing) is { Kind: PreservedKind.Element } plain && TimingDocument.TryRead(plain) is { } document)
+        if (AnimationXml.FindPayload(page, PptxNames.Timing) is { Kind: PreservedKind.Element } plain
+            && TimingDocument.TryRead(plain, source is { } open && ReferenceEquals(open.Payload, plain) ? open.Element : null) is { } document)
         {
             return ReadElement(new LoadedTiming(plain, document.Root, string.Empty), context);
         }
@@ -81,7 +84,7 @@ internal static class TimingReader
         }
         finally
         {
-            loaded.Root.Document?.Release();
+            loaded.Root.Document?.Release(isReferredTo: true);
         }
     }
 

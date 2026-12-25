@@ -5,6 +5,7 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -41,6 +42,8 @@ internal sealed class StreamableHttpTransport
         "initialize", "ping", "tools/list", "tools/call", "prompts/list", "prompts/get", "resources/list", "resources/templates/list", "resources/read",
     };
 
+    private static readonly string[] s_loopbackNames = ["localhost", "127.0.0.1", "[::1]"];
+
     private readonly PowerSharpMcpServer _server;
     private readonly McpHttpOptions _options;
     private readonly ScopePolicy? _scopes;
@@ -48,6 +51,7 @@ internal sealed class StreamableHttpTransport
     private readonly HashSet<string> _hosts;
     private readonly HashSet<string> _origins;
     private readonly int _maxBody;
+    private readonly bool _hasPublicName;
 
     internal StreamableHttpTransport(PowerSharpMcpServer server, McpHttpOptions options)
     {
@@ -55,12 +59,14 @@ internal sealed class StreamableHttpTransport
         _options = options;
         _scopes = ScopePolicy.Of(options, server.Application);
         _gate = new PrincipalGate(options.MaxConcurrentCalls, options.MaxSubscriptions);
-        _hosts = new HashSet<string>(options.AllowedHosts, StringComparer.OrdinalIgnoreCase) { "localhost", "127.0.0.1", "[::1]" };
+        _hosts = new HashSet<string>(options.AllowedHosts, StringComparer.OrdinalIgnoreCase);
+        _hosts.UnionWith(s_loopbackNames);
         if (options.Authorization is { } remote)
         {
             _ = _hosts.Add(remote.Resource.Host);
         }
 
+        _hasPublicName = _hosts.Count > s_loopbackNames.Length;
         _origins = new HashSet<string>(options.AllowedOrigins, StringComparer.OrdinalIgnoreCase);
 
         // The arguments have a limit of their own; the rest of a message is small.
@@ -224,7 +230,10 @@ internal sealed class StreamableHttpTransport
             return;
         }
 
-        await ServeAsync(context, new McpHttpRequest(owner, method, method == "tools/call" ? ToolOf(message) : null, body, kind.Version, kind.IsLegacy), principal?.ExpiresAt).ConfigureAwait(false);
+        // Behind a proxy the address is that of loopback, but then the server has a name of its own.
+        bool isRemote = _hasPublicName || (context.Connection.LocalIpAddress is { } address && !IPAddress.IsLoopback(address));
+        var served = new McpHttpRequest(owner, method, method == "tools/call" ? ToolOf(message) : null, body, kind.Version, kind.IsLegacy) { IsRemote = isRemote };
+        await ServeAsync(context, served, principal?.ExpiresAt).ConfigureAwait(false);
     }
 
     /// <summary>Gets the name of the tool of a call, or <see langword="null"/>.</summary>

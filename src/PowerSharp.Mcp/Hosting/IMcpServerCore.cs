@@ -30,7 +30,11 @@ internal interface IMcpServerCore
 /// <param name="Body">The JSON-RPC message.</param>
 /// <param name="ProtocolVersion">The revision, or <see langword="null"/> for the handshake of an old client.</param>
 /// <param name="IsLegacy">Whether the client speaks a revision before 2026-07-28.</param>
-internal sealed record McpHttpRequest(string Principal, string Method, string? Tool, ReadOnlyMemory<byte> Body, string? ProtocolVersion, bool IsLegacy);
+internal sealed record McpHttpRequest(string Principal, string Method, string? Tool, ReadOnlyMemory<byte> Body, string? ProtocolVersion, bool IsLegacy)
+{
+    /// <summary>Gets whether other machines can reach the endpoint.</summary>
+    internal bool IsRemote { get; init; }
+}
 
 /// <summary>Takes the messages of the server for one HTTP request: either one single message, or events.</summary>
 internal interface IMcpHttpReply
@@ -88,6 +92,9 @@ internal sealed record McpCaller(string Principal, string? ProtocolVersion)
 
     /// <summary>Gets whether the request declares the Tasks extension.</summary>
     internal bool CanRunTasks { get; init; }
+
+    /// <summary>Gets whether the request came through an endpoint that other machines can reach. Such a caller needs an approval that exists (D-140).</summary>
+    internal bool IsRemote { get; init; }
 
     /// <summary>Gets the state that the server gave the client with a question, or <see langword="null"/>. It comes from the client, so it proves nothing by itself.</summary>
     internal string? RequestState { get; init; }

@@ -127,7 +127,7 @@ internal sealed class PptxXmlWriter : IDisposable
         _partName = partName;
         Conformance = conformance;
         Syntax = conformance == OoxmlConformance.Strict ? OoxmlValueSyntax.Strict : OoxmlValueSyntax.Transitional;
-        _writer = new BranchTrackingXmlWriter(SafeXml.CreateWriter(output, SafeXmlWriterOptions.Default)) { OmitsInheritedDeclarations = omitsInheritedDeclarations };
+        _writer = new BranchTrackingXmlWriter(SafeXml.CreateWriter(output, SafeXmlWriterOptions.Default)) { OmitsInheritedDeclarations = omitsInheritedDeclarations, Output = output };
     }
 
     /// <summary>Gets the conformance class that the values are formatted for.</summary>

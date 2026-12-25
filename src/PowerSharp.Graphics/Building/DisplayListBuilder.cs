@@ -96,7 +96,7 @@ namespace PowerSharp.Graphics.Building;
 /// </remarks>
 public sealed partial class DisplayListBuilder
 {
-    private readonly List<Command> _commands = [];
+    private readonly PooledBuffer<Command> _commands = new();
     private readonly CommandPayloadWriter _payloads = new();
     private readonly ScopeStack _scopes = new();
     private readonly BoundsTracker _bounds = new();

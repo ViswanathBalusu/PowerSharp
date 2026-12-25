@@ -638,7 +638,7 @@
 
 #### T39.08.01 — Hosting API
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.05.02
 - Spec: FR-AIS-093
@@ -648,17 +648,17 @@
 
 #### T39.08.02 — powersharp-mcp command line
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.08.01
 - Spec: FR-AIS-140
 - Files: src/PowerSharp.Mcp.Tool/Program.cs, src/PowerSharp.Mcp.Tool/PowerSharp.Mcp.Tool.csproj
 - Done when: The tool accepts the options of FR-AIS-140, a configuration file and `--print-config`.
-- Tests: tests/PowerSharp.Mcp.Tests/Tool/CommandLineTests.cs.
+- Tests: tests/PowerSharp.Mcp.Tool.Tests/CommandLineTests.cs and ProcessTests.cs.
 
 #### T39.08.03 — NativeAOT binaries
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.08.02, S02.07
 - Spec: FR-AIS-093, FR-AIS-141
@@ -668,7 +668,7 @@
 
 #### T39.08.04 — Client configuration docs and container recipe
 
-- Status: todo
+- Status: review (documents and examples are tested; the container recipe was never built, which needs Docker)
 - Estimate: S
 - Depends on: T39.08.02
 - Spec: FR-AIS-142
@@ -804,7 +804,7 @@
 
 #### T39.11.01 — Run segmentation
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.06.02
 - Spec: FR-AIS-040, FR-AIS-180

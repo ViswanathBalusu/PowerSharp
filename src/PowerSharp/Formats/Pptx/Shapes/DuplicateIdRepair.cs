@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Shapes;
 
@@ -261,13 +262,8 @@ internal static class DuplicateIdRepair
     {
         try
         {
-            var namespaces = new XmlNamespaceManager(new NameTable());
-            foreach (PreservedNamespace declaration in payload.Namespaces)
-            {
-                namespaces.AddNamespace(declaration.Prefix, declaration.NamespaceUri);
-            }
-
-            using var xml = XmlReader.Create(new StringReader(text), s_settings, new XmlParserContext(null, namespaces, null, XmlSpace.None));
+            // Only local names are looked at, so that the declarations do not matter to XML that is well-formed without them.
+            using XmlReader xml = SafeXml.TryCreatePieceReader(text, s_settings) ?? CreateReader(payload, text);
             while (xml.Read())
             {
                 if (xml.NodeType == XmlNodeType.Element
@@ -282,6 +278,17 @@ internal static class DuplicateIdRepair
         {
             // The block is kept as it is and written back; only its aliases are lost, which can leave a new ID equal to one of them.
         }
+    }
+
+    private static XmlReader CreateReader(PreservedPayload payload, string text)
+    {
+        var namespaces = new XmlNamespaceManager(new NameTable());
+        foreach (PreservedNamespace declaration in payload.Namespaces)
+        {
+            namespaces.AddNamespace(declaration.Prefix, declaration.NamespaceUri);
+        }
+
+        return XmlReader.Create(new StringReader(text), s_settings, new XmlParserContext(null, namespaces, null, XmlSpace.None));
     }
 
     private static void Report(PptxPartReader reader, RenumberedShape shape)

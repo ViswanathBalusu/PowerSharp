@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using System.Text;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Testing;
@@ -41,6 +42,14 @@ public sealed class RelationshipUseTests
 
     private static string Find(byte[] xml)
     {
-        return string.Join(',', RelationshipUse.FindQuoted(xml, new HashSet<string>(s_ids, StringComparer.Ordinal)).Order(StringComparer.Ordinal));
+        // A few identifiers are searched for one by one, and many are looked up at each quote.
+        string few = Join(s_ids);
+        Assert.AreEqual(few, Join([.. s_ids, .. Enumerable.Range(0, 20).Select(static i => "other" + i.ToString(CultureInfo.InvariantCulture))]));
+        return few;
+
+        string Join(string[] ids)
+        {
+            return string.Join(',', RelationshipUse.FindQuoted(xml, new HashSet<string>(ids, StringComparer.Ordinal)).Where(static id => id.StartsWith('r')).Order(StringComparer.Ordinal));
+        }
     }
 }

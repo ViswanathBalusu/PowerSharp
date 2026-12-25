@@ -7,6 +7,7 @@ using System.IO;
 using System.Text;
 using System.Xml;
 using PowerSharp.Packaging.Diagnostics;
+using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 
@@ -105,6 +106,7 @@ public sealed partial class MceXmlReader
         }
 
         _inner = branch.Detach();
+        _active = _inner is AlternateContentBranch around ? around.Plain : _plain;
         return true;
     }
 
@@ -132,13 +134,32 @@ public sealed partial class MceXmlReader
 
         // The block is unwrapped too; its end tag comes from the branch reader, which closes its context.
         _wrapperDepths.Add(_contexts.Depth);
-        _inner = OpenBranch(xml, capture, selected, level);
+        AlternateContentBranch opened = OpenBranch(xml, capture, selected, level);
+        _inner = opened;
+        _active = opened.Plain;
     }
 
     // Copies the block to XML with the default namespace in scope, records the position of each of its elements and the head of each of
     // its child elements, and counts the depths against the limits.
     private string Capture(AlternateContentCapture capture, int level, out List<KeyValuePair<string, string>> declarations)
     {
+        if (_active is { Document.HasStrictNamespaces: false } plain && _contexts.XmlSpace != System.Xml.XmlSpace.Preserve && NamespacesToDeclare() is { Count: 0 } none)
+        {
+            // The text comes from the part as it is, and the walk only takes notes.
+            declarations = none;
+            using var copy = new PlainXmlCopier(plain.Document);
+            copy.Copy(plain.NodeIndex);
+            string copied = Encoding.UTF8.GetString(copy.Written);
+            int blockDepth = _inner.Depth;
+            capture.AddElement(this);
+            if (!_inner.IsEmptyElement)
+            {
+                CaptureContent(null, capture, _contexts.Depth, blockDepth, level);
+            }
+
+            return copied;
+        }
+
         var builder = new StringBuilder();
         using (var text = new StringWriter(builder, CultureInfo.InvariantCulture))
         using (var writer = XmlWriter.Create(text, CreateRawSettings()))
@@ -207,7 +228,7 @@ public sealed partial class MceXmlReader
         return declarations;
     }
 
-    private void CaptureContent(XmlWriter writer, AlternateContentCapture capture, int baseDepth, int innerDepth, int level)
+    private void CaptureContent(XmlWriter? writer, AlternateContentCapture capture, int baseDepth, int innerDepth, int level)
     {
         // The input depths of the open mc:AlternateContent elements inside the block.
         List<int> openBlocks = [];
@@ -247,12 +268,12 @@ public sealed partial class MceXmlReader
                     CopyElementStart(writer);
                     if (_inner.IsEmptyElement)
                     {
-                        writer.WriteEndElement();
+                        writer?.WriteEndElement();
                     }
 
                     break;
                 case XmlNodeType.EndElement:
-                    writer.WriteFullEndElement();
+                    writer?.WriteFullEndElement();
                     if (_inner.Depth == innerDepth)
                     {
                         return;
@@ -266,21 +287,21 @@ public sealed partial class MceXmlReader
                     break;
                 case XmlNodeType.Text:
                     capture.HasText |= _inner.Depth == innerDepth + 1;
-                    writer.WriteString(_inner.Value);
+                    writer?.WriteString(_inner.Value);
                     break;
                 case XmlNodeType.CDATA:
                     capture.HasText |= _inner.Depth == innerDepth + 1;
-                    writer.WriteCData(_inner.Value);
+                    writer?.WriteCData(_inner.Value);
                     break;
                 case XmlNodeType.Whitespace:
                 case XmlNodeType.SignificantWhitespace:
-                    writer.WriteWhitespace(_inner.Value);
+                    writer?.WriteWhitespace(_inner.Value);
                     break;
                 case XmlNodeType.Comment:
-                    writer.WriteComment(_inner.Value);
+                    writer?.WriteComment(_inner.Value);
                     break;
                 case XmlNodeType.ProcessingInstruction:
-                    writer.WriteProcessingInstruction(_inner.Name, _inner.Value);
+                    writer?.WriteProcessingInstruction(_inner.Name, _inner.Value);
                     break;
                 default:
                     break;
@@ -471,7 +492,9 @@ public sealed partial class MceXmlReader
             ValidationType = ValidationType.None,
             CloseInput = true,
         };
-        var nested = XmlReader.Create(new StringReader(xml), settings);
+        XmlReader nested = _plain is { } plain && PlainXmlDocument.TryScan(xml, plain.Document.Names) is { } document
+            ? new PlainXmlReader(document, settings, outer.NameTable)
+            : XmlReader.Create(new StringReader(xml), settings);
         try
         {
             // The block, then its children; the ones before the selected one are skipped with their content.
@@ -564,6 +587,9 @@ public sealed partial class MceXmlReader
 
         // The number of mc:AlternateContent blocks whose branches are open, this one included.
         public int Level { get; }
+
+        // The reader of the captured text, when that is plain.
+        public PlainXmlReader? Plain => _nested as PlainXmlReader;
 
         // Tells whether the reader is on the element of the branch, whose end tag closes the branch.
         public bool IsOnBranchElement => _nested.NodeType == XmlNodeType.Element && _nested.Depth == 1;
@@ -667,6 +693,16 @@ public sealed partial class MceXmlReader
                 default:
                     _state = State.Done;
                     return false;
+            }
+        }
+
+        // Counts the elements in an element that is passed without reading them.
+        public void PassElements(PlainXmlDocument document, int node)
+        {
+            int end = document.Nodes[node].Partner;
+            for (int i = node + 1; i < end; i++)
+            {
+                _ordinal += document.Nodes[i].Kind == PlainXmlKind.Element ? 1 : 0;
             }
         }
 

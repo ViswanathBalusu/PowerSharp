@@ -7,10 +7,20 @@
     <Description>The powersharp-mcp .NET tool, an MCP server for PowerSharp.</Description>
     <PackageTags>powersharp;mcp;model-context-protocol;dotnet-tool;ai;agents</PackageTags>
     <ToolCommandName>powersharp-mcp</ToolCommandName>
+    <!-- Nothing here depends on the culture of the machine, and small container images have no ICU. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
+
+  <!-- The schema that the file of the option "config" is checked against. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\schemas\mcp\config.schema.json" LogicalName="config.schema.json" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\PowerSharp.Mcp\PowerSharp.Mcp.csproj" />
   </ItemGroup>
+
+  <!-- The target PublishMcpBinary: the native binaries of a release. It comes after ToolPackage.props, whose settings it replaces. -->
+  <Import Project="$(PowerSharpEngDir)McpBinaries.targets" />
 
 </Project>

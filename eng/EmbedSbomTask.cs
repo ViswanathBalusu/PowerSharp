@@ -21,15 +21,18 @@ using Microsoft.Build.Utilities;
 /// Adds the SPDX manifest that the SBOM tool wrote to a package, in a reproducible form (FR-PLT-043, FR-PLT-044, T02.06.04). The tool
 /// lists files, packages and relationships in the order its parallel workers finish, stamps the current time and draws two random
 /// identifiers (the document namespace and the SWID tag). This task orders the lists, takes the creation time from the commit and derives
-/// both identifiers from the content, then writes the manifest and its SHA-256 file into the package.
+/// both identifiers from the content, then writes the manifest and its SHA-256 file into the package. For a program that is no package
+/// (eng/McpBinaries.targets) it writes the manifest into a file instead.
 /// </summary>
 public sealed class PowerSharpEmbedSbom : Task
 {
     private const string Manifest = "_manifest/spdx_2.2/manifest.spdx.json";
 
-    /// <summary>The package that receives the manifest.</summary>
-    [Required]
+    /// <summary>The package that receives the manifest, unless <see cref="OutputPath"/> is set.</summary>
     public string PackagePath { get; set; }
+
+    /// <summary>The file that receives the manifest. There is no SHA-256 file then.</summary>
+    public string OutputPath { get; set; }
 
     /// <summary>The folder the tool ran on; it holds the manifest below _manifest/.</summary>
     [Required]
@@ -43,7 +46,7 @@ public sealed class PowerSharpEmbedSbom : Task
         string source = Path.Combine(ManifestFolder, Manifest);
         if (!File.Exists(source))
         {
-            Log.LogError(null, "PSPACK004", null, null, 0, 0, 0, 0, "{0}: the SBOM tool wrote no {1} (FR-PLT-044).", PackagePath, Manifest);
+            Log.LogError(null, "PSPACK004", null, null, 0, 0, 0, 0, "{0}: the SBOM tool wrote no {1} (FR-PLT-044).", PackagePath ?? OutputPath, Manifest);
             return false;
         }
 
@@ -56,6 +59,13 @@ public sealed class PowerSharpEmbedSbom : Task
 
         Normalize(document);
         byte[] bytes = Write(document);
+        if (!string.IsNullOrEmpty(OutputPath))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(OutputPath));
+            File.WriteAllBytes(OutputPath, bytes);
+            return !Log.HasLoggedErrors;
+        }
+
         using (ZipArchive zip = ZipFile.Open(PackagePath, ZipArchiveMode.Update))
         {
             Replace(zip, Manifest, bytes);

@@ -22,7 +22,7 @@
 | [E16](E16-charts-model-data.md) | Charts: model, data, workbook | 30 | 204 | 189 | 0 | 0 | 352.3 |
 | [E17](E17-charts-rendering.md) | Charts: layout and rendering | 34 | 167 | 155 | 0 | 0 | 233.5 |
 | [E18](E18-smartart.md) | SmartArt | 32 | 197 | 139 | 0 | 0 | 325 |
-| [E19](E19-math.md) | Math (OMML) | 24 | 103 | 82 | 0 | 0 | 159 |
+| [E19](E19-math.md) | Math (OMML) | 24 | 103 | 83 | 0 | 0 | 159 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 190 | 0 | 0 | 317.3 |
 | [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 102 | 0 | 0 | 153 |
 | [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 118 | 0 | 0 | 222 |
@@ -42,10 +42,10 @@
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 72 | 0 | 0 | 179 |
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 14 | 0 | 0 | 51.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 97 | 91 | 0 | 0 | 142.3 |
-| [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 60 | 0 | 0 | 148.5 |
+| [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 64 | 0 | 0 | 148.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 219 | 146 | 0 | 0 | 328 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 121 | 0 | 0 | 253 |
-| **Total** | | 929 | 4872 | 3926 | 0 | 1 | 7141.5 |
+| **Total** | | 929 | 4872 | 3931 | 0 | 1 | 7141.5 |
 
 Requirements defined in the spec: 8863.
 

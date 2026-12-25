@@ -104,6 +104,7 @@ internal static class LineSeriesLayout
         double tension = scene.Parameters.Geometry.SmoothingTension;
         ImmutableArray<LinePoint> points = line.Points;
         var path = new PathBuilder();
+        bool isSized = false;
         ChartElementStyle? style = null;
         bool isOpen = false;
         for (int i = 1; i < points.Length; i++)
@@ -125,6 +126,13 @@ internal static class LineSeriesLayout
 
             Vector2 start = points[i - 1].Position;
             Vector2 end = points[i].Position;
+            if (!isSized)
+            {
+                // Most lines are one path with all points.
+                path.EnsureCapacity(points.Length + 1, ((points.Length - 1) * (line.IsSmooth ? 3 : 1)) + 1);
+                isSized = true;
+            }
+
             if (!isOpen)
             {
                 _ = path.MoveTo(start);

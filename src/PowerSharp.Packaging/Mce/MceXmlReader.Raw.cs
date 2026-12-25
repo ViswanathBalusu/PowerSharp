@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Xml;
+using PowerSharp.Packaging.Xml;
 
 namespace PowerSharp.Packaging.Mce;
 
@@ -52,6 +53,13 @@ public sealed partial class MceXmlReader
     public string ReadRawElement(out MceScope scope)
     {
         bool empty = BeginRawElement(out scope);
+        if (TryCopyPlain(out PlainXmlCopier copy))
+        {
+            string copied = Encoding.UTF8.GetString(copy.Written);
+            copy.Dispose();
+            EndRawElement(empty);
+            return copied;
+        }
 
         // A page has several such elements, each of a few characters, while a writer brings large buffers: one writer serves them all. An exception leaves it in the middle
         // of an element, so it is only put back after success.
@@ -85,6 +93,14 @@ public sealed partial class MceXmlReader
     {
         ArgumentNullException.ThrowIfNull(output);
         bool empty = BeginRawElement(out scope);
+        if (TryCopyPlain(out PlainXmlCopier copy))
+        {
+            output.Write(copy.Written);
+            copy.Dispose();
+            EndRawElement(empty);
+            return;
+        }
+
         XmlWriterSettings settings = CreateRawSettings();
         settings.Encoding = s_utf8;
         settings.OmitXmlDeclaration = true;
@@ -93,6 +109,35 @@ public sealed partial class MceXmlReader
         Consume(writer);
         writer.Flush();
         EndRawElement(empty);
+    }
+
+    /// <summary>
+    /// Gets the element that the processed view is on as the list of its nodes, when the part is plain XML that is in memory. The list has what <see cref="ReadRawElement(out MceScope)"/> gives, without the processing of
+    /// markup compatibility, and the reader does not move.
+    /// </summary>
+    /// <returns>The element, which is valid until the reader is disposed, or <see langword="null"/>.</returns>
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Advanced)]
+    public PlainXmlElement? TryGetPlainElement()
+    {
+        return _plain is { NodeType: XmlNodeType.Element } plain && ReferenceEquals(_inner, _outer) && !plain.Document.HasStrictNamespaces
+            ? new PlainXmlElement(plain.Document, plain.NodeIndex, ownsDocument: false)
+            : null;
+    }
+
+    // Copies the element that the wrapped reader is on from the text of a scanned part and moves to its end, with the result that Consume gives with a writer.
+    private bool TryCopyPlain(out PlainXmlCopier copy)
+    {
+        copy = default;
+        if (_active is not { } plain || plain.Document.HasStrictNamespaces)
+        {
+            return false;
+        }
+
+        copy = new PlainXmlCopier(plain.Document);
+        copy.Copy(plain.NodeIndex);
+        (_inner as AlternateContentBranch)?.PassElements(plain.Document, plain.NodeIndex);
+        plain.MoveToEnd();
+        return true;
     }
 
     private bool BeginRawElement(out MceScope scope)

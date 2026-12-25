@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
+using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Resources;
@@ -151,10 +152,10 @@ internal readonly record struct GlyphRunDrawPayload(int FillPaint, int Stroke, i
 /// </summary>
 internal sealed class CommandPayloadWriter
 {
-    private readonly List<Matrix3x2> _matrices = [];
+    private readonly PooledBuffer<Matrix3x2> _matrices = new();
     private readonly List<LayerParams> _layers = [];
-    private readonly List<ImageDrawPayload> _imageDraws = [];
-    private readonly List<GlyphRunDrawPayload> _glyphRunDraws = [];
+    private readonly PooledBuffer<ImageDrawPayload> _imageDraws = new();
+    private readonly PooledBuffer<GlyphRunDrawPayload> _glyphRunDraws = new();
     private readonly List<string> _elementRefs = [];
 
     /// <summary>Appends a matrix and creates the <see cref="Opcode.PushTransform"/> command that refers to it.</summary>

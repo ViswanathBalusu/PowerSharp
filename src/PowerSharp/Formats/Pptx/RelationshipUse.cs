@@ -22,6 +22,9 @@ internal static class RelationshipUse
 
     private const int MaxQuotedLength = 128;
 
+    // More identifiers than these are looked up at each quote, in one pass over the text.
+    private const int MaxSearched = 16;
+
     /// <summary>Finds the identifiers that the attributes of a part name.</summary>
     /// <param name="context">The context that the XML is read in.</param>
     /// <param name="content">The XML.</param>
@@ -133,6 +136,19 @@ internal static class RelationshipUse
         }
 
         var found = new HashSet<string>(StringComparer.Ordinal);
+        if (ids.Count <= MaxSearched)
+        {
+            foreach (string id in ids)
+            {
+                if (IsQuoted(xml, id))
+                {
+                    _ = found.Add(id);
+                }
+            }
+
+            return found;
+        }
+
         HashSet<string>.AlternateLookup<ReadOnlySpan<char>> lookup = ids.GetAlternateLookup<ReadOnlySpan<char>>();
         Span<char> text = stackalloc char[MaxQuotedLength];
         for (int quote = xml.IndexOfAny((byte)'"', (byte)'\''); quote >= 0 && found.Count < ids.Count; quote = xml.IndexOfAny((byte)'"', (byte)'\''))
@@ -152,6 +168,25 @@ internal static class RelationshipUse
         }
 
         return found;
+    }
+
+    // The search for a whole identifier passes over many bytes at a time, unlike that for the quotes.
+    private static bool IsQuoted(ReadOnlySpan<byte> xml, string id)
+    {
+        Span<byte> name = stackalloc byte[MaxQuotedLength];
+        name = name[..Encoding.ASCII.GetBytes(id, name)];
+        for (int at = xml.IndexOf(name); at >= 0; at = xml.IndexOf(name))
+        {
+            int end = at + name.Length;
+            if (at > 0 && end < xml.Length && xml[at - 1] is (byte)'"' or (byte)'\'' && xml[end] == xml[at - 1])
+            {
+                return true;
+            }
+
+            xml = xml[(at + 1)..];
+        }
+
+        return false;
     }
 
     // The value of the attribute as far as it goes into the buffer, which has room for one character more than the longest identifier. A part has thousands of attributes, so none becomes a string.

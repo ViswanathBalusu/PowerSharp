@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/mcp/config/1.0/config.schema.json",
+  "title": "McpToolConfig",
+  "description": "The file of --config of powersharp-mcp (spec 39, FR-AIS-140). Relative paths are below the directory of the file.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The address of this schema, for editors. The server does not read it."
+    },
+    "transport": {
+      "enum": ["stdio", "http"],
+      "description": "How clients reach the server. stdio, the default, serves the program that started it."
+    },
+    "allowedRoots": {
+      "type": "array",
+      "description": "The directories in which decks can be opened and saved, in addition to those of --allow-root. An empty list means no file access. Without the list and without --allow-root it is the current directory, and http needs one of the two.",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "approval": {
+      "enum": ["ask", "allow", "deny"],
+      "description": "What happens to destructive calls when the client cannot ask a person. ask, the default: they go on for a client on this computer, which is the one to ask, and are refused for others. allow: they go on. deny: they are refused."
+    },
+    "allowOverwrite": {
+      "type": "boolean",
+      "description": "Whether files may be replaced when nobody can be asked."
+    },
+    "acceptLegacyClients": {
+      "type": "boolean",
+      "description": "Whether clients of protocol revision 2025-11-25 and earlier are served. The default is true."
+    },
+    "auditLog": {
+      "type": "string",
+      "description": "A file that gets a line of JSON for each call that changes a deck or writes a file, without content of decks.",
+      "minLength": 1
+    },
+    "limits": {
+      "type": "object",
+      "description": "The limits.",
+      "properties": {
+        "preset": {
+          "enum": ["untrusted", "server", "trusted-desktop"],
+          "description": "The limits for the content of files. The default is untrusted, the strictest."
+        },
+        "openDecks": {
+          "type": "integer",
+          "description": "The most decks that one user has open.",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "fileBytes": {
+          "type": "integer",
+          "description": "The most bytes of a file that is opened.",
+          "minimum": 1024,
+          "maximum": 1099511627776
+        },
+        "renderPixels": {
+          "type": "integer",
+          "description": "The most pixels of an image.",
+          "minimum": 10000,
+          "maximum": 1000000000
+        },
+        "resultTokens": {
+          "type": "integer",
+          "description": "The most estimated tokens of a result.",
+          "minimum": 256,
+          "maximum": 10000000
+        },
+        "callTimeoutSeconds": {
+          "type": "integer",
+          "description": "How long a call may take.",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "idleTimeoutSeconds": {
+          "type": "integer",
+          "description": "How long a deck stays open that nobody uses.",
+          "minimum": 1,
+          "maximum": 2592000
+        }
+      },
+      "additionalProperties": false
+    },
+    "http": {
+      "type": "object",
+      "description": "The settings of the transport http.",
+      "properties": {
+        "bind": {
+          "type": "string",
+          "description": "The IP address to listen on, or localhost. The default is 127.0.0.1. An address that other computers can reach needs authorization and TLS.",
+          "minLength": 1
+        },
+        "port": {
+          "type": "integer",
+          "description": "The port, 8931 by default. 0 takes a free one.",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "path": {
+          "type": "string",
+          "description": "The path of the endpoint, /mcp by default.",
+          "minLength": 1
+        },
+        "allowedHosts": {
+          "type": "array",
+          "description": "Names of the server, without a port, beside those of this computer and of the resource. They need authorization.",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "allowedOrigins": {
+          "type": "array",
+          "description": "Origins, such as https://app.example.com, whose web pages may call the server.",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "connections": {
+          "type": "integer",
+          "description": "The most connections at a time.",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "concurrentCalls": {
+          "type": "integer",
+          "description": "The most calls of one user at a time.",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "subscriptions": {
+          "type": "integer",
+          "description": "The most subscriptions of one user at a time.",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "certificate": {
+          "type": "string",
+          "description": "A PKCS #12 file (.pfx, .p12) with the certificate and its private key, for HTTPS.",
+          "minLength": 1
+        },
+        "certificatePasswordFile": {
+          "type": "string",
+          "description": "A file with the password of the certificate. The variable POWERSHARP_MCP_CERTIFICATE_PASSWORD goes before it. The password itself has no place in this file.",
+          "minLength": 1
+        },
+        "tlsTerminatedByProxy": {
+          "type": "boolean",
+          "description": "Whether a proxy with TLS is in front and nobody but it can reach the server."
+        },
+        "authorization": {
+          "type": "object",
+          "description": "Which access tokens the server takes. Without it every program on this computer can use the server.",
+          "properties": {
+            "resource": {
+              "type": "string",
+              "description": "The address of the endpoint as clients see it. The tokens must name it as their audience.",
+              "minLength": 1
+            },
+            "issuer": {
+              "type": "string",
+              "description": "The issuer of the tokens, exactly as they name it.",
+              "minLength": 1
+            },
+            "keysFile": {
+              "type": "string",
+              "description": "A file with the JSON Web Key Set of the issuer. The server makes no connection itself: whoever runs it keeps the file up to date. It is read again when it is used and older than a minute.",
+              "minLength": 1
+            },
+            "subjectClaim": {
+              "type": "string",
+              "description": "The claim that names the user, sub by default.",
+              "minLength": 1
+            },
+            "readScope": {
+              "type": "string",
+              "description": "The scope for reading, slides:read by default.",
+              "minLength": 1
+            },
+            "writeScope": {
+              "type": "string",
+              "description": "The scope for changes, slides:write by default.",
+              "minLength": 1
+            },
+            "exportScope": {
+              "type": "string",
+              "description": "The scope for writing files, slides:export by default.",
+              "minLength": 1
+            }
+          },
+          "required": ["resource", "issuer", "keysFile"],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -6,6 +6,7 @@ using System.IO;
 using System.Xml;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Namespaces;
+using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Shapes;
@@ -160,8 +161,7 @@ internal static class AlternateContentShapeReader
     // The kind of the first element of the first mc:Fallback of the block, or null when the block has none.
     private static ShapeKind? ReadFallbackKind(string rawXml)
     {
-        using var text = new StringReader(rawXml);
-        using var reader = XmlReader.Create(text, s_settings);
+        using XmlReader reader = SafeXml.TryCreatePieceReader(rawXml, s_settings) ?? XmlReader.Create(new StringReader(rawXml), s_settings);
         if (!reader.Read() || reader.NodeType != XmlNodeType.Element || reader.IsEmptyElement)
         {
             return null;

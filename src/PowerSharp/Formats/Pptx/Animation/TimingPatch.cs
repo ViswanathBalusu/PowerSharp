@@ -60,7 +60,7 @@ internal sealed class TimingPatch : IPageMarkup
         }
         else
         {
-            document.Release();
+            document.Release(isReferredTo: false);
         }
 
         return isMade;
@@ -95,7 +95,7 @@ internal sealed class TimingPatch : IPageMarkup
         }
         finally
         {
-            _document.Release();
+            _document.Release(isReferredTo: false);
         }
     }
 
@@ -332,7 +332,7 @@ internal sealed class TimingPatch : IPageMarkup
 
         if (index > 0 && IsCopied(index, out int from, out int to))
         {
-            _document.Copy(from, to, writer);
+            _document.Copy(from, to, (BranchTrackingXmlWriter)writer);
             return;
         }
 
@@ -366,7 +366,7 @@ internal sealed class TimingPatch : IPageMarkup
         {
             if (start >= 0)
             {
-                _document.Copy(start, end, writer);
+                _document.Copy(start, end, (BranchTrackingXmlWriter)writer);
                 start = -1;
             }
         }

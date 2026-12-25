@@ -35,6 +35,7 @@ internal sealed class ToolHandler
     private readonly SandboxProvider _sandboxes;
     private readonly SessionLimits _limits;
     private readonly AuditLog? _audit;
+    private readonly UnattendedApprovalHandler _unattended;
 
     // The tools of a session live as long as the session.
     private readonly ConditionalWeakTable<PresentationSession, Toolset> _toolsets = [];
@@ -48,6 +49,7 @@ internal sealed class ToolHandler
         _audit = audit;
         _options = options;
         _sandboxes = sandboxes;
+        _unattended = new UnattendedApprovalHandler(s_exports, sandboxes.MayOverwrite);
         using var probe = new PresentationSession();
         _groups = Create(probe).ByName.ToDictionary(
             static tool => tool.Key,
@@ -121,8 +123,8 @@ internal sealed class ToolHandler
             values = given.Select(static item => KeyValuePair.Create(item.Key, (object?)item.Value));
         }
 
-        // Without the capability the approval is that of the host, also when a state comes along.
-        IApprovalHandler? approval = !caller.CanElicit || asking is null ? null : _options.Approval is IApprovalTriage triage ? new TriagedApprovalHandler(triage, asking) : asking;
+        // Without the capability the approval is that of the host, also when a state comes along. Without one, a caller from another machine is refused.
+        IApprovalHandler? approval = !caller.CanElicit || asking is null ? (caller.IsRemote && _options.Approval is null ? _unattended : null) : _options.Approval is IApprovalTriage triage ? new TriagedApprovalHandler(triage, asking) : asking;
         var context = new ToolCallContext { Approval = approval, Principal = caller.Principal, Progress = progress };
         progress?.Start();
         return await RunAsync(

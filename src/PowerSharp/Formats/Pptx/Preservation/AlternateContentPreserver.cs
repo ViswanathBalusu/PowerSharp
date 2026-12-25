@@ -14,6 +14,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formatting;
 using PowerSharp.Packaging.Mce;
+using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Shapes;
@@ -543,7 +544,7 @@ internal sealed class AlternateContentBlock
             IgnoreWhitespace = true,
         };
 
-        using (var reader = XmlReader.Create(new StringReader(rawXml), settings))
+        using (XmlReader reader = SafeXml.TryCreatePieceReader(rawXml, settings) ?? XmlReader.Create(new StringReader(rawXml), settings))
         {
             bool inSelected = false;
             while (reader.Read())
