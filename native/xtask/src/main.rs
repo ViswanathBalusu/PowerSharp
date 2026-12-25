@@ -4,11 +4,12 @@
 //!
 //! | Command | What it does |
 //! |---|---|
-//! | `build --rid <rid> [--out <dir>]` | `cargo build --release --locked --target <triple> -p powersharp-render`, then copies the artifact of spec 26 section 6.5 to `<dir>/<rid>/` |
+//! | `build --rid <rid> [--out <dir>]` | the release library of a RID (spec 26 section 6.5), its symbol file and its size in `<dir>/<rid>/`, with the checks of `build.rs` |
 //! | `test [--rid <rid>] [--bless]` | policy checks, `cargo test --workspace --locked`, and the export check of the release library |
 //! | `test --sanitize address` | the tests of every crate, the C harness and the inputs of the fuzz targets under AddressSanitizer and LeakSanitizer; linux-x64 with a nightly toolchain |
 //! | `test --miri` | the tests of the crates with `unsafe` code under Miri; a nightly toolchain |
-//! | `pack --artifacts <dir> --out <dir>` | exits 3 until S26.16 |
+//! | `fuzz --target <name> --seconds <n>` | a campaign of one fuzz target (`native/fuzz`) with the counters of the compiler |
+//! | `pack --artifacts <dir> --out <dir>` | puts the libraries, the notices and the SBOM together for the .NET package |
 //! | `gate --rid <rid>` | exits 3 until S26.15 |
 //! | `repro-check --rid <rid>` | exits 3 until S26.16 |
 //!
@@ -21,10 +22,15 @@
 
 use std::process::ExitCode;
 
+mod android;
+mod apple;
 mod build;
 mod cli;
+mod deps;
+mod elf;
 mod exports;
 mod fixtures;
+mod fuzz;
 mod gate;
 mod json;
 mod miri;
@@ -32,7 +38,10 @@ mod pack;
 mod repro;
 mod rids;
 mod sanitize;
+mod sbom;
+mod sha256;
 mod simd_scan;
+mod size;
 mod source;
 mod test;
 mod tool;
@@ -47,6 +56,8 @@ fn run(command: Command) -> Outcome {
         Command::Test { rid, bless } => test::run(rid, bless),
         Command::Sanitize => sanitize::run(),
         Command::Miri => miri::run(),
+        Command::Fuzz(options) => fuzz::run(&options),
+        Command::RunOnAndroid { program, arguments } => android::run_program(&program, &arguments),
         Command::Pack { artifacts, out } => pack::run(&artifacts, &out),
         Command::Gate { rid } => gate::run(rid),
         Command::ReproCheck { rid } => repro::run(rid),

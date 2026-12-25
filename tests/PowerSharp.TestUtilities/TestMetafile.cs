@@ -4,7 +4,7 @@ using System.Buffers.Binary;
 
 namespace PowerSharp.Testing;
 
-/// <summary>A small EMF, written by hand from [MS-EMF] section 2.3: 100 by 50 pixels of 1/100 inch, the left half lime and the right half blue.</summary>
+/// <summary>A small EMF, written by hand from [MS-EMF] section 2.3: 100 by 50 pixels of 1/100 inch, the left half lime and the right half blue; and a WMF of [MS-WMF] section 2.3 that shows the same.</summary>
 public static class TestMetafile
 {
     /// <summary>The width in points.</summary>
@@ -46,6 +46,48 @@ public static class TestMetafile
         for (int i = 0; i < data.Length; i++)
         {
             BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(i * 4), data[i]);
+        }
+
+        return bytes;
+    }
+
+    /// <summary>Creates the WMF with a placeable header.</summary>
+    /// <returns>The bytes.</returns>
+    public static byte[] CreateWmf()
+    {
+        ushort[][] records =
+        [
+            // META_SETMAPMODE (anisotropic), META_SETWINDOWORG and META_SETWINDOWEXT, y before x.
+            [0x0103, 8],
+            [0x020B, 0, 0],
+            [0x020C, 50, 100],
+
+            // A pen of the style PS_NULL; two solid brushes, each with a META_RECTANGLE (bottom, right, top, left).
+            [0x02FA, 5, 0, 0, 0, 0],
+            [0x012D, 0],
+            [0x02FC, 0, 0xFF00, 0, 0],
+            [0x012D, 1],
+            [0x041B, 51, 51, 0, 0],
+            [0x02FC, 0, 0, 0xFF, 0],
+            [0x012D, 2],
+            [0x041B, 51, 101, 0, 50],
+            [0],
+        ];
+        List<ushort> words = [0xCDD7, 0x9AC6, 0, 0, 0, 100, 50, 100, 0, 0];
+        words.Add(words.Aggregate((ushort)0, static (sum, word) => (ushort)(sum ^ word)));
+
+        // META_HEADER: the type, 9 words, version 3.0, the words of the file, 3 objects, the words of the largest record. A record starts with its words.
+        int size = 9 + records.Sum(static record => record.Length + 2);
+        words.AddRange([1, 9, 0x0300, (ushort)size, 0, 3, (ushort)(records.Max(static record => record.Length) + 2), 0, 0]);
+        foreach (ushort[] record in records)
+        {
+            words.AddRange([(ushort)(record.Length + 2), 0, .. record]);
+        }
+
+        byte[] bytes = new byte[words.Count * 2];
+        for (int i = 0; i < words.Count; i++)
+        {
+            BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(i * 2), words[i]);
         }
 
         return bytes;

@@ -12,6 +12,14 @@ dotnet add package PowerSharp.Agents.A2A
 
 ## Usage
 
+<!-- snippet-context
+using Microsoft.AspNetCore.Builder;
+using PowerSharp.Agents;
+using PowerSharp.Agents.A2A;
+static WebApplication app = null!;
+static AgentHost host = null!;
+-->
+
 ```csharp
 app.MapPowerSharpA2A("/a2a", host, new A2AOptions
 {

@@ -25,8 +25,10 @@
                         *.Designer.cs and everything under an obj folder (source generator output, the PublicAPI and
                         resource generators).
     samples             assemblies named PowerSharp.Samples.* or PowerSharp.Sample.*, and sources under a samples folder.
-    test utilities      PowerSharp.TestUtilities, the smoke scenario library and hosts (PowerSharp.Smoke.*,
-                        PowerSharp.Aot.Smoke, PowerSharp.Mcp.Smoke) and every test assembly (*.Tests).
+    test utilities      PowerSharp.TestUtilities, the fuzzing engine with its targets (PowerSharp.Fuzz and
+                        PowerSharp.Fuzz.*, whose mutators took several times longer with every step counted), the
+                        smoke scenario library and hosts (PowerSharp.Smoke.*, PowerSharp.Aot.Smoke,
+                        PowerSharp.Mcp.Smoke) and every test assembly (*.Tests).
   The default of the engine already leaves out the test framework, the platform and the test assembly that
   carries a test attribute; the patterns repeat the test assemblies so that a change of that default cannot
   put them back. Only compiler-generated state machines of the code under test stay in, because their
@@ -43,6 +45,7 @@
       <Exclude>
         <ModulePath>.*[\\/][^\\/]*\.Tests\.dll$</ModulePath>
         <ModulePath>.*[\\/]PowerSharp\.TestUtilities\.dll$</ModulePath>
+        <ModulePath>.*[\\/]PowerSharp\.Fuzz(\.[^\\/]*)?\.dll$</ModulePath>
         <ModulePath>.*[\\/]PowerSharp\.Smoke\.[^\\/]*\.dll$</ModulePath>
         <ModulePath>.*[\\/]PowerSharp\.Aot\.Smoke\.dll$</ModulePath>
         <ModulePath>.*[\\/]PowerSharp\.Mcp\.Smoke\.dll$</ModulePath>

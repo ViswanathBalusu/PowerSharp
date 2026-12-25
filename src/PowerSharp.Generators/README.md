@@ -23,6 +23,8 @@ Declare a template (`.potx` or `.pptx`) in the project file.
 
 Each layout of the template becomes a class in the namespace `<RootNamespace>.Contoso`, with a property for each placeholder. Names are those of the template without what cannot be in an identifier: the layout "Title Slide" is the class `TitleSlide`, the placeholder "Title 1" the property `Title1`. The date, the footer and the slide number have no property.
 
+<!-- snippet: fragment -->
+
 ```csharp
 using MyApp.Contoso;
 

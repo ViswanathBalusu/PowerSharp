@@ -25,6 +25,7 @@
   );
   const now = $derived(isNotes ? notes : altText.isDecorative ? t('altText.decorative') : altText.altText);
   let failure = $state.raw<Failed | null>(null);
+  let isSaving = $state(false);
 
   function operations(): Operation[] {
     if (target.kind === 'notes') return editNotes(target.slide, notes, draft.value.text);
@@ -32,10 +33,14 @@
   }
 
   async function save(): Promise<void> {
-    if (isGone || editor.isSending) return;
-    const list = operations();
-    if (list.length === 0) return onclose();
-    const outcome = await editor.attempt(words.failed, version, list);
+    if (isGone || isSaving) return;
+    if (operations().length === 0) return onclose();
+    isSaving = true;
+    const seen = now;
+    // The changes before this one can have changed the same text. Then the person looks at it first.
+    const outcome = await editor.attempt(words.failed, version, { version: () => version, operations: () => (isGone || now !== seen ? null : operations()) });
+    isSaving = false;
+    if (outcome === null) return;
     failure = 'result' in outcome ? null : outcome;
     if ('result' in outcome) {
       announcer.say(words.done);
@@ -44,7 +49,7 @@
   }
 </script>
 
-<EditDialog title={words.title} {isGone} isStale={draft.isStale} {now} {failure} isSending={editor.isSending} failedWhat={words.failed} onsave={save} ontake={() => draft.take()} {onclose}>
+<EditDialog title={words.title} {isGone} isStale={draft.isStale} {now} {failure} isSending={isSaving} failedWhat={words.failed} onsave={save} ontake={() => draft.take()} {onclose}>
   <div class="field">
     <label for="{id}-text">{words.label}</label>
     <textarea

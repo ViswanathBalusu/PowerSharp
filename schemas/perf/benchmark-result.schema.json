@@ -142,6 +142,7 @@
           "enum": [
             "stable",
             "max-iterations",
+            "max-time",
             "cold"
           ]
         },

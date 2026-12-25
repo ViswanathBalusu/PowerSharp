@@ -513,7 +513,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.10.03 — Schema validation suite
 
-- Status: todo
+- Status: review (every deck validates; the schemas of XPS 1.0 themselves are missing, the ones of ECMA-388 moved to its namespaces are used)
 - Estimate: M
 - Depends on: T28.10.01
 - Spec: TR-XPS-002
@@ -577,7 +577,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.12.01 — Consumer rendering harness
 
-- Status: todo
+- Status: review (first run of the nightly job export-viewers, which has MuPDF)
 - Estimate: M
 - Depends on: none
 - Spec: TR-XPS-010, RR-XPS-001
@@ -597,7 +597,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.12.03 — Determinism and text extraction
 
-- Status: todo
+- Status: review (text extraction with MuPDF in the nightly job export-viewers and equal hashes of the platforms)
 - Estimate: S
 - Depends on: T28.06.02
 - Spec: TR-XPS-004, TR-XPS-005
@@ -607,7 +607,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.12.04 — Fuzzing
 
-- Status: todo
+- Status: review (first night of the campaign with the target xps-export)
 - Estimate: S
 - Depends on: T28.03.03
 - Spec: TR-XPS-011
@@ -629,7 +629,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.13.01 — XPS benchmarks
 
-- Status: todo
+- Status: review (first night of the benchmarks; 0.3 to 0.5 s here, 1.5 s are allowed)
 - Estimate: S
 - Depends on: none
 - Spec: NFR-XPS-001, NFR-XPS-003

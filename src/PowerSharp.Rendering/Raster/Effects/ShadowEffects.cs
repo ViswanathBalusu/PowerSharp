@@ -18,7 +18,7 @@ namespace PowerSharp.Rendering.Raster.Effects;
 /// <remarks>
 /// <para>
 /// <b>Outer shadow.</b> S = colourize(transform(G_{blur÷2}(A))): the 16-bit alpha A of the filtered content is blurred with σ = blur radius ÷ 2
-/// in device pixels (<see cref="GaussianBlur.Blur16"/>) over the content rectangle grown by the kernel reach; the result is resampled
+/// in device pixels (<see cref="AlphaBlur"/>) over the content rectangle grown by the kernel reach; the result is resampled
 /// bilinearly (<see cref="Sampler16"/>) through the inverse of the <see cref="EffectTransform"/>, which scales by (s_x, s_y) and skews by
 /// (k_x, k_y) about the alignment point of the content bounds and then moves by the distance along the direction; each sample a becomes the
 /// shadow colour k, quantized with <see cref="ColorFExtensions.ToRgba8"/>, premultiplied as a solid paint is and widened, times a ÷ 65,535;
@@ -55,67 +55,33 @@ internal static class ShadowEffects
         return transform.Bounds(GaussianBlur.Grow(source.Bounds, reach), clip);
     }
 
-    /// <summary>Renders an outer shadow and composites it source-over onto the effect surface.</summary>
+    /// <summary>Blurs an outer shadow and gives the layer that composites it.</summary>
     /// <param name="context">The context of the render.</param>
     /// <param name="effect">The outer shadow.</param>
     /// <param name="source">The filtered content.</param>
-    /// <param name="target">The 16-bit effect surface.</param>
-    /// <param name="targetBounds">The rectangle of the parent that <paramref name="target"/> covers.</param>
+    /// <param name="targetBounds">The rectangle of the parent that is composited.</param>
+    /// <returns>The layer, which the caller disposes, or <see langword="null"/> when the shadow draws nothing.</returns>
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The intermediates do not fit in the memory budget.</exception>
-    internal static void CompositeOuter(RenderContext context, OuterShadowEffect effect, in EffectSource source, Surface16 target, LayerRect targetBounds)
+    internal static EffectLayer? PrepareOuter(RenderContext context, OuterShadowEffect effect, in EffectSource source, LayerRect targetBounds)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(effect);
-        ArgumentNullException.ThrowIfNull(target);
         Rgba32 color = effect.Color.ToRgba8();
         if (color.A == 0 || !TryPrepareOuter(context, effect, in source, out EffectTransform transform, out double sigma, out int reach))
         {
-            return;
+            return null;
         }
 
         LayerRect blurred = GaussianBlur.Grow(source.Bounds, reach);
         LayerRect output = transform.Bounds(blurred, targetBounds);
         if (output.IsEmpty)
         {
-            return;
+            return null;
         }
 
         LayerRect needed = reach == 0 ? blurred : transform.SourceBounds(output, blurred);
-        if (needed.IsEmpty)
-        {
-            return;
-        }
-
-        using Surface16 alpha = BlurredAlpha(context, in source, needed, sigma);
-        (uint red, uint green, uint blue, uint opacity) = Premultiplied16(color);
-        var sampler = new Sampler16(alpha, needed, blurred);
-        for (int y = output.Top; y < output.Bottom; y++)
-        {
-            GaussianBlur.CheckCancellation(context, y - output.Top);
-            Span<ushort> row = target.GetRow(y - targetBounds.Top);
-            for (int x = output.Left; x < output.Right; x++)
-            {
-                (double sx, double sy) = transform.MapBack(x + 0.5, y + 0.5);
-                if (!sampler.Locate(sx, sy, out int x0, out int y0, out uint wx, out uint wy))
-                {
-                    continue;
-                }
-
-                uint a = sampler.Sample(x0, y0, wx, wy, 3);
-                if (a == 0)
-                {
-                    continue;
-                }
-
-                EffectPipeline.SourceOver(
-                    row.Slice((x - targetBounds.Left) * Surface16.SamplesPerPixel, Surface16.SamplesPerPixel),
-                    EffectPipeline.Divide65535(red * a),
-                    EffectPipeline.Divide65535(green * a),
-                    EffectPipeline.Divide65535(blue * a),
-                    EffectPipeline.Divide65535(opacity * a));
-            }
-        }
+        return needed.IsEmpty ? null : new OuterShadowLayer(BlurredAlpha(context, in source, needed, sigma), needed, blurred, output, transform, color);
     }
 
     /// <summary>Applies an inner shadow to the 16-bit content in place.</summary>
@@ -156,7 +122,7 @@ internal static class ShadowEffects
         }
 
         // M0 = shift(1 − A): the inverted alpha at the pixel centre minus the offset, 65,535 outside the content.
-        Surface16 shadow = context.Surfaces.Rent16(grown.Width, grown.Height);
+        var shadow = AlphaPlane.Rent(context, grown.Width, grown.Height);
         try
         {
             var sampler = new Sampler16(source.Content, bounds);
@@ -169,23 +135,16 @@ internal static class ShadowEffects
                 {
                     double cx = grown.Left + x + 0.5 - offsetX;
                     uint a = sampler.Locate(cx, cy, out int x0, out int y0, out uint wx, out uint wy) ? sampler.Sample(x0, y0, wx, wy, 3) : 0u;
-                    row[(x * Surface16.SamplesPerPixel) + 3] = (ushort)(EffectPipeline.One16 - a);
+                    row[x] = (ushort)(EffectPipeline.One16 - a);
                 }
             }
 
             if (reach > 0)
             {
-                Surface16 blurred = context.Surfaces.Rent16(bounds.Width, bounds.Height);
+                var blurred = AlphaPlane.Rent(context, bounds.Width, bounds.Height);
                 try
                 {
-                    if (outside == 0)
-                    {
-                        GaussianBlur.Blur16(context, shadow, grown, blurred, bounds, sigma);
-                    }
-                    else
-                    {
-                        BoxBlurApproximation.Blur16(context, shadow, grown, blurred, bounds, sigma, outside);
-                    }
+                    AlphaBlur.Blur(context, new AlphaRows(shadow), grown, blurred, bounds, sigma, outside);
                 }
                 catch
                 {
@@ -207,7 +166,7 @@ internal static class ShadowEffects
                 {
                     int p = x * Surface16.SamplesPerPixel;
                     uint inside = content[p + 3];
-                    uint s = mask[p + 3];
+                    uint s = mask[x];
                     if (inside == 0 || s == 0)
                     {
                         continue;
@@ -277,47 +236,73 @@ internal static class ShadowEffects
             out transform);
     }
 
-    // G_{σ}(A) over a part of the content rectangle grown by the reach, in the alpha channel of a 16-bit surface that the caller disposes.
-    private static Surface16 BlurredAlpha(RenderContext context, in EffectSource source, LayerRect blurred, double sigma)
+    // G_{σ}(A) over a part of the content rectangle grown by the reach, in a plane that the caller disposes.
+    private static AlphaPlane BlurredAlpha(RenderContext context, in EffectSource source, LayerRect blurred, double sigma)
     {
-        LayerRect bounds = source.Bounds;
-        Surface16 alpha = context.Surfaces.Rent16(bounds.Width, bounds.Height);
+        var alpha = AlphaPlane.Rent(context, blurred.Width, blurred.Height);
         try
         {
-            for (int y = 0; y < bounds.Height; y++)
+            if (GaussianBlur.HalfWidth(sigma) > 0)
             {
-                GaussianBlur.CheckCancellation(context, y);
-                ReadOnlySpan<ushort> from = source.Content.GetRow(y);
-                Span<ushort> to = alpha.GetRow(y);
-                for (int x = 3; x < from.Length; x += Surface16.SamplesPerPixel)
+                AlphaBlur.Blur(context, source.Alpha, source.Bounds, alpha, blurred, sigma);
+            }
+            else
+            {
+                // Without a blur the part is the whole content.
+                for (int y = 0; y < alpha.Height; y++)
                 {
-                    to[x] = from[x];
+                    GaussianBlur.CheckCancellation(context, y);
+                    source.Alpha.CopyRow(y, alpha.GetRow(y));
                 }
             }
 
-            if (GaussianBlur.HalfWidth(sigma) == 0)
-            {
-                return alpha;
-            }
-
-            Surface16 result = context.Surfaces.Rent16(blurred.Width, blurred.Height);
-            try
-            {
-                GaussianBlur.Blur16(context, alpha, bounds, result, blurred, sigma);
-            }
-            catch
-            {
-                result.Dispose();
-                throw;
-            }
-
-            alpha.Dispose();
-            return result;
+            return alpha;
         }
         catch
         {
             alpha.Dispose();
             throw;
+        }
+    }
+
+    private sealed class OuterShadowLayer(AlphaPlane alpha, LayerRect needed, LayerRect blurred, LayerRect output, EffectTransform transform, Rgba32 color) : EffectLayer
+    {
+        private readonly (uint Red, uint Green, uint Blue, uint Alpha) _color = Premultiplied16(color);
+
+        internal override void CompositeRow(int y, Span<ushort> row, int left)
+        {
+            if (y < output.Top || y >= output.Bottom)
+            {
+                return;
+            }
+
+            var sampler = new Sampler16(alpha, needed, blurred);
+            for (int x = output.Left; x < output.Right; x++)
+            {
+                (double sx, double sy) = transform.MapBack(x + 0.5, y + 0.5);
+                if (!sampler.Locate(sx, sy, out int x0, out int y0, out uint wx, out uint wy))
+                {
+                    continue;
+                }
+
+                uint a = sampler.Sample(x0, y0, wx, wy, 0);
+                if (a == 0)
+                {
+                    continue;
+                }
+
+                EffectPipeline.SourceOver(
+                    row.Slice((x - left) * Surface16.SamplesPerPixel, Surface16.SamplesPerPixel),
+                    EffectPipeline.Divide65535(_color.Red * a),
+                    EffectPipeline.Divide65535(_color.Green * a),
+                    EffectPipeline.Divide65535(_color.Blue * a),
+                    EffectPipeline.Divide65535(_color.Alpha * a));
+            }
+        }
+
+        public override void Dispose()
+        {
+            alpha.Dispose();
         }
     }
 }

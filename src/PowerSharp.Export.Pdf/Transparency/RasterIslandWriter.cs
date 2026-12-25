@@ -5,6 +5,7 @@ using System.Buffers;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
@@ -104,6 +105,9 @@ internal sealed record RasterIslandWriterSettings
 internal sealed class RasterIslandWriter
 {
     private const int HeaderLength = 9;
+
+    // The bytes of color samples that are in memory at once.
+    private const int BlockLength = 65536;
 
     // The most pixels of a side of an island that is not cut at the page; the placement, in single precision, still finds its pixels.
     private const float MaxSide = 32_768f;
@@ -473,27 +477,21 @@ internal sealed class RasterIslandWriter
                 nameof(pixels));
         }
 
-        byte[] color = ArrayPool<byte>.Shared.Rent((int)(count * 3));
-        byte[] alpha = ArrayPool<byte>.Shared.Rent((int)count);
+        (byte minimum, byte maximum) = AlphaRange(pixels, width, height, stride);
+        if (maximum == 0)
+        {
+            return false;
+        }
+
+        // An island of PDF/A-1 shows the whole page there (FR-PDF-102); a page without a background is white.
+        bool masked = minimum < byte.MaxValue && !_settings.Opaque;
+        int blockRows = Math.Clamp(BlockLength / (3 * width), 1, height);
+        byte[] color = ArrayPool<byte>.Shared.Rent(3 * width * blockRows);
+        byte[] alpha = ArrayPool<byte>.Shared.Rent(width * blockRows);
         try
         {
-            (byte minimum, byte maximum) = Unpremultiply(pixels, width, height, stride, color, alpha);
-            if (maximum == 0)
-            {
-                return false;
-            }
-
-            bool masked = minimum < byte.MaxValue;
-            if (masked && _settings.Opaque)
-            {
-                // An island of PDF/A-1 shows the whole page there (FR-PDF-102); a page without a background is white.
-                CompositeOnWhite(color.AsSpan(0, (int)(count * 3)), alpha);
-                masked = false;
-            }
-
-            ReadOnlySpan<byte> rgb = color.AsSpan(0, (int)(count * 3));
-            ReadOnlySpan<byte> gray = alpha.AsSpan(0, (int)count);
-            string key = Hash(width, height, masked, rgb, gray);
+            IslandSamples samples = new(pixels, width, height, stride, blockRows, !masked && minimum < byte.MaxValue, color, alpha);
+            string key = Hash(samples, masked);
             if (_images.TryGetValue(key, out number))
             {
                 return true;
@@ -502,10 +500,10 @@ internal sealed class RasterIslandWriter
             // FR-PDF-022: numbered at first reference, the image before the soft mask it names.
             number = _objects.AllocateObjectNumber();
             int mask = masked ? _objects.AllocateObjectNumber() : 0;
-            _ = _streams.Write(number, rgb, PdfStreamFilter.Flate, new ImageEntries(width, height, false, mask), WriteImageEntries);
+            _ = _streams.WriteFlate(number, samples, static (stream, state) => state.WriteColor(stream), new ImageEntries(width, height, false, mask), WriteImageEntries);
             if (masked)
             {
-                _ = _streams.Write(mask, gray, PdfStreamFilter.Flate, new ImageEntries(width, height, true, 0), WriteImageEntries);
+                _ = _streams.WriteFlate(mask, samples, static (stream, state) => state.WriteAlpha(stream), new ImageEntries(width, height, true, 0), WriteImageEntries);
 
                 // FR-PDF-098: an image with a soft mask is transparency.
                 _transparency?.MarkTransparent(number);
@@ -520,6 +518,24 @@ internal sealed class RasterIslandWriter
             ArrayPool<byte>.Shared.Return(color);
             ArrayPool<byte>.Shared.Return(alpha);
         }
+    }
+
+    // The smallest and the largest alpha.
+    private static (byte Minimum, byte Maximum) AlphaRange(ReadOnlySpan<byte> pixels, int width, int height, int stride)
+    {
+        byte minimum = byte.MaxValue;
+        byte maximum = 0;
+        for (int y = 0; y < height; y++)
+        {
+            ReadOnlySpan<byte> row = pixels.Slice(y * stride, 4 * width);
+            for (int i = 3; i < row.Length; i += 4)
+            {
+                minimum = Math.Min(minimum, row[i]);
+                maximum = Math.Max(maximum, row[i]);
+            }
+        }
+
+        return (minimum, maximum);
     }
 
     private static void CompositeOnWhite(Span<byte> color, ReadOnlySpan<byte> alpha)
@@ -563,18 +579,22 @@ internal sealed class RasterIslandWriter
     }
 
     // The key of an image: SHA-256 of its size, whether it has a mask, its color samples and (with a mask) its alpha samples.
-    private static string Hash(int width, int height, bool masked, ReadOnlySpan<byte> color, ReadOnlySpan<byte> alpha)
+    private static string Hash(in IslandSamples samples, bool masked)
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         Span<byte> header = stackalloc byte[HeaderLength];
-        BinaryPrimitives.WriteInt32BigEndian(header, width);
-        BinaryPrimitives.WriteInt32BigEndian(header[4..], height);
+        BinaryPrimitives.WriteInt32BigEndian(header, samples.Width);
+        BinaryPrimitives.WriteInt32BigEndian(header[4..], samples.Height);
         header[8] = masked ? (byte)1 : (byte)0;
         hash.AppendData(header);
-        hash.AppendData(color);
-        if (masked)
+        for (int y = 0; y < samples.Height; y += samples.BlockRows)
         {
-            hash.AppendData(alpha);
+            samples.Read(y, out ReadOnlySpan<byte> color, out ReadOnlySpan<byte> alpha);
+            hash.AppendData(color);
+            if (masked)
+            {
+                hash.AppendData(alpha);
+            }
         }
 
         Span<byte> digest = stackalloc byte[SHA256.HashSizeInBytes];
@@ -622,4 +642,54 @@ internal sealed class RasterIslandWriter
     }
 
     private readonly record struct ImageEntries(int Width, int Height, bool IsMask, int Mask);
+
+    // The samples of an island, some rows at a time: a page of 300 DPI has 25 MB of them, which are never in memory together (NFR-PDF-006).
+    private readonly ref struct IslandSamples(ReadOnlySpan<byte> pixels, int width, int height, int stride, int blockRows, bool onWhite, Span<byte> color, Span<byte> alpha)
+    {
+        private readonly ReadOnlySpan<byte> _pixels = pixels;
+        private readonly Span<byte> _color = color;
+        private readonly Span<byte> _alpha = alpha;
+        private readonly int _stride = stride;
+        private readonly bool _onWhite = onWhite;
+
+        public int Width { get; } = width;
+
+        public int Height { get; } = height;
+
+        public int BlockRows { get; } = blockRows;
+
+        // Gives the color and alpha samples of the rows from y on; the next call overwrites them.
+        public void Read(int y, out ReadOnlySpan<byte> color, out ReadOnlySpan<byte> alpha)
+        {
+            int rows = Math.Min(BlockRows, Height - y);
+            Span<byte> straight = _color[..(3 * Width * rows)];
+            Span<byte> opacity = _alpha[..(Width * rows)];
+            _ = Unpremultiply(_pixels[(y * _stride)..], Width, rows, _stride, straight, opacity);
+            if (_onWhite)
+            {
+                CompositeOnWhite(straight, opacity);
+            }
+
+            color = straight;
+            alpha = opacity;
+        }
+
+        public void WriteColor(Stream stream)
+        {
+            for (int y = 0; y < Height; y += BlockRows)
+            {
+                Read(y, out ReadOnlySpan<byte> color, out _);
+                stream.Write(color);
+            }
+        }
+
+        public void WriteAlpha(Stream stream)
+        {
+            for (int y = 0; y < Height; y += BlockRows)
+            {
+                Read(y, out _, out ReadOnlySpan<byte> alpha);
+                stream.Write(alpha);
+            }
+        }
+    }
 }

@@ -19,6 +19,7 @@
     <ProjectReference Include="..\..\src\PowerSharp.Graphics\PowerSharp.Graphics.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Imaging\PowerSharp.Imaging.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering.Native\PowerSharp.Rendering.Native.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Conversion\PowerSharp.Conversion.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />
@@ -34,6 +35,13 @@
     <ProjectReference Include="..\..\src\PowerSharp.Import.Markdown\PowerSharp.Import.Markdown.csproj" />
     <!-- T21.19.01: the deck of the PPTX benchmarks is built from the literal XML of MinimalPptx (FR-TST-323), never with a PowerSharp writer. -->
     <ProjectReference Include="..\..\tests\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+  <!-- T26.18.03: the native library of this computer, when cargo has built it. Without it the benchmarks of Native/ are left out. -->
+  <ItemGroup>
+    <None Include="..\..\native\target\release\powersharp_render.dll" Condition="Exists('..\..\native\target\release\powersharp_render.dll')" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\..\native\target\release\libpowersharp_render.so" Condition="Exists('..\..\native\target\release\libpowersharp_render.so')" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\..\native\target\release\libpowersharp_render.dylib" Condition="Exists('..\..\native\target\release\libpowersharp_render.dylib')" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
 </Project>

@@ -1,8 +1,9 @@
 # PowerSharp.Ai.Tokenizers
 
-Exact model tokenizers, built on `Microsoft.ML.Tokenizers`, for token budgets in `PowerSharp.Ai`. Optional: without it, token counts are estimated.
+Reserved for exact model tokenizers for the token budgets of `PowerSharp.Ai`.
 
-> **Status: pre-release skeleton.** This package currently contains no public API. Its API is planned for milestone M3; it follows chapter 39 (AI services and MCP) of the PowerSharp specification.
+> **Status: pre-release.** The API can still change before 1.0.
+> This package is empty: it has no code yet, and referencing it changes nothing.
 
 ## Install
 
@@ -10,9 +11,13 @@ Exact model tokenizers, built on `Microsoft.ML.Tokenizers`, for token budgets in
 dotnet add package PowerSharp.Ai.Tokenizers
 ```
 
-## Usage
+## Sample
 
-There is nothing to call directly. Once the package is referenced, `PowerSharp.Ai` uses it to count tokens exactly.
+There is nothing to call. `PowerSharp.Ai` estimates token counts itself. See the readme of that package.
+
+```shell
+dotnet add package PowerSharp.Ai
+```
 
 ## License
 

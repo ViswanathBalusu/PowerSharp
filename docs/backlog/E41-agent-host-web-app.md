@@ -813,7 +813,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.07.12 — Runs after the token has ended
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.07.11
 - Spec: FR-AGT-104, FR-AGT-256

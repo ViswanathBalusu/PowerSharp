@@ -6,15 +6,16 @@ using System.Text.RegularExpressions;
 
 namespace PowerSharp.DocChecks;
 
-/// <summary>One C# code block of a guide.</summary>
+/// <summary>One C# code block of a guide or of a package readme.</summary>
 /// <param name="Line">The line of the guide where the code begins, counted from 1.</param>
 /// <param name="Code">The code, with <c>\n</c> line endings.</param>
 /// <param name="IsFragment">The block has the opt-out marker and is not compiled.</param>
 internal sealed record Snippet(int Line, string Code, bool IsFragment);
 
 /// <summary>
-/// The C# blocks of <c>docs/guides</c> (T35.16.03, NFR-NFR-262): they are written into a project that CI compiles. Each guide becomes one class. A block is the
-/// body of a method of that class, or members of the class when its first line declares one. Two HTML comments of a guide control this and are not shown:
+/// The C# blocks of <c>docs/guides</c> and of <c>src/*/README.md</c>, the pages of the packages on nuget.org (T35.16.03, NFR-NFR-262): they are written into a
+/// project that CI compiles. Each page becomes one class. A block is the body of a method of that class, or members of the class when its first line declares
+/// one. Two HTML comments of a page control this and are not shown, neither on GitHub nor on nuget.org:
 /// <list type="bullet">
 /// <item><c>&lt;!-- snippet: fragment --&gt;</c> on the line before a block leaves it out, for code that only illustrates.</item>
 /// <item><c>&lt;!-- snippet-context</c> ... <c>--&gt;</c> holds the <c>using</c> directives and the members (the variables that the blocks assume) of the guide.</item>
@@ -23,6 +24,8 @@ internal sealed record Snippet(int Line, string Code, bool IsFragment);
 internal static partial class SnippetExtractor
 {
     public const string GuidesFolder = "docs/guides";
+    public const string PackagesFolder = "src";
+    private const string ReadmeName = "README.md";
 
     private const string FragmentMarker = "<!-- snippet: fragment -->";
     private const string ContextMarker = "<!-- snippet-context";
@@ -145,7 +148,7 @@ internal static partial class SnippetExtractor
             + string.Join('\n', usings) + "\n\nnamespace Snippets." + Identifier(guide) + ";\n\ninternal static class Guide\n{\n" + members + "#line default\n}\n";
     }
 
-    /// <summary>Writes the project of all guides into a folder and returns the findings: a guide that cannot be read, or a link that leads to no file.</summary>
+    /// <summary>Writes the project of all guides and readmes into a folder and returns the findings: a page that cannot be read, or a link that leads to no file.</summary>
     public static (int Guides, int Blocks, int Fragments, IReadOnlyList<string> Findings) Write(string root, string folder)
     {
         List<string> findings = [];
@@ -161,16 +164,15 @@ internal static partial class SnippetExtractor
         }
 
         Directory.CreateDirectory(folder);
-        string guideFolder = Path.Combine(root, GuidesFolder);
-        foreach (string file in Directory.EnumerateFiles(guideFolder, "*.md").Order(StringComparer.Ordinal))
+        foreach (string file in Pages(root))
         {
-            string name = Path.GetFileName(file);
-            string guide = GuidesFolder + "/" + name;
+            string guide = Path.GetRelativePath(root, file).Replace('\\', '/');
+            string pageFolder = Path.GetDirectoryName(file)!;
             string markdown = File.ReadAllText(file);
             foreach (Match link in Link().Matches(markdown))
             {
                 string target = link.Groups[1].Value;
-                if (!target.Contains(':', StringComparison.Ordinal) && !Path.Exists(Path.GetFullPath(Path.Combine(guideFolder, target))))
+                if (!target.Contains(':', StringComparison.Ordinal) && !Path.Exists(Path.GetFullPath(Path.Combine(pageFolder, target))))
                 {
                     findings.Add($"{guide}: the link '{target}' leads to no file.");
                 }
@@ -200,6 +202,17 @@ internal static partial class SnippetExtractor
         return (guides, blocks, fragments, findings);
     }
 
+    // The guides, then the readme of every project of src/.
+    private static IEnumerable<string> Pages(string root)
+    {
+        IEnumerable<string> guides = Directory.EnumerateFiles(Path.Combine(root, GuidesFolder), "*.md").Order(StringComparer.Ordinal);
+        IEnumerable<string> readmes = Directory.EnumerateDirectories(Path.Combine(root, PackagesFolder))
+            .Select(static directory => Path.Combine(directory, ReadmeName))
+            .Where(File.Exists)
+            .Order(StringComparer.Ordinal);
+        return guides.Concat(readmes);
+    }
+
     // Every library of src/, so that a guide can use any of them. The project is compiled only: no analyzers, no lock file.
     private static string Project(string root, string folder)
     {
@@ -227,10 +240,12 @@ internal static partial class SnippetExtractor
             + "</Project>\n";
     }
 
+    // A guide is named by its file. The readmes all have the same file name, so a readme is named by its folder.
     private static string Identifier(string guide)
     {
-        string name = Path.GetFileNameWithoutExtension(guide);
-        return "G_" + string.Concat(name.Select(static character => char.IsAsciiLetterOrDigit(character) ? character : '_'));
+        bool isReadme = guide.StartsWith(PackagesFolder + "/", StringComparison.Ordinal);
+        string name = isReadme ? Path.GetFileName(Path.GetDirectoryName(guide)!) : Path.GetFileNameWithoutExtension(guide);
+        return (isReadme ? "R_" : "G_") + string.Concat(name.Select(static character => char.IsAsciiLetterOrDigit(character) ? character : '_'));
     }
 
     // A directive, not a using statement or declaration.

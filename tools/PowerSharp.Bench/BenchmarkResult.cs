@@ -31,7 +31,7 @@ public sealed record BenchmarkResult(
     /// <summary>The warm-up iterations that ran; 0 for a cold run.</summary>
     public int WarmupIterations { get; init; }
 
-    /// <summary>Why warm-up ended (spec 35 section 6.2): <c>stable</c>, <c>max-iterations</c> or <c>cold</c>.</summary>
+    /// <summary>Why warm-up ended (spec 35 section 6.2): <c>stable</c>, <c>max-iterations</c>, in quick mode <c>max-time</c>, or <c>cold</c>.</summary>
     public string WarmupEnd { get; init; } = "cold";
 
     /// <summary>The workers that ran at the same time. A time is then that of one round of this many operations.</summary>

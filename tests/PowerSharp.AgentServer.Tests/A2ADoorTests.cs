@@ -183,44 +183,120 @@ public sealed class A2ADoorTests
 
     [TestMethod]
     [Requirement("FR-AGT-353")]
-    public async Task Token_ThatEnds_EndsTheStreamAndTheWait_AndNotTheTask()
+    [Requirement("FR-AGT-256")]
+    public async Task Token_ThatEnds_EndsTheTask_AndTheClientLearnsWhy()
+    {
+        var tokens = new TestServer.NamedTokens();
+        ScriptedChatClient model = new ChatScript().Turn(turn => turn.WaitForCancellation()).Turn(turn => turn.WaitForCancellation()).Turn(turn => turn.WaitForCancellation()).CreateClient();
+        await using TestServer server = await StartAsync(model, tokens);
+        RunLimiter limiter = server.Http.Services.GetRequiredService<RunLimiter>();
+
+        // One that follows a stream.
+        GiveShortToken(server, tokens);
+        using (HttpResponseMessage response = await StreamAsync(server, "short"))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+            Task<string> stream = response.Content.ReadAsStringAsync();
+            await TestWait.UntilAsync(() => model.Requests.Count == 1);
+            server.Clock.Advance(TimeSpan.FromSeconds(59));
+            Assert.AreEqual(1, limiter.Runs);
+            server.Clock.Advance(TimeSpan.FromSeconds(1));
+            string text = await stream;
+            Assert.Contains("TASK_STATE_FAILED", text);
+            Assert.Contains("PSA4108", text);
+            Assert.Contains("sign-in", text);
+        }
+
+        // One that waits for the answer.
+        GiveShortToken(server, tokens);
+        Task<HttpResponseMessage> waiting = PostAsync(server, Message(new JsonObject { ["text"] = "Two" }), "short");
+        await TestWait.UntilAsync(() => model.Requests.Count == 2);
+        server.Clock.Advance(TimeSpan.FromSeconds(60));
+        using (HttpResponseMessage answer = await waiting)
+        {
+            AssertSignedOut((await TestServer.ReadAsync(answer, HttpStatusCode.OK)).GetProperty("task"));
+        }
+
+        // And one that has gone, and asks with a new token.
+        GiveShortToken(server, tokens);
+        string id;
+        using (HttpResponseMessage begun = await PostAsync(server, Message(new JsonObject { ["text"] = "Three" }, isAwaited: false), "short"))
+        {
+            id = (await TestServer.ReadAsync(begun, HttpStatusCode.OK)).GetProperty("task").GetProperty("id").GetString()!;
+        }
+
+        await TestWait.UntilAsync(() => model.Requests.Count == 3);
+        server.Clock.Advance(TimeSpan.FromSeconds(60));
+        await TestWait.UntilAsync(() => limiter.Runs == 0);
+        AssertSignedOut(await server.CallAsync(HttpMethod.Get, "/a2a/tasks/" + id + "?A2A-Version=1.0"));
+    }
+
+    [TestMethod]
+    [Requirement("FR-AGT-353")]
+    [Requirement("FR-AGT-256")]
+    public async Task LaterToken_LetsTheTaskGoOn_AndTheStreamOfTheOldOneEnds()
     {
         var tokens = new TestServer.NamedTokens();
         ScriptedChatClient model = new ChatScript().Turn(turn => turn.WaitForCancellation()).Turn(turn => turn.WaitForCancellation()).CreateClient();
-        await using TestServer server = await TestServer.StartAsync(
-            model,
-            static options => options with { HasA2A = true },
-            services => services.AddSingleton<ITokenAuthentication>(tokens));
-        tokens.People["short"] = new ServerIdentity(new Principal("ann"), [], server.Clock.GetUtcNow().AddMinutes(1));
-        using HttpRequestMessage request = TestServer.Request(
-            HttpMethod.Post, "/a2a/message:stream", TestServer.Json(Message(new JsonObject { ["text"] = "One" }).ToJsonString()), "short");
-        request.Headers.Add("A2A-Version", "1.0");
-        using HttpResponseMessage response = await server.Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
-        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-        using var reader = new StreamReader(await response.Content.ReadAsStreamAsync());
-        string? line = await reader.ReadLineAsync();
-        string id = JsonElement.Parse(line!["data:".Length..]).GetProperty("task").GetProperty("id").GetString()!;
+        await using TestServer server = await StartAsync(model, tokens);
+        GiveShortToken(server, tokens);
+        using HttpResponseMessage old = await StreamAsync(server, "short");
+        using var reader = new StreamReader(await old.Content.ReadAsStreamAsync());
+        string id = JsonElement.Parse((await reader.ReadLineAsync())!["data:".Length..]).GetProperty("task").GetProperty("id").GetString()!;
         Task<string> rest = reader.ReadToEndAsync();
         await TestWait.UntilAsync(() => model.Requests.Count == 1);
-        server.Clock.Advance(TimeSpan.FromSeconds(61));
-        Assert.DoesNotContain("TASK_STATE_CANCELED", await rest);
+
+        using HttpRequestMessage subscribe = TestServer.Request(HttpMethod.Get, "/a2a/tasks/" + id + ":subscribe");
+        subscribe.Headers.Add("A2A-Version", "1.0");
+        using HttpResponseMessage follower = await server.Client.SendAsync(subscribe, HttpCompletionOption.ResponseHeadersRead);
+        Assert.AreEqual(HttpStatusCode.OK, follower.StatusCode);
+        server.Clock.Advance(TimeSpan.FromSeconds(60));
+        server.Clock.Advance(TimeSpan.FromSeconds(2));
+        Assert.DoesNotContain("TASK_STATE_FAILED", await rest);
         JsonElement task = await server.CallAsync(HttpMethod.Get, "/a2a/tasks/" + id + "?A2A-Version=1.0");
         Assert.AreEqual("TASK_STATE_WORKING", task.GetProperty("status").GetProperty("state").GetString());
         _ = await server.CallAsync(HttpMethod.Post, "/a2a/tasks/" + id + ":cancel?A2A-Version=1.0");
-
         RunLimiter limiter = server.Http.Services.GetRequiredService<RunLimiter>();
         await TestWait.UntilAsync(() => limiter.Runs == 0);
-        tokens.People["short"] = new ServerIdentity(new Principal("ann"), [], server.Clock.GetUtcNow().AddMinutes(1));
+
+        // Who waits for the answer to a message with the old token gets none, and is told to come back.
+        GiveShortToken(server, tokens);
         Task<HttpResponseMessage> waiting = PostAsync(server, Message(new JsonObject { ["text"] = "Two" }), "short");
         await TestWait.UntilAsync(() => model.Requests.Count == 2);
-        server.Clock.Advance(TimeSpan.FromSeconds(61));
+        string second = (await server.CallAsync(HttpMethod.Get, "/a2a/tasks?A2A-Version=1.0&status=TASK_STATE_WORKING")).GetProperty("tasks")[0].GetProperty("id").GetString()!;
+        server.Host.ExtendRun(new Principal("ann"), second, null);
+        server.Clock.Advance(TimeSpan.FromSeconds(62));
         using HttpResponseMessage ended = await waiting;
         Assert.AreEqual(HttpStatusCode.Unauthorized, ended.StatusCode);
         Assert.Contains("invalid_token", ended.Headers.WwwAuthenticate.ToString());
         Assert.AreEqual(1, limiter.Runs);
-        JsonElement working = (await server.CallAsync(HttpMethod.Get, "/a2a/tasks?A2A-Version=1.0&status=TASK_STATE_WORKING")).GetProperty("tasks");
-        Assert.AreEqual(1, working.GetArrayLength());
-        _ = await server.CallAsync(HttpMethod.Post, "/a2a/tasks/" + working[0].GetProperty("id").GetString() + ":cancel?A2A-Version=1.0");
+        _ = await server.CallAsync(HttpMethod.Post, "/a2a/tasks/" + second + ":cancel?A2A-Version=1.0");
+    }
+
+    [TestMethod]
+    [Requirement("FR-AGT-354")]
+    public async Task TokenThatOnlyReads_LetsNoTaskGoOn()
+    {
+        using var issuer = new TestIssuer();
+        ScriptedChatClient model = new ChatScript().Turn(turn => turn.WaitForCancellation()).CreateClient();
+        await using TestServer server = await issuer.StartAsync(options => options with { HasA2A = true }, model);
+        DateTimeOffset start = server.Clock.GetUtcNow();
+        string whole = issuer.Token(start, change: claims => claims["exp"] = start.ToUnixTimeSeconds() + 120);
+        string id;
+        using (HttpResponseMessage begun = await PostAsync(server, Message(new JsonObject { ["text"] = "One" }, isAwaited: false), whole))
+        {
+            id = (await TestServer.ReadAsync(begun, HttpStatusCode.OK)).GetProperty("task").GetProperty("id").GetString()!;
+        }
+
+        await TestWait.UntilAsync(() => model.Requests.Count == 1);
+        using HttpRequestMessage subscribe = TestServer.Request(HttpMethod.Get, "/a2a/tasks/" + id + ":subscribe", token: issuer.Token(start.AddHours(1), scope: "slides:read"));
+        subscribe.Headers.Add("A2A-Version", "1.0");
+        using HttpResponseMessage follower = await server.Client.SendAsync(subscribe, HttpCompletionOption.ResponseHeadersRead);
+        Assert.AreEqual(HttpStatusCode.OK, follower.StatusCode);
+
+        // More than the difference between clocks that the check of a token allows, and less than the budget of a run.
+        server.Clock.Advance(TimeSpan.FromMinutes(8));
+        Assert.Contains("sign-in", await follower.Content.ReadAsStringAsync());
     }
 
     [TestMethod]
@@ -246,6 +322,31 @@ public sealed class A2ADoorTests
     private static Task<TestServer> StartAsync(ChatScript script)
     {
         return TestServer.StartAsync(script.CreateClient(), static options => options with { HasA2A = true });
+    }
+
+    private static Task<TestServer> StartAsync(ScriptedChatClient model, TestServer.NamedTokens tokens)
+    {
+        return TestServer.StartAsync(model, static options => options with { HasA2A = true }, services => services.AddSingleton<ITokenAuthentication>(tokens));
+    }
+
+    // Another token of Ann, which ends in a minute.
+    private static void GiveShortToken(TestServer server, TestServer.NamedTokens tokens)
+    {
+        tokens.People["short"] = new ServerIdentity(new Principal("ann"), [], server.Clock.GetUtcNow().AddMinutes(1));
+    }
+
+    private static async Task<HttpResponseMessage> StreamAsync(TestServer server, string token)
+    {
+        using HttpRequestMessage request = TestServer.Request(HttpMethod.Post, "/a2a/message:stream", TestServer.Json(Message(new JsonObject { ["text"] = "One" }).ToJsonString()), token);
+        request.Headers.Add("A2A-Version", "1.0");
+        return await server.Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+    }
+
+    private static void AssertSignedOut(JsonElement task)
+    {
+        Assert.AreEqual("TASK_STATE_FAILED", task.GetProperty("status").GetProperty("state").GetString(), task.GetRawText());
+        Assert.Contains("PSA4108", task.GetRawText());
+        Assert.Contains("sign-in", task.GetRawText());
     }
 
     private static JsonObject Message(JsonObject part, string? workspace = null, bool isAwaited = true)

@@ -67,7 +67,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
 
         // From here on the run exists and nothing cancels its start.
         var context = new RunContext(workspace.Owner.Principal, workspace.Id, request.ThreadId, id, request.Channel);
-        var run = new AgentRun(context, options, Hook);
+        var run = new AgentRun(context, options, Hook, request.WorkUntil);
         lock (_lock)
         {
             ObjectDisposedException.ThrowIf(_isClosed, typeof(AgentHost));
@@ -78,7 +78,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
 
         workspace.Run = run;
         RunEventLog.Subscription events = run.Events.SubscribeToSegment(0);
-        run.Budget.Start();
+        run.Start();
         run.Events.Add(new RunStarted(request.ThreadId, request.Channel, isResumed: false));
         run.Report(access, run.Budget.Usage);
         try
@@ -261,6 +261,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         {
             RunStop.Cancelled => (RunState.Cancelled, null),
             RunStop.OutOfTime => (RunState.Failed, HostErrors.Budget("The run has taken as long as it may.")),
+            RunStop.SignedOut => (RunState.Failed, HostErrors.SignedOut()),
             _ => (RunState.Failed, exception as AgentHostException ?? HostErrors.Defect(exception)),
         };
     }

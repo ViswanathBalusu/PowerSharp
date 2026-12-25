@@ -141,6 +141,70 @@ test('an element is moved and resized by pointer, by keyboard and by numbers', a
   expect(new Set(batches.flatMap((batch) => batch.ops.map((operation) => operation.op)))).toEqual(new Set(['setBounds']));
 });
 
+test('who is quicker than the server makes one edit after the other, and none is refused', async ({ app, page }) => {
+  const id = await app.open('Quick');
+  const batches = app.batches();
+  const versions: { versionBefore: number; versionAfter: number }[] = [];
+  page.on('response', async (response) => {
+    if (response.url().endsWith('/operations') && response.ok()) versions.push((await response.json()) as (typeof versions)[number]);
+  });
+  /** Holds the next answer to an address back until it is let go. */
+  const hold = async (url: RegExp) => {
+    let release = () => {};
+    let isHeld = false;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route(
+      url,
+      async (route) => {
+        const response = await route.fetch();
+        isHeld = true;
+        await released;
+        await route.fulfill({ response });
+      },
+      { times: 1 },
+    );
+    return { release, held: () => expect.poll(() => isHeld).toBe(true) };
+  };
+  await app.select('Shape 1');
+  const [before] = (await slideOf(app, id, 256)).shapes;
+
+  // The server has moved the element, but the page has no answer yet when the person takes the slide two places along.
+  const answer = await hold(/\/operations$/);
+  await page.getByTestId('move').focus();
+  await page.keyboard.press('ArrowRight');
+  await answer.held();
+  await app.thumbnail(1).focus();
+  await page.keyboard.press('Alt+ArrowDown');
+  await page.keyboard.press('Alt+ArrowDown');
+  expect(batches).toHaveLength(1);
+  answer.release();
+  await expect(app.thumbnail(3)).toContainText('Q3 review');
+  await expect.poll(() => versions.length).toBe(3);
+
+  // The page knows that the element was moved, but has not read the slide again when the person changes its text.
+  const contents = await hold(/\/slides\/256\/view/);
+  await page.getByTestId('move').focus();
+  await page.keyboard.press('ArrowRight');
+  await contents.held();
+  await expect(page.getByRole('button', { name: 'Edit text' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Edit text' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Edit text' });
+  await dialog.getByLabel('Text').fill('Quickly');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog.getByRole('button', { name: 'Saving…' })).toBeDisabled();
+  expect(batches).toHaveLength(4);
+  contents.release();
+  await expect(dialog).toBeHidden();
+  await expect(app.thumbnail(3)).toContainText('Quickly');
+
+  await expect.poll(() => versions.length).toBe(5);
+  expect(batches.slice(1).map((batch) => batch.ifMatchVersion)).toEqual(versions.slice(0, -1).map((version) => version.versionAfter));
+  const [after] = (await slideOf(app, id, 256)).shapes;
+  expect(after!.bounds.x).toBe(before!.bounds.x + 144_000);
+  expect(after!.text!.paragraphs.map((paragraph) => paragraph.text)).toEqual(['Quickly']);
+  await expect(app.conflict).toHaveCount(0);
+});
+
 test('elements are deleted, and a refused edit shows the slide of the server again', async ({ app, page }) => {
   const id = await app.open('Refused');
   await app.select('Shape 1');

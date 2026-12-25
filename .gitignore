@@ -21,6 +21,8 @@ TestResults/
 # Native (Rust) build output
 native/target/
 native/fuzz/target/
+# What the campaigns of the native fuzz targets keep (cargo xtask fuzz)
+native/fuzz/corpus/
 
 # Local caches
 corpus/.cache/

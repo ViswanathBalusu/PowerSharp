@@ -39,6 +39,31 @@ public sealed class HashComparisonTests
     }
 
     [TestMethod]
+    public void Compare_ADifferentPackage_NamesTheFirstPartInTheOrderOfThePackage()
+    {
+        var hashes = new Dictionary<string, IReadOnlyList<string>>
+        {
+            ["win-x64"] = ["save\tdeck\tAA", "save > b.xml\tdeck\t01", "save > z.xml\tdeck\t02", "save > a.xml\tdeck\t03"],
+            ["linux-x64"] = ["save\tdeck\tBB", "save > b.xml\tdeck\t01", "save > z.xml\tdeck\t04", "save > only.xml\tdeck\t05", "save > a.xml\tdeck\t03"],
+        };
+
+        List<string> failures = HashComparison.Compare(hashes, s_rids);
+
+        CollectionAssert.AreEqual(new[] { s_difference[0] + "; the first part that differs is 'z.xml' (2 of 4 parts)" }, failures);
+        Assert.AreEqual("1 difference(s) in: save", HashComparison.Summarize(failures));
+    }
+
+    [TestMethod]
+    public void Compare_ADifferentPackageWithTheSameParts_SaysSo()
+    {
+        var hashes = new Dictionary<string, IReadOnlyList<string>> { ["win-x64"] = ["save\tdeck\tAA", "save > b.xml\tdeck\t01"], ["linux-x64"] = ["save\tdeck\tBB", "save > b.xml\tdeck\t01"] };
+
+        List<string> failures = HashComparison.Compare(hashes, s_rids);
+
+        CollectionAssert.AreEqual(new[] { s_difference[0] + "; the parts are the same, their order or their compression is not" }, failures);
+    }
+
+    [TestMethod]
     public void Compare_WhatIsMissing_IsAFailure()
     {
         var hashes = new Dictionary<string, IReadOnlyList<string>> { ["win-x64"] = ["save\tdeck\tAA"], ["linux-x64"] = [] };

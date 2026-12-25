@@ -27,7 +27,7 @@ internal sealed class AgentRun : IStateObserver
     private long _changedAt;
     private AgentEvent? _last;
 
-    internal AgentRun(RunContext context, AgentHostOptions options, Action<string>? hook)
+    internal AgentRun(RunContext context, AgentHostOptions options, Action<string>? hook, DateTimeOffset? workUntil = null)
     {
         Context = context;
         _clock = options.TimeProvider;
@@ -37,6 +37,7 @@ internal sealed class AgentRun : IStateObserver
         Cancellation = new RunCancellation(hook);
         Interactions = new InteractionRegistry(options.TimeProvider, () => Cancellation.Stop(RunStop.Cancelled));
         Budget = new RunBudgetTracker(options.Budget, options.TimeProvider, () => Cancellation.Stop(RunStop.OutOfTime));
+        Deadline = new RunDeadline(workUntil, options.TimeProvider, () => Cancellation.Stop(RunStop.SignedOut));
     }
 
     internal string Id => Context.RunId;
@@ -50,6 +51,9 @@ internal sealed class AgentRun : IStateObserver
     internal RunCancellation Cancellation { get; }
 
     internal RunBudgetTracker Budget { get; }
+
+    /// <summary>Gets how long the sign-in lasts under which the run works.</summary>
+    internal RunDeadline Deadline { get; }
 
     /// <summary>Gets the questions to the person.</summary>
     internal InteractionRegistry Interactions { get; }
@@ -166,6 +170,7 @@ internal sealed class AgentRun : IStateObserver
         State = RunState.Waiting;
         MarkChange();
         Budget.Pause();
+        Deadline.Pause();
         Report(access, Usage);
         Events.Add(new InteractionRequested(interaction));
         Unfollow();
@@ -187,7 +192,14 @@ internal sealed class AgentRun : IStateObserver
             Events.Add(new InteractionResolved(response.InteractionId, response.Status));
         }
 
+        Start();
+    }
+
+    /// <summary>Lets the time of the run begin, or go on.</summary>
+    internal void Start()
+    {
         Budget.Start();
+        Deadline.Start();
     }
 
     /// <summary>Counts one more caller that listens to a segment of the run.</summary>
@@ -267,6 +279,7 @@ internal sealed class AgentRun : IStateObserver
     internal void Release()
     {
         Budget.Dispose();
+        Deadline.Dispose();
         Interactions.Dispose();
         Cancellation.Dispose();
         _ = _end.TrySetResult();

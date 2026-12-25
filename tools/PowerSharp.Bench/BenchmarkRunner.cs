@@ -13,6 +13,9 @@ public sealed record RunnerOptions
     /// <summary>Warm-up does not end before this much measured time, unless <see cref="MaxWarmupIterations"/> is reached first.</summary>
     public TimeSpan MinWarmupTime { get; init; } = TimeSpan.FromSeconds(5);
 
+    /// <summary>Warm-up ends after this much measured time even when the times still vary. Only quick mode sets it.</summary>
+    public TimeSpan MaxWarmupTime { get; init; } = TimeSpan.MaxValue;
+
     /// <summary>The most warm-up iterations.</summary>
     public int MaxWarmupIterations { get; init; } = 50;
 
@@ -127,6 +130,11 @@ public sealed class BenchmarkRunner : IBenchmarkRunner
             if (last.Count == WarmupWindow && spent >= _options.MinWarmupTime && Statistics.CoefficientOfVariation(last) <= _options.WarmupVariation)
             {
                 return (i, "stable");
+            }
+
+            if (last.Count == WarmupWindow && spent >= _options.MaxWarmupTime)
+            {
+                return (i, "max-time");
             }
         }
 

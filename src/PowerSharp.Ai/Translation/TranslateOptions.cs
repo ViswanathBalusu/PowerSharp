@@ -78,6 +78,6 @@ public sealed record TranslationResult : AiFeatureResult
     /// <summary>Gets the texts that still do not fit into their shapes, as the linter finds them (PSL3820).</summary>
     public IReadOnlyList<LintFinding> Findings { get; init; } = [];
 
-    /// <summary>Gets the elements whose text is not translated, because it is out of reach: charts and SmartArt diagrams.</summary>
+    /// <summary>Gets the elements with text that is not translated, because it is out of reach: charts with data in another workbook, with shapes drawn on them or with data labels of their own.</summary>
     public IReadOnlyList<ElementRef> NotTranslated { get; init; } = [];
 }

@@ -99,15 +99,36 @@ internal sealed class PdfStreamWriter : IDisposable
         }
 
         // Filter and encrypt before the object is opened, so that a failure here leaves the output and the numbering untouched.
-        ReadOnlySpan<byte> payload = data;
-        if (filter == PdfStreamFilter.Flate)
-        {
-            PooledBufferWriter filtered = _filtered ??= new PooledBufferWriter(InitialScratchCapacity);
-            filtered.Reset();
-            Compress(data, filtered, Level);
-            payload = filtered.WrittenSpan;
-        }
+        ReadOnlySpan<byte> payload = filter == PdfStreamFilter.Flate ? Compress(data, static (stream, bytes) => stream.Write(bytes)) : data;
+        return WriteFiltered(objectNumber, data, payload, filter, state, writeEntries, encrypt);
+    }
 
+    /// <summary>Writes a stream object with the filter <see cref="PdfStreamFilter.Flate"/> whose data the caller writes in parts, so that it is never in memory as a whole.</summary>
+    /// <typeparam name="TData">The type of the source of the data.</typeparam>
+    /// <typeparam name="TState">The type of the state.</typeparam>
+    /// <param name="objectNumber">An allocated number that is not written yet.</param>
+    /// <param name="data">Passed to <paramref name="writeData"/>.</param>
+    /// <param name="writeData">Writes the data before the filter.</param>
+    /// <param name="state">Passed to <paramref name="writeEntries"/>.</param>
+    /// <param name="writeEntries">Writes key and value pairs into the open dictionary, as for <see cref="Write{TState}"/>. An observer of the values sees no data, so the stream must not be an ICC profile.</param>
+    /// <returns>The value of <c>/Length</c>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="objectNumber"/> is not an allocated number.</exception>
+    /// <exception cref="InvalidOperationException">Another object is open, the object is written already, or <paramref name="writeEntries"/> left a key without a value.</exception>
+    public int WriteFlate<TData, TState>(int objectNumber, TData data, StreamDataWriter<TData> writeData, TState state, Action<PdfValueWriter, TState>? writeEntries)
+        where TData : allows ref struct
+    {
+        return WriteFiltered(objectNumber, default, Compress(data, writeData), PdfStreamFilter.Flate, state, writeEntries, encrypt: true);
+    }
+
+    private int WriteFiltered<TState>(
+        int objectNumber,
+        ReadOnlySpan<byte> data,
+        ReadOnlySpan<byte> payload,
+        PdfStreamFilter filter,
+        TState state,
+        Action<PdfValueWriter, TState>? writeEntries,
+        bool encrypt)
+    {
         IPdfEncryptionHook? hook = _objects.EncryptionHook;
         if (encrypt && hook is not null)
         {
@@ -151,13 +172,19 @@ internal sealed class PdfStreamWriter : IDisposable
         _encrypted = null;
     }
 
-    private static void Compress(ReadOnlySpan<byte> data, PooledBufferWriter destination, CompressionLevel level)
+    // The result is valid until the next call.
+    private ReadOnlySpan<byte> Compress<TData>(TData data, StreamDataWriter<TData> writeData)
+        where TData : allows ref struct
     {
-        using BufferWriterStream sink = new(destination);
-        using (ZLibStream zlib = new(sink, level, leaveOpen: true))
+        PooledBufferWriter filtered = _filtered ??= new PooledBufferWriter(InitialScratchCapacity);
+        filtered.Reset();
+        using BufferWriterStream sink = new(filtered);
+        using (ZLibStream zlib = new(sink, Level, leaveOpen: true))
         {
-            zlib.Write(data);
+            writeData(zlib, data);
         }
+
+        return filtered.WrittenSpan;
     }
 
     // A write-only Stream over an IBufferWriter<byte>, the shape that ZLibStream needs for its output.
@@ -208,3 +235,10 @@ internal sealed class PdfStreamWriter : IDisposable
         }
     }
 }
+
+/// <summary>Writes the data of a stream before its filter.</summary>
+/// <typeparam name="TData">The type of the source of the data.</typeparam>
+/// <param name="stream">Receives the data.</param>
+/// <param name="data">The source of the data.</param>
+internal delegate void StreamDataWriter<in TData>(Stream stream, TData data)
+    where TData : allows ref struct;

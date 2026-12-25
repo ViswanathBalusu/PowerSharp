@@ -16,7 +16,9 @@ public static class BenchmarkCli
         + "  run                 [--out folder] [--parallel n] [--cold [--samples n]]\n"
         + "  --trace <id>        [--out folder]\n"
         + "  compare <baseline.json> <candidate.json>\n"
-        + "  gate <baseline.json> <candidate.json> [--label l] [--description file]\n"
+        + "  gate <baseline.json> <candidate.json> [--label l] [--description file] [--regressions file]\n"
+        + "  select              --changed file [--areas eng/benchmark-areas.json]\n"
+        + "  trend <results.json> --store folder --branch name\n"
         + "  check-budgets       [--spec docs/spec/35-nfr-performance.md]\n"
         + "  startup             [--out folder] [--input deck]\n"
         + "exit codes: 0 success, 1 regressions, unmeasured budgets or skipped benchmarks, 2 usage error\n";
@@ -37,7 +39,7 @@ public static class BenchmarkCli
             {
                 options[arg] = [];
             }
-            else if (arg is "--filter" or "--category" or "--tag" or "--size" or "--budget" or "--out" or "--parallel" or "--samples" or "--spec" or "--input" or "--trace" or "--label" or "--description")
+            else if (arg is "--filter" or "--category" or "--tag" or "--size" or "--budget" or "--out" or "--parallel" or "--samples" or "--spec" or "--input" or "--trace" or "--label" or "--description" or "--regressions" or "--changed" or "--areas" or "--store" or "--branch")
             {
                 if (i + 1 >= args.Count)
                 {
@@ -101,7 +103,13 @@ public static class BenchmarkCli
                 return CompareRuns(words[1], words[2], output, error);
 
             case "gate" when words.Count == 3:
-                return RunGate(words[1], words[2], Values(options, "--label"), Value(options, "--description"), output, error);
+                return RunGate(words[1], words[2], Values(options, "--label"), Value(options, "--description"), Value(options, "--regressions"), output, error);
+
+            case "select" when Value(options, "--changed") is { } changed:
+                return Select(changed, Value(options, "--areas") ?? "eng/benchmark-areas.json", catalog, output, error);
+
+            case "trend" when words.Count == 2 && Value(options, "--store") is { } store && Value(options, "--branch") is { } branch:
+                return CompareAndAppend(words[1], new TrendStore(store), branch, output, error);
 
             case "check-budgets":
                 string spec = Value(options, "--spec") ?? "docs/spec/35-nfr-performance.md";
@@ -185,6 +193,60 @@ public static class BenchmarkCli
         return run.Skipped.Count == 0 ? 0 : 1;
     }
 
+    /// <summary>Writes the IDs of the quick benchmarks that run the code of the files named in <paramref name="changedFile"/>, one per line.</summary>
+    private static int Select(string changedFile, string areasFile, BenchmarkCatalog catalog, TextWriter output, TextWriter error)
+    {
+        try
+        {
+            var areas = BenchmarkAreas.Parse(File.ReadAllText(areasFile));
+            IReadOnlyList<string> unknown = areas.Unknown([.. catalog.Descriptors.Select(static descriptor => descriptor.Id)]);
+            if (unknown.Count > 0)
+            {
+                error.WriteLine($"powersharp-bench: {areasFile} names benchmarks that do not exist: {string.Join(", ", unknown)}");
+                return 2;
+            }
+
+            string[] ids = [.. catalog.Select(new BenchmarkFilter(), quick: true).Select(static benchmark => benchmark.Descriptor.Id)];
+            foreach (string id in areas.Select(File.ReadLines(changedFile), ids))
+            {
+                output.WriteLine(id);
+            }
+
+            return 0;
+        }
+        catch (Exception exception) when (exception is IOException or JsonException)
+        {
+            error.WriteLine($"powersharp-bench: {exception.Message}");
+            return 2;
+        }
+    }
+
+    /// <summary>Compares a run with the baseline of the store and then adds it, also when it is slower: the store is the history.</summary>
+    private static int CompareAndAppend(string results, TrendStore store, string branch, TextWriter output, TextWriter error)
+    {
+        try
+        {
+            BenchmarkRun run = ResultWriter.FromJson(File.ReadAllText(results));
+            BenchmarkRun? baseline = store.Baseline(run);
+            output.WriteLine($"added {Path.GetFileName(store.Append(run, branch))} of branch {branch}");
+            if (baseline is null)
+            {
+                output.WriteLine($"no baseline: the store has no older run of {TrendStore.MainBranch} on this computer");
+                return 0;
+            }
+
+            HashSet<string> ids = [.. run.Results.Select(static result => result.Id)];
+            IReadOnlyList<ComparisonEntry> entries = Comparer.Compare(baseline with { Results = [.. baseline.Results.Where(result => ids.Contains(result.Id))] }, run);
+            output.Write(Comparer.ToMarkdown(entries));
+            return entries.Any(static entry => entry.Verdict == ComparisonVerdict.Regression) ? 1 : 0;
+        }
+        catch (Exception exception) when (exception is IOException or JsonException or ArgumentException)
+        {
+            error.WriteLine($"powersharp-bench: {exception.Message}");
+            return 2;
+        }
+    }
+
     private static int CompareRuns(string baseline, string candidate, TextWriter output, TextWriter error)
     {
         try
@@ -200,7 +262,7 @@ public static class BenchmarkCli
         }
     }
 
-    private static int RunGate(string baseline, string candidate, IReadOnlyList<string> labels, string? descriptionFile, TextWriter output, TextWriter error)
+    private static int RunGate(string baseline, string candidate, IReadOnlyList<string> labels, string? descriptionFile, string? regressionsFile, TextWriter output, TextWriter error)
     {
         try
         {
@@ -210,6 +272,19 @@ public static class BenchmarkCli
                 labels,
                 descriptionFile is null ? null : File.ReadAllText(descriptionFile));
             output.Write(Comparer.ToMarkdown(outcome.Entries));
+            if (regressionsFile is not null)
+            {
+                File.WriteAllLines(regressionsFile, outcome.Entries.Where(static entry => entry.Verdict == ComparisonVerdict.Regression).Select(static entry => entry.Id));
+            }
+
+            // On a busy computer the times vary so much that no difference is significant. A gate that passes then has seen nothing, and says so.
+            string[] undecided = [.. outcome.Entries.Where(static entry => entry.Verdict == ComparisonVerdict.Unchanged && entry.UpperBound > 1 + Comparer.DefaultTimeThreshold).Select(static entry => entry.Id)];
+            if (undecided.Length > 0)
+            {
+                output.WriteLine($"The times vary too much to exclude a regression of {string.Join(", ", undecided)}.");
+                output.WriteLine();
+            }
+
             output.WriteLine((outcome.Passed ? "gate passed: " : "gate failed: ") + outcome.Summary);
             return outcome.Passed ? 0 : 1;
         }

@@ -4,7 +4,7 @@ using PowerSharp.DocChecks;
 
 namespace PowerSharp.DocChecks.Tests;
 
-/// <summary>The C# blocks of the guides become a project that the docs job compiles (T35.16.03, NFR-NFR-262).</summary>
+/// <summary>The C# blocks of the guides and package readmes become a project that the docs job compiles (T35.16.03, NFR-NFR-262).</summary>
 [TestClass]
 public sealed class SnippetExtractorTests
 {
@@ -95,6 +95,24 @@ public sealed class SnippetExtractorTests
         Assert.Contains("missing.md", findings[0]);
         Assert.IsTrue(File.Exists(Path.Combine(folder, "G_a.cs")));
         Assert.Contains("PowerSharp.Thing.csproj", File.ReadAllText(Path.Combine(folder, "Snippets.csproj")));
+    }
+
+    [TestMethod]
+    public void Write_Readmes_AreNamedByTheirFolderAndCheckedLikeGuides()
+    {
+        using TempRepository repository = new TempRepository()
+            .Write("docs/guides/a.md", "text\n")
+            .Write("src/PowerSharp.One/README.md", "```csharp\nint x = 1;\n```\n")
+            .Write("src/PowerSharp.Two/README.md", "[gone](missing.md)\n```csharp\nint y = 2;\n```\n<!-- snippet: fragment -->\n```csharp\nz\n```\n");
+        string folder = Path.Combine(repository.Root, "out");
+
+        (int pages, int blocks, int fragments, IReadOnlyList<string> findings) = SnippetExtractor.Write(repository.Root, folder);
+
+        Assert.AreEqual((2, 2, 1), (pages, blocks, fragments));
+        Assert.HasCount(1, findings);
+        Assert.Contains("src/PowerSharp.Two/README.md", findings[0]);
+        Assert.Contains("namespace Snippets.R_PowerSharp_One;", File.ReadAllText(Path.Combine(folder, "R_PowerSharp_One.cs")));
+        Assert.Contains("int y = 2;", File.ReadAllText(Path.Combine(folder, "R_PowerSharp_Two.cs")));
     }
 
     [TestMethod]

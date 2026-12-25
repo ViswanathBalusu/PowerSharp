@@ -51,7 +51,7 @@ jobs:
       # T35.16.05, NFR-NFR-264: one page per diagnostic, operation error and lint code from the code registry.
       - name: Code catalog pages
         run: bash eng/ci/annotate.sh dotnet run --project tools/DocChecks -c Release -- code-pages
-      # T35.16.03, NFR-NFR-262: the C# blocks of docs/guides are written into a project, and the project is compiled.
+      # T35.16.03, NFR-NFR-262: the C# blocks of docs/guides and of src/*/README.md are written into a project, and the project is compiled.
       - name: Guide snippets
         run: |
           bash eng/ci/annotate.sh dotnet run --project tools/DocChecks -c Release -- snippets

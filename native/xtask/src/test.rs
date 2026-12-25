@@ -5,7 +5,8 @@
 //! 1. policy checks that need no build: `rust-toolchain.toml` pins an exact `1.MINOR.PATCH` channel (FR-NAT-001), every
 //!    crate of `cargo metadata` uses edition 2024 (FR-NAT-001), and no `allow` of `clippy::disallowed_methods` or
 //!    `clippy::disallowed_types` appears outside a `tests` folder (FR-NAT-005), the kernels of `ps-simd` use no fused or
-//!    approximate instruction (FR-NAT-151) and `UNSAFE.md` is up to date (FR-NAT-004); all problems are listed together;
+//!    approximate instruction (FR-NAT-151), `UNSAFE.md` is up to date (FR-NAT-004) and every crate of others is in
+//!    `DEPENDENCIES.md` (FR-NAT-212, `deps.rs`); all problems are listed together;
 //! 2. `cargo test --workspace --locked`, with `--target <triple>` for a RID other than the host;
 //! 3. the release build of `powersharp-render` and the export check of its dynamic library (FR-NAT-003): only
 //!    `ps_get_api` is exported.
@@ -19,12 +20,16 @@
 //! The `xtask` crate is exempt from the scan of step 1: its own `clippy.toml` lifts the bans, and its sources name the
 //! attributes in order to find them.
 
+use std::ffi::OsString;
 use std::path::Path;
 
+use crate::android;
+use crate::apple;
 use crate::build;
+use crate::deps;
 use crate::exports;
 use crate::fixtures;
-use crate::rids::{self, Rid};
+use crate::rids::{self, Rid, System};
 use crate::simd_scan;
 use crate::tool::{self, Failure, Metadata, Outcome};
 use crate::unsafe_report;
@@ -176,7 +181,40 @@ fn policy_problems(metadata: &Metadata) -> Result<Vec<String>, Failure> {
     problems.extend(scan_for_disallowed_allows(&root).map_err(Failure::new)?);
     problems.extend(simd_scan::scan(&root).map_err(Failure::new)?);
     problems.extend(unsafe_report::update(&root).map_err(Failure::new)?);
+    problems.extend(deps::check(&root)?);
     Ok(problems)
+}
+
+/// What the build and the start of test programs for `rid` need on another system (FR-NAT-126). Windows and macOS run the programs of
+/// their other processors themselves.
+fn environment(rid: &Rid) -> Result<Vec<(String, OsString)>, Failure> {
+    let mut variables = Vec::new();
+    let mut runner = None;
+    match rid.system() {
+        System::Glibc if rid.rid == "linux-arm" => {
+            // The packages gcc-arm-linux-gnueabihf and qemu-user of Debian and Ubuntu. The crate `cc` finds this compiler itself.
+            variables.push((
+                tool::target_variable(rid.triple, "LINKER"),
+                "arm-linux-gnueabihf-gcc".into(),
+            ));
+            runner = Some("qemu-arm -L /usr/arm-linux-gnueabihf".to_owned());
+        }
+        System::Android => {
+            for (name, value) in android::environment(rid)? {
+                variables.push((name, value.into()));
+            }
+            android::prepare_tests(&tool::native_root())?;
+            let program = std::env::current_exe()
+                .map_err(|error| Failure::new(format!("the path of xtask: {error}")))?;
+            runner = Some(format!("{} run-on android", program.display()));
+        }
+        System::AppleMobile => runner = apple::test_runner(rid)?,
+        _ => {}
+    }
+    if let Some(runner) = runner {
+        variables.push((tool::target_variable(rid.triple, "RUNNER"), runner.into()));
+    }
+    Ok(variables)
 }
 
 /// Runs the checks, the tests and the export check.
@@ -197,7 +235,7 @@ pub fn run(rid: Option<Rid>, bless: bool) -> Outcome {
         return Err(Failure::new(message));
     }
     println!(
-        "xtask: policy checks passed (toolchain pin, edition 2024, no disallowed allows, exact kernels, unsafe inventory)"
+        "xtask: policy checks passed (toolchain pin, edition 2024, no disallowed allows, exact kernels, unsafe inventory, registered crates)"
     );
 
     // A RID other than the host needs its target; the host builds without `--target`.
@@ -219,6 +257,11 @@ pub fn run(rid: Option<Rid>, bless: bool) -> Outcome {
     if let Some(triple) = target {
         cargo.args(["--target", triple]);
     }
+    if let (Some(row), Some(_)) = (rid, target) {
+        let environment = environment(&row)?;
+        println!("xtask: for {}: {environment:?}", row.rid);
+        cargo.envs(environment);
+    }
     if bless {
         cargo.env(BLESS_VARIABLE, "1");
     }
@@ -230,6 +273,13 @@ pub fn run(rid: Option<Rid>, bless: bool) -> Outcome {
         );
         return Ok(());
     };
+    if target.is_some() && matches!(subject.system(), System::Musl | System::Android) {
+        println!(
+            "xtask: the library of {} is linked and its exports are checked by `cargo xtask build --rid {}`",
+            subject.rid, subject.rid
+        );
+        return Ok(());
+    }
     if subject.is_static() {
         println!(
             "xtask: {} ships a static library, which has no export table; export check skipped",
@@ -254,6 +304,21 @@ pub fn run(rid: Option<Rid>, bless: bool) -> Outcome {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_programs_of_linux_arm_run_under_qemu_and_those_of_windows_as_they_are() {
+        let variables = environment(&rids::find("linux-arm").unwrap()).unwrap();
+        assert_eq!(
+            variables[1],
+            (
+                "CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_RUNNER".to_owned(),
+                "qemu-arm -L /usr/arm-linux-gnueabihf".into()
+            )
+        );
+        for rid in ["win-x86", "osx-x64", "linux-musl-x64"] {
+            assert_eq!(environment(&rids::find(rid).unwrap()), Ok(Vec::new()));
+        }
+    }
     use crate::tool::Package;
 
     #[test]

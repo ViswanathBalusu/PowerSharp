@@ -11,6 +11,7 @@ using PowerSharp.Rendering.Raster.Output.PostProcessing;
 namespace PowerSharp.Rendering.Raster.Backends;
 
 /// <summary>What <see cref="RasterParityRenderer.RenderBoth"/> renders with.</summary>
+[EditorBrowsable(EditorBrowsableState.Advanced)]
 public sealed record RasterParityOptions
 {
     /// <summary>Gets the options of the output, which both engines use. <see cref="RasterOptions.Backend"/> is not used. The default is a PNG at 96 dots per inch.</summary>
@@ -21,6 +22,7 @@ public sealed record RasterParityOptions
 }
 
 /// <summary>One page as the managed engine and a native engine render it. Dispose it to release the pixels.</summary>
+[EditorBrowsable(EditorBrowsableState.Advanced)]
 public sealed class RasterParityResult : IDisposable
 {
     internal RasterParityResult(RasterImage managedSurface, RenderedImage managed, RasterImage? nativeSurface, RenderedImage? native, string? fallbackReason)

@@ -777,7 +777,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.16.04 — Determinism, extraction and fuzzing
 
-- Status: todo
+- Status: review (equal hashes of the platforms in the job determinism)
 - Estimate: S
 - Depends on: T29.09.03
 - Spec: TR-SVG-007, TR-SVG-009, TR-SVG-010

@@ -136,7 +136,7 @@ Results are written as JSON (one file per run, `{ "schemaVersion": "1.0", "resul
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-NFR-070 | The pull-request gate MUST run the quick suite on R2 against the main-branch baseline of the same runner class and fail when a median regresses by more than 10% with significance (section 6.1) or allocations per operation regress by more than 2%, unless the change carries the `perf-accepted` label with a written justification. | P0 | M2 | C |
+| FR-NFR-070 | The pull-request gate MUST run the quick suite on R2 against the main-branch baseline of the same runner class and fail when a median regresses by more than 10% with significance (section 6.1) or allocations per operation regress by more than 2%, unless the change carries the `perf-accepted` label with a written justification. The baseline is the target branch, measured in the same job, because the processors of hosted runners differ. The benchmarks are those of the changed areas. | P0 | M2 | C |
 | FR-NFR-071 | A nightly job MUST run the full suite on R1, append the results to the trend store, and open an issue automatically when a benchmark regresses by more than 5% on three consecutive nights. | P0 | M2 | C |
 | FR-NFR-072 | The release gate MUST verify every budget of section 9 on R1 for the release commit, and any unmet budget MUST appear in the release notes with the owner's approval. | P0 | M7 | C |
 | FR-NFR-073 | Trend charts generated from the trend store MUST be published with the documentation for each release. | P2 | M7 | M |
@@ -172,7 +172,7 @@ For a baseline sample B and a candidate sample C (at least 15 measurements each)
 
 ### 6.2 Warm-up detection
 
-After each warm-up iteration the harness computes the coefficient of variation of the last five iteration times. Warm-up ends when it is at most 2% or after 50 iterations, whichever comes first; the harness records which condition ended it.
+After each warm-up iteration the harness computes the coefficient of variation of the last five iteration times. Warm-up ends when it is at most 2% or after 50 iterations, whichever comes first; the harness records which condition ended it. In quick mode warm-up also ends after 5 seconds of measured time (`max-time`).
 
 ### 6.3 Soak procedure
 
@@ -511,7 +511,7 @@ Agents rely on the latency budgets of section 9.7 and on the determinism of NFR-
 3. Whether the Aspose.Slides comparison suite is wanted at all, given the EULA and the clean-room rules. Default: not built. Owner decides with counsel. Tracked as D-090.
 4. Target SLSA build level for 1.0 (Level 2 or 3). Default: Level 3 using the CI provider's attestation support. Owner decides. Tracked as D-091.
 5. Whether PowerPoint 2007 SP3 stays in the compatibility matrix after 1.0 given its age. Default: keep for 1.0. Owner decides. Tracked as D-092.
-6. Location of the trend store (a branch of the repository, CI artifacts, or an external bucket). Default: a dedicated `perf-results` branch with JSON files. Epic decides.
+6. Location of the trend store (a branch of the repository, CI artifacts, or an external bucket). Default: a dedicated `perf-results` branch with JSON files. Epic decides. Decided: a folder of JSON files, one per run, kept as an artifact that each night extends, because the workflows have read access only.
 7. Milestone inversion of the AI safety controls (threat model gap G-12). The MCP server (S39.02, S39.05, S39.07) and the agent host and server (S41.01 to S41.06, S41.08) ship at M3, but SAF1 to SAF7 and their tests (S39.14, FR-AIS-200 to FR-AIS-206), the red-team suites (TR-AIS-003, S39.18, S41.16), the fuzz targets for the agent doors (FR-AGT-509, T41.16.04) are scheduled at M6, and the total-memory limit of the agent server (NFR-AGT-006, S41.17) at M7; the red-team corpus (TR-AIS-007) also does not name instructions carried by images (vision input). The M3 doors have controls of their own (FR-AGT-502, FR-AGT-108, FR-AGT-134, FR-AIS-011, FR-AGT-504), so the inversion is in verification and in the remaining controls, not a complete absence. `backlog validate` passes because no M3 task waits on M6 work, but the rule that work must not wait on a later milestone is met only by leaving the controls late. Moving a task changes a milestone, which is an owner call, and SAF1 and SAF2 depend on S39.06 (T39.06.02, T39.06.03), which would move with them. Proposed: bring SAF1 to SAF3 (T39.14.01 to T39.14.03 with the model-feature infrastructure they need), the door fuzz targets (T41.16.04) and a total-memory budget for the agent server into M3, and add vision-borne injection scenarios to the red-team corpus (T39.18.01, TR-AIS-007). Until the owner decides, the backlog keeps M6 and M7 unchanged. Owner decides. Tracked as D-144.
 8. Culture, found by T35.14.01 to T35.14.06. The rules are in eng/Culture.globalconfig and not in .editorconfig, so that the probe project of their test gets them too. The matrix leaves out date and number fields and uses a deck built in code, since no localization corpus exists. The sign-off of the message policy is pending; exceptions, operation errors and lint findings carry no named message arguments, so hosts cannot translate them fully.
 

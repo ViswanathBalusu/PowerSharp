@@ -43,6 +43,7 @@ internal sealed class PackageKindLayout
         IReadOnlyList<string> symbolFiles,
         IReadOnlyList<string> required,
         IReadOnlyList<string> allowed,
+        IReadOnlyDictionary<string, IReadOnlyList<string>> requiredWith,
         bool developmentDependency,
         string? packageType)
     {
@@ -52,6 +53,7 @@ internal sealed class PackageKindLayout
         SymbolFiles = symbolFiles;
         Required = required;
         Allowed = allowed;
+        RequiredWith = requiredWith;
         DevelopmentDependency = developmentDependency;
         PackageType = packageType;
     }
@@ -71,6 +73,9 @@ internal sealed class PackageKindLayout
 
     /// <summary>Patterns of further files the package may contain, besides the required and the common ones.</summary>
     public IReadOnlyList<string> Allowed { get; }
+
+    /// <summary>The files that the package must contain when it has one that matches the pattern of the key.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> RequiredWith { get; }
 
     /// <summary>True when the nuspec must declare <c>developmentDependency</c> (analyzers, FR-PLT-046).</summary>
     public bool DevelopmentDependency { get; }
@@ -110,7 +115,7 @@ internal sealed partial class PackageLayouts
 
     private static readonly string[] s_topLevelProperties = ["version", "description", "license", "common", "kinds", "packages", "unpublished"];
     private static readonly string[] s_commonProperties = ["required", "allowed"];
-    private static readonly string[] s_kindProperties = ["summary", "symbols", "symbolFiles", "required", "allowed", "developmentDependency", "packageType"];
+    private static readonly string[] s_kindProperties = ["summary", "symbols", "symbolFiles", "required", "allowed", "requiredWith", "developmentDependency", "packageType"];
     private static readonly string[] s_packageProperties = ["kind", "command"];
 
     private readonly Dictionary<string, PackageLayoutEntry> _packages;
@@ -385,6 +390,22 @@ internal sealed partial class PackageLayouts
         List<string> required = ReadPatterns(element, "required", where, errors, allowWildcards: false);
         List<string> allowed = ReadPatterns(element, "allowed", where, errors, allowWildcards: true);
 
+        Dictionary<string, IReadOnlyList<string>> requiredWith = new(StringComparer.Ordinal);
+        if (element.TryGetProperty("requiredWith", out JsonElement conditions))
+        {
+            if (conditions.ValueKind != JsonValueKind.Object)
+            {
+                errors.Add($"{where}: \"requiredWith\" must be an object of patterns");
+            }
+            else
+            {
+                foreach (JsonProperty condition in conditions.EnumerateObject())
+                {
+                    requiredWith.Add(condition.Name, ReadPatterns(conditions, condition.Name, where + " requiredWith", errors, allowWildcards: false));
+                }
+            }
+        }
+
         bool developmentDependency = false;
         if (element.TryGetProperty("developmentDependency", out JsonElement dev))
         {
@@ -400,7 +421,7 @@ internal sealed partial class PackageLayouts
 
         string? packageType = element.TryGetProperty("packageType", out _) ? ReadString(element, "packageType", where, errors) : null;
 
-        return errors.Count > errorsBefore ? null : new PackageKindLayout(name, summary, symbols, symbolFiles, required, allowed, developmentDependency, packageType);
+        return errors.Count > errorsBefore ? null : new PackageKindLayout(name, summary, symbols, symbolFiles, required, allowed, requiredWith, developmentDependency, packageType);
     }
 
     private static PackageLayoutEntry? ParsePackage(string id, JsonElement element, Dictionary<string, PackageKindLayout> kinds, string source, List<string> errors)

@@ -27,8 +27,9 @@ The benchmark process runs on the performance cores only (FR-NFR-008).
 
 1. Create a user without administrator rights for the runner and install the GitHub Actions runner for Linux x64 as described in the repository settings, "Actions", "Runners".
 2. Give it the label `powersharp-r1`, and run it as a service.
-3. Set the repository variable `R1_RUNNER` to `true`. The job of `.github/workflows/perf-nightly.yml` is skipped until then.
-4. Protect the default branch: the job runs code of the default branch only, and no pull request can start it.
+3. Install rustup for the user of the runner, without a toolchain, for the benchmark `native.page.copy`. The job installs the pinned version itself, and leaves the benchmark out when there is no rustup.
+4. Set the repository variable `R1_RUNNER` to `true`. The job of `.github/workflows/perf-nightly.yml` is skipped until then.
+5. Protect the default branch: the job runs code of the default branch only, and no pull request can start it.
 
 The registration token is entered by the maintainer on the computer. It is not stored in the repository.
 

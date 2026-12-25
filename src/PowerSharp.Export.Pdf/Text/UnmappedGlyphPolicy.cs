@@ -28,6 +28,18 @@ internal sealed class UnmappedGlyphPolicy(bool requiresText)
     /// <returns>The text without control characters.</returns>
     public static string Clean(ReadOnlySpan<char> text)
     {
+        bool clean = true;
+        foreach (char character in text)
+        {
+            clean &= !char.IsControl(character) && !char.IsSurrogate(character);
+        }
+
+        if (clean)
+        {
+            // Nearly every cluster of every page.
+            return text.ToString();
+        }
+
         var result = new StringBuilder(text.Length);
         foreach (Rune rune in text.EnumerateRunes())
         {

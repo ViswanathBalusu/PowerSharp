@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using Microsoft.AspNetCore.Http;
 using PowerSharp.Primitives;
 
 namespace PowerSharp.Agents.AgUi;
@@ -16,6 +17,12 @@ public sealed record AgUiOptions : OptionsBase
 
     /// <summary>Gets what makes the principal of a request from the user that the application has authenticated. A request without one is answered with 401.</summary>
     public IPrincipalAccessor PrincipalAccessor { get; init; } = ClaimPrincipalAccessor.Default;
+
+    /// <summary>
+    /// Gets what tells until when the sign-in of a request lasts, or <see langword="null"/>, the default, when no sign-in ends. It answers <see langword="null"/> for one that does not. A run that
+    /// still works then ends, and the last event of its stream is a <c>RUN_ERROR</c> that says why (<see cref="RunRequest.WorkUntil"/>).
+    /// </summary>
+    public Func<HttpContext, DateTimeOffset?>? WorkUntil { get; init; }
 
     /// <summary>Gets how long a stream is silent before it gets a comment line, which clients skip. The default, and the longest, is 15 seconds.</summary>
     public TimeSpan HeartbeatInterval { get; init; } = MaxHeartbeatInterval;

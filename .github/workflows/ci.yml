@@ -210,6 +210,16 @@ jobs:
           file="$PWD/artifacts/determinism/$RID.tsv"
           if [ "$RUNNER_OS" = "Windows" ]; then file=$(cygpath -w "$file"); fi
           echo "POWERSHARP_DETERMINISM_HASHES=$file" >> "$GITHUB_ENV"
+      # T25.13.04: the leg of the rendering tests writes the hash of every scene of the raster backend, for the same job.
+      - name: Ask the rendering tests for the hashes of the surfaces
+        if: matrix.part == 'rendering'
+        env:
+          RID: ${{ matrix.rid }}
+        run: |
+          mkdir -p artifacts/raster-hashes
+          file="$PWD/artifacts/raster-hashes/$RID.json"
+          if [ "$RUNNER_OS" = "Windows" ]; then file=$(cygpath -w "$file"); fi
+          echo "POWERSHARP_RASTER_HASHES=$file" >> "$GITHUB_ENV"
       # Build.cs test --ci: restore (locked), build, then every test project of the part through powersharp-flaky (tools/flaky, T36.12.01):
       # `dotnet test --solution`, one test project at a time, into artifacts/test-results/attempt1 with TRX, crash and hang dumps and, because CI=true,
       # Cobertura coverage (tests/Directory.Build.props, tests/coverage.runsettings); the failed tests run once more into
@@ -230,6 +240,14 @@ jobs:
         with:
           name: determinism-${{ matrix.rid }}
           path: artifacts/determinism/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload the hashes of the surfaces
+        if: matrix.part == 'rendering' && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: raster-hashes-${{ matrix.rid }}
+          path: artifacts/raster-hashes/
           if-no-files-found: error
           retention-days: 14
       # T02.03.04, T36.18.01: the summary of the TRX files (counts per suite, failed and flaky tests with the first line of
@@ -275,7 +293,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # T27.24.03 (TR-PDF-023, FR-PDF-391, FR-PKG-063): the outputs of the four RIDs have the same bytes. A difference names the subject, the input and the two RIDs. When a file differs and its
+  # T27.24.03 (TR-PDF-023, FR-PDF-391, FR-PKG-063): the outputs of the four RIDs have the same bytes. A difference names the subject, the input, the two RIDs and
+  # the first part of a package that differs; the subject "input" differs when the RIDs did not get the same deck. When a file differs and its
   # line "(unpacked)" does not, only the deflater of the runtime differs; the subject "deflate" is the deflater alone. The weekly job of the same name has other time zones and the agent run too.
   determinism:
     name: determinism (compare RIDs)
@@ -304,6 +323,15 @@ jobs:
         run: gh run download "$GITHUB_RUN_ID" --pattern 'determinism-*' --dir artifacts/determinism
       - name: Compare the hashes of the RIDs
         run: bash eng/ci/annotate.sh dotnet run tools/determinism/CompareHashes.cs -- artifacts/determinism win-x64 linux-x64 linux-arm64 osx-arm64
+      # T25.13.04 (TR-RAS-015, RR-RAS-012): the surfaces of the managed raster backend. A difference names the scene, the resolution and the RIDs. It is compared also when the outputs above differ,
+      # because the surfaces then tell whether the pixels are the cause.
+      - name: Compare the raster surfaces of the RIDs
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --pattern 'raster-hashes-*' --dir artifacts/raster-hashes
+          bash eng/ci/annotate.sh dotnet run tools/RasterHashCompare/RasterHashCompare.cs -- artifacts/raster-hashes win-x64 linux-x64 linux-arm64 osx-arm64
 
   # Pull requests only: the two reports of the reviewer, from the linux-x64 legs (they are the same on every RID).
   pr-reports:
@@ -464,16 +492,21 @@ jobs:
           echo "::error::This pull request changes PublicAPI.Unshipped.txt. A maintainer must review the API change and add the 'api-approved' label."
           exit 1
 
-  # NativeAOT publish and run of tests/PowerSharp.Aot.Smoke on every Tier 1 RID (NativeAOT cannot cross-compile, so
-  # each leg runs on a runner of its own RID). The project turns every IL2xxx/IL3xxx warning into an error and the
-  # run must print "SMOKE DONE PASS" (Build.cs aot: restore, publish, run).
+  # What is published with NativeAOT, on every Tier 1 RID (NativeAOT cannot cross-compile, so each leg runs on a runner of its own RID).
+  # Every IL2xxx/IL3xxx warning is an error, and each program must print "SMOKE DONE PASS". A hosted Mac needs more than 45 minutes for
+  # all of it, so each part has a leg of its own:
+  #   library   tests/PowerSharp.Aot.Smoke, which has every library in it (Build.cs aot: restore, publish, run)
+  #   servers   the agent server and powersharp-mcp, each started and asked by a client
+  #   pdf-size  what the PDF export adds to the size of an app
   aot-smoke:
-    name: aot-smoke (${{ matrix.rid }})
+    name: aot-smoke (${{ matrix.rid }}, ${{ matrix.part }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
+        rid: [win-x64, linux-x64, linux-arm64, osx-arm64]
+        part: [library, servers, pdf-size]
         include:
           - rid: win-x64
             os: windows-latest
@@ -510,6 +543,7 @@ jobs:
             sudo apt-get install -y --no-install-recommends clang zlib1g-dev
           fi
       - name: Publish and run the AOT smoke app
+        if: matrix.part == 'library'
         env:
           RID: ${{ matrix.rid }}
         run: |
@@ -529,55 +563,76 @@ jobs:
       # T41.17.04, NFR-AGT-012: the agent server publishes with NativeAOT without a warning, and what comes out starts, is healthy and completes
       # a run against a loopback stub of a model service (tests/PowerSharp.AgentServer.Smoke).
       - name: Publish the agent server and run its smoke test
+        if: matrix.part == 'servers'
         env:
           RID: ${{ matrix.rid }}
         run: |
+          mkdir -p artifacts/aot
           server="artifacts/aot-server/$RID/PowerSharp.AgentServer"
           if [ "$RID" = "win-x64" ]; then server="$server.exe"; fi
           dotnet restore apps/agent-server --locked-mode
           bash eng/ci/annotate.sh dotnet publish apps/agent-server -c Release -r "$RID" --no-restore -o "artifacts/aot-server/$RID" 2>&1 | tee "artifacts/aot/server-publish-$RID.log"
           dotnet run --project tests/PowerSharp.AgentServer.Smoke -c Release -- "$server" 2>&1 | tee "artifacts/aot/server-smoke-$RID.log"
           grep -qx 'SMOKE DONE PASS' <(tr -d '\r' < "artifacts/aot/server-smoke-$RID.log")
+      # T02.04.07, FR-PLT-063: powersharp-mcp publishes as one file with NativeAOT and answers server/discover and tools/list over standard input and
+      # output (tests/PowerSharp.Mcp.Smoke). The target is the one of the release (eng/McpBinaries.targets).
+      - name: Publish powersharp-mcp and run its smoke test
+        if: matrix.part == 'servers'
+        env:
+          RID: ${{ matrix.rid }}
+        run: |
+          mkdir -p artifacts/aot
+          server="artifacts/mcp-binaries/$RID/powersharp-mcp"
+          if [ "$RID" = "win-x64" ]; then server="$server.exe"; fi
+          bash eng/ci/annotate.sh dotnet msbuild src/PowerSharp.Mcp.Tool -t:PublishMcpBinary -p:Configuration=Release -p:McpRuntimeIdentifier="$RID" 2>&1 | tee "artifacts/aot/mcp-publish-$RID.log"
+          bash eng/ci/annotate.sh dotnet run --project tests/PowerSharp.Mcp.Smoke -c Release -- "$server" 2>&1 | tee "artifacts/aot/mcp-smoke-$RID.log"
+          grep -qx 'SMOKE DONE PASS' <(tr -d '\r' < "artifacts/aot/mcp-smoke-$RID.log")
       # T27.25.04, NFR-PDF-008: the PDF export adds less than 3 MB to a trimmed NativeAOT app.
       - name: Gate the size that the PDF export adds
+        if: matrix.part == 'pdf-size'
         env:
           RID: ${{ matrix.rid }}
         run: |
           bash eng/ci/annotate.sh dotnet run tools/aot/PdfSize.cs -- --rid "$RID" --out "artifacts/aot-size/pdf-$RID.json"
       - name: Report the SMOKE lines
-        if: always()
+        if: always() && matrix.part != 'pdf-size'
         env:
           RID: ${{ matrix.rid }}
+          PART: ${{ matrix.part }}
         run: |
-          log="artifacts/aot/smoke-$RID.log"
           {
-            echo "### AOT smoke $RID"
+            echo "### AOT smoke $RID, $PART"
             echo '```'
-            if [ -f "$log" ]; then grep -E '^SMOKE ' "$log" || true; fi
-            if [ -f "artifacts/aot/server-smoke-$RID.log" ]; then echo "agent server:"; grep -E '^SMOKE ' "artifacts/aot/server-smoke-$RID.log" || true; fi
+            for log in artifacts/aot/*smoke-"$RID".log; do
+              if [ -f "$log" ]; then echo "$(basename "$log" "-$RID.log"):"; grep -E '^SMOKE ' "$log" || true; fi
+            done
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Record the binary size
+      - name: Record the sizes
         env:
           RID: ${{ matrix.rid }}
         run: |
-          exe="artifacts/aot/$RID/PowerSharp.Aot.Smoke"
-          if [ "$RID" = "win-x64" ]; then exe="$exe.exe"; fi
-          bytes=$(wc -c < "$exe" | tr -d ' ')
           mkdir -p artifacts/aot-size
-          printf '{"rid":"%s","file":"%s","bytes":%s}\n' "$RID" "$(basename "$exe")" "$bytes" > "artifacts/aot-size/$RID.json"
-          echo "AOT smoke binary $RID: $bytes bytes" >> "$GITHUB_STEP_SUMMARY"
+          extension=""
+          if [ "$RID" = "win-x64" ]; then extension=".exe"; fi
+          for program in smoke:artifacts/aot/PowerSharp.Aot.Smoke server:artifacts/aot-server/PowerSharp.AgentServer mcp:artifacts/mcp-binaries/powersharp-mcp; do
+            path="${program#*:}"
+            file="$(dirname "$path")/$RID/$(basename "$path")$extension"
+            if [ -f "$file" ]; then
+              bytes=$(wc -c < "$file" | tr -d ' ')
+              printf '{"rid":"%s","file":"%s","bytes":%s}\n' "$RID" "$(basename "$file")" "$bytes" > "artifacts/aot-size/${program%%:*}-$RID.json"
+              echo "$(basename "$file") $RID: $bytes bytes" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
           if [ -f "artifacts/aot-size/pdf-$RID.json" ]; then echo "PDF export size: $(cat "artifacts/aot-size/pdf-$RID.json")" >> "$GITHUB_STEP_SUMMARY"; fi
-      - name: Upload the binary size and the smoke log
+      - name: Upload the sizes and the logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: aot-smoke-${{ matrix.rid }}
+          name: aot-smoke-${{ matrix.rid }}-${{ matrix.part }}
           path: |
             artifacts/aot-size/
-            artifacts/aot/smoke-${{ matrix.rid }}.log
-            artifacts/aot/server-publish-${{ matrix.rid }}.log
-            artifacts/aot/server-smoke-${{ matrix.rid }}.log
+            artifacts/aot/*.log
           if-no-files-found: warn
           retention-days: 30
 

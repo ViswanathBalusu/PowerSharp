@@ -1,0 +1,93 @@
+{
+  "spdxVersion": "SPDX-2.2",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "powersharp-render 0.1.0",
+  "documentNamespace": "http://spdx.org/spdxdocs/powersharp-render/3a3818c92ba760e4c4dbf1972f9ef774",
+  "creationInfo": {
+    "created": "2026-01-02T03:04:05Z",
+    "creators": [
+      "Organization: PowerSharp contributors",
+      "Tool: powersharp-xtask-0.1.0"
+    ]
+  },
+  "documentDescribes": [
+    "SPDXRef-Package-powersharp-render-0.1.0"
+  ],
+  "packages": [
+    {
+      "name": "a-builder",
+      "SPDXID": "SPDXRef-Package-a-builder-1.2.3",
+      "versionInfo": "1.2.3",
+      "downloadLocation": "https://crates.io/api/v1/crates/a-builder/1.2.3/download",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e01f25efd1bd738d17519befa35470a0b99e39b71b132c393702238aae361eef"
+        }
+      ]
+    },
+    {
+      "name": "powersharp-render",
+      "SPDXID": "SPDXRef-Package-powersharp-render-0.1.0",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "ps-core",
+      "SPDXID": "SPDXRef-Package-ps-core-0.1.0",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "name": "some_crate",
+      "SPDXID": "SPDXRef-Package-some-crate-1.2.3",
+      "versionInfo": "1.2.3",
+      "downloadLocation": "https://crates.io/api/v1/crates/some_crate/1.2.3/download",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0",
+      "copyrightText": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "868461075e92e880751dad3a09fac4850bd56f72a95c74cfa105a8d801312c77"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-powersharp-render-0.1.0"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-a-builder-1.2.3",
+      "relationshipType": "BUILD_DEPENDENCY_OF",
+      "relatedSpdxElement": "SPDXRef-Package-ps-core-0.1.0"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-powersharp-render-0.1.0",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-ps-core-0.1.0"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-ps-core-0.1.0",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-Package-some-crate-1.2.3"
+    }
+  ]
+}

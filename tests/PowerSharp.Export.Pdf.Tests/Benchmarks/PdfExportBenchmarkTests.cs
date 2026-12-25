@@ -37,7 +37,7 @@ public sealed class PdfExportBenchmarkTests
     [Timeout(600_000)]
     public void CjkExport_IsMeasured()
     {
-        PdfCjkResult result = PdfExportBenchmarks.RunCjk(TestFonts.Options, warmUps: s_output is null ? 0 : 2, iterations: s_output is null ? 1 : 3);
+        PdfCjkResult result = s_output is null ? PdfExportBenchmarks.RunCjk(TestFonts.Options, warmUps: 0, iterations: 1) : PdfExportBenchmarks.RunCjk(TestFonts.Options);
         Report($"PdfCjk {result}");
         Assert.IsGreaterThan(0, result.Bytes);
     }

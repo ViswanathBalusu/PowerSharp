@@ -21,6 +21,7 @@
       "tests\\PowerSharp.Extensions.Logging.Tests\\PowerSharp.Extensions.Logging.Tests.csproj",
       "tests\\PowerSharp.Integration.Tests\\PowerSharp.Integration.Tests.csproj",
       "tests\\PowerSharp.Mcp.Conformance\\PowerSharp.Mcp.Conformance.csproj",
+      "tests\\PowerSharp.Mcp.Smoke\\PowerSharp.Mcp.Smoke.csproj",
       "tests\\PowerSharp.Mcp.Tests\\PowerSharp.Mcp.Tests.csproj",
       "tests\\PowerSharp.Mcp.Tool.Tests\\PowerSharp.Mcp.Tool.Tests.csproj",
       "tests\\PowerSharp.Provenance.Tests\\PowerSharp.Provenance.Tests.csproj"

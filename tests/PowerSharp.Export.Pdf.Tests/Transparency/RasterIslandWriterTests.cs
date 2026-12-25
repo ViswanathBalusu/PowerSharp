@@ -48,7 +48,7 @@ public sealed partial class RasterIslandWriterTests
     private static readonly ResourceBudget s_budget = new(ResourceLimits.Server, new DiagnosticsReporter(new CollectingDiagnosticsSink()), CancellationToken.None);
 
     // A renderer that fills the grid cells of the requested bounds with one premultiplied RGBA color and records the requests.
-    private sealed class SolidRenderer(byte red, byte green, byte blue, byte alpha) : IRasterIslandRenderer
+    private sealed class SolidRenderer(byte red, byte green, byte blue, byte alpha, Action<Span<byte>>? paint = null) : IRasterIslandRenderer
     {
         public List<IslandRequest> Requests { get; } = [];
 
@@ -72,6 +72,7 @@ public sealed partial class RasterIslandWriterTests
                 pixels[(4 * i) + 3] = alpha;
             }
 
+            paint?.Invoke(pixels[..(4 * width * height)]);
             var image = new MaterializedImage(buffer, new Size2I(width, height), 4 * width);
             var placement = RectangleF.FromEdges((float)(left / scale), (float)(top / scale), (float)(right / scale), (float)(bottom / scale));
             return new RasterIsland(image, placement, request.Dpi);
@@ -475,6 +476,50 @@ public sealed partial class RasterIslandWriterTests
         });
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new PdfDocumentWriter(new MemoryStream(), new PdfDocumentWriterSettings { RasterIslandDpi = 50f }));
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new PdfDocumentWriter(new MemoryStream(), new PdfDocumentWriterSettings { RasterIslandPixelLimit = 1 }));
+    }
+
+    // The samples are written some rows at a time; an island of several such blocks, no two rows alike, has to be the same as one that is converted at once.
+    [TestMethod]
+    [Requirement("NFR-PDF-006")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void IslandOfManyBlocks_HasEverySample(bool opaque)
+    {
+        byte[] source = [];
+        SolidRenderer renderer = new(0, 0, 0, 0, pixels =>
+        {
+            for (int i = 0; i < pixels.Length; i += 4)
+            {
+                int a = i / 4 % 251;
+                pixels[i] = (byte)(a * (i / 1021 % 256) / 255);
+                pixels[i + 1] = (byte)(a / 2);
+                pixels[i + 2] = (byte)a;
+                pixels[i + 3] = (byte)a;
+            }
+
+            source = pixels.ToArray();
+        });
+        Emitted emitted = Emit(BlurredRect(), renderer, new RasterIslandWriterSettings { Dpi = 600f, Opaque = opaque });
+
+        int count = source.Length / 4;
+        byte[] color = new byte[3 * count];
+        byte[] alpha = new byte[count];
+        _ = RasterIslandWriter.Unpremultiply(source, count, 1, source.Length, color, alpha);
+        Assert.IsGreaterThan(3 * 65536, color.Length);
+        if (opaque)
+        {
+            for (int i = 0; i < color.Length; i++)
+            {
+                color[i] = (byte)(((color[i] * alpha[i / 3]) + (255 * (255 - alpha[i / 3])) + 127) / 255);
+            }
+        }
+
+        Assert.IsTrue(color.AsSpan().SequenceEqual(StreamData(emitted.Objects[3])));
+        Assert.AreEqual(opaque ? 1 : 2, emitted.Objects.Count);
+        if (!opaque)
+        {
+            Assert.IsTrue(alpha.AsSpan().SequenceEqual(StreamData(emitted.Objects[4])));
+        }
     }
 
     // PDF/A-1 ------------------------------------------------------------------------------------------------------------------------------

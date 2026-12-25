@@ -12,6 +12,14 @@ dotnet add package PowerSharp.Agents.AgUi
 
 ## Usage
 
+<!-- snippet-context
+using Microsoft.AspNetCore.Builder;
+using PowerSharp.Agents;
+using PowerSharp.Agents.AgUi;
+static WebApplication app = null!;
+static AgentHost host = null!;
+-->
+
 ```csharp
 app.MapPowerSharpAgUi("/agent", host).RequireAuthorization();
 ```

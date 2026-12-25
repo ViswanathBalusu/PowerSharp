@@ -70,6 +70,7 @@
     <Project Path="tests/PowerSharp.Import.Pdf.Tests/PowerSharp.Import.Pdf.Tests.csproj" />
     <Project Path="tests/PowerSharp.Integration.Tests/PowerSharp.Integration.Tests.csproj" />
     <Project Path="tests/PowerSharp.Mcp.Conformance/PowerSharp.Mcp.Conformance.csproj" />
+    <Project Path="tests/PowerSharp.Mcp.Smoke/PowerSharp.Mcp.Smoke.csproj" />
     <Project Path="tests/PowerSharp.Mcp.Tests/PowerSharp.Mcp.Tests.csproj" />
     <Project Path="tests/PowerSharp.Mcp.Tool.Tests/PowerSharp.Mcp.Tool.Tests.csproj" />
     <Project Path="tests/PowerSharp.Migration.Analyzers.Tests/PowerSharp.Migration.Analyzers.Tests.csproj" />

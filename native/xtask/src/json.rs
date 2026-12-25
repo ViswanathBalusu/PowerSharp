@@ -1,4 +1,4 @@
-//! A small JSON reader for the output of `cargo metadata`.
+//! A small JSON reader for the output of `cargo metadata`, and a writer for the reports of xtask.
 //!
 //! The workspace has no third-party dependencies (FR-NAT-212), so `serde_json` is not an option. The reader accepts the
 //! full JSON grammar of RFC 8259 and keeps numbers as their source text, which is all `xtask` needs.
@@ -42,6 +42,15 @@ impl Json {
         }
     }
 
+    /// The value of a whole number.
+    #[must_use]
+    pub fn as_u64(&self) -> Option<u64> {
+        match self {
+            Self::Number(text) => text.parse().ok(),
+            _ => None,
+        }
+    }
+
     /// The items of an array.
     #[must_use]
     pub fn as_array(&self) -> Option<&[Json]> {
@@ -50,6 +59,104 @@ impl Json {
             _ => None,
         }
     }
+}
+
+impl From<&str> for Json {
+    fn from(text: &str) -> Self {
+        Self::String(text.to_owned())
+    }
+}
+
+impl From<String> for Json {
+    fn from(text: String) -> Self {
+        Self::String(text)
+    }
+}
+
+impl From<u64> for Json {
+    fn from(number: u64) -> Self {
+        Self::Number(number.to_string())
+    }
+}
+
+impl From<Vec<Json>> for Json {
+    fn from(items: Vec<Json>) -> Self {
+        Self::Array(items)
+    }
+}
+
+/// An object with these members, in this order.
+#[must_use]
+pub fn object<'a>(members: impl IntoIterator<Item = (&'a str, Json)>) -> Json {
+    Json::Object(
+        members
+            .into_iter()
+            .map(|(name, value)| (name.to_owned(), value))
+            .collect(),
+    )
+}
+
+/// The text of a value on several lines, each level two spaces further in, with a line end after the last.
+#[must_use]
+pub fn write(value: &Json) -> String {
+    let mut text = String::new();
+    write_value(value, 0, &mut text);
+    text.push('\n');
+    text
+}
+
+fn write_value(value: &Json, depth: usize, text: &mut String) {
+    match value {
+        Json::Null => text.push_str("null"),
+        Json::Bool(value) => text.push_str(if *value { "true" } else { "false" }),
+        Json::Number(number) => text.push_str(number),
+        Json::String(value) => write_string(value, text),
+        Json::Array(items) if items.is_empty() => text.push_str("[]"),
+        Json::Array(items) => {
+            for (index, item) in items.iter().enumerate() {
+                text.push(if index == 0 { '[' } else { ',' });
+                new_line(depth + 1, text);
+                write_value(item, depth + 1, text);
+            }
+            new_line(depth, text);
+            text.push(']');
+        }
+        Json::Object(members) if members.is_empty() => text.push_str("{}"),
+        Json::Object(members) => {
+            for (index, (name, item)) in members.iter().enumerate() {
+                text.push(if index == 0 { '{' } else { ',' });
+                new_line(depth + 1, text);
+                write_string(name, text);
+                text.push_str(": ");
+                write_value(item, depth + 1, text);
+            }
+            new_line(depth, text);
+            text.push('}');
+        }
+    }
+}
+
+fn new_line(depth: usize, text: &mut String) {
+    text.push('\n');
+    for _ in 0..depth {
+        text.push_str("  ");
+    }
+}
+
+fn write_string(value: &str, text: &mut String) {
+    text.push('"');
+    for character in value.chars() {
+        match character {
+            '"' => text.push_str("\\\""),
+            '\\' => text.push_str("\\\\"),
+            '\n' => text.push_str("\\n"),
+            '\t' => text.push_str("\\t"),
+            '\r' => text.push_str("\\r"),
+            '\0'..='\u{1f}' => text.push_str(&format!("\\u{:04x}", u32::from(character))),
+            _ => text.push(character),
+        }
+    }
+    text.push('"');
 }
 
 /// How deeply values may nest; `cargo metadata` stays far below this.
@@ -327,6 +434,22 @@ mod tests {
             let error = parse(text).unwrap_err();
             assert!(error.contains("invalid JSON at byte"), "{text:?}: {error}");
         }
+    }
+
+    #[test]
+    fn what_is_written_is_read_again() {
+        let value = object([
+            ("text", "a\"b\\c\n\t\r\u{1}\u{e9}\u{1F600}".into()),
+            ("numbers", vec![1_u64.into(), u64::MAX.into()].into()),
+            ("nothing", vec![].into()),
+            ("empty", object([])),
+            ("flags", vec![Json::Bool(true), Json::Null].into()),
+        ]);
+        assert_eq!(parse(&write(&value)).unwrap(), value);
+        assert_eq!(
+            write(&object([("a", vec![1_u64.into()].into())])),
+            "{\n  \"a\": [\n    1\n  ]\n}\n"
+        );
     }
 
     #[test]

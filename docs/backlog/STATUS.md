@@ -5,7 +5,7 @@
 |---|---|---|---|---|---|---|---|
 | [E00](E00-program-setup.md) | Program setup and governance | 6 | 13 | 10 | 0 | 1 | 17 |
 | [E01](E01-architecture-skeleton.md) | Architecture skeleton and API conventions | 9 | 30 | 30 | 0 | 0 | 39.5 |
-| [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 34 | 0 | 0 | 97 |
+| [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 35 | 0 | 0 | 97 |
 | [E03](E03-display-list.md) | Display list and rendering contract | 15 | 93 | 92 | 0 | 0 | 135.3 |
 | [E04](E04-core-primitives.md) | Core primitives | 15 | 75 | 60 | 0 | 0 | 109.3 |
 | [E05](E05-diagnostics-limits-resources.md) | Diagnostics, limits, cancellation, resource loading | 16 | 72 | 71 | 0 | 0 | 101.5 |
@@ -29,23 +29,23 @@
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 123 | 113 | 0 | 0 | 198.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 162 | 133 | 0 | 0 | 250.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 103 | 0 | 0 | 172 |
-| [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 79 | 0 | 0 | 180 |
-| [E27](E27-pdf-export.md) | PDF export | 26 | 145 | 125 | 0 | 0 | 209.3 |
+| [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 80 | 0 | 0 | 180 |
+| [E27](E27-pdf-export.md) | PDF export | 26 | 146 | 126 | 0 | 0 | 210.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 41 | 0 | 0 | 58.5 |
 | [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 55 | 0 | 0 | 83.5 |
-| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 82 | 0 | 0 | 143 |
+| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 83 | 0 | 0 | 143 |
 | [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 167 | 0 | 0 | 330.3 |
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 88 | 69 | 0 | 0 | 106 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 28 | 0 | 0 | 49.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 68 | 53 | 0 | 0 | 84.3 |
-| [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 101 | 41 | 0 | 0 | 130.3 |
+| [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 101 | 43 | 0 | 0 | 130.3 |
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 83 | 0 | 0 | 179 |
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 14 | 0 | 0 | 51.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 97 | 92 | 0 | 0 | 142.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 104 | 0 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 219 | 197 | 0 | 0 | 328 |
-| [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 137 | 0 | 0 | 253 |
-| **Total** | | 929 | 4877 | 4189 | 0 | 1 | 7149.5 |
+| [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 138 | 0 | 0 | 253 |
+| **Total** | | 929 | 4878 | 4196 | 0 | 1 | 7150.5 |
 
 Requirements defined in the spec: 8865.
 

@@ -147,12 +147,12 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.02.08 — Trace capture
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.02.01
 - Spec: FR-NFR-025
 - Files: tools/PowerSharp.Bench/TraceCapture.cs
-- Done when: `--trace <benchmark>` collects CPU sampling, GC and contention events into a `.nettrace` file using the external `dotnet-trace` tool.
+- Done when: `--trace <benchmark>` collects CPU sampling, GC and contention events into a `.nettrace` file, written by the EventPipe of the .NET runtime of the measured process, so that no tool has to be installed.
 - Tests: Manual run recorded in docs/perf/tracing.md.
 
 ### S35.03 — Corpus generator and size classes
@@ -515,12 +515,12 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.09.01 — Pull-request quick gate
 
-- Status: todo
+- Status: review (the workflow perf-pr needs a pull request with an injected slowdown that fails)
 - Estimate: M
 - Depends on: T35.02.05, T35.02.06
 - Spec: FR-NFR-070
 - Files: .github/workflows/perf-pr.yml, tools/PowerSharp.Bench/Gate.cs
-- Done when: The quick suite runs on R2 against the main baseline, applies the time and allocation thresholds, and honours the `perf-accepted` label with a required justification.
+- Done when: The quick benchmarks of the changed areas (`eng/benchmark-areas.json`) run on R2 for the target branch and for the change in the same job; the gate applies the time and allocation thresholds, measures a regression a second time, and honours the `perf-accepted` label with a required justification.
 - Tests: A branch with an injected slowdown fails; the run log is recorded in the PR.
 
 #### T35.09.02 — Nightly suite on R1
@@ -565,7 +565,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.09.06 — Trend store
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.09.01
 - Spec: FR-NFR-071

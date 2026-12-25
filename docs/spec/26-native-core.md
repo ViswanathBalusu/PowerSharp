@@ -421,7 +421,7 @@ The native core adds no operations, `DeckView` fields, refs or lint rules: it ch
 ## 13. Open questions
 
 1. `panic = "abort"` (02 §6) terminates the host process if a panic slips through. In a shared server (the agent server and the MCP server, threat model gap G-09) one hostile deck could then end every session, and the managed fallback cannot catch an abort. Proposed: keep abort, enforce the no-panic lints and fuzzing, and revisit with `catch_unwind` at the ABI boundary if fuzzing finds panics; before the native gate (NFR-NFR-280) also decide whether server hosts get an optional out-of-process renderer or stay on the managed backend. Lead decides. Tracked as D-118.
-2. tvOS targets need a Rust target tier that ships the standard library, or `-Zbuild-std` on a pinned nightly. E26 decides when the tvOS build is set up.
+2. tvOS targets need a Rust target tier that ships the standard library, or `-Zbuild-std` on a pinned nightly. E26 decides when the tvOS build is set up. Answered: the pinned stable toolchain 1.100.1 ships the standard library of `aarch64-apple-tvos` and `aarch64-apple-tvos-sim` ([tvos-toolchain.md](../native/tvos-toolchain.md)).
 3. Whether native image decoding (FR-NAT-071) is worth its complexity. Proposed: no for 1.0. Owner decides with benchmark data. Tracked as D-063.
 4. WebAssembly threads and SIMD for the browser build. Proposed: single-threaded `simd128` build at P3. Owner decides. Tracked as D-064.
 5. Code-signing certificates for Windows and Apple binaries (02 open question 4). Owner provides. Tracked as D-005.

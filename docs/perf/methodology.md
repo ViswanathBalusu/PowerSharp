@@ -13,7 +13,9 @@ The machines are in [machines.md](machines.md), traces in [tracing.md](tracing.m
 | `run --cold` | One fresh process per sample, 10 or more (`--samples`) |
 | `run --parallel 8` | 8 workers at the same time, in a process with server GC |
 | `compare <baseline.json> <candidate.json>` | Significant regressions and improvements; exit code 1 on a regression |
-| `gate <baseline.json> <candidate.json>` | The pull-request gate: fails on a regression unless `--label perf-accepted` and a `Perf justification:` line in the `--description` file |
+| `gate <baseline.json> <candidate.json>` | The pull-request gate: fails on a regression unless `--label perf-accepted` and a `Perf justification:` line in the `--description` file; `--regressions <file>` writes the IDs that regressed |
+| `select --changed <file>` | The quick benchmarks that run the code of the changed files named in the file, by `eng/benchmark-areas.json` |
+| `trend <results.json> --store <folder> --branch <name>` | Compares a run with the baseline of the [trend store](#trend-store) and adds it to the store |
 | `check-budgets` | Budgets of spec 35 section 9 that no benchmark declares |
 | `startup` | Publishes the start-up app as JIT and NativeAOT and times process start |
 
@@ -70,6 +72,52 @@ prints (FR-NFR-026).
 Ratio of medians with a 95% bootstrap confidence interval (2,000 resamples, fixed seed). A regression is significant when the lower bound
 exceeds 1 + threshold (10% for time), an improvement when the upper bound is below 1 - threshold. Allocations regress above 2%. A changed
 input hash starts a new baseline (FR-NFR-052).
+
+## Quick mode
+
+`run --quick` has at most 10 minutes (FR-NFR-024): size classes up to M, iterations of 20 ms, half a second of measured time, still at least 15
+iterations. Warm-up ends after 5 seconds of measured time and 5 iterations even when the times still vary (`max-time` in the result). Without
+this limit a slow operation runs all 50 warm-up iterations on a shared computer, where its times are never steady: `agent.lint.layout.M` alone
+took 561 seconds of a quick run that way. After 10 minutes no further benchmark starts and the run fails.
+
+## The gate of pull requests
+
+The workflow `perf-pr` runs `eng/ci/perf-gate.sh` (FR-NFR-070). It measures the target branch and the change one after the other on the same
+runner, because hosted runners have different processors, and:
+
+1. chooses the benchmarks by the changed files. `eng/benchmark-areas.json` maps folders to benchmarks; a file of `src/` in no closer area
+   chooses all of them but those of `leftOut`, which take too long and run for their own area and in the nightly run. A new project under `src/` is
+   therefore measured without an entry;
+2. fails above 10% more time, with significance, or 2% more allocation;
+3. measures what regressed once more on both sides in the other order. Only what regresses again, by the same limits, fails: a program that
+   took the processor during one of the runs does not come back at the same benchmark.
+
+Run it on a computer without other work. On a busy one a slowdown is not significant any more: at a load of 45 to 60 on 12 cores even twice
+the time passed. The gate then names the benchmarks whose times vary too much to exclude a regression.
+
+To run it locally, commit the change and use a second checkout:
+
+```bash
+git worktree add --detach artifacts/perf-base main
+git diff --name-only main...HEAD > artifacts/changed.txt
+bash eng/ci/perf-gate.sh artifacts/perf-base artifacts/changed.txt
+```
+
+A regression that is worth it is accepted with a line `Perf justification: <reason>` in the description of the pull request and the label
+`perf-accepted`, which a maintainer sets.
+
+## Trend store
+
+The history of the results (FR-NFR-071) is a folder with one folder per computer and one JSON file per run. A file has the commit, the branch,
+the computer and the results with their samples. Runs are only added, never replaced or changed.
+
+- A computer is its profile, system, processor and number of cores. The hosted runners of the profile R2 have different processors, so each
+  processor has its own history. Results without a profile are refused.
+- A baseline is made from older runs of `main` on the same computer and from nothing else (FR-NFR-074): of each benchmark the newest result.
+
+The `nightly` workflow keeps the store as the artifact `trend-store`: each night takes it over from the newest earlier run of `main` that has
+one, adds its results and uploads it again. An artifact lives 90 days, so the history ends when no night succeeds in that time. The time of a clean build is in the
+store too; `powersharp-eng measure` judges it by `eng/build-budgets.json` and writes it as a result file.
 
 ## Environment rules
 

@@ -839,6 +839,11 @@ jobs:
           key: nuget-nightly-svg-${{ hashFiles('**/packages.lock.json') }}
           restore-keys: |
             nuget-nightly-svg-
+      # The fonts of the test set, checked against their hashes, in the cache where the tests look for them.
+      - name: Fetch the test fonts
+        run: |
+          mkdir -p corpus/.cache
+          bash eng/fonts/install-test-fonts.sh --store "$PWD/corpus/.cache" --font-dir "$RUNNER_TEMP/fonts"
       - name: Install Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -872,6 +877,118 @@ jobs:
         with:
           name: visual-svg-${{ matrix.browser }}
           path: artifacts/visual-svg
+          if-no-files-found: ignore
+
+  # The player of the HTML5 export answers a key within a frame and moves 20 layers at 60 frames a second (T30.28.02, NFR-WEB-003), read from a trace of Chromium. The test runs in every leg, but only here
+  # are its times judged, because nothing else runs on this computer. Without a browser it is inconclusive, so the last step fails when nothing was measured.
+  player-performance:
+    name: player performance
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-player-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-player-
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: apps/web/.nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install the packages from the lock file
+        working-directory: apps/web
+        run: npm ci --ignore-scripts
+      # D-147 gap: Playwright downloads the browser from its own CDN, and no digest of the download is checked, as in web.yml.
+      - name: Install the browser
+        working-directory: apps/web
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Measure the player
+        env:
+          POWERSHARP_PLAYER_PERFORMANCE: "1"
+        run: |
+          POWERSHARP_BROWSER="$(cd apps/web && node -p "require('@playwright/test').chromium.executablePath()")"
+          export POWERSHARP_BROWSER
+          status=0
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Export.Web.Tests -c Release --results-directory artifacts/player --filter "FullyQualifiedName~PlayerPerformanceTests" || status=$?
+          report="$(find artifacts/player -name player-performance.md | head -n 1)"
+          if [ -z "$report" ]; then
+            echo "Nothing was measured." >&2
+            exit 1
+          fi
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+  # The exported PDF and XPS pages in other viewers at 150 DPI against the managed rasterizer (T27.24.01, T28.12.01, spec 27 TR-PDF-010 and RR-PDF-001, spec 28 TR-XPS-010 and RR-XPS-001), and
+  # the text that MuPDF extracts from XPS packages (T28.12.03, TR-XPS-005). Ubuntu packages Poppler and MuPDF. Nobody packages the sample program of PDFium: its tests are inconclusive until
+  # POWERSHARP_PDFIUM names one. The conformance scenes and the deck that the tests build need no corpus; the decks of the visual corpus are compared where their files are.
+  export-viewers:
+    name: PDF and XPS in viewers
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-viewers-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-viewers-
+      - name: Install the viewers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils mupdf-tools
+          pdftoppm -v
+          mutool -v
+      # The fonts of the test set, checked against their hashes, in the cache where the tests look for them.
+      - name: Fetch the test fonts
+        run: |
+          mkdir -p corpus/.cache
+          bash eng/fonts/install-test-fonts.sh --store "$PWD/corpus/.cache" --font-dir "$RUNNER_TEMP/fonts"
+      - name: Compare the exports
+        run: |
+          status=0
+          dotnet test --project tests/PowerSharp.Export.Pdf.Tests -c Release --results-directory artifacts/viewers/pdf --filter "FullyQualifiedName~PowerSharp.Export.Pdf.Tests.Visual.PdfVisualTests" || status=1
+          dotnet test --project tests/PowerSharp.Export.Xps.Tests -c Release --results-directory artifacts/viewers/xps --filter "FullyQualifiedName~PowerSharp.Export.Xps.Tests.Visual.XpsVisualTests" || status=1
+          dotnet test --project tests/PowerSharp.Conformance -c Release --results-directory artifacts/viewers/text --filter "FullyQualifiedName~PowerSharp.Conformance.Xps.XpsTextExtractionTests" || status=1
+          # A viewer that did not install makes its tests inconclusive, so a report has to be there for each of them.
+          for report in Scenes_LookLikeTheManagedRasterizer-Poppler Scenes_LookLikeTheManagedRasterizer-MuPdf Scenes_LookLikeTheManagedRasterizer-MsXps Scenes_LookLikeTheManagedRasterizer-OpenXps; do
+            file="$(find artifacts/viewers -path "*/$report/ssim.md" | head -n 1)"
+            if [ -z "$file" ]; then
+              echo "No page was compared: $report." >&2
+              status=1
+            else
+              head -n 12 "$file" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          exit $status
+      - name: Upload the reports and pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-viewers
+          path: artifacts/viewers
           if-no-files-found: ignore
 
   # PowerPoint opens the outputs of the PPTX round trip and must not repair one (T36.15.05, FR-TST-097). The reference runner (eng/reference-runner, decision D-010) is a computer
@@ -961,6 +1078,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends fonts-liberation
+      # The fonts of the test set, checked against their hashes, in the cache where the tests look for them: the CJK benchmark of the PDF export needs one (NFR-PDF-005).
+      - name: Fetch the test fonts
+        run: |
+          mkdir -p corpus/.cache
+          bash eng/fonts/install-test-fonts.sh --store "$PWD/corpus/.cache" --font-dir "$RUNNER_TEMP/fonts"
       - name: Run the benchmarks
         run: |
           mkdir -p artifacts/benchmarks
@@ -1024,6 +1146,8 @@ jobs:
       actions: read
     env:
       GH_REPO: ${{ github.repository }}
+      # The profile of the hosted runners in docs/perf/machines.md. The trend store takes no result without one.
+      POWERSHARP_BENCH_MACHINE: R2
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1076,6 +1200,140 @@ jobs:
         with:
           name: benchmarks-harness
           path: artifacts/benchmarks/harness
+          if-no-files-found: warn
+          retention-days: 90
+
+  # T02.09.02 (NFR-PLT-001): how long a clean Release build of the solution takes on a runner with 4 cores. The packages are downloaded before, the build servers are stopped, and the budget of
+  # eng/build-budgets.json decides. The time goes to the trend store below, also when it is over the budget.
+  clean-build:
+    name: clean build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      POWERSHARP_BENCH_MACHINE: R2
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-benchmarks-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-benchmarks-
+      # Restoring fills the package cache but writes into the checkout, so everything that Git does not know is deleted afterwards: the build starts from a fresh clone.
+      - name: Fill the package cache
+        run: |
+          bash eng/ci/annotate.sh dotnet restore PowerSharp.slnx --locked-mode
+          dotnet build-server shutdown
+          git clean -xdfq
+      - name: Build with a clock
+        run: |
+          mkdir -p artifacts/clean-build
+          start=$(date +%s.%N)
+          bash eng/ci/annotate.sh dotnet build PowerSharp.slnx -c Release -bl:artifacts/clean-build/clean-build.binlog
+          end=$(date +%s.%N)
+          awk -v a="$start" -v b="$end" 'BEGIN { printf "%.1f\n", b - a }' > artifacts/clean-build/seconds.txt
+      - name: Judge the time
+        run: |
+          result=0
+          dotnet tools/PowerSharp.Eng/bin/Release/net10.0/powersharp-eng.dll measure build.clean --seconds "$(cat artifacts/clean-build/seconds.txt)" \
+            --commit "$GITHUB_SHA" --out artifacts/clean-build/results.json > artifacts/clean-build/verdict.txt || result=$?
+          cat artifacts/clean-build/verdict.txt
+          cat artifacts/clean-build/verdict.txt >> "$GITHUB_STEP_SUMMARY"
+          exit $result
+      - name: Upload the time and the build log
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: clean-build
+          path: artifacts/clean-build
+          if-no-files-found: warn
+          retention-days: 30
+
+  # T02.10.04 (FR-PLT-056): the benchmarks on the reference computer are a part of the night. The job is skipped as long as there is no such computer (docs/perf/r1-runbook.md).
+  performance:
+    name: performance
+    uses: ./.github/workflows/perf-nightly.yml
+    permissions:
+      contents: read
+
+  # T35.09.06 (FR-NFR-071, FR-NFR-074): the history of the results, as an artifact that each night takes over from an earlier one and extends (tools/PowerSharp.Bench/TrendStore.cs). One job adds
+  # everything, so that no two write at the same time. What is slower than the last result of main on the same computer is only shown here: whether the night fails is decided by the jobs above.
+  trend-store:
+    name: trend store
+    needs: [harness-benchmarks, clean-build, performance]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # gh run list and gh run download read the results of this run and the store of an earlier one.
+      actions: read
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-benchmarks-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-benchmarks-
+      - name: Download the results of this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts/trend-results
+          for name in benchmarks-harness clean-build benchmarks-r1; do
+            gh run download "$GITHUB_RUN_ID" --name "$name" --dir "artifacts/trend-results/$name" || echo "No results $name in this run."
+          done
+      # Only runs of main hand the store on, so a run that somebody starts on another branch does not get into the history.
+      - name: Download the store
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts/trend-store
+          for id in $(gh run list --workflow nightly.yml --branch main --limit 30 --json databaseId --jq '.[].databaseId'); do
+            if [ "$id" = "$GITHUB_RUN_ID" ]; then continue; fi
+            if gh run download "$id" --name trend-store --dir artifacts/trend-store 2>/dev/null; then
+              echo "The store of run $id."
+              break
+            fi
+          done
+          if [ -z "$(ls artifacts/trend-store)" ]; then echo "::warning::No earlier run has a trend store: a new one begins."; fi
+      # Exit code 1 is a regression, which this job only shows; every higher code is an error.
+      - name: Compare with the baseline and add the results
+        run: |
+          bash eng/ci/annotate.sh dotnet build benchmarks/PowerSharp.Benchmarks -c Release
+          for results in artifacts/trend-results/*/results.json; do
+            if [ ! -f "$results" ]; then continue; fi
+            code=0
+            dotnet benchmarks/PowerSharp.Benchmarks/bin/Release/net10.0/PowerSharp.Benchmarks.dll trend "$results" --store artifacts/trend-store --branch "$GITHUB_REF_NAME" > artifacts/trend.md || code=$?
+            { echo "### Trend: $(basename "$(dirname "$results")")"; echo; cat artifacts/trend.md; echo; } | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ "$code" -gt 1 ]; then exit "$code"; fi
+          done
+      - name: Upload the store
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trend-store
+          path: artifacts/trend-store
           if-no-files-found: warn
           retention-days: 90
 

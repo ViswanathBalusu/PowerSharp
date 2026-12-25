@@ -7,7 +7,7 @@ This guide covers the local build. CI runs the same steps through `tools/Build/B
 - **.NET SDK 11.0.101.** `global.json` pins the SDK with `rollForward: latestFeature` and prereleases off. The projects target `net10.0` (D-112), so the output runs on the .NET 10 runtime. Check with `dotnet --version`.
 - **Optional workloads.** Only the Tier 3 smoke scenarios need the .NET workloads for the Android, Apple (iOS, tvOS, Mac Catalyst) and WASM hosts. The normal build and tests do not. List the IDs with `dotnet workload search` and install with `dotnet workload install <id>`.
 - **NativeAOT toolchain.** The `aot` and `smoke` commands publish with NativeAOT, which needs its platform C/C++ linker. On Windows, install the Visual Studio C++ build tools. `Build.cs` adds the Visual Studio Installer folder (for `vswhere.exe`) to `PATH` when the linker needs it.
-- **Rust toolchain for `native/`.** The `native/` folder does not exist yet, so nothing needs Rust today. When it lands, its `rust-toolchain.toml` pins the toolchain ([spec 02 section 6](../spec/02-platform-build-packaging.md#6-native-rust-build)).
+- **Rust toolchain for `native/`.** Only work on the optional native core needs it. [native.md](native.md) says how to install it and has the commands.
 
 ## The build entry point
 

@@ -1,8 +1,13 @@
 # PowerSharp.Export.Xps
 
-XPS writer.
+Writes presentations as XPS.
 
-> **Status: pre-release skeleton.** This package currently contains no public API. Its API is planned for milestone M3; it follows chapter 28 (XPS export) of the PowerSharp specification. The sample below shows the planned entry point and does not compile yet.
+> **Status: pre-release.** The API can still change before 1.0.
+
+What it can do today:
+
+- XPS and OpenXPS, chosen by the options or the file extension.
+- Slides, notes pages and handouts, with embedded fonts and images.
 
 ## Install
 
@@ -10,16 +15,16 @@ XPS writer.
 dotnet add package PowerSharp.Export.Xps
 ```
 
-## Sample
+To only convert a file from one format to another, install `PowerSharp.Conversion`. To get all the libraries with one reference, install `PowerSharp.All`.
 
-Planned API (arrives in milestone M3):
+## Sample
 
 ```csharp
 using PowerSharp;
-using PowerSharp.Conversion;
+using PowerSharp.Export.Xps;
 
 using var presentation = Presentation.Load("deck.pptx");
-Converter.Convert(presentation, "deck.xps");
+presentation.SaveAsXps("deck.xps");
 ```
 
 ## License

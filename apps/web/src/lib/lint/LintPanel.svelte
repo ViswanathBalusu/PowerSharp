@@ -64,7 +64,10 @@
 
   async function fix(finding: Finding): Promise<void> {
     if (page === null || editor.isSending) return;
-    await editor.change(t('lint.fixFailed'), page.deckVersion, finding.suggestedOps, t('lint.fixed'));
+    const wanted = JSON.stringify(finding.suggestedOps);
+    // The findings are read again after each change, and one that is gone needs nothing.
+    const operations = () => page?.findings.find((item) => JSON.stringify(item.suggestedOps) === wanted)?.suggestedOps ?? null;
+    await editor.change(t('lint.fixFailed'), page.deckVersion, { version: () => page?.deckVersion ?? 0, operations }, t('lint.fixed'));
   }
 
   const NAMES = { error: 'severity.error', warning: 'severity.warning', info: 'severity.info' } as const;

@@ -87,9 +87,12 @@ errors="$(clean | awk '
   # A test that passed may have `error::` in its name.
   /^test .* \.\.\. ok$/ { next }
   /(^|[ :])error( [A-Z]+[0-9]+)?:/ || /^error(\[E[0-9]+\])?[: ]/ || /^(failed|FAILED|FAIL|DIFFERENT|CRASHED)[: ]/ || /^not ok / || /^Unhandled exception/ || /panicked at/ || /^SMOKE .*FAIL/ || /is beyond the memory budget\.$/ || /^The input / || /^Build\.cs .*failed/ {
-    if (!seen[$0]++ && ++count <= 40) { print substr($0, 1, 400); place = 3; message = /^failed / ? 5 : 0 }
+    if (!seen[$0]++ && ++count <= 40) { print substr($0, 1, 400); place = 3; message = /^failed / ? 5 : 0; report = /^FAIL \(/ }
     next
   }
+  # The report of a sample that failed follows it, indented, with the lines that differ.
+  report && /^    / { print substr($0, 1, 400); next }
+  { report = 0 }
   # The message of a failed test follows it.
   message > 0 { message--; if (/[^ ]/) print substr($0, 1, 400); next }
   # The place of an error of the Rust compiler follows it.

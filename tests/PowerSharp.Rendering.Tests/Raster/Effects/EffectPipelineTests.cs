@@ -138,6 +138,17 @@ public sealed class EffectPipelineTests
         return new EffectSource(content16, bounds, frame);
     }
 
+    private static void Composite(EffectLayer? layer, Surface16 target, LayerRect bounds)
+    {
+        using (layer)
+        {
+            for (int y = 0; y < target.Height; y++)
+            {
+                layer?.CompositeRow(bounds.Top + y, target.GetRow(y), bounds.Left);
+            }
+        }
+    }
+
     private static (double X, double Y, double Mass) Centroid(Surface16 surface, LayerRect bounds)
     {
         double sx = 0.0;
@@ -215,7 +226,7 @@ public sealed class EffectPipelineTests
             var target = new LayerRect(-20, -20, 100, 100);
             using Surface16 accumulator = harness.Pool.Rent16(target.Width, target.Height);
 
-            ShadowEffects.CompositeOuter(harness.Context, new OuterShadowEffect(s_black, 4f, 10f, MathF.PI / 4f), in source, accumulator, target);
+            Composite(ShadowEffects.PrepareOuter(harness.Context, new OuterShadowEffect(s_black, 4f, 10f, MathF.PI / 4f), in source, target), accumulator, target);
 
             (double x, double y, double mass) = Centroid(accumulator, target);
             double shift = 10.0 * Math.Cos(Math.PI / 4.0);
@@ -241,7 +252,7 @@ public sealed class EffectPipelineTests
             using Surface16 accumulator = harness.Pool.Rent16(target.Width, target.Height);
             float skew = (float)Math.Atan(0.5);
 
-            ShadowEffects.CompositeOuter(harness.Context, new OuterShadowEffect(s_black, 0f, 0f, 0f, skewX: skew, alignment: alignment), in source, accumulator, target);
+            Composite(ShadowEffects.PrepareOuter(harness.Context, new OuterShadowEffect(s_black, 0f, 0f, 0f, skewX: skew, alignment: alignment), in source, target), accumulator, target);
 
             double tan = Math.Tan(skew);
             for (int y = target.Top; y < target.Bottom; y++)
@@ -426,14 +437,14 @@ public sealed class EffectPipelineTests
         var reflection = new ReflectionEffect(blur, 0.9f, 0.1f, 0f, 1f, 5.3f, 0.7f, 1.2f, scaleX, scaleY, skewX, skewY);
         var whole = new LayerRect(-30, -40, 190, 200);
         using Surface16 all = harness.Pool.Rent16(whole.Width, whole.Height);
-        ShadowEffects.CompositeOuter(harness.Context, shadow, in source, all, whole);
-        Reflection.Composite(harness.Context, reflection, in source, all, whole);
+        Composite(ShadowEffects.PrepareOuter(harness.Context, shadow, in source, whole), all, whole);
+        Composite(Reflection.Prepare(harness.Context, reflection, in source, whole), all, whole);
 
         foreach (LayerRect part in new[] { new LayerRect(60, 50, 90, 71), new LayerRect(-30, -40, -20, 200), new LayerRect(101, 90, 102, 91), new LayerRect(70, 100, 190, 104) })
         {
             using Surface16 some = harness.Pool.Rent16(part.Width, part.Height);
-            ShadowEffects.CompositeOuter(harness.Context, shadow, in source, some, part);
-            Reflection.Composite(harness.Context, reflection, in source, some, part);
+            Composite(ShadowEffects.PrepareOuter(harness.Context, shadow, in source, part), some, part);
+            Composite(Reflection.Prepare(harness.Context, reflection, in source, part), some, part);
             for (int y = 0; y < part.Height; y++)
             {
                 ReadOnlySpan<ushort> expected = all.GetRow(part.Top - whole.Top + y).Slice((part.Left - whole.Left) * Surface16.SamplesPerPixel, part.Width * Surface16.SamplesPerPixel);

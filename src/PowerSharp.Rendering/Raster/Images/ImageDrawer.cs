@@ -20,14 +20,13 @@ namespace PowerSharp.Rendering.Raster.Images;
 /// </summary>
 /// <remarks>
 /// The image is materialized at its destination device size, and only the pixels of the parallelogram within the clip are visited.
+/// Where the source rectangle goes beyond the image, the parallelogram stays transparent: only the part that shows the image is filled.
 /// Vector resources without effects are drawn by <see cref="VectorImageDrawer"/> through the executor, those with effects from the pixels
 /// of <see cref="VectorImageRasterizer"/>, and a failed materialization draws the
 /// placeholder of <see cref="PlaceholderDrawer"/>.
 /// </remarks>
 internal static class ImageDrawer
 {
-    private static readonly Vector2[] s_unitSquare = [new(0f, 0f), new(1f, 0f), new(1f, 1f), new(0f, 1f)];
-
     /// <summary>Draws the image of a command into the target of the context.</summary>
     /// <param name="context">The context of the render.</param>
     /// <param name="command">The command.</param>
@@ -59,7 +58,8 @@ internal static class ImageDrawer
         }
 
         MaterializedImage pixels = materialized.Pixels;
-        if (!ImageMapping.TryCreate(device, command.SourceRect, pixels.Size, out ImageMapping mapping))
+        if (!ImageMapping.TryCreate(device, command.SourceRect, pixels.Size, out ImageMapping mapping)
+            || !(mapping.Left < mapping.Right && mapping.Top < mapping.Bottom))
         {
             return;
         }
@@ -68,7 +68,8 @@ internal static class ImageDrawer
         var source = SpanSource.FromShader(Shader(context, materialized, mapping, device, command.SourceRect, mode, opacity));
         source = context.Layers.ApplyDirectOpacity(in source);
         ReadOnlySpan<FlatSubpath> contour = [new FlatSubpath(0, 4, true)];
-        context.Fills.FillOutline(context, Opcode.DrawImage, s_unitSquare, contour, device, box, FillRule.NonZero, in source);
+        ReadOnlySpan<Vector2> corners = [new(mapping.Left, mapping.Top), new(mapping.Right, mapping.Top), new(mapping.Right, mapping.Bottom), new(mapping.Left, mapping.Bottom)];
+        context.Fills.FillOutline(context, Opcode.DrawImage, corners, contour, device, box, FillRule.NonZero, in source);
     }
 
     // A HighQuality image that is shrunk to less than half is sampled from the mip level of its source rectangle (FR-RAS-173).

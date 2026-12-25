@@ -103,6 +103,11 @@ public sealed partial class DeckMutationPathTests
             (List<AgentEvent> asked, _) = await test.AskAsync();
             await test.Host.WaitForRunAsync(TestHost.Ann, asked[0].RunId);
         },
+        ["AgentHost.ExtendRun"] = async test =>
+        {
+            (List<AgentEvent> asked, _) = await test.AskAsync();
+            test.Host.ExtendRun(TestHost.Ann, asked[0].RunId, null);
+        },
         ["AgentHost.CreateCheckpointAsync"] = async test => Assert.IsNotNull(await test.Host.CreateCheckpointAsync(await HistoryAsync(test), "Here")),
         ["AgentHost.GetCheckpointsAsync"] = async test => _ = await test.Host.GetCheckpointsAsync(TestHost.Ann, test.Workspace),
         ["AgentHost.GetSnapshotsAsync"] = async test => _ = await test.Host.GetSnapshotsAsync(TestHost.Ann, test.Workspace),
@@ -302,7 +307,7 @@ public sealed partial class DeckMutationPathTests
                 .Turn(turn => turn.RespondWithFunctionCalls(RunTest.Call("call_2", "undo")))
                 .Turn(turn => turn.RespondWithFunctionCalls(RunTest.Apply("call_3", RunTest.SetTitle("slide:257", "By the agent"))))
                 .Respond("Done."),
-            "AgentHost.ResumeRunAsync" or "AgentHost.CancelRunAsync" or "AgentHost.FindRun" or "AgentHost.GetRuns" or "AgentHost.WaitForRunAsync"
+            "AgentHost.ResumeRunAsync" or "AgentHost.CancelRunAsync" or "AgentHost.ExtendRun" or "AgentHost.FindRun" or "AgentHost.GetRuns" or "AgentHost.WaitForRunAsync"
                 or "AgentHost.GetInteractionAsync" or "ICanvasService.GetApprovalPreviewAsync" => new ChatScript()
                 .Turn(turn => turn.RespondWithFunctionCalls(RunTest.Apply("call_1", InteractionSteps.DeleteFirst)))
                 .Respond("Done."),

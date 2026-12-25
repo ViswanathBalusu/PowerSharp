@@ -202,18 +202,18 @@ public sealed class NativeWorkspaceTests
     // ----- toolchain and dependencies -----
 
     [TestMethod]
-    public void TheToolchainIsPinnedExactlyAndListsEveryTargetOfTheRidTableExceptTvos()
+    public void TheToolchainIsPinnedExactlyAndListsEveryTargetOfTheRidTable()
     {
         string toolchain = NativeFiles.Read("rust-toolchain.toml");
 
         Assert.IsTrue(Regex.IsMatch(NativeFiles.Value(NativeFiles.Section(toolchain, "toolchain"), "channel")!, "^\"1\\.\\d+\\.\\d+\"$"), "the channel must be an exact 1.MINOR.PATCH version");
         List<string> targets = NativeFiles.StringArray(toolchain, "targets", "toolchain");
-        foreach (NativeRid rid in NativeRids.All.Where(static rid => !rid.Triple.Contains("tvos", StringComparison.Ordinal)))
+        foreach (NativeRid rid in NativeRids.All)
         {
             CollectionAssert.Contains(targets, rid.Triple, rid.Rid);
         }
 
-        Assert.HasCount(NativeRids.All.Count - 2, targets);
+        Assert.HasCount(NativeRids.All.Count, targets);
     }
 
     [TestMethod]

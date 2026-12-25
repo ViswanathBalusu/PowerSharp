@@ -6,7 +6,8 @@
 #
 #   - The jobs are those of the `native` workflow: AddressSanitizer with LeakSanitizer, and Miri (native/docs/sanitizers.md).
 #   - No matching run, or one in which such a job failed, was skipped or is missing, refuses: no evidence is no pass.
-#   - The guard of the native fuzz targets (T26.14.06, FR-NAT-032) becomes one more line of REQUIRED when their nightly job exists (T26.14.03).
+#   - The fuzz targets are the guard of T26.14.06 (FR-NAT-032): an hour of each without a crash, panic, hang or limit violation. A shorter run
+#     that somebody started has another job name and does not count.
 #
 # Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): read-only repository access, every third-party action
 # pinned to a full commit SHA with the release in a comment.
@@ -36,6 +37,11 @@ jobs:
       REQUIRED: |
         native.yml address sanitizer (linux-x64)
         native.yml miri
+        native.yml fuzz (abi_sequence)
+        native.yml fuzz (blur)
+        native.yml fuzz (decode)
+        native.yml fuzz (render_commands)
+        native.yml fuzz (resample)
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

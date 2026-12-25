@@ -5,6 +5,7 @@ using System.Numerics;
 using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster.Layers;
 using PowerSharp.Rendering.Raster.Surfaces;
 
@@ -25,9 +26,9 @@ namespace PowerSharp.Rendering.Raster.Effects;
 /// <para>
 /// <b>Precision.</b> Soft edge and blur (T25.05.06, T25.05.07) work on the 8-bit layer content, with 16-bit passes inside. From the first
 /// inner shadow, fill overlay or output layer on, the content is widened once to 16 bits (<see cref="Surface16.Widen"/>) and every
-/// intermediate is a <see cref="Surface16"/>: the shifted and inverted alpha of an inner shadow, the blurred alpha of an outer shadow
-/// (<see cref="GaussianBlur.Blur16"/>), the faded copy of a reflection, its resampled pixels and the effect surface, which is narrowed to 8
-/// bits once at the end (<see cref="Surface16.Narrow"/>). The 16-bit arithmetic is integer only: a product of two samples is divided by
+/// intermediate has 16 bits: the shifted and inverted alpha of an inner shadow and the blurred alpha of an outer shadow, which are
+/// <see cref="AlphaPlane"/>s of one channel (<see cref="AlphaBlur"/>), the faded copy of a reflection, its resampled pixels and the rows of
+/// the result, which are composited one at a time (<see cref="EffectLayer"/>) and narrowed to 8 bits once (<see cref="Surface16.Narrow"/>). The 16-bit arithmetic is integer only: a product of two samples is divided by
 /// 65,535 rounded half up (<see cref="Divide65535"/>), and source-over is s + (d × (65,535 − α_s)) ÷ 65,535 on every channel. The glow
 /// (T25.05.07) is rendered in 8 bits and widened when it is composited.
 /// </para>
@@ -161,56 +162,7 @@ internal static class EffectPipeline
         destination[3] = (ushort)(alpha + Divide65535(destination[3] * keep));
     }
 
-    /// <summary>Composites a 16-bit layer source-over onto the effect surface, over the part of its rectangle that the surface covers.</summary>
-    /// <param name="context">The context of the render, for cancellation.</param>
-    /// <param name="target">The effect surface.</param>
-    /// <param name="targetBounds">The rectangle that <paramref name="target"/> covers.</param>
-    /// <param name="layer">The premultiplied 16-bit layer.</param>
-    /// <param name="layerBounds">The rectangle that <paramref name="layer"/> covers.</param>
-    internal static void CompositeOver(RenderContext context, Surface16 target, LayerRect targetBounds, Surface16 layer, LayerRect layerBounds)
-    {
-        LayerRect region = GaussianBlur.Intersect(targetBounds, layerBounds);
-        for (int y = region.Top; y < region.Bottom; y++)
-        {
-            GaussianBlur.CheckCancellation(context, y - region.Top);
-            Span<ushort> to = target.GetRow(y - targetBounds.Top);
-            ReadOnlySpan<ushort> from = layer.GetRow(y - layerBounds.Top);
-            for (int x = region.Left; x < region.Right; x++)
-            {
-                int s = (x - layerBounds.Left) * Surface16.SamplesPerPixel;
-                SourceOver(to.Slice((x - targetBounds.Left) * Surface16.SamplesPerPixel, Surface16.SamplesPerPixel), from[s], from[s + 1], from[s + 2], from[s + 3]);
-            }
-        }
-    }
-
-    /// <summary>Composites an 8-bit layer source-over onto the effect surface, widening every sample (<see cref="Surface16.Widen"/>).</summary>
-    /// <param name="context">The context of the render, for cancellation.</param>
-    /// <param name="target">The effect surface.</param>
-    /// <param name="targetBounds">The rectangle that <paramref name="target"/> covers.</param>
-    /// <param name="layer">The premultiplied 8-bit layer.</param>
-    /// <param name="layerBounds">The rectangle that <paramref name="layer"/> covers.</param>
-    internal static void CompositeOver(RenderContext context, Surface16 target, LayerRect targetBounds, Surface layer, LayerRect layerBounds)
-    {
-        LayerRect region = GaussianBlur.Intersect(targetBounds, layerBounds);
-        for (int y = region.Top; y < region.Bottom; y++)
-        {
-            GaussianBlur.CheckCancellation(context, y - region.Top);
-            Span<ushort> to = target.GetRow(y - targetBounds.Top);
-            ReadOnlySpan<byte> from = layer.GetRow(y - layerBounds.Top);
-            for (int x = region.Left; x < region.Right; x++)
-            {
-                int s = (x - layerBounds.Left) * Surface.BytesPerPixel;
-                SourceOver(
-                    to.Slice((x - targetBounds.Left) * Surface16.SamplesPerPixel, Surface16.SamplesPerPixel),
-                    Surface16.Widen(from[s]),
-                    Surface16.Widen(from[s + 1]),
-                    Surface16.Widen(from[s + 2]),
-                    Surface16.Widen(from[s + 3]));
-            }
-        }
-    }
-
-    // Widens the content, applies the 16-bit content filters and composites the output layers and the content into the effect surface.
+    // Applies the 16-bit content filters and composites the output layers and the content, row by row, into the result.
     private static LayerContent Compose16(
         RenderContext context,
         in LayerParams layer,
@@ -220,10 +172,17 @@ internal static class EffectPipeline
         EffectFrame frame,
         LayerRect visible)
     {
+        // Content filters change 16-bit samples and a reflection blurs them. The other layers read the 8-bit content, widened, so that no copy of it is needed.
+        bool wide = false;
+        foreach (EffectPass pass in passes)
+        {
+            wide |= pass.Stage == EffectPassStage.ContentFilter || pass.Effect is ReflectionEffect;
+        }
+
         LayerRect bounds = current.Bounds;
-        using Surface16 content16 = context.Surfaces.Rent16(bounds.Width, bounds.Height);
-        content16.CopyFrom(current.Surface);
-        var source = new EffectSource(content16, bounds, frame);
+        using Surface16? content16 = wide ? context.Surfaces.Rent16(bounds.Width, bounds.Height) : null;
+        content16?.CopyFrom(current.Surface);
+        EffectSource source = content16 is null ? new EffectSource(current.Surface, bounds, frame) : new EffectSource(content16, bounds, frame);
 
         int index = 0;
         bool changed = false;
@@ -243,53 +202,69 @@ internal static class EffectPipeline
             // Only the content is left: the filters changed it in place, its alpha included, which stays exact.
             if (changed)
             {
-                content16.CopyTo(current.Surface);
+                content16!.CopyTo(current.Surface);
             }
 
             return current;
         }
 
         LayerRect surfaceBounds = SurfaceBounds(context, in layer, effects, outputs, in source, current, visible);
-        using Surface16 accumulator = context.Surfaces.Rent16(surfaceBounds.Width, surfaceBounds.Height);
-        foreach (EffectPass pass in outputs)
-        {
-            switch (pass.Effect)
-            {
-                case ReflectionEffect reflection:
-                    Reflection.Composite(context, reflection, in source, accumulator, surfaceBounds);
-                    break;
-                case OuterShadowEffect shadow:
-                    ShadowEffects.CompositeOuter(context, shadow, in source, accumulator, surfaceBounds);
-                    break;
-                case GlowEffect glow:
-                    // The inner shadow and the fill overlay keep the alpha, so the 8-bit content still has the alpha that the glow reads.
-                    if (Glow.TryRender(context, glow, current, surfaceBounds, out LayerContent rendered))
-                    {
-                        using (rendered.Surface)
-                        {
-                            CompositeOver(context, accumulator, surfaceBounds, rendered.Surface, rendered.Bounds);
-                        }
-                    }
-
-                    break;
-                case null:
-                    CompositeOver(context, accumulator, surfaceBounds, content16, bounds);
-                    break;
-            }
-        }
-
-        Surface result = context.Surfaces.Rent(surfaceBounds.Width, surfaceBounds.Height);
+        var layers = new EffectLayer?[outputs.Length];
+        Surface? result = null;
         try
         {
-            accumulator.CopyTo(result);
+            for (int i = 0; i < outputs.Length; i++)
+            {
+                layers[i] = outputs[i].Effect switch
+                {
+                    ReflectionEffect reflection => Reflection.Prepare(context, reflection, in source, surfaceBounds),
+                    OuterShadowEffect shadow => ShadowEffects.PrepareOuter(context, shadow, in source, surfaceBounds),
+
+                    // The inner shadow and the fill overlay keep the alpha, so the 8-bit content still has the alpha that the glow reads.
+                    GlowEffect glow => Glow.TryRender(context, glow, current, surfaceBounds, out LayerContent rendered) ? new SurfaceEffectLayer(rendered, owned: true) : null,
+                    null => content16 is null ? new SurfaceEffectLayer(current, owned: false) : new Surface16EffectLayer(content16, bounds),
+                    _ => null,
+                };
+            }
+
+            // A row of the content is read before the row of the result is written, and nothing else reads the content now, so a result of the same size takes its place.
+            result = surfaceBounds == bounds ? current.Surface : context.Surfaces.Rent(surfaceBounds.Width, surfaceBounds.Height);
+            using RentedBuffer<ushort> buffer = context.Budget.Buffers.Rent<ushort>(checked(surfaceBounds.Width * Surface16.SamplesPerPixel));
+            Span<ushort> row = buffer.Span;
+            for (int y = 0; y < surfaceBounds.Height; y++)
+            {
+                GaussianBlur.CheckCancellation(context, y);
+                row.Clear();
+                foreach (EffectLayer? output in layers)
+                {
+                    output?.CompositeRow(surfaceBounds.Top + y, row, surfaceBounds.Left);
+                }
+
+                Span<byte> to = result.GetRow(y);
+                for (int i = 0; i < row.Length; i++)
+                {
+                    to[i] = Surface16.Narrow(row[i]);
+                }
+            }
+
+            return new LayerContent(result, surfaceBounds);
         }
         catch
         {
-            result.Dispose();
+            if (!ReferenceEquals(result, current.Surface))
+            {
+                result?.Dispose();
+            }
+
             throw;
         }
-
-        return new LayerContent(result, surfaceBounds);
+        finally
+        {
+            foreach (EffectLayer? output in layers)
+            {
+                output?.Dispose();
+            }
+        }
     }
 
     // The rectangle of the effect surface: the device image of EffectBounds.Compute, the content and every rasterized output layer, cut
@@ -369,10 +344,47 @@ internal static class EffectPipeline
 }
 
 /// <summary>The content of a layer for the 16-bit effects: the premultiplied samples, their rectangle in the device space of the parent and the content bounds.</summary>
-/// <param name="Content">The 16-bit content, which the inner shadow and the fill overlay change in place.</param>
-/// <param name="Bounds">The rectangle of the parent that <paramref name="Content"/> covers.</param>
-/// <param name="Frame">The content bounds and the transform of the layer.</param>
-internal readonly record struct EffectSource(Surface16 Content, LayerRect Bounds, EffectFrame Frame);
+internal readonly struct EffectSource
+{
+    private readonly Surface16? _content;
+
+    /// <summary>Creates the source of a stack that has 16-bit content, which the inner shadow and the fill overlay change in place.</summary>
+    /// <param name="content">The content.</param>
+    /// <param name="bounds">The rectangle of the parent that <paramref name="content"/> covers.</param>
+    /// <param name="frame">The content bounds and the transform of the layer.</param>
+    internal EffectSource(Surface16 content, LayerRect bounds, EffectFrame frame)
+    {
+        _content = content;
+        Alpha = new AlphaRows(content);
+        Bounds = bounds;
+        Frame = frame;
+    }
+
+    /// <summary>Creates the source of a stack that reads the alpha of the 8-bit content only.</summary>
+    /// <param name="content">The content.</param>
+    /// <param name="bounds">The rectangle of the parent that <paramref name="content"/> covers.</param>
+    /// <param name="frame">The content bounds and the transform of the layer.</param>
+    internal EffectSource(Surface content, LayerRect bounds, EffectFrame frame)
+    {
+        _content = null;
+        Alpha = new AlphaRows(content);
+        Bounds = bounds;
+        Frame = frame;
+    }
+
+    /// <summary>Gets the 16-bit content.</summary>
+    /// <exception cref="InvalidOperationException">The source has 8-bit content.</exception>
+    internal Surface16 Content => _content ?? throw new InvalidOperationException("The effect needs 16-bit content.");
+
+    /// <summary>Gets the alpha of the content.</summary>
+    internal AlphaRows Alpha { get; }
+
+    /// <summary>Gets the rectangle of the parent that the content covers.</summary>
+    internal LayerRect Bounds { get; }
+
+    /// <summary>Gets the content bounds and the transform of the layer.</summary>
+    internal EffectFrame Frame { get; }
+}
 
 /// <summary>A 2 × 2 matrix that maps column vectors: x' = A x + B y, y' = C x + D y.</summary>
 /// <param name="A">The x part of x'.</param>
@@ -797,7 +809,7 @@ internal readonly struct EffectTransform
 }
 
 /// <summary>
-/// Bilinear sampling of a <see cref="Surface16"/> at a point of the device space, transparent outside the surface: the weights of the
+/// Bilinear sampling of a <see cref="Surface16"/> or an <see cref="AlphaPlane"/> at a point of the device space, transparent outside the surface: the weights of the
 /// fractional position are quantized to 1/65,536 and the four taps are combined in integers, (top × (65,536 − w_y) + bottom × w_y +
 /// 2^31) >> 32 with top and bottom the horizontal mixes, so the result is the same on every platform and a premultiplied pixel stays
 /// premultiplied.
@@ -808,6 +820,7 @@ internal readonly ref struct Sampler16
 
     private readonly ReadOnlySpan<ushort> _samples;
     private readonly int _stride;
+    private readonly int _step;
     private readonly int _width;
     private readonly int _height;
     private readonly int _left;
@@ -830,11 +843,23 @@ internal readonly ref struct Sampler16
     /// the part must not be sampled.
     /// </summary>
     internal Sampler16(Surface16 surface, LayerRect part, LayerRect whole)
+        : this(surface.Samples, surface.StrideSamples, Surface16.SamplesPerPixel, surface.Width, surface.Height, part, whole)
     {
-        _samples = surface.Samples;
-        _stride = surface.StrideSamples;
-        _width = surface.Width;
-        _height = surface.Height;
+    }
+
+    /// <summary>Creates a sampler of a plane, whose alpha is channel 0, that holds a part of a rectangle of the device space.</summary>
+    internal Sampler16(AlphaPlane plane, LayerRect part, LayerRect whole)
+        : this(plane.Samples, plane.Width, 1, plane.Width, plane.Height, part, whole)
+    {
+    }
+
+    private Sampler16(ReadOnlySpan<ushort> samples, int stride, int step, int width, int height, LayerRect part, LayerRect whole)
+    {
+        _samples = samples;
+        _stride = stride;
+        _step = step;
+        _width = width;
+        _height = height;
         _left = whole.Left;
         _top = whole.Top;
         _wholeWidth = whole.Width;
@@ -900,6 +925,6 @@ internal readonly ref struct Sampler16
             return 0;
         }
 
-        return _samples[(y * _stride) + (x * Surface16.SamplesPerPixel) + channel];
+        return _samples[(y * _stride) + (x * _step) + channel];
     }
 }

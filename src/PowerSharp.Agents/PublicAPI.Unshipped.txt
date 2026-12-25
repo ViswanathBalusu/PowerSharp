@@ -28,6 +28,7 @@ PowerSharp.Agents.AgentHost.Canvas.get -> PowerSharp.Agents.ICanvasService!
 PowerSharp.Agents.AgentHost.CompareSlideAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, PowerSharp.AgentInterface.ElementRef! slide, PowerSharp.Agents.SlideBaseline! baseline, PowerSharp.Agents.SlideImageOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.SlideComparison!>
 PowerSharp.Agents.AgentHost.CreateCheckpointAsync(PowerSharp.Agents.UserHistoryEdit! edit, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.WorkspaceCheckpoint?>
 PowerSharp.Agents.AgentHost.DisposeAsync() -> System.Threading.Tasks.ValueTask
+PowerSharp.Agents.AgentHost.ExtendRun(PowerSharp.Agents.Principal! principal, string! runId, System.DateTimeOffset? workUntil) -> void
 PowerSharp.Agents.AgentHost.FindRun(PowerSharp.Agents.Principal! principal, string! runId) -> PowerSharp.Agents.RunRecord?
 PowerSharp.Agents.AgentHost.GetApprovalHandler(PowerSharp.Agents.ChangeChannel channel) -> PowerSharp.Ai.IApprovalHandler!
 PowerSharp.Agents.AgentHost.GetChangesAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, int offset = 0, int limit = 50, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.ChangePage!>
@@ -889,6 +890,8 @@ PowerSharp.Agents.ResumeRequest.Responses.init -> void
 PowerSharp.Agents.ResumeRequest.ResumeRequest(PowerSharp.Agents.Principal! Principal, string! RunId, System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.InteractionResponse!>! Responses, PowerSharp.Agents.ClientState? Client = null) -> void
 PowerSharp.Agents.ResumeRequest.RunId.get -> string!
 PowerSharp.Agents.ResumeRequest.RunId.init -> void
+PowerSharp.Agents.ResumeRequest.WorkUntil.get -> System.DateTimeOffset?
+PowerSharp.Agents.ResumeRequest.WorkUntil.init -> void
 PowerSharp.Agents.RunBudget
 PowerSharp.Agents.RunBudget.Equals(PowerSharp.Agents.RunBudget? other) -> bool
 PowerSharp.Agents.RunBudget.MaxDuration.get -> System.TimeSpan
@@ -987,6 +990,8 @@ PowerSharp.Agents.RunRequest.Principal.init -> void
 PowerSharp.Agents.RunRequest.RunRequest(PowerSharp.Agents.Principal! Principal, string! WorkspaceId, string! ThreadId, System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.UserInput!>! Input, PowerSharp.Agents.ClientState? Client = null, PowerSharp.Agents.ChangeChannel Channel = PowerSharp.Agents.ChangeChannel.Api, System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.ClientToolDeclaration!>? ClientTools = null) -> void
 PowerSharp.Agents.RunRequest.ThreadId.get -> string!
 PowerSharp.Agents.RunRequest.ThreadId.init -> void
+PowerSharp.Agents.RunRequest.WorkUntil.get -> System.DateTimeOffset?
+PowerSharp.Agents.RunRequest.WorkUntil.init -> void
 PowerSharp.Agents.RunRequest.WorkspaceId.get -> string!
 PowerSharp.Agents.RunRequest.WorkspaceId.init -> void
 PowerSharp.Agents.RunStarted

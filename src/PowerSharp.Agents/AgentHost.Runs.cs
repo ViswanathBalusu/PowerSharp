@@ -135,6 +135,22 @@ public sealed partial class AgentHost
     }
 
     /// <summary>
+    /// Lets a run work longer than <see cref="RunRequest.WorkUntil"/> says, because its owner has signed in again. An end before the present one changes nothing, and so does the call for a run that
+    /// has ended.
+    /// </summary>
+    /// <param name="principal">Who asks.</param>
+    /// <param name="runId">The run.</param>
+    /// <param name="workUntil">When the new sign-in ends, or <see langword="null"/> when it does not.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="AgentHostException">The principal has no such run, or it has ended and is gone (<c>PSA4101</c>).</exception>
+    public void ExtendRun(Principal principal, string runId, DateTimeOffset? workUntil)
+    {
+        ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(runId);
+        Runs.Find(principal, runId).Deadline.Extend(workUntil);
+    }
+
+    /// <summary>
     /// Cancels a run and waits until it has ended (FR-AGT-098). A batch of operations that is being applied is taken back; those before it stay and can be undone. For a run
     /// that has ended already nothing happens.
     /// </summary>

@@ -12,4 +12,26 @@
     <ProjectReference Include="..\PowerSharp.Graphics\PowerSharp.Graphics.csproj" />
   </ItemGroup>
 
+  <!--
+    T26.16.02 (FR-NAT-214, FR-PLT-047): the notices of the crates, the targets for iOS, tvOS and Mac Catalyst and, with PowerSharpNativeAssets, the
+    libraries and their SBOM. The property names the folder that "cargo xtask pack" wrote. Without it the package has the binding only,
+    whose apps draw with the managed backend.
+  -->
+  <ItemGroup>
+    <None Include="$(PowerSharpRepoRoot)native/THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" Visible="false" />
+    <!-- Not an Update: the pack target would add the folder of the default item to the path once more. -->
+    <None Remove="buildTransitive/PowerSharp.Rendering.Native.targets" />
+    <None Include="buildTransitive/PowerSharp.Rendering.Native.targets" Pack="true" PackagePath="buildTransitive" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PowerSharpNativeAssets)' != ''">
+    <!-- The pack target adds <rid>/native/ to the path. -->
+    <None Include="$(PowerSharpNativeAssets)/runtimes/**" Pack="true" PackagePath="runtimes" Visible="false" />
+    <None Include="$(PowerSharpNativeAssets)/native.spdx.json" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+  <Target Name="PowerSharpCheckNativeAssets" BeforeTargets="GenerateNuspec" Condition="'$(PowerSharpNativeAssets)' != ''">
+    <Error Condition="!Exists('$(PowerSharpNativeAssets)/runtimes') or !Exists('$(PowerSharpNativeAssets)/native.spdx.json')"
+           Code="PSPACK005"
+           Text="$(PowerSharpNativeAssets) is not a folder of `cargo xtask pack` (FR-NAT-214)." />
+  </Target>
+
 </Project>

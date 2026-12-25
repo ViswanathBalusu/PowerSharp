@@ -1,8 +1,15 @@
 # PowerSharp.Text
 
-Font parsing and substitution, Unicode algorithms (bidi, line breaking, normalization), OpenType shaping and paragraph layout.
+Fonts and text: font parsing and substitution, Unicode algorithms, OpenType shaping and paragraph layout.
 
-> **Status: pre-release skeleton.** This package currently contains no public API. Its API is planned for milestone M2; it follows chapter 11 (text model) and 12 (fonts and text layout) of the PowerSharp specification. The sample below shows the planned entry point and does not compile yet.
+> **Status: pre-release.** The API can still change before 1.0.
+
+What it can do today:
+
+- Read TrueType and OpenType fonts, find installed fonts, and substitute missing ones.
+- Bidirectional text, line breaking, grapheme and word boundaries, and normalization.
+- Shape text and lay out paragraphs.
+- Subset and embed fonts, and read and write WOFF, WOFF2 and EOT.
 
 ## Install
 
@@ -10,15 +17,18 @@ Font parsing and substitution, Unicode algorithms (bidi, line breaking, normaliz
 dotnet add package PowerSharp.Text
 ```
 
-## Sample
+To only convert a file from one format to another, install `PowerSharp.Conversion`. To get all the libraries with one reference, install `PowerSharp.All`.
 
-Planned API (arrives in milestone M2):
+## Sample
 
 ```csharp
 using PowerSharp.Text.Fonts;
 
 byte[] data = File.ReadAllBytes("MyFont.ttf");
-IReadOnlyList<FontFace> faces = FontFace.Load(data);
+foreach (FontFace face in FontFace.Load(data))
+{
+    Console.WriteLine($"{face.FamilyName} {face.SubfamilyName}, {face.GlyphCount} glyphs");
+}
 ```
 
 ## License

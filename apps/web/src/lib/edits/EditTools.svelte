@@ -35,10 +35,14 @@
     subject = '';
   }
 
+  let isRemoving = false;
+
   export async function remove(): Promise<void> {
-    if (!isReady || view.selection.length === 0) return;
+    if (reader.current === null || isRemoving || view.selection.length === 0) return;
+    isRemoving = true;
     const count = view.selection.length;
     await editor.change(t('edit.deleteFailed'), reader.version, deleteElements(view.selection), t('edit.deleted', { count }));
+    isRemoving = false;
   }
 </script>
 

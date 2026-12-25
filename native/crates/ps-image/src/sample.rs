@@ -312,6 +312,23 @@ fn texel_range(start: f64, length: f64, size: u32) -> RangeInclusive<i32> {
     first as i32..=last.clamp(first, end) as i32
 }
 
+/// The part of the unit square, on one axis, that shows the image.
+fn covered_range(start: f64, length: f64, size: u32) -> [f32; 2] {
+    let size = f64::from(size);
+    let end = start + length;
+    let low = if start < -EDGE_TOLERANCE {
+        -start / length
+    } else {
+        0.0
+    };
+    let high = if end > size + EDGE_TOLERANCE {
+        (size - start) / length
+    } else {
+        1.0
+    };
+    [low.min(1.0) as f32, high.max(0.0) as f32]
+}
+
 impl Mapping {
     /// Whether a part of an image has an area on the device.
     #[must_use]
@@ -348,6 +365,16 @@ impl Mapping {
             texel_range(x, part_width, width),
             texel_range(y, part_height, height),
         ]
+    }
+
+    /// The left, top, right and bottom edges, in the unit square, of what shows an image of the given size. A part that goes
+    /// beyond the image leaves transparent padding around it; the edges are in the wrong order when it lies beside the image.
+    #[must_use]
+    pub fn covered(&self, width: u32, height: u32) -> [f32; 4] {
+        let ([x, y], [part_width, part_height]) = (self.origin, self.size);
+        let [left, right] = covered_range(x, part_width, width);
+        let [top, bottom] = covered_range(y, part_height, height);
+        [left, top, right, bottom]
     }
 
     /// The place in texels of the center of a device pixel.

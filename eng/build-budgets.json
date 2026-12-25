@@ -1,0 +1,8 @@
+{
+  "$comment": "How long building may take (T02.09.01, NFR-PLT-001, NFR-PLT-003, NFR-PLT-005). `powersharp-eng measure` judges a time by it: 90% of the seconds or more is a warning; the limit or more fails when `enforced` is true and is a warning when it is false.",
+  "budgets": [
+    { "id": "build.clean", "requirement": "NFR-PLT-001", "seconds": 240, "enforced": true },
+    { "id": "build.no-op", "requirement": "NFR-PLT-003", "seconds": 30, "enforced": true },
+    { "id": "ci.duration", "requirement": "NFR-PLT-005", "seconds": 1500, "enforced": true }
+  ]
+}

@@ -1,8 +1,9 @@
 # PowerSharp.Import.Html
 
-HTML subset parser and HTML-to-text-frame conversion.
+The HTML import of PowerSharp. It is not usable yet.
 
-> **Status: pre-release skeleton.** This package currently contains no public API. Its API is planned for milestone M6; it follows chapter 31 (import) of the PowerSharp specification. The sample below shows the planned entry point and does not compile yet.
+> **Status: pre-release.** The API can still change before 1.0.
+> The package contains the parts that read HTML and CSS, but no public importer.
 
 ## Install
 
@@ -10,16 +11,16 @@ HTML subset parser and HTML-to-text-frame conversion.
 dotnet add package PowerSharp.Import.Html
 ```
 
+To build slides from text today, install `PowerSharp.Import.Markdown`.
+
 ## Sample
 
-Planned API (arrives in milestone M6):
+There is no call that turns HTML into slides or text yet. The one public type holds the limits for reading HTML:
 
 ```csharp
-using PowerSharp;
 using PowerSharp.Import.Html;
 
-using var presentation = Presentation.Create();
-HtmlImporter.ImportSlides(presentation, File.ReadAllText("page.html"));
+HtmlImportLimits limits = HtmlImportLimits.Default with { MaxSlides = 100 };
 ```
 
 ## License

@@ -17,7 +17,7 @@ public sealed class FuzzNightlyWorkflowTests
 
     private static readonly string[] s_stepsWithAToken = ["List the reports that exist", "Open the reports"];
 
-    private static readonly string[] s_stepsWithTheStore = ["Run the campaign", "List the reports that exist", "Plan the reports"];
+    private static readonly string[] s_stepsWithTheStore = ["Run the campaign"];
 
     private static readonly string[] s_reportFiles =
     [
@@ -26,6 +26,15 @@ public sealed class FuzzNightlyWorkflowTests
         "${{ env.FUZZ_DIR }}/report/campaign-statistics.json",
         "${{ env.FUZZ_DIR }}/report/powersharp-fuzz.sarif",
     ];
+
+    /// <summary>The commands of one subcommand of the script that opens the reports, which native.yml uses too.</summary>
+    private static string ScriptPart(string name)
+    {
+        string script = File.ReadAllText(RepoPaths.Combine("eng", "ci", "fuzz-reports.sh"));
+        int start = script.IndexOf($"\n  {name})\n", StringComparison.Ordinal);
+        Assert.IsTrue(start > 0, name);
+        return script[start..script.IndexOf("\n    ;;\n", start, StringComparison.Ordinal)];
+    }
 
     private static string Workflow => File.ReadAllText(RepoPaths.Combine(".github", "workflows", "fuzz-nightly.yml"));
 
@@ -122,10 +131,24 @@ public sealed class FuzzNightlyWorkflowTests
         StringAssert.Contains(steps[list], "if: always()", StringComparison.Ordinal);
         StringAssert.Contains(steps[plan], "if: always()", StringComparison.Ordinal);
         StringAssert.Contains(steps[open], "if: always()", StringComparison.Ordinal);
-        StringAssert.Contains(steps[plan], "report-findings --findings \"$FUZZ_DIR/store\" --out \"$FUZZ_DIR/issues\"", StringComparison.Ordinal);
-        StringAssert.Contains(steps[plan], "--known-$group", StringComparison.Ordinal);
-        StringAssert.Contains(steps[open], "gh issue create", StringComparison.Ordinal);
-        StringAssert.Contains(steps[open], "gh api --method POST \"repos/$GITHUB_REPOSITORY/security-advisories\"", StringComparison.Ordinal);
+        StringAssert.Contains(steps[list], "run: bash eng/ci/fuzz-reports.sh list", StringComparison.Ordinal);
+        StringAssert.Contains(steps[plan], "run: bash eng/ci/fuzz-reports.sh plan", StringComparison.Ordinal);
+        StringAssert.Contains(steps[open], "run: bash eng/ci/fuzz-reports.sh open", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    public void TheReportScript_ReadsFindingsInThePlanOnly_AndUsesTokensInTheOtherTwoOnly()
+    {
+        string list = ScriptPart("list");
+        string plan = ScriptPart("plan");
+        string open = ScriptPart("open");
+
+        StringAssert.Contains(plan, "report-findings --findings \"$FUZZ_DIR/store\" --out \"$FUZZ_DIR/issues\"", StringComparison.Ordinal);
+        StringAssert.Contains(plan, "--known-$group", StringComparison.Ordinal);
+        StringAssert.Contains(open, "gh issue create", StringComparison.Ordinal);
+        StringAssert.Contains(open, "gh api --method POST \"repos/$GITHUB_REPOSITORY/security-advisories\"", StringComparison.Ordinal);
+        Assert.IsFalse(plan.Contains("TOKEN", StringComparison.Ordinal));
+        Assert.IsFalse(list.Contains("/store", StringComparison.Ordinal) || open.Contains("/store", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -141,14 +164,12 @@ public sealed class FuzzNightlyWorkflowTests
     }
 
     [TestMethod]
-    public void FuzzNightly_OnlyTheCampaignTheListGuardAndThePlanningStep_TouchTheStoreOfFindings()
+    public void FuzzNightly_OnlyTheCampaign_NamesTheStoreOfFindings()
     {
-        // The step that opens the reports hands files of the plan folder to gh; it never names the store of findings.
-        string[] steps = Steps(Workflow);
-        string[] withStore = [.. steps.Where(static step => step.Contains("$FUZZ_DIR/store", StringComparison.Ordinal)).Select(StepName)];
+        // The reports are made by eng/ci/fuzz-reports.sh, whose part that opens them never names the store.
+        string[] withStore = [.. Steps(Workflow).Where(static step => step.Contains("$FUZZ_DIR/store", StringComparison.Ordinal)).Select(StepName)];
 
         CollectionAssert.AreEqual(s_stepsWithTheStore, withStore);
-        Assert.IsFalse(steps.Single(static step => StepName(step) == "Open the reports").Contains("$FUZZ_DIR/store", StringComparison.Ordinal));
     }
 
     [TestMethod]

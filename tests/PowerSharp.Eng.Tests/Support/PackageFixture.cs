@@ -43,10 +43,10 @@ internal sealed class PackageFixture
         return new PackageFixture(id, version).AddCommonFiles().Add("lib/net10.0/" + id + ".dll").Add("lib/net10.0/" + id + ".xml").WithSymbols("lib/net10.0/" + id + ".pdb");
     }
 
-    /// <summary>The native binding package: the library shape plus a native asset and a buildTransitive file.</summary>
+    /// <summary>The native binding package: the library shape plus native assets, the notices and SBOM of their crates and a buildTransitive file.</summary>
     public static PackageFixture Native(string id = "PowerSharp.Rendering.Native", string version = "0.1.0-dev")
     {
-        return Library(id, version).Add("runtimes/linux-x64/native/libpowersharp_native.so").Add("runtimes/win-x64/native/powersharp_native.dll").Add("buildTransitive/" + id + ".targets");
+        return Library(id, version).Add("runtimes/linux-x64/native/libpowersharp_native.so").Add("runtimes/win-x64/native/powersharp_native.dll").Add("buildTransitive/" + id + ".targets").Add("THIRD-PARTY-NOTICES.txt").Add("native.spdx.json");
     }
 
     /// <summary>An analyzer: the assembly under analyzers/dotnet/cs/, a development dependency, no symbol package.</summary>

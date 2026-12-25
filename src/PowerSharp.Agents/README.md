@@ -12,6 +12,17 @@ dotnet add package PowerSharp.Agents
 
 ## Sample
 
+<!-- snippet-context
+using Microsoft.Extensions.AI;
+static string dataRoot = null!;
+static string subject = null!;
+static IChatClient chatClient = null!;
+static PowerSharp.Agents.AgentHost host = null!;
+static PowerSharp.Agents.Principal principal = null!;
+static PowerSharp.Agents.WorkspaceInfo workspace = null!;
+static CancellationToken cancellationToken = default;
+-->
+
 ```csharp
 using PowerSharp.Agents;
 

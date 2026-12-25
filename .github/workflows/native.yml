@@ -2,15 +2,16 @@
 #
 # Scope of this version: the Cargo workspace under /native builds, is formatted, passes clippy and its tests on one
 # runner per host RID, builds twice from different checkout paths with bit-identical output, and passes the licence,
-# advisory and notices checks. The cross-compile matrix (T02.07.04), mobile and WebAssembly builds (T02.07.05), the
-# package assets (T02.07.06), sanitizers, ABI conformance and symbol files (T02.07.07) and the parity job (T02.07.08)
-# extend this file.
+# advisory and notices checks. The library is built for every system it ships for and tested where a runner or an emulator
+# can start it (E26 S26.12), and the package is packed from these libraries (S26.16). Sanitizers and Miri run in every run,
+# the fuzz targets every night (T26.14.03), and the tests on Android and in the simulator of iOS every week.
 #
 # Rules for this file (the same as for ci.yml; `powersharp-eng lint-workflows .github/workflows` enforces them):
 #   - Read-only repository access at the top of the file.
 #   - Every third-party action is pinned to a full commit SHA with the release in a comment. The pins are the ones of
 #     ci.yml; change them together.
-#   - No secrets, and no privileged pull request trigger.
+#   - No privileged pull request trigger, and no secrets, except FUZZ_SECURITY_TOKEN in the two steps of the job `fuzz` that ask and
+#     open reports and read no finding. It is the secret of fuzz-nightly.yml, whose rules for findings hold here too.
 #
 # Toolchain: native/rust-toolchain.toml pins the exact version and lists every target of the RID table. Rustup would
 # install all of them on the first cargo call (several GB), so each job installs only the pinned version for the host
@@ -40,10 +41,18 @@ on:
   # Nightly, so that a new RustSec advisory or a runner image change shows up without a change under /native.
   schedule:
     - cron: "45 2 * * *"
+    # Weekly: the tests on Android and in the simulator of iOS.
+    - cron: "15 5 * * 0"
   workflow_dispatch:
+    inputs:
+      fuzz_seconds:
+        description: Processor seconds for each fuzz target (a run with fewer than 3600 does not count for a release)
+        type: number
+        default: 3600
 
+# The event is in the name, because the fuzz targets take more than an hour and pushes do not have to wait for them.
 concurrency:
-  group: native-${{ github.ref }}
+  group: native-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -63,6 +72,11 @@ env:
   # request; the cache key below contains both, so a change installs the new one.
   CARGO_DENY_VERSION: "0.18.9"
   CARGO_ABOUT_VERSION: "0.8.2"
+  # What links the libraries for Linux against glibc 2.17 and musl (T26.12.02). Zig comes as a Python package, which pip has for each system.
+  CARGO_ZIGBUILD_VERSION: "0.20.1"
+  ZIG_VERSION: "0.14.1"
+  # The NDK that xtask asks for (native/xtask/src/android.rs, T26.12.03).
+  ANDROID_NDK_VERSION: "27.1.12297006"
   # The nightly compiler of the sanitizer and Miri jobs (T26.10.05, T26.14.04, T26.14.05); change it together with native/rust-toolchain.toml.
   RUST_NIGHTLY: nightly-2026-12-01
 
@@ -119,16 +133,432 @@ jobs:
         working-directory: native
         run: bash ../eng/ci/annotate.sh cargo xtask test --rid "${{ matrix.rid }}"
       # T26.14.02: a workspace of its own, so none of the steps above sees it. The targets compare the SIMD kernels of the runner with
-      # the scalar ones, on 100,000 inputs each. The nightly campaign is T26.14.03.
+      # the scalar ones, on 100,000 inputs each. The nightly campaign is the job `fuzz`.
       - name: Test the fuzz targets
         working-directory: native/fuzz
         run: |
           bash ../../eng/ci/annotate.sh cargo fmt --all --check
           bash ../../eng/ci/annotate.sh cargo clippy --all-targets --locked --target-dir ../target/fuzz-test -- -D warnings
           bash ../../eng/ci/annotate.sh cargo test --locked --target-dir ../target/fuzz-test
+
+  # T26.12.01, T26.12.02: the library of each desktop and server RID, with its symbol file and its size, and the checks of
+  # `cargo xtask build`. The RIDs that the job `checks` does not test are tested here: linux-arm under QEMU, and win-x86 and osx-x64 by
+  # the system, which runs programs of these processors too.
+  build:
+    name: build (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - rid: win-x86
+            os: windows-latest
+            target: i686-pc-windows-msvc
+            test: true
+          # Like the arm64 runner of Linux, available to public repositories.
+          - rid: win-arm64
+            os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            test: true
+          - rid: linux-x64
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+          - rid: linux-arm
+            os: ubuntu-latest
+            target: armv7-unknown-linux-gnueabihf
+            test: true
+            packages: gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf libc6-dev-armhf-cross qemu-user
+          - rid: linux-musl-x64
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            test: true
+            packages: musl-tools
+          - rid: linux-musl-arm64
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            test: true
+            packages: musl-tools
+          - rid: osx-x64
+            os: macos-latest
+            target: x86_64-apple-darwin
+            test: true
+          - rid: osx-arm64
+            os: macos-latest
+            target: aarch64-apple-darwin
+    env:
+      RID: ${{ matrix.rid }}
+      # The image of the musl legs of nightly.yml.
+      ALPINE_SDK_IMAGE: mcr.microsoft.com/dotnet/sdk:11.0.101-alpine3.24-aot
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --no-self-update --component llvm-tools --target "${{ matrix.target }}"
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      - name: Install the C compiler and the emulator of the tests
+        if: matrix.packages != ''
+        env:
+          PACKAGES: ${{ matrix.packages }}
+        run: |
+          sudo apt-get update
+          # The names are separate words.
+          # shellcheck disable=SC2086
+          sudo apt-get install --yes --no-install-recommends $PACKAGES
+      - name: Test
+        if: matrix.test
+        working-directory: native
+        run: bash ../eng/ci/annotate.sh cargo xtask test --rid "$RID"
+      - name: Restore cargo-zigbuild
+        id: zigbuild
+        if: runner.os == 'Linux'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/cargo-zigbuild
+          key: cargo-tools-${{ runner.os }}-${{ runner.arch }}-zigbuild-${{ env.CARGO_ZIGBUILD_VERSION }}
+      - name: Install cargo-zigbuild
+        if: runner.os == 'Linux' && steps.zigbuild.outputs.cache-hit != 'true'
+        run: cargo install cargo-zigbuild --version "$CARGO_ZIGBUILD_VERSION" --locked
+      - name: Install Zig
+        if: runner.os == 'Linux'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zig"
+          "$RUNNER_TEMP/zig/bin/pip" install --only-binary :all: "ziglang==$ZIG_VERSION"
+          # cargo-zigbuild asks the first python3 for the module.
+          echo "$RUNNER_TEMP/zig/bin" >> "$GITHUB_PATH"
       - name: Build the release library
         working-directory: native
-        run: bash ../eng/ci/annotate.sh cargo xtask build --rid "${{ matrix.rid }}" --out ../artifacts/native-xtask
+        run: bash ../eng/ci/annotate.sh cargo xtask build --rid "$RID" --out ../artifacts/native-assets
+      - name: Report the size
+        run: cat "artifacts/native-assets/$RID/size-report.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the library, its symbol file and its size
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-assets-${{ matrix.rid }}
+          path: artifacts/native-assets
+          if-no-files-found: error
+          retention-days: 14
+      # FR-NAT-121: the musl library in the runtime of Alpine, where it draws the pages of these tests. A test that does not find it fails.
+      - name: Draw with the library in Alpine
+        if: startsWith(matrix.rid, 'linux-musl-')
+        run: |
+          mkdir -p artifacts/alpine/release
+          cp "artifacts/native-assets/$RID/libpowersharp_render.so" artifacts/alpine/release/
+          bash eng/ci/annotate.sh docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work \
+            -e CI -e DOTNET_NOLOGO -e DOTNET_CLI_TELEMETRY_OPTOUT -e DOTNET_SKIP_FIRST_TIME_EXPERIENCE -e POWERSHARP_REQUIRE_NATIVE=1 \
+            "$ALPINE_SDK_IMAGE" sh -eu -c '
+              apk add --no-cache bash curl
+              curl -fsSL --retry 5 https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+              bash /tmp/dotnet-install.sh --channel 10.0 --runtime dotnet --install-dir "$(dirname "$(readlink -f "$(command -v dotnet)")")" --skip-non-versioned-files
+              dotnet test --project tests/PowerSharp.Rendering.Native.Tests -c Release -p:PowerSharpNativeTargetDir=/work/artifacts/alpine/ --filter "FullyQualifiedName~ZeroCopyTests|FullyQualifiedName~Draw_EveryConformanceSceneWithTheLibrary"
+            '
+
+  # T26.12.03: one shared object for each ABI, with segments for memory pages of 16 KB.
+  build-android:
+    name: build (android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --no-self-update --component llvm-tools \
+            --target aarch64-linux-android --target x86_64-linux-android --target armv7-linux-androideabi --target i686-linux-android
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      - name: Install the NDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ANDROID_NDK_VERSION"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION" >> "$GITHUB_ENV"
+      - name: Build the release libraries
+        working-directory: native
+        run: |
+          for rid in android-arm64 android-x64 android-arm android-x86; do
+            bash ../eng/ci/annotate.sh cargo xtask build --rid "$rid" --out ../artifacts/native-assets
+            cat "../artifacts/native-assets/$rid/size-report.json" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Upload the libraries, their symbol files and their sizes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-assets-android
+          path: artifacts/native-assets
+          if-no-files-found: error
+          retention-days: 14
+
+  # T26.12.04: the static libraries for iOS, tvOS and Mac Catalyst. A C program is linked with each of them and the flags of the package.
+  build-apple:
+    name: build (ios, tvos, maccatalyst)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --no-self-update --component llvm-tools \
+            --target aarch64-apple-ios --target aarch64-apple-ios-sim --target x86_64-apple-ios --target aarch64-apple-tvos \
+            --target aarch64-apple-tvos-sim --target aarch64-apple-ios-macabi --target x86_64-apple-ios-macabi
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      - name: Build the static libraries
+        working-directory: native
+        run: |
+          for rid in ios-arm64 iossimulator-arm64 iossimulator-x64 tvos-arm64 tvossimulator-arm64 maccatalyst-arm64 maccatalyst-x64; do
+            bash ../eng/ci/annotate.sh cargo xtask build --rid "$rid" --out ../artifacts/native-assets
+            cat "../artifacts/native-assets/$rid/size-report.json" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Upload the libraries and their sizes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-assets-apple
+          path: artifacts/native-assets
+          if-no-files-found: error
+          retention-days: 14
+
+  # T26.16.02: the package with every library, the notices and the SBOM of the crates.
+  package:
+    name: package
+    needs: [build, build-android, build-apple]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # Downloads the libraries of this run.
+      actions: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --no-self-update
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      - name: Download the libraries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Each artifact has a folder for each of its RIDs.
+          for name in win-x64 win-x86 win-arm64 linux-x64 linux-arm64 linux-arm linux-musl-x64 linux-musl-arm64 osx-x64 osx-arm64 android apple; do
+            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "native-assets-$name" --dir artifacts/native-assets
+          done
+      - name: Restore the installed cargo tools
+        id: tools-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/cargo-about
+          key: cargo-tools-${{ runner.os }}-${{ runner.arch }}-about-${{ env.CARGO_ABOUT_VERSION }}
+      - name: Install cargo-about
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        run: cargo install cargo-about --version "$CARGO_ABOUT_VERSION" --locked
+      - name: Stage the files of the package
+        working-directory: native
+        run: bash ../eng/ci/annotate.sh cargo xtask pack --artifacts ../artifacts/native-assets --out ../artifacts/native-package
+      - name: Pack and verify
+        run: |
+          bash eng/ci/annotate.sh dotnet pack src/PowerSharp.Rendering.Native -c Release "-p:PowerSharpNativeAssets=$GITHUB_WORKSPACE/artifacts/native-package" -o artifacts/packages
+          bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.Eng -c Release -- verify-packages artifacts/packages
+      - name: Upload the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-package
+          path: artifacts/packages
+          if-no-files-found: error
+          retention-days: 14
+
+  # T26.12.03, T26.12.04, FR-NAT-126: the tests of every crate and of the C ABI on an emulated Android device and in the simulator of iOS.
+  test-android:
+    name: test (android-x64)
+    if: ${{ github.event.schedule == '15 5 * * 0' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      IMAGE: system-images;android-34;default;x86_64
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --no-self-update --target x86_64-linux-android
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      - name: Install the NDK and the emulator
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ANDROID_NDK_VERSION" platform-tools emulator "$IMAGE"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION" >> "$GITHUB_ENV"
+      - name: Start the emulator
+        run: |
+          # The device of the virtual machine is for root only at first.
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name tests --package "$IMAGE" --force
+          nohup "$ANDROID_HOME/emulator/emulator" -avd tests -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          if ! timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; then
+            tail -50 "$RUNNER_TEMP/emulator.log"
+            exit 1
+          fi
+      # The tests look for their files at the path of the sources, which Android has to have too (native/xtask/src/android.rs).
+      - name: Put the sources where Android can have them
+        run: |
+          sudo mkdir -p /data/local/tmp
+          sudo chown "$USER" /data/local/tmp
+          git worktree add --detach /data/local/tmp/powersharp HEAD
+      - name: Test
+        working-directory: /data/local/tmp/powersharp/native
+        run: bash ../eng/ci/annotate.sh cargo xtask test --rid android-x64
+
+  test-ios:
+    name: test (iossimulator-arm64)
+    if: ${{ github.event.schedule == '15 5 * * 0' || github.event_name == 'workflow_dispatch' }}
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --no-self-update --target aarch64-apple-ios-sim
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      - name: Start a simulator
+        run: |
+          device="$(xcrun simctl list devices available --json | jq --raw-output '[.devices | to_entries[] | select(.key | contains(".iOS-")) | .value[]][0].udid')"
+          test "$device" != null
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+      - name: Test
+        working-directory: native
+        run: bash ../eng/ci/annotate.sh cargo xtask test --rid iossimulator-arm64
+
+  # T26.14.03, TR-NAT-005: each fuzz target for an hour of the processor every night. What the inputs reached is kept from night to night.
+  #
+  #   - A finding may be a vulnerability (FR-TST-500, FR-TST-503). Its input and its message stay on the runner, and the logs have the kind,
+  #     the signature and the target only; annotate.sh is not used. The reports are those of fuzz-nightly.yml: draft security advisories, and
+  #     public issues for the kinds that cannot be one.
+  #   - A release needs a run of these jobs for its native sources (_native-gate.yml, T26.14.06), which is why a shorter run by hand has
+  #     another name.
+  fuzz:
+    name: fuzz (${{ matrix.target }})${{ github.event_name == 'workflow_dispatch' && inputs.fuzz_seconds < 3600 && ', short' || '' }}
+    if: ${{ github.event.schedule == '45 2 * * *' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      # Opens the public issues of FR-TST-241.
+      issues: write
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - abi_sequence
+          - blur
+          - decode
+          - render_commands
+          - resample
+    env:
+      TARGET: ${{ matrix.target }}
+      SECONDS_OF_THE_RUN: ${{ inputs.fuzz_seconds || 3600 }}
+    steps:
+      - name: Set the folder of the run
+        run: echo "FUZZ_DIR=$RUNNER_TEMP/powersharp-fuzz" >> "$GITHUB_ENV"
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --no-self-update
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      # The key of each run is new, and the prefix finds the latest corpus.
+      - name: Restore the corpus
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: native/fuzz/corpus/${{ matrix.target }}
+          key: native-fuzz-${{ matrix.target }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            native-fuzz-${{ matrix.target }}-
+      # Another seed each night makes other inputs.
+      - name: Fuzz
+        working-directory: native
+        run: cargo xtask fuzz --target "$TARGET" --seconds "$SECONDS_OF_THE_RUN" --seed "$GITHUB_RUN_NUMBER" --findings "$FUZZ_DIR/store" --report ../artifacts/native-fuzz
+      - name: Save the corpus
+        if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: native/fuzz/corpus/${{ matrix.target }}
+          key: native-fuzz-${{ matrix.target }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Install the .NET SDK
+        if: failure()
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Build the reporter
+        if: failure()
+        run: dotnet build fuzz/PowerSharp.Fuzz -c Release
+      - name: List the reports that exist
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ADVISORY_TOKEN: ${{ secrets.FUZZ_SECURITY_TOKEN }}
+        run: bash eng/ci/fuzz-reports.sh list
+      - name: Plan the reports
+        if: failure()
+        run: bash eng/ci/fuzz-reports.sh plan
+      - name: Open the reports
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ADVISORY_TOKEN: ${{ secrets.FUZZ_SECURITY_TOKEN }}
+        run: bash eng/ci/fuzz-reports.sh open
+      - name: Summarize the campaign
+        if: always()
+        run: |
+          report="artifacts/native-fuzz/$TARGET.json"
+          if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; fi
+      # The number of runs, features and findings, and the Git tree of native/ that was tested: nothing of an input.
+      - name: Upload the numbers of the campaign
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-campaign-${{ matrix.target }}
+          path: artifacts/native-fuzz
+          if-no-files-found: warn
+          retention-days: 90
 
   # FR-PLT-033: each host RID is built twice from different checkout paths and the SHA-256 of the native assets is
   # compared. The tool prints the hashes, writes them next to the asset and exits 1 when the builds differ.

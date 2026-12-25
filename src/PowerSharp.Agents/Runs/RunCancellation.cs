@@ -19,6 +19,9 @@ internal enum RunStop
 
     /// <summary>It has ended. Nothing stops it any more.</summary>
     Ended = 3,
+
+    /// <summary>The sign-in under which it worked is over.</summary>
+    SignedOut = 4,
 }
 
 /// <summary>

@@ -1,8 +1,15 @@
 # PowerSharp.Import.Pdf
 
-PDF parser and page-to-slide conversion.
+Reads PDF files and turns their pages into slides.
 
-> **Status: pre-release skeleton.** This package currently contains no public API. Its API is planned for milestone M6; it follows chapter 31 (import) of the PowerSharp specification. The sample below shows the planned entry point and does not compile yet.
+> **Status: pre-release.** The API can still change before 1.0.
+
+What it can do today:
+
+- Inspect a PDF: pages, fonts, permissions and encryption.
+- Make a presentation from a PDF, or add pages of a PDF to a presentation.
+- Keep a page as editable shapes and text, or as a picture.
+- Open encrypted files when you give the password.
 
 ## Install
 
@@ -10,9 +17,9 @@ PDF parser and page-to-slide conversion.
 dotnet add package PowerSharp.Import.Pdf
 ```
 
-## Sample
+To only convert a file from one format to another, install `PowerSharp.Conversion`. To get all the libraries with one reference, install `PowerSharp.All`.
 
-Planned API (arrives in milestone M6):
+## Sample
 
 ```csharp
 using PowerSharp;

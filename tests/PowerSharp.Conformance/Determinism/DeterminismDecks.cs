@@ -11,11 +11,15 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Tables;
+using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
 
 namespace PowerSharp.Conformance.Determinism;
 
-/// <summary>The decks of the determinism tests that need no corpus: built here, so that every runner has them.</summary>
+/// <summary>
+/// The decks of the determinism tests that need no corpus: built here, so that every runner has them. A new deck takes its creation time, and from it the seed of its identifiers, from the clock of its
+/// options: with the clock of the system each runner compared a deck of its own.
+/// </summary>
 internal static class DeterminismDecks
 {
     /// <summary>Gets the inputs: text of several scripts, drawings with everything that has a vectorized kernel, and an almost empty deck.</summary>
@@ -27,7 +31,7 @@ internal static class DeterminismDecks
     /// <summary>Gradients, a pattern, a scaled and cropped picture, transparency, shadow, glow, soft edges, dashes, a table and a chart.</summary>
     internal static byte[] Drawing()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = Presentation.Create(new CreateOptions { TimeProvider = new TestClock() });
         Slide slide = presentation.Slides.Add(presentation.Layouts[^1]);
         slide.Background.SetFill(Fill.LinearGradient(Angle.FromDegrees(90), new GradientStop(Ratio.Zero, ColorSpec.FromSrgb(255, 255, 255)), new GradientStop(Ratio.One, ColorSpec.FromSrgb(214, 226, 240))));
         AutoShape gradient = slide.Shapes.Shapes.AddAutoShape(PresetShape.Ellipse, Box(0.5, 0.5, 3, 2));

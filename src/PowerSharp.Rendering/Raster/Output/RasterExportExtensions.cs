@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
-using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.Raster.Backends;
 using PowerSharp.Rendering.Raster.Output;
 using PowerSharp.Rendering.Raster.Output.Encoding;
@@ -41,7 +40,6 @@ public static class RasterExportExtensions
     /// </example>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> or <paramref name="output"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">An option is invalid.</exception>
-    /// <exception cref="FeatureNotSupportedException">The file format cannot be written yet; nothing was rendered.</exception>
     /// <exception cref="InvalidOperationException">The presentation changed during the call, or <paramref name="output"/> gave no stream.</exception>
     /// <exception cref="OperationCanceledException">The token was canceled.</exception>
     public static void SaveAsImages(this Presentation presentation, Func<PageRef, Stream> output, RasterOptions? options = null, RenderOptions? render = null, PageSelection? pages = null, CancellationToken ct = default)

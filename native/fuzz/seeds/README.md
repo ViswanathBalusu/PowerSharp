@@ -21,6 +21,8 @@ A finding that is fixed stays here as `seeds/<target>/<what was wrong>`, and run
 
 ## Running
 
+`cargo xtask fuzz --target <name> --seconds <n>` does what follows, and reduces the corpus afterwards. By hand:
+
 With the counters of the compiler, which tell the driver what an input reached (`--target`, so that they are not used for build scripts):
 
 ```bash

@@ -1310,7 +1310,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.28.02 — Player performance
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: NFR-WEB-003

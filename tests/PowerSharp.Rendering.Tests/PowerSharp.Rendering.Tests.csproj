@@ -14,13 +14,15 @@
     <!-- T20.03.02: every transition kind with every option value, shared with PowerSharp.Tests. -->
     <Compile Include="..\PowerSharp.Tests\Formats\Pptx\Animation\TransitionCases.cs" Link="Shared\TransitionCases.cs" />
     <!-- T24.19.06: the runner that compares outputs with those of a child process. -->
-    <Compile Include="..\PowerSharp.Conformance\Determinism\DeterminismHarness.cs;..\PowerSharp.Conformance\Determinism\EnvironmentVariation.cs" Link="Shared\%(Filename).cs" />
+    <Compile Include="..\PowerSharp.Conformance\Determinism\DeterminismHarness.cs;..\PowerSharp.Conformance\Determinism\DeflateNeutral.cs;..\PowerSharp.Conformance\Determinism\EnvironmentVariation.cs" Link="Shared\%(Filename).cs" />
     <!-- T15.15.07: the deck builder of the object tests. -->
     <Compile Include="..\PowerSharp.Tests\Formats\Pptx\Objects\ObjectDecks.cs" Link="Shared\ObjectDecks.cs" />
     <!-- T25.15.02, T25.15.03: the display-list generator and the work of the raster fuzz target, with the scenes that it draws. -->
     <Compile Include="..\..\fuzz\PowerSharp.Fuzz.Raster\RandomDisplayListGenerator.cs;..\..\fuzz\PowerSharp.Fuzz.Raster\RasterFuzzCase.cs" Link="Shared\%(Filename).cs" />
     <!-- T24.28.02: what the scene fuzz target checks of every page. -->
     <Compile Include="..\..\fuzz\PowerSharp.Fuzz.Scene\SceneInvariants.cs" Link="Shared\SceneInvariants.cs" />
+    <!-- T25.13.04: the comparison of the surface hashes of the platforms. -->
+    <Compile Include="..\..\tools\RasterHashCompare\SurfaceHashes.cs" Link="Shared\SurfaceHashes.cs" />
     <EmbeddedResource Include="..\scenes\**\*.dl.txt" LogicalName="%(Filename)%(Extension)" LinkBase="Shared\Scenes" />
     <EmbeddedResource Include="..\scenes\assets\*" LogicalName="assets/%(Filename)%(Extension)" LinkBase="Shared\Assets" />
     <!-- T25.01.08: BoxGlyphFontFace, the box-glyph face of S03.07, for the glyph clip tests. -->

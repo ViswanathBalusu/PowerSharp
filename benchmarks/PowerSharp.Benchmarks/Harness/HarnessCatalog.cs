@@ -11,6 +11,7 @@ using PowerSharp.Benchmarks.Graphics;
 using PowerSharp.Benchmarks.Limits;
 using PowerSharp.Benchmarks.Load;
 using PowerSharp.Benchmarks.Mcp;
+using PowerSharp.Benchmarks.Native;
 using PowerSharp.Benchmarks.Packaging;
 using PowerSharp.Benchmarks.Progress;
 using PowerSharp.Benchmarks.Rendering;
@@ -41,6 +42,7 @@ public static class HarnessCatalog
             .. LegacyFormatBenchmarks.Create(),
             .. RenderBenchmarks.Create(),
             .. RichContentRenderBenchmarks.Create(),
+            .. NativeCopyBenchmarks.Create(),
             .. ExportBenchmarks.Create(),
             .. WebExportBenchmarks.Create(),
             .. DeckViewBenchmarks.Create(),

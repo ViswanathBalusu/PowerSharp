@@ -5,8 +5,7 @@ using PowerSharp.Eng.Commands;
 namespace PowerSharp.Eng;
 
 /// <summary>
-/// Finds the subcommand named by the first argument and runs it. Later tasks of epic E02 replace the
-/// <see cref="NotImplementedCommand"/> entries by real commands without changing this class.
+/// Finds the subcommand named by the first argument and runs it.
 /// </summary>
 internal sealed class CommandDispatcher
 {
@@ -41,7 +40,7 @@ internal sealed class CommandDispatcher
             new ReleaseVersionCommand(),
             new ReleaseNotesCommand(),
             new VerifyToolsCommand(),
-            new NotImplementedCommand("measure", "write build-time and size measurements", "T02.09.01"),
+            new MeasureCommand(),
         ]);
     }
 

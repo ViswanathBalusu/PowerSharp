@@ -50,7 +50,7 @@ public static class PdfExportBenchmarks
     /// <param name="warmUps">The exports before the first measured one.</param>
     /// <param name="iterations">The timed exports of each value.</param>
     /// <returns>The values.</returns>
-    public static PdfBenchmarkResult Run(int slides = 50, int warmUps = 2, int iterations = 3)
+    public static PdfBenchmarkResult Run(int slides = 50, int warmUps = 5, int iterations = 9)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(warmUps);
         ArgumentOutOfRangeException.ThrowIfLessThan(iterations, 1);
@@ -63,10 +63,10 @@ public static class PdfExportBenchmarks
         PdfExportOptions plain = Options(degree: 1);
         PdfExportOptions encrypted = plain with { Encryption = new PdfEncryptionOptions { UserPassword = password, OwnerPassword = password, Random = static buffer => buffer.Clear() } };
 
-        (TimeSpan deckTime, long deckBytes) = Time(deck, plain, warmUps, iterations);
-        (TimeSpan sequential, _) = Time(twice, plain, warmUps, iterations);
-        (TimeSpan parallel, _) = Time(twice, Options(degree: 4), warmUps, iterations);
-        (TimeSpan secure, long secureBytes) = Time(deck, encrypted, warmUps, iterations);
+        // The kinds take turns, so that they share what the load of the computer and the compiler of the runtime do: the first kind would otherwise pay for the compilation of all.
+        (Presentation Deck, PdfExportOptions Options)[] kinds = [(deck, plain), (twice, plain), (twice, Options(degree: 4)), (deck, encrypted)];
+        (TimeSpan Median, long Bytes)[] results = Time(kinds, warmUps, iterations);
+        ((TimeSpan deckTime, long deckBytes), (TimeSpan sequential, _), (TimeSpan parallel, _), (TimeSpan secure, long secureBytes)) = (results[0], results[1], results[2], results[3]);
         return new PdfBenchmarkResult(deckTime, deckBytes, sequential, parallel, secure, secureBytes, Allocations(one, plain));
     }
 
@@ -75,7 +75,7 @@ public static class PdfExportBenchmarks
     /// <param name="warmUps">The exports before the first measured one.</param>
     /// <param name="iterations">The timed exports.</param>
     /// <returns>The values.</returns>
-    public static PdfCjkResult RunCjk(FontOptions? fonts = null, int warmUps = 2, int iterations = 3)
+    public static PdfCjkResult RunCjk(FontOptions? fonts = null, int warmUps = 5, int iterations = 9)
     {
         using var presentation = Presentation.Create();
         Slide slide = presentation.Slides.Add(presentation.Layouts[^1]);
@@ -92,7 +92,7 @@ public static class PdfExportBenchmarks
             options = options with { Rendering = options.Rendering with { Fonts = fonts } };
         }
 
-        (TimeSpan time, long bytes) = Time(presentation, options, warmUps, iterations);
+        (TimeSpan time, long bytes) = Time([(presentation, options)], warmUps, iterations)[0];
         return new PdfCjkResult(time, bytes);
     }
 
@@ -102,26 +102,38 @@ public static class PdfExportBenchmarks
         return options with { Runtime = options.Runtime with { MaxDegreeOfParallelism = degree } };
     }
 
-    private static (TimeSpan Median, long Bytes) Time(Presentation presentation, PdfExportOptions options, int warmUps, int iterations)
+    private static (TimeSpan Median, long Bytes)[] Time((Presentation Deck, PdfExportOptions Options)[] kinds, int warmUps, int iterations)
     {
         using var output = new MemoryStream();
-        for (int i = 0; i < warmUps; i++)
+        var times = new TimeSpan[kinds.Length][];
+        var results = new (TimeSpan Median, long Bytes)[kinds.Length];
+        for (int kind = 0; kind < kinds.Length; kind++)
         {
-            output.SetLength(0);
-            _ = presentation.SaveAsPdf(output, options);
+            times[kind] = new TimeSpan[iterations];
         }
 
-        var times = new TimeSpan[iterations];
-        for (int i = 0; i < times.Length; i++)
+        for (int i = -warmUps; i < iterations; i++)
         {
-            output.SetLength(0);
-            long start = Stopwatch.GetTimestamp();
-            _ = presentation.SaveAsPdf(output, options);
-            times[i] = Stopwatch.GetElapsedTime(start);
+            for (int kind = 0; kind < kinds.Length; kind++)
+            {
+                output.SetLength(0);
+                long start = Stopwatch.GetTimestamp();
+                _ = kinds[kind].Deck.SaveAsPdf(output, kinds[kind].Options);
+                if (i >= 0)
+                {
+                    times[kind][i] = Stopwatch.GetElapsedTime(start);
+                    results[kind].Bytes = output.Length;
+                }
+            }
         }
 
-        Array.Sort(times);
-        return (times[times.Length / 2], output.Length);
+        for (int kind = 0; kind < kinds.Length; kind++)
+        {
+            Array.Sort(times[kind]);
+            results[kind].Median = times[kind][iterations / 2];
+        }
+
+        return results;
     }
 
     // As for the SVG export: without a collection, on the thread of the export, after an export that filled the pools.

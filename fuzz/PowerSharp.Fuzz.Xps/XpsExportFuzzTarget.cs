@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Xml;
 using PowerSharp.Export.Xps;
 using PowerSharp.Fuzz.Raster;
+using PowerSharp.Primitives.Fonts;
 using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp.Fuzz.Xps;
@@ -21,6 +22,9 @@ internal sealed class XpsExportFuzzTarget : IFuzzTarget
 
     // The properties of a new deck hold the time of its creation, which must not differ between the runs of one input.
     private static readonly CreateOptions s_create = new() { TimeProvider = new FixedTime() };
+
+    // The lists bring their own fonts. Without this the first input opened every font of the machine.
+    private static readonly FontOptions s_fonts = new() { Sources = new FontSources { IncludeSystemFonts = false } };
 
     /// <inheritdoc />
     public string Name => "xps-export";
@@ -67,7 +71,11 @@ internal sealed class XpsExportFuzzTarget : IFuzzTarget
         using var presentation = Presentation.Create(s_create);
         _ = presentation.Slides.Add(presentation.Layouts[^1]);
         var defaults = new XpsExportOptions { Variant = variant, Thumbnail = null, ReuseSharedContent = (record[4] & 2) != 0 };
-        XpsExportOptions options = defaults with { Runtime = defaults.Runtime with { Limits = scope.Limits, MaxDegreeOfParallelism = 1 } };
+        XpsExportOptions options = defaults with
+        {
+            Rendering = defaults.Rendering with { Fonts = s_fonts },
+            Runtime = defaults.Runtime with { Limits = scope.Limits, MaxDegreeOfParallelism = 1 },
+        };
         using var output = new MemoryStream();
         _ = XpsExportPipeline.Export(presentation, output, options, variant, extensionMismatch: false, scope.Cancellation, _ => scene.Page);
         return output.ToArray();

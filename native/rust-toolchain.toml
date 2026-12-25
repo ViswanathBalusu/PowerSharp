@@ -1,9 +1,8 @@
 # Exact stable toolchain pin (FR-PLT-032). Change it only through a reviewed pull request that
 # also updates native/README.md and the `native` workflow.
 #
-# `targets` lists every Rust target of the RID table in docs/spec/26-native-core.md section 6.5
-# that rustup can install. tvOS targets (aarch64-apple-tvos, aarch64-apple-tvos-sim) are tier 3,
-# have no prebuilt standard library and are therefore not listed (spec 26 open question 2).
+# `targets` lists every Rust target of the RID table in docs/spec/26-native-core.md section 6.5. That the release has the
+# two of tvOS is recorded in docs/native/tvos-toolchain.md.
 [toolchain]
 channel = "1.100.1"
 profile = "minimal"
@@ -32,6 +31,9 @@ targets = [
   "aarch64-apple-ios",
   "aarch64-apple-ios-sim",
   "x86_64-apple-ios",
+  # tvos-arm64, tvossimulator-arm64
+  "aarch64-apple-tvos",
+  "aarch64-apple-tvos-sim",
   # maccatalyst-arm64, maccatalyst-x64
   "aarch64-apple-ios-macabi",
   "x86_64-apple-ios-macabi",

@@ -64,7 +64,7 @@ internal sealed partial class AgUiEndpoint(AgentHost host, AgUiOptions options)
         try
         {
             RunAgentInput input = RunAgentInputReader.Read(await ReadAsync(context).ConfigureAwait(false), host.Options.Limits);
-            segment = await _runner.StartAsync(principal, input, context.RequestAborted).ConfigureAwait(false);
+            segment = await _runner.StartAsync(principal, input, options.WorkUntil?.Invoke(context), context.RequestAborted).ConfigureAwait(false);
         }
         catch (AgentHostException exception)
         {

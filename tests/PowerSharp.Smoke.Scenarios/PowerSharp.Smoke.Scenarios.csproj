@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Assets\smoke.png" LogicalName="smoke.png" />
+    <EmbeddedResource Include="Assets\Fonts\NotoSans-Regular.ttf" LogicalName="NotoSans-Regular.ttf" />
   </ItemGroup>
 
   <ItemGroup>

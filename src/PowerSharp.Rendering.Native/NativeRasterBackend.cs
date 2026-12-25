@@ -108,7 +108,8 @@ internal sealed class NativeRasterBackend : IRasterEngine
             page,
             budget,
             (parameters.Antialias, parameters.InterpolationOverride),
-            (context, list, state) => NativeRenderCall.RenderPage(_shared.Api, context, list, NativeRenderCall.PageParameters(parameters), state, own.Describe()),
+            (parameters, own),
+            static (api, context, list, state, page) => NativeRenderCall.RenderPage(api, context, list, NativeRenderCall.PageParameters(page.parameters), state, page.own.Describe()),
             ct);
         if (!isDrawn)
         {
@@ -242,7 +243,8 @@ internal sealed class NativeRasterBackend : IRasterEngine
                     page,
                     budget,
                     (true, null),
-                    (context, list, state) => NativeRenderCall.RenderIsland(_shared.Api, context, list, parameters, state, target),
+                    (parameters, target),
+                    static (api, context, list, state, island) => NativeRenderCall.RenderIsland(api, context, list, island.parameters, state, island.target),
                     ct);
             }
 
@@ -265,7 +267,14 @@ internal sealed class NativeRasterBackend : IRasterEngine
     }
 
     // Runs one call of the core. False: the managed rasterizer has to draw, and what there is to report has been reported.
-    private bool Run(DisplayList page, ResourceBudget budget, (bool Antialias, ImageInterpolation? Interpolation) settings, Func<NativeContext, NativeListHandle, RenderCallState, PsStatus> call, CancellationToken ct)
+    // The arguments of the call are passed on, because a delegate that captures them is made anew for each page (NFR-NAT-006).
+    private bool Run<TArguments>(
+        DisplayList page,
+        ResourceBudget budget,
+        (bool Antialias, ImageInterpolation? Interpolation) settings,
+        TArguments arguments,
+        Func<INativeRenderApi, NativeContext, NativeListHandle, RenderCallState, TArguments, PsStatus> call,
+        CancellationToken ct)
     {
         INativeRenderApi api = _shared.Api;
         DiagnosticsReporter reporter = budget.Diagnostics;
@@ -295,10 +304,14 @@ internal sealed class NativeRasterBackend : IRasterEngine
                 return false;
             }
 
-            using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, budget.Cancellation);
-            using var images = new PageImages(page, _options.ImageMaterializer, budget, _options.Limits, settings.Antialias, settings.Interpolation, linked.Token);
-            using var state = new RenderCallState(page, images, api.SinkFunctions(), linked.Token);
-            status = call(context, encoded.Handle, state);
+            // One token that can be cancelled needs no source that joins the two (NFR-NAT-006).
+            using CancellationTokenSource? linked = ct.CanBeCanceled && budget.Cancellation.CanBeCanceled && ct != budget.Cancellation
+                ? CancellationTokenSource.CreateLinkedTokenSource(ct, budget.Cancellation)
+                : null;
+            CancellationToken token = linked?.Token ?? (ct.CanBeCanceled ? ct : budget.Cancellation);
+            using var images = new PageImages(page, _options.ImageMaterializer, budget, _options.Limits, settings.Antialias, settings.Interpolation, token);
+            using var state = new RenderCallState(page, images, api.SinkFunctions(), token);
+            status = call(api, context, encoded.Handle, state, arguments);
             if (status == PsStatus.Ok)
             {
                 // The report of a radius that was cut (PS2502) names the effect and its command, which only the managed rasterizer knows.

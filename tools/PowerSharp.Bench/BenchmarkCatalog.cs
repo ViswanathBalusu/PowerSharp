@@ -67,13 +67,14 @@ public sealed class BenchmarkCatalog
     }
 
     /// <summary>
-    /// The options of quick mode. The warm-up time stays: a shorter one measures code that the JIT has not finished, which is several times
-    /// slower (docs/perf/methodology.md).
+    /// The options of quick mode. The warm-up of a slow operation still takes 5 seconds, because a shorter one measures code that the JIT has not finished, which is several
+    /// times slower (docs/perf/methodology.md), but it does not go on until the times are steady: on a shared runner they rarely are, and 50 iterations of a second each
+    /// would take most of the time that a quick run has.
     /// </summary>
     public static RunnerOptions Quick(RunnerOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        return options with { MinMeasureTime = TimeSpan.FromSeconds(0.5), IterationTime = TimeSpan.FromMilliseconds(20) };
+        return options with { MaxWarmupTime = options.MinWarmupTime, MinMeasureTime = TimeSpan.FromSeconds(0.5), IterationTime = TimeSpan.FromMilliseconds(20) };
     }
 
     /// <summary>Runs the benchmarks one after another. After <paramref name="deadline"/> no further benchmark starts.</summary>

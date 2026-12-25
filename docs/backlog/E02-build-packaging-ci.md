@@ -339,7 +339,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.04.05 — M2 render-to-PNG step
 
-- Status: todo
+- Status: review (passes on osx-arm64; the other platforms need a run of aot-smoke)
 - Milestone: M2
 - Estimate: S
 - Depends on: T02.04.03, S24.01, S25.07, S12.05
@@ -350,7 +350,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.04.06 — M3 PDF export step
 
-- Status: todo
+- Status: review (passes on osx-arm64; the other platforms need a run of aot-smoke)
 - Milestone: M3
 - Estimate: S
 - Depends on: T02.04.05, S27.01
@@ -361,7 +361,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.04.07 — NativeAOT MCP server smoke
 
-- Status: todo
+- Status: review (passes on osx-arm64; the other platforms need a run of aot-smoke)
 - Milestone: M3
 - Estimate: S
 - Depends on: T02.03.01, T39.08.02
@@ -756,7 +756,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.09.01 — Build-time budgets and measurement records
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.02.04
 - Spec: NFR-PLT-001, NFR-PLT-003, NFR-PLT-005
@@ -766,7 +766,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.09.02 — Clean-build timing job
 
-- Status: todo
+- Status: review (first night of the job clean-build)
 - Estimate: S
 - Depends on: T02.09.01, T35.09.06
 - Spec: NFR-PLT-001
@@ -862,11 +862,11 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.10.04 — Performance suite in the nightly status
 
-- Status: todo
+- Status: review (first night that calls perf-nightly.yml)
 - Estimate: XS
 - Depends on: T35.09.06
 - Spec: FR-PLT-056
-- Files: .github/workflows/nightly.yml
+- Files: .github/workflows/nightly.yml, .github/workflows/perf-nightly.yml
 - Done when: `nightly.yml` calls the E35 nightly performance workflow as a reusable workflow so its result appears in the nightly run and summary; regression detection and issues stay with T35.09.03.
 - Tests: A dispatched nightly shows the performance job and its trend-store update (link recorded).
 

@@ -51,6 +51,14 @@ public sealed class AnnotateScriptTests
     }
 
     [TestMethod]
+    public void AFailedSample_IsShownWithTheLinesThatDiffer()
+    {
+        (_, string output, _) = Run("printf 'PASS A\\nFAIL (output differs) B\\n    --- B.expected.txt\\n    -one\\n    +two\\nPASS C\\n    of C\\n'; exit 1");
+
+        Assert.EndsWith("::error title=Exit code 1::FAIL (output differs) B%0A    --- B.expected.txt%0A    -one%0A    +two\n", output);
+    }
+
+    [TestMethod]
     public void AFailureWithoutErrorLines_ShowsTheEndOfTheOutput()
     {
         (_, string output, _) = Run("seq 1 40; exit 3");

@@ -209,6 +209,24 @@ internal sealed class BrowserPage : IAsyncDisposable
         return _browser.SendAsync(_session, method, parameters, ct);
     }
 
+    /// <summary>Records what the browser does while something happens, as the performance panel of its developer tools does.</summary>
+    /// <param name="categories">The kinds of events.</param>
+    /// <param name="action">What happens.</param>
+    /// <param name="ct">Ends the wait.</param>
+    /// <returns>The events of all processes of the browser, in no order. Their times are in microseconds.</returns>
+    public async Task<List<JsonNode>> TraceAsync(string[] categories, Func<Task> action, CancellationToken ct)
+    {
+        _ = await SendAsync("Tracing.start", new()
+        {
+            ["transferMode"] = "ReportEvents",
+            ["traceConfig"] = new JsonObject { ["recordMode"] = "recordAsMuchAsPossible", ["includedCategories"] = new JsonArray([.. categories.Select(static name => JsonValue.Create(name))]) },
+        }, ct);
+        await action();
+        _ = await SendAsync("Tracing.end", [], ct);
+        await _browser.WaitAsync(_session, "Tracing.tracingComplete", ct);
+        return [.. _browser.TakeEvents(_session, "Tracing.").Where(static found => found["method"]!.GetValue<string>() == "Tracing.dataCollected").SelectMany(static found => found["params"]!["value"]!.AsArray()).OfType<JsonNode>()];
+    }
+
     /// <summary>Closes the page and checks what it asked for and reported.</summary>
     public async ValueTask DisposeAsync()
     {
@@ -354,13 +372,18 @@ internal sealed class BrowserPage : IAsyncDisposable
             }
         }
 
-        public List<JsonNode> TakeEvents(string session)
+        public List<JsonNode> TakeEvents(string session, string domain = "")
         {
             lock (_events)
             {
-                List<JsonNode> found = [.. _events.Where(item => IsOf(item, session))];
-                _ = _events.RemoveAll(item => IsOf(item, session));
+                List<JsonNode> found = [.. _events.Where(Fits)];
+                _ = _events.RemoveAll(Fits);
                 return found;
+            }
+
+            bool Fits(JsonNode item)
+            {
+                return IsOf(item, session) && item["method"]!.GetValue<string>().StartsWith(domain, StringComparison.Ordinal);
             }
         }
 

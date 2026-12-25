@@ -7,6 +7,7 @@ using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Tests.Raster.Reference;
 using PowerSharp.Testing;
 
@@ -77,5 +78,35 @@ public sealed class ImageEdgeTests
         byte[] pixels = Draw(Matrix3x2.CreateScale(4f), 0f, out int materialized);
         Assert.AreEqual(0, materialized);
         Assert.IsTrue(pixels.AsSpan().IndexOfAnyExcept((byte)0) < 0);
+    }
+
+    // A source rectangle that goes beyond the image crops outward: what lies outside the image is transparent, and the edge texels are not repeated there (FR-DLS-051). The image of
+    // 2 x 2 white texels is drawn on 16 x 16 pixels.
+    [TestMethod]
+    [Requirement("FR-DLS-051")]
+    [DataRow(-0.5f, -0.5f, 2f, 2f, 4, 4, 12, 12, DisplayName = "padding on all sides")]
+    [DataRow(-1f, 0f, 2f, 1f, 8, 0, 16, 16, DisplayName = "padding on the left")]
+    [DataRow(0.5f, 0.5f, 1f, 1f, 0, 0, 8, 8, DisplayName = "padding at the right and the bottom")]
+    [DataRow(1f, 0f, 1f, 1f, 0, 0, 0, 0, DisplayName = "beside the image")]
+    [DataRow(-3f, -3f, 1f, 1f, 0, 0, 0, 0, DisplayName = "far from the image")]
+    [DataRow(0f, 0f, 1.0000001f, 1f, 0, 0, 16, 16, DisplayName = "the rounding of a fraction")]
+    public void ASourceRectangleBeyondTheImage_IsTransparentThere(float x, float y, float width, float height, int left, int top, int right, int bottom)
+    {
+        foreach (ImageInterpolation mode in Enum.GetValues<ImageInterpolation>())
+        {
+            using var materializer = new TexelMaterializer(2, 2, [.. System.Linq.Enumerable.Repeat((byte)255, 16)]);
+            byte[] pixels = ImageTestSupport.Render(
+                ImageTestSupport.Page(16, b => b.DrawImage(b.AddImage(ImageTestSupport.Raster(2, 2)), Matrix3x2.CreateScale(16f), new RectangleF(x, y, width, height), mode)),
+                16,
+                materializer);
+            for (int row = 0; row < 16; row++)
+            {
+                for (int column = 0; column < 16; column++)
+                {
+                    int expected = column >= left && column < right && row >= top && row < bottom ? 255 : 0;
+                    Assert.AreEqual(expected, ImageTestSupport.Pixel(pixels, 16, column, row).A, $"{mode}, pixel ({column}, {row}).");
+                }
+            }
+        }
     }
 }

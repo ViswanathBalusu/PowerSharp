@@ -48,17 +48,6 @@ public sealed class CommandDispatcherTests
     }
 
     [TestMethod]
-    [DataRow("measure", "T02.09.01")]
-    public void UnimplementedCommand_SaysWhichTaskDeliversItAndExitsWithTwo(string command, string task)
-    {
-        (int exitCode, string output, string error) = Run(command, "ignored-argument");
-
-        Assert.AreEqual(2, exitCode);
-        Assert.AreEqual(string.Empty, output);
-        StringAssert.Contains(error, $"powersharp-eng {command}: not implemented yet ({task})", StringComparison.Ordinal);
-    }
-
-    [TestMethod]
     public void CommandNames_AreUniqueAndSorted()
     {
         List<string> names = [.. CommandDispatcher.CreateDefault().Commands.Select(static command => command.Name)];

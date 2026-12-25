@@ -102,7 +102,7 @@ internal static class Features
     {
         TranslationResult german = await PresentationAssistant.TranslateAsync(deck, "de-DE", new TranslateOptions { Client = client });
         using Presentation translated = german.Presentation;
-        Print($"translation: {deck.Slides[2].GetTitle()} is {translated.Slides[2].GetTitle()}, {german.NotTranslated.Count} element is not translated");
+        Print($"translation: {deck.Slides[2].GetTitle()} is {translated.Slides[2].GetTitle()}, {german.NotTranslated.Count} elements are not translated");
     }
 
     private static async Task SummarizeAsync(Presentation deck, IChatClient client)

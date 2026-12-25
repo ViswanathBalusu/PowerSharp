@@ -14,6 +14,17 @@ namespace PowerSharp.Ai.Tests.Safety;
 [Requirement("FR-AIS-152")]
 public sealed class BudgetEnforcerTests
 {
+    // The model gets a picture of each element. The first one of a process opens the fonts of the machine and compiles the renderer, which took longer than the four tests together: it is made here, where no
+    // test waits for it.
+    [ClassInitialize]
+    public static async Task StartTheRenderer(TestContext context)
+    {
+        using Presentation deck = FakeModel.Deck();
+        _ = AltTextDecks.AddPicture(deck.Slides[0]);
+        using var client = new Looping(new Clock());
+        _ = await PresentationAssistant.GenerateAltTextAsync(deck, new AltTextOptions { Client = client });
+    }
+
     [TestMethod]
     [DataRow(AiBudgetLimit.Calls)]
     [DataRow(AiBudgetLimit.InputTokens)]
@@ -24,7 +35,8 @@ public sealed class BudgetEnforcerTests
         using Presentation deck = FakeModel.Deck();
         for (int i = 0; i < 4; i++)
         {
-            _ = AltTextDecks.AddPicture(deck.Slides[0]);
+            // Side by side: each picture of an element shows that element alone, and not all four on top of each other.
+            _ = AltTextDecks.AddPicture(deck.Slides[0], 1 + (i * 2.5));
         }
 
         var clock = new Clock();

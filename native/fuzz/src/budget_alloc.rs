@@ -45,7 +45,8 @@ fn count(size: usize) {
         // What reports the finding allocates too.
         drop(Limits);
         eprintln!(
-            "An allocation of {size} bytes, with which {live} are live, is beyond the memory budget."
+            "An allocation of {size} bytes, with which {live} are live, is beyond the memory budget.\n{}",
+            std::backtrace::Backtrace::capture()
         );
         driver::save_finding();
         std::process::abort();

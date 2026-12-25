@@ -47,17 +47,22 @@ public sealed class FixedPageExportTargetTests
         _ = Assert.Throws<InvalidOperationException>(() => PdfExportFuzzTarget.Check(file, isPacked: false, scope));
     }
 
+    // Some lists have effects that are drawn as pictures. With the coverage of the workflow every pixel is counted, and the first list pays for the start of the export as well.
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     [DynamicData(nameof(Seeds))]
     [Requirement("TR-XPS-011")]
     public void XpsExport_RandomList_GivesAValidPackage(int seed)
     {
-        // The variant is OpenXPS, the one whose schemas are published; shared content for every other seed.
-        byte[] input = XpsExportFuzzTarget.Input(seed, (byte)(1 | (seed & 2)));
-        using OperationScope scope = Scope();
-        using var package = new MemoryStream();
-        package.Write(XpsExportFuzzTarget.Export(input, scope, out _));
-        XpsValidation.AssertValid(package, "seed " + seed.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        // The first bit is the variant; shared content for every other seed.
+        foreach (int variant in (int[])[0, 1])
+        {
+            using OperationScope scope = Scope();
+            using var package = new MemoryStream();
+            package.Write(XpsExportFuzzTarget.Export(XpsExportFuzzTarget.Input(seed, (byte)(variant | (seed & 2))), scope, out _));
+            XpsValidation.AssertValid(package, "seed " + seed.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
     }
 
     [TestMethod]

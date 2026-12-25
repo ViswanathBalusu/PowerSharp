@@ -48,14 +48,8 @@ public sealed class ColdRunnerTests
     }
 
     [TestMethod]
-    public void TraceAndPublish_BuildTheExternalCommands()
+    public void Publish_BuildsTheExternalCommand()
     {
-        ProcessStartInfo trace = TraceCapture.CreateStartInfo("a.nettrace", ["dotnet", "x.dll"]);
-
-        Assert.AreEqual("dotnet-trace", trace.FileName);
-        CollectionAssert.AreEqual(
-            new[] { "collect", "--providers", TraceCapture.Providers, "--output", "a.nettrace", "--", "dotnet", "x.dll" },
-            trace.ArgumentList.ToArray());
         Assert.Contains("-p:PowerSharpStartupAot=true", StartupPublisher.PublishArguments("linux-x64", nativeAot: true, "out"));
     }
 }

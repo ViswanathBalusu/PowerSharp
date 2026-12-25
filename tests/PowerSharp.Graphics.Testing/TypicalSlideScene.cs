@@ -116,20 +116,22 @@ public static class TypicalSlideScene
 
     /// <summary>Builds the typical slide.</summary>
     /// <param name="seed">The seed of the layout, colors and text.</param>
+    /// <param name="face">The face of the text, whose glyph IDs are the character codes; the box-glyph face when omitted. A writer that embeds fonts needs a font that can be parsed.</param>
     /// <returns>The finished display list.</returns>
-    public static DisplayList Build(int seed = DefaultSeed)
+    public static DisplayList Build(int seed = DefaultSeed, IFontFaceRef? face = null)
     {
         DisplayListBuilder builder = CreateBuilder();
-        Generate(builder, seed);
+        Generate(builder, seed, face);
         return builder.Build();
     }
 
     /// <summary>Drives a builder through the typical slide; the caller calls <see cref="DisplayListBuilder.Build"/> afterwards.</summary>
     /// <param name="builder">An empty builder, for example from <see cref="CreateBuilder"/>; a benchmark can reuse the resources of a fresh builder per call.</param>
     /// <param name="seed">The seed of the layout, colors and text.</param>
+    /// <param name="face">The face of the text; see <see cref="Build"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="builder"/> already has commands or open scopes.</exception>
-    public static void Generate(DisplayListBuilder builder, int seed = DefaultSeed)
+    public static void Generate(DisplayListBuilder builder, int seed = DefaultSeed, IFontFaceRef? face = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
         if (builder.CommandCount != 0 || builder.ScopeDepth != 0)
@@ -137,7 +139,7 @@ public static class TypicalSlideScene
             throw new ArgumentException("The builder must be empty and have no open scope.", nameof(builder));
         }
 
-        new Writer(builder, seed).Write();
+        new Writer(builder, seed, face ?? BoxGlyphFontFace.Default).Write();
     }
 
     private enum ShapeKind
@@ -180,6 +182,7 @@ public static class TypicalSlideScene
     private sealed class Writer
     {
         private readonly DisplayListBuilder _builder;
+        private readonly IFontFaceRef _face;
         private SplitMix64 _random;
         private ShapeKind[] _kinds = [];
         private ImageId[] _images = [];
@@ -191,9 +194,10 @@ public static class TypicalSlideScene
         private int _pictures;
         private string _prefix = SlideRef;
 
-        internal Writer(DisplayListBuilder builder, int seed)
+        internal Writer(DisplayListBuilder builder, int seed, IFontFaceRef face)
         {
             _builder = builder;
+            _face = face;
             _random = new SplitMix64(seed);
         }
 
@@ -405,7 +409,7 @@ public static class TypicalSlideScene
 
             var origin = new PointF(24f + ((number % TextColumns) * 470f), 428f + ((number / TextColumns) * 20f));
             var run = GlyphRun.Create(
-                BoxGlyphFontFace.Default,
+                _face,
                 TextEmSize,
                 glyphIds,
                 GlyphPositions.FromAdvances(advances),

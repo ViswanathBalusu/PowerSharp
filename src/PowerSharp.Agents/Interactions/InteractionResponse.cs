@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 
@@ -19,4 +20,11 @@ public sealed record InteractionResponse(string InteractionId, InteractionStatus
 /// What the person looks at, or <see langword="null"/>. It is checked like that of a <see cref="RunRequest"/>. The model is not told of it, because what it was told at the start
 /// of the run does not change.
 /// </param>
-public sealed record ResumeRequest(Principal Principal, string RunId, IReadOnlyList<InteractionResponse> Responses, ClientState? Client = null);
+public sealed record ResumeRequest(Principal Principal, string RunId, IReadOnlyList<InteractionResponse> Responses, ClientState? Client = null)
+{
+    /// <summary>
+    /// Gets when the sign-in of <see cref="Principal"/> ends, or <see langword="null"/>, the default, when it does not. The run may work until then, or until the end that it had when that is
+    /// later (<see cref="RunRequest.WorkUntil"/>).
+    /// </summary>
+    public DateTimeOffset? WorkUntil { get; init; }
+}

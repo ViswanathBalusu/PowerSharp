@@ -59,6 +59,9 @@ internal sealed class PdfResourceScope
 
     private static readonly string[] s_prefixes = ["F", "Im", "X", "GS", "Sh", "P", "CS", "MC"];
 
+    // The first names of each kind. Every scope counts from 1, so these are nearly all names that a document has.
+    private static readonly string[][] s_firstNames = CreateFirstNames(32);
+
     private readonly Dictionary<int, string>?[] _namesByObject = new Dictionary<int, string>?[s_dictionaryKeys.Length];
     private readonly List<KeyValuePair<string, int>>?[] _entries = new List<KeyValuePair<string, int>>?[s_dictionaryKeys.Length];
     private readonly int[] _counters = new int[s_prefixes.Length];
@@ -178,7 +181,8 @@ internal sealed class PdfResourceScope
         }
 
         int number = ++_counters[(int)kind];
-        string name = string.Create(CultureInfo.InvariantCulture, $"{s_prefixes[(int)kind]}{number}");
+        string[] first = s_firstNames[(int)kind];
+        string name = number <= first.Length ? first[number - 1] : Name(kind, number);
         names.Add(objectNumber, name);
         (_entries[dictionary] ??= []).Add(new KeyValuePair<string, int>(name, objectNumber));
         return name;
@@ -212,6 +216,26 @@ internal sealed class PdfResourceScope
         }
 
         writer.EndDictionary();
+    }
+
+    private static string Name(PdfResourceKind kind, int number)
+    {
+        return s_prefixes[(int)kind] + number.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static string[][] CreateFirstNames(int count)
+    {
+        string[][] names = new string[s_prefixes.Length][];
+        for (int kind = 0; kind < names.Length; kind++)
+        {
+            names[kind] = new string[count];
+            for (int i = 0; i < count; i++)
+            {
+                names[kind][i] = Name((PdfResourceKind)kind, i + 1);
+            }
+        }
+
+        return names;
     }
 
     private static void CheckKind(PdfResourceKind kind)

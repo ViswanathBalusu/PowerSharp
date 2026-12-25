@@ -269,6 +269,7 @@
           "PowerSharp.Mcp": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",
           "PowerSharp.Rendering": "[0.1.0-dev, )",
+          "PowerSharp.Rendering.Native": "[0.1.0-dev, )",
           "PowerSharp.TestUtilities": "[0.1.0-dev, )",
           "powersharp-bench": "[0.1.0-dev, )",
           "powersharp-corpusgen": "[0.1.0-dev, )"

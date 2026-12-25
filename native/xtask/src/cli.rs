@@ -6,6 +6,7 @@
 
 use std::path::PathBuf;
 
+use crate::fuzz;
 use crate::rids::{self, Rid};
 
 /// The text printed for `help` and after a usage error.
@@ -13,17 +14,23 @@ pub const USAGE: &str = "\
 usage: cargo xtask <command> [options]
 
 commands:
-  build --rid <rid> [--out <dir>]        cargo build --release --locked --target <triple> -p powersharp-render, then
-                                         copy the artifact of spec 26 section 6.5 to <dir>/<rid>/
-                                         (default <dir>: <cargo target directory>/dist)
+  build --rid <rid> [--out <dir>]        the release library of a RID (spec 26 section 6.5), its symbol file and
+                                         size-report.json in <dir>/<rid>/ (default <dir>: <cargo target directory>/dist);
+                                         Linux needs cargo-zigbuild with Zig, Android the NDK, Apple systems a Mac
   test [--rid <rid>] [--bless]           policy checks, cargo test --workspace --locked, and the export check of the
                                          release library; --bless sets PS_NATIVE_BLESS=1 for the test processes so
-                                         that snapshot tests rewrite their expected files
+                                         that snapshot tests rewrite their expected files. linux-arm runs under
+                                         qemu-arm, android-* in an emulator of adb, *simulator-* in a booted simulator
   test --sanitize address                the tests of every crate, the C harness and the seeds of the fuzz targets under
                                          AddressSanitizer and LeakSanitizer (linux-x64, nightly toolchain with rust-src)
   test --miri                            the tests of the crates with `unsafe` code under Miri (nightly toolchain with
                                          miri and rust-src)
-  pack --artifacts <dir> --out <dir>     stage the package assets (not implemented yet, exit 3)
+  fuzz --target <name> --seconds <n>     run a fuzz target for n seconds of the processor and reduce its corpus in
+       [--seed <n>]                      fuzz/corpus/<name>; a finding goes to the store <dir>/native-<name>/<signature>
+       [--findings <dir>]                (default: target/fuzz/findings), the numbers of the run to <dir>/<name>.json
+       [--report <dir>]                  (default: target/fuzz/report)
+  pack --artifacts <dir> --out <dir>     put the libraries of <artifacts>/<rid>/, the notices (cargo about) and the SBOM
+                                         together for the package: dotnet pack -p:PowerSharpNativeAssets=<out>
   gate --rid <rid>                       evaluate the enablement gate (not implemented yet, exit 3)
   repro-check --rid <rid>                build twice and compare byte for byte (not implemented yet, exit 3)
   help                                   print this text
@@ -53,6 +60,15 @@ pub enum Command {
     Sanitize,
     /// `test --miri`.
     Miri,
+    /// `fuzz --target <name> --seconds <n> [--seed <n>] [--findings <dir>] [--report <dir>]`.
+    Fuzz(fuzz::Options),
+    /// `run-on android <program> [arguments]`: what cargo starts for each test program of Android. It is not in the usage text.
+    RunOnAndroid {
+        /// The test program.
+        program: String,
+        /// Its arguments, as they are.
+        arguments: Vec<String>,
+    },
     /// `pack --artifacts <dir> --out <dir>`.
     Pack {
         /// The directory that holds the per-RID build outputs.
@@ -219,6 +235,36 @@ pub fn parse<S: AsRef<str>>(args: &[S]) -> Result<Command, UsageError> {
                 bless: options.flag("--bless"),
             })
         }
+        "fuzz" => {
+            let options = collect(
+                "fuzz",
+                rest,
+                &["--target", "--seconds", "--seed", "--findings", "--report"],
+                &[],
+            )?;
+            let number = |name: &str, text: &str| match text.parse::<u64>() {
+                Ok(number) if number > 0 => Ok(number),
+                _ => Err(UsageError::new(format!(
+                    "{name} needs a whole number above 0, not `{text}`"
+                ))),
+            };
+            Ok(Command::Fuzz(fuzz::Options {
+                target: options.require("fuzz", "--target")?.to_owned(),
+                seconds: number("--seconds", options.require("fuzz", "--seconds")?)?,
+                seed: options
+                    .value("--seed")
+                    .map_or(Ok(1), |text| number("--seed", text))?,
+                findings: options.value("--findings").map(PathBuf::from),
+                report: options.value("--report").map(PathBuf::from),
+            }))
+        }
+        "run-on" => match rest {
+            [system, program, arguments @ ..] if system == "android" => Ok(Command::RunOnAndroid {
+                program: program.clone(),
+                arguments: arguments.to_vec(),
+            }),
+            _ => Err(UsageError::new("`run-on` needs `android` and a program")),
+        },
         "pack" => {
             let options = collect("pack", rest, &["--artifacts", "--out"], &[])?;
             Ok(Command::Pack {
@@ -335,6 +381,40 @@ mod tests {
     }
 
     #[test]
+    fn the_runner_of_android_passes_every_argument_on() {
+        assert_eq!(
+            parse_line("run-on android a/b --exact --help x").unwrap(),
+            Command::RunOnAndroid {
+                program: "a/b".into(),
+                arguments: vec!["--exact".into(), "--help".into(), "x".into()],
+            }
+        );
+        assert!(usage_message("run-on ios a").contains("android"));
+        assert!(usage_message("run-on android").contains("program"));
+    }
+
+    #[test]
+    fn fuzz_needs_a_target_and_a_time() {
+        assert_eq!(
+            parse_line("fuzz --target decode --seconds 60 --seed 7 --findings f --report r")
+                .unwrap(),
+            Command::Fuzz(fuzz::Options {
+                target: "decode".into(),
+                seconds: 60,
+                seed: 7,
+                findings: Some("f".into()),
+                report: Some("r".into()),
+            })
+        );
+        assert!(usage_message("fuzz --seconds 60").contains("--target"));
+        assert!(usage_message("fuzz --target decode").contains("--seconds"));
+        for value in ["0", "-1", "x", "1.5"] {
+            let message = usage_message(&format!("fuzz --target decode --seconds={value}"));
+            assert!(message.contains("above 0"), "{message}");
+        }
+    }
+
+    #[test]
     fn pack_needs_artifacts_and_out() {
         assert_eq!(
             parse_line("pack --artifacts in --out out").unwrap(),
@@ -415,7 +495,15 @@ mod tests {
 
     #[test]
     fn the_usage_text_names_every_command() {
-        for command in ["build", "test", "pack", "gate", "repro-check", "help"] {
+        for command in [
+            "build",
+            "test",
+            "fuzz",
+            "pack",
+            "gate",
+            "repro-check",
+            "help",
+        ] {
             assert!(USAGE.contains(command), "{command}");
         }
     }

@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Primitives.Colors;
@@ -51,9 +50,9 @@ internal readonly record struct StopFunctions(int Color, int Alpha)
 /// <b>Premultiplied alpha.</b> A PDF shading interpolates the colors straight and the alpha on its own, which is what
 /// <see cref="AlphaInterpolation.Straight"/> asks for. With <see cref="AlphaInterpolation.Premultiplied"/> the result in the reference
 /// evaluator is the interpolated premultiplied color divided by the interpolated alpha, which is not a linear function of the position when
-/// both alphas are below 1, so it is approximated by the straight interpolation. It is exact when one end of a segment is fully transparent,
-/// because then the color of the visible end is the color everywhere in the segment, and the builder gives that segment the color of the
-/// visible end at both ends. This is the common fade from a transparent stop to an opaque or half-transparent one; without it the color
+/// the alphas differ and neither is 0; <see cref="LinearSrgbStopExpander"/> gives such a segment more stops before the builder sees it. When
+/// one end of a segment is fully transparent, the color of the visible end is the color everywhere in the segment, and the builder writes that
+/// color at both ends. This is the common fade from a transparent stop to an opaque or half-transparent one; without it the color
 /// of the transparent stop, which means nothing, would tint the fade.
 /// </para>
 /// <para>
@@ -81,7 +80,7 @@ internal sealed class StopFunctionBuilder
 
     private readonly PdfObjectWriter _objects;
     private readonly Dictionary<Segment, int> _segments = [];
-    private readonly Dictionary<string, int> _stitched = new(StringComparer.Ordinal);
+    private readonly Dictionary<Stitching, int> _stitched = [];
 
     /// <summary>Creates a builder.</summary>
     /// <param name="objects">The object layer that numbers and frames the function objects.</param>
@@ -312,7 +311,7 @@ internal sealed class StopFunctionBuilder
             return number;
         }
 
-        string key = Key(segments, bounds);
+        Stitching key = new(segments, bounds);
         if (_stitched.TryGetValue(key, out int stitched))
         {
             return stitched;
@@ -342,26 +341,6 @@ internal sealed class StopFunctionBuilder
         }
 
         return top;
-    }
-
-    // The structure of a stitching function in text: its segments and its bounds, which is what equal functions have in common.
-    private static string Key(Segment[] segments, long[] bounds)
-    {
-        StringBuilder text = new();
-        foreach (Segment segment in segments)
-        {
-            text.Append(segment.Components).Append(':')
-                .Append(segment.A0).Append(',').Append(segment.B0).Append(',').Append(segment.C0).Append(',')
-                .Append(segment.A1).Append(',').Append(segment.B1).Append(',').Append(segment.C1).Append(';');
-        }
-
-        text.Append('|');
-        foreach (long bound in bounds)
-        {
-            text.Append(bound).Append(',');
-        }
-
-        return text.ToString();
     }
 
     // ISO 32000-2 Table 38: << /FunctionType 2 /Domain [0 1] /C0 [...] /C1 [...] /N 1 >>
@@ -451,4 +430,37 @@ internal sealed class StopFunctionBuilder
 
     // A type 2 function by its values: the number of outputs (3 for a color, 1 for an alpha) and the start and end values in units; unused values are 0.
     private readonly record struct Segment(int Components, long A0, long B0, long C0, long A1, long B1, long C1);
+
+    // The segments and the bounds of a stitching function, which is what equal functions have in common.
+    private readonly struct Stitching(Segment[] segments, long[] bounds) : IEquatable<Stitching>
+    {
+        private readonly Segment[] _segments = segments;
+        private readonly long[] _bounds = bounds;
+
+        public bool Equals(Stitching other)
+        {
+            return _segments.AsSpan().SequenceEqual(other._segments) && _bounds.AsSpan().SequenceEqual(other._bounds);
+        }
+
+        public override bool Equals(object? obj)
+        {
+            return obj is Stitching other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            HashCode hash = default;
+            foreach (Segment segment in _segments)
+            {
+                hash.Add(segment);
+            }
+
+            foreach (long bound in _bounds)
+            {
+                hash.Add(bound);
+            }
+
+            return hash.ToHashCode();
+        }
+    }
 }

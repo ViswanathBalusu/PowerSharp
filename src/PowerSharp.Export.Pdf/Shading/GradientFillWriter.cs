@@ -47,8 +47,8 @@ namespace PowerSharp.Export.Pdf.Shading;
 /// <b>Transparent stops (T27.06.03, FR-PDF-114).</b> A gradient with a stop alpha below 1 is the opaque color shading under a luminosity soft
 /// mask that <see cref="AlphaGradientWriter"/> writes: <c>q path W n cm /GSn gs /Shn sh Q</c>, where the ExtGState sets the mask whose group
 /// paints a DeviceGray shading of the same type, coordinates and domain with the function of the stop alphas (the widened one for repeat and
-/// reflect), over the bounds of the fill in paint space. The colors follow the premultiplied-alpha approximation that
-/// <see cref="StopFunctionBuilder"/> documents. Without an <see cref="AlphaGradientWriter"/>, or under PDF/A-1, such a gradient throws
+/// reflect), over the bounds of the fill in paint space. Premultiplied colors between two visible stops of
+/// different alpha get the inserted stops of <see cref="LinearSrgbStopExpander"/>. Without an <see cref="AlphaGradientWriter"/>, or under PDF/A-1, such a gradient throws
 /// <see cref="NotSupportedException"/> before anything is written.
 /// </para>
 /// <para>
@@ -70,7 +70,7 @@ namespace PowerSharp.Export.Pdf.Shading;
 /// <para>
 /// <b>Interning (FR-PDF-120).</b> A shading is interned by its type, its rounded coordinates, its domain and extend mode, its color space
 /// (DeviceRGB for colors, DeviceGray for the alphas of a soft mask), its stops, its interpolation space and the alpha interpolation that its
-/// function depends on (premultiplied only matters with a fully transparent stop), so a gradient that is painted again, on any page, names the
+/// function depends on (premultiplied only matters between stops of different alpha), so a gradient that is painted again, on any page, names the
 /// object that was written first. The shading is numbered before the functions it names (FR-PDF-022) and is written at its first use, after
 /// them, so no other object may be open when <see cref="TryFill"/> is called, which holds while content streams are built in memory. Two stop
 /// lists that differ but give one function (an explicit stop at offset 0 with the color of the first stop, for example) give two shadings
@@ -318,7 +318,7 @@ internal sealed class GradientFillWriter
         return (long)Math.Round(Math.Clamp((double)alpha, 0.0, 1.0) * AlphaOne, MidpointRounding.AwayFromZero);
     }
 
-    // Premultiplied alpha changes the function only where a stop is fully transparent (see StopFunctionBuilder), so the key keeps it there only.
+    // Premultiplied alpha changes the function only between stops of different alpha, so the key keeps it there only.
     private static AlphaInterpolation EffectiveAlphaInterpolation(GradientStops stops, AlphaInterpolation alphaInterpolation)
     {
         if (alphaInterpolation == AlphaInterpolation.Straight)
@@ -328,7 +328,7 @@ internal sealed class GradientFillWriter
 
         foreach (GradientStop stop in stops.AsSpan())
         {
-            if (AlphaUnits(stop.Color.A) == 0)
+            if (AlphaUnits(stop.Color.A) != AlphaUnits(stops[0].Color.A))
             {
                 return alphaInterpolation;
             }

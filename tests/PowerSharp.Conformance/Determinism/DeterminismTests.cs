@@ -62,6 +62,22 @@ public sealed class DeterminismTests
         }
     }
 
+    /// <summary>A deck that is built with the clock of the system is another one on each runner, and all of its saves with it.</summary>
+    [TestMethod]
+    public void BuiltDecks_AreTheSameAtAnotherTime()
+    {
+        (string Name, byte[] Data)[] first = DeterminismDecks.Built();
+
+        // The properties of a deck hold whole seconds.
+        Thread.Sleep(1_100);
+        (string Name, byte[] Data)[] second = DeterminismDecks.Built();
+
+        for (int i = 0; i < first.Length; i++)
+        {
+            Assert.IsNull(DeterminismHarness.Describe(first[i].Data, second[i].Data), first[i].Name);
+        }
+    }
+
     internal static (string, byte[])[] Inputs()
     {
         return

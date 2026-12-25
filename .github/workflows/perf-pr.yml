@@ -1,0 +1,90 @@
+# The `perf-pr` workflow (T35.09.01, FR-NFR-070): a pull request that makes a benchmark more than 10% slower, or lets it allocate more than 2% more, fails.
+#
+# The job runs eng/ci/perf-gate.sh, which measures the code before the change (the tip of the target branch) and the code with it one after the other on
+# the same runner; docs/perf/methodology.md, "The gate of pull requests", tells how to run the same thing locally. A pull request that changes no
+# measured code passes after the build, so the check can be a required one.
+#
+# A regression that is worth its cost is accepted with a line `Perf justification: <reason>` in the description and the label `perf-accepted`. The
+# label starts the job again, so write the line first.
+#
+# Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): read-only repository access, every third-party action pinned to a full
+# commit SHA with the release in a comment, no secrets, no privileged pull request trigger.
+name: perf-pr
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+concurrency:
+  group: perf-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+  # The profile of the hosted runners in docs/perf/machines.md.
+  POWERSHARP_BENCH_MACHINE: R2
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  quick-gate:
+    name: quick gate
+    runs-on: ubuntu-latest
+    # Two builds, two quick runs of at most 10 minutes, and a second run of what regressed.
+    timeout-minutes: 60
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The merge commit of the pull request: its first parent is the current tip of the target branch.
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      # Without a font a page has no text, and the benchmarks would measure empty pages.
+      - name: Install fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-liberation
+      # Labels and description are text of the author: they reach the step through the environment, never as script text.
+      - name: Measure the target branch and the change, and compare
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
+          git -c core.quotepath=false diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
+          printf '%s\n' "$PR_BODY" > "$RUNNER_TEMP/description.md"
+          args=(--description "$RUNNER_TEMP/description.md")
+          if printf '%s' "$LABELS" | grep -q '"perf-accepted"'; then args+=(--label perf-accepted); fi
+          bash eng/ci/annotate.sh bash eng/ci/perf-gate.sh "$RUNNER_TEMP/base" "$RUNNER_TEMP/changed.txt" "${args[@]}"
+      - name: Write the job summary
+        if: ${{ !cancelled() }}
+        run: if [ -f artifacts/perf-gate/summary.md ]; then cat artifacts/perf-gate/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Upload the results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: perf-gate
+          path: artifacts/perf-gate
+          if-no-files-found: ignore
+          retention-days: 14

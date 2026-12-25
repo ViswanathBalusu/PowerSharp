@@ -144,7 +144,7 @@ public static class AgentServerApplication
         // The agent can read, change and export, so a token that starts it must allow all of that. What it can do is only read.
         var run = new EndpointRules { Access = AccessGroups.Read | AccessGroups.Write | AccessGroups.Export, Body = RequestBody.Json, Effect = DeckEffect.Deck, IsRun = true };
         var read = new EndpointRules();
-        endpoints.MapPowerSharpAgUi("/agui", services.Host).Add(endpoint =>
+        endpoints.MapPowerSharpAgUi("/agui", services.Host, new AgUiOptions { WorkUntil = context => ServerIdentity.WorkUntil(context, services.Options) }).Add(endpoint =>
             endpoint.Metadata.Add(endpoint.Metadata.OfType<IHttpMethodMetadata>().Any(static methods => methods.HttpMethods.Contains(HttpMethods.Get)) ? read : run));
         if (services.Options.HasA2A)
         {

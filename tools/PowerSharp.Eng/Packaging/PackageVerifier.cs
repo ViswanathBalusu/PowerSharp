@@ -251,9 +251,17 @@ internal sealed class PackageVerifier
             }
         }
 
+        IEnumerable<string> further = kind.RequiredWith
+            .Where(condition => entries.Exists(PackageLayouts.CompilePattern(condition.Key, nuspec.Id).IsMatch))
+            .SelectMany(static condition => condition.Value);
+        foreach (string required in further.Select(pattern => pattern.Replace("{id}", nuspec.Id, StringComparison.Ordinal)).Where(required => !present.Contains(required)))
+        {
+            findings.Add(new PackageFinding(name, PackageFindingKind.MissingFile, $"required file '{required}' is missing (layout of kind '{kind.Name}', for the other files of the package)"));
+        }
+
         List<Regex> allowed =
         [
-            .. _layouts.CommonRequired.Concat(_layouts.CommonAllowed).Concat(kind.Required).Concat(kind.Allowed).Select(pattern => PackageLayouts.CompilePattern(pattern, nuspec.Id)),
+            .. _layouts.CommonRequired.Concat(_layouts.CommonAllowed).Concat(kind.Required).Concat(kind.Allowed).Concat(kind.RequiredWith.Values.SelectMany(static files => files)).Select(pattern => PackageLayouts.CompilePattern(pattern, nuspec.Id)),
         ];
         foreach (string entry in entries.Order(StringComparer.Ordinal))
         {

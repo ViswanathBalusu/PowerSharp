@@ -1,8 +1,14 @@
 # PowerSharp.Primitives
 
-Shared value types used by every other PowerSharp package: lengths in EMU, geometry, colors, diagnostics, limits and the blob store.
+Shared types used by the other PowerSharp packages: lengths, geometry, colors, diagnostics, limits and the blob store. The other packages bring it in, so you rarely install it yourself.
 
-> **Status: pre-release skeleton.** This package currently contains no public API. Its API is planned for milestone M1; it follows chapter 04 (core primitives) and 05 (diagnostics and limits) of the PowerSharp specification. The sample below shows the planned entry point and does not compile yet.
+> **Status: pre-release.** The API can still change before 1.0.
+
+What it can do today:
+
+- Lengths, angles and ratios with exact conversion between EMU, points, inches, millimeters and pixels.
+- Points, sizes, rectangles and affine transforms; color specifications, color transforms and color spaces.
+- Diagnostics with stable codes, resource limits, progress reports and resource resolvers.
 
 ## Install
 
@@ -10,15 +16,19 @@ Shared value types used by every other PowerSharp package: lengths in EMU, geome
 dotnet add package PowerSharp.Primitives
 ```
 
-## Sample
+To only convert a file from one format to another, install `PowerSharp.Conversion`. To get all the libraries with one reference, install `PowerSharp.All`.
 
-Planned API (arrives in milestone M1):
+## Sample
 
 ```csharp
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
 
 Length width = Length.FromInches(13.333);
 Length height = Length.FromMillimeters(190.5);
+Console.WriteLine($"{width.Emu} x {height.Emu} EMU");
+
+ColorSpec accent = ColorSpec.FromHex("#1F6FEB");
 ```
 
 ## License

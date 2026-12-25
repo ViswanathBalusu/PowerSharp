@@ -58,7 +58,6 @@
     clearTimeout(timer);
     const target = draft;
     if (target === null || drag !== null || sent !== null) return;
-    if (editor.isSending) return wait();
     const operations = setFrame(shape.ref, frame, target);
     if (operations.length === 0) {
       draft = null;

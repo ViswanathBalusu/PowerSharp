@@ -1,0 +1,21 @@
+<Project>
+
+  <!-- iOS, tvOS and Mac Catalyst link the native core into the app: the binding looks for it there (`__Internal`). A build for a simulator
+       and one for a device have different libraries, so this uses the runtime identifier of the inner build. An app without one for
+       which the package has a library draws with the managed backend. -->
+  <PropertyGroup Condition="'$(TargetPlatformIdentifier)' == 'ios' or '$(TargetPlatformIdentifier)' == 'tvos' or '$(TargetPlatformIdentifier)' == 'maccatalyst'">
+    <PowerSharpNativeLibrary>$(MSBuildThisFileDirectory)../runtimes/$(RuntimeIdentifier)/native/libpowersharp_render.a</PowerSharpNativeLibrary>
+    <!-- What `rustc -print native-static-libs` says that the library needs; `cargo xtask build` compares it. -->
+    <PowerSharpNativeLinkerFlags>-lSystem -lc -lm</PowerSharpNativeLinkerFlags>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(PowerSharpNativeLibrary)' != '' and '$(RuntimeIdentifier)' != '' and Exists('$(PowerSharpNativeLibrary)')">
+    <NativeReference Include="$(PowerSharpNativeLibrary)">
+      <Kind>Static</Kind>
+      <!-- Nothing in the app refers to the library before it runs, so the linker would leave it out. -->
+      <ForceLoad>true</ForceLoad>
+      <LinkerFlags>$(PowerSharpNativeLinkerFlags)</LinkerFlags>
+    </NativeReference>
+  </ItemGroup>
+
+</Project>

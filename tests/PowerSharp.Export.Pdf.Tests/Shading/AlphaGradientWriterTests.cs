@@ -283,7 +283,7 @@ public sealed class AlphaGradientWriterTests
     [Requirement("FR-PDF-114")]
     public void GetShading_GivesTheOpaqueColorShading()
     {
-        LinearGradientPaint paint = new(new PointF(0, 0), new PointF(10, 0), Stops((0f, s_red), (1f, s_halfBlue)));
+        LinearGradientPaint paint = new(new PointF(0, 0), new PointF(10, 0), Stops((0f, s_red), (1f, s_halfBlue)), alphaInterpolation: AlphaInterpolation.Straight);
         var objects = WrittenObjects.Capture(writer =>
         {
             GradientFillWriter gradients = new(writer, new StopFunctionBuilder(writer));

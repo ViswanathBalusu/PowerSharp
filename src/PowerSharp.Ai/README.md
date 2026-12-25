@@ -12,6 +12,11 @@ dotnet add package PowerSharp.Ai
 
 ## Sample
 
+<!-- snippet-context
+using Microsoft.Extensions.AI;
+static IChatClient client = null!;
+-->
+
 ```csharp
 using Microsoft.Extensions.AI;
 using PowerSharp.Ai;

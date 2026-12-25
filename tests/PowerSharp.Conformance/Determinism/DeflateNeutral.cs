@@ -17,18 +17,38 @@ internal static partial class DeflateNeutral
     /// <returns>The entries of a ZIP package with their names, the objects of a PDF file with their streams decoded, or <see langword="null"/> for a file of another kind.</returns>
     internal static byte[]? Unpack(byte[] data)
     {
-        return data.AsSpan().StartsWith("PK\u0003\u0004"u8) ? Zip(data) : data.AsSpan().StartsWith("%PDF-"u8) ? Pdf(data) : null;
+        return IsZip(data) ? Zip(data) : data.AsSpan().StartsWith("%PDF-"u8) ? Pdf(data) : null;
+    }
+
+    /// <summary>Tells whether a file is a ZIP package.</summary>
+    internal static bool IsZip(ReadOnlySpan<byte> data)
+    {
+        return data.StartsWith("PK\u0003\u0004"u8);
+    }
+
+    /// <summary>Gives the parts of a ZIP package with their unpacked content, in the order of the package.</summary>
+    internal static List<(string Name, byte[] Data)> Parts(byte[] package)
+    {
+        using var zip = new ZipArchive(new MemoryStream(package), ZipArchiveMode.Read);
+        var parts = new List<(string, byte[])>(zip.Entries.Count);
+        foreach (ZipArchiveEntry entry in zip.Entries)
+        {
+            using Stream stream = entry.Open();
+            using var copy = new MemoryStream();
+            stream.CopyTo(copy);
+            parts.Add((entry.FullName, copy.ToArray()));
+        }
+
+        return parts;
     }
 
     private static byte[] Zip(byte[] data)
     {
         using var output = new MemoryStream();
-        using var zip = new ZipArchive(new MemoryStream(data), ZipArchiveMode.Read);
-        foreach (ZipArchiveEntry entry in zip.Entries)
+        foreach ((string name, byte[] content) in Parts(data))
         {
-            output.Write(Encoding.UTF8.GetBytes(entry.FullName));
-            using Stream stream = entry.Open();
-            stream.CopyTo(output);
+            output.Write(Encoding.UTF8.GetBytes(name));
+            output.Write(content);
         }
 
         return output.ToArray();

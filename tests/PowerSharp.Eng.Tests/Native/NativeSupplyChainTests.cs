@@ -184,6 +184,7 @@ public sealed class NativeSupplyChainTests
             "git diff --exit-code -- native/THIRD-PARTY-NOTICES.txt",
             "--locked",
             "RUSTUP_TOOLCHAIN=",
+            "cargo xtask pack --artifacts",
         })
         {
             StringAssert.Contains(workflow, expected, StringComparison.Ordinal);
@@ -191,12 +192,16 @@ public sealed class NativeSupplyChainTests
 
         foreach (string rid in new[] { "linux-x64", "linux-arm64", "win-x64", "osx-arm64" })
         {
-            Assert.AreEqual(3, Regex.Count(workflow, "rid: " + Regex.Escape(rid)), rid + " must be in the checks, the reproducibility and the parity matrix");
+            Assert.AreEqual(4, Regex.Count(workflow, "rid: " + Regex.Escape(rid) + @"\n"), rid + " must be in the checks, the build, the reproducibility and the parity matrix");
         }
 
         Assert.IsTrue(Regex.IsMatch(workflow, @"(?m)^permissions:\s*\n  contents: read\s*$"));
         Assert.IsFalse(Regex.IsMatch(workflow, "pull_request_target"));
-        Assert.IsFalse(Regex.IsMatch(workflow, @"\$\{\{\s*secrets\."));
+
+        // T26.14.03: only the steps that ask for reports and open them have a secret, and neither reads a finding.
+        string[] withSecret = [.. Regex.Split(workflow, @"\n      - name: ").Where(static step => step.Contains("secrets.", StringComparison.Ordinal))];
+        Expect.Sequence([.. withSecret.Select(static step => step.Split('\n')[0])], "List the reports that exist", "Open the reports");
+        Assert.IsTrue(withSecret.All(static step => Regex.Count(step, "secrets\\.") == Regex.Count(step, Regex.Escape("${{ secrets.FUZZ_SECURITY_TOKEN }}"))));
     }
 
     [TestMethod]
@@ -206,7 +211,9 @@ public sealed class NativeSupplyChainTests
 
         foreach (Match match in Regex.Matches(Workflow, @"uses:\s*(?<action>[\w./-]+)@(?<sha>[0-9a-f]{40})"))
         {
-            StringAssert.Contains(ci, match.Groups["action"].Value + "@" + match.Groups["sha"].Value, StringComparison.Ordinal, "ci.yml pins a different commit of " + match.Groups["action"].Value);
+            // actions/cache/restore is a part of actions/cache.
+            string action = string.Join('/', match.Groups["action"].Value.Split('/').Take(2));
+            StringAssert.Contains(ci, action + "@" + match.Groups["sha"].Value, StringComparison.Ordinal, "ci.yml pins a different commit of " + action);
         }
     }
 

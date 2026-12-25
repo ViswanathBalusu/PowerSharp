@@ -1,8 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Buffers.Binary;
 using System.Diagnostics;
-using System.IO.Compression;
 using System.Reflection;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -120,7 +118,7 @@ public static class DeterminismHarness
         }
 
         string message = "differs from the first run at byte " + Offset(expected, actual) + " (lengths " + expected.Length + " and " + actual.Length + ")";
-        return IsZip(expected) && IsZip(actual) ? message + "; " + DescribeParts(expected.ToArray(), actual.ToArray()) : message;
+        return DeflateNeutral.IsZip(expected) && DeflateNeutral.IsZip(actual) ? message + "; " + DescribeParts(expected.ToArray(), actual.ToArray()) : message;
     }
 
     /// <summary>Does the job of a child process: finds the function of the job, and writes its output of each input.</summary>
@@ -227,15 +225,10 @@ public static class DeterminismHarness
         return expected.CommonPrefixLength(actual);
     }
 
-    private static bool IsZip(ReadOnlySpan<byte> data)
-    {
-        return data.Length >= 4 && BinaryPrimitives.ReadUInt32LittleEndian(data) == 0x04034B50;
-    }
-
     private static string DescribeParts(byte[] expected, byte[] actual)
     {
-        List<(string Name, byte[] Data)> one = Parts(expected);
-        List<(string Name, byte[] Data)> two = Parts(actual);
+        List<(string Name, byte[] Data)> one = DeflateNeutral.Parts(expected);
+        List<(string Name, byte[] Data)> two = DeflateNeutral.Parts(actual);
         for (int i = 0; i < Math.Min(one.Count, two.Count); i++)
         {
             if (one[i].Name != two[i].Name)
@@ -257,20 +250,5 @@ public static class DeterminismHarness
     {
         int from = Math.Max(0, offset - 20);
         return Encoding.UTF8.GetString(data, from, Math.Min(60, data.Length - from));
-    }
-
-    private static List<(string Name, byte[] Data)> Parts(byte[] package)
-    {
-        using var zip = new ZipArchive(new MemoryStream(package), ZipArchiveMode.Read);
-        var parts = new List<(string, byte[])>(zip.Entries.Count);
-        foreach (ZipArchiveEntry entry in zip.Entries)
-        {
-            using Stream stream = entry.Open();
-            using var copy = new MemoryStream();
-            stream.CopyTo(copy);
-            parts.Add((entry.FullName, copy.ToArray()));
-        }
-
-        return parts;
     }
 }

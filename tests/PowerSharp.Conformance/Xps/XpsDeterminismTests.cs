@@ -44,10 +44,10 @@ public sealed class XpsDeterminismTests
         CollectionAssert.AreEqual(Export(deck, variant, 1), Export(deck, variant, 4));
     }
 
-    /// <summary>A deck of several slides with text of several scripts, in the fonts of the test set.</summary>
+    /// <summary>A deck of several slides with text of several scripts, in the fonts of the test set. Its clock stands still, so that it is the same in each run.</summary>
     internal static byte[] MultilingualDeck()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = Presentation.Create(new CreateOptions { TimeProvider = new TestClock() });
         string[] texts =
         [
             "Office affairs: the first efficient waffle, \u00C5ngstr\u00F6m",

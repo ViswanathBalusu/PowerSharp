@@ -906,7 +906,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.12.01 — Desktop and server targets
 
-- Status: todo
+- Status: review (first run of the jobs build for Windows)
 - Estimate: M
 - Depends on: T26.01.06, T02.07.04
 - Spec: FR-NAT-120, FR-NAT-126
@@ -916,17 +916,17 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.12.02 — glibc 2.17 floor and static musl
 
-- Status: todo
+- Status: review (first run of the jobs build for glibc, musl and linux-arm, and of the load check in Alpine)
 - Estimate: S
 - Depends on: T26.12.01
 - Spec: FR-NAT-121
 - Files: native/xtask/src/elf.rs, native/xtask/src/build.rs, native/xtask/tests/elf.rs
-- Done when: Linux glibc RIDs build against glibc 2.17 with the toolchain S02.07 provides (`cargo-zigbuild` with the `.2.17` target suffix, or the manylinux2014 container); a std-only ELF reader in xtask fails the build when `.gnu.version_r` requires a `GLIBC_` version above 2.17 or when a musl asset has a `DT_NEEDED` entry; each musl asset is loaded by the .NET runtime in an Alpine container and renders a page (spec 26 FR-NAT-121 requires fully static musl objects; the risk of a second libc inside a dynamically linked musl host is reported).
-- Tests: native/xtask/tests/elf.rs (minimal ELF images built in the test that need `GLIBC_2.18` or carry a `DT_NEEDED` entry are rejected; compliant images pass); the Alpine load check in a dispatched run (link recorded).
+- Done when: Linux glibc RIDs build against glibc 2.17 with the toolchain S02.07 provides (`cargo-zigbuild` with the `.2.17` target suffix, or the manylinux2014 container); a std-only ELF reader in xtask fails the build when `.gnu.version_r` requires a `GLIBC_` version above 2.17 or when a musl asset needs another library than the musl C library; each musl asset is loaded by the .NET runtime in an Alpine container and renders a page (spec 26 FR-NAT-121: the Rust standard library is linked statically, and the only `DT_NEEDED` entry is the C library of musl, since a second C library in a process that .NET started with the first is never initialised).
+- Tests: native/xtask/tests/elf.rs (minimal ELF images built in the test that need `GLIBC_2.18` or, for musl, need another library than the C library are rejected; compliant images pass); the Alpine load check in a dispatched run (link recorded).
 
 #### T26.12.03 — Android ABIs with 16 KB pages
 
-- Status: todo
+- Status: review (first run of the Android emulator)
 - Estimate: M
 - Depends on: T26.12.01, T02.07.05
 - Spec: FR-NAT-122, FR-NAT-126
@@ -936,7 +936,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.12.04 — Apple static libraries and link requirements
 
-- Status: todo
+- Status: review (first run of the iOS simulator and of the link for iOS and tvOS)
 - Estimate: M
 - Depends on: T26.12.01, T02.07.05
 - Spec: FR-NAT-123, FR-NAT-126
@@ -1056,13 +1056,13 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.14.03 — Nightly fuzz job
 
-- Status: todo
+- Status: review (first night of the five fuzz jobs, and a branch with a planted panic)
 - Estimate: S
 - Depends on: T26.14.01
 - Spec: TR-NAT-005
 - Files: .github/workflows/native.yml, native/xtask/src/fuzz.rs
-- Done when: `cargo xtask fuzz --target <name> --seconds <n>` builds and runs the targets of `native/fuzz`; a nightly job runs each target for at least one CPU hour (the driver ends an input after 10 s, and the allocator of the targets limits the memory of each call), keeps a minimized corpus in the cache per target, uploads crash inputs, opens an issue per new crash signature, and records the result per native source commit for the release guard of T26.14.06.
-- Tests: A dispatched run completes every target (link recorded); a branch with a planted panic in the decoder produces a crash artifact and a red job.
+- Done when: `cargo xtask fuzz --target <name> --seconds <n>` builds and runs the targets of `native/fuzz`; a nightly job runs each target for at least one CPU hour (the driver ends an input after 10 s, and the allocator of the targets limits the memory of each call), keeps a minimized corpus in the cache per target, keeps crash inputs in the private finding store of the runner (FR-TST-500), opens one report per new signature (a draft security advisory when it can be a vulnerability, otherwise a public issue), and records the result per native source commit for the release guard of T26.14.06.
+- Tests: A dispatched run completes every target (link recorded); a branch with a planted panic in the decoder produces a finding in the store and a red job.
 
 #### T26.14.04 — AddressSanitizer and LeakSanitizer job
 
@@ -1194,7 +1194,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.16.01 — Banned-crate policy and dependency register
 
-- Status: todo
+- Status: review (a branch that adds a banned crate and must fail)
 - Estimate: S
 - Depends on: T26.01.06
 - Spec: FR-NAT-210, FR-NAT-211, FR-NAT-212, TR-NAT-013
@@ -1204,7 +1204,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.16.02 — Notices and native SBOM
 
-- Status: todo
+- Status: review (first run of `cargo xtask pack` with cargo-about on GitHub)
 - Estimate: S
 - Depends on: T26.16.01, T02.06.04
 - Spec: FR-NAT-214, FR-PLT-037
@@ -1244,7 +1244,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.16.06 — Binary size budget
 
-- Status: todo
+- Status: review (first run of the size check of the other platforms)
 - Estimate: S
 - Depends on: T26.12.01
 - Spec: FR-NAT-217, NFR-NAT-007
@@ -1363,7 +1363,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.18.03 — Zero-copy verification
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T26.04.04
 - Spec: NFR-NAT-006

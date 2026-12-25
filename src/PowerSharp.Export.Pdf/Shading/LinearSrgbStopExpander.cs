@@ -9,9 +9,9 @@ using PowerSharp.Primitives.Colors.Spaces;
 namespace PowerSharp.Export.Pdf.Shading;
 
 /// <summary>
-/// Approximates the linear-light interpolation of a <see cref="GradientSpace.LinearSrgb"/> gradient with stops that a PDF function
-/// interpolates in gamma-encoded sRGB (spec 27 FR-PDF-116): stops are inserted between the given ones until the per-channel error against
-/// the linear-light interpolation is at most 1/255.
+/// Approximates an interpolation that is no straight line in gamma-encoded sRGB, in which a PDF function interpolates, with more stops: the linear light of a
+/// <see cref="GradientSpace.LinearSrgb"/> gradient (spec 27 FR-PDF-116), and premultiplied alpha between two visible stops of different alpha (FR-DLS-032). Stops are inserted between
+/// the given ones until the per-channel error against the interpolation is at most 1/255.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -19,7 +19,7 @@ namespace PowerSharp.Export.Pdf.Shading;
 /// second, the reference evaluator (spec 03 section 6.5) decodes the components to linear light, interpolates them and encodes the result:
 /// <c>encode((1 - f) decode(c0) + f decode(c1))</c> with straight alpha, and with premultiplied alpha
 /// <c>encode(((1 - f) a0 decode(c0) + f a1 decode(c1)) / ((1 - f) a0 + f a1))</c>. The transfer functions are those of
-/// <see cref="SrgbTransfer"/>, which clamp to [0, 1]. The alpha is interpolated linearly in both modes, so the inserted stops carry the
+/// <see cref="SrgbTransfer"/>, which clamp to [0, 1]; for <see cref="GradientSpace.Srgb"/> they are the identity. The alpha is interpolated linearly in both modes, so the inserted stops carry the
 /// alpha of the straight line between the two stops and the alpha function stays exact.
 /// </para>
 /// <para>
@@ -34,7 +34,7 @@ namespace PowerSharp.Export.Pdf.Shading;
 /// <b>Segments that need no stops.</b> A segment of zero width (a hard edge) and, with premultiplied alpha, a segment with a fully transparent
 /// end are left alone: in the second the reference color is the color of the visible end everywhere, which is what the stop functions write
 /// for such a segment, and with both ends transparent nothing is visible. Stops are rounded to 1/1,000,000 for this test as the stop functions
-/// round them, so both agree on which ends are transparent.
+/// round them, so both agree on which ends are transparent. In gamma-encoded sRGB only premultiplied segments between two visible ends of different alpha need stops.
 /// </para>
 /// <para>
 /// <b>Limit.</b> The result holds at most <see cref="MaxStops"/> stops, which leaves room for the two end stops that the stop functions may
@@ -64,7 +64,7 @@ internal static class LinearSrgbStopExpander
 
     /// <summary>Gets the stops that approximate the interpolation of a gradient in its color space with interpolation in gamma-encoded sRGB.</summary>
     /// <param name="stops">The normalized stops.</param>
-    /// <param name="space">The color space of the interpolation; for <see cref="GradientSpace.Srgb"/> the stops are returned as they are.</param>
+    /// <param name="space">The color space of the interpolation; for <see cref="GradientSpace.Srgb"/> with straight alpha the stops are returned as they are.</param>
     /// <param name="alphaInterpolation">Whether the colors are premultiplied before they are interpolated.</param>
     /// <returns><paramref name="stops"/> itself when nothing is inserted; otherwise new stops that contain every given stop in order.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="stops"/> is <see langword="null"/>.</exception>
@@ -82,20 +82,21 @@ internal static class LinearSrgbStopExpander
             throw new ArgumentOutOfRangeException(nameof(alphaInterpolation), alphaInterpolation, "The alpha interpolation is not a defined value.");
         }
 
-        if (space != GradientSpace.LinearSrgb || stops.IsSolid)
+        bool linear = space == GradientSpace.LinearSrgb;
+        bool premultiplied = alphaInterpolation == AlphaInterpolation.Premultiplied;
+        if ((!linear && !premultiplied) || stops.IsSolid)
         {
             return stops;
         }
 
         ReadOnlySpan<GradientStop> all = stops.AsSpan();
-        bool premultiplied = alphaInterpolation == AlphaInterpolation.Premultiplied;
         List<GradientStop> result = new(all.Length * 4);
         result.Add(all[0]);
         for (int index = 1; index < all.Length; index++)
         {
             // The stops that are still to come must fit after this segment.
             int budget = MaxStops - (all.Length - index);
-            Segment segment = new(all[index - 1], all[index], premultiplied);
+            Segment segment = new(all[index - 1], all[index], linear, premultiplied);
             if (segment.NeedsStops && result.Count < budget)
             {
                 Refine(segment, segment.Start, segment.End, segment.Color0, segment.Color1, result, budget);
@@ -153,7 +154,7 @@ internal static class LinearSrgbStopExpander
     private readonly record struct Rgb(double R, double G, double B);
 
     // One segment between two given stops: its ends on the grid, the encoded colors at its ends as the stop functions write them (clamped),
-    // and the linear-light components and alphas from which the reference is computed.
+    // and the components in the space of the interpolation and the alphas from which the reference is computed.
     private readonly struct Segment
     {
         private readonly double _r0;
@@ -164,27 +165,29 @@ internal static class LinearSrgbStopExpander
         private readonly double _b1;
         private readonly double _a0;
         private readonly double _a1;
+        private readonly bool _linear;
         private readonly bool _premultiplied;
 
-        public Segment(GradientStop from, GradientStop to, bool premultiplied)
+        public Segment(GradientStop from, GradientStop to, bool linear, bool premultiplied)
         {
+            _linear = linear;
             Start = ToUnits(from.Offset);
             End = ToUnits(to.Offset);
             Color0 = new Rgb(Clamp01(from.Color.R), Clamp01(from.Color.G), Clamp01(from.Color.B));
             Color1 = new Rgb(Clamp01(to.Color.R), Clamp01(to.Color.G), Clamp01(to.Color.B));
-            _r0 = SrgbTransfer.Decode(from.Color.R);
-            _g0 = SrgbTransfer.Decode(from.Color.G);
-            _b0 = SrgbTransfer.Decode(from.Color.B);
-            _r1 = SrgbTransfer.Decode(to.Color.R);
-            _g1 = SrgbTransfer.Decode(to.Color.G);
-            _b1 = SrgbTransfer.Decode(to.Color.B);
+            _r0 = Decode(from.Color.R);
+            _g0 = Decode(from.Color.G);
+            _b0 = Decode(from.Color.B);
+            _r1 = Decode(to.Color.R);
+            _g1 = Decode(to.Color.G);
+            _b1 = Decode(to.Color.B);
             _a0 = Clamp01(from.Color.A);
             _a1 = Clamp01(to.Color.A);
             _premultiplied = premultiplied;
 
             // A transparent end, premultiplied, makes the color of the other end hold along the whole segment.
             bool transparentEnd = ToUnits(from.Color.A) == 0 || ToUnits(to.Color.A) == 0;
-            NeedsStops = End - Start >= 2 && !(premultiplied && transparentEnd);
+            NeedsStops = End - Start >= 2 && !(premultiplied && transparentEnd) && (linear || ToUnits(from.Color.A) != ToUnits(to.Color.A));
         }
 
         public long Start { get; }
@@ -208,15 +211,25 @@ internal static class LinearSrgbStopExpander
                 double w1 = f * _a1;
                 double alpha = w0 + w1;
                 return new Rgb(
-                    SrgbTransfer.Encode(((w0 * _r0) + (w1 * _r1)) / alpha),
-                    SrgbTransfer.Encode(((w0 * _g0) + (w1 * _g1)) / alpha),
-                    SrgbTransfer.Encode(((w0 * _b0) + (w1 * _b1)) / alpha));
+                    Encode(((w0 * _r0) + (w1 * _r1)) / alpha),
+                    Encode(((w0 * _g0) + (w1 * _g1)) / alpha),
+                    Encode(((w0 * _b0) + (w1 * _b1)) / alpha));
             }
 
             return new Rgb(
-                SrgbTransfer.Encode((g * _r0) + (f * _r1)),
-                SrgbTransfer.Encode((g * _g0) + (f * _g1)),
-                SrgbTransfer.Encode((g * _b0) + (f * _b1)));
+                Encode((g * _r0) + (f * _r1)),
+                Encode((g * _g0) + (f * _g1)),
+                Encode((g * _b0) + (f * _b1)));
+        }
+
+        private double Decode(float component)
+        {
+            return _linear ? SrgbTransfer.Decode(component) : Clamp01(component);
+        }
+
+        private double Encode(double component)
+        {
+            return _linear ? SrgbTransfer.Encode(component) : component;
         }
 
         // The alpha at a grid position: the straight line between the alphas of the ends.

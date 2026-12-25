@@ -8,12 +8,13 @@ Every job calls `tools/Build/Build.cs` ([building.md](building.md)), so each job
 
 | Workflow | When | What | Reproduce with |
 |---|---|---|---|
-| `ci` | Pull requests, pushes to `main`, weekly without the package cache | `format`, `build` (and the samples), `test`, `layering`, `public-api`, `aot-smoke`, `spec`, `generated`, `dependency-audit` | `Build.cs format`, `build`, `test`, `layering`, `aot`, `spec`, `audit`; the other steps are single commands in `ci.yml` |
+| `ci` | Pull requests, pushes to `main`, weekly without the package cache | `format`, `build` (and the samples), `test`, `layering`, `public-api`, `pack`, `aot-smoke`, `spec`, `generated`, `dependency-audit` | `Build.cs format`, `build`, `test`, `layering`, `package`, `aot`, `spec`, `audit`; the other steps are single commands in `ci.yml` |
+| `perf-pr` | Pull requests | The speed gate: [quick benchmarks](../perf/methodology.md#the-gate-of-pull-requests) of the changed areas, before and after the change on the same runner | `bash eng/ci/perf-gate.sh` |
 | `web` | Pull requests, pushes to `main`, nightly | The web app: checks, unit tests, end-to-end tests in three browsers, protocol clients | The `npm` scripts of `apps/web` |
 | `docs` | Pull requests, pushes to `main` | The XML documentation gate with the guides of each feature area, one page per code, and the C# blocks of the guides compiled | `dotnet run --project tools/DocChecks -c Release -- xml-docs`, `code-pages` and `snippets`, then `dotnet build artifacts/docs/snippets` |
-| `native` | Changes under `native/`, nightly | The Rust core: lints, tests, reproducible builds, parity with the managed renderer, [sanitizers and Miri](../../native/docs/sanitizers.md), licenses | `cargo xtask test` in `native/`, `powersharp-eng native-double-build` |
-| `nightly` | Nightly | Tier 2 systems, short fuzzing runs, veraPDF, benchmarks, dashboard | `Build.cs test` and `aot` on the system |
-| `perf-nightly` | Nightly, once the reference computer R1 exists | The benchmarks of the harness on R1 | [r1-runbook.md](../perf/r1-runbook.md) |
+| `native` | Changes under `native/`, nightly | The Rust core: lints, tests, the library of each system and the package, reproducible builds, parity with the managed renderer, [sanitizers and Miri](../../native/docs/sanitizers.md), licenses. At night the fuzz targets, every week the tests on Android and iOS | `cargo xtask test`, `build` and `fuzz` in `native/` ([native.md](native.md)), `powersharp-eng native-double-build` |
+| `nightly` | Nightly | Tier 2 systems, short fuzzing runs, veraPDF, benchmarks, the time of a clean build ([budgets](../../eng/build-budgets.json)), the [trend store](../perf/methodology.md#trend-store), dashboard | `Build.cs test` and `aot` on the system |
+| `perf-nightly` | Called by `nightly`, once the reference computer R1 exists | The benchmarks of the harness on R1 | [r1-runbook.md](../perf/r1-runbook.md) |
 | `fuzz-nightly` | Nightly | The fuzzing campaign | [fuzzing.md](../testing/fuzzing.md) |
 | `culture-matrix`, `weekly` | Schedule | Cultures; browser, time zone and determinism runs | The commands in the files |
 
@@ -39,8 +40,25 @@ The steps of the fuzzing jobs do not do this, because a finding is private until
 
 ## Artifacts and retention
 
-- `ci` publishes test results (TRX), Cobertura coverage and crash or hang dumps as artifacts, and a run summary that lists the failed tests (FR-PLT-053). The `build` job uploads the binlog at `artifacts/logs/build.binlog`. The `aot-smoke` job uploads the binary size of each RID.
+- `ci` publishes test results (TRX), Cobertura coverage and crash or hang dumps as artifacts, and a run summary that lists the failed tests (FR-PLT-053). The `build` job uploads the binlog at `artifacts/logs/build.binlog`. The `aot-smoke` job uploads the sizes of its programs on each RID. The `pack` job uploads the packages and their SBOMs for 7 days.
 - `retention-days` of each upload step says how long an artifact is kept.
+
+## NativeAOT programs
+
+`aot-smoke` has three parts on each Tier 1 RID, because a hosted Mac needs more than 45 minutes for all of them:
+
+| Part | What | Reproduce with |
+|---|---|---|
+| `library` | `tests/PowerSharp.Aot.Smoke`, which uses every library | `dotnet run tools/Build/Build.cs -- aot` |
+| `servers` | The agent server and `powersharp-mcp`, each started and asked by a client | The commands below, for `powersharp-mcp` |
+| `pdf-size` | What the PDF export adds to the size of an app | `dotnet run tools/aot/PdfSize.cs` |
+
+```bash
+dotnet msbuild src/PowerSharp.Mcp.Tool -t:PublishMcpBinary -p:Configuration=Release
+dotnet run --project tests/PowerSharp.Mcp.Smoke -c Release -- artifacts/mcp-binaries/<rid>/powersharp-mcp
+```
+
+Without an argument `tests/PowerSharp.Mcp.Smoke` runs its unit tests: the client against a recorded conversation.
 
 ## Failure issues
 

@@ -1,8 +1,15 @@
 # PowerSharp.Provenance
 
-C2PA manifest creation, signing, embedding and verification. Signing keys are always supplied by the caller through `IProvenanceSigner`; PowerSharp never generates, stores or logs private keys.
+C2PA manifests, which say who made a file and how: create, sign and verify them. You supply the signing key through `IProvenanceSigner`. PowerSharp makes no keys, and stores and logs none.
 
-> **Status: pre-release skeleton.** The package has C2PA manifests, signing and verification; its API can still change. It follows chapter 40 (enhancements, C2PA provenance) of the PowerSharp specification.
+> **Status: pre-release.** The API can still change before 1.0.
+
+What it can do today:
+
+- Create manifests with assertions, and sign them with an X.509 certificate or your own signer.
+- Bind a manifest to the bytes of a file, and add a time stamp through your own client.
+- Read the manifest of a PNG or JPEG file or a separate manifest file, and verify signature, bytes and signer.
+- It does not yet put a manifest into a PNG, JPEG, PDF or PPTX file for you.
 
 ## Install
 
@@ -10,9 +17,18 @@ C2PA manifest creation, signing, embedding and verification. Signing keys are al
 dotnet add package PowerSharp.Provenance
 ```
 
-## Usage
+To only mark AI-made content in a deck, `PowerSharp` is enough.
 
-The signing and verification entry points are specified in chapter 40 and are not named yet.
+## Sample
+
+```csharp
+using PowerSharp.Provenance.Verification;
+
+VerificationResult result = ProvenanceVerifier.Verify(File.ReadAllBytes("picture.png"));
+Console.WriteLine($"{result.Status}, signer: {result.Trust} {result.Signer}");
+```
+
+Pass your trust anchors in `ProvenanceVerifierOptions` to decide whose signatures you accept. To sign, see the sample `PowerSharp.Samples.Provenance` in the repository.
 
 ## License
 

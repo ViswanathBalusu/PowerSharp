@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.IO.Compression;
+using System.Text;
 using System.Xml;
 using System.Xml.Schema;
 using PowerSharp.Testing.Suites;
@@ -12,25 +13,30 @@ namespace PowerSharp.Testing.Conformance;
 /// dictionaries, are validated against the schemas of ECMA-388 from the standards cache. The package is read with code of the harness, not of the library.
 /// </summary>
 /// <remarks>
-/// The ECMA-388 schemas are those of OpenXPS. Nobody publishes the schemas of XPS 1.0 (the MS XPS variant) any more, so an MS XPS package is validated against the
-/// <c>.xsd</c> files of the folder that the variable <see cref="Xps10SchemasVariable"/> names, and the test is inconclusive without it.
+/// The ECMA-388 schemas are those of OpenXPS. Nobody publishes the schemas of XPS 1.0 (the MS XPS variant) any more. An MS XPS package is validated against the <c>.xsd</c> files of the folder
+/// that the variable <see cref="Xps10SchemasVariable"/> names. Without it the schemas of ECMA-388 are used in the namespaces of XPS 1.0: both variants have the same model (spec 28 section 1), so
+/// they find a wrong element, attribute or value, but not a difference of the two standards.
 /// </remarks>
 public static class XpsValidation
 {
     /// <summary>The namespace of the markup of OpenXPS.</summary>
     public const string OpenXpsNamespace = "http://schemas.openxps.org/oxps/v1.0";
 
+    /// <summary>The namespace of the markup of XPS 1.0.</summary>
+    public const string Xps10Namespace = "http://schemas.microsoft.com/xps/2005/06";
+
     /// <summary>The environment variable that names the folder with the schemas of XPS 1.0.</summary>
     public const string Xps10SchemasVariable = "POWERSHARP_XPS_SCHEMAS";
 
     private const int ShownErrors = 20;
 
-    private static readonly Lazy<CompiledSchemas> s_openXps = new(
-        static () =>
+    private static readonly Lazy<CompiledSchemas> s_openXps = new(static () => Compile(static schema => schema), LazyThreadSafetyMode.PublicationOnly);
+
+    private static readonly Lazy<CompiledSchemas> s_xps10 = new(
+        static () => Compile(static schema => schema with
         {
-            var cache = new SchemaCache(ExternalSuites.Open(ExternalSuites.FindRepositoryRoot(AppContext.BaseDirectory)));
-            return CompiledSchemas.Compile([.. cache.Read(SchemaCache.OpenXpsSuite), .. cache.Read(SchemaCache.XmlNamespaceSuite)]);
-        },
+            Content = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(schema.Content).Replace(OpenXpsNamespace, Xps10Namespace, StringComparison.Ordinal)),
+        }),
         LazyThreadSafetyMode.PublicationOnly);
 
     /// <summary>Fails the test when a markup part of the package is not valid. The test is inconclusive when the schemas of its variant are not there.</summary>
@@ -52,23 +58,18 @@ public static class XpsValidation
     /// <returns>The schemas.</returns>
     public static XmlSchemaSet RequireSchemas(bool openXps)
     {
-        if (openXps)
+        string? directory = openXps ? null : Environment.GetEnvironmentVariable(Xps10SchemasVariable);
+        if (string.IsNullOrWhiteSpace(directory))
         {
             try
             {
-                return s_openXps.Value.Set;
+                return (openXps ? s_openXps : s_xps10).Value.Set;
             }
             catch (SuiteNotCachedException exception)
             {
                 Assert.Inconclusive(exception.Message);
                 throw;
             }
-        }
-
-        string? directory = Environment.GetEnvironmentVariable(Xps10SchemasVariable);
-        if (string.IsNullOrWhiteSpace(directory))
-        {
-            Assert.Inconclusive("Set " + Xps10SchemasVariable + " to the directory of the XPS 1.0 schemas (see tests/PowerSharp.Conformance/Xps/Schemas/README.md).");
         }
 
         return CompiledSchemas.Compile(Directory.EnumerateFiles(directory, "*.xsd").Order(StringComparer.Ordinal).Select(static path => new SchemaDocument(Path.GetFileName(path), File.ReadAllBytes(path)))).Set;
@@ -114,6 +115,12 @@ public static class XpsValidation
         }
 
         return errors;
+    }
+
+    private static CompiledSchemas Compile(Func<SchemaDocument, SchemaDocument> change)
+    {
+        var cache = new SchemaCache(ExternalSuites.Open(ExternalSuites.FindRepositoryRoot(AppContext.BaseDirectory)));
+        return CompiledSchemas.Compile([.. cache.Read(SchemaCache.OpenXpsSuite).Select(change), .. cache.Read(SchemaCache.XmlNamespaceSuite)]);
     }
 
     // The namespace of the root of the document sequence says which variant a package is.

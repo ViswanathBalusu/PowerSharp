@@ -31,12 +31,14 @@ internal sealed class RenderCallState : IDisposable
     private readonly DisplayList _list;
     private readonly IImageMaterializer _materializer;
     private readonly PathSinkFunctions _sink;
-    private readonly ImageHandleTable _images;
-    private readonly List<Pin> _pins = [];
 
     // On the pinned object heap, so the core may read it for the whole call.
     private readonly int[] _cancel = GC.AllocateArray<int>(1, pinned: true);
     private readonly CancellationTokenRegistration _registration;
+
+    // Made for the pages that need them, so that the others allocate less.
+    private ImageHandleTable? _images;
+    private List<Pin>? _pins;
     private List<Path>? _outlines;
     private GCHandle _self;
 
@@ -47,7 +49,6 @@ internal sealed class RenderCallState : IDisposable
         _list = list;
         _materializer = materializer;
         _sink = sink;
-        _images = ImageHandleTable.Create(list);
         Token = cancellationToken;
         _self = GCHandle.Alloc(this);
         _registration = cancellationToken.UnsafeRegister(static state => Volatile.Write(ref ((int[])state!)[0], 1), _cancel);
@@ -71,7 +72,7 @@ internal sealed class RenderCallState : IDisposable
     internal uint DegradedFlags { get; set; }
 
     /// <summary>The buffers that are pinned and not yet released.</summary>
-    internal int ActivePins => _pins.Count;
+    internal int ActivePins => _pins?.Count ?? 0;
 
     /// <summary>The pins that the core did not release and <see cref="Dispose"/> had to.</summary>
     internal int LeakedPins { get; private set; }
@@ -91,6 +92,7 @@ internal sealed class RenderCallState : IDisposable
     internal unsafe PsImageDesc GetImage(uint imageId, uint targetWidth, uint targetHeight)
     {
         Token.ThrowIfCancellationRequested();
+        _images ??= ImageHandleTable.Create(_list);
         if (!_images.TryGetImage(imageId, out ImageResource? resource))
         {
             throw new InvalidOperationException("The core asked for an image that the display list does not have.");
@@ -109,7 +111,7 @@ internal sealed class RenderCallState : IDisposable
         }
 
         MemoryHandle pin = image.Memory.Pin();
-        _pins.Add(new Pin(imageId, (nint)pin.Pointer, image, pin));
+        (_pins ??= []).Add(new Pin(imageId, (nint)pin.Pointer, image, pin));
         return new PsImageDesc
         {
             Pixels = (byte*)pin.Pointer,
@@ -122,9 +124,9 @@ internal sealed class RenderCallState : IDisposable
 
     internal void ReleaseImage(uint imageId, nint pixels)
     {
-        for (int i = _pins.Count - 1; i >= 0; i--)
+        for (int i = ActivePins - 1; i >= 0; i--)
         {
-            if (_pins[i].ImageId == imageId && _pins[i].Pixels == pixels)
+            if (_pins![i].ImageId == imageId && _pins[i].Pixels == pixels)
             {
                 _pins[i].Release();
                 _pins.RemoveAt(i);
@@ -179,13 +181,17 @@ internal sealed class RenderCallState : IDisposable
 
         // Disposing the registration waits for a running cancellation callback.
         _registration.Dispose();
-        LeakedPins = _pins.Count;
-        foreach (Pin pin in _pins)
+        LeakedPins = ActivePins;
+        if (_pins is not null)
         {
-            pin.Release();
+            foreach (Pin pin in _pins)
+            {
+                pin.Release();
+            }
+
+            _pins.Clear();
         }
 
-        _pins.Clear();
         _self.Free();
     }
 

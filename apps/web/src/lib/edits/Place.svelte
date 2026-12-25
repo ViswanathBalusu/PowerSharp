@@ -17,6 +17,7 @@
   const draft = new Draft<Record<keyof Frame, number | null>>(() => inCentimetres);
   const now = $derived(t('place.now', { x: inCentimetres.x, y: inCentimetres.y, width: inCentimetres.cx, height: inCentimetres.cy }));
   let failure = $state.raw<Failed | null>(null);
+  let isSaving = $state(false);
 
   const FIELDS = [
     ['x', t('place.x'), -1000],
@@ -26,11 +27,18 @@
   ] as const;
 
   async function save(): Promise<void> {
-    if (shape === null || editor.isSending) return;
-    const of = (name: keyof Frame) => fromCentimetres(draft.value[name] ?? inCentimetres[name], frame[name]);
-    const operations = setFrame(shape.ref, frame, { x: of('x'), y: of('y'), cx: of('cx'), cy: of('cy') });
-    if (operations.length === 0) return onclose();
-    const outcome = await editor.attempt(t('place.failed'), version, operations);
+    if (shape === null || isSaving) return;
+    const { ref } = shape;
+    const value = draft.value;
+    const of = (name: keyof Frame) => fromCentimetres(value[name] ?? inCentimetres[name], frame[name]);
+    const operations = () => setFrame(ref, frame, { x: of('x'), y: of('y'), cx: of('cx'), cy: of('cy') });
+    if (operations().length === 0) return onclose();
+    isSaving = true;
+    const seen = now;
+    // The changes before this one can have moved the element. Then the person looks at that first.
+    const outcome = await editor.attempt(t('place.failed'), version, { version: () => version, operations: () => (shape === null || now !== seen ? null : operations()) });
+    isSaving = false;
+    if (outcome === null) return;
     failure = 'result' in outcome ? null : outcome;
     if ('result' in outcome) {
       announcer.say(t('place.done'));
@@ -39,7 +47,7 @@
   }
 </script>
 
-<EditDialog title={t('place.title')} isGone={shape === null} isStale={draft.isStale} {now} {failure} isSending={editor.isSending} failedWhat={t('place.failed')} onsave={save} ontake={() => draft.take()} {onclose}>
+<EditDialog title={t('place.title')} isGone={shape === null} isStale={draft.isStale} {now} {failure} isSending={isSaving} failedWhat={t('place.failed')} onsave={save} ontake={() => draft.take()} {onclose}>
   <div class="fields">
     {#each FIELDS as [name, label, least], i (name)}
       <div class="field">

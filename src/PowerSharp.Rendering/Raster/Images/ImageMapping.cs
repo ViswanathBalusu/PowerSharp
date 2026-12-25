@@ -46,7 +46,21 @@ internal readonly struct ImageMapping
         _sourceHeight = (double)sourceRect.Height * image.Height;
         (FirstColumn, LastColumn) = TexelRange(_sourceX, _sourceWidth, image.Width);
         (FirstRow, LastRow) = TexelRange(_sourceY, _sourceHeight, image.Height);
+        (Left, Right) = CoveredRange(_sourceX, _sourceWidth, image.Width);
+        (Top, Bottom) = CoveredRange(_sourceY, _sourceHeight, image.Height);
     }
+
+    /// <summary>Gets the left edge, in the unit square, of the part that shows the image. A source rectangle that goes beyond the image leaves transparent padding around it.</summary>
+    internal float Left { get; }
+
+    /// <summary>Gets the top edge of the part that shows the image.</summary>
+    internal float Top { get; }
+
+    /// <summary>Gets the right edge of the part that shows the image; at most <see cref="Left"/> when the source rectangle lies beside the image.</summary>
+    internal float Right { get; }
+
+    /// <summary>Gets the bottom edge of the part that shows the image; at most <see cref="Top"/> when the source rectangle lies above or below the image.</summary>
+    internal float Bottom { get; }
 
     /// <summary>Gets the first texel column that sampling may read.</summary>
     internal int FirstColumn { get; }
@@ -113,5 +127,12 @@ internal readonly struct ImageMapping
         int first = (int)Math.Clamp(Math.Floor(start + EdgeTolerance), 0.0, size - 1);
         int last = (int)Math.Clamp(Math.Ceiling(start + length - EdgeTolerance) - 1.0, first, size - 1);
         return (first, last);
+    }
+
+    private static (float Low, float High) CoveredRange(double start, double length, int size)
+    {
+        double low = start < -EdgeTolerance ? -start / length : 0.0;
+        double high = start + length > size + EdgeTolerance ? (size - start) / length : 1.0;
+        return ((float)Math.Min(low, 1.0), (float)Math.Max(high, 0.0));
     }
 }

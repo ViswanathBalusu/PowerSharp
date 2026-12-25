@@ -4,6 +4,7 @@
 //! lifts the bans of the core crates). It still never downloads anything and never invokes `rustup`: a missing Rust
 //! target or tool is reported with the command that would install it, and the user runs it.
 
+use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -64,6 +65,55 @@ pub fn cargo() -> Command {
     command
 }
 
+/// `rustc` of the toolchain that built xtask, in the `native` folder.
+#[must_use]
+pub fn rustc() -> Command {
+    let program = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let mut command = Command::new(program);
+    command.current_dir(native_root());
+    command
+}
+
+/// The variable of cargo for a setting of one target: `CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER`.
+#[must_use]
+pub fn target_variable(triple: &str, setting: &str) -> String {
+    let name = triple.to_ascii_uppercase().replace(['-', '.'], "_");
+    format!("CARGO_TARGET_{name}_{setting}")
+}
+
+/// The time of the sources in seconds since 1970: `SOURCE_DATE_EPOCH`, or the time of the last commit.
+#[must_use]
+pub fn source_time() -> Option<u64> {
+    if let Ok(time) = std::env::var("SOURCE_DATE_EPOCH") {
+        return time.trim().parse().ok();
+    }
+    let mut git = Command::new("git");
+    git.current_dir(native_root())
+        .args(["log", "-1", "--format=%ct"]);
+    capture(&mut git, "git log").ok()?.trim().parse().ok()
+}
+
+/// The time `seconds` after 1970 as `yyyy-MM-ddTHH:mm:ssZ`.
+#[must_use]
+pub fn utc(seconds: u64) -> String {
+    // The day of the calendar after days since 1970, by the method of Howard Hinnant.
+    let day = seconds / 86_400 + 719_468;
+    let era = day / 146_097;
+    let of_era = day % 146_097;
+    let year = (of_era - of_era / 1460 + of_era / 36_524 - of_era / 146_096) / 365;
+    let of_year = of_era - (365 * year + year / 4 - year / 100);
+    let month = (5 * of_year + 2) / 153;
+    let date = of_year - (153 * month + 2) / 5 + 1;
+    let month = if month < 10 { month + 3 } else { month - 9 };
+    let year = year + era * 400 + u64::from(month <= 2);
+    format!(
+        "{year:04}-{month:02}-{date:02}T{:02}:{:02}:{:02}Z",
+        seconds / 3600 % 24,
+        seconds / 60 % 60,
+        seconds % 60
+    )
+}
+
 /// The command as a shell-like line, for the log.
 #[must_use]
 pub fn display(command: &Command) -> String {
@@ -92,6 +142,39 @@ pub fn run(command: &mut Command, what: &str) -> Outcome {
             "{what} could not start `{}`: {error}",
             command.get_program().to_string_lossy()
         ))),
+    }
+}
+
+/// Runs `command`, shows its error output as it comes and returns it. Cargo writes its messages there.
+///
+/// # Errors
+///
+/// As [`run`].
+pub fn run_logged(command: &mut Command, what: &str) -> Result<String, Failure> {
+    println!("xtask: {}", display(command));
+    let failed = |error: std::io::Error| Failure::new(format!("{what}: {error}"));
+    let mut child = command
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .map_err(failed)?;
+    let mut log = String::new();
+    if let Some(pipe) = child.stderr.take() {
+        for line in BufReader::new(pipe).split(b'\n') {
+            let line = line.map_err(failed)?;
+            let line = String::from_utf8_lossy(&line);
+            eprintln!("{line}");
+            log.push_str(&line);
+            log.push('\n');
+        }
+    }
+    let status = child.wait().map_err(failed)?;
+    if status.success() {
+        Ok(log)
+    } else {
+        Err(Failure::new(format!(
+            "{what} failed ({status}): {}",
+            display(command)
+        )))
     }
 }
 
@@ -193,11 +276,8 @@ pub fn read_metadata() -> Result<Metadata, Failure> {
 ///
 /// Returns a [`Failure`] when `rustc` cannot be run or the target folder is missing.
 pub fn ensure_target_installed(triple: &str) -> Outcome {
-    let program = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
-    let mut command = Command::new(program);
-    command
-        .current_dir(native_root())
-        .args(["--print", "target-libdir", "--target", triple]);
+    let mut command = rustc();
+    command.args(["--print", "target-libdir", "--target", triple]);
     let output = capture(&mut command, "rustc --print target-libdir")?;
     let folder = PathBuf::from(output.trim());
     if folder.is_dir() {
@@ -215,6 +295,18 @@ pub fn ensure_target_installed(triple: &str) -> Outcome {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn times_are_those_of_the_calendar() {
+        for (seconds, text) in [
+            (0, "1970-01-01T00:00:00Z"),
+            (951_782_400, "2000-02-29T00:00:00Z"),
+            (1_767_225_599, "2025-12-31T23:59:59Z"),
+            (1_798_156_800, "2026-12-25T00:00:00Z"),
+        ] {
+            assert_eq!(utc(seconds), text);
+        }
+    }
 
     const METADATA: &str = r#"{
         "packages": [

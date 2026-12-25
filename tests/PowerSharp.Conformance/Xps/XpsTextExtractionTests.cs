@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
@@ -17,12 +16,13 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Fonts;
+using PowerSharp.Testing.Visual;
 
 namespace PowerSharp.Conformance.Xps;
 
 /// <summary>
 /// The text of exported XPS packages against the text of the slides (T28.12.03, spec 28 TR-XPS-005): once as the markup says it, in the <c>UnicodeString</c> of the glyph runs, and once as MuPDF
-/// extracts it. <c>POWERSHARP_MUTOOL</c> names the program of MuPDF; without it that part is inconclusive.
+/// extracts it. <c>POWERSHARP_MUTOOL</c> names the program of MuPDF, or it is on <c>PATH</c>; without it that part is inconclusive.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.RoundTrip)]
@@ -73,15 +73,10 @@ public sealed class XpsTextExtractionTests
     [DataRow("emoji", "\U0001F600 \U0001F680 \U0001F44D")]
     public async Task MuPdf_ExtractsTheText(string script, string text)
     {
-        string? program = Environment.GetEnvironmentVariable(MuToolVariable);
-        if (string.IsNullOrWhiteSpace(program))
-        {
-            Assert.Inconclusive("Set " + MuToolVariable + " to the program mutool of MuPDF to extract the text.");
-        }
-
+        var program = ViewerProgram.Require(MuToolVariable, "mutool");
         foreach (XpsVariant variant in (XpsVariant[])[XpsVariant.MsXps, XpsVariant.OpenXps])
         {
-            string extracted = await ExtractAsync(program!, Export(text, variant), variant, TestContext.CancellationToken);
+            string extracted = await ExtractAsync(program, Export(text, variant), variant, TestContext.CancellationToken);
             Check(script + " in " + variant, text, extracted);
         }
     }
@@ -134,24 +129,14 @@ public sealed class XpsTextExtractionTests
         return double.Parse((string?)element.Attribute(name) ?? "0", CultureInfo.InvariantCulture);
     }
 
-    private static async Task<string> ExtractAsync(string program, byte[] package, XpsVariant variant, CancellationToken ct)
+    private static async Task<string> ExtractAsync(ViewerProgram program, byte[] package, XpsVariant variant, CancellationToken ct)
     {
         DirectoryInfo directory = Directory.CreateTempSubdirectory("powersharp-mutool-");
         try
         {
             string path = Path.Combine(directory.FullName, variant == XpsVariant.OpenXps ? "file.oxps" : "file.xps");
             await File.WriteAllBytesAsync(path, package, ct);
-            var start = new ProcessStartInfo(program, (IEnumerable<string>)["draw", "-q", "-F", "txt", "-o", "-", path])
-            {
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                StandardOutputEncoding = Encoding.UTF8,
-            };
-            using Process process = Process.Start(start)!;
-            string text = await process.StandardOutput.ReadToEndAsync(ct);
-            await process.WaitForExitAsync(ct);
-            Assert.AreEqual(0, process.ExitCode, "mutool cannot read the file.");
-            return text;
+            return await program.RunAsync(["draw", "-q", "-F", "txt", "-o", "-", path], ct);
         }
         finally
         {

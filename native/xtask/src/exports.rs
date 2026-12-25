@@ -5,7 +5,8 @@
 //!
 //! - PE (Windows): the export directory is read by [`parse_pe_exports`], without `dumpbin`, which is not on the path of
 //!   a plain shell or runner.
-//! - ELF (Linux, Android): `nm -D --defined-only` (binutils).
+//! - ELF (Linux, Android): the dynamic symbol table is read by [`crate::elf`], because `nm` of a build machine may not know the
+//!   processor of the library.
 //! - Mach-O (macOS): `nm -gU` (Xcode command line tools); the leading underscore of C names is removed.
 //!
 //! Static libraries have no export table; the check is skipped for them.
@@ -13,6 +14,7 @@
 use std::path::Path;
 use std::process::Command;
 
+use crate::elf;
 use crate::tool::{self, Failure, Outcome};
 
 /// The one symbol the dynamic library may export.
@@ -69,8 +71,10 @@ pub fn exported_symbols(path: &Path) -> Result<Vec<String>, String> {
         Some(Format::Pe) => {
             parse_pe_exports(&data).map_err(|error| format!("{}: {error}", path.display()))
         }
-        Some(Format::Elf) => nm_symbols(path, &["-D", "--defined-only"], false),
-        Some(Format::MachO) => nm_symbols(path, &["-gU"], true),
+        Some(Format::Elf) => elf::read(&data)
+            .map(|elf| elf.exports)
+            .map_err(|error| format!("{}: {error}", path.display())),
+        Some(Format::MachO) => nm_symbols(path, &["-gU"]),
         None => Err(format!(
             "{} is not a PE, ELF or Mach-O file",
             path.display()
@@ -78,24 +82,23 @@ pub fn exported_symbols(path: &Path) -> Result<Vec<String>, String> {
     }
 }
 
-fn nm_symbols(path: &Path, flags: &[&str], strip_underscore: bool) -> Result<Vec<String>, String> {
+fn nm_symbols(path: &Path, flags: &[&str]) -> Result<Vec<String>, String> {
     let mut command = Command::new("nm");
     command.args(flags).arg(path);
     let text = tool::capture(&mut command, "nm").map_err(|failure| {
         format!(
-            "{} (the export check needs `nm`: binutils on Linux and Android, the Xcode command line tools on macOS)",
+            "{} (the export check needs `nm` of the Xcode command line tools)",
             failure.message
         )
     })?;
-    Ok(parse_nm(&text, strip_underscore))
+    Ok(parse_nm(&text))
 }
 
 /// The symbol names in the output of `nm`: the last word of every line that has an address or type and a name.
 ///
-/// Version suffixes (`name@@VERSION`) are removed; with `strip_underscore` one leading underscore is removed too, which
-/// is how Mach-O spells C symbols.
+/// Version suffixes (`name@@VERSION`) are removed, and one leading underscore, which is how Mach-O spells C symbols.
 #[must_use]
-pub fn parse_nm(text: &str, strip_underscore: bool) -> Vec<String> {
+pub fn parse_nm(text: &str) -> Vec<String> {
     let mut names = Vec::new();
     for line in text.lines() {
         let words: Vec<&str> = line.split_whitespace().collect();
@@ -106,11 +109,7 @@ pub fn parse_nm(text: &str, strip_underscore: bool) -> Vec<String> {
         }
         let Some(raw) = words.last() else { continue };
         let name = raw.split('@').next().unwrap_or(raw);
-        let name = if strip_underscore {
-            name.strip_prefix('_').unwrap_or(name)
-        } else {
-            name
-        };
+        let name = name.strip_prefix('_').unwrap_or(name);
         if !name.is_empty() {
             names.push(name.to_owned());
         }
@@ -199,6 +198,126 @@ fn rva_to_offset(sections: &[Section], rva: u32) -> Option<usize> {
     .ok()
 }
 
+/// The sections of a PE image and its data directories.
+struct Pe<'a> {
+    data: &'a [u8],
+    sections: Vec<Section>,
+    directories: usize,
+    directory_count: u32,
+}
+
+fn bad(what: &str) -> String {
+    format!("not a valid PE image: {what}")
+}
+
+impl<'a> Pe<'a> {
+    fn read(data: &'a [u8]) -> Result<Self, String> {
+        if data.get(..2) != Some(b"MZ") {
+            return Err(bad("no MZ header"));
+        }
+        let pe = usize::try_from(u32_at(data, 0x3c).ok_or_else(|| bad("truncated DOS header"))?)
+            .map_err(|_| bad("offset overflow"))?;
+        if data.get(pe..pe.checked_add(4).ok_or_else(|| bad("offset overflow"))?) != Some(b"PE\0\0")
+        {
+            return Err(bad("no PE signature"));
+        }
+        let coff = pe + 4;
+        let section_count = u16_at(data, coff + 2).ok_or_else(|| bad("truncated COFF header"))?;
+        let optional_size = u16_at(data, coff + 16).ok_or_else(|| bad("truncated COFF header"))?;
+        let optional = coff + 20;
+        // The data directories start at offset 96 (PE32) or 112 (PE32+) of the optional header.
+        let directories =
+            match u16_at(data, optional).ok_or_else(|| bad("truncated optional header"))? {
+                0x10b => optional + 96,
+                0x20b => optional + 112,
+                _ => return Err(bad("unknown optional header magic")),
+            };
+        let directory_count =
+            u32_at(data, directories - 4).ok_or_else(|| bad("truncated optional header"))?;
+
+        let mut sections = Vec::new();
+        let table = optional + usize::from(optional_size);
+        for index in 0..usize::from(section_count) {
+            let header = table + index * 40;
+            let field = |offset| {
+                u32_at(data, header + offset).ok_or_else(|| bad("truncated section table"))
+            };
+            sections.push(Section {
+                virtual_address: field(12)?,
+                span: field(8)?.max(field(16)?),
+                raw_offset: field(20)?,
+            });
+        }
+        Ok(Self {
+            data,
+            sections,
+            directories,
+            directory_count,
+        })
+    }
+
+    /// The relative virtual address of a data directory, or `None` when the image has none.
+    fn directory(&self, index: u32) -> Result<Option<u32>, String> {
+        if index >= self.directory_count {
+            return Ok(None);
+        }
+        let address = u32_at(self.data, self.directories + 8 * index as usize)
+            .ok_or_else(|| bad("truncated data directories"))?;
+        Ok((address != 0).then_some(address))
+    }
+
+    /// The text at a relative virtual address.
+    fn text(&self, address: u32) -> Result<String, String> {
+        let tail = rva_to_offset(&self.sections, address)
+            .and_then(|start| self.data.get(start..))
+            .ok_or_else(|| bad("a name is outside every section"))?;
+        let length = tail
+            .iter()
+            .position(|byte| *byte == 0)
+            .ok_or_else(|| bad("unterminated name"))?;
+        let text = tail.get(..length).unwrap_or_default();
+        Ok(String::from_utf8_lossy(text).into_owned())
+    }
+}
+
+/// A message for each library in the import directory of the PE image in `data` that comes with the Visual C++ redistributable or is the
+/// universal C runtime: both are linked statically, so that the DLL needs no installation (spec 02 section 6).
+///
+/// # Errors
+///
+/// Returns a message when the headers are malformed or truncated.
+pub fn needed_c_runtimes(data: &[u8]) -> Result<Vec<String>, String> {
+    let pe = Pe::read(data)?;
+    let mut problems = Vec::new();
+    // Directory 1 has the libraries that are loaded with the image, and directory 13 those that are loaded when they are used.
+    for (index, size, name_at) in [(1, 20, 12), (13, 32, 4)] {
+        let Some(address) = pe.directory(index)? else {
+            continue;
+        };
+        let mut entry = rva_to_offset(&pe.sections, address)
+            .ok_or_else(|| bad("import directory is outside every section"))?;
+        loop {
+            let name =
+                u32_at(data, entry + name_at).ok_or_else(|| bad("truncated import directory"))?;
+            if name == 0 {
+                break;
+            }
+            let name = pe.text(name)?;
+            let lower = name.to_ascii_lowercase();
+            if ["vcruntime", "msvcp", "msvcr", "ucrtbase", "api-ms-win-crt"]
+                .iter()
+                .any(|start| lower.starts_with(start))
+            {
+                problems.push(format!(
+                    "it needs {name}, but the C runtime has to be linked statically (FR-NAT-120)"
+                ));
+            }
+            entry += size;
+        }
+    }
+    Ok(problems)
+}
+
 /// The names in the export directory of the PE image in `data` (a DLL).
 ///
 /// Exports without a name (by ordinal only) are reported as one entry that says how many there are.
@@ -207,54 +326,12 @@ fn rva_to_offset(sections: &[Section], rva: u32) -> Option<usize> {
 ///
 /// Returns a message when the headers are malformed or truncated.
 pub fn parse_pe_exports(data: &[u8]) -> Result<Vec<String>, String> {
-    let bad = |what: &str| format!("not a valid PE image: {what}");
-    if data.get(..2) != Some(b"MZ") {
-        return Err(bad("no MZ header"));
-    }
-    let pe = usize::try_from(u32_at(data, 0x3c).ok_or_else(|| bad("truncated DOS header"))?)
-        .map_err(|_| bad("offset overflow"))?;
-    if data.get(pe..pe.checked_add(4).ok_or_else(|| bad("offset overflow"))?) != Some(b"PE\0\0") {
-        return Err(bad("no PE signature"));
-    }
-    let coff = pe + 4;
-    let section_count = u16_at(data, coff + 2).ok_or_else(|| bad("truncated COFF header"))?;
-    let optional_size = u16_at(data, coff + 16).ok_or_else(|| bad("truncated COFF header"))?;
-    let optional = coff + 20;
-    // The data directories start at offset 96 (PE32) or 112 (PE32+) of the optional header.
-    let directories =
-        match u16_at(data, optional).ok_or_else(|| bad("truncated optional header"))? {
-            0x10b => optional + 96,
-            0x20b => optional + 112,
-            _ => return Err(bad("unknown optional header magic")),
-        };
-    let directory_count =
-        u32_at(data, directories - 4).ok_or_else(|| bad("truncated optional header"))?;
-    if directory_count == 0 {
+    let pe = Pe::read(data)?;
+    let Some(export_rva) = pe.directory(0)? else {
         return Ok(Vec::new());
-    }
-    let export_rva = u32_at(data, directories).ok_or_else(|| bad("truncated data directories"))?;
-    if export_rva == 0 {
-        return Ok(Vec::new());
-    }
-
-    let mut sections = Vec::new();
-    let table = optional + usize::from(optional_size);
-    for index in 0..usize::from(section_count) {
-        let header = table + index * 40;
-        let virtual_size =
-            u32_at(data, header + 8).ok_or_else(|| bad("truncated section table"))?;
-        let virtual_address =
-            u32_at(data, header + 12).ok_or_else(|| bad("truncated section table"))?;
-        let raw_size = u32_at(data, header + 16).ok_or_else(|| bad("truncated section table"))?;
-        let raw_offset = u32_at(data, header + 20).ok_or_else(|| bad("truncated section table"))?;
-        sections.push(Section {
-            virtual_address,
-            span: virtual_size.max(raw_size),
-            raw_offset,
-        });
-    }
-
-    let directory = rva_to_offset(&sections, export_rva)
+    };
+    let sections = &pe.sections;
+    let directory = rva_to_offset(sections, export_rva)
         .ok_or_else(|| bad("export directory is outside every section"))?;
     let function_count =
         u32_at(data, directory + 20).ok_or_else(|| bad("truncated export directory"))?;
@@ -265,7 +342,7 @@ pub fn parse_pe_exports(data: &[u8]) -> Result<Vec<String>, String> {
     let names = if name_count == 0 {
         0
     } else {
-        rva_to_offset(&sections, names_rva)
+        rva_to_offset(sections, names_rva)
             .ok_or_else(|| bad("export name table is outside every section"))?
     };
 
@@ -273,19 +350,7 @@ pub fn parse_pe_exports(data: &[u8]) -> Result<Vec<String>, String> {
     for index in 0..usize::try_from(name_count).map_err(|_| bad("too many names"))? {
         let entry = names + index * 4;
         let name_rva = u32_at(data, entry).ok_or_else(|| bad("truncated export name table"))?;
-        let start = rva_to_offset(&sections, name_rva)
-            .ok_or_else(|| bad("export name is outside every section"))?;
-        let tail = data
-            .get(start..)
-            .ok_or_else(|| bad("export name is outside the file"))?;
-        let length = tail
-            .iter()
-            .position(|byte| *byte == 0)
-            .ok_or_else(|| bad("unterminated export name"))?;
-        let text = tail
-            .get(..length)
-            .ok_or_else(|| bad("export name is outside the file"))?;
-        symbols.push(String::from_utf8_lossy(text).into_owned());
+        symbols.push(pe.text(name_rva)?);
     }
     let unnamed = function_count.saturating_sub(name_count);
     if unnamed > 0 {
@@ -398,28 +463,46 @@ mod tests {
     // ----- nm output and the verdict -----
 
     #[test]
-    fn nm_output_of_an_elf_library_is_parsed() {
-        let text = "\
-0000000000001130 T ps_get_api
-0000000000004010 B __bss_start
-0000000000001000 T _init
-                 w __cxa_finalize@GLIBC_2.2.5
-";
+    fn nm_output_of_a_macho_library_loses_the_underscore_prefix() {
+        let text = "libpowersharp_render.dylib:\n0000000000003f10 T _ps_get_api\n                 U _free\n";
 
-        let names = parse_nm(text, false);
+        assert_eq!(parse_nm(text), ["ps_get_api", "free"]);
+    }
 
-        assert_eq!(
-            names,
-            ["ps_get_api", "__bss_start", "_init", "__cxa_finalize"]
-        );
-        assert!(check_symbols(&names[..3]).is_ok());
+    /// A PE32+ image that imports `names`.
+    fn pe_with_imports(names: &[&str]) -> Vec<u8> {
+        let mut image = pe_with_exports(&["ps_get_api"], 0);
+        let optional = 0x84 + 20;
+        put(&mut image, optional + 120, &0x1100_u32.to_le_bytes()); // import RVA
+        let mut text = 0x1180_u32;
+        for (index, name) in names.iter().enumerate() {
+            put(&mut image, 0x300 + index * 20 + 12, &text.to_le_bytes());
+            put(
+                &mut image,
+                (text - 0x1000 + 0x200) as usize,
+                name.as_bytes(),
+            );
+            text += u32::try_from(name.len()).unwrap() + 1;
+        }
+        image
     }
 
     #[test]
-    fn nm_output_of_a_macho_library_loses_the_underscore_prefix() {
-        let text = "libpowersharp_render.dylib:\n0000000000003f10 T _ps_get_api\n";
+    fn a_dll_that_needs_the_redistributable_is_refused() {
+        let system = pe_with_imports(&["KERNEL32.dll", "ntdll.dll"]);
+        assert_eq!(needed_c_runtimes(&system).unwrap(), Vec::<String>::new());
 
-        assert_eq!(parse_nm(text, true), ["ps_get_api"]);
+        let runtime = pe_with_imports(&[
+            "KERNEL32.dll",
+            "VCRUNTIME140.dll",
+            "api-ms-win-crt-heap-l1-1-0.dll",
+        ]);
+        let problems = needed_c_runtimes(&runtime).unwrap();
+        assert_eq!(problems.len(), 2, "{problems:?}");
+        assert!(problems[0].contains("VCRUNTIME140.dll"));
+        for length in 0..runtime.len() {
+            let _ = needed_c_runtimes(&runtime[..length]);
+        }
     }
 
     #[test]

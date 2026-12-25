@@ -89,6 +89,8 @@ internal sealed class TaskOperations(AgentHost host, A2AOptions options, TaskCat
         IDisposable? place = options.Admission?.Invoke(http.HttpContext, A2AActivity.Stream);
         try
         {
+            // Whoever follows the task answers for it from now on, as the one did who began it.
+            host.ExtendRun(principal, task.Id, options.WorkUntil?.Invoke(http.HttpContext));
             var artifacts = new ArtifactMapper(host, options, http, null);
             WireTask first = await MapAsync(principal, task, request.HistoryLength, artifacts, cancellationToken).ConfigureAwait(false);
 

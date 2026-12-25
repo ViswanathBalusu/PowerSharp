@@ -1,16 +1,20 @@
 //! Runs a target on seeds and on inputs that are made from them.
 //!
 //! ```text
-//! <target> [-runs=<n>] [-max_total_time=<seconds>] [-seed=<n>] [-max_len=<n>] [-timeout=<seconds>]
+//! <target> [-runs=<n>] [-max_total_time=<seconds>] [-cpu_time=<seconds>] [-seed=<n>] [-max_len=<n>] [-timeout=<seconds>]
 //!          [-artifact_prefix=<path>] <folder>...
 //! <target> <file>...                          runs these inputs once
 //! <target> -minimize=<file> [-runs=<n>]       makes an input that ends the target smaller
+//! <target> -merge=<folder> <folder>...        writes the smallest inputs that reach all that the others reach
 //! ```
 //!
 //! The options have the names and the meaning of those of libFuzzer. The files of all folders are the seeds; an input that reaches
 //! new code joins them and is written to the first folder that is named with `-corpus=<folder>`. Which code runs is known only in a
 //! build with the counters of the compiler (seeds/README.md); without them half of the inputs are random bytes, some of which
 //! join the seeds, and the others are made from a seed.
+//!
+//! `-cpu_time` is no option of libFuzzer: it counts the time that the main thread had a processor, where Linux tells it, and is
+//! `-max_total_time` elsewhere. An input that runs longer than `-timeout` ends the process, also when it would never return.
 //!
 //! One seed and one number of runs always give the same inputs, unless the time ends the run. A finding ends the process: the input
 //! is written to `<prefix>crash-<checksum>` first. The slowest input so far is kept as `<prefix>slow-<checksum>` when it took more than
@@ -19,8 +23,8 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
-use std::sync::atomic::{AtomicPtr, AtomicUsize, Ordering};
-use std::sync::{Mutex, Once};
+use std::sync::atomic::{AtomicPtr, AtomicU64, AtomicUsize, Ordering};
+use std::sync::{Mutex, Once, OnceLock};
 use std::time::{Duration, Instant};
 
 /// Longer than this is a hang, unless `-timeout` says another time: with the checks of a sanitizer an input takes ten times as long.
@@ -37,6 +41,12 @@ const MOST_KEPT: usize = 4096;
 
 /// What the finding is written from: the input that runs, and the start of the name of its file.
 static CURRENT: Mutex<(Vec<u8>, String)> = Mutex::new((Vec::new(), String::new()));
+
+/// Milliseconds after [`watch`] began at which the input that runs was started, or [`IDLE`].
+static STARTED: AtomicU64 = AtomicU64::new(IDLE);
+
+/// No input runs.
+const IDLE: u64 = u64::MAX;
 
 static COUNTERS: AtomicPtr<u8> = AtomicPtr::new(core::ptr::null_mut());
 static COUNTERS_LENGTH: AtomicUsize = AtomicUsize::new(0);
@@ -74,12 +84,14 @@ fn checksum(bytes: &[u8]) -> u64 {
 struct Options {
     runs: Option<u64>,
     time: Option<Duration>,
+    cpu_time: Option<Duration>,
     timeout: Duration,
     seed: u64,
     max_length: usize,
     prefix: String,
     corpus: Option<PathBuf>,
     minimize: Option<PathBuf>,
+    merge: Option<PathBuf>,
     paths: Vec<PathBuf>,
 }
 
@@ -88,12 +100,14 @@ impl Default for Options {
         Self {
             runs: None,
             time: None,
+            cpu_time: None,
             timeout: SLOWEST,
             seed: 1,
             max_length: 1 << 16,
             prefix: String::new(),
             corpus: None,
             minimize: None,
+            merge: None,
             paths: Vec::new(),
         }
     }
@@ -114,12 +128,14 @@ fn options() -> Result<Options, String> {
         match name {
             "runs" => options.runs = Some(number()?),
             "max_total_time" => options.time = Some(Duration::from_secs(number()?)),
+            "cpu_time" => options.cpu_time = Some(Duration::from_secs(number()?)),
             "timeout" => options.timeout = Duration::from_secs(number()?),
             "seed" => options.seed = number()?.max(1),
             "max_len" => options.max_length = usize::try_from(number()?).unwrap_or(usize::MAX),
             "artifact_prefix" => value.clone_into(&mut options.prefix),
             "corpus" => options.corpus = Some(value.into()),
             "minimize" => options.minimize = Some(value.into()),
+            "merge" => options.merge = Some(value.into()),
             _ => return Err(format!("{argument} is not known")),
         }
     }
@@ -128,9 +144,15 @@ fn options() -> Result<Options, String> {
 
 /// Runs a target as the command line says.
 pub fn run(name: &str, target: fn(&[u8])) -> ExitCode {
-    let result = options().and_then(|options| match &options.minimize {
-        Some(path) => minimize(path, options.runs.unwrap_or(2000)),
-        None => fuzz(name, target, &options),
+    let result = options().and_then(|options| {
+        if let Some(path) = &options.minimize {
+            return minimize(path, options.runs.unwrap_or(2000), options.timeout);
+        }
+        watch(options.timeout);
+        match &options.merge {
+            Some(folder) => merge(folder, target, &options),
+            None => fuzz(name, target, &options),
+        }
     });
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -139,6 +161,40 @@ pub fn run(name: &str, target: fn(&[u8])) -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+/// Ends the process when an input runs longer than `timeout`: one that never returns cannot be stopped in another way.
+fn watch(timeout: Duration) {
+    let begin = *BEGIN.get_or_init(Instant::now);
+    std::thread::spawn(move || look(begin, timeout, Duration::from_millis(250), u64::MAX));
+}
+
+/// Looks `times` times at how long the input runs.
+fn look(begin: Instant, timeout: Duration, pause: Duration, times: u64) {
+    for _ in 0..times {
+        std::thread::sleep(pause);
+        let started = STARTED.load(Ordering::Relaxed);
+        let now = milliseconds(begin.elapsed());
+        if started != IDLE && Duration::from_millis(now.saturating_sub(started)) > timeout {
+            eprintln!("The input took more than {timeout:?}.");
+            save_finding();
+            std::process::abort();
+        }
+    }
+}
+
+/// When [`watch`] began. Tests have no watch: their runs end after an input that took too long.
+static BEGIN: OnceLock<Instant> = OnceLock::new();
+
+fn milliseconds(time: Duration) -> u64 {
+    u64::try_from(time.as_millis()).unwrap_or(IDLE - 1)
+}
+
+/// The time that the main thread had a processor, where the system tells it.
+fn cpu_time() -> Option<Duration> {
+    let text = std::fs::read_to_string("/proc/self/schedstat").ok()?;
+    let nanoseconds = text.split_whitespace().next()?.parse().ok()?;
+    Some(Duration::from_nanos(nanoseconds))
 }
 
 /// Runs a target on its seeds and on a number of inputs that are always the same, for an ordinary test. The input of a finding is
@@ -170,7 +226,11 @@ fn run_one(target: fn(&[u8]), input: &[u8], timeout: Duration) -> Result<(), Str
         current.0.extend_from_slice(input);
     }
     let start = Instant::now();
+    if let Some(begin) = BEGIN.get() {
+        STARTED.store(milliseconds(begin.elapsed()), Ordering::Relaxed);
+    }
     target(input);
+    STARTED.store(IDLE, Ordering::Relaxed);
     let time = start.elapsed();
     if time > timeout {
         save_finding();
@@ -179,9 +239,10 @@ fn run_one(target: fn(&[u8]), input: &[u8], timeout: Duration) -> Result<(), Str
     Ok(())
 }
 
-fn fuzz(name: &str, target: fn(&[u8]), options: &Options) -> Result<(), String> {
+/// Writes the input to a file whose name begins with `prefix` when the target panics.
+fn save_panics(prefix: &str) {
     if let Ok(mut current) = CURRENT.lock() {
-        current.1.clone_from(&options.prefix);
+        current.1.replace_range(.., prefix);
     }
     static HOOK: Once = Once::new();
     HOOK.call_once(|| {
@@ -191,13 +252,48 @@ fn fuzz(name: &str, target: fn(&[u8]), options: &Options) -> Result<(), String> 
             save_finding();
         }));
     });
+}
+
+/// Writes the inputs of the folders that are needed to reach all that they reach, the shortest first, to an empty folder.
+fn merge(folder: &Path, target: fn(&[u8]), options: &Options) -> Result<(), String> {
+    save_panics(&options.prefix);
+    let mut inputs = Vec::new();
+    for path in &options.paths {
+        read_inputs(path, &mut inputs)?;
+    }
+    inputs.sort_by(|a, b| (a.len(), a).cmp(&(b.len(), b)));
+    inputs.dedup();
+    std::fs::create_dir_all(folder).map_err(|error| error.to_string())?;
+    let mut coverage = Coverage::beside_watch();
+    if coverage.seen.is_empty() {
+        return Err("-merge needs a build with the counters of the compiler".into());
+    }
+    let mut kept = 0;
+    for input in &inputs {
+        run_one(target, input, options.timeout)?;
+        if coverage.add() {
+            let path = folder.join(format!("{:016x}", checksum(input)));
+            std::fs::write(path, input).map_err(|error| error.to_string())?;
+            kept += 1;
+        }
+    }
+    println!(
+        "{kept} of {} inputs kept, {} features",
+        inputs.len(),
+        coverage.features
+    );
+    Ok(())
+}
+
+fn fuzz(name: &str, target: fn(&[u8]), options: &Options) -> Result<(), String> {
+    save_panics(&options.prefix);
 
     let mut seeds = Vec::new();
     for path in &options.paths {
         read_inputs(path, &mut seeds)?;
     }
     let start = Instant::now();
-    let mut coverage = Coverage::new();
+    let mut coverage = Coverage::beside_watch();
     let mut slowest = Duration::ZERO;
     for seed in &seeds {
         let before = Instant::now();
@@ -212,7 +308,8 @@ fn fuzz(name: &str, target: fn(&[u8]), options: &Options) -> Result<(), String> 
         start.elapsed()
     );
     let only_files = !options.paths.is_empty() && options.paths.iter().all(|path| path.is_file());
-    if only_files || (options.runs, options.time) == (None, None) {
+    let has_end = options.runs.is_some() || options.time.is_some() || options.cpu_time.is_some();
+    if only_files || !has_end {
         return Ok(());
     }
     if seeds.is_empty() {
@@ -227,6 +324,14 @@ fn fuzz(name: &str, target: fn(&[u8]), options: &Options) -> Result<(), String> 
     let mut runs = 0;
     let mut shown = Instant::now();
     while runs < most && options.time.is_none_or(|time| start.elapsed() < time) {
+        // The time of the processor is in a file, which is not read for each input.
+        if runs % 64 == 0
+            && options
+                .cpu_time
+                .is_some_and(|time| cpu_time().unwrap_or_else(|| start.elapsed()) >= time)
+        {
+            break;
+        }
         // Nothing tells which inputs are worth a change then, and the changes of a short seed alone would never be a long input.
         let mut input = if coverage.seen.is_empty() && random.below(2) == 0 {
             random.bytes()
@@ -264,7 +369,10 @@ fn fuzz(name: &str, target: fn(&[u8]), options: &Options) -> Result<(), String> 
     }
     println!(
         "{name}: {runs} runs in {:.0} s without a finding, seed {}, {} features, {} new inputs, slowest {slowest:?}",
-        start.elapsed().as_secs_f64(),
+        cpu_time()
+            .filter(|_| options.cpu_time.is_some())
+            .unwrap_or_else(|| start.elapsed())
+            .as_secs_f64(),
         options.seed,
         coverage.features,
         seeds.len() - given.max(1)
@@ -312,6 +420,24 @@ impl Coverage {
             seen: vec![0; COUNTERS_LENGTH.load(Ordering::Relaxed)],
             features: 0,
         }
+    }
+
+    /// Those of an ordinary run, which know what [`look`] reaches: its thread runs beside the inputs, and one of them would seem to
+    /// reach something new at another place in every run.
+    fn beside_watch() -> Self {
+        let mut coverage = Self::new();
+        let begin = Instant::now();
+        for started in [IDLE, milliseconds(begin.elapsed())] {
+            for times in [1, 2, 3, 4, 8, 16, 32, 128] {
+                coverage.add();
+                STARTED.store(started, Ordering::Relaxed);
+                look(begin, SLOWEST, Duration::ZERO, times);
+                STARTED.store(IDLE, Ordering::Relaxed);
+                coverage.add();
+            }
+        }
+        coverage.features = 0;
+        coverage
     }
 
     /// Adds what the last input reached and clears the counters; whether there was something new.
@@ -448,7 +574,7 @@ fn mutate(seeds: &[Vec<u8>], random: &mut Random) -> Vec<u8> {
 }
 
 /// Removes parts of an input and then sets its bytes to zero, as long as the target still ends early, in a process of its own.
-fn minimize(path: &Path, runs: u64) -> Result<(), String> {
+fn minimize(path: &Path, runs: u64, timeout: Duration) -> Result<(), String> {
     let explain = |error: std::io::Error| error.to_string();
     let program = std::env::current_exe().map_err(explain)?;
     let trial = path.with_extension("trial");
@@ -460,7 +586,10 @@ fn minimize(path: &Path, runs: u64) -> Result<(), String> {
         left -= 1;
         std::fs::write(&trial, input).map_err(explain)?;
         let mut command = Command::new(&program);
-        command.arg("-artifact_prefix=/dev/null/").arg(&trial);
+        command
+            .arg("-artifact_prefix=/dev/null/")
+            .arg(format!("-timeout={}", timeout.as_secs()))
+            .arg(&trial);
         let status = command.stdout(Stdio::null()).stderr(Stdio::null()).status();
         Ok(!status.map_err(explain)?.success())
     };

@@ -1,8 +1,14 @@
 # PowerSharp.Export.Web
 
-HTML, Markdown and XAML writers.
+Writes presentations as HTML, Markdown and other formats for the web.
 
-> **Status: pre-release skeleton.** This package currently contains no public API. Its API is planned for milestone M6; it follows chapter 30 (web exports) of the PowerSharp specification. The sample below shows the planned entry point and does not compile yet.
+> **Status: pre-release.** The API can still change before 1.0.
+
+What it can do today:
+
+- HTML pages, and HTML5 pages that play animations and transitions in a browser.
+- Markdown and XAML.
+- Animated GIF, and the frames of an animation.
 
 ## Install
 
@@ -10,16 +16,21 @@ HTML, Markdown and XAML writers.
 dotnet add package PowerSharp.Export.Web
 ```
 
-## Sample
+To only convert a file from one format to another, install `PowerSharp.Conversion`. To get all the libraries with one reference, install `PowerSharp.All`.
 
-Planned API (arrives in milestone M6):
+## Sample
 
 ```csharp
 using PowerSharp;
-using PowerSharp.Conversion;
+using PowerSharp.Export.Web;
 
 using var presentation = Presentation.Load("deck.pptx");
-Converter.Convert(presentation, "deck.html");
+using (var html = File.Create("deck.html"))
+{
+    presentation.SaveAsHtml(html);
+}
+
+File.WriteAllText("deck.md", presentation.ToMarkdown());
 ```
 
 ## License

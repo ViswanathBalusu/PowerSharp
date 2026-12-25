@@ -170,7 +170,6 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
     /// The display list of the request is invalid, or its commands are not whole scopes (for example a range that starts at a
     /// <c>PopLayer</c> or ends before the <c>PopLayer</c> that matches its <c>PushLayer</c>), or its bounds are too far from the page origin.
     /// </exception>
-    /// <exception cref="NotSupportedException">The request asks for the backdrop under the layer (<see cref="IslandBackground.Backdrop"/>), which T25.06.03 adds.</exception>
     /// <exception cref="OperationCanceledException">The token was canceled.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The island is above <c>MaxRasterIslandPixels</c> or the memory budget.</exception>
     public RasterIsland Render(IslandRequest request, CancellationToken ct)

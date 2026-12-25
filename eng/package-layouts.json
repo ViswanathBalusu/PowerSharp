@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Expected content of every PowerSharp package by kind (spec 02 section 7, FR-PLT-048, T02.06.06). 'powersharp-eng verify-packages <folder>' checks each .nupkg of a pack run against the layout of its kind. 'common' applies to every kind; a package file is allowed when a 'common' or kind pattern matches it, and every other file is rejected. In a pattern, {id} stands for the package ID, '*' for any characters except '/', and '**' for any characters including '/'. 'symbols' says whether the package needs a .snupkg (required), may have one (optional) or must not have one (none); 'symbolFiles' lists what the .snupkg must contain.",
+  "description": "Expected content of every PowerSharp package by kind (spec 02 section 7, FR-PLT-048, T02.06.06). 'powersharp-eng verify-packages <folder>' checks each .nupkg of a pack run against the layout of its kind. 'common' applies to every kind; a package file is allowed when a 'common' or kind pattern matches it, and every other file is rejected. In a pattern, {id} stands for the package ID, '*' for any characters except '/', and '**' for any characters including '/'. 'requiredWith' lists files that a package must have when it has one that matches the pattern before them. 'symbols' says whether the package needs a .snupkg (required), may have one (optional) or must not have one (none); 'symbolFiles' lists what the .snupkg must contain.",
   "license": "MIT",
   "common": {
     "required": ["README.md", "package-icon.png", "LICENSE", "THIRD-PARTY-NOTICES.md", "_manifest/spdx_2.2/manifest.spdx.json", "_manifest/spdx_2.2/manifest.spdx.json.sha256"],
@@ -30,11 +30,12 @@
       "allowed": ["tools/net10.0/any/**"]
     },
     "native": {
-      "summary": "The binding assembly of the native rendering core with its documentation, native assets at runtimes/<rid>/native/ and the buildTransitive targets (FR-PLT-047). The native assets and the targets arrive with the native build (milestone M3), so they are allowed and not yet required.",
+      "summary": "The binding assembly of the native rendering core with its documentation, the notices of the crates and the buildTransitive targets, and native assets at runtimes/<rid>/native/ with the SBOM of their crates (FR-PLT-047, FR-NAT-214). A local build packs without native assets, so they are not required; the SBOM is, when there is one.",
       "symbols": "required",
       "symbolFiles": ["lib/net10.0/{id}.pdb"],
-      "required": ["lib/net10.0/{id}.dll", "lib/net10.0/{id}.xml"],
-      "allowed": ["runtimes/*/native/*", "buildTransitive/**", "THIRD-PARTY-NOTICES.txt"]
+      "required": ["lib/net10.0/{id}.dll", "lib/net10.0/{id}.xml", "buildTransitive/{id}.targets", "THIRD-PARTY-NOTICES.txt"],
+      "allowed": ["runtimes/*/native/*", "buildTransitive/**"],
+      "requiredWith": { "runtimes/*/native/*": ["native.spdx.json"] }
     },
     "meta": {
       "summary": "A meta-package: no assemblies, only dependencies (FR-PLT-045).",

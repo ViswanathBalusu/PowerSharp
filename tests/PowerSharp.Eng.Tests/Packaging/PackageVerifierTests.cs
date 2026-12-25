@@ -352,7 +352,7 @@ public sealed class PackageVerifierTests
     public void TheNativePackage_AllowsNativeAssetsAndTargetsAndRejectsOtherFolders()
     {
         using TempFolder folder = new();
-        PackageFixture.Native().Add("runtimes/osx-arm64/native/libpowersharp_native.dylib").Add("buildTransitive/net10.0/PowerSharp.Rendering.Native.props").Add("THIRD-PARTY-NOTICES.txt").WriteTo(folder.Path);
+        PackageFixture.Native().Add("runtimes/osx-arm64/native/libpowersharp_native.dylib").Add("buildTransitive/net10.0/PowerSharp.Rendering.Native.props").WriteTo(folder.Path);
         string bad = Path.Combine(folder.Path, "bad");
         PackageFixture.Native().Add("native/libpowersharp_native.so").Add("runtimes/linux-x64/libpowersharp_native.so").WriteTo(bad);
 
@@ -360,6 +360,30 @@ public sealed class PackageVerifierTests
         PackageFinding[] findings = [.. Verify(bad).Findings];
         Assert.HasCount(2, findings);
         Assert.IsTrue(findings.All(static f => f.Kind == PackageFindingKind.UnexpectedFile));
+    }
+
+    /// <summary>T26.16.02, FR-NAT-214: the notices are always in the package, and the SBOM when there are libraries.</summary>
+    [TestMethod]
+    [DataRow(true, new[] { "THIRD-PARTY-NOTICES.txt", "native.spdx.json" })]
+    [DataRow(false, new[] { "THIRD-PARTY-NOTICES.txt" })]
+    public void TheNativePackage_NeedsTheNoticesAndTheSbomOfItsLibraries(bool hasLibrary, string[] missing)
+    {
+        using TempFolder folder = new();
+        PackageFixture package = PackageFixture.Library("PowerSharp.Rendering.Native").Add("buildTransitive/PowerSharp.Rendering.Native.targets");
+        if (hasLibrary)
+        {
+            package.Add("runtimes/linux-x64/native/libpowersharp_render.so");
+        }
+
+        package.WriteTo(folder.Path);
+
+        PackageFinding[] findings = [.. Verify(folder.Path).Findings];
+
+        Assert.HasCount(missing.Length, findings);
+        foreach (string file in missing)
+        {
+            Assert.IsTrue(findings.Any(finding => finding.Kind == PackageFindingKind.MissingFile && finding.Message.Contains(file, StringComparison.Ordinal)), file);
+        }
     }
 
     [TestMethod]

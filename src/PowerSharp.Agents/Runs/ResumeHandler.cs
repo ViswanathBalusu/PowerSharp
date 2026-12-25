@@ -28,7 +28,7 @@ internal sealed class ResumeHandler(AgentHostOptions options, WorkspaceCatalog w
         string digest = DigestOf(responses);
         if (run.Interactions.FindSegment(digest) is { } known)
         {
-            return Join(run, known);
+            return Join(run, request, known);
         }
 
         if (run.Cancellation.Reason == RunStop.None && run.State == RunState.Waiting)
@@ -51,7 +51,7 @@ internal sealed class ResumeHandler(AgentHostOptions options, WorkspaceCatalog w
             if (run.Interactions.FindSegment(digest) is { } other)
             {
                 // The same call came twice at the same time.
-                return Join(run, other);
+                return Join(run, request, other);
             }
 
             // What it has to say about a run that does not wait any more: the question is unknown, answered or expired.
@@ -65,16 +65,18 @@ internal sealed class ResumeHandler(AgentHostOptions options, WorkspaceCatalog w
             answer = run.Interactions.Accept(responses, digest, segment);
 
             // From here on the answers count, and nothing cancels the call.
+            run.Deadline.Extend(request.WorkUntil);
             run.Resume(access, responses);
-            events = Join(run, segment);
+            events = Join(run, request, segment);
         }
 
         answer();
         return events;
     }
 
-    private static RunEventLog.Subscription Join(AgentRun run, int segment)
+    private static RunEventLog.Subscription Join(AgentRun run, ResumeRequest request, int segment)
     {
+        run.Deadline.Extend(request.WorkUntil);
         run.Join();
         return run.Events.SubscribeToSegment(segment);
     }

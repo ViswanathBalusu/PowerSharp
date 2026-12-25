@@ -75,13 +75,16 @@ public sealed class LargePackageMemoryTests
         Assert.IsGreaterThan(0L, peak, "The working set was not read.");
         Assert.IsLessThan(Budget, peak);
 
-        // Nothing was left out to stay small: the saved deck has every media file, and the change.
-        using ZipArchive archive = ZipFile.OpenRead(saved);
-        ZipArchiveEntry[] media = [.. archive.Entries.Where(static entry => entry.FullName.StartsWith("ppt/media/", StringComparison.Ordinal))];
-        Assert.HasCount(Media, media);
-        Assert.IsTrue(media.All(static entry => entry.Length == MediaBytes));
-        using Stream first = media[0].Open();
-        CheckContent(first, IndexOf(media[0].FullName));
+        // Nothing was left out to stay small: the saved deck has every media file, and the change. The archive is closed before the file is deleted, which Windows asks for.
+        using (ZipArchive archive = ZipFile.OpenRead(saved))
+        {
+            ZipArchiveEntry[] media = [.. archive.Entries.Where(static entry => entry.FullName.StartsWith("ppt/media/", StringComparison.Ordinal))];
+            Assert.HasCount(Media, media);
+            Assert.IsTrue(media.All(static entry => entry.Length == MediaBytes));
+            using Stream first = media[0].Open();
+            CheckContent(first, IndexOf(media[0].FullName));
+        }
+
         File.Delete(saved);
     }
 

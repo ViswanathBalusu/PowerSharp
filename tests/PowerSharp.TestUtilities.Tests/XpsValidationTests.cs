@@ -54,6 +54,23 @@ public sealed class XpsValidationTests
         Assert.Contains(".fpage", failure.Message);
     }
 
+    // The markup of XPS 1.0, with the schemas that POWERSHARP_XPS_SCHEMAS names or those of ECMA-388 in its namespaces.
+    [TestMethod]
+    public void AssertValid_Xps10Package_IsReadInItsOwnNamespace()
+    {
+        using MemoryStream valid = Build(Xps10(Sequence), Xps10(Document), Xps10(Page));
+        using MemoryStream invalid = Build(Xps10(Sequence), Xps10(Document), Xps10(Page).Replace("xml:lang", "Injected=\"yes\" xml:lang", StringComparison.Ordinal));
+
+        XpsValidation.AssertValid(valid);
+        AssertFailedException failure = Assert.ThrowsExactly<AssertFailedException>(() => XpsValidation.AssertValid(invalid));
+        Assert.Contains("Injected", failure.Message);
+    }
+
+    private static string Xps10(string markup)
+    {
+        return markup.Replace(Ns, XpsValidation.Xps10Namespace, StringComparison.Ordinal);
+    }
+
     private static MemoryStream Build(string sequence, string document, string? page)
     {
         var package = new MemoryStream();

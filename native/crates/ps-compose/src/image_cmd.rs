@@ -138,9 +138,15 @@ impl Executor<'_, '_, '_> {
             scale: 1.0 / f64::from(1_u32.checked_shl(level).unwrap_or(1)),
             opacity: factor,
         };
+        // The rest of the square is the padding of a part that goes beyond the image, which stays transparent.
+        let [left, top, right, bottom] = mapping.covered(width, height);
+        if left >= right || top >= bottom {
+            return Ok(());
+        }
+        let corners = [[left, top], [right, top], [right, bottom], [left, bottom]];
         let budget = self.execution.budget;
         self.scratch.fill.begin();
-        flatten(ClipPath::quad(CORNERS), &device, |edge| {
+        flatten(ClipPath::quad(corners), &device, |edge| {
             self.scratch.fill.add_edge(edge, budget)
         })?;
         let options = FillOptions {

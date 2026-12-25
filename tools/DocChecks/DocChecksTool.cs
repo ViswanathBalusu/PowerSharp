@@ -77,7 +77,7 @@ internal static class DocChecksTool
         string full = Path.GetFullPath(root);
         string folder = Path.GetFullPath(outputFolder ?? Path.Combine(full, "artifacts", "docs", "snippets"));
         (int guides, int blocks, int fragments, IReadOnlyList<string> findings) = SnippetExtractor.Write(full, folder);
-        output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"snippets: {blocks} blocks of {guides} guides to compile, {fragments} fragments left out"));
+        output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"snippets: {blocks} blocks of {guides} guides and package readmes to compile, {fragments} fragments left out"));
         return Report("snippets", findings, output, error);
     }
 

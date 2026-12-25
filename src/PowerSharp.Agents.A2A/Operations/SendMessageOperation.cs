@@ -73,12 +73,13 @@ internal sealed class SendMessageOperation(AgentHost host, A2AOptions options, T
 
     private async ValueTask<Sent> BeginAsync(Principal principal, InputMessage message, HttpRequest http, CancellationToken cancellationToken)
     {
+        DateTimeOffset? workUntil = options.WorkUntil?.Invoke(http.HttpContext);
         IDisposable? place = options.Admission?.Invoke(http.HttpContext, A2AActivity.Run);
         try
         {
             Sent sent = message.TaskId is null
-                ? await StartAsync(principal, message, cancellationToken).ConfigureAwait(false)
-                : await ReplyAsync(principal, message, cancellationToken).ConfigureAwait(false);
+                ? await StartAsync(principal, message, workUntil, cancellationToken).ConfigureAwait(false)
+                : await ReplyAsync(principal, message, workUntil, cancellationToken).ConfigureAwait(false);
             if (sent.Events is not null && place is not null)
             {
                 _ = HoldAsync(place, principal, sent.Task.Id);
@@ -111,7 +112,7 @@ internal sealed class SendMessageOperation(AgentHost host, A2AOptions options, T
 
     // ------------------------------------------------------------------ a new task
 
-    private async ValueTask<Sent> StartAsync(Principal principal, InputMessage message, CancellationToken cancellationToken)
+    private async ValueTask<Sent> StartAsync(Principal principal, InputMessage message, DateTimeOffset? workUntil, CancellationToken cancellationToken)
     {
         _parts.RequireInput(message.Parts);
         string? workspace = await FindWorkspaceAsync(principal, message, cancellationToken).ConfigureAwait(false);
@@ -125,7 +126,7 @@ internal sealed class SendMessageOperation(AgentHost host, A2AOptions options, T
             input = await _parts.ReadAsync(principal, workspace, message.Parts, cancellationToken).ConfigureAwait(false);
             IReadOnlyList<ClientContextEntry> references = await HistoryOptions
                 .DescribeAsync(host, tasks, principal, message.ReferenceTaskIds, cancellationToken).ConfigureAwait(false);
-            var request = new RunRequest(principal, workspace, context, input, Channel: ChangeChannel.A2A) { MessageId = message.MessageId, Context = references };
+            var request = new RunRequest(principal, workspace, context, input, Channel: ChangeChannel.A2A) { MessageId = message.MessageId, Context = references, WorkUntil = workUntil };
             EventReader events = await OpenAsync(stop => host.StartRunAsync(request, stop), cancellationToken).ConfigureAwait(false);
             AgentEvent started = events.Current;
 
@@ -214,7 +215,7 @@ internal sealed class SendMessageOperation(AgentHost host, A2AOptions options, T
 
     // ------------------------------------------------------------------ a task that waits
 
-    private async ValueTask<Sent> ReplyAsync(Principal principal, InputMessage message, CancellationToken cancellationToken)
+    private async ValueTask<Sent> ReplyAsync(Principal principal, InputMessage message, DateTimeOffset? workUntil, CancellationToken cancellationToken)
     {
         A2ATask task = tasks.Get(principal, message.TaskId!);
         if (message.ContextId is { } context && context != task.ContextId)
@@ -255,7 +256,8 @@ internal sealed class SendMessageOperation(AgentHost host, A2AOptions options, T
 
         try
         {
-            EventReader events = await OpenAsync(stop => host.ResumeRunAsync(new ResumeRequest(principal, task.Id, responses), stop), cancellationToken).ConfigureAwait(false);
+            var request = new ResumeRequest(principal, task.Id, responses) { WorkUntil = workUntil };
+            EventReader events = await OpenAsync(stop => host.ResumeRunAsync(request, stop), cancellationToken).ConfigureAwait(false);
             return new Sent(tasks.Get(principal, task.Id) with { State = TaskStates.Working, ChangedAt = events.Current.Time }, events, null);
         }
         catch (AgentHostException exception)

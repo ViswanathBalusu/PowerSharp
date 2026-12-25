@@ -1011,7 +1011,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.13.04 — Cross-RID determinism job
 
-- Status: todo
+- Status: review (first run of the comparison of raster hashes in the job determinism of ci.yml)
 - Estimate: S
 - Depends on: T25.13.03, T02.03.02, T02.03.03
 - Spec: TR-RAS-015, RR-RAS-012

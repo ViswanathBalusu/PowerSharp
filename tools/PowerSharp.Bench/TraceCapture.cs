@@ -6,35 +6,59 @@ using System.Diagnostics;
 namespace PowerSharp.Bench;
 
 /// <summary>
-/// An EventPipe trace of one benchmark through the external <c>dotnet-trace</c> tool (FR-NFR-025), which is not a package of this
-/// repository; docs/perf/tracing.md says how to install it.
+/// An EventPipe trace of one benchmark (FR-NFR-025). The runtime of the measured process writes the file itself, told so by variables of its environment, so no tool has to be
+/// installed (docs/perf/tracing.md).
 /// </summary>
 public static class TraceCapture
 {
-    /// <summary>CPU samples; runtime events with the GC (0x1) and contention (0x4000) keywords at informational level.</summary>
-    public const string Providers = "Microsoft-DotNETCore-SampleProfiler,Microsoft-Windows-DotNETRuntime:0x4001:4";
+    /// <summary>
+    /// CPU samples; runtime events with the GC (0x1) and contention (0x4000) keywords at informational level. Each entry is provider, hexadecimal keywords and level. At its end
+    /// the runtime adds the names of the methods, which the samples need.
+    /// </summary>
+    public const string Providers = "Microsoft-DotNETCore-SampleProfiler:0:5,Microsoft-Windows-DotNETRuntime:4001:4";
 
+    /// <summary>The command with the variables that make its runtime write <paramref name="traceFile"/>.</summary>
     public static ProcessStartInfo CreateStartInfo(string traceFile, IReadOnlyList<string> childCommand)
     {
         ArgumentException.ThrowIfNullOrEmpty(traceFile);
         ArgumentNullException.ThrowIfNull(childCommand);
-        return new ProcessStartInfo("dotnet-trace", ["collect", "--providers", Providers, "--output", traceFile, "--", .. childCommand]);
+        ArgumentOutOfRangeException.ThrowIfZero(childCommand.Count);
+        ProcessStartInfo start = new(childCommand[0], childCommand.Skip(1));
+        start.Environment["DOTNET_EnableEventPipe"] = "1";
+        start.Environment["DOTNET_EventPipeConfig"] = Providers;
+        start.Environment["DOTNET_EventPipeOutputPath"] = Path.GetFullPath(traceFile);
+
+        // Without this the events stay in a buffer until the end, and the oldest are lost when it is full.
+        start.Environment["DOTNET_EventPipeOutputStreaming"] = "1";
+        return start;
     }
 
-    /// <summary>Runs the collection and returns the exit code of the tool, or 2 when it is not installed.</summary>
+    /// <summary>Runs the command and returns its exit code, or 2 when it did not start or left no trace.</summary>
     public static int Capture(string traceFile, IReadOnlyList<string> childCommand, TextWriter error)
     {
         ArgumentNullException.ThrowIfNull(error);
+        File.Delete(traceFile);
         try
         {
             using Process process = Process.Start(CreateStartInfo(traceFile, childCommand))!;
             process.WaitForExit();
-            return process.ExitCode;
+            if (process.ExitCode != 0)
+            {
+                return process.ExitCode;
+            }
         }
-        catch (Win32Exception)
+        catch (Win32Exception exception)
         {
-            error.WriteLine("powersharp-bench: dotnet-trace is not on PATH (docs/perf/tracing.md)");
+            error.WriteLine($"powersharp-bench: cannot start '{childCommand[0]}': {exception.Message}");
             return 2;
         }
+
+        if (File.Exists(traceFile))
+        {
+            return 0;
+        }
+
+        error.WriteLine($"powersharp-bench: the runtime wrote no trace to '{traceFile}'");
+        return 2;
     }
 }

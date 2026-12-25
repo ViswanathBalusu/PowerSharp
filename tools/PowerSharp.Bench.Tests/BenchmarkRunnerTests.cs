@@ -66,6 +66,18 @@ public sealed class BenchmarkRunnerTests
     }
 
     [TestMethod]
+    public void Run_QuickMode_EndsAnUnstableWarmupAfterFiveSeconds()
+    {
+        FakeClock clock = new();
+
+        BenchmarkResult result = Runner(clock, BenchmarkCatalog.Quick(new RunnerOptions())).Run(new FakeBenchmark(clock, run => run % 2 == 0 ? 400 : 800));
+
+        Assert.AreEqual("max-time", result.WarmupEnd);
+        Assert.AreEqual(9, result.WarmupIterations);
+        Assert.AreEqual(15, result.Iterations);
+    }
+
+    [TestMethod]
     public void Run_FastOperation_MeasuresAtLeastOneSecond()
     {
         FakeClock clock = new();

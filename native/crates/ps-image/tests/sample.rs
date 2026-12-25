@@ -56,6 +56,31 @@ fn every_mode_is_bit_exact() {
 }
 
 #[test]
+fn a_part_beyond_the_image_leaves_transparent_padding() {
+    let cases = [
+        ([0.25, 0.0, 0.5, 1.0], [0.0, 0.0, 1.0, 1.0]),
+        ([-0.5, -0.5, 2.0, 2.0], [0.25, 0.25, 0.75, 0.75]),
+        ([-1.0, 0.0, 2.0, 1.0], [0.5, 0.0, 1.0, 1.0]),
+        ([0.5, 0.5, 1.0, 1.0], [0.0, 0.0, 0.5, 0.5]),
+        // The rounding of a fraction is no padding.
+        ([0.0, 0.0, 1.000_000_1, 1.0], [0.0, 0.0, 1.0, 1.0]),
+        // Beside the image, nothing is left.
+        ([-3.0, 0.0, 1.0, 1.0], [1.0, 0.0, 1.0, 1.0]),
+    ];
+    for ([x, y, width, height], expected) in cases {
+        let part = Rect {
+            x,
+            y,
+            width,
+            height,
+        };
+        let device = Matrix([16.0, 0.0, 0.0, 16.0, 0.0, 0.0]);
+        let mapping = Mapping::new(&device, &part, 4, 4).unwrap();
+        assert_eq!(mapping.covered(4, 4), expected, "{part:?}");
+    }
+}
+
+#[test]
 fn an_axis_continues_beyond_its_ends() {
     let expected = [
         (Outside::Clamp, [2, 2, 2, 2, 3, 4, 4, 4, 4]),

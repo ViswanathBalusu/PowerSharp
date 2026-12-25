@@ -32,11 +32,21 @@ public sealed class NativeGateWorkflowTests
     {
         string[] lines = [.. Read("_native-gate.yml").Split("REQUIRED: |\n")[1].Split('\n').TakeWhile(static line => line.StartsWith("        ", StringComparison.Ordinal)).Select(static line => line.Trim())];
 
-        Assert.HasCount(2, lines);
-        foreach (string line in lines)
+        string[] fuzz = [.. lines.Where(static line => line.StartsWith("native.yml fuzz (", StringComparison.Ordinal))];
+        Assert.HasCount(7, lines);
+        Assert.HasCount(5, fuzz);
+        foreach (string line in lines.Except(fuzz))
         {
             string[] parts = line.Split(' ', 2);
             StringAssert.Contains(Read(parts[0]), $"\n    name: {parts[1]}\n", StringComparison.Ordinal);
+        }
+
+        // A job of a matrix has the name of its target, and one that ran for less than an hour has more behind it.
+        string workflow = Read("native.yml");
+        StringAssert.Contains(workflow, "\n    name: fuzz (${{ matrix.target }})${{ github.event_name == 'workflow_dispatch' && inputs.fuzz_seconds < 3600 && ', short' || '' }}\n", StringComparison.Ordinal);
+        foreach (string line in fuzz)
+        {
+            StringAssert.Contains(workflow, $"\n          - {line.Split('(', ')')[1]}\n", StringComparison.Ordinal);
         }
     }
 

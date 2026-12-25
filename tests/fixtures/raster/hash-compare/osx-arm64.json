@@ -1,0 +1,12 @@
+{
+  "format": "powersharp-raster-hashes",
+  "version": 1,
+  "surfaces": {
+    "72/effects-blur": "c67c0a296889feec74ab21f5c5fc91a3a161b535058866f58d17965ccf8e196b",
+    "72/fill-rules": "0c6e926fa858fb3aca3d10f2abf3eae65dd9ff705091770016f2791cfda28fd6",
+    "72/typical-slide": "5fe68c5774402e5a20856810d253752e800403636c8d4aba2bb45232ad0e7ec0",
+    "96/effects-blur": "4624aacbbac5ae9605588a0f9c2a606fdf705eb1f4019d2d4d27eeebdcec1c2d",
+    "96/fill-rules": "a4b73cca51efaa3a115ed0942ca1e7cc0ca10adcb4e1689f482b2c3a3cac6623",
+    "96/typical-slide": "578551f33e666c2463f6d584a7eabdeb8c2566ffcf2c9fa4b569f5e50297fb15"
+  }
+}

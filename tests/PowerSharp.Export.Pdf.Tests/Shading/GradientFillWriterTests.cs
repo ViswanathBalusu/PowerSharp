@@ -328,6 +328,31 @@ public sealed partial class GradientFillWriterTests
         Assert.AreEqual(Axial("0 0 20 0", 4), objects[5]);
     }
 
+    // Between visible stops of different alpha, premultiplied colors are others than straight ones, in both spaces; with one alpha they are the same.
+    [TestMethod]
+    [Requirement("FR-DLS-032")]
+    [DataRow(0.25f, 4)]
+    [DataRow(1f, 2)]
+    public void AlphaInterpolation_CountsBetweenStopsOfDifferentAlpha(float alpha, int expected)
+    {
+        int count = 0;
+        _ = WrittenObjects.Capture(writer =>
+        {
+            GradientFillWriter gradients = new(writer, new StopFunctionBuilder(writer));
+            foreach (GradientSpace space in Enum.GetValues<GradientSpace>())
+            {
+                foreach (AlphaInterpolation mode in Enum.GetValues<AlphaInterpolation>())
+                {
+                    _ = gradients.GetShading(new LinearGradientPaint(new PointF(0, 0), new PointF(10, 0), Stops((0f, s_red), (1f, new ColorF(0f, 0f, 1f, alpha))), space: space, alphaInterpolation: mode));
+                }
+            }
+
+            count = gradients.ShadingCount;
+        });
+
+        Assert.AreEqual(expected, count);
+    }
+
     [TestMethod]
     [Requirement("FR-PDF-116")]
     public void LinearSrgbGradient_NamesAStitchingFunctionOfInsertedStops()

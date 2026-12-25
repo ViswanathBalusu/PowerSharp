@@ -33,6 +33,7 @@ public sealed class EffectReferenceTests
 {
     private const double Required = 0.995;
     private const int Side = 120;
+    private const int WideMargin = 64;
     private const string UpdateVariable = SnapshotMode.UpdateEnvironmentVariable;
 
     private static readonly int[] s_resolutions = [72, 96];
@@ -66,6 +67,8 @@ public sealed class EffectReferenceTests
         ["blur 24"] = static _ => [new BlurEffect(24f, growBounds: true)],
         ["outer shadow 26"] = static _ => [new OuterShadowEffect(new ColorF(0f, 0f, 0f, 0.7f), 26f, 5f, 1.57f)],
         ["inner shadow 24"] = static _ => [new InnerShadowEffect(new ColorF(0.5f, 0f, 0f, 0.9f), 24f, 9f, 3.9f)],
+        ["glow 54"] = static _ => [new GlowEffect(new ColorF(0f, 0.2f, 1f, 1f), 54f)],
+        ["reflection 24"] = static _ => [new ReflectionEffect(24f, 0.9f, 0.1f, 0.1f, 0.8f, 4f, 1.5707964f, 1.5707964f, 1f, -0.7f, 0.2f)],
     };
 
     /// <summary>Gets or sets the context.</summary>
@@ -92,7 +95,8 @@ public sealed class EffectReferenceTests
     }
 
     // With σ above 8 pixels the backend uses the approximation of FR-RAS-231: it matches the double-precision boxes at the bound. Against the exact kernel the structural similarity of
-    // the alpha of a blur or an outer shadow is 0.988 to 0.992, below the bound of TR-RAS-005 (open question 8 of spec 25), and the largest difference stays within the 16 steps of spec 03 section 7.
+    // the alpha of a blur, a glow or an outer shadow is 0.982 to 0.998 with σ from 8 to 30, partly below the bound of TR-RAS-005 (open question 8 of spec 25), and the largest difference stays
+    // within the 16 steps of spec 03 section 7. The worst σ is 8.24, where the size of the boxes is rounded down the most.
     [TestMethod]
     [DataRow("blur 24", 72)]
     [DataRow("blur 24", 96)]
@@ -100,11 +104,15 @@ public sealed class EffectReferenceTests
     [DataRow("outer shadow 26", 96)]
     [DataRow("inner shadow 24", 72)]
     [DataRow("inner shadow 24", 96)]
+    [DataRow("glow 54", 72)]
+    [DataRow("glow 54", 96)]
+    [DataRow("reflection 24", 72)]
+    [DataRow("reflection 24", 96)]
     public void WideBlur_MatchesTheBoxesOfTheFilterEffects(string name, int dpi)
     {
         RgbaImage actual = Render(s_wide[name], dpi);
-        RgbaImage boxes = Reference(s_wide[name], dpi, usesBoxes: true);
-        RgbaImage exact = Reference(s_wide[name], dpi);
+        RgbaImage boxes = Reference(s_wide[name], dpi, WideMargin, usesBoxes: true);
+        RgbaImage exact = Reference(s_wide[name], dpi, WideMargin);
 
         (double luminance, double alpha) = Similarity(boxes, actual);
         (double exactLuminance, double exactAlpha) = Similarity(exact, actual);
@@ -196,9 +204,9 @@ public sealed class EffectReferenceTests
         return SceneReference.Render(builder.Build(), dpi, null);
     }
 
-    private static RgbaImage Reference(Func<DisplayListBuilder, Effect[]> effects, int dpi, bool usesBoxes = false)
+    private static RgbaImage Reference(Func<DisplayListBuilder, Effect[]> effects, int dpi, int margin = 0, bool usesBoxes = false)
     {
-        return new EffectReference(Render(static _ => [], dpi), s_content, dpi / 72.0, usesBoxes).Apply(s_overlay, effects(new DisplayListBuilder(new SizeF(Side, Side))));
+        return new EffectReference(Render(static _ => [], dpi), s_content, dpi / 72.0, margin, usesBoxes).Apply(s_overlay, effects(new DisplayListBuilder(new SizeF(Side, Side))));
     }
 
     // Over white and over black, because a premultiplied color alone hides what is under it; the lower one counts.

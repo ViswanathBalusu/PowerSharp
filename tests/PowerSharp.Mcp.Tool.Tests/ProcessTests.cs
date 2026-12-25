@@ -19,7 +19,10 @@ public sealed class ProcessTests
 {
     private static readonly JsonSerializerOptions s_readable = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
+    // The program starts, builds, saves, exports and describes with nothing compiled yet: more than three seconds on a fast computer, all of them the JIT compiler and the start of the library.
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public async Task Stdio_DiscoverListAndCall_WorkAndTheProgramEndsWithItsInput()
     {
         using var directory = new TestTempDirectory();

@@ -128,7 +128,7 @@ public sealed partial class PaintedMaskTests
     public void TransparentRectGradient_IsOpaqueCoatsUnderOneMaskOfTheSameCoatsInGray()
     {
         // No room on the left and at the top, so the background is painted too; the fill reaches past the bounds on every side.
-        RectGradientPaint paint = new(new RectangleF(0, 0, 40, 20), new RectangleF(0, 0, 100, 50), s_fading);
+        RectGradientPaint paint = new(new RectangleF(0, 0, 40, 20), new RectangleF(0, 0, 100, 50), s_fading, alphaInterpolation: AlphaInterpolation.Straight);
         Path path = Rect(-30, -30, 160, 110);
 
         Filled filled = FillRect(paint, path);
@@ -217,7 +217,7 @@ public sealed partial class PaintedMaskTests
     [Requirement("FR-PDF-114")]
     public void Channels_PaintTheColorsOrTheAlphasAlone()
     {
-        LinearGradientPaint fading = new(new PointF(0, 0), new PointF(10, 0), s_fading);
+        LinearGradientPaint fading = new(new PointF(0, 0), new PointF(10, 0), s_fading, alphaInterpolation: AlphaInterpolation.Straight);
         LinearGradientPaint point = new(new PointF(5, 5), new PointF(5, 5), s_fading);
         string color = string.Empty, alpha = string.Empty, solidColor = string.Empty, solidAlpha = string.Empty;
         var objects = WrittenObjects.Capture(writer =>

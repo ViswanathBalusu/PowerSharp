@@ -366,6 +366,16 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Done when: Capabilities are declared per profile; layers with effects are rendered through `IRasterIslandRenderer` per spec §6.17 (bounds, DPI, pixel-limit reduction with `PS2710`, un-premultiplied image plus SMask, pixel-hash dedupe); glyph runs inside islands are rewritten with rendering mode 3 when enabled.
 - Tests: tests/PowerSharp.Export.Pdf.Tests/Transparency/RasterIslandWriterTests.cs (island bounds, pixel-limit reduction, dedupe across pages, invisible text extractable) and visual scenes for shadow, glow, soft edge and reflection.
 
+#### T27.05.06 — Luminosity masks with the luminance of BT.709
+
+- Status: todo
+- Estimate: S
+- Depends on: T27.05.03
+- Spec: RR-PDF-008
+- Files: src/PowerSharp.Export.Pdf/Transparency/SoftMaskWriter.cs
+- Done when: The writer writes the solid colors and gradients of a luminosity mask as grays of their BT.709 luminance (D-177), so that a viewer that uses the luminosity of DeviceRGB shows the mask of the raster backend; pictures in a mask are converted too.
+- Tests: tests/PowerSharp.Export.Pdf.Tests/Transparency/SoftMaskWriterTests.cs (values of saturated colors), and the scene `composite-soft-mask-luminosity` in the comparison with viewers.
+
 ### S27.06 — Shadings and gradients
 
 - Status: todo
@@ -1653,7 +1663,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.24.01 — Conformance viewer harness
 
-- Status: todo
+- Status: review (Poppler passes the corpus and the scenes (D-176); missing are PDFium and MuPDF, first run of the nightly job export-viewers)
 - Estimate: M
 - Depends on: none
 - Spec: TR-PDF-010, RR-PDF-001
@@ -1715,7 +1725,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.25.01 — Export benchmarks
 
-- Status: todo
+- Status: review (first night of the benchmarks with the new method)
 - Estimate: M
 - Depends on: none
 - Spec: TR-PDF-028, NFR-PDF-001, NFR-PDF-004..007
@@ -1735,7 +1745,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.25.03 — Hot-path optimization
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T27.25.01
 - Spec: NFR-PDF-001, NFR-PDF-006

@@ -58,6 +58,13 @@ public sealed record A2AOptions : OptionsBase
     /// </summary>
     public A2AAdmission? Admission { get; init; }
 
+    /// <summary>
+    /// Gets what tells until when the sign-in of a request lasts, or <see langword="null"/>, the default, when no sign-in ends. It answers <see langword="null"/> for one that does not. A task that
+    /// still works then fails, and its status says why (<see cref="RunRequest.WorkUntil"/>). A client that follows the task by <c>SubscribeToTask</c> with a later sign-in lets it work until
+    /// that ends. A request that may read and not let the agent work gets <see cref="DateTimeOffset.MinValue"/>, so that it prolongs nothing.
+    /// </summary>
+    public Func<HttpContext, DateTimeOffset?>? WorkUntil { get; init; }
+
     /// <summary>Gets the URL of the door as clients see it, for the Agent Card, or <see langword="null"/> to make it from each request. Behind a proxy it is needed.</summary>
     public Uri? PublicUrl { get; init; }
 

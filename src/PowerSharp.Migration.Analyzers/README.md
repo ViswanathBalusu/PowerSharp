@@ -2,7 +2,8 @@
 
 Roslyn analyzers and code fixes for code migrating from Aspose.Slides to PowerSharp. Build-time only.
 
-> **Status: pre-release skeleton.** This package currently contains no public API. Its API is planned for a later milestone (see the backlog); it follows chapter 37 (compatibility facade and out-of-scope list) of the PowerSharp specification.
+> **Status: pre-release.** The API can still change before 1.0.
+> This package is empty: it has no analyzer and no code fix yet. Installing it changes nothing in your build.
 
 ## Install
 
@@ -12,9 +13,9 @@ dotnet add package PowerSharp.Migration.Analyzers
 
 The package is a development dependency: it is used while you build and is not added to the dependencies of your own package.
 
-## Usage
+## Sample
 
-Install the package and build: diagnostics appear on code that uses the compatibility facade or API without a PowerSharp equivalent, with code fixes where a mapping exists.
+There is nothing to show yet.
 
 ## License
 

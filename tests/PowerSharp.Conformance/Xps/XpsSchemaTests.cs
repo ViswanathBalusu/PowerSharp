@@ -69,16 +69,18 @@ public sealed class XpsSchemaTests
         }
     }
 
-    // The control with the schemas of ECMA-388: an export passes, and the same export with one attribute more does not.
+    // The control: an export passes, and the same export with one attribute more does not.
     [TestMethod]
+    [DataRow(XpsVariant.OpenXps)]
+    [DataRow(XpsVariant.MsXps)]
     [Requirement("TR-XPS-002")]
-    public void InjectedAttribute_IsReportedByTheSchemasOfOpenXps()
+    public void InjectedAttribute_IsReportedByTheSchemas(XpsVariant variant)
     {
-        XmlSchemaSet schemas = XpsValidation.RequireSchemas(openXps: true);
+        XmlSchemaSet schemas = XpsValidation.RequireSchemas(variant == XpsVariant.OpenXps);
         using var presentation = Presentation.Create();
         _ = presentation.Slides.Add(presentation.Layouts[0]);
         using var package = new MemoryStream();
-        _ = presentation.SaveAsXps(package, new XpsExportOptions { Variant = XpsVariant.OpenXps });
+        _ = presentation.SaveAsXps(package, new XpsExportOptions { Variant = variant });
         package.Position = 0;
         Assert.IsEmpty(XpsValidation.Validate(package, schemas));
 

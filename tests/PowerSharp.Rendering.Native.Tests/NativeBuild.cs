@@ -8,7 +8,7 @@ using PowerSharp.Rendering.Raster;
 
 namespace PowerSharp.Rendering.Native.Tests;
 
-/// <summary>Finds the library that cargo built; a test that needs it is inconclusive when there is none.</summary>
+/// <summary>Finds the library that cargo built; a test that needs it is inconclusive when there is none, or fails with POWERSHARP_REQUIRE_NATIVE=1.</summary>
 internal static class NativeBuild
 {
     public static string PathOrInconclusive(string fileName)
@@ -20,7 +20,14 @@ internal static class NativeBuild
         string? path = searched.FirstOrDefault(File.Exists);
         if (path is null)
         {
-            Assert.Inconclusive($"The native library is not built. Looked for: {string.Join(", ", searched)}");
+            string message = $"The native library is not built. Looked for: {string.Join(", ", searched)}";
+            if (Environment.GetEnvironmentVariable("POWERSHARP_REQUIRE_NATIVE") == "1")
+            {
+                // Where a library is tested, its absence is a failure (T26.12.02).
+                Assert.Fail(message);
+            }
+
+            Assert.Inconclusive(message);
         }
 
         return path!;

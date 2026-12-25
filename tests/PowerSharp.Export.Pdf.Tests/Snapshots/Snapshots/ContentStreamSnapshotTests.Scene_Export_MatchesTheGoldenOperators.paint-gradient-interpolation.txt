@@ -91,35 +91,35 @@ q
 W
 n
 /GS4 gs
-/Sh2 sh
+/Sh4 sh
 Q
 q
 8 76 144 14 re
 W
 n
 /GS5 gs
-/Sh4 sh
+/Sh5 sh
 Q
 q
 8 92 144 14 re
 W
 n
 /GS6 gs
-/Sh5 sh
+/Sh6 sh
 Q
 q
 8 110 144 14 re
 W
 n
 /GS7 gs
-/Sh6 sh
+/Sh7 sh
 Q
 q
 8 126 144 14 re
 W
 n
 /GS8 gs
-/Sh5 sh
+/Sh8 sh
 Q
 % form /BBox[8 8 152 22]
 /Sh1 sh

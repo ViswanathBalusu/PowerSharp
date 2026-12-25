@@ -30,6 +30,8 @@ PowerSharp.Agents.A2A.A2AOptions.TextUpdatesPerSecond.get -> int
 PowerSharp.Agents.A2A.A2AOptions.TextUpdatesPerSecond.init -> void
 PowerSharp.Agents.A2A.A2AOptions.UrlPartResolver.get -> PowerSharp.Agents.A2A.IA2AUrlPartResolver?
 PowerSharp.Agents.A2A.A2AOptions.UrlPartResolver.init -> void
+PowerSharp.Agents.A2A.A2AOptions.WorkUntil.get -> System.Func<Microsoft.AspNetCore.Http.HttpContext!, System.DateTimeOffset?>?
+PowerSharp.Agents.A2A.A2AOptions.WorkUntil.init -> void
 PowerSharp.Agents.A2A.A2ASecurityScheme
 PowerSharp.Agents.A2A.A2ASecurityScheme.<Clone>$() -> PowerSharp.Agents.A2A.A2ASecurityScheme!
 PowerSharp.Agents.A2A.A2ASecurityScheme.Description.get -> string?

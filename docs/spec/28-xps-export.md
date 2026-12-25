@@ -350,7 +350,7 @@ Natural size (Wn, Hn) = (pixel width × 96 / DPIx, pixel height × 96 / DPIy). F
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| RR-XPS-001 | Pages of the visual corpus rendered by each consumer of the conformance set at 150 DPI MUST reach SSIM ≥ 0.98 (median) and ≥ 0.95 (p05) against the managed rasterizer's rendering of the same display lists. | P1 | M3 | V |
+| RR-XPS-001 | Pages of the visual corpus rendered by each consumer of the conformance set at 150 DPI MUST reach SSIM ≥ 0.98 (median) and ≥ 0.95 (p05) against the managed rasterizer's rendering of the same display lists. The conformance scenes MUST reach the same limits as a set of their own. A scene that consists mainly of edges, hairlines, tiles or enlarged pictures is compared at 600 or 1200 DPI, with 8 or 16 times the pixels in enlarged pictures, on both sides; the test lists each with its reason. No scene is left out. The standard leaves edge coverage, thin strokes and the resampling of pictures to the viewer: such a difference has a width in pixels, a fault has one in points, so more pixels per point shrink the first and keep the second (D-176). | P1 | M3 | V |
 | RR-XPS-002 | Gradients MUST match the display-list colors within 2/255 per channel for opaque stops and within 4/255 where stop alpha varies (consumer interpolation of alpha differs slightly). | P1 | M3 | V |
 | RR-XPS-003 | Dashed strokes MUST reproduce the display-list dash geometry after the division by stroke width (FR-XPS-025). | P1 | M3 | V |
 | RR-XPS-004 | Glyph origins MUST lie within 0.001 em of the display-list positions. | P1 | M3 | U |

@@ -69,7 +69,6 @@ public sealed class RenderedImage : IDisposable
     /// <remarks>Pixels that the file format cannot hold are converted, which <c>PS2508</c> and <c>PS2505</c> report.</remarks>
     /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="format"/> is not defined.</exception>
-    /// <exception cref="FeatureNotSupportedException">The file format cannot be written yet.</exception>
     /// <exception cref="ObjectDisposedException">The image was disposed.</exception>
     public void Save(Stream output, RasterFormat? format = null)
     {
@@ -90,7 +89,6 @@ public sealed class RenderedImage : IDisposable
     /// </summary>
     /// <param name="path">The path of the file.</param>
     /// <exception cref="ArgumentException"><paramref name="path"/> is empty, or the extension has to name the format and does not.</exception>
-    /// <exception cref="FeatureNotSupportedException">The file format cannot be written yet; no file is created.</exception>
     /// <exception cref="IOException">The file cannot be written.</exception>
     /// <exception cref="ObjectDisposedException">The image was disposed.</exception>
     public void Save(string path)
@@ -107,7 +105,6 @@ public sealed class RenderedImage : IDisposable
     /// <param name="format">The file format, or <see langword="null"/> for <see cref="RasterOptions.Format"/> of the options that the image was rendered with.</param>
     /// <returns>The bytes that <see cref="Save(Stream, RasterFormat?)"/> writes.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="format"/> is not defined.</exception>
-    /// <exception cref="FeatureNotSupportedException">The file format cannot be written yet.</exception>
     /// <exception cref="ObjectDisposedException">The image was disposed.</exception>
     public ReadOnlyMemory<byte> Encode(RasterFormat? format = null)
     {

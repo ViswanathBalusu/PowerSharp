@@ -39,6 +39,8 @@ public sealed class CoverageSettingsTests
     [DataRow("/work/PowerSharp/tests/PowerSharp.Eng.Tests/bin/Release/net10.0/PowerSharp.Eng.Tests.dll")]
     [DataRow("/work/PowerSharp/tests/PowerSharp.Rendering.Tests/bin/Release/net10.0/PowerSharp.TestUtilities.dll")]
     [DataRow("/work/PowerSharp/tests/X/bin/Release/net10.0/PowerSharp.Smoke.Scenarios.dll")]
+    [DataRow("/work/PowerSharp/fuzz/PowerSharp.Fuzz.Tests/bin/Release/net10.0/PowerSharp.Fuzz.dll")]
+    [DataRow(@"E:\CodeBase\PowerSharp\fuzz\PowerSharp.Fuzz.Tests\bin\Release\net10.0\PowerSharp.Fuzz.Xps.dll")]
     [DataRow("/work/PowerSharp/tests/PowerSharp.Aot.Smoke/bin/Release/net10.0/PowerSharp.Aot.Smoke.dll")]
     [DataRow("/work/PowerSharp/tests/PowerSharp.Mcp.Smoke/bin/Release/net10.0/PowerSharp.Mcp.Smoke.dll")]
     [DataRow("/work/PowerSharp/samples/Hello/bin/Release/net10.0/PowerSharp.Samples.Hello.dll")]

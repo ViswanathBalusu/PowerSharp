@@ -161,32 +161,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ADVISORY_TOKEN: ${{ secrets.FUZZ_SECURITY_TOKEN }}
-        run: |
-          if [ ! -d "$FUZZ_DIR/store" ] || [ -z "$(ls -A "$FUZZ_DIR/store")" ]; then
-            echo "No findings to report."
-            exit 0
-          fi
-          mkdir -p "$FUZZ_DIR/known"
-          gh issue list --repo "$GITHUB_REPOSITORY" --state open --search '"[fuzz]" in:title' --limit 1000 --json title > "$FUZZ_DIR/known/public.json"
-          if [ -n "$ADVISORY_TOKEN" ]; then
-            GH_TOKEN="$ADVISORY_TOKEN" gh api --paginate "repos/$GITHUB_REPOSITORY/security-advisories?per_page=100" > "$FUZZ_DIR/known/security.json"
-          else
-            echo "[]" > "$FUZZ_DIR/known/security.json"
-          fi
+        run: bash eng/ci/fuzz-reports.sh list
       # No token here. Writes plan.tsv, summary.md, public/*.md and security/*.json to the folder issues, outside the report that is uploaded.
       - name: Plan the reports
         if: always()
-        run: |
-          if [ ! -d "$FUZZ_DIR/store" ]; then
-            echo "No finding store."
-            exit 0
-          fi
-          args=(report-findings --findings "$FUZZ_DIR/store" --out "$FUZZ_DIR/issues"
-                --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
-          for group in public security; do
-            if [ -f "$FUZZ_DIR/known/$group.json" ]; then args+=("--known-$group" "$FUZZ_DIR/known/$group.json"); fi
-          done
-          dotnet fuzz/PowerSharp.Fuzz/bin/Release/net10.0/PowerSharp.Fuzz.dll "${args[@]}"
+        run: bash eng/ci/fuzz-reports.sh plan
       # The text of the reports comes from the plan only: no input and no message of a failure is in it. An advisory is created as
       # a draft, which is private; an issue is public and only exists for a finding that is not security-relevant.
       - name: Open the reports
@@ -194,33 +173,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ADVISORY_TOKEN: ${{ secrets.FUZZ_SECURITY_TOKEN }}
-        run: |
-          plan="$FUZZ_DIR/issues/plan.tsv"
-          if [ ! -s "$plan" ]; then
-            echo "No reports to open."
-            exit 0
-          fi
-          failed=0
-          while IFS=$'\t' read -r route file title; do
-            case "$route" in
-              public)
-                gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$FUZZ_DIR/issues/$file" < /dev/null || failed=1
-                ;;
-              security)
-                if [ -z "$ADVISORY_TOKEN" ]; then
-                  echo "::error::The secret FUZZ_SECURITY_TOKEN is not set: a security-relevant finding was not reported."
-                  failed=1
-                else
-                  GH_TOKEN="$ADVISORY_TOKEN" gh api --method POST "repos/$GITHUB_REPOSITORY/security-advisories" --input "$FUZZ_DIR/issues/$file" --silent < /dev/null || failed=1
-                fi
-                ;;
-              *)
-                echo "::error::The plan names the unknown route '$route'."
-                failed=1
-                ;;
-            esac
-          done < "$plan"
-          exit "$failed"
+        run: bash eng/ci/fuzz-reports.sh open
       - name: Summarize the campaign
         if: always()
         run: |

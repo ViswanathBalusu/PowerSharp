@@ -90,7 +90,8 @@ fn fuzz_build() -> Command {
 
 /// The folders with inputs of a target: its seeds, what `decode` starts from (fuzz/seeds/README.md), and `fuzz/corpus/<target>`
 /// when the corpus of the nightly campaign was put there.
-fn inputs(root: &Path, target: &str) -> Vec<PathBuf> {
+#[must_use]
+pub fn inputs(root: &Path, target: &str) -> Vec<PathBuf> {
     let fuzz = root.join("fuzz");
     let mut folders = vec![
         fuzz.join("seeds").join(target),

@@ -1,15 +1,15 @@
 # Cargo configuration shared by every native build (FR-PLT-032, FR-PLT-034, FR-PLT-030, FR-PLT-033).
 #
 # Reproducibility (T02.07.02). Everything that is the same on every machine lives here; everything that depends
-# on the machine or the commit is added by `powersharp-eng native-build` (tools/PowerSharp.Eng/Native/NativeBuild.cs)
-# and by the `native` workflow, because Cargo config files cannot hold per-checkout paths:
+# on the machine or the commit is added by `cargo xtask build` (xtask/src/build.rs) and `powersharp-eng native-build`
+# (tools/PowerSharp.Eng/Native/NativeBuild.cs), because Cargo config files cannot hold per-checkout paths:
 #   - `--locked` on every cargo command (the tool and the workflow pass it; no config key exists for it),
 #   - `--remap-path-prefix` for the workspace, `CARGO_HOME` and `RUSTUP_HOME`, passed with `--config` so that it is
 #     joined with the `rustflags` below instead of replacing them (the `RUSTFLAGS` variable would replace them),
 #   - `SOURCE_DATE_EPOCH` from the commit time (the tool reads `git log -1 --format=%ct`),
 #   - `CARGO_INCREMENTAL=0`.
 # The build-ID and timestamp flags below are static, so they are here.
-# Linux glibc 2.17 and musl linking are added by T02.07.04.
+# `cargo xtask build` also chooses the linker: `cargo zigbuild` for glibc 2.17 and musl, and the NDK for Android.
 
 # Windows MSVC: link the C runtime statically so the DLL needs no Visual C++ redistributable, and `/Brepro` so the
 # linker derives the PE timestamp and the debug-directory entries from the content instead of the clock.
@@ -21,6 +21,10 @@ rustflags = ["-C", "target-feature=+crt-static", "-C", "link-arg=/Brepro"]
 # holds the path of the output, is set by crates/powersharp-render/build.rs.
 [target.'cfg(any(target_os = "linux", target_os = "android"))']
 rustflags = ["-C", "link-arg=-Wl,--build-id=sha1"]
+
+# Android: segments that also fit devices with memory pages of 16 KB (FR-NAT-122); `cargo xtask build` checks the result.
+[target.'cfg(target_os = "android")']
+rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]
 
 # `cargo xtask <command>` runs the build tool of native/xtask (T26.01.06, FR-NAT-006): build, test, pack, gate and
 # repro-check. Run it from inside native/ with RUSTUP_TOOLCHAIN set when the machine does not have every target of

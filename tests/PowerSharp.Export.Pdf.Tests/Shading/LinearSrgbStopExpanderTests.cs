@@ -235,6 +235,29 @@ public sealed class LinearSrgbStopExpanderTests
         Assert.AreSame(stops, LinearSrgbStopExpander.Expand(stops, GradientSpace.Srgb, AlphaInterpolation.Premultiplied));
     }
 
+    // Yellow to a quarter of teal: premultiplied, the yellow holds far longer than the straight line between the colors, which misses it by more than 0.2.
+    [TestMethod]
+    [Requirement("FR-DLS-032")]
+    public void SrgbSpace_WithPremultipliedAlpha_StaysWithinOne255th()
+    {
+        GradientStops stops = Stops((0f, new ColorF(1f, 0.85f, 0f, 1f)), (1f, new ColorF(0f, 0.8f, 0.8f, 0.25f)));
+
+        GradientStops expanded = LinearSrgbStopExpander.Expand(stops, GradientSpace.Srgb, AlphaInterpolation.Premultiplied);
+
+        AssertContainsInOrder(stops, expanded);
+        for (int i = 0; i <= 100; i++)
+        {
+            double t = i / 100.0;
+            double alpha = 1 - (0.75 * t);
+            double[] actual = Piecewise(expanded, t);
+            Assert.AreEqual((1 - t) / alpha, actual[0], Bound, $"Red at {t}.");
+            Assert.AreEqual(((0.85 * (1 - t)) + (0.8 * 0.25 * t)) / alpha, actual[1], Bound, $"Green at {t}.");
+            Assert.AreEqual(0.8 * 0.25 * t / alpha, actual[2], Bound, $"Blue at {t}.");
+        }
+
+        Assert.AreSame(stops, LinearSrgbStopExpander.Expand(stops, GradientSpace.Srgb, AlphaInterpolation.Straight));
+    }
+
     [TestMethod]
     [Requirement("FR-PDF-116")]
     public void SolidStopsAndHardEdges_NeedNoStops()

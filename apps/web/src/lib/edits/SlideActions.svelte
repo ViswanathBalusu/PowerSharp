@@ -15,9 +15,8 @@
   const version = $derived(deck.workspace.version);
   const KINDS = { bullets: 'kind.bullets', title: 'kind.title', section: 'kind.section', twoColumn: 'kind.twoColumn', blank: 'kind.blank' } as const;
 
-  async function change(what: string, operations: Operation[], said: string): Promise<Ref[] | null> {
-    if (editor.isSending) return null;
-    const result = await editor.change(what, version, operations, said);
+  async function change(what: string, operations: Operation[] | (() => Operation[] | null), said: string | (() => string)): Promise<Ref[] | null> {
+    const result = await editor.change(what, version, typeof operations === 'function' ? { version: () => version, operations } : operations, said);
     return result === null ? null : result.operations.flatMap((item) => item.created).filter((ref) => /^slide:\d+$/.test(ref));
   }
 
@@ -31,14 +30,22 @@
     await create(addSlide(kind, slide?.index ?? 0));
   }
 
-  /** Moves a slide to a place counted from 0. */
-  export async function place(ref: Ref, position: number): Promise<boolean> {
-    if (position < 0 || position >= deck.slides.length) return false;
-    return (await change(t('slides.moveFailed'), moveSlide(ref, position), t('slides.moved', { number: position + 1, count: deck.slides.length }))) !== null;
+  /** Moves a slide. Both places are counted from 0, and the slide can have another one when the changes before this one are made. */
+  export async function place(ref: Ref, to: (from: number) => number): Promise<boolean> {
+    let position = 0;
+    const operations = () => {
+      const from = deck.slides.findIndex((item) => item.ref === ref);
+      position = to(from);
+      return from < 0 || position < 0 || position >= deck.slides.length ? null : moveSlide(ref, position);
+    };
+    return (await change(t('slides.moveFailed'), operations, () => t('slides.moved', { number: position + 1, count: deck.slides.length }))) !== null;
   }
 
   export async function remove(): Promise<void> {
-    if (slide !== null) await change(t('slides.deleteFailed'), deleteSlide(slide.ref), t('slides.deleted', { number: slide.index }));
+    if (slide === null) return;
+    const { ref, index } = slide;
+    // A second press can come before the slide is gone from the page.
+    await change(t('slides.deleteFailed'), () => (deck.slides.some((item) => item.ref === ref) ? deleteSlide(ref) : null), t('slides.deleted', { number: index }));
   }
 </script>
 
@@ -54,8 +61,8 @@
       disabled={editor.isSending}
       onclick={() => change(t('slides.hideFailed'), hideSlide(slide.ref, !slide.hidden), slide.hidden ? t('slides.shown') : t('slides.hidden'))}><Icon name={slide.hidden ? 'eye' : 'eyeOff'} /></button
     >
-    <button type="button" class="button plain icon" aria-label={t('slides.up')} title={t('slides.up')} disabled={editor.isSending || slide.index === 1} onclick={() => place(slide.ref, slide.index - 2)}><Icon name="up" /></button>
-    <button type="button" class="button plain icon" aria-label={t('slides.down')} title={t('slides.down')} disabled={editor.isSending || slide.index === deck.slides.length} onclick={() => place(slide.ref, slide.index)}
+    <button type="button" class="button plain icon" aria-label={t('slides.up')} title={t('slides.up')} disabled={editor.isSending || slide.index === 1} onclick={() => place(slide.ref, (from) => from - 1)}><Icon name="up" /></button>
+    <button type="button" class="button plain icon" aria-label={t('slides.down')} title={t('slides.down')} disabled={editor.isSending || slide.index === deck.slides.length} onclick={() => place(slide.ref, (from) => from + 1)}
       ><Icon name="down" /></button
     >
     <button type="button" class="button plain icon" aria-label={t('slides.delete')} title={t('slides.delete')} disabled={editor.isSending} onclick={remove}><Icon name="trash" /></button>

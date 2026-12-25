@@ -15,12 +15,16 @@ namespace PowerSharp.Agents.AgUi;
 internal sealed class SegmentRunner(AgentHost host, AgUiOptions options)
 {
     /// <summary>Starts the segment and waits for its first event. When this fails, the client has nothing yet and the thread is as it was.</summary>
-    internal ValueTask<Segment> StartAsync(Principal principal, RunAgentInput input, CancellationToken cancellationToken)
+    /// <param name="principal">Who asks.</param>
+    /// <param name="input">The request.</param>
+    /// <param name="workUntil">When the sign-in ends, or <see langword="null"/>.</param>
+    /// <param name="cancellationToken">Cancels the start, and later the run.</param>
+    internal ValueTask<Segment> StartAsync(Principal principal, RunAgentInput input, DateTimeOffset? workUntil, CancellationToken cancellationToken)
     {
-        return input.Resume.Count == 0 ? RunAsync(principal, input, cancellationToken) : ResumeAsync(principal, input, cancellationToken);
+        return input.Resume.Count == 0 ? RunAsync(principal, input, workUntil, cancellationToken) : ResumeAsync(principal, input, workUntil, cancellationToken);
     }
 
-    private async ValueTask<Segment> RunAsync(Principal principal, RunAgentInput input, CancellationToken cancellationToken)
+    private async ValueTask<Segment> RunAsync(Principal principal, RunAgentInput input, DateTimeOffset? workUntil, CancellationToken cancellationToken)
     {
         string? workspace = await FindAsync(principal, input, cancellationToken).ConfigureAwait(false);
         IReadOnlyList<ThreadMessage> stored = workspace is null
@@ -53,6 +57,7 @@ internal sealed class SegmentRunner(AgentHost host, AgUiOptions options)
                 Position = wanted.Position,
                 Context = input.Context,
                 ClientToolResults = results,
+                WorkUntil = workUntil,
             };
             Segment segment = await OpenAsync(principal, workspace, input, null, stop => host.StartRunAsync(request, stop), cancellationToken).ConfigureAwait(false);
             try
@@ -85,7 +90,7 @@ internal sealed class SegmentRunner(AgentHost host, AgUiOptions options)
         }
     }
 
-    private async ValueTask<Segment> ResumeAsync(Principal principal, RunAgentInput input, CancellationToken cancellationToken)
+    private async ValueTask<Segment> ResumeAsync(Principal principal, RunAgentInput input, DateTimeOffset? workUntil, CancellationToken cancellationToken)
     {
         string workspace = await FindAsync(principal, input, cancellationToken).ConfigureAwait(false) ?? throw AgUiErrors.UnknownThread();
         AgentThread thread = await host.Threads.GetAsync(principal, workspace, input.ThreadId, cancellationToken).ConfigureAwait(false);
@@ -103,7 +108,7 @@ internal sealed class SegmentRunner(AgentHost host, AgUiOptions options)
         IReadOnlyList<Interaction> questions = input.WantsA2ui ? host.GetRuns(principal).FirstOrDefault(record => record.Id == run.Id)?.Interactions ?? [] : [];
 
         // Whether the run waits, and whether the answers fit its questions, the host finds out under its lock.
-        var request = new ResumeRequest(principal, run.Id, [.. input.Resume.Select(entry => ToResponse(entry, questions))], input.Client);
+        var request = new ResumeRequest(principal, run.Id, [.. input.Resume.Select(entry => ToResponse(entry, questions))], input.Client) { WorkUntil = workUntil };
         Segment segment = await OpenAsync(principal, workspace, input, run.Usage, stop => host.ResumeRunAsync(request, stop), cancellationToken).ConfigureAwait(false);
         segment.Correct(thread.Messages, input.Messages);
         return segment;

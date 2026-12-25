@@ -18,6 +18,12 @@
     <Compile Include="..\PowerSharp.Export.Pdf.Tests\Fonts\VariableCff2TestFont.cs" Link="Fonts\Shared\VariableCff2TestFont.cs" />
   </ItemGroup>
 
+  <!-- T28.12.01: the pages of the visual suite of the PDF exporter, so that both exporters are compared with the same pictures. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Export.Pdf.Tests\Visual\VisualPages.cs" Link="Visual\Shared\VisualPages.cs" />
+    <Compile Include="..\PowerSharp.Export.Pdf.Tests\Visual\SceneViews.cs" Link="Visual\Shared\SceneViews.cs" />
+  </ItemGroup>
+
   <!-- T28.13.01: the benchmarks of the export are compiled in, so the tests keep them working; they compare the size with that of the PDF export. -->
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />

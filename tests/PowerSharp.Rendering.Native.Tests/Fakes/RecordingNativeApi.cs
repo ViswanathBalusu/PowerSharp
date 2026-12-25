@@ -13,6 +13,9 @@ internal sealed class RecordingNativeApi(INativeRenderApi inner) : INativeRender
     /// <summary>Gets what each page and island returned, with the message of a failure.</summary>
     public List<(PsStatus Status, string? Error)> Renders { get; } = [];
 
+    /// <summary>Gets what runs before each page is drawn, with its target.</summary>
+    public Action<PsSurfaceDesc>? BeforePage { get; init; }
+
     public string LibraryVersion => inner.LibraryVersion;
 
     public int DisplayListMaxMinor => inner.DisplayListMaxMinor;
@@ -51,6 +54,7 @@ internal sealed class RecordingNativeApi(INativeRenderApi inner) : INativeRender
 
     public PsStatus RenderPage(nint context, nint list, PsRenderParams parameters, RenderCallState state, PsSurfaceDesc target)
     {
+        BeforePage?.Invoke(target);
         return Record(context, inner.RenderPage(context, list, parameters, state, target));
     }
 

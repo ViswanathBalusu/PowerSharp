@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 
 namespace PowerSharp.Agents;
@@ -47,6 +48,12 @@ public sealed record RunRequest(
     /// message those that are missing count as not executed.
     /// </summary>
     public IReadOnlyList<ClientToolResult> ClientToolResults { get; init; } = [];
+
+    /// <summary>
+    /// Gets when the sign-in of <see cref="Principal"/> ends, or <see langword="null"/>, the default, when it does not. A run that still works then ends as failed (<c>PSA4108</c>),
+    /// and what it changed before stays. While it waits for an answer the time does not count: the answer brings its own. <see cref="AgentHost.ExtendRun"/> lets a run work longer.
+    /// </summary>
+    public DateTimeOffset? WorkUntil { get; init; }
 }
 
 /// <summary>A message of a person that no run has answered.</summary>

@@ -71,3 +71,21 @@ The thresholds are those of FR-TST-144 (`Thresholds`). Do not lower one to make 
 Both sides draw with the fonts of the test set. The preset `Simple` names the fonts of the viewer, so it is compared with its text as outlines.
 
 The report of every slide is `visual-svg/<test>-<engine>/ssim.md` in the test results, with a picture (rasterizer, browser, heatmap) of each slide below the fifth percentile that the rule asks for.
+
+## PDF and XPS in viewers
+
+`PdfVisualTests` in `tests/PowerSharp.Export.Pdf.Tests/Visual` and `XpsVisualTests` in `tests/PowerSharp.Export.Xps.Tests/Visual` draw exported pages in other viewers and compare them with the managed rasterizer (RR-PDF-001, RR-XPS-001). The rules are those of `ViewerReport`: a median of 0.98 and a fifth percentile of 0.95.
+
+| Viewer | Program | Variable |
+|---|---|---|
+| Poppler, for PDF | `pdftoppm` | `POWERSHARP_PDFTOPPM` |
+| MuPDF, for PDF and both variants of XPS | `mutool` | `POWERSHARP_MUTOOL` |
+| PDFium, for PDF | `pdfium_test` | `POWERSHARP_PDFIUM` |
+
+A program is taken from its variable or from `PATH`. Without it the tests of the viewer are inconclusive; nothing is downloaded. The nightly job `export-viewers` has Poppler and MuPDF.
+
+Each viewer draws the decks of the visual corpus (up to 10 slides of each), the conformance scenes of the display list, and a deck with emoji, text that a picture fills, and metafiles. A control draws a wrong page, which has to be found. The reports are `visual-pdf/<test>-<viewer>/ssim.md` and `visual-xps/<test>-<variant>/ssim.md` in the test results, with a picture (rasterizer, viewer, heatmap) of each page below 0.95.
+
+Decks are compared at 150 DPI, and so are the scenes that `SceneViews` does not name. The scenes of that table are small and hold little but edges, hairlines, tiles or enlarged pictures, which each viewer draws in its own way by up to about a pixel. They are compared at 600 or 1200 DPI, where a pixel is less of the scene; pictures get 8 or 16 times the pixels, so that the filter of the viewer reaches less far. A wrong position, color or shape keeps its size in points and stays visible there. The limits are the same for every page, and no scene is left out. The report gives the resolution of each such scene and the reason.
+
+Before you add a scene to the table, look at its picture: every difference has to be of that kind, and must shrink as the resolution grows.

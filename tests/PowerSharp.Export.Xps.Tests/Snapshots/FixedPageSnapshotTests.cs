@@ -38,11 +38,14 @@ public sealed class FixedPageSnapshotTests
     [TestMethod]
     [DynamicData(nameof(Scenes))]
     [Requirement("TR-XPS-002")]
-    public void Scene_Export_ValidatesAgainstTheOpenXpsSchemas(string name)
+    public void Scene_Export_ValidatesAgainstTheSchemas(string name)
     {
-        using var package = new MemoryStream(Export(name, XpsVariant.OpenXps));
+        foreach (XpsVariant variant in (XpsVariant[])[XpsVariant.OpenXps, XpsVariant.MsXps])
+        {
+            using var package = new MemoryStream(Export(name, variant));
 
-        XpsValidation.AssertValid(package, name);
+            XpsValidation.AssertValid(package, name + " as " + variant);
+        }
     }
 
     private static byte[] Export(string name, XpsVariant variant)

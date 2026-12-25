@@ -1,6 +1,6 @@
 # Licenses of the font corpus
 
-The fonts of [manifest.json](manifest.json) (spec 12, TR-LYT-001) are unmodified copies of openly licensed fonts, used only by tests. They are not part of the repository, of any NuGet package or of any sample: the files live in the corpus store and are fetched into `corpus/.cache/` by `tools/corpus`. The license text published with each font is a corpus file of its own, named in the last column. The download address, size and SHA-256 of each font are in the manifest.
+The fonts of [manifest.json](manifest.json) (spec 12, TR-LYT-001) are unmodified copies of openly licensed fonts, used only by tests. They are not part of any NuGet package or of any sample, and only `public-web/noto-sans-regular.ttf` is in the repository, as the font of the smoke scenario (`tests/PowerSharp.Smoke.Scenarios/Assets/Fonts`): the files live in the corpus store and are fetched into `corpus/.cache/` by `tools/corpus`. The license text published with each font is a corpus file of its own, named in the last column. The download address, size and SHA-256 of each font are in the manifest.
 
 - `OFL-1.1`: SIL Open Font License, Version 1.1. A changed font may not use a reserved font name, such as 'Source'.
 - `Apache-2.0`: Apache License, Version 2.0. The fonts of googlefonts/color-fonts name no copyright holder; their artwork is from Noto Emoji.

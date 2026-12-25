@@ -7,6 +7,8 @@ PowerSharp.Agents.AgUi.AgUiOptions.HeartbeatInterval.get -> System.TimeSpan
 PowerSharp.Agents.AgUi.AgUiOptions.HeartbeatInterval.init -> void
 PowerSharp.Agents.AgUi.AgUiOptions.PrincipalAccessor.get -> PowerSharp.Agents.IPrincipalAccessor!
 PowerSharp.Agents.AgUi.AgUiOptions.PrincipalAccessor.init -> void
+PowerSharp.Agents.AgUi.AgUiOptions.WorkUntil.get -> System.Func<Microsoft.AspNetCore.Http.HttpContext!, System.DateTimeOffset?>?
+PowerSharp.Agents.AgUi.AgUiOptions.WorkUntil.init -> void
 override PowerSharp.Agents.AgUi.AgUiOptions.<Clone>$() -> PowerSharp.Agents.AgUi.AgUiOptions!
 override PowerSharp.Agents.AgUi.AgUiOptions.Equals(object? obj) -> bool
 override PowerSharp.Agents.AgUi.AgUiOptions.GetHashCode() -> int

@@ -5,13 +5,16 @@ The optional Rust rendering core. The managed backend is always the reference an
 code. Specs: [02 platform, build, packaging](../docs/spec/02-platform-build-packaging.md)
 (FR-PLT-030..039, FR-PLT-047) and [26 native core](../docs/spec/26-native-core.md). MIT licensed.
 
+How to work on it is in [docs/dev/native.md](../docs/dev/native.md).
+
 ## Layout
 
 | Path | What |
 |---|---|
 | `Cargo.toml` | Workspace root: members `crates/*` and `xtask`, `fuzz` excluded, resolver 3, edition 2024, shared lints, the release profile |
 | `rust-toolchain.toml` | Exact stable toolchain, components and targets |
-| `.cargo/config.toml` | Cargo settings shared by every build: static C runtime and `/Brepro` on Windows MSVC, `--build-id=sha1` on Linux and Android |
+| `.cargo/config.toml` | Cargo settings shared by every build: static C runtime and `/Brepro` on Windows MSVC, `--build-id=sha1` on Linux and Android, pages of 16 KB on Android |
+| `size-budget.json` | How large a library may be (FR-NAT-217) |
 | `clippy.toml`, `xtask/clippy.toml`, `crates/ps-abi-tests/clippy.toml` | Disallowed methods and types of the core crates (file system, network, processes, environment, clock, platform libm); the other two lift them for the build tool and for the test-only crate, whose build script writes a header |
 | `UNSAFE.md` | Every `unsafe` of the shipped code with its reason; `cargo xtask test` writes it and fails when the committed file is out of date (T26.14.06) |
 | `Cargo.lock` | Committed; every build and test uses `--locked` |
@@ -22,7 +25,7 @@ code. Specs: [02 platform, build, packaging](../docs/spec/02-platform-build-pack
 | `crates/ps-dl`, `crates/ps-raster`, `crates/ps-image` | Display-list decoder, coverage and compositing, image sampling; depend on the bottom two |
 | `crates/ps-paint`, `crates/ps-compose` | Paints; layers, blend modes and effects |
 | `crates/ps-abi-tests` | Test-only: C ABI conformance (T26.01.05) |
-| `xtask` | Build tool, run as `cargo xtask <command>` (alias in `.cargo/config.toml`): `build`, `test` (also under sanitizers and Miri, [`docs/sanitizers.md`](docs/sanitizers.md)), `pack`, `gate`, `repro-check` |
+| `xtask` | Build tool, run as `cargo xtask <command>` (alias in `.cargo/config.toml`): `build`, `test` (also under sanitizers and Miri, [`docs/sanitizers.md`](docs/sanitizers.md)), `fuzz`, `pack`, `gate`, `repro-check` |
 | `fuzz` | `ps-fuzz`, the fuzz targets, a separate workspace; [`fuzz/seeds/README.md`](fuzz/seeds/README.md) has the commands |
 | `target/` | Build output, git-ignored |
 
@@ -47,11 +50,10 @@ Crate graph (an arrow is "depends on"; acyclic, and `tests/PowerSharp.Eng.Tests/
   an ABI function (FR-NAT-032).
 - The core has no third-party runtime dependencies (FR-NAT-212); see `DEPENDENCIES.md` before adding one.
 - On Windows MSVC the C runtime is linked statically (`.cargo/config.toml`).
-- tvOS targets (`aarch64-apple-tvos`, `aarch64-apple-tvos-sim`) are Rust tier 3 and have no prebuilt
-  standard library, so they cannot be listed in `rust-toolchain.toml` (spec 26 open question 2).
-  Add them with a nightly `-Zbuild-std` job if the decision enables them.
-- Linux glibc 2.17 and musl linking, Android/Apple/WebAssembly builds and the parity job are added by the later
-  S02.07 tasks.
+- The toolchain has the standard library of tvOS too ([why this one](../docs/native/tvos-toolchain.md)).
+- `cargo xtask build` links Linux against glibc 2.17 or musl with cargo-zigbuild, Android with the NDK for pages of 16 KB, and makes a
+  static library for iOS, tvOS and Mac Catalyst (FR-NAT-120 to FR-NAT-124). It fails when the library exports more than `ps_get_api`,
+  needs a library that not every system has, or is larger than `size-budget.json` allows.
 
 ## Threads and SIMD paths (FR-NAT-068, FR-NAT-150..152)
 
@@ -148,9 +150,10 @@ message and you install it. Exit status: 0 success, 1 a check or command failed,
 
 | Command | What it does |
 |---|---|
-| `build --rid <rid> [--out <dir>]` | `cargo build --release --locked --target <triple> -p powersharp-render` and copies the artifact of spec 26 section 6.5 to `<dir>/<rid>/` (default `<dir>`: `target/dist`) |
+| `build --rid <rid> [--out <dir>]` | Builds the release library of a RID, checks its exports, what it needs from the system and its size, and puts it with its symbol file and `size-report.json` into `<dir>/<rid>/` (default `<dir>`: `target/dist`) |
 | `test [--rid <rid>] [--bless]` | Checks that `rust-toolchain.toml` pins an exact `1.MINOR.PATCH`, that every crate is on edition 2024 and that no `allow` of `clippy::disallowed_methods` or `clippy::disallowed_types` appears outside a `tests` folder; runs `cargo test --workspace --locked`; builds the release library and checks that it exports only `ps_get_api` (PE export table read directly, `nm -D --defined-only` on Linux and Android, `nm -gU` on macOS; static libraries have no exports and are skipped). `--bless` sets `PS_NATIVE_BLESS=1` for the test processes so that snapshot tests rewrite their expected files, and first derives `tests/fixtures/psdl-malformed` again from the golden files |
-| `pack --artifacts <dir> --out <dir>` | Not implemented yet (S26.16), exit 3 |
+| `fuzz --target <name> --seconds <n>` | Runs a fuzz target for n seconds of the processor with the corpus of `fuzz/corpus/<name>`, which it reduces afterwards. Findings go to `target/fuzz/findings` |
+| `pack --artifacts <dir> --out <dir>` | Puts the libraries of `<artifacts>/<rid>/`, the notices (cargo-about) and the SBOM of the crates together for `dotnet pack -p:PowerSharpNativeAssets=<out>` |
 | `gate --rid <rid>` | Not implemented yet (S26.15), exit 3 |
 | `repro-check --rid <rid>` | Not implemented yet (S26.16), exit 3 |
 

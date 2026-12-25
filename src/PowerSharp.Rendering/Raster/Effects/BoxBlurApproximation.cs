@@ -208,8 +208,8 @@ internal static class BoxBlurApproximation
         int height = destination.Height;
         int dx = checked(destinationBounds.Left - sourceBounds.Left);
         int dy = checked(destinationBounds.Top - sourceBounds.Top);
-        (int startX, int lengthX) = outside == 0 ? Domain(sourceWidth, dx, width, reach) : (checked(dx - reach), checked(width + (2 * reach)));
-        (int startY, int lengthY) = outside == 0 ? Domain(sourceHeight, dy, height, reach) : (checked(dy - reach), checked(height + (2 * reach)));
+        (int startX, int lengthX) = Domain(sourceWidth, dx, width, reach, outside);
+        (int startY, int lengthY) = Domain(sourceHeight, dy, height, reach, outside);
         int longest = Math.Max(1, Math.Max(lengthX, lengthY));
 
         using Surface16 middle = context.Surfaces.Rent16(width, sourceHeight);
@@ -372,16 +372,23 @@ internal static class BoxBlurApproximation
 
         return true;
     }
-    // The start (in source coordinates) and length of the processed part of a line: [−reach, size + reach) ∩ [offset − reach, offset + count + reach).
-    private static (int Start, int Length) Domain(int size, int offset, int count, int reach)
+
+    // The start (in source coordinates) and length of the processed part of a line: [−reach, size + reach) ∩ [offset − reach, offset + count + reach). With a value other than 0
+    // outside the source, no part of the output can be left out.
+    internal static (int Start, int Length) Domain(int size, int offset, int count, int reach, ushort outside = 0)
     {
+        if (outside != 0)
+        {
+            return (checked(offset - reach), checked(count + (2 * reach)));
+        }
+
         long start = Math.Max(-(long)reach, (long)offset - reach);
         long end = Math.Min((long)size + reach, (long)offset + count + reach);
         return end > start ? (checked((int)start), checked((int)(end - start))) : (0, 0);
     }
 
     // Runs the three boxes, ping-ponging between the two buffers; returns the buffer that holds the result.
-    private static ReadOnlySpan<ushort> RunBoxes((int Left, int Right)[] boxes, Span<ushort> line, Span<ushort> spare)
+    internal static ReadOnlySpan<ushort> RunBoxes((int Left, int Right)[] boxes, Span<ushort> line, Span<ushort> spare)
     {
         Box(line, spare, boxes[0].Left, boxes[0].Right);
         Box(spare, line, boxes[1].Left, boxes[1].Right);

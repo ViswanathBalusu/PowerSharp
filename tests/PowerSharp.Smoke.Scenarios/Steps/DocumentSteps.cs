@@ -18,9 +18,11 @@ internal static class DocumentSteps
 
     private const string CellText = "Cell B2";
 
-    internal static SmokeStep[] CreateAll()
+    /// <summary>Creates the steps.</summary>
+    /// <param name="state">Where the steps leave the deck for each other and for the steps after them.</param>
+    /// <returns>The steps.</returns>
+    internal static SmokeStep[] CreateAll(DocumentState state)
     {
-        var state = new State();
         return
         [
             new SmokeStep("load", _ => Load(state)),
@@ -30,7 +32,7 @@ internal static class DocumentSteps
         ];
     }
 
-    private static void Load(State state)
+    private static void Load(DocumentState state)
     {
         using var source = new MemoryStream();
         using (var created = Presentation.Create())
@@ -44,7 +46,7 @@ internal static class DocumentSteps
         state.SlideCount = state.Presentation.Slides.Count;
     }
 
-    private static void Edit(State state, ISmokeHost host)
+    private static void Edit(DocumentState state, ISmokeHost host)
     {
         Presentation presentation = state.Presentation!;
         Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[1]);
@@ -69,7 +71,7 @@ internal static class DocumentSteps
         _ = slide.Shapes.Shapes.AddPicture(image.Reference);
     }
 
-    private static void Save(State state)
+    private static void Save(DocumentState state)
     {
         using var target = new MemoryStream();
         state.Presentation!.Save(target, DocumentFormat.Pptx);
@@ -78,7 +80,7 @@ internal static class DocumentSteps
         state.Presentation = null;
     }
 
-    private static void Reload(State state)
+    private static void Reload(DocumentState state)
     {
         using var reloaded = Presentation.Load(state.Saved!);
         SmokeFailureException.ThrowUnless(reloaded.Slides.Count == state.SlideCount + 1, $"The reloaded deck has {reloaded.Slides.Count} slides.");
@@ -93,16 +95,5 @@ internal static class DocumentSteps
         SmokeFailureException.ThrowUnless(picture?.Image is not null, "The reloaded slide has no picture.");
         byte[] hash = SHA256.HashData(picture!.Image!.Value.Resolve(reloaded).ReadAllBytes().Span);
         SmokeFailureException.ThrowUnless(hash.AsSpan().SequenceEqual(state.PictureHash), "The reloaded picture does not have the bytes of smoke.png.");
-    }
-
-    private sealed class State
-    {
-        public Presentation? Presentation { get; set; }
-
-        public int SlideCount { get; set; }
-
-        public byte[]? PictureHash { get; set; }
-
-        public byte[]? Saved { get; set; }
     }
 }

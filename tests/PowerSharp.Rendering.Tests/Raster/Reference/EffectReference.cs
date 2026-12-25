@@ -12,7 +12,8 @@ namespace PowerSharp.Rendering.Tests.Raster.Reference;
 
 /// <summary>
 /// The effects of a layer in double precision, written from the formulas of spec 25 section 6.7 (T25.14.05, TR-RAS-005) and not from the backend: the Gaussian is the sum over its whole
-/// kernel to 3σ, also where the backend takes box blurs, and distances are searched and not transformed. The page is the surface: what is outside is transparent.
+/// kernel to 3σ, also where the backend takes box blurs, and distances are searched and not transformed. Around the page is a transparent margin, because a glow or a shadow that leaves
+/// the page is blurred back into it.
 /// </summary>
 /// <remarks>
 /// Lengths are page points and are multiplied by the scale of the page; the layer has no transform of its own. Pixels are premultiplied, from 0 to 1. Two places of section 6.7 are taken as
@@ -28,6 +29,7 @@ internal sealed class EffectReference
     private const int Blue = 2;
     private const int Alpha = 3;
 
+    private readonly int _margin;
     private readonly int _width;
     private readonly int _height;
     private readonly double _scale;
@@ -39,21 +41,23 @@ internal sealed class EffectReference
     /// <param name="content">The premultiplied pixels of the page with the content alone.</param>
     /// <param name="contentBounds">The bounds of the content in points, to which scales, skews and ramps refer.</param>
     /// <param name="scale">The pixels of a point.</param>
+    /// <param name="margin">The pixels around the page that the effects are computed on too: what an effect reaches beyond the page and its blur brings back.</param>
     /// <param name="usesBoxes">Whether a blur with σ above <see cref="BoxesAbove"/> uses the three boxes that FR-RAS-231 allows there, instead of the exact kernel.</param>
-    public EffectReference(RgbaImage content, RectangleF contentBounds, double scale, bool usesBoxes = false)
+    public EffectReference(RgbaImage content, RectangleF contentBounds, double scale, int margin = 0, bool usesBoxes = false)
     {
         ArgumentNullException.ThrowIfNull(content);
-        _width = content.Width;
-        _height = content.Height;
+        _margin = margin;
+        _width = content.Width + (2 * margin);
+        _height = content.Height + (2 * margin);
         _scale = scale;
-        _contentBounds = contentBounds;
+        _contentBounds = contentBounds.Offset((float)(margin / scale), (float)(margin / scale));
         _usesBoxes = usesBoxes;
         _content = Empty();
-        for (int i = 0; i < _width * _height; i++)
+        for (int i = 0; i < content.Width * content.Height; i++)
         {
             for (int channel = Red; channel <= Alpha; channel++)
             {
-                _content[channel][i] = content.Pixels[(i * 4) + channel] / 255.0;
+                _content[channel][IndexOf(i, content.Width)] = content.Pixels[(i * 4) + channel] / 255.0;
             }
         }
     }
@@ -99,7 +103,8 @@ internal sealed class EffectReference
     {
         double radius = effect.Radius * _scale;
         double[] alpha = _content[Alpha];
-        double[] mask = Gaussian(Where((x, y) => IsContent(alpha[(y * _width) + x]) && !HasWithin(x, y, (0.885 * radius) + 0.5, isClosed: true, static a => !IsContent(a), outside: true)), radius / 3.0);
+        int[] empty = CountRows(static a => !IsContent(a));
+        double[] mask = Gaussian(Where((x, y) => IsContent(alpha[(y * _width) + x]) && !HasWithin(x, y, (0.885 * radius) + 0.5, isClosed: true, empty, outside: true)), radius / 3.0);
         foreach (double[] plane in _content)
         {
             for (int i = 0; i < plane.Length; i++)
@@ -113,7 +118,8 @@ internal sealed class EffectReference
     private double[][] Glow(GlowEffect effect)
     {
         double radius = effect.Radius * _scale;
-        return Colorize(Gaussian(Where((x, y) => HasWithin(x, y, 0.46 * radius, isClosed: false, IsContent, outside: false)), radius / 6.0), effect.Color);
+        int[] content = CountRows(IsContent);
+        return Colorize(Gaussian(Where((x, y) => HasWithin(x, y, 0.46 * radius, isClosed: false, content, outside: false)), radius / 6.0), effect.Color);
     }
 
     // S = color x transform(G(blur / 2)(A)).
@@ -247,30 +253,66 @@ internal sealed class EffectReference
         return ((_contentBounds.Left + (x * _contentBounds.Width)) * _scale, (_contentBounds.Top + (y * _contentBounds.Height)) * _scale);
     }
 
-    // Whether a pixel that the test takes has its center within the distance of the center of (x, y).
-    private bool HasWithin(int x, int y, double distance, bool isClosed, Func<double, bool> test, bool outside)
+    // Whether a counted pixel has its center within the distance of the center of (x, y): in every row the pixels that are near enough are one run around x.
+    private bool HasWithin(int x, int y, double distance, bool isClosed, int[] counts, bool outside)
     {
         int reach = (int)Math.Ceiling(distance);
         for (int dy = -reach; dy <= reach; dy++)
         {
-            for (int dx = -reach; dx <= reach; dx++)
+            int half = reach;
+            while (half >= 0 && !IsNear(half, dy, distance, isClosed))
             {
-                double squared = (dx * (double)dx) + (dy * (double)dy);
-                if (isClosed ? squared > distance * distance : squared >= distance * distance)
-                {
-                    continue;
-                }
+                half--;
+            }
 
-                int px = x + dx;
-                int py = y + dy;
-                if (px < 0 || py < 0 || px >= _width || py >= _height ? outside : test(_content[Alpha][(py * _width) + px]))
+            if (half < 0)
+            {
+                continue;
+            }
+
+            int py = y + dy;
+            if (py < 0 || py >= _height || x - half < 0 || x + half >= _width)
+            {
+                if (outside)
                 {
                     return true;
                 }
+
+                if (py < 0 || py >= _height)
+                {
+                    continue;
+                }
+            }
+
+            int row = py * (_width + 1);
+            if (counts[row + Math.Min(x + half, _width - 1) + 1] > counts[row + Math.Max(x - half, 0)])
+            {
+                return true;
             }
         }
 
         return false;
+    }
+
+    private static bool IsNear(int dx, int dy, double distance, bool isClosed)
+    {
+        double squared = (dx * (double)dx) + (dy * (double)dy);
+        return isClosed ? squared <= distance * distance : squared < distance * distance;
+    }
+
+    // For every row of the alpha, how many of its first pixels the test takes: from none of them to all of them.
+    private int[] CountRows(Func<double, bool> test)
+    {
+        int[] counts = new int[(_width + 1) * _height];
+        for (int y = 0; y < _height; y++)
+        {
+            for (int x = 0; x < _width; x++)
+            {
+                counts[(y * (_width + 1)) + x + 1] = counts[(y * (_width + 1)) + x] + (test(_content[Alpha][(y * _width) + x]) ? 1 : 0);
+            }
+        }
+
+        return counts;
     }
 
     private double[] Where(Func<int, int, bool> test)
@@ -423,6 +465,12 @@ internal sealed class EffectReference
         }
     }
 
+    // The sample of a pixel of the page in a plane with the margin.
+    private int IndexOf(int pixel, int pageWidth)
+    {
+        return (((pixel / pageWidth) + _margin) * _width) + (pixel % pageWidth) + _margin;
+    }
+
     private double[][] Empty()
     {
         int length = _width * _height;
@@ -431,12 +479,12 @@ internal sealed class EffectReference
 
     private RgbaImage ToImage(double[][] page)
     {
-        var image = new RgbaImage(_width, _height);
-        for (int i = 0; i < _width * _height; i++)
+        var image = new RgbaImage(_width - (2 * _margin), _height - (2 * _margin));
+        for (int i = 0; i < image.Width * image.Height; i++)
         {
             for (int channel = Red; channel <= Alpha; channel++)
             {
-                image.Pixels[(i * 4) + channel] = (byte)Math.Floor((Math.Clamp(page[channel][i], 0.0, 1.0) * 255.0) + 0.5);
+                image.Pixels[(i * 4) + channel] = (byte)Math.Floor((Math.Clamp(page[channel][IndexOf(i, image.Width)], 0.0, 1.0) * 255.0) + 0.5);
             }
         }
 

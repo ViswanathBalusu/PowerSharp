@@ -23,10 +23,17 @@ if (args.Length < 2 || !Directory.Exists(args[0]))
 }
 
 List<string> failures = HashComparison.Compare(HashComparison.Read(args[0]), args[1..]);
-foreach (string failure in failures)
+if (failures.Count == 0)
 {
-    Console.WriteLine(failure);
+    Console.WriteLine("The outputs of the RIDs are the same.");
+    return 0;
 }
 
-Console.WriteLine(failures.Count == 0 ? "The outputs of the RIDs are the same." : $"{failures.Count} difference(s).");
-return failures.Count == 0 ? 0 : 1;
+// The summary comes first and every line is an error line: eng/ci/annotate.sh shows the first ones of a failed step to those who cannot read the log.
+Console.WriteLine("error: " + HashComparison.Summarize(failures));
+foreach (string failure in failures)
+{
+    Console.WriteLine("error: " + failure);
+}
+
+return 1;

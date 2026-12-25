@@ -85,6 +85,15 @@ internal static class HostErrors
         return new AgentHostException(AgentHostCodes.BudgetExceeded, detail);
     }
 
+    /// <summary>The sign-in is over under which a run worked (decision D-149): the last of its limits in time.</summary>
+    internal static AgentHostException SignedOut()
+    {
+        return new AgentHostException(
+            AgentHostCodes.BudgetExceeded,
+            "The sign-in under which the run worked has ended.",
+            "Sign in again and send a new message. What the run changed before stays and can be undone.");
+    }
+
     /// <summary>The text of the cause can hold a key or an address. It is never part of the message (FR-AGT-099).</summary>
     internal static AgentHostException Model(Exception cause)
     {

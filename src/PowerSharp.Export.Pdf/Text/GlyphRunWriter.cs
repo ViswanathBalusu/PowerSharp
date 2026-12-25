@@ -43,7 +43,7 @@ internal static class GlyphRunWriter
         }
 
         Span<byte> bytes = stackalloc byte[32];
-        var array = new ArrayBufferWriter<byte>(256);
+        using var array = new PooledBufferWriter(1024);
         TjPositioner positioner = new(size, 0);
         double baseline = 0;
         string? font = null;
@@ -120,7 +120,7 @@ internal static class GlyphRunWriter
         content.WriteOperator("Tm"u8);
     }
 
-    private static void Append(ArrayBufferWriter<byte> array, double adjustment, ushort code, int codeBytes, ref bool inString)
+    private static void Append(PooledBufferWriter array, double adjustment, ushort code, int codeBytes, ref bool inString)
     {
         if (array.WrittenCount == 0)
         {
@@ -151,7 +151,7 @@ internal static class GlyphRunWriter
         array.Advance(written);
     }
 
-    private static void Flush(PdfContentWriter content, ArrayBufferWriter<byte> array, ref bool inString, ref int count)
+    private static void Flush(PdfContentWriter content, PooledBufferWriter array, ref bool inString, ref int count)
     {
         if (count == 0)
         {
@@ -161,7 +161,7 @@ internal static class GlyphRunWriter
         array.Write(inString ? ">]"u8 : "]"u8);
         content.WriteSerializedOperand(array.WrittenSpan);
         content.WriteOperator("TJ"u8);
-        array.ResetWrittenCount();
+        array.Reset();
         inString = false;
         count = 0;
     }

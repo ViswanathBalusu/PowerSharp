@@ -46,8 +46,8 @@
     item?.querySelector('button')?.focus();
   }
 
-  async function move(from: number, to: number): Promise<void> {
-    const ref = deck.slides[from]?.ref;
+  async function move(at: number, to: (from: number) => number): Promise<void> {
+    const ref = deck.slides[at]?.ref;
     if (ref === undefined) return;
     view.go(ref);
     if ((await actions?.place(ref, to)) === true) await focus(ref);
@@ -55,7 +55,7 @@
 
   function drop(from: number, place: Drop): void {
     const to = indexAfter(from, place);
-    if (to !== null) void move(from, to);
+    if (to !== null) void move(from, () => to);
   }
 
   function keys(event: KeyboardEvent): void {
@@ -66,12 +66,13 @@
     if (at >= 0 && event.altKey && step !== undefined) {
       // As in most programs: the arrow keys go through the slides, and with the Alt key they take the slide along.
       event.preventDefault();
-      void move(at, at + step);
+      // A key that is held down does not run ahead of the deck.
+      if (!event.repeat || !editor.isSending) void move(at, (from) => from + step);
       return;
     }
     if (at >= 0 && event.key === 'Delete') {
       event.preventDefault();
-      void actions?.remove().then(() => focus(view.slide?.ref));
+      if (!event.repeat) void actions?.remove().then(() => focus(view.slide?.ref));
       return;
     }
     const target = { ArrowDown: at + 1, ArrowUp: at - 1, ArrowRight: at + onward, ArrowLeft: at - onward, Home: 0, End: slides.length - 1 }[event.key];

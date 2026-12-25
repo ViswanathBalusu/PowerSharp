@@ -1,8 +1,12 @@
 # PowerSharp.Extensions.Logging
 
-A diagnostics sink that sends PowerSharp diagnostics to `Microsoft.Extensions.Logging`, so document problems show up in the logs of an ASP.NET Core or generic-host application. Optional: the other PowerSharp packages reference no logging framework.
+Sends PowerSharp diagnostics to `Microsoft.Extensions.Logging`, so that problems in documents show up in your logs. The other PowerSharp packages use no logging framework.
 
-> **Status: pre-release skeleton.** This package currently contains no public API. The sink is planned for milestone M3; it follows chapter 05 (diagnostics, limits and resources) of the PowerSharp specification and ADR-0011 (the logging bridge).
+> **Status: pre-release.** The API can still change before 1.0.
+
+What it can do today:
+
+- `LoggerDiagnosticsSink` writes each diagnostic to an `ILogger`: the severity gives the log level, and the diagnostic code gives the `EventId`.
 
 ## Install
 
@@ -10,9 +14,26 @@ A diagnostics sink that sends PowerSharp diagnostics to `Microsoft.Extensions.Lo
 dotnet add package PowerSharp.Extensions.Logging
 ```
 
-## Usage
+Install it next to the PowerSharp packages that you already use. `logger` in the sample is an `ILogger` of your application.
 
-There is nothing to call yet. Once released, you register the sink with your logger factory and PowerSharp reports each diagnostic as a log entry whose `EventId` carries the diagnostic code.
+## Sample
+
+<!-- snippet-context
+using Microsoft.Extensions.Logging;
+static ILogger logger = null!;
+-->
+
+```csharp
+using PowerSharp;
+using PowerSharp.Extensions.Logging;
+using PowerSharp.Primitives.Diagnostics;
+
+var options = new LoadOptions
+{
+    Diagnostics = new DiagnosticsOptions { Sink = new LoggerDiagnosticsSink(logger) },
+};
+using var presentation = Presentation.Load("deck.pptx", options);
+```
 
 ## License
 

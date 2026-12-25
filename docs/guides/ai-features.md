@@ -140,9 +140,9 @@ TranslationResult german = await PresentationAssistant.TranslateAsync(deck, "de-
 using Presentation translated = german.Presentation;
 ```
 
-The translation keeps the formatting of each part of a paragraph, and covers the text of shapes and tables, notes and alternative texts. Text that no longer fits is made smaller; `Findings` has what still does not fit.
+The translation keeps the formatting of each part of a paragraph, and covers the text of shapes, tables, charts and SmartArt diagrams, notes and alternative texts. Text that no longer fits is made smaller; `Findings` has what still does not fit.
 
-**The text inside charts and SmartArt diagrams is not translated.** `NotTranslated` lists these elements, so that you can translate them yourself.
+**Some texts of charts are out of reach**: those of a chart with its data in another workbook, of shapes drawn on a chart and of data labels with a text of their own. `NotTranslated` lists these charts, so that you can translate them yourself.
 
 ## Summarize, review and ask
 

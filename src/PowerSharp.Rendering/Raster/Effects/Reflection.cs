@@ -81,65 +81,32 @@ internal static class Reflection
         return startOpacity + ((endOpacity - startOpacity) * s);
     }
 
-    /// <summary>Renders a reflection and composites it source-over onto the effect surface.</summary>
+    /// <summary>Fades and blurs a reflection and gives the layer that composites it.</summary>
     /// <param name="context">The context of the render.</param>
     /// <param name="effect">The reflection.</param>
     /// <param name="source">The filtered content.</param>
-    /// <param name="target">The 16-bit effect surface.</param>
-    /// <param name="targetBounds">The rectangle of the parent that <paramref name="target"/> covers.</param>
+    /// <param name="targetBounds">The rectangle of the parent that is composited.</param>
+    /// <returns>The layer, which the caller disposes, or <see langword="null"/> when the reflection draws nothing.</returns>
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The intermediates do not fit in the memory budget.</exception>
-    internal static void Composite(RenderContext context, ReflectionEffect effect, in EffectSource source, Surface16 target, LayerRect targetBounds)
+    internal static EffectLayer? Prepare(RenderContext context, ReflectionEffect effect, in EffectSource source, LayerRect targetBounds)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(effect);
-        ArgumentNullException.ThrowIfNull(target);
         if (!TryPrepare(context, effect, in source, out EffectTransform transform, out double sigma, out int reach))
         {
-            return;
+            return null;
         }
 
         LayerRect blurred = GaussianBlur.Grow(source.Bounds, reach);
         LayerRect output = transform.Bounds(blurred, targetBounds);
         if (output.IsEmpty)
         {
-            return;
+            return null;
         }
 
         LayerRect needed = reach == 0 ? blurred : transform.SourceBounds(output, blurred);
-        if (needed.IsEmpty)
-        {
-            return;
-        }
-
-        using Surface16 faded = Fade(context, effect, in source, transform, needed, sigma);
-        var sampler = new Sampler16(faded, needed, blurred);
-        for (int y = output.Top; y < output.Bottom; y++)
-        {
-            GaussianBlur.CheckCancellation(context, y - output.Top);
-            Span<ushort> row = target.GetRow(y - targetBounds.Top);
-            for (int x = output.Left; x < output.Right; x++)
-            {
-                (double sx, double sy) = transform.MapBack(x + 0.5, y + 0.5);
-                if (!sampler.Locate(sx, sy, out int x0, out int y0, out uint wx, out uint wy))
-                {
-                    continue;
-                }
-
-                uint alpha = sampler.Sample(x0, y0, wx, wy, 3);
-                if (alpha == 0)
-                {
-                    continue;
-                }
-
-                EffectPipeline.SourceOver(
-                    row.Slice((x - targetBounds.Left) * Surface16.SamplesPerPixel, Surface16.SamplesPerPixel),
-                    sampler.Sample(x0, y0, wx, wy, 0),
-                    sampler.Sample(x0, y0, wx, wy, 1),
-                    sampler.Sample(x0, y0, wx, wy, 2),
-                    alpha);
-            }
-        }
+        return needed.IsEmpty ? null : new ReflectionLayer(Fade(context, effect, in source, transform, needed, sigma), needed, blurred, output, transform);
     }
 
     // The device transform, σ and the kernel reach of a reflection; false when it draws nothing.
@@ -231,6 +198,45 @@ internal static class Reflection
         {
             faded.Dispose();
             throw;
+        }
+    }
+
+    private sealed class ReflectionLayer(Surface16 faded, LayerRect needed, LayerRect blurred, LayerRect output, EffectTransform transform) : EffectLayer
+    {
+        internal override void CompositeRow(int y, Span<ushort> row, int left)
+        {
+            if (y < output.Top || y >= output.Bottom)
+            {
+                return;
+            }
+
+            var sampler = new Sampler16(faded, needed, blurred);
+            for (int x = output.Left; x < output.Right; x++)
+            {
+                (double sx, double sy) = transform.MapBack(x + 0.5, y + 0.5);
+                if (!sampler.Locate(sx, sy, out int x0, out int y0, out uint wx, out uint wy))
+                {
+                    continue;
+                }
+
+                uint alpha = sampler.Sample(x0, y0, wx, wy, 3);
+                if (alpha == 0)
+                {
+                    continue;
+                }
+
+                EffectPipeline.SourceOver(
+                    row.Slice((x - left) * Surface16.SamplesPerPixel, Surface16.SamplesPerPixel),
+                    sampler.Sample(x0, y0, wx, wy, 0),
+                    sampler.Sample(x0, y0, wx, wy, 1),
+                    sampler.Sample(x0, y0, wx, wy, 2),
+                    alpha);
+            }
+        }
+
+        public override void Dispose()
+        {
+            faded.Dispose();
         }
     }
 }

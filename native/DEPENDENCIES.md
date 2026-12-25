@@ -18,6 +18,14 @@ Spec: [26 native core](../docs/spec/26-native-core.md) FR-NAT-210..212, [02 plat
   still needs an entry here, because it runs in the supply chain.
 - The graph of `Cargo.lock` is committed and every build uses `--locked`.
 
+`cargo xtask test` compares the tables below with the locked graph (`xtask/src/deps.rs`): it fails for a crate without a row with its version, for a
+crate in a library without an approver in the first table, and for a `-sys` crate in a library.
+
+## Runtime crates
+
+None. A crate that is linked into a library, or whose build script runs for one, gets a row here:
+`| name version | Used by | Purpose | License | Approver |`.
+
 ## Build-, test- and fuzz-only crates
 
 | Crate | Used by | Purpose | License | Approver |

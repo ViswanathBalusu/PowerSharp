@@ -68,9 +68,9 @@ internal static class AltTextDecks
 {
     private static readonly byte[] s_png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
 
-    public static Shape AddPicture(Slide slide)
+    public static Shape AddPicture(Slide slide, double x = 1)
     {
-        return slide.Shapes.Shapes.AddPicture(slide.Presentation!.Images.Add(s_png).Reference, Frame(1));
+        return slide.Shapes.Shapes.AddPicture(slide.Presentation!.Images.Add(s_png).Reference, Frame(x));
     }
 
     public static Shape AddChart(Slide slide)

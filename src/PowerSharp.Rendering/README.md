@@ -1,8 +1,15 @@
 # PowerSharp.Rendering
 
-Scene construction, the managed rasterizer and the raster outputs, plus the export types shared by every exporter.
+Draws slides as images with a managed rasterizer, and has the types that all exporters share.
 
-> **Status: pre-release skeleton.** This package currently contains no public API. Its API is planned for milestone M2; it follows chapter 24 (scene construction) and 25 (raster backend) of the PowerSharp specification. The sample below shows the planned entry point and does not compile yet.
+> **Status: pre-release.** The API can still change before 1.0.
+
+What it can do today:
+
+- Render a slide, a shape or a paragraph as PNG, JPEG, BMP, GIF, TIFF or WebP, or as a thumbnail.
+- Render all slides, or a multi-page TIFF, also as notes pages and handouts.
+- Build the display list of a slide, and measure text, tables and charts as they are laid out.
+- Text is drawn with the fonts that are installed or that you supply.
 
 ## Install
 
@@ -10,16 +17,17 @@ Scene construction, the managed rasterizer and the raster outputs, plus the expo
 dotnet add package PowerSharp.Rendering
 ```
 
-## Sample
+To only convert a file from one format to another, install `PowerSharp.Conversion`. To get all the libraries with one reference, install `PowerSharp.All`.
 
-Planned API (arrives in milestone M2):
+## Sample
 
 ```csharp
 using PowerSharp;
 using PowerSharp.Rendering;
+using PowerSharp.Rendering.Raster;
 
 using var presentation = Presentation.Load("deck.pptx");
-using RenderedImage image = presentation.Slides[0].RenderToImage();
+using RenderedImage image = presentation.Slides[0].RenderToImage(new RasterOptions { Width = 1280 });
 image.Save("slide1.png");
 ```
 

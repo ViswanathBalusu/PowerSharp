@@ -10,9 +10,8 @@
 name: perf-nightly
 
 on:
-  schedule:
-    # 03:30 UTC, when nothing else uses the computer.
-    - cron: "30 3 * * *"
+  # `nightly` calls it every night, so that the result is a part of that run (T02.10.04).
+  workflow_call:
   workflow_dispatch:
 
 concurrency:
@@ -68,6 +67,17 @@ jobs:
             uname -r
           } | tee artifacts/benchmarks/r1/machine.txt
           [ "$profile" = performance ] || { echo "::error::The power profile is $profile, not performance."; exit 1; }
+      # T26.18.03: with the library the harness also reports the memory of a page that the native core draws. A computer without rustup skips it.
+      - name: Build the native core
+        run: |
+          if ! command -v rustup > /dev/null; then
+            echo "::warning::There is no rustup on the runner, so the benchmark of the native core is left out."
+            exit 0
+          fi
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          rustup toolchain install "$channel" --profile minimal --no-self-update
+          cd native
+          RUSTUP_TOOLCHAIN="$channel" bash ../eng/ci/annotate.sh cargo build --release --locked -p powersharp-render
       - name: Run the harness on the performance cores
         run: |
           bash eng/ci/annotate.sh taskset -c "$R1_CORES" dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- run --out artifacts/benchmarks/r1

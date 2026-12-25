@@ -14,7 +14,63 @@ pub struct Rid {
     pub artifact: &'static str,
 }
 
+/// The systems that need different builds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum System {
+    /// Windows with MSVC.
+    Windows,
+    /// Linux with the GNU C library 2.17 or later.
+    Glibc,
+    /// Linux on a processor that glibc 2.17 did not know: RISC-V and LoongArch.
+    NewGlibc,
+    /// Linux with musl.
+    Musl,
+    /// macOS.
+    MacOs,
+    /// Android.
+    Android,
+    /// iOS, tvOS, their simulators and Mac Catalyst.
+    AppleMobile,
+    /// WebAssembly.
+    Browser,
+}
+
 impl Rid {
+    /// The system that the target triple names.
+    #[must_use]
+    pub fn system(&self) -> System {
+        let has = |part: &str| self.triple.contains(part);
+        if has("-windows-") {
+            System::Windows
+        } else if has("-android") {
+            System::Android
+        } else if has("-musl") {
+            System::Musl
+        } else if has("riscv64") || has("loongarch64") {
+            System::NewGlibc
+        } else if has("-linux-") {
+            System::Glibc
+        } else if has("-darwin") {
+            System::MacOs
+        } else if has("-apple-") {
+            System::AppleMobile
+        } else {
+            System::Browser
+        }
+    }
+
+    /// `true` for the shared objects of Linux and Android.
+    #[must_use]
+    pub fn is_elf(&self) -> bool {
+        self.artifact.ends_with(".so")
+    }
+
+    /// `true` for the static libraries that an app for an Apple system links.
+    #[must_use]
+    pub fn is_apple_static(&self) -> bool {
+        self.system() == System::AppleMobile
+    }
+
     /// `true` for the targets that ship a static library (Apple mobile and WebAssembly) and no dynamic library.
     #[must_use]
     pub fn is_static(&self) -> bool {
@@ -260,6 +316,35 @@ mod tests {
     }
 
     #[test]
+    fn every_row_has_the_system_of_its_name() {
+        for row in ALL {
+            let expected = match row.rid.split('-').next().unwrap_or_default() {
+                "win" => System::Windows,
+                "osx" => System::MacOs,
+                "android" => System::Android,
+                "browser" => System::Browser,
+                "linux" if row.rid.contains("musl") => System::Musl,
+                "linux"
+                    if row.rid.contains("64")
+                        && !row.rid.ends_with("x64")
+                        && !row.rid.ends_with("arm64") =>
+                {
+                    System::NewGlibc
+                }
+                "linux" => System::Glibc,
+                _ => System::AppleMobile,
+            };
+            assert_eq!(row.system(), expected, "{}", row.rid);
+            assert_eq!(
+                row.is_elf(),
+                row.rid.starts_with("linux") || row.rid.starts_with("android"),
+                "{}",
+                row.rid
+            );
+        }
+    }
+
+    #[test]
     fn host_names_map_to_rows_of_the_table() {
         for (os, arch, musl, expected) in [
             ("windows", "x86_64", false, "win-x64"),
@@ -279,13 +364,13 @@ mod tests {
     }
 
     #[test]
-    fn every_triple_but_tvos_is_listed_in_rust_toolchain_toml() {
+    fn every_triple_is_listed_in_rust_toolchain_toml() {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../rust-toolchain.toml");
         let text = std::fs::read_to_string(path).unwrap();
 
         for row in ALL {
             let listed = text.contains(&format!("\"{}\"", row.triple));
-            assert_eq!(listed, !row.triple.contains("tvos"), "{}", row.triple);
+            assert!(listed, "{}", row.triple);
         }
     }
 

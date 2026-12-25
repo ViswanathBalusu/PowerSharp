@@ -18,14 +18,27 @@
   const draft = new Draft(() => now);
   let failure = $state.raw<Failed | null>(null);
   let isRefused = $state(false);
+  let isSaving = $state(false);
 
   async function save(): Promise<void> {
-    if (shape === null || editor.isSending) return;
+    if (shape === null || isSaving) return;
     const edit = editText(shape, draft.value);
     isRefused = 'isRefused' in edit;
     if ('isRefused' in edit) return;
     if (edit.operations.length === 0) return onclose();
-    const outcome = await editor.attempt(t('text.failed'), version, edit.operations);
+    isSaving = true;
+    const [seen, value] = [now, draft.value];
+    const outcome = await editor.attempt(t('text.failed'), version, {
+      version: () => version,
+      operations: () => {
+        // The changes before this one can have changed the same text. Then the person looks at it first.
+        if (shape === null || now !== seen) return null;
+        const again = editText(shape, value);
+        return 'isRefused' in again ? null : again.operations;
+      },
+    });
+    isSaving = false;
+    if (outcome === null) return;
     failure = 'result' in outcome ? null : outcome;
     if ('result' in outcome) {
       announcer.say(t('text.done'));
@@ -34,7 +47,7 @@
   }
 </script>
 
-<EditDialog title={t('text.title')} isGone={shape === null} isStale={draft.isStale} {now} {failure} isSending={editor.isSending} failedWhat={t('text.failed')} onsave={save} ontake={() => draft.take()} {onclose}>
+<EditDialog title={t('text.title')} isGone={shape === null} isStale={draft.isStale} {now} {failure} isSending={isSaving} failedWhat={t('text.failed')} onsave={save} ontake={() => draft.take()} {onclose}>
   <div class="field">
     <label for="{id}-text">{t('text.label')}</label>
     <textarea id="{id}-text" class="input" dir="auto" rows="6" aria-describedby="{id}-hint" aria-invalid={isRefused || undefined} bind:value={draft.value} {@attach first}></textarea>

@@ -22,6 +22,9 @@ internal static class A2ADoor
     // How long a client waits before it asks again whether a run or a stream has ended. Nobody knows when it does.
     private const string BusyRetrySeconds = "5";
 
+    // A task ends with the token that let it work. Its client gets the end of it before the connection is closed.
+    private static readonly TimeSpan s_lastWord = TimeSpan.FromSeconds(2);
+
     // The parameters of the protocol for tasks and lists. They are sizes, states and IDs of the host, and 'tenant' has to be refused by the door and not here.
     private static readonly string[] s_query =
     [
@@ -36,6 +39,7 @@ internal static class A2ADoor
             PublicUrl = services.Options.PublicAddress is { } address ? new Uri(address, Path) : null,
             SecuritySchemes = new Dictionary<string, A2ASecurityScheme> { ["bearer"] = Describe(services.Options) },
             Admission = (context, activity) => Admit(context, activity, services.Limiter),
+            WorkUntil = context => ServerIdentity.WorkUntil(context, services.Options),
         };
 
         // A group gives its rules to all that is in it, and the card is mapped beside the group of the door.
@@ -94,12 +98,13 @@ internal static class A2ADoor
         throw new BadHttpRequestException("Too much goes on at a time.", StatusCodes.Status429TooManyRequests);
     }
 
-    // A stream and a message that waits for the agent can take longer than the token. The task goes on, and the client comes back to it with a new token.
+    // A stream and a message that waits for the agent can take longer than the token. The task has failed by then, unless somebody follows it with a later token: then it goes on, and
+    // the client comes back to it with a new one.
     private static async Task RunWhileTheTokenLastsAsync(HttpContext context, RequestDelegate inner, AccessGroups access, ApiServices services)
     {
         CancellationToken client = context.RequestAborted;
         using var ends = CancellationTokenSource.CreateLinkedTokenSource(client);
-        using ITimer? expiry = ServerIdentity.Of(context).CancelAtEnd(ends, services.Host.Options.TimeProvider);
+        using ITimer? expiry = ServerIdentity.Of(context).CancelAtEnd(ends, services.Host.Options.TimeProvider, s_lastWord);
         context.RequestAborted = ends.Token;
         try
         {
@@ -113,7 +118,7 @@ internal static class A2ADoor
         if (ends.IsCancellationRequested && !client.IsCancellationRequested && !context.Response.HasStarted)
         {
             context.Response.Headers.WWWAuthenticate = new ScopePolicy(services.Options).Challenge("invalid_token", access);
-            await ProblemDocuments.WriteAsync(context, StatusCodes.Status401Unauthorized, "The token has ended. A task that has begun goes on.");
+            await ProblemDocuments.WriteAsync(context, StatusCodes.Status401Unauthorized, "The token has ended. Ask for the task with a new one.");
         }
     }
 
