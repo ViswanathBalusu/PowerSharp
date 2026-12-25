@@ -58,6 +58,18 @@ public abstract record AiFeatureOptions : OptionsBase
     /// </summary>
     public IAiDisclosureHook? Disclosure { get; init; }
 
+    /// <summary>
+    /// Gets what finds personal data in the texts that go to the model, such as <see cref="PatternRedactor"/>, or <see langword="null"/>, the default, to send texts as they are (FR-AIS-203).
+    /// The model gets placeholders, and the values are put back into its answers. Images are sent as they are.
+    /// </summary>
+    public IRedactor? Redactor { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the spans of the run hold the prompts and the answers. The default is <see langword="false"/>, because they have the content of the presentation
+    /// (FR-AIS-206).
+    /// </summary>
+    public bool LogContent { get; init; }
+
     /// <inheritdoc/>
     public override void Validate()
     {

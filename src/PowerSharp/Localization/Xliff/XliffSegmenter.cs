@@ -267,8 +267,7 @@ internal static class XliffUnitIds
 /// row by row; the continuation cells of merged areas give none (T13.19.01).
 /// </para>
 /// <para>
-/// <b>Not reachable yet.</b> Charts (chapter 16) have no model, and a slide has no link to its notes page (T07.11.01), so
-/// <see cref="Segment"/> reads the notes through a resolver that the caller supplies and the chart text through nothing.
+/// <b>Left out.</b> The texts of charts and of SmartArt diagrams give no units yet.
 /// </para>
 /// </remarks>
 internal static class XliffSegmenter
@@ -279,8 +278,7 @@ internal static class XliffSegmenter
     /// <param name="presentation">The presentation.</param>
     /// <param name="options">The options.</param>
     /// <param name="notesOf">
-    /// Returns the notes page of a slide, or <see langword="null"/> for a slide without one; <see langword="null"/> when no slide has
-    /// a reachable notes page (the model does not link them yet).
+    /// Returns the notes page of a slide, or <see langword="null"/> for a slide without one; <see langword="null"/> for <see cref="Slide.Notes"/>.
     /// </param>
     /// <returns>The segmentation.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
@@ -293,7 +291,7 @@ internal static class XliffSegmenter
         var slides = new List<XliffGroup>();
         foreach (Slide slide in presentation.Slides)
         {
-            if (SegmentSlide(slide, options, notesOf?.Invoke(slide), counter) is { } group)
+            if (SegmentSlide(slide, options, notesOf is null ? slide.Notes : notesOf(slide), counter) is { } group)
             {
                 slides.Add(group);
             }

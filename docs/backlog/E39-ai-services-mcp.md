@@ -752,7 +752,7 @@
 
 #### T39.10.01 — Alt-text candidates and context
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.06.02
 - Spec: FR-AIS-030
@@ -762,7 +762,7 @@
 
 #### T39.10.02 — Alt-text generation and decorative marking
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.10.01, T39.06.04
 - Spec: FR-AIS-030, FR-AIS-170
@@ -772,7 +772,7 @@
 
 #### T39.10.03 — Speaker notes
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.06.04
 - Spec: FR-AIS-171
@@ -814,7 +814,7 @@
 
 #### T39.11.02 — Response validation and retry
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.11.01, T39.06.04
 - Spec: FR-AIS-041
@@ -824,7 +824,7 @@
 
 #### T39.11.03 — Mapping back, languages and direction
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.11.02
 - Spec: FR-AIS-040, FR-AIS-181
@@ -834,7 +834,7 @@
 
 #### T39.11.04 — Overflow re-check
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.11.03, T38.12.02
 - Spec: FR-AIS-181
@@ -844,13 +844,23 @@
 
 #### T39.11.05 — New-deck default
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T39.11.03
 - Spec: FR-AIS-182
 - Files: src/PowerSharp.Ai/Translation/TranslateOptions.cs
 - Done when: Translation clones the deck unless `InPlace` is set.
 - Tests: tests/PowerSharp.Ai.Tests/Translation/InPlaceTests.cs.
+
+#### T39.11.06 — Text of charts and SmartArt in translations
+
+- Status: todo
+- Estimate: M
+- Depends on: T39.11.03
+- Spec: FR-AIS-040, FR-ENH-140
+- Files: src/PowerSharp/Localization/Xliff/XliffSegmenter.cs, src/PowerSharp.Ai/Translation/TranslationApplier.cs
+- Done when: Titles, categories and series names of charts and the texts of SmartArt nodes are translated through operations, and `NotTranslated` is empty for them.
+- Tests: tests/PowerSharp.Ai.Tests/Translation/ChartAndSmartArtTests.cs.
 
 ### S39.12 — Summary, review and question answering
 
@@ -866,7 +876,7 @@
 
 #### T39.12.01 — SummarizeAsync
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.06.04
 - Spec: FR-AIS-050, FR-AIS-190
@@ -876,7 +886,7 @@
 
 #### T39.12.02 — ReviewAsync
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.12.01
 - Spec: FR-AIS-050
@@ -886,7 +896,7 @@
 
 #### T39.12.03 — In-memory retrieval
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.13.01
 - Spec: FR-AIS-191
@@ -896,7 +906,7 @@
 
 #### T39.12.04 — AskAsync
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.12.03
 - Spec: FR-AIS-190, FR-AIS-191
@@ -918,7 +928,7 @@
 
 #### T39.13.01 — EmbedChunksAsync
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.06.01
 - Spec: FR-AIS-060
@@ -928,7 +938,7 @@
 
 #### T39.13.02 — Batching and alignment
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.13.01
 - Spec: FR-AIS-192
@@ -938,7 +948,7 @@
 
 #### T39.13.03 — Normalization and dimension checks
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T39.13.01
 - Spec: FR-AIS-060
@@ -960,7 +970,7 @@
 
 #### T39.14.01 — SAF1 delimited content
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.06.02
 - Spec: FR-AIS-200
@@ -970,7 +980,7 @@
 
 #### T39.14.02 — SAF2 operations-only changes
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.06.03
 - Spec: FR-AIS-201
@@ -990,7 +1000,7 @@
 
 #### T39.14.04 — SAF4 redaction
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.06.02
 - Spec: FR-AIS-203
@@ -1010,17 +1020,17 @@
 
 #### T39.14.06 — SAF6 budgets
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.06.01
 - Spec: FR-AIS-205
-- Files: src/PowerSharp.Ai/Safety/BudgetEnforcer.cs
+- Files: src/PowerSharp.Ai/Features/UsageMeter.cs
 - Done when: Exceeding calls, tokens or wall time stops a feature with a partial result and a budget-exceeded status.
 - Tests: tests/PowerSharp.Ai.Tests/Safety/BudgetEnforcerTests.cs with a looping scripted model.
 
 #### T39.14.07 — SAF7 telemetry
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.06.01
 - Spec: FR-AIS-206

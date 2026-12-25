@@ -25,16 +25,25 @@ internal static class DisclosureDispatcher
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(apply);
-        return ImportTransaction.Run<IReadOnlyList<AiChangeRecord>>(presentation, _ =>
-        {
-            AiChangeSet set = AiChangeRecords.CreateSet(feature, reportedModelId, options, apply(presentation));
-            if (set.Changes.Count == 0)
-            {
-                return [];
-            }
+        return ImportTransaction.Run(presentation, _ => Tell(presentation, feature, reportedModelId, options, apply(presentation)));
+    }
 
-            options.Disclosure?.OnChanged(presentation, set);
-            return AiChangeRecords.ToRecords(set);
-        });
+    /// <summary>Reports changes that were just made, in the transaction that is open.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="feature">The name of the feature.</param>
+    /// <param name="reportedModelId">The model ID of the response, or <see langword="null"/>.</param>
+    /// <param name="options">The options of the run.</param>
+    /// <param name="changes">The changes.</param>
+    /// <returns>The records.</returns>
+    internal static IReadOnlyList<AiChangeRecord> Tell(Presentation presentation, string feature, string? reportedModelId, AiFeatureOptions options, IEnumerable<AiChange> changes)
+    {
+        AiChangeSet set = AiChangeRecords.CreateSet(feature, reportedModelId, options, changes);
+        if (set.Changes.Count == 0)
+        {
+            return [];
+        }
+
+        options.Disclosure?.OnChanged(presentation, set);
+        return AiChangeRecords.ToRecords(set);
     }
 }

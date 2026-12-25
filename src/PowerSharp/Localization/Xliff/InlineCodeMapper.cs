@@ -7,6 +7,7 @@ using System.Globalization;
 using System.Text;
 using PowerSharp.Enhancements;
 using PowerSharp.Equations;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
@@ -143,6 +144,21 @@ internal sealed class InlineCode : InlineNode
     /// break between two paragraphs.
     /// </summary>
     internal InlineItem? Item { get; }
+
+    /// <summary>Gets the ID of the code that this one repeats (<c>copyOf</c>), or <see langword="null"/>. Only a target has such codes.</summary>
+    internal string? CopyOf { get; private init; }
+
+    /// <summary>Makes the code of a target that stands for the same as this one.</summary>
+    /// <param name="id">The ID: the one of this code where it is used first, a new one where it is repeated.</param>
+    /// <param name="children">The content.</param>
+    /// <returns>The code.</returns>
+    internal InlineCode InTarget(string id, InlineNode[] children)
+    {
+        return new InlineCode(id, Kind, IsPlaceholder, Type, SubType, DataRef, CanDelete, CanCopy, CanReorder, EquivalentText, Display, children, Item)
+        {
+            CopyOf = id == Id ? null : Id,
+        };
+    }
 }
 
 /// <summary>One entry of the <c>originalData</c> of a unit: what the codes that point at it stand for (<c>data</c>).</summary>
@@ -222,8 +238,8 @@ internal sealed class InlineCodedText
 /// of every run that declares the same formatting is plain text. A run that declares other formatting becomes a <c>pc</c> of type
 /// <c>fmt</c>; adjacent runs of the same formatting form one span. The <c>originalData</c> entry that the span points at starts with
 /// <c>rPr</c> and lists every declared value of the run properties that the model can hold: size, bold, italic, underline, strike,
-/// capitalization, spacing, kerning, baseline shift, language tags, flags, bookmark, fonts, highlight, hover hyperlink and the
-/// preserved XML of the properties. The proofing state (<c>dirty</c>, <c>err</c>, <c>smtClean</c>, <c>smtId</c>) is not formatting
+/// capitalization, spacing, kerning, baseline shift, language tags, flags, bookmark, fonts, highlight, color, hover hyperlink and the
+/// preserved XML of the properties. A run that differs in something the entry cannot say, such as a gradient or an outline, is a span too. The proofing state (<c>dirty</c>, <c>err</c>, <c>smtClean</c>, <c>smtId</c>) is not formatting
 /// and is left out. The span has <c>subType</c> <c>xlf:b</c>, <c>xlf:i</c> or <c>xlf:u</c> when the run declares only that value. The
 /// import task takes the baseline from the first run of the paragraph in the deck.
 /// </para>
@@ -260,6 +276,9 @@ internal static class InlineCodeMapper
     private const string FormatType = "fmt";
     private const string LinkType = "link";
     private const string OtherType = "other";
+
+    // The link has a code of its own.
+    private static readonly RunPropertiesComparer s_sameFormat = RunPropertiesComparer.Ignoring([.. RunPropertiesComparer.Default.Ignored, nameof(RunProperties.ClickHyperlink)]);
 
     /// <summary>Maps the content of a translation unit.</summary>
     /// <param name="unit">The unit.</param>
@@ -378,6 +397,11 @@ internal static class InlineCodeMapper
         if (p.Highlight is { } highlight)
         {
             writer.Add("highlight", DescribeColor(highlight));
+        }
+
+        if (p.Fill is SolidFill { Color: { } color })
+        {
+            writer.Add("color", DescribeColor(color));
         }
 
         writer.Add("rtl", p.RightToLeft);
@@ -653,7 +677,7 @@ internal static class InlineCodeMapper
 
         internal void AddParagraph(List<InlineNode> output, Paragraph paragraph, int paragraphIndex)
         {
-            string? baseline = BaselineOf(paragraph);
+            Run? baseline = BaselineOf(paragraph);
             IReadOnlyList<InlineItem> items = paragraph.Items;
             int start = 0;
             while (start < items.Count)
@@ -687,7 +711,7 @@ internal static class InlineCodeMapper
             }
         }
 
-        private void AddLink(List<InlineNode> output, IReadOnlyList<InlineItem> items, int start, int end, string link, string? baseline, int paragraphIndex)
+        private void AddLink(List<InlineNode> output, IReadOnlyList<InlineItem> items, int start, int end, string link, Run? baseline, int paragraphIndex)
         {
             // The ID of the link comes before the IDs of the codes inside it, so the code is made once its content is known.
             int reservedNumber = ++CodeCount;
@@ -710,7 +734,7 @@ internal static class InlineCodeMapper
                 items[start]));
         }
 
-        private void AddItems(List<InlineNode> output, IReadOnlyList<InlineItem> items, int start, int end, string? baseline, int paragraphIndex)
+        private void AddItems(List<InlineNode> output, IReadOnlyList<InlineItem> items, int start, int end, Run? baseline, int paragraphIndex)
         {
             int k = start;
             while (k < end)
@@ -742,7 +766,7 @@ internal static class InlineCodeMapper
         }
 
         // Adds the text of the run at k, and of the runs after it that continue the same text or span; returns the index after them.
-        private int AddRuns(List<InlineNode> output, IReadOnlyList<InlineItem> items, int k, int end, string? baseline)
+        private int AddRuns(List<InlineNode> output, IReadOnlyList<InlineItem> items, int k, int end, Run? baseline)
         {
             // Runs without text give nothing and do not decide the formatting of the series.
             int next = k;
@@ -757,13 +781,13 @@ internal static class InlineCodeMapper
             }
 
             string key = FormatKey(first.Properties);
-            bool plain = string.Equals(key, baseline, StringComparison.Ordinal);
+            bool plain = baseline is not null && HasFormatOf(baseline, first, key);
             var text = new StringBuilder();
             while (next < end && items[next] is Run run)
             {
                 if (run.Text.Length > 0)
                 {
-                    if (!string.Equals(FormatKey(run.Properties), key, StringComparison.Ordinal))
+                    if (!HasFormatOf(run, first, key))
                     {
                         break;
                     }
@@ -850,13 +874,20 @@ internal static class InlineCodeMapper
             return id;
         }
 
-        private static string? BaselineOf(Paragraph paragraph)
+        // The key leaves out what a text cannot say exactly, such as a gradient, so the properties count as well.
+        private static bool HasFormatOf(Run run, Run other, string keyOfOther)
+        {
+            return ReferenceEquals(run, other)
+                || (string.Equals(FormatKey(run.Properties), keyOfOther, StringComparison.Ordinal) && s_sameFormat.Equals(run.Properties, other.Properties));
+        }
+
+        private static Run? BaselineOf(Paragraph paragraph)
         {
             foreach (Run run in paragraph.Runs)
             {
                 if (run.Text.Length > 0)
                 {
-                    return FormatKey(run.Properties);
+                    return run;
                 }
             }
 

@@ -45,6 +45,7 @@ PowerSharp.AgentInterface.History.OperationLogJsonl::Malformed | Read and Parse 
 # was made so far.
 PowerSharp.Ai.FeatureRun::RunAsync | A feature runs outside a document operation and its options take no diagnostics sink, so no reporter reaches it; the exception carries the code (FR-AIS-071).
 PowerSharp.Ai.FeatureRun::Require | A feature runs outside a document operation and its options take no diagnostics sink, so no reporter reaches it; the exception carries the code (FR-AIS-071).
+PowerSharp.Ai.Embeddings.EmbeddingBatcher::EmbedAsync | Embedding runs outside a document operation and its options take no diagnostics sink, so no reporter reaches it; the exception carries the code (FR-AIS-060, FR-AIS-071).
 
 # Deck as code (chapter 40, FR-ENH-023): an import reads text files, not a presentation, and takes no diagnostics sink.
 PowerSharp.DeckAsCode.DeckAsCodeException::Create | The import of a deck as code has no diagnostics sink; the exception names the file and the JSON Pointer, and the operation importDeckAsCode returns them as PSA4012.

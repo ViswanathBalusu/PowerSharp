@@ -61,6 +61,12 @@ public sealed class PromptTemplateTests
     // A text that changes needs a new version, or answers of old and new prompts cannot be told apart. Add a line here for a new version; never change one.
     [TestMethod]
     [DataRow("Repair", 1, "7d5f481a40eed47d")]
+    [DataRow("Translate", 1, "f97317960c7d90fe")]
+    [DataRow("AltText", 1, "cc9a839eec8b2e60")]
+    [DataRow("Notes", 1, "78d85b5414f8d4c3")]
+    [DataRow("Summary", 1, "7b0eb7408f84c361")]
+    [DataRow("Review", 1, "824c703f9d82d109")]
+    [DataRow("Answer", 1, "c510c79c68b5943b")]
     public void Text_OfAVersion_DoesNotChange(string name, int version, string hash)
     {
         PromptTemplate template = PromptTemplate.All.Single(item => item.Name == name && item.Version == version);

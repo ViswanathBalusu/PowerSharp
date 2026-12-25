@@ -83258,7 +83258,7 @@
     "id": "T39.10.01",
     "title": "Alt-text candidates and context",
     "parent": "S39.10",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -83273,7 +83273,7 @@
     "id": "T39.10.02",
     "title": "Alt-text generation and decorative marking",
     "parent": "S39.10",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -83289,7 +83289,7 @@
     "id": "T39.10.03",
     "title": "Speaker notes",
     "parent": "S39.10",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -83351,7 +83351,7 @@
     "id": "T39.11.02",
     "title": "Response validation and retry",
     "parent": "S39.11",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -83367,7 +83367,7 @@
     "id": "T39.11.03",
     "title": "Mapping back, languages and direction",
     "parent": "S39.11",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -83382,7 +83382,7 @@
     "id": "T39.11.04",
     "title": "Overflow re-check",
     "parent": "S39.11",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -83398,7 +83398,7 @@
     "id": "T39.11.05",
     "title": "New-deck default",
     "parent": "S39.11",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "XS",
@@ -83407,6 +83407,21 @@
     ],
     "file": "E39-ai-services-mcp.md",
     "line": 845
+  },
+  {
+    "kind": "task",
+    "id": "T39.11.06",
+    "title": "Text of charts and SmartArt in translations",
+    "parent": "S39.11",
+    "status": "todo",
+    "milestone": "M6",
+    "priority": "P1",
+    "estimate": "M",
+    "dependsOn": [
+      "T39.11.03"
+    ],
+    "file": "E39-ai-services-mcp.md",
+    "line": 855
   },
   {
     "kind": "story",
@@ -83424,14 +83439,14 @@
       "S38.05"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 855
+    "line": 865
   },
   {
     "kind": "task",
     "id": "T39.12.01",
     "title": "SummarizeAsync",
     "parent": "S39.12",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -83439,14 +83454,14 @@
       "T39.06.04"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 867
+    "line": 877
   },
   {
     "kind": "task",
     "id": "T39.12.02",
     "title": "ReviewAsync",
     "parent": "S39.12",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -83454,14 +83469,14 @@
       "T39.12.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 877
+    "line": 887
   },
   {
     "kind": "task",
     "id": "T39.12.03",
     "title": "In-memory retrieval",
     "parent": "S39.12",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -83469,14 +83484,14 @@
       "T39.13.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 887
+    "line": 897
   },
   {
     "kind": "task",
     "id": "T39.12.04",
     "title": "AskAsync",
     "parent": "S39.12",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -83484,7 +83499,7 @@
       "T39.12.03"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 897
+    "line": 907
   },
   {
     "kind": "story",
@@ -83500,14 +83515,14 @@
       "S38.09"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 907
+    "line": 917
   },
   {
     "kind": "task",
     "id": "T39.13.01",
     "title": "EmbedChunksAsync",
     "parent": "S39.13",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "S",
@@ -83515,14 +83530,14 @@
       "T39.06.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 919
+    "line": 929
   },
   {
     "kind": "task",
     "id": "T39.13.02",
     "title": "Batching and alignment",
     "parent": "S39.13",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "S",
@@ -83530,14 +83545,14 @@
       "T39.13.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 929
+    "line": 939
   },
   {
     "kind": "task",
     "id": "T39.13.03",
     "title": "Normalization and dimension checks",
     "parent": "S39.13",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "XS",
@@ -83545,7 +83560,7 @@
       "T39.13.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 939
+    "line": 949
   },
   {
     "kind": "story",
@@ -83560,14 +83575,14 @@
       "S39.06"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 949
+    "line": 959
   },
   {
     "kind": "task",
     "id": "T39.14.01",
     "title": "SAF1 delimited content",
     "parent": "S39.14",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -83575,14 +83590,14 @@
       "T39.06.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 961
+    "line": 971
   },
   {
     "kind": "task",
     "id": "T39.14.02",
     "title": "SAF2 operations-only changes",
     "parent": "S39.14",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -83590,7 +83605,7 @@
       "T39.06.03"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 971
+    "line": 981
   },
   {
     "kind": "task",
@@ -83605,14 +83620,14 @@
       "T39.01.05"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 981
+    "line": 991
   },
   {
     "kind": "task",
     "id": "T39.14.04",
     "title": "SAF4 redaction",
     "parent": "S39.14",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "M",
@@ -83620,7 +83635,7 @@
       "T39.06.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 991
+    "line": 1001
   },
   {
     "kind": "task",
@@ -83635,29 +83650,14 @@
       "T01.02.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1001
+    "line": 1011
   },
   {
     "kind": "task",
     "id": "T39.14.06",
     "title": "SAF6 budgets",
     "parent": "S39.14",
-    "status": "todo",
-    "milestone": "M6",
-    "priority": "P0",
-    "estimate": "S",
-    "dependsOn": [
-      "T39.06.01"
-    ],
-    "file": "E39-ai-services-mcp.md",
-    "line": 1011
-  },
-  {
-    "kind": "task",
-    "id": "T39.14.07",
-    "title": "SAF7 telemetry",
-    "parent": "S39.14",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -83666,6 +83666,21 @@
     ],
     "file": "E39-ai-services-mcp.md",
     "line": 1021
+  },
+  {
+    "kind": "task",
+    "id": "T39.14.07",
+    "title": "SAF7 telemetry",
+    "parent": "S39.14",
+    "status": "done",
+    "milestone": "M6",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T39.06.01"
+    ],
+    "file": "E39-ai-services-mcp.md",
+    "line": 1031
   },
   {
     "kind": "story",
@@ -83680,7 +83695,7 @@
       "S39.06"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1031
+    "line": 1041
   },
   {
     "kind": "task",
@@ -83695,7 +83710,7 @@
       "T39.06.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1043
+    "line": 1053
   },
   {
     "kind": "task",
@@ -83710,7 +83725,7 @@
       "T39.15.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1053
+    "line": 1063
   },
   {
     "kind": "task",
@@ -83728,7 +83743,7 @@
       "S39.11"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1063
+    "line": 1073
   },
   {
     "kind": "story",
@@ -83743,7 +83758,7 @@
       "S36.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1073
+    "line": 1083
   },
   {
     "kind": "task",
@@ -83758,7 +83773,7 @@
       "T36.01.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1085
+    "line": 1095
   },
   {
     "kind": "task",
@@ -83773,7 +83788,7 @@
       "T39.16.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1095
+    "line": 1105
   },
   {
     "kind": "task",
@@ -83788,7 +83803,7 @@
       "T39.16.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1105
+    "line": 1115
   },
   {
     "kind": "task",
@@ -83803,7 +83818,7 @@
       "T39.16.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1115
+    "line": 1125
   },
   {
     "kind": "story",
@@ -83820,7 +83835,7 @@
       "S39.05"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1125
+    "line": 1135
   },
   {
     "kind": "task",
@@ -83835,7 +83850,7 @@
       "T39.02.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1137
+    "line": 1147
   },
   {
     "kind": "task",
@@ -83850,7 +83865,7 @@
       "T39.17.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1147
+    "line": 1157
   },
   {
     "kind": "task",
@@ -83866,7 +83881,7 @@
       "S39.03"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1157
+    "line": 1167
   },
   {
     "kind": "task",
@@ -83882,7 +83897,7 @@
       "S39.05"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1167
+    "line": 1177
   },
   {
     "kind": "task",
@@ -83897,7 +83912,7 @@
       "T39.17.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1177
+    "line": 1187
   },
   {
     "kind": "story",
@@ -83913,7 +83928,7 @@
       "S39.14"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1187
+    "line": 1197
   },
   {
     "kind": "task",
@@ -83929,7 +83944,7 @@
       "S36.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1199
+    "line": 1209
   },
   {
     "kind": "task",
@@ -83944,7 +83959,7 @@
       "T39.18.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1209
+    "line": 1219
   },
   {
     "kind": "task",
@@ -83959,7 +83974,7 @@
       "T39.18.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1219
+    "line": 1229
   },
   {
     "kind": "story",
@@ -83976,7 +83991,7 @@
       "S39.11"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1229
+    "line": 1239
   },
   {
     "kind": "task",
@@ -83991,7 +84006,7 @@
       "T39.16.04"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1241
+    "line": 1251
   },
   {
     "kind": "task",
@@ -84006,7 +84021,7 @@
       "T39.19.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1251
+    "line": 1261
   },
   {
     "kind": "task",
@@ -84022,7 +84037,7 @@
       "T39.06.06"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1261
+    "line": 1271
   },
   {
     "kind": "task",
@@ -84037,7 +84052,7 @@
       "T39.19.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1271
+    "line": 1281
   },
   {
     "kind": "story",
@@ -84052,7 +84067,7 @@
       "S38.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1281
+    "line": 1291
   },
   {
     "kind": "task",
@@ -84067,7 +84082,7 @@
       "T38.02.06"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1293
+    "line": 1303
   },
   {
     "kind": "task",
@@ -84082,7 +84097,7 @@
       "T39.20.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1303
+    "line": 1313
   },
   {
     "kind": "task",
@@ -84097,7 +84112,7 @@
       "T39.20.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1313
+    "line": 1323
   },
   {
     "kind": "story",
@@ -84113,7 +84128,7 @@
       "S39.16"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1323
+    "line": 1333
   },
   {
     "kind": "task",
@@ -84128,7 +84143,7 @@
       "T39.01.08"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1335
+    "line": 1345
   },
   {
     "kind": "task",
@@ -84143,7 +84158,7 @@
       "T39.01.08"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1345
+    "line": 1355
   },
   {
     "kind": "task",
@@ -84158,7 +84173,7 @@
       "T39.02.03"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1355
+    "line": 1365
   },
   {
     "kind": "task",
@@ -84175,7 +84190,7 @@
       "T39.21.03"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1365
+    "line": 1375
   },
   {
     "kind": "story",
@@ -84194,7 +84209,7 @@
       "T35.02.07"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1375
+    "line": 1385
   },
   {
     "kind": "task",
@@ -84209,7 +84224,7 @@
       "T35.02.06"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1387
+    "line": 1397
   },
   {
     "kind": "task",
@@ -84224,7 +84239,7 @@
       "T02.04.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1397
+    "line": 1407
   },
   {
     "kind": "task",
@@ -84239,7 +84254,7 @@
       "T39.01.07"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1407
+    "line": 1417
   },
   {
     "kind": "story",
@@ -84255,7 +84270,7 @@
       "S41.12"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1418
+    "line": 1428
   },
   {
     "kind": "task",
@@ -84271,7 +84286,7 @@
       "T41.12.06"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1430
+    "line": 1440
   },
   {
     "kind": "task",
@@ -84286,7 +84301,7 @@
       "T39.23.01"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1440
+    "line": 1450
   },
   {
     "kind": "task",
@@ -84302,7 +84317,7 @@
       "T39.17.02"
     ],
     "file": "E39-ai-services-mcp.md",
-    "line": 1450
+    "line": 1460
   },
   {
     "kind": "epic",

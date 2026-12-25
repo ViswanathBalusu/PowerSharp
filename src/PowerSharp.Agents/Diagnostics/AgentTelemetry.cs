@@ -22,8 +22,8 @@ namespace PowerSharp.Agents;
 /// </remarks>
 internal sealed class AgentTelemetry(AgentHostOptions options, RunContext context)
 {
-    internal const string DurationName = "gen_ai.client.operation.duration";
-    internal const string TokensName = "gen_ai.client.token.usage";
+    internal const string DurationName = AiTelemetry.DurationName;
+    internal const string TokensName = AiTelemetry.TokensName;
 
     private const string AgentName = "powersharp.deck_agent";
     private const string OperationKey = "gen_ai.operation.name";
@@ -33,11 +33,9 @@ internal sealed class AgentTelemetry(AgentHostOptions options, RunContext contex
     private const string ErrorKey = "error.type";
     private const string UnknownProvider = "unknown";
 
-    private static readonly Histogram<double> s_duration =
-        PowerSharpTelemetry.Meter.CreateHistogram<double>(DurationName, unit: "s", description: "How long an operation of the deck agent took.");
-
-    private static readonly Histogram<long> s_tokens =
-        PowerSharpTelemetry.Meter.CreateHistogram<long>(TokensName, unit: "{token}", description: "Tokens that a call of the model used, as the chat client reported them.");
+    // The features of PowerSharp.Ai record into the same instruments.
+    private static readonly Histogram<double> s_duration = AiTelemetry.Duration;
+    private static readonly Histogram<long> s_tokens = AiTelemetry.Tokens;
 
     /// <summary>Starts the span of the run.</summary>
     internal RunSpan StartRun()

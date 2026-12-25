@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace PowerSharp.Ai.Translation;
@@ -19,11 +20,59 @@ internal sealed record TranslatedMark(SegmentMark Mark, string Text);
 /// <remarks>The order of the marks may change, because the order of words does. The errors are for the model, which gets them with its answer.</remarks>
 internal static partial class RunIdValidator
 {
+    private const int MaxErrors = 20;
+
     [GeneratedRegex("""\G<(?<name>r|f|br|x) id="(?<id>[0-9]{1,9})"\s*(?:/>|>(?<text>[^<]*)</\k<name>>)""", RegexOptions.CultureInvariant)]
     private static partial Regex Element();
 
-    [GeneratedRegex("&(?<name>amp|lt|gt|quot|apos|#39);", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("&(?:(?<name>amp|lt|gt|quot|apos)|#x(?<hex>[0-9A-Fa-f]{1,6})|#(?<number>[0-9]{1,7}));", RegexOptions.CultureInvariant)]
     private static partial Regex Entity();
+
+    /// <summary>Reads the answer to a call that asked for several segments.</summary>
+    /// <param name="segments">The segments that were asked for.</param>
+    /// <param name="answer">The answer, which fits its schema.</param>
+    /// <param name="translations">The marks of each segment, in the order of the segments; empty when there are errors.</param>
+    /// <returns>The errors; none when each segment is there once with each of its marks.</returns>
+    internal static IReadOnlyList<string> Read(IReadOnlyList<TranslationSegment> segments, JsonElement answer, out IReadOnlyList<IReadOnlyList<TranslatedMark>> translations)
+    {
+        ArgumentNullException.ThrowIfNull(segments);
+        translations = [];
+        var errors = new List<string>();
+        var texts = new Dictionary<int, string>();
+        var known = segments.Select(static segment => segment.Id).ToHashSet();
+        foreach (JsonElement item in answer.GetProperty("segments").EnumerateArray())
+        {
+            int id = item.GetProperty("id").GetInt32();
+            if (!known.Contains(id))
+            {
+                errors.Add(string.Create(CultureInfo.InvariantCulture, $"segment {id}: nobody asked for it."));
+            }
+            else if (!texts.TryAdd(id, item.GetProperty("text").GetString()!))
+            {
+                errors.Add(string.Create(CultureInfo.InvariantCulture, $"segment {id}: it is there more than once."));
+            }
+        }
+
+        var read = new List<IReadOnlyList<TranslatedMark>>(segments.Count);
+        foreach (TranslationSegment segment in segments)
+        {
+            if (!texts.TryGetValue(segment.Id, out string? text))
+            {
+                errors.Add(Error(segment, "it is missing."));
+                continue;
+            }
+
+            errors.AddRange(Read(segment, text, out IReadOnlyList<TranslatedMark> marks));
+            read.Add(marks);
+        }
+
+        if (errors.Count == 0)
+        {
+            translations = read;
+        }
+
+        return errors.Count > MaxErrors ? errors[..MaxErrors] : errors;
+    }
 
     /// <summary>Reads a translation.</summary>
     /// <param name="segment">The segment that was asked for.</param>
@@ -77,10 +126,15 @@ internal static partial class RunIdValidator
             }
             else
             {
-                string text = mark.Kind == SegmentMarkKind.Run ? Entity().Replace(element.Groups["text"].Value, static entity => Unescape(entity.Groups["name"].Value)) : string.Empty;
+                string text = mark.Kind == SegmentMarkKind.Run ? Entity().Replace(element.Groups["text"].Value, Unescape) : string.Empty;
                 if (!IsText(text))
                 {
                     errors.Add(Error(segment, string.Create(CultureInfo.InvariantCulture, $"the text of the mark {id} has a line break or a control character. Line breaks are only where the <br> marks are.")));
+                }
+
+                if (HasNewOverride(mark, text))
+                {
+                    errors.Add(Error(segment, string.Create(CultureInfo.InvariantCulture, $"the text of the mark {id} has a character that changes the direction of text. Leave it out.")));
                 }
 
                 found.Add(new TranslatedMark(mark, text));
@@ -113,9 +167,25 @@ internal static partial class RunIdValidator
         return "segment " + segment.Id.ToString(CultureInfo.InvariantCulture) + ": " + message;
     }
 
-    private static string Unescape(string name)
+    private static string Unescape(Match entity)
     {
-        return name switch { "amp" => "&", "lt" => "<", "gt" => ">", "quot" => "\"", _ => "'" };
+        if (entity.Groups["name"] is { Success: true } name)
+        {
+            return name.Value switch { "amp" => "&", "lt" => "<", "gt" => ">", "quot" => "\"", _ => "'" };
+        }
+
+        int value = entity.Groups["hex"] is { Success: true } hex
+            ? int.Parse(hex.ValueSpan, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture)
+            : int.Parse(entity.Groups["number"].ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture);
+
+        // What is no character is left as it is, as text.
+        return Rune.TryCreate(value, out Rune rune) ? rune.ToString() : entity.Value;
+    }
+
+    // An embedding or an override makes text look different from what it is. A language needs none, so only the source can bring one.
+    private static bool HasNewOverride(SegmentMark mark, string text)
+    {
+        return text.AsSpan().ContainsAnyInRange('\u202A', '\u202E') && !mark.Text.AsSpan().ContainsAnyInRange('\u202A', '\u202E');
     }
 
     // What a run can hold (FR-TXT-003, FR-TXT-004).

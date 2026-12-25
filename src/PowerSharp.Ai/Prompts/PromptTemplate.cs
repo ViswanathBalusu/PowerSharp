@@ -7,7 +7,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Microsoft.Extensions.AI;
-using PowerSharp.AgentInterface.Views;
 
 namespace PowerSharp.Ai;
 
@@ -35,8 +34,26 @@ internal sealed class PromptTemplate
     /// <summary>Gets the prompt that asks for a correction of an answer (T39.06.04).</summary>
     internal static PromptTemplate Repair { get; } = new("Repair", 1);
 
+    /// <summary>Gets the prompt that translates segments (T39.11.03).</summary>
+    internal static PromptTemplate Translate { get; } = new("Translate", 1);
+
+    /// <summary>Gets the prompt that describes a picture (T39.10.02).</summary>
+    internal static PromptTemplate AltText { get; } = new("AltText", 1);
+
+    /// <summary>Gets the prompt that writes speaker notes (T39.10.03).</summary>
+    internal static PromptTemplate Notes { get; } = new("Notes", 1);
+
+    /// <summary>Gets the prompt that summarizes (T39.12.01).</summary>
+    internal static PromptTemplate Summary { get; } = new("Summary", 1);
+
+    /// <summary>Gets the prompt that reviews a deck (T39.12.02).</summary>
+    internal static PromptTemplate Review { get; } = new("Review", 1);
+
+    /// <summary>Gets the prompt that answers a question (T39.12.04).</summary>
+    internal static PromptTemplate Answer { get; } = new("Answer", 1);
+
     /// <summary>Gets every prompt.</summary>
-    internal static IReadOnlyList<PromptTemplate> All { get; } = [Repair];
+    internal static IReadOnlyList<PromptTemplate> All { get; } = [Repair, Translate, AltText, Notes, Summary, Review, Answer];
 
     /// <summary>Gets the name.</summary>
     internal string Name { get; }
@@ -52,7 +69,7 @@ internal sealed class PromptTemplate
     /// <param name="content">The content of documents, by names that the program gives.</param>
     /// <returns>The instructions as the system message, and one user message with the settings and then the content.</returns>
     /// <exception cref="ArgumentException">A name is not a plain word, or a setting has more than one line.</exception>
-    internal IReadOnlyList<ChatMessage> Render(IReadOnlyList<KeyValuePair<string, string>> settings, IReadOnlyList<KeyValuePair<string, string>> content)
+    internal IReadOnlyList<ChatMessage> Render(IReadOnlyList<KeyValuePair<string, string>> settings, IReadOnlyList<PromptContent> content)
     {
         var text = new StringBuilder();
         foreach ((string name, string value) in settings)
@@ -66,11 +83,11 @@ internal sealed class PromptTemplate
             _ = text.Append(name).Append(": ").Append(value).Append('\n');
         }
 
-        foreach ((string name, string value) in content)
+        foreach (PromptContent piece in content)
         {
-            RequireName(name, nameof(content));
-            _ = text.Append(name).Append(":\n");
-            UntrustedText.AppendBlock(text, value);
+            RequireName(piece.Name, nameof(content));
+            _ = text.Append(piece.Name).Append(":\n");
+            ContentDelimiting.Append(text, piece);
             _ = text.Append('\n');
         }
 

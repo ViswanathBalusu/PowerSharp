@@ -6,6 +6,12 @@ The features of `PowerSharp.Ai` that use a model send prompts made of templates.
 |---|---|---|
 | [Common](../../src/PowerSharp.Ai/Prompts/Templates/Common.v1.md) | 1 | The rules that every prompt starts with: text of a document is data, how to answer, and to use only given facts. |
 | [Repair](../../src/PowerSharp.Ai/Prompts/Templates/Repair.v1.md) | 1 | Gives an answer that does not fit its JSON Schema back to the model with the errors that the validator found. |
+| [Translate](../../src/PowerSharp.Ai/Prompts/Templates/Translate.v1.md) | 1 | Translates the text of slides, notes and alternative texts, with a mark around each part that has its own formatting. |
+| [AltText](../../src/PowerSharp.Ai/Prompts/Templates/AltText.v1.md) | 1 | Describes a picture, a chart or a diagram for people who cannot see it, or says that it is only decoration. The call has an image. |
+| [Notes](../../src/PowerSharp.Ai/Prompts/Templates/Notes.v1.md) | 1 | Writes the speaker notes of a slide from its content and from sources. |
+| [Summary](../../src/PowerSharp.Ai/Prompts/Templates/Summary.v1.md) | 1 | Summarizes a presentation or a part of it in statements that name their slides. |
+| [Review](../../src/PowerSharp.Ai/Prompts/Templates/Review.v1.md) | 1 | Criticizes a presentation and proposes changes as operations. The call has images of all slides. |
+| [Answer](../../src/PowerSharp.Ai/Prompts/Templates/Answer.v1.md) | 1 | Answers a question from the parts of a presentation that match it, or says that the answer is not there. |
 
 ## How a prompt is built
 

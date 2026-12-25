@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
 using PowerSharp.Enhancements;
+using PowerSharp.Formatting;
 using PowerSharp.Localization;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
@@ -298,6 +299,35 @@ public sealed class XliffImporterTests
 
         AssertUpdated(result, 1);
         Assert.AreEqual("Notiz@de-DE", Show(note));
+    }
+
+    [TestMethod]
+    public void ExportAndImport_ReachTheNotesOfASlide()
+    {
+        (Presentation deck, TextShape shape) = OneShape("Body");
+        deck.Slides[0].EnsureNotes().Text = "Speaker note";
+
+        AssertUpdated(Import(deck, PseudoTranslate(Export(deck))), 2);
+
+        Assert.AreEqual("[Body]@de-DE", Show(shape));
+        Assert.AreEqual("[Speaker note]", deck.Slides[0].Notes!.Text);
+    }
+
+    [TestMethod]
+    public void Import_RunsThatDifferOnlyInTheirFill_KeepIt()
+    {
+        (Presentation deck, TextShape shape) = OneShape(string.Empty);
+        var red = new SolidFill(ColorSpec.FromSrgb(200, 0, 0));
+        var fade = new GradientFill([new GradientStop(Ratio.Zero, ColorSpec.FromSrgb(0, 0, 0)), new GradientStop(Ratio.One, ColorSpec.FromSrgb(255, 255, 255))], null, null, TileFlip.None, null);
+        Paragraph paragraph = shape.TextBody!.Paragraphs[0];
+        _ = paragraph.AppendRun("Plain ");
+        _ = paragraph.AppendRun("red ", new RunProperties { Fill = red });
+        _ = paragraph.AppendRun("fade", new RunProperties { Fill = fade });
+
+        AssertUpdated(Import(deck, PseudoTranslate(Export(deck))), 1);
+
+        CollectionAssert.AreEqual((string[])["[Plain ]", "[red ]", "[fade]"], paragraph.Items.Select(static item => ((Run)item).Text).ToArray());
+        CollectionAssert.AreEqual(new Fill?[] { null, red, fade }, paragraph.Items.Select(static item => ((Run)item).Properties.Fill).ToArray());
     }
 
     [TestMethod]

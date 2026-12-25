@@ -166,7 +166,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-ENH-140 | `ExportXliff` MUST write XLIFF 2.1 with one unit per paragraph (configurable: per shape), inline codes for runs with distinct formatting, fields and line breaks, and notes, comments, alt text and chart text as optional groups. | P1 | M4 | C |
+| FR-ENH-140 | `ExportXliff` MUST write XLIFF 2.1 with one unit per paragraph (configurable: per shape), inline codes for runs with distinct formatting, fields and line breaks, and notes, comments, alt text and chart text as optional groups. Runs that differ in fill, outline or effects are spans of their own, so an import keeps them. | P1 | M4 | C |
 | FR-ENH-141 | `ImportXliff` MUST map translated units back by unit ID, restore inline codes to runs, set language tags, and report missing, extra or malformed units. | P1 | M4 | U |
 | FR-ENH-142 | Pseudo-localization MUST expand text by a configurable factor (default 1.4), add accented characters and brackets, and run overflow lint to find layout risks before translation. | P1 | M4 | U |
 | FR-ENH-143 | RTL mirroring MUST flip slide geometry horizontally for RTL target languages (positions, flips, connector routes, table column order, chart axes where meaningful) while keeping images and logos unmirrored unless flagged. | P2 | M4 | V |

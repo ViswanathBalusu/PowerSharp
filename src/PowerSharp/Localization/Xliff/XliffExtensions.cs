@@ -32,8 +32,7 @@ public static class XliffExtensions
     /// <c>srcLang</c> is the source language of the options, or the language tag that most exported characters declare, or the language
     /// of the core properties, or <c>en</c>. The output is deterministic: two exports of the same deck are byte-identical. The document
     /// has no <c>target</c>; <see cref="XliffOptions.TargetLanguage"/> only sets <c>trgLang</c>. A deck without text gives a <c>file</c>
-    /// without units, which the XLIFF schema does not allow. The notes of the slides are exported once the model links a slide to its
-    /// notes page.
+    /// without units, which the XLIFF schema does not allow.
     /// </remarks>
     public static void ExportXliff(this Presentation presentation, Stream xliff, XliffOptions options)
     {

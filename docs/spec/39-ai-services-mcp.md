@@ -99,6 +99,12 @@ All features take an `IChatClient` (and `IEmbeddingGenerator<string, Embedding<f
 | Question answering | `AskAsync(question)` | Chunk ([38](38-ai-agent-interface.md) section 10) → embed → in-memory retrieval → answer with citations to refs |
 | Embeddings | `EmbedChunksAsync` | Chunks plus vectors for the caller's vector store |
 
+Translation goes back into the deck through the operation `importXliff`, so it covers what XLIFF covers: the text of slides, tables, notes and alternative texts. The text of charts and SmartArt diagrams is left as it is, and `TranslationResult.NotTranslated` lists these elements (T39.11.06). A run in place is tried on a copy first; when it fails, the deck is unchanged and there is no partial result.
+
+Alternative texts and notes are written in one batch at the end of a run. A run that stops early writes what it has and reports it in the partial result; a canceled run writes nothing.
+
+A ref that a model cites and that is not one of the slides it was given is dropped. A statement without any ref left has `IsCited = false`.
+
 Prompting rules:
 
 - Prompt templates are written by the team, versioned, embedded as resources, and listed in `docs/ai/prompts.md`.
@@ -254,7 +260,7 @@ Hosts that support the MCP Apps extension can show an interactive view next to a
 | FR-AIS-200 | SAF1: prompt templates MUST place document content only inside the delimited blocks of [38](38-ai-agent-interface.md) §5.4. | P0 | M6 | U |
 | FR-AIS-201 | SAF2: model output MUST change decks only through validated operations, and the tool set MUST NOT offer file-system or code-execution capabilities beyond the sandboxed tools. | P0 | M6 | U |
 | FR-AIS-202 | SAF3: destructive features and tools MUST support an approval hook and dry run. | P0 | M6 | U |
-| FR-AIS-203 | SAF4: the built-in redactor MUST detect e-mail addresses, phone numbers, payment card numbers (Luhn-checked) and configurable government-ID patterns, replace them with placeholders before sending, and restore them in responses. | P1 | M6 | U |
+| FR-AIS-203 | SAF4: the built-in redactor MUST detect e-mail addresses, phone numbers, payment card numbers (Luhn-checked) and configurable government-ID patterns, replace them with placeholders before sending, and restore them in responses. The redactor works for the features that run on `AiFeatureOptions` and for `EmbedChunksAsync`, in the messages of the user role; images are sent as they are. A translation that lost a placeholder is asked for again. The chat of the agent host does not use it. | P1 | M6 | U |
 | FR-AIS-204 | SAF5: features MUST NOT open network connections except through the caller's clients and resolvers. | P0 | M6 | C |
 | FR-AIS-205 | SAF6: exceeding `AiBudget` MUST stop the feature with a partial result and a budget-exceeded status. | P0 | M6 | U |
 | FR-AIS-206 | SAF7: telemetry MUST follow the OpenTelemetry generative-AI conventions and MUST NOT record prompts or responses unless `LogContent` is set. | P0 | M6 | U |

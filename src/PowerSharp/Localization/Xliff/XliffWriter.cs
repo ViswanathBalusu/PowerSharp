@@ -58,8 +58,7 @@ internal static class XliffWriter
     /// <param name="output">The stream that receives the document. It is not closed.</param>
     /// <param name="options">The options.</param>
     /// <param name="notesOf">
-    /// Returns the notes page of a slide, or <see langword="null"/> for a slide without one; <see langword="null"/> when no slide has a
-    /// reachable notes page (see <see cref="XliffSegmenter.Segment"/>).
+    /// Returns the notes page of a slide, or <see langword="null"/> for a slide without one; <see langword="null"/> for <see cref="Slide.Notes"/>.
     /// </param>
     /// <exception cref="ArgumentNullException">An argument other than <paramref name="notesOf"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
@@ -100,12 +99,39 @@ internal static class XliffWriter
 
         string sourceLanguage = options.SourceLanguage ?? DominantLanguage(segmentation) ?? DocumentLanguage(presentation) ?? FallbackLanguage;
 
+        Write(segmentation, content, null, sourceLanguage, options.TargetLanguage, output);
+    }
+
+    /// <summary>Writes units with their translations, for <see cref="XliffImporter"/>. Units without a translation are left out.</summary>
+    /// <param name="segmentation">The segmentation of the deck.</param>
+    /// <param name="content">The content of the units.</param>
+    /// <param name="targets">The translations, made of the codes of the units and of copies of them.</param>
+    /// <param name="targetLanguage">The language of the translations, a well-formed tag.</param>
+    /// <param name="output">The stream that receives the document. It is not closed.</param>
+    internal static void WriteTranslations(
+        XliffSegmentation segmentation,
+        IReadOnlyDictionary<XliffUnit, InlineCodedText> content,
+        IReadOnlyDictionary<XliffUnit, IReadOnlyList<InlineNode>> targets,
+        string targetLanguage,
+        Stream output)
+    {
+        Write(segmentation, content, targets, DominantLanguage(segmentation) ?? FallbackLanguage, targetLanguage, output);
+    }
+
+    private static void Write(
+        XliffSegmentation segmentation,
+        IReadOnlyDictionary<XliffUnit, InlineCodedText> content,
+        IReadOnlyDictionary<XliffUnit, IReadOnlyList<InlineNode>>? targets,
+        string sourceLanguage,
+        string? targetLanguage,
+        Stream output)
+    {
         using XmlWriter xml = SafeXml.CreateWriter(output, s_options);
         xml.WriteStartElement("xliff", Namespace);
         xml.WriteAttributeString("xmlns", Namespace);
         xml.WriteAttributeString("version", Version);
         xml.WriteAttributeString("srcLang", sourceLanguage);
-        if (options.TargetLanguage is { } targetLanguage)
+        if (targetLanguage is not null)
         {
             xml.WriteAttributeString("trgLang", targetLanguage);
         }
@@ -115,7 +141,7 @@ internal static class XliffWriter
         xml.WriteAttributeString("xml", "space", XmlNamespace, "preserve");
         foreach (XliffGroup slide in segmentation.Slides)
         {
-            WriteGroup(xml, slide, content);
+            WriteGroup(xml, slide, content, targets);
         }
 
         // A file has to have a unit or a group (XLIFF 2.1 section 4.2.2.2), also when the deck has no text.
@@ -176,19 +202,24 @@ internal static class XliffWriter
         return tag is not null && LanguageTag.IsWellFormed(tag) ? tag : null;
     }
 
-    private static void WriteGroup(XmlWriter xml, XliffGroup group, Dictionary<XliffUnit, InlineCodedText> content)
+    private static void WriteGroup(
+        XmlWriter xml, XliffGroup group, IReadOnlyDictionary<XliffUnit, InlineCodedText> content, IReadOnlyDictionary<XliffUnit, IReadOnlyList<InlineNode>>? targets)
     {
         xml.WriteStartElement("group", Namespace);
         xml.WriteAttributeString("id", group.Id);
         xml.WriteAttributeString("type", GroupType(group.Kind));
         foreach (XliffUnit unit in group.Units)
         {
-            WriteUnit(xml, unit, content[unit]);
+            IReadOnlyList<InlineNode>? target = null;
+            if (targets is null || targets.TryGetValue(unit, out target))
+            {
+                WriteUnit(xml, unit, content[unit], target);
+            }
         }
 
         foreach (XliffGroup child in group.Groups)
         {
-            WriteGroup(xml, child, content);
+            WriteGroup(xml, child, content, targets);
         }
 
         xml.WriteEndElement();
@@ -206,7 +237,7 @@ internal static class XliffWriter
         };
     }
 
-    private static void WriteUnit(XmlWriter xml, XliffUnit unit, InlineCodedText coded)
+    private static void WriteUnit(XmlWriter xml, XliffUnit unit, InlineCodedText coded, IReadOnlyList<InlineNode>? target)
     {
         xml.WriteStartElement("unit", Namespace);
         xml.WriteAttributeString("id", unit.Id);
@@ -228,6 +259,13 @@ internal static class XliffWriter
         xml.WriteStartElement("source", Namespace);
         WriteNodes(xml, coded.Nodes);
         xml.WriteEndElement();
+        if (target is not null)
+        {
+            xml.WriteStartElement("target", Namespace);
+            WriteNodes(xml, target);
+            xml.WriteEndElement();
+        }
+
         xml.WriteEndElement();
         xml.WriteEndElement();
     }
@@ -248,12 +286,17 @@ internal static class XliffWriter
         }
     }
 
-    // Attribute order: id, type, subType, canCopy, canDelete, canReorder, the data reference, equivalent text, display text. A flag is
+    // Attribute order: id, copyOf, type, subType, canCopy, canDelete, canReorder, the data reference, equivalent text, display text. A flag is
     // written only when it is "no", which is what the default of XLIFF leaves to say.
     private static void WriteCode(XmlWriter xml, InlineCode code)
     {
         xml.WriteStartElement(code.IsPlaceholder ? "ph" : "pc", Namespace);
         xml.WriteAttributeString("id", code.Id);
+        if (code.CopyOf is { } copyOf)
+        {
+            xml.WriteAttributeString("copyOf", copyOf);
+        }
+
         xml.WriteAttributeString("type", code.Type);
         if (code.SubType is { } subType)
         {

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using PowerSharp.AgentInterface.Views;
 using PowerSharp.RichText;
 
 namespace PowerSharp.Ai.Translation;
@@ -63,9 +64,24 @@ internal sealed record TranslationSegment(int Id, Paragraph Paragraph, IReadOnly
         return kind switch { SegmentMarkKind.Run => "r", SegmentMarkKind.Field => "f", SegmentMarkKind.Break => "br", _ => "x" };
     }
 
+    // Characters that nobody sees are written as references, so that they stay what they are and cannot turn the text around that follows (TR-AIS-007).
     private static string Escape(string text)
     {
-        return text.Replace("&", "&amp;", StringComparison.Ordinal).Replace("<", "&lt;", StringComparison.Ordinal).Replace(">", "&gt;", StringComparison.Ordinal);
+        var escaped = new StringBuilder(text.Length);
+        foreach (Rune rune in text.EnumerateRunes())
+        {
+            _ = rune.Value switch
+            {
+                '&' => escaped.Append("&amp;"),
+                '<' => escaped.Append("&lt;"),
+                '>' => escaped.Append("&gt;"),
+                < ' ' and not '\t' or (>= 0x7F and < 0xA0) or 0x2028 or 0x2029 => escaped.Append(CultureInfo.InvariantCulture, $"&#x{rune.Value:X};"),
+                < 0x10000 when DeckViewValue.IsBidiFormat((char)rune.Value) => escaped.Append(CultureInfo.InvariantCulture, $"&#x{rune.Value:X};"),
+                _ => escaped.Append(rune.ToString()),
+            };
+        }
+
+        return escaped.ToString();
     }
 }
 

@@ -17,6 +17,7 @@ internal sealed class UsageMeter : IDisposable
     private readonly ITokenEstimator _tokens;
     private readonly TimeProvider _clock;
     private readonly long _start;
+    private readonly bool _logContent;
     private readonly CancellationTokenSource _time;
     private readonly Lock _lock = new();
     private UsageSummary _usage = UsageSummary.Empty;
@@ -27,11 +28,19 @@ internal sealed class UsageMeter : IDisposable
         _tokens = options.Tokens;
         _clock = options.TimeProvider;
         _start = _clock.GetTimestamp();
+        _logContent = options.LogContent;
+        Redaction = new RedactionMap(options.Redactor);
         _time = new CancellationTokenSource(_budget.MaxDuration, _clock);
     }
 
     /// <summary>Gets what the client threw at the last call that failed, or <see langword="null"/>; it tells a failure of the client from one of the feature.</summary>
     internal Exception? FailedCall { get; private set; }
+
+    /// <summary>Gets the placeholders of the run.</summary>
+    internal RedactionMap Redaction { get; }
+
+    /// <summary>Gets the ID of the model that the last answer reports, or <see langword="null"/>.</summary>
+    internal string? ReportedModelId { get; private set; }
 
     /// <summary>Gets what was used until now.</summary>
     internal UsageSummary Summary
@@ -61,19 +70,25 @@ internal sealed class UsageMeter : IDisposable
         }
 
         using var either = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _time.Token);
+        messages = Redaction.Redact(messages);
+        using AiTelemetry.CallSpan span = AiTelemetry.StartChat(client, messages, options, _logContent, _clock);
         ChatResponse? response = null;
         try
         {
             response = await client.GetResponseAsync(messages, options, either.Token).ConfigureAwait(false);
+            span.End(response);
+            ReportedModelId = response.ModelId ?? ReportedModelId;
             return response;
         }
-        catch (OperationCanceledException) when (_time.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException exception) when (_time.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
         {
+            span.Fail(exception);
             Exceed(AiBudgetLimit.Duration);
             return null;
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
+            span.Fail(exception);
             FailedCall = exception;
             throw;
         }
@@ -81,6 +96,26 @@ internal sealed class UsageMeter : IDisposable
         {
             // A call that failed was read by the model all the same, as far as anybody knows.
             Add(response?.Usage, () => messages.Sum(message => (long)_tokens.Count(message.Text)), () => response is null ? 0 : _tokens.Count(response.Text));
+        }
+    }
+
+    /// <summary>Does work that calls no chat model, such as embedding, within the time of the budget.</summary>
+    /// <typeparam name="T">The type of its result.</typeparam>
+    /// <param name="work">The work.</param>
+    /// <param name="cancellationToken">Cancels the work.</param>
+    /// <returns>The result, or <see langword="null"/> when the time is over.</returns>
+    internal async Task<T?> RunTimedAsync<T>(Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken)
+        where T : class
+    {
+        using var either = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _time.Token);
+        try
+        {
+            return await work(either.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (_time.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        {
+            Exceed(AiBudgetLimit.Duration);
+            return null;
         }
     }
 
