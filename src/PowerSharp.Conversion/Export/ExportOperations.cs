@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -448,6 +449,7 @@ public sealed class ExportOperations : IPresentationExporter
         Presentation presentation, Plan plan, ExportOutputTarget? target, ExportHostServices host, ExportExecution execution, CancellationToken ct)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        long started = Stopwatch.GetTimestamp();
         if (host.MaxDuration is { } duration)
         {
             limit.CancelAfter(duration);
@@ -462,6 +464,7 @@ public sealed class ExportOperations : IPresentationExporter
             {
                 // The files of the command line. Their owner commits them when all is well.
                 DispatchResult several = Write(presentation, plan, null, all, host, execution, limit.Token);
+                RequireTimeLeft();
                 return ExportResultJson.Write(plan.Outcome(written: true, several.PageCount) with { BytesWritten = execution.Files!.Length, Diagnostics = sink.Diagnostics });
             }
 
@@ -474,6 +477,7 @@ public sealed class ExportOperations : IPresentationExporter
             long length = stream.Length;
             stream.Position = 0;
             string digest = Convert.ToHexStringLower(await SHA256.HashDataAsync(stream, limit.Token).ConfigureAwait(false));
+            RequireTimeLeft();
             await target.CommitAsync(limit.Token).ConfigureAwait(false);
             return ExportResultJson.Write(plan.Outcome(written: true, result.PageCount) with
             {
@@ -511,6 +515,17 @@ public sealed class ExportOperations : IPresentationExporter
         catch (PowerSharpException exception)
         {
             throw Failed(exception);
+        }
+
+        // On a busy computer the timer of the limit can be later than the end of the export, so the time is compared before a file is kept.
+        void RequireTimeLeft()
+        {
+            if (host.MaxDuration is { } most && Stopwatch.GetElapsedTime(started) > most)
+            {
+                limit.Cancel();
+            }
+
+            limit.Token.ThrowIfCancellationRequested();
         }
     }
 

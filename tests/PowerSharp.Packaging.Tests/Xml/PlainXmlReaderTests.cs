@@ -34,6 +34,8 @@ public sealed class PlainXmlReaderTests
         + "<p:ext uri=\"{1}\"><p14:id xmlns:p14=\"urn:p14\" val=\"1\"/><p14:id xmlns:p14=\"urn:other\" p14:val=\"&quot;\" /></p:ext >\r\n"
         + "<p:timing><p:tnLst><p:par><p:cTn id=\"1\" dur=\"indefinite\"/></p:par></p:tnLst></p:timing><q xmlns=\"urn:q\" b=\"\u00E9\"><z>\u4F60 \U0001F600</z></q></p:sld>\n";
 
+    private const int CorpusParts = 8;
+
     private static readonly string[] s_pieces =
     [
         "&", "&amp;", "&#65;", "&#0;", "&x;", "<", ">", "\"", "'", "=", " ", "\t", "\r", "\n", "\r\n", "/", "/>", "</a:t>", "<a:t>", "<b/>", "<!-- c -->", "<![CDATA[x]]>", "<?pi x?>", "]]>", "<!DOCTYPE a>",
@@ -173,26 +175,42 @@ public sealed class PlainXmlReaderTests
         Assert.IsGreaterThan(Count / 20, plain);
     }
 
+    // The corpus grows, so its files are read in parts: together they are all of them.
     [TestMethod]
-    public void Corpus_ReadsAsWithTheFrameworkReader()
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(2)]
+    [DataRow(3)]
+    [DataRow(4)]
+    [DataRow(5)]
+    [DataRow(6)]
+    [DataRow(7)]
+    public void Corpus_ReadsAsWithTheFrameworkReader(int part)
+    {
+        CorpusFile[] files = CorpusFiles();
+        for (int i = part; i < files.Length; i += CorpusParts)
+        {
+            foreach ((string name, byte[] content) in PartsOf(files[i].ReadAllBytes()))
+            {
+                Compare(content, files[i].Id + " " + name);
+            }
+        }
+    }
+
+    [TestMethod]
+    public void Corpus_IsMostlyPlain()
     {
         int parts = 0;
         long bytes = 0;
         long plain = 0;
-        foreach (CorpusFile file in Corpus.Default.Files.Where(static file => file.IsCached && file.Size < 20_000_000))
+        foreach (CorpusFile file in CorpusFiles())
         {
-            foreach ((string name, byte[] content) in PartsOf(file.ReadAllBytes()))
+            foreach ((_, byte[] content) in PartsOf(file.ReadAllBytes()))
             {
-                Compare(content, file.Id + " " + name);
                 parts++;
                 bytes += content.Length;
                 plain += IsPlain(content) ? content.Length : 0;
             }
-        }
-
-        if (parts == 0)
-        {
-            Assert.Inconclusive("The corpus is not in the cache: " + Corpus.FetchCommand);
         }
 
         TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{parts} parts, {bytes} bytes, {100.0 * plain / bytes:F1} % of them in plain parts"));
@@ -426,6 +444,17 @@ public sealed class PlainXmlReaderTests
     }
 
     // The raw XML of an element at each depth, through the layers that a part is read with.
+    private static CorpusFile[] CorpusFiles()
+    {
+        CorpusFile[] files = [.. Corpus.Default.Files.Where(static file => file.IsCached && file.Size < 20_000_000)];
+        if (files.Length == 0)
+        {
+            Assert.Inconclusive("The corpus is not in the cache: " + Corpus.FetchCommand);
+        }
+
+        return files;
+    }
+
     private static void TraceRaw(XmlReader reader, OperationScope scope, StringBuilder builder)
     {
         using var mce = new MceXmlReader(new NamespaceNormalizingReader(reader), new MceOptions(), null, scope, PartName);

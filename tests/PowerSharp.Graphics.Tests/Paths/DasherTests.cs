@@ -483,15 +483,20 @@ public sealed class DasherTests
             Dasher.Dash(path, pattern, 2f, Tolerance, points, runs);
         }
 
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++)
+        // The runtime itself allocates once on the thread now and then, for example when it compiles a method again. What the dasher allocates is there in every round.
+        long allocated = long.MaxValue;
+        for (int round = 0; round < 3; round++)
         {
-            points.ResetWrittenCount();
-            runs.ResetWrittenCount();
-            Dasher.Dash(path, pattern, 2f, Tolerance, points, runs);
-        }
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 100; i++)
+            {
+                points.ResetWrittenCount();
+                runs.ResetWrittenCount();
+                Dasher.Dash(path, pattern, 2f, Tolerance, points, runs);
+            }
 
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            allocated = Math.Min(allocated, GC.GetAllocatedBytesForCurrentThread() - before);
+        }
 
         Assert.AreEqual(0L, allocated);
         Assert.IsTrue(runs.WrittenCount > 10);
