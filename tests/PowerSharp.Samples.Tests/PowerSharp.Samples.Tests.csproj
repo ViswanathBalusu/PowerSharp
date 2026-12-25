@@ -12,6 +12,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\samples\XpsExport\XpsExport.csproj" />
+    <ProjectReference Include="..\..\samples\Themes\Rebrand\Rebrand.csproj" />
+    <ProjectReference Include="..\..\samples\Math\EquationsFromLatex\EquationsFromLatex.csproj" />
+    <ProjectReference Include="..\..\samples\Math\BuilderApi\BuilderApi.csproj" />
+    <ProjectReference Include="..\..\samples\PptConversion\PptConversion.csproj" />
+    <ProjectReference Include="..\..\samples\OdpConversion\OdpConversion.csproj" />
     <ProjectReference Include="..\..\samples\Animation\BuildBullets\BuildBullets.csproj" />
     <ProjectReference Include="..\..\samples\Animation\ChartBySeries\ChartBySeries.csproj" />
     <ProjectReference Include="..\..\samples\Animation\DeckTransitions\DeckTransitions.csproj" />

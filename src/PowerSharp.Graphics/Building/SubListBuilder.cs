@@ -110,5 +110,7 @@ public sealed partial class DisplayListBuilder
         {
             throw new InvalidOperationException("The sub-list was already finished by EndSubList; start another with BeginSubList.");
         }
+
+        EnsureNotPooled();
     }
 }

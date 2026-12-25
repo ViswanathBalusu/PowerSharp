@@ -9,6 +9,9 @@ namespace PowerSharp.Rendering;
 /// The renderers that draw what scene construction does not draw itself (spec 24 section 3.3). They are composed explicitly; nothing is
 /// discovered. An entry that is <see langword="null"/> is replaced by the fallback of FR-SCN-231.
 /// </summary>
+/// <remarks>
+/// One renderer serves all pages, on several threads at a time. When one fails, its content is replaced by the fallback and PS2405 is reported.
+/// </remarks>
 /// <param name="Tables">Draws tables instead of the built-in drawing, which <see langword="null"/> selects.</param>
 /// <param name="Charts">Draws charts instead of the built-in drawing, which <see langword="null"/> selects.</param>
 /// <param name="SmartArt">Draws SmartArt diagrams.</param>
@@ -33,6 +36,6 @@ public sealed record SceneContributors(
     /// </summary>
     public IRasterIslandRenderer? Islands { get; init; }
 
-    /// <summary>Gets the renderers that are compiled into PowerSharp.Rendering. The tasks that add one set it here.</summary>
+    /// <summary>Gets the renderers of PowerSharp.Rendering. An entry that is <see langword="null"/> here selects the drawing that is built into scene construction.</summary>
     public static SceneContributors Default { get; } = new(Tables: null, Charts: null, SmartArt: null, Math: MathInlineRenderer.Instance, Ink: null, Models3D: null);
 }

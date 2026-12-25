@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using PowerSharp.Objects;
+using static PowerSharp.GltfJson;
 
 namespace PowerSharp;
 
@@ -77,12 +78,6 @@ internal static class Model3DInfoReader
             new BoundsWalk(root, maxObjects, cancellationToken).Run());
     }
 
-    // An array is copied once, because an element of a JSON array is found by walking to it.
-    private static JsonElement[] Items(JsonElement owner, string name)
-    {
-        return owner.ValueKind == JsonValueKind.Object && owner.TryGetProperty(name, out JsonElement items) && items.ValueKind == JsonValueKind.Array ? [.. items.EnumerateArray()] : [];
-    }
-
     private static string[] Texts(JsonElement root, string name)
     {
         return [.. Items(root, name).Where(static item => item.ValueKind == JsonValueKind.String).Select(GetText).OfType<string>()];
@@ -101,42 +96,8 @@ internal static class Model3DInfoReader
         }
     }
 
-    private static bool TryGetIndex(JsonElement owner, string name, int count, out int index)
-    {
-        index = -1;
-        return owner.ValueKind == JsonValueKind.Object
-            && owner.TryGetProperty(name, out JsonElement value)
-            && value.ValueKind == JsonValueKind.Number
-            && value.TryGetInt32(out index)
-            && index >= 0
-            && index < count;
-    }
-
-    private static bool TryGetNumbers(JsonElement owner, string name, Span<double> numbers)
-    {
-        if (owner.ValueKind != JsonValueKind.Object || !owner.TryGetProperty(name, out JsonElement values) || values.ValueKind != JsonValueKind.Array || values.GetArrayLength() != numbers.Length)
-        {
-            return false;
-        }
-
-        int index = 0;
-        foreach (JsonElement value in values.EnumerateArray())
-        {
-            if (value.ValueKind != JsonValueKind.Number || !value.TryGetDouble(out double number) || !double.IsFinite(number))
-            {
-                return false;
-            }
-
-            numbers[index++] = number;
-        }
-
-        return true;
-    }
-
     private sealed class BoundsWalk
     {
-        private static readonly double[] s_identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-
         private readonly JsonElement _root;
         private readonly JsonElement[] _nodes;
         private readonly JsonElement[] _meshes;
@@ -168,7 +129,7 @@ internal static class Model3DInfoReader
             // The nodes are trees, so a node that is met again is an error of the file and is not followed.
             var seen = new HashSet<int>();
             var open = new Stack<(int Node, double[] Parent)>();
-            Push(scenes[scene], "nodes", s_identity);
+            Push(scenes[scene], "nodes", Identity);
             while (open.TryPop(out (int Node, double[] Parent) next))
             {
                 _cancellation.ThrowIfCancellationRequested();
@@ -232,61 +193,6 @@ internal static class Model3DInfoReader
             }
 
             return true;
-        }
-
-        // glTF 2.0 section 3.5.3: a matrix in column-major order, or translation, rotation (a quaternion x, y, z, w) and scale.
-        private static double[] LocalMatrix(JsonElement node)
-        {
-            double[] matrix = new double[16];
-            if (TryGetNumbers(node, "matrix", matrix))
-            {
-                return matrix;
-            }
-
-            Span<double> move = [0, 0, 0];
-            Span<double> turn = [0, 0, 0, 1];
-            Span<double> scale = [1, 1, 1];
-            if (!TryGetNumbers(node, "translation", move))
-            {
-                move.Clear();
-            }
-
-            if (!TryGetNumbers(node, "rotation", turn))
-            {
-                turn.Clear();
-                turn[3] = 1;
-            }
-
-            if (!TryGetNumbers(node, "scale", scale))
-            {
-                scale.Fill(1);
-            }
-
-            (double x, double y, double z, double w) = (turn[0], turn[1], turn[2], turn[3]);
-            return
-            [
-                (1 - (2 * ((y * y) + (z * z)))) * scale[0], 2 * ((x * y) + (z * w)) * scale[0], 2 * ((x * z) - (y * w)) * scale[0], 0,
-                2 * ((x * y) - (z * w)) * scale[1], (1 - (2 * ((x * x) + (z * z)))) * scale[1], 2 * ((y * z) + (x * w)) * scale[1], 0,
-                2 * ((x * z) + (y * w)) * scale[2], 2 * ((y * z) - (x * w)) * scale[2], (1 - (2 * ((x * x) + (y * y)))) * scale[2], 0,
-                move[0], move[1], move[2], 1,
-            ];
-        }
-
-        private static double[] Multiply(double[] left, double[] right)
-        {
-            double[] product = new double[16];
-            for (int column = 0; column < 4; column++)
-            {
-                for (int row = 0; row < 4; row++)
-                {
-                    for (int i = 0; i < 4; i++)
-                    {
-                        product[(column * 4) + row] += left[(i * 4) + row] * right[(column * 4) + i];
-                    }
-                }
-            }
-
-            return product;
         }
     }
 }

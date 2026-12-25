@@ -1,7 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Globalization;
+using System.Linq;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.AgentInterface.Views;
 
@@ -37,6 +40,7 @@ public static class Describer
     /// <exception cref="ArgumentOutOfRangeException">The detail level of the options is not a defined value.</exception>
     /// <exception cref="ArgumentException">The scope of the options contains <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">A registered contributor misused its builder.</exception>
+    /// <exception cref="FeatureNotSupportedException">The options ask for measured fields and no contributor measures (<c>PSA2401</c>).</exception>
     public static DeckView Describe(this Presentation presentation, DescribeOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
@@ -47,9 +51,16 @@ public static class Describer
             throw new ArgumentOutOfRangeException(nameof(options), detail, "The detail level of the describe options is not a defined value.");
         }
 
+        DeckViewContributors contributors = options.Contributors ?? DeckViewContributors.Default;
+        if (options.Measure && !contributors.Contributors.Any(static contributor => contributor.Measures))
+        {
+            throw new FeatureNotSupportedException(
+                DiagnosticCode.Parse("PSA2401", CultureInfo.InvariantCulture),
+                "A measuring request needs PowerSharp.Rendering, which is not available. Call Describe(options, measure: true) of that package.");
+        }
+
         var filter = new DescribeFilter(presentation, options);
         long version = presentation.Version;
-        DeckViewContributors contributors = options.Contributors ?? DeckViewContributors.Default;
         DeckViewNode deck = contributors.Describe(presentation, ElementRef.Deck, detail, RefResolver.Default, filter.Includes, options);
         string etag = VersionGuard.ETagOf(presentation, version);
         if (options.MaxTokens is { } budget)

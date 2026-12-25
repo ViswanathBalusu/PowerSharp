@@ -163,6 +163,12 @@ public static class ExportFormats
         return Find(format).Document;
     }
 
+    /// <summary>Tells whether a file of the format is a package of the PPTX family.</summary>
+    internal static bool IsPackage(ExportFormat format)
+    {
+        return format is ExportFormat.Pptx or ExportFormat.Pptm or ExportFormat.Ppsx or ExportFormat.Ppsm or ExportFormat.Potx or ExportFormat.Potm;
+    }
+
     private static Row Find(ExportFormat format)
     {
         return (uint)format < (uint)s_rows.Length

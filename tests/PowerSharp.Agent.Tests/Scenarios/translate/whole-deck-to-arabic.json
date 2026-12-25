@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "id": "translate/whole-deck-to-arabic",
+  "kind": "translate",
+  "goal": "Translate this deck into Arabic.",
+  "start": {
+    "outline": {
+      "title": "Plan",
+      "slides": [
+        {
+          "kind": "title",
+          "title": "Plan 2027",
+          "subtitle": "Draft"
+        },
+        {
+          "kind": "bullets",
+          "title": "Goals",
+          "bullets": [
+            {
+              "text": "Grow fast in the north"
+            },
+            {
+              "text": "12.5 %"
+            }
+          ]
+        }
+      ]
+    },
+    "ops": [
+      {
+        "op": "setText",
+        "target": "slide:257/shape:3/text/para:0",
+        "paragraphs": [
+          {
+            "runs": [
+              {
+                "text": "Grow "
+              },
+              {
+                "text": "fast",
+                "bold": true
+              },
+              {
+                "text": " in the north"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "levels": [
+    "operation",
+    "mcp"
+  ],
+  "script": {
+    "steps": [
+      {
+        "do": "apply",
+        "ops": [
+          {
+            "op": "importXliff",
+            "xliff": "<xliff xmlns=\"urn:oasis:names:tc:xliff:document:2.0\" version=\"2.1\" srcLang=\"en-US\" trgLang=\"ar-SA\"><file id=\"f1\"><unit id=\"s256-sh2-p0\"><segment><source>Plan 2027</source><target>خطة 2027</target></segment></unit><unit id=\"s256-sh3-p0\"><segment><source>Draft</source><target>مسودة</target></segment></unit><unit id=\"s257-sh2-p0\"><segment><source>Goals</source><target>الأهداف</target></segment></unit><unit id=\"s257-sh3-p0\"><originalData><data id=\"d1\">rPr;b=1</data></originalData><segment><source>Grow <pc id=\"1\" type=\"fmt\" subType=\"xlf:b\" dataRefStart=\"d1\">fast</pc> in the north</source><target>النمو <pc id=\"1\" type=\"fmt\" subType=\"xlf:b\" dataRefStart=\"d1\">السريع</pc> في الشمال</target></segment></unit></file></xliff>"
+          },
+          {
+            "op": "setParagraphFormat",
+            "target": "slide:257/shape:3/text/para:1",
+            "format": {
+              "rtl": true
+            }
+          }
+        ]
+      }
+    ],
+    "turns": [
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c1",
+                  "name": "translate_presentation",
+                  "arguments": {
+                    "language": "ar-SA",
+                    "inPlace": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "text": "{\"segments\": [{\"id\": 1, \"text\": \"<r id=\\\"1\\\">خطة 2027</r>\"}, {\"id\": 2, \"text\": \"<r id=\\\"2\\\">مسودة</r>\"}, {\"id\": 3, \"text\": \"<r id=\\\"3\\\">الأهداف</r>\"}, {\"id\": 4, \"text\": \"<r id=\\\"4\\\">النمو </r><r id=\\\"5\\\">السريع</r><r id=\\\"6\\\"> في الشمال</r>\"}]}"
+        },
+        "request": {
+          "responseFormat": "jsonSchema",
+          "noTools": true
+        }
+      },
+      {
+        "response": {
+          "text": "Done."
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "on": "text",
+      "expect": [
+        {
+          "ref": "slide:256/shape:2/text/para:0",
+          "at": "/text",
+          "equals": "خطة 2027"
+        },
+        {
+          "ref": "slide:256/shape:2/text/para:0",
+          "at": "/rtl",
+          "equals": true
+        },
+        {
+          "ref": "slide:256/shape:2/text/para:0",
+          "at": "/runs/0",
+          "contains": {
+            "language": "ar-SA"
+          }
+        },
+        {
+          "ref": "slide:256/shape:2/text/para:0",
+          "at": "/runs",
+          "count": 1
+        },
+        {
+          "ref": "slide:256/shape:3/text/para:0",
+          "at": "/text",
+          "equals": "مسودة"
+        },
+        {
+          "ref": "slide:256/shape:3/text/para:0",
+          "at": "/rtl",
+          "equals": true
+        },
+        {
+          "ref": "slide:256/shape:3/text/para:0",
+          "at": "/runs/0",
+          "contains": {
+            "language": "ar-SA"
+          }
+        },
+        {
+          "ref": "slide:256/shape:3/text/para:0",
+          "at": "/runs",
+          "count": 1
+        },
+        {
+          "ref": "slide:257/shape:2/text/para:0",
+          "at": "/text",
+          "equals": "الأهداف"
+        },
+        {
+          "ref": "slide:257/shape:2/text/para:0",
+          "at": "/rtl",
+          "equals": true
+        },
+        {
+          "ref": "slide:257/shape:2/text/para:0",
+          "at": "/runs/0",
+          "contains": {
+            "language": "ar-SA"
+          }
+        },
+        {
+          "ref": "slide:257/shape:2/text/para:0",
+          "at": "/runs",
+          "count": 1
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:0",
+          "at": "/text",
+          "equals": "النمو السريع في الشمال"
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:0",
+          "at": "/rtl",
+          "equals": true
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:0",
+          "at": "/runs/0",
+          "contains": {
+            "text": "النمو ",
+            "language": "ar-SA",
+            "bold": false
+          }
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:0",
+          "at": "/runs/1",
+          "contains": {
+            "text": "السريع",
+            "language": "ar-SA",
+            "bold": true
+          }
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:0",
+          "at": "/runs/2",
+          "contains": {
+            "text": " في الشمال",
+            "language": "ar-SA",
+            "bold": false
+          }
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:0",
+          "at": "/runs",
+          "count": 3
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:1",
+          "at": "/text",
+          "equals": "12.5 %"
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:1",
+          "at": "/rtl",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "on": "lint",
+      "absent": [
+        "PSL3814",
+        "PSL3820"
+      ]
+    },
+    {
+      "on": "result",
+      "expect": [
+        {
+          "at": "/operations",
+          "where": {
+            "status": "applied"
+          },
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

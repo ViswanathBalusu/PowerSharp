@@ -229,6 +229,7 @@ public static class FallbackRewriter
             }
 
             _target = new DisplayListBuilder(_page.PageSize, _page.Info, _page.Background, options.Diagnostics, options.Limits);
+            _target.EnsureCapacity(_page.CommandCount, Math.Max(_resources.PathCount, _resources.PaintCount));
             _paths = new int[_resources.PathCount];
             _strokes = new int[_resources.StrokeCount];
             _paints = new int[_resources.PaintCount];

@@ -229,6 +229,8 @@ public sealed class DryRunSaveTests
         ["setTableStyle"] = """{ "op": "setTableStyle", "target": "@Table", "style": "Light Style 1 - Accent 2" }""",
         ["setAltText"] = """{ "op": "setAltText", "target": "@A", "altText": "A box" }""",
         ["setAutofit"] = """{ "op": "setAutofit", "target": "@Text", "mode": "normal", "fontScale": 70 }""",
+        ["setBackgroundGraphicsVisible"] = """{ "op": "setBackgroundGraphicsVisible", "target": "@S1", "visible": false }""",
+        ["setBlackWhiteMode"] = """{ "op": "setBlackWhiteMode", "targets": [ "@A" ], "mode": "gray" }""",
         ["setBounds"] = """{ "op": "setBounds", "target": "@A", "x": 5 }""",
         ["setBullets"] = """{ "op": "setBullets", "target": "@Text", "bullet": { "kind": "number" } }""",
         ["setColumnWidth"] = """{ "op": "setColumnWidth", "target": "@Table", "columns": 0, "width": 2000000 }""",

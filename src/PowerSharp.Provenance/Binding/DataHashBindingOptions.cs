@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using PowerSharp.Provenance.Signing;
 
 namespace PowerSharp.Provenance.Binding;
@@ -26,4 +27,10 @@ public sealed class DataHashBindingOptions
     /// its headers; it must contain the whole reserved manifest range.
     /// </summary>
     public DataHashRange? Exclusion { get; init; }
+
+    /// <summary>
+    /// Gets more ranges that the hash leaves out, for a container that keeps checksums of the manifest elsewhere, such as the CRC-32 of a ZIP entry. They must not overlap. Every byte here is one
+    /// that nobody signs, so whoever sets it has to check those bytes in another way.
+    /// </summary>
+    internal IReadOnlyList<DataHashRange> FurtherExclusions { get; init; } = [];
 }

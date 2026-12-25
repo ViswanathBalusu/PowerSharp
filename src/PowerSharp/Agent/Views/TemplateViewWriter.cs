@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Builder;
@@ -10,8 +12,8 @@ using PowerSharp.Primitives.Geometry;
 namespace PowerSharp.AgentInterface.Views;
 
 /// <summary>
-/// Writes a <see cref="TemplateView"/> as compact JSON (FR-AIX-122), published as schemas/agent/template-view.schema.json. The names, tokens, units and
-/// escaping are those of a <see cref="DeckView"/>: colors by slot, <c>bounds</c> in EMU, layout and placeholder types as their file tokens.
+/// Writes a <see cref="TemplateView"/> as compact JSON, published as schemas/agent/template-view.schema.json, and as prompt text (FR-AIX-122). The names,
+/// tokens, units and escaping are those of a <see cref="DeckView"/>: colors by slot, <c>bounds</c> in EMU, layout and placeholder types as their file tokens.
 /// </summary>
 internal static class TemplateViewWriter
 {
@@ -19,20 +21,136 @@ internal static class TemplateViewWriter
 
     internal static string ToJson(TemplateView view)
     {
-        return JsonSerializer.Serialize(
-            new TemplateViewContract
+        return JsonSerializer.Serialize(Of(view), s_context.TemplateViewContract);
+    }
+
+    /// <summary>
+    /// Writes one line for the slide size and for each master, layout, color variant and placeholder, two spaces deeper for each level. The members and
+    /// their order are those of the JSON, and names and typefaces stand in blocks of document content.
+    /// </summary>
+    internal static string ToPromptText(TemplateView view)
+    {
+        TemplateViewContract contract = Of(view);
+        var text = new StringBuilder("slideSize={widthEmu=");
+        _ = text.Append(Show(contract.SlideSize.WidthEmu)).Append(" heightEmu=").Append(Show(contract.SlideSize.HeightEmu)).Append(" preset=");
+        UntrustedText.AppendEscaped(text, contract.SlideSize.Preset);
+        _ = text.Append(" orientation=");
+        UntrustedText.AppendEscaped(text, contract.SlideSize.Orientation);
+        _ = text.Append("}\n").Append("themes:\n");
+        foreach (TemplateThemeContract theme in contract.Themes)
+        {
+            Node(text, theme.Master, theme.Name);
+            Colors(text, theme.Colors);
+            Fonts(text, " major={latin=", theme.Major);
+            Fonts(text, " minor={latin=", theme.Minor);
+            _ = text.Append('\n').Append(theme.Variants is null ? string.Empty : "    variants:\n");
+            foreach (TemplateVariantContract variant in theme.Variants ?? [])
             {
-                SlideSize = new TemplateSlideSizeContract
-                {
-                    WidthEmu = view.SlideSize.WidthEmu,
-                    HeightEmu = view.SlideSize.HeightEmu,
-                    Preset = view.SlideSize.Preset,
-                    Orientation = view.SlideSize.Orientation,
-                },
-                Themes = [.. view.Themes.Select(Of)],
-                Layouts = [.. view.Layouts.Select(Of)],
+                _ = text.Append("      name=");
+                UntrustedText.AppendBlock(text, variant.Name);
+                Colors(text, variant.Colors);
+                _ = text.Append('\n');
+            }
+        }
+
+        _ = text.Append("layouts:\n");
+        foreach (TemplateLayoutContract layout in contract.Layouts)
+        {
+            Node(text, layout.Ref, layout.Name);
+            _ = text.Append(" type=").Append(layout.Type);
+            if (layout.Hint is { } hint)
+            {
+                _ = text.Append(" hint=").Append(JsonNamingPolicy.CamelCase.ConvertName(hint.ToString()));
+            }
+
+            _ = text.Append('\n').Append(layout.Placeholders.Count == 0 ? string.Empty : "    placeholders:\n");
+            foreach (TemplatePlaceholderContract placeholder in layout.Placeholders)
+            {
+                Placeholder(text, placeholder);
+            }
+        }
+
+        return text.ToString();
+    }
+
+    private static void Node(StringBuilder text, ElementRef reference, string name)
+    {
+        _ = text.Append("  [");
+        UntrustedText.AppendEscaped(text, reference.ToString());
+        _ = text.Append("] name=");
+        UntrustedText.AppendBlock(text, name);
+    }
+
+    private static void Colors(StringBuilder text, IReadOnlyDictionary<string, string> colors)
+    {
+        _ = text.Append(" colors={").AppendJoin(' ', colors.Select(static color => color.Key + "=" + color.Value)).Append('}');
+    }
+
+    private static void Fonts(StringBuilder text, string start, TemplateFontsContract fonts)
+    {
+        _ = text.Append(start);
+        UntrustedText.AppendBlock(text, fonts.Latin);
+        if (fonts.EastAsian is { } eastAsian)
+        {
+            _ = text.Append(" eastAsian=");
+            UntrustedText.AppendBlock(text, eastAsian);
+        }
+
+        if (fonts.ComplexScript is { } complexScript)
+        {
+            _ = text.Append(" complexScript=");
+            UntrustedText.AppendBlock(text, complexScript);
+        }
+
+        _ = text.Append('}');
+    }
+
+    private static void Placeholder(StringBuilder text, TemplatePlaceholderContract placeholder)
+    {
+        _ = text.Append("      type=").Append(placeholder.Type).Append(" index=").Append(Show(placeholder.Index));
+        if (placeholder.Bounds is { } bounds)
+        {
+            _ = text.Append(" bounds={x=").Append(Show(bounds.X)).Append(" y=").Append(Show(bounds.Y))
+                .Append(" cx=").Append(Show(bounds.Cx)).Append(" cy=").Append(Show(bounds.Cy)).Append('}');
+        }
+
+        if (placeholder.FontSizePt is { } size)
+        {
+            _ = text.Append(" fontSizePt=").Append(size.ToString("R", CultureInfo.InvariantCulture));
+        }
+
+        if (placeholder.CapacityCharacters is { } characters)
+        {
+            _ = text.Append(" capacityCharacters=").Append(Show(characters));
+        }
+
+        if (placeholder.CapacityLines is { } lines)
+        {
+            _ = text.Append(" capacityLines=").Append(Show(lines));
+        }
+
+        _ = text.Append('\n');
+    }
+
+    private static string Show(long value)
+    {
+        return value.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static TemplateViewContract Of(TemplateView view)
+    {
+        return new TemplateViewContract
+        {
+            SlideSize = new TemplateSlideSizeContract
+            {
+                WidthEmu = view.SlideSize.WidthEmu,
+                HeightEmu = view.SlideSize.HeightEmu,
+                Preset = view.SlideSize.Preset,
+                Orientation = view.SlideSize.Orientation,
             },
-            s_context.TemplateViewContract);
+            Themes = [.. view.Themes.Select(Of)],
+            Layouts = [.. view.Layouts.Select(Of)],
+        };
     }
 
     private static TemplateThemeContract Of(TemplateTheme theme)

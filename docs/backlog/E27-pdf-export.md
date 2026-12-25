@@ -1787,7 +1787,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.26.01 — PDF export guide
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: IR-PDF-001, FR-PDF-305
@@ -1797,7 +1797,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.26.02 — Samples
 
-- Status: todo
+- Status: review (samples and expected output are there; veraPDF has to validate their files)
 - Estimate: S
 - Depends on: none
 - Spec: IR-PDF-001

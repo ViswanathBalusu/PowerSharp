@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sample for FR-THM-162 (T08.13.03). Kind sample (Directory.Build.props). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>RebrandSample</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PowerSharp\PowerSharp.csproj" />
+  </ItemGroup>
+
+</Project>

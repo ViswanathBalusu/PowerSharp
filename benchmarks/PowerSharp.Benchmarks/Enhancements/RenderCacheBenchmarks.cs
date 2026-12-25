@@ -18,6 +18,36 @@ internal static class RenderCacheBenchmarks
     public static IEnumerable<IBenchmark> Create()
     {
         yield return Micro.Of("enh.rendercache.hit", "enhancements", static () => new Cached(), static cached => cached.Render(), "NFR-ENH-004");
+
+        // T24.22.03: the pages of an unchanged deck of 100 slides in a new session, built and from the store.
+        yield return Micro.Of("scene.pages.built", "rendering", static () => new Pages(hasStore: false), static pages => pages.Build(), "FR-SCN-263");
+        yield return Micro.Of("scene.pages.cached", "rendering", static () => new Pages(hasStore: true), static pages => pages.Build(), "FR-SCN-263");
+    }
+
+    private sealed class Pages : IDisposable
+    {
+        private readonly Presentation _presentation = BenchmarkDeck.Create(100, seed: 1);
+        private readonly RenderOptions _render;
+
+        public Pages(bool hasStore)
+        {
+            _render = new RenderOptions { Cache = hasStore ? new MemoryRenderCacheStore() : null };
+            Build();
+        }
+
+        public void Build()
+        {
+            using var session = RenderSession.Create(_presentation, _render);
+            foreach (ScenePage page in session.BuildPages(PageSelection.AllSlides))
+            {
+                GC.KeepAlive(page);
+            }
+        }
+
+        public void Dispose()
+        {
+            _presentation.Dispose();
+        }
     }
 
     private sealed class Cached : IDisposable

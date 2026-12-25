@@ -465,7 +465,7 @@ public readonly record struct Scale3D(double X, double Y, double Z);  // plain f
 | FR-MED-204 | Changing `View` without a 3D renderer MUST keep the old poster, mark it stale and report `PS1510` at info level. | P1 | M4 | U |
 | FR-MED-205 | `ReplaceModel` MUST validate the new GLB, keep the frame and view, and mark the poster stale. | P1 | M4 | U |
 | FR-MED-206 | New 3D models MUST be written with a fallback picture in `mc:AlternateContent`, as PowerPoint does. | P1 | M4 | R |
-| FR-MED-207 | True 3D rasterization of glTF meshes (simple shading, no textures) for posters and renders MAY be provided later. | P3 | M7 | V |
+| FR-MED-207 | `Model3DPosterRenderer` draws glTF meshes with a depth buffer and Lambert shading. It is used at a save when `Presentation.Model3DPosterRenderer` is set and the poster is out of date or a placeholder, and by the renderer for a poster that is out of date. Models with textures, skins, morph targets, sparse or compressed accessors, or more than 2,000,000 vertices, indices or triangles MUST keep their poster. | P3 | M7 | V |
 | FR-MED-208 | Animated 3D models and their animations MUST be preserved ([20](20-animation-transitions.md)). | P1 | M4 | R |
 
 ### 4.14 Camera feeds and recordings
@@ -657,7 +657,7 @@ All placeholders are team-authored vector drawings scaled to the frame: video (d
 | RR-MED-011 | Highlighter traces MUST composite with multiply blending from an isolated layer. | P0 | M4 | V |
 | RR-MED-012 | Ink effects MUST render with team-authored procedural textures; until they exist each effect MUST render as a solid stroke in a team-authored base color. | P2 | M4 | V |
 | RR-MED-013 | Brushes with `antiAliased` false MAY render without antialiasing on raster backends. | P3 | M4 | V |
-| RR-MED-014 | 3D models MUST render their poster, else their fallback picture, else the 3D placeholder. | P1 | M4 | V |
+| RR-MED-014 | A model whose poster is out of date is drawn from its mesh when that is possible (FR-MED-207). Other 3D models MUST render their poster, else their fallback picture, else the 3D placeholder. | P1 | M4 | V |
 | RR-MED-015 | Camera feeds MUST render their stored picture, else the camera placeholder. | P1 | M4 | V |
 | RR-MED-016 | Media, OLE objects, 3D models, ink and zooms MUST emit `Figure` structure tags with their alternative text ([03](03-display-list.md) §4.8). | P0 | M4 | C |
 | RR-MED-017 | Zoom frames and summary items MUST emit `Link` regions to their target pages (slide zoom: target slide; section and summary items: the section's first slide). | P1 | M4 | U |

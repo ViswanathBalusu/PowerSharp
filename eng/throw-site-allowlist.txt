@@ -51,3 +51,6 @@ PowerSharp.Ai.Embeddings.EmbeddingBatcher::EmbedAsync | Embedding runs outside a
 
 # Deck as code (chapter 40, FR-ENH-023): an import reads text files, not a presentation, and takes no diagnostics sink.
 PowerSharp.DeckAsCode.DeckAsCodeException::Create | The import of a deck as code has no diagnostics sink; the exception names the file and the JSON Pointer, and the operation importDeckAsCode returns them as PSA4012.
+
+# Measured views (chapter 24, FR-SCN-520): a view is made outside a document operation.
+PowerSharp.AgentInterface.Views.Describer::Describe | DescribeOptions has no diagnostics sink, so no reporter reaches it; the exception carries PSA2401 and names the package that measures.

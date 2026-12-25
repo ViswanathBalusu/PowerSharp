@@ -16,6 +16,7 @@ using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Pictures;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.SmartArt;
+using PowerSharp.Media;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
@@ -239,7 +240,10 @@ internal sealed class RoundTripPackage
             new ObjectReadBindings(
                 _presentation,
                 name => _binaries.TryGet(name, out RegisteredBinaryPart? binary) ? () => _binaries.GetBlobId(binary!) : null,
-                _package.GetPart),
+                _package.GetPart)
+            {
+                GetMedia = FindMedia,
+            },
             new DiagramPartResolver(
                 relationships, _package.GetPart, new DataPartRelationships(Images.CreateHost, CreateLinks), late, new DiagramPartClaims(static _ => { }), part.Name)
             {
@@ -269,6 +273,18 @@ internal sealed class RoundTripPackage
         using var copy = new MemoryStream();
         content.CopyTo(copy);
         return copy.ToArray();
+    }
+
+    // The media of a frame, which stays in the presentation.
+    private MediaAsset? FindMedia(PartName name)
+    {
+        if (!_binaries.TryGet(name, out RegisteredBinaryPart? binary) || _package.GetPart(name) is not { } part)
+        {
+            return null;
+        }
+
+        int dot = name.Value.LastIndexOf('.');
+        return _presentation.Media.RegisterLoaded(_binaries.GetBlobId(binary!), part.ContentType, dot > name.Value.LastIndexOf('/') ? name.Value[(dot + 1)..] : null);
     }
 
     private RelationshipHyperlinkHost CreateLinks(RelationshipCollection relationships)

@@ -158,6 +158,7 @@ public sealed partial class Model3DFrame : GraphicFrame, IPreviewImageOwner, IDe
         {
             ModelProperty.Set(this, ref _poster, value);
             ModelProperty.Set(this, ref _isPosterStale, false);
+            HasPlaceholder = false;
         }
     }
 
@@ -184,6 +185,6 @@ public sealed partial class Model3DFrame : GraphicFrame, IPreviewImageOwner, IDe
 
     Shape IDetachedCopy.CopyContent()
     {
-        return new Model3DFrame(_model, _view, _lights) { _info = _info, _poster = _poster, _isPosterStale = _isPosterStale, _isModelReplaced = _isModelReplaced, PosterRenderer = PosterRenderer, ViewportSize = ViewportSize };
+        return new Model3DFrame(_model, _view, _lights) { _info = _info, _poster = _poster, _isPosterStale = _isPosterStale, _isModelReplaced = _isModelReplaced, HasPlaceholder = HasPlaceholder, PosterRenderer = PosterRenderer, ViewportSize = ViewportSize };
     }
 }

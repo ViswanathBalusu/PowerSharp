@@ -13,6 +13,12 @@ public abstract partial class Shape
     private DeclaredTransform? _transform;
 
     /// <summary>
+    /// Gets or sets a value indicating whether the rotation or the flips of the shape are from the PPTX file from which a deck of another format was made. A frame of a kind that is not shown
+    /// rotated is written with them then, as after a load of that file (SR-SHP-080).
+    /// </summary>
+    internal bool HasReadRotation { get; set; }
+
+    /// <summary>
     /// Gets or sets the transform that the shape declares (<c>a:xfrm</c> of <c>p:spPr</c>, <c>p:xfrm</c> of a graphic frame, ECMA-376 Part 1 §20.1.7.6), or
     /// <see langword="null"/> when it declares none: a placeholder then inherits its frame, and any other shape has none.
     /// <see cref="GetEffectiveFrame"/> gives the frame that applies.

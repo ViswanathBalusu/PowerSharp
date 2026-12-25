@@ -249,14 +249,23 @@ public sealed class PackageSource : IDisposable
 
         if (_handle is { } handle)
         {
-            return RandomAccess.Read(handle, buffer, position);
+            int read = RandomAccess.Read(handle, buffer, position);
+            if (_temporaryFile is null)
+            {
+                // The bytes of a copy were counted when the copy was made.
+                PowerSharpTelemetry.AddBytesRead(read);
+            }
+
+            return read;
         }
 
         Stream stream = _callerStream ?? throw new ObjectDisposedException(nameof(PackageSource));
         lock (_gate)
         {
             stream.Position = _origin + position;
-            return stream.Read(buffer);
+            int read = stream.Read(buffer);
+            PowerSharpTelemetry.AddBytesRead(read);
+            return read;
         }
     }
 
@@ -319,6 +328,7 @@ public sealed class PackageSource : IDisposable
             throw;
         }
 
+        PowerSharpTelemetry.AddBytesRead(length);
         var copy = new PackageSource(store, SourceAccess.CopyToTemp, length) { _temporaryFile = file, _handle = file.SafeFileHandle };
         ReportCopied(store, spooling, length, "a temporary file");
         return copy;
@@ -393,6 +403,7 @@ public sealed class PackageSource : IDisposable
                 data = Join(pieces, reserved);
             }
 
+            PowerSharpTelemetry.AddBytesRead(data.Length);
             var loaded = new PackageSource(store, effective, data.Length) { _memory = data, _reservedBytes = reserved };
             reserved = 0;
             if (spooling)

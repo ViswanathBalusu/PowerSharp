@@ -19,13 +19,31 @@ _ = PresentationCompressor.Compress(presentation);
 Console.WriteLine(PresentationText.Extract(presentation).ToPlainText());
 ```
 
-## The tool
+## The helpers
 
-```shell
-dotnet tool install --global PowerSharp.Cli
-powersharp convert deck.pptx -o deck.pdf
-powersharp render deck.pptx --slides 1-3 --width 1280 --out-dir images
-powersharp lint deck.pptx --min-severity warning --json
+| Helper | What it does |
+|---|---|
+| `Converter.Convert` | one input (path, stream or presentation) to one output; the format comes from `ConvertOptions.Format` or the extension |
+| `Converter.ConvertAsync` | the same, asynchronous, with progress |
+| `Converter.ConvertPerSlide` | one file for each slide, named by an `OutputNamer` |
+| `Converter.ConvertBatch` | many files into a folder; a file that fails is listed and the others go on |
+| `PresentationMerger.Merge` | several presentations into one |
+| `PresentationCompressor.Compress` | smaller pictures and fonts, unused masters removed |
+| `PresentationText.Extract` | the text per slide, as plain text, Markdown, JSON or prompt text |
+
+`ConvertOptions` has `Format`, `Slides`, `IncludeHidden`, `Overwrite`, `NamePattern`, `MaxDegreeOfParallelism`, `Load`, `Diagnostics` and one options object for each format (`Pdf`, `Html`, `Svg`, `Raster` and so on).
+
+```csharp
+string[] inputs = Directory.GetFiles(folder, "*.pptx");
+BatchConversionResult batch = Converter.ConvertBatch(inputs, Path.Combine(folder, "pdf"), new ConvertOptions { Format = ExportFormat.Pdf });
+foreach (BatchItemResult item in batch.Items.Where(item => item.Result is null))
+{
+    Console.WriteLine($"{Path.GetFileName(item.InputPath)}: {item.ErrorCode}");
+}
 ```
 
-`powersharp --help` lists the commands. The [README of the tool](../../src/PowerSharp.Cli/README.md) describes passwords, limits and exit codes. The behavior is tested in [the conversion tests](../../tests/PowerSharp.Conversion.Tests).
+## The tool
+
+The command line tool `powersharp` has these helpers as commands. The [command line guide](cli.md) lists every command, option, exit code and example.
+
+Samples: [ConvertFolder](../../samples/Conversion/ConvertFolder/Program.cs) and [ExtractTextForPrompt](../../samples/Conversion/ExtractTextForPrompt/Program.cs). The behavior is tested in [the conversion tests](../../tests/PowerSharp.Conversion.Tests).

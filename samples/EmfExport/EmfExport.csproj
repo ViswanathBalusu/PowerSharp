@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sample for IR-SVG-001 (T29.18.02). Kind sample (Directory.Build.props). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>EmfExportSample</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Svg\PowerSharp.Export.Svg.csproj" />
+  </ItemGroup>
+
+</Project>

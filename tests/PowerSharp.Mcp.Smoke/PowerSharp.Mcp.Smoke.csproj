@@ -3,7 +3,7 @@
   <!--
     The smoke test of powersharp-mcp as it is shipped (T02.04.07, FR-PLT-063): a client that starts the NativeAOT binary and asks it over standard input and output what it is and which tools it has.
     Publish: dotnet msbuild src/PowerSharp.Mcp.Tool -t:PublishMcpBinary -p:Configuration=Release [-p:McpRuntimeIdentifier=<rid>]
-    Run:     dotnet run (this project) -c Release, then the path of the binary
+    Run:     dotnet run (this project) -c Release, then the argument binary with two dashes before it, and the path of the binary
     With the path it prints the lines of PowerSharp.Smoke.Scenarios, and the exit code is 1 when a step failed. Without one it is an ordinary test project, whose tests check the client against a recorded
     conversation; so the helper that runs the tests is generated, but the entry point is Program.cs.
   -->

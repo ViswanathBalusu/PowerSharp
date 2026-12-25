@@ -67,6 +67,13 @@ public sealed record DescribeOptions(
     /// </summary>
     public ILayoutProvider? Layout { get; init; }
 
+    /// <summary>
+    /// Gets a value indicating whether the view needs the fields that are measured from the drawn slides (spec 24 section 12.1). The core has none of them:
+    /// <see cref="Contributors"/> has to hold a contributor that measures, or the call fails with <c>PSA2401</c>. <c>PowerSharp.Rendering</c> has
+    /// <c>presentation.Describe(options, measure: true)</c>, which sets both.
+    /// </summary>
+    public bool Measure { get; init; }
+
     /// <summary>Gets the names of fields that a view over its budget leaves out, one after the other, before content is cut.</summary>
     public IReadOnlyList<string>? OmissionOrder { get; init; }
 }

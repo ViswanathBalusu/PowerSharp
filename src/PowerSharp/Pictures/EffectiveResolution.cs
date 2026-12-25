@@ -24,13 +24,19 @@ internal readonly record struct EffectiveResolution(double? Ppi, double? Distort
     internal static EffectiveResolution Of(PictureFrame frame)
     {
         ArgumentNullException.ThrowIfNull(frame);
-        Blip blip = frame.Fill.Blip;
-        ImageReference? reference = blip.Image is { IsDefault: false } raster
-            ? raster
-            : blip.SvgImage is { IsDefault: false } svg ? svg : null;
-        return reference is { } used && frame.Presentation?.Images.FindForUse(used) is { } image
+        return FindImage(frame) is { } image
             ? Measure(image.Info, image.NaturalSize, frame.Fill.SourceRect, frame.Fill.Mode, frame.FrameExtent)
             : default;
+    }
+
+    /// <summary>Measures a picture that is stretched over a region whose size is known from its drawing, which counts the scale of its groups.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <param name="region">The size that the visible part of the image is drawn at.</param>
+    /// <returns>The measures; both <see langword="null"/> when the frame has no image of its presentation.</returns>
+    internal static EffectiveResolution Of(PictureFrame frame, Size2D region)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        return FindImage(frame) is { } image ? Measure(image.Info, image.NaturalSize, frame.Fill.SourceRect, null, region) : default;
     }
 
     /// <summary>Measures from the facts of an image and its placement.</summary>
@@ -82,6 +88,15 @@ internal readonly record struct EffectiveResolution(double? Ppi, double? Distort
             ? (width / height / (visibleX * n.Width.Emu / (visibleY * n.Height.Emu))) - 1
             : null;
         return new EffectiveResolution(ppi, distortion);
+    }
+
+    private static PresentationImage? FindImage(PictureFrame frame)
+    {
+        Blip blip = frame.Fill.Blip;
+        ImageReference? reference = blip.Image is { IsDefault: false } raster
+            ? raster
+            : blip.SvgImage is { IsDefault: false } svg ? svg : null;
+        return reference is { } used ? frame.Presentation?.Images.FindForUse(used) : null;
     }
 
     private static double Fraction(Ratio ratio)

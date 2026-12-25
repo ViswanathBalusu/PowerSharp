@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Objects;
@@ -30,7 +31,8 @@ internal readonly record struct DrawnShape(Shape? Shape, ShapeFrame Frame, byte 
 /// <remarks>
 /// <para>
 /// <b>Content masters</b> repeat the title and body of their main master, and have the dates, footers, numbers and other shapes of the layout. The placeholders of the layout are only in the
-/// round-trip record (measured).
+/// round-trip record (measured). A shape that stands in front of placeholders of the layout stands in front of as many of the repeated ones, so that it covers no text and the reader finds
+/// its place again.
 /// </para>
 /// <para>
 /// <b>Dates, footers and numbers</b> of slides and notes pages are text boxes with a round-trip atom that says what they are. Without round-trip records the page has none: the
@@ -53,27 +55,31 @@ internal static class PlaceholderDrawing
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(context);
         var result = new List<DrawnShape>();
-        if (page.Role == PptPageRole.ContentMaster)
-        {
-            foreach (Shape shape in page.Master!.Page.Shapes.Shapes)
-            {
-                if (shape.Placeholder is { Type: PlaceholderType.Title or PlaceholderType.Body })
-                {
-                    Add(result, shape, page, context);
-                }
-            }
-        }
-
+        Shape[] repeated = page.Role == PptPageRole.ContentMaster ? [.. page.Master!.Page.Shapes.Shapes.Where(static shape => shape.Placeholder is { Type: PlaceholderType.Title or PlaceholderType.Body })] : [];
+        int written = 0;
+        int before = 0;
+        int all = repeated.Length == 0 ? 0 : page.Page.Shapes.Shapes.Count(static shape => !IsDrawnInContentMaster(shape));
         bool hasSlideImage = false;
         foreach (Shape shape in page.Page.Shapes.Shapes)
         {
-            if (page.Role == PptPageRole.ContentMaster && shape.Placeholder is { } marker && !IsHeaderFooterItem(marker.Type))
+            if (page.Role == PptPageRole.ContentMaster && !IsDrawnInContentMaster(shape))
             {
+                before++;
                 continue;
+            }
+
+            for (int behind = before == all ? repeated.Length : before; written < Math.Min(behind, repeated.Length); written++)
+            {
+                Add(result, repeated[written], page, context);
             }
 
             hasSlideImage |= shape.Placeholder is { Type: PlaceholderType.SlideImage };
             Add(result, shape, page, context);
+        }
+
+        for (; written < repeated.Length; written++)
+        {
+            Add(result, repeated[written], page, context);
         }
 
         if (page is { Role: PptPageRole.Slide, Page: Slide slide })

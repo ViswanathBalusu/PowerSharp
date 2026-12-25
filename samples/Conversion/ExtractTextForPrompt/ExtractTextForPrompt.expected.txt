@@ -1,0 +1,14 @@
+[slide 1 slide:256]
+<document_content>
+Goals
+</document_content>
+
+[slide 2 slide:257]
+<document_content>
+Plan
+</document_content>
+
+[slide 3 slide:258]
+<document_content>
+Risks
+</document_content>the text of the first two slides is unchanged: True

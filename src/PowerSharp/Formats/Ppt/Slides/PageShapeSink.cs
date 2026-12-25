@@ -393,12 +393,13 @@ internal sealed class PageShapeSink : IPptShapeSink
             _ = joined.TryAdd(shape, behind);
         }
 
-        // The placeholders of the XML are those of the drawing, in the same order. A shape stands behind as many of them as in the drawing.
+        // The placeholders of the drawing are the title and the body of the main master, whatever the layout has. A shape in front of one of them stands behind as many placeholders of the
+        // XML; one behind the last of them is behind all.
         int placeholders = 0;
         var order = new List<(Shape Shape, int Key)>();
         foreach (Shape shape in shapes)
         {
-            order.Add((shape, joined.TryGetValue(shape, out int behind) ? (2 * behind) + 1 : 2 * ++placeholders));
+            order.Add((shape, !joined.TryGetValue(shape, out int behind) ? 2 * ++placeholders : behind == _refused ? int.MaxValue : (2 * behind) + 1));
         }
 
         int place = 0;

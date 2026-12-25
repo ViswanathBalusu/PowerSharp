@@ -31,6 +31,14 @@ internal sealed class PictureConverter(ImageStore store, ImageCollection images,
 
     private const double QuarterTurn = 90;
 
+    /// <summary>Tells whether an image is the mask that its paint shows through.</summary>
+    /// <param name="mark">The image.</param>
+    /// <returns><see langword="true"/> for a stencil mask.</returns>
+    public bool IsStencil(ImageMark mark)
+    {
+        return store.IsStencil(mark);
+    }
+
     /// <summary>Makes the shape of an image.</summary>
     /// <param name="mark">The image.</param>
     /// <param name="toSlide">The matrix from the page to the slide in points.</param>

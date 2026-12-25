@@ -21,6 +21,12 @@ public sealed partial class Model3DFrame
     /// </summary>
     public bool IsPosterStale => _isPosterStale;
 
+    /// <summary>Gets or sets a value that tells whether <see cref="Poster"/> is the drawing of a cube that a model without a poster gets.</summary>
+    internal bool HasPlaceholder { get; set; }
+
+    /// <summary>Gets a value that tells whether a renderer would show the frame better than its poster does.</summary>
+    internal bool NeedsPoster => _isPosterStale || HasPlaceholder;
+
     /// <summary>
     /// Puts another model into the frame (FR-MED-205). The view, the lights and the poster stay; the poster is marked stale (PS1510). Animations of the model in the timing of the slide are kept as they are.
     /// </summary>

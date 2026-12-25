@@ -1469,7 +1469,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.24.01 — Mesh loading
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T15.13.02
 - Spec: FR-MED-207
@@ -1479,7 +1479,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.24.02 — Software rasterizer
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T15.24.01, S25.06
 - Spec: FR-MED-207
@@ -1489,7 +1489,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.24.03 — Poster regeneration
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T15.24.02, T15.13.04
 - Spec: FR-MED-207

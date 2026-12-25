@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 
 namespace PowerSharp.Graphics.Building;
 
@@ -34,24 +33,21 @@ internal delegate ulong CanonicalHashFunction(ReadOnlySpan<byte> canonical);
 internal sealed class ResourceInterner<T>
     where T : class
 {
-    private readonly List<T> _values = [];
+    // A page with more different values than this gives the memory of its index back, which would stay with a reused builder.
+    private const int MostKept = 4096;
+
+    private readonly PooledBuffer<T> _values = new();
 
     // For each stored value, the position of the previous stored value with the same hash, or -1. _heads maps a hash to the last
     // stored value that has it, so the values of one hash form a chain.
-    private readonly List<int> _previous = [];
-    private readonly Dictionary<ulong, int> _heads = [];
-    private readonly StructuralHasher _probe;
-    private readonly StructuralHasher _stored;
+    private readonly PooledBuffer<int> _previous = new();
+    private Dictionary<ulong, int> _heads = [];
     private readonly CanonicalHashFunction _hash;
 
     /// <summary>Creates an empty table.</summary>
-    /// <param name="probe">The writer of the canonical form of the value looked up; may be shared by the tables of one builder.</param>
-    /// <param name="stored">The writer of the canonical form of a stored value that is compared; may be shared, but not with <paramref name="probe"/>.</param>
     /// <param name="hash">The hash of a canonical form, or <see langword="null"/> for <see cref="StructuralHasher.Hash"/>. Tests pass a weak hash to force collisions.</param>
-    internal ResourceInterner(StructuralHasher probe, StructuralHasher stored, CanonicalHashFunction? hash = null)
+    internal ResourceInterner(CanonicalHashFunction? hash = null)
     {
-        _probe = probe;
-        _stored = stored;
         _hash = hash ?? StructuralHasher.Hash;
     }
 
@@ -66,7 +62,31 @@ internal sealed class ResourceInterner<T>
     /// <returns>The values.</returns>
     internal ReadOnlySpan<T> AsSpan()
     {
-        return CollectionsMarshal.AsSpan(_values);
+        return _values.AsSpan();
+    }
+
+    /// <summary>Makes room for a number of values at once.</summary>
+    /// <param name="count">The number that is expected; a hint.</param>
+    internal void EnsureCapacity(int count)
+    {
+        _values.EnsureCapacity(count);
+        _previous.EnsureCapacity(count);
+    }
+
+    /// <summary>Removes the values, for the next page.</summary>
+    internal void Clear()
+    {
+        if (_values.Count > MostKept)
+        {
+            _heads = [];
+        }
+        else
+        {
+            _heads.Clear();
+        }
+
+        _values.Clear();
+        _previous.Clear();
     }
 
     /// <summary>Looks for a stored value that is structurally equal to a value.</summary>
@@ -74,12 +94,19 @@ internal sealed class ResourceInterner<T>
     /// <returns>The result, with the position of the stored value when it was found; pass it to <see cref="Add"/> otherwise.</returns>
     internal Lookup Find(T value)
     {
-        if (!_probe.TryWrite(value))
+        var probe = new StructuralHasher(stackalloc byte[StructuralHasher.ScratchLength]);
+        try
         {
-            return new Lookup(-1, 0, false);
+            return probe.TryWrite(value) ? FindEqual(value, probe.Written) : new Lookup(-1, 0, false);
         }
+        finally
+        {
+            probe.Dispose();
+        }
+    }
 
-        ReadOnlySpan<byte> canonical = _probe.Written;
+    private Lookup FindEqual(T value, ReadOnlySpan<byte> canonical)
+    {
         ulong hash = _hash(canonical);
         if (_heads.TryGetValue(hash, out int index))
         {
@@ -117,16 +144,24 @@ internal sealed class ResourceInterner<T>
         return index;
     }
 
-    private bool Matches(T value, ReadOnlySpan<byte> canonical, T stored)
+    private static bool Matches(T value, ReadOnlySpan<byte> canonical, T stored)
     {
         if (ReferenceEquals(value, stored))
         {
             return true;
         }
 
-        return _stored.TryWrite(stored)
-            && canonical.SequenceEqual(_stored.Written)
-            && StructuralHasher.SameOutsideCanonicalForm(value, stored);
+        var other = new StructuralHasher(stackalloc byte[StructuralHasher.ScratchLength]);
+        try
+        {
+            return other.TryWrite(stored)
+                && canonical.SequenceEqual(other.Written)
+                && StructuralHasher.SameOutsideCanonicalForm(value, stored);
+        }
+        finally
+        {
+            other.Dispose();
+        }
     }
 
     /// <summary>The result of <see cref="Find"/>.</summary>

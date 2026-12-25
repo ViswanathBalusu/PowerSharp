@@ -73,6 +73,7 @@ public sealed class SecretHygieneTests
     {
         ["PowerSharp.Export.Pdf.Requests.PdfEncryptionRequest.UserPasswordRef"] = "The name under which the host keeps the password (FR-PDF-483). A password in a request is refused, or taken out into a SecretValue before the request is read.",
         ["PowerSharp.Export.Pdf.Requests.PdfEncryptionRequest.OwnerPasswordRef"] = "The name under which the host keeps the password (FR-PDF-483), like UserPasswordRef.",
+        ["PowerSharp.Provenance.Agent.AddProvenanceOperation.Credential"] = "The handle under which the host registered a signer (FR-ENH-160). The library has no credential in text form, and an unknown handle is refused without repeating it.",
     };
 
     private static readonly DiagnosticCode s_controlCode = DiagnosticCode.Parse("PS0411");

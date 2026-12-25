@@ -28,6 +28,8 @@ internal sealed class RasterDispatch : IDisposable
             scene = scene with { ColorMode = OutputColorMode.Grayscale };
         }
 
+        // The store has the pictures; the pages that they are drawn from are not kept too.
+        scene = scene with { Cache = null };
         RasterBackendOptions given = raster.BackendOptions ?? RasterBackendOptions.Default;
         var diagnostics = new DiagnosticsReporter(given.Diagnostics ?? scene.Diagnostics ?? DiagnosticsSinks.Null);
         RasterEncoder.RequireSupported(raster.Format, diagnostics);
@@ -68,8 +70,20 @@ internal sealed class RasterDispatch : IDisposable
     internal RenderedImage Render(PageRef page, CancellationToken ct)
     {
         // The time of this span without that of the render span inside it is the time of building the scene.
-        using Activity? activity = PowerSharpTelemetry.StartExportPage(FormatToken(_raster.Format), page.Index);
-        return Render(Session.BuildPage(page, ct), ct);
+        string format = FormatToken(_raster.Format);
+        long timer = PowerSharpTelemetry.StartOperationTimer();
+        using Activity? activity = PowerSharpTelemetry.StartExportPage(format, page.Index);
+        try
+        {
+            RenderedImage image = Render(Session.BuildPage(page, ct), ct);
+            PowerSharpTelemetry.RecordOperationDuration(PowerSharpTelemetry.SpanNames.ExportPage, timer, format);
+            return image;
+        }
+        catch (Exception exception)
+        {
+            PowerSharpTelemetry.RecordFailure(activity, exception);
+            throw;
+        }
     }
 
     /// <summary>Draws a page of the session.</summary>

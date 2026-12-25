@@ -93,7 +93,8 @@ internal sealed class PdfFontFactory
         return font.Substitute ?? _substitutes.Find(font.Descriptor, StandardFonts.Find(font.Names), _programs.Load(font.Descriptor)?.Face, reason: "notAvailable");
     }
 
-    private PdfFont Default => _default ??= CreateSimple(PdfDictionary.Empty);
+    /// <summary>Gets the font for text that has none in the file.</summary>
+    public PdfFont Default => _default ??= CreateSimple(PdfDictionary.Empty);
 
     private bool IsFull()
     {

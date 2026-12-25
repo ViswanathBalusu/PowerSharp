@@ -1,7 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text.Json;
+using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Ai;
 using PowerSharp.Ai.Tests;
+using PowerSharp.Provenance.Agent;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Mcp.Tests;
@@ -85,6 +88,35 @@ public sealed class EnhancementToolConformanceTests
         JsonElement log = sarif.GetProperty("sarif");
         Assert.AreEqual("2.1.0", log.GetProperty("version").GetString());
         Assert.HasCount(findings.Length, log.GetProperty("runs")[0].GetProperty("results").EnumerateArray().ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-ENH-160")]
+    public async Task AddProvenance_IsThere_WhenTheHostHasSigners()
+    {
+        await using (var plain = TestClient.Create())
+        {
+            JsonElement names = (await plain.RequestAsync("tools/list")).GetProperty("tools");
+            Assert.IsFalse(names.EnumerateArray().Any(static tool => tool.GetProperty("name").ValueEquals("add_provenance")), "A host without signers has no such tool.");
+        }
+
+        var module = new ProvenanceOperationModule(ProvenanceCredentials.None);
+        OperationRegistry registry = new OperationRegistryBuilder().AddCore().Add(module).Build();
+        await using var client = TestClient.Create(new PowerSharpMcpServerOptions { Session = new PresentationSessionOptions { Operations = registry } });
+        JsonElement tool = (await client.RequestAsync("tools/list")).GetProperty("tools").EnumerateArray().Single(static item => item.GetProperty("name").ValueEquals("add_provenance"));
+        string deck = await client.BuildAsync();
+
+        JsonElement refused = await client.CallAsync(
+            "add_provenance", $$"""{"deck":"{{deck}}","credential":"press-office","assertions":[{"kind":"created","digitalSourceType":"digitalCreation"}]}""");
+        JsonElement schema = await client.UseAsync("get_schema", """{"name":"addProvenance"}""");
+
+        Assert.IsTrue(refused.GetProperty("isError").GetBoolean());
+        JsonElement answer = refused.GetProperty("structuredContent");
+        Assert.AreEqual("PSA4009", answer.GetProperty("errors")[0].GetProperty("code").GetString());
+        Schemas.AssertValid(tool.GetProperty("outputSchema"), answer, "add_provenance");
+        Assert.IsTrue(tool.GetProperty("annotations").GetProperty("idempotentHint").GetBoolean());
+        Assert.AreEqual("operations/addProvenance", schema.GetProperty("name").GetString());
+        Assert.AreEqual("addProvenance", schema.GetProperty("schema").GetProperty("title").GetString());
     }
 
     [TestMethod]

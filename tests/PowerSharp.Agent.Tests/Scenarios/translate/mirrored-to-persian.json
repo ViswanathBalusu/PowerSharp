@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "id": "translate/mirrored-to-persian",
+  "kind": "translate",
+  "goal": "Put the deck into Persian and turn the slides around for readers from right to left.",
+  "start": {
+    "outline": {
+      "title": "Plan",
+      "slides": [
+        {
+          "kind": "title",
+          "title": "Plan"
+        },
+        {
+          "kind": "bullets",
+          "title": "Steps",
+          "bullets": [
+            {
+              "text": "Hire"
+            },
+            {
+              "text": "Build"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "levels": [
+    "operation",
+    "tool"
+  ],
+  "script": {
+    "steps": [
+      {
+        "do": "apply",
+        "ops": [
+          {
+            "op": "importXliff",
+            "xliff": "<xliff xmlns=\"urn:oasis:names:tc:xliff:document:2.0\" version=\"2.1\" srcLang=\"en-US\" trgLang=\"fa-IR\"><file id=\"f1\"><unit id=\"s256-sh2-p0\"><segment><source>Plan</source><target>برنامه</target></segment></unit><unit id=\"s257-sh2-p0\"><segment><source>Steps</source><target>گام‌ها</target></segment></unit><unit id=\"s257-sh3-p0\"><segment><source>Hire</source><target>استخدام</target></segment></unit><unit id=\"s257-sh3-p1\"><segment><source>Build</source><target>ساخت</target></segment></unit></file></xliff>"
+          },
+          {
+            "op": "mirrorForRtl",
+            "targetLanguage": "fa-IR"
+          }
+        ]
+      }
+    ],
+    "turns": [
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c1",
+                  "name": "export_xliff",
+                  "arguments": {
+                    "language": "fa-IR"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c2",
+                  "name": "apply_operations",
+                  "arguments": {
+                    "ops": [
+                      {
+                        "op": "importXliff",
+                        "xliff": "<xliff xmlns=\"urn:oasis:names:tc:xliff:document:2.0\" version=\"2.1\" srcLang=\"en-US\" trgLang=\"fa-IR\"><file id=\"f1\"><unit id=\"s256-sh2-p0\"><segment><source>Plan</source><target>برنامه</target></segment></unit><unit id=\"s257-sh2-p0\"><segment><source>Steps</source><target>گام‌ها</target></segment></unit><unit id=\"s257-sh3-p0\"><segment><source>Hire</source><target>استخدام</target></segment></unit><unit id=\"s257-sh3-p1\"><segment><source>Build</source><target>ساخت</target></segment></unit></file></xliff>"
+                      },
+                      {
+                        "op": "mirrorForRtl",
+                        "targetLanguage": "fa-IR"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c3",
+                  "name": "lint_presentation",
+                  "arguments": {
+                    "rules": [
+                      "PSL3814",
+                      "PSL3820"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "text": "Done."
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "on": "text",
+      "expect": [
+        {
+          "ref": "slide:257/shape:2/text/para:0",
+          "at": "/text",
+          "equals": "گام‌ها"
+        },
+        {
+          "ref": "slide:257/shape:2/text/para:0",
+          "at": "/rtl",
+          "equals": true
+        },
+        {
+          "ref": "slide:257/shape:2/text/para:0",
+          "at": "/runs/0",
+          "contains": {
+            "language": "fa-IR"
+          }
+        },
+        {
+          "ref": "slide:257/shape:2/text/para:0",
+          "at": "/runs",
+          "count": 1
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:1",
+          "at": "/text",
+          "equals": "ساخت"
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:1",
+          "at": "/rtl",
+          "equals": true
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:1",
+          "at": "/runs/0",
+          "contains": {
+            "language": "fa-IR"
+          }
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:1",
+          "at": "/runs",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "on": "lint",
+      "absent": [
+        "PSL3814",
+        "PSL3820"
+      ]
+    },
+    {
+      "on": "result",
+      "expect": [
+        {
+          "at": "/operations",
+          "where": {
+            "status": "applied"
+          },
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

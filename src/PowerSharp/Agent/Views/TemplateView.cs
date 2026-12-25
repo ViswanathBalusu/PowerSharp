@@ -22,6 +22,26 @@ public sealed record TemplateView
 
     /// <summary>Gets the layouts, in master and layout order.</summary>
     public IReadOnlyList<TemplateLayout> Layouts { get; init; } = [];
+
+    /// <summary>
+    /// Returns the view as compact JSON of the schema template-view (FR-AIX-122). The same view always gives the same text, independent of culture and
+    /// platform; characters are escaped as in <see cref="DeckView.ToJson"/>.
+    /// </summary>
+    /// <returns>The JSON text.</returns>
+    public string ToJson()
+    {
+        return TemplateViewWriter.ToJson(this);
+    }
+
+    /// <summary>
+    /// Writes the view as a compact outline for a prompt: refs in brackets, and the names and typefaces of the document inside
+    /// <c>&lt;document_content&gt;</c> tags with <c>&lt;</c>, control and bidirectional characters escaped, as in <see cref="DeckView.ToPromptText"/>.
+    /// </summary>
+    /// <returns>The text; the same view gives the same text.</returns>
+    public string ToPromptText()
+    {
+        return TemplateViewWriter.ToPromptText(this);
+    }
 }
 
 /// <summary>The size of the slides.</summary>

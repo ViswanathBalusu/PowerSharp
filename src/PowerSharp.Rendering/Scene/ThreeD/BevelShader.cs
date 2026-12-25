@@ -30,6 +30,14 @@ internal sealed class BevelShader
     /// <summary>How far bands reach over their edges, so that none shows between two of them. The clip of the caller or the content below ends them.</summary>
     private const float Overlap = 0.2f;
 
+    /// <summary>
+    /// The same along a curve, whose sides have nearly one color: more than a pixel at 72 dpi, so that the smooth edge of a band lies on the band before it and not on the face below.
+    /// </summary>
+    private const float OverlapOfCurves = 1;
+
+    /// <summary>The narrowest detail across a band, a pixel at 96 dpi. A gradient is sampled once for each pixel, so that a narrower line would become a row of dots.</summary>
+    private const float Detail = 0.75f;
+
     private const int MaxSteps = 24;
 
     /// <summary>The schema default of the width and the height of a bevel.</summary>
@@ -149,7 +157,7 @@ internal sealed class BevelShader
 
     private static void Fill(DisplayListBuilder builder, Side side, float from, float to, PaintId paint)
     {
-        Vector2 over = side.Along * Overlap;
+        Vector2 over = side.Along * (Silhouette.IsSmooth(side.EndMiter) ? OverlapOfCurves : Overlap);
         var path = new PathBuilder()
             .MoveTo(side.StartAt(from))
             .LineTo(side.EndAt(from) + over)
@@ -181,10 +189,18 @@ internal sealed class BevelShader
         var band = new List<(float Depth, SurfaceLight Light)>(profile.Length + 2);
         if (Width > 0)
         {
-            for (int i = 0; i < profile.Length && Width * i <= Depth * profile.Length; i++)
+            var lights = new SurfaceLight[profile.Length];
+            for (int i = 0; i < lights.Length; i++)
             {
                 (double rise, double run, double length) = profile[i];
-                band.Add((Width * (i + 0.75f) / profile.Length, _shading.Shade(normal.X * rise / length, normal.Y * rise / length, run / length)));
+                lights[i] = _shading.Shade(normal.X * rise / length, normal.Y * rise / length, run / length);
+            }
+
+            // How many parts on each side of one take part in its light.
+            int reach = (int)(Detail * profile.Length / Width / 2);
+            for (int i = 0; i < lights.Length && Width * i <= Depth * lights.Length; i++)
+            {
+                band.Add((Width * (i + 0.75f) / lights.Length, GetMean(lights.AsSpan(Math.Max(i - reach, 0)..Math.Min(i + reach + 1, lights.Length)))));
             }
 
             band.Add((Math.Min(Width, Depth), band[^1].Light));
@@ -197,6 +213,17 @@ internal sealed class BevelShader
         }
 
         return band;
+    }
+
+    private static SurfaceLight GetMean(ReadOnlySpan<SurfaceLight> lights)
+    {
+        SurfaceLight mean = lights[0];
+        for (int i = 1; i < lights.Length; i++)
+        {
+            mean = SurfaceLight.Lerp(mean, lights[i], 1f / (i + 1));
+        }
+
+        return mean;
     }
 
     private Paint GetPaint(Side side, List<(float Depth, SurfaceLight Light)> band, Func<SurfaceLight, ColorF> face, Func<SurfaceLight, ColorF>? line)

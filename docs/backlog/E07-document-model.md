@@ -1553,7 +1553,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.23.03 — Notes and handout visual tests
 
-- Status: todo
+- Status: review (the decks and tests are there; the reference pictures of PowerPoint are missing)
 - Estimate: S
 - Depends on: T07.23.01, T07.23.02, S36.04
 - Spec: RR-DOM-007, RR-DOM-008

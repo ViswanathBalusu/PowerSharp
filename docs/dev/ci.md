@@ -55,7 +55,7 @@ The steps of the fuzzing jobs do not do this, because a finding is private until
 
 ```bash
 dotnet msbuild src/PowerSharp.Mcp.Tool -t:PublishMcpBinary -p:Configuration=Release
-dotnet run --project tests/PowerSharp.Mcp.Smoke -c Release -- artifacts/mcp-binaries/<rid>/powersharp-mcp
+dotnet run --project tests/PowerSharp.Mcp.Smoke -c Release -- --binary artifacts/mcp-binaries/<rid>/powersharp-mcp
 ```
 
 Without an argument `tests/PowerSharp.Mcp.Smoke` runs its unit tests: the client against a recorded conversation.

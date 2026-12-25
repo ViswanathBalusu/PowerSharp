@@ -105,6 +105,13 @@ internal sealed class BoundsTracker
         return _bounds.ToArray();
     }
 
+    /// <summary>Makes room for a number of commands at once.</summary>
+    /// <param name="count">The number that is expected; a hint.</param>
+    internal void EnsureCapacity(int count)
+    {
+        _bounds.EnsureCapacity(count);
+    }
+
     /// <summary>Forgets every command, for a builder that starts the next page.</summary>
     internal void Clear()
     {

@@ -39,19 +39,21 @@ internal sealed class RasterApproximation
     [MemberNotNullWhen(true, nameof(_renderer))]
     public bool IsAvailable => _renderer is not null;
 
-    /// <summary>Fails when a mode needs a rasterizer and there is none. It is called before the target changes.</summary>
-    /// <param name="hasRasterizer">Whether the options have a rasterizer.</param>
-    /// <param name="mode">The mode of the import.</param>
+    /// <summary>Fails when the options need a rasterizer and have none. It is called before the target changes.</summary>
+    /// <param name="options">The options.</param>
     /// <param name="reporter">The reporter of the operation.</param>
-    /// <exception cref="FeatureNotSupportedException">The mode makes pictures of pages and there is no rasterizer, or the mode is not supported yet.</exception>
-    public static void Require(bool hasRasterizer, PdfImportMode mode, DiagnosticsReporter reporter)
+    /// <exception cref="FeatureNotSupportedException">The options ask for pictures of pages, for the slide, a recognizer or a probe, and there is no rasterizer.</exception>
+    public static void Require(PdfImportOptions options, DiagnosticsReporter reporter)
     {
+        ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(reporter);
-        if (mode == PdfImportMode.Auto || (!hasRasterizer && mode is (PdfImportMode.Picture or PdfImportMode.PictureWithText)))
+        string? what = options.Mode is PdfImportMode.Picture or PdfImportMode.PictureWithText ? "The mode " + options.Mode
+            : options.TextRecognizer is not null ? "The text recognizer"
+            : options.FidelityProbe is not null ? "The fidelity probe"
+            : null;
+        if (options.Rasterizer is null && what is not null)
         {
-            string message = mode == PdfImportMode.Auto
-                ? "The mode Auto of the PDF import is not supported yet."
-                : "The mode " + mode + " of the PDF import draws pages and needs a rasterizer in its options.";
+            string message = what + " of the PDF import draws pages and needs a rasterizer in its options.";
             reporter.ReportAndThrow(
                 new Diagnostic { Code = FormatErrorCodes.Read, Severity = DiagnosticSeverity.Error, Category = DiagnosticCategory.NotImplemented, Message = message },
                 new FeatureNotSupportedException(FormatErrorCodes.Read, message));

@@ -26,7 +26,7 @@ public abstract class ContentPart : Shape
     }
 
     /// <summary>Gets the part that holds the content, reached through the relationship of the element's <c>r:id</c>.</summary>
-    public PartReference Target { get; }
+    public PartReference Target { get; private protected set; }
 }
 
 /// <summary>

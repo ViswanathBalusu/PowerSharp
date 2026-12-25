@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -61,6 +62,9 @@ public sealed partial class MceXmlReader
     // The number of mc:AlternateContent blocks read so far, which tells their diagnostics apart.
     private int _alternateContentBlocks;
 
+    // The settings of the readers of branches, which are all in the name table of the part.
+    private XmlReaderSettings? _branchSettings;
+
     private enum BranchKind
     {
         Choice,
@@ -107,6 +111,7 @@ public sealed partial class MceXmlReader
 
         _inner = branch.Detach();
         _active = _inner is AlternateContentBranch around ? around.Plain : _plain;
+        _quiet = _inner is AlternateContentBranch ? _active : _outer as PlainXmlReader;
         return true;
     }
 
@@ -137,6 +142,7 @@ public sealed partial class MceXmlReader
         AlternateContentBranch opened = OpenBranch(xml, capture, selected, level);
         _inner = opened;
         _active = opened.Plain;
+        _quiet = _active;
     }
 
     // Copies the block to XML with the default namespace in scope, records the position of each of its elements and the head of each of
@@ -147,9 +153,24 @@ public sealed partial class MceXmlReader
         {
             // The text comes from the part as it is, and the walk only takes notes.
             declarations = none;
+            int block = plain.NodeIndex;
+            bool isWalked = ReferenceEquals(_inner, plain) && TryWalk(plain, capture, level);
+            if (isWalked && _sink is null)
+            {
+                return string.Empty;
+            }
+
+            // Only the sink gets the text; the branch is read from the bytes.
             using var copy = new PlainXmlCopier(plain.Document);
-            copy.Copy(plain.NodeIndex);
-            string copied = Encoding.UTF8.GetString(copy.Written);
+            copy.Copy(block);
+            string copied = _sink is null ? string.Empty : Encoding.UTF8.GetString(copy.Written);
+            if (isWalked)
+            {
+                return copied;
+            }
+
+            capture.Text = copy.Detach(out int length);
+            capture.TextLength = length;
             int blockDepth = _inner.Depth;
             capture.AddElement(this);
             if (!_inner.IsEmptyElement)
@@ -203,11 +224,11 @@ public sealed partial class MceXmlReader
     // The declarations in scope at the block that the block does not make itself, by prefix in ordinal order: with them on the captured
     // block, the elements of the branch need no declaration that the input does not have, and the prefixes in values resolve as in the
     // input. A wrapped reader that cannot list its declarations gives the default namespace only; the other prefixes then resolve through
-    // it (AlternateContentBranch.LookupNamespace).
+    // it (AlternateContentBranch.LookupNamespace). So does the reader that was given when the scanned part below it is read directly.
     private List<KeyValuePair<string, string>> NamespacesToDeclare()
     {
         List<KeyValuePair<string, string>> declarations = [];
-        if (_inner is IXmlNamespaceResolver resolver)
+        if (_inner is IXmlNamespaceResolver resolver && !(_isBypassed && ReferenceEquals(_inner, _outer)))
         {
             foreach (KeyValuePair<string, string> pair in resolver.GetNamespacesInScope(XmlNamespaceScope.ExcludeXml))
             {
@@ -224,7 +245,11 @@ public sealed partial class MceXmlReader
             declarations.Add(new KeyValuePair<string, string>(string.Empty, defaultNamespace));
         }
 
-        declarations.RemoveAll(pair => _inner.GetAttribute(pair.Key.Length == 0 ? XmlnsPrefix : XmlnsPrefix + ":" + pair.Key) is not null);
+        if (declarations.Count > 0)
+        {
+            _ = declarations.RemoveAll(pair => _inner.GetAttribute(pair.Key.Length == 0 ? XmlnsPrefix : XmlnsPrefix + ":" + pair.Key) is not null);
+        }
+
         return declarations;
     }
 
@@ -307,6 +332,89 @@ public sealed partial class MceXmlReader
                     break;
             }
         }
+    }
+
+    // Takes the notes of CaptureContent from the nodes of the scanned part and moves the reader to the end tag of the block. It returns false, and the reader is where it was, when a limit is
+    // exceeded, which CaptureContent reports.
+    private bool TryWalk(PlainXmlReader plain, AlternateContentCapture capture, int level)
+    {
+        PlainXmlDocument document = plain.Document;
+        ReadOnlySpan<PlainXmlNode> nodes = document.Nodes;
+        int block = plain.NodeIndex;
+        int end = nodes[block].Partner;
+        int depth = _contexts.Depth;
+        int elements = 1;
+        bool hasText = false;
+        List<int> ordinals = [];
+
+        // The end tags of the open mc:AlternateContent elements inside the block, which are rare.
+        List<int>? openBlocks = null;
+        int relative = 0;
+        for (int i = block + 1; i < end; i++)
+        {
+            ref readonly PlainXmlNode node = ref nodes[i];
+            switch (node.Kind)
+            {
+                case PlainXmlKind.Element:
+                    if (depth + relative + 1 > _maxDepth)
+                    {
+                        return false;
+                    }
+
+                    PlainXmlName name = document.Names[node.Name];
+                    if (string.Equals(name.LocalName, MceNamespace.AlternateContent, StringComparison.Ordinal) && MceNamespace.IsMce(name.NamespaceUri))
+                    {
+                        if (level + (openBlocks?.Count ?? 0) + 1 > _maxAlternateContentDepth)
+                        {
+                            return false;
+                        }
+
+                        if (node.Partner != i)
+                        {
+                            (openBlocks ??= []).Add(node.Partner);
+                        }
+                    }
+
+                    if (relative == 0)
+                    {
+                        ordinals.Add(elements);
+                    }
+
+                    elements++;
+                    relative += node.Partner == i ? 0 : 1;
+                    break;
+                case PlainXmlKind.EndElement:
+                    relative--;
+                    if (openBlocks is { Count: > 0 } && openBlocks[^1] == i)
+                    {
+                        openBlocks.RemoveAt(openBlocks.Count - 1);
+                    }
+
+                    break;
+                case PlainXmlKind.Text:
+                    hasText |= relative == 0;
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        capture.Source = plain;
+        capture.Block = block;
+        capture.ElementCount = elements;
+        capture.HasText = hasText;
+        while (plain.NodeIndex != end)
+        {
+            _ = plain.Read();
+            if (plain.NodeType == XmlNodeType.Element)
+            {
+                capture.ChildNodes.Add(plain.NodeIndex);
+                capture.Children.Add(ReadBranchHead(ordinals[capture.Children.Count], MceNamespace.IsMce(plain.NamespaceURI)));
+                plain.MoveToEnd();
+            }
+        }
+
+        return true;
     }
 
     // Classifies the child element of the block the wrapped reader is on and, for an mc:Choice, tells whether every namespace its Requires
@@ -458,7 +566,7 @@ public sealed partial class MceXmlReader
             return;
         }
 
-        InputPosition position = capture.Positions[ordinal];
+        InputPosition position = capture.PositionOf(ordinal);
         var location = new DiagnosticLocation(
             PartName: _partName,
             Line: capture.HasLineInfo ? position.Line : null,
@@ -479,7 +587,7 @@ public sealed partial class MceXmlReader
     private AlternateContentBranch OpenBranch(string xml, AlternateContentCapture capture, int selected, int level)
     {
         XmlReader outer = _inner;
-        var settings = new XmlReaderSettings
+        XmlReaderSettings settings = _branchSettings ??= new XmlReaderSettings
         {
             NameTable = outer.NameTable,
             DtdProcessing = DtdProcessing.Prohibit,
@@ -492,16 +600,24 @@ public sealed partial class MceXmlReader
             ValidationType = ValidationType.None,
             CloseInput = true,
         };
-        XmlReader nested = _plain is { } plain && PlainXmlDocument.TryScan(xml, plain.Document.Names) is { } document
-            ? new PlainXmlReader(document, settings, outer.NameTable)
-            : XmlReader.Create(new StringReader(xml), settings);
+        if (capture.Source is { } source)
+        {
+            // Of a block that is in a scanned part only the selected branch is copied and scanned again.
+            using var copy = new PlainXmlCopier(source.Document);
+            copy.Copy(capture.Block, capture.ChildNodes[selected]);
+            capture.Text = copy.Detach(out int length);
+            capture.TextLength = length;
+        }
+
+        int first = capture.Source is null ? selected : 0;
+        XmlReader nested = Scan(ref xml, capture) is { } document ? new PlainXmlReader(document, settings, outer.NameTable) : XmlReader.Create(new StringReader(xml), settings);
         try
         {
             // The block, then its children; the ones before the selected one are skipped with their content.
             _ = nested.Read();
             _ = nested.Read();
             int index = 0;
-            while ((nested.NodeType != XmlNodeType.Element || index != selected) && !nested.EOF)
+            while ((nested.NodeType != XmlNodeType.Element || index != first) && !nested.EOF)
             {
                 if (nested.NodeType == XmlNodeType.Element)
                 {
@@ -523,6 +639,31 @@ public sealed partial class MceXmlReader
         return new AlternateContentBranch(outer, nested, capture, capture.Children[selected].Ordinal, level);
     }
 
+    // Scans the captured block, or makes sure that there is its text when it is not plain.
+    private PlainXmlDocument? Scan(ref string xml, AlternateContentCapture capture)
+    {
+        if (_plain is not { } plain)
+        {
+            return null;
+        }
+
+        if (capture.Text is not { } text)
+        {
+            return PlainXmlDocument.TryScan(xml, plain.Document.Names);
+        }
+
+        capture.Text = null;
+        if (capture.TextLength <= PlainXmlDocument.MaxLength / 3
+            && PlainXmlDocument.TryScan(text, capture.TextLength, isPooled: true, plain.Document.Names, ResourceLimits.TrustedDesktop) is { } document)
+        {
+            return document;
+        }
+
+        xml = Encoding.UTF8.GetString(text, 0, capture.TextLength);
+        ArrayPool<byte>.Shared.Return(text);
+        return null;
+    }
+
     // The position of an element of a captured block in the input.
     private readonly record struct InputPosition(int Line, int Column);
 
@@ -536,17 +677,66 @@ public sealed partial class MceXmlReader
     {
         public bool HasLineInfo { get; } = hasLineInfo;
 
-        public List<InputPosition> Positions { get; } = [];
+        private readonly List<InputPosition> _positions = [];
+        private int _knownOrdinal;
+        private int _knownNode;
+        private int _elementCount;
+
+        // The UTF-8 text of a block that was copied from a scanned part, in a rented buffer, until it is scanned.
+        public byte[]? Text { get; set; }
+
+        public int TextLength { get; set; }
+
+        // The scanned part and the node of the block in it, which give the positions when somebody asks. Nearly nobody does, and finding one costs counting lines.
+        public PlainXmlReader? Source { get; set; }
+
+        public int Block { get; set; }
 
         public List<BranchHead> Children { get; } = [];
 
+        // The nodes of the children in the scanned part.
+        public List<int> ChildNodes { get; } = [];
+
         public bool HasText { get; set; }
 
-        public int ElementCount => Positions.Count;
+        public int ElementCount
+        {
+            get => Source is null ? _positions.Count : _elementCount;
+            set => _elementCount = value;
+        }
 
         public void AddElement(MceXmlReader reader)
         {
-            Positions.Add(HasLineInfo ? new InputPosition(reader.LineNumber, reader.LinePosition) : default);
+            _positions.Add(HasLineInfo ? new InputPosition(reader.LineNumber, reader.LinePosition) : default);
+        }
+
+        // The position of an element by its number in document order; the block has the number 0.
+        public InputPosition PositionOf(int ordinal)
+        {
+            if (Source is null)
+            {
+                return _positions[ordinal];
+            }
+
+            if (_knownNode == 0 || ordinal < _knownOrdinal)
+            {
+                (_knownOrdinal, _knownNode) = (0, Block);
+            }
+
+            ReadOnlySpan<PlainXmlNode> nodes = Source.ReadState == ReadState.Closed ? default : Source.Document.Nodes;
+            if (nodes.IsEmpty)
+            {
+                return default;
+            }
+
+            while (_knownOrdinal < ordinal)
+            {
+                _knownNode++;
+                _knownOrdinal += nodes[_knownNode].Kind == PlainXmlKind.Element ? 1 : 0;
+            }
+
+            (int line, int column) = Source.PositionOf(_knownNode);
+            return new InputPosition(line, column);
         }
     }
 
@@ -560,7 +750,7 @@ public sealed partial class MceXmlReader
         private readonly XmlReader _nested;
         private readonly int _baseDepth;
         private readonly bool _hasLineInfo;
-        private readonly List<InputPosition> _positions;
+        private readonly AlternateContentCapture _capture;
         private int _ordinal;
         private State _state;
         private bool _detached;
@@ -571,7 +761,7 @@ public sealed partial class MceXmlReader
             _nested = nested;
             _baseDepth = outer.Depth;
             _hasLineInfo = capture.HasLineInfo;
-            _positions = capture.Positions;
+            _capture = capture;
             _ordinal = branchOrdinal;
             Level = level;
         }
@@ -640,7 +830,7 @@ public sealed partial class MceXmlReader
 
         public int LinePosition => _hasLineInfo ? Position.Column : 0;
 
-        private InputPosition Position => _positions[Math.Min(_ordinal, _positions.Count - 1)];
+        private InputPosition Position => _capture.PositionOf(Math.Min(_ordinal, _capture.ElementCount - 1));
 
         public bool HasLineInfo()
         {

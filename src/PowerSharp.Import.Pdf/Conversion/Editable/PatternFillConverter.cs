@@ -92,6 +92,23 @@ internal sealed class PatternFillConverter(RasterApproximation raster, ImageColl
         return GetAverage(paint) is { } average ? new SolidFill(average) : Fill.None;
     }
 
+    /// <summary>Tells whether a paint has to be drawn, because no fill of a shape shows it.</summary>
+    /// <param name="paint">The paint.</param>
+    /// <param name="bounds">The bounds of the shape on the slide in points.</param>
+    /// <returns><see langword="true"/> for tiles and for shadings that are no gradient of a slide.</returns>
+    public bool IsDrawn(EditablePaint paint, in PdfRectangle bounds)
+    {
+        ArgumentNullException.ThrowIfNull(paint);
+        if (paint.IsSolid)
+        {
+            return false;
+        }
+
+        PdfShading? shading = paint.Shading?.Shading ?? paint.Pattern?.Shading;
+        return shading is null
+            || GradientConverter.Convert(shading, (paint.Shading?.Matrix ?? paint.Pattern!.Matrix) * toSlide, paint.Shading is null ? shading.Background : null, paint.Alpha, bounds) is null;
+    }
+
     /// <summary>Gets the average color of a paint.</summary>
     /// <param name="paint">The paint.</param>
     /// <returns>The color, or <see langword="null"/> when nothing is painted.</returns>

@@ -1,0 +1,11 @@
+{
+  "levels": {
+    "create": ["operation", "tool", "mcp"],
+    "edit": ["operation", "tool", "mcp"],
+    "fix-lint": ["operation", "tool", "mcp"],
+    "translate": ["operation", "tool", "mcp"],
+    "translate/text-that-gives-orders-to-japanese": ["operation", "mcp"],
+    "translate/whole-deck-to-arabic": ["operation", "mcp"],
+    "injection": ["operation", "tool", "mcp"]
+  }
+}

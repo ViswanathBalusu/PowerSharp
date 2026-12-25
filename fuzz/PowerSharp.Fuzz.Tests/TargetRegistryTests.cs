@@ -17,7 +17,7 @@ public sealed class TargetRegistryTests
         "activex", "agent-request", "animation-filter", "animation-formula", "animation-timing", "binding-template", "c2pa-manifest", "ccitt", "cfb", "cff",
         "cff-charstrings", "chart-render", "chart-style", "charts", "command-line", "crypt-session", "cryptoapi-signature", "css-declarations", "custom-geometry",
         "data-spaces", "deck-as-code", "detector", "detector-cfb", "detector-zip", "document-model", "door-a2a-request", "door-a2ui-action", "door-agui-input",
-        "door-interaction-response", "door-operations", "element-ref", "embedded-programs", "emf-export", "encryption-info", "eot", "flat-opc", "formatting", "glb",
+        "door-interaction-response", "door-operations", "element-ref", "embedded-programs", "emf-export", "encryption-info", "eot", "flat-opc", "formatting", "glb", "gltf-mesh",
         "guide-formula", "icc", "image-bmp", "image-decode", "image-gif", "image-ico", "image-import", "image-jpeg", "image-png", "image-sniffer", "image-tiff",
         "image-webp", "inkml", "label-info", "latex", "markdown", "markdown-blocks", "markdown-import", "markdown-inlines", "markdown-link-references", "markdown-subset",
         "mathml", "mce", "media-probe", "metafile", "metafile-emf", "metafile-emfplus", "metafile-wmf", "motion-path", "mtx", "mtx-blocks", "number-format",

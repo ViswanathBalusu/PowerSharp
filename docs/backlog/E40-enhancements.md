@@ -1270,7 +1270,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.18.05 — Reflow visual fixtures
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.18.04, S36.04
 - Spec: TR-ENH-016
@@ -1555,7 +1555,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.23.01 — JPEG and PNG embedding
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: S25.07
 - Spec: FR-ENH-161
@@ -1565,17 +1565,17 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.23.02 — PDF embedding
 
-- Status: todo
+- Status: review (code and tests are there; veraPDF has to validate PDF/A with a manifest)
 - Estimate: M
 - Depends on: T40.23.01, S27.14
 - Spec: FR-ENH-161
-- Files: src/PowerSharp.Provenance/Embedding/PdfProvenanceExtension.cs
+- Files: src/PowerSharp.Conversion/ContentCredentials/PdfProvenance.cs, src/PowerSharp.Conversion/ContentCredentials/PdfProvenanceExtension.cs
 - Done when: Through the PDF export extension hook of E27, the manifest store is added as an embedded file associated with the document (`AF`, `AFRelationship` per C2PA's PDF embedding), and the hard binding covers the PDF bytes excluding the reserved manifest range.
 - Tests: tests/PowerSharp.Provenance.Tests/Embedding/PdfEmbeddingTests.cs (associated file present, PDF/A-4 profile still valid with the embedded file).
 
 #### T40.23.03 — Sidecar manifests
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-161
@@ -1585,7 +1585,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.23.04 — PPTX provenance part
 
-- Status: todo
+- Status: review (code and tests are there; PowerPoint has to open a signed deck. T40.23.06 moves the manifest to the place that the standard defines)
 - Priority: P2
 - Estimate: M
 - Depends on: S21.02, S21.03
@@ -1596,13 +1596,23 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.23.05 — The addProvenance operation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.23.04, S38.03
 - Spec: FR-ENH-900, FR-ENH-160
-- Files: src/PowerSharp.Provenance/Agent/AddProvenanceOperation.cs
+- Files: src/PowerSharp.Provenance/Agent/AddProvenanceOperation.cs, src/PowerSharp.Provenance/Agent/ProvenanceCredentials.cs, src/PowerSharp.Provenance/Agent/DeckSealer.cs, src/PowerSharp.Conversion/ContentCredentials/SealedOutput.cs
 - Done when: `addProvenance` (`assertions`, `credential` handle registered by the host) attaches a signed manifest to the deck part and to subsequent exports; without a configured credential it fails with `PSA4009`; credentials are referenced by handle and never serialized; `PowerSharpTools.Create` wraps it as the other tools of T40.35.04.
 - Tests: tests/PowerSharp.Provenance.Tests/Agent/AddProvenanceOperationTests.cs (valid apply with a test signer, `PSA4009`, dry run).
+
+#### T40.23.06 — Manifests of PPTX where the standard puts them
+
+- Status: todo
+- Estimate: M
+- Depends on: T40.23.04
+- Spec: FR-ENH-162, FR-ENH-164
+- Files: src/PowerSharp.Provenance/Pptx/ProvenancePart.cs, src/PowerSharp/Formats/Pptx/CustomParts/PowerSharpPartTypes.cs
+- Done when: The manifest of a deck is written as C2PA defines it for ZIP-based formats (appendix A.6 of the newest edition: the entry `META-INF/content_credential.c2pa`, stored and not encrypted, bound by the hash of the collection), read and kept from there on a round trip, and still read from the custom part that earlier builds wrote. PowerPoint has to open such a deck without a repair; if it does not, the custom part stays the default and D-014 says so.
+- Tests: tests/PowerSharp.Provenance.Tests/Pptx/ZipManifestTests.cs (writes, reads, changed and added entries), and a file for the PowerPoint check.
 
 ### S40.24 — Provenance verification and AI-disclosure marking
 
@@ -1630,7 +1640,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.24.02 — readProvenance and DeckView provenance summary
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.24.01
 - Spec: FR-ENH-164, FR-ENH-908, FR-ENH-900
@@ -2655,7 +2665,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.38.06 — XLIFF export and security-scan benchmarks
 
-- Status: todo
+- Status: done
 - Milestone: M5
 - Estimate: S
 - Depends on: T40.19.03, T40.26.08
@@ -2719,7 +2729,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.39.05 — Provenance, AI disclosure and security-scanning guides
 
-- Status: todo
+- Status: done
 - Milestone: M6
 - Estimate: S
 - Depends on: T40.24.05, T40.26.08

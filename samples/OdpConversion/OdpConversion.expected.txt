@@ -1,0 +1,7 @@
+PPTX to ODP
+  PS2305 Dropped layout.unused
+  PS2340 Flattened theme
+  PS2341 Flattened masterpages
+  PS2347 Dropped smartArt
+ODP to PPTX, read as Odp, slides 1
+  no losses

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using PowerSharp.Provenance.Cbor;
 using PowerSharp.Provenance.Manifest;
@@ -53,6 +54,7 @@ public sealed class DataHashBinding
     private readonly IProvenanceSigner _signer;
     private readonly TimeProvider _timeProvider;
     private readonly ITimestampClient? _timestampClient;
+    private readonly DataHashRange[] _exclusions;
 
     /// <summary>Initializes a binding and reserves a range for the manifest store.</summary>
     /// <param name="manifest">The manifest to bind; it must not have a <c>c2pa.hash.data</c> assertion, this type adds it (last).</param>
@@ -75,13 +77,7 @@ public sealed class DataHashBinding
         ArgumentOutOfRangeException.ThrowIfNegative(manifestOffset);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(reservedSize, 0);
         ArgumentOutOfRangeException.ThrowIfGreaterThan((long)reservedSize, long.MaxValue - manifestOffset, nameof(reservedSize));
-        foreach (ManifestAssertion assertion in manifest.Assertions)
-        {
-            if (string.Equals(assertion.Label, AssertionLabel, StringComparison.Ordinal))
-            {
-                throw new ArgumentException("The manifest already has a data hash assertion; the binding adds it.", nameof(manifest));
-            }
-        }
+        ThrowIfBound(manifest);
 
         string name = options?.Name ?? DefaultName;
         if (name.Length == 0)
@@ -95,6 +91,12 @@ public sealed class DataHashBinding
             throw new ArgumentException("The exclusion must contain the whole reserved manifest range.", nameof(options));
         }
 
+        DataHashRange[] exclusions = [.. (options?.FurtherExclusions ?? []).Append(exclusion).OrderBy(static range => range.Start)];
+        if (!DataHashing.AreValid(exclusions, -1))
+        {
+            throw new ArgumentException("The exclusions must not overlap.", nameof(options));
+        }
+
         _manifest = manifest;
         _signer = signer;
         _timeProvider = options?.TimeProvider ?? TimeProvider.System;
@@ -102,6 +104,7 @@ public sealed class DataHashBinding
         ManifestOffset = manifestOffset;
         ReservedSize = reservedSize;
         Exclusion = exclusion;
+        _exclusions = exclusions;
         Name = name;
     }
 
@@ -135,12 +138,12 @@ public sealed class DataHashBinding
     /// <exception cref="ArgumentException"><paramref name="output"/> ends before the exclusion range does.</exception>
     public byte[] ComputeHash(ReadOnlySpan<byte> output)
     {
-        if (output.Length < Exclusion.End)
+        if (output.Length < _exclusions[^1].End)
         {
             throw new ArgumentException("The output ends before the end of the exclusion range.", nameof(output));
         }
 
-        return DataHashing.Compute(HashAlgorithmName.SHA256, output, [Exclusion]);
+        return DataHashing.Compute(HashAlgorithmName.SHA256, output, _exclusions);
     }
 
     /// <summary>Computes the SHA-256 of a stream, from its current position to its end, without the exclusion range.</summary>
@@ -156,7 +159,7 @@ public sealed class DataHashBinding
             throw new ArgumentException("The stream must be readable.", nameof(output));
         }
 
-        return DataHashing.Compute(HashAlgorithmName.SHA256, output, [Exclusion])
+        return DataHashing.Compute(HashAlgorithmName.SHA256, output, _exclusions)
             ?? throw new ArgumentException("The output ends before the end of the exclusion range.", nameof(output));
     }
 
@@ -181,6 +184,14 @@ public sealed class DataHashBinding
         return CompleteWithHash(ComputeHash(output));
     }
 
+    private static void ThrowIfBound(ProvenanceManifest manifest)
+    {
+        if (manifest.Assertions.Any(static assertion => string.Equals(assertion.Label, AssertionLabel, StringComparison.Ordinal)))
+        {
+            throw new ArgumentException("The manifest already has a data hash assertion; the binding adds it.", nameof(manifest));
+        }
+    }
+
     private byte[] CompleteWithHash(byte[] hash)
     {
         return BuildStore(hash, claim => CoseSign1.SignParts(_signer, claim, _timestampClient));
@@ -188,22 +199,36 @@ public sealed class DataHashBinding
 
     private ProvenanceManifest CreateBoundManifest(byte[] hash, int assertionPad)
     {
-        var exclusion = CborValue.CreateTextMap(
-        [
-            new("start", CborValue.FromInteger(Exclusion.Start)),
-            new("length", CborValue.FromInteger(Exclusion.Length)),
-        ]);
-        var content = CborValue.CreateTextMap(
-        [
-            new("exclusions", CborValue.CreateArray([exclusion])),
-            new("name", CborValue.FromText(Name)),
-            new("alg", CborValue.FromText(AlgorithmIdentifier)),
-            new("hash", CborValue.FromByteString(hash)),
-            new("pad", CborValue.FromByteString(new byte[assertionPad])),
-        ]);
+        return Bind(_manifest, hash, _exclusions, Name, assertionPad);
+    }
 
-        List<ManifestAssertion> assertions = [.. _manifest.Assertions, new CborAssertion(AssertionLabel, content)];
-        return new ProvenanceManifest(_manifest.ContentHash.Span, assertions, _manifest.Title, _manifest.ClaimGenerator);
+    /// <summary>Adds the data hash assertion to a manifest, as its last one.</summary>
+    /// <param name="manifest">The manifest, which must not have one.</param>
+    /// <param name="hash">The SHA-256 of the output without the exclusions.</param>
+    /// <param name="exclusions">The ranges that the hash leaves out; none for a manifest that lies outside of its file.</param>
+    /// <param name="name">The name of the assertion.</param>
+    /// <param name="pad">The number of zero bytes that the assertion has more.</param>
+    /// <returns>The manifest with the assertion.</returns>
+    /// <exception cref="ArgumentException">The manifest already has a data hash.</exception>
+    internal static ProvenanceManifest Bind(ProvenanceManifest manifest, byte[] hash, IReadOnlyList<DataHashRange> exclusions, string name = DefaultName, int pad = 0)
+    {
+        ThrowIfBound(manifest);
+        List<KeyValuePair<string, CborValue>> entries = [];
+        if (exclusions.Count > 0)
+        {
+            entries.Add(new("exclusions", CborValue.CreateArray([.. exclusions.Select(static range => CborValue.CreateTextMap(
+                [
+                    new("start", CborValue.FromInteger(range.Start)),
+                    new("length", CborValue.FromInteger(range.Length)),
+                ]))])));
+        }
+
+        entries.Add(new("name", CborValue.FromText(name)));
+        entries.Add(new("alg", CborValue.FromText(AlgorithmIdentifier)));
+        entries.Add(new("hash", CborValue.FromByteString(hash)));
+        entries.Add(new("pad", CborValue.FromByteString(new byte[pad])));
+        List<ManifestAssertion> assertions = [.. manifest.Assertions, new CborAssertion(AssertionLabel, CborValue.CreateTextMap(entries))];
+        return new ProvenanceManifest(manifest.ContentHash.Span, assertions, manifest.Title, manifest.ClaimGenerator);
     }
 
     /// <summary>

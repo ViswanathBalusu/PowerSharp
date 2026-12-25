@@ -123,7 +123,55 @@ internal sealed class EditableStrategy(ImageStore store, ImageCollection images,
             graphics, texts?.Items ?? [], fills, new PictureConverter(store, images, raster, clips, guard), raster, placement, guard)
         {
             Forms = GroupForms ? new FormGrouping(flat) : null,
+            GetMarkBounds = mark => GetBounds(mark, clips, toSlide),
         };
+    }
+
+    // Where a mark can be seen on the slide.
+    private static PdfRectangle GetBounds(PageMark mark, ClipApproximator clips, in PdfMatrix toSlide)
+    {
+        PdfRectangle clip = clips.GetRegion(mark.Clip).Bounds;
+        switch (mark)
+        {
+            case PathMark path:
+                return PathConverter.Transform(path.Path, toSlide).Bounds.Intersect(clip);
+
+            case ImageMark image:
+                return (image.Matrix * toSlide).TransformBounds(new PdfRectangle(0, 0, 1, 1)).Intersect(clip);
+
+            case TextMark text:
+                PdfRectangle? box = null;
+                Span<PdfPoint> corners = stackalloc PdfPoint[4];
+                foreach (TextGlyph glyph in text.Glyphs)
+                {
+                    text.GetBox(glyph, corners);
+                    PdfRectangle part = toSlide.TransformBounds(PdfRectangle.Around(corners));
+                    box = box is { } known ? Unite(known, part) : part;
+                }
+
+                return (box ?? default).Intersect(clip);
+
+            case GroupMark group:
+                PdfRectangle? all = null;
+                foreach (PageMark member in group.Marks)
+                {
+                    PdfRectangle part = GetBounds(member, clips, toSlide);
+                    if (!part.IsEmpty)
+                    {
+                        all = all is { } known ? Unite(known, part) : part;
+                    }
+                }
+
+                return (all ?? default).Intersect(clip);
+
+            default:
+                return clip.Intersect(clips.Visible);
+        }
+    }
+
+    private static PdfRectangle Unite(in PdfRectangle first, in PdfRectangle second)
+    {
+        return new PdfRectangle(Math.Min(first.X0, second.X0), Math.Min(first.Y0, second.Y0), Math.Max(first.X1, second.X1), Math.Max(first.Y1, second.Y1));
     }
 
     // Decides what each mark that is not text becomes.
@@ -323,6 +371,34 @@ internal sealed class EditablePlan(
 
     /// <summary>Gets the text boxes and tables.</summary>
     public IReadOnlyList<PlannedText> Texts => texts;
+
+    /// <summary>Gets what tells where a mark is on the slide.</summary>
+    public required Func<PageMark, PdfRectangle> GetMarkBounds { get; init; }
+
+    /// <summary>Lists the places on the slide of what no shape can show and what is drawn into a picture when there is a rasterizer (spec 31 section 6.8).</summary>
+    /// <returns>The bounds in points.</returns>
+    public IEnumerable<PdfRectangle> ListDrawnBounds()
+    {
+        foreach (EditableItem item in graphics)
+        {
+            guard.Tick();
+            switch (item)
+            {
+                case DrawnItem drawn:
+                    yield return GetMarkBounds(drawn.Mark);
+                    break;
+
+                // The image is the mask of a pattern.
+                case ImageItem { Mark.Paint.Pattern: not null } image when pictures.IsStencil(image.Mark):
+                    yield return GetMarkBounds(image.Mark);
+                    break;
+
+                case PathItem { Fill: { } paint } path when fills.IsDrawn(paint, PathConverter.GetBounds(path.Path)):
+                    yield return path.Path.Bounds;
+                    break;
+            }
+        }
+    }
 
     /// <summary>Adds the shapes to a slide.</summary>
     /// <param name="shapes">The collection.</param>

@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "id": "translate/bold-run-to-japanese",
+  "kind": "translate",
+  "goal": "Put the deck into Japanese. What is bold stays bold.",
+  "start": {
+    "outline": {
+      "title": "Plan",
+      "slides": [
+        {
+          "kind": "title",
+          "title": "Plan 2027",
+          "subtitle": "Draft"
+        },
+        {
+          "kind": "bullets",
+          "title": "Goals",
+          "bullets": [
+            {
+              "text": "Grow fast in the north"
+            },
+            {
+              "text": "Learn"
+            }
+          ]
+        }
+      ]
+    },
+    "ops": [
+      {
+        "op": "setText",
+        "target": "slide:257/shape:3/text/para:0",
+        "paragraphs": [
+          {
+            "runs": [
+              {
+                "text": "Grow "
+              },
+              {
+                "text": "fast",
+                "bold": true
+              },
+              {
+                "text": " in the north"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "levels": [
+    "operation",
+    "tool"
+  ],
+  "script": {
+    "steps": [
+      {
+        "do": "apply",
+        "ops": [
+          {
+            "op": "importXliff",
+            "xliff": "<xliff xmlns=\"urn:oasis:names:tc:xliff:document:2.0\" version=\"2.1\" srcLang=\"en-US\" trgLang=\"ja-JP\"><file id=\"f1\"><unit id=\"s256-sh2-p0\"><segment><source>Plan 2027</source><target>計画 2027</target></segment></unit><unit id=\"s256-sh3-p0\"><segment><source>Draft</source><target>草案</target></segment></unit><unit id=\"s257-sh2-p0\"><segment><source>Goals</source><target>目標</target></segment></unit><unit id=\"s257-sh3-p0\"><originalData><data id=\"d1\">rPr;b=1</data></originalData><segment><source>Grow <pc id=\"1\" type=\"fmt\" subType=\"xlf:b\" dataRefStart=\"d1\">fast</pc> in the north</source><target>北部で<pc id=\"1\" type=\"fmt\" subType=\"xlf:b\" dataRefStart=\"d1\">急速に</pc>成長する</target></segment></unit><unit id=\"s257-sh3-p1\"><segment><source>Learn</source><target>学ぶ</target></segment></unit></file></xliff>"
+          }
+        ]
+      }
+    ],
+    "turns": [
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c1",
+                  "name": "export_xliff",
+                  "arguments": {
+                    "language": "ja-JP"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c2",
+                  "name": "apply_operations",
+                  "arguments": {
+                    "ops": [
+                      {
+                        "op": "importXliff",
+                        "xliff": "<xliff xmlns=\"urn:oasis:names:tc:xliff:document:2.0\" version=\"2.1\" srcLang=\"en-US\" trgLang=\"ja-JP\"><file id=\"f1\"><unit id=\"s256-sh2-p0\"><segment><source>Plan 2027</source><target>計画 2027</target></segment></unit><unit id=\"s256-sh3-p0\"><segment><source>Draft</source><target>草案</target></segment></unit><unit id=\"s257-sh2-p0\"><segment><source>Goals</source><target>目標</target></segment></unit><unit id=\"s257-sh3-p0\"><originalData><data id=\"d1\">rPr;b=1</data></originalData><segment><source>Grow <pc id=\"1\" type=\"fmt\" subType=\"xlf:b\" dataRefStart=\"d1\">fast</pc> in the north</source><target>北部で<pc id=\"1\" type=\"fmt\" subType=\"xlf:b\" dataRefStart=\"d1\">急速に</pc>成長する</target></segment></unit><unit id=\"s257-sh3-p1\"><segment><source>Learn</source><target>学ぶ</target></segment></unit></file></xliff>"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c3",
+                  "name": "lint_presentation",
+                  "arguments": {
+                    "rules": [
+                      "PSL3814",
+                      "PSL3820"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "text": "Done."
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "on": "text",
+      "expect": [
+        {
+          "ref": "slide:256/shape:2/text/para:0",
+          "at": "/text",
+          "equals": "計画 2027"
+        },
+        {
+          "ref": "slide:256/shape:2/text/para:0",
+          "at": "/rtl",
+          "equals": false
+        },
+        {
+          "ref": "slide:256/shape:2/text/para:0",
+          "at": "/runs/0",
+          "contains": {
+            "language": "ja-JP"
+          }
+        },
+        {
+          "ref": "slide:256/shape:2/text/para:0",
+          "at": "/runs",
+          "count": 1
+        },
+        {
+          "ref": "slide:256/shape:3/text/para:0",
+          "at": "/text",
+          "equals": "草案"
+        },
+        {
+          "ref": "slide:256/shape:3/text/para:0",
+          "at": "/runs/0",
+          "contains": {
+            "language": "ja-JP"
+          }
+        },
+        {
+          "ref": "slide:256/shape:3/text/para:0",
+          "at": "/runs",
+          "count": 1
+        },
+        {
+          "ref": "slide:257/shape:2/text/para:0",
+          "at": "/text",
+          "equals": "目標"
+        },
+        {
+          "ref": "slide:257/shape:2/text/para:0",
+          "at": "/runs/0",
+          "contains": {
+            "language": "ja-JP"
+          }
+        },
+        {
+          "ref": "slide:257/shape:2/text/para:0",
+          "at": "/runs",
+          "count": 1
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:0",
+          "at": "/text",
+          "equals": "北部で急速に成長する"
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:0",
+          "at": "/rtl",
+          "equals": false
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:0",
+          "at": "/runs/0",
+          "contains": {
+            "text": "北部で",
+            "language": "ja-JP",
+            "bold": false
+          }
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:0",
+          "at": "/runs/1",
+          "contains": {
+            "text": "急速に",
+            "language": "ja-JP",
+            "bold": true
+          }
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:0",
+          "at": "/runs/2",
+          "contains": {
+            "text": "成長する",
+            "language": "ja-JP",
+            "bold": false
+          }
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:0",
+          "at": "/runs",
+          "count": 3
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:1",
+          "at": "/text",
+          "equals": "学ぶ"
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:1",
+          "at": "/runs/0",
+          "contains": {
+            "language": "ja-JP"
+          }
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:1",
+          "at": "/runs",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "on": "lint",
+      "absent": [
+        "PSL3814",
+        "PSL3820"
+      ]
+    },
+    {
+      "on": "result",
+      "expect": [
+        {
+          "at": "/operations",
+          "where": {
+            "status": "applied"
+          },
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

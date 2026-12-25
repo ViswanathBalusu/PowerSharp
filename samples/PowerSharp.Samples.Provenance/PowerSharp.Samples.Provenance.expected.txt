@@ -2,3 +2,4 @@ marked slides: 1
 finding: PSL4032, Warning
 signed picture: Valid, signer Trusted, made with AI True
 changed picture: Invalid
+signed deck: Valid, signer Trusted

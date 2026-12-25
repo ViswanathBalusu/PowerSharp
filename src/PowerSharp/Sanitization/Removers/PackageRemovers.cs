@@ -172,7 +172,7 @@ internal static class PackageRemovers
         const OleRiskFlags Runs = OleRiskFlags.Executable | OleRiskFlags.Script | OleRiskFlags.Shortcut;
         foreach (OleObjectRisk risk in SecurityRiskSummary.Create(context.Presentation).Objects)
         {
-            if ((risk.Flags & Runs) != 0)
+            if (((risk.Flags | ((risk.Flags & OleRiskFlags.NotFullyChecked) != 0 ? risk.Frame.FindRiskFlagsOfWholeData() : OleRiskFlags.None)) & Runs) != 0)
             {
                 ReplaceByPicture(context, SanitizeCategory.OleExecutables, risk.Frame, risk.Frame.Preview);
             }

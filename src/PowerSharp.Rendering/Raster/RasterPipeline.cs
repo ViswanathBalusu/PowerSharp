@@ -39,6 +39,7 @@ internal static class RasterPipeline
         ct.ThrowIfCancellationRequested();
         ResourceBudget? owned = null;
         ResourceBudget budget = backend.Budget ?? (owned = CreateBudget(backend, ct));
+        long timer = PowerSharpTelemetry.StartOperationTimer();
         using Activity? activity = RasterBackendTelemetry.StartPage(page.Info.Index, engine);
         try
         {
@@ -76,6 +77,7 @@ internal static class RasterPipeline
             }
 
             PowerSharpTelemetry.AddPagesRendered(1, RasterBackendTelemetry.Token(engine.Kind));
+            PowerSharpTelemetry.RecordOperationDuration(PowerSharpTelemetry.SpanNames.RenderPage, timer);
             return new RenderedImage(pixels, format, size.Dpi, options, presentationVersion, engine.Kind, backend.Diagnostics);
         }
         catch (Exception exception)

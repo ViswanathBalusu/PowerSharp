@@ -244,18 +244,18 @@ internal static class CachingRenderer
         }
     }
 
-    private static UInt128 ReadKey(BinaryReader reader)
+    internal static UInt128 ReadKey(BinaryReader reader)
     {
         return System.Buffers.Binary.BinaryPrimitives.ReadUInt128LittleEndian(reader.ReadBytes(16));
     }
 
-    private static ReadOnlyMemory<byte>? Read(IRenderCacheStore store, RenderCacheKey key, CancellationToken ct)
+    internal static ReadOnlyMemory<byte>? Read(IRenderCacheStore store, RenderCacheKey key, CancellationToken ct)
     {
         ValueTask<ReadOnlyMemory<byte>?> task = store.GetAsync(key, ct);
         return task.IsCompletedSuccessfully ? task.Result : task.AsTask().GetAwaiter().GetResult();
     }
 
-    private static void Write(IRenderCacheStore store, RenderCacheKey key, ReadOnlyMemory<byte> value, CancellationToken ct)
+    internal static void Write(IRenderCacheStore store, RenderCacheKey key, ReadOnlyMemory<byte> value, CancellationToken ct)
     {
         ValueTask task = store.SetAsync(key, value, ct);
         if (!task.IsCompletedSuccessfully)

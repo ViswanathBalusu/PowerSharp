@@ -1654,7 +1654,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.23.04 — Connector and arrangement comparisons
 
-- Status: todo
+- Status: review (the decks and tests are there; the reference pictures of PowerPoint are missing)
 - Estimate: S
 - Depends on: T09.11.06, T09.12.06
 - Spec: TR-SHP-006, TR-SHP-010

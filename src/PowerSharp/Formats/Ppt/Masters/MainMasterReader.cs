@@ -31,7 +31,8 @@ internal static class MainMasterReader
     internal static PptMaster Read(PptLoadContext context, RecordReader reader, in RecordEntry container, SlideMaster master)
     {
         MasterTextStyleSet styles = ReadStyles(context, reader, container);
-        master.Name = PageRecords.ReadName(reader, container) ?? PageRecords.ReadName(reader, container, TemplateNameInstance);
+        master.Name = PageRecords.ReadName(reader, container);
+        string? template = PageRecords.ReadName(reader, container, TemplateNameInstance);
         styles.Apply(PptTextType.Title, master.TextStyles.Title, context.Text, context.Defaults.Pictures);
         styles.Apply(PptTextType.Body, master.TextStyles.Body, context.Text, context.Defaults.Pictures);
         styles.Apply(PptTextType.Other, master.TextStyles.Other, context.Text, context.Defaults.Pictures);
@@ -49,7 +50,11 @@ internal static class MainMasterReader
             master.HeaderFooter = RoundTripStylesReader.ReadHeaderFooterDefaults(reader, records) ?? master.HeaderFooter;
         }
 
-        ApplyTheme(context, records, master, result.Scheme, master, master.Name);
+        if (!ApplyTheme(context, records, master, result.Scheme, master, master.Name ?? template))
+        {
+            master.Name ??= template;
+        }
+
         if (result.Scheme is { } scheme)
         {
             context.DerivedMasters.Register(master, scheme);
@@ -91,7 +96,8 @@ internal static class MainMasterReader
     /// <param name="scheme">The color scheme, or <see langword="null"/>.</param>
     /// <param name="fonts">The master whose styles have the fonts, or <see langword="null"/>.</param>
     /// <param name="name">The name of the theme, or <see langword="null"/>.</param>
-    internal static void ApplyTheme(PptLoadContext context, RoundTripRecordSet records, SlideBase master, PptColorScheme? scheme, SlideMaster? fonts, string? name)
+    /// <returns><see langword="true"/> when the file keeps the theme. The template name is the one of that theme then, and says nothing about the master.</returns>
+    internal static bool ApplyTheme(PptLoadContext context, RoundTripRecordSet records, SlideBase master, PptColorScheme? scheme, SlideMaster? fonts, string? name)
     {
         if (context.RoundTrip is { } payloads && RoundTripThemeReader.ReadTheme(payloads, records, master))
         {
@@ -113,7 +119,7 @@ internal static class MainMasterReader
                 }
             }
 
-            return;
+            return true;
         }
 
         Theme theme = master switch
@@ -123,6 +129,7 @@ internal static class MainMasterReader
             _ => ((HandoutMaster)master).Theme,
         };
         ApplyTheme(context, theme, scheme, fonts, name);
+        return false;
     }
 
     private static string? FindTypeface(ListStyle? style)

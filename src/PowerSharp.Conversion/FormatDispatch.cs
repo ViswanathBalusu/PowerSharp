@@ -109,6 +109,25 @@ internal static class FormatDispatch
             throw new InvalidOperationException("The conversion has no slide to write: the presentation has none, or those that are selected are hidden.");
         }
 
+        // The saver signs packages of the PPTX family itself, because it encrypts them afterwards.
+        SealedOutput? signed = ExportFormats.IsPackage(format) ? null : SealedOutput.For(presentation, target.Output);
+        if (signed is null)
+        {
+            return WriteFiles(presentation, format, positions, target, options, ct);
+        }
+
+        if (format == ExportFormat.Pdf)
+        {
+            options = options with { Pdf = signed.Prepare(options.Pdf ?? new PdfExportOptions()) };
+        }
+
+        DispatchResult result = WriteFiles(presentation, format, positions, target with { Output = signed }, options, ct);
+        signed.Complete();
+        return result;
+    }
+
+    private static DispatchResult WriteFiles(Presentation presentation, ExportFormat format, IReadOnlyList<int> positions, DispatchTarget target, ConvertOptions options, CancellationToken ct)
+    {
         ExportPageSelection pages = ExportPageSelection.FromPositions([.. positions]) with { IncludeHidden = true };
         switch (format)
         {

@@ -9,9 +9,13 @@ namespace PowerSharp.Import.Pdf.Conversion;
 /// <summary>The mode that a page is converted with.</summary>
 /// <param name="Mode">The mode.</param>
 /// <param name="FallbackReason">Why it is not the mode of the options, for <see cref="ImportedUnitReport.FallbackReason"/>.</param>
-internal readonly record struct ChosenMode(PdfImportMode Mode, string? FallbackReason = null);
+internal readonly record struct ChosenMode(PdfImportMode Mode, string? FallbackReason = null)
+{
+    /// <summary>Gets how similar the slide is to the page, for <see cref="ImportedUnitReport.FidelityScore"/>; <see langword="null"/> without a probe.</summary>
+    public double? Fidelity { get; init; }
+}
 
-/// <summary>Chooses another mode for pages that the editable mode cannot convert well (spec 31 FR-IMP-278).</summary>
+/// <summary>Chooses another mode for pages that the editable mode cannot convert well (spec 31 FR-IMP-278); <see cref="AutoModeSelector"/> chooses for the mode Auto.</summary>
 internal static class ModeFallbacks
 {
     /// <summary>The reason of a page with more shapes than a slide may have.</summary>

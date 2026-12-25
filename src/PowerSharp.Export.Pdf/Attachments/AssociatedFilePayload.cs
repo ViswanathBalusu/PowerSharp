@@ -18,6 +18,12 @@ internal sealed record AssociatedFilePayload(string? FileName, string MediaType,
     /// <summary>Gets a value that tells whether the catalog and pages list the file in <c>/AF</c>.</summary>
     public bool IsAssociated { get; init; } = true;
 
+    /// <summary>
+    /// Gets the <c>/AFRelationship</c> of a place that is written over when the PDF is complete, or <see langword="null"/> for any other file. Its bytes are not compressed and have no
+    /// checksum, which would be that of the placeholder.
+    /// </summary>
+    public string? ReservedRelationship { get; init; }
+
     /// <summary>Gets when the file was changed, or <see langword="null"/> for the date that the writer has.</summary>
     public DateTimeOffset? Modified { get; init; }
 }

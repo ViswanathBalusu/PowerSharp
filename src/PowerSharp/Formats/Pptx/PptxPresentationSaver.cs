@@ -10,6 +10,7 @@ using System.Threading;
 using PowerSharp.AgentInterface.History;
 using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
+using PowerSharp.Disclosure;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Fonts;
 using PowerSharp.Formats.Pptx.Mapping;
@@ -1863,14 +1864,47 @@ internal sealed class PptxPresentationSaver
         // A plan keeps no output, so there is nothing to encrypt.
         if (_trackChanges || _isCopy || _presentation.ExistingSecurity is not { HasPassword: true } security)
         {
-            WritePlain(output, plan, content, source);
+            WriteSealed(output, plan, content, source);
             return;
         }
 
         // Encryption is the last stage, after the signatures: it reads the finished package, and only its result reaches the output (FR-PPTX-008, FR-SEC-058).
         using var package = new PackageSpool(_blobs);
-        WritePlain(package, plan, content, source);
+        WriteSealed(package, plan, content, source);
         EncryptedContainerWriter.Write(package, _format, security, output, _scope);
+    }
+
+    // The manifest of the provenance covers the bytes of the finished package, signatures included, so it goes in behind them (FR-ENH-162). A reader of the library gets a copy without one.
+    private void WriteSealed(Stream output, PartPlan plan, DraftContent content, IRawEntrySource? source)
+    {
+        if (_trackChanges || _isCopy || _format == DocumentFormat.PptxFlatXml || _presentation.PackageSealer is not { } sealer)
+        {
+            WritePlain(output, plan, content, source);
+            return;
+        }
+
+        using var finished = new PackageSpool(_blobs);
+        WritePlain(finished, plan, content, source);
+        using var prepared = new SealingSpool(_blobs);
+        using Stream package = finished.OpenRead();
+        sealer.Seal(package, prepared, output, _scope);
+    }
+
+    private sealed class SealingSpool(BlobStore blobs) : ISealingSpool, IDisposable
+    {
+        private readonly PackageSpool _spool = new(blobs);
+
+        public Stream Writer => _spool;
+
+        public Stream OpenRead()
+        {
+            return _spool.OpenRead();
+        }
+
+        public void Dispose()
+        {
+            _spool.Dispose();
+        }
     }
 
     private void WritePlain(Stream output, PartPlan plan, DraftContent content, IRawEntrySource? source)

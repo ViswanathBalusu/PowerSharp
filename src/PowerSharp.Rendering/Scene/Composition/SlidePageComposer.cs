@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Graphics.Building;
@@ -126,7 +127,14 @@ internal sealed class SlidePageComposer
             {
                 Shape[] shapes = [.. run];
                 run.Clear();
-                if (!SubListReplayer.TryReplay(cache.Get(key, page.Request.Output, part++, () => SubListReplayer.Build(shapes, page, Walk)), page))
+                int number = part++;
+                SharedSubList Build()
+                {
+                    return SubListReplayer.Build(shapes, page, Walk);
+                }
+
+                Func<SharedSubList> build = page.Request.Caches.Store is { } store ? () => store.GetList(key, source, number, page, Build) : Build;
+                if (!SubListReplayer.TryReplay(cache.Get(key, page.Request.Output, number, build), page))
                 {
                     Walk(shapes, page);
                 }

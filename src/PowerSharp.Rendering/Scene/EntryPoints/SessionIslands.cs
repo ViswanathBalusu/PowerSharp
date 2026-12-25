@@ -34,7 +34,7 @@ internal sealed class SessionIslands : IRasterIslandRenderer
         }
 
         // The pictures come from the session, which needs its options first.
-        var islands = new SessionIslands();
+        var islands = new SessionIslands { Limits = limits };
         var session = RenderSession.Create(presentation, options with { Contributors = options.Contributors with { Islands = islands } }, fonts, caches: caches);
         islands._backend = new Lazy<ManagedRasterBackend>(() => new ManagedRasterBackend(new RasterBackendOptions
         {
@@ -44,6 +44,9 @@ internal sealed class SessionIslands : IRasterIslandRenderer
         }));
         return session;
     }
+
+    /// <summary>Gets the limits of the pictures.</summary>
+    internal RasterLimits Limits { get; private init; } = RasterLimits.Default;
 
     /// <inheritdoc/>
     public RasterIsland Render(IslandRequest request, CancellationToken ct)

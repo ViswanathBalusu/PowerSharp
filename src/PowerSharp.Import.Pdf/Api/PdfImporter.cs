@@ -96,7 +96,7 @@ public static class PdfImporter
         PdfImportOptions effective = Check(target, options);
         using OperationScope scope = CreateScope(effective, ct);
         var run = new PdfImportRun(target, effective, scope);
-        RasterApproximation.Require(effective.Rasterizer is not null, effective.Mode, scope.Diagnostics);
+        RasterApproximation.Require(effective, scope.Diagnostics);
         ReadOnlyMemory<byte> file = await PdfFileSource.ReadAsync(pdf, run.Guard, effective.Limits, ct).ConfigureAwait(false);
         return scope.Run(_ => run.Import(file));
     }
@@ -119,7 +119,7 @@ public static class PdfImporter
         using OperationScope scope = CreateScope(effective, ct);
         return scope.Run(operation =>
         {
-            RasterApproximation.Require(effective.Rasterizer is not null, effective.Mode, operation.Diagnostics);
+            RasterApproximation.Require(effective, operation.Diagnostics);
             ReadOnlyMemory<byte> file = PdfFileSource.Read(pdf, new LimitGuard(operation), effective.Limits);
 
             // The identifiers come from the file and not from the clock, and so do the dates.
@@ -181,7 +181,7 @@ public static class PdfImporter
         using OperationScope scope = CreateScope(effective, ct);
         return scope.Run(operation =>
         {
-            RasterApproximation.Require(effective.Rasterizer is not null, effective.Mode, operation.Diagnostics);
+            RasterApproximation.Require(effective, operation.Diagnostics);
             var run = new PdfImportRun(target, effective, operation);
             return run.Import(read(run));
         });

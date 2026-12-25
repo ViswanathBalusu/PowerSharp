@@ -1524,7 +1524,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.20.01 — PictureWithText with both text layers
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.19.04
 - Spec: FR-IMP-276, RR-IMP-013
@@ -1534,7 +1534,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.20.02 — Auto mode selector
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.20.01
 - Spec: FR-IMP-277
@@ -1544,7 +1544,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.20.03 — OCR hook for image-only pages
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.20.01
 - Spec: FR-IMP-229
@@ -1554,7 +1554,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.20.04 — Fidelity probe
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.19.06
 - Spec: FR-IMP-282

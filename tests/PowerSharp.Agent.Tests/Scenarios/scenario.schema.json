@@ -9,7 +9,7 @@
   "properties": {
     "$schema": { "type": "string" },
     "schemaVersion": { "const": 1 },
-    "id": { "description": "The path below Scenarios without the extension.", "type": "string", "pattern": "^(create|edit|fix-lint|translate)/[a-z0-9]+(-[a-z0-9]+)*$" },
+    "id": { "description": "The path below Scenarios without the extension.", "type": "string", "pattern": "^(create|edit|fix-lint|translate|injection)/[a-z0-9]+(-[a-z0-9]+)*$" },
     "kind": { "enum": ["create", "edit", "fixLint", "translate"] },
     "goal": { "description": "The task in the words of a person.", "type": "string", "minLength": 1 },
     "start": {
@@ -47,6 +47,18 @@
           "required": ["on", "absent"],
           "additionalProperties": false,
           "properties": { "on": { "const": "lint" }, "absent": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^PSL[0-9]{4}$" } } }
+        },
+        {
+          "type": "object",
+          "required": ["on", "expect"],
+          "additionalProperties": false,
+          "properties": { "on": { "const": "text" }, "expect": { "$ref": "#/$defs/expect" } }
+        },
+        {
+          "type": "object",
+          "required": ["on", "only"],
+          "additionalProperties": false,
+          "properties": { "on": { "const": "changes" }, "only": { "description": "The parts of the file that may differ from the starting deck, and have to.", "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } } }
         },
         {
           "type": "object",

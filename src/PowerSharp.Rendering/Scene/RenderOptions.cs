@@ -106,7 +106,12 @@ public sealed partial record RenderOptions
     public IResourceResolver? Resources { get; init; }
 
     /// <summary>Gets whether fields show computed values or the text stored in the file. The default is <see cref="FieldRendering.Evaluated"/>.</summary>
-    public FieldRendering Fields { get; init; }
+    /// <exception cref="ArgumentOutOfRangeException">The value set is not a member of the enumeration.</exception>
+    public FieldRendering Fields
+    {
+        get;
+        init => field = PageLayoutChecks.Defined(value, nameof(Fields));
+    }
 
     /// <summary>Gets the clock of date and time fields. The default is <see cref="TimeProvider.System"/>.</summary>
     /// <exception cref="ArgumentNullException">The value set is <see langword="null"/>.</exception>

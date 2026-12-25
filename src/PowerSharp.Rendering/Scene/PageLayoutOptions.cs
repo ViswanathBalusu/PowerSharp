@@ -124,9 +124,9 @@ public sealed record HandoutPageLayout : PageLayoutOptions
 /// <summary>The look of the area that shows the comments of a slide next to it.</summary>
 /// <param name="Width">The extent of the area, or <see langword="null"/> for 2.5 inches at the right or 30% of the slide height at the bottom.</param>
 /// <param name="Background">The color behind the comments, or <see langword="null"/> for #F2F2F2.</param>
-/// <param name="ShowCommentsWithoutAuthor">Whether comments that name no author are shown.</param>
-/// <param name="IncludeReplies">Whether replies are shown.</param>
-/// <param name="MarkersOnSlide">Whether the slide shows a numbered marker where each comment is anchored.</param>
+/// <param name="ShowCommentsWithoutAuthor">Whether comments that name no author are shown. The default is <see langword="true"/>.</param>
+/// <param name="IncludeReplies">Whether replies are shown. The default is <see langword="true"/>.</param>
+/// <param name="MarkersOnSlide">Whether the slide shows a numbered marker where each comment is anchored. The default is <see langword="true"/>.</param>
 public sealed record CommentsAreaOptions(
     Length? Width = null,
     ColorSpec? Background = null,

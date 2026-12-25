@@ -3056,6 +3056,7 @@ These rules are observed PowerPoint behaviour. `GetEffectiveText` and DeckView r
 - Automatic title shown (`c:title` without `c:tx`).
 - Legend at the bottom for multi-series and pie-family charts; no legend for other single-series charts.
 - Major gridlines on the value axis.
+- No tick marks on either axis (`c:majorTickMark` and `c:minorTickMark` none). They are written, because an absent element means cross.
 - Explicit formatting from the PowerSharp default style.
 - `c:roundedCorners` false.
 - `c:dispBlanksAs` gap.

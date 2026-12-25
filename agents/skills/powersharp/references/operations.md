@@ -1032,6 +1032,24 @@ No members of its own.
 {"op":"setPictureLocks","target":"slide:256/shape:2","locks":{"noCrop":true}}
 ```
 
+## Rendering
+
+### setBackgroundGraphicsVisible
+
+`target`* string, `visible`* boolean.
+
+```json
+{"op":"setBackgroundGraphicsVisible","target":"slide:256","visible":false}
+```
+
+### setBlackWhiteMode
+
+`targets`* list of string, `mode`* (color | automatic | gray | lightGray | inverseGray | grayWhite | blackGray | blackWhite | black | white | hidden).
+
+```json
+{"op":"setBlackWhiteMode","targets":["slide:256/shape:2"],"mode":"automatic"}
+```
+
 ## Sections
 
 ### addSection

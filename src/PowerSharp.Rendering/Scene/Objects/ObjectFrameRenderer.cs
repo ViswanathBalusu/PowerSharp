@@ -7,6 +7,8 @@ using PowerSharp.Formatting;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Geometry;
+using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
@@ -15,11 +17,12 @@ using PowerSharp.Objects;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
+using DrawnFormat = PowerSharp.Graphics.Images.ImageFormat;
 
 namespace PowerSharp.Rendering.Scene;
 
 // OLE objects, ActiveX controls, 3D models and camera feeds (spec 15 RR-MED-004, 005, 014, 015): the stored picture, else the fallback picture of
-// the file, else a placeholder.
+// the file, else a placeholder. A 3D model whose stored picture is out of date is drawn from its triangles.
 internal sealed class ObjectFrameRenderer : IElementPart
 {
     internal static ObjectFrameRenderer Instance { get; } = new();
@@ -37,7 +40,7 @@ internal sealed class ObjectFrameRenderer : IElementPart
 
                 break;
             case Model3DFrame model:
-                if (!TryPicture(element, model.Poster) && !FrameFallbackChain.TryDraw(element))
+                if (!(model.NeedsPoster && TryMesh(element, model)) && !TryPicture(element, model.Poster) && !FrameFallbackChain.TryDraw(element) && !TryMesh(element, model))
                 {
                     element.Page.ReportOnce(PowerSharp.Diagnostics.DiagnosticDescriptors.ThreeDModelInvalidOrPosterStale, element.Ref, element.Ref);
                     ObjectPlaceholders.Model3D(element);
@@ -54,6 +57,25 @@ internal sealed class ObjectFrameRenderer : IElementPart
             default:
                 break;
         }
+    }
+
+    // The triangles of a model whose poster no longer shows it (FR-MED-207).
+    private static bool TryMesh(ElementContext element, Model3DFrame model)
+    {
+        PageBuildState page = element.Page;
+        if (Model3DPosterRenderer.Render(model, page.Colors.Theme, page.CancellationToken) is not { } picture)
+        {
+            return false;
+        }
+
+        float dpi = element.Size.Width > 0 ? picture.Width * 72 / element.Size.Width : 96;
+        var image = ImageResource.CreateRaster(page.Snapshot.Presentation.Blobs.Add(picture.Png.ToArray()), DrawnFormat.Png, new Size2I(picture.Width, picture.Height), dpi, dpi);
+        using (page.Builder.Transform(element.Transform))
+        {
+            page.Builder.DrawImage(page.Builder.AddImage(image), new Matrix3x2(element.Size.Width, 0, 0, element.Size.Height, 0, 0), new RectangleF(0, 0, 1, 1));
+        }
+
+        return true;
     }
 
     // The controls of a slide are not in its shape tree; PowerPoint keeps their pictures beside it.

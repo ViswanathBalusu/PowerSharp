@@ -31,6 +31,12 @@ public sealed class ProvenanceSampleTests
         // Other programs open the picture too: the chunk is a right one.
         Assert.IsGreaterThan(0, Imaging.RasterImage.Decode(picture).Width);
 
+        VerificationResult page = ProvenanceVerifier.VerifySidecar(File.ReadAllBytes(Path.Combine(folder.Path, "page.svg")), File.ReadAllBytes(Path.Combine(folder.Path, "page.c2pa")));
+        Assert.AreEqual(ManifestStatus.Valid, page.Status);
+        VerificationResult deck = ProvenanceVerifier.Verify(File.ReadAllBytes(Path.Combine(folder.Path, "plan.pptx")));
+        Assert.AreEqual(ManifestStatus.Valid, deck.Status, deck.Reason);
+        Assert.AreEqual(ManifestLocation.Pptx, deck.Location);
+
         var sarif = JsonElement.Parse(File.ReadAllText(Path.Combine(folder.Path, "plan.sarif")));
         JsonElement run = sarif.GetProperty("runs")[0];
         Assert.IsGreaterThan(0, run.GetProperty("results").GetArrayLength());

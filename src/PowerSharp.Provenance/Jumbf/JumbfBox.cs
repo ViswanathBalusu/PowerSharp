@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace PowerSharp.Provenance.Jumbf;
 
@@ -37,6 +38,15 @@ public sealed class JumbfBox
 
     /// <summary>Gets the description box content of a superbox, or <see langword="null"/> for a content box.</summary>
     public JumbfDescription? Description { get; }
+
+    /// <summary>
+    /// Gets everything after the header of a superbox as it was read, or empty for one that was made here. Other writers choose other headers for the boxes inside, and the hashes and
+    /// signatures of their manifests hold only for the bytes that they wrote.
+    /// </summary>
+    internal ReadOnlyMemory<byte> RawContent { get; private init; }
+
+    /// <summary>Gets whether the writer gives <see cref="RawContent"/> back instead of writing the boxes in its own form.</summary>
+    internal bool KeepsBytes { get; private init; }
 
     /// <summary>Gets the boxes that follow the description box inside a superbox; empty for a content box.</summary>
     public IReadOnlyList<JumbfBox> Children => _children;
@@ -163,10 +173,17 @@ public sealed class JumbfBox
             : $"{JumbfBoxTypes.ToText(Type)} {Payload.Length.ToString(CultureInfo.InvariantCulture)} bytes";
     }
 
-    /// <summary>Creates a superbox from parts that a reader already validated.</summary>
-    internal static JumbfBox FromParsedSuperbox(JumbfDescription description, JumbfBox[] children)
+    /// <summary>Gives a box that is written with the bytes that were read, and the boxes inside it too.</summary>
+    /// <returns>The box; a content box is the same one.</returns>
+    internal JumbfBox AsRead()
     {
-        return new(JumbfBoxTypes.Superbox, ReadOnlyMemory<byte>.Empty, description, children);
+        return RawContent.IsEmpty ? this : new(Type, Payload, Description, [.. _children.Select(static child => child.AsRead())]) { RawContent = RawContent, KeepsBytes = true };
+    }
+
+    /// <summary>Creates a superbox from parts that a reader already validated.</summary>
+    internal static JumbfBox FromParsedSuperbox(JumbfDescription description, JumbfBox[] children, ReadOnlyMemory<byte> rawContent)
+    {
+        return new(JumbfBoxTypes.Superbox, ReadOnlyMemory<byte>.Empty, description, children) { RawContent = rawContent };
     }
 
     /// <summary>Creates a content box without the type check of the public factory.</summary>

@@ -6844,7 +6844,7 @@ Diagnostic, severity warning, category UnexpectedContent, since 1.0.0
 
 Message: `Unknown OMML element or attribute preserved.`
 
-Remediation: Choose an entry whose IsAvailable is true in SmartArtLibrary (Layouts, ColorStyles, QuickStyles), or pass a definition of your own.
+Remediation: The content is kept and written back unchanged, but the object model does not show it. Edit the equation in PowerPoint if you need to change that part.
 
 <a id="ps1902"></a>
 
@@ -6854,7 +6854,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `a14:m read without the shape-level mc:AlternateContent; the wrapper is added on save.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the next save writes the alternate content that the format expects.
 
 <a id="ps1903"></a>
 
@@ -6864,7 +6864,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Fallback picture regenerated because the math changed.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the picture for programs without equation support was drawn again from the changed equation. Look at it if such a program matters.
 
 <a id="ps1904"></a>
 
@@ -6874,7 +6874,7 @@ Diagnostic, severity error, category Limits, since 1.0.0
 
 Message: `Math nesting or size limit exceeded; the a14:m content is preserved verbatim and not modelled.`
 
-Remediation: _not written yet_
+Remediation: The equation is kept as it is and cannot be read or edited. Split it into smaller equations, or raise the math limits of the load options for input that you trust.
 
 Requirements: FR-MTH-230
 
@@ -6886,7 +6886,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Requested math font not found; a fallback math font was used.`
 
-Remediation: _not written yet_
+Remediation: Install the math font, or give its folder to the font options, or set another math font for the equations.
 
 <a id="ps1906"></a>
 
@@ -6896,7 +6896,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `No font with a MATH table available; degraded layout used.`
 
-Remediation: _not written yet_
+Remediation: Give a font with an OpenType MATH table (for example STIX Two Math or Latin Modern Math) to the font options; without one the layout is approximate.
 
 Requirements: FR-MTH-181
 
@@ -6908,7 +6908,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Invalid OMML value or structure repaired (clamped, padded, defaulted).`
 
-Remediation: _not written yet_
+Remediation: The value or structure was repaired on load and is written repaired. Compare the equation with the source if it matters.
 
 Requirements: SR-MTH-031, SR-MTH-038, SR-MTH-055, SR-MTH-056
 
@@ -6920,7 +6920,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Math converted to linear text for a target without math support.`
 
-Remediation: _not written yet_
+Remediation: The target has no equations, so the text of the linear format is written. Keep the PPTX if the equation has to stay editable.
 
 <a id="ps1909"></a>
 
@@ -6930,7 +6930,7 @@ Diagnostic, severity warning, category Compatibility, since 1.0.0
 
 Message: `Conversion was lossy; details in the ConversionReport.`
 
-Remediation: _not written yet_
+Remediation: Read the conversion report for what was lost, and compare the result with the source.
 
 <a id="psa1901"></a>
 
@@ -9608,7 +9608,9 @@ Operation error, since 1.0.0
 
 Message: `A measuring request needs PowerSharp.Rendering, which is not available.`
 
-Remediation: _not written yet_
+Remediation: Reference the package PowerSharp.Rendering: call its presentation.Describe(options, measure: true) for a view with measured fields, and set ApplyOptions.Layout to RenderingLayoutServices.Default for operations that measure. Without the package, ask for the view without measure.
+
+Requirements: FR-SCN-520
 
 <a id="psl2401"></a>
 

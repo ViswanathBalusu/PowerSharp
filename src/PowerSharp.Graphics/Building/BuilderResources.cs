@@ -1,7 +1,5 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using PowerSharp.Graphics.Resources;
 
 // The resource types of chapter 03 are defined by later stories. The builder closes the resource tables over the same types as
@@ -44,34 +42,20 @@ namespace PowerSharp.Graphics.Building;
 internal sealed class BuilderResources
 {
     private readonly BuilderLimits _limits;
-    private readonly ResourceInterner<PendingPath> _paths;
-    private readonly ResourceInterner<PendingPaint> _paints;
-    private readonly List<int> _paintDepths = [];
-    private readonly ResourceInterner<PendingStroke> _strokes;
-    private readonly ResourceInterner<PendingImage> _images;
-    private readonly ResourceInterner<PendingGlyphRun> _glyphRuns;
-    private readonly List<PendingSubList> _subLists = [];
-    private readonly List<BoundsTracker.Box> _subListBounds = [];
-    private readonly List<PendingLink> _links = [];
-    private readonly List<PendingTag> _tags = [];
-
+    private Tables? _tables;
     private long _pathPoints;
 
     /// <summary>Creates empty tables.</summary>
     /// <param name="limits">The limits that the number of resources and the number of path points are checked against (FR-DLS-017).</param>
-    internal BuilderResources(BuilderLimits limits)
+    /// <param name="tables">The empty tables of an earlier page, from <see cref="Close"/>, or <see langword="null"/> for new ones.</param>
+    internal BuilderResources(BuilderLimits limits, Tables? tables = null)
     {
         _limits = limits;
-
-        // The tables are used one call at a time, so they share the two writers of canonical forms.
-        var probe = new StructuralHasher();
-        var stored = new StructuralHasher();
-        _paths = new ResourceInterner<PendingPath>(probe, stored);
-        _paints = new ResourceInterner<PendingPaint>(probe, stored);
-        _strokes = new ResourceInterner<PendingStroke>(probe, stored);
-        _images = new ResourceInterner<PendingImage>(probe, stored);
-        _glyphRuns = new ResourceInterner<PendingGlyphRun>(probe, stored);
+        _tables = tables;
     }
+
+    // New ones when there are none: at the first page of a builder, and for a late sub-list builder of a built page.
+    private Tables Own => _tables ??= new Tables();
 
     /// <summary>Gets the limits that the tables are checked against.</summary>
     internal BuilderLimits Limits => _limits;
@@ -79,87 +63,87 @@ internal sealed class BuilderResources
     /// <summary>Gets a value that tells whether the page these tables belong to was built; sub-list builders of a built page cannot finish.</summary>
     internal bool IsClosed { get; private set; }
 
-    internal int PathCount => _paths.Count;
+    internal int PathCount => Own.Paths.Count;
 
-    internal int PaintCount => _paints.Count;
+    internal int PaintCount => Own.Paints.Count;
 
-    internal int StrokeCount => _strokes.Count;
+    internal int StrokeCount => Own.Strokes.Count;
 
-    internal int ImageCount => _images.Count;
+    internal int ImageCount => Own.Images.Count;
 
-    internal int GlyphRunCount => _glyphRuns.Count;
+    internal int GlyphRunCount => Own.GlyphRuns.Count;
 
-    internal int SubListCount => _subLists.Count;
+    internal int SubListCount => Own.SubLists.Count;
 
-    internal int LinkCount => _links.Count;
+    internal int LinkCount => Own.Links.Count;
 
-    internal int TagCount => _tags.Count;
+    internal int TagCount => Own.Tags.Count;
 
     internal PathId AddPath(PendingPath path)
     {
-        ResourceInterner<PendingPath>.Lookup lookup = _paths.Find(path);
+        ResourceInterner<PendingPath>.Lookup lookup = Own.Paths.Find(path);
         if (lookup.Found)
         {
             return new PathId(lookup.Index);
         }
 
         _limits.RequirePathPointRoom(_pathPoints, path.PointCount);
-        _limits.RequireResourceRoom(_paths.Count);
-        PathId id = new(_paths.Add(path, lookup));
+        _limits.RequireResourceRoom(Own.Paths.Count);
+        PathId id = new(Own.Paths.Add(path, lookup));
         _pathPoints += path.PointCount;
         return id;
     }
 
     internal PaintId AddPaint(PendingPaint paint, int subListDepth)
     {
-        ResourceInterner<PendingPaint>.Lookup lookup = _paints.Find(paint);
+        ResourceInterner<PendingPaint>.Lookup lookup = Own.Paints.Find(paint);
         if (lookup.Found)
         {
             return new PaintId(lookup.Index);
         }
 
-        _limits.RequireResourceRoom(_paints.Count);
-        int index = _paints.Add(paint, lookup);
-        _paintDepths.Add(subListDepth);
+        _limits.RequireResourceRoom(Own.Paints.Count);
+        int index = Own.Paints.Add(paint, lookup);
+        Own.PaintDepths.Add(subListDepth);
         return new PaintId(index);
     }
 
     internal StrokeId AddStroke(PendingStroke stroke)
     {
-        return new StrokeId(Intern(_strokes, stroke));
+        return new StrokeId(Intern(Own.Strokes, stroke));
     }
 
     internal ImageId AddImage(PendingImage image)
     {
-        return new ImageId(Intern(_images, image));
+        return new ImageId(Intern(Own.Images, image));
     }
 
     internal GlyphRunId AddGlyphRun(PendingGlyphRun glyphRun)
     {
-        return new GlyphRunId(Intern(_glyphRuns, glyphRun));
+        return new GlyphRunId(Intern(Own.GlyphRuns, glyphRun));
     }
 
     internal LinkId AddLink(PendingLink link)
     {
-        _limits.RequireResourceRoom(_links.Count);
-        _links.Add(link);
-        return new LinkId(_links.Count - 1);
+        _limits.RequireResourceRoom(Own.Links.Count);
+        Own.Links.Add(link);
+        return new LinkId(Own.Links.Count - 1);
     }
 
     internal TagId AddTag(PendingTag tag)
     {
-        _limits.RequireResourceRoom(_tags.Count);
-        _tags.Add(tag);
-        return new TagId(_tags.Count - 1);
+        _limits.RequireResourceRoom(Own.Tags.Count);
+        Own.Tags.Add(tag);
+        return new TagId(Own.Tags.Count - 1);
     }
 
     /// <summary>Adds a finished sub-list with the bounds of its content in its own space (FR-DLS-016).</summary>
     internal SubListId AddSubList(PendingSubList subList, BoundsTracker.Box contentBounds)
     {
-        _limits.RequireResourceRoom(_subLists.Count);
-        _subLists.Add(subList);
-        _subListBounds.Add(contentBounds);
-        return new SubListId(_subLists.Count - 1);
+        _limits.RequireResourceRoom(Own.SubLists.Count);
+        Own.SubLists.Add(subList);
+        Own.SubListBounds.Add(contentBounds);
+        return new SubListId(Own.SubLists.Count - 1);
     }
 
     /// <summary>Gets the number of commands that finished sub-lists dropped (FR-DLS-018); the page adds them to its own count.</summary>
@@ -174,69 +158,85 @@ internal sealed class BuilderResources
     /// <summary>Gets the content bounds of a finished sub-list in its own space; the ID must have been checked.</summary>
     internal BoundsTracker.Box BoundsOf(SubListId id)
     {
-        return _subListBounds[id.Index];
+        return Own.SubListBounds[id.Index];
     }
 
     /// <summary>Gets the path that an ID refers to; the ID must have been checked.</summary>
     internal PendingPath PathAt(PathId id)
     {
-        return _paths[id.Index];
+        return Own.Paths[id.Index];
     }
 
     /// <summary>Gets the stroke style that an ID refers to; the ID must have been checked.</summary>
     internal PendingStroke StrokeAt(StrokeId id)
     {
-        return _strokes[id.Index];
+        return Own.Strokes[id.Index];
     }
 
     /// <summary>Gets the glyph-run resource that an ID refers to; the ID must have been checked.</summary>
     internal PendingGlyphRun GlyphRunAt(GlyphRunId id)
     {
-        return _glyphRuns[id.Index];
+        return Own.GlyphRuns[id.Index];
     }
 
     /// <summary>Gets the nesting depth of a finished sub-list; the ID must have been checked.</summary>
     internal int DepthOf(SubListId id)
     {
-        return _subLists[id.Index].Depth;
+        return Own.SubLists[id.Index].Depth;
     }
 
     /// <summary>Gets the depth of the sub-list that a paint refers to, or 0 when it refers to none; the ID must have been checked.</summary>
     internal int DepthOf(PaintId id)
     {
-        return _paintDepths[id.Index];
+        return Own.PaintDepths[id.Index];
     }
 
     /// <summary>Gets the image that an ID refers to; the ID must have been checked.</summary>
     internal PendingImage ImageAt(ImageId id)
     {
-        return _images[id.Index];
+        return Own.Images[id.Index];
     }
 
     /// <summary>Gets the paint that an ID refers to; the ID must have been checked.</summary>
     internal PendingPaint PaintAt(PaintId id)
     {
-        return _paints[id.Index];
+        return Own.Paints[id.Index];
     }
 
     /// <summary>Freezes a copy of the tables as the resources of a display list.</summary>
     internal DisplayListResources<PendingPath, PendingPaint, PendingStroke, PendingImage, PendingGlyphRun, PendingSubList, PendingLink, PendingTag> Freeze()
     {
         return new DisplayListResources<PendingPath, PendingPaint, PendingStroke, PendingImage, PendingGlyphRun, PendingSubList, PendingLink, PendingTag>(
-            ResourceTable.Create<PathId, PendingPath>(_paths.AsSpan()),
-            ResourceTable.Create<PaintId, PendingPaint>(_paints.AsSpan()),
-            ResourceTable.Create<StrokeId, PendingStroke>(_strokes.AsSpan()),
-            ResourceTable.Create<ImageId, PendingImage>(_images.AsSpan()),
-            ResourceTable.Create<GlyphRunId, PendingGlyphRun>(_glyphRuns.AsSpan()),
-            ResourceTable.Create<SubListId, PendingSubList>(CollectionsMarshal.AsSpan(_subLists)),
-            ResourceTable.Create<LinkId, PendingLink>(CollectionsMarshal.AsSpan(_links)),
-            ResourceTable.Create<TagId, PendingTag>(CollectionsMarshal.AsSpan(_tags)));
+            ResourceTable.Create<PathId, PendingPath>(Own.Paths.AsSpan()),
+            ResourceTable.Create<PaintId, PendingPaint>(Own.Paints.AsSpan()),
+            ResourceTable.Create<StrokeId, PendingStroke>(Own.Strokes.AsSpan()),
+            ResourceTable.Create<ImageId, PendingImage>(Own.Images.AsSpan()),
+            ResourceTable.Create<GlyphRunId, PendingGlyphRun>(Own.GlyphRuns.AsSpan()),
+            ResourceTable.Create<SubListId, PendingSubList>(Own.SubLists.AsSpan()),
+            ResourceTable.Create<LinkId, PendingLink>(Own.Links.AsSpan()),
+            ResourceTable.Create<TagId, PendingTag>(Own.Tags.AsSpan()));
     }
 
-    /// <summary>Marks the tables as belonging to a built page.</summary>
-    internal void Close()
+    /// <summary>
+    /// Marks the resources as belonging to a built page and gives the tables away. A sub-list builder of that page may still add to them, which has no effect on the next page.
+    /// </summary>
+    /// <returns>The tables, empty.</returns>
+    internal Tables Close()
     {
         IsClosed = true;
+        Tables tables = Own;
+        _tables = null;
+        tables.Clear();
+        return tables;
+    }
+
+    /// <summary>Makes room for a number of paths and paints at once.</summary>
+    /// <param name="count">The number of each that is expected; a hint.</param>
+    internal void EnsureCapacity(int count)
+    {
+        Own.Paths.EnsureCapacity(count);
+        Own.Paints.EnsureCapacity(count);
+        Own.PaintDepths.EnsureCapacity(count);
     }
 
     // Returns the ID of a stored equal value, or stores the value when the table has room.
@@ -251,5 +251,43 @@ internal sealed class BuilderResources
 
         _limits.RequireResourceRoom(table.Count);
         return table.Add(value, lookup);
+    }
+
+    /// <summary>The tables themselves, which one page after the other uses.</summary>
+    internal sealed class Tables
+    {
+        internal ResourceInterner<PendingPath> Paths { get; } = new();
+
+        internal ResourceInterner<PendingPaint> Paints { get; } = new();
+
+        internal PooledBuffer<int> PaintDepths { get; } = new();
+
+        internal ResourceInterner<PendingStroke> Strokes { get; } = new();
+
+        internal ResourceInterner<PendingImage> Images { get; } = new();
+
+        internal ResourceInterner<PendingGlyphRun> GlyphRuns { get; } = new();
+
+        internal PooledBuffer<PendingSubList> SubLists { get; } = new();
+
+        internal PooledBuffer<BoundsTracker.Box> SubListBounds { get; } = new();
+
+        internal PooledBuffer<PendingLink> Links { get; } = new();
+
+        internal PooledBuffer<PendingTag> Tags { get; } = new();
+
+        internal void Clear()
+        {
+            Paths.Clear();
+            Paints.Clear();
+            PaintDepths.Clear();
+            Strokes.Clear();
+            Images.Clear();
+            GlyphRuns.Clear();
+            SubLists.Clear();
+            SubListBounds.Clear();
+            Links.Clear();
+            Tags.Clear();
+        }
     }
 }

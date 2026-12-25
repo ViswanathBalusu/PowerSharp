@@ -37,6 +37,9 @@ internal sealed class SessionCaches
     /// <summary>Gets how often the caches of whole results were asked for one.</summary>
     internal long Lookups => TextLayouts.Hits + TextLayouts.Misses + Outlines.Lookups + SharedSubLists.Lookups + HandoutComments.Lookups;
 
+    /// <summary>Gets what looks for pages in the store of the options, or <see langword="null"/> without one.</summary>
+    internal RenderCacheStage? Store { get; init; }
+
     /// <summary>Gets the layouts of equations.</summary>
     internal MathLayoutCache MathLayouts { get; } = new();
 

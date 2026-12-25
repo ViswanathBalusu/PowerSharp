@@ -137,6 +137,15 @@ internal sealed class ImageStore
         return mark.Paint.IsNone && _decoder.IsStencil(mark.Dictionary);
     }
 
+    /// <summary>Tells whether an image is the mask that its paint shows through.</summary>
+    /// <param name="mark">The image.</param>
+    /// <returns><see langword="true"/> for a stencil mask.</returns>
+    public bool IsStencil(ImageMark mark)
+    {
+        ArgumentNullException.ThrowIfNull(mark);
+        return _decoder.IsStencil(mark.Dictionary);
+    }
+
     private PdfPattern? PatternOf(ImageMark mark)
     {
         return _decoder.IsStencil(mark.Dictionary) ? mark.Paint.Pattern : null;

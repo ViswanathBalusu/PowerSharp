@@ -17,6 +17,7 @@ using PowerSharp.Benchmarks.Progress;
 using PowerSharp.Benchmarks.Rendering;
 using PowerSharp.Benchmarks.Resources;
 using PowerSharp.Benchmarks.Save;
+using PowerSharp.Benchmarks.Telemetry;
 using PowerSharp.Benchmarks.Text;
 using PowerSharp.Benchmarks.Values;
 using PowerSharp.Benchmarks.Vba;
@@ -46,7 +47,9 @@ public static class HarnessCatalog
             .. ExportBenchmarks.Create(),
             .. WebExportBenchmarks.Create(),
             .. DeckViewBenchmarks.Create(),
+            .. DescribeBudgetBenchmarks.Create(),
             .. OperationBenchmarks.Create(),
+            .. ApplyBudgetBenchmarks.Create(),
             .. VisionAndBuilderBenchmarks.Create(),
             .. McpLatencyBenchmarks.Create(),
             .. StreamingOverheadBenchmarks.Create(),
@@ -54,6 +57,7 @@ public static class HarnessCatalog
             .. ColorBenchmarks.Create(),
             .. DeterministicMathBenchmarks.Create(),
             .. DiagnosticsBenchmarks.Create(),
+            .. OverheadBenchmarks.Create(),
             .. BudgetBenchmarks.Create(),
             .. MonitoredStreamBenchmarks.Create(),
             .. ProgressBenchmarks.Create(),

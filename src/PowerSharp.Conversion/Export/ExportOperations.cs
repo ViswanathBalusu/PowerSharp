@@ -547,7 +547,9 @@ public sealed class ExportOperations : IPresentationExporter
         IExportOutput output = execution.Files ?? (IExportOutput?)zip ?? new Converter.SingleOutput(stream!);
         if (format.Format is not { } known)
         {
-            FramesExportResult frames = presentation.SaveAsFrames(output, FrameOptions(plan, options.Rendering!, sink), ct);
+            var signed = SealedOutput.For(presentation, output);
+            FramesExportResult frames = presentation.SaveAsFrames(signed ?? output, FrameOptions(plan, options.Rendering!, sink), ct);
+            signed?.Complete();
             return new DispatchResult(frames.Summary.PageCount, frames);
         }
 

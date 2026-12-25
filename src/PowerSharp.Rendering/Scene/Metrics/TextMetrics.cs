@@ -9,7 +9,7 @@ namespace PowerSharp.Rendering;
 /// <summary>How the text of an element fits its place (FR-SCN-451), from the layout that is drawn.</summary>
 /// <param name="ContentBounds">The box around the lines, in page points.</param>
 /// <param name="AvailableBounds">The box that the text may take, the text rectangle inside of the insets, in page points.</param>
-/// <param name="OverflowPoints">How much higher the text is than its place, across the lines; 0 when it fits.</param>
+/// <param name="OverflowPoints">How much higher the text is than its place, in points across the lines; 0 when it fits.</param>
 /// <param name="OverflowLines">The number of lines that reach out of the place, those that are not drawn included.</param>
 /// <param name="LineCount">The number of lines, those that are not drawn included.</param>
 /// <param name="MinFontSize">

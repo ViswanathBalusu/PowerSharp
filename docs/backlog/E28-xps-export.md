@@ -681,7 +681,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.14.02 — XPS sample
 
-- Status: todo
+- Status: review (the sample is there; the validation needs the schemas of XPS)
 - Estimate: XS
 - Depends on: none
 - Spec: IR-XPS-001

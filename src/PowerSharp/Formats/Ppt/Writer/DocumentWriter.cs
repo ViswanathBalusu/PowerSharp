@@ -228,9 +228,10 @@ internal static class DocumentWriter
             WritePreserved(data, preserved, RecordType.EnvelopeFlags9Atom);
             WritePreserved(data, preserved, RecordType.EnvelopeData9Atom);
         });
+        byte[] original = DowngradedDocumentTag.Create(context);
         TagCollection? strings = presentation.ExistingCustomData?.Tags;
         bool hasForeign = preserved.Exists(static record => PreservedRecords.GetType(record.Span) == RecordType.ProgBinaryTag);
-        if (strings is { Count: > 0 } || hasForeign || tag12.Length + tag11.Length + tag10.Length + tag9.Length > 0)
+        if (strings is { Count: > 0 } || hasForeign || tag12.Length + tag11.Length + tag10.Length + tag9.Length + original.Length > 0)
         {
             writer.BeginContainer((ushort)RecordType.ProgTags);
             if (strings is not null)
@@ -243,6 +244,7 @@ internal static class DocumentWriter
             ProgTagWriter.WriteBinary(writer, ProgTagWriter.Tag10, tag10);
             ProgTagWriter.WriteBinary(writer, ProgTagWriter.Tag9, tag9);
             _ = WritePreserved(writer, preserved, RecordType.ProgBinaryTag);
+            ProgTagWriter.WriteBinary(writer, DowngradedOoxmlTagWriter.TagName, original);
             writer.EndContainer();
         }
 

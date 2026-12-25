@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Buffers.Binary;
 using System.IO.Hashing;
 using System.Numerics;
@@ -38,23 +39,45 @@ namespace PowerSharp.Graphics.Building;
 /// </para>
 /// <para>
 /// The hash is <see cref="XxHash3"/> with seed 0 over the canonical form, so it is the same in every process and on every platform;
-/// <see cref="string.GetHashCode()"/> and <see cref="HashCode"/>, which are randomized per process, are not used. The instance keeps
-/// its buffer between calls to avoid allocations, so it is not thread-safe.
+/// <see cref="string.GetHashCode()"/> and <see cref="HashCode"/>, which are randomized per process, are not used. The form is written
+/// to memory of the caller, mostly on its stack, and to an array of the shared pool when it is longer; <see cref="Dispose"/> gives that back.
 /// </para>
 /// </remarks>
-internal sealed class StructuralHasher
+internal ref struct StructuralHasher
 {
+    /// <summary>The bytes that a caller puts on its stack: enough for all resources but long paths and texts.</summary>
+    internal const int ScratchLength = 512;
+
     private const byte PathTag = 1;
     private const byte StrokeTag = 2;
     private const byte PaintTag = 3;
     private const byte ImageTag = 4;
     private const byte GlyphRunTag = 5;
 
-    private byte[] _buffer = new byte[256];
+    private Span<byte> _buffer;
+    private byte[]? _rented;
     private int _length;
 
+    /// <summary>Creates a writer.</summary>
+    /// <param name="scratch">The memory that it writes to first; it may be empty and may hold anything.</param>
+    internal StructuralHasher(Span<byte> scratch)
+    {
+        _buffer = scratch;
+    }
+
     /// <summary>Gets the canonical form written since the last <see cref="TryWrite"/>.</summary>
-    internal ReadOnlySpan<byte> Written => _buffer.AsSpan(0, _length);
+    internal readonly ReadOnlySpan<byte> Written => _buffer[.._length];
+
+    /// <summary>Gives the array back that a long form needed. <see cref="Written"/> is not valid any more.</summary>
+    internal void Dispose()
+    {
+        byte[]? rented = _rented;
+        this = default;
+        if (rented is not null)
+        {
+            ArrayPool<byte>.Shared.Return(rented);
+        }
+    }
 
     /// <summary>Hashes a canonical form with <see cref="XxHash3"/> and seed 0.</summary>
     /// <param name="canonical">The canonical form.</param>
@@ -405,11 +428,17 @@ internal sealed class StructuralHasher
         int end = checked(_length + count);
         if (end > _buffer.Length)
         {
-            int capacity = (int)Math.Min(Array.MaxLength, Math.Max((long)end, 2L * _buffer.Length));
-            Array.Resize(ref _buffer, capacity);
+            byte[] larger = ArrayPool<byte>.Shared.Rent((int)Math.Min(Array.MaxLength, Math.Max((long)end, 2L * _buffer.Length)));
+            Written.CopyTo(larger);
+            byte[]? rented = _rented;
+            _buffer = _rented = larger;
+            if (rented is not null)
+            {
+                ArrayPool<byte>.Shared.Return(rented);
+            }
         }
 
-        Span<byte> span = _buffer.AsSpan(_length, count);
+        Span<byte> span = _buffer.Slice(_length, count);
         _length = end;
         return span;
     }

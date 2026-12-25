@@ -60,8 +60,8 @@ public sealed class VerifierTests
     [TestMethod]
     public void EveryChangedByte_IsFound()
     {
-        // Three ranges are covered by nothing: the CRC of the chunk, which belongs to PNG, the name of the manifest, which nothing refers to and the result does not
-        // have, and the unsigned header of the signature that fills the reserved space with zeros.
+        // Two names are covered by nothing: that of the manifest, to which nothing refers and which the result does not have, and that of the unsigned header that fills the reserved
+        // space with zeros. Its content is checked.
         foreach (byte[] file in new[] { SignedImages.Png(), SignedImages.Jpeg() })
         {
             var missed = new List<int>();
@@ -158,27 +158,13 @@ public sealed class VerifierTests
         _ = Assert.Throws<ArgumentException>(() => ProvenanceVerifier.Verify(new byte[1], new ProvenanceVerifierOptions { TrustAnchors = [new byte[] { 1, 2 }] }));
     }
 
-    // The CRC of the PNG chunk is in the excluded range and not in the store. In a JPEG file it is the number of the box, which only has to be the same in all segments.
     private static bool IsOutsideOfTheSignature(byte[] file, int index)
     {
-        if (file[0] == 0x89 && index >= 33 + 8 + SignedImages.Reserved && index < 33 + 12 + SignedImages.Reserved)
-        {
-            return true;
-        }
-
         int name = file.AsSpan().IndexOf("urn:c2pa:"u8);
         Assert.IsGreaterThan(0, name);
-        if (index >= name && index < name + "urn:c2pa:".Length + 36)
-        {
-            return true;
-        }
-
-        // The last "pad" of the file: its name and the byte string with two bytes for its length. The null of the payload and the 64 bytes of the signature follow.
-        int pad = file.AsSpan().LastIndexOf("cpad"u8);
+        int pad = file.AsSpan().LastIndexOf("cpad"u8) + 1;
         Assert.IsGreaterThan(0, pad);
-        Assert.AreEqual(0x59, file[pad + 4]);
-        int storeEnd = file[0] == 0x89 ? 33 + 8 + SignedImages.Reserved : file.Length - SignedImages.JpegEndLength;
-        return index >= pad && index < storeEnd - 67;
+        return (index >= name && index < name + "urn:c2pa:".Length + 36) || (index >= pad && index < pad + 3);
     }
 
     private static X509Certificate2 SelfSigned()

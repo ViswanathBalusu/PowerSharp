@@ -35,8 +35,16 @@ public static class ReadProvenanceTool
               "type": "object",
               "properties": {
                 "manifest": { "type": "boolean", "description": "Whether the deck has a C2PA manifest." },
-                "status": { "enum": [ "none", "notChecked" ] },
-                "reason": { "type": "string" }
+                "status": { "enum": [ "none", "valid", "invalid", "notChecked" ], "description": "Whether the file that the deck was loaded from is as it was signed. Changes since then are not part of it." },
+                "reason": { "type": "string" },
+                "trust": { "enum": [ "notChecked", "trusted", "untrusted" ], "description": "Whether the host trusts the signer. Anybody can sign, under any name." },
+                "trustReason": { "type": "string" },
+                "signer": { "type": "string" },
+                "generator": { "type": "string" },
+                "title": { "type": "string" },
+                "sourceTypes": { "type": "array", "items": { "type": "string" } },
+                "aiGenerated": { "type": "boolean" },
+                "signsOnSave": { "type": "boolean", "description": "Whether addProvenance was applied, so that files which are saved from now on are signed." }
               },
               "required": [ "manifest", "status" ],
               "additionalProperties": false
@@ -111,8 +119,22 @@ public static class ReadProvenanceTool
             json.WriteStartObject();
             json.WriteStartObject("deck");
             json.WriteBoolean("manifest", provenance.HasManifest);
-            json.WriteString("status", provenance.HasManifest ? "notChecked" : "none");
-            WriteOptional(json, "reason", provenance.HasManifest ? DeckProvenance.NotCheckedReason : null);
+            json.WriteString("status", provenance.Status);
+            WriteOptional(json, "reason", provenance.NotCheckedReason);
+            if (provenance.Manifest is { } manifest)
+            {
+                WriteDetails(json, manifest);
+                if (manifest.Status == ManifestStatus.Valid)
+                {
+                    json.WriteBoolean("aiGenerated", manifest.IsAiGenerated);
+                }
+            }
+
+            if (provenance.IsSigned)
+            {
+                json.WriteBoolean("signsOnSave", true);
+            }
+
             json.WriteEndObject();
             json.WriteNumber("imageCount", provenance.ImageCount);
             json.WriteStartArray("images");
@@ -151,6 +173,14 @@ public static class ReadProvenanceTool
         json.WriteStartObject();
         json.WriteString("image", image.Ref);
         json.WriteString("status", NameOf(manifest.Status));
+        WriteDetails(json, manifest);
+        WriteOptional(json, "metadataSourceType", image.SourceType is { } mark ? MessageText.Sanitize(mark) : null);
+        json.WriteBoolean("aiGenerated", image.IsAiGenerated);
+        json.WriteEndObject();
+    }
+
+    private static void WriteDetails(Utf8JsonWriter json, VerificationResult manifest)
+    {
         WriteOptional(json, "reason", manifest.Reason);
         if (manifest.Status == ManifestStatus.Valid)
         {
@@ -170,10 +200,6 @@ public static class ReadProvenanceTool
                 json.WriteEndArray();
             }
         }
-
-        WriteOptional(json, "metadataSourceType", image.SourceType is { } mark ? MessageText.Sanitize(mark) : null);
-        json.WriteBoolean("aiGenerated", image.IsAiGenerated);
-        json.WriteEndObject();
     }
 
     private static void Write(Utf8JsonWriter json, AiChangeSet set)

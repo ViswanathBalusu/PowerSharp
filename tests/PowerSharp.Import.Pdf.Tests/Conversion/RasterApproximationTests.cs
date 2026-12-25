@@ -70,22 +70,18 @@ public sealed class RasterApproximationTests
     [TestMethod]
     [Requirement("FR-IMP-279")]
     [DataRow("Editable", false)]
-    [DataRow("Auto", null)]
+    [DataRow("Auto", false)]
     [DataRow("Picture", true)]
     [DataRow("PictureWithText", true)]
-    public void PictureModes_NeedARasterizer(string mode, bool? isNeeded)
+    public void PictureModes_NeedARasterizer(string mode, bool isNeeded)
     {
         var context = new PdfOpenContext();
         void Require()
         {
-            RasterApproximation.Require(false, Enum.Parse<PdfImportMode>(mode), context.Reporter);
+            RasterApproximation.Require(new PdfImportOptions { Mode = Enum.Parse<PdfImportMode>(mode) }, context.Reporter);
         }
 
-        if (isNeeded is null)
-        {
-            _ = Assert.ThrowsExactly<FeatureNotSupportedException>(Require);
-        }
-        else if (isNeeded.Value)
+        if (isNeeded)
         {
             FeatureNotSupportedException exception = Assert.ThrowsExactly<FeatureNotSupportedException>(Require);
             StringAssert.Contains(exception.Message, "rasterizer", StringComparison.Ordinal);
@@ -96,6 +92,6 @@ public sealed class RasterApproximationTests
         }
 
         using var run = new ListRun("");
-        RasterApproximation.Require(true, PdfImportMode.Picture, context.Reporter);
+        RasterApproximation.Require(new PdfImportOptions { Mode = PdfImportMode.Picture, Rasterizer = ListRun.CreateRasterizer }, context.Reporter);
     }
 }

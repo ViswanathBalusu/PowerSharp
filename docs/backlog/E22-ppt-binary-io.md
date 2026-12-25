@@ -1101,6 +1101,16 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Done when: Options records exist with the defaults of spec §3.3 and validation; the PPT reader and writer register for `Ppt`, `Pps` and `Pot` in the static format table; public API is baselined.
 - Tests: tests/PowerSharp.Tests/Formats/Ppt/PptOptionsTests.cs asserts defaults, `with` copies and validation errors; PresentationEntryPointTests cover dispatch by extension.
 
+#### T22.18.06 — PPT options reachable from the load options
+
+- Status: todo
+- Estimate: S
+- Depends on: T22.18.05
+- Spec: IR-PPT-001
+- Files: src/PowerSharp/LoadOptions.cs, src/PowerSharp/Formats/Ppt/PptPresentationLoader.cs
+- Done when: `LoadOptions.Ppt` takes a `PptLoadOptions`, as `LoadOptions.Odp` does for ODF, and every member of it reaches the reader; the guide docs/guides/ppt.md shows it, and the public API is baselined.
+- Tests: tests/PowerSharp.Tests/Formats/Ppt/PptOptionsTests.cs loads a file through `Presentation.Load` with each member set and sees its effect.
+
 ### S22.19 — Writer: document, masters, slides and text
 
 - Status: todo
@@ -1453,7 +1463,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.23.03 — Lossless round-trip suite
 
-- Status: todo
+- Status: in-progress (172 of 174 decks have no difference; two are known failures with exact counts)
 - Estimate: S
 - Depends on: T22.23.02, S36.03
 - Spec: FR-PPT-370, TR-PPT-005
@@ -1756,17 +1766,17 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.29.01 — PPT support guide
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.22.06
 - Spec: FR-PPT-350, TR-PPT-010
-- Files: docs/guide/formats/ppt.md
+- Files: docs/guides/ppt.md
 - Done when: The guide covers read and write support, round-trip records, the loss table (generated from the code catalog), options and PowerPoint 95 handling.
 - Tests: tests/PowerSharp.Tests/Docs/DocsCodeReferenceTests.cs asserts every code in the guide exists in the catalog.
 
 #### T22.29.02 — Samples
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.22.02
 - Spec: IR-PPT-003

@@ -29,6 +29,10 @@ namespace PowerSharp.Rendering;
 /// Different threads can build pages of one session at the same time, as long as no thread changes the presentation. The result does not depend on
 /// the number of threads or the order of the pages.
 /// </para>
+/// <para>
+/// What cannot be drawn as declared is reported to <see cref="RenderOptions.Diagnostics"/> and does not stop the page: PS2401 to PS2414 for scene construction itself, and the codes of
+/// text, pictures, tables, charts, SmartArt, ink and 3D models for their content. An element that fails is left out and reported as PS2414.
+/// </para>
 /// <para>Dispose the session to release its caches. Pages that it returned stay valid. The presentation is not disposed.</para>
 /// </remarks>
 public sealed class RenderSession : IDisposable
@@ -95,7 +99,7 @@ public sealed class RenderSession : IDisposable
         RenderOptions used = options ?? new RenderOptions();
         var sessionFonts = SessionFonts.Create(presentation, used, fonts);
         var snapshot = new SessionSnapshot(presentation, used, sessionFonts.Provider);
-        return new RenderSession(snapshot, sessionFonts, builder ?? SceneBuilder.Instance, new SessionCaches(caches));
+        return new RenderSession(snapshot, sessionFonts, builder ?? SceneBuilder.Instance, new SessionCaches(caches) { Store = RenderCacheStage.Create(snapshot) });
     }
 
     /// <summary>Lists the pages of a selection for <see cref="RenderOptions.PageLayout"/>, to pass to <see cref="BuildPage"/>.</summary>
@@ -229,7 +233,7 @@ public sealed class RenderSession : IDisposable
         ScenePage result;
         try
         {
-            result = _builder.Build(request, ct);
+            result = state.Caches.Store is { } store ? store.GetPage(request, _builder, ct) : _builder.Build(request, ct);
         }
         catch (Exception exception) when (exception is not OperationCanceledException && snapshot.IsStale)
         {

@@ -808,21 +808,21 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.13.02 — Theme documentation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T08.06.05
 - Spec: FR-THM-162
-- Files: docs/user/themes.md
+- Files: docs/guides/themes-and-formatting.md
 - Done when: The page explains themes, overrides, color maps, `phClr`, style references, theme fonts and applying themes and designs.
 - Tests: The docs link checker passes.
 
 #### T08.13.03 — Rebranding sample
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T08.06.05
 - Spec: FR-THM-162
-- Files: samples/Themes/Rebrand.cs
+- Files: samples/Themes/Rebrand/Program.cs
 - Done when: A sample loads a deck, applies a team-authored theme and color variant and saves a valid deck in CI.
 - Tests: CI runs the sample and validates its output.
 

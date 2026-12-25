@@ -236,6 +236,14 @@ internal sealed class Silhouette
         return share <= 2 / (Limit * Limit) ? before * Limit : sum / share;
     }
 
+    /// <summary>Tells whether the outline turns so little at a point that it is part of a curve and no corner: by 20 degrees at most.</summary>
+    /// <param name="miter">The miter at the point, which is as long as one by the cosine of half the turn.</param>
+    internal static bool IsSmooth(Vector2 miter)
+    {
+        const float MostLengthSquared = 1.0311f;
+        return miter.LengthSquared() <= MostLengthSquared;
+    }
+
     // Positive for a loop that runs clockwise as seen, where y points down.
     private static float GetArea(Vector2[] loop)
     {

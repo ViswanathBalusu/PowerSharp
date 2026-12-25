@@ -167,10 +167,7 @@ public sealed partial class MceXmlReader
         {
             // The reader is on the end tag, which the processed view shows: what PresentEndElement does for an end tag it shows.
             ResetAttributeView();
-            if (_childCounts.Count > 1)
-            {
-                _childCounts.RemoveAt(_childCounts.Count - 1);
-            }
+            EndChildren();
         }
 
         _popPending = true;

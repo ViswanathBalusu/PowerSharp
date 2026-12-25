@@ -55,24 +55,7 @@ internal static class VisionRenderer
         }
 
         using var dispatch = new RasterDispatch(presentation, RasterOf(options.Format, options.JpegQuality, options.Simulation), scene, fonts);
-        ScenePage built = dispatch.Session.BuildPage(page, ct);
-
-        // Only a layout says where the parts of a chart are.
-        RectangleF? part = options.Crop is { } crop ? ChartCropResolver.Find(slide, crop, dispatch.Session, ct) : null;
-        var view = VisionView.Create(built, options, part);
-        IReadOnlyList<MarkMapEntry> entries = options.MarkScope == MarkScope.ChartElements
-            ? MarkSelector.SelectParts(ChartMarkProvider.Find(slide, built.Metrics, dispatch.Session, options.MaxPointMarks, ct), view, options.MaxSummaryLength)
-            : MarkSelector.Select(slide, built.Metrics, options.MarkScope, view, options.MaxSummaryLength, scene.AnimationState, options.MarkOnly);
-        if (overlay is not null && entries.Count > 0)
-        {
-            List<PixelBounds> text = TextAreas.Find(built.DisplayList, view);
-            entries = MarkPlacer.Place(entries, text, view.Width, view.Height);
-            overlay.SetMarks(entries, view, options.MarkOutlines ? text : null);
-
-            // The session kept the layout of the text and the shared content of the first build.
-            built = dispatch.Session.BuildPage(page, ct);
-        }
-
+        (ScenePage built, VisionView view, IReadOnlyList<MarkMapEntry> entries) = BuildPage(dispatch.Session, slide, page, options, overlay, ct);
         var marks = new MarkMap(options.MarkScope, view.Width, view.Height, entries);
         if (store is not null && CachingRenderer.TryHash(built.DisplayList) is { } hash)
         {
@@ -102,6 +85,37 @@ internal static class VisionRenderer
         {
             Fingerprints = options.Marks ? null : SlideFingerprint.Of(slide),
         };
+    }
+
+    /// <summary>Builds the page of an image. The marks are drawn by the overlay of the session only; without one, the entries have no badges.</summary>
+    /// <param name="session">The session, whose options have the overlay.</param>
+    /// <param name="slide">The slide.</param>
+    /// <param name="page">Its page.</param>
+    /// <param name="options">The options of the image.</param>
+    /// <param name="overlay">The overlay that gets the marks, or <see langword="null"/>.</param>
+    /// <param name="ct">A token that cancels the building.</param>
+    internal static (ScenePage Page, VisionView View, IReadOnlyList<MarkMapEntry> Entries) BuildPage(
+        RenderSession session, Slide slide, PageRef page, VisionRenderOptions options, MarkOverlay? overlay, CancellationToken ct)
+    {
+        ScenePage built = session.BuildPage(page, ct);
+
+        // Only a layout says where the parts of a chart are.
+        RectangleF? part = options.Crop is { } crop ? ChartCropResolver.Find(slide, crop, built.Metrics, session, ct) : null;
+        var view = VisionView.Create(built, options, part);
+        IReadOnlyList<MarkMapEntry> entries = options.MarkScope == MarkScope.ChartElements
+            ? MarkSelector.SelectParts(ChartMarkProvider.Find(slide, built.Metrics, session, options.MaxPointMarks, ct), view, options.MaxSummaryLength)
+            : MarkSelector.Select(slide, built.Metrics, options.MarkScope, view, options.MaxSummaryLength, session.Options.AnimationState, options.MarkOnly);
+        if (overlay is not null && entries.Count > 0)
+        {
+            List<PixelBounds> text = TextAreas.Find(built.DisplayList, view);
+            entries = MarkPlacer.Place(entries, text, view.Width, view.Height);
+            overlay.SetMarks(entries, view, options.MarkOutlines ? text : null);
+
+            // The session kept the layout of the text and the shared content of the first build.
+            built = session.BuildPage(page, ct);
+        }
+
+        return (built, view, entries);
     }
 
     private static VisionImage Finish(VisionImage data, Slide slide, long version, VisionRenderOptions options, CachedVision cached)

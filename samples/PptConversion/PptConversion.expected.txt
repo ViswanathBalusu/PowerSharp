@@ -1,0 +1,5 @@
+PPTX to PPT
+  PS2244 Dropped smartArt
+PPT to PPTX, read as Ppt
+  no losses
+Fail: refused with PS2244, file written: False

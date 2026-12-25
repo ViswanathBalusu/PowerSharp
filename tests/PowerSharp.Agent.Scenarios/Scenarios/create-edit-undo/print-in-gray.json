@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "create-edit-undo/print-in-gray",
+  "goal": "We print this in black and white. Make the red box plain black there, leave the note out of the print, and take the logo of the master off the first slide.",
+  "start": { "outline": { "title": "Status", "slides": [ { "kind": "bullets", "title": "Status", "bullets": [ { "text": "On time" } ] } ] } },
+  "steps": [
+    { "do": "describe", "bind": { "slide": { "at": "/deck/slides/0/ref" } } },
+    {
+      "do": "apply",
+      "ops": [
+        { "op": "addShape", "parent": "${slide}", "kind": "autoShape", "preset": "rect", "bounds": { "x": "10%", "y": "70%", "width": "20%", "height": "20%" }, "altText": "Red box", "as": "box" },
+        { "op": "setFill", "targets": [ "$box" ], "fill": "#C00000" },
+        { "op": "addShape", "parent": "${slide}", "kind": "textBox", "bounds": { "x": "50%", "y": "80%", "width": "40%", "height": "10%" }, "text": "Draft, on the screen only" }
+      ],
+      "bind": { "box": { "at": "/operations/0/created/0" }, "note": { "at": "/operations/2/created/0" } }
+    },
+    { "do": "reopen", "note": "Saving fits the text box to its text" },
+    { "do": "checkpoint", "name": "before" },
+    { "do": "render", "slide": "${slide}", "marks": false, "keepAs": "before" },
+    {
+      "do": "apply",
+      "note": "A name that is not a mode changes nothing",
+      "ops": [ { "op": "setBlackWhiteMode", "targets": [ "${box}" ], "mode": "clr" } ],
+      "status": "rejected",
+      "expect": [ { "at": "/errors/0/code", "equals": "PSA3805" } ]
+    },
+    {
+      "do": "apply",
+      "ops": [
+        { "op": "setBlackWhiteMode", "targets": [ "${box}" ], "mode": "black" },
+        { "op": "setBlackWhiteMode", "targets": [ "${note}" ], "mode": "hidden" },
+        { "op": "setBackgroundGraphicsVisible", "target": "${slide}", "visible": false }
+      ],
+      "expect": [ { "at": "/operations/0/changed", "contains": "${box}" }, { "at": "/operations/1/changed", "contains": "${note}" }, { "at": "/operations/2/changed", "contains": "${slide}" } ]
+    },
+    { "do": "describe", "detail": "full", "expect": [ { "ref": "${box}", "at": "/blackWhiteMode", "equals": "black" }, { "ref": "${note}", "at": "/blackWhiteMode", "equals": "hidden" } ] },
+    { "do": "render", "note": "In color the shapes stay as they are", "slide": "${slide}", "marks": false, "compareTo": "before", "expect": [ { "at": "/changedPixels", "equals": 0 } ] },
+    { "do": "undo", "to": "before" },
+    { "do": "redo" },
+    { "do": "reopen" },
+    { "do": "describe", "detail": "full", "expect": [ { "ref": "${box}", "at": "/blackWhiteMode", "equals": "black" }, { "ref": "${note}", "at": "/blackWhiteMode", "equals": "hidden" } ] },
+    { "do": "apply", "ops": [ { "op": "setBlackWhiteMode", "targets": [ "${box}", "${note}" ], "mode": null } ] },
+    { "do": "describe", "detail": "full", "expect": [ { "ref": "${box}", "at": "/blackWhiteMode", "exists": false }, { "ref": "${note}", "at": "/blackWhiteMode", "exists": false } ] }
+  ]
+}

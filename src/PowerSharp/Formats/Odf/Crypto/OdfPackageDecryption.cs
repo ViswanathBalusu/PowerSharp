@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using System.Threading;
+using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Manifest;
 using PowerSharp.Formats.Odf.Signatures;
 using PowerSharp.Formats.Odf.Writer;
@@ -88,7 +89,7 @@ internal sealed class OdfPackageDecryption : IDisposable
             {
                 if (whole is not null)
                 {
-                    OdfDecryptedPackage inner = whole.Decrypt(options, blobs, blowfish);
+                    OdfDecryptedPackage inner = OperationTelemetry.Decrypt(DocumentFormat.Odp, () => whole.Decrypt(options, blobs, blowfish));
                     result = new OdfPackageDecryption(inner.Package, inner.OpenArchive) { Password = inner.Password, Encryption = Describe(whole.Manifest) };
                     result._owned.Add(source);
                     result._owned.Add(inner);
@@ -106,7 +107,8 @@ internal sealed class OdfPackageDecryption : IDisposable
 
             if (result.Package.GetManifest().IsEncrypted)
             {
-                result.DecryptEntries(options, blobs, scope, blowfish);
+                OdfPackageDecryption encrypted = result;
+                _ = OperationTelemetry.Decrypt(encrypted.Package.Format, () => encrypted.DecryptEntries(options, blobs, scope, blowfish));
             }
 
             return result;
@@ -138,7 +140,7 @@ internal sealed class OdfPackageDecryption : IDisposable
             : null;
     }
 
-    private void DecryptEntries(LoadOptions options, BlobStore blobs, OperationScope scope, OdfEntryCipherFactory blowfish)
+    private OdfPackage DecryptEntries(LoadOptions options, BlobStore blobs, OperationScope scope, OdfEntryCipherFactory blowfish)
     {
         OdfPackage encrypted = Package;
         OdfManifest manifest = encrypted.GetManifest();
@@ -186,6 +188,7 @@ internal sealed class OdfPackageDecryption : IDisposable
         var plain = OdfPackage.Open(reading, scope);
         _owned.Add(plain);
         Package = plain;
+        return plain;
     }
 
     private OdfEntryDecryptor Unlock(OdfPackage encrypted, OdfManifest manifest, LoadOptions options, OperationScope scope, OdfEntryCipherFactory blowfish)

@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Concurrent;
+using System.Reflection;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.AI;
 using PowerSharp.Agent.Tests.Drivers;
@@ -19,13 +21,16 @@ public sealed class AgentTaskSuiteTests
 {
     private const string AddPlan = """{ "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Plan" } }""";
 
-    public TestContext TestContext { get; set; } = null!;
+    private static readonly Lazy<IReadOnlyList<AgentScenario>> s_scenarios = new(AgentScenario.LoadAll);
+    private static readonly ConcurrentDictionary<string, AgentSuiteReport> s_reports = new(StringComparer.Ordinal);
+
+    public static IEnumerable<object[]> Ids => s_scenarios.Value.Select(static scenario => new object[] { scenario.Id });
 
     // Before the tests, so that no test pays for the compilation of all that code out of its ten seconds.
     [AssemblyInitialize]
     public static async Task WarmUpAsync(TestContext context)
     {
-        AgentSuiteReport report = await RunAsync(Scenario("create/good", ["operation", "tool"], AddPlan, ViewCheck));
+        AgentSuiteReport report = await Repository().RunAsync([Scenario("create/good", ["operation", "tool", "mcp"], AddPlan, ViewCheck)]);
         Assert.IsEmpty(report.Failures, report.ToMarkdown());
         context.CancellationToken.ThrowIfCancellationRequested();
     }
@@ -45,6 +50,9 @@ public sealed class AgentTaskSuiteTests
     [DataRow("""{ "on": "view", "expect": [ { "at": "/deck/slides/0/title", "equals": "Goals" } ] }""", "/checks/0/expect/0")]
     [DataRow("""{ "on": "render", "slide": 4, "expect": [ { "at": "/width", "exists": true } ] }""", "/checks/0")]
     [DataRow("""{ "on": "render", "slide": 1, "expect": [ { "at": "/width", "equals": 1 } ] }""", "/checks/0/expect/0")]
+    [DataRow("""{ "on": "text", "expect": [ { "at": "/paragraphs/0/text", "equals": "Goals" } ] }""", "/checks/0/expect/0 ")]
+    [DataRow("""{ "on": "changes", "only": [] }""", "/checks/0: ppt/slides/slide1.xml is not as in the starting deck.")]
+    [DataRow("""{ "on": "changes", "only": [ "ppt/theme/theme1.xml" ] }""", "/checks/0: ppt/theme/theme1.xml is as in the starting deck.")]
     public async Task CheckThatDoesNotHold_FailsAtEachLevel(string check, string place)
     {
         AgentSuiteReport report = await RunAsync(Scenario("edit/bad", ["operation", "tool", "mcp"], AddPlan, "[" + check + "]"));
@@ -147,16 +155,37 @@ public sealed class AgentTaskSuiteTests
             report.ToMarkdown());
     }
 
-    // The scenarios of the repository. The report goes next to the other results of the run.
+    // The scenarios of the repository, each with the time limit of a test. The report goes next to the other results of the run.
     [TestMethod]
-    public async Task Suite_EveryScenario_Passes()
+    [DynamicData(nameof(Ids), DynamicDataDisplayName = nameof(NameOf))]
+    public async Task Suite_Scenario_PassesAtItsLevels(string id)
     {
-        AgentSuiteReport report = await new AgentTaskSuite(new OperationLevelDriver(), new ToolLevelDriver()).RunAsync(AgentScenario.LoadAll());
-        string path = Path.Combine(TestContext.TestRunResultsDirectory ?? AppContext.BaseDirectory, "agent-task-suite.md");
-        await File.WriteAllTextAsync(path, report.ToMarkdown(), TestContext.CancellationToken);
-        TestContext.AddResultFile(path);
+        AgentSuiteReport report = await Repository().RunAsync([s_scenarios.Value.Single(scenario => scenario.Id == id)]);
+        s_reports[id] = report;
 
         Assert.IsEmpty(report.Failures, report.ToMarkdown());
+    }
+
+    [ClassCleanup]
+    public static async Task WriteReportAsync(TestContext context)
+    {
+        if (!s_reports.IsEmpty)
+        {
+            var report = new AgentSuiteReport([.. s_scenarios.Value.Where(static scenario => s_reports.ContainsKey(scenario.Id)).SelectMany(static scenario => s_reports[scenario.Id].Entries)]);
+            await File.WriteAllTextAsync(Path.Combine(context.TestRunResultsDirectory ?? AppContext.BaseDirectory, "agent-task-suite.md"), report.ToMarkdown(), context.CancellationToken);
+        }
+    }
+
+    /// <summary>Names a case after its scenario.</summary>
+    public static string NameOf(MethodInfo method, object[] data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return (string)data[0];
+    }
+
+    private static AgentTaskSuite Repository()
+    {
+        return new AgentTaskSuite(new OperationLevelDriver(), new ToolLevelDriver(), new McpLevelDriver());
     }
 
     private const string ViewCheck = """[ { "on": "view", "expect": [ { "at": "/deck/slides", "count": 1 } ] } ]""";

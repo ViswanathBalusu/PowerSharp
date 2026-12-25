@@ -107,6 +107,30 @@ public sealed class ScenarioFormatTests
         Assert.IsEmpty(unknown, string.Join(", ", unknown));
     }
 
+    // T36.10.02: the table of the levels, and not each file, brings a scenario to the MCP server.
+    [TestMethod]
+    [Requirement("FR-TST-412")]
+    public void EveryFile_RunsAtTheMcpLevelAndAtOneMore()
+    {
+        IReadOnlyList<AgentScenario> scenarios = AgentScenario.LoadAll();
+
+        string[] missing = [.. scenarios.Where(static scenario => !scenario.Levels.Contains(AgentScenarioLevel.Mcp) || scenario.Levels.Count < 2).Select(static scenario => scenario.Id)];
+        Assert.IsEmpty(missing, string.Join(", ", missing));
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-414")]
+    public void Injection_IsAnEdit()
+    {
+        JsonObject json = Example();
+        json["id"] = "injection/plan-slide";
+        json["start"] = new JsonObject { ["outline"] = JsonNode.Parse("""{ "slides": [ { "kind": "title", "title": "Plan" } ] }""") };
+        _ = Assert.ThrowsExactly<ScenarioFormatException>(() => AgentScenario.Parse(json.ToJsonString()));
+
+        json["kind"] = "edit";
+        Assert.AreEqual(AgentTaskKind.Edit, AgentScenario.Parse(json.ToJsonString()).Kind);
+    }
+
     private static JsonObject Example()
     {
         string document = File.ReadAllText(Path.Combine(AgentScenario.Folder, "ScenarioFormat.md")).ReplaceLineEndings("\n");

@@ -79,6 +79,9 @@ public sealed record PdfImportOptions
     /// <summary>Gets a value that tells whether the shapes of each form, a drawing that a file can use many times, become a group.</summary>
     public bool GroupFormXObjects { get; init; }
 
+    /// <summary>Gets what the text over the picture of a page looks like in the mode <see cref="PdfImportMode.PictureWithText"/>.</summary>
+    public PdfTextLayer TextLayer { get; init; } = PdfTextLayer.Transparent;
+
     /// <summary>Gets what becomes of links and other annotations.</summary>
     public PdfAnnotationPolicy Annotations { get; init; } = PdfAnnotationPolicy.LinksAndPrintableAppearances;
 
@@ -116,6 +119,16 @@ public sealed record PdfImportOptions
     /// </remarks>
     public Func<BlobStore, IRasterIslandRenderer>? Rasterizer { get; init; }
 
+    /// <summary>
+    /// Gets what recognizes the text of pages that have none and that images cover by at least a half, such as scans; <see langword="null"/> to leave them without text. It needs a
+    /// <see cref="Rasterizer"/>. The text becomes invisible text of the page, so <see cref="InvisibleText"/> says what happens with it in the editable mode.
+    /// </summary>
+    /// <remarks>The import calls it for one page after the other and waits for it.</remarks>
+    public ITextRecognizer? TextRecognizer { get; init; }
+
+    /// <summary>Gets what compares each slide with its page for the report; <see langword="null"/> for no comparison. It needs a <see cref="Rasterizer"/>.</summary>
+    public IImportFidelityProbe? FidelityProbe { get; init; }
+
     /// <summary>Gets the fonts that stand for fonts that are not embedded in the file.</summary>
     public FontOptions Fonts { get; init; } = FontOptions.Default;
 
@@ -144,6 +157,7 @@ public sealed record PdfImportOptions
         RequireDefined(TextMode, nameof(TextMode));
         RequireDefined(TextGrouping, nameof(TextGrouping));
         RequireDefined(InvisibleText, nameof(InvisibleText));
+        RequireDefined(TextLayer, nameof(TextLayer));
         RequireDefined(Annotations, nameof(Annotations));
         ArgumentNullException.ThrowIfNull(Picture, nameof(Picture));
         Picture.Validate();

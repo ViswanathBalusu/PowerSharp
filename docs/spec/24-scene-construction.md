@@ -392,7 +392,7 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 | FR-SCN-260 | Master and layout content MUST be emitted as shared `DrawList` sub-lists when it contains no per-page dependency (slide-number or date fields, overrides, page-specific colour maps); every page MUST reference the same immutable sub-list, added to its resources by the chapter 03 builder (`ImportSubList`). | P1 | M2 | U |
 | FR-SCN-261 | Sub-list cache keys MUST combine the source element identity, a content hash of its effective model subtree, the effective colour map, the page size, the colour mode and the options that change output. | P1 | M2 | U |
 | FR-SCN-262 | Text layouts, geometry paths and image resources MUST be cached per session by content-derived keys and reused across pages. | P1 | M2 | B |
-| FR-SCN-263 | Enhancement: an `IRenderCache` MUST be able to persist display lists across sessions and presentations keyed by content hashes, so batch servers skip unchanged pages and masters. | P2 | M7 | B |
+| FR-SCN-263 | Enhancement: an `IRenderCacheStore` (`RenderOptions.Cache`), which holds pictures, pages and shared lists, MUST be able to persist display lists across sessions and presentations keyed by content hashes, so batch servers skip unchanged pages and masters. | P2 | M7 | B |
 | FR-SCN-264 | Cached and uncached builds MUST produce identical display lists (debug serialization). | P0 | M2 | U |
 
 ### 4.11 Notes pages
@@ -897,7 +897,7 @@ Exit criteria for E24: TR-SCN-001..007, TR-SCN-010..012, TR-SCN-014..018 and TR-
 | `Content` | none |
 | `Layout` | measured: `visualBounds` (points and percent of slide), `offSlideFraction`, `occludedBy` (refs of opaque elements above covering more than 50%), `textOverflow` (points, lines), `minFontSize` |
 | `Style` | `bwMode` when declared |
-| `Full` | `renderComplexity` per slide (command count, raster-island estimate) |
+| `Full` | `renderComplexity` per slide: `{ commands, rasterIslands, rasterIslandShare }`, with the capabilities of the PDF backend |
 
 ### 12.2 Operations
 
@@ -906,7 +906,7 @@ Exit criteria for E24: TR-SCN-001..007, TR-SCN-010..012, TR-SCN-014..018 and TR-
 | `setBlackWhiteMode` | `targets` (shape refs); `mode` (`color`, `automatic`, `gray`, `lightGray`, `inverseGray`, `grayWhite`, `blackGray`, `blackWhite`, `black`, `white`, `hidden`, or null to clear) | unknown mode (PSA3805); target not a shape (PSA3804) |
 | `setBackgroundGraphicsVisible` | `target` (slide or layout ref); `visible` (bool) | target kind (PSA3804) |
 
-Area-specific error codes: PSA2401 measurement unavailable (a measuring request without `PowerSharp.Rendering`).
+Area-specific error codes: PSA2401 measurement unavailable (a measuring request without `PowerSharp.Rendering`); the core raises it when no contributor measures. The shapes of the measured values are in `docs/agents/operations/rendering.md`. The tools `describe_presentation` and `describe_slide` do not ask for measured fields, because every call would cost more tokens.
 
 ### 12.3 Lint rules
 

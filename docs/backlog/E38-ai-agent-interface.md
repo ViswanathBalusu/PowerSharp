@@ -607,7 +607,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.07.05 — JSON and prompt text
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.07.03, T38.02.08
 - Spec: FR-AIX-122
@@ -741,7 +741,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.09.04 — Token splitting with overlap
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.09.03, T38.02.07
 - Spec: FR-AIX-191
@@ -1081,7 +1081,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.14.01 — Describe benchmarks
 
-- Status: todo
+- Status: review (measured here; the first night of the benchmarks has to show it)
 - Estimate: S
 - Depends on: T35.02.06
 - Spec: NFR-AIX-001
@@ -1091,7 +1091,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.14.02 — Apply and engine overhead benchmarks
 
-- Status: todo
+- Status: review (measured here; the first night of the benchmarks has to show it)
 - Estimate: S
 - Depends on: T35.02.06
 - Spec: NFR-AIX-002, NFR-AIX-004
@@ -1108,6 +1108,16 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 - Files: tests/PowerSharp.Smoke.Scenarios/Steps/AgentSteps.cs
 - Done when: The agent-interface smoke steps of T02.04.04 (describe, apply, lint, schemas) gain three steps: parse and resolve every ref form of spec 38 §4, apply a batch whose later operations use aliases bound by earlier ones, and undo that batch and compare the deck version and text with the original; the AOT smoke app runs all steps with zero AOT or trim warnings.
 - Tests: The aot-smoke CI job of T02.04.01 on Tier 1 RIDs; tests/PowerSharp.Smoke.Scenarios.Tests/AgentStepsTests.cs runs the same steps under JIT.
+
+#### T38.14.04 — A batch of 50 operations within its budget
+
+- Status: todo
+- Estimate: M
+- Depends on: T38.14.02
+- Spec: NFR-AIX-002
+- Files: src/PowerSharp/Agent/Engine/*.cs
+- Done when: The benchmark `agent.apply.budget.mixed50.M` stays below 20 ms; it takes 35 ms and allocates 41 MB on an M2 Max (2026-12-25). The report names where the time went, and the results of every scenario stay the same.
+- Tests: The benchmark, and tests/PowerSharp.Agent.Scenarios.
 
 ### S38.15 — Agent scenario suite
 

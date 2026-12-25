@@ -1626,7 +1626,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.23.03 — Visual fixtures for layout features
 
-- Status: todo
+- Status: review (the decks and tests are there; the reference pictures of PowerPoint are missing)
 - Estimate: M
 - Depends on: T12.11.04
 - Spec: TR-LYT-008

@@ -38,6 +38,7 @@ internal static class Summarizer
             IncludeNotes = options.IncludeNotes,
             IncludeHidden = options.IncludeHidden,
             MaxTokens = options.Profile.View.MaxTokens is null ? StandardTokens / 2 : CompactTokens / 2,
+            Tokens = options.Tokens,
         };
         List<(ElementRef? Slide, Piece Piece)> pieces =
         [

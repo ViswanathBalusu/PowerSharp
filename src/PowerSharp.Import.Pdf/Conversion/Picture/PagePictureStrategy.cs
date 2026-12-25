@@ -18,7 +18,7 @@ using PowerSharp.Shapes;
 
 namespace PowerSharp.Import.Pdf.Conversion.Picture;
 
-/// <summary>Imports a page as one picture with transparent shapes for its links (spec 31 FR-IMP-275), and with transparent text over it (FR-IMP-276).</summary>
+/// <summary>Imports a page as one picture with transparent shapes for its links (spec 31 FR-IMP-275), and with text over it (FR-IMP-276).</summary>
 /// <param name="renderer">Draws the page.</param>
 /// <param name="images">The images of the presentation.</param>
 /// <param name="guard">Receives PS3115 and PS3119.</param>
@@ -39,6 +39,7 @@ internal sealed class PagePictureStrategy(PageRenderer renderer, ImageCollection
     /// <param name="crop">What the picture is cut to, for a page that is larger than its slide; <see langword="null"/> for the whole page.</param>
     /// <param name="texts">The text over the picture; <see langword="null"/> for none.</param>
     /// <param name="most">The most shapes of the slide; the others are left out (PS3119).</param>
+    /// <param name="shown">What the picture shows; <see langword="null"/> for the whole content.</param>
     /// <returns>The picture.</returns>
     public PictureFrame Add(
         Slide slide,
@@ -49,14 +50,15 @@ internal sealed class PagePictureStrategy(PageRenderer renderer, ImageCollection
         Func<int, Slide?>? slideOfPage = null,
         PdfRectangle? crop = null,
         IReadOnlyList<PlannedText>? texts = null,
-        int most = int.MaxValue)
+        int most = int.MaxValue,
+        IReadOnlyList<PageMark>? shown = null)
     {
         ArgumentNullException.ThrowIfNull(slide);
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(links);
         PdfRectangle bounds = toSlide.TransformBounds(geometry.Box);
         bounds = crop is { } frameOfSlide ? bounds.Intersect(frameOfSlide) : bounds;
-        PagePicture picture = renderer.Render(content.Marks, toSlide, bounds);
+        PagePicture picture = renderer.Render(shown ?? content.Marks, toSlide, bounds);
         PresentationImage image = images.Add(picture.Data);
         PictureFrame frame = slide.Shapes.Shapes.AddPicture(image.Reference, ToRect(bounds), PictureFit.Stretch);
         frame.AltText = CreateAltText(content, (content.Page?.Index ?? 0) + 1);

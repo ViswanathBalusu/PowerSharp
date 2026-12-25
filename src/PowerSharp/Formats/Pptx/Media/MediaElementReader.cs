@@ -347,12 +347,23 @@ internal sealed class MediaElementReader
         Presentation presentation = _bindings!.Presentation;
         PartName part = target.Part;
         (bool isWave, string? name) = (element.IsWave, element.Name);
-        return () => presentation.Media.GetByPart(part) switch
+        if (_bindings.GetMedia is not { } getMedia)
         {
-            null => new MissingMedia(text),
-            { Kind: MediaKind.Audio } asset when isWave => new EmbeddedWave(asset, name),
-            { } asset => new EmbeddedMedia(asset),
-        };
+            return () => Wrap(presentation.Media.GetByPart(part));
+        }
+
+        MediaSource source = Wrap(getMedia(part));
+        return () => source;
+
+        MediaSource Wrap(MediaAsset? found)
+        {
+            return found switch
+            {
+                null => new MissingMedia(text),
+                { Kind: MediaKind.Audio } asset when isWave => new EmbeddedWave(asset, name),
+                { } asset => new EmbeddedMedia(asset),
+            };
+        }
     }
 
     // p14:media alone does not say what it is: the content type of the part does, or the extension of the link.

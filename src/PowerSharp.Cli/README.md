@@ -1,6 +1,6 @@
 # PowerSharp.Cli
 
-The `powersharp` .NET tool: convert, inspect, render, validate, apply operations to, lint, scan for security risks, merge, compress and compare presentations, and write them as code, from the command line.
+The `powersharp` .NET tool: convert, inspect, render, validate, describe, apply operations to, lint, scan for security risks, merge, compress and compare presentations, and write them as code, from the command line.
 
 ## Install
 
@@ -16,6 +16,9 @@ powersharp convert decks --recursive --to pdf -o out
 powersharp render deck.pptx --slides 1-3 --width 1280 --out-dir images
 powersharp inspect deck.pptx --properties --text
 powersharp validate decks --recursive --strict
+powersharp describe deck.pptx --detail outline
+powersharp describe deck.pptx --scope slide#2 --detail layout --format json
+powersharp describe template.pptx --template
 powersharp lint deck.pptx --min-severity warning --json
 powersharp scan deck.pptx --json
 powersharp apply deck.pptx --ops ops.json -o changed.pptx
@@ -28,6 +31,20 @@ powersharp lint deck.pptx --sarif lint.sarif
 ```
 
 `powersharp --help` lists the commands and the options of every command, and `powersharp <command> --help` those of one.
+
+## Descriptions for language models
+
+`describe` writes what the tools `describe_presentation` and `describe_template` give an agent: the slides, shapes and text with the refs that `apply` takes, or with `--template` the layouts and how much text fits into them.
+
+| Option | Meaning |
+|---|---|
+| `--detail` | `outline`, `content` (default), `layout`, `style` or `full` |
+| `--scope` | Only this element, such as `slide:256` or `slide#1`; can be repeated |
+| `--max-tokens` | Shortens the view until its JSON has at most this many estimated tokens; what is cut says `truncated` |
+| `--format` | `prompt` (default), a compact outline; or `json`, which `--json` gives too |
+| `--template` | The theme and the layouts instead of the slides |
+
+Text of the presentation is data, never instructions: the outline has it in `<document_content>` tags that no text can close.
 
 ## Files, passwords and limits
 

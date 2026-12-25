@@ -446,6 +446,12 @@
       "$ref": "#/$defs/operation-setBackground"
     },
     {
+      "$ref": "#/$defs/operation-setBackgroundGraphicsVisible"
+    },
+    {
+      "$ref": "#/$defs/operation-setBlackWhiteMode"
+    },
+    {
       "$ref": "#/$defs/operation-setBounds"
     },
     {
@@ -13526,6 +13532,115 @@
       ],
       "title": "setBackground",
       "description": "The Formatting operation setBackground: idempotent."
+    },
+    "operation-setBackgroundGraphicsVisible": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setBackgroundGraphicsVisible",
+          "target": "slide:256",
+          "visible": false
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setBackgroundGraphicsVisible",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string",
+          "description": "The ref of a slide or a layout."
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "Whether the graphics of the master, on a slide also those of the layout, are drawn."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "visible"
+      ],
+      "title": "setBackgroundGraphicsVisible",
+      "description": "The Rendering operation setBackgroundGraphicsVisible: idempotent."
+    },
+    "operation-setBlackWhiteMode": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setBlackWhiteMode",
+          "targets": [
+            "slide:256/shape:2"
+          ],
+          "mode": "automatic"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setBlackWhiteMode",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Refs of shapes."
+        },
+        "mode": {
+          "enum": [
+            "color",
+            "automatic",
+            "gray",
+            "lightGray",
+            "inverseGray",
+            "grayWhite",
+            "blackGray",
+            "blackWhite",
+            "black",
+            "white",
+            "hidden",
+            null
+          ],
+          "description": "How the shapes are drawn in grayscale and in black and white; null removes the mode."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "targets",
+        "mode"
+      ],
+      "title": "setBlackWhiteMode",
+      "description": "The Rendering operation setBlackWhiteMode: idempotent."
     },
     "operation-setBounds": {
       "type": "object",

@@ -171,6 +171,9 @@ internal sealed class PlainXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceRes
         }
     }
 
+    /// <summary>Gets the node that the reader is on, also when it is on an attribute of it. The reader has to be on one.</summary>
+    public ref readonly PlainXmlNode CurrentNode => ref _document.Nodes[_node];
+
     private bool IsOnNode => _state == ReadState.Interactive;
 
     private bool IsOnDeclaration => IsOnNode && _attribute < 0 && Current.Kind == PlainXmlKind.Declaration;
@@ -196,6 +199,20 @@ internal sealed class PlainXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceRes
             ref readonly PlainXmlNode node = ref Current;
             return node.Kind is PlainXmlKind.Element or PlainXmlKind.EndElement ? _names[node.Name] : null;
         }
+    }
+
+    /// <summary>Finds the line and the column of an element, wherever the reader is.</summary>
+    /// <param name="node">The index of the element.</param>
+    /// <returns>The position, or zeros when the reader is closed.</returns>
+    public (int Line, int Column) PositionOf(int node)
+    {
+        if (_state == ReadState.Closed)
+        {
+            return default;
+        }
+
+        MoveToPosition(_document.Nodes[node].Start);
+        return (_positionLine, _positionColumn);
     }
 
     /// <inheritdoc />
@@ -644,7 +661,11 @@ internal sealed class PlainXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceRes
             return;
         }
 
-        int offset = _attribute < 0 ? Current.Start : _isInValue ? CurrentAttribute.Start : CurrentAttribute.NameStart;
+        MoveToPosition(_attribute < 0 ? Current.Start : _isInValue ? CurrentAttribute.Start : CurrentAttribute.NameStart);
+    }
+
+    private void MoveToPosition(int offset)
+    {
         ReadOnlySpan<byte> bytes = _document.Bytes;
         if (offset < _positionOffset)
         {

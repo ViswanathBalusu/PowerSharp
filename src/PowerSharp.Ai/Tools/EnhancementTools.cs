@@ -46,7 +46,12 @@ internal static class Enhancements
     /// <summary>The input schema of a tool that is one operation: the named members as the schema of the operation has them.</summary>
     internal static JsonElement OperationInput(string operation, string extra, string[] required, params string[] members)
     {
-        JsonObject schema = ToolSchemas.Document("operations/" + operation);
+        return OperationInput(ToolSchemas.Document("operations/" + operation), extra, required, members);
+    }
+
+    /// <summary>The same for an operation that a host added to the ones of the session, which has no published schema.</summary>
+    internal static JsonElement OperationInput(JsonObject schema, string extra, string[] required, params string[] members)
+    {
         JsonObject all = schema["properties"]!.AsObject();
         JsonObject properties = JsonNode.Parse("{" + extra + "}")!.AsObject();
         foreach (string member in members)
@@ -343,8 +348,59 @@ internal sealed class MergeDecksToolFunction(ToolsetOptions options) : NewDeckTo
     }
 }
 
+/// <summary>A tool that is one operation of the session.</summary>
+internal abstract class OperationTool(string operation, ToolDefinition definition, ToolsetOptions options) : BatchTool(definition, options)
+{
+    private protected override async ValueTask<ToolOutcome> RunAsync(JsonElement arguments, CancellationToken cancellationToken)
+    {
+        Check(arguments);
+        DeckHandle deck = ResolveDeck(arguments.TryGetProperty("deck", out JsonElement text) ? text.GetString() : null);
+        ReadOnlyMemory<byte> envelope = Enhancements.Envelope(operation, arguments, Enhancements.Flag(arguments, "dryRun"), quiet: true);
+        RequestReadResult read = RequestReader.Read(envelope, Session.Options.Operations, Options.RequestLimits);
+        return read.Succeeded
+            ? await ApplyAsync(deck, read.Request, arguments, cancellationToken).ConfigureAwait(false)
+            : Outcome(
+                deck,
+                await Session.UseAsync(deck, open => open.Engine.ApplyJson(open.Presentation, envelope, Options.RequestLimits), cancellationToken).ConfigureAwait(false),
+                Session.Options.Operations);
+    }
+}
+
+/// <summary>
+/// <c>add_provenance</c>: the operation <c>addProvenance</c> as a tool of its own (T40.23.05). The operation is in <c>PowerSharp.Provenance</c>, and a host that has signers adds it to the
+/// operations of the session; without it there is no such tool.
+/// </summary>
+internal sealed class AddProvenanceToolFunction : OperationTool
+{
+    private const string Operation = "addProvenance";
+
+    private AddProvenanceToolFunction(ToolDefinition definition, ToolsetOptions options)
+        : base(Operation, definition, options)
+    {
+    }
+
+    internal static AddProvenanceToolFunction? Create(ToolsetOptions options)
+    {
+        if (!options.Session!.Options.Operations.TryGetDescriptor(Operation, out OperationDescriptor? descriptor))
+        {
+            return null;
+        }
+
+        var definition = new ToolDefinition(
+            "add_provenance",
+            "Add provenance",
+            "Says how the deck was made and signs it in the name of a credential that the host has under a handle: the files that it is saved and exported to from now on get a signed manifest. State only what the user told you or what you did. Example: {\"credential\":\"press-office\",\"assertions\":[{\"kind\":\"created\",\"digitalSourceType\":\"compositeWithTrainedAlgorithmicMedia\"}]}",
+            Enhancements.OperationInput(
+                JsonNode.Parse(descriptor.GetSchema().GetRawText())!.AsObject(), ToolSchemas.DeckProperty + "," + Enhancements.DryRunProperty, ["credential", "assertions"],
+                "credential", "assertions", "title"),
+            ToolSchemas.Published("apply-result"),
+            new ToolAnnotations(ReadOnly: false, Destructive: false, Idempotent: true, OpenWorld: false));
+        return new AddProvenanceToolFunction(definition, options);
+    }
+}
+
 /// <summary><c>sanitize_document</c>: the operation <c>sanitizeDocument</c> as a tool of its own (FR-ENH-902). Its result names places and never values (FR-ENH-901).</summary>
-internal sealed class SanitizeToolFunction(ToolsetOptions options) : BatchTool(s_definition, options)
+internal sealed class SanitizeToolFunction(ToolsetOptions options) : OperationTool("sanitizeDocument", s_definition, options)
 {
     private static readonly ToolDefinition s_definition = new(
         "sanitize_document",
@@ -354,20 +410,6 @@ internal sealed class SanitizeToolFunction(ToolsetOptions options) : BatchTool(s
             "sanitizeDocument", ToolSchemas.DeckProperty + "," + Enhancements.DryRunProperty, ["categories"], "categories", "piiPatterns", "mask"),
         ToolSchemas.Published("apply-result"),
         new ToolAnnotations(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false));
-
-    private protected override async ValueTask<ToolOutcome> RunAsync(JsonElement arguments, CancellationToken cancellationToken)
-    {
-        Check(arguments);
-        DeckHandle deck = ResolveDeck(arguments.TryGetProperty("deck", out JsonElement text) ? text.GetString() : null);
-        ReadOnlyMemory<byte> envelope = Enhancements.Envelope("sanitizeDocument", arguments, Enhancements.Flag(arguments, "dryRun"), quiet: true);
-        RequestReadResult read = RequestReader.Read(envelope, Session.Options.Operations, Options.RequestLimits);
-        return read.Succeeded
-            ? await ApplyAsync(deck, read.Request, arguments, cancellationToken).ConfigureAwait(false)
-            : Outcome(
-                deck,
-                await Session.UseAsync(deck, open => open.Engine.ApplyJson(open.Presentation, envelope, Options.RequestLimits), cancellationToken).ConfigureAwait(false),
-                Session.Options.Operations);
-    }
 }
 
 /// <summary><c>bind_template</c>: data into the markers of a deck, in the deck or into a new one (FR-ENH-040, FR-ENH-904).</summary>

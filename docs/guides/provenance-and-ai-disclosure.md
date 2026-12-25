@@ -13,8 +13,13 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using PowerSharp;
 using PowerSharp.AgentInterface;
+using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Conversion;
 using PowerSharp.Disclosure;
+using PowerSharp.Provenance.Agent;
+using PowerSharp.Provenance.Embedding;
 using PowerSharp.Provenance.Manifest;
+using PowerSharp.Provenance.Pptx;
 using PowerSharp.Provenance.Signing;
 using PowerSharp.Provenance.Verification;
 static Presentation deck = null!;
@@ -23,8 +28,9 @@ static byte[] png = null!;
 static byte[] signedPicture = null!;
 static X509Certificate2 certificate = null!;
 static X509Certificate2 root = null!;
-// SignedPng is a class of the sample that puts a manifest into a PNG file.
-static class SignedPng { public static byte[] Sign(byte[] picture, ProvenanceManifest manifest, X509ProvenanceSigner signer) => picture; }
+static ProvenanceManifest manifest = null!;
+static IProvenanceSigner signer = null!;
+static byte[] page = null!;
 -->
 
 ## What the law asks for
@@ -71,7 +77,7 @@ var manifest = new ProvenanceManifest(
     SHA256.HashData(png),
     [new ActionsAssertion([ManifestAction.Created(DigitalSourceTypes.CompositeWithTrainedAlgorithmicMedia)])],
     "plan.png");
-byte[] signedPicture = SignedPng.Sign(png, manifest, new X509ProvenanceSigner(certificate));
+byte[] signedPicture = PngEmbedder.Embed(png, manifest, new X509ProvenanceSigner(certificate));
 ```
 
 - For a key in a hardware module or a cloud vault, write your own `IProvenanceSigner`. It gets the bytes to sign, and the key stays where it is.
@@ -80,7 +86,41 @@ byte[] signedPicture = SignedPng.Sign(png, manifest, new X509ProvenanceSigner(ce
 
 ### Where the manifest goes
 
-`DataHashBinding` hashes the file without the place of the manifest, signs, and gives the manifest in exactly the size that was reserved. [SignedPng.cs](../../samples/PowerSharp.Samples.Provenance/SignedPng.cs) of the sample puts it into the chunk `caBX` of a PNG file. Ready methods for PNG, JPEG, PDF and PPTX do not exist yet.
+| File | How | Where the manifest is |
+|---|---|---|
+| PNG | `PngEmbedder` | A chunk `caBX` before the image data |
+| JPEG | `JpegEmbedder` | APP11 segments behind those of JFIF and EXIF |
+| PDF | `PdfProvenance.Export` in `PowerSharp.Conversion` | An associated file of the document |
+| PPTX and its variants | `ProvenancePart` | The part `/powersharp/provenance/manifest.c2pa` |
+| Anything else | `SidecarWriter` | A file next to it with the extension `.c2pa` |
+
+```csharp
+var pageManifest = new ProvenanceManifest(SHA256.HashData(page), manifest.Assertions, "page.svg");
+byte[] sidecar = SidecarWriter.Write(page, pageManifest, signer);
+```
+
+- `SidecarWriter.GetFileName` gives the name of the sidecar, here `page.c2pa`.
+- `PdfProvenance.Export(deck, output, null, manifest, signer)` exports a deck and signs the PDF in one step, and `ProvenancePart.Embed(package, output, manifest, signer)` signs a file of the PPTX family that exists.
+- The pixels, the pages and the other parts of a package stay as they are. The hash covers every byte of the file but those of the manifest.
+- A file that has a manifest keeps it: the old one becomes an ingredient of the new one. When it is damaged, the call ends with a `FormatException` and nothing is lost.
+- A PDF with a password or with a signature of its own takes no manifest, and neither does PDF/A-1, PDF/A-2 or PDF/A-4 without f. Write a sidecar for these.
+- Programs of others do not look for the part in a PPTX file, because it is one of PowerSharp. Give them the sidecar. PowerPoint keeps the part and shows nothing of it; when it saves the deck, the bytes are others and the manifest is not valid any more.
+
+### Let an agent sign
+
+Register the signer under a handle. The operation `addProvenance` names the handle, and nobody but your program sees the certificate:
+
+```csharp
+var credentials = new ProvenanceCredentials([new("press-office", signer)]);
+OperationRegistry operations = new OperationRegistryBuilder().AddCore().Add(new ProvenanceOperationModule(credentials)).Build();
+_ = new OperationEngine(operations).ApplyJson(deck, """
+    {"ops":[{"op":"addProvenance","credential":"press-office","title":"Plan","assertions":[{"kind":"created","digitalSourceType":"compositeWithTrainedAlgorithmicMedia"}]}]}
+    """);
+```
+
+From then on each save in a format of the PPTX family is signed, and so are the files that `PowerSharp.Conversion` exports, with a sidecar for the formats that have no place for a manifest. An export of such a format into a single stream fails, because there is no place for the sidecar. The deck holds the signer in memory only: load the file again and it signs nothing until the operation is applied again.
+
+With `Operations` of `PresentationSessionOptions` set to this registry, the tools of `PowerSharp.Ai` and the MCP server have `add_provenance`. Without a signer under the handle the operation fails with `PSA4009`.
 
 ## Verify
 
@@ -88,6 +128,8 @@ byte[] signedPicture = SignedPng.Sign(png, manifest, new X509ProvenanceSigner(ce
 var trust = new ProvenanceVerifierOptions { TrustAnchors = [root.RawData] };
 VerificationResult result = ProvenanceVerifier.Verify(signedPicture, trust);
 ```
+
+`ProvenanceVerifier` finds the manifest in PNG, JPEG, PDF and PPTX files; `VerifySidecar` takes the file and its sidecar.
 
 `Status` tells whether the manifest belongs to these bytes, and `Trust` whether its signer leads to one of your anchors. Look at both: anybody can sign a changed picture with a certificate of their own. Names and titles of a manifest are text from a file, and only a trusted signer vouches for them.
 

@@ -1,0 +1,5 @@
+encrypted: opened with the password, slides 1
+write protection: set True, password accepted True
+signature: Valid, covers the document True, problems 0
+without trust: Invalid, CertificateUntrusted
+labels: 1

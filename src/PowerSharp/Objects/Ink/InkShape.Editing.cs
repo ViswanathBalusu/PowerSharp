@@ -41,7 +41,14 @@ public sealed partial class InkShape
     /// <see cref="ContentPart.Target"/> then holds the relationship type and the content type to write, and a relationship ID and a part name that the
     /// save replaces with ones that are free in the package.
     /// </summary>
-    internal bool IsNewPart { get; private init; }
+    internal bool IsNewPart { get; private set; }
+
+    /// <summary>Leaves the part that the shape was read from, because its package does not become a part of the presentation. The save writes the ink, with what that part held beside the traces, to a new one.</summary>
+    internal void LeavePart()
+    {
+        Target = new PartReference(NewRelationshipId, InkMLWriter.RelationshipType, NewPartName, InkContentPartMapping.InkMlContentType);
+        IsNewPart = true;
+    }
 
     /// <summary>Gets the element that a trace was read from.</summary>
     /// <param name="index">The index of the trace in <see cref="Traces"/>.</param>

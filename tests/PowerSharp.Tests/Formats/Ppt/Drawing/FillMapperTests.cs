@@ -138,6 +138,21 @@ public sealed class FillMapperTests
         }
     }
 
+    // The writer has bitmaps for the presets of PowerPoint 2007 too, which are not in the list of PowerPoint. Cross has the cells of LargeGrid.
+    [TestMethod]
+    [Requirement("SR-PPT-051")]
+    [DataRow(PresetPattern.Horizontal, PresetPattern.Horizontal)]
+    [DataRow(PresetPattern.Vertical, PresetPattern.Vertical)]
+    [DataRow(PresetPattern.DownwardDiagonal, PresetPattern.DownwardDiagonal)]
+    [DataRow(PresetPattern.UpwardDiagonal, PresetPattern.UpwardDiagonal)]
+    [DataRow(PresetPattern.DiagonalCross, PresetPattern.DiagonalCross)]
+    [DataRow(PresetPattern.Cross, PresetPattern.LargeGrid)]
+    public void PatternThatPowerPointDoesNotWrite_IsReadByItsCells(PresetPattern written, PresetPattern expected)
+    {
+        var fill = (PatternFill)WithStore([PngEntry(PatternPicture(PatternMasks.Get(written).Foreground))], (0x0180, 1), (0x0181, 0xFF), (0x0183, 0xFF0000), (0x4186, 1));
+        Assert.AreEqual(expected, fill.Pattern);
+    }
+
     [TestMethod]
     [Requirement("SR-PPT-051")]
     public void PatternOfNoPreset_IsATexture()

@@ -714,3 +714,8 @@ static PowerSharp.Conversion.PresentationCompressor.RemoveUnusedLayouts(PowerSha
 static PowerSharp.Conversion.PresentationCompressor.RemoveUnusedMasters(PowerSharp.Presentation! presentation, bool ignorePreserve = false) -> int
 static PowerSharp.Conversion.PresentationCompressor.RemoveUnusedMedia(PowerSharp.Presentation! presentation) -> int
 static PowerSharp.Conversion.PresentationCompressor.SubsetEmbeddedFonts(PowerSharp.Presentation! presentation) -> PowerSharp.Conversion.FontCompressionReport!
+PowerSharp.Conversion.PdfProvenance
+static PowerSharp.Conversion.PdfProvenance.Export(PowerSharp.Presentation! presentation, System.IO.Stream! output, PowerSharp.Export.Pdf.PdfExportOptions? pdf, PowerSharp.Provenance.Manifest.ProvenanceManifest! manifest, PowerSharp.Provenance.Signing.IProvenanceSigner! signer, PowerSharp.Provenance.Embedding.ProvenanceEmbeddingOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Pdf.PdfExportResult!
+PowerSharp.Conversion.RenderingFidelityProbe
+PowerSharp.Conversion.RenderingFidelityProbe.Measure(PowerSharp.Slide! slide, System.ReadOnlyMemory<byte> pagePng, PowerSharp.Primitives.Geometry.RectangleF area, System.Threading.CancellationToken ct) -> double?
+PowerSharp.Conversion.RenderingFidelityProbe.RenderingFidelityProbe(PowerSharp.Rendering.RenderOptions? render = null) -> void

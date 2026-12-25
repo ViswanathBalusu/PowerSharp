@@ -614,6 +614,9 @@ internal static class TextBodyWriter
     // The hyperlink host of the canonical hash: a relationship is named by its target, which is what the hash has to tell apart; nothing is added to a part.
     internal sealed class CanonicalHyperlinkHost : IHyperlinkWriteHost
     {
+        /// <summary>Starts the names of objects of the model, which mean nothing in another presentation.</summary>
+        public const string ObjectPrefix = "o:";
+
         private static readonly ConditionalWeakTable<object, StrongBox<uint>> s_ids = new();
         private static int s_next;
 
@@ -642,7 +645,7 @@ internal static class TextBodyWriter
         // A name for an object of the model, the same for as long as the object lives.
         private static string NameOf(object target)
         {
-            return string.Create(CultureInfo.InvariantCulture, $"o:{IdOf(target)}");
+            return string.Create(CultureInfo.InvariantCulture, $"{ObjectPrefix}{IdOf(target)}");
         }
 
         private static uint IdOf(object target)

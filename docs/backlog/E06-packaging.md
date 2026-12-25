@@ -1061,7 +1061,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.14.05 — MCE reader within its budget
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T06.14.02
 - Spec: NFR-PKG-005

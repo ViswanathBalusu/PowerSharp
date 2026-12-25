@@ -51,7 +51,6 @@ public sealed class ModeFallbackTests
     [TestMethod]
     [DataRow(PdfImportMode.Picture)]
     [DataRow(PdfImportMode.PictureWithText)]
-    [DataRow(PdfImportMode.Auto)]
     public void APictureModeWithoutARasterizer_FailsBeforeChanges(PdfImportMode mode)
     {
         using var presentation = Presentation.Create();
@@ -59,6 +58,43 @@ public sealed class ModeFallbackTests
         _ = Assert.ThrowsExactly<FeatureNotSupportedException>(() => PdfImporter.ImportPages(presentation, s_file, new PdfImportOptions { Mode = mode }));
         Assert.AreEqual(version, presentation.Version);
         Assert.IsEmpty(presentation.Slides);
+    }
+
+    [TestMethod]
+    [Requirement("FR-IMP-229")]
+    [Requirement("FR-IMP-282")]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void ARecognizerOrAProbeWithoutARasterizer_FailsBeforeChanges(bool isRecognizer)
+    {
+        using var presentation = Presentation.Create();
+        long version = presentation.Version;
+        PdfImportOptions options = isRecognizer
+            ? new PdfImportOptions { TextRecognizer = new FakeRecognizer() }
+            : new PdfImportOptions { FidelityProbe = new FakeProbe(1) };
+        _ = Assert.ThrowsExactly<FeatureNotSupportedException>(() => PdfImporter.ImportPages(presentation, s_file, options));
+        Assert.AreEqual(version, presentation.Version);
+    }
+
+    [TestMethod]
+    [Requirement("FR-IMP-282")]
+    [DataRow(PdfImportMode.Editable)]
+    [DataRow(PdfImportMode.Picture)]
+    public void TheProbe_GetsTheCompleteSlideAndThePage(PdfImportMode mode)
+    {
+        using var presentation = Presentation.Create();
+        var probe = new FakeProbe(0.5);
+        PdfImportResult result = PdfImporter.ImportPages(
+            presentation, PdfPagesFile.Create(Content, "0 0 9 9 re f"), new PdfImportOptions { Mode = mode, Rasterizer = ListRun.CreateRasterizer, FidelityProbe = probe });
+        Assert.AreSequenceEqual(new double?[] { 0.5, 0.5 }, result.Report.Units.Select(static unit => unit.FidelityScore));
+        Assert.AreSequenceEqual([mode == PdfImportMode.Editable ? 3 : 1, 1], probe.Shapes);
+        Assert.AreEqual(new Primitives.Geometry.RectangleF(0, 0, 200, 100), probe.Area);
+        using var page = Imaging.RasterImage.Decode(probe.Page);
+        Assert.AreEqual((267, 133), (page.Width, page.Height));
+        Assert.IsNull(PdfImporter.ImportPages(presentation, s_file).Report.Units[0].FidelityScore);
+        probe.Score = double.NaN;
+        PdfImportResult invalid = PdfImporter.ImportPages(presentation, s_file, new PdfImportOptions { Rasterizer = ListRun.CreateRasterizer, FidelityProbe = probe });
+        Assert.IsNull(invalid.Report.Units[0].FidelityScore);
     }
 
     [TestMethod]
@@ -108,6 +144,34 @@ public sealed class ModeFallbackTests
         };
         _ = PdfImporter.ImportPages(presentation, PdfPagesFile.Create(Content, Content), options);
         Assert.AreEqual((1, true), (made, rasterizer!.IsDisposed));
+    }
+
+    private sealed class FakeRecognizer : ITextRecognizer
+    {
+        public System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<RecognizedLine>> RecognizeAsync(
+            ReadOnlyMemory<byte> pagePng, Primitives.Geometry.SizeF pageSizePoints, string? languageHint, System.Threading.CancellationToken ct)
+        {
+            throw new InvalidOperationException("No page is only a picture.");
+        }
+    }
+
+    private sealed class FakeProbe(double? score) : IImportFidelityProbe
+    {
+        public double? Score { get; set; } = score;
+
+        public System.Collections.Generic.List<int> Shapes { get; } = [];
+
+        public Primitives.Geometry.RectangleF Area { get; private set; }
+
+        public byte[] Page { get; private set; } = [];
+
+        public double? Measure(Slide slide, ReadOnlyMemory<byte> pagePng, Primitives.Geometry.RectangleF area, System.Threading.CancellationToken ct)
+        {
+            Shapes.Add(slide.Shapes.Shapes.Count);
+            Area = area;
+            Page = pagePng.ToArray();
+            return Score;
+        }
     }
 
     private sealed class DisposableRasterizer(Graphics.Backends.IRasterIslandRenderer inner) : Graphics.Backends.IRasterIslandRenderer, IDisposable

@@ -1,0 +1,4 @@
+starts with a doctype: True
+both headings are text: True
+loads nothing from a server: True
+has a content security policy: True

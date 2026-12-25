@@ -45,11 +45,8 @@ internal sealed class BlipStoreWriter
     private const byte NoFilter = 0xFE;
     private const int MaxInstance = 0xFFF;
     private const int MaxBulletPictures = 0xFFF;
-    private const string PictContentType = "image/x-pict";
-    private const int MetafileHeaderSize = 34;
 
     // Where PICT data without the header has it, at offset 10.
-    private static ReadOnlySpan<byte> PictVersion => [0x00, 0x11, 0x02, 0xFF];
 
     // A converted vector picture has 192 pixels to the inch, and at most this many on a side.
     private const int PixelsPerInch = 192;
@@ -304,29 +301,8 @@ internal sealed class BlipStoreWriter
 
     private static bool HasForm(PresentationImage image)
     {
-        return image.Format is ImageFormat.Png or ImageFormat.Jpeg or ImageFormat.Tiff or ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Bmp or ImageFormat.Dib
-            || IsKeptPict(image);
-    }
-
-    // A PICT with the header of the metafile in front, as the load of a PPT file keeps it. A PPTX file in between gives it another content type.
-    private static bool IsKeptPict(PresentationImage image)
-    {
-        if (image.ContentType == PictContentType)
-        {
-            return true;
-        }
-
-        if (image.Format != ImageFormat.Pict)
-        {
-            return false;
-        }
-
-        Span<byte> head = stackalloc byte[MetafileHeaderSize];
-        using Stream content = image.OpenRead();
-        return content.ReadAtLeast(head, head.Length, throwOnEndOfStream: false) == head.Length
-            && head[^1] == NoFilter
-            && head[^2] is 0 or NoFilter // Deflated or stored.
-            && !head[10..].StartsWith(PictVersion);
+        return image.Format is ImageFormat.Png or ImageFormat.Jpeg or ImageFormat.Tiff or ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Bmp or ImageFormat.Dib or ImageFormat.Pict
+            || image.ContentType == KeptPict.ContentType;
     }
 
     // The picture that needs no conversion, when the model has more than one.
@@ -428,7 +404,7 @@ internal sealed class BlipStoreWriter
     private StoredBlip? Create(PresentationImage image)
     {
         _scope.Cancellation.ThrowIfCancellationRequested();
-        if (IsKeptPict(image))
+        if (KeptPict.IsKept(image) || (image.ContentType == KeptPict.ContentType && image.Format != ImageFormat.Pict))
         {
             // The load kept the header of the metafile in front of the picture.
             byte[] id = ComputeUid(image.OpenRead);
@@ -452,6 +428,8 @@ internal sealed class BlipStoreWriter
                 return CreateMetafile(image.ReadAllBytes(), image.Info, image.NaturalSize ?? default, isWindows: false);
             case ImageFormat.Wmf:
                 return CreateMetafile(image.ReadAllBytes(), image.Info, image.NaturalSize ?? default, isWindows: true);
+            case ImageFormat.Pict:
+                return CreatePict(KeptPict.TrimFile(image.ReadAllBytes()), image.NaturalSize ?? default);
             default:
                 return Convert(image);
         }
@@ -566,6 +544,29 @@ internal sealed class BlipStoreWriter
             file = file[PlaceableHeaderSize..];
         }
 
+        return isWindows
+            ? CreateMetafile(file, bounds, 3, 4, RecordType.OfficeArtBlipWMF, 0x216)
+            : CreateMetafile(file, bounds, 2, 4, RecordType.OfficeArtBlipEMF, 0x3D4);
+    }
+
+    // The bounds of a PICT are in points, of which QuickDraw has 72 in an inch.
+    private StoredBlip? CreatePict(ReadOnlyMemory<byte> picture, Size2D size)
+    {
+        var bounds = new MetafileHeader(
+            0,
+            0,
+            0,
+            (int)Math.Clamp(Math.Ceiling(size.Width.ToPoints()), 1, short.MaxValue),
+            (int)Math.Clamp(Math.Ceiling(size.Height.ToPoints()), 1, short.MaxValue),
+            Math.Max(ToInt32(size.Width), 1),
+            Math.Max(ToInt32(size.Height), 1),
+            0,
+            MetafileCompression.None);
+        return CreateMetafile(picture, bounds, 4, 4, RecordType.OfficeArtBlipPICT, 0x542);
+    }
+
+    private StoredBlip? CreateMetafile(ReadOnlyMemory<byte> file, MetafileHeader bounds, byte windowsType, byte macintoshType, RecordType type, ushort instance)
+    {
         if (file.IsEmpty)
         {
             return null;
@@ -587,9 +588,7 @@ internal sealed class BlipStoreWriter
         header[32] = (byte)(_compress ? MetafileCompression.Deflate : MetafileCompression.None);
         header[33] = NoFilter;
         Func<Stream> open = () => new MemoryStream(stored, writable: false);
-        return isWindows
-            ? new StoredBlip(3, 4, RecordType.OfficeArtBlipWMF, 0x216, uid, prefix, stored.Length, open)
-            : new StoredBlip(2, 4, RecordType.OfficeArtBlipEMF, 0x3D4, uid, prefix, stored.Length, open);
+        return new StoredBlip(windowsType, macintoshType, type, instance, uid, prefix, stored.Length, open);
     }
 
     private static int ToInt32(Length value)

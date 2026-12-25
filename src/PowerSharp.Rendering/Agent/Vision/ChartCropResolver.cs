@@ -19,11 +19,12 @@ internal static class ChartCropResolver
     /// <summary>Gets the box of a part of a chart in points of the slide.</summary>
     /// <param name="slide">The slide.</param>
     /// <param name="crop">The ref.</param>
+    /// <param name="metrics">Where the slide draws its elements.</param>
     /// <param name="session">The session that draws the slide.</param>
     /// <param name="ct">A token that cancels the layout.</param>
     /// <returns>The box, or <see langword="null"/> when the ref names no part of a chart of the slide.</returns>
     /// <exception cref="ChartElementException">The chart does not draw the part, or cannot have it.</exception>
-    internal static RectangleF? Find(Slide slide, ElementRef crop, RenderSession session, CancellationToken ct)
+    internal static RectangleF? Find(Slide slide, ElementRef crop, SceneMetrics metrics, RenderSession session, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(slide);
         ArgumentNullException.ThrowIfNull(crop);
@@ -51,6 +52,12 @@ internal static class ChartCropResolver
             return null;
         }
 
+        // An animation can hide the chart at the moment that is shown.
+        if (!ElementRef.TryOf(frame, out ElementRef? shape) || metrics.Find(shape) is not { } drawn)
+        {
+            throw ChartAgentErrors.NotDrawn(crop, "the slide does not show this chart", []);
+        }
+
         if (ChartMarkProvider.LayOut(frame, session, ct) is not { } layout)
         {
             throw ChartAgentErrors.NotDrawn(crop, "the file has a picture of this chart, which is shown instead", []);
@@ -61,7 +68,7 @@ internal static class ChartCropResolver
         {
             if (Format(own) == path)
             {
-                return ChartMarkProvider.ToSlide(box, ChartMarkProvider.GetCorner(frame));
+                return ChartMarkProvider.ToSlide(box, frame, drawn.VisualBounds);
             }
         }
 

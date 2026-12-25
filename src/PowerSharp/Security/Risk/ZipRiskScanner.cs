@@ -192,10 +192,19 @@ internal static class ZipRiskScanner
 
         byte[] compressed = new byte[size];
         ReadAt(payload, start + data, compressed);
+        using var source = new MemoryStream(compressed);
+        using Stream content = method == 0 ? source : new DeflateStream(source, CompressionMode.Decompress);
+        return ReadContentTypes(content, scope);
+    }
+
+    /// <summary>Looks for the VBA project in the content types of an office document.</summary>
+    /// <param name="content">The XML.</param>
+    /// <param name="scope">The operation.</param>
+    /// <returns>The flag of macros, or <see cref="OleRiskFlags.NotFullyChecked"/> for content types that cannot be read.</returns>
+    internal static OleRiskFlags ReadContentTypes(Stream content, OperationScope scope)
+    {
         try
         {
-            using var source = new MemoryStream(compressed);
-            using Stream content = method == 0 ? source : new DeflateStream(source, CompressionMode.Decompress);
             using var xml = new MemoryStream();
             byte[] buffer = new byte[8192];
             for (int read; (read = content.Read(buffer)) > 0;)

@@ -69,7 +69,7 @@ internal sealed record AgentSuiteEntry(string Id, AgentTaskKind Kind, AgentScena
 
 /// <summary>
 /// The agent task suite (T36.09.02, FR-TST-410): runs every scenario at every level that it names, judges the resulting deck with the same checks, and adds up the outcomes by the kind of the task
-/// and the level.
+/// and the level. The same goal gives the same deck at every level (FR-TST-412), so each deck is compared with that of the first level too.
 /// </summary>
 /// <param name="drivers">The drivers of the levels that can run.</param>
 internal sealed class AgentTaskSuite(params IAgentLevelDriver[] drivers)
@@ -82,9 +82,17 @@ internal sealed class AgentTaskSuite(params IAgentLevelDriver[] drivers)
         var entries = new List<AgentSuiteEntry>();
         foreach (AgentScenario scenario in scenarios)
         {
+            (AgentScenarioLevel Level, byte[] Deck)? first = null;
             foreach (AgentScenarioLevel level in scenario.Levels.Order())
             {
-                (AgentOutcome outcome, string detail) = await RunAsync(scenario, level).ConfigureAwait(false);
+                (AgentOutcome outcome, string detail, byte[]? deck) = await RunAsync(scenario, level).ConfigureAwait(false);
+                if (deck is not null && first is { } reference && CrossLevelConsistency.FindDifference(reference.Deck, deck) is { } difference)
+                {
+                    detail = $"The deck is not that of the {reference.Level.ToString().ToLowerInvariant()} level: {difference}" + (detail.Length == 0 ? string.Empty : "\n" + detail);
+                    outcome = AgentOutcome.Failed;
+                }
+
+                first ??= deck is null ? null : (level, deck);
                 entries.Add(new AgentSuiteEntry(scenario.Id, scenario.Kind, level, outcome, detail));
             }
         }
@@ -100,11 +108,11 @@ internal sealed class AgentTaskSuite(params IAgentLevelDriver[] drivers)
         return $"The operation {name} does not fit its schema at {error.JsonPointer}: {error.Message}";
     }
 
-    private async Task<(AgentOutcome Outcome, string Detail)> RunAsync(AgentScenario scenario, AgentScenarioLevel level)
+    private async Task<(AgentOutcome Outcome, string Detail, byte[]? Deck)> RunAsync(AgentScenario scenario, AgentScenarioLevel level)
     {
         if (drivers.FirstOrDefault(driver => driver.Level == level) is not { } driver)
         {
-            return (AgentOutcome.NoDriver, "No driver runs the level.");
+            return (AgentOutcome.NoDriver, "No driver runs the level.", null);
         }
 
         byte[]? deck = null;
@@ -113,7 +121,7 @@ internal sealed class AgentTaskSuite(params IAgentLevelDriver[] drivers)
             Testing.Corpus.CorpusFile file = CorpusApi.Default.Files.Single(file => file.Id == id);
             if (!file.IsCached)
             {
-                return (AgentOutcome.Inconclusive, "The corpus file " + id + " is not in the cache.");
+                return (AgentOutcome.Inconclusive, "The corpus file " + id + " is not in the cache.", null);
             }
 
             deck = file.ReadAllBytes();
@@ -121,22 +129,22 @@ internal sealed class AgentTaskSuite(params IAgentLevelDriver[] drivers)
 
         if (level != AgentScenarioLevel.Operation && FindBroken(scenario) is { } broken)
         {
-            return (AgentOutcome.ScriptBroken, broken);
+            return (AgentOutcome.ScriptBroken, broken, null);
         }
 
         try
         {
             AgentLevelRun run = await driver.RunAsync(scenario, deck).ConfigureAwait(false);
-            IReadOnlyList<string> problems = ScenarioChecks.Evaluate(scenario, run);
-            return problems.Count == 0 ? (AgentOutcome.Passed, string.Empty) : (AgentOutcome.Failed, string.Join('\n', problems));
+            IReadOnlyList<string> problems = ScenarioChecks.Evaluate(scenario, run, deck);
+            return problems.Count == 0 ? (AgentOutcome.Passed, string.Empty, run.Deck) : (AgentOutcome.Failed, string.Join('\n', problems), run.Deck);
         }
         catch (AgentStepException exception)
         {
-            return (exception.IsScriptBroken ? AgentOutcome.ScriptBroken : AgentOutcome.Failed, exception.Message);
+            return (exception.IsScriptBroken ? AgentOutcome.ScriptBroken : AgentOutcome.Failed, exception.Message, null);
         }
         catch (ChatScriptException exception)
         {
-            return (AgentOutcome.Diverged, exception.Message);
+            return (AgentOutcome.Diverged, exception.Message, null);
         }
     }
 

@@ -2,17 +2,20 @@
 
 using System;
 using System.Buffers;
+using System.Runtime.CompilerServices;
 
 namespace PowerSharp.Graphics.Building;
 
 /// <summary>
 /// A list that grows in arrays of the shared pool. A display list gets arrays of exactly its size at the end, so that recording a long one allocates nothing besides them (NFR-CHR-010).
 /// </summary>
-/// <typeparam name="T">The entry, a struct without references: an array goes back as it is.</typeparam>
+/// <typeparam name="T">The entry. References are removed from an array before it goes back.</typeparam>
 internal sealed class PooledBuffer<T>
-    where T : unmanaged
 {
     private const int FirstLength = 16;
+
+    // A hint is a guess: a wrong one must not take gigabytes.
+    private const int MostExpected = 1 << 16;
 
     private T[] _items = [];
 
@@ -49,6 +52,24 @@ internal sealed class PooledBuffer<T>
         _items[Count++] = item;
     }
 
+    /// <summary>Gets the entries; valid until the next <see cref="Add"/> or <see cref="Clear"/>.</summary>
+    /// <returns>The entries.</returns>
+    internal ReadOnlySpan<T> AsSpan()
+    {
+        return _items.AsSpan(0, Count);
+    }
+
+    /// <summary>Makes room for a number of entries at once, so that adding them copies nothing.</summary>
+    /// <param name="count">The number of entries that are expected in all; a hint.</param>
+    internal void EnsureCapacity(int count)
+    {
+        count = Math.Min(count, MostExpected);
+        if (count > _items.Length)
+        {
+            Replace(count);
+        }
+    }
+
     /// <summary>Copies the entries.</summary>
     /// <returns>An array of exactly their number.</returns>
     internal T[] ToArray()
@@ -60,22 +81,37 @@ internal sealed class PooledBuffer<T>
     internal void Clear()
     {
         T[] items = _items;
+        int count = Count;
         (_items, Count) = ([], 0);
-        if (items.Length > 0)
-        {
-            ArrayPool<T>.Shared.Return(items);
-        }
+        Return(items, count);
     }
 
     private void Grow()
     {
+        Replace(Math.Max(FirstLength, checked(_items.Length * 2)));
+    }
+
+    private void Replace(int length)
+    {
         T[] items = _items;
-        T[] larger = ArrayPool<T>.Shared.Rent(Math.Max(FirstLength, checked(items.Length * 2)));
+        T[] larger = ArrayPool<T>.Shared.Rent(length);
         items.AsSpan(0, Count).CopyTo(larger);
         _items = larger;
-        if (items.Length > 0)
+        Return(items, Count);
+    }
+
+    private static void Return(T[] items, int count)
+    {
+        if (items.Length == 0)
         {
-            ArrayPool<T>.Shared.Return(items);
+            return;
         }
+
+        if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+        {
+            items.AsSpan(0, count).Clear();
+        }
+
+        ArrayPool<T>.Shared.Return(items);
     }
 }

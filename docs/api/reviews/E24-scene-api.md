@@ -4,7 +4,7 @@ Scope: the public types of scene construction in `PowerSharp.Rendering` (spec 24
 
 | Rule | Result |
 |---|---|
-| Baseline (API10, IR-ARC-004) | Met for 35 of the 36 types of the sketch; `InkRenderOptions` does not exist yet (T24.07.05). An undeclared or a missing member (RS0016, RS0017) is an error of the build. |
+| Baseline (API10, IR-ARC-004) | Met for the 36 types of the sketch. An undeclared or a missing member (RS0016, RS0017) is an error of the build. |
 | API1 | Met. |
 | API2 | Met. Every list and dictionary is non-null. `null` has one meaning in each place, which the documentation names: no metrics of text, no outline, no override, the default. |
 | API3 | Met. Every class and record is `sealed` or static, except `PageLayoutOptions`: it is abstract with a constructor that only the library can call, so its three layouts are all there are. `PageRef`, the only small value, is a `readonly record struct`. |
@@ -33,7 +33,7 @@ Three enumerations tell the kind of a page:
 
 ## Differences from the sketch
 
-1. Not there yet: `RenderOptions.Ink` with `InkRenderOptions` (T24.07.05) and `RenderOptions.DisableText3D` (T24.12.07).
+1. Added since the first review: `RenderOptions.Ink` with `InkRenderOptions` (T24.07.05), `RenderOptions.DisableText3D` (T24.12.07), `SceneContributors.VideoFrames` and `SceneContributors.Islands`.
 2. The entry points of `RenderingExtensions` take a `CancellationToken` as the last parameter, as API6 asks.
 3. `HandoutPageLayout.PageSize` is a `Size2D`; there is no type `Size`.
 4. Additional members: `RenderSession.ImageMaterializer`, `RenderOptions.Fields`, `AnimationState`, `ChartLimits`, `ShowPlaceholderPrompts` and `SmartArtTagging`, and `RenderingExtensions.UseVisualExtents`.
@@ -47,4 +47,21 @@ Points 1 to 4 deviate from API5, API6, API8 and API11. The [review guide](../rev
 2. `RenderSession.GetPages` takes no token, although it lays out long notes and comments to count their pages. `BuildPages` and the exporters cancel that work through an internal method. Default: add `CancellationToken ct = default` before 1.0.
 3. `RenderToImage` and `RenderPages` take `RasterOptions` and `RenderOptions`, and the shape forms of `BuildScene` and `BuildDisplayList` take `ShapePageOptions` and `RenderOptions`; API8 allows one. `TiffOptions.Render` shows the other way, one record inside the other. Default: keep the sketch, because the first record is about the output and the second about the content, and state the exception in API8.
 4. `ISceneOverlay`, `SceneContext`, the renderer interfaces of `SceneContributors` and `RenderSession.ImageMaterializer` are for those who extend the renderer, but do not carry `EditorBrowsable(Advanced)`. Default: add it before 1.0 to all of them but `ISceneOverlay`.
-5. `SceneOverrides` keeps the dictionary of the caller and does not copy it. A caller that changes it while pages are built changes the result. Default: say so in the documentation (T24.29.04), or copy it.
+5. `SceneOverrides` keeps the dictionary of the caller and does not copy it. A caller that changes it while pages are built changes the result. Done: the documentation says so (T24.29.04).
+
+## Documentation review (T24.29.04)
+
+Checked on 2026-12-25: every public type and member of the scope says its unit (points, unless the type is `Length` or `Size2D`), its default, whether threads can share it, and what it reports. A missing comment is an error of the Release build (CS1591). These places were completed:
+
+| Type | What was added |
+|---|---|
+| `SceneMetrics`, `ElementMetrics` | The origin and direction of the coordinates, that they are points whatever the scale of an output, that boxes are upright around turned elements, and that the metrics are immutable and stay valid after the session |
+| `TextMetrics` | The unit of `OverflowPoints` |
+| `RenderSession` | Which diagnostics building a page reports, and that an element that fails is left out (PS2414) |
+| `RenderOptions` | `Fields` did not check its value although the record says that every property does; now it does, and says so |
+| `SceneOverrides` | The dictionary is not copied, so it must not change while a session uses it |
+| `SceneContributors` | That one renderer serves several threads, what happens when one fails (PS2405), and what an absent entry of `Default` means |
+| `SceneLimits` | The default of each limit, and PS2408 for zooms that are too deep |
+| `CommentsAreaOptions` | The defaults of its three switches |
+
+Nothing was missing in `ScenePage`, `PageRef`, `PageSelection`, the page layouts, `SceneContext`, `ISceneOverlay`, the renderer interfaces, `InkRenderOptions`, `ShapePageOptions`, `ShapeImageOptions` and the enumerations.

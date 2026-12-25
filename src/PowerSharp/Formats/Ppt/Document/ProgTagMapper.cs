@@ -38,7 +38,7 @@ internal static class ProgTagMapper
             {
                 _ = presentation.CustomData.Tags.AddLoaded(tag.Name, tag.StringValue, reporter);
             }
-            else if (!IsExtension(tag.Name))
+            else if (!IsExtension(tag.Name) && tag.Name != Writer.DowngradedOoxmlTagWriter.TagName)
             {
                 PreservedRecords.Add(presentation.Settings, reader, tag.Record);
             }

@@ -149,7 +149,7 @@ public sealed partial class MceXmlReader
         _deliveringElement = true;
         try
         {
-            _sink.OnAlternateContent(record, _childCounts[^1]);
+            _sink.OnAlternateContent(record, _childCounts[_openElements]);
         }
         finally
         {

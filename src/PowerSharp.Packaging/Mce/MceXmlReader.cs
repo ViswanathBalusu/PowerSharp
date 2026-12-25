@@ -49,12 +49,19 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
     // The reader of the part, or of the selected branch of an mc:AlternateContent while the processed view shows it.
     private XmlReader _inner;
 
-    // The reader of a scanned part below, and the reader between it and this one, which the processed view reads outside a branch.
+    // The reader of a scanned part below, when the part could be scanned.
     private readonly PlainXmlReader? _plain;
 
     // The one below the wrapped reader now, which reads the captured text of a branch while there is one.
     private PlainXmlReader? _active;
+
+    // The same when its nodes are those that _inner gives, except for their depth: the elements in it that say nothing about compatibility take a shorter way.
+    private PlainXmlReader? _quiet;
+
+    // What the processed view reads outside a branch: the reader that was given to the constructor, or the scanned part below it when that one would change nothing.
     private readonly XmlReader _outer;
+    private readonly XmlReader _given;
+    private readonly bool _isBypassed;
     private readonly DiagnosticsReporter _diagnostics;
     private readonly string? _partName;
     private readonly int _maxDepth;
@@ -78,10 +85,15 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
     {
         ArgumentNullException.ThrowIfNull(inner);
         ArgumentNullException.ThrowIfNull(scope);
-        _inner = inner;
-        _outer = inner;
+        _given = inner;
         _plain = inner as PlainXmlReader ?? (inner as NamespaceNormalizingReader)?.Plain;
+        _isBypassed = _plain is { Document.HasStrictNamespaces: false } && !ReferenceEquals(_plain, inner);
+
+        // Without a strict namespace the normalization changes nothing, so the scanned part is read directly.
+        _outer = _isBypassed ? _plain! : inner;
+        _inner = _outer;
         _active = _plain;
+        _quiet = _outer as PlainXmlReader;
         _diagnostics = scope.Diagnostics;
         _partName = partName;
         _maxDepth = scope.Limits.MaxXmlDepth;
@@ -92,7 +104,7 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
     public McePartContext PartContext => _partContext;
 
     /// <summary>Gets the number of attributes of the current node in the processed view, without those in the MCE namespace.</summary>
-    public override int AttributeCount => _filtered ? _shownAttributes.Count : _inner.AttributeCount;
+    public override int AttributeCount => _filtered ? _shownAttributes.Count : _quiet is { } plain ? plain.AttributeCount : _inner.AttributeCount;
 
     /// <inheritdoc />
     public override string BaseURI => _inner.BaseURI;
@@ -110,31 +122,31 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
     public override bool EOF => _inner.EOF;
 
     /// <inheritdoc />
-    public override bool HasValue => _inner.HasValue;
+    public override bool HasValue => _quiet is { } plain ? plain.HasValue : _inner.HasValue;
 
     /// <inheritdoc />
     public override bool IsDefault => _inner.IsDefault;
 
     /// <inheritdoc />
-    public override bool IsEmptyElement => _inner.IsEmptyElement;
+    public override bool IsEmptyElement => _quiet is { } plain ? plain.IsEmptyElement : _inner.IsEmptyElement;
 
     /// <inheritdoc />
-    public override string LocalName => _inner.LocalName;
+    public override string LocalName => _quiet is { } plain ? plain.LocalName : _inner.LocalName;
 
     /// <inheritdoc />
     public override string Name => _inner.Name;
 
     /// <inheritdoc />
-    public override string NamespaceURI => _inner.NamespaceURI;
+    public override string NamespaceURI => _quiet is { } plain ? plain.NamespaceURI : _inner.NamespaceURI;
 
     /// <inheritdoc />
     public override XmlNameTable NameTable => _inner.NameTable;
 
     /// <inheritdoc />
-    public override XmlNodeType NodeType => _inner.NodeType;
+    public override XmlNodeType NodeType => _quiet is { } plain ? plain.NodeType : _inner.NodeType;
 
     /// <inheritdoc />
-    public override string Prefix => _inner.Prefix;
+    public override string Prefix => _quiet is { } plain ? plain.Prefix : _inner.Prefix;
 
     /// <inheritdoc />
     public override char QuoteChar => _inner.QuoteChar;
@@ -146,7 +158,7 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
     public override XmlReaderSettings? Settings => _inner.Settings;
 
     /// <inheritdoc />
-    public override string Value => _inner.Value;
+    public override string Value => _quiet is { } plain ? plain.Value : _inner.Value;
 
     /// <summary>Gets the <c>xml:lang</c> in scope in the input at the current node; the empty string when there is none.</summary>
     public override string XmlLang => _contexts.XmlLang;
@@ -186,7 +198,9 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
                 _contexts.Pop();
             }
 
-            if (!_inner.Read())
+            // The scanned part is asked directly where it can be, which the compiler turns into plain calls: the budget is a few nanoseconds for a node.
+            PlainXmlReader? quiet = _quiet;
+            if (!(quiet is not null && ReferenceEquals(quiet, _inner) ? quiet.Read() : _inner.Read()))
             {
                 if (EndAlternateContentBranch())
                 {
@@ -195,6 +209,11 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
 
                 _contexts.Clear();
                 return false;
+            }
+
+            if (quiet is not null && PassQuietNode(quiet))
+            {
+                return true;
             }
 
             switch (_inner.NodeType)
@@ -235,6 +254,11 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
     public override void Close()
     {
         _inner.Close();
+        if (_isBypassed)
+        {
+            _given.Close();
+        }
+
         _contexts.Clear();
     }
 
@@ -363,7 +387,7 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
     {
         if (!_filtered)
         {
-            return _inner.MoveToNextAttribute();
+            return _quiet is { } plain ? plain.MoveToNextAttribute() : _inner.MoveToNextAttribute();
         }
 
         int next = _attributeIndex + 1;
@@ -401,6 +425,11 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
         if (disposing)
         {
             _inner.Dispose();
+            if (_isBypassed)
+            {
+                _given.Dispose();
+            }
+
             _contexts.Clear();
         }
 

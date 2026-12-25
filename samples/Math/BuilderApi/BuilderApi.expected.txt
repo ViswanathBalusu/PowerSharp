@@ -1,0 +1,3 @@
+LaTeX: x=\frac{-b\pm\sqrt{b^{2}-4ac}}{2a}
+UnicodeMath: x=(-b±√(b^2-4ac))/2a
+repairs when loading: 0

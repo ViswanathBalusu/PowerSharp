@@ -179,7 +179,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 |---|---|---|---|---|
 | FR-ENH-160 | `PowerSharp.Provenance` MUST create and sign C2PA manifests (claims, assertions incl. `c2pa.actions` with `c2pa.created`/`c2pa.edited`, digital source type, ingredients) with caller-supplied X.509 credentials, using COSE signatures. | P1 | M6 | C |
 | FR-ENH-161 | Manifests MUST be embeddable in exported JPEG (APP11 JUMBF), PNG (`caBX` chunk) and PDF (embedded file per C2PA), and attachable as a sidecar `.c2pa` file for any output. | P1 | M6 | C |
-| FR-ENH-162 | For PPTX, PowerSharp MUST store the manifest store in a custom part with a documented content type and relationship until C2PA defines OOXML embedding (decision D-014), and MUST preserve it on round-trip. | P2 | M6 | R |
+| FR-ENH-162 | For PPTX, PowerSharp MUST store the manifest store in the entry that C2PA defines for ZIP-based formats (appendix A.6: `META-INF/content_credential.c2pa`, stored, not encrypted, bound by the hash of the collection), and MUST preserve it on round-trip. Until that is built and PowerPoint was seen to open such a file, a custom part with a documented content type and relationship holds it (decision D-014): its data hash covers the bytes of the whole file and leaves out the content of the part and the two CRC-32 fields of its ZIP entry, and a verifier MUST compare both fields with the content. | P2 | M6 | R |
 | FR-ENH-163 | Images and slides generated or edited by `PowerSharp.Ai` MUST be marked: IPTC Digital Source Type in image XMP (`trainedAlgorithmicMedia` or `compositeWithTrainedAlgorithmicMedia`), an AI-generation record in the deck's provenance part, and optional visible disclosure text per `DisclosureOptions`. | P1 | M6 | U |
 | FR-ENH-164 | Reading and verifying C2PA manifests in imported images MUST be supported, with results exposed in `DeckView` `Full` and in inspection reports. | P2 | M6 | U |
 | FR-ENH-165 | `Inspect` MUST flag AI-generated content without disclosure when a policy requires it (PSL4020). | P1 | M6 | U |
@@ -316,7 +316,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 | NFR-ENH-005 | `Sanitize` with every category on a 100-slide deck MUST finish in under 500 ms excluding thumbnail regeneration. | P2 | M3 | B |
 | NFR-ENH-006 | Markdown import of a 50-slide document MUST finish in under 100 ms excluding layout services and image decoding. | P2 | M3 | B |
 | NFR-ENH-007 | XLIFF export of a 100-slide deck MUST finish in under 200 ms. | P2 | M4 | B |
-| NFR-ENH-008 | `ScanSecurity` of a 100-slide deck MUST finish in under 300 ms, reading at most the first 64 KiB of each embedded object for signature checks. | P2 | M5 | B |
+| NFR-ENH-008 | `ScanSecurity` of a 100-slide deck MUST finish in under 300 ms, reading at most the first 64 KiB of each embedded object for signature checks (FR-SEC-212 says what happens when they are not enough). | P2 | M5 | B |
 
 ## 10. Test and acceptance
 
@@ -365,7 +365,7 @@ Operations (envelope and validation per [38](38-ai-agent-interface.md)):
 | `exportXliff` / `importXliff` | language, unit granularity | PSA4008 malformed XLIFF |
 | `pseudoLocalize` | factor, targets, `asNewDeck` (default true; a batch changes the open deck and needs false) | PSA3806 factor not from 1.0 to 3.0, or a new deck asked of a batch |
 | `mirrorForRtl` | target language, keep-unmirrored refs, slides (default: the whole deck with layouts and masters) | PSA3806 target language not written from right to left |
-| `addProvenance` / `readProvenance` | assertions, credential handle | PSA4009 no credential configured |
+| `addProvenance` / `readProvenance` | assertions (a list of `{kind: created, edited or author, digitalSourceType, description, name, isOrganization}`), credential handle. The operation is in PowerSharp.Provenance; a host adds it to a session with its signers, and the tool `add_provenance` exists only in such a session | PSA4009 no credential configured |
 | `scanSecurity` (read-only tool) | categories | — |
 | `fixReadingOrder`, `fixTableHeaders`, `fixContrast`, `fixAltText` | targets or whole deck | — |
 | `exportOperationLog` / `replayOperationLog` | range, allowRebase | PSA4001 version mismatch |

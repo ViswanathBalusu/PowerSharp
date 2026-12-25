@@ -451,7 +451,7 @@ Budgets are medians on R1, single-threaded and warm, unless a row says otherwise
 | NFR-NFR-270 | Instrumentation MUST add at most 0.5% to load and render benchmarks with no listener attached, and at most 3% with an `ActivityListener` and `MeterListener` attached. | P1 | M7 | B |
 | NFR-NFR-271 | Span, metric and attribute names MUST use the `powersharp.` prefix with OpenTelemetry semantic-convention style, and MUST be listed in a published telemetry catalog. Calls of models, agents and tools, errors and exceptions use the names of the OpenTelemetry semantic conventions (`gen_ai.`, `error.`, `exception.`). | P1 | M7 | C |
 | NFR-NFR-272 | Telemetry MUST NOT contain document content, file paths or user data unless the caller opts in. | P0 | M7 | U |
-| NFR-NFR-273 | The default diagnostics sink MUST NOT hold locks while calling user code and MUST add at most 1 µs per diagnostic. | P2 | M7 | B |
+| NFR-NFR-273 | The default diagnostics sink MUST NOT hold locks while calling user code and MUST add at most 1 µs per diagnostic. The default sink holds no lock of its own; the reporter calls sinks one at a time (FR-DIA-047). | P2 | M7 | B |
 | NFR-NFR-274 | The native core MUST report its counters through the managed telemetry and MUST NOT log by itself. | P1 | M7 | U |
 
 ### 9.18 Native-core enablement gate

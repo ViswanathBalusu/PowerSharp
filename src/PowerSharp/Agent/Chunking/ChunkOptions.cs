@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.AgentInterface.Views;
+
 namespace PowerSharp.AgentInterface.Chunking;
 
 /// <summary>What one chunk covers.</summary>
@@ -27,11 +29,20 @@ public sealed record ChunkOptions
     /// </summary>
     public string? DeckId { get; init; }
 
-    /// <summary>Gets the most tokens of one chunk, or <see langword="null"/> for no limit. <see cref="DeckChunker"/> does not split chunks yet (T38.09.04).</summary>
+    /// <summary>
+    /// Gets the most tokens of one chunk, or <see langword="null"/> for no limit. Longer text is split between paragraphs, and a paragraph that is too long alone between
+    /// words (FR-AIX-191). Only a limit that is too small for a single character is exceeded.
+    /// </summary>
     public int? MaxTokens { get; init; }
 
-    /// <summary>Gets the number of tokens that a part of a split chunk repeats from the part before it (FR-AIX-191).</summary>
+    /// <summary>
+    /// Gets the most tokens that a part of a split chunk repeats from the part before it: whole paragraphs that fit, or else the last words. It is smaller than
+    /// <see cref="MaxTokens"/>, and the overlap is left out where the next paragraph needs the room.
+    /// </summary>
     public int OverlapTokens { get; init; }
+
+    /// <summary>Gets what counts the tokens; <see cref="HeuristicTokenEstimator.Default"/> by default.</summary>
+    public ITokenEstimator? Tokens { get; init; }
 
     /// <summary>Gets a value indicating whether speaker notes are part of the text.</summary>
     public bool IncludeNotes { get; init; } = true;

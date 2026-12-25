@@ -1428,6 +1428,16 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Done when: Every preset created by `AddChart` and saved validates through the S36.05 harness; files whose combinations violate the editing rules (a 3D group with a 2D group, pie with bar, three axis groups) load, round-trip unchanged and carry an informational note for DeckView Full.
 - Tests: The suite over the generated presets and the combination fixtures.
 
+#### T16.18.09 — New charts without tick marks
+
+- Status: todo
+- Estimate: S
+- Depends on: T16.18.03
+- Spec: FR-CHM-230, FR-CHM-231
+- Files: src/PowerSharp/Charts/Model/ChartPresets.cs
+- Done when: A chart made by `AddChart` declares no major and no minor tick marks on both axes for every preset (spec 16, new-chart defaults); reading a file without the elements still gives cross; the expected files that show such a chart are updated and looked at.
+- Tests: tests/PowerSharp.Tests/Charts/ChartPresetTests.cs.
+
 ### S16.19 — Workbook package reader and writer (SpreadsheetML subset)
 
 - Status: todo

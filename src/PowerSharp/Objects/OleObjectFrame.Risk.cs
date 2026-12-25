@@ -37,6 +37,14 @@ public sealed partial class OleObjectFrame
     /// <summary>Gets <see cref="RiskFlags"/> and keeps nothing: a scan or a lint rule changes no state of the deck.</summary>
     internal OleRiskFlags RiskFlagsForReading => ReferenceEquals(_classifiedSource, _source) ? _riskFlags : Classify(_source);
 
+    /// <summary>Finds the flags with the whole data where the first bytes of a loaded part do not show everything. A removal asks for them, and nothing is kept.</summary>
+    /// <returns>The flags.</returns>
+    internal OleRiskFlags FindRiskFlagsOfWholeData()
+    {
+        using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
+        return OleRiskClassifier.ClassifyWhole(_source, scope);
+    }
+
     private static OleRiskFlags Classify(OleObjectSource source)
     {
         using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));

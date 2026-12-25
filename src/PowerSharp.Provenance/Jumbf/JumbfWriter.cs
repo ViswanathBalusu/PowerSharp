@@ -98,6 +98,11 @@ public static class JumbfWriter
             throw new InvalidOperationException("The boxes nest deeper than the writer limit.");
         }
 
+        if (!force && box.KeepsBytes)
+        {
+            return box.RawContent.Length;
+        }
+
         JumbfDescription description = box.Description!;
         long descriptionPayload = DescriptionPayloadLength(description, force, depth);
         long total = checked(HeaderLength(descriptionPayload, force) + descriptionPayload);
@@ -145,6 +150,12 @@ public static class JumbfWriter
         {
             box.Payload.Span.CopyTo(destination[offset..]);
             return offset + box.Payload.Length;
+        }
+
+        if (!force && box.KeepsBytes)
+        {
+            box.RawContent.Span.CopyTo(destination[offset..]);
+            return offset + box.RawContent.Length;
         }
 
         offset += WriteDescriptionBox(box.Description!, destination[offset..], force);

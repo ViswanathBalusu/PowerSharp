@@ -34,14 +34,14 @@ internal static class OlePackageChecks
 
     internal static void Run(ScanContext context)
     {
-        var known = new HashSet<BlobId>();
+        var known = new KnownObjects();
         foreach (OleObjectRisk risk in SecurityRiskSummary.Create(context.Presentation).Objects)
         {
             context.CancellationToken.ThrowIfCancellationRequested();
             Report(context, risk.Flags, ElementRef.TryOf(risk.Frame, out ElementRef? reference) ? [reference] : [], []);
-            if (risk.Frame.Source is EmbeddedOle embedded && DataOf(embedded) is { } data)
+            if (risk.Frame.Source is EmbeddedOle { Data: { } data })
             {
-                _ = known.Add(data);
+                known.Add(data);
             }
         }
 
@@ -70,7 +70,7 @@ internal static class OlePackageChecks
         _ = ReadLinks(source, cancellationToken, out HashSet<string> kept);
         kept.UnionWith(presentation.PreservedContent.Parts.Select(static part => part.PartName));
         kept.ExceptWith(source.Package.Parts.Where(part => presentation.IsPreservedPartRemoved(part.Name)).Select(static part => part.Name.Value));
-        return PartsOf(source, [], cancellationToken).Where(item => (item.Flags & Runs) != 0 && kept.Contains(item.Part.Name.Value)).Select(static item => item.Part.Name.Value);
+        return PartsOf(source, new KnownObjects(), cancellationToken).Where(item => (item.Flags & Runs) != 0 && kept.Contains(item.Part.Name.Value)).Select(static item => item.Part.Name.Value);
     }
 
     // The loaded file keeps the part of an object that was removed or replaced until the next save, which leaves it out. As the save does it, a relationship of a page belonged to such an
@@ -128,21 +128,8 @@ internal static class OlePackageChecks
         return named;
     }
 
-    private static BlobId? DataOf(EmbeddedOle embedded)
-    {
-        try
-        {
-            return embedded.Data.Data;
-        }
-        catch (Exception exception) when (exception is IOException or InvalidDataException or PowerSharpException)
-        {
-            // The part cannot be read; it is examined as a part, which says so.
-            return null;
-        }
-    }
-
-    // A part whose bytes are those of an object of the model was examined with it. Any other one is not in the model: nothing on the slide shows it, and it is named by its part.
-    private static IEnumerable<(OpcPart Part, OleRiskFlags Flags)> PartsOf(PptxSourcePackage source, HashSet<BlobId> known, CancellationToken cancellationToken)
+    // The part of an object of the model was examined with it. Any other one is not in the model: nothing on the slide shows it, and it is named by its part.
+    private static IEnumerable<(OpcPart Part, OleRiskFlags Flags)> PartsOf(PptxSourcePackage source, KnownObjects known, CancellationToken cancellationToken)
     {
         using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null), cancellation: cancellationToken);
         foreach (OpcPart part in source.Package.Parts)
@@ -156,12 +143,18 @@ internal static class OlePackageChecks
             OleRiskFlags flags;
             try
             {
-                if (known.Count > 0 && known.Contains(HashOf(part)))
+                if (known.Contains(part))
                 {
                     continue;
                 }
 
-                flags = Classify(part, scope);
+                flags = OleRiskClassifier.ClassifyPart(part, scope);
+
+                // Nothing on a slide shows this part, so of a large one it is said that only its first bytes were examined, also when they were enough.
+                if (part.Length is not { } length || length > OleRiskClassifier.MaxPayloadBytes)
+                {
+                    flags |= OleRiskFlags.NotFullyChecked;
+                }
             }
             catch (Exception exception) when (exception is IOException or InvalidDataException or PowerSharpException)
             {
@@ -181,24 +174,6 @@ internal static class OlePackageChecks
     {
         return (PptxPartTable.TryGetByContentType(part.ContentType, out PptxPartRow? row) && row.Kind is PartKind.OleObject or PartKind.EmbeddedPackage)
             || part.Name.Value.StartsWith(EmbeddingsFolder, StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static BlobId HashOf(OpcPart part)
-    {
-        using Stream content = part.OpenRead();
-        return new BlobId(SHA256.HashData(content));
-    }
-
-    // The stream of a compressed part cannot seek: its first bytes are read, and the classifier says that a longer part was not examined completely.
-    private static OleRiskFlags Classify(OpcPart part, OperationScope scope)
-    {
-        using Stream content = part.OpenRead();
-        byte[] head = new byte[OleRiskClassifier.MaxPayloadBytes + 1];
-        int length = content.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
-        bool whole = length < head.Length;
-        using var data = new MemoryStream(head, 0, whole ? length : length - 1, writable: false);
-        OleRiskFlags flags = OleRiskClassifier.Classify(data, scope, out _);
-        return whole ? flags : flags | OleRiskFlags.NotFullyChecked;
     }
 
     private static void Report(ScanContext context, OleRiskFlags flags, ElementRef[] refs, string[] parts)
@@ -256,5 +231,53 @@ internal static class OlePackageChecks
             OleRiskFlags.Script => "script",
             _ => "shortcut",
         };
+    }
+
+    /// <summary>The embedded data of the objects of the model.</summary>
+    private sealed class KnownObjects
+    {
+        private readonly HashSet<string> _parts = new(StringComparer.Ordinal);
+        private readonly HashSet<BlobId> _blobs = [];
+        private readonly HashSet<long> _lengths = [];
+
+        internal void Add(OleEmbeddedData data)
+        {
+            // An object of the loaded file is its part, which is not read for it.
+            if (data.Part is { } part)
+            {
+                _ = _parts.Add(part.Name.Value);
+                return;
+            }
+
+            try
+            {
+                if (data.Home?.Blobs.TryGet(data.Data, out IBlobSource? blob) == true)
+                {
+                    _ = _blobs.Add(data.Data);
+                    _ = _lengths.Add(blob.Length);
+                }
+            }
+            catch (Exception exception) when (exception is IOException or InvalidDataException or PowerSharpException)
+            {
+                // The data cannot be read, which its own finding says.
+            }
+        }
+
+        // A copy of an object, for example on a cloned slide, has the bytes of its part and not its name. Only a part of the same length can be it.
+        internal bool Contains(OpcPart part)
+        {
+            if (_parts.Contains(part.Name.Value))
+            {
+                return true;
+            }
+
+            if (part.Length is not { } length || !_lengths.Contains(length))
+            {
+                return false;
+            }
+
+            using Stream content = part.OpenRead();
+            return _blobs.Contains(new BlobId(SHA256.HashData(content)));
+        }
     }
 }

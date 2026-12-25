@@ -2424,6 +2424,8 @@ PowerSharp.Rendering.RenderOptions.RenderZoomTargetsLive.get -> bool
 PowerSharp.Rendering.RenderOptions.SlideShowSemantics.get -> bool
 PowerSharp.Rendering.RenderOptions.SlideShowSemantics.init -> void
 PowerSharp.Rendering.RenderingDeckView
+PowerSharp.Rendering.MeasuringDescriber
+static PowerSharp.Rendering.MeasuringDescriber.Describe(this PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.Views.DescribeOptions? options, bool measure, PowerSharp.Rendering.RenderOptions? render = null) -> PowerSharp.AgentInterface.Views.DeckView!
 PowerSharp.Rendering.RenderOptions.AnimationState.get -> PowerSharp.Animation.SlideAnimationState?
 PowerSharp.Rendering.RenderOptions.AnimationState.init -> void
 PowerSharp.Rendering.Vision.MarkMapEntry.Effects.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
@@ -2978,3 +2980,6 @@ PowerSharp.Rendering.Reflow.PreviewReflowResult.JsonPointer.get -> string?
 PowerSharp.Rendering.Reflow.PreviewReflowResult.ErrorMessage.get -> string?
 static PowerSharp.Rendering.Reflow.ReflowExtensions.ReflowSlides(this PowerSharp.Presentation! presentation, PowerSharp.SlideSize size, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Reflow.ReflowReport!
 static PowerSharp.Rendering.Reflow.PreviewReflowTool.Run(PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson! size, PowerSharp.SlideResizeMode mode, System.Collections.Generic.IReadOnlyList<string!>? slides = null, PowerSharp.Rendering.Vision.VisionRenderOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Reflow.PreviewReflowResult!
+PowerSharp.Rendering.Model3DPosterRenderer
+static PowerSharp.Rendering.Model3DPosterRenderer.Instance.get -> PowerSharp.Rendering.Model3DPosterRenderer!
+PowerSharp.Rendering.Model3DPosterRenderer.RenderPoster(PowerSharp.Objects.Model3DFrame! frame, System.Threading.CancellationToken cancellationToken) -> System.ReadOnlyMemory<byte>?

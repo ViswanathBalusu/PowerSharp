@@ -98,7 +98,9 @@ internal sealed class MediaWriter
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(kept);
-        bool isNewSource = frame.IsSourceReplaced;
+
+        // A frame that another reader made, such as the one of a PPT file, has no markup yet. Nothing names media that is missing.
+        bool isNewSource = frame.IsSourceReplaced || (read is null && frame.Source is not MissingMedia);
         if (!isNewSource && read is not null && frame.Trim == read.Trim && frame.Fade == read.Fade && frame.Bookmarks.SequenceEqual(read.Bookmarks) && HasSameCaptions(frame, read))
         {
             return;

@@ -38,8 +38,15 @@ internal sealed class GetSchemaTool(ToolsetOptions options) : Tool<GetSchemaArgu
         var budget = new ResultBudget(Options.MaxResultTokens, Options.Tokens);
         if (arguments.Name is not { } name)
         {
-            string names = ToolJson.Write(static writer => WriteNames(writer, AgentSchemas.Names));
+            IReadOnlyList<string> all = [.. AgentSchemas.Names, .. AddedOperations().Select(static operation => OperationPrefix + operation.Name)];
+            string names = ToolJson.Write(writer => WriteNames(writer, all));
             return ValueTask.FromResult(new ToolOutcome(budget.Fit(names, TrimmableList.Plain("names"))));
+        }
+
+        if (AddedOperations().FirstOrDefault(operation => name == operation.Name || name == OperationPrefix + operation.Name) is { } added)
+        {
+            string own = ToolJson.Write(new JsonObject { ["name"] = OperationPrefix + added.Name, ["schema"] = JsonNode.Parse(added.GetSchema().GetRawText()) });
+            return ValueTask.FromResult(new ToolOutcome(budget.Fit(own)));
         }
 
         if (!AgentSchemas.Names.Contains(name))
@@ -70,6 +77,12 @@ internal sealed class GetSchemaTool(ToolsetOptions options) : Tool<GetSchemaArgu
         }
 
         return ValueTask.FromResult(new ToolOutcome(result));
+    }
+
+    // The host can add operations of its own to a session. They are in no published file.
+    private IEnumerable<OperationDescriptor> AddedOperations()
+    {
+        return Session.Options.Operations.Operations.Where(static operation => !AgentSchemas.Names.Contains(OperationPrefix + operation.Name));
     }
 
     private static string[] ClosestNames(string name)

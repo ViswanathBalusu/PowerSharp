@@ -403,3 +403,30 @@ PowerSharp.Import.Pdf.PdfImportOptions.SemanticPlaceholders.get -> bool
 PowerSharp.Import.Pdf.PdfImportOptions.SemanticPlaceholders.init -> void
 PowerSharp.Import.Pdf.PdfImportOptions.UseStructureTree.get -> bool
 PowerSharp.Import.Pdf.PdfImportOptions.UseStructureTree.init -> void
+PowerSharp.Import.Pdf.IImportFidelityProbe
+PowerSharp.Import.Pdf.IImportFidelityProbe.Measure(PowerSharp.Slide! slide, System.ReadOnlyMemory<byte> pagePng, PowerSharp.Primitives.Geometry.RectangleF area, System.Threading.CancellationToken ct) -> double?
+PowerSharp.Import.Pdf.ITextRecognizer
+PowerSharp.Import.Pdf.ITextRecognizer.RecognizeAsync(System.ReadOnlyMemory<byte> pagePng, PowerSharp.Primitives.Geometry.SizeF pageSizePoints, string? languageHint, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<PowerSharp.Import.Pdf.RecognizedLine!>!>
+PowerSharp.Import.Pdf.PdfImportOptions.FidelityProbe.get -> PowerSharp.Import.Pdf.IImportFidelityProbe?
+PowerSharp.Import.Pdf.PdfImportOptions.FidelityProbe.init -> void
+PowerSharp.Import.Pdf.PdfImportOptions.TextLayer.get -> PowerSharp.Import.Pdf.PdfTextLayer
+PowerSharp.Import.Pdf.PdfImportOptions.TextLayer.init -> void
+PowerSharp.Import.Pdf.PdfImportOptions.TextRecognizer.get -> PowerSharp.Import.Pdf.ITextRecognizer?
+PowerSharp.Import.Pdf.PdfImportOptions.TextRecognizer.init -> void
+PowerSharp.Import.Pdf.PdfTextLayer
+PowerSharp.Import.Pdf.PdfTextLayer.Transparent = 0 -> PowerSharp.Import.Pdf.PdfTextLayer
+PowerSharp.Import.Pdf.PdfTextLayer.Visible = 1 -> PowerSharp.Import.Pdf.PdfTextLayer
+PowerSharp.Import.Pdf.RecognizedLine
+PowerSharp.Import.Pdf.RecognizedLine.<Clone>$() -> PowerSharp.Import.Pdf.RecognizedLine!
+PowerSharp.Import.Pdf.RecognizedLine.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Import.Pdf.RecognizedLine.Bounds.init -> void
+PowerSharp.Import.Pdf.RecognizedLine.Deconstruct(out string! Text, out PowerSharp.Primitives.Geometry.RectangleF Bounds) -> void
+PowerSharp.Import.Pdf.RecognizedLine.Equals(PowerSharp.Import.Pdf.RecognizedLine? other) -> bool
+PowerSharp.Import.Pdf.RecognizedLine.RecognizedLine(string! Text, PowerSharp.Primitives.Geometry.RectangleF Bounds) -> void
+PowerSharp.Import.Pdf.RecognizedLine.Text.get -> string!
+PowerSharp.Import.Pdf.RecognizedLine.Text.init -> void
+override PowerSharp.Import.Pdf.RecognizedLine.Equals(object? obj) -> bool
+override PowerSharp.Import.Pdf.RecognizedLine.GetHashCode() -> int
+override PowerSharp.Import.Pdf.RecognizedLine.ToString() -> string!
+static PowerSharp.Import.Pdf.RecognizedLine.operator !=(PowerSharp.Import.Pdf.RecognizedLine? left, PowerSharp.Import.Pdf.RecognizedLine? right) -> bool
+static PowerSharp.Import.Pdf.RecognizedLine.operator ==(PowerSharp.Import.Pdf.RecognizedLine? left, PowerSharp.Import.Pdf.RecognizedLine? right) -> bool

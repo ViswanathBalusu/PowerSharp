@@ -467,15 +467,38 @@ public sealed class PresentationEntryPointTests
     }
 
     [TestMethod]
-    public void TemporaryPathFor_SkipsNamesThatAreTaken()
+    public void CreateTemporaryFor_SkipsNamesThatAreTaken()
     {
         using var directory = new TestTempDirectory();
         string target = directory.GetPath("deck.pptx");
         File.WriteAllText(target + ".~1.tmp", "taken");
 
-        string temporary = Presentation.TemporaryPathFor(target);
+        using FileStream temporary = Presentation.CreateTemporaryFor(target);
 
-        Assert.AreEqual(target + ".~2.tmp", temporary);
+        Assert.AreEqual(target + ".~2.tmp", temporary.Name);
+        Assert.AreEqual("taken", File.ReadAllText(target + ".~1.tmp"));
+    }
+
+    // The save that ends last wins. None may delete or write the temporary file of another one.
+    [TestMethod]
+    public void Save_ToOnePathFromManyThreads_LeavesAWholeFile()
+    {
+        using var directory = new TestTempDirectory();
+        string target = directory.GetPath("deck.pptx");
+        using var first = Presentation.Create();
+        using var memory = new MemoryStream();
+        first.Save(memory, DocumentFormat.Pptx);
+        byte[] expected = memory.ToArray();
+
+        _ = Parallel.For(0, 200, new ParallelOptions { MaxDegreeOfParallelism = 8 }, _ =>
+        {
+            using var presentation = Presentation.Load(expected);
+            presentation.Save(target);
+        });
+
+        using var saved = Presentation.Load(target);
+        Assert.HasCount(first.Slides.Count, saved.Slides);
+        CollectionAssert.AreEqual(new[] { target }, Directory.GetFiles(directory.Path));
     }
 
     // ---- Built-in format table ----

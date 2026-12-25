@@ -1549,7 +1549,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 - Estimate: S
 - Depends on: T23.24.04
 - Spec: TR-ODP-011, FR-ODP-505
-- Files: docs/guide/formats/odp.md, docs/ai/formats-odf.md, samples/OdpConversion/Program.cs
+- Files: docs/guides/odp.md, docs/ai/formats-odf.md, samples/OdpConversion/Program.cs
 - Done when: The guide covers support, options, encryption, round-trip markers and the loss table; samples convert ODP ↔ PPTX with reports; agent docs describe ODF formats in `previewConversion`.
 - Tests: tests/PowerSharp.Tests/Docs/DocsCodeReferenceTests.cs covers the guide's codes; samples run in the samples job.
 

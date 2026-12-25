@@ -41,6 +41,8 @@ public sealed partial class MceXmlReader
     // Distinct (kind, namespace) pairs of unknown content that were reported; bounded so that a part full of distinct names costs no more.
     private const int MaxTrackedUnknown = 256;
 
+    private const string ExtensionList = "extLst";
+
     private readonly MceOptions _options = new();
 
     // The context depth of the outermost open extension list, or 0.
@@ -104,7 +106,7 @@ public sealed partial class MceXmlReader
         }
 
         if (!_options.ExtensionListsAreApplicationDefined
-            || !string.Equals(_inner.LocalName, "extLst", StringComparison.Ordinal)
+            || !string.Equals(_inner.LocalName, ExtensionList, StringComparison.Ordinal)
             || !IsUnderstoodNamespace(_inner.NamespaceURI))
         {
             return false;

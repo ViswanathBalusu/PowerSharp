@@ -5,10 +5,12 @@ using System.IO;
 using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Packaging.Cfb;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Security;
 
 namespace PowerSharp.Objects;
 
@@ -18,6 +20,7 @@ public sealed class OleEmbeddedData
     private readonly Lazy<BlobId> _data;
     private readonly Lazy<OleDataKind> _signature;
     private OleObjectInfo? _info;
+    private volatile object? _risk;
 
     internal OleEmbeddedData(BlobId data, OleDataKind kind)
         : this(() => data, () => kind)
@@ -66,6 +69,19 @@ public sealed class OleEmbeddedData
 
     /// <summary>Gets the presentation whose blob store holds the data.</summary>
     internal Presentation? Home { get; init; }
+
+    /// <summary>Gets the part of the loaded file that the data is, when it came from one. It can be read without the store, which has to read all of it for its hash.</summary>
+    internal OpcPart? Part { get; init; }
+
+    /// <summary>Gets a value that tells whether <see cref="Data"/> is known, so that using it reads nothing.</summary>
+    internal bool IsInStore => _data.IsValueCreated;
+
+    /// <summary>Gets or sets what the risk classifier found, or <see langword="null"/> before it ran. The data never changes, so its flags do not either.</summary>
+    internal OleRiskFlags? Risk
+    {
+        get => (OleRiskFlags?)_risk;
+        set => _risk = value;
+    }
 
     /// <summary>Gets the kind by the signature alone, which is what a save needs.</summary>
     internal OleDataKind SignatureKind => _signature.Value;

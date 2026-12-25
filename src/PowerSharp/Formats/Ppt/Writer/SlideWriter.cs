@@ -196,8 +196,8 @@ internal static class SlideWriter
         context.Stage.WriteDrawing(writer, page, context);
         PptColorScheme.Create(page.Page.GetEffectiveTheme()).Write(writer, SchemeInstance);
 
-        // A main master and its theme often have the same name, which is behind the round-trip records.
-        if (page.Page.Name is { Length: > 0 } name && !(page.Page is SlideMaster master && master.ThemeForReading.Name == name))
+        // The name behind the round-trip records of a main master is the one of its theme, so this one stands for a master with a name of its own, even if it is the same.
+        if (page.Page.Name is { Length: > 0 } name)
         {
             ProgTagWriter.WriteString(writer, NameInstance, name);
         }

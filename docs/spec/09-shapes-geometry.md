@@ -704,7 +704,7 @@ All lock attributes are `xsd:boolean` with default false.
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| SR-SHP-080 | The writer MUST NOT emit `rot`, `flipH` or `flipV` on graphic frames of kinds that do not support rotation (section 6.17) unless they were present on read. | P1 | M1 | R |
+| SR-SHP-080 | The writer MUST NOT emit `rot`, `flipH` or `flipV` on graphic frames of kinds that do not support rotation (section 6.17) unless they were present on read. A frame that was restored from the private tag of a PPT file counts as read with its rotation. | P1 | M1 | R |
 | SR-SHP-081 | The writer MUST allocate shape IDs ≤ 2,147,483,647 even though `ST_DrawingElementId` allows larger values, because PowerPoint treats larger IDs as invalid ([MS-OI29500] notes on attribute `cNvPr@id`; to be confirmed, section 13). | P1 | M1 | R |
 | SR-SHP-082 | Files repaired for duplicate IDs (FR-SHP-270) MUST open in PowerPoint without the repair prompt. | P0 | M1 | M |
 | SR-SHP-083 | Every `p:sp` written MUST contain `p:spPr` (possibly empty) and every `p:cxnSp`/`p:pic` its `p:spPr`, as the schema requires. | P0 | M1 | C |

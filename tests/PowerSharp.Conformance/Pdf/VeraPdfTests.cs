@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PowerSharp.Conversion;
 using PowerSharp.Export.Pdf;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
@@ -74,6 +75,22 @@ public sealed class VeraPdfTests
                 AssertConforms(presentation, level, id);
             }
         }
+    }
+
+    [TestMethod]
+    [DataRow("pdfa-3b")]
+    [DataRow("pdfa-4f")]
+    [Timeout(300_000, CooperativeCancellation = true)]
+    [Requirement("FR-ENH-161")]
+    public void FileWithAManifest_Conforms(string level)
+    {
+        using Presentation deck = PdfUaTests.RichDeck();
+        using var output = new MemoryStream();
+        _ = PdfProvenance.Export(deck, output, new PdfExportOptions { Compliance = PdfCompliance.Parse(level) }, Provenance.C2paOutputs.Manifest, Provenance.C2paOutputs.Signer);
+
+        IReadOnlyList<string> failed = VeraPdf.Validate(output.ToArray(), level["pdfa-".Length..], "signed " + level);
+
+        Assert.AreEqual(0, failed.Count, string.Join(", ", failed));
     }
 
     // The control of the job: a file that claims nothing, with fonts that are not all embedded, fails the check of an archive level.

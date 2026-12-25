@@ -29,6 +29,9 @@ internal sealed record Ole10NativePackage(string Label, string SourcePath, strin
 
     /// <summary>Gets the temporary path of the optional Unicode trailer, or <see langword="null"/> without a complete trailer.</summary>
     public string? UnicodeTemporaryPath { get; init; }
+
+    /// <summary>Gets a value that tells whether the trailer was not read, because it lies behind the bytes that may be read.</summary>
+    public bool IsCut { get; init; }
 }
 
 /// <summary>
@@ -122,9 +125,19 @@ internal static class Ole10NativeReader
         stream.Position = dataStart + dataLength;
         var package = new Ole10NativePackage(label!, sourcePath, temporaryPath, dataLength, prefix) { UnknownBytes = unknown, DataOffset = dataStart };
 
-        string? unicodePath = ReadPrefixed(stream, word, Encoding.Unicode, sizeof(char), end);
-        string? unicodeLabel = unicodePath is null ? null : ReadPrefixed(stream, word, Encoding.Unicode, sizeof(char), end);
-        string? unicodeSource = unicodeLabel is null ? null : ReadPrefixed(stream, word, Encoding.Unicode, sizeof(char), end);
+        string? unicodePath, unicodeLabel, unicodeSource;
+        try
+        {
+            unicodePath = ReadPrefixed(stream, word, Encoding.Unicode, sizeof(char), end);
+            unicodeLabel = unicodePath is null ? null : ReadPrefixed(stream, word, Encoding.Unicode, sizeof(char), end);
+            unicodeSource = unicodeLabel is null ? null : ReadPrefixed(stream, word, Encoding.Unicode, sizeof(char), end);
+        }
+        catch (RiskReadBudgetException)
+        {
+            // These names are behind the data. The others are known, and they are worth more than nothing.
+            return package with { IsCut = true };
+        }
+
         return unicodeSource is null
             ? package
             : package with { UnicodeTemporaryPath = unicodePath, UnicodeLabel = unicodeLabel, UnicodeSourcePath = unicodeSource };

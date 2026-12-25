@@ -3322,7 +3322,7 @@
       "severity": "warning",
       "category": "UnexpectedContent",
       "message": "Unknown OMML element or attribute preserved.",
-      "remediation": "Choose an entry whose IsAvailable is true in SmartArtLibrary (Layouts, ColorStyles, QuickStyles), or pass a definition of your own.",
+      "remediation": "The content is kept and written back unchanged, but the object model does not show it. Edit the equation in PowerPoint if you need to change that part.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1901"
     },
@@ -3334,7 +3334,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "a14:m read without the shape-level mc:AlternateContent; the wrapper is added on save.",
-      "remediation": "",
+      "remediation": "Nothing to do: the next save writes the alternate content that the format expects.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1902"
     },
@@ -3346,7 +3346,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Fallback picture regenerated because the math changed.",
-      "remediation": "",
+      "remediation": "Nothing to do: the picture for programs without equation support was drawn again from the changed equation. Look at it if such a program matters.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1903"
     },
@@ -3358,7 +3358,7 @@
       "severity": "error",
       "category": "Limits",
       "message": "Math nesting or size limit exceeded; the a14:m content is preserved verbatim and not modelled.",
-      "remediation": "",
+      "remediation": "The equation is kept as it is and cannot be read or edited. Split it into smaller equations, or raise the math limits of the load options for input that you trust.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1904"
     },
@@ -3370,7 +3370,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Requested math font not found; a fallback math font was used.",
-      "remediation": "",
+      "remediation": "Install the math font, or give its folder to the font options, or set another math font for the equations.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1905"
     },
@@ -3382,7 +3382,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "No font with a MATH table available; degraded layout used.",
-      "remediation": "",
+      "remediation": "Give a font with an OpenType MATH table (for example STIX Two Math or Latin Modern Math) to the font options; without one the layout is approximate.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1906"
     },
@@ -3394,7 +3394,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Invalid OMML value or structure repaired (clamped, padded, defaulted).",
-      "remediation": "",
+      "remediation": "The value or structure was repaired on load and is written repaired. Compare the equation with the source if it matters.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1907"
     },
@@ -3406,7 +3406,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Math converted to linear text for a target without math support.",
-      "remediation": "",
+      "remediation": "The target has no equations, so the text of the linear format is written. Keep the PPTX if the equation has to stay editable.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1908"
     },
@@ -3418,7 +3418,7 @@
       "severity": "warning",
       "category": "Compatibility",
       "message": "Conversion was lossy; details in the ConversionReport.",
-      "remediation": "",
+      "remediation": "Read the conversion report for what was lost, and compare the result with the source.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1909"
     },
@@ -10234,7 +10234,7 @@
       "severity": null,
       "category": null,
       "message": "A measuring request needs PowerSharp.Rendering, which is not available.",
-      "remediation": "",
+      "remediation": "Reference the package PowerSharp.Rendering: call its presentation.Describe(options, measure: true) for a view with measured fields, and set ApplyOptions.Layout to RenderingLayoutServices.Default for operations that measure. Without the package, ask for the view without measure.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2401"
     },

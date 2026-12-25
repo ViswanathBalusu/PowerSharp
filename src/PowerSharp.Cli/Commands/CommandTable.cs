@@ -54,6 +54,7 @@ internal sealed class CommandTable(params IReadOnlyList<CommandSpec> commands)
             InspectCommand.Create(formats),
             RenderCommand.Spec,
             ValidateCommand.Create(formats),
+            DescribeCommand.Spec,
             ApplyCommand.Spec,
             LintCommand.Create(formats),
             ScanCommand.Create(formats),

@@ -270,7 +270,7 @@ public static class JumbfReader
                 return false;
             }
 
-            superbox = JumbfBox.FromParsedSuperbox(description, [.. children]);
+            superbox = JumbfBox.FromParsedSuperbox(description, [.. children], payload);
             return true;
         }
 

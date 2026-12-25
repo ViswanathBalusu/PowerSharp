@@ -651,7 +651,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.10.01 — MCP-level driver
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.09.03, S39.02
 - Spec: FR-TST-412
@@ -661,7 +661,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.10.02 — MCP variants of the scenarios
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.10.01, T36.09.04
 - Spec: FR-TST-412
@@ -671,7 +671,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.10.03 — Cross-level consistency check
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.10.02
 - Spec: FR-TST-412, FR-TST-413
@@ -1458,7 +1458,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.27.01 — Translate scenarios
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.09.04, S39.11
 - Spec: FR-TST-410, FR-TST-414
@@ -1468,7 +1468,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.27.02 — Prompt-injection scenarios
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.09.04
 - Spec: FR-TST-414
@@ -1478,13 +1478,13 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.27.03 — Script recording mode
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.09.03
 - Spec: FR-TST-416
 - Files: tools/agent-record/RecordScenario.cs
 - Done when: A developer tool runs a scenario goal against a caller-configured `IChatClient`, writes a script file, and refuses to run when the `CI` environment variable is set.
-- Tests: tests/PowerSharp.Tools.Tests/RecordScenarioTests.cs with the scripted client standing in for a model.
+- Tests: tests/PowerSharp.Agent.Tests/RecordScenarioTests.cs with the scripted client standing in for a model.
 
 ### S36.28 — Test utilities over PowerSharp services
 

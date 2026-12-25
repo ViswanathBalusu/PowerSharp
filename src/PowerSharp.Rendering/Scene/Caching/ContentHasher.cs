@@ -11,6 +11,7 @@ using System.Xml;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Formats.Pptx.Tables;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.Formatting;
@@ -46,6 +47,45 @@ internal static class ContentHasher
         AddShapes(hash, source, scope);
         AddInherited(hash, source, page, scope);
         AddFonts(hash, source, pageTheme, fonts);
+        return hash.GetCurrentHashAsUInt128();
+    }
+
+    /// <summary>Gets the hash of the font faces that the texts of a page ask for, and of those that stand for families that are missing.</summary>
+    internal static UInt128 HashFonts(SlideBase source, EffectiveTheme pageTheme, IFontProvider fonts)
+    {
+        var hash = new XxHash128();
+        AddFonts(hash, source, pageTheme, fonts);
+        return hash.GetCurrentHashAsUInt128();
+    }
+
+    /// <summary>
+    /// Gets the hash of what every page depends on in the presentation itself, for a cache that outlives a session: the slide size, the default text style, the table styles, and the settings of text.
+    /// </summary>
+    internal static UInt128 HashPresentation(Presentation presentation)
+    {
+        var hash = new XxHash128();
+        using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
+        KinsokuSettings? kinsoku = presentation.Kinsoku;
+        Add(hash, FormattableString.Invariant($"{presentation.SlideSize.Width.Emu} {presentation.SlideSize.Height.Emu} {presentation.Settings.EffectiveRightToLeft} {kinsoku is null}"));
+        foreach (string? text in new[] { presentation.TextOptions.DefaultLanguage, kinsoku?.Language, kinsoku?.InvalidLineStartChars, kinsoku?.InvalidLineEndChars })
+        {
+            Add(hash, text ?? string.Empty);
+        }
+
+        AddXml(hash, scope, (writer, emitter) =>
+        {
+            foreach (ModelNode node in ListStyleMapper.NodesOf(presentation.DefaultTextStyle))
+            {
+                _ = emitter.Plan(node);
+            }
+
+            var namespaces = new NamespaceOrder("p", PptxNames.PresentationMl);
+            _ = namespaces.UseKnown("a");
+            _ = namespaces.UseKnown("r");
+            emitter.StartRoot(writer, "root", namespaces);
+            DefaultTextStyleMapper.Write(writer, presentation, emitter);
+        });
+        AddXml(hash, scope, (writer, _) => TableStylesPartWriter.Write(writer, presentation));
         return hash.GetCurrentHashAsUInt128();
     }
 

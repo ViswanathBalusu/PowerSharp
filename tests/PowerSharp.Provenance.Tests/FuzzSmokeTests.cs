@@ -5,6 +5,7 @@ using PowerSharp.Fuzz.Provenance;
 using PowerSharp.Provenance.Tests.Verification;
 using PowerSharp.Provenance.Verification;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Suites;
 
 namespace PowerSharp.Provenance.Tests;
 
@@ -36,8 +37,22 @@ public sealed class FuzzSmokeTests
     {
         var target = new ManifestTarget();
 
-        Assert.AreEqual("Sidecar,Png,Jpeg,None", string.Join(',', target.Seeds.Select(static seed => ProvenanceVerifier.Verify(seed).Location)));
+        Assert.AreEqual("Sidecar,Png,Jpeg,Pdf,Pptx,None", string.Join(',', target.Seeds.Select(static seed => ProvenanceVerifier.Verify(seed).Location)));
         Assert.IsTrue(target.Seeds.All(seed => !Engine.RunInput(target, seed.Span).Verdict.IsFailure));
         Assert.IsTrue(TargetRegistry.CreateDefault().TryGet(target.Name, out _));
+    }
+
+    [TestMethod]
+    public void SeedFiles_ReachTheReadersOfPackagesAndPdfFiles()
+    {
+        string root = ExternalSuites.FindRepositoryRoot(AppContext.BaseDirectory);
+        byte[][] files = [.. Directory.EnumerateFiles(Path.Combine(root, "fuzz", "seeds", "c2pa-manifest"), "*.bin").Select(File.ReadAllBytes)];
+        ManifestLocation[] locations = [.. files.Select(static file => ProvenanceVerifier.Verify(file).Location)];
+
+        Assert.HasCount(8, files);
+        Assert.HasCount(4, locations.Where(static location => location == ManifestLocation.Pptx).ToArray());
+        Assert.HasCount(3, locations.Where(static location => location == ManifestLocation.Pdf).ToArray());
+        var target = new ManifestTarget();
+        Assert.IsTrue(files.All(file => !Engine.RunInput(target, file).Verdict.IsFailure));
     }
 }

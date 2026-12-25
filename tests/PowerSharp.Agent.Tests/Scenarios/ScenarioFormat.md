@@ -53,16 +53,33 @@ An unknown member, an unknown name and a wrong type are errors.
 | Member | Content |
 |---|---|
 | `schemaVersion` | `1` |
-| `id` | The path below `Scenarios` without the extension. The folder is that of the kind: `create`, `edit`, `fix-lint` or `translate`. |
+| `id` | The path below `Scenarios` without the extension. The folder is that of the kind: `create`, `edit`, `fix-lint` or `translate`. An `edit` of a deck whose text gives orders to the model is in `injection`. |
 | `kind` | `create`, `edit`, `fixLint` or `translate` (goal G9) |
 | `goal` | The task in the words of a person. The first request of the scripted model has it. |
 | `start` | One of `empty` (`{}`, only for `create`), `outline` (a `DeckOutline`) and `corpus` (the ID of a corpus file; the scenario is inconclusive when the file is not in the cache). Beside it, `ops` has operations that every level applies before its script, for what an outline cannot have, such as pale text; the deck is saved and opened again after them |
-| `levels` | Where the scenario runs: `operation`, `tool`, `mcp` |
+| `levels` | Where the scenario runs: `operation`, `tool`, `mcp`. In the suite, [levels.json](levels.json) adds levels to every scenario of a folder |
 | `script.steps` | For the level `operation`: the [steps of chapter 38](../../PowerSharp.Agent.Scenarios/ScenarioFormat.md), with their assertions |
-| `script.turns` | For the levels `tool` and `mcp`: the turns of a [chat recording](../../PowerSharp.Ai.TestKit/Recordings/RecordingFormat.md), each with the summary of the request that it expects and the response |
+| `script.turns` | For the levels `tool` and `mcp`: the turns of a [chat recording](../../PowerSharp.Ai.TestKit/Recordings/RecordingFormat.md), each with the summary of the request that it expects and the response. A tool that needs a model, such as `translate_presentation`, asks the same script, so its answer stands between the turns of the agent; only the level `mcp` has these tools |
 | `checks` | What must be true at the end, at every level |
 
 A scenario has the scripts of its levels and no others, so that there is no script that never runs.
+
+The deck that a level saves has to be that of the first level of the scenario, byte for byte. The failure names the first part that differs.
+
+## levels.json
+
+`levels` has a line for each folder with the levels that its scenarios run at, besides those of their files. A scenario that has no script for one of them has a line of its own, with its ID, in place
+of that of the folder.
+
+## Recording a script
+
+`tools/agent-record` runs the goal of a scenario with a model that you configure and writes the turns:
+
+```bash
+dotnet run --project tools/agent-record -c Release -- goal.json --client MyModel.dll --out plan.json
+```
+
+It does not work where the environment variable `CI` is set: no test and no CI job calls a live model. Read a recorded script before you add it.
 
 ## Checks
 
@@ -73,4 +90,6 @@ A scenario has the scripts of its levels and no others, so that there is no scri
 | `view` | `detail` (default `content`), `expect` | the `DeckView` of the resulting deck meets the assertions |
 | `lint` | `absent` (rule IDs) | none of the rules finds something in the resulting deck |
 | `result` | `step` (from 0; the last batch when it is left out), `expect` | the result of the step meets the assertions. Only for the level `operation`, whose steps have results |
+| `text` | `expect` | the paragraphs of the slides and the notes meet the assertions: `ref`, `text`, `rtl` and `runs`, each with `text`, `language`, `bold`, `italic` and `link`, as the file declares them. A view has no language and no direction |
+| `changes` | `only` (names of parts) | exactly these parts of the file differ from the starting deck. So nothing happened that the goal does not ask for |
 | `render` | `slide` (from 1), `expect` | the metrics of the rendered slide meet the assertions |

@@ -546,8 +546,9 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
             }
 
             PlaceholderDrawing.WriteTags(data, shape.Shape, text);
+
             // The private copies of downgraded shapes name them by their IDs too.
-            if ((context.Plan.WritesRoundTripRecords || context.Options.PreserveDowngradedOoxml) && shape.Shape is { HasId: true, Id: not 0 } known && known.Id != id)
+            if ((context.Plan.WritesRoundTripRecords || context.Options.PreserveDowngradedOoxml) && shape.Shape is { HasId: true, Id: not 0 } known && known.Id != id && !IsStandIn(known))
             {
                 data.BeginAtom((ushort)RecordType.RoundTripShapeId12Atom);
                 data.WriteUInt32(known.Id);
@@ -568,6 +569,14 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         }
 
         writer.EndContainer();
+    }
+
+    /// <summary>Gets whether a shape is in the group that stands for a diagram or a zoom. Such shapes are on a slide of their own, where they have the identifiers of other shapes of the page.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns><see langword="true"/> for a shape in a group on a slide that is in no presentation.</returns>
+    internal static bool IsStandIn(Shape shape)
+    {
+        return shape.ParentGroup is not null && shape.Presentation is null;
     }
 
     private void WriteShapeRecords(RecordWriter writer, Shape shape, uint objectId)

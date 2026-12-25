@@ -201,8 +201,18 @@ internal sealed class ShadingMark(GraphicsState state, MarkedContentScope? scope
 internal sealed class GroupMark(GraphicsState state, MarkedContentScope? scope, IReadOnlyList<PageMark> marks, bool isIsolated) : PageMark(state, scope)
 {
     /// <summary>Gets what the group paints. A knockout group is held as one that is not (PS3112).</summary>
-    public IReadOnlyList<PageMark> Marks { get; } = marks;
+    public IReadOnlyList<PageMark> Marks { get; private set; } = marks;
 
     /// <summary>Gets a value that tells whether the group is blended without what is behind it.</summary>
     public bool IsIsolated { get; } = isIsolated;
+
+    /// <summary>Makes a copy that paints something else.</summary>
+    /// <param name="members">What it paints.</param>
+    /// <returns>The copy.</returns>
+    public GroupMark WithMarks(IReadOnlyList<PageMark> members)
+    {
+        var copy = (GroupMark)MemberwiseClone();
+        copy.Marks = members;
+        return copy;
+    }
 }

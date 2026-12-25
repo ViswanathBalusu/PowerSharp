@@ -69,6 +69,7 @@ public static class PowerSharpTools
         static options => new ExportOperationLogToolFunction(options),
         static options => new EstimateRehearsalToolFunction(options),
         static options => options.ProvenanceReader is null ? null : new ReadProvenanceToolFunction(options),
+        AddProvenanceToolFunction.Create,
     ];
 
     /// <summary>Makes the tools.</summary>

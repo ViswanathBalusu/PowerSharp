@@ -170,6 +170,15 @@ public sealed class IngredientAssertion : ManifestAssertion
     /// <summary>Gets the ingredient's own manifest, or <see langword="null"/> for an ingredient without provenance.</summary>
     public ProvenanceManifest? Manifest { get; init; }
 
+    /// <summary>
+    /// Gets the manifest store that the ingredient already has, as it was read from its file, or empty. Its manifests go into the new store unchanged, with their own signatures, and the
+    /// assertion refers to the active one of them. It is not checked here: use <see cref="Verification.ProvenanceVerifier"/>. It cannot be combined with <see cref="Manifest"/>.
+    /// </summary>
+    public ReadOnlyMemory<byte> ManifestStore { get; init; }
+
+    /// <summary>Gets the limits for reading <see cref="ManifestStore"/>, or <see langword="null"/> for the default ones.</summary>
+    internal JumbfReaderOptions? ReaderOptions { get; init; }
+
     internal override JumbfBox Build(string finalLabel, ManifestBuildContext context)
     {
         string? title = Title ?? Manifest?.Title;

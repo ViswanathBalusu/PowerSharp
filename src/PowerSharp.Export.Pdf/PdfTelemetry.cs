@@ -42,9 +42,11 @@ internal static class PdfTelemetry
 
     /// <summary>Counts a page that was written.</summary>
     /// <param name="activity">The span of the page.</param>
+    /// <param name="timer">The timer that was started with the span.</param>
     /// <param name="islands">The raster islands of the page.</param>
-    public static void PageWritten(Activity? activity, int islands)
+    public static void PageWritten(Activity? activity, long timer, int islands)
     {
+        PowerSharpTelemetry.RecordOperationDuration(PowerSharpTelemetry.SpanNames.ExportPage, timer, Format);
         _ = activity?.SetTag(IslandsTag, islands);
         Add(s_pages, 1);
         Add(s_islands, islands);

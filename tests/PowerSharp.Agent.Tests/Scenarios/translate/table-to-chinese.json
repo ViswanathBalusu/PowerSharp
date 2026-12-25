@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "id": "translate/table-to-chinese",
+  "kind": "translate",
+  "goal": "Translate the deck with its table into Chinese. The numbers stay.",
+  "start": {
+    "outline": {
+      "title": "Sales",
+      "slides": [
+        {
+          "kind": "title",
+          "title": "Sales"
+        },
+        {
+          "kind": "table",
+          "title": "Sales by region",
+          "table": {
+            "headerRow": true,
+            "rows": [
+              [
+                "Region",
+                "Sales"
+              ],
+              [
+                "North",
+                "120"
+              ],
+              [
+                "South",
+                "95"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "levels": [
+    "operation",
+    "tool"
+  ],
+  "script": {
+    "steps": [
+      {
+        "do": "apply",
+        "ops": [
+          {
+            "op": "importXliff",
+            "xliff": "<xliff xmlns=\"urn:oasis:names:tc:xliff:document:2.0\" version=\"2.1\" srcLang=\"en-US\" trgLang=\"zh-CN\"><file id=\"f1\"><unit id=\"s256-sh2-p0\"><segment><source>Sales</source><target>销售</target></segment></unit><unit id=\"s257-sh2-p0\"><segment><source>Sales by region</source><target>各地区销售额</target></segment></unit><unit id=\"s257-sh4-r0c0-p0\"><segment><source>Region</source><target>地区</target></segment></unit><unit id=\"s257-sh4-r0c1-p0\"><segment><source>Sales</source><target>销售额</target></segment></unit><unit id=\"s257-sh4-r1c0-p0\"><segment><source>North</source><target>北部</target></segment></unit><unit id=\"s257-sh4-r2c0-p0\"><segment><source>South</source><target>南部</target></segment></unit></file></xliff>"
+          }
+        ]
+      }
+    ],
+    "turns": [
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c1",
+                  "name": "export_xliff",
+                  "arguments": {
+                    "language": "zh-CN"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c2",
+                  "name": "apply_operations",
+                  "arguments": {
+                    "ops": [
+                      {
+                        "op": "importXliff",
+                        "xliff": "<xliff xmlns=\"urn:oasis:names:tc:xliff:document:2.0\" version=\"2.1\" srcLang=\"en-US\" trgLang=\"zh-CN\"><file id=\"f1\"><unit id=\"s256-sh2-p0\"><segment><source>Sales</source><target>销售</target></segment></unit><unit id=\"s257-sh2-p0\"><segment><source>Sales by region</source><target>各地区销售额</target></segment></unit><unit id=\"s257-sh4-r0c0-p0\"><segment><source>Region</source><target>地区</target></segment></unit><unit id=\"s257-sh4-r0c1-p0\"><segment><source>Sales</source><target>销售额</target></segment></unit><unit id=\"s257-sh4-r1c0-p0\"><segment><source>North</source><target>北部</target></segment></unit><unit id=\"s257-sh4-r2c0-p0\"><segment><source>South</source><target>南部</target></segment></unit></file></xliff>"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c3",
+                  "name": "lint_presentation",
+                  "arguments": {
+                    "rules": [
+                      "PSL3814",
+                      "PSL3820"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "text": "Done."
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "on": "text",
+      "expect": [
+        {
+          "ref": "slide:257/shape:2/text/para:0",
+          "at": "/text",
+          "equals": "各地区销售额"
+        },
+        {
+          "ref": "slide:257/shape:2/text/para:0",
+          "at": "/runs/0",
+          "contains": {
+            "language": "zh-CN"
+          }
+        },
+        {
+          "ref": "slide:257/shape:2/text/para:0",
+          "at": "/runs",
+          "count": 1
+        },
+        {
+          "ref": "slide:257/shape:4/cell:r0c0/text/para:0",
+          "at": "/text",
+          "equals": "地区"
+        },
+        {
+          "ref": "slide:257/shape:4/cell:r0c0/text/para:0",
+          "at": "/runs/0",
+          "contains": {
+            "language": "zh-CN"
+          }
+        },
+        {
+          "ref": "slide:257/shape:4/cell:r0c0/text/para:0",
+          "at": "/runs",
+          "count": 1
+        },
+        {
+          "ref": "slide:257/shape:4/cell:r2c0/text/para:0",
+          "at": "/text",
+          "equals": "南部"
+        },
+        {
+          "ref": "slide:257/shape:4/cell:r2c0/text/para:0",
+          "at": "/runs/0",
+          "contains": {
+            "language": "zh-CN"
+          }
+        },
+        {
+          "ref": "slide:257/shape:4/cell:r2c0/text/para:0",
+          "at": "/runs",
+          "count": 1
+        },
+        {
+          "ref": "slide:257/shape:4/cell:r1c1/text/para:0",
+          "at": "/text",
+          "equals": "120"
+        }
+      ]
+    },
+    {
+      "on": "lint",
+      "absent": [
+        "PSL3814",
+        "PSL3820"
+      ]
+    },
+    {
+      "on": "result",
+      "expect": [
+        {
+          "at": "/operations",
+          "where": {
+            "status": "applied"
+          },
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

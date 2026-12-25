@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "license": "MIT",
+  "author": "PowerSharp team",
+  "purpose": "Decks that the visual tests make in code, for a comparison with PowerPoint. To record a reference: run the tests of the class with POWERSHARP_VISUAL_OUT set to a folder, which gets <name>.pptx; export its pages from PowerPoint as slide<n>.png at 1280 pixels a slide (notes pages and handouts at the size of the page); put the ZIP file of the pictures into the corpus with the tag feature:<reference>-reference and write <reference> here. reference: null while nobody drew the deck with PowerPoint; the test is inconclusive then. minimumSsim: the least similarity that the task asks for, of the page or of each shape.",
+  "decks": [
+    { "name": "arrowheads", "task": "T10.09.05", "test": "Formatting/ArrowheadVisualTests", "pages": 3, "minimumSsim": 0.98, "reference": null },
+    { "name": "bevels", "task": "T10.14.04", "test": "Formatting/ThreeDLevelATests", "pages": 2, "minimumSsim": 0.90, "reference": null },
+    { "name": "connectors", "task": "T09.23.04", "test": "Shapes/ConnectorArrangementTests", "pages": 2, "minimumSsim": 0.98, "reference": null },
+    { "name": "layout-features", "task": "T12.23.03", "test": "Text/LayoutVisualTests", "pages": 5, "minimumSsim": 0.95, "reference": null },
+    { "name": "3d-shapes", "task": "T24.06.08", "test": "Scene/ThreeDVisualTests", "pages": 4, "minimumSsim": 0.85, "reference": null },
+    { "name": "effect-dag", "task": "T24.24.03", "test": "Scene/EffectDagVisualTests", "pages": 2, "minimumSsim": 0.95, "reference": null },
+    { "name": "sketch-lines", "task": "T24.23.03", "test": "Scene/SketchLineVisualTests", "pages": 1, "minimumSsim": 0.85, "reference": null },
+    { "name": "notes-pages", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 3, "minimumSsim": 0.97, "reference": null },
+    { "name": "handout-One", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 1, "minimumSsim": 0.97, "reference": null },
+    { "name": "handout-Two", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 1, "minimumSsim": 0.97, "reference": null },
+    { "name": "handout-Three", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 1, "minimumSsim": 0.97, "reference": null },
+    { "name": "handout-FourHorizontal", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 1, "minimumSsim": 0.97, "reference": null },
+    { "name": "handout-SixHorizontal", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 1, "minimumSsim": 0.97, "reference": null },
+    { "name": "handout-NineHorizontal", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 1, "minimumSsim": 0.97, "reference": null },
+    { "name": "handout-NineVertical", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 1, "minimumSsim": 0.97, "reference": null }
+  ]
+}

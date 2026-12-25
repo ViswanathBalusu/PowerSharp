@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Text;
 using System.Text.Json;
 using System.Threading;
 using PowerSharp.Accessibility;
@@ -36,13 +35,13 @@ internal sealed class ChunkTextBuilder(Presentation presentation, CancellationTo
     private const int MaxValues = 12;
     private const int MaxSeries = 24;
     private const int MaxDepth = 32;
-    private readonly StringBuilder _text = new();
+    private readonly List<ChunkLine> _lines = [];
     private readonly Dictionary<string, int> _languages = new(StringComparer.OrdinalIgnoreCase);
-    private readonly HashSet<ElementRef> _refs = [];
-    private readonly List<ElementRef> _order = [];
+    private Slide? _slide;
+    private string? _title;
 
-    /// <summary>Gets the refs of the elements that gave text, in the order of the text.</summary>
-    internal IReadOnlyList<ElementRef> Refs => _order;
+    /// <summary>Gets the lines of the text.</summary>
+    internal IReadOnlyList<ChunkLine> Lines => _lines;
 
     /// <summary>Gets the language of most of the text, as its runs declare it, or else the language of the deck.</summary>
     internal string? Language => _languages.Count > 0
@@ -50,20 +49,17 @@ internal sealed class ChunkTextBuilder(Presentation presentation, CancellationTo
         : string.IsNullOrEmpty(presentation.Properties.Core.Language) ? null : presentation.Properties.Core.Language;
 
     /// <summary>Gets a value indicating whether nothing was written.</summary>
-    internal bool IsEmpty => _text.Length == 0;
-
-    /// <summary>Returns the text.</summary>
-    public override string ToString()
-    {
-        return _text.ToString();
-    }
+    internal bool IsEmpty => _lines.Count == 0;
 
     /// <summary>Writes the title of a slide, on one line.</summary>
     internal void AddTitle(Slide slide)
     {
+        _slide = slide;
+        _title = null;
         if (TitleRules.FindTitle(slide) is { } title && !title.IsHidden && TitleRules.ComparableText(TitleRules.BodyOf(title)) is { } text)
         {
-            Line(title, text);
+            _title = text;
+            Line(title, text, isTitle: true);
             CountLanguages(TitleRules.BodyOf(title)!);
         }
     }
@@ -71,6 +67,7 @@ internal sealed class ChunkTextBuilder(Presentation presentation, CancellationTo
     /// <summary>Writes shapes, and the shapes in their groups, in reading order; the title of the slide is left out.</summary>
     internal void AddShapes(Slide slide, IEnumerable<Shape> shapes)
     {
+        _slide = slide;
         Shape? title = TitleRules.FindTitle(slide);
         var units = new List<Shape>();
         foreach (Shape shape in shapes)
@@ -88,6 +85,7 @@ internal sealed class ChunkTextBuilder(Presentation presentation, CancellationTo
     /// <summary>Writes the notes of a slide.</summary>
     internal void AddNotes(Slide slide)
     {
+        _slide = slide;
         if (slide.Notes is { } notes && notes.Text is { } text && !string.IsNullOrWhiteSpace(text))
         {
             Line(notes, "Notes: " + text.ReplaceLineEndings("\n").Trim());
@@ -97,9 +95,9 @@ internal sealed class ChunkTextBuilder(Presentation presentation, CancellationTo
     /// <summary>Starts a new block below an empty line.</summary>
     internal void Break()
     {
-        if (_text.Length > 0)
+        if (!IsEmpty)
         {
-            _ = _text.Append('\n');
+            _lines.Add(new ChunkLine(string.Empty, null, null, null, IsTitle: false));
         }
     }
 
@@ -280,14 +278,13 @@ internal sealed class ChunkTextBuilder(Presentation presentation, CancellationTo
         return value.ToString("G15", CultureInfo.InvariantCulture);
     }
 
-    private void Line(object node, string text)
+    private void Line(object node, string text, bool isTitle = false)
     {
-        if (ElementRef.TryOf(node, out ElementRef? reference) && _refs.Add(reference))
+        ElementRef? reference = ElementRef.TryOf(node, out ElementRef? found) ? found : null;
+        foreach (string line in text.Split('\n'))
         {
-            _order.Add(reference);
+            _lines.Add(new ChunkLine(line, reference, _slide, _title, isTitle));
         }
-
-        _ = _text.Append(text).Append('\n');
     }
 
     private void CountLanguages(TextBody body)

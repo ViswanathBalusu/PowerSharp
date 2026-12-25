@@ -1225,7 +1225,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
 
         foreach (PdfAssociatedFileRequest file in context.AssociatedFiles)
         {
-            _ = _files!.Add(new AssociatedFilePayload(file.FileName, file.MediaType, file.Data, file.Relationship, file.Description));
+            _ = _files!.Add(new AssociatedFilePayload(file.FileName, file.MediaType, file.Data, file.Relationship, file.Description) { ReservedRelationship = file.ReservedRelationship });
         }
 
         _extensionFiles.AddRange(context.AssociatedFiles);

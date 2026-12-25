@@ -62,7 +62,7 @@ public sealed class CancellationTests
         foreach (string[] args in new string[][]
         {
             ["convert", deck, "--to", "pdf"], ["convert", deck, deck, "--to", "pdf", "-o", cli["out"]], ["render", deck], ["render", deck, "--marks"], ["render", deck, "--contact-sheet"],
-            ["validate", deck], ["lint", deck], ["apply", deck, "--ops", ops, "--dry-run"], ["merge", deck, "-o", cli["out.pptx"]], ["compress", deck, "-o", cli["out.pptx"]],
+            ["validate", deck], ["lint", deck], ["describe", deck], ["describe", deck, "--template"], ["apply", deck, "--ops", ops, "--dry-run"], ["merge", deck, "-o", cli["out.pptx"]], ["compress", deck, "-o", cli["out.pptx"]],
         })
         {
             using var cancellation = new CancellationHandler();

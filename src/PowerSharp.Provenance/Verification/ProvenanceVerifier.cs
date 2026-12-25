@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -16,7 +17,7 @@ using PowerSharp.Provenance.Signing;
 namespace PowerSharp.Provenance.Verification;
 
 /// <summary>
-/// Checks the C2PA manifest of a PNG file, a JPEG file or a sidecar (spec 40 FR-ENH-164, FR-ENH-408, T40.24.01): the hashes of its assertions, the signature of its claim and that
+/// Checks the C2PA manifest of a PNG file, a JPEG file, a PDF file, a package of the PPTX family or a sidecar (spec 40 FR-ENH-164, FR-ENH-408, T40.24.01): the hashes of its assertions, the signature of its claim and that
 /// it belongs to the bytes of the file. The active manifest is checked and the ones of its ingredients are not.
 /// </summary>
 /// <remarks>
@@ -31,7 +32,7 @@ public static class ProvenanceVerifier
     private const int MaxSourceTypeLength = 128;
 
     /// <summary>Checks the manifest that a file has inside.</summary>
-    /// <param name="asset">The PNG or JPEG file. Any other file gives <see cref="ManifestStatus.None"/>.</param>
+    /// <param name="asset">The PNG, JPEG or PDF file or the package. Any other file gives <see cref="ManifestStatus.None"/>.</param>
     /// <param name="options">The anchors, the limits and the clock, or <see langword="null"/> for the default ones.</param>
     /// <returns>The result.</returns>
     /// <exception cref="ArgumentException">An option has an invalid value.</exception>
@@ -39,14 +40,50 @@ public static class ProvenanceVerifier
     {
         options ??= ProvenanceVerifierOptions.Default;
         options.Validate();
-        ManifestReader.Extraction found = ManifestReader.Extract(asset.Span, JumbfReaderOptions.FromEnhancementLimits(options.Limits).MaxSize);
+        return Judge(ManifestReader.Extract(asset, JumbfReaderOptions.FromEnhancementLimits(options.Limits).MaxSize), assertion => assertion.Verify(asset.Span), options);
+    }
+
+    /// <summary>Checks the manifest that a file has inside. A package of the PPTX family is read in parts, so it can be larger than the memory.</summary>
+    /// <param name="asset">The file: readable and seekable. It is read from its start and not closed.</param>
+    /// <param name="options">The anchors, the limits and the clock, or <see langword="null"/> for the default ones.</param>
+    /// <returns>The result.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="asset"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="asset"/> cannot be read or sought, or an option has an invalid value.</exception>
+    /// <exception cref="IOException">The file cannot be read.</exception>
+    public static VerificationResult VerifyStream(Stream asset, ProvenanceVerifierOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(asset);
+        if (!asset.CanRead || !asset.CanSeek)
+        {
+            throw new ArgumentException("The stream must be readable and seekable.", nameof(asset));
+        }
+
+        options ??= ProvenanceVerifierOptions.Default;
+        options.Validate();
+        if (!ZipManifest.IsZip(asset))
+        {
+            return asset.Length > Array.MaxLength ? new VerificationResult(ManifestStatus.None, ManifestLocation.None) : Verify(ManifestReader.ReadAll(asset), options);
+        }
+
+        return Judge(
+            ZipManifest.Find(asset, JumbfReaderOptions.FromEnhancementLimits(options.Limits).MaxSize),
+            assertion =>
+            {
+                asset.Position = 0;
+                return assertion.Verify(asset);
+            },
+            options);
+    }
+
+    private static VerificationResult Judge(ManifestReader.Extraction found, Func<DataHashAssertion, DataHashStatus> bind, ProvenanceVerifierOptions options)
+    {
         return found.Location switch
         {
             ManifestLocation.None => new VerificationResult(ManifestStatus.None, ManifestLocation.None),
             ManifestLocation.Sidecar => new VerificationResult(ManifestStatus.Invalid, ManifestLocation.Sidecar, "This is a sidecar; its file is needed to check it."),
             _ => found.Store is null
                 ? new VerificationResult(ManifestStatus.Invalid, found.Location, found.Error)
-                : Check(found, asset, options),
+                : Check(found, bind, options),
         };
     }
 
@@ -60,17 +97,17 @@ public static class ProvenanceVerifier
     {
         options ??= ProvenanceVerifierOptions.Default;
         options.Validate();
-        ManifestReader.Extraction found = ManifestReader.Extract(manifestStore.Span, JumbfReaderOptions.FromEnhancementLimits(options.Limits).MaxSize);
+        ManifestReader.Extraction found = ManifestReader.Extract(manifestStore, JumbfReaderOptions.FromEnhancementLimits(options.Limits).MaxSize);
         return found is { Location: ManifestLocation.Sidecar, Store: not null }
-            ? Check(found, asset, options)
+            ? Check(found, assertion => assertion.Verify(asset.Span), options)
             : new VerificationResult(ManifestStatus.Invalid, ManifestLocation.Sidecar, found.Location == ManifestLocation.Sidecar ? found.Error : "The sidecar is not a manifest store.");
     }
 
-    private static VerificationResult Check(ManifestReader.Extraction found, ReadOnlyMemory<byte> file, ProvenanceVerifierOptions options)
+    private static VerificationResult Check(ManifestReader.Extraction found, Func<DataHashAssertion, DataHashStatus> bind, ProvenanceVerifierOptions options)
     {
         try
         {
-            return new Verification(found, file, options).Run();
+            return new Verification(found, bind, options).Run();
         }
         catch (InvalidManifestException exception)
         {
@@ -86,7 +123,7 @@ public static class ProvenanceVerifier
     /// <summary>Ends a check. It never leaves this class.</summary>
     private sealed class InvalidManifestException(string reason) : Exception(reason);
 
-    private sealed class Verification(ManifestReader.Extraction found, ReadOnlyMemory<byte> file, ProvenanceVerifierOptions options)
+    private sealed class Verification(ManifestReader.Extraction found, Func<DataHashAssertion, DataHashStatus> bind, ProvenanceVerifierOptions options)
     {
         private readonly CborDecodeOptions _cbor = CborDecodeOptions.FromEnhancementLimits(options.Limits);
 
@@ -267,10 +304,10 @@ public static class ProvenanceVerifier
                 throw new InvalidManifestException("The data hash cannot be read.");
             }
 
-            switch (assertion.Verify(file.Span))
+            switch (bind(assertion))
             {
                 case DataHashStatus.Valid:
-                    return assertion.Exclusions.Any(range => range.Length > 0 && (range.Start < found.Start || range.End > (long)found.Start + found.Length));
+                    return assertion.Exclusions.Any(range => !found.Covers(range));
                 case DataHashStatus.HashMismatch:
                     throw new InvalidManifestException("The file was changed after it was signed.");
                 case DataHashStatus.InvalidExclusions:
@@ -331,6 +368,12 @@ public static class ProvenanceVerifier
             if (protectedHeader.Kind != CborKind.Map || !protectedHeader.TryGetValue(CoseSign1.AlgorithmLabel, out CborValue? id) || id.Kind != CborKind.Integral || !TryGetAlgorithm(id.IntegerValue, out ProvenanceSigningAlgorithm algorithm))
             {
                 throw new InvalidManifestException("The algorithm of the signature is not supported.");
+            }
+
+            // The padding is the only part of the store that nothing signs and nobody reads.
+            if (unprotectedHeader.TryGetValue(CoseSignatureParts.PadLabel, out CborValue? pad) && pad.Kind == CborKind.ByteString && pad.ByteStringValue.Span.ContainsAnyExcept((byte)0))
+            {
+                throw new InvalidManifestException("The padding of the signature has content.");
             }
 
             X509Certificate2Collection certificates = ReadCertificates(protectedHeader, unprotectedHeader);

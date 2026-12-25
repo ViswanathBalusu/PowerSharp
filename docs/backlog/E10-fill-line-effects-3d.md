@@ -734,7 +734,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.09.05 — Arrowhead visual tests
 
-- Status: todo
+- Status: review (the decks and tests are there; the reference pictures of PowerPoint are missing)
 - Estimate: S
 - Depends on: T10.09.03, S36.04
 - Spec: TR-FMT-007
@@ -1053,7 +1053,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.14.04 — Level A visual tests
 
-- Status: todo
+- Status: review (the decks and tests are there; the reference pictures of PowerPoint are missing)
 - Estimate: S
 - Depends on: T10.14.03, S36.04
 - Spec: TR-FMT-010

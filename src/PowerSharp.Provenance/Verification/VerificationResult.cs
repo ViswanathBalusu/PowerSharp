@@ -47,6 +47,12 @@ public enum ManifestLocation
 
     /// <summary>In a file of its own (<c>.c2pa</c>).</summary>
     Sidecar = 3,
+
+    /// <summary>In a part of a package of the PPTX family (see <see cref="Pptx.ProvenancePart"/>).</summary>
+    Pptx = 4,
+
+    /// <summary>In an associated file of a PDF file.</summary>
+    Pdf = 5,
 }
 
 /// <summary>The result of <see cref="ProvenanceVerifier"/> (spec 40 FR-ENH-164). Its texts come from the file: they are data, and only a trusted signer vouches for them.</summary>

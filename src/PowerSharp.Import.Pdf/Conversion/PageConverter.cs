@@ -24,6 +24,9 @@ internal sealed class PageConverter : IDisposable
 {
     private const double EmuPerPoint = 12_700;
 
+    // A comparison of what a person sees on a screen, and not of the smoothing of edges.
+    private const int ProbeDpi = 96;
+
     private readonly PdfDocument _document;
     private readonly PdfImportOptions _options;
     private readonly LimitGuard _guard;
@@ -39,6 +42,7 @@ internal sealed class PageConverter : IDisposable
     private readonly StructureTree? _structure;
     private readonly LinkShapes _links;
     private readonly PageText _text;
+    private readonly OcrTextLayer? _ocr;
     private readonly Func<int, Slide?> _slideOfPage;
 
     /// <summary>Initializes a converter. The slides have their final size.</summary>
@@ -68,6 +72,12 @@ internal sealed class PageConverter : IDisposable
         _structure = options.UseStructureTree ? document.Structure : null;
         _links = new LinkShapes(_guard, slideOfPage);
         _text = new PageText(options, document.Language, _structure, _fonts, _links, _guard);
+        if (options.TextRecognizer is { } recognizer)
+        {
+            PagePictureOptions picture = options.Picture with { Dpi = Math.Max(options.Picture.Dpi, OcrTextLayer.LeastDpi), Format = PagePictureFormat.Png };
+            _ocr = new OcrTextLayer(
+                recognizer, new PageRenderer(_rasterizer!, _images, _guard, picture), () => _fonts.Default, options.Limits[PdfLimitKind.MaxGlyphsPerPage], _guard, document.Language);
+        }
     }
 
     /// <summary>Gets the fonts that were replaced.</summary>
@@ -83,6 +93,12 @@ internal sealed class PageConverter : IDisposable
         ArgumentNullException.ThrowIfNull(slide);
         var geometry = PageGeometry.Read(page, _document.Store, _options.PageBox);
         PageContent content = _interpreter.Interpret(page, _options.Annotations, _options.NotesToComments);
+        bool isImageOnly = (_ocr is not null || _options.Mode == PdfImportMode.Auto) && AutoModeSelector.IsImageOnly(content.Marks, geometry.Box);
+        if (isImageOnly && _ocr is not null)
+        {
+            content = content with { Marks = [.. content.Marks, .. _ocr.Read(content.Marks, geometry)] };
+        }
+
         _actions.IgnoreTriggers(page.Dictionary);
         IReadOnlyList<PdfLink> links = _options.Annotations == PdfAnnotationPolicy.None
             ? []
@@ -96,10 +112,28 @@ internal sealed class PageConverter : IDisposable
             NoteAnnotations.Add(_target, slide, NoteAnnotations.Read(page, _document.Store), toSlide);
         }
 
-        if (_options.Mode != PdfImportMode.Editable)
+        ChosenMode mode = Add(slide, content, geometry, toSlide, visible, background, links, isImageOnly);
+        return _options.FidelityProbe is { } probe && !visible.IsEmpty ? mode with { Fidelity = Measure(probe, slide, content, toSlide, visible) } : mode;
+    }
+
+    /// <summary>Disposes the rasterizer.</summary>
+    public void Dispose()
+    {
+        (_rasterizer as IDisposable)?.Dispose();
+    }
+
+    private ChosenMode Add(
+        Slide slide, PageContent content, in PageGeometry geometry, in PdfMatrix toSlide, PdfRectangle visible, PageBackground background, IReadOnlyList<PdfLink> links, bool isImageOnly)
+    {
+        // Without a rasterizer there are only shapes.
+        bool isAuto = _options.Mode == PdfImportMode.Auto;
+        ChosenMode mode = !isAuto ? new ChosenMode(_options.Mode)
+            : isImageOnly && _raster.IsAvailable ? new ChosenMode(PdfImportMode.PictureWithText, AutoModeSelector.ImageOnly)
+            : new ChosenMode(PdfImportMode.Editable);
+        if (mode.Mode != PdfImportMode.Editable)
         {
-            AddPicture(slide, content, geometry, toSlide, links, _options.Mode);
-            return new ChosenMode(_options.Mode);
+            AddPicture(slide, content, geometry, toSlide, visible, links, mode.Mode);
+            return mode;
         }
 
         IReadOnlyList<PageMark> marks = background.Mark is { } paper ? [.. content.Marks.Where(mark => !ReferenceEquals(mark, paper))] : content.Marks;
@@ -113,10 +147,12 @@ internal sealed class PageConverter : IDisposable
             Text = (texts, matrix) => (text = _text.Plan(texts, matrix, links, slide, visible)).Texts,
         };
         EditablePlan plan = strategy.Plan(marks, placement);
-        ChosenMode mode = ModeFallbacks.Choose(plan.Count, _options.MaxShapesPerSlide, _raster.IsAvailable, _guard);
+        mode = isAuto && _raster.IsAvailable
+            ? AutoModeSelector.Choose(plan, _options.MaxShapesPerSlide, visible)
+            : ModeFallbacks.Choose(plan.Count, _options.MaxShapesPerSlide, _raster.IsAvailable, _guard);
         if (mode.Mode != PdfImportMode.Editable)
         {
-            AddPicture(slide, content, geometry, toSlide, links, mode.Mode);
+            AddPicture(slide, content, geometry, toSlide, visible, links, mode.Mode);
             return mode;
         }
 
@@ -128,18 +164,24 @@ internal sealed class PageConverter : IDisposable
         return mode;
     }
 
-    /// <summary>Disposes the rasterizer.</summary>
-    public void Dispose()
+    // The page without the text that nobody sees is what the slide should look like.
+    private double? Measure(IImportFidelityProbe probe, Slide slide, PageContent content, in PdfMatrix toSlide, in PdfRectangle visible)
     {
-        (_rasterizer as IDisposable)?.Dispose();
+        PagePicture picture = new PageRenderer(_rasterizer!, _images, _guard, _options.Picture with { Dpi = ProbeDpi, Format = PagePictureFormat.Png }).Render(content.Marks, toSlide, visible);
+        double? score = probe.Measure(
+            slide, picture.Data, new RectangleF((float)visible.X0, (float)visible.Y0, (float)visible.Width, (float)visible.Height), _guard.CancellationToken);
+        return score is { } value && double.IsFinite(value) ? value : null;
     }
 
-    private void AddPicture(Slide slide, PageContent content, in PageGeometry geometry, in PdfMatrix toSlide, IReadOnlyList<PdfLink> links, PdfImportMode mode)
+    private void AddPicture(
+        Slide slide, PageContent content, in PageGeometry geometry, in PdfMatrix toSlide, in PdfRectangle visible, IReadOnlyList<PdfLink> links, PdfImportMode mode)
     {
         PdfRectangle? crop = _options.Fit == PageFit.Cover ? new PdfRectangle(0, 0, _slide.Width, _slide.Height) : null;
         var renderer = new PageRenderer(_rasterizer!, _images, _guard, _options.Picture);
-        PdfRectangle visible = toSlide.TransformBounds(geometry.Box).Intersect(new PdfRectangle(0, 0, _slide.Width, _slide.Height));
-        IReadOnlyList<PlannedText> texts = mode == PdfImportMode.PictureWithText ? _text.PlanLayer(content.Marks, toSlide, visible) : [];
-        _ = new PagePictureStrategy(renderer, _pictures, _guard).Add(slide, content, geometry, toSlide, links, _slideOfPage, crop, texts, _options.MaxShapesPerSlide);
+        var picture = new PagePictureStrategy(renderer, _pictures, _guard);
+        _ = mode == PdfImportMode.PictureWithText
+            ? new PictureWithTextStrategy(picture, _text, _options.TextLayer)
+                .Add(slide, content, geometry, new PagePlacement(toSlide, geometry.Box, _slide), visible, links, _slideOfPage, crop, _options.MaxShapesPerSlide)
+            : picture.Add(slide, content, geometry, toSlide, links, _slideOfPage, crop, most: _options.MaxShapesPerSlide);
     }
 }

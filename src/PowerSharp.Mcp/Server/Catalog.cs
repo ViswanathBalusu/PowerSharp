@@ -104,6 +104,7 @@ internal static class Catalog
         ["export_operation_log"] = "list",
         ["estimate_rehearsal"] = "text",
         ["read_provenance"] = "shield",
+        ["add_provenance"] = "shield",
         ["open_presentation"] = "open",
         ["create_presentation"] = "new",
         ["save_presentation"] = "save",

@@ -1,0 +1,3 @@
+slide-1.svg: root svg
+slide-2.svg: root svg
+shape: class set True

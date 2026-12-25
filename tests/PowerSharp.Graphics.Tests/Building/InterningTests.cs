@@ -331,7 +331,7 @@ public sealed class InterningTests
     [TestMethod]
     public void HashCollisions_AreResolvedByFullComparison()
     {
-        var interner = new ResourceInterner<Path>(new StructuralHasher(), new StructuralHasher(), static _ => 42UL);
+        var interner = new ResourceInterner<Path>(static _ => 42UL);
         Func<Path>[] paths =
         [
             static () => Segment(0f, 0f, 1f, 1f),

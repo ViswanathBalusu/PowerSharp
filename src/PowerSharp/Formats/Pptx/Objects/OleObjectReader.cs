@@ -308,6 +308,7 @@ internal sealed class OleObjectReader
             ProgId = progId,
             ObjectName = objectName,
             Home = _bindings.Presentation,
+            Part = part,
             Extension = Path.GetExtension(name.Value).TrimStart('.') is { Length: > 0 } extension ? extension : null,
         });
     }

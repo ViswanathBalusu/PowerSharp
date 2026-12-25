@@ -111,6 +111,44 @@ internal sealed class PageText(PdfImportOptions options, string? language, Struc
         return [.. plan.Items.OrderBy(static item => item.Order).Select(static item => new PlannedText(item.Order, item.AddTo))];
     }
 
+    /// <summary>Plans the visible text over the picture of a page without its text (FR-IMP-276). Underlines and other lines at the text stay in the picture.</summary>
+    /// <param name="marks">The marks of the page.</param>
+    /// <param name="placement">Where the page lies on the slide.</param>
+    /// <returns>The text boxes in reading order.</returns>
+    public IReadOnlyList<PlannedText> PlanVisibleLayer(IReadOnlyList<PageMark> marks, in PagePlacement placement)
+    {
+        ArgumentNullException.ThrowIfNull(marks);
+        PdfMatrix toSlide = placement.ToSlide;
+        var clips = new ClipApproximator(
+            new PathOperations(guard, options.Limits), toSlide, toSlide.TransformBounds(placement.Page), new PdfRectangle(0, 0, placement.Slide.Width, placement.Slide.Height), guard);
+        List<PageMark> texts = [];
+
+        // The text is not in the picture, so it cannot get the effect of a group there.
+        foreach (FlatMark mark in new GroupConverter(hasRasterizer: false, guard).Flatten(PictureWithTextStrategy.Select(marks, isText: true)))
+        {
+            PageMark? visible = mark.Mark is TextMark { IsInvisible: false } text ? clips.Cut(text) : mark.Mark;
+            if (visible is not null)
+            {
+                texts.Add(visible);
+            }
+        }
+
+        TextPlan plan = new TextConverter(
+            new TextConversionOptions
+            {
+                Grouping = options.TextGrouping,
+                DetectBullets = options.DetectBullets,
+                InvisibleText = options.InvisibleText,
+                Limits = options.Limits,
+                Language = language,
+                Structure = structure,
+                FindFont = fonts.FindEditable,
+                CreateFill = (PdfPaint paint, in PdfRectangle bounds, double alpha) => CreateFill(paint, bounds, alpha, toSlide),
+            },
+            guard).Plan(texts, toSlide);
+        return [.. plan.Items.OrderBy(static item => item.Order).Select(static item => new PlannedText(item.Order, item.AddTo))];
+    }
+
     // The gradient along an axis is made by the text itself, which knows its direction; a gradient around a center is the same in every direction.
     private Fill? CreateFill(PdfPaint paint, in PdfRectangle bounds, double alpha, in PdfMatrix toSlide)
     {

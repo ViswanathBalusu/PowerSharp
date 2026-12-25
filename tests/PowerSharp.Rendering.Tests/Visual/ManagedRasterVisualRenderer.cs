@@ -79,8 +79,8 @@ internal sealed class ManagedRasterVisualRenderer(Func<string, Presentation?> fi
             Time = new TestClock(),
             PageLayout = page.PageKind switch
             {
-                "notes" => new NotesPageLayout(),
-                "handout" => new HandoutPageLayout(),
+                "notes" => options.PageLayout as NotesPageLayout ?? new NotesPageLayout(),
+                "handout" => options.PageLayout as HandoutPageLayout ?? new HandoutPageLayout(),
                 _ => SlidePageLayout.Default,
             },
             ColorMode = settings.ColorMode switch

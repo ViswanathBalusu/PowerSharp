@@ -1,0 +1,2 @@
+header GIF89a
+frames 2, duration 2 s

@@ -40,6 +40,12 @@ Assert.IsFalse(results.Failed, "...");
 
 Give the deck the tag `feature:<name>`, and the ZIP file with `slide<n>.png` (1280 x 720) the tag `feature:<name>-reference`. [corpus.md](corpus.md) describes the manifests. Neither file is committed. `RasterVisualSuite` and `ThumbnailVisualTests` then use the deck without a change of code.
 
+## Decks that the tests make
+
+Some suites make their decks in code (`VisualFixture` in `tests/PowerSharp.Rendering.Tests/Visual`), so that no deck lies in the repository. Each page is compared with a committed picture of our own renderer in the folder `Expected` beside the suite. `POWERSHARP_UPDATE_SNAPSHOTS=1` writes these pictures anew. Look at every picture before you commit it: it shows what the renderer does, not what is right.
+
+`corpus/visual/generated-decks.json` lists the decks and says how to record pictures of PowerPoint for them. As long as `reference` is `null`, the comparison with PowerPoint is inconclusive.
+
 ## Reading the results
 
 The output folder has `visual-results.json`, and a folder for each page:

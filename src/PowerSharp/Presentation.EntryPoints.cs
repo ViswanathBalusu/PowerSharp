@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.AgentInterface.History;
 using PowerSharp.Defaults;
+using PowerSharp.Diagnostics;
 using PowerSharp.Formats;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.OutOfScope;
@@ -353,6 +354,11 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         ArgumentException.ThrowIfNullOrEmpty(path);
         ArgumentNullException.ThrowIfNull(formats);
         LoadOptions effective = Resolve(options);
+        return OperationTelemetry.Load(() => LoadFile(path, effective, formats));
+    }
+
+    private static Presentation LoadFile(string path, LoadOptions effective, FormatTable formats)
+    {
         var stream = SourceFileStream.Open(path);
         Presentation presentation;
         try
@@ -383,6 +389,11 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         RequireReadable(stream);
         ArgumentNullException.ThrowIfNull(formats);
         LoadOptions effective = Resolve(options);
+        return OperationTelemetry.Load(() => LoadStream(stream, effective, formats));
+    }
+
+    private static Presentation LoadStream(Stream stream, LoadOptions effective, FormatTable formats)
+    {
         DetectionResult detection = FormatDetector.Detect(stream);
         Stream source = detection.Replay ?? stream;
         DocumentFormat format = ResolveFormat(effective.Format, detection, effective) ?? ThrowUnrecognized(detection, effective);
@@ -423,6 +434,11 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
             return ValueTask.FromCanceled<Presentation>(cancellationToken);
         }
 
+        return OperationTelemetry.LoadAsync(() => LoadStreamAsync(stream, effective, formats, cancellationToken));
+    }
+
+    private static ValueTask<Presentation> LoadStreamAsync(Stream stream, LoadOptions effective, FormatTable formats, CancellationToken cancellationToken)
+    {
         if (!stream.CanSeek)
         {
             return LoadUnseekableAsync(stream, effective, formats, cancellationToken);
@@ -493,23 +509,34 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         IPresentationWriter writer = formats.GetWriter(format);
         RequireEncryption(writer, format, effective);
         RequireSigning(writer, format, effective);
+        OperationTelemetry.Save(this, format, () => SaveFile(path, writer, format, effective));
+    }
+
+    // Returns the size of the file.
+    private long SaveFile(string path, IPresentationWriter writer, DocumentFormat format, SaveOptions effective)
+    {
         FitText(effective, CancellationToken.None);
+        RefreshModelPosters(CancellationToken.None);
         EmbedFonts(format, effective, CancellationToken.None);
         ReportPreservedContentDroppedBy(format, effective);
         ReportSignaturesDroppedBy(writer, effective);
 
         string target = Path.GetFullPath(path);
-        string temporary = TemporaryPathFor(target);
+        FileStream file = CreateTemporaryFor(target);
+        string temporary = file.Name;
         try
         {
-            using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            long length;
+            using (FileStream stream = file)
             {
                 writer.Write(this, stream, format, effective);
                 stream.Flush(flushToDisk: true);
+                length = stream.Length;
             }
 
             ReleaseSourceFile(target);
             File.Move(temporary, target, overwrite: true);
+            return length;
         }
         catch
         {
@@ -533,11 +560,17 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         IPresentationWriter writer = formats.GetWriter(format);
         RequireEncryption(writer, format, effective);
         RequireSigning(writer, format, effective);
-        FitText(effective, CancellationToken.None);
-        EmbedFonts(format, effective, CancellationToken.None);
-        ReportPreservedContentDroppedBy(format, effective);
-        ReportSignaturesDroppedBy(writer, effective);
-        writer.Write(this, stream, format, effective);
+        OperationTelemetry.Save(this, format, () =>
+        {
+            FitText(effective, CancellationToken.None);
+            RefreshModelPosters(CancellationToken.None);
+            EmbedFonts(format, effective, CancellationToken.None);
+            ReportPreservedContentDroppedBy(format, effective);
+            ReportSignaturesDroppedBy(writer, effective);
+            var written = new WrittenBytes(stream);
+            writer.Write(this, written.Stream, format, effective);
+            return written.Count;
+        });
     }
 
     /// <summary>Saves the presentation to <paramref name="stream"/> asynchronously with the writers of <paramref name="formats"/>.</summary>
@@ -565,11 +598,20 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
             return ValueTask.FromCanceled(cancellationToken);
         }
 
-        FitText(effective, cancellationToken);
-        EmbedFonts(format, effective, cancellationToken);
-        ReportPreservedContentDroppedBy(format, effective);
-        ReportSignaturesDroppedBy(writer, effective);
-        return writer.WriteAsync(this, stream, format, effective, cancellationToken);
+        var written = new WrittenBytes(stream);
+        return OperationTelemetry.SaveAsync(
+            this,
+            format,
+            () =>
+            {
+                FitText(effective, cancellationToken);
+                RefreshModelPosters(cancellationToken);
+                EmbedFonts(format, effective, cancellationToken);
+                ReportPreservedContentDroppedBy(format, effective);
+                ReportSignaturesDroppedBy(writer, effective);
+                return writer.WriteAsync(this, written.Stream, format, effective, cancellationToken);
+            },
+            written);
     }
 
     /// <summary>
@@ -587,24 +629,35 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     }
 
     /// <summary>
-    /// Returns the temporary path that a save to <paramref name="target"/> writes first: the target name with a counter,
-    /// in the target's directory, the first that does not exist (spec 05 section 6.8; not random, constraint C8).
+    /// Creates the temporary file that a save to <paramref name="target"/> writes first: the target name with a counter,
+    /// in the target's directory, the first that does not exist (spec 05 section 6.8; not random, constraint C8). The creation itself decides
+    /// whether a name is free, so two saves to one target at the same time never have the same file.
     /// </summary>
     /// <param name="target">The full path of the target.</param>
-    /// <returns>The temporary path.</returns>
+    /// <returns>The open file; its <see cref="FileStream.Name"/> is the path.</returns>
     /// <exception cref="IOException">Every candidate name is taken.</exception>
-    internal static string TemporaryPathFor(string target)
+    internal static FileStream CreateTemporaryFor(string target)
     {
         for (int counter = 1; counter <= MaxTemporaryFileAttempts; counter++)
         {
             string candidate = target + FormattableString.Invariant($".~{counter}.tmp");
-            if (!File.Exists(candidate))
+            try
             {
-                return candidate;
+                return new FileStream(candidate, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            }
+            catch (IOException exception) when (IsNameTaken(exception) || File.Exists(candidate))
+            {
+                // Another save has the name, or had it a moment ago: the next number.
             }
         }
 
         throw new IOException(FormattableString.Invariant($"No free temporary file name was found next to '{target}' after {MaxTemporaryFileAttempts} attempts."));
+    }
+
+    // ERROR_FILE_EXISTS and ERROR_ALREADY_EXISTS of Windows, EEXIST of Unix. The error itself has to say it, because the owner of the name can have moved its file by now.
+    private static bool IsNameTaken(IOException exception)
+    {
+        return exception.HResult is unchecked((int)0x80070050) or unchecked((int)0x800700B7) or 17;
     }
 
     /// <summary>Inspects the file at <paramref name="path"/> with the inspectors of <paramref name="inspectors"/> (T07.15.04).</summary>

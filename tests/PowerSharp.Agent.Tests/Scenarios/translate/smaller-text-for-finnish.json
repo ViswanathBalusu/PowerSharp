@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "id": "translate/smaller-text-for-finnish",
+  "kind": "translate",
+  "goal": "Translate the deck into Finnish. The box on the second slide keeps its size, so let its text get smaller when it has to.",
+  "start": {
+    "outline": {
+      "title": "Travel",
+      "slides": [
+        {
+          "kind": "title",
+          "title": "Travel"
+        }
+      ]
+    },
+    "ops": [
+      {
+        "op": "addSlide",
+        "layout": {
+          "type": "titleOnly"
+        },
+        "placeholders": {
+          "title": "Note"
+        },
+        "as": "s"
+      },
+      {
+        "op": "addShape",
+        "parent": "$s",
+        "kind": "textBox",
+        "bounds": {
+          "x": "1in",
+          "y": "2in",
+          "width": "3in",
+          "height": "0.5in"
+        },
+        "text": "Ask before you travel",
+        "as": "x"
+      },
+      {
+        "op": "setAutofit",
+        "target": "$x",
+        "mode": "none"
+      }
+    ]
+  },
+  "levels": [
+    "operation",
+    "tool"
+  ],
+  "script": {
+    "steps": [
+      {
+        "do": "apply",
+        "ops": [
+          {
+            "op": "importXliff",
+            "xliff": "<xliff xmlns=\"urn:oasis:names:tc:xliff:document:2.0\" version=\"2.1\" srcLang=\"en-US\" trgLang=\"fi-FI\"><file id=\"f1\"><unit id=\"s256-sh2-p0\"><segment><source>Travel</source><target>Matkat</target></segment></unit><unit id=\"s257-sh2-p0\"><segment><source>Note</source><target>Huomautus</target></segment></unit><unit id=\"s257-sh3-p0\"><segment><source>Ask before you travel</source><target>Matkustusjärjestelyistä sovitaan esihenkilön kanssa etukäteen</target></segment></unit></file></xliff>"
+          },
+          {
+            "op": "formatText",
+            "target": "slide:257/shape:3/text",
+            "format": {
+              "size": 12
+            }
+          }
+        ]
+      }
+    ],
+    "turns": [
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c1",
+                  "name": "export_xliff",
+                  "arguments": {
+                    "language": "fi-FI"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c2",
+                  "name": "apply_operations",
+                  "arguments": {
+                    "ops": [
+                      {
+                        "op": "importXliff",
+                        "xliff": "<xliff xmlns=\"urn:oasis:names:tc:xliff:document:2.0\" version=\"2.1\" srcLang=\"en-US\" trgLang=\"fi-FI\"><file id=\"f1\"><unit id=\"s256-sh2-p0\"><segment><source>Travel</source><target>Matkat</target></segment></unit><unit id=\"s257-sh2-p0\"><segment><source>Note</source><target>Huomautus</target></segment></unit><unit id=\"s257-sh3-p0\"><segment><source>Ask before you travel</source><target>Matkustusjärjestelyistä sovitaan esihenkilön kanssa etukäteen</target></segment></unit></file></xliff>"
+                      },
+                      {
+                        "op": "formatText",
+                        "target": "slide:257/shape:3/text",
+                        "format": {
+                          "size": 12
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c3",
+                  "name": "lint_presentation",
+                  "arguments": {
+                    "rules": [
+                      "PSL3814",
+                      "PSL3820"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "text": "Done."
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "on": "text",
+      "expect": [
+        {
+          "ref": "slide:257/shape:3/text/para:0",
+          "at": "/text",
+          "equals": "Matkustusjärjestelyistä sovitaan esihenkilön kanssa etukäteen"
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:0",
+          "at": "/rtl",
+          "equals": false
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:0",
+          "at": "/runs/0",
+          "contains": {
+            "language": "fi-FI"
+          }
+        },
+        {
+          "ref": "slide:257/shape:3/text/para:0",
+          "at": "/runs",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "on": "lint",
+      "absent": [
+        "PSL3814",
+        "PSL3820"
+      ]
+    },
+    {
+      "on": "result",
+      "expect": [
+        {
+          "at": "/operations",
+          "where": {
+            "status": "applied"
+          },
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

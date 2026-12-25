@@ -111,6 +111,23 @@ public sealed class ExtrusionTests
         Assert.IsGreaterThan(wall, sides.FindIndex(static side => side.Start.X == 60 && side.End.X == 60));
     }
 
+    /// <summary>The sides of a curve are strips of nearly one color; what is below them does not show between two of them.</summary>
+    [TestMethod]
+    public void TheSideOfAnEllipse_HasNoStripes()
+    {
+        using ThreeDScene scene = Extruded(PresetCamera.PerspectiveRelaxed, PresetShape.Ellipse);
+        _ = scene.Build();
+
+        // A row through the side below the front, without the ends of the ellipse.
+        int[] row = [.. Enumerable.Range(115, 70).Select(x => (int)scene.Pixel(x, 158).G)];
+
+        Assert.IsGreaterThan(12, row.Max() - row.Min(), "The row does not go around the ellipse.");
+        for (int i = 1; i < row.Length - 1; i++)
+        {
+            Assert.IsLessThanOrEqualTo(4, Math.Abs(row[i - 1] - (2 * row[i]) + row[i + 1]), $"at {115 + i}: {string.Join(' ', row)}");
+        }
+    }
+
     [TestMethod]
     public void TheColor_IsThatOfTheExtrusion()
     {

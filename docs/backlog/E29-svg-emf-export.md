@@ -831,7 +831,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.18.01 — SVG and EMF guide
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: IR-SVG-001, IR-SVG-003, FR-SVG-088
@@ -841,7 +841,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.18.02 — Samples
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: IR-SVG-001

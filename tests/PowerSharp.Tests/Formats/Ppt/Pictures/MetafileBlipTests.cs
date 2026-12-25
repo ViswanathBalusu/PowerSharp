@@ -18,6 +18,9 @@ namespace PowerSharp.Tests.Formats.Ppt.Pictures;
 public sealed class MetafileBlipTests
 {
     // Any bytes do: nothing decodes the metafile here.
+    // The size, the frame, and the version of a QuickDraw picture that draws nothing.
+    private static readonly byte[] s_pict = [0, 0, 0, 0, 0, 0, 0, 36, 0, 72, 0x00, 0x11, 0x02, 0xFF, 0x0C, 0x00, .. new byte[24], 0x00, 0xFF];
+
     private static readonly byte[] s_metafile = [.. Enumerable.Range(0, 400).Select(static i => (byte)(i * 7))];
 
     [TestMethod]
@@ -101,7 +104,7 @@ public sealed class MetafileBlipTests
         Assert.AreEqual("PS2219", string.Join(' ', fixture.Codes));
     }
 
-    // The image knows its format and size, and is written to a PPT file as it was, also when a PPTX file came in between.
+    // The image knows its format and size, and is written to a PPT file as it was.
     [TestMethod]
     [Requirement("FR-PPT-175")]
     [Requirement("FR-IMG-384")]
@@ -109,19 +112,78 @@ public sealed class MetafileBlipTests
     [DataRow(false)]
     public void Pict_IsRecognizedAndWrittenBack(bool isCompressed)
     {
-        // The size, the frame, and the version of a picture that draws nothing.
-        byte[] blip = BlipRecords.Metafile(0xF01C, 0x542, [0, 0, 0, 0, 0, 0, 0, 36, 0, 72, 0x00, 0x11, 0x02, 0xFF, 0x0C, 0x00, .. new byte[24], 0x00, 0xFF], isCompressed);
+        byte[] blip = BlipRecords.Metafile(0xF01C, 0x542, s_pict, isCompressed);
         using var presentation = Presentation.Create();
         PresentationImage image = presentation.Images.Add(blip.AsMemory(24));
         _ = presentation.Slides.Add(presentation.Masters[0].Layouts[0]).Shapes.Shapes.AddPicture(image.Reference);
 
         Assert.AreEqual(ImageFormat.Pict, image.Format);
         Assert.AreEqual(new SizeF(72, 36), image.Info.VectorSizePoints);
-        using Presentation through = RoundTrip(RoundTrip(presentation, DocumentFormat.Pptx), DocumentFormat.Ppt);
-        PictureFrame frame = through.Slides[0].Shapes.Shapes.OfType<PictureFrame>().Single();
-        PresentationImage read = through.Images.FindForUse(frame.Fill.Blip.Image!.Value)!;
+        using Presentation through = RoundTrip(presentation, DocumentFormat.Ppt);
+        PresentationImage read = PictureOf(through);
         CollectionAssert.AreEqual(blip[24..], read.ReadAllBytes().ToArray());
         Assert.AreEqual("image/x-pict", read.ContentType);
+    }
+
+    // Only PPT files have the header in front, so a file of another format gets the picture itself. A PPT file that is made from that one has a header again, which says the same.
+    [TestMethod]
+    [Requirement("FR-PPT-175")]
+    [DataRow(true, DocumentFormat.Pptx)]
+    [DataRow(false, DocumentFormat.Pptx)]
+    [DataRow(true, DocumentFormat.Odp)]
+    [DataRow(false, DocumentFormat.Odp)]
+    public void Pict_InAnotherFormat_HasNoHeaderOfAMetafile(bool isCompressed, DocumentFormat format)
+    {
+        using var presentation = Presentation.Create();
+        PresentationImage image = presentation.Images.Add(BlipRecords.Metafile(0xF01C, 0x542, s_pict, isCompressed).AsMemory(24));
+        _ = presentation.Slides.Add(presentation.Masters[0].Layouts[0]).Shapes.Shapes.AddPicture(image.Reference);
+        using Presentation binary = RoundTrip(presentation, DocumentFormat.Ppt);
+
+        using Presentation other = RoundTrip(binary, format);
+
+        PresentationImage written = PictureOf(other);
+        CollectionAssert.AreEqual(s_pict, written.ReadAllBytes().ToArray());
+        Assert.AreEqual(ImageFormat.Pict, written.Format);
+        Assert.AreEqual(new SizeF(72, 36), written.Info.VectorSizePoints);
+        using Presentation again = RoundTrip(other, DocumentFormat.Ppt);
+        Assert.AreEqual("image/x-pict", PictureOf(again).ContentType);
+        Assert.AreEqual(new SizeF(72, 36), PictureOf(again).Info.VectorSizePoints);
+        using Presentation last = RoundTrip(again, format);
+        CollectionAssert.AreEqual(s_pict, PictureOf(last).ReadAllBytes().ToArray());
+    }
+
+    // A header with a picture that does not inflate is all there is of the picture, so nothing is taken away.
+    [TestMethod]
+    [Requirement("FR-PPT-175")]
+    public void Pict_ThatDoesNotInflate_StaysAsItIs()
+    {
+        byte[] kept = BlipRecords.Metafile(0xF01C, 0x542, s_pict, true)[24..];
+        kept.AsSpan(MetafileHeader.Size + 4).Fill(0xFF);
+        using var presentation = Presentation.Create();
+        _ = presentation.Slides.Add(presentation.Masters[0].Layouts[0]).Shapes.Shapes.AddPicture(presentation.Images.Add(kept).Reference);
+
+        using Presentation through = RoundTrip(presentation, DocumentFormat.Pptx);
+
+        CollectionAssert.AreEqual(kept, PictureOf(through).ReadAllBytes().ToArray());
+    }
+
+    // A PICT file has 512 bytes in front of the picture, which a PPT file has not.
+    [TestMethod]
+    [Requirement("FR-PPT-175")]
+    public void PictFile_InAPptFile_LosesTheBytesOfTheApplication()
+    {
+        using var presentation = Presentation.Create();
+        _ = presentation.Slides.Add(presentation.Masters[0].Layouts[0]).Shapes.Shapes.AddPicture(presentation.Images.Add((byte[])[.. new byte[512], .. s_pict]).Reference);
+
+        using Presentation through = RoundTrip(RoundTrip(presentation, DocumentFormat.Ppt), DocumentFormat.Pptx);
+
+        CollectionAssert.AreEqual(s_pict, PictureOf(through).ReadAllBytes().ToArray());
+    }
+
+    private static PresentationImage PictureOf(Presentation presentation)
+    {
+        PictureFrame frame = presentation.Slides[0].Shapes.Shapes.OfType<PictureFrame>().Single();
+        return presentation.Images.FindForUse(frame.Fill.Blip.Image!.Value)!;
     }
 
     private static Presentation RoundTrip(Presentation presentation, DocumentFormat format)

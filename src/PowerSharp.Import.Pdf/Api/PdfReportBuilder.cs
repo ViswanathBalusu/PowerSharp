@@ -103,7 +103,7 @@ internal sealed class PdfReportBuilder
             pictures,
             tables,
             diagnostics.GetCount(DiagnosticDescriptors.PdfUnmappedGlyphs.Code),
-            null));
+            mode.Fidelity));
         Add(diagnostics);
     }
 

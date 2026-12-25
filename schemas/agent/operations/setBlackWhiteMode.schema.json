@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setBlackWhiteMode/1.0/setBlackWhiteMode.schema.json",
+  "title": "setBlackWhiteMode",
+  "description": "The Rendering operation setBlackWhiteMode: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setBlackWhiteMode",
+      "targets": [
+        "slide:256/shape:2"
+      ],
+      "mode": "automatic"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setBlackWhiteMode",
+      "description": "The operation name."
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Refs of shapes."
+    },
+    "mode": {
+      "enum": [
+        "color",
+        "automatic",
+        "gray",
+        "lightGray",
+        "inverseGray",
+        "grayWhite",
+        "blackGray",
+        "blackWhite",
+        "black",
+        "white",
+        "hidden",
+        null
+      ],
+      "description": "How the shapes are drawn in grayscale and in black and white; null removes the mode."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "targets",
+    "mode"
+  ]
+}

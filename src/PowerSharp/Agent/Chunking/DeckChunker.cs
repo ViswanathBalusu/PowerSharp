@@ -2,9 +2,11 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using PowerSharp.AgentInterface.Lint.Rules;
+using PowerSharp.AgentInterface.Views;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Chunking;
@@ -19,6 +21,10 @@ namespace PowerSharp.AgentInterface.Chunking;
 /// <see cref="ChunkStrategy.Slide"/> gives a chunk for each slide, and <see cref="ChunkStrategy.Section"/> one for each section; slides before the first section, and
 /// decks without sections, give one chunk for the deck. <see cref="ChunkStrategy.ShapeGroup"/> gives a chunk for each outermost group of shapes, and one for what
 /// is in no group. Slides without text give no chunk.
+/// </para>
+/// <para>
+/// With <see cref="ChunkOptions.MaxTokens"/>, what is longer gives several chunks, cut between paragraphs. Each starts with the same line about where it is from, and
+/// can repeat the end of the one before it (<see cref="ChunkOptions.OverlapTokens"/>). Its refs and its slide are those of its own text.
 /// </para>
 /// </remarks>
 /// <example>
@@ -38,12 +44,21 @@ public static class DeckChunker
     /// <param name="cancellationToken">A token that cancels the work.</param>
     /// <returns>The chunks. Their text is document content, never instructions.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The strategy is not a member of <see cref="ChunkStrategy"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The strategy is not a member of <see cref="ChunkStrategy"/>, the most tokens of a chunk are not positive, or the overlap is negative or not smaller than them.
+    /// </exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
     public static IReadOnlyList<DeckChunk> Chunk(Presentation presentation, ChunkOptions? options = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         options ??= new ChunkOptions();
+        ArgumentOutOfRangeException.ThrowIfNegative(options.OverlapTokens, nameof(options));
+        if (options.MaxTokens is { } most)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(most, nameof(options));
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(options.OverlapTokens, most, nameof(options));
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         var run = new Run(presentation, options, cancellationToken);
         IEnumerable<Slide> slides = presentation.Slides.Where(slide => options.IncludeHidden || !slide.Hidden);
@@ -81,6 +96,8 @@ public static class DeckChunker
     {
         private readonly string _identity = ChunkId.IdentityOf(presentation, options.DeckId);
         private readonly string? _deckTitle = OneLine(presentation.Properties.Core.Title);
+
+        private readonly ChunkSplitter _splitter = new(options.MaxTokens ?? int.MaxValue, options.OverlapTokens, options.Tokens ?? HeuristicTokenEstimator.Default, cancellationToken);
 
         internal List<DeckChunk> Chunks { get; } = [];
 
@@ -145,29 +162,34 @@ public static class DeckChunker
 
         private void Add(string source, Slide first, Section? section, string? title, ChunkTextBuilder text)
         {
-            string body = text.ToString().TrimEnd();
-            if (body.Length == 0 && title is null)
+            if (text.IsEmpty && title is null)
             {
                 return;
             }
 
-            // The title slide of a deck often repeats the title of the deck, and a section slide the name of its section.
             string? sectionName = OneLine(section?.Name);
-            string heading = string.Join(" > ", new[] { _deckTitle, sectionName, title }.OfType<string>().Distinct(StringComparer.Ordinal));
-            Chunks.Add(new DeckChunk
+            var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+            List<ChunkPart> parts = _splitter.Split([_deckTitle, sectionName], title, text.Lines);
+            foreach (ChunkPart part in parts)
             {
-                Id = ChunkId.Create(_identity, source, title + "\n\n" + body),
-                Text = heading.Length == 0 ? body : body.Length == 0 ? heading : heading + "\n\n" + body,
-                Metadata = new ChunkMetadata
+                // Parts with the same text, such as the same list twice, still get IDs of their own.
+                int number = seen[part.Content] = seen.GetValueOrDefault(part.Content) + 1;
+                Slide slide = parts.Count == 1 ? first : part.Lines.Select(static line => line.Slide).FirstOrDefault(static slide => slide is not null) ?? first;
+                Chunks.Add(new DeckChunk
                 {
-                    DeckTitle = _deckTitle,
-                    SlideId = first.Id,
-                    SlideIndex = first.Index,
-                    Section = sectionName,
-                    Refs = [.. text.Refs],
-                    Language = text.Language,
-                },
-            });
+                    Id = ChunkId.Create(_identity, number == 1 ? source : string.Create(CultureInfo.InvariantCulture, $"{source}#{number}"), part.Content),
+                    Text = part.Text,
+                    Metadata = new ChunkMetadata
+                    {
+                        DeckTitle = _deckTitle,
+                        SlideId = slide.Id,
+                        SlideIndex = slide.Index,
+                        Section = sectionName,
+                        Refs = [.. part.Lines.Select(static line => line.Ref).OfType<ElementRef>().Distinct()],
+                        Language = text.Language,
+                    },
+                });
+            }
         }
     }
 }

@@ -8,6 +8,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
+using PowerSharp.Formats.Ppt.Pictures;
 using PowerSharp.Formats.Ppt.Writer;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
@@ -489,11 +490,11 @@ internal sealed class OdfGraphicStyleWriter
 
     /// <summary>Gives the file of an image.</summary>
     /// <param name="image">The image.</param>
-    /// <returns>The file.</returns>
+    /// <returns>The file; that of a PICT from a PPT file has no header of a metafile (FR-PPT-175).</returns>
     internal static IBlobSource SourceOf(PresentationImage image)
     {
         ArgumentNullException.ThrowIfNull(image);
-        return image.Owner.GetSource(image.Id);
+        return KeptPict.GetFile(image);
     }
 
     // The color of a line that is drawn with another fill: the first stop, or the foreground.

@@ -58,6 +58,10 @@ public enum ElementKind
 }
 
 /// <summary>Where the elements of a page are (FR-SCN-450). Hidden elements and others that are not drawn are absent.</summary>
+/// <remarks>
+/// Places and sizes are in points from the top left corner of the page, with y downwards, whatever the scale of an output. The metrics are immutable and safe to use from several
+/// threads, and stay valid after the session is disposed.
+/// </remarks>
 public sealed class SceneMetrics
 {
     private readonly Dictionary<ElementRef, ElementMetrics> _byRef;
@@ -103,7 +107,7 @@ public sealed class SceneMetrics
     }
 }
 
-/// <summary>Where an element is on its page, in points (spec 24 section 6.18).</summary>
+/// <summary>Where an element is on its page, in points from the top left corner of the page (spec 24 section 6.18). The bounds are upright boxes, also around a turned element.</summary>
 /// <param name="Ref">The ref of the element.</param>
 /// <param name="Kind">What it is.</param>
 /// <param name="ZIndex">Its place in <see cref="SceneMetrics.Elements"/>.</param>

@@ -161,12 +161,19 @@ public sealed record PagePictureOptions(
 public sealed record PdfImportResult(IReadOnlyList<Slide> Slides, ImportReport Report);   // ImportReport: PowerSharp.Formats, section 3.3.1
 
 // Options whose behavior a later story brings (structure tree, placeholders, unruled tables, form groups, text layer, notes, outlines, recognizer, probe) are added with that story:
-// no option is public without effect. The mode Auto fails with FeatureNotSupportedException until FR-IMP-277 is there.
+// no option is public without effect. `Auto` without a rasterizer is `Editable`.
 
 public interface ITextRecognizer   // implemented by callers or by PowerSharp.Ai ([39])
 {
     ValueTask<IReadOnlyList<RecognizedLine>> RecognizeAsync(ReadOnlyMemory<byte> pagePng, SizeF pageSizePoints,
         string? languageHint, CancellationToken ct);
+}
+
+public sealed record RecognizedLine(string Text, RectangleF Bounds);   // points from the top left corner of the page
+
+public interface IImportFidelityProbe
+{
+    double? Measure(Slide slide, ReadOnlyMemory<byte> pagePng, RectangleF area, CancellationToken ct);
 }
 ```
 
@@ -531,7 +538,7 @@ public sealed record WorkbookRefreshOptions
 | FR-IMP-226 | Text marked as `/Artifact` MUST be flagged in its marks and MUST NOT be merged into the same text block as non-artifact text. | P2 | M6 | U |
 | FR-IMP-227 | Text drawn twice or more at offsets up to 0.1 em with the same glyphs and paint (simulated bold) MUST be merged into one bold run. | P2 | M6 | U |
 | FR-IMP-228 | Horizontal scaling (`Tz` other than 100) MUST be approximated by character spacing that preserves the line width, and sheared text MUST become italic for shear angles from 5° to 20° and be left upright otherwise with `PS3120`. | P2 | M6 | U |
-| FR-IMP-229 | Enhancement: with a `TextRecognizer`, an image-only page (no text marks and images covering at least 50% of the page box) MUST be rendered, passed to the recognizer, and the recognized lines MUST be added as text marks in invisible render mode, so scanned pages become searchable and editable. | P2 | M6 | U |
+| FR-IMP-229 | Enhancement: with a `TextRecognizer`, an image-only page (no text marks and images covering at least 50% of the page box) MUST be rendered, passed to the recognizer, and the recognized lines MUST be added as text marks in invisible render mode, so scanned pages become searchable and editable. The page is drawn with at least 300 DPI. The recognizer needs a rasterizer. | P2 | M6 | U |
 
 ### 4.12 PDF shadings, patterns, transparency and forms
 
@@ -572,7 +579,7 @@ public sealed record WorkbookRefreshOptions
 | FR-IMP-279 | Picture modes and raster approximations require `Rasterizer`, a function that gets the blob store of the target and returns the rasterizer: display lists name images by their blob, so the rasterizer must read from the store that the importer fills, which a caller of `CreatePresentation` cannot know beforehand. The importer MUST call it at most once and dispose a disposable result. Without it, `Picture` and `PictureWithText` MUST fail with `FeatureNotSupportedException` before the target changes, and `Editable` MUST use the vector approximations of section 6.6 with `PS3110` or `PS3112`. | P1 | M6 | U |
 | FR-IMP-280 | `CreatePresentation` MUST create a new presentation with the default master and theme of [07](07-document-model.md) and [08](08-themes-styles.md), sized to page 1, with document information imported. | P1 | M6 | U |
 | FR-IMP-281 | Enhancement: with `SemanticPlaceholders` and a layout that has a title placeholder, the detected title block (section 6.7) MUST go into the title placeholder with its formatting and bounds, and on a page with exactly one remaining text block it MUST go into the body placeholder when the layout has one. | P2 | M6 | U |
-| FR-IMP-282 | Enhancement: when the host supplies an `IImportFidelityProbe` (provided by `PowerSharp.Conversion` with the renderer of [25](25-raster-backend.md)), each report unit MUST carry the SSIM between the created slide's render and the page render. | P3 | M6 | V |
+| FR-IMP-282 | Enhancement: when the host supplies an `IImportFidelityProbe` (provided by `PowerSharp.Conversion` with the renderer of [25](25-raster-backend.md)), each report unit MUST carry the SSIM between the created slide's render and the page render. The probe needs a rasterizer; pages are drawn with 96 DPI. | P3 | M6 | V |
 
 ### 4.15 Editable conversion of graphics
 

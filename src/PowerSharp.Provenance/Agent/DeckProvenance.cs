@@ -2,8 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using PowerSharp.Disclosure;
+using PowerSharp.Formats.Pptx.CustomParts;
 using PowerSharp.Pictures;
 using PowerSharp.Provenance.Verification;
 
@@ -12,22 +14,32 @@ namespace PowerSharp.Provenance.Agent;
 /// <summary>What a presentation and its images say of their origin; the source of the tool and of the DeckView summary.</summary>
 internal sealed class DeckProvenance
 {
-    /// <summary>The content type of the manifest part of a presentation (FR-ENH-162).</summary>
-    internal const string ManifestContentType = "application/vnd.powersharp.c2pa+cbor";
+    private const string NoFileReason = "The file that the deck was loaded from is not open any more, so its manifest cannot be checked.";
 
-    /// <summary>Why the manifest of a presentation has no state.</summary>
-    internal const string NotCheckedReason = "How a manifest is bound to the bytes of a presentation is not defined yet, so it cannot be checked.";
-
-    private DeckProvenance(bool hasManifest, int imageCount, IReadOnlyList<ImageProvenance> images, IReadOnlyList<AiChangeSet> records)
+    private DeckProvenance(VerificationResult? manifest, string? notCheckedReason, bool isSigned, int imageCount, IReadOnlyList<ImageProvenance> images, IReadOnlyList<AiChangeSet> records)
     {
-        HasManifest = hasManifest;
+        Manifest = manifest;
+        NotCheckedReason = notCheckedReason;
+        IsSigned = isSigned;
         ImageCount = imageCount;
         Images = images;
         Records = records;
     }
 
+    /// <summary>Gets the result of the check of the file that the presentation was loaded from, or <see langword="null"/> when it was not checked. Changes since then are not part of it.</summary>
+    public VerificationResult? Manifest { get; }
+
+    /// <summary>Gets why the manifest of the presentation was not checked, or <see langword="null"/>.</summary>
+    public string? NotCheckedReason { get; }
+
     /// <summary>Gets whether the presentation has a manifest part.</summary>
-    public bool HasManifest { get; }
+    public bool HasManifest => NotCheckedReason is not null || Manifest is not null;
+
+    /// <summary>Gets the state of the manifest: none, valid, invalid or notChecked.</summary>
+    public string Status => NotCheckedReason is not null ? "notChecked" : ReadProvenanceTool.NameOf(Manifest?.Status ?? ManifestStatus.None);
+
+    /// <summary>Gets whether files that are saved from now on get a signed manifest (<c>addProvenance</c>).</summary>
+    public bool IsSigned { get; }
 
     /// <summary>Gets the number of images that the document uses. An added image that nothing uses is not part of it.</summary>
     public int ImageCount { get; }
@@ -57,11 +69,34 @@ internal sealed class DeckProvenance
             }
         }
 
+        (VerificationResult? manifest, string? reason) = Check(presentation, options);
         return new DeckProvenance(
-            presentation.PreservedContent.Parts.Any(static part => string.Equals(part.ContentType, ManifestContentType, StringComparison.OrdinalIgnoreCase)),
+            manifest,
+            reason,
+            presentation.PackageSealer is DeckSealer,
             count,
             images,
             AiContentMarking.GetChangeSets(presentation));
+    }
+
+    // The manifest is bound to the bytes of the file, which the presentation still has.
+    private static (VerificationResult? Manifest, string? Reason) Check(Presentation presentation, ProvenanceVerifierOptions options)
+    {
+        if (!PowerSharpPartTypes.HasProvenance(presentation))
+        {
+            return default;
+        }
+
+        if (presentation.SourcePackage is not { } source)
+        {
+            return (null, NoFileReason);
+        }
+
+        using Stream file = source.Document.OpenRead();
+        VerificationResult result = ProvenanceVerifier.VerifyStream(file, options);
+
+        // The part is there, so an archive in which the headers do not lead to it is not as it was signed.
+        return (result.Status == ManifestStatus.None ? new VerificationResult(ManifestStatus.Invalid, ManifestLocation.Pptx, "The file is no package in which a manifest can be checked.") : result, null);
     }
 
     /// <summary>One image.</summary>

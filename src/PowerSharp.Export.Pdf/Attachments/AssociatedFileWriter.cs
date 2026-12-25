@@ -47,7 +47,7 @@ internal sealed class AssociatedFileWriter(PdfObjectWriter objects, DateTimeOffs
         ArgumentNullException.ThrowIfNull(payload);
         string digest = Convert.ToHexString(SHA256.HashData(payload.Data.Span));
         Entry? entry = _entries.Find(other => other.Digest == digest && other.Payload.FileName == payload.FileName && other.Payload.MediaType == payload.MediaType
-            && other.Payload.Relationship == payload.Relationship && other.Payload.Description == payload.Description && other.Payload.Modified == payload.Modified);
+            && other.Payload.Relationship == payload.Relationship && other.Payload.ReservedRelationship == payload.ReservedRelationship && other.Payload.Description == payload.Description && other.Payload.Modified == payload.Modified);
         if (entry is null)
         {
             string wanted = payload.FileName ?? "object-" + (_entries.Count + 1).ToString(CultureInfo.InvariantCulture) + payload.Extension;
@@ -109,7 +109,7 @@ internal sealed class AssociatedFileWriter(PdfObjectWriter objects, DateTimeOffs
             {
                 stream = objects.AllocateObjectNumber();
                 written.Add((entry.Digest, payload.MediaType, date), stream);
-                _ = streams.Write(stream, payload.Data.Span, PdfStreamFilter.Flate, (payload, date, dateForm), WriteStreamEntries);
+                _ = streams.Write(stream, payload.Data.Span, payload.ReservedRelationship is null ? PdfStreamFilter.Flate : PdfStreamFilter.None, (payload, date, dateForm), WriteStreamEntries);
             }
 
             WriteSpecification(packer.BeginObject(entry.Number), entry, stream, dateForm == PdfDateForm.Pdf2);
@@ -139,7 +139,7 @@ internal sealed class AssociatedFileWriter(PdfObjectWriter objects, DateTimeOffs
         }
 
         values.WriteName("AFRelationship"u8);
-        values.WriteName(entry.Payload.Relationship.ToString());
+        values.WriteName(entry.Payload.ReservedRelationship ?? entry.Payload.Relationship.ToString());
         values.WriteName("EF"u8);
         values.BeginDictionary();
         values.WriteName("F"u8);
@@ -161,12 +161,16 @@ internal sealed class AssociatedFileWriter(PdfObjectWriter objects, DateTimeOffs
         values.BeginDictionary();
         values.WriteName("Size"u8);
         values.WriteInteger(file.Payload.Data.Length);
-        values.WriteName("CheckSum"u8);
-        Span<byte> checksum = stackalloc byte[MD5.HashSizeInBytes];
+        if (file.Payload.ReservedRelationship is null)
+        {
+            values.WriteName("CheckSum"u8);
+            Span<byte> checksum = stackalloc byte[MD5.HashSizeInBytes];
 #pragma warning disable CA5351 // The PDF format defines the checksum as MD5.
-        _ = MD5.HashData(file.Payload.Data.Span, checksum);
+            _ = MD5.HashData(file.Payload.Data.Span, checksum);
 #pragma warning restore CA5351
-        values.WriteHexString(checksum);
+            values.WriteHexString(checksum);
+        }
+
         values.WriteName("ModDate"u8);
         values.WriteDate(file.Date, file.Form);
         values.EndDictionary();

@@ -37,15 +37,13 @@ internal static class ChartMarkProvider
     {
         ArgumentNullException.ThrowIfNull(slide);
         ArgumentNullException.ThrowIfNull(metrics);
-        HashSet<ElementRef> drawn = [.. metrics.Elements.Select(static element => element.Ref)];
         foreach (ChartFrame frame in slide.Shapes.Descendants().OfType<ChartFrame>())
         {
-            if (ElementRef.TryOf(frame, out ElementRef? shape) && drawn.Contains(shape) && ElementRef.TryOf(frame.Chart, out ElementRef? chart) && LayOut(frame, session, ct) is { } layout)
+            if (ElementRef.TryOf(frame, out ElementRef? shape) && metrics.Find(shape) is { } drawn && ElementRef.TryOf(frame.Chart, out ElementRef? chart) && LayOut(frame, session, ct) is { } layout)
             {
-                Vector2 corner = GetCorner(frame);
                 foreach ((RefStep[] steps, ChartBox box) in GetParts(layout, maxPoints))
                 {
-                    yield return new ChartPart(steps.Aggregate(chart, static (reference, step) => reference.Append(step)), ToSlide(box, corner), frame.Chart);
+                    yield return new ChartPart(steps.Aggregate(chart, static (reference, step) => reference.Append(step)), ToSlide(box, frame, drawn.VisualBounds), frame.Chart);
                 }
             }
         }
@@ -93,17 +91,16 @@ internal static class ChartMarkProvider
         return layout.Run!.Input is { Groups.IsEmpty: true } or { IsDrawn: true } ? layout : null;
     }
 
-    /// <summary>Gets the corner of a chart on its slide. PowerPoint turns and flips no chart, and turning keeps the center.</summary>
-    internal static Vector2 GetCorner(ChartFrame frame)
+    /// <summary>Gets the box of a part of a chart on its slide.</summary>
+    /// <param name="box">The box in the space of the chart.</param>
+    /// <param name="frame">The chart. PowerPoint turns and flips none.</param>
+    /// <param name="place">Where the scene draws the chart, which an animation can have moved.</param>
+    internal static RectangleF ToSlide(ChartBox box, ChartFrame frame, RectangleF place)
     {
-        Matrix3x2 transform = SceneComponents.Default.Transforms.GetShapeTransform(frame, out SizeF size);
-        var half = new Vector2(size.Width / 2, size.Height / 2);
-        return Vector2.Transform(half, transform) - half;
-    }
-
-    internal static RectangleF ToSlide(ChartBox box, Vector2 corner)
-    {
-        return new RectangleF(corner.X + (float)box.X.ToPoints(), corner.Y + (float)box.Y.ToPoints(), (float)box.Width.ToPoints(), (float)box.Height.ToPoints());
+        _ = SceneComponents.Default.Transforms.GetShapeTransform(frame, out SizeF size);
+        float across = size.Width > 0 ? place.Width / size.Width : 1;
+        float down = size.Height > 0 ? place.Height / size.Height : 1;
+        return new RectangleF(place.X + ((float)box.X.ToPoints() * across), place.Y + ((float)box.Y.ToPoints() * down), (float)box.Width.ToPoints() * across, (float)box.Height.ToPoints() * down);
     }
 
     /// <summary>Gets the parts in the order of their marks: plot area, title, legend, axes, series, points.</summary>

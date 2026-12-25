@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Linq;
 using PowerSharp.Provenance.Cbor;
 using PowerSharp.Provenance.Jumbf;
 
@@ -86,15 +87,14 @@ internal sealed record NestedManifestReference(HashedUri Manifest, HashedUri Cla
 /// the inputs and the only clock is the injected <see cref="TimeProvider"/> (used for actions without a time).
 /// </para>
 /// <para>
-/// This type does not bind the claim to the asset's bytes (no <c>c2pa.hash.data</c> assertion; task T40.22.05), does not
-/// embed the store in a file (T40.23.01) and does not sign by itself (T40.22.04). The claim signature comes from the
+/// This type does not bind the claim to the asset's bytes (see <see cref="Binding.DataHashBinding"/>), does not
+/// embed the store in a file (see <see cref="Embedding.ProvenanceEmbedder"/>) and does not sign by itself. The claim signature comes from the
 /// <see cref="ClaimSigner"/>; without one it is a placeholder <c>COSE_Sign1</c> with an all-zero signature of the reserved
 /// size, which a validator rejects.
 /// </para>
 /// <para>
-/// Ingredient assertions with a nested <see cref="IngredientAssertion.Manifest"/> are signed by the same signer. An
-/// ingredient manifest that was read from an existing file cannot be given yet: that needs the raw byte ranges of the
-/// boxes so that their hashes match the original bytes.
+/// Ingredient assertions with a nested <see cref="IngredientAssertion.Manifest"/> are signed by the same signer. The
+/// manifests of an <see cref="IngredientAssertion.ManifestStore"/> are copied byte for byte and keep the signatures they have.
 /// </para>
 /// </remarks>
 public sealed class ManifestStoreWriter
@@ -132,6 +132,7 @@ public sealed class ManifestStoreWriter
     /// <param name="manifest">The active manifest; its ingredient manifests are stored before it.</param>
     /// <returns>The <c>c2pa</c> superbox.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="manifest"/> is <see langword="null"/>.</exception>
+    /// <exception cref="FormatException">An <see cref="IngredientAssertion.ManifestStore"/> cannot be read.</exception>
     /// <exception cref="InvalidOperationException">The manifest breaks a C2PA rule (see <see cref="ActionsAssertion"/>), refers to an ingredient that is not one of its assertions, nests ingredients too deeply, or the signer returned something other than a tagged <c>COSE_Sign1</c>.</exception>
     public JumbfBox BuildStore(ProvenanceManifest manifest)
     {
@@ -235,6 +236,33 @@ public sealed class ManifestStoreWriter
         return "self#jumbf=" + C2paLabels.AssertionStore + "/" + label;
     }
 
+    /// <summary>Reads a store that a file had and checks that it has what a reference to it needs.</summary>
+    /// <param name="store">The bytes of the store.</param>
+    /// <param name="options">The limits, or <see langword="null"/> for the default ones.</param>
+    /// <returns>The manifests, the active one last.</returns>
+    /// <exception cref="FormatException">The store is damaged, exceeds a limit or has no signed manifest.</exception>
+    internal static IReadOnlyList<JumbfBox> ReadManifests(ReadOnlyMemory<byte> store, JumbfReaderOptions? options = null)
+    {
+        JumbfBox root = JumbfReader.ReadSingle(store, options);
+        List<JumbfBox> manifests = [.. root.Children.Where(static box => box.IsSuperbox).Select(static box => box.AsRead())];
+        if (root.Description?.TypeUuid != C2paContentTypes.ManifestStore
+            || manifests.Count == 0
+            || manifests.Any(static box => string.IsNullOrEmpty(box.Label))
+            || !manifests[^1].TryGetChildByLabel(C2paLabels.Signature, out _))
+        {
+            throw new FormatException("The data is not a C2PA manifest store with a signed manifest.");
+        }
+
+        return manifests;
+    }
+
+    private static NestedManifestReference Refer(JumbfBox manifest)
+    {
+        _ = manifest.TryGetChildByLabel(C2paLabels.Signature, out JumbfBox signature);
+        string url = "self#jumbf=/" + StoreLabel + "/" + manifest.Label;
+        return new NestedManifestReference(HashedUri.ForSuperbox(url, manifest), HashedUri.ForSuperbox(url + "/" + C2paLabels.Signature, signature));
+    }
+
     private JumbfBox BuildManifest(ProvenanceManifest manifest, List<JumbfBox> store, int depth)
     {
         if (depth > MaxIngredientDepth)
@@ -250,16 +278,31 @@ public sealed class ManifestStoreWriter
         // Ingredient manifests go into the store first (depth first), so the active manifest is last.
         foreach (ManifestAssertion assertion in assertions)
         {
-            if (assertion is IngredientAssertion { Manifest: { } nestedManifest } ingredient)
+            if (assertion is not IngredientAssertion ingredient)
+            {
+                continue;
+            }
+
+            if (!ingredient.ManifestStore.IsEmpty)
+            {
+                if (ingredient.Manifest is not null)
+                {
+                    throw new InvalidOperationException("An ingredient has either a manifest or a manifest store, not both.");
+                }
+
+                IReadOnlyList<JumbfBox> existing = ReadManifests(ingredient.ManifestStore, ingredient.ReaderOptions);
+                foreach (JumbfBox box in existing)
+                {
+                    AddManifest(store, box);
+                }
+
+                context.AddNestedManifest(ingredient, Refer(existing[^1]));
+            }
+            else if (ingredient.Manifest is { } nestedManifest)
             {
                 JumbfBox nested = BuildManifest(nestedManifest, store, depth + 1);
                 AddManifest(store, nested);
-                nested.TryGetChildByLabel(C2paLabels.Signature, out JumbfBox nestedSignature);
-                context.AddNestedManifest(
-                    ingredient,
-                    new NestedManifestReference(
-                        HashedUri.ForSuperbox("self#jumbf=/" + StoreLabel + "/" + nested.Label, nested),
-                        HashedUri.ForSuperbox("self#jumbf=/" + StoreLabel + "/" + nested.Label + "/" + C2paLabels.Signature, nestedSignature)));
+                context.AddNestedManifest(ingredient, Refer(nested));
             }
         }
 

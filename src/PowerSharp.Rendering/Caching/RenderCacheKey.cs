@@ -111,7 +111,7 @@ public readonly record struct RenderCacheKey(UInt128 Value)
         return new RenderCacheKey(BinaryPrimitives.ReadUInt128LittleEndian(hash));
     }
 
-    private static void Write(BinaryWriter writer, RasterLimits limits)
+    internal static void Write(BinaryWriter writer, RasterLimits limits)
     {
         writer.Write(limits.MaxRenderPixels);
         writer.Write(limits.MaxRenderDimension);

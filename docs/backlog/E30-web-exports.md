@@ -1342,7 +1342,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.29.01 — Web export guides
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: IR-WEB-001, FR-WEB-207

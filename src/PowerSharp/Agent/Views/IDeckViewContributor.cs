@@ -33,6 +33,12 @@ public interface IDeckViewContributor
     /// <summary>Gets the model type whose nodes this contributor describes: a class or an interface.</summary>
     Type NodeType { get; }
 
+    /// <summary>
+    /// Gets a value indicating whether the contributor adds fields that are measured from the drawn slides, which is what <see cref="DescribeOptions.Measure"/> asks for;
+    /// <see langword="false"/> unless a contributor says otherwise.
+    /// </summary>
+    bool Measures => false;
+
     /// <summary>Gets every field this contributor writes, in declaration order.</summary>
     IReadOnlyList<DeckViewField> Fields { get; }
 
@@ -50,6 +56,9 @@ public abstract class DeckViewContributor<TNode> : IDeckViewContributor
 {
     /// <inheritdoc/>
     public Type NodeType => typeof(TNode);
+
+    /// <inheritdoc/>
+    public virtual bool Measures => false;
 
     /// <inheritdoc/>
     public abstract IReadOnlyList<DeckViewField> Fields { get; }

@@ -1,6 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-// Marks what a model has made, scans the deck, and signs a picture of a slide (docs/guides/provenance-and-ai-disclosure.md and docs/guides/security-scanning.md).
+// Marks what a model has made, scans the deck, and signs a picture of a slide and the deck (docs/guides/provenance-and-ai-disclosure.md and docs/guides/security-scanning.md).
 
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -8,6 +8,8 @@ using PowerSharp;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Disclosure;
+using PowerSharp.Provenance.Agent;
+using PowerSharp.Provenance.Embedding;
 using PowerSharp.Provenance.Manifest;
 using PowerSharp.Provenance.Signing;
 using PowerSharp.Provenance.Verification;
@@ -56,7 +58,7 @@ using (certificate)
         SHA256.HashData(png),
         [new ActionsAssertion([ManifestAction.Created(DigitalSourceTypes.CompositeWithTrainedAlgorithmicMedia)])],
         "plan.png");
-    byte[] signedPicture = SignedPng.Sign(png, manifest, new X509ProvenanceSigner(certificate));
+    byte[] signedPicture = PngEmbedder.Embed(png, manifest, new X509ProvenanceSigner(certificate));
     File.WriteAllBytes(Path.Combine(folder, "plan.png"), signedPicture);
 
     // 4. Verify it, as somebody who trusts the root would.
@@ -67,6 +69,26 @@ using (certificate)
     // One changed byte is enough.
     signedPicture[^20] ^= 1;
     Console.WriteLine("changed picture: " + ProvenanceVerifier.Verify(signedPicture, trust).Status);
+
+    // 5. A file without a place for a manifest gets it beside it.
+    IProvenanceSigner signer = new X509ProvenanceSigner(certificate);
+    byte[] page = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"4\" height=\"3\"/>"u8.ToArray();
+    var pageManifest = new ProvenanceManifest(SHA256.HashData(page), manifest.Assertions, "page.svg");
+    byte[] sidecar = SidecarWriter.Write(page, pageManifest, signer);
+    File.WriteAllBytes(Path.Combine(folder, "page.svg"), page);
+    File.WriteAllBytes(Path.Combine(folder, SidecarWriter.GetFileName("page.svg")), sidecar);
+
+    // 6. Sign the deck itself. From here on every save writes a signed manifest into the file. An agent does the same with this operation and never sees the certificate.
+    var credentials = new ProvenanceCredentials([new("press-office", signer)]);
+    OperationRegistry operations = new OperationRegistryBuilder().AddCore().Add(new ProvenanceOperationModule(credentials)).Build();
+    _ = new OperationEngine(operations).ApplyJson(deck, """
+        {"ops":[{"op":"addProvenance","credential":"press-office","title":"Plan","assertions":[{"kind":"created","digitalSourceType":"compositeWithTrainedAlgorithmicMedia"}]}]}
+        """);
+    string path = Path.Combine(folder, "plan.pptx");
+    deck.Save(path);
+    using FileStream saved = File.OpenRead(path);
+    VerificationResult signedDeck = ProvenanceVerifier.VerifyStream(saved, trust);
+    Console.WriteLine($"signed deck: {signedDeck.Status}, signer {signedDeck.Trust}");
 }
 
 if (args.Length == 0)

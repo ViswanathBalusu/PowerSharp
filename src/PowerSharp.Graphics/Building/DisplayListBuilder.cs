@@ -101,11 +101,12 @@ public sealed partial class DisplayListBuilder
     private readonly ScopeStack _scopes = new();
     private readonly BoundsTracker _bounds = new();
     private readonly NoOpFilter _noOps = new();
-    private readonly BuilderLimits _limits;
+    private BuilderLimits _limits;
     private BuilderResources _resources;
     private Matrix3x2 _currentTransform = Matrix3x2.Identity;
     private int _depthBelow;
     private int _recordedScopes;
+    private long? _commandBudget;
 
     /// <summary>Creates a builder for a page.</summary>
     /// <param name="pageSize">The size of the page in points.</param>
@@ -124,6 +125,17 @@ public sealed partial class DisplayListBuilder
     /// </exception>
     public DisplayListBuilder(SizeF pageSize, PageInfo info = default, ColorF? background = null, DiagnosticsReporter? diagnostics = null, ResourceLimits? limits = null)
     {
+        Validate(pageSize, background);
+        PageSize = pageSize;
+        Info = info;
+        Background = background;
+        Diagnostics = diagnostics;
+        _limits = new BuilderLimits(limits, diagnostics, info);
+        _resources = new BuilderResources(_limits);
+    }
+
+    internal static void Validate(SizeF pageSize, ColorF? background)
+    {
         if (!pageSize.IsFinite || pageSize.Width < 0f || pageSize.Height < 0f)
         {
             throw new ArgumentOutOfRangeException(nameof(pageSize), pageSize, "The page size must be finite and not negative.");
@@ -133,26 +145,19 @@ public sealed partial class DisplayListBuilder
         {
             throw new ArgumentOutOfRangeException(nameof(background), color, "The background color has a NaN or infinite component.");
         }
-
-        PageSize = pageSize;
-        Info = info;
-        Background = background;
-        Diagnostics = diagnostics;
-        _limits = new BuilderLimits(limits, diagnostics, info);
-        _resources = new BuilderResources(_limits);
     }
 
     /// <summary>Gets the reporter that receives the diagnostics of the builder, or <see langword="null"/> when there is none.</summary>
-    public DiagnosticsReporter? Diagnostics { get; }
+    public DiagnosticsReporter? Diagnostics { get; private set; }
 
     /// <summary>Gets the size of the page in points.</summary>
-    public SizeF PageSize { get; }
+    public SizeF PageSize { get; private set; }
 
     /// <summary>Gets the description of the page.</summary>
-    public PageInfo Info { get; }
+    public PageInfo Info { get; private set; }
 
     /// <summary>Gets the color that fills the page before the first command, or <see langword="null"/> for a transparent page.</summary>
-    public ColorF? Background { get; }
+    public ColorF? Background { get; private set; }
 
     /// <summary>Gets the number of commands recorded since the builder was created or last built.</summary>
     public int CommandCount => _commands.Count;
@@ -166,11 +171,11 @@ public sealed partial class DisplayListBuilder
     /// <exception cref="ArgumentOutOfRangeException">The value set is negative.</exception>
     public long? CommandBudget
     {
-        get;
+        get => _commandBudget;
         init
         {
             ArgumentOutOfRangeException.ThrowIfNegative(value ?? 0, nameof(CommandBudget));
-            field = value;
+            _commandBudget = value;
         }
     }
 
@@ -492,6 +497,7 @@ public sealed partial class DisplayListBuilder
     /// </exception>
     public DisplayList Build()
     {
+        EnsureNotPooled();
         if (_isSubList)
         {
             throw new InvalidOperationException("A sub-list builder cannot build a display list; finish the sub-list with EndSubList.");
@@ -511,16 +517,32 @@ public sealed partial class DisplayListBuilder
             _resources.Freeze(),
             _payloads.Build(),
             (int)Math.Min(int.MaxValue, _noOps.Dropped + _resources.DroppedInSubLists));
+        Empty();
+        return list;
+    }
+
+    private void Empty()
+    {
         _commands.Clear();
         _payloads.Clear();
         _bounds.Clear();
         _noOps.Reset();
-        _resources.Close();
-        _resources = new BuilderResources(_limits);
+        _resources = new BuilderResources(_limits, _resources.Close());
         _currentTransform = Matrix3x2.Identity;
         _depthBelow = 0;
         IsCommandBudgetSpent = false;
-        return list;
+    }
+
+    /// <summary>Tells the builder how much is coming, so that it takes arrays of that size at once and copies nothing while it records.</summary>
+    /// <param name="commands">The number of commands that are expected.</param>
+    /// <param name="resources">The number of paths and of paints that are expected.</param>
+    /// <remarks>Both are hints: less or more may follow.</remarks>
+    internal void EnsureCapacity(int commands, int resources = 0)
+    {
+        EnsureRecording();
+        _commands.EnsureCapacity(commands);
+        _bounds.EnsureCapacity(commands);
+        _resources.EnsureCapacity(resources);
     }
 
     /// <summary>

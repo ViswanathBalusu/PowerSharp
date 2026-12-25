@@ -9,7 +9,10 @@ using PowerSharp.Formats.Ppt;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Formats.Ppt.Writer;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Tests.Formats.Ppt.Writer;
 
@@ -159,5 +162,48 @@ public sealed class MasterWriterTests
         // PowerPoint 16.0 writes none either: the content master of the title layout has its place.
         Assert.IsEmpty(written.Slides);
         Assert.HasCount(1 + presentation.Masters[0].Layouts.Count, written.MainMasters);
+    }
+
+    // The content master repeats the title and the body of its main master, and the other shapes of the layout stand among them.
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(9)]
+    public void Save_ShapeOfALayout_StaysInItsPlace(int place)
+    {
+        using var presentation = Presentation.Create();
+        SlideLayout layout = presentation.Masters[0].Layouts.First(static layout => layout.LayoutType == SlideLayoutType.Title);
+        AutoShape bar = layout.Shapes.Shapes.AddAutoShape(PresetShape.Rectangle, new Rect2D(new Length(0), new Length(0), new Length(914_400), new Length(914_400)));
+        bar.Name = "Bar";
+        layout.Shapes.Shapes.Move(layout.Shapes.Shapes.Count - 1, Math.Min(place, layout.Shapes.Shapes.Count - 1));
+
+        using Presentation read = SaveAndLoad(presentation);
+
+        CollectionAssert.AreEqual(
+            layout.Shapes.Shapes.Select(static shape => (shape.Placeholder?.Type, shape.Name)).ToArray(),
+            read.Masters[0].Layouts.First(static layout => layout.LayoutType == SlideLayoutType.Title).Shapes.Shapes.Select(static shape => (shape.Placeholder?.Type, shape.Name)).ToArray());
+    }
+
+    [TestMethod]
+    [DataRow(null, "Theme", null)]
+    [DataRow("Theme", "Theme", "Theme")]
+    [DataRow("Master", "Theme", "Master")]
+    public void Save_NameOfAMaster_IsNotTheOneOfItsTheme(string? name, string theme, string? expected)
+    {
+        using var presentation = Presentation.Create();
+        presentation.Masters[0].Name = name;
+        presentation.Masters[0].Theme.Name = theme;
+
+        using Presentation read = SaveAndLoad(presentation);
+
+        Assert.AreEqual(expected, read.Masters[0].Name);
+        Assert.AreEqual(theme, read.Masters[0].Theme.Name);
+    }
+
+    private static Presentation SaveAndLoad(Presentation presentation)
+    {
+        using var file = new System.IO.MemoryStream();
+        presentation.Save(file, DocumentFormat.Ppt);
+        return Presentation.Load(file.ToArray());
     }
 }

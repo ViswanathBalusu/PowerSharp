@@ -329,7 +329,7 @@ internal static class TransformWriter
         bool? flipHorizontal,
         bool? flipVertical)
     {
-        if (!RotationSupport.Supports(shape.Kind))
+        if (!RotationSupport.Supports(shape.Kind) && !shape.HasReadRotation)
         {
             return default;
         }

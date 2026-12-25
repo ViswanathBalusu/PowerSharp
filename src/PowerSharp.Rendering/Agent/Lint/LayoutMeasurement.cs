@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using System.Runtime.CompilerServices;
 using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Lint;
@@ -13,7 +12,6 @@ using PowerSharp.Formatting;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
-using PowerSharp.Rendering.Caching;
 using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
@@ -46,25 +44,19 @@ public sealed class LayoutMeasurement(RenderOptions? options = null) : ILayoutMe
     private static readonly float[] s_across = [0.05f, 0.2f, 0.35f, 0.5f, 0.65f, 0.8f, 0.95f];
     private static readonly float[] s_down = [0.3f, 0.55f, 0.75f];
 
-    private static readonly RenderOptions s_defaults = new();
-
     private readonly Lock _gate = new();
-    // Weak on the slide, so that a removed one does not stay for its measurement.
-    private readonly ConditionalWeakTable<Slide, Kept> _slides = [];
-    private IFontProvider? _fonts;
-    private Presentation? _presentation;
-    private RenderSession? _session;
-    private ClockProbe? _clock;
-    private (Slide Slide, Backdrop Backdrop)? _backdrop;
-    private bool _isDisposed;
+    private readonly IFontProvider? _fonts;
+    private (ScenePage Page, Backdrop Backdrop)? _backdrop;
 
     internal LayoutMeasurement(RenderOptions? options, IFontProvider fonts)
         : this(options)
     {
         _fonts = fonts;
+        Scenes = new SceneLintContext(options, fonts);
     }
 
-    private RenderOptions Options => options ?? s_defaults;
+    /// <summary>Gets the scenes that everything here is measured from.</summary>
+    internal SceneLintContext Scenes { get; } = new(options, null);
 
     /// <summary>Measures one slide.</summary>
     /// <param name="slide">The slide.</param>
@@ -76,23 +68,8 @@ public sealed class LayoutMeasurement(RenderOptions? options = null) : ILayoutMe
         ArgumentNullException.ThrowIfNull(slide);
         lock (_gate)
         {
-            ObjectDisposedException.ThrowIf(_isDisposed, this);
-            Presentation presentation = slide.HomePresentation;
-            SlideStamp stamp = SlideSceneMemo.For(presentation).StampOf(slide);
-            IFontProvider? fonts = SlideSceneMemo.Allows(Options) ? CachingRenderer.SharedFonts(Options, _fonts) : null;
-            if (_slides.TryGetValue(slide, out Kept? kept) && (kept.Version == presentation.Version || (kept.FontVersion is { } known && known == fonts?.Version && kept.Stamp == stamp)))
-            {
-                return kept.Measurement;
-            }
-
-            RenderSession session = SessionOf(presentation);
-            long? fontVersion = fonts?.Version;
-            (SlideMeasurement measurement, Backdrop backdrop) = Measure(session, slide, cancellationToken);
-            _ = KeepBackdrop(slide, backdrop);
-
-            // What a date or time field shows is measured again for the next version.
-            _slides.AddOrUpdate(slide, new Kept(measurement, presentation.Version, stamp, _clock!.WasRead ? null : fontVersion));
-            return measurement;
+            SceneLintSlide scene = Scenes.GetSlide(slide, cancellationToken);
+            return scene.Measurement ??= Measure(slide, scene, cancellationToken);
         }
     }
 
@@ -147,11 +124,7 @@ public sealed class LayoutMeasurement(RenderOptions? options = null) : ILayoutMe
         Matrix3x2 toSlide = Matrix3x2.CreateScale(size.Width > 0 ? place.Width / size.Width : 1, size.Height > 0 ? place.Height / size.Height : 1) * Matrix3x2.CreateTranslation(place.X, place.Y);
         lock (_gate)
         {
-            ObjectDisposedException.ThrowIf(_isDisposed, this);
-            RenderSession session = SessionOf(slide.HomePresentation);
-            Backdrop backdrop = _backdrop is { } kept && kept.Slide == slide
-                ? kept.Backdrop
-                : KeepBackdrop(slide, new Backdrop(session, session.BuildPage(new PageRef(ScenePageKind.Slide, slide.Index, ElementRef.Of(slide)), cancellationToken)));
+            Backdrop backdrop = GetBackdrop(slide, cancellationToken);
             for (int i = 0; i < colors.Length; i++)
             {
                 ChartBox area = areas[i];
@@ -167,62 +140,44 @@ public sealed class LayoutMeasurement(RenderOptions? options = null) : ILayoutMe
     {
         lock (_gate)
         {
-            _isDisposed = true;
             _backdrop?.Backdrop.Dispose();
             _backdrop = null;
-            _session?.Dispose();
-            _session = null;
-            _presentation = null;
-            _slides.Clear();
+            Scenes.Dispose();
         }
     }
 
     /// <summary>Gets the fonts that a presentation is measured with.</summary>
     internal IFontProvider GetFonts(Presentation presentation)
     {
-        lock (_gate)
-        {
-            ObjectDisposedException.ThrowIf(_isDisposed, this);
-            return SessionOf(presentation).FontProvider;
-        }
-    }
-
-    private RenderSession SessionOf(Presentation presentation)
-    {
-        if (_session is null || !ReferenceEquals(_presentation, presentation) || _session.PresentationVersion != presentation.Version)
-        {
-            _backdrop?.Backdrop.Dispose();
-            _backdrop = null;
-            _session?.Dispose();
-            _session = null;
-            _clock = new ClockProbe(Options.Time);
-            _session = RenderSession.Create(presentation, Options with { Time = _clock }, _fonts);
-            _presentation = presentation;
-        }
-
-        return _session;
+        return Scenes.GetSession(presentation).FontProvider;
     }
 
     // The drawing of one slide is kept: the rules ask for the slides one after the other.
-    private Backdrop KeepBackdrop(Slide slide, Backdrop backdrop)
+    private Backdrop GetBackdrop(Slide slide, CancellationToken cancellationToken)
     {
+        ScenePage page = Scenes.GetPage(slide, cancellationToken);
+        if (_backdrop is { } kept && ReferenceEquals(kept.Page, page))
+        {
+            return kept.Backdrop;
+        }
+
         _backdrop?.Backdrop.Dispose();
-        _backdrop = (slide, backdrop);
+        var backdrop = new Backdrop(Scenes.GetSession(slide.HomePresentation), page);
+        _backdrop = (page, backdrop);
         return backdrop;
     }
 
-    private static (SlideMeasurement Measurement, Backdrop Backdrop) Measure(RenderSession session, Slide slide, CancellationToken cancellationToken)
+    private SlideMeasurement Measure(Slide slide, SceneLintSlide scene, CancellationToken cancellationToken)
     {
-        ScenePage page = session.BuildPage(new PageRef(ScenePageKind.Slide, slide.Index, ElementRef.Of(slide)), cancellationToken);
+        ScenePage page = Scenes.GetPage(slide, cancellationToken);
         string prefix = ElementRef.Of(slide).ToString() + "/";
-        SizeF size = page.DisplayList.PageSize;
         var texts = page.Texts.GroupBy(static text => text.Ref, StringComparer.Ordinal)
             .ToDictionary(static group => group.Key, static group => group.ToList(), StringComparer.Ordinal);
-        var backdrop = new Backdrop(session, page);
+        Backdrop backdrop = GetBackdrop(slide, cancellationToken);
         EffectiveTheme theme = slide.GetEffectiveTheme();
-        var elements = new List<ElementMeasurement>(page.Metrics.Elements.Count);
+        var elements = new List<ElementMeasurement>(scene.Metrics.Elements.Count);
         var seen = new HashSet<ElementRef>();
-        foreach (ElementMetrics element in page.Metrics.Elements)
+        foreach (ElementMetrics element in scene.Metrics.Elements)
         {
             cancellationToken.ThrowIfCancellationRequested();
             string reference = element.Ref.ToString();
@@ -257,10 +212,11 @@ public sealed class LayoutMeasurement(RenderOptions? options = null) : ILayoutMe
             }
 
             elements.Add(new ElementMeasurement(
-                element.Ref, element.GeometryBounds, element.VisualBounds, float.IsFinite(element.OffPageFraction) ? element.OffPageFraction : 0, text));
+                element.Ref, element.GeometryBounds, element.VisualBounds, float.IsFinite(element.OffPageFraction) ? element.OffPageFraction : 0, text,
+                scene.Pictures.GetValueOrDefault(element.Ref)));
         }
 
-        return (new SlideMeasurement(size, elements), backdrop);
+        return new SlideMeasurement(scene.PageSize, elements);
     }
 
     private static bool IsFinite(RectangleF bounds)
@@ -356,9 +312,6 @@ public sealed class LayoutMeasurement(RenderOptions? options = null) : ILayoutMe
                 return null;
         }
     }
-
-    // A measurement holds for its version, and with a font version for as long as the stamp of the slide and the fonts stay the same.
-    private sealed record Kept(SlideMeasurement Measurement, long Version, SlideStamp Stamp, long? FontVersion);
 
     // The page drawn without glyphs, on the first use.
     private sealed class Backdrop(RenderSession session, ScenePage page) : IDisposable

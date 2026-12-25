@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using PowerSharp.Objects;
 using PowerSharp.Packaging.Cfb;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
@@ -51,16 +52,13 @@ internal static class OleRiskClassifier
             case LinkedOle link:
                 return ClassifyLink(link.Target.OriginalString);
             case EmbeddedOle { Data: var data }:
-                if (data.Home is not { } home || !home.Blobs.TryGet(data.Data, out IBlobSource? blob))
+                if (data.Risk is not { } flags)
                 {
-                    return OleRiskFlags.NotFullyChecked;
+                    flags = data.Part is { } part ? ClassifyPart(part, scope) : ClassifyStored(data, scope);
+                    data.Risk = flags;
                 }
 
-                using (Stream content = blob.OpenRead())
-                {
-                    return Classify(content, scope, out _);
-                }
-
+                return flags;
             default:
                 return OleRiskFlags.NotFullyChecked;
         }
@@ -111,6 +109,106 @@ internal static class OleRiskClassifier
         Examine(payload, 0, content.Length, isObject: true, scope, ref flags);
         bytesRead = payload.BytesRead;
         return flags;
+    }
+
+    /// <summary>
+    /// Classifies an object like <see cref="Classify(OleObjectSource, OperationScope)"/> and, when that did not see everything because the directory of a container is
+    /// behind the first bytes of its part, once more with the whole part in the blob store. For a removal, which must not miss a program that can be found.
+    /// </summary>
+    /// <param name="source">The content.</param>
+    /// <param name="scope">The operation.</param>
+    /// <returns>The flags.</returns>
+    internal static OleRiskFlags ClassifyWhole(OleObjectSource source, OperationScope scope)
+    {
+        OleRiskFlags flags = Classify(source, scope);
+        return (flags & OleRiskFlags.NotFullyChecked) != 0 && source is EmbeddedOle { Data: { Part: not null } data } ? flags | ClassifyStored(data, scope) : flags;
+    }
+
+    /// <summary>
+    /// Classifies a part of the loaded file without the blob store, which reads the whole part for its hash. A compressed part can only be read from its start: of a
+    /// container whose directory is behind the first <see cref="MaxPayloadBytes"/> bytes the flags say what those bytes show, and <see cref="OleRiskFlags.NotFullyChecked"/>.
+    /// </summary>
+    /// <param name="part">The part.</param>
+    /// <param name="scope">The operation.</param>
+    /// <returns>The flags.</returns>
+    internal static OleRiskFlags ClassifyPart(OpcPart part, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        ArgumentNullException.ThrowIfNull(scope);
+        using Stream content = part.OpenRead();
+        if (content.CanSeek)
+        {
+            return Classify(content, scope, out _);
+        }
+
+        if (part.Length is { } length)
+        {
+            return ClassifyHead(content, length, scope);
+        }
+
+        // Without a length the first bytes tell whether they are all. If not, the end is somewhere behind them.
+        byte[] first = new byte[MaxPayloadBytes + 1];
+        int read = content.ReadAtLeast(first, first.Length, throwOnEndOfStream: false);
+        using var bytes = new MemoryStream(first, 0, read, writable: false);
+        return ClassifyHead(bytes, read < first.Length ? read : int.MaxValue, scope);
+    }
+
+    /// <summary>Classifies content that can only be read from its start.</summary>
+    /// <param name="content">The content.</param>
+    /// <param name="length">Its length.</param>
+    /// <param name="scope">The operation.</param>
+    /// <returns>The flags.</returns>
+    internal static OleRiskFlags ClassifyHead(Stream content, long length, OperationScope scope)
+    {
+        using var stream = new RiskHeadStream(content, length, MaxPayloadBytes);
+        OleRiskFlags flags = Classify(stream, scope, out _);
+        if (!stream.IsExceeded)
+        {
+            return flags;
+        }
+
+        flags |= OleRiskFlags.NotFullyChecked;
+        try
+        {
+            ReadOnlyMemory<byte> head = stream.ReadHead();
+            return flags | (head.Span.StartsWith(CompoundFileSignature) ? RiskHeadScanner.ClassifyCompoundFile(head, length) : RiskHeadScanner.ClassifyArchive(head, scope));
+        }
+        catch (Exception exception) when (exception is IOException or InvalidDataException or PowerSharpException)
+        {
+            return flags;
+        }
+    }
+
+    /// <summary>Classifies a packaged file by its names and its first bytes.</summary>
+    /// <param name="package">What its header says.</param>
+    /// <returns>The flags.</returns>
+    internal static OleRiskFlags ClassifyPackage(Ole10NativePackage package)
+    {
+        return ClassifyNames(package) | ClassifySignature(package.DataPrefix.Span);
+    }
+
+    private static OleRiskFlags ClassifyNames(Ole10NativePackage package)
+    {
+        // The two forms can name different files, and which one a consumer uses is its own affair.
+        OleRiskFlags flags = package.IsCut ? OleRiskFlags.NotFullyChecked : OleRiskFlags.None;
+        foreach (string? name in (string?[])
+            [package.Label, package.SourcePath, package.TemporaryPath, package.UnicodeLabel, package.UnicodeSourcePath, package.UnicodeTemporaryPath])
+        {
+            flags |= RiskFileNames.Classify(name);
+        }
+
+        return flags;
+    }
+
+    private static OleRiskFlags ClassifyStored(OleEmbeddedData data, OperationScope scope)
+    {
+        if (data.Home is not { } home || !home.Blobs.TryGet(data.Data, out IBlobSource? blob))
+        {
+            return OleRiskFlags.NotFullyChecked;
+        }
+
+        using Stream content = blob.OpenRead();
+        return Classify(content, scope, out _);
     }
 
     // Every way out of the readers that is not a result means that something was not seen.
@@ -259,13 +357,7 @@ internal static class OleRiskClassifier
             return;
         }
 
-        // The two forms can name different files, and which one a consumer uses is its own affair.
-        foreach (string? name in (string?[])
-            [package.Label, package.SourcePath, package.TemporaryPath, package.UnicodeLabel, package.UnicodeSourcePath, package.UnicodeTemporaryPath])
-        {
-            flags |= RiskFileNames.Classify(name);
-        }
-
+        flags |= ClassifyNames(package);
         ExamineStream(entry, payload, package.DataOffset, package.DataLength, scope, ref flags);
     }
 

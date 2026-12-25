@@ -12,10 +12,15 @@ using System.Xml;
 using System.Xml.Linq;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Formats.Pptx.Animation;
 using PowerSharp.Packaging.Opc;
+using PowerSharp.Pictures;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -66,6 +71,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
     private MemoryStream? _file;
     private OpcPackage? _package;
     private OpcPart? _main;
+    private HashSet<object>? _imageUsers;
     private Dictionary<Slide, PartName> _slides = [];
 
     /// <summary>Initializes the writer of one save.</summary>
@@ -121,7 +127,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
 
         List<Shape> shapes = [];
         AddDowngraded(model.Shapes.Shapes, shapes);
-        bool isSlideDowngraded = _context.Losses.IsDowngraded(model);
+        bool isSlideDowngraded = _context.Losses.IsDowngraded(model) || LosesAnimatedShape(model);
         return shapes.Count == 0 && !isSlideDowngraded ? slide : Insert(slide, CreatePackage(model, shapes, isSlideDowngraded));
     }
 
@@ -129,7 +135,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
     {
         foreach (Shape shape in shapes)
         {
-            if (_context.Losses.IsDowngraded(shape))
+            if (_context.Losses.IsDowngraded(shape) || IsReduced(shape) || UsesDowngradedImage(shape))
             {
                 downgraded.Add(shape);
             }
@@ -138,6 +144,42 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
                 AddDowngraded(group.Shapes, downgraded);
             }
         }
+    }
+
+    // What the binary format leaves out without a loss that a person sees, so that no report names it: a date that the file has as text, which PowerPoint replaces by the one of today, the
+    // rotation of a table, which PowerPoint does not show, and a placeholder of another type than the one of the layout that it fills, whose type the reader takes.
+    private static bool IsReduced(Shape shape)
+    {
+        return (shape.Placeholder is { } own && PlaceholderChain.FindLayoutPlaceholder(shape)?.Placeholder is { } filled && filled.Type != own.Type) || shape switch
+        {
+            Table table => table.DeclaredTransform is { } transform && (transform.Rotation is { } angle && angle != Angle.Zero || transform.FlipHorizontal == true || transform.FlipVertical == true),
+            ITextBodyOwner { TextBody: { } body } => body.Paragraphs.Any(static paragraph => paragraph.Items.OfType<TextField>().Any(static field => field.Type.Kind == FieldKind.DateTime)),
+            _ => false,
+        };
+    }
+
+    // A shape that nothing stands for in the file takes its animation with it.
+    private bool LosesAnimatedShape(Slide slide)
+    {
+        return PageAnimationMapper.TimingOf(slide) is { HasRoot: true } && slide.Shapes.Descendants().Any(shape => !_context.FileShapeIds.ContainsKey(shape));
+    }
+
+    // The losses of an image are recorded for the image, which several shapes can show.
+    private bool UsesDowngradedImage(Shape shape)
+    {
+        if (_imageUsers is null)
+        {
+            _imageUsers = new HashSet<object>(ReferenceEqualityComparer.Instance);
+            foreach (PresentationImage image in _context.Presentation.Images)
+            {
+                if (_context.Losses.IsDowngraded(image))
+                {
+                    _imageUsers.UnionWith(image.Usages.Select(static usage => usage.Node));
+                }
+            }
+        }
+
+        return _imageUsers.Contains(shape);
     }
 
     // ---- the records --------------------------------------------------------------------------------------------------------------------------------------------------------

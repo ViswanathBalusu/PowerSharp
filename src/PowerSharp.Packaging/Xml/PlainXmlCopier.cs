@@ -36,7 +36,8 @@ internal struct PlainXmlCopier : IDisposable
 
     /// <summary>Writes an element.</summary>
     /// <param name="element">The number of its node.</param>
-    public void Copy(int element)
+    /// <param name="only">The number of the child element that is written, or -1 for the whole content.</param>
+    public void Copy(int element, int only = -1)
     {
         PlainXmlNames names = _document.Names;
         _uris = ArrayPool<string?>.Shared.Rent(names.PrefixCount);
@@ -52,6 +53,20 @@ internal struct PlainXmlCopier : IDisposable
         _length = 0;
         for (int i = element; i <= last; i++)
         {
+            if (only >= 0 && i == element + 1)
+            {
+                // From the start tag, which is written by now, to the child, and from there to the end tag.
+                Append(bytes[from..nodes[element].End]);
+                i = only;
+                from = nodes[only].Start - 1;
+            }
+            else if (only >= 0 && i == nodes[only].Partner + 1)
+            {
+                Append(bytes[from..nodes[i - 1].End]);
+                i = last;
+                from = nodes[last].Start - 2;
+            }
+
             ref readonly PlainXmlNode node = ref nodes[i];
             switch (node.Kind)
             {
@@ -98,6 +113,18 @@ internal struct PlainXmlCopier : IDisposable
         Append(bytes[from..nodes[last].End]);
     }
 
+    /// <summary>Gives the text away with its buffer, which the caller returns to the pool.</summary>
+    /// <param name="length">The length of the text.</param>
+    /// <returns>The rented buffer.</returns>
+    public byte[] Detach(out int length)
+    {
+        length = _length;
+        byte[] output = _output;
+        _output = [];
+        _length = 0;
+        return output;
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {
@@ -131,7 +158,7 @@ internal struct PlainXmlCopier : IDisposable
             {
                 string uri = names.Intern(_document.Decode(attribute.Start, attribute.Length, attribute.Flags));
                 int prefix = attributeName.PrefixIndex;
-                int waiting = needed.FindIndex(item => item.PrefixIndex == prefix);
+                int waiting = IndexOf(needed, prefix);
                 if (waiting >= 0)
                 {
                     needed.RemoveAt(waiting);
@@ -185,10 +212,23 @@ internal struct PlainXmlCopier : IDisposable
 
     private readonly void Need(PlainXmlName name, List<PlainXmlName> needed)
     {
-        if (!ReferenceEquals(_uris[name.PrefixIndex], name.NamespaceUri) && !needed.Exists(item => item.PrefixIndex == name.PrefixIndex))
+        if (!ReferenceEquals(_uris[name.PrefixIndex], name.NamespaceUri) && IndexOf(needed, name.PrefixIndex) < 0)
         {
             needed.Add(name);
         }
+    }
+
+    private static int IndexOf(List<PlainXmlName> names, int prefix)
+    {
+        for (int i = 0; i < names.Count; i++)
+        {
+            if (names[i].PrefixIndex == prefix)
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     private void Declare(int node, int prefix, string uri)

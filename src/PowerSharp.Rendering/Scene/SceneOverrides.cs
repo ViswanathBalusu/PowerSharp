@@ -14,6 +14,7 @@ namespace PowerSharp.Rendering;
 /// What elements look like instead of how the presentation declares them (FR-SCN-430). The scene is built with it and the presentation stays as it is. It is the one way in which a scene is changed: the state of the animations of a slide becomes such overrides, too
 /// (<see cref="FromAnimationState"/>).
 /// </summary>
+/// <remarks>The dictionary is not copied. Do not change it while a session has these overrides: pages that are built later, perhaps on other threads, would show the change.</remarks>
 /// <param name="Elements">The changes by element. A ref that addresses no shape that is drawn has no effect. A shape of a layout or master is changed on every page that shows it.</param>
 /// <param name="MediaTime">The time in the videos whose frame takes the place of the poster (FR-SCN-431), or <see langword="null"/> for the posters. It needs <see cref="SceneContributors.VideoFrames"/>.</param>
 public sealed record SceneOverrides(IReadOnlyDictionary<ElementRef, ElementOverride> Elements, TimeSpan? MediaTime = null)

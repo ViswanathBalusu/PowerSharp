@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Fonts;
 using PowerSharp.Primitives.Unicode;
@@ -106,7 +107,7 @@ internal sealed class FontResolver
         }
 
         FontOptions options = provider is FontProvider concrete ? concrete.Options : _options;
-        ResolvedTypeface result = Compute(provider, options, request);
+        ResolvedTypeface result = ComputeObserved(provider, options, request);
         if (_cache.Count >= MaxCachedResults)
         {
             _cache.Clear();
@@ -119,6 +120,24 @@ internal sealed class FontResolver
 
         Report(result);
         return result;
+    }
+
+    // Only a request that is not in the cache gets a span. The family is not on it: the name comes from the document (NFR-NFR-272).
+    private static ResolvedTypeface ComputeObserved(IFontProvider provider, FontOptions options, in FontRequest request)
+    {
+        long timer = PowerSharpTelemetry.StartOperationTimer();
+        using Activity? activity = PowerSharpTelemetry.StartFontResolution();
+        try
+        {
+            ResolvedTypeface result = Compute(provider, options, request);
+            PowerSharpTelemetry.RecordOperationDuration(PowerSharpTelemetry.SpanNames.FontResolution, timer);
+            return result;
+        }
+        catch (Exception exception)
+        {
+            PowerSharpTelemetry.RecordFailure(activity, exception);
+            throw;
+        }
     }
 
     private static ResolvedTypeface Compute(IFontProvider provider, FontOptions options, in FontRequest request)

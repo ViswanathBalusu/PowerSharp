@@ -1,0 +1,894 @@
+{
+  "slideSize": {
+    "widthEmu": 12192000,
+    "heightEmu": 6858000,
+    "preset": "widescreen",
+    "orientation": "landscape"
+  },
+  "themes": [
+    {
+      "master": "master:2147483648",
+      "name": "PowerSharp",
+      "colors": {
+        "dark1": "#1C2230",
+        "light1": "#FFFFFF",
+        "dark2": "#2F4266",
+        "light2": "#EEF1F6",
+        "accent1": "#2D5BB0",
+        "accent2": "#B4531F",
+        "accent3": "#1E7F70",
+        "accent4": "#7B4BA6",
+        "accent5": "#8C6D0F",
+        "accent6": "#B2355F",
+        "hyperlink": "#2456B8",
+        "followedHyperlink": "#6B4A94"
+      },
+      "major": {
+        "latin": "Arial"
+      },
+      "minor": {
+        "latin": "Arial"
+      },
+      "variants": [
+        {
+          "name": "PowerSharp Dark",
+          "colors": {
+            "dark1": "#12161F",
+            "light1": "#F5F7FA",
+            "dark2": "#223049",
+            "light2": "#D5DCE8",
+            "accent1": "#7FA8F0",
+            "accent2": "#EE9462",
+            "accent3": "#55BFA9",
+            "accent4": "#BC93E6",
+            "accent5": "#D9B648",
+            "accent6": "#F0809F",
+            "hyperlink": "#9CBDF7",
+            "followedHyperlink": "#CDB1EE"
+          }
+        }
+      ]
+    }
+  ],
+  "layouts": [
+    {
+      "ref": "layout:2147483649",
+      "name": "Title Slide",
+      "type": "title",
+      "hint": "title",
+      "placeholders": [
+        {
+          "type": "ctrTitle",
+          "index": 0,
+          "bounds": {
+            "x": 914400,
+            "y": 1828800,
+            "cx": 9734550,
+            "cy": 1828800
+          },
+          "fontSizePt": 54,
+          "capacityCharacters": 56,
+          "capacityLines": 2
+        },
+        {
+          "type": "subTitle",
+          "index": 1,
+          "bounds": {
+            "x": 914400,
+            "y": 3810000,
+            "cx": 9734550,
+            "cy": 990600
+          },
+          "fontSizePt": 24,
+          "capacityCharacters": 126,
+          "capacityLines": 2
+        },
+        {
+          "type": "dt",
+          "index": 10,
+          "bounds": {
+            "x": 609600,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        },
+        {
+          "type": "ftr",
+          "index": 11,
+          "bounds": {
+            "x": 3409950,
+            "y": 6248400,
+            "cx": 5372100,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 70,
+          "capacityLines": 1
+        },
+        {
+          "type": "sldNum",
+          "index": 12,
+          "bounds": {
+            "x": 9010650,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        }
+      ]
+    },
+    {
+      "ref": "layout:2147483650",
+      "name": "Title and Content",
+      "type": "obj",
+      "hint": "bullets",
+      "placeholders": [
+        {
+          "type": "title",
+          "index": 0,
+          "bounds": {
+            "x": 609600,
+            "y": 381000,
+            "cx": 10972800,
+            "cy": 1066800
+          },
+          "fontSizePt": 44,
+          "capacityCharacters": 39,
+          "capacityLines": 1
+        },
+        {
+          "type": "obj",
+          "index": 1,
+          "bounds": {
+            "x": 609600,
+            "y": 1600200,
+            "cx": 10972800,
+            "cy": 4419600
+          },
+          "fontSizePt": 28,
+          "capacityCharacters": 600,
+          "capacityLines": 10
+        },
+        {
+          "type": "dt",
+          "index": 10,
+          "bounds": {
+            "x": 609600,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        },
+        {
+          "type": "ftr",
+          "index": 11,
+          "bounds": {
+            "x": 3409950,
+            "y": 6248400,
+            "cx": 5372100,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 70,
+          "capacityLines": 1
+        },
+        {
+          "type": "sldNum",
+          "index": 12,
+          "bounds": {
+            "x": 9010650,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        }
+      ]
+    },
+    {
+      "ref": "layout:2147483651",
+      "name": "Section Header",
+      "type": "secHead",
+      "hint": "section",
+      "placeholders": [
+        {
+          "type": "title",
+          "index": 0,
+          "bounds": {
+            "x": 609600,
+            "y": 1905000,
+            "cx": 7239000,
+            "cy": 1752600
+          },
+          "fontSizePt": 48,
+          "capacityCharacters": 46,
+          "capacityLines": 2
+        },
+        {
+          "type": "body",
+          "index": 1,
+          "bounds": {
+            "x": 609600,
+            "y": 3962400,
+            "cx": 7239000,
+            "cy": 1143000
+          },
+          "fontSizePt": 20,
+          "capacityCharacters": 171,
+          "capacityLines": 3
+        },
+        {
+          "type": "dt",
+          "index": 10,
+          "bounds": {
+            "x": 609600,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        },
+        {
+          "type": "ftr",
+          "index": 11,
+          "bounds": {
+            "x": 3409950,
+            "y": 6248400,
+            "cx": 5372100,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 70,
+          "capacityLines": 1
+        },
+        {
+          "type": "sldNum",
+          "index": 12,
+          "bounds": {
+            "x": 9010650,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        }
+      ]
+    },
+    {
+      "ref": "layout:2147483652",
+      "name": "Two Content",
+      "type": "twoObj",
+      "hint": "twoColumn",
+      "placeholders": [
+        {
+          "type": "title",
+          "index": 0,
+          "bounds": {
+            "x": 609600,
+            "y": 381000,
+            "cx": 10972800,
+            "cy": 1066800
+          },
+          "fontSizePt": 44,
+          "capacityCharacters": 39,
+          "capacityLines": 1
+        },
+        {
+          "type": "obj",
+          "index": 1,
+          "bounds": {
+            "x": 609600,
+            "y": 1600200,
+            "cx": 5372100,
+            "cy": 4419600
+          },
+          "fontSizePt": 28,
+          "capacityCharacters": 280,
+          "capacityLines": 10
+        },
+        {
+          "type": "obj",
+          "index": 2,
+          "bounds": {
+            "x": 6210300,
+            "y": 1600200,
+            "cx": 5372100,
+            "cy": 4419600
+          },
+          "fontSizePt": 28,
+          "capacityCharacters": 280,
+          "capacityLines": 10
+        },
+        {
+          "type": "dt",
+          "index": 10,
+          "bounds": {
+            "x": 609600,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        },
+        {
+          "type": "ftr",
+          "index": 11,
+          "bounds": {
+            "x": 3409950,
+            "y": 6248400,
+            "cx": 5372100,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 70,
+          "capacityLines": 1
+        },
+        {
+          "type": "sldNum",
+          "index": 12,
+          "bounds": {
+            "x": 9010650,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        }
+      ]
+    },
+    {
+      "ref": "layout:2147483653",
+      "name": "Comparison",
+      "type": "twoTxTwoObj",
+      "hint": "comparison",
+      "placeholders": [
+        {
+          "type": "title",
+          "index": 0,
+          "bounds": {
+            "x": 609600,
+            "y": 381000,
+            "cx": 10972800,
+            "cy": 1066800
+          },
+          "fontSizePt": 44,
+          "capacityCharacters": 39,
+          "capacityLines": 1
+        },
+        {
+          "type": "body",
+          "index": 1,
+          "bounds": {
+            "x": 609600,
+            "y": 1600200,
+            "cx": 5372100,
+            "cy": 609600
+          },
+          "fontSizePt": 22,
+          "capacityCharacters": 38,
+          "capacityLines": 1
+        },
+        {
+          "type": "obj",
+          "index": 2,
+          "bounds": {
+            "x": 609600,
+            "y": 2286000,
+            "cx": 5372100,
+            "cy": 3733800
+          },
+          "fontSizePt": 28,
+          "capacityCharacters": 224,
+          "capacityLines": 8
+        },
+        {
+          "type": "body",
+          "index": 3,
+          "bounds": {
+            "x": 6210300,
+            "y": 1600200,
+            "cx": 5372100,
+            "cy": 609600
+          },
+          "fontSizePt": 22,
+          "capacityCharacters": 38,
+          "capacityLines": 1
+        },
+        {
+          "type": "obj",
+          "index": 4,
+          "bounds": {
+            "x": 6210300,
+            "y": 2286000,
+            "cx": 5372100,
+            "cy": 3733800
+          },
+          "fontSizePt": 28,
+          "capacityCharacters": 224,
+          "capacityLines": 8
+        },
+        {
+          "type": "dt",
+          "index": 10,
+          "bounds": {
+            "x": 609600,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        },
+        {
+          "type": "ftr",
+          "index": 11,
+          "bounds": {
+            "x": 3409950,
+            "y": 6248400,
+            "cx": 5372100,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 70,
+          "capacityLines": 1
+        },
+        {
+          "type": "sldNum",
+          "index": 12,
+          "bounds": {
+            "x": 9010650,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        }
+      ]
+    },
+    {
+      "ref": "layout:2147483654",
+      "name": "Title Only",
+      "type": "titleOnly",
+      "hint": "closing",
+      "placeholders": [
+        {
+          "type": "title",
+          "index": 0,
+          "bounds": {
+            "x": 609600,
+            "y": 381000,
+            "cx": 10972800,
+            "cy": 1066800
+          },
+          "fontSizePt": 44,
+          "capacityCharacters": 39,
+          "capacityLines": 1
+        },
+        {
+          "type": "dt",
+          "index": 10,
+          "bounds": {
+            "x": 609600,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        },
+        {
+          "type": "ftr",
+          "index": 11,
+          "bounds": {
+            "x": 3409950,
+            "y": 6248400,
+            "cx": 5372100,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 70,
+          "capacityLines": 1
+        },
+        {
+          "type": "sldNum",
+          "index": 12,
+          "bounds": {
+            "x": 9010650,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        }
+      ]
+    },
+    {
+      "ref": "layout:2147483655",
+      "name": "Blank",
+      "type": "blank",
+      "hint": "blank",
+      "placeholders": [
+        {
+          "type": "dt",
+          "index": 10,
+          "bounds": {
+            "x": 609600,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        },
+        {
+          "type": "ftr",
+          "index": 11,
+          "bounds": {
+            "x": 3409950,
+            "y": 6248400,
+            "cx": 5372100,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 70,
+          "capacityLines": 1
+        },
+        {
+          "type": "sldNum",
+          "index": 12,
+          "bounds": {
+            "x": 9010650,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        }
+      ]
+    },
+    {
+      "ref": "layout:2147483656",
+      "name": "Content with Caption",
+      "type": "objTx",
+      "hint": "quote",
+      "placeholders": [
+        {
+          "type": "title",
+          "index": 0,
+          "bounds": {
+            "x": 609600,
+            "y": 609600,
+            "cx": 3505200,
+            "cy": 1600200
+          },
+          "fontSizePt": 28,
+          "capacityCharacters": 57,
+          "capacityLines": 3
+        },
+        {
+          "type": "obj",
+          "index": 1,
+          "bounds": {
+            "x": 4343400,
+            "y": 609600,
+            "cx": 7239000,
+            "cy": 5410200
+          },
+          "fontSizePt": 28,
+          "capacityCharacters": 468,
+          "capacityLines": 12
+        },
+        {
+          "type": "body",
+          "index": 2,
+          "bounds": {
+            "x": 609600,
+            "y": 2362200,
+            "cx": 3505200,
+            "cy": 3657600
+          },
+          "fontSizePt": 16,
+          "capacityCharacters": 476,
+          "capacityLines": 14
+        },
+        {
+          "type": "dt",
+          "index": 10,
+          "bounds": {
+            "x": 609600,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        },
+        {
+          "type": "ftr",
+          "index": 11,
+          "bounds": {
+            "x": 3409950,
+            "y": 6248400,
+            "cx": 5372100,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 70,
+          "capacityLines": 1
+        },
+        {
+          "type": "sldNum",
+          "index": 12,
+          "bounds": {
+            "x": 9010650,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        }
+      ]
+    },
+    {
+      "ref": "layout:2147483657",
+      "name": "Picture with Caption",
+      "type": "picTx",
+      "hint": "picture",
+      "placeholders": [
+        {
+          "type": "title",
+          "index": 0,
+          "bounds": {
+            "x": 8077200,
+            "y": 609600,
+            "cx": 3505200,
+            "cy": 1600200
+          },
+          "fontSizePt": 28,
+          "capacityCharacters": 57,
+          "capacityLines": 3
+        },
+        {
+          "type": "pic",
+          "index": 1,
+          "bounds": {
+            "x": 609600,
+            "y": 609600,
+            "cx": 7239000,
+            "cy": 5410200
+          }
+        },
+        {
+          "type": "body",
+          "index": 2,
+          "bounds": {
+            "x": 8077200,
+            "y": 2362200,
+            "cx": 3505200,
+            "cy": 3657600
+          },
+          "fontSizePt": 16,
+          "capacityCharacters": 476,
+          "capacityLines": 14
+        },
+        {
+          "type": "dt",
+          "index": 10,
+          "bounds": {
+            "x": 609600,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        },
+        {
+          "type": "ftr",
+          "index": 11,
+          "bounds": {
+            "x": 3409950,
+            "y": 6248400,
+            "cx": 5372100,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 70,
+          "capacityLines": 1
+        },
+        {
+          "type": "sldNum",
+          "index": 12,
+          "bounds": {
+            "x": 9010650,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        }
+      ]
+    },
+    {
+      "ref": "layout:2147483658",
+      "name": "Title and Vertical Text",
+      "type": "vertTx",
+      "hint": "bullets",
+      "placeholders": [
+        {
+          "type": "title",
+          "index": 0,
+          "bounds": {
+            "x": 609600,
+            "y": 381000,
+            "cx": 10972800,
+            "cy": 1066800
+          },
+          "fontSizePt": 44,
+          "capacityCharacters": 39,
+          "capacityLines": 1
+        },
+        {
+          "type": "body",
+          "index": 1,
+          "bounds": {
+            "x": 609600,
+            "y": 1600200,
+            "cx": 10972800,
+            "cy": 4419600
+          },
+          "fontSizePt": 28,
+          "capacityCharacters": 575,
+          "capacityLines": 25
+        },
+        {
+          "type": "dt",
+          "index": 10,
+          "bounds": {
+            "x": 609600,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        },
+        {
+          "type": "ftr",
+          "index": 11,
+          "bounds": {
+            "x": 3409950,
+            "y": 6248400,
+            "cx": 5372100,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 70,
+          "capacityLines": 1
+        },
+        {
+          "type": "sldNum",
+          "index": 12,
+          "bounds": {
+            "x": 9010650,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        }
+      ]
+    },
+    {
+      "ref": "layout:2147483659",
+      "name": "Vertical Title and Text",
+      "type": "vertTitleAndTx",
+      "hint": "bullets",
+      "placeholders": [
+        {
+          "type": "title",
+          "index": 0,
+          "bounds": {
+            "x": 9010650,
+            "y": 609600,
+            "cx": 2571750,
+            "cy": 5410200
+          },
+          "fontSizePt": 44,
+          "capacityCharacters": 57,
+          "capacityLines": 3
+        },
+        {
+          "type": "body",
+          "index": 1,
+          "bounds": {
+            "x": 609600,
+            "y": 609600,
+            "cx": 8172450,
+            "cy": 5410200
+          },
+          "fontSizePt": 28,
+          "capacityCharacters": 532,
+          "capacityLines": 19
+        },
+        {
+          "type": "dt",
+          "index": 10,
+          "bounds": {
+            "x": 609600,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        },
+        {
+          "type": "ftr",
+          "index": 11,
+          "bounds": {
+            "x": 3409950,
+            "y": 6248400,
+            "cx": 5372100,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 70,
+          "capacityLines": 1
+        },
+        {
+          "type": "sldNum",
+          "index": 12,
+          "bounds": {
+            "x": 9010650,
+            "y": 6248400,
+            "cx": 2571750,
+            "cy": 304800
+          },
+          "fontSizePt": 12,
+          "capacityCharacters": 33,
+          "capacityLines": 1
+        }
+      ]
+    }
+  ]
+}

@@ -41,9 +41,9 @@ internal sealed class PageRenderer(IRasterIslandRenderer rasterizer, ImageStore 
     /// <returns>The picture.</returns>
     public PagePicture Render(IReadOnlyList<PageMark> marks, in PdfMatrix toSlide, in PdfRectangle bounds)
     {
-        (RasterIsland drawn, double dpi) = Draw(marks, toSlide, bounds, options, new ColorF(1, 1, 1, 1));
+        (RasterIsland drawn, (int Width, int Height) size, double dpi) = Draw(marks, toSlide, bounds, options, new ColorF(1, 1, 1, 1));
         using RasterIsland island = drawn;
-        using RasterImage image = ToOpaque(island);
+        using RasterImage image = ToOpaque(island, size);
         EncoderOptions encoder = options.Format == PagePictureFormat.Jpeg
             ? new JpegEncoderOptions(options.JpegQuality, Dpi: dpi)
             : new PngEncoderOptions(PngColorMode.Rgb, Dpi: dpi);
@@ -58,9 +58,9 @@ internal sealed class PageRenderer(IRasterIslandRenderer rasterizer, ImageStore 
     /// <returns>The picture.</returns>
     public PagePicture RenderArea(IReadOnlyList<PageMark> marks, in PdfMatrix toSlide, in PdfRectangle area, double leastDpi)
     {
-        (RasterIsland drawn, double dpi) = Draw(marks, toSlide, area, options with { Dpi = Math.Max(options.Dpi, (int)Math.Ceiling(leastDpi)) }, null);
+        (RasterIsland drawn, (int Width, int Height) size, double dpi) = Draw(marks, toSlide, area, options with { Dpi = Math.Max(options.Dpi, (int)Math.Ceiling(leastDpi)) }, null);
         using RasterIsland island = drawn;
-        using RasterImage image = ToStraight(island, (0, 0, island.PixelSize.Width, island.PixelSize.Height));
+        using RasterImage image = ToStraight(island, (0, 0, size.Width, size.Height));
         return new PagePicture(Encode(image, new PngEncoderOptions(PngColorMode.Rgba, Dpi: dpi)), image.Width, image.Height, dpi);
     }
 
@@ -157,9 +157,9 @@ internal sealed class PageRenderer(IRasterIslandRenderer rasterizer, ImageStore 
     }
 
     // The pixels are premultiplied, so what is missing to an opaque pixel is white.
-    private static RasterImage ToOpaque(RasterIsland island)
+    private static RasterImage ToOpaque(RasterIsland island, (int Width, int Height) size)
     {
-        var image = RasterImage.Create(island.PixelSize.Width, island.PixelSize.Height, PixelFormat.Rgb24);
+        var image = RasterImage.Create(size.Width, size.Height, PixelFormat.Rgb24);
         for (int y = 0; y < image.Height; y++)
         {
             ReadOnlySpan<byte> source = island.Image.Pixels.Slice(y * island.Image.Stride, image.Width * 4);
@@ -199,7 +199,7 @@ internal sealed class PageRenderer(IRasterIslandRenderer rasterizer, ImageStore 
         return image;
     }
 
-    private (RasterIsland Island, double Dpi) Draw(
+    private (RasterIsland Island, (int Width, int Height) Size, double Dpi) Draw(
         IReadOnlyList<PageMark> marks, in PdfMatrix toSlide, in PdfRectangle bounds, PagePictureOptions size, ColorF? background)
     {
         (int width, int height, double dpi) = GetSize(bounds.Width, bounds.Height, size);
@@ -210,7 +210,10 @@ internal sealed class PageRenderer(IRasterIslandRenderer rasterizer, ImageStore 
         PdfMatrix toList = toSlide * new PdfMatrix(1, 0, 0, 1, -bounds.X0, -bounds.Y0)
             * new PdfMatrix(width * unit / bounds.Width, 0, 0, height * unit / bounds.Height, 0, 0);
         DisplayList list = new DisplayListAdapter(images, guard).Convert(marks, toList, area, dpi, background);
-        return (rasterizer.Render(IslandRequest.ForPage(list, new RectangleF(0, 0, area.Width, area.Height), (float)dpi), guard.CancellationToken), dpi);
+        RasterIsland island = rasterizer.Render(IslandRequest.ForPage(list, new RectangleF(0, 0, area.Width, area.Height), (float)dpi), guard.CancellationToken);
+
+        // The points of the area are rounded, so the rasterizer can add a row or a column in which nothing is drawn.
+        return (island, (Math.Min(width, island.PixelSize.Width), Math.Min(height, island.PixelSize.Height)), dpi);
     }
 
     private ReadOnlyMemory<byte> Encode(RasterImage image, EncoderOptions encoder)

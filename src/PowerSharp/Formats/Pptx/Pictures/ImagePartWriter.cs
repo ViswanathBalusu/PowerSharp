@@ -7,6 +7,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Security.Cryptography;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Ppt.Pictures;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formatting;
 using PowerSharp.Packaging.Opc;
@@ -379,7 +380,10 @@ internal sealed class ImagePartWriter
         ImageFormat format = changed?.Format ?? image.Format;
         PartName name = _names.Allocate(PartKind.Image, ImageSniffer.GetFileExtension(format));
         string contentType = format == ImageFormat.Unknown ? image.ContentType : ImageSniffer.GetContentType(format);
-        Add(name, contentType, null, changed is null ? new ImageBlob(image) : new MemoryBlob(changed.Data));
+
+        // A PICT that a PPT file had is written without the header that only PPT files have (FR-PPT-175).
+        IBlobSource content = changed is not null ? new MemoryBlob(changed.Data) : format == ImageFormat.Pict ? KeptPict.GetFile(image) : new ImageBlob(image);
+        Add(name, contentType, null, content);
         return name;
     }
 

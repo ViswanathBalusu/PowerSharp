@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    powersharp-agent-record: records a script for the agent task suite with the model that a developer configures (T36.27.03, FR-TST-416). It never runs in CI, and no client of a model
+    service is referenced here: the developer names an assembly with one. The scenario format, the start of a run and the checks are the sources of tests/PowerSharp.Agent.Tests, so that a
+    recorded script means the same there; its tests are RecordScenarioTests of that project. Never packed or published (IsPackable stays false). TargetFramework, LangVersion, Nullable, analyzers and versions come from the repository root.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>powersharp-agent-record</AssemblyName>
+    <RootNamespace>PowerSharp.AgentRecord</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Ai\PowerSharp.Ai.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+    <ProjectReference Include="..\..\tests\PowerSharp.Ai.TestKit\PowerSharp.Ai.TestKit.csproj" />
+    <ProjectReference Include="..\..\tests\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\tests\PowerSharp.Agent.Scenarios\Scenario.cs" Link="Shared\Scenario.cs" />
+    <Compile Include="..\..\tests\PowerSharp.Agent.Scenarios\ScenarioAssertion.cs" Link="Shared\ScenarioAssertion.cs" />
+    <Compile Include="..\..\tests\PowerSharp.Agent.Scenarios\ScenarioRunner.cs" Link="Shared\ScenarioRunner.cs" />
+    <Compile Include="..\..\tests\PowerSharp.Agent.Scenarios\ScenarioReport.cs" Link="Shared\ScenarioReport.cs" />
+    <Compile Include="..\..\tests\PowerSharp.Agent.Scenarios\ScenarioDecks.cs" Link="Shared\ScenarioDecks.cs" />
+    <Compile Include="..\..\tests\PowerSharp.Agent.Scenarios\ScenarioResources.cs" Link="Shared\ScenarioResources.cs" />
+    <Compile Include="..\..\tests\PowerSharp.Agent.Tests\Drivers\ToolLevelDriver.cs" Link="Shared\ToolLevelDriver.cs" />
+    <Compile Include="..\..\tests\PowerSharp.Agent.Tests\Scenarios\AgentScenario.cs" Link="Shared\AgentScenario.cs" />
+    <Compile Include="..\..\tests\PowerSharp.Agent.Tests\Suite\AgentTaskSuite.cs" Link="Shared\AgentTaskSuite.cs" />
+    <Compile Include="..\..\tests\PowerSharp.Agent.Tests\Suite\CrossLevelConsistency.cs" Link="Shared\CrossLevelConsistency.cs" />
+    <Compile Include="..\..\tests\PowerSharp.Agent.Tests\Suite\ScenarioChecks.cs" Link="Shared\ScenarioChecks.cs" />
+    <Compile Include="..\..\tests\PowerSharp.Rendering.Tests\Text\FitTestDeck.cs" Link="Shared\FitTestDeck.cs" />
+    <Compile Include="..\PowerSharp.SchemaGen.Tests\JsonSchemaCheck.cs" Link="Shared\JsonSchemaCheck.cs" />
+    <None Include="..\..\tests\PowerSharp.Agent.Tests\Scenarios\scenario.schema.json" Link="Scenarios\scenario.schema.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

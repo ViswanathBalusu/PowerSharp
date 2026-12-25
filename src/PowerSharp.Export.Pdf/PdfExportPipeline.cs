@@ -10,6 +10,7 @@ using PowerSharp.Export.Pdf.Navigation;
 using PowerSharp.Export.Pdf.Structure;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
 
@@ -93,6 +94,7 @@ internal sealed class PdfExportPipeline : IDisposable
     private void Write(PdfDocumentWriter writer, PdfNavigation navigation, PlannerOptions planner)
     {
         PdfSourcePage page = _current;
+        long timer = PowerSharpTelemetry.StartOperationTimer();
         using Activity? activity = PdfTelemetry.StartPage(Written);
         int islands = writer.RasterIslandCount;
 
@@ -110,7 +112,7 @@ internal sealed class PdfExportPipeline : IDisposable
             LayoutPageTagging.GatherNotes(structure);
         }
 
-        PdfTelemetry.PageWritten(activity, writer.RasterIslandCount - islands);
+        PdfTelemetry.PageWritten(activity, timer, writer.RasterIslandCount - islands);
     }
 
     private bool MoveNext()

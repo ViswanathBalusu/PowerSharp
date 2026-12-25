@@ -164,6 +164,12 @@
           "PowerSharp": "[0.1.0-dev, )"
         }
       },
+      "builderapi": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
       "bulletsandnumbering": {
         "type": "Project",
         "dependencies": {
@@ -197,6 +203,12 @@
         }
       },
       "editchartdata": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
+      "equationsfromlatex": {
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )"
@@ -241,6 +253,12 @@
           "PowerSharp.Rendering": "[0.1.0-dev, )"
         }
       },
+      "odpconversion": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
       "powersharp": {
         "type": "Project",
         "dependencies": {
@@ -251,6 +269,14 @@
         }
       },
       "powersharp.export.svg": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.export.xps": {
         "type": "Project",
         "dependencies": {
           "PowerSharp.Imaging": "[0.1.0-dev, )",
@@ -388,6 +414,18 @@
           "PowerSharp.Primitives": "[0.1.0-dev, )"
         }
       },
+      "pptconversion": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
+      "rebrand": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
       "renderchart": {
         "type": "Project",
         "dependencies": {
@@ -407,6 +445,13 @@
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )",
           "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
+      "xpsexport": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Export.Xps": "[0.1.0-dev, )"
         }
       },
       "Microsoft.Extensions.Logging.Abstractions": {

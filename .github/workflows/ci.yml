@@ -585,7 +585,7 @@ jobs:
           server="artifacts/mcp-binaries/$RID/powersharp-mcp"
           if [ "$RID" = "win-x64" ]; then server="$server.exe"; fi
           bash eng/ci/annotate.sh dotnet msbuild src/PowerSharp.Mcp.Tool -t:PublishMcpBinary -p:Configuration=Release -p:McpRuntimeIdentifier="$RID" 2>&1 | tee "artifacts/aot/mcp-publish-$RID.log"
-          bash eng/ci/annotate.sh dotnet run --project tests/PowerSharp.Mcp.Smoke -c Release -- "$server" 2>&1 | tee "artifacts/aot/mcp-smoke-$RID.log"
+          bash eng/ci/annotate.sh dotnet run --project tests/PowerSharp.Mcp.Smoke -c Release -- --binary "$server" 2>&1 | tee "artifacts/aot/mcp-smoke-$RID.log"
           grep -qx 'SMOKE DONE PASS' <(tr -d '\r' < "artifacts/aot/mcp-smoke-$RID.log")
       # T27.25.04, NFR-PDF-008: the PDF export adds less than 3 MB to a trimmed NativeAOT app.
       - name: Gate the size that the PDF export adds

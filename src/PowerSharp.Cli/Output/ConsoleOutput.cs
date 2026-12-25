@@ -68,6 +68,12 @@ internal sealed class ConsoleOutput : IDiagnosticsSink
         }
     }
 
+    /// <summary>Writes a result whose form the command chose itself, and which has no control characters.</summary>
+    public void Result(string text)
+    {
+        Write(_host.Output, text.EndsWith('\n') ? text : text + "\n");
+    }
+
     /// <summary>Writes bytes to the standard output.</summary>
     public void Bytes(ReadOnlySpan<byte> bytes)
     {

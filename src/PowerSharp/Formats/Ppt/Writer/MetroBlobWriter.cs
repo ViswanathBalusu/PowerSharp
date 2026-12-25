@@ -80,6 +80,12 @@ internal static class MetroBlobWriter
         using RoundTripPackageWriter package = CreatePackage(shape, context.Presentation, context.Scope);
         if (Write(shape, tree, package, context.Scope) is { } element)
         {
+            // Readers take the identifier of the package. That of a shape which only stands for a diagram belongs to another shape of the page.
+            if (ShapeWriter.IsStandIn(shape) && context.FileShapeIds.TryGetValue(shape, out uint id))
+            {
+                element.Descendants(s_presentation + "cNvPr").FirstOrDefault()?.SetAttributeValue("id", id);
+            }
+
             properties.SetComplex(PropertyIds.MetroBlob, kept is { } read && IsUnchanged(read, Compare(element, package), context.Keeper) ? read : Finish(element, package));
         }
     }

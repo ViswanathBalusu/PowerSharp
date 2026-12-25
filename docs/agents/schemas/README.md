@@ -176,6 +176,8 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/setAutofit` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setAutofit/1.0/setAutofit.schema.json` |
 | `operations/setAxis` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setAxis/1.0/setAxis.schema.json` |
 | `operations/setBackground` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setBackground/1.0/setBackground.schema.json` |
+| `operations/setBackgroundGraphicsVisible` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setBackgroundGraphicsVisible/1.0/setBackgroundGraphicsVisible.schema.json` |
+| `operations/setBlackWhiteMode` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setBlackWhiteMode/1.0/setBlackWhiteMode.schema.json` |
 | `operations/setBounds` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setBounds/1.0/setBounds.schema.json` |
 | `operations/setBullets` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setBullets/1.0/setBullets.schema.json` |
 | `operations/setCellFormat` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setCellFormat/1.0/setCellFormat.schema.json` |
@@ -452,6 +454,8 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/setAutofit`: The Text operation setAutofit: idempotent.
 - `operations/setAxis`: The Charts operation setAxis: it changes the presentation and is not idempotent.
 - `operations/setBackground`: The Formatting operation setBackground: idempotent.
+- `operations/setBackgroundGraphicsVisible`: The Rendering operation setBackgroundGraphicsVisible: idempotent.
+- `operations/setBlackWhiteMode`: The Rendering operation setBlackWhiteMode: idempotent.
 - `operations/setBounds`: The Shapes operation setBounds: idempotent.
 - `operations/setBullets`: The Text operation setBullets: idempotent.
 - `operations/setCellFormat`: The Tables operation setCellFormat: idempotent.

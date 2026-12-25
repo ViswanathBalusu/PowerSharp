@@ -45,7 +45,8 @@ public sealed partial class MceXmlReader
     private readonly Func<string, bool> _isUnderstood = UnderstoodNamespaces.Default.IsUnderstood;
 
     // The number of elements shown as children of each open shown element, the document first.
-    private readonly List<int> _childCounts = [0];
+    private int[] _childCounts = new int[16];
+    private int _openElements;
 
     // The input depths of the open mc:ProcessContent wrappers, innermost last.
     private readonly List<int> _wrapperDepths = [];
@@ -95,7 +96,7 @@ public sealed partial class MceXmlReader
         string namespaceUri = _inner.NamespaceURI;
         if (!suspended && IsIgnored(namespaceUri))
         {
-            int childIndex = _childCounts[^1];
+            int childIndex = _childCounts[_openElements];
             if (_contexts.IsProcessContent(namespaceUri, _inner.LocalName))
             {
                 Unwrap(childIndex);
@@ -113,11 +114,7 @@ public sealed partial class MceXmlReader
             HideIgnoredAttributes();
         }
 
-        _childCounts[^1]++;
-        if (!_inner.IsEmptyElement)
-        {
-            _childCounts.Add(0);
-        }
+        CountChild(_inner.IsEmptyElement);
 
         return true;
     }
@@ -131,12 +128,38 @@ public sealed partial class MceXmlReader
             return false;
         }
 
-        if (_childCounts.Count > 1)
+        EndChildren();
+        return true;
+    }
+
+    // Counts an element that is shown, and opens the count of its children unless it has no end tag.
+    private void CountChild(bool isEmpty)
+    {
+        int[] counts = _childCounts;
+        int open = _openElements;
+        counts[open]++;
+        if (isEmpty)
         {
-            _childCounts.RemoveAt(_childCounts.Count - 1);
+            return;
         }
 
-        return true;
+        if (++open == counts.Length)
+        {
+            Array.Resize(ref _childCounts, 2 * open);
+            counts = _childCounts;
+        }
+
+        counts[open] = 0;
+        _openElements = open;
+    }
+
+    // Goes back to the count of the element around the one whose end tag is shown.
+    private void EndChildren()
+    {
+        if (_openElements > 0)
+        {
+            _openElements--;
+        }
     }
 
     private bool IsIgnored(string namespaceUri)

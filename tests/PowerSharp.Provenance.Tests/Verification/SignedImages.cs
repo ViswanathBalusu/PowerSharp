@@ -6,6 +6,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using PowerSharp.Provenance.Binding;
 using PowerSharp.Provenance.Cbor;
+using PowerSharp.Provenance.Embedding;
 using PowerSharp.Provenance.Manifest;
 using PowerSharp.Provenance.Signing;
 
@@ -15,9 +16,6 @@ namespace PowerSharp.Provenance.Tests.Verification;
 internal static class SignedImages
 {
     public const int Reserved = 4096;
-
-    /// <summary>The bytes of <see cref="Jpeg"/> behind the manifest.</summary>
-    public const int JpegEndLength = 27;
 
     private static readonly Lazy<X509Certificate2> s_root = new(CreateRoot);
     private static readonly Lazy<X509Certificate2> s_leaf = new(CreateLeaf);
@@ -78,6 +76,7 @@ internal static class SignedImages
     {
         byte[] chunk = [0, 0, 0, 0, .. Encoding.ASCII.GetBytes(type), .. data, 0, 0, 0, 0];
         BinaryPrimitives.WriteInt32BigEndian(chunk, data.Length);
+        BinaryPrimitives.WriteUInt32BigEndian(chunk.AsSpan(data.Length + 8), Crc32.Compute(chunk.AsSpan(4, data.Length + 4)));
         return chunk;
     }
 

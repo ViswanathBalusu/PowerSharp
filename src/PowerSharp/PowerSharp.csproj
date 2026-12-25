@@ -50,6 +50,9 @@
     <InternalsVisibleTo Include="PowerSharp.Ai" />
     <!-- The lossless ODP suite asks the conversion planner for the loss of each element; the public report merges them (T23.19.03, TR-ODP-005). -->
     <InternalsVisibleTo Include="PowerSharp.Conformance" />
+    <!-- The operation addProvenance gives the presentation what signs its files, and the manifest part has its names here (T40.23.04, T40.23.05). -->
+    <InternalsVisibleTo Include="PowerSharp.Provenance" />
+    <InternalsVisibleTo Include="PowerSharp.Provenance.Tests" />
   </ItemGroup>
 
   <!--

@@ -64,6 +64,10 @@ internal static class PatternMaskTable
         PresetPattern.Wave,
     ];
 
+    // Presets of PowerPoint 2007, which PowerPoint has no bitmap for. The writer uses their cells, so they are read again too; the sixth one, Cross, has the cells of LargeGrid.
+    private static readonly PresetPattern[] s_added =
+        [PresetPattern.Horizontal, PresetPattern.Vertical, PresetPattern.DownwardDiagonal, PresetPattern.UpwardDiagonal, PresetPattern.DiagonalCross];
+
     private static readonly Dictionary<ulong, PresetPattern> s_byMask = CreateMap();
 
     /// <summary>The patterns, in the order of the pattern list of PowerPoint.</summary>
@@ -82,6 +86,11 @@ internal static class PatternMaskTable
     {
         var map = new Dictionary<ulong, PresetPattern>(s_patterns.Length);
         foreach (PresetPattern pattern in s_patterns)
+        {
+            map.Add(PatternMasks.Get(pattern).Foreground, pattern);
+        }
+
+        foreach (PresetPattern pattern in s_added)
         {
             map.Add(PatternMasks.Get(pattern).Foreground, pattern);
         }

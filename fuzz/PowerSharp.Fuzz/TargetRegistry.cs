@@ -159,6 +159,7 @@ public sealed class TargetRegistry
             .Register(new InkMLTarget())
             .Register(new ActiveXTarget())
             .Register(new GlbTarget())
+            .Register(new GltfMeshTarget())
 
             // PowerSharp, VBA projects (spec 33)
             .Register(new VbaCompressionTarget())

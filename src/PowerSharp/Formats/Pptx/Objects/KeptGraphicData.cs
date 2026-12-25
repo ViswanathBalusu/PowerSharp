@@ -12,6 +12,7 @@ using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Tables;
+using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
@@ -25,7 +26,14 @@ namespace PowerSharp.Formats.Pptx.Objects;
 /// <param name="Presentation">The presentation that is loaded; its slides and sections exist before its pages are read.</param>
 /// <param name="GetBlob">Gives what reads a binary part into the blob store, or <see langword="null"/> when the package has no such part. Nothing is read before that is called.</param>
 /// <param name="GetPart">Gives a part, or <see langword="null"/> when the package has no such part.</param>
-internal sealed record ObjectReadBindings(Presentation Presentation, Func<PartName, Func<BlobId>?> GetBlob, Func<PartName, OpcPart?> GetPart);
+internal sealed record ObjectReadBindings(Presentation Presentation, Func<PartName, Func<BlobId>?> GetBlob, Func<PartName, OpcPart?> GetPart)
+{
+    /// <summary>
+    /// Gets what makes the asset of a media part while the page is read, for a package that is not the file of the presentation and is gone later; <see langword="null"/> when
+    /// <see cref="MediaAssetCollection.GetByPart"/> finds the part at the first use of the media.
+    /// </summary>
+    public Func<PartName, MediaAsset?>? GetMedia { get; init; }
+}
 
 /// <summary>
 /// Keeps the <c>a:graphicData</c> of graphic frames that are read into a class of their own as it is in the file, beside the values that were read from it (spec 15 section 5): a frame whose values did not

@@ -2,13 +2,19 @@
 
 using System;
 using System.Buffers.Binary;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using PowerSharp.Provenance.Binding;
+using PowerSharp.Provenance.Embedding;
 using PowerSharp.Provenance.Jumbf;
 
 namespace PowerSharp.Provenance.Verification;
 
-/// <summary>Takes the C2PA manifest store out of a PNG file, a JPEG file or a sidecar (spec 40 FR-ENH-164, T40.24.01). It copies bytes and does not judge them.</summary>
+/// <summary>Takes the C2PA manifest store out of a PNG file, a JPEG file, a PDF file, a package of the PPTX family or a sidecar (spec 40 FR-ENH-164, T40.24.01). It copies bytes and does not judge them.</summary>
 public static class ManifestReader
 {
     private const uint SuperboxType = 0x6A756D62;
@@ -17,7 +23,7 @@ public static class ManifestReader
     private static ReadOnlySpan<byte> PngSignature => [0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A];
 
     /// <summary>Finds the manifest store of a file.</summary>
-    /// <param name="asset">The PNG or JPEG file, or the bytes of a <c>.c2pa</c> file. Any other file has none.</param>
+    /// <param name="asset">The PNG, JPEG or PDF file, the package, or the bytes of a <c>.c2pa</c> file. Any other file has none.</param>
     /// <param name="options">The limits, or <see langword="null"/> for the default ones. A larger store is not copied.</param>
     /// <param name="manifestStore">The JUMBF bytes when the method returns <see langword="true"/>.</param>
     /// <param name="location">Where the store is, also when it cannot be read.</param>
@@ -25,12 +31,27 @@ public static class ManifestReader
     /// <returns><see langword="true"/> when a store was taken out.</returns>
     public static bool TryRead(ReadOnlyMemory<byte> asset, JumbfReaderOptions? options, [NotNullWhen(true)] out byte[]? manifestStore, out ManifestLocation location, out string? error)
     {
-        Extraction result = Extract(asset.Span, (options ?? JumbfReaderOptions.Default).MaxSize);
+        Extraction result = Extract(asset, (options ?? JumbfReaderOptions.Default).MaxSize);
         (manifestStore, location, error) = (result.Store, result.Location, result.Error);
         return manifestStore is not null;
     }
 
-    /// <summary>Finds the store and the bytes of the file that hold it.</summary>
+    /// <summary>Finds the store of a file in memory.</summary>
+    /// <param name="file">The file.</param>
+    /// <param name="maxSize">The most bytes of a store.</param>
+    /// <returns>What was found.</returns>
+    internal static Extraction Extract(ReadOnlyMemory<byte> file, int maxSize)
+    {
+        if (!file.Span.StartsWith("PK"u8))
+        {
+            return Extract(file.Span, maxSize);
+        }
+
+        using MemoryStream stream = Open(file);
+        return Extract(stream, maxSize);
+    }
+
+    /// <summary>Finds the store of an image, a PDF file or a sidecar, and the bytes of the file that hold it.</summary>
     /// <param name="file">The file.</param>
     /// <param name="maxSize">The most bytes of a store.</param>
     /// <returns>What was found.</returns>
@@ -44,6 +65,11 @@ public static class ManifestReader
         if (file.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xD8, 0xFF]))
         {
             return ExtractJpeg(file, maxSize);
+        }
+
+        if (file.StartsWith("%PDF-"u8))
+        {
+            return PdfManifest.Find(file, maxSize);
         }
 
         // A sidecar is the superbox itself.
@@ -79,6 +105,11 @@ public static class ManifestReader
                 if (length > maxSize)
                 {
                     return TooLarge(ManifestLocation.Png, length, maxSize);
+                }
+
+                if (BinaryPrimitives.ReadUInt32BigEndian(file[(end - 4)..]) != Crc32.Compute(file.Slice(at + 4, (int)length + 4)))
+                {
+                    return Failed(ManifestLocation.Png, "The checksum of the chunk of the manifest is wrong.");
                 }
 
                 found = new Extraction(file.Slice(at + 8, (int)length).ToArray(), ManifestLocation.Png, at, end - at, null);
@@ -182,8 +213,44 @@ public static class ManifestReader
             : new Extraction(store, ManifestLocation.Jpeg, first, last - first, null);
     }
 
+    /// <summary>Finds the store of a file that need not fit into memory.</summary>
+    /// <param name="file">The file: readable and seekable.</param>
+    /// <param name="maxSize">The most bytes of a store.</param>
+    /// <returns>What was found.</returns>
+    internal static Extraction Extract(Stream file, int maxSize)
+    {
+        if (ZipManifest.IsZip(file))
+        {
+            return ZipManifest.Find(file, maxSize);
+        }
+
+        return Extract(ReadAll(file), maxSize);
+    }
+
+    /// <summary>Opens a file in memory for reading.</summary>
+    internal static MemoryStream Open(ReadOnlyMemory<byte> file)
+    {
+        return MemoryMarshal.TryGetArray(file, out ArraySegment<byte> array)
+            ? new MemoryStream(array.Array!, array.Offset, array.Count, writable: false)
+            : new MemoryStream(file.ToArray(), writable: false);
+    }
+
+    /// <summary>Reads a file from its start.</summary>
+    internal static byte[] ReadAll(Stream file)
+    {
+        if (file.Length > Array.MaxLength)
+        {
+            throw new FormatException("The file is too large to look for a manifest in it.");
+        }
+
+        file.Position = 0;
+        byte[] content = new byte[(int)file.Length];
+        file.ReadExactly(content);
+        return content;
+    }
+
     // The superbox of C2PA: its description box comes first and starts with the type of the content. Other JUMBF boxes of the file are somebody else's.
-    private static bool IsManifestStore(ReadOnlySpan<byte> box)
+    internal static bool IsManifestStore(ReadOnlySpan<byte> box)
     {
         int header = box.Length >= 16 && BinaryPrimitives.ReadUInt32BigEndian(box) == 1 ? 16 : 8;
         return BinaryPrimitives.ReadUInt32BigEndian(box[4..]) == SuperboxType
@@ -192,12 +259,12 @@ public static class ManifestReader
             && new Guid(box.Slice(header + 8, 16), bigEndian: true) == Manifest.C2paContentTypes.ManifestStore;
     }
 
-    private static Extraction Failed(ManifestLocation location, string error)
+    internal static Extraction Failed(ManifestLocation location, string error)
     {
         return new Extraction(null, location, 0, 0, error);
     }
 
-    private static Extraction TooLarge(ManifestLocation location, long size, int maxSize)
+    internal static Extraction TooLarge(ManifestLocation location, long size, int maxSize)
     {
         return Failed(location, string.Create(CultureInfo.InvariantCulture, $"The manifest store has {size} bytes; the limit is {maxSize}."));
     }
@@ -208,5 +275,24 @@ public static class ManifestReader
     /// <param name="Start">The first byte of the chunk or of the segments.</param>
     /// <param name="Length">The number of their bytes.</param>
     /// <param name="Error">Why the store cannot be read.</param>
-    internal readonly record struct Extraction(byte[]? Store, ManifestLocation Location, int Start, int Length, string? Error);
+    internal readonly record struct Extraction(byte[]? Store, ManifestLocation Location, long Start, long Length, string? Error)
+    {
+        /// <summary>Gets further ranges that hold a checksum of the store and that this reader has compared with it, so a signature need not cover them.</summary>
+        internal IReadOnlyList<DataHashRange> Checksums { get; init; } = [];
+
+        /// <summary>Tells whether all bytes of a range belong to the manifest.</summary>
+        internal bool Covers(DataHashRange range)
+        {
+            long start = Start;
+            long end = Start + Length;
+            return range.Length == 0 || (range.Start >= start && range.End <= end) || Checksums.Any(checksum => range.Start >= checksum.Start && range.End <= checksum.End);
+        }
+
+        /// <summary>Gives the extraction unless there is a store that cannot be read.</summary>
+        /// <exception cref="FormatException">There is one.</exception>
+        internal Extraction OrThrow()
+        {
+            return Error is null ? this : throw new FormatException("The file already has a manifest that cannot be read, so it cannot be kept as an ingredient: " + Error);
+        }
+    }
 }

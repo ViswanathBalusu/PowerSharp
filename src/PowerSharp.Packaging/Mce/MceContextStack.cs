@@ -61,8 +61,16 @@ internal sealed class MceContextStack
     private readonly ScopedNames _mustUnderstand = new();
     private readonly ScopedNames _preserveElements = new();
     private readonly ScopedNames _preserveAttributes = new();
-    private Frame[] _frames = new Frame[16];
+
+    // The open elements that say something themselves. The others, which are nearly all, only count.
+    private Frame[] _frames = new Frame[8];
+    private int _frameCount;
     private int _count;
+
+    // The last answer of IsIgnorable.
+    private string? _askedNamespace;
+    private long _askedVersion;
+    private bool _isAskedIgnorable;
 
     /// <summary>Gets the number of open elements; 0 outside the root element.</summary>
     public int Depth => _count;
@@ -71,34 +79,28 @@ internal sealed class MceContextStack
     public long Version { get; private set; }
 
     /// <summary>Gets the <c>xml:lang</c> in scope; the empty string when none is.</summary>
-    public string XmlLang => _count == 0 ? string.Empty : _frames[_count - 1].XmlLang;
+    public string XmlLang => _frameCount == 0 ? string.Empty : _frames[_frameCount - 1].XmlLang;
 
     /// <summary>Gets the <c>xml:space</c> in scope; <see cref="XmlSpace.None"/> when none is.</summary>
-    public XmlSpace XmlSpace => _count == 0 ? XmlSpace.None : _frames[_count - 1].XmlSpace;
+    public XmlSpace XmlSpace => _frameCount == 0 ? XmlSpace.None : _frames[_frameCount - 1].XmlSpace;
 
     /// <summary>Gets the <c>mc:MustUnderstand</c> namespaces of the innermost open element, in document order.</summary>
     public ReadOnlySpan<MceName> CurrentMustUnderstand =>
-        _count == 0 ? default : _mustUnderstand.Entries[_frames[_count - 1].MustUnderstandMark..];
+        HasOwnFrame ? _mustUnderstand.Entries[_frames[_frameCount - 1].MustUnderstandMark..] : default;
+
+    // Whether the innermost open element has a frame.
+    private bool HasOwnFrame => _frameCount > 0 && _frames[_frameCount - 1].Depth == _count;
 
     /// <summary>Opens the context of an element; its own tokens are added with <see cref="Add"/> before the next push.</summary>
     /// <param name="xmlLang">The element's own <c>xml:lang</c>, or <see langword="null"/> to inherit.</param>
     /// <param name="xmlSpace">The element's own <c>xml:space</c>, or <see langword="null"/> to inherit.</param>
     public void Push(string? xmlLang, XmlSpace? xmlSpace)
     {
-        if (_count == _frames.Length)
-        {
-            Array.Resize(ref _frames, _frames.Length * 2);
-        }
-
-        _frames[_count] = new Frame(
-            xmlLang ?? XmlLang,
-            xmlSpace ?? XmlSpace,
-            _ignorable.Count,
-            _processContent.Count,
-            _mustUnderstand.Count,
-            _preserveElements.Count,
-            _preserveAttributes.Count);
         _count++;
+        if (xmlLang is not null || xmlSpace is not null)
+        {
+            AddFrame(xmlLang, xmlSpace);
+        }
     }
 
     /// <summary>Adds a resolved token to the innermost open element.</summary>
@@ -110,6 +112,11 @@ internal sealed class MceContextStack
         if (_count == 0)
         {
             throw new InvalidOperationException("No element is open.");
+        }
+
+        if (!HasOwnFrame)
+        {
+            AddFrame(null, null);
         }
 
         Set(kind).Add(name);
@@ -125,7 +132,14 @@ internal sealed class MceContextStack
             throw new InvalidOperationException("No element is open.");
         }
 
-        ref Frame frame = ref _frames[--_count];
+        bool hasFrame = HasOwnFrame;
+        _count--;
+        if (!hasFrame)
+        {
+            return;
+        }
+
+        ref Frame frame = ref _frames[--_frameCount];
         if (_ignorable.Truncate(frame.IgnorableMark)
             | _processContent.Truncate(frame.ProcessContentMark)
             | _mustUnderstand.Truncate(frame.MustUnderstandMark)
@@ -152,7 +166,15 @@ internal sealed class MceContextStack
     /// <returns><see langword="true"/> when an open element's <c>mc:Ignorable</c> named it.</returns>
     public bool IsIgnorable(string namespaceUri)
     {
-        return _ignorable.Contains(namespaceUri, string.Empty);
+        // The same few names are asked for again and again, and a reader gives each as one string.
+        if (!ReferenceEquals(namespaceUri, _askedNamespace) || Version != _askedVersion)
+        {
+            _isAskedIgnorable = _ignorable.Contains(namespaceUri, string.Empty);
+            _askedNamespace = namespaceUri;
+            _askedVersion = Version;
+        }
+
+        return _isAskedIgnorable;
     }
 
     /// <summary>Tells whether an element name is listed in <c>mc:ProcessContent</c> in scope, by name or by <c>prefix:*</c>.</summary>
@@ -199,12 +221,12 @@ internal sealed class MceContextStack
     public ReadOnlySpan<MceName> InScopeOfParent(MceAttributeKind kind)
     {
         ReadOnlySpan<MceName> entries = Set(kind).Entries;
-        if (_count == 0)
+        if (!HasOwnFrame)
         {
             return entries;
         }
 
-        Frame frame = _frames[_count - 1];
+        Frame frame = _frames[_frameCount - 1];
         int mark = kind switch
         {
             MceAttributeKind.Ignorable => frame.IgnorableMark,
@@ -215,6 +237,25 @@ internal sealed class MceContextStack
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
         return entries[..mark];
+    }
+
+    private void AddFrame(string? xmlLang, XmlSpace? xmlSpace)
+    {
+        if (_frameCount == _frames.Length)
+        {
+            Array.Resize(ref _frames, _frames.Length * 2);
+        }
+
+        _frames[_frameCount] = new Frame(
+            _count,
+            xmlLang ?? XmlLang,
+            xmlSpace ?? XmlSpace,
+            _ignorable.Count,
+            _processContent.Count,
+            _mustUnderstand.Count,
+            _preserveElements.Count,
+            _preserveAttributes.Count);
+        _frameCount++;
     }
 
     private ScopedNames Set(MceAttributeKind kind)
@@ -230,8 +271,9 @@ internal sealed class MceContextStack
         };
     }
 
-    // The context of one open element: what it inherits for xml:lang and xml:space, and where its own tokens start in each set.
+    // The context of one open element: its depth, what it inherits for xml:lang and xml:space, and where its own tokens start in each set.
     private readonly record struct Frame(
+        int Depth,
         string XmlLang,
         XmlSpace XmlSpace,
         int IgnorableMark,

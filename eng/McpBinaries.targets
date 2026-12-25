@@ -45,6 +45,15 @@
     <McpRuntimeIdentifiers Condition="'$(McpRuntimeIdentifiers)' == ''">win-x64;linux-x64;linux-arm64;osx-arm64;win-x86;win-arm64;linux-musl-x64;linux-musl-arm64;osx-x64</McpRuntimeIdentifiers>
   </PropertyGroup>
 
+  <!--
+    The runtime pack of ASP.NET Core for Windows has the module that runs a program inside of IIS. This program has its own server and is started by a client, so the module would only be a second file.
+  -->
+  <Target Name="_PowerSharpLeaveOutIisModule" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(McpBinaryRid)' != ''">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'aspnetcorev2_inprocess.dll'" />
+    </ItemGroup>
+  </Target>
+
   <Target Name="UpdateMcpBinaryLocks">
     <ItemGroup>
       <_McpLockRid Include="$(McpRuntimeIdentifiers)" />

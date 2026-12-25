@@ -893,7 +893,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.11.05 — Builder hot-path optimization
 
-- Status: todo
+- Status: review (code done, 387 KB for a page; the time of 2 ms needs a pair of runs on a quiet computer)
 - Estimate: M
 - Depends on: T03.11.02, T03.11.03
 - Spec: NFR-DLS-001, IR-DLS-004

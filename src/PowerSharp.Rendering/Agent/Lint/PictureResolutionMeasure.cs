@@ -9,7 +9,8 @@ using PowerSharp.Pictures;
 namespace PowerSharp.Rendering.Lint;
 
 /// <summary>PSL3827: a picture with fewer pixels per inch than a projector or a screen needs, by the measure of spec 14 section 6.1 (FR-IMG-682).</summary>
-internal sealed class PictureResolutionMeasure : ILintRule
+/// <param name="measurement">The service that tells how large a picture is drawn, or <see langword="null"/> to use the size of its frame.</param>
+internal sealed class PictureResolutionMeasure(ILayoutMeasurement? measurement) : ILintRule
 {
     public LintRuleDescriptor Descriptor { get; } = new(
         "PSL3827",
@@ -22,7 +23,7 @@ internal sealed class PictureResolutionMeasure : ILintRule
         foreach ((ElementRef target, _, PictureFrame? frame) in PictureUses.OfSlide(context.Slide))
         {
             if (frame is null
-                || EffectiveResolution.Of(frame).Ppi is not { } ppi
+                || DrawnPicture.Measure(context, measurement, target, frame).Ppi is not { } ppi
                 || !(ppi > 0 && ppi < minimum)
                 || (frame.Image ?? frame.Fill.Blip.SvgImage) is not { } reference
                 || context.Presentation.Images.FindForUse(reference) is not { } image)

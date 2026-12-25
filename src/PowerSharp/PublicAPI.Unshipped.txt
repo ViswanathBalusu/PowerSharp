@@ -6720,6 +6720,8 @@ PowerSharp.AgentInterface.Views.DetailLevel.Style = 3 -> PowerSharp.AgentInterfa
 PowerSharp.AgentInterface.Views.IDeckViewContributor
 PowerSharp.AgentInterface.Views.IDeckViewContributor.Contribute(object! node, PowerSharp.AgentInterface.Views.DeckViewNodeBuilder! builder) -> void
 PowerSharp.AgentInterface.Views.IDeckViewContributor.Fields.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Views.DeckViewField!>!
+PowerSharp.AgentInterface.Views.IDeckViewContributor.Measures.get -> bool
+virtual PowerSharp.AgentInterface.Views.DeckViewContributor<TNode>.Measures.get -> bool
 PowerSharp.AgentInterface.Views.IDeckViewContributor.NodeType.get -> System.Type!
 static PowerSharp.AgentInterface.Views.DeckViewContributors.Default.get -> PowerSharp.AgentInterface.Views.DeckViewContributors!
 static PowerSharp.AgentInterface.Views.DeckViewValue.FromArray(params System.ReadOnlySpan<PowerSharp.AgentInterface.Views.DeckViewValue!> items) -> PowerSharp.AgentInterface.Views.DeckViewValue!
@@ -15852,6 +15854,8 @@ PowerSharp.AgentInterface.Chunking.ChunkOptions.OverlapTokens.get -> int
 PowerSharp.AgentInterface.Chunking.ChunkOptions.OverlapTokens.init -> void
 PowerSharp.AgentInterface.Chunking.ChunkOptions.Strategy.get -> PowerSharp.AgentInterface.Chunking.ChunkStrategy
 PowerSharp.AgentInterface.Chunking.ChunkOptions.Strategy.init -> void
+PowerSharp.AgentInterface.Chunking.ChunkOptions.Tokens.get -> PowerSharp.AgentInterface.Views.ITokenEstimator?
+PowerSharp.AgentInterface.Chunking.ChunkOptions.Tokens.init -> void
 PowerSharp.AgentInterface.Chunking.ChunkStrategy
 PowerSharp.AgentInterface.Chunking.ChunkStrategy.Section = 1 -> PowerSharp.AgentInterface.Chunking.ChunkStrategy
 PowerSharp.AgentInterface.Chunking.ChunkStrategy.ShapeGroup = 2 -> PowerSharp.AgentInterface.Chunking.ChunkStrategy
@@ -15954,6 +15958,8 @@ PowerSharp.AgentInterface.Views.TemplateView.SlideSize.init -> void
 PowerSharp.AgentInterface.Views.TemplateView.TemplateView() -> void
 PowerSharp.AgentInterface.Views.TemplateView.Themes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Views.TemplateTheme!>!
 PowerSharp.AgentInterface.Views.TemplateView.Themes.init -> void
+PowerSharp.AgentInterface.Views.TemplateView.ToJson() -> string!
+PowerSharp.AgentInterface.Views.TemplateView.ToPromptText() -> string!
 PowerSharp.AgentInterface.Views.TemplateViewBuilder
 static PowerSharp.AgentInterface.Builder.BuildOptions.operator !=(PowerSharp.AgentInterface.Builder.BuildOptions? left, PowerSharp.AgentInterface.Builder.BuildOptions? right) -> bool
 static PowerSharp.AgentInterface.Builder.BuildOptions.operator ==(PowerSharp.AgentInterface.Builder.BuildOptions? left, PowerSharp.AgentInterface.Builder.BuildOptions? right) -> bool
@@ -24132,6 +24138,8 @@ PowerSharp.AgentInterface.ILayoutProvider.Measure(PowerSharp.Shapes.Shape! shape
 PowerSharp.AgentInterface.ILayoutProvider.MeasureParts(PowerSharp.Shapes.Shape! shape, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ElementMeasurement!>!
 PowerSharp.AgentInterface.Views.DescribeOptions.Layout.get -> PowerSharp.AgentInterface.ILayoutProvider?
 PowerSharp.AgentInterface.Views.DescribeOptions.Layout.init -> void
+PowerSharp.AgentInterface.Views.DescribeOptions.Measure.get -> bool
+PowerSharp.AgentInterface.Views.DescribeOptions.Measure.init -> void
 PowerSharp.AgentInterface.Operations.Shapes.HyperlinkEvent
 PowerSharp.AgentInterface.Operations.Shapes.HyperlinkEvent.Click = 0 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkEvent
 PowerSharp.AgentInterface.Operations.Shapes.HyperlinkEvent.Hover = 1 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkEvent
@@ -24190,6 +24198,34 @@ override sealed PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.Eq
 override sealed PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation
+PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation.Equals(PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation.SetBackgroundGraphicsVisibleOperation() -> void
+PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation.Visible.get -> bool
+PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation.Visible.init -> void
+PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation
+PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation.Equals(PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation.Mode.get -> PowerSharp.Shapes.BlackWhiteMode?
+PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation.Mode.init -> void
+PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation.SetBlackWhiteModeOperation() -> void
+PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation.Targets.init -> void
+override PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation!
+override PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation!
+override PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation.operator !=(PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation? left, PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation.operator ==(PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation? left, PowerSharp.AgentInterface.Operations.Rendering.SetBackgroundGraphicsVisibleOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation.operator !=(PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation? left, PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation.operator ==(PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation? left, PowerSharp.AgentInterface.Operations.Rendering.SetBlackWhiteModeOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation? right) -> bool
@@ -29085,3 +29121,7 @@ PowerSharp.Vba.VbaWriteOptions.Signature.get -> PowerSharp.Vba.VbaSignatureReque
 PowerSharp.Vba.VbaWriteOptions.Signature.init -> void
 static PowerSharp.Vba.VbaSignatureRequest.operator !=(PowerSharp.Vba.VbaSignatureRequest? left, PowerSharp.Vba.VbaSignatureRequest? right) -> bool
 static PowerSharp.Vba.VbaSignatureRequest.operator ==(PowerSharp.Vba.VbaSignatureRequest? left, PowerSharp.Vba.VbaSignatureRequest? right) -> bool
+PowerSharp.Objects.IModel3DPosterRenderer
+PowerSharp.Objects.IModel3DPosterRenderer.RenderPoster(PowerSharp.Objects.Model3DFrame! frame, System.Threading.CancellationToken cancellationToken) -> System.ReadOnlyMemory<byte>?
+PowerSharp.Presentation.Model3DPosterRenderer.get -> PowerSharp.Objects.IModel3DPosterRenderer?
+PowerSharp.Presentation.Model3DPosterRenderer.set -> void

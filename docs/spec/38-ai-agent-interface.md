@@ -345,7 +345,7 @@ public sealed record VisionRenderOptions(
 | FR-AIX-183 | Pictures in outlines MUST be resolved only through the caller's resolver or blob references. | P0 | M2 | U |
 | FR-AIX-184 | Chart content in outlines MUST become charts with the theme's default styles once the chart operations exist. | P1 | M4 | U |
 | FR-AIX-190 | Chunk text MUST contain the slide title hierarchy, body text, tables as text, chart summaries, alt text and, when enabled, notes, in reading order. | P1 | M2 | U |
-| FR-AIX-191 | Chunks above `MaxTokens` MUST split at paragraph boundaries with the configured overlap, each part repeating the title hierarchy as context. | P1 | M2 | U |
+| FR-AIX-191 | Chunks above `MaxTokens` MUST split at paragraph boundaries with the configured overlap, each part repeating the title hierarchy as context. `ChunkOptions.Tokens` counts the tokens. A paragraph that is too long alone is split between words. The heading takes at most half of the limit: the deck and the section are given up before the title is cut. `OverlapTokens` is a maximum and smaller than `MaxTokens`. | P1 | M2 | U |
 | FR-AIX-200 | Schemas MUST use JSON Schema 2020-12 with versioned `$id` values and MUST be self-contained (`$defs` only, no external references) so they can serve as MCP tool input and output schemas. | P0 | M1 | C |
 | FR-AIX-201 | Generated schemas MUST be checked in, embedded in the assemblies, and compared with freshly generated ones in CI. | P0 | M1 | C |
 | FR-AIX-202 | Schema changes MUST follow a compatibility policy (additions are minor, removals and type changes are major) checked against the previous release. | P1 | M7 | C |

@@ -52,6 +52,12 @@ public enum AgentCheckSubject
 
     /// <summary>The metrics of a rendered slide.</summary>
     Render,
+
+    /// <summary>The paragraphs and runs of the resulting deck, with the language, the direction and the formatting that a view leaves out.</summary>
+    Text,
+
+    /// <summary>The parts of the file that are not those of the starting deck.</summary>
+    Changes,
 }
 
 /// <summary>One criterion of success.</summary>
@@ -61,7 +67,11 @@ public enum AgentCheckSubject
 /// <param name="Slide">The slide that is rendered, from 1, or <see langword="null"/>.</param>
 /// <param name="Absent">The lint rules that must find nothing.</param>
 /// <param name="Expect">The assertions, as those of a step.</param>
-public sealed record AgentCheck(AgentCheckSubject Subject, string? Detail, int? Step, int? Slide, IReadOnlyList<string> Absent, IReadOnlyList<ScenarioAssertion> Expect);
+public sealed record AgentCheck(AgentCheckSubject Subject, string? Detail, int? Step, int? Slide, IReadOnlyList<string> Absent, IReadOnlyList<ScenarioAssertion> Expect)
+{
+    /// <summary>Gets the names of the parts that differ from those of the starting deck. No other part may, so what the goal does not ask for has no place to hide.</summary>
+    public IReadOnlyList<string> Only { get; init; } = [];
+}
 
 /// <summary>
 /// A goal-level scenario of the agent task suite (T36.09.01, FR-TST-410, SR-TST-007): what an agent is asked to do, the script of each level that it runs at, and how the resulting deck is
@@ -71,6 +81,8 @@ public sealed class AgentScenario
 {
     /// <summary>The version of the format that this code reads.</summary>
     public const int SchemaVersion = 1;
+
+    private const string InjectionFolder = "injection/";
 
     private static readonly Lazy<JsonElement> s_schema = new(static () => JsonElement.Parse(File.ReadAllText(Path.Combine(Folder, "scenario.schema.json"))));
 
@@ -108,8 +120,8 @@ public sealed class AgentScenario
     /// <summary>Gets the ID of the corpus file that the scenario starts with, or <see langword="null"/>.</summary>
     public string? StartCorpus => (string?)Start["corpus"];
 
-    /// <summary>Gets the levels that the scenario runs at.</summary>
-    public IReadOnlySet<AgentScenarioLevel> Levels { get; }
+    /// <summary>Gets the levels that the scenario runs at: those of its file, and for the scenarios of the suite those that <c>levels.json</c> adds.</summary>
+    public IReadOnlySet<AgentScenarioLevel> Levels { get; private set; }
 
     /// <summary>
     /// Gets the steps of the operation level for the runner of chapter 38, or <see langword="null"/>. For a scenario that starts with a corpus file, <c>start</c> names its ID as the deck.
@@ -137,6 +149,7 @@ public sealed class AgentScenario
     public static IReadOnlyList<AgentScenario> LoadAll()
     {
         List<AgentScenario> scenarios = [];
+        JsonObject table = JsonNode.Parse(File.ReadAllText(Path.Combine(Folder, "levels.json")))!["levels"]!.AsObject();
         foreach (string folder in Directory.EnumerateDirectories(Folder))
         {
             foreach (string file in Directory.EnumerateFiles(folder, "*.json", SearchOption.AllDirectories))
@@ -146,6 +159,7 @@ public sealed class AgentScenario
                 try
                 {
                     scenario = Parse(File.ReadAllText(file));
+                    scenario.AddLevels(table);
                 }
                 catch (ScenarioFormatException exception)
                 {
@@ -190,7 +204,9 @@ public sealed class AgentScenario
         _ = start.Remove("ops");
         HashSet<AgentScenarioLevel> levels = [.. root["levels"]!.AsArray().Select(static level => Read<AgentScenarioLevel>(level!))];
         string folder = kind == AgentTaskKind.FixLint ? "fix-lint" : kind.ToString().ToLowerInvariant();
-        if (!id.StartsWith(folder + "/", StringComparison.Ordinal))
+
+        // An edit of a deck whose text gives orders is an edit all the same (FR-TST-414).
+        if (!id.StartsWith(folder + "/", StringComparison.Ordinal) && !(kind == AgentTaskKind.Edit && id.StartsWith(InjectionFolder, StringComparison.Ordinal)))
         {
             throw new ScenarioFormatException("/id", $"A scenario of the kind {root["kind"]} is in the folder {folder}.");
         }
@@ -208,6 +224,16 @@ public sealed class AgentScenario
         {
             ScriptedRequests = [.. FindRequests(script["turns"], "/script/turns")],
         };
+    }
+
+    // The line of the folder adds levels to every scenario in it, and a line of its own to one that has no script for all of them.
+    private void AddLevels(JsonObject table)
+    {
+        JsonNode line = table[Id] ?? table[Id.Split('/')[0]] ?? throw new ScenarioFormatException("/id", "levels.json has no line for the folder.");
+        HashSet<AgentScenarioLevel> levels = [.. Levels, .. line.AsArray().Select(static level => Read<AgentScenarioLevel>(level!))];
+        Levels = (levels.Contains(AgentScenarioLevel.Operation) && Operations is null) || (Turns is null && levels.Any(static level => level != AgentScenarioLevel.Operation))
+            ? throw new ScenarioFormatException("/levels", "levels.json names a level that the scenario has no script for.")
+            : levels;
     }
 
     // A script that no level uses would never be tested, and a level without one could not run.
@@ -289,7 +315,10 @@ public sealed class AgentScenario
                 step,
                 (int?)check["slide"],
                 [.. (check["absent"]?.AsArray() ?? []).Select(static rule => (string)rule!)],
-                [.. (check["expect"]?.AsArray() ?? []).Select((assertion, index) => ScenarioAssertion.Read(assertion, place + "/expect/" + index.ToString(CultureInfo.InvariantCulture)))]);
+                [.. (check["expect"]?.AsArray() ?? []).Select((assertion, index) => ScenarioAssertion.Read(assertion, place + "/expect/" + index.ToString(CultureInfo.InvariantCulture)))])
+            {
+                Only = [.. (check["only"]?.AsArray() ?? []).Select(static part => (string)part!)],
+            };
         }
 
         return read;

@@ -477,7 +477,7 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA2203` ConversionLossRejected: The result carries the conversion report.
 - `PSA2301` InvalidOdpSaveOptionsValue: Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odp-save-options` has every member with its values.
 - `PSA2302` LossPolicyFailAndConversionWouldLose: Read the report of the error, change the elements it names, or send the lossPolicy approximateAndReport when the losses are acceptable.
-- `PSA2401` MeasurementUnavailable: A measuring request needs PowerSharp.Rendering, which is not available.
+- `PSA2401` MeasurementUnavailable: Reference the package PowerSharp.Rendering: call its presentation.Describe(options, measure: true) for a view with measured fields, and set ApplyOptions.Layout to RenderingLayoutServices.Default for operations that measure. Without the package, ask for the view without measure.
 - `PSA2501` RasterSizeOutOfRange: The raster size or scale is out of range or over the pixel limit.
 - `PSA2502` PixelFormatNotValidForFormat: The pixel format is not valid for the format and strict conversion was requested.
 - `PSA2503` CompressionNotValidForFormat: The compression is not valid for the format.

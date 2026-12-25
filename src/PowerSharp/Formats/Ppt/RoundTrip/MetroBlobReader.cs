@@ -9,6 +9,7 @@ using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formatting;
+using PowerSharp.Objects;
 using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
 
@@ -131,17 +132,24 @@ internal static class MetroBlobReader
         return isFound ? new MetroOverhang(sides[0], sides[1], sides[2], sides[3]) : null;
     }
 
-    /// <summary>Reads now what the reader of PPTX files leaves until somebody asks for it, because the package is gone then.</summary>
+    /// <summary>Reads now what the reader of PPTX files leaves until somebody asks for it, because the package is gone then, and marks what its writer writes only for shapes of a file.</summary>
     /// <param name="shapes">The shapes.</param>
     internal static void ReadLateParts(ShapeCollection shapes)
     {
         foreach (Shape shape in ShapeCollection.ListSubtrees(shapes))
         {
+            shape.HasReadRotation = shape.DeclaredTransform is { } transform && (transform.Rotation is not null || transform.FlipHorizontal is not null || transform.FlipVertical is not null);
             switch (shape)
             {
                 case SmartArtFrame frame:
                     _ = frame.Diagram.Definitions?.Detach();
                     _ = frame.Diagram.Drawing;
+                    break;
+                case Model3DFrame frame:
+                    _ = frame.Model;
+                    break;
+                case InkShape ink:
+                    ink.LeavePart();
                     break;
                 case ChartFrame frame:
                     frame.Chart.Data.DetachWorkbookSource();

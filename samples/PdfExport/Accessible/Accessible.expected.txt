@@ -1,0 +1,2 @@
+pdfua-1.pdf: header %PDF-1.7, claims PDF/UA part Ua1: True
+pdfua-2.pdf: header %PDF-2.0, claims PDF/UA part Ua2: True

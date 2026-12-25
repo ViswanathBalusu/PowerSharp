@@ -8,8 +8,9 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 
 // Sample for IR-XPS-001 (T28.14.02): a deck with two sections is exported to MS XPS (.xps) and OpenXPS (.oxps), both with an outline and a
-// thumbnail. The files are written into a temporary directory that the sample removes.
-DirectoryInfo directory = Directory.CreateTempSubdirectory("powersharp-xps-");
+// thumbnail. The first argument is the folder of the files; without it they are written into a temporary directory that the sample removes.
+bool temporary = args.Length == 0;
+DirectoryInfo directory = temporary ? Directory.CreateTempSubdirectory("powersharp-xps-") : Directory.CreateDirectory(args[0]);
 try
 {
     using var presentation = Presentation.Create();
@@ -31,5 +32,8 @@ try
 }
 finally
 {
-    directory.Delete(recursive: true);
+    if (temporary)
+    {
+        directory.Delete(recursive: true);
+    }
 }

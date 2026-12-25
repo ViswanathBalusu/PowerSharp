@@ -613,7 +613,7 @@
 
 #### T34.10.01 — describe
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.02.05, T38.02.08, T38.07.05
 - Spec: FR-LOW-149
@@ -663,7 +663,7 @@
 
 #### T34.10.06 — Tool parity check
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.10.01, T34.10.02, T34.10.03
 - Spec: FR-LOW-157
@@ -808,21 +808,21 @@
 
 #### T34.13.02 — Documentation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.10.05
 - Spec: FR-LOW-020, FR-LOW-140
-- Files: docs/user/conversion.md, docs/user/cli.md
+- Files: docs/guides/conversion.md, docs/guides/cli.md
 - Done when: The pages document every helper, command, option, exit code and example.
 - Tests: The docs link checker passes and CLI examples run in CI.
 
 #### T34.13.03 — Samples
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T34.07.07
 - Spec: FR-LOW-120
-- Files: samples/Conversion/ConvertFolder.cs, samples/Conversion/ExtractTextForPrompt.cs
+- Files: samples/Conversion/ConvertFolder/Program.cs, samples/Conversion/ExtractTextForPrompt/Program.cs
 - Done when: The samples convert a folder and produce prefix-stable prompt text, running in CI.
 - Tests: CI runs the samples.
 

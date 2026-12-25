@@ -1313,17 +1313,17 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.24.01 — Math guide
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-MTH-090, FR-MTH-110
-- Files: docs/user/math/equations.md
+- Files: docs/guides/math.md
 - Done when: The guide explains the model, the builder, LaTeX and MathML conversion, fallbacks and fonts, with runnable snippets.
 - Tests: Docs build compiles the snippets.
 
 #### T19.24.02 — Math samples
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-MTH-090, FR-MTH-110
@@ -1333,11 +1333,11 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.24.03 — Math code catalogue
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-MTH-406
-- Files: docs/ai/codes/PS19xx.md, docs/ai/codes/PSL19xx.md
+- Files: eng/diagnostics/registry.json, docs/reference/codes.md
 - Done when: Every PS19xx diagnostic and PSL19xx lint code has a catalogue entry with remediation text (PSA19xx entries come from T19.18.06).
 - Tests: The FR-AIX-091 catalogue check passes for the PS19, PSA19 and PSL19 ranges.
 

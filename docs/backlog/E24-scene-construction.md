@@ -533,7 +533,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.06.08 — 3D visual corpus
 
-- Status: todo
+- Status: review (the decks and tests are there; the reference pictures of PowerPoint are missing)
 - Estimate: S
 - Depends on: T24.06.07, S36.04
 - Spec: TR-SCN-009
@@ -1518,28 +1518,28 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.21.01 — Measuring Describe fields
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SCN-520, FR-SCN-521, FR-AIX-010, FR-AIX-051
-- Files: src/PowerSharp.Rendering/Agent/View/MeasuredDeckViewContributor.cs, src/PowerSharp.Rendering/Agent/View/MeasuredFields.cs, src/PowerSharp.Rendering/Agent/Errors/SceneAgentErrors.cs
+- Files: src/PowerSharp.Rendering/Agent/View/MeasuredDeckViewContributor.cs, src/PowerSharp.Rendering/Agent/View/MeasuredFields.cs
 - Done when: `presentation.Describe(options, measure: true)` adds the fields of §12.1: at `Outline`, `backgroundGraphicsHidden` for slides with `showMasterSp="0"`; at `Layout`, `visualBounds` (points and percent of slide), `offSlideFraction`, `occludedBy` (refs of opaque elements above that cover more than 50%), `textOverflow` (points and lines) and `minFontSize`; at `Style`, `bwMode` when declared; at `Full`, `renderComplexity` per slide (command count and raster-island estimate); values come from the scenes rendering uses, are deterministic and are omitted, never guessed, when an element's measurement fails; a measuring request through the core without the rendering contributor fails with `PSA2401`.
 - Tests: tests/PowerSharp.Rendering.Tests/Agent/View/MeasuredDeckViewTests.cs (snapshots at each detail level for a fixture deck; an occluded element listed with its occluder; a failed measurement omitted; the JSON validates against the DeckView schema; `PSA2401` without the contributor).
 
 #### T24.21.02 — setBlackWhiteMode and setBackgroundGraphicsVisible
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: M
 - Depends on: S09.01
 - Spec: FR-SCN-522, FR-AIX-030, FR-AIX-034
-- Files: src/PowerSharp/Agents/Operations/Rendering/SetBlackWhiteModeOperation.cs, src/PowerSharp/Agents/Operations/Rendering/SetBackgroundGraphicsVisibleOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Rendering/SetBlackWhiteModeOperation.cs, src/PowerSharp/Agent/Operations/Rendering/SetBackgroundGraphicsVisibleOperation.cs
 - Done when: Both operations have JSON schemas, validators and appliers in the shared operations engine; `setBlackWhiteMode` takes shape refs and one of the 11 mode names (`color`, `automatic`, `gray`, `lightGray`, `inverseGray`, `grayWhite`, `blackGray`, `blackWhite`, `black`, `white`, `hidden`) or null to clear, rejecting unknown modes with `PSA3805` and non-shape targets with `PSA3804`; `setBackgroundGraphicsVisible` sets `showMasterSp` on a slide or layout ref and rejects other kinds with `PSA3804`; both support dry run and atomic rollback and report changed refs.
 - Tests: tests/PowerSharp.Tests/Agents/Operations/RenderingOperationsTests.cs (valid apply, each error, dry run and rollback for both operations, per TR-AIX-002).
 
 #### T24.21.03 — Scene lint context and the chapter 38 metrics feed
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-SCN-524, FR-AIX-051
@@ -1583,7 +1583,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.21.07 — Vision overlay integration
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-SCN-525, FR-AIX-060
@@ -1606,17 +1606,17 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.22.01 — IRenderCache contract and keys
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: S03.10
 - Spec: FR-SCN-263, FR-SCN-261
-- Files: src/PowerSharp.Rendering/Scene/IRenderCache.cs, src/PowerSharp.Rendering/Scene/Caching/PersistentCacheKey.cs, src/PowerSharp.Rendering/Scene/RenderOptions.cs
+- Files: src/PowerSharp.Rendering/Caching/IRenderCacheStore.cs, src/PowerSharp.Rendering/Scene/Caching/PersistentCacheKey.cs, src/PowerSharp.Rendering/Scene/RenderOptions.cs
 - Done when: `IRenderCache` (`TryGet(key, out bytes)` and `Put(key, bytes)`) is exposed as `RenderOptions.Cache`; keys combine the content hash of the effective page source (or of a master or layout subtree), the effective colour map, page size, colour mode, structure mode, output-changing options, font face identities and a scene format version, so equal content in different presentations hits; entries are `PSDL` binary display lists (chapter 03 §8) followed by the serialized metrics, decoded on a hit.
 - Tests: tests/PowerSharp.Rendering.Tests/Scene/Caching/RenderCacheKeyTests.cs (the same slide in two files gives the same key; a substituted font changes it; a format-version bump invalidates it; a round trip through `PSDL` equals the original page).
 
 #### T24.22.02 — In-memory cache and caller-provided storage
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T24.22.01
 - Spec: FR-SCN-263, FR-SCN-513
@@ -1626,7 +1626,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.22.03 — Cache invalidation and equivalence
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T24.22.02
 - Spec: FR-SCN-263, FR-SCN-264
@@ -1669,7 +1669,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.23.03 — Sketch visual tests
 
-- Status: todo
+- Status: review (the deck and test are there; the reference pictures of PowerPoint are missing, and D-178 is open)
 - Estimate: S
 - Depends on: T24.23.02, S36.04
 - Spec: FR-SCN-107
@@ -1712,7 +1712,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.24.03 — Effect DAG visual tests
 
-- Status: todo
+- Status: review (the decks and tests are there; the reference pictures of PowerPoint are missing)
 - Estimate: S
 - Depends on: T24.24.02, S36.04
 - Spec: FR-SCN-183, TR-SCN-009
@@ -2012,7 +2012,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.28.04 — Fuzz triage and regression seeds
 
-- Status: todo
+- Status: review (seeds, replay and triage are there; the clean run of 24 hours is missing)
 - Estimate: S
 - Depends on: T24.28.02
 - Spec: TR-SCN-018, FR-SCN-511
@@ -2065,7 +2065,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.29.04 — XML documentation review
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-SCN-494, IR-ARC-003

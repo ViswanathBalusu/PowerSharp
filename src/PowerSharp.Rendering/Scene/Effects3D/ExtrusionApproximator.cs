@@ -26,6 +26,9 @@ internal static class ExtrusionApproximator
     // The color of the sides of a shape whose fill has none, as a picture.
     private static readonly ColorF s_neutral = new(0.5f, 0.5f, 0.5f, 1);
 
+    // How far a side of a curve goes on along the next ones: more than a pixel at 72 dpi, so that the smooth edge between two of them lies on one of them and not on the mean color below.
+    private const float Overlap = 1;
+
     /// <summary>Draws the sides.</summary>
     /// <param name="element">The element.</param>
     /// <param name="silhouette">Its outer and inner edges.</param>
@@ -95,6 +98,12 @@ internal static class ExtrusionApproximator
             for (; next < colors.Length && colors[next] == colors[first]; next++)
             {
                 Append(run, sides[next], depth);
+                Vector2 joint = sides[next].End;
+                foreach (Vector2 point in sides[next].Overlap)
+                {
+                    Append(run, sides[next] with { Start = joint, End = point }, depth);
+                    joint = point;
+                }
             }
 
             builder.FillPath(builder.AddPath(run.ToPath()), builder.AddPaint(new SolidPaint(colors[first])));
@@ -129,12 +138,37 @@ internal static class ExtrusionApproximator
                 var normal = new Vector2(along.Y, -along.X);
                 if (Vector2.Dot(normal, depth) > 1e-4f * depth.Length())
                 {
-                    sides.Add(new Side(start, end, normal, Vector2.Dot((start + end) / 2, depth)));
+                    sides.Add(new Side(start, end, normal, Vector2.Dot((start + end) / 2, depth)) { Overlap = GetOverlap(loop, i, depth) });
                 }
             }
         }
 
         return Sort(sides);
+    }
+
+    /// <summary>Gets the points after the end of a side that its overlap goes through, as far as the outline is a curve and faces the camera.</summary>
+    private static Vector2[] GetOverlap(Vector2[] loop, int side, Vector2 depth)
+    {
+        var points = new List<Vector2>();
+        float left = Overlap;
+        Vector2 from = loop[side];
+        Vector2 joint = loop[(side + 1) % loop.Length];
+        for (int i = 2; left > 0 && i <= loop.Length; i++)
+        {
+            Vector2 to = loop[(side + i) % loop.Length];
+            var along = Vector2.Normalize(to - joint);
+            if (!Silhouette.IsSmooth(Silhouette.GetMiter(Vector2.Normalize(joint - from), along)) || Vector2.Dot(new Vector2(along.Y, -along.X), depth) <= 1e-4f * depth.Length())
+            {
+                break;
+            }
+
+            float length = Vector2.Distance(joint, to);
+            points.Add(length <= left ? to : joint + (along * left));
+            left -= length;
+            (from, joint) = (joint, to);
+        }
+
+        return [.. points];
     }
 
     /// <summary>Puts sides into the order from the farthest to the nearest.</summary>
@@ -197,5 +231,27 @@ internal static class ExtrusionApproximator
     /// <param name="End">Where it ends, on the front.</param>
     /// <param name="Normal">The unit normal, away from the shape.</param>
     /// <param name="Nearness">Grows towards the camera.</param>
-    internal readonly record struct Side(Vector2 Start, Vector2 End, Vector2 Normal, float Nearness);
+    internal readonly record struct Side(Vector2 Start, Vector2 End, Vector2 Normal, float Nearness)
+    {
+        private readonly Vector2[]? _overlap;
+
+        /// <summary>Gets the points along the outline, after the end, up to which the side is drawn too.</summary>
+        internal Vector2[] Overlap
+        {
+            get => _overlap ?? [];
+            init => _overlap = value;
+        }
+
+        /// <summary>Tells whether two sides are at one place.</summary>
+        public bool Equals(Side other)
+        {
+            return (Start, End, Normal, Nearness) == (other.Start, other.End, other.Normal, other.Nearness);
+        }
+
+        /// <inheritdoc/>
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Start, End, Normal, Nearness);
+        }
+    }
 }

@@ -51,6 +51,11 @@ internal sealed class ContentHasher
     public string Hash(SlideBase page)
     {
         ArgumentNullException.ThrowIfNull(page);
+        if (page is not (SlideMaster or SlideLayout))
+        {
+            throw new ArgumentException("Only masters and layouts are compared by content, not " + page.DiagnosticName + ".", nameof(page));
+        }
+
         if (!_known.TryGetValue(page, out string? hash))
         {
             hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Serialize(page))));
@@ -58,6 +63,27 @@ internal sealed class ContentHasher
         }
 
         return hash;
+    }
+
+    /// <summary>
+    /// Hashes a slide, layout or master for a cache that outlives the process (spec 24 FR-SCN-263): everything that a save writes for the page, whatever its part name, page ID and relationship
+    /// identifiers are, with the theme of a master and the theme override of the others.
+    /// </summary>
+    /// <param name="page">The page.</param>
+    /// <returns>
+    /// The hash, as lower-case hexadecimal digits, or <see langword="null"/> when the page has something that is only known in its presentation, so that no hash describes it: a link to a slide or custom
+    /// show, the sound of a link, or an ActiveX control.
+    /// </returns>
+    public string? HashForStore(SlideBase page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        string content = Serialize(page);
+        return content.Contains("\"" + TextBodyWriter.CanonicalHyperlinkHost.ObjectPrefix, StringComparison.Ordinal)
+            || content.Contains("\"ppaction:", StringComparison.Ordinal)
+            || content.Contains("<p:controls", StringComparison.Ordinal)
+            || content.Contains("<controls", StringComparison.Ordinal)
+            ? null
+            : Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(content)));
     }
 
     private string Serialize(SlideBase page)
@@ -86,12 +112,20 @@ internal sealed class ContentHasher
                 return Normalize(output) + SerializeTheme(ThemeNodes.Of(master.Theme), scope, (writer, emitter, ids) => ThemePartWriter.Write(writer, emitter, master.Theme, ids));
             case SlideLayout layout:
                 SlideLayoutPartMapper.Write(layout, output, scope, PartName, options);
-                return Normalize(output) + (layout.ThemeOverride is { } theme
-                    ? SerializeTheme(ThemeNodes.Of(theme), scope, (writer, emitter, ids) => ThemePartWriter.WriteOverride(writer, emitter, theme, ids))
-                    : string.Empty);
+                return Normalize(output) + SerializeOverride(layout.ThemeOverride, scope);
+            case Slide slide:
+                SlidePartMapper.Write(slide, output, scope, PartName, options);
+                return Normalize(output) + SerializeOverride(slide.ThemeOverride, scope);
             default:
-                throw new ArgumentException("Only masters and layouts are compared by content, not " + page.DiagnosticName + ".", nameof(page));
+                throw new ArgumentException("There is no content hash of " + page.DiagnosticName + ".", nameof(page));
         }
+    }
+
+    private static string SerializeOverride(ThemeOverride? theme, OperationScope scope)
+    {
+        return theme is null
+            ? string.Empty
+            : SerializeTheme(ThemeNodes.Of(theme), scope, (writer, emitter, ids) => ThemePartWriter.WriteOverride(writer, emitter, theme, ids));
     }
 
     private static string SerializeTheme(IEnumerable<ModelNode> nodes, OperationScope scope, Action<PptxXmlWriter, PreservedXmlEmitter, Func<string, string?>> write)

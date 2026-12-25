@@ -354,11 +354,12 @@ internal sealed class DowngradedOoxmlTagReader
         }
     }
 
-    // The master of the file can be another one than that of the presentation that was saved, with other indexes.
-    private static Placeholder? ChoosePlaceholder(Slide slide, Shape shape, Shape binary)
+    // Without the layouts of the presentation that was saved, those of the file can have other indexes.
+    private Placeholder? ChoosePlaceholder(Slide slide, Shape shape, Shape binary)
     {
         return shape.Placeholder is { } own && slide.Layout is { } layout
-            && layout.Shapes.Descendants().Any(item => item.Placeholder is { } role && role.Type == own.Type && role.EffectiveIndex == own.EffectiveIndex)
+            && (_context.IsRoundTripLayout(layout)
+                || layout.Shapes.Descendants().Any(item => item.Placeholder is { } role && role.Type == own.Type && role.EffectiveIndex == own.EffectiveIndex))
                 ? own
                 : binary.Placeholder ?? shape.Placeholder;
     }

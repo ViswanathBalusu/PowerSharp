@@ -1,0 +1,2 @@
+EMF header True, size in the header matches True
+EMF+ records True, GDI records True

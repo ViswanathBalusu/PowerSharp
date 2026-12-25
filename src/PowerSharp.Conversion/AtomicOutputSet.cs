@@ -25,6 +25,9 @@ internal sealed class AtomicOutputSet : IExportOutput, IDisposable
     private readonly List<string> _createdFolders = [];
     private readonly List<Stream> _streams = [];
 
+    // How many files are in their places. Their temporary names are free again, and another conversion may have them.
+    private int _moved;
+
     public AtomicOutputSet(string root, bool overwrite)
     {
         _root = Path.GetFullPath(root);
@@ -89,12 +92,12 @@ internal sealed class AtomicOutputSet : IExportOutput, IDisposable
                 string? backup = null;
                 if (_overwrite && File.Exists(target))
                 {
-                    backup = temporary + ".old";
-                    File.Move(target, backup);
+                    backup = MoveAway(target);
                 }
 
                 done.Add((target, backup));
                 File.Move(temporary, target);
+                _moved++;
             }
         }
         catch
@@ -103,8 +106,8 @@ internal sealed class AtomicOutputSet : IExportOutput, IDisposable
             {
                 (string target, string? backup) = done[i];
 
-                // The last one was not moved; what has its name then is not ours.
-                if (i < done.Count - 1 || !File.Exists(_files[i].Temporary))
+                // When the last one was not moved, what has its name is not ours.
+                if (i < _moved)
                 {
                     TryDelete(target);
                 }
@@ -132,7 +135,7 @@ internal sealed class AtomicOutputSet : IExportOutput, IDisposable
     public void Dispose()
     {
         CloseStreams();
-        foreach ((string temporary, _) in _files)
+        foreach ((string temporary, _) in _files.Skip(_moved))
         {
             TryDelete(temporary);
         }
@@ -150,6 +153,27 @@ internal sealed class AtomicOutputSet : IExportOutput, IDisposable
         }
     }
 
+    // Gives a file that is replaced a name that no other conversion takes.
+    private static string MoveAway(string target)
+    {
+        string backup;
+        using (FileStream reserved = CreateTemporary(Path.GetDirectoryName(target)!))
+        {
+            backup = reserved.Name;
+        }
+
+        try
+        {
+            File.Move(target, backup, overwrite: true);
+            return backup;
+        }
+        catch
+        {
+            TryDelete(backup);
+            throw;
+        }
+    }
+
     // The first name that nothing has; CreateNew decides it, so conversions into one folder at the same time do not meet.
     private static FileStream CreateTemporary(string folder)
     {
@@ -160,11 +184,18 @@ internal sealed class AtomicOutputSet : IExportOutput, IDisposable
             {
                 return new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
             }
-            catch (IOException) when (Path.Exists(path) && number < MaxTemporaries)
+            catch (IOException exception) when (number < MaxTemporaries && IsTaken(exception, path))
             {
                 // Taken: the next number.
             }
         }
+    }
+
+    // The code of the error says that the name was taken (ERROR_FILE_EXISTS and ERROR_ALREADY_EXISTS of Windows, EEXIST of Unix): to look for the file is not enough, because the conversion that
+    // had it can have moved it to its place since.
+    private static bool IsTaken(IOException exception, string path)
+    {
+        return exception.HResult is unchecked((int)0x80070050) or unchecked((int)0x800700B7) or 17 || Path.Exists(path);
     }
 
     private static void TryDelete(string path)

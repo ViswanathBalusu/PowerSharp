@@ -15,7 +15,11 @@ namespace PowerSharp.Export.Pdf;
 /// <param name="Data">The bytes of the file, a private copy.</param>
 /// <param name="Relationship">The <c>/AFRelationship</c>.</param>
 /// <param name="Description">The description for <c>/Desc</c>, or <see langword="null"/>.</param>
-internal sealed record PdfAssociatedFileRequest(string FileName, string MediaType, byte[] Data, PdfAfRelationship Relationship, string? Description);
+internal sealed record PdfAssociatedFileRequest(string FileName, string MediaType, byte[] Data, PdfAfRelationship Relationship, string? Description)
+{
+    /// <summary>Gets the <c>/AFRelationship</c> of a file that stands for a place in the PDF, or <see langword="null"/> for any other file.</summary>
+    public string? ReservedRelationship { get; init; }
+}
 
 /// <summary>What the profile of the export allows an extension to add (spec 27 FR-PDF-286).</summary>
 internal sealed record PdfExtensionPolicy
@@ -125,6 +129,26 @@ public sealed class PdfExtensionContext
         }
 
         _files.Add(new PdfAssociatedFileRequest(fileName, mediaType, data.ToArray(), relationship, description));
+    }
+
+    /// <summary>Gets a value that tells whether the profile allows associated files.</summary>
+    internal bool AllowsAssociatedFiles => _policy.AllowAssociatedFiles;
+
+    /// <summary>
+    /// Reserves a place for an associated file whose bytes come when the PDF is complete, such as a signed manifest over the other bytes (spec 40 FR-ENH-161). The placeholder is in the
+    /// PDF as it is given, without a filter and without a checksum, so that it can be found and written over.
+    /// </summary>
+    /// <param name="fileName">The name of the file, as in <see cref="AddAssociatedFile"/>.</param>
+    /// <param name="mediaType">The media type.</param>
+    /// <param name="placeholder">Bytes of the size of the file; they are copied.</param>
+    /// <param name="relationship">The <c>/AFRelationship</c>, a name of another standard (ISO 32000-2 Table 43 allows second-class names).</param>
+    /// <param name="description">The description.</param>
+    /// <exception cref="InvalidOperationException">The call of the hook is over.</exception>
+    /// <exception cref="PdfExportException">The profile forbids associated files (<c>PS2726</c>).</exception>
+    internal void ReserveAssociatedFile(string fileName, string mediaType, ReadOnlyMemory<byte> placeholder, string relationship, string description)
+    {
+        AddAssociatedFile(fileName, mediaType, placeholder, PdfAfRelationship.Unspecified, description);
+        _files[^1] = _files[^1] with { ReservedRelationship = relationship };
     }
 
     /// <summary>Asks for a simple text property in an XMP schema of the extension's own.</summary>

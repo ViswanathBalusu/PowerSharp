@@ -21,7 +21,7 @@ internal static class BinarySmoke
     {
         if (!File.Exists(binary))
         {
-            Console.Error.WriteLine("usage: PowerSharp.Mcp.Smoke <path of the published powersharp-mcp>");
+            Console.Error.WriteLine("usage: PowerSharp.Mcp.Smoke --binary <path of the published powersharp-mcp>");
             return 2;
         }
 

@@ -5,6 +5,7 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using PowerSharp.Diagnostics;
@@ -117,7 +118,7 @@ internal sealed class PptPresentationLoader
             using Stream file = source.OpenRead();
             using var decryptor = new PptPersistDecryptor(options, scope);
             var reader = PptReader.Open(file, source.FileName, pptOptions, scope, decryptor);
-            EncryptedSummaryContent? properties = Decrypt(reader, decryptor);
+            EncryptedSummaryContent? properties = reader.Store.IsEncrypted ? OperationTelemetry.Decrypt(format, () => Decrypt(reader, decryptor)) : null;
             presentation = new Presentation(new DeterministicIds(options.IdSeed ?? SeedOf(reader.Document)));
             presentation.AdoptBlobStore(blobs);
             presentation.SourceFormat = format;
@@ -188,6 +189,12 @@ internal sealed class PptPresentationLoader
         ProgressScope progress = _scope.Progress.BeginPhase(ProgressPhase.Reading, 1.0, lists.Masters.Count + slides.Count, ProgressUnit.Slides);
 
         ReadDocumentRecords(payloads, document, info);
+        if (payloads is not null)
+        {
+            // Zooms look for their sections, so the sections are there before the slides are read.
+            DowngradedDocumentTag.Apply(payloads, document.Reader, info.DocInfo, [.. lists.Slides.Select(static slide => slide.SlideId)], IndexSlides(lists, slides), _presentation, _reporter);
+        }
+
         ReadMasters(context, lists, progress);
         ReadNotesAndHandoutMasters(context, info.Atom);
         ReadSlides(context, lists, slides, progress);

@@ -1,0 +1,3 @@
+before: theme PowerSharp, fill of the box Scheme accent1 = Srgb 2D5BB0, heading font Arial
+after: theme Team, fill of the box Scheme accent1 = Srgb FFAA00, heading font Georgia
+repairs when loading: 0

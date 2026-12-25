@@ -50,6 +50,48 @@ public sealed class BevelShaderTests
         scene.Environment.Sink.AssertNone();
     }
 
+    /// <summary>The bands of a curve lie on each other, so that the lighter face does not show between them.</summary>
+    [TestMethod]
+    public void TheBandOfAnEllipse_HasNoSeams()
+    {
+        using ThreeDScene scene = Ellipse(BevelPreset.Slope);
+
+        // Down the dark inner slope on the left and the dark edge on the right, where the outline is nearly upright.
+        foreach (int x in new[] { 111, 159 })
+        {
+            int[] column = [.. Enumerable.Range(143, 25).Select(y => (int)scene.Pixel(x, y).G)];
+            Assert.IsLessThan(90, column[12], "The column is not in a dark part.");
+            for (int i = 1; i < column.Length - 1; i++)
+            {
+                Assert.IsLessThanOrEqualTo(8, Math.Abs(column[i - 1] - (2 * column[i]) + column[i + 1]), $"column {x}, row {143 + i}: {string.Join(' ', column)}");
+            }
+        }
+    }
+
+    /// <summary>The step of the preset cross is narrower than a pixel here. It is a line around the shape, not a row of dots.</summary>
+    [TestMethod]
+    public void AStepNarrowerThanAPixel_IsALine()
+    {
+        using ThreeDScene scene = Ellipse(BevelPreset.Cross);
+
+        // The darkest pixel of the step in each row on the right side.
+        int[] darkest = [.. Enumerable.Range(125, 61).Select(y => Enumerable.Range(144, 15).Min(x => (int)scene.Pixel(x, y).G))];
+
+        Assert.IsLessThan(110, darkest.Max(), string.Join(' ', darkest));
+        Assert.IsLessThan(50, darkest.Max() - darkest.Min(), string.Join(' ', darkest));
+    }
+
+    private static ThreeDScene Ellipse(BevelPreset preset)
+    {
+        var scene = new ThreeDScene(PresetShape.Ellipse);
+        scene.Shape.Transform = scene.Shape.Transform! with { Extent = new Size2D(Length.FromPoints(62), Length.FromPoints(110)) };
+        scene.Shape.Format.Fill = Fill.Solid(ColorSpec.FromSrgb(0x3C, 0x78, 0xB8));
+        scene.Shape.Format.Scene3D = ThreeDScene.Front with { LightRig = new LightRig3D(LightRigType.ThreePoint, LightRigDirection.Top, null) };
+        scene.Shape.Format.Shape3D = ThreeDScene.Format(preset, 14, 10, material: PresetMaterial.WarmMatte);
+        _ = scene.Build();
+        return scene;
+    }
+
     /// <summary>A bevel wider than the shape allows keeps its slope, here 40 / 120, and ends where opposite sides meet.</summary>
     [TestMethod]
     public void WideBevel_IsCutOffInTheMiddle()

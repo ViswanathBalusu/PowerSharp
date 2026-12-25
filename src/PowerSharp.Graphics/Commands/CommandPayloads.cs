@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
 using PowerSharp.Graphics.Building;
@@ -153,10 +152,10 @@ internal readonly record struct GlyphRunDrawPayload(int FillPaint, int Stroke, i
 internal sealed class CommandPayloadWriter
 {
     private readonly PooledBuffer<Matrix3x2> _matrices = new();
-    private readonly List<LayerParams> _layers = [];
+    private readonly PooledBuffer<LayerParams> _layers = new();
     private readonly PooledBuffer<ImageDrawPayload> _imageDraws = new();
     private readonly PooledBuffer<GlyphRunDrawPayload> _glyphRunDraws = new();
-    private readonly List<string> _elementRefs = [];
+    private readonly PooledBuffer<string> _elementRefs = new();
 
     /// <summary>Appends a matrix and creates the <see cref="Opcode.PushTransform"/> command that refers to it.</summary>
     public Command PushTransform(Matrix3x2 transform)

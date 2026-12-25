@@ -82,10 +82,12 @@ internal sealed class SceneBuilder : ISceneBuilder
     internal static DisplayListBuilder CreateBuilder(PageBuildRequest request, SizeF size, ColorF? color)
     {
         SessionSnapshot snapshot = request.Snapshot;
-        return new DisplayListBuilder(size, PageGeometry.GetInfo(request), color, snapshot.Reporter)
-        {
-            CommandBudget = Math.Min(snapshot.Options.Limits.MaxCommandsPerPage, ResourceLimits.Server.MaxDisplayListCommands),
-        };
+        return BuilderPool.Shared.Rent(
+            size,
+            PageGeometry.GetInfo(request),
+            color,
+            snapshot.Reporter,
+            commandBudget: Math.Min(snapshot.Options.Limits.MaxCommandsPerPage, ResourceLimits.Server.MaxDisplayListCommands));
     }
 
     /// <summary>Draws the overlay over the content of a page, which gets the final metrics, and closes the page.</summary>
@@ -96,6 +98,7 @@ internal sealed class SceneBuilder : ISceneBuilder
         _ = page.Budget.IsCommandBudgetSpent();
         page.Builder.CloseScopesTo(0);
         DisplayList list = page.Builder.Build();
+        BuilderPool.Shared.Return(page.Builder);
         ChartVectorGuard.Verify(list, page.Charts);
         return new ScenePage(page.Request.Page, list, page.Metrics) { DroppedLinks = page.DroppedLinks, Texts = page.Texts, ZoomDepth = page.ZoomDepth };
     }

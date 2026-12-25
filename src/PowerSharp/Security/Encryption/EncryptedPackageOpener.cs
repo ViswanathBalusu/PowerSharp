@@ -65,6 +65,11 @@ internal static class EncryptedPackageOpener
             return null;
         }
 
+        return OperationTelemetry.Decrypt(format, () => Decrypt(source, options, format, blobs, scope));
+    }
+
+    private static DecryptedPackage Decrypt(Stream source, LoadOptions options, DocumentFormat format, BlobStore blobs, OperationScope scope)
+    {
         source.Position = 0;
         using var file = CompoundFile.Open(source, scope);
         byte[] descriptor = ReadDescriptor(file, scope);

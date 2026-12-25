@@ -15,7 +15,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- PowerSharp grants its internals to this assembly, and with them its own copy of the attribute; two would be ambiguous (CS0436). -->
+    <Compile Remove="$(PowerSharpEngDir)ModelHierarchyAttribute.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="PowerSharp.Provenance.Tests" />
+    <!-- The exports of a deck that addProvenance signs go through its signer (T40.23.02, T40.23.05). -->
+    <InternalsVisibleTo Include="PowerSharp.Conversion" />
   </ItemGroup>
 
 </Project>

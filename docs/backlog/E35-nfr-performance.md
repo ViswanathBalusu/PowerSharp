@@ -1099,7 +1099,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.16.06 — Telemetry catalog and overhead
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T01.08.03, T35.02.05
 - Spec: NFR-NFR-270, NFR-NFR-271, TR-NFR-010
@@ -1109,7 +1109,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.16.07 — Telemetry privacy and sink behaviour
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.16.06
 - Spec: NFR-NFR-272, NFR-NFR-273, NFR-NFR-274

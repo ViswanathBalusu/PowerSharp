@@ -1,6 +1,6 @@
 # Telemetry catalog
 
-The spans, metrics and attributes of PowerSharp (NFR-NFR-271). All of them go to one `ActivitySource` and one `Meter`, both named `PowerSharp`: `AddSource("PowerSharp")` and `AddMeter("PowerSharp")` in OpenTelemetry, or an `ActivityListener` and a `MeterListener`. The library writes no logs of its own and sends nothing anywhere. With no listener attached, no span is started and nothing is recorded.
+The spans, metrics and attributes of PowerSharp (NFR-NFR-271). All of them go to one `ActivitySource` and one `Meter`, both named `PowerSharp`: `AddSource("PowerSharp")` and `AddMeter("PowerSharp")` in OpenTelemetry, or an `ActivityListener` and a `MeterListener`. The library writes no logs of its own and sends nothing anywhere. With no listener attached, no span is started and nothing is recorded: a benchmark holds the cost to 0.5% of a load or a render, and to 3% with listeners (`telemetry.load.*`, `telemetry.render.*`).
 
 `PowerSharp.Integration.Tests` compares this page with the instruments that the libraries register and with the names in their source.
 
@@ -10,6 +10,10 @@ Names follow the OpenTelemetry style. PowerSharp's own names start with `powersh
 
 | Span | Started by | Meaning |
 |---|---|---|
+| `powersharp.load` | `Presentation.Load`, `LoadAsync` | Loading one presentation, with its format and its number of pages |
+| `powersharp.save` | `Presentation.Save`, `SaveAsync` | Saving one presentation, with its format and its number of pages |
+| `powersharp.decrypt` | loading | Checking the password of an encrypted file and decrypting it; inside the span of the load |
+| `powersharp.font.resolve` | text layout | Finding a font for a request that was not asked before |
 | `powersharp.render.page` | rendering | Rendering one page to pixels |
 | `powersharp.export.page` | exporters | Exporting one page |
 | `powersharp.ai.<feature>` | `PowerSharp.Ai` | One AI feature; `<feature>` is its name |
@@ -17,7 +21,11 @@ Names follow the OpenTelemetry style. PowerSharp's own names start with `powersh
 | `invoke_agent powersharp.deck_agent` | agents | One run of the deck agent |
 | `execute_tool <tool>` | agents | One tool call of a run |
 
-The names `powersharp.load`, `powersharp.save`, `powersharp.font.resolve` and `powersharp.decrypt` are declared in `PowerSharpTelemetry.SpanNames` for hosts and extensions; the library does not start these spans yet.
+The span of a load or a save starts when the arguments are checked. An operation that fails has the status `Error`, `error.type` and an `exception` event. Loads inside the library, such as that of the default template, have no span.
+
+## What is never recorded by default
+
+No span, event or metric has text of the document, a password, a path of the computer or a file name. So `powersharp.font.resolve` has no family: the name comes from the document. Messages of diagnostics and exceptions can hold document text, and they are recorded only with `DiagnosticsOptions.IncludeMessagesInTelemetry`.
 
 ## Span events
 
@@ -30,12 +38,12 @@ The names `powersharp.load`, `powersharp.save`, `powersharp.font.resolve` and `p
 
 ## Metrics
 
-An instrument exists once the library that owns it is used. Those marked "not yet" are registered and public, but nothing in the library adds to them yet.
+An instrument exists once the library that owns it is used. Only operations that succeed have a duration.
 
 | Instrument | Kind | Unit | Attributes | Recorded | Meaning |
 |---|---|---|---|---|---|
-| `powersharp.io.bytes_read` | counter | `By` | `powersharp.format` | not yet | Bytes read from sources, packages and streams |
-| `powersharp.io.bytes_written` | counter | `By` | `powersharp.format` | PDF export | Bytes written to destinations and streams |
+| `powersharp.io.bytes_read` | counter | `By` | `powersharp.format` | loading, pictures, media | Bytes read from the files and streams of the caller. The library sets no format, because it reads before it knows it. A source that is copied counts once, and the decrypted copy of an encrypted file counts again |
+| `powersharp.io.bytes_written` | counter | `By` | `powersharp.format` | saving, PDF export | Bytes written to destinations and streams |
 | `powersharp.blobs.bytes_read` | counter | `By` | `powersharp.blobs.backing` | blob stores | Blob payload bytes handed out |
 | `powersharp.blobs.spills` | counter | `{spill}` | | blob stores | Blobs moved from memory to a temporary file |
 | `powersharp.cache.hits` | counter | `{hit}` | `powersharp.cache.name` | caches | Cache lookups that found an entry |
@@ -48,7 +56,7 @@ An instrument exists once the library that owns it is used. Those marked "not ye
 | `powersharp.export.raster_islands` | counter | `{island}` | `powersharp.format` | PDF export | Parts of exported pages drawn as pixels |
 | `powersharp.export.fonts_embedded` | counter | `{font}` | `powersharp.format` | PDF export | Fonts embedded in exported documents |
 | `powersharp.diagnostics` | counter | `{diagnostic}` | `powersharp.diagnostic.code`, `powersharp.diagnostic.severity` | diagnostics | Diagnostics delivered, and those a cap left out |
-| `powersharp.operation.duration` | histogram | `s` | `powersharp.operation`, `powersharp.format` | not yet | Duration of load, save, render, export, font and decryption operations |
+| `powersharp.operation.duration` | histogram | `s` | `powersharp.operation`, `powersharp.format` | loading, saving, rendering, exporters, text layout | Duration of load, save, render, export, font and decryption operations; `powersharp.operation` is the name of the span |
 | `gen_ai.client.operation.duration` | histogram | `s` | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `error.type` | AI features, agents | How long an operation with a model took |
 | `gen_ai.client.token.usage` | histogram | `{token}` | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.token.type` | AI features, agents | Tokens a call of the model used |
 
@@ -56,7 +64,7 @@ An instrument exists once the library that owns it is used. Those marked "not ye
 
 | Attribute | Unit or values |
 |---|---|
-| `powersharp.format` | A format token such as `pptx` or `pdf` |
+| `powersharp.format` | A format token: `pptx`, `pptm`, `ppsx`, `ppsm`, `potx`, `potm`, `pptx_flat_xml`, `ppt`, `pps`, `pot`, `ppt95`, `odp`, `otp`, `fodp`, or that of an exporter such as `pdf` or `png` |
 | `powersharp.page_count` | pages |
 | `powersharp.page_index` | zero-based index |
 | `powersharp.render.backend` | `managed` or `native` |
@@ -65,7 +73,7 @@ An instrument exists once the library that owns it is used. Those marked "not ye
 | `powersharp.render.fallback.capability` | The name of the missing capability |
 | `powersharp.render.fallback.backend` | The name of the backend |
 | `powersharp.render.simd_width` | lanes; 0 for the native backend |
-| `powersharp.font.family` | A font family name, taken from the document; the library does not set it yet |
+| `powersharp.font.family` | A font family name, for hosts and extensions; the library does not set it |
 | `powersharp.cache.name` | The name of the cache, for example `glyph` |
 | `powersharp.operation` | A span name |
 | `powersharp.blobs.backing` | `package_range`, `memory` or `temporary_file` |
