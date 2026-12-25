@@ -13,10 +13,10 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Agents;
 
 /// <summary>How much of the operation log of a workspace is in the store.</summary>
-/// <param name="Taken">How many entries of the deck in memory are stored.</param>
+/// <param name="TakenSequence">The number that the deck in memory gave its last entry that is stored, or 0. Not a count, because a redaction removes the entries in memory (FR-ENH-263).</param>
 /// <param name="LastSequence">The number of the last stored entry, or 0.</param>
 /// <param name="Bytes">The size of the stored log.</param>
-internal sealed record StoredLog(int Taken, long LastSequence, long Bytes);
+internal sealed record StoredLog(long TakenSequence, long LastSequence, long Bytes);
 
 /// <summary>
 /// Turns the operation log of the decks of workspaces on and keeps it in the store (FR-AGT-054). The actor of an entry is the origin tag of the change, which also names the run
@@ -48,9 +48,9 @@ internal sealed class OperationLogBinding(IWorkspaceStore store, long maxBytes)
     internal async ValueTask SaveAsync(Workspace workspace, CancellationToken cancellationToken)
     {
         Principal principal = workspace.Owner.Principal;
-        int taken = workspace.Log?.Taken ?? 0;
+        long taken = workspace.Log?.TakenSequence ?? 0;
         OperationLogEntry[] entries = await workspace.Owner.Session.ReadAsync(
-            workspace.Deck!.Handle, deck => deck.OperationLog.Skip(taken).ToArray(), cancellationToken).ConfigureAwait(false);
+            workspace.Deck!.Handle, deck => deck.OperationLog.Where(entry => entry.Sequence > taken).ToArray(), cancellationToken).ConfigureAwait(false);
         if (entries.Length == 0)
         {
             return;
@@ -86,7 +86,7 @@ internal sealed class OperationLogBinding(IWorkspaceStore store, long maxBytes)
             throw HostErrors.Store("The workspace is not in the store any more.");
         }
 
-        workspace.Log = new StoredLog(taken + entries.Length, sequence, total - trimmer.Dropped);
+        workspace.Log = new StoredLog(entries[^1].Sequence, sequence, total - trimmer.Dropped);
     }
 
     private static byte[] ToLine(OperationLogEntry entry)

@@ -11769,7 +11769,7 @@
             "type": "string"
           },
           "minItems": 1,
-          "description": "What to remove: comments, speakerNotes, hiddenSlides, hiddenShapes, offSlideContent, coveredShapes, tinyOrTransparentText, personalDocumentProperties, customProperties, customXmlParts, embeddedObjects, externalLinks, macros, recordingsAndTimings, embeddedFonts, thumbnails, revisionAndCreationIds, unusedMasters, unusedLayouts, unusedMedia, sensitivityLabels, aiGenerationRecords, piiRedaction, oleExecutables, unsafeLinks. inspectDocument and scanSecurity name the category of each finding."
+          "description": "What to remove: comments, speakerNotes, hiddenSlides, hiddenShapes, offSlideContent, coveredShapes, tinyOrTransparentText, personalDocumentProperties, customProperties, customXmlParts, embeddedObjects, externalLinks, macros, recordingsAndTimings, embeddedFonts, thumbnails, revisionAndCreationIds, unusedMasters, unusedLayouts, unusedMedia, sensitivityLabels, aiGenerationRecords, piiRedaction, oleExecutables, unsafeLinks, operationLog. inspectDocument and scanSecurity name the category of each finding."
         },
         "piiPatterns": {
           "type": [

@@ -271,6 +271,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `presentation-text` | 1.0 | written by hand | `https://schemas.powersharp.dev/agent/presentation-text/1.0/presentation-text.schema.json` |
 | `raster-image-info` | 1.0 | generated | `https://schemas.powersharp.dev/agent/raster-image-info/1.0/raster-image-info.schema.json` |
 | `raster-options` | 1.0 | generated | `https://schemas.powersharp.dev/agent/raster-options/1.0/raster-options.schema.json` |
+| `rehearsal-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/rehearsal-report/1.0/rehearsal-report.schema.json` |
 | `security-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/security-report/1.0/security-report.schema.json` |
 | `template-view` | 1.0 | generated | `https://schemas.powersharp.dev/agent/template-view/1.0/template-view.schema.json` |
 | `tiff-options` | 1.0 | generated | `https://schemas.powersharp.dev/agent/tiff-options/1.0/tiff-options.schema.json` |
@@ -538,6 +539,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `presentation-text`: The text of a presentation as PowerSharp.Conversion.PresentationText.ToJson writes it: one object per slide, in slide order (spec 34 section 6.7, FR-LOW-128). Every text uses LF as its only line break, has no white space at the end of a line and no LF at the end of the text; a part that is not extracted is the empty string.
 - `raster-image-info`: The JSON that RasterImageInfo.ToJson writes: the size, formats and origin of a rendered image, for the results of tools (spec 25 FR-RAS-403).
 - `raster-options`: The JSON that RasterOptions.FromJson reads: the size, format and look of an image of a page (spec 25 FR-RAS-400). A member that is missing keeps its default.
+- `rehearsal-report`: The JSON that the tool estimateRehearsal answers: how long a talk with a deck takes, slide by slide and in total, and how the notes read (spec 40 section 12).
 - `security-report`: The JSON that the tool scanSecurity answers: active content, disguised files and deceptive links that a static scan found, and what it could not look at (spec 40 section 12).
 - `template-view`: The JSON of a TemplateView: the slide size, themes and layouts that a deck offers for new slides (FR-AIX-122).
 - `tiff-options`: The JSON that TiffOptions.FromJson reads: how the pages of a presentation become one TIFF file (spec 25 FR-RAS-400). A member that is missing keeps its default.

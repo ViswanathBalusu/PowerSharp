@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sample for FR-ENH-060 and FR-ENH-220 (T40.39.03), the code of docs/guides/markdown-to-deck.md and docs/guides/accessibility.md. Tested by tests/PowerSharp.Samples.Tests. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.Samples.MarkdownToDeck</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Import.Markdown\PowerSharp.Import.Markdown.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="plan.md;growth.png" CopyToOutputDirectory="PreserveNewest" Link="MarkdownToDeck/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

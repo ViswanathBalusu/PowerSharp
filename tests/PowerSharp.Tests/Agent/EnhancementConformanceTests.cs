@@ -39,7 +39,6 @@ public sealed class EnhancementConformanceTests
         ["mirrorForRtl"] = "S40.21",
         ["addProvenance"] = "PowerSharp.Provenance.Tests",
         ["readProvenance"] = "PowerSharp.Provenance.Tests",
-        ["estimateRehearsal"] = "S40.31",
         ["importDeckAsCode"] = "SingleFileTests",
         ["extractBindingSchema"] = "T40.09.04",
         ["previewReflow"] = "S40.18",
@@ -70,6 +69,7 @@ public sealed class EnhancementConformanceTests
             _ = DryRunSaveTests.Apply(logged, DryRunSaveTests.Batches["setAltText"], dryRun: false);
             return ExportOperationLogTool.Run(logged).Log;
         },
+        ["estimateRehearsal"] = static deck => EstimateRehearsalTool.Run(deck).Report,
         ["deriveBrandKit"] = static deck => DeriveBrandKitTool.Run("d", _ => deck).Kit,
         ["checkAccessibility"] = static deck => CheckAccessibilityTool.Run(deck).Report,
     };
@@ -83,6 +83,7 @@ public sealed class EnhancementConformanceTests
         ["sanitizeDocument PSA4005"] = static deck => Errors(deck, """{ "op": "sanitizeDocument", "categories": [ "nope" ] }"""),
         ["applyBrandKit PSA4006"] = static deck => Errors(deck, """{ "op": "applyBrandKit", "kit": { "palette": [ "nope" ] } }"""),
         ["applyBrandKit PSA4013"] = static deck => Errors(deck, """{ "op": "setFill", "targets": [ "@A" ], "fill": "#00FF00" }, { "op": "applyBrandKit", "kit": { "palette": [ "#FF0000" ] } }"""),
+        ["estimateRehearsal PSA3806"] = static deck => [EstimateRehearsalTool.Run(deck, 0).ErrorCode],
         ["fixContrast PSA2401"] = static deck => deck.Apply([new FixContrastOperation()]).Errors.Select(static error => (string?)error.Code),
         ["resizeSlides PSA3806"] = static deck => Errors(deck, """{ "op": "resizeSlides", "size": { "width": 914399, "height": "10in" }, "mode": "scale" }"""),
         ["importXliff PSA4008"] = static deck => Errors(deck, """{ "op": "importXliff", "xliff": "<xliff/>" }"""),

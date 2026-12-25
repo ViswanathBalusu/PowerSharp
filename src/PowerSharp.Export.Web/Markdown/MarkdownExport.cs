@@ -67,7 +67,7 @@ public static class MarkdownExport
         ArgumentNullException.ThrowIfNull(output);
         ct.ThrowIfCancellationRequested();
 
-        Document document = RenderDocument(presentation, options, titleOf, ct, out MarkdownDeck deck, bodyOf, imageOf, savesFiles: true);
+        Document document = RenderDocument(presentation, options, titleOf, ct, out _, bodyOf, imageOf, savesFiles: true);
         MarkdownExportOptions effective = LlmMarkdownProfile.Apply(options ?? new MarkdownExportOptions());
 
         // Everything is complete before the first file is created, so a cancelled or failed export leaves no half document.
@@ -89,8 +89,8 @@ public static class MarkdownExport
             files.Add(path);
         }
 
-        var summary = new ExportSummary("markdown", deck.Slides.Count, total, document.Diagnostics);
-        return new MarkdownExportResult(summary, files, MarkdownFlavors.Get(effective.Flavor));
+        var summary = new ExportSummary("markdown", document.SlideCount, total, document.Diagnostics);
+        return new MarkdownExportResult(summary, files, effective.Profile == MarkdownProfile.PowerSharpRoundTrip ? MarkdownRoundTripWriter.Features : MarkdownFlavors.Get(effective.Flavor));
     }
 
     private static string GetMediaType(string path)
@@ -125,6 +125,14 @@ public static class MarkdownExport
 
         var collected = new CollectingDiagnosticsSink();
         var reporter = new DiagnosticsReporter(effective.Runtime.Diagnostics is { } sink ? DiagnosticsSinks.Composite(collected, sink) : collected);
+        if (effective.Profile == MarkdownProfile.PowerSharpRoundTrip)
+        {
+            var roundTrip = new MarkdownRoundTripWriter(presentation, effective, reporter, savesFiles, ct);
+            (string text, int count) = roundTrip.Write();
+            deck = new MarkdownDeck(presentation.Properties.Core.Title ?? string.Empty, []);
+            return new Document(text, [.. roundTrip.Files], [.. collected.Diagnostics], count);
+        }
+
         MarkdownFeatureSet features = MarkdownFlavors.Get(effective.Flavor);
         var escaper = new MarkdownEscaper(features, effective.Flavor, effective.RepeatedSpaces);
         var content = new MarkdownDeckContent(presentation, effective, escaper, reporter, savesFiles, ct);
@@ -139,8 +147,8 @@ public static class MarkdownExport
         }
 
         writer.WriteDeck(deck, effective.Runtime.Progress, ct);
-        return new Document(writer.ToText(), [.. content.Files], [.. collected.Diagnostics]);
+        return new Document(writer.ToText(), [.. content.Files], [.. collected.Diagnostics], deck.Slides.Count);
     }
 
-    private sealed record Document(string Text, IReadOnlyList<(string Path, ReadOnlyMemory<byte> Data)> Files, IReadOnlyList<Diagnostic> Diagnostics);
+    private sealed record Document(string Text, IReadOnlyList<(string Path, ReadOnlyMemory<byte> Data)> Files, IReadOnlyList<Diagnostic> Diagnostics, int SlideCount);
 }

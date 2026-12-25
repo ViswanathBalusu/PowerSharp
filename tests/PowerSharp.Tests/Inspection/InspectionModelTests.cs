@@ -20,7 +20,7 @@ namespace PowerSharp.Tests.Inspection;
 public sealed class InspectionModelTests
 {
     // The categories of FR-ENH-080 written out by hand, in the order of the requirement, with the sanitize category of each.
-    // The unused masters, layouts and media are three categories; the AI category is added by S40.24 (FR-ENH-165).
+    // The unused masters, layouts and media are three categories; the AI category is added by S40.24 (FR-ENH-165), the operation log by T40.30.07 (FR-ENH-263).
     private static readonly (InspectionCategory Category, int Value, SanitizeCategory Sanitize)[] s_expected =
     [
         (InspectionCategory.Comments, 0, SanitizeCategory.Comments),
@@ -45,6 +45,7 @@ public sealed class InspectionModelTests
         (InspectionCategory.UnusedMedia, 19, SanitizeCategory.UnusedMedia),
         (InspectionCategory.SensitivityLabels, 20, SanitizeCategory.SensitivityLabels),
         (InspectionCategory.AiContentWithoutDisclosure, 21, SanitizeCategory.AiGenerationRecords),
+        (InspectionCategory.OperationLog, 22, SanitizeCategory.OperationLog),
     ];
 
     private static readonly string[] s_sortedRefs = ["slide:2/shape:3", "slide:2/shape:11", "slide:9", "slide:10"];
@@ -339,9 +340,9 @@ public sealed class InspectionModelTests
         Assert.AreEqual(4L * 12_700, options.MinimumTextSize.Emu);
         Assert.AreEqual(Ratio.FromPercent(10), options.MinimumTextOpacity);
         Assert.AreEqual(10_000, options.MinimumTextOpacity.Units);
-        Assert.AreEqual(21, options.Categories.Count);
+        Assert.AreEqual(22, options.Categories.Count);
         Assert.IsFalse(options.Categories.Contains(InspectionCategory.AiContentWithoutDisclosure));
-        Assert.AreEqual(22, InspectionOptions.AllCategories.Count);
+        Assert.AreEqual(23, InspectionOptions.AllCategories.Count);
         Assert.IsTrue(InspectionOptions.AllCategories.Contains(InspectionCategory.AiContentWithoutDisclosure));
         options.Validate();
     }

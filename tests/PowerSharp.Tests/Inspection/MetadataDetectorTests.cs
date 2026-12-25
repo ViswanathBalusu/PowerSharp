@@ -99,7 +99,7 @@ public sealed class MetadataDetectorTests
     }
 
     [TestMethod]
-    public void Categories_AreTheFiveMetadataCategories()
+    public void Categories_AreTheSixMetadataCategories()
     {
         CollectionAssert.AreEquivalent(
             new[]
@@ -109,6 +109,7 @@ public sealed class MetadataDetectorTests
                 InspectionCategory.CustomXmlParts,
                 InspectionCategory.Thumbnails,
                 InspectionCategory.RevisionAndCreationIds,
+                InspectionCategory.OperationLog,
             },
             MetadataDetectors.Categories.ToArray());
     }

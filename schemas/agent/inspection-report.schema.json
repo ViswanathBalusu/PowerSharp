@@ -30,7 +30,8 @@
           "unusedLayouts",
           "unusedMedia",
           "sensitivityLabels",
-          "aiContentWithoutDisclosure"
+          "aiContentWithoutDisclosure",
+          "operationLog"
         ]
       },
       "description": "The categories that were inspected. A category that is not listed says nothing about the deck."
@@ -63,7 +64,8 @@
               "unusedLayouts",
               "unusedMedia",
               "sensitivityLabels",
-              "aiContentWithoutDisclosure"
+              "aiContentWithoutDisclosure",
+              "operationLog"
             ]
           },
           "count": {
@@ -128,7 +130,8 @@
               "aiGenerationRecords",
               "piiRedaction",
               "oleExecutables",
-              "unsafeLinks"
+              "unsafeLinks",
+              "operationLog"
             ],
             "description": "The category of sanitizeDocument that removes the items."
           }

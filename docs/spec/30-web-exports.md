@@ -339,7 +339,7 @@ public enum MarkdownFlavor
     Default, CommonMark, Github, GitLab, Gruber, MultiMarkdown, MarkdownExtra, Pandoc, Kramdown, Markua, Maruku, Markdown2,
     Remarkable, Showdown, Ghost, Haroopad, IaWriter, Redcarpet, ScholarlyMarkdown, Taiga, Trello, S9ETextFormatter, XWiki, StackOverflow,
 }
-public enum MarkdownProfile { Standard, LlmFriendly }
+public enum MarkdownProfile { Standard, LlmFriendly, PowerSharpRoundTrip }
 public enum MarkdownExportType { Sequential, TextOnly, Visual }
 public enum MarkdownNewLine { CrLf, Lf, Cr }
 public enum RepeatedSpaceHandling { None, AlternateToNbsp, AllButFirstToNbsp }
@@ -664,6 +664,7 @@ public sealed class SlideAnimationPlayer : IDisposable                          
 | FR-WEB-253 | Output MUST be deterministic and MUST strip trailing whitespace except intentional hard-break spaces. | P1 | M6 | U |
 | FR-WEB-254 | Enhancement: the `LlmFriendly` profile MUST use the Default feature set, force `IncludeRefs`, LF line endings and content-hashed image names, write `## Slide <n>: <title>` headings each followed by `<!-- ref: slide:<id> -->`, put `<!-- ref: … -->` before each shape's content, write charts as data tables, and use no slide count, totals or trailing summaries. The header is a list with author and language; `ShowSlideNumbers` is ignored, because the heading has the number, and `ImageSaving` still works. | P1 | M6 | U |
 | FR-WEB-255 | Enhancement: `LlmFriendly` output MUST be prefix-stable: when slides 1 to k and the deck title, author and language are unchanged, the output up to the end of slide k MUST be byte-identical whatever follows. A flavor without inline HTML leaves the refs out and reports `PS3022` once. | P1 | M6 | U |
+| FR-WEB-256 | Enhancement: the `PowerSharpRoundTrip` profile MUST write what the Markdown importer reads (FR-ENH-065): title, size, footer and slide numbers as front matter, layout and notes as comments, code as fenced blocks with their language, and formulas between `$$`. Pictures are files, or `data:` addresses where no file is saved. What the importer would lose or read in another way MUST be reported as `PS3022` with the ref of the shape and the argument `construct`. | P2 | M6 | R |
 
 ### 4.14 XAML export (P2)
 

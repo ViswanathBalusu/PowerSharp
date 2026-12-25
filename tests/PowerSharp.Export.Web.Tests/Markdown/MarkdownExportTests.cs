@@ -25,7 +25,7 @@ public sealed class MarkdownExportTests
     private static readonly string[] s_exportTypes = ["Sequential", "TextOnly", "Visual"];
     private static readonly string[] s_newLines = ["CrLf", "Lf", "Cr"];
     private static readonly string[] s_repeatedSpaces = ["None", "AlternateToNbsp", "AllButFirstToNbsp"];
-    private static readonly string[] s_profiles = ["Standard", "LlmFriendly"];
+    private static readonly string[] s_profiles = ["Standard", "LlmFriendly", "PowerSharpRoundTrip"];
 
     private static Func<Slide, string?> Titles(params (int Number, string Title)[] titles)
     {
@@ -358,7 +358,7 @@ public sealed class MarkdownExportTests
         var cases = new (string Property, MarkdownExportOptions Options)[]
         {
             ("Flavor", new MarkdownExportOptions { Flavor = (MarkdownFlavor)24 }),
-            ("Profile", new MarkdownExportOptions { Profile = (MarkdownProfile)2 }),
+            ("Profile", new MarkdownExportOptions { Profile = (MarkdownProfile)3 }),
             ("ExportType", new MarkdownExportOptions { ExportType = (MarkdownExportType)(-1) }),
             ("NewLine", new MarkdownExportOptions { NewLine = (MarkdownNewLine)3 }),
             ("RepeatedSpaces", new MarkdownExportOptions { RepeatedSpaces = (RepeatedSpaceHandling)9 }),

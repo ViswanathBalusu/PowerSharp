@@ -96,6 +96,9 @@ public enum PiiPlace
 
     /// <summary>Handwriting.</summary>
     Ink,
+
+    /// <summary>The operation log, in memory or in the package: old texts and the names of the actors.</summary>
+    OperationLog,
 }
 
 /// <summary>Why a place is listed as not covered.</summary>
@@ -202,12 +205,13 @@ public sealed class PiiNotCovered
 /// <summary>The result of <see cref="Redactor"/>.</summary>
 public sealed class PiiReport
 {
-    internal PiiReport(IReadOnlyList<PiiFindingSummary> findings, IReadOnlyList<PiiNotCovered> notCovered, bool isRedacted, bool isVerified)
+    internal PiiReport(IReadOnlyList<PiiFindingSummary> findings, IReadOnlyList<PiiNotCovered> notCovered, bool isRedacted, bool isVerified, bool hasOperationLog)
     {
         Findings = findings;
         NotCovered = notCovered;
         IsRedacted = isRedacted;
         IsVerified = isVerified;
+        HasOperationLog = hasOperationLog;
         Count = findings.Sum(static finding => finding.Count);
     }
 
@@ -225,6 +229,12 @@ public sealed class PiiReport
 
     /// <summary>Gets whether every part of the presentation as it would be saved was searched.</summary>
     public bool IsVerified { get; }
+
+    /// <summary>
+    /// Gets whether the presentation had an operation log. A redaction removes it as a whole (<see cref="IsRedacted"/>), because it names the actors, whom no detector finds; the matches in it are
+    /// in <see cref="Findings"/> under <see cref="PiiPlace.OperationLog"/>.
+    /// </summary>
+    public bool HasOperationLog { get; }
 
     /// <summary>Gets whether the saved file was searched and no match stays in what the detectors can read. Content that is <see cref="PiiNotCoveredReason.NotExamined"/>, such as pictures, can still show personal data.</summary>
     public bool IsClean => IsRedacted && IsVerified && NotCovered.All(static place => place.Reason == PiiNotCoveredReason.NotExamined);

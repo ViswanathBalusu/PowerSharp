@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using PowerSharp.AgentInterface;
+using PowerSharp.AgentInterface.History;
 using PowerSharp.Charts;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Pptx;
@@ -740,7 +741,9 @@ internal sealed partial class TextSourceEnumerator
         var names = new SortedSet<PartName>(Comparer<PartName>.Create(static (left, right) => string.CompareOrdinal(left.Value, right.Value)));
         if (_presentation.PreservedPartsOrNull is { } preserved)
         {
-            foreach (PreservedPart part in preserved.Parts)
+            // The redactor reads the operation log on its own, and removes it.
+            HashSet<PartName> logs = [.. EmbeddedOperationLogPart.Find(_presentation).Select(static part => part.Name)];
+            foreach (PreservedPart part in preserved.Parts.Where(part => !logs.Contains(part.Name)))
             {
                 AddPart(part.Name, part.ContentType, part.OpenRead, names);
             }

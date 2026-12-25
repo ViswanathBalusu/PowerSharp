@@ -51,6 +51,24 @@ internal static class MetadataRemovers
             RemoveInspectedParts(context, SanitizeCategory.RevisionAndCreationIds, InspectionCategory.RevisionAndCreationIds);
             RemoveCreationIds(context);
         }
+
+        if (context.Selects(SanitizeCategory.OperationLog))
+        {
+            RemoveOperationLog(context, SanitizeCategory.OperationLog);
+        }
+    }
+
+    /// <summary>Removes the operation log of the package and of the memory.</summary>
+    /// <param name="context">The run.</param>
+    /// <param name="category">The category that it is removed for: its own, or the redaction.</param>
+    internal static void RemoveOperationLog(SanitizeContext context, SanitizeCategory category)
+    {
+        foreach (InspectionFinding finding in context.Inspect(InspectionCategory.OperationLog))
+        {
+            context.Removed(category, partNames: finding.PartNames, bytes: finding.PartNames.Count > 0 ? finding.Bytes ?? 0 : 0, note: "The operation log was removed; the changes before cannot be replayed from it.");
+        }
+
+        context.Presentation.RemoveOperationLog();
     }
 
     /// <summary>Removes the preserved parts that the inspector lists for a category.</summary>

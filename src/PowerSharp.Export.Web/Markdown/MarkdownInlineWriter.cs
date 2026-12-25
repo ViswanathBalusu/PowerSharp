@@ -37,7 +37,7 @@ internal sealed record MarkdownSegment(string Text)
 }
 
 // Writes the segments of a paragraph as lines of inline Markdown (FR-WEB-237).
-internal sealed partial class MarkdownInlineWriter(MarkdownEscaper escaper, DiagnosticsReporter? reporter)
+internal sealed partial class MarkdownInlineWriter(MarkdownEscaper escaper, DiagnosticsReporter? reporter, Action? cannotWrite = null)
 {
     private const char NoBreakSpace = '\u00A0';
 
@@ -359,6 +359,10 @@ internal sealed partial class MarkdownInlineWriter(MarkdownEscaper escaper, Diag
             else
             {
                 body = marks + body + marks;
+                if (isTight)
+                {
+                    cannotWrite?.Invoke();
+                }
             }
         }
 
@@ -449,6 +453,12 @@ internal sealed partial class MarkdownInlineWriter(MarkdownEscaper escaper, Diag
 
     private void Report()
     {
+        if (cannotWrite is not null)
+        {
+            cannotWrite();
+            return;
+        }
+
         reporter?.Report(DiagnosticDescriptors.MarkdownFlavorCannotExpressConstruct);
     }
 

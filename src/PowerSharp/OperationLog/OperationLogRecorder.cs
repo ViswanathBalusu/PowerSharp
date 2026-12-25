@@ -84,6 +84,13 @@ internal sealed class OperationLogRecorder
         return entry;
     }
 
+    /// <summary>Makes an empty log with the same settings that takes the place of this one. One number is left out for the batch that removed the log, which is not recorded.</summary>
+    /// <returns>The new recorder.</returns>
+    internal OperationLogRecorder Restart()
+    {
+        return new OperationLogRecorder(Options, _clock) { _nextSequence = _nextSequence == long.MaxValue ? _nextSequence : _nextSequence + 1 };
+    }
+
     /// <summary>Puts the entries of an earlier session in front of an empty log; the next entry gets the number after theirs.</summary>
     /// <param name="entries">The entries, the oldest first.</param>
     internal void Restore(IReadOnlyList<OperationLogEntry> entries)

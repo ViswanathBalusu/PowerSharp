@@ -1,0 +1,19 @@
+SpeakerNotes: 1, removed by SpeakerNotes
+PersonalDocumentProperties: 1, removed by PersonalDocumentProperties
+RevisionAndCreationIds: 4, removed by RevisionAndCreationIds
+UnusedLayouts: 1, removed by UnusedLayouts
+UnusedLayouts: 1, removed by UnusedLayouts
+UnusedLayouts: 1, removed by UnusedLayouts
+UnusedLayouts: 1, removed by UnusedLayouts
+UnusedLayouts: 1, removed by UnusedLayouts
+UnusedLayouts: 1, removed by UnusedLayouts
+UnusedLayouts: 1, removed by UnusedLayouts
+UnusedLayouts: 1, removed by UnusedLayouts
+UnusedLayouts: 1, removed by UnusedLayouts
+personal data: 2
+masked: True, saved file searched: True, clean: True
+removed: SpeakerNotes
+removed: PersonalDocumentProperties
+removed: RevisionAndCreationIds
+removed: UnusedLayouts
+findings now: 0

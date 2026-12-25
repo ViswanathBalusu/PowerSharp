@@ -60,7 +60,7 @@ internal static class EnhancementCatalog
         Existing("fixAltText"),
         Tool("exportOperationLog", null, "operation-log-entry"),
         Destructive("replayOperationLog", true, "PSA4001"),
-        Tool("estimateRehearsal", null, null),
+        Tool("estimateRehearsal", null, "rehearsal-report", "PSA3806"),
         Tool("exportDeckAsCode", null, "deck-as-code"),
         Operation("importDeckAsCode", "PSA4012"),
         Tool("extractBindingSchema", null, null),

@@ -84,6 +84,12 @@ public enum InspectionCategory
     /// category is not among the <see cref="InspectionOptions.DefaultCategories"/>.
     /// </summary>
     AiContentWithoutDisclosure = 21,
+
+    /// <summary>
+    /// The operation log (FR-ENH-263): the one that the package holds and the one in memory, which a save with
+    /// <see cref="PowerSharp.Formats.Pptx.PptxSaveOptions.EmbedOperationLog"/> would write. It holds texts that no slide shows any more and the names of the actors.
+    /// </summary>
+    OperationLog = 22,
 }
 
 /// <summary>Members of <see cref="InspectionCategory"/> that are not part of the enum itself.</summary>
@@ -122,6 +128,7 @@ public static class InspectionCategoryExtensions
             InspectionCategory.UnusedMedia => SanitizeCategory.UnusedMedia,
             InspectionCategory.SensitivityLabels => SanitizeCategory.SensitivityLabels,
             InspectionCategory.AiContentWithoutDisclosure => SanitizeCategory.AiGenerationRecords,
+            InspectionCategory.OperationLog => SanitizeCategory.OperationLog,
             _ => throw new ArgumentOutOfRangeException(nameof(category), category, "The value is not a member of InspectionCategory."),
         };
     }

@@ -17,6 +17,9 @@ public sealed partial class GuideCodeTests
     [DataRow("ai-tools.md", "Ai/FunctionCalling Mcp/EmbeddedServer")]
     [DataRow("provenance-and-ai-disclosure.md", "PowerSharp.Samples.Provenance")]
     [DataRow("security-scanning.md", "PowerSharp.Samples.Provenance")]
+    [DataRow("markdown-to-deck.md", "PowerSharp.Samples.MarkdownToDeck")]
+    [DataRow("accessibility.md", "PowerSharp.Samples.MarkdownToDeck")]
+    [DataRow("inspect-and-sanitize.md", "PowerSharp.Samples.Sanitize")]
     public void Code_IsThatOfTheSample(string guide, string samples)
     {
         string text = File.ReadAllText(Path.Combine(s_root, "docs", "guides", guide));
@@ -34,6 +37,9 @@ public sealed partial class GuideCodeTests
     [DataRow("ai-tools.md")]
     [DataRow("provenance-and-ai-disclosure.md")]
     [DataRow("security-scanning.md")]
+    [DataRow("markdown-to-deck.md")]
+    [DataRow("accessibility.md")]
+    [DataRow("inspect-and-sanitize.md")]
     public void Links_LeadToFiles(string guide)
     {
         string folder = Path.Combine(s_root, "docs", "guides");

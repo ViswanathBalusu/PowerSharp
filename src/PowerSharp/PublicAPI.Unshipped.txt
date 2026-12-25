@@ -1582,6 +1582,7 @@ PowerSharp.RichText.VerticalTextKind.Vertical270 = 2 -> PowerSharp.RichText.Vert
 PowerSharp.RichText.VerticalTextKind.WordArtVertical = 3 -> PowerSharp.RichText.VerticalTextKind
 PowerSharp.RichText.VerticalTextKind.WordArtVerticalRtl = 6 -> PowerSharp.RichText.VerticalTextKind
 PowerSharp.Sanitization.SanitizeCategory.OleExecutables = 23 -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeCategory.OperationLog = 25 -> PowerSharp.Sanitization.SanitizeCategory
 PowerSharp.Sanitization.SanitizeCategory.UnsafeLinks = 24 -> PowerSharp.Sanitization.SanitizeCategory
 PowerSharp.Sanitization.SanitizeOptions.LinkResolver.get -> PowerSharp.Primitives.Resources.IResourceResolver?
 PowerSharp.Sanitization.SanitizeOptions.LinkResolver.init -> void
@@ -7298,6 +7299,7 @@ PowerSharp.Inspection.InspectionCategory.ExternalLinks = 11 -> PowerSharp.Inspec
 PowerSharp.Inspection.InspectionCategory.HiddenShapes = 3 -> PowerSharp.Inspection.InspectionCategory
 PowerSharp.Inspection.InspectionCategory.HiddenSlides = 2 -> PowerSharp.Inspection.InspectionCategory
 PowerSharp.Inspection.InspectionCategory.Macros = 12 -> PowerSharp.Inspection.InspectionCategory
+PowerSharp.Inspection.InspectionCategory.OperationLog = 22 -> PowerSharp.Inspection.InspectionCategory
 PowerSharp.Inspection.InspectionCategory.OffSlideContent = 4 -> PowerSharp.Inspection.InspectionCategory
 PowerSharp.Inspection.InspectionCategory.PersonalDocumentProperties = 7 -> PowerSharp.Inspection.InspectionCategory
 PowerSharp.Inspection.InspectionCategory.RecordingsAndTimings = 13 -> PowerSharp.Inspection.InspectionCategory
@@ -27578,6 +27580,7 @@ PowerSharp.Privacy.PiiPlace.MasterText = 3 -> PowerSharp.Privacy.PiiPlace
 PowerSharp.Privacy.PiiPlace.Media = 23 -> PowerSharp.Privacy.PiiPlace
 PowerSharp.Privacy.PiiPlace.Name = 7 -> PowerSharp.Privacy.PiiPlace
 PowerSharp.Privacy.PiiPlace.Notes = 2 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.OperationLog = 27 -> PowerSharp.Privacy.PiiPlace
 PowerSharp.Privacy.PiiPlace.PackagePart = 21 -> PowerSharp.Privacy.PiiPlace
 PowerSharp.Privacy.PiiPlace.PreservedContent = 20 -> PowerSharp.Privacy.PiiPlace
 PowerSharp.Privacy.PiiPlace.SlideText = 0 -> PowerSharp.Privacy.PiiPlace
@@ -27586,6 +27589,7 @@ PowerSharp.Privacy.PiiPlace.Tags = 15 -> PowerSharp.Privacy.PiiPlace
 PowerSharp.Privacy.PiiReport
 PowerSharp.Privacy.PiiReport.Count.get -> int
 PowerSharp.Privacy.PiiReport.Findings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Privacy.PiiFindingSummary!>!
+PowerSharp.Privacy.PiiReport.HasOperationLog.get -> bool
 PowerSharp.Privacy.PiiReport.IsClean.get -> bool
 PowerSharp.Privacy.PiiReport.IsRedacted.get -> bool
 PowerSharp.Privacy.PiiReport.IsVerified.get -> bool
@@ -28385,3 +28389,10 @@ PowerSharp.SmartArt.LayoutDefinitionBuilder.LayoutDefinitionBuilder(string! uniq
 PowerSharp.SmartArt.LayoutDefinitionBuilder.MinVersion(string! value) -> PowerSharp.SmartArt.LayoutDefinitionBuilder!
 PowerSharp.SmartArt.LayoutDefinitionBuilder.Root(string! name, System.Action<PowerSharp.SmartArt.LayoutContentBuilder!>! content, string? styleLabel = null, PowerSharp.SmartArt.ChildOrder childOrder = PowerSharp.SmartArt.ChildOrder.Bottom) -> PowerSharp.SmartArt.LayoutDefinitionBuilder!
 PowerSharp.SmartArt.LayoutDefinitionBuilder.Title(string! value, string! language = "") -> PowerSharp.SmartArt.LayoutDefinitionBuilder!
+PowerSharp.AgentInterface.Tools.EstimateRehearsalResult
+PowerSharp.AgentInterface.Tools.EstimateRehearsalResult.ErrorCode.get -> string?
+PowerSharp.AgentInterface.Tools.EstimateRehearsalResult.ErrorMessage.get -> string?
+PowerSharp.AgentInterface.Tools.EstimateRehearsalResult.JsonPointer.get -> string?
+PowerSharp.AgentInterface.Tools.EstimateRehearsalResult.Report.get -> string?
+PowerSharp.AgentInterface.Tools.EstimateRehearsalTool
+static PowerSharp.AgentInterface.Tools.EstimateRehearsalTool.Run(PowerSharp.Presentation! presentation, double? wordsPerMinute = null) -> PowerSharp.AgentInterface.Tools.EstimateRehearsalResult!

@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/rehearsal-report/1.0/rehearsal-report.schema.json",
+  "title": "RehearsalReport",
+  "description": "The JSON that the tool estimateRehearsal answers: how long a talk with a deck takes, slide by slide and in total, and how the notes read (spec 40 section 12).",
+  "type": "object",
+  "properties": {
+    "wordsPerMinute": {
+      "type": "number",
+      "description": "How many words the estimate takes for a minute of speech."
+    },
+    "hiddenSlides": {
+      "type": "integer",
+      "description": "How many slides are hidden. They are in the list, but not in the sums."
+    },
+    "unknownMedia": {
+      "type": "integer",
+      "description": "How many media of the slides that are shown have no known length. They count as nothing, so the talk is longer than the estimate."
+    },
+    "slides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "The slide."
+          },
+          "number": {
+            "type": "integer",
+            "description": "The place of the slide in the deck, from 1."
+          },
+          "hidden": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "true when the slide is hidden, and so not in the sums."
+          },
+          "media": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string"
+                },
+                "seconds": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "ref"
+              ]
+            },
+            "description": "The media that the slide starts itself, with their length when it is known."
+          },
+          "totalSeconds": {
+            "type": "number",
+            "description": "The sum of the parts. That of the talk counts all slides that are not hidden."
+          },
+          "speakingSeconds": {
+            "type": "number"
+          },
+          "transitionSeconds": {
+            "type": "number"
+          },
+          "animationSeconds": {
+            "type": "number"
+          },
+          "mediaSeconds": {
+            "type": "number",
+            "description": "What media play longer than the effects of their slide."
+          }
+        },
+        "required": [
+          "ref",
+          "number",
+          "totalSeconds",
+          "speakingSeconds",
+          "transitionSeconds",
+          "animationSeconds",
+          "mediaSeconds"
+        ]
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string",
+            "description": "The notes."
+          },
+          "message": {
+            "type": "string",
+            "description": "The numbers in words, with advice when a limit is passed."
+          },
+          "words": {
+            "type": "number"
+          },
+          "sentences": {
+            "type": "number"
+          },
+          "averageSentenceWords": {
+            "type": "number"
+          },
+          "longestSentenceWords": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rule",
+          "severity",
+          "ref",
+          "message",
+          "words",
+          "sentences",
+          "averageSentenceWords",
+          "longestSentenceWords"
+        ]
+      },
+      "description": "What the notes are like to read out, for each slide whose notes have words."
+    },
+    "totalSeconds": {
+      "type": "number",
+      "description": "The sum of the parts. That of the talk counts all slides that are not hidden."
+    },
+    "speakingSeconds": {
+      "type": "number"
+    },
+    "transitionSeconds": {
+      "type": "number"
+    },
+    "animationSeconds": {
+      "type": "number"
+    },
+    "mediaSeconds": {
+      "type": "number",
+      "description": "What media play longer than the effects of their slide."
+    }
+  },
+  "required": [
+    "wordsPerMinute",
+    "hiddenSlides",
+    "unknownMedia",
+    "slides",
+    "findings",
+    "totalSeconds",
+    "speakingSeconds",
+    "transitionSeconds",
+    "animationSeconds",
+    "mediaSeconds"
+  ]
+}

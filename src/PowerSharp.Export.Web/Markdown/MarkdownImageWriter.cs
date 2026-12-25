@@ -110,8 +110,10 @@ internal sealed class MarkdownImageWriter(Presentation presentation, MarkdownExp
         };
     }
 
-    // Without a file and without a callback there is nothing to link to.
-    private bool IsUsed => savesFiles || options.ImageSaving is not null;
+    // Without a file and without a callback there is nothing to link to, except for the importer, which reads data addresses.
+    private bool IsUsed => savesFiles || options.ImageSaving is not null || IsRoundTrip;
+
+    private bool IsRoundTrip => options.Profile == MarkdownProfile.PowerSharpRoundTrip;
 
     private string? GetLink(PictureFrame frame, string alt)
     {
@@ -183,6 +185,11 @@ internal sealed class MarkdownImageWriter(Presentation presentation, MarkdownExp
         if (options.ImageSaving?.Invoke(new MarkdownImageContext(source, mediaType, mediaType == SvgType, data, relative, alt)) is { } given)
         {
             return Html.UrlPolicy.Filter(given, Html.UrlUse.Resource, reporter);
+        }
+
+        if (!savesFiles && IsRoundTrip)
+        {
+            return "data:" + mediaType + ";base64," + Convert.ToBase64String(data.Span);
         }
 
         if (!savesFiles || Html.UrlPolicy.Filter(options.BaseUrl + string.Join('/', relative.Split('/').Select(Uri.EscapeDataString)), Html.UrlUse.Resource, reporter) is not { } link)

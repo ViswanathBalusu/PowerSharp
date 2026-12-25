@@ -7,6 +7,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.AgentInterface;
+using PowerSharp.AgentInterface.History;
 using PowerSharp.Formats;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives.Diagnostics;
@@ -24,6 +25,10 @@ namespace PowerSharp.Privacy;
 /// <remarks>
 /// <para>The mask takes the place of the characters of a match inside each run, so the formatting stays. Cached copies follow: the drawing of a changed SmartArt diagram is made anew or removed, and the thumbnail is removed when anything was masked.</para>
 /// <para>What the redaction cannot reach is in <see cref="PiiReport.NotCovered"/>. Reports, exceptions and diagnostics of these methods never hold what was found (FR-ENH-901). The detectors look for patterns: names and postal addresses of people are no pattern.</para>
+/// <para>
+/// The operation log (<see cref="Presentation.OperationLog"/>) holds old texts and the names of the actors, which no detector knows. A redaction therefore removes it as a whole, the entries in memory and the
+/// part of the package, also when nothing else has to be masked (<see cref="PiiReport.HasOperationLog"/>); the recording goes on with the next batch.
+/// </para>
 /// <para>A redaction is one change of the presentation: an open transaction can take it back, and it takes itself back when it fails or is cancelled. An undo history that an application keeps still holds the old texts in memory; it is not saved.</para>
 /// </remarks>
 public static class Redactor
@@ -127,7 +132,7 @@ public static class Redactor
                 return;
             }
 
-            string[] texts = [.. Content.Sources.Select(static source => source.Text).Where(static text => !string.IsNullOrWhiteSpace(text)).Distinct(StringComparer.Ordinal)];
+            string[] texts = [.. Content.Sources.Select(static source => source.Text).Concat(LogTexts().Select(static text => text.Text)).Where(static text => !string.IsNullOrWhiteSpace(text)).Distinct(StringComparer.Ordinal)];
             foreach (IPiiDetector detector in _options.Detectors)
             {
                 await detector.PrepareAsync(texts, _cancellation).ConfigureAwait(false);
@@ -147,8 +152,23 @@ public static class Redactor
                 }
             }
 
+            AddLog(report);
             bool isVerified = SearchSaved(report, wasRedacted: false);
-            return report.Create(isRedacted: false, isVerified);
+            return report.Create(isRedacted: false, isVerified, _withAssets && _presentation.HasOperationLog);
+        }
+
+        // A rule that runs after every edit does not read the log each time; the inspector names the log.
+        private IEnumerable<(string Text, string? PartName)> LogTexts()
+        {
+            return _withAssets ? EmbeddedOperationLogPart.ReadTexts(_presentation) : [];
+        }
+
+        private void AddLog(ReportBuilder report)
+        {
+            foreach ((string text, string? partName) in LogTexts())
+            {
+                report.Add(new ObjectTextSource(PiiPlace.OperationLog, null, partName, text, []), _scanner.Scan(text));
+            }
         }
 
         public PiiReport Redact()
@@ -173,16 +193,23 @@ public static class Redactor
                 }
             }
 
-            if (found.Count == 0)
+            bool hasLog = _presentation.HasOperationLog;
+            if (found.Count == 0 && !hasLog)
             {
-                return report.Create(isRedacted: true, SearchSaved(report, wasRedacted: true));
+                return report.Create(isRedacted: true, SearchSaved(report, wasRedacted: true), hasLog);
             }
 
+            AddLog(report);
             using var transaction = ImportTransaction.Begin(_presentation);
-            Apply(found, report);
+            _presentation.RemoveOperationLog();
+            if (found.Count > 0)
+            {
+                Apply(found, report);
+            }
+
             bool isVerified = SearchSaved(report, wasRedacted: true);
             transaction.Commit();
-            return report.Create(isRedacted: true, isVerified);
+            return report.Create(isRedacted: true, isVerified, hasLog);
         }
 
         private void Apply(List<(TextSource Source, IReadOnlyList<PiiMatch> Matches)> found, ReportBuilder report)
@@ -425,13 +452,14 @@ internal sealed class ReportBuilder(bool keepsText)
         }
     }
 
-    public PiiReport Create(bool isRedacted, bool isVerified)
+    public PiiReport Create(bool isRedacted, bool isVerified, bool hasOperationLog)
     {
         return new PiiReport(
             Array.AsReadOnly<PiiFindingSummary>([.. _found.Select(static entry => new PiiFindingSummary(entry.Key.Category, entry.Key.Place, entry.Value.Count, entry.Value.Refs, entry.Value.Parts, [.. entry.Value.Texts]))]),
             Array.AsReadOnly<PiiNotCovered>([.. _uncovered.Select(static entry => new PiiNotCovered(entry.Key.Place, entry.Key.Reason, entry.Value.Count, entry.Value.Refs, entry.Value.Parts))]),
             isRedacted,
-            isVerified);
+            isVerified,
+            hasOperationLog);
     }
 
     private sealed class Found

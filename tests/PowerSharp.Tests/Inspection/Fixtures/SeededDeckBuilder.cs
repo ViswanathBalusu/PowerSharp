@@ -33,7 +33,7 @@ internal static class SeededDeckBuilder
         using var output = new MemoryStream();
         deck.Save(output, DocumentFormat.Pptm);
 
-        // What only a file holds: fonts, a label part, revision information, a thumbnail and an image that nothing refers to.
+        // What only a file holds: fonts, a label part, revision information, a thumbnail, an operation log and an image that nothing refers to.
         byte[] edited = ObjectDecks.Edit(
             output.ToArray(),
             static xml => xml,
@@ -42,11 +42,13 @@ internal static class SeededDeckBuilder
             ("ppt/revisionInfo.xml", "application/vnd.ms-powerpoint.revisioninfo+xml", Encoding.UTF8.GetBytes("<p1510:revInfo xmlns:p1510=\"http://schemas.microsoft.com/office/powerpoint/2015/10/main\"/>")),
             ("docMetadata/LabelInfo.xml", "application/vnd.ms-office.classificationlabels+xml", Encoding.UTF8.GetBytes("<clbl:labelList xmlns:clbl=\"http://schemas.microsoft.com/office/2020/mipLabelMetadata\"/>")),
             ("docProps/thumbnail.jpeg", "image/jpeg", ObjectDecks.Png),
+            ("powersharp/oplog/log.jsonl", "application/x-ndjson", Encoding.UTF8.GetBytes("{\"actor\":\"" + Secret + "\"}\n")),
             ("ppt/media/image900.png", "image/png", ObjectDecks.Png));
         edited = PiiDeck.EditEntry(edited, "_rels/.rels", static xml => Append(
             xml,
             ObjectDecks.Relationship("rIdThumb", "http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail", "docProps/thumbnail.jpeg")
-                + ObjectDecks.Relationship("rIdLabel", MsRel + "2020/02/relationships/classificationlabels", "docMetadata/LabelInfo.xml")));
+                + ObjectDecks.Relationship("rIdLabel", MsRel + "2020/02/relationships/classificationlabels", "docMetadata/LabelInfo.xml")
+                + ObjectDecks.Relationship("rIdLog", "http://schemas.powersharp.dev/2026/relationships/oplog", "powersharp/oplog/log.jsonl")));
         edited = PiiDeck.EditEntry(edited, "ppt/_rels/presentation.xml.rels", static xml => Append(
             xml,
             ObjectDecks.Relationship("rIdFont", Odr + "font", "fonts/font1.fntdata") + ObjectDecks.Relationship("rIdRev", MsRel + "2015/10/relationships/revisionInfo", "revisionInfo.xml")));

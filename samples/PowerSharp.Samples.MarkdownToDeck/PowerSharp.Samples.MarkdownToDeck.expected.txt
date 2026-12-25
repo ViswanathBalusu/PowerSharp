@@ -1,0 +1,3 @@
+slides: 6
+criteria to look at: True
+repairs: Applied

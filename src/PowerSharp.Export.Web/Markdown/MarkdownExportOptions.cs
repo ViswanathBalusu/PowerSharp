@@ -21,6 +21,13 @@ namespace PowerSharp.Export.Web;
 /// <see cref="IncludeRefs"/> say, and its headings have the slide numbers instead of a line of <see cref="ShowSlideNumbers"/>. The other options stay in effect. The text up to the end of a slide does not
 /// depend on the slides after it, as long as the title, the author and the language of the deck stay the same and the links of an <see cref="ImageSaving"/> callback depend on the picture only.
 /// </para>
+/// <para>
+/// <b>The profile for the importer.</b> <see cref="MarkdownProfile.PowerSharpRoundTrip"/> writes what the Markdown importer of PowerSharp reads: the title, the size and the footer as front matter, the layout and
+/// the notes of each slide as comments, code as fenced blocks with their language and formulas between two pairs of dollar signs. The importer takes one text, one table and one picture for each slide. Something
+/// of a slide that it would lose or read in another way is reported as <c>PS3022</c> with the ref of the shape and the argument <c>construct</c>. How a slide looks (places, sizes, colors, animations) is no part
+/// of the document and is not reported. A picture is a file, or a <c>data:</c> address where no file is saved. Of the options, <see cref="NewLine"/>, <see cref="FileName"/>, <see cref="ImagesFolder"/>,
+/// <see cref="BaseUrl"/>, <see cref="IncludeHiddenSlides"/>, <see cref="Pages"/>, <see cref="IncludeNotes"/>, <see cref="ImageSaving"/>, <see cref="Rendering"/> and <see cref="Runtime"/> are used.
+/// </para>
 /// </remarks>
 public sealed record MarkdownExportOptions
 {
@@ -211,6 +218,9 @@ public enum MarkdownProfile
 
     /// <summary>The prefix-stable document with refs for language models (FR-WEB-254, FR-WEB-255).</summary>
     LlmFriendly,
+
+    /// <summary>The document that the Markdown importer of PowerSharp reads back to an equivalent deck (FR-ENH-065).</summary>
+    PowerSharpRoundTrip,
 }
 
 /// <summary>What the Markdown document holds (FR-WEB-233 to FR-WEB-235).</summary>

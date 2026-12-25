@@ -4,7 +4,7 @@ namespace PowerSharp.Sanitization;
 
 /// <summary>
 /// One kind of hidden or personal data that <c>Sanitize</c> can remove (spec 40 FR-ENH-082): one member for each
-/// <see cref="PowerSharp.Inspection.InspectionCategory"/> plus <see cref="PiiRedaction"/>.
+/// <see cref="PowerSharp.Inspection.InspectionCategory"/>, plus <see cref="PiiRedaction"/>, <see cref="OleExecutables"/> and <see cref="UnsafeLinks"/>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -103,4 +103,10 @@ public enum SanitizeCategory
     /// The hyperlinks that run a script or a program or open a local file (rule PSL4033) and those whose text shows another domain (rule PSL4034). The text stays.
     /// </summary>
     UnsafeLinks = 24,
+
+    /// <summary>
+    /// The operation log (<see cref="Presentation.OperationLog"/>): the part of the package and the entries in memory. The recording goes on with the next batch of operations;
+    /// a batch that removes the log is not in the new one. <see cref="PiiRedaction"/> removes the log too.
+    /// </summary>
+    OperationLog = 25,
 }

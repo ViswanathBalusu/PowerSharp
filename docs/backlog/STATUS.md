@@ -33,7 +33,7 @@
 | [E27](E27-pdf-export.md) | PDF export | 26 | 145 | 111 | 0 | 0 | 209.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 40 | 0 | 0 | 58.5 |
 | [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 54 | 0 | 0 | 83.5 |
-| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 79 | 0 | 0 | 143 |
+| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 80 | 0 | 0 | 143 |
 | [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 141 | 0 | 0 | 330.3 |
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 87 | 65 | 0 | 0 | 105 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 25 | 0 | 0 | 49.8 |
@@ -43,11 +43,11 @@
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 14 | 0 | 0 | 51.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 97 | 91 | 0 | 0 | 142.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 64 | 0 | 0 | 148.5 |
-| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 219 | 146 | 0 | 0 | 328 |
+| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 219 | 153 | 0 | 0 | 328 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 121 | 0 | 0 | 253 |
-| **Total** | | 929 | 4872 | 3937 | 0 | 1 | 7141.5 |
+| **Total** | | 929 | 4872 | 3945 | 0 | 1 | 7141.5 |
 
-Requirements defined in the spec: 8863.
+Requirements defined in the spec: 8864.
 
 ## Next ready tasks
 

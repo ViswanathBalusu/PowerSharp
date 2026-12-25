@@ -117,7 +117,9 @@
     <Project Path="samples/Media/VideoWithCaptionsSample/VideoWithCaptionsSample.csproj" />
     <Project Path="samples/PowerSharp.Samples.DeckDiff/PowerSharp.Samples.DeckDiff.csproj" />
     <Project Path="samples/PowerSharp.Samples.DistributedRenderCache/PowerSharp.Samples.DistributedRenderCache.csproj" />
+    <Project Path="samples/PowerSharp.Samples.MarkdownToDeck/PowerSharp.Samples.MarkdownToDeck.csproj" />
     <Project Path="samples/PowerSharp.Samples.Provenance/PowerSharp.Samples.Provenance.csproj" />
+    <Project Path="samples/PowerSharp.Samples.Sanitize/PowerSharp.Samples.Sanitize.csproj" />
     <Project Path="samples/DocumentModel/BuildFromTemplate/BuildFromTemplate.csproj" />
     <Project Path="samples/DocumentModel/MergeDecks/MergeDecks.csproj" />
     <Project Path="samples/DocumentModel/ReviewComments/ReviewComments.csproj" />

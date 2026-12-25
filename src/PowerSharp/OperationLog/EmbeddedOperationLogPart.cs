@@ -4,9 +4,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Privacy;
 
 namespace PowerSharp.AgentInterface.History;
 
@@ -30,6 +32,71 @@ internal static class EmbeddedOperationLogPart
     public static bool IsLog(Relationship relationship)
     {
         return relationship is { TargetMode: TargetMode.Internal, ResolvedTarget: not null } && string.Equals(relationship.Type, RelationshipType, StringComparison.Ordinal);
+    }
+
+    /// <summary>Finds the logs of the source package that a save would keep, readable or not.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <returns>The parts; usually none or one.</returns>
+    public static IReadOnlyList<PreservedPart> Find(Presentation presentation)
+    {
+        if (presentation.PreservedPartsOrNull is not { } parts)
+        {
+            return [];
+        }
+
+        var found = new List<PreservedPart>();
+        foreach (PreservedLink link in parts.GetLinks(null))
+        {
+            if (IsLog(link.Relationship)
+                && link.Relationship.ResolvedTarget is { } name
+                && !presentation.IsPreservedPartRemoved(name)
+                && parts.TryGetPart(name, out PreservedPart? part)
+                && part is not null
+                && !found.Contains(part))
+            {
+                found.Add(part);
+            }
+        }
+
+        return found;
+    }
+
+    /// <summary>
+    /// Reads the texts of the log for a search: each string of the operations and each actor, of the part and of the entries in memory. A line that is in both is read once, and one that is no JSON is
+    /// a text as it stands.
+    /// </summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <returns>The texts with the name of the part, or <see langword="null"/> for an entry in memory.</returns>
+    public static IEnumerable<(string Text, string? PartName)> ReadTexts(Presentation presentation)
+    {
+        var lines = new HashSet<string>(StringComparer.Ordinal);
+        foreach (PreservedPart part in Find(presentation))
+        {
+            using Stream content = part.OpenRead();
+            using var reader = new StreamReader(content, Encoding.UTF8);
+            while (reader.ReadLine() is { } line)
+            {
+                if (lines.Add(line))
+                {
+                    foreach (string text in JsonTexts.Read(line))
+                    {
+                        yield return (text, part.Name.Value);
+                    }
+                }
+            }
+        }
+
+        foreach (OperationLogEntry entry in presentation.OperationLog)
+        {
+            string line = OperationLogJsonl.ToText([entry]).TrimEnd('\n');
+            if (lines.Add(line))
+            {
+                foreach (string text in JsonTexts.Read(line))
+                {
+                    yield return (text, null);
+                }
+            }
+        }
     }
 
     /// <summary>Writes the content of the part.</summary>

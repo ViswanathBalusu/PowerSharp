@@ -38,7 +38,8 @@ internal sealed class ChangeList(IWorkspaceStore store)
             deck => (deck.Version, deck.OperationLog.ToArray(), PlacesOf(deck.History!)), cancellationToken).ConfigureAwait(false);
 
         // The entries of the deck in memory are the last ones of the log, and only their versions are those of the present deck.
-        int taken = workspace.Log?.Taken ?? 0;
+        long takenSequence = workspace.Log?.TakenSequence ?? 0;
+        int taken = live.Count(entry => entry.Sequence <= takenSequence);
         int unsaved = live.Length - taken;
         (int stored, long last, List<string> lines) = await ReadStoredAsync(
             workspace.Owner.Principal, workspace.Id, Math.Max(0, offset - unsaved) + limit, cancellationToken).ConfigureAwait(false);

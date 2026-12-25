@@ -43,10 +43,26 @@ internal static class CodeColorizer
     public static bool Apply(Presentation presentation, BuildReport report, IReadOnlyList<OutlineCode> blocks)
     {
         bool changed = false;
+        foreach ((Paragraph paragraph, Run run, Line line) in Match(presentation, report, blocks).SelectMany(static shape => shape.Lines))
+        {
+            changed |= Color(paragraph, run, line);
+        }
+
+        return changed;
+    }
+
+    /// <summary>Finds the paragraphs that hold the lines of the code blocks, shape by shape. It is evaluated at once, so that the caller can change them.</summary>
+    /// <param name="presentation">The deck.</param>
+    /// <param name="report">What the builder made.</param>
+    /// <param name="blocks">The code blocks of the outline, in order.</param>
+    /// <returns>The shapes with code, and in each the paragraphs with their run and line.</returns>
+    internal static IReadOnlyList<(AutoShape Shape, IReadOnlyList<(Paragraph Paragraph, Run Run, Line Line)> Lines)> Match(Presentation presentation, BuildReport report, IReadOnlyList<OutlineCode> blocks)
+    {
+        var result = new List<(AutoShape, IReadOnlyList<(Paragraph, Run, Line)>)>();
         foreach (IGrouping<string, OutlineCode> slide in blocks.GroupBy(static block => block.Item, StringComparer.Ordinal))
         {
             List<Line> lines = [.. slide.SelectMany(LinesOf)];
-            if (!lines.Exists(static line => line.Tokens.Count > 0) || report.Slides.FirstOrDefault(item => item.Item == slide.Key) is not { } built)
+            if (report.Slides.FirstOrDefault(item => item.Item == slide.Key) is not { } built)
             {
                 continue;
             }
@@ -59,11 +75,12 @@ internal static class CodeColorizer
                     continue;
                 }
 
-                if (element.Ref.Resolve(presentation).Node is not AutoShape { TextBody: { } text })
+                if (element.Ref.Resolve(presentation).Node is not AutoShape { TextBody: { } text } shape)
                 {
                     continue;
                 }
 
+                var matched = new List<(Paragraph, Run, Line)>();
                 foreach (Paragraph paragraph in text.Paragraphs)
                 {
                     if (paragraph.Items.Count != 1 || paragraph.Items[0] is not Run { Properties.Latin: not null } run)
@@ -75,14 +92,19 @@ internal static class CodeColorizer
                     int found = lines.FindIndex(next, Math.Min(MaxLookAhead, lines.Count - next), line => line.Text == shown);
                     if (found >= 0)
                     {
-                        changed |= Color(paragraph, run, lines[found]);
+                        matched.Add((paragraph, run, lines[found]));
                         next = found + 1;
                     }
+                }
+
+                if (matched.Count > 0)
+                {
+                    result.Add((shape, matched));
                 }
             }
         }
 
-        return changed;
+        return result;
     }
 
     // The lines with text, without the white space around it, and their tokens. A token can go over several lines.
@@ -110,7 +132,7 @@ internal static class CodeColorizer
                     }
                 }
 
-                yield return new Line(text, inside);
+                yield return new Line(text, inside, block);
             }
 
             start += whole.Length + 1;
@@ -161,5 +183,6 @@ internal static class CodeColorizer
         }
     }
 
-    private sealed record Line(string Text, IReadOnlyList<CodeToken> Tokens);
+    /// <summary>A line of code with its tokens.</summary>
+    internal sealed record Line(string Text, IReadOnlyList<CodeToken> Tokens, OutlineCode Block);
 }

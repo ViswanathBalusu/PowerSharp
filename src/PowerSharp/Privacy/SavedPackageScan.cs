@@ -89,6 +89,20 @@ internal static class SavedPackageScan
 
             Search(content, shown, depth + 1, scanner, report, reportsMatches, cancellationToken);
         }
+        else if (name.EndsWith(".jsonl", StringComparison.OrdinalIgnoreCase) && content.Length > 0)
+        {
+            // An operation log. That of an embedded presentation stays, and nobody can say whose names it has.
+            int count = reportsMatches ? Encoding.UTF8.GetString(content).Split('\n').SelectMany(JsonTexts.Read).Sum(text => scanner.Scan(text).Count) : 0;
+            if (count > 0)
+            {
+                report.AddUncovered(new UncoveredPlace(PiiPlace.OperationLog, PiiNotCoveredReason.StillInSavedFile, null, shown), count);
+            }
+
+            if (depth > 0)
+            {
+                report.AddUncovered(new UncoveredPlace(PiiPlace.OperationLog, PiiNotCoveredReason.NotExamined, null, shown), 1);
+            }
+        }
         else if (content.Length > 0)
         {
             report.AddUncovered(new UncoveredPlace(PackageContent.Classify(name), PiiNotCoveredReason.NotExamined, null, shown), 1);

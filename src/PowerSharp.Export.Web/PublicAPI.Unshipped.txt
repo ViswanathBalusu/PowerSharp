@@ -134,6 +134,7 @@ PowerSharp.Export.Web.MarkdownNewLine.CrLf = 0 -> PowerSharp.Export.Web.Markdown
 PowerSharp.Export.Web.MarkdownNewLine.Lf = 1 -> PowerSharp.Export.Web.MarkdownNewLine
 PowerSharp.Export.Web.MarkdownProfile
 PowerSharp.Export.Web.MarkdownProfile.LlmFriendly = 1 -> PowerSharp.Export.Web.MarkdownProfile
+PowerSharp.Export.Web.MarkdownProfile.PowerSharpRoundTrip = 2 -> PowerSharp.Export.Web.MarkdownProfile
 PowerSharp.Export.Web.MarkdownProfile.Standard = 0 -> PowerSharp.Export.Web.MarkdownProfile
 PowerSharp.Export.Web.MathSyntax
 PowerSharp.Export.Web.MathSyntax.BackslashParen = 3 -> PowerSharp.Export.Web.MathSyntax

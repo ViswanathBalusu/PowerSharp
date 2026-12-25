@@ -609,7 +609,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Depends on: T40.09.01, T40.09.02, T40.09.03, S38.11
 - Spec: FR-ENH-053, FR-ENH-900, FR-ENH-903, FR-ENH-904
 - Files: src/PowerSharp/Binding/TemplateBinder.cs, src/PowerSharp/Agent/Operations/BindTemplateOperation.cs, src/PowerSharp/Agent/Tools/ExtractBindingSchemaTool.cs
-- Done when: `Presentation.Bind(data, options)` runs as one operations-engine transaction on a copy unless `InPlace` is set; `bindTemplate` (`data`, `culture`, limits, `asNewDeck`) validates and applies through the same code and returns created refs or a new deck handle; `extractBindingSchema` is a read-only tool returning the schema.
+- Done when: `Presentation.Bind(data, options)` runs as one operations-engine transaction on a copy unless `InPlace` is set; `bindTemplate` (`data`, `culture`, limits, `asNewDeck`) validates and applies through the same code and returns created refs or, with `asNewDeck`, a `NewDeckResult` that leaves the version of the template deck unchanged; `extractBindingSchema` is a read-only tool returning the schema.
 - Tests: tests/PowerSharp.Tests/Agent/BindTemplateOperationTests.cs (valid apply, `PSA4002`, `PSA4003`, dry run, rollback on failure, typed API and operation produce byte-identical output).
 
 #### T40.09.05 — Binding fixture suite
@@ -783,7 +783,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.11.08 — Markdown round trip
 
-- Status: todo
+- Status: done
 - Milestone: M6
 - Priority: P2
 - Estimate: M
@@ -1250,7 +1250,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.18.03 — Text re-flow and unplaced-shape report
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.18.02
 - Spec: FR-ENH-121
@@ -1401,7 +1401,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Depends on: T40.20.01, S38.03
 - Spec: FR-ENH-142, FR-ENH-900
 - Files: src/PowerSharp/Agent/Operations/PseudoLocalizeOperation.cs
-- Done when: `pseudoLocalize` (`factor`, `targets`, `asNewDeck`, default true) returns a pseudo-localized new deck handle or changes the targets in place with dry run, and validates the factor range (1.0–3.0).
+- Done when: `pseudoLocalize` (`factor`, `targets`, `asNewDeck`, default true) returns a pseudo-localized new deck as a `NewDeckResult` that leaves the version of the input deck unchanged, or changes the targets in place with dry run, and validates the factor range (1.0–3.0).
 - Tests: tests/PowerSharp.Tests/Agent/PseudoLocalizeOperationTests.cs (new deck, in place, factor out of range `PSA3806`, dry run).
 
 ### S40.21 — RTL mirroring
@@ -2124,7 +2124,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.30.07 — Embedded log in inspection, sanitizing and redaction
 
-- Status: todo
+- Status: done
 - Milestone: M4
 - Estimate: S
 - Depends on: T40.30.05
@@ -2177,7 +2177,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.31.04 — The estimateRehearsal tool and fixtures
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.31.02, T40.31.03
 - Spec: FR-ENH-900, TR-ENH-017
@@ -2230,7 +2230,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.32.04 — Drift check
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.32.02, T40.32.03
 - Spec: FR-ENH-301
@@ -2392,12 +2392,12 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.35.02 — New-deck results
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.35.01
 - Spec: FR-ENH-904
 - Files: src/PowerSharp/Agent/Enhancements/NewDeckResult.cs
-- Done when: Operations that create decks (`mergeDecks`, `importMarkdown`, `importDeckAsCode`, `bindTemplate` and `pseudoLocalize` with `asNewDeck`) return a `NewDeckResult` (the new presentation, its report and created refs) that hosts turn into a handle; input decks keep their versions.
+- Done when: Operations that create decks (`mergeDecks`, `importMarkdown` and `importDeckAsCode`; `bindTemplate` follows in T40.09.04 and `pseudoLocalize` in T40.20.04) return a `NewDeckResult` (the new presentation, its report and created refs) that hosts turn into a handle; input decks keep their versions.
 - Tests: tests/PowerSharp.Tests/Agent/NewDeckResultTests.cs (input versions unchanged for each creating operation).
 
 #### T40.35.03 — Report format negotiation
@@ -2698,7 +2698,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.39.03 — Markdown, inspector, sanitization and accessibility guides
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.11.06, T40.14.06, T40.28.06
 - Spec: FR-ENH-060, FR-ENH-080, FR-ENH-220

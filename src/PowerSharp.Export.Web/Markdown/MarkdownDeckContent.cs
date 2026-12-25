@@ -221,7 +221,7 @@ internal sealed class MarkdownDeckContent
         }
     }
 
-    private void AddNodes(IReadOnlyList<SmartArtNode> nodes, int level, List<MarkdownParagraph> paragraphs)
+    public void AddNodes(IReadOnlyList<SmartArtNode> nodes, int level, List<MarkdownParagraph> paragraphs)
     {
         foreach (SmartArtNode node in nodes)
         {
@@ -241,7 +241,7 @@ internal sealed class MarkdownDeckContent
     }
 
     // FR-WEB-251: the title in bold, then a table of the categories and the series.
-    private void AddChart(Chart chart, List<MarkdownShape> shapes)
+    public void AddChart(Chart chart, List<MarkdownShape> shapes)
     {
         string title = _inline.WriteText((chart.Title?.Text?.PlainText ?? string.Empty).Trim()).Trim();
         if (title.Length > 0)
@@ -326,7 +326,7 @@ internal sealed class MarkdownDeckContent
         return segments;
     }
 
-    private static MarkdownSegment Segment(string text, EffectiveRunProperties values)
+    public static MarkdownSegment Segment(string text, EffectiveRunProperties values)
     {
         double baseline = values.Baseline.ToFraction();
         Hyperlink? link = values.ClickHyperlink;

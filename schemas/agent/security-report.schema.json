@@ -101,6 +101,7 @@
               "piiRedaction",
               "oleExecutables",
               "unsafeLinks",
+              "operationLog",
               null
             ],
             "description": "The category of sanitizeDocument that removes the problem, when there is one."

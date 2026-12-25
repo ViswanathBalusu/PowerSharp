@@ -262,7 +262,7 @@ public sealed class XliffWriterTests
     }
 
     [TestMethod]
-    public void Export_DeckWithoutTextGivesAFileWithoutUnits()
+    public void Export_DeckWithoutTextGivesAFileWithAnEmptyGroup()
     {
         Presentation deck = NewPresentation();
         _ = AddSlide(deck, 256);
@@ -270,7 +270,7 @@ public sealed class XliffWriterTests
         string xliff = ExportText(deck);
 
         Assert.AreEqual(
-            Declaration + "<xliff xmlns=\"urn:oasis:names:tc:xliff:document:2.0\" version=\"2.1\" srcLang=\"en\"><file id=\"f1\" xml:space=\"preserve\" /></xliff>",
+            Declaration + "<xliff xmlns=\"urn:oasis:names:tc:xliff:document:2.0\" version=\"2.1\" srcLang=\"en\"><file id=\"f1\" xml:space=\"preserve\"><group id=\"empty\" /></file></xliff>",
             xliff);
     }
 

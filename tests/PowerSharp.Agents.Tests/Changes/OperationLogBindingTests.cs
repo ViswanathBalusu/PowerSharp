@@ -76,6 +76,31 @@ public sealed class OperationLogBindingTests
     }
 
     [TestMethod]
+    [Requirement("FR-ENH-263")]
+    public async Task ChangesAfterTheLogWasRemoved_AreStoredAndListed()
+    {
+        await using var host = new AgentHost(TestHost.Options());
+        string id = await host.CreateAsync(TestHost.Ann, "One");
+        _ = await host.ApplyAsync(TestHost.Ann, id, Hide);
+        _ = await host.ApplyAsync(TestHost.Ann, id, Show);
+        Assert.HasCount(2, await host.LogAsync(TestHost.Ann, id));
+
+        // Removes the two entries in memory, which are stored, and leaves no entry itself.
+        _ = await host.ApplyAsync(TestHost.Ann, id, """{"op":"sanitizeDocument","categories":["operationLog"]}""");
+        _ = await host.ApplyAsync(TestHost.Ann, id, Hide);
+        using (WorkspaceAccess access = await host.Catalog().AcquireAsync(TestHost.Ann, id, exclusive: false, CancellationToken.None))
+        {
+            ChangePage page = await new ChangeList(host.Options.WorkspaceStore).ReadAsync(access, 0, 10, CancellationToken.None);
+            Assert.AreEqual(3, page.Total);
+            CollectionAssert.AreEqual((long[])[3, 2, 1], page.Changes.Select(change => change.Sequence).ToArray());
+        }
+
+        Assert.HasCount(3, await host.LogAsync(TestHost.Ann, id));
+        _ = await host.ApplyAsync(TestHost.Ann, id, Show);
+        CollectionAssert.AreEqual((long[])[1, 2, 3, 4], (await host.LogAsync(TestHost.Ann, id)).Select(entry => entry.Sequence).ToArray());
+    }
+
+    [TestMethod]
     public async Task FileSystem_GoesOnAfterARestart()
     {
         using var directory = new TestTempDirectory();

@@ -183,6 +183,7 @@ Every open question that a chapter leaves to the owner is listed here, and the c
 | D-168 | [26 §2](spec/26-native-core.md); T26.14.01 | Fuzzing of the native core: cargo-fuzz with the crates `libfuzzer-sys` and `arbitrary` as development-only exceptions, or a driver of our own (compare D-004). | a driver of our own with the coverage counters of the compiler, no third-party crate. | pending | before M6 starts | |
 | D-169 | [28 §13](spec/28-xps-export.md#13-open-questions) Q13 | Order of the runs of a right-to-left line in XPS markup: visual, or logical for readers that take the text in the order of the markup. | visual order, until a reader was tested. | pending | before M4 starts | |
 | D-170 | [41 §13](spec/41-agent-host-web-app.md#13-open-questions) Q19; T41.11.07 | Whether the web app may take the official A2UI web-component renderer (npm) for questions of a kind that it does not know. | no new package; such a question is shown as plain text. | pending | before M6 starts | |
+| D-171 | [41 §13](spec/41-agent-host-web-app.md#13-open-questions) Q20; FR-AGT-054, FR-ENH-263 | Whether a redaction in a workspace also clears the change log that the host stores beside the deck, which still has the former texts. | the stored log stays (it is the record of who changed what). | pending | before 1.0 | |
 
 ## Adding decisions
 

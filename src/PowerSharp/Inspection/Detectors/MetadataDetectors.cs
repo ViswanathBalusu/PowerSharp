@@ -5,8 +5,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using PowerSharp.AgentInterface;
+using PowerSharp.AgentInterface.History;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Shapes;
 
@@ -59,6 +61,7 @@ internal static class MetadataDetectors
         InspectionCategory.CustomXmlParts,
         InspectionCategory.Thumbnails,
         InspectionCategory.RevisionAndCreationIds,
+        InspectionCategory.OperationLog,
     ];
 
     /// <summary>Runs the metadata detectors of the categories that <paramref name="options"/> selects.</summary>
@@ -109,7 +112,43 @@ internal static class MetadataDetectors
             }
         }
 
+        if (selected.Contains(InspectionCategory.OperationLog))
+        {
+            findings.AddRange(DetectOperationLog(presentation));
+        }
+
         return findings;
+    }
+
+    /// <summary>
+    /// Reports the operation log (FR-ENH-263): one finding for the log that the package holds, with the name and the size of the part, and one for the entries in memory, with the size that they
+    /// have in a file. The file gets those only when the save embeds the log.
+    /// </summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <returns>The findings; none without a log.</returns>
+    internal static IEnumerable<InspectionFinding> DetectOperationLog(Presentation presentation)
+    {
+        IReadOnlyList<PreservedPart> parts = EmbeddedOperationLogPart.Find(presentation);
+        if (parts.Count > 0)
+        {
+            yield return new InspectionFinding(
+                InspectionCategory.OperationLog,
+                parts.Count,
+                refs: [ElementRef.Deck],
+                partNames: [.. parts.Select(static part => part.Name.Value)],
+                bytes: parts.Sum(static part => part.Length ?? 0),
+                detail: Quantity(parts.Count, "embedded operation log", "embedded operation logs"));
+        }
+
+        if (presentation.OperationLog is { Count: > 0 } entries)
+        {
+            yield return new InspectionFinding(
+                InspectionCategory.OperationLog,
+                entries.Count,
+                refs: [ElementRef.Deck],
+                bytes: EmbeddedOperationLogPart.Write(entries).Length,
+                detail: Quantity(entries.Count, "entry in memory, which a save writes when it embeds the log", "entries in memory, which a save writes when it embeds the log"));
+        }
     }
 
     /// <summary>

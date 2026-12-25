@@ -487,6 +487,7 @@ public sealed class OperationEngine
     {
         private readonly OperationEngine _engine;
         private readonly Presentation _presentation;
+        private readonly OperationLogRecorder? _logBefore;
         private readonly DeckOperation[] _batch;
         private readonly ApplyOptions _options;
         private readonly CancellationToken _cancellation;
@@ -532,6 +533,7 @@ public sealed class OperationEngine
             _editDiagnostics = presentation.EditDiagnostics;
             _sources = new Slides.ImportSources(options.SourceDecks);
             VersionBefore = presentation.Version;
+            _logBefore = presentation.OperationLogRecorder;
         }
 
         public void Dispose()
@@ -782,7 +784,8 @@ public sealed class OperationEngine
                 _options.Committing?.Invoke(_presentation, Results());
             }
 
-            OperationLogRecorder? log = commits ? _presentation.OperationLogRecorder : null;
+            // A batch that removed the log is not in the new one: its operations and its actor would bring back what was removed (FR-ENH-263).
+            OperationLogRecorder? log = commits && ReferenceEquals(_presentation.OperationLogRecorder, _logBefore) ? _logBefore : null;
             string? operationsJson = null;
             if (log is not null && !TryWriteLog(out operationsJson))
             {

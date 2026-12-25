@@ -73,6 +73,8 @@ public static class Sanitizer
 
     private static void Redact(SanitizeContext context)
     {
+        // The redactor removes the log as well; here it gets into the result.
+        MetadataRemovers.RemoveOperationLog(context, SanitizeCategory.PiiRedaction);
         PiiRedactionOptions options = context.Options.PiiRedaction;
         PiiReport report = Redactor.Redact(
             context.Presentation,

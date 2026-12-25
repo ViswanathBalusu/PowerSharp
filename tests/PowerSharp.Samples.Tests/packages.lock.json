@@ -242,6 +242,12 @@
           "System.Numerics.Tensors": "[11.0.1, )"
         }
       },
+      "powersharp.import.markdown": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.packaging": {
         "type": "Project",
         "dependencies": {
@@ -281,12 +287,26 @@
           "PowerSharp.Rendering": "[0.1.0-dev, )"
         }
       },
+      "powersharp.samples.markdowntodeck": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Import.Markdown": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.samples.provenance": {
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )",
           "PowerSharp.Provenance": "[0.1.0-dev, )",
           "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.samples.sanitize": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
         }
       },
       "powersharp.testutilities": {

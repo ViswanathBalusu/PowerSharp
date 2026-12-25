@@ -1449,7 +1449,18 @@ internal sealed class PptxPresentationSaver
 
     private ImmutableArray<Relationship> PlanOperationLog(ImmutableArray<Relationship> package)
     {
-        if (!_options.Pptx.EmbedOperationLog || _subset is not null || _presentation.OperationLog is not { Count: > 0 } entries)
+        if (_subset is not null)
+        {
+            // The log tells of the slides that are left out, so a file with some of the slides does not get the loaded one either (FR-ENH-263).
+            foreach (Relationship log in package.Where(EmbeddedOperationLogPart.IsLog).Concat(_loaded.Content?.Preserved?.GetLinks(null).Select(static link => link.Relationship).Where(EmbeddedOperationLogPart.IsLog) ?? []))
+            {
+                _ = _drafts.Remove(log.ResolvedTarget!.Value);
+            }
+
+            return [.. package.Where(static relationship => !EmbeddedOperationLogPart.IsLog(relationship))];
+        }
+
+        if (!_options.Pptx.EmbedOperationLog || _presentation.OperationLog is not { Count: > 0 } entries)
         {
             return package;
         }

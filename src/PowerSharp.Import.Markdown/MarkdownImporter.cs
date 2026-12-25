@@ -143,6 +143,7 @@ public static class MarkdownImporter
 
             changed |= ApplyFooter(presentation, front, notes);
             changed |= MathMapper.Apply(presentation, report.Build, mapped.Formulas, notes);
+            changed |= CodeLanguageTags.Apply(presentation, report.Build, mapped.Code);
             if (options.HighlightCode)
             {
                 changed |= CodeColorizer.Apply(presentation, report.Build, mapped.Code);

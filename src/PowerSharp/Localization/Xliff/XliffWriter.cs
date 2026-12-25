@@ -25,7 +25,7 @@ namespace PowerSharp.Localization;
 /// <b>Content.</b> The source of a unit is built from the text and inline codes of <see cref="InlineCodeMapper"/> (never from
 /// <see cref="XliffUnit.Text"/>): text nodes, <c>pc</c> spans and <c>ph</c> placeholders whose <c>dataRefStart</c> or <c>dataRef</c> point at the
 /// <c>data</c> entries of the unit. No <c>target</c> is written; <c>trgLang</c> only announces the language that a translation tool
-/// should produce. The core namespace of XLIFF 2.1 is the one of XLIFF 2.0, <c>urn:oasis:names:tc:xliff:document:2.0</c>.
+/// should produce. A deck without text gives a file with one empty group, because a file needs a unit or a group. The core namespace of XLIFF 2.1 is the one of XLIFF 2.0, <c>urn:oasis:names:tc:xliff:document:2.0</c>.
 /// </para>
 /// <para>
 /// <b>Languages.</b> <c>srcLang</c> is <see cref="XliffOptions.SourceLanguage"/>; without it, the language tag that most characters of
@@ -47,6 +47,7 @@ internal static class XliffWriter
 
     private const string FallbackLanguage = "en";
     private const string FileId = "f1";
+    private const string EmptyGroupId = "empty";
     private const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
     private const char Replacement = '\uFFFD';
 
@@ -115,6 +116,14 @@ internal static class XliffWriter
         foreach (XliffGroup slide in segmentation.Slides)
         {
             WriteGroup(xml, slide, content);
+        }
+
+        // A file has to have a unit or a group (XLIFF 2.1 section 4.2.2.2), also when the deck has no text.
+        if (segmentation.Slides.Count == 0)
+        {
+            xml.WriteStartElement("group", Namespace);
+            xml.WriteAttributeString("id", EmptyGroupId);
+            xml.WriteEndElement();
         }
 
         xml.WriteEndElement();
