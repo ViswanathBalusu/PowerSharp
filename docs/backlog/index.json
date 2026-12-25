@@ -3443,7 +3443,7 @@
     "id": "T03.11.02",
     "title": "Build-time benchmark",
     "parent": "S03.11",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "S",
@@ -5250,7 +5250,7 @@
     "id": "T04.14.03",
     "title": "Allocation and size gates",
     "parent": "S04.14",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "S",
@@ -8282,7 +8282,7 @@
     "id": "T06.14.02",
     "title": "XML stack overhead",
     "parent": "S06.14",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "S",
@@ -8313,7 +8313,7 @@
     "id": "T06.14.04",
     "title": "Large-package memory and concurrency test",
     "parent": "S06.14",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "M",
@@ -8322,6 +8322,21 @@
     ],
     "file": "E06-packaging.md",
     "line": 1052
+  },
+  {
+    "kind": "task",
+    "id": "T06.14.05",
+    "title": "MCE reader within its budget",
+    "parent": "S06.14",
+    "status": "todo",
+    "milestone": "M2",
+    "priority": "P1",
+    "estimate": "M",
+    "dependsOn": [
+      "T06.14.02"
+    ],
+    "file": "E06-packaging.md",
+    "line": 1062
   },
   {
     "kind": "story",
@@ -8338,7 +8353,7 @@
       "S06.06"
     ],
     "file": "E06-packaging.md",
-    "line": 1062
+    "line": 1072
   },
   {
     "kind": "task",
@@ -8353,7 +8368,7 @@
       "T06.09.03"
     ],
     "file": "E06-packaging.md",
-    "line": 1074
+    "line": 1084
   },
   {
     "kind": "task",
@@ -8368,7 +8383,7 @@
       "T06.03.07"
     ],
     "file": "E06-packaging.md",
-    "line": 1084
+    "line": 1094
   },
   {
     "kind": "task",
@@ -8384,7 +8399,7 @@
       "T06.04.05"
     ],
     "file": "E06-packaging.md",
-    "line": 1094
+    "line": 1104
   },
   {
     "kind": "epic",
@@ -58644,7 +58659,7 @@
     "id": "T25.19.02",
     "title": "TIFF and pixel-format samples",
     "parent": "S25.19",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "S",
@@ -75435,7 +75450,7 @@
     "id": "T35.01.02",
     "title": "Environment capture",
     "parent": "S35.01",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P0",
     "estimate": "S",
@@ -76478,7 +76493,7 @@
     "id": "T35.11.06",
     "title": "Dependency vulnerability audit",
     "parent": "S35.11",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "S",
@@ -76988,7 +77003,7 @@
     "id": "T35.16.01",
     "title": "XML documentation coverage gate",
     "parent": "S35.16",
-    "status": "todo",
+    "status": "done",
     "milestone": "M7",
     "priority": "P0",
     "estimate": "S",
@@ -77049,7 +77064,7 @@
     "id": "T35.16.05",
     "title": "Code catalog pages",
     "parent": "S35.16",
-    "status": "todo",
+    "status": "done",
     "milestone": "M7",
     "priority": "P0",
     "estimate": "S",
@@ -88246,7 +88261,7 @@
     "id": "T40.38.02",
     "title": "Bind benchmark",
     "parent": "S40.38",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -88261,7 +88276,7 @@
     "id": "T40.38.03",
     "title": "Inspect and sanitize benchmarks",
     "parent": "S40.38",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -89315,7 +89330,7 @@
     "id": "T41.05.08",
     "title": "Render cache and canvas benchmarks",
     "parent": "S41.05",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",

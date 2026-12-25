@@ -32,7 +32,20 @@ public static class TextSearchBenchmarks
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(paragraphs, 100);
         ArgumentOutOfRangeException.ThrowIfLessThan(iterations, 1);
-        using var presentation = Presentation.Create();
+        using Presentation presentation = CreateDeck(paragraphs);
+        double literal = Median(iterations, () => FindLiteral(presentation, paragraphs));
+        double pattern = Median(iterations, () => FindRegex(presentation, paragraphs));
+        using Presentation deck = EffectiveTextBenchmarks.CreateDeck();
+        double agent = Median(iterations, () => _ = ReadAgentText(deck));
+        return new TextSearchResult(literal, pattern, agent, Normalize(2_000, iterations), Normalize(20_000, iterations));
+    }
+
+    /// <summary>Builds the deck of the search: 1,000 paragraphs on a slide, of which every hundredth has the text that is searched for.</summary>
+    /// <param name="paragraphs">The number of paragraphs.</param>
+    /// <returns>The deck.</returns>
+    public static Presentation CreateDeck(int paragraphs = 100_000)
+    {
+        var presentation = Presentation.Create();
         TextBody? body = null;
         for (int i = 0; i < paragraphs; i++)
         {
@@ -45,28 +58,63 @@ public static class TextSearchBenchmarks
             body!.AddParagraph(i % 100 == 7 ? "the needle of region 42 is here" : "revenue grew in every region of the plan");
         }
 
-        var options = new TextSearchOptions { MaxMatches = paragraphs };
-        var regex = new TextSearchOptions { MaxMatches = paragraphs, UseRegex = true };
-        double literal = Median(iterations, () => Require(presentation.FindText("needle", options).Count == paragraphs / 100));
-        double pattern = Median(iterations, () => Require(presentation.FindText(@"region \d+", regex).Count == paragraphs / 100));
+        return presentation;
+    }
 
-        using Presentation deck = EffectiveTextBenchmarks.CreateDeck();
+    /// <summary>Searches the deck of <see cref="CreateDeck"/> for a word.</summary>
+    /// <param name="presentation">The deck.</param>
+    /// <param name="paragraphs">Its paragraphs.</param>
+    public static void FindLiteral(Presentation presentation, int paragraphs = 100_000)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        Require(presentation.FindText("needle", new TextSearchOptions { MaxMatches = paragraphs }).Count == paragraphs / 100);
+    }
+
+    /// <summary>Searches the deck of <see cref="CreateDeck"/> with a regular expression.</summary>
+    /// <param name="presentation">The deck.</param>
+    /// <param name="paragraphs">Its paragraphs.</param>
+    public static void FindRegex(Presentation presentation, int paragraphs = 100_000)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        Require(presentation.FindText(@"region \d+", new TextSearchOptions { MaxMatches = paragraphs, UseRegex = true }).Count == paragraphs / 100);
+    }
+
+    /// <summary>Makes the agent text of every text body of a deck.</summary>
+    /// <param name="deck">The deck.</param>
+    /// <returns>The number of characters.</returns>
+    public static int ReadAgentText(Presentation deck)
+    {
+        ArgumentNullException.ThrowIfNull(deck);
         int length = 0;
-        double agent = Median(iterations, () =>
+        foreach (Slide slide in deck.Slides)
         {
-            foreach (Slide slide in deck.Slides)
+            foreach (Shape shape in slide.Shapes.Descendants())
             {
-                foreach (Shape shape in slide.Shapes.Descendants())
+                if (shape is AutoShape { TextBody: { } text })
                 {
-                    if (shape is AutoShape { TextBody: { } text })
-                    {
-                        length += text.GetPlainText().Length;
-                    }
+                    length += AgentText.GetText(text).Length;
                 }
             }
-        });
+        }
 
-        return new TextSearchResult(literal, pattern, agent, Normalize(2_000, iterations), Normalize(20_000, iterations));
+        return length;
+    }
+
+    /// <summary>Builds a paragraph of equal runs.</summary>
+    /// <param name="runs">The number of runs.</param>
+    /// <returns>The deck and the paragraph on it.</returns>
+    public static (Presentation Deck, Paragraph Paragraph) CreateParagraph(int runs)
+    {
+        var presentation = Presentation.Create();
+        Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
+        Paragraph paragraph = slide.Shapes.Shapes.AddTextBox(new Rect2D(Length.FromPoints(10), Length.FromPoints(10), Length.FromPoints(600), Length.FromPoints(400)), "x")
+            .EnsureTextBody().Paragraphs[0];
+        for (int r = 0; r < runs; r++)
+        {
+            paragraph.AppendRun("word ");
+        }
+
+        return (presentation, paragraph);
     }
 
     private static double Normalize(int runs, int iterations)
@@ -74,16 +122,10 @@ public static class TextSearchBenchmarks
         double[] times = new double[iterations];
         for (int i = -1; i < iterations; i++)
         {
-            using var presentation = Presentation.Create();
-            Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
-            TextBody body = slide.Shapes.Shapes.AddTextBox(new Rect2D(Length.FromPoints(10), Length.FromPoints(10), Length.FromPoints(600), Length.FromPoints(400)), "x").EnsureTextBody();
-            for (int r = 0; r < runs; r++)
-            {
-                body.Paragraphs[0].AppendRun("word ");
-            }
-
+            (Presentation presentation, Paragraph paragraph) = CreateParagraph(runs);
+            using Presentation deck = presentation;
             var clock = Stopwatch.StartNew();
-            body.Paragraphs[0].NormalizeRuns();
+            paragraph.NormalizeRuns();
             clock.Stop();
             if (i >= 0)
             {

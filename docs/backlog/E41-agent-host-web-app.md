@@ -563,7 +563,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.05.08 — Render cache and canvas benchmarks
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T41.05.03, T40.34.03, T35.02.06

@@ -863,7 +863,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 
 #### T03.11.02 — Build-time benchmark
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T03.11.01, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-DLS-001

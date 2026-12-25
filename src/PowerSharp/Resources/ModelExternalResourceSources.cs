@@ -58,8 +58,18 @@ internal static class ModelExternalResourceSources
     // The last step of the relationship type of a link to an external workbook.
     private const string ExternalLinkPathType = "externalLinkPath";
 
+    // The key of what PageMemo keeps for the source.
+    private static readonly object s_itemsOfPage = new();
+
     /// <summary>Gets the source of the model, which every presentation registers first. It keeps no state, so one instance serves all presentations.</summary>
     internal static IExternalResourceSource Default { get; } = new ModelSource();
+
+    private static ExternalResourceInfo[] ReadPage(SlideBase page)
+    {
+        var items = new List<ExternalResourceInfo>();
+        AddPage(page, items);
+        return [.. items];
+    }
 
     private static void AddPage(SlideBase page, List<ExternalResourceInfo> items)
     {
@@ -301,9 +311,10 @@ internal static class ModelExternalResourceSources
         {
             ArgumentNullException.ThrowIfNull(presentation);
             var items = new List<ExternalResourceInfo>();
+            var memo = PageMemo.For(presentation);
             foreach (SlideBase page in ImageUsageTracker.EnumeratePages(presentation))
             {
-                AddPage(page, items);
+                items.AddRange(memo.Get(page, s_itemsOfPage, ReadPage));
             }
 
             AddPreserved(presentation, items);

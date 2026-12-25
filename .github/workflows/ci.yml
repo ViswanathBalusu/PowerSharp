@@ -706,6 +706,14 @@ jobs:
             nuget-${{ runner.os }}-${{ runner.arch }}-
       - name: Audit the dependency closure
         run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- audit --ci
+      # T35.11.06, NFR-NFR-182: a known high or critical vulnerability anywhere in the NuGet closure of the solution fails the
+      # job, unless eng/vulnerability-allowlist.json accepts it. The Cargo closure is audited by `cargo deny` in native.yml.
+      - name: List the known vulnerabilities of the NuGet closure
+        run: |
+          mkdir -p artifacts/audit
+          dotnet list PowerSharp.slnx package --vulnerable --include-transitive --format json > artifacts/audit/nuget-vulnerabilities.json
+      - name: Fail on high and critical vulnerabilities
+        run: bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.Eng -c Release -- audit-vulnerabilities artifacts/audit/nuget-vulnerabilities.json
       - name: Upload the audit report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

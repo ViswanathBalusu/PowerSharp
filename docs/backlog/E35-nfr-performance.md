@@ -45,7 +45,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.01.02 — Environment capture
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.02.01
 - Spec: FR-NFR-006, FR-NFR-007
@@ -709,7 +709,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.11.06 — Dependency vulnerability audit
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T02.03.02, T02.03.03
 - Spec: NFR-NFR-182
@@ -1039,7 +1039,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.16.01 — XML documentation coverage gate
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T01.03.01
 - Spec: NFR-NFR-260
@@ -1079,7 +1079,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.16.05 — Code catalog pages
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.10.05
 - Spec: NFR-NFR-264

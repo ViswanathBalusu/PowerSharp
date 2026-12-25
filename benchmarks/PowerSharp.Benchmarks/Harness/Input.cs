@@ -75,6 +75,16 @@ internal sealed class Input
         return (presentation, slide);
     }
 
+    /// <summary>
+    /// Changes something that every slide depends on. Checks of a deck remember what they read of a slide until it changes; with this before each operation a benchmark
+    /// measures the check of the whole deck and not the second one of an unchanged deck.
+    /// </summary>
+    public static void ChangeSharedContent(Presentation presentation)
+    {
+        SlideMaster master = presentation.Masters[0];
+        master.Name = master.Name == "A" ? "B" : "A";
+    }
+
     public static string DeckId(CorpusGen.SizeClass size, DocumentFormat format)
     {
         return string.Create(CultureInfo.InvariantCulture, $"corpusgen/{size.ToString().ToLowerInvariant()}-1.{format.ToString().ToLowerInvariant()}");

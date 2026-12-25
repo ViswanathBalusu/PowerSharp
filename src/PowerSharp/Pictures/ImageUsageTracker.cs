@@ -69,6 +69,9 @@ internal sealed class ImageUses
 /// </remarks>
 internal sealed class ImageUsageTracker
 {
+    // The key of what PageMemo keeps for Walk.
+    private static readonly object s_usesOfPage = new();
+
     private readonly Presentation _presentation;
     private readonly Lock _gate = new();
 
@@ -359,7 +362,40 @@ internal sealed class ImageUsageTracker
         var uses = new List<(ImageReference Reference, ImageUsage Usage)>();
         bool any = preserved.Owners.Length > 0;
         var emitted = new HashSet<ModelNode>(ReferenceEqualityComparer.Instance);
+        var memo = PageMemo.For(_presentation);
         foreach (SlideBase page in EnumeratePages(_presentation))
+        {
+            if (any)
+            {
+                WalkPage(page);
+                continue;
+            }
+
+            // Without preserved uses, which are not part of the page, the uses of a page stay the same until it changes.
+            List<(ImageReference Reference, ImageUsage Usage)> all = uses;
+            all.AddRange(memo.Get(page, s_usesOfPage, page =>
+            {
+                uses = [];
+                WalkPage(page);
+                return uses.ToArray();
+            }));
+            uses = all;
+        }
+
+        CollectText(_presentation.DefaultTextStyle);
+
+        // Nodes the walk did not reach, in the order they were recorded; they count while they belong to the presentation.
+        foreach (ModelNode owner in preserved.Owners)
+        {
+            if (!emitted.Contains(owner) && ReferenceEquals(owner.Presentation, _presentation))
+            {
+                Emit(owner);
+            }
+        }
+
+        return new ImageUses([.. uses], version, preserved.Stamp);
+
+        void WalkPage(SlideBase page)
         {
             if (page.BackgroundOrNull?.Properties is { } background)
             {
@@ -426,19 +462,6 @@ internal sealed class ImageUsageTracker
                 }
             }
         }
-
-        CollectText(_presentation.DefaultTextStyle);
-
-        // Nodes the walk did not reach, in the order they were recorded; they count while they belong to the presentation.
-        foreach (ModelNode owner in preserved.Owners)
-        {
-            if (!emitted.Contains(owner) && ReferenceEquals(owner.Presentation, _presentation))
-            {
-                Emit(owner);
-            }
-        }
-
-        return new ImageUses([.. uses], version, preserved.Stamp);
 
         void AddPreserved(ModelNode? node)
         {

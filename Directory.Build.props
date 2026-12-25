@@ -78,6 +78,19 @@
     <RestoreLockedMode>true</RestoreLockedMode>
   </PropertyGroup>
 
+  <!--
+    Known vulnerabilities (NFR-NFR-182, T35.11.06): restore audits the whole closure against the advisories of nuget.org, and
+    TreatWarningsAsErrors makes each finding (NU1901 to NU1904) an error. A reviewed false positive is a NuGetAuditSuppress
+    item here together with an entry of eng/vulnerability-allowlist.json.
+  -->
+  <PropertyGroup>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <!-- A restore without a network cannot read the advisories (NU1900). That is no finding; CI has the network and the audit command. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900</WarningsNotAsErrors>
+  </PropertyGroup>
+
   <!-- Libraries: analysis for NativeAOT and trimming, documentation (FR-PLT-026). -->
   <PropertyGroup Condition="'$(PowerSharpProjectKind)' == 'library'">
     <IsAotCompatible>true</IsAotCompatible>

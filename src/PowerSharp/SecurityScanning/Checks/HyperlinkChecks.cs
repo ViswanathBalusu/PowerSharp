@@ -25,7 +25,7 @@ internal static class HyperlinkChecks
     internal static void Run(ScanContext context)
     {
         Presentation presentation = context.Presentation;
-        foreach (HyperlinkUse use in UsesOf(presentation))
+        foreach (HyperlinkUse use in HyperlinkQuery.ReadPages(presentation, ImageUsageTracker.EnumeratePages(presentation)))
         {
             context.CancellationToken.ThrowIfCancellationRequested();
             ElementRef[] refs = ElementRef.TryParse(use.ContainerRef, out ElementRef? reference) ? [reference] : [];

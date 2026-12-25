@@ -320,7 +320,7 @@ namespace PowerSharp.Media
 
         private IEnumerable<HyperlinkSound> Sounds()
         {
-            return HyperlinkQuery.OfPresentation(_presentation, null).Select(static use => use.Value.Sound).OfType<HyperlinkSound>();
+            return HyperlinkQuery.ReadPresentation(_presentation).Select(static use => use.Value.Sound).OfType<HyperlinkSound>();
         }
 
         private MediaAsset Register(BlobId id, string contentType, string? extension)

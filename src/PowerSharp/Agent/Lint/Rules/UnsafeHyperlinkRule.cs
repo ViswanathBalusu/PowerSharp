@@ -9,7 +9,7 @@ internal sealed class UnsafeHyperlinkRule : ILintRule
 
     public void Check(LintContext context)
     {
-        foreach (HyperlinkUse use in context.Presentation.Hyperlinks)
+        foreach (HyperlinkUse use in HyperlinkQuery.ReadPresentation(context.Presentation))
         {
             context.CancellationToken.ThrowIfCancellationRequested();
             string? risk = use.Value.Classify() switch

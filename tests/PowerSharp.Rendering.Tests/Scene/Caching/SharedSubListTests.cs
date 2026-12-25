@@ -91,6 +91,36 @@ public sealed class SharedSubListTests
         Assert.AreEqual(1, session.Caches.SharedSubLists.Hits);
     }
 
+    /// <summary>The content of a master is hashed once for several sessions, and a change of what is shared or of the theme of a slide shows in the next one.</summary>
+    [TestMethod]
+    [Requirement("NFR-DLS-001")]
+    public void SessionsAfterAChange_DrawTheChangedContent()
+    {
+        using TestSceneEnvironment scene = CreateDeck(slides: 2, out SlideMaster master);
+        AutoShape box = TestSceneEnvironment.AddBox(master.Shapes.Shapes, "on the master");
+        box.Format.Fill = Fill.Solid(ColorSpec.FromScheme(SchemeColor.Accent1));
+        Slide slide = scene.Presentation.Slides[0];
+        Command[] first = Build();
+        CollectionAssert.AreEqual(first, Build());
+
+        _ = TestSceneEnvironment.AddBox(slide.Shapes.Shapes, "on the slide");
+        CollectionAssert.AreEqual(first, Build());
+
+        AutoShape second = TestSceneEnvironment.AddBox(master.Shapes.Shapes, "also on the master");
+        Assert.IsGreaterThan(first.Length, Build().Length);
+
+        master.Shapes.Shapes.Remove(box);
+        master.Shapes.Shapes.Remove(second);
+        Assert.IsEmpty(Build());
+
+        Command[] Build()
+        {
+            using RenderSession session = scene.NewSession();
+            ScenePage page = session.BuildPage(session.GetPages(PageSelection.AllSlides)[0]);
+            return page.Commands(Opcode.DrawList).Length == 0 ? [] : [.. ListOf(page, 0).Commands.ToArray()];
+        }
+    }
+
     /// <summary>Every page with a shared shape reports what is wrong with it.</summary>
     [TestMethod]
     public void Diagnostics_AreReportedForEachPage()

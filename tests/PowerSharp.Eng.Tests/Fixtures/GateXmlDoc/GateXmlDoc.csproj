@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Must fail to build as a library (T35.16.01): Undocumented has a public member without XML documentation (CS1591). The
+    .editorconfig of this folder repeats the severity of src/.editorconfig, which tests/.editorconfig switches off here.
+  -->
+</Project>

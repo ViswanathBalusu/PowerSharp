@@ -30,6 +30,8 @@ Help: `dotnet run tools/Build/Build.cs -- help`.
 | `aot` (alias `smoke`) | restore, publish `tests/PowerSharp.Aot.Smoke` for `--rid`, run it |
 | `all` | format, spec, build, test, audit, pack and the AOT smoke app: everything CI runs |
 
+Known vulnerabilities fail the restore itself (NuGet audit). CI also runs `dotnet list PowerSharp.slnx package --vulnerable --include-transitive --format json` and `powersharp-eng audit-vulnerabilities <report>`, which fails on a high or critical one that `eng/vulnerability-allowlist.json` does not accept.
+
 Options:
 
 | Option | Meaning |

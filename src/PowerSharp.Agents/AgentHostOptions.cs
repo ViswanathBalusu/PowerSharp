@@ -10,6 +10,7 @@ using PowerSharp.Ai;
 using PowerSharp.Ai.Export;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Rendering.Caching;
 
 namespace PowerSharp.Agents;
 
@@ -122,6 +123,14 @@ public sealed record AgentHostOptions : OptionsBase
         MaxOpenDecks = DefaultMaxOpenWorkspaces,
         Limits = ResourceLimits.Untrusted with { MaxInputBytes = MaxDeckBytes },
     };
+
+    /// <summary>
+    /// Gets where the images of slides are kept that the canvas has drawn (FR-AGT-162), or <see langword="null"/>, the default: every image is drawn when it is asked for. A
+    /// <see cref="MemoryRenderCacheStore"/> or a store of the application serves all workspaces, because the key of an image is a hash of what it shows. The canvas gives the same
+    /// bytes with and without it, and a store that fails counts as an empty one. The caller stays the owner of the store. Pictures of a change that waits for an approval are not
+    /// kept there.
+    /// </summary>
+    public IRenderCacheStore? RenderCache { get; init; }
 
     /// <summary>Gets the bounds on sizes, counts and times.</summary>
     public AgentHostLimits Limits { get; init; } = AgentHostLimits.Default;

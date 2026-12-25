@@ -63,7 +63,7 @@ public sealed class CommandDispatcherTests
     {
         List<string> names = [.. CommandDispatcher.CreateDefault().Commands.Select(static command => command.Name)];
 
-        Assert.HasCount(14, names);
+        Assert.HasCount(15, names);
         CollectionAssert.AreEqual(names.Order(StringComparer.Ordinal).ToList(), names);
     }
 }

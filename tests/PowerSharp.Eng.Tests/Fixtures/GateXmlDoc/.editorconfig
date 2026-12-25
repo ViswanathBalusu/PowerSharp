@@ -1,0 +1,3 @@
+# The severity of src/.editorconfig; XmlDocGate_* in ApiGatesTests fails when the two differ.
+[*.cs]
+dotnet_diagnostic.CS1591.severity = warning

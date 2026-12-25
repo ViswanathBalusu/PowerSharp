@@ -2615,7 +2615,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.38.02 — Bind benchmark
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.09.04
 - Spec: NFR-ENH-002
@@ -2625,7 +2625,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.38.03 — Inspect and sanitize benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.12.07, T40.14.06
 - Spec: NFR-ENH-003, NFR-ENH-005

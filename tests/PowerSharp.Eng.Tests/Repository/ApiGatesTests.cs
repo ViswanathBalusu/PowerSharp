@@ -197,6 +197,21 @@ public sealed partial class ApiGatesTests
     }
 
     [TestMethod]
+    [Timeout(PackableRepository.SlowTimeout)] // It runs the SDK, which takes most of the default limit on a busy machine.
+    public void XmlDocGate_PublicMemberWithoutDocumentation_FailsTheBuildOfALibrary()
+    {
+        const string Severity = "dotnet_diagnostic.CS1591.severity = warning";
+        CollectionAssert.Contains(File.ReadAllLines(RepoPaths.Combine("src", ".editorconfig")), Severity);
+        CollectionAssert.Contains(File.ReadAllLines(Path.Combine(RepoPaths.Fixtures, "GateXmlDoc", ".editorconfig")), Severity);
+
+        ProcessResult result = Build("GateXmlDoc");
+
+        Assert.AreNotEqual(0, result.ExitCode, "a public member without documentation must fail the build");
+        StringAssert.Contains(result.AllOutput, "error CS1591", StringComparison.Ordinal);
+        StringAssert.Contains(result.AllOutput, "'Undocumented.Run()'", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
     public void LibraryUnderSrc_WithoutPublicApiFiles_FailsThePolicyCheck()
     {
         using var repository = new SyntheticRepository();

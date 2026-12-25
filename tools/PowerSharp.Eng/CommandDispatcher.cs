@@ -29,6 +29,7 @@ internal sealed class CommandDispatcher
         [
             new CheckSourcesCommand(),
             new AuditDependenciesCommand(),
+            new AuditVulnerabilitiesCommand(),
             new VerifyPackagesCommand(),
             new LintWorkflowsCommand(),
             new SummarizeTrxCommand(),

@@ -31,6 +31,9 @@ namespace PowerSharp;
 /// </remarks>
 public sealed class HyperlinkQuery : IEnumerable<HyperlinkUse>
 {
+    // The key of what PageMemo keeps for ReadPages.
+    private static readonly object s_usesOfPage = new();
+
     private readonly SlideBase? _page;
     private readonly Presentation? _presentation;
 
@@ -106,44 +109,66 @@ public sealed class HyperlinkQuery : IEnumerable<HyperlinkUse>
     /// <returns>The uses; enumeration is lazy.</returns>
     internal static IEnumerable<HyperlinkUse> OfPresentation(Presentation presentation, HyperlinkTrigger? trigger)
     {
-        foreach (Slide slide in presentation.Slides)
+        foreach (SlideBase page in PagesOf(presentation))
         {
-            foreach (HyperlinkUse use in OfPage(slide, trigger))
+            foreach (HyperlinkUse use in OfPage(page, trigger))
             {
                 yield return use;
             }
         }
+    }
 
-        foreach (SlideMaster master in presentation.Masters)
+    /// <summary>
+    /// Returns what <see cref="OfPresentation"/> returns, for a caller that changes nothing meanwhile: pages that did not change since the last call are not read
+    /// again.
+    /// </summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <returns>The uses; enumeration is lazy.</returns>
+    internal static IEnumerable<HyperlinkUse> ReadPresentation(Presentation presentation)
+    {
+        return ReadPages(presentation, PagesOf(presentation));
+    }
+
+    /// <summary>Returns the uses of pages like <see cref="ReadPresentation"/>.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="pages">Pages of the presentation.</param>
+    /// <returns>The uses; enumeration is lazy.</returns>
+    internal static IEnumerable<HyperlinkUse> ReadPages(Presentation presentation, IEnumerable<SlideBase> pages)
+    {
+        var memo = PageMemo.For(presentation);
+        foreach (SlideBase page in pages)
         {
-            foreach (HyperlinkUse use in OfPage(master, trigger))
+            foreach (HyperlinkUse use in memo.Get(page, s_usesOfPage, static page => (HyperlinkUse[])[.. OfPage(page, null)]))
             {
                 yield return use;
             }
+        }
+    }
 
+    private static IEnumerable<SlideBase> PagesOf(Presentation presentation)
+    {
+        foreach (Slide slide in presentation.Slides)
+        {
+            yield return slide;
+        }
+
+        foreach (SlideMaster master in presentation.Masters)
+        {
+            yield return master;
             foreach (SlideLayout layout in master.Layouts)
             {
-                foreach (HyperlinkUse use in OfPage(layout, trigger))
-                {
-                    yield return use;
-                }
+                yield return layout;
             }
         }
 
         if (presentation.NotesMaster is { } notesMaster)
         {
-            foreach (HyperlinkUse use in OfPage(notesMaster, trigger))
-            {
-                yield return use;
-            }
+            yield return notesMaster;
         }
 
         if (presentation.HandoutMaster is { } handoutMaster)
         {
-            foreach (HyperlinkUse use in OfPage(handoutMaster, trigger))
-            {
-                yield return use;
-            }
+            yield return handoutMaster;
         }
     }
 

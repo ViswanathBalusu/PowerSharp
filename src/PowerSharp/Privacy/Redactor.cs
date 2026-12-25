@@ -11,6 +11,7 @@ using PowerSharp.AgentInterface.History;
 using PowerSharp.Charts;
 using PowerSharp.Formats;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Privacy.Detectors;
 using PowerSharp.RichText;
@@ -48,7 +49,8 @@ public static class Redactor
     }
 
     /// <summary>
-    /// Searches the texts of the model like <see cref="Find"/> and changes nothing in it, not even a cache: a lint rule runs after every edit, a dry run included.
+    /// Searches the texts of the model like <see cref="Find"/> and changes nothing in it: a lint rule runs after every edit, a dry run included. What was found on a
+    /// page is remembered beside the presentation until the page changes.
     /// </summary>
     /// <param name="presentation">The presentation.</param>
     /// <param name="cancellationToken">Cancels the search.</param>
@@ -106,8 +108,14 @@ public static class Redactor
         return options;
     }
 
+    // What the search of one page found, for as long as the page stays as it is.
+    private sealed record PageFindings((TextSource Source, IReadOnlyList<PiiMatch> Matches)[] Found, UncoveredPlace[] Uncovered, string[] Addresses);
+
     private sealed class Run
     {
+        // The key of what PageMemo keeps for FindByPage.
+        private static readonly object s_findings = new();
+
         private readonly Presentation _presentation;
         private readonly RedactionOptions _options;
         private readonly bool _withAssets;
@@ -143,9 +151,8 @@ public static class Redactor
         public PiiReport Find()
         {
             var report = new ReportBuilder(keepsText: true);
-            foreach (TextSource source in Content.Sources)
+            foreach ((TextSource source, IReadOnlyList<PiiMatch> matches) in _withAssets ? Scan(Content) : FindByPage())
             {
-                IReadOnlyList<PiiMatch> matches = _scanner.Scan(source.Text);
                 report.Add(source, matches);
                 if (matches.Count > 0 && source.Blocked is { } reason)
                 {
@@ -156,6 +163,27 @@ public static class Redactor
             AddLog(report);
             bool isVerified = SearchSaved(report, wasRedacted: false);
             return report.Create(isRedacted: false, isVerified, _withAssets && _presentation.HasOperationLog);
+        }
+
+        private IEnumerable<(TextSource Source, IReadOnlyList<PiiMatch> Matches)> Scan(TextSourceEnumerator content)
+        {
+            return content.Sources.Select(source => (source, _scanner.Scan(source.Text)));
+        }
+
+        // For the rule that runs after every edit: pages that did not change since the last run are not searched again.
+        private List<(TextSource Source, IReadOnlyList<PiiMatch> Matches)> FindByPage()
+        {
+            var memo = PageMemo.For(_presentation);
+            PageFindings[] pages = [.. ImageUsageTracker.EnumeratePages(_presentation).Select(page => memo.Get(page, s_findings, FindInPage))];
+            _content = TextSourceEnumerator.ReadWithoutPages(
+                _presentation, pages.SelectMany(static page => page.Uncovered), pages.SelectMany(static page => page.Addresses), _cancellation);
+            return [.. pages.SelectMany(static page => page.Found), .. Scan(_content)];
+        }
+
+        private PageFindings FindInPage(SlideBase page)
+        {
+            var content = TextSourceEnumerator.ReadPage(_presentation, page, _cancellation);
+            return new PageFindings([.. Scan(content).Where(static item => item.Matches.Count > 0)], [.. content.Uncovered], [.. content.Addresses]);
         }
 
         // A rule that runs after every edit does not read the log each time; the inspector names the log.

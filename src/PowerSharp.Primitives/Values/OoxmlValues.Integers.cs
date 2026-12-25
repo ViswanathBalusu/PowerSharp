@@ -50,6 +50,14 @@ public static partial class OoxmlValues
             throw new ArgumentOutOfRangeException(nameof(min), min, "The minimum is greater than the maximum.");
         }
 
+        return TryReadPlainInteger(s, out long plain) && plain >= min && plain <= max
+            ? ValueParseResult<long>.Ok(plain)
+            : ParseIntegerInAnyForm(s, min, max, strictness);
+    }
+
+    /// <summary>The general parser behind <see cref="ParseInteger"/>, for a range that is one.</summary>
+    internal static ValueParseResult<long> ParseIntegerInAnyForm(ReadOnlySpan<char> s, long min, long max, ParseStrictness strictness)
+    {
         if (s.Length > MaxNumericTextLength)
         {
             return ValueParseResult<long>.Invalid(ValueDiagnosticCodes.InvalidValue);

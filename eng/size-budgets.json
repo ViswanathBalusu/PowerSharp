@@ -1,0 +1,24 @@
+{
+  "$comment": "Size budgets of namespaces inside an assembly, read by AllocationGateTests of PowerSharp.Primitives.Tests (T04.14.03). See the 'format' field.",
+  "version": 1,
+  "format": [
+    "budgets[]: requirement (the row that sets the budget), assembly (its name), namespaces (each with exactly this name; nested namespaces are listed on their own) and maxBytes.",
+    "The size of a namespace is the IL of its methods, the constant data that its methods refer to, and the share of the metadata that its types, fields and methods have in all of those of the assembly."
+  ],
+  "budgets": [
+    {
+      "requirement": "NFR-CORE-010",
+      "assembly": "PowerSharp.Primitives",
+      "namespaces": [
+        "PowerSharp.Primitives",
+        "PowerSharp.Primitives.Colors",
+        "PowerSharp.Primitives.Colors.Spaces",
+        "PowerSharp.Primitives.Colors.Transforms",
+        "PowerSharp.Primitives.Geometry",
+        "PowerSharp.Primitives.Numerics",
+        "PowerSharp.Primitives.Values"
+      ],
+      "maxBytes": 409600
+    }
+  ]
+}

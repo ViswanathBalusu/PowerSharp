@@ -56,6 +56,9 @@ internal sealed partial class TextSourceEnumerator
     /// <summary>Gets the thumbnails of the source package, which show the text as a picture.</summary>
     public List<PartName> Thumbnails { get; } = [];
 
+    /// <summary>Gets the addresses of the hyperlinks that were read.</summary>
+    public IReadOnlyCollection<string> Addresses => _addresses;
+
     /// <summary>Reads the texts of a presentation.</summary>
     /// <param name="presentation">The presentation.</param>
     /// <param name="layout">What makes the drawing of a changed SmartArt diagram, or <see langword="null"/>.</param>
@@ -78,6 +81,34 @@ internal sealed partial class TextSourceEnumerator
             enumerator.AddAssets();
         }
 
+        return enumerator;
+    }
+
+    /// <summary>Reads the texts of one page.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="page">The page.</param>
+    /// <param name="cancellationToken">Cancels the reading.</param>
+    public static TextSourceEnumerator ReadPage(Presentation presentation, SlideBase page, CancellationToken cancellationToken)
+    {
+        var enumerator = new TextSourceEnumerator(presentation, null, cancellationToken);
+        enumerator.AddPage(page);
+        return enumerator;
+    }
+
+    /// <summary>Reads, without pictures, media, fonts and macros, what is not in the pages.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="uncovered">What the pages have that was not searched.</param>
+    /// <param name="addresses">The addresses of the hyperlinks of the pages.</param>
+    /// <param name="cancellationToken">Cancels the reading.</param>
+    public static TextSourceEnumerator ReadWithoutPages(
+        Presentation presentation, IEnumerable<UncoveredPlace> uncovered, IEnumerable<string> addresses, CancellationToken cancellationToken)
+    {
+        var enumerator = new TextSourceEnumerator(presentation, null, cancellationToken);
+        enumerator.Uncovered.AddRange(uncovered);
+        enumerator._addresses.UnionWith(addresses);
+        enumerator.AddDeck();
+        enumerator.AddPreserved();
+        enumerator.AddParts();
         return enumerator;
     }
 

@@ -38,6 +38,24 @@ public static partial class OoxmlValues
             throw new ArgumentOutOfRangeException(nameof(strictness), strictness, "The value is not a ParseStrictness member.");
         }
 
+        if (TryReadPlainInteger(s, out long plain))
+        {
+            if (plain >= min && plain <= max)
+            {
+                return ValueParseResult<Length>.Ok(new Length(plain));
+            }
+        }
+        else if (allowsMeasure && TryReadPlainMeasure(s, out long measure) && measure >= min && measure <= max)
+        {
+            return ValueParseResult<Length>.Ok(new Length(measure));
+        }
+
+        return ParseCoordinateInAnyForm(s, min, max, allowsMeasure, strictness);
+    }
+
+    /// <summary>The general parser behind <see cref="ParseCoordinate"/>, for the range of a type.</summary>
+    internal static ValueParseResult<Length> ParseCoordinateInAnyForm(ReadOnlySpan<char> s, long min, long max, bool allowsMeasure, ParseStrictness strictness)
+    {
         if (s.Length > MaxNumericTextLength)
         {
             return ValueParseResult<Length>.Invalid(ValueDiagnosticCodes.InvalidValue);
@@ -56,7 +74,7 @@ public static partial class OoxmlValues
 
         if (number.SuffixStart == text.Length)
         {
-            ValueParseResult<long> integer = ParseInteger(text, min, max, strictness);
+            ValueParseResult<long> integer = ParseIntegerInAnyForm(text, min, max, strictness);
             return new ValueParseResult<Length>(new Length(integer.Value), integer.Status, integer.DiagnosticCode);
         }
 
@@ -148,6 +166,19 @@ public static partial class OoxmlValues
         return new ValueParseResult<long>(scaled.Value, status, CoordinateCode(status));
     }
 
+    private static bool TryReadPlainMeasure(ReadOnlySpan<char> text, out long emu)
+    {
+        emu = 0;
+        if (!TryReadPlainDecimal(text, out ulong digits, out int scale, out int suffixStart) || !TryGetMeasureFactor(text.Slice(suffixStart), out long factor))
+        {
+            return false;
+        }
+
+        long magnitude = (long)ScalePlainDecimal(digits, scale, (ulong)factor, out _);
+        emu = text[0] == '-' ? -magnitude : magnitude;
+        return true;
+    }
+
     private static bool TryGetMeasureFactor(ReadOnlySpan<char> suffix, out long factor)
     {
         factor = 0;
@@ -186,7 +217,7 @@ public static partial class OoxmlValues
         return true;
     }
 
-    private static void GetCoordinateRange(CoordinateType type, out long min, out long max, out bool allowsMeasure)
+    internal static void GetCoordinateRange(CoordinateType type, out long min, out long max, out bool allowsMeasure)
     {
         switch (type)
         {

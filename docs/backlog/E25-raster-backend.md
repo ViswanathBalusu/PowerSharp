@@ -1409,7 +1409,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.19.02 — TIFF and pixel-format samples
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T02.03.02, T02.03.03
 - Spec: FR-RAS-325, FR-RAS-327, FR-RAS-302, FR-RAS-303

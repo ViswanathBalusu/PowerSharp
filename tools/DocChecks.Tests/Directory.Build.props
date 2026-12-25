@@ -1,0 +1,8 @@
+<Project>
+  <!--
+    This folder holds the tests of tools/DocChecks but lives under tools/, whose folder rule gives the kind "tool". The settings of
+    tests/ make it a test project like the ones there: the kind "test", TRX reports, crash and hang dumps, coverage in CI, the time limit
+    of 10 seconds for each test and class-level parallelism (tests/testconfig.json).
+  -->
+  <Import Project="../../tests/Directory.Build.props" />
+</Project>

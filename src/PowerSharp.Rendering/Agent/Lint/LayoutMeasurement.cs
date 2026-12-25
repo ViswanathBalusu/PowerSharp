@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Lint;
@@ -12,6 +13,7 @@ using PowerSharp.Formatting;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Caching;
 using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
@@ -30,7 +32,7 @@ namespace PowerSharp.Rendering.Lint;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A slide is built once for each version of its presentation: the rules of one lint run, and later runs on an unchanged presentation, share
+/// A slide is built once until it changes, or something that every slide depends on, such as the theme or a layout: the rules of one lint run, and later runs, share
 /// the result. The colors behind text are those of the slide drawn without its glyphs.
 /// </para>
 /// <para>The service is safe to use from several threads; calls are serialized. Dispose of it to free its render session.</para>
@@ -44,11 +46,15 @@ public sealed class LayoutMeasurement(RenderOptions? options = null) : ILayoutMe
     private static readonly float[] s_across = [0.05f, 0.2f, 0.35f, 0.5f, 0.65f, 0.8f, 0.95f];
     private static readonly float[] s_down = [0.3f, 0.55f, 0.75f];
 
+    private static readonly RenderOptions s_defaults = new();
+
     private readonly Lock _gate = new();
-    private readonly Dictionary<Slide, SlideMeasurement> _slides = [];
+    // Weak on the slide, so that a removed one does not stay for its measurement.
+    private readonly ConditionalWeakTable<Slide, Kept> _slides = [];
     private IFontProvider? _fonts;
     private Presentation? _presentation;
     private RenderSession? _session;
+    private ClockProbe? _clock;
     private (Slide Slide, Backdrop Backdrop)? _backdrop;
     private bool _isDisposed;
 
@@ -57,6 +63,8 @@ public sealed class LayoutMeasurement(RenderOptions? options = null) : ILayoutMe
     {
         _fonts = fonts;
     }
+
+    private RenderOptions Options => options ?? s_defaults;
 
     /// <summary>Measures one slide.</summary>
     /// <param name="slide">The slide.</param>
@@ -69,14 +77,21 @@ public sealed class LayoutMeasurement(RenderOptions? options = null) : ILayoutMe
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_isDisposed, this);
-            RenderSession session = SessionOf(slide.HomePresentation);
-            if (!_slides.TryGetValue(slide, out SlideMeasurement? measurement))
+            Presentation presentation = slide.HomePresentation;
+            SlideStamp stamp = SlideSceneMemo.For(presentation).StampOf(slide);
+            IFontProvider? fonts = SlideSceneMemo.Allows(Options) ? CachingRenderer.SharedFonts(Options, _fonts) : null;
+            if (_slides.TryGetValue(slide, out Kept? kept) && (kept.Version == presentation.Version || (kept.FontVersion is { } known && known == fonts?.Version && kept.Stamp == stamp)))
             {
-                (measurement, Backdrop backdrop) = Measure(session, slide, cancellationToken);
-                _ = KeepBackdrop(slide, backdrop);
-                _slides.Add(slide, measurement);
+                return kept.Measurement;
             }
 
+            RenderSession session = SessionOf(presentation);
+            long? fontVersion = fonts?.Version;
+            (SlideMeasurement measurement, Backdrop backdrop) = Measure(session, slide, cancellationToken);
+            _ = KeepBackdrop(slide, backdrop);
+
+            // What a date or time field shows is measured again for the next version.
+            _slides.AddOrUpdate(slide, new Kept(measurement, presentation.Version, stamp, _clock!.WasRead ? null : fontVersion));
             return measurement;
         }
     }
@@ -180,8 +195,8 @@ public sealed class LayoutMeasurement(RenderOptions? options = null) : ILayoutMe
             _backdrop = null;
             _session?.Dispose();
             _session = null;
-            _slides.Clear();
-            _session = RenderSession.Create(presentation, options, _fonts);
+            _clock = new ClockProbe(Options.Time);
+            _session = RenderSession.Create(presentation, Options with { Time = _clock }, _fonts);
             _presentation = presentation;
         }
 
@@ -341,6 +356,9 @@ public sealed class LayoutMeasurement(RenderOptions? options = null) : ILayoutMe
                 return null;
         }
     }
+
+    // A measurement holds for its version, and with a font version for as long as the stamp of the slide and the fonts stay the same.
+    private sealed record Kept(SlideMeasurement Measurement, long Version, SlideStamp Stamp, long? FontVersion);
 
     // The page drawn without glyphs, on the first use.
     private sealed class Backdrop(RenderSession session, ScenePage page) : IDisposable

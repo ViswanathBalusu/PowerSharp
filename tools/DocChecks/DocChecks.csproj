@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    powersharp-doc-checks: the documentation checks of CI (story S35.16). `xml-docs` checks that no library switches the XML
+    documentation gate off and reports the guides of each feature area (T35.16.01, NFR-NFR-260); `code-pages` writes one page
+    per diagnostic, operation error and lint code from the code registry and checks that none is missing (T35.16.05,
+    NFR-NFR-264). Reads local files only. Never packed or published (IsPackable stays false). The registry model is the one
+    of tools/CodeRegistry, linked as a source file so the two tools cannot read the registry differently.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>powersharp-doc-checks</AssemblyName>
+    <RootNamespace>PowerSharp.DocChecks</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\CodeRegistry\RegistryModel.cs" Link="Shared\RegistryModel.cs" />
+    <InternalsVisibleTo Include="DocChecks.Tests" />
+  </ItemGroup>
+
+</Project>

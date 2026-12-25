@@ -1,6 +1,6 @@
 # Raster output
 
-Drawing slides to PNG, JPEG, BMP, GIF, TIFF and WebP with `PowerSharp.Rendering`. The blocks below are one program; `presentation` is a loaded deck and `folder` a folder that you choose.
+Drawing slides to PNG, JPEG, BMP, GIF, TIFF and WebP with `PowerSharp.Rendering`. The blocks below are one program; `presentation` is a loaded deck and `folder` a folder that you choose. A sample that builds and runs, `samples/PowerSharp.Samples.RasterOutput`, writes PNG thumbnails, a fax TIFF, a 1-bit BMP and a GIF.
 
 ## Size
 

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using PowerSharp.AgentInterface;
 using PowerSharp.Equations;
@@ -61,27 +62,31 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
     // The SYMBOL_CHARSET value of a:sym@charset and a:buFont@charset.
     private const byte SymbolCharset = 2;
 
+    // The key of what PageMemo keeps for Visit.
+    private static readonly object s_fontsOfPage = new();
+
     private readonly Dictionary<(string Name, FontSlot Slot), Entry> _entries = new(KeyComparer.Instance);
 
     public IReadOnlyList<UsedFont> Collect(Presentation presentation)
     {
         AddListStyle(presentation.DefaultTextStyle, presentation.Masters.Count > 0 ? presentation.Masters[0].GetEffectiveTheme() : null, ElementRef.Deck);
+        PageMemo? memo = characters is null ? PageMemo.For(presentation) : null;
         foreach (Slide slide in presentation.Slides)
         {
-            VisitPage(slide);
+            Visit(slide, memo);
             if (slide.Notes is { } notes)
             {
-                VisitPage(notes);
+                Visit(notes, memo);
             }
         }
 
         foreach (SlideMaster master in presentation.Masters)
         {
-            VisitPage(master);
+            Visit(master, memo);
             VisitMasterStyles(master);
             foreach (SlideLayout layout in master.Layouts)
             {
-                VisitPage(layout);
+                Visit(layout, memo);
             }
         }
 
@@ -117,6 +122,29 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
     private static ElementRef RefOf(SlideBase page)
     {
         return ElementRef.TryOf(page, out ElementRef? reference) ? reference : ElementRef.Deck;
+    }
+
+    // What a page refers to stays the same until the page changes: its shapes hold their text and their own formatting, and the rest is shared by all pages.
+    private void Visit(SlideBase page, PageMemo? memo)
+    {
+        if (memo is null)
+        {
+            VisitPage(page);
+            return;
+        }
+
+        PageFont[] fonts = memo.Get(page, s_fontsOfPage, static page =>
+        {
+            var collector = new UsedFontsCollector();
+            collector.VisitPage(page);
+            return (PageFont[])[.. collector._entries.Select(static entry => new PageFont(entry.Value.Typeface, entry.Key.Slot, entry.Value.Count, [.. entry.Value.Refs]))];
+        });
+        foreach (PageFont font in fonts)
+        {
+            Entry entry = GetEntry(font.Typeface, font.Slot);
+            entry.Count += font.Count;
+            entry.Add(font.Refs);
+        }
     }
 
     private void VisitMasterStyles(SlideMaster master)
@@ -445,18 +473,23 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
             return;
         }
 
+        Entry entry = GetEntry(typeface, slot);
+        entry.Count += count;
+        entry.Add([reference]);
+    }
+
+    private Entry GetEntry(string typeface, FontSlot slot)
+    {
         if (!_entries.TryGetValue((typeface, slot), out Entry? entry))
         {
             entry = new Entry(typeface);
             _entries.Add((typeface, slot), entry);
         }
 
-        entry.Count += count;
-        if (entry.Seen.Add(reference))
-        {
-            entry.Refs.Add(reference);
-        }
+        return entry;
     }
+
+    private sealed record PageFont(string Typeface, FontSlot Slot, int Count, ElementRef[] Refs);
 
     private sealed class Entry(string typeface)
     {
@@ -466,7 +499,22 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
 
         public List<ElementRef> Refs { get; } = [];
 
-        public HashSet<ElementRef> Seen { get; } = [];
+        private readonly HashSet<ElementRef> _seen = [];
+        private ElementRef? _last;
+
+        public void Add(ReadOnlySpan<ElementRef> references)
+        {
+            foreach (ElementRef reference in references)
+            {
+                // The characters of one shape come one after another.
+                if (!ReferenceEquals(reference, _last) && _seen.Add(reference))
+                {
+                    Refs.Add(reference);
+                }
+
+                _last = reference;
+            }
+        }
     }
 
     private sealed class KeyComparer : IEqualityComparer<(string Name, FontSlot Slot)>

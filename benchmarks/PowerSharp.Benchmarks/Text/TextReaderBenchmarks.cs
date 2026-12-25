@@ -22,6 +22,27 @@ public static class TextReaderBenchmarks
     public static TextReaderResult Measure(int iterations = 9)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(iterations, 1);
+        (byte[] package, long bytes) = CreatePackage();
+        double[] times = new double[iterations];
+        for (int i = -2; i < iterations; i++)
+        {
+            var clock = Stopwatch.StartNew();
+            Read(package);
+            clock.Stop();
+            if (i >= 0)
+            {
+                times[i] = clock.Elapsed.TotalSeconds;
+            }
+        }
+
+        Array.Sort(times);
+        return new TextReaderResult(bytes, bytes / times[iterations / 2] / 1_000_000);
+    }
+
+    /// <summary>Saves the 50-slide deck.</summary>
+    /// <returns>The file, and the uncompressed bytes of its slide parts.</returns>
+    public static (byte[] Package, long SlideBytes) CreatePackage()
+    {
         using var output = new MemoryStream();
         using (Presentation deck = EffectiveTextBenchmarks.CreateDeck())
         {
@@ -41,27 +62,18 @@ public static class TextReaderBenchmarks
             }
         }
 
-        double[] times = new double[iterations];
-        for (int i = -2; i < iterations; i++)
+        return (package, bytes);
+    }
+
+    /// <summary>Loads the deck of <see cref="CreatePackage"/> and reaches every run.</summary>
+    /// <param name="package">The file.</param>
+    public static void Read(byte[] package)
+    {
+        using var loaded = Presentation.Load(package, new LoadOptions { Format = DocumentFormat.Pptx });
+        if (loaded.FindText("no such text").Count != 0)
         {
-            var clock = Stopwatch.StartNew();
-            using (var loaded = Presentation.Load(package, new LoadOptions { Format = DocumentFormat.Pptx }))
-            {
-                if (loaded.FindText("no such text").Count != 0)
-                {
-                    throw new InvalidOperationException("The deck holds text that it should not.");
-                }
-            }
-
-            clock.Stop();
-            if (i >= 0)
-            {
-                times[i] = clock.Elapsed.TotalSeconds;
-            }
+            throw new InvalidOperationException("The deck holds text that it should not.");
         }
-
-        Array.Sort(times);
-        return new TextReaderResult(bytes, bytes / times[iterations / 2] / 1_000_000);
     }
 }
 

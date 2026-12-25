@@ -31,6 +31,12 @@ public static partial class OoxmlValues
     /// </returns>
     public static ValueParseResult<double> ParseDouble(ReadOnlySpan<char> s)
     {
+        return TryReadPlainDouble(s, out double plain) ? ValueParseResult<double>.Ok(plain) : ParseDoubleInAnyForm(s);
+    }
+
+    /// <summary>The general parser behind <see cref="ParseDouble"/>.</summary>
+    internal static ValueParseResult<double> ParseDoubleInAnyForm(ReadOnlySpan<char> s)
+    {
         if (s.Length > MaxNumericTextLength)
         {
             return ValueParseResult<double>.Invalid(ValueDiagnosticCodes.InvalidValue);

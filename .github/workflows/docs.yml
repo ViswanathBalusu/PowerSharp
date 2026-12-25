@@ -1,0 +1,61 @@
+# The `docs` workflow (story S35.16): the documentation checks of powersharp-doc-checks (tools/DocChecks). The documentation
+# site itself (T35.16.04) is not built here yet.
+#
+# Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): read-only repository access, every third-party
+# action pinned to a full commit SHA with the release in a comment, no secrets, no privileged pull request trigger.
+name: docs
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      # T35.16.01, NFR-NFR-260: no library switches the XML documentation gate of the build off, and the report lists the
+      # guides of every feature area (eng/feature-areas.json).
+      - name: XML documentation gate and guides
+        run: bash eng/ci/annotate.sh dotnet run --project tools/DocChecks -c Release -- xml-docs
+      # T35.16.05, NFR-NFR-264: one page per diagnostic, operation error and lint code from the code registry.
+      - name: Code catalog pages
+        run: bash eng/ci/annotate.sh dotnet run --project tools/DocChecks -c Release -- code-pages
+      - name: Upload the report and the pages
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-checks
+          path: artifacts/docs/
+          if-no-files-found: warn
+          retention-days: 14

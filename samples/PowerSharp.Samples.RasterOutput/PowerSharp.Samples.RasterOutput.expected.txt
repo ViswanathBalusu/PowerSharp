@@ -1,0 +1,6 @@
+slide1.png: 320 x 180, PNG signature
+slide2.png: 320 x 180, PNG signature
+slide3.png: 320 x 180, PNG signature
+deck.tif: 3 pages, 1 bit, CCITT Group 4
+slide1.bmp: 640 x 360, 1 bit
+slide1.gif: 320 x 180, GIF signature

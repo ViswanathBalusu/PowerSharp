@@ -27,6 +27,7 @@
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.DistributedRenderCache\PowerSharp.Samples.DistributedRenderCache.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.MarkdownToDeck\PowerSharp.Samples.MarkdownToDeck.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.Provenance\PowerSharp.Samples.Provenance.csproj" />
+    <ProjectReference Include="..\..\samples\PowerSharp.Samples.RasterOutput\PowerSharp.Samples.RasterOutput.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.Sanitize\PowerSharp.Samples.Sanitize.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.TemplateBinding\PowerSharp.Samples.TemplateBinding.csproj" />
     <ProjectReference Include="..\..\samples\Rendering\Handouts\Handouts.csproj" />

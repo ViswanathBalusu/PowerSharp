@@ -792,7 +792,7 @@ The threat model is in [35](35-nfr-performance.md) §8.1 (row "Agent server and 
 | NFR-AGT-002 | The first events of a run (`RunStarted` and the state snapshot) MUST leave the host within 100 ms of the request for a loaded workspace, whatever the model does. | P1 | M3 | B |
 | NFR-AGT-003 | The host and an adapter together MUST add under 0.5 ms per streamed text delta. | P2 | M7 | B |
 | NFR-AGT-004 | A state snapshot of a 200-slide deck MUST be under 64 KiB of JSON, and the patch for a change to one slide MUST be under 2 KiB. | P1 | M3 | B |
-| NFR-AGT-005 | Serving a canvas image MUST add no more than 15 ms to the render time of the slide, and under 10 ms when the render cache holds it. | P1 | M3 | B |
+| NFR-AGT-005 | Serving a canvas image MUST add no more than 15 ms to the time that drawing the slide and encoding the image take (an image of the canvas is always a file, so both belong to its rendering), and MUST take under 10 ms when the render cache holds it. | P1 | M3 | B |
 | NFR-AGT-006 | The agent server MUST hold 200 loaded workspaces and 50 concurrent runs on the reference machine within a configurable memory limit, unloading idle workspaces first. | P1 | M7 | B |
 | NFR-AGT-007 | The web app's initial JavaScript MUST be at most 150 KiB and its CSS at most 30 KiB, both gzip-compressed and without the lazily loaded A2UI renderer. | P1 | M7 | B |
 | NFR-AGT-008 | In the web app, selection feedback MUST appear within 100 ms of a click, a slide switch MUST show the cached thumbnail at once, and Largest Contentful Paint MUST be under 2 s from a loopback server on the reference machine. | P1 | M7 | B |

@@ -11,7 +11,7 @@ The profiles of [spec 35 section 3.2](../spec/35-nfr-performance.md#32-reference
 | R4 | Tier 3 smoke | Android emulator, iOS simulator, headless browser for `browser-wasm`; ratios only, no absolute budgets |
 
 Budgets are for R1, single-threaded and warm unless a row says otherwise. R3 results are reported against the same budgets for information.
-No R1 machine is registered yet (T35.01.03).
+No R1 machine is registered yet; [r1-runbook.md](r1-runbook.md) tells how to set one up (T35.01.03).
 
 ## Preparation
 

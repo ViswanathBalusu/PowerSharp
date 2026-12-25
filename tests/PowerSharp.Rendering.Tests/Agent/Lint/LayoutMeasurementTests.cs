@@ -63,4 +63,25 @@ public sealed class LayoutMeasurementTests
         _ = deck.Box("b", y: 300);
         Assert.HasCount(2, deck.Measurement.MeasureSlide(deck.Slide, default).Elements);
     }
+
+    [TestMethod]
+    [Requirement("NFR-AGT-001")]
+    public void ASlide_ThatDidNotChange_IsNotMeasuredAgain()
+    {
+        using var deck = new LayoutLintDeck();
+        AutoShape box = deck.Box("aaaa");
+        Slide other = deck.Presentation.Slides.Add(deck.Slide.Layout!);
+        SlideMeasurement first = deck.Measurement.MeasureSlide(deck.Slide, default);
+        SlideMeasurement second = deck.Measurement.MeasureSlide(other, default);
+
+        // A change of the other slide.
+        _ = deck.Box("b", y: 300);
+        Assert.AreSame(second, deck.Measurement.MeasureSlide(other, default));
+        Assert.AreNotSame(first, deck.Measurement.MeasureSlide(deck.Slide, default));
+
+        // A change of what all slides show.
+        deck.Presentation.Masters[0].Name = "Other";
+        Assert.AreNotSame(second, deck.Measurement.MeasureSlide(other, default));
+        Assert.IsTrue(deck.Measurement.MeasureSlide(deck.Slide, default).TryFind(ElementRef.Of(box), out _));
+    }
 }

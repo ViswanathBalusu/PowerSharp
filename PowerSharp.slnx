@@ -125,6 +125,7 @@
     <Project Path="samples/PowerSharp.Samples.MarkdownToDeck/PowerSharp.Samples.MarkdownToDeck.csproj" />
     <Project Path="samples/PowerSharp.Samples.OperationLog/PowerSharp.Samples.OperationLog.csproj" />
     <Project Path="samples/PowerSharp.Samples.Provenance/PowerSharp.Samples.Provenance.csproj" />
+    <Project Path="samples/PowerSharp.Samples.RasterOutput/PowerSharp.Samples.RasterOutput.csproj" />
     <Project Path="samples/PowerSharp.Samples.Rehearsal/PowerSharp.Samples.Rehearsal.csproj" />
     <Project Path="samples/PowerSharp.Samples.Sanitize/PowerSharp.Samples.Sanitize.csproj" />
     <Project Path="samples/PowerSharp.Samples.TypedTemplate/PowerSharp.Samples.TypedTemplate.csproj" />
@@ -160,6 +161,8 @@
     <Project Path="tools/CodeCatalog.Tests/CodeCatalog.Tests.csproj" />
     <Project Path="tools/corpus/Corpus.csproj" />
     <Project Path="tools/coverage/Coverage.csproj" />
+    <Project Path="tools/DocChecks.Tests/DocChecks.Tests.csproj" />
+    <Project Path="tools/DocChecks/DocChecks.csproj" />
     <Project Path="tools/flaky/Flaky.csproj" />
     <Project Path="tools/OutOfScope.Tests/OutOfScope.Tests.csproj" />
     <Project Path="tools/OutOfScope/OutOfScope.csproj" />

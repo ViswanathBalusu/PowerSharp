@@ -16,6 +16,7 @@ using PowerSharp.Benchmarks.Progress;
 using PowerSharp.Benchmarks.Rendering;
 using PowerSharp.Benchmarks.Resources;
 using PowerSharp.Benchmarks.Save;
+using PowerSharp.Benchmarks.Text;
 using PowerSharp.Benchmarks.Values;
 using PowerSharp.Benchmarks.Web;
 
@@ -32,6 +33,7 @@ public static class HarnessCatalog
             new PptxSaveUnchangedBenchmark(),
             .. PptxPartBenchmarks.Create(),
             .. EarlierEpicBenchmarks.Create(),
+            .. TextBudgetBenchmarks.Create(),
             .. PptxLoadBenchmarks.Create(),
             .. EncryptedLoadBenchmarks.Create(),
             .. PptxSaveBenchmarks.Create(),
@@ -56,9 +58,11 @@ public static class HarnessCatalog
             .. ZipBenchmarks.Create(),
             .. CfbBenchmarks.Create(),
             .. DetectionBenchmarks.Create(),
+            .. XmlStackBenchmarks.Create(),
             .. DisplayListBuildBenchmarks.Create(),
             .. PsdlBenchmarks.Create(),
             .. DiffBenchmarks.Create(),
+            .. BindBenchmarks.Create(),
             .. InspectSanitizeBenchmarks.Create(),
             .. RenderCacheBenchmarks.Create(),
             .. MarkdownImportBenchmarks.Create(),

@@ -38,7 +38,7 @@ public sealed partial class AgentHost : IAsyncDisposable
         _workspaces = new WorkspaceCatalog(options);
         var threads = new ThreadCatalog(options, _workspaces);
         Threads = threads;
-        Canvas = new CanvasService(_workspaces, new SlideRenderer(options.Limits, cache: null));
+        Canvas = new CanvasService(_workspaces, new SlideRenderer(options.Limits, CanvasCacheBinding.Of(options)));
         var exports = new ExportService(options, _workspaces);
         Artifacts = new ArtifactCatalog(options, _workspaces, new UploadService(options, _workspaces), exports);
         Runs = new RunRegistry(options, _workspaces, threads, exports);

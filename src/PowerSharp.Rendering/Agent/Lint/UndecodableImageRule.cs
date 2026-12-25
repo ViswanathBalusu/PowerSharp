@@ -1,6 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Lint.Pictures;
@@ -16,11 +16,13 @@ internal sealed class UndecodableImageRule : ILintRule
 {
     private static readonly ImageProcessingService s_images = new();
 
+    // The bytes of an image never change, and decoding takes longer than all other rules together.
+    private static readonly ConditionalWeakTable<PresentationImage, StrongBox<bool>> s_known = [];
+
     public LintRuleDescriptor Descriptor { get; } = new("PSL1406", LintRuleTarget.Slide);
 
     public void Check(LintContext context)
     {
-        var known = new Dictionary<PresentationImage, bool>();
         foreach ((ElementRef target, PictureFill fill, _) in PictureUses.OfSlide(context.Slide))
         {
             // Missing data is PSL1401.
@@ -30,13 +32,12 @@ internal sealed class UndecodableImageRule : ILintRule
                 continue;
             }
 
-            if (!known.TryGetValue(image, out bool decodes))
+            if (!s_known.TryGetValue(image, out StrongBox<bool>? decodes))
             {
-                decodes = Decodes(image, context);
-                known.Add(image, decodes);
+                decodes = s_known.GetOrAdd(image, new StrongBox<bool>(Decodes(image, context)));
             }
 
-            if (!decodes)
+            if (!decodes.Value)
             {
                 context.Report(target);
             }

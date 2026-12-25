@@ -1,12 +1,14 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using PowerSharp.Graphics;
 using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Tables;
+using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -27,6 +29,8 @@ internal sealed class SharedSubListCache
 
     // The slides of several handout pages.
     private const int MaxSlides = 64;
+
+    private static readonly object s_hashesOfPage = new();
 
     private readonly BoundedCache<(SceneCacheKey Key, OutputPages Output, int Part), SharedSubList> _lists;
     private readonly BoundedCache<(SlideBase Source, SlideBase? Layout, object? Override), UInt128> _hashes;
@@ -81,13 +85,42 @@ internal sealed class SharedSubListCache
             SlideBase? layout = drawn is Slide slide ? slide.Layout : drawn as SlideLayout;
             UInt128 content = _hashes.GetOrAdd(
                 (source, layout, (drawn as Slide)?.ThemeOverride),
-                () => ContentHasher.Hash(source, drawn, page.Colors.Theme, page.Snapshot.Fonts));
+                () => HashContent(source, drawn, layout as SlideLayout, page));
             return SceneCacheKey.Create(page.Snapshot, source, content, page.Colors, PageGeometry.GetSize(page.Request), page.Options.Structure != StructureMode.None);
         }
         catch (Exception exception) when (page.IsDrawingFailure(exception))
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// Gets the hash of a master or layout. A session of one slide asks for it once, and saving the shapes and the theme for it cost more than drawing the slide, so the
+    /// presentation remembers it until something that is not inside one slide changes (NFR-DLS-001). A slide with a theme of its own is left out: its colors and fonts change with it.
+    /// </summary>
+    private static UInt128 HashContent(SlideBase source, SlideBase drawn, SlideLayout? layout, PageBuildState page)
+    {
+        IFontProvider fonts = page.Snapshot.Fonts;
+        if (layout is null || drawn is Slide { ThemeOverride: not null })
+        {
+            return ContentHasher.Hash(source, drawn, page.Colors.Theme, fonts);
+        }
+
+        ConcurrentDictionary<(SlideLayout Layout, IFontProvider Fonts, long FontVersion), UInt128> known = PageMemo.For(source.HomePresentation).Get(
+            source, s_hashesOfPage, static _ => new ConcurrentDictionary<(SlideLayout Layout, IFontProvider Fonts, long FontVersion), UInt128>());
+        (SlideLayout, IFontProvider, long) key = (layout, fonts, fonts.Version);
+        if (!known.TryGetValue(key, out UInt128 hash))
+        {
+            hash = ContentHasher.Hash(source, drawn, page.Colors.Theme, fonts);
+            if (known.Count >= MaxEntries)
+            {
+                known.Clear();
+            }
+
+            known[key] = hash;
+        }
+
+        return hash;
     }
 
     /// <summary>Gets a list, or builds it.</summary>

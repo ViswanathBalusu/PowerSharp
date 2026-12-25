@@ -118,18 +118,17 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T31.26.04` | The code is there. The widths and heights of the fixtures were not compared with Excel; the default width of 64 pixels for the default font needs a measurement too |
 | `T31.26.06` | The engine is there; the suite `corpus/charts/numfmt` has more than 2,000 cases. The new ones for cells (`cells.tsv`) follow from the rules of spec 16, not from what Excel displays |
 | `T31.28.05`, `T31.28.07` | The half for workbooks is there without a schema; the other half needs the project of the PDF import and `importPdfPages` |
-| `T03.11.02` | Building the typical slide takes 0.49 ms (budget 2) and allocates 687,145 bytes (NFR-DLS-001 allows 512 KB) |
 | `T27.25.01` | The nightly job `harness benchmarks` keeps the trend. Under load an export of 50 slides takes 2.1 s (NFR-PDF-001 allows 1.5 s on an idle reference computer) |
 | `T04.14.02` | The numbers for x64 come from the first run of the nightly job `harness benchmarks` |
 | `T05.14.03` | The benchmark is there; the run of 200 cancellations each (500 MB load, 4K render, 200 pages) runs only with `POWERSHARP_BENCHMARK`, in the nightly job, and has not run yet |
-| `T06.14.02` | The reader for markup compatibility and the normalization are internal, so the harness cannot measure them alone |
-| `T40.38.03`, `T40.38.06` | The times are met. Nothing counts the bytes of media and embedded objects that are read, which both tasks limit |
-| `T41.05.08` | A canvas image takes about 31 ms beside the drawing (budget 15), and the host gives `SlideRenderer` no cache |
+| `T40.38.06` | The times are met; `ScanSecurity` reads 2 MB of an embedded object of 1 MB (budget 64 KiB): `EmbeddedOle.Data` and `OlePackageChecks.HashOf` hash the whole part to match it with an object of the model. Matching by the name of the part avoids both |
+| `T11.26.01` | Reading text reached 37 MB/s on a busy M2 Max (NFR-TXT-005 asks for 50); measure again on an idle computer |
+| `T35.16.06` | The catalog and its test are there; the overhead benchmark is missing. The library does not start the spans of load, save, font resolution and decryption, and adds nothing to `powersharp.io.bytes_read` and `powersharp.operation.duration` |
+| `T35.01.03` | The runbook and the workflow `perf-nightly` are there; the reference computer is missing |
 | `T16.29.06`, `T16.29.07` | Chart budgets, measured/budget in ms: load 400/15, write 239/10, workbook 83/30, refresh 82/40, recalculation 214/50 |
 | `T02.06.07` | `Build.cs -- package` does all steps of the job; the `pack` job in `ci.yml` and its first green run are missing |
 | `T02.08.05`, `T02.08.08` | The workflows `_attest.yml` and `_verify-release.yml` and the command `release-notes` are there and never ran: they need a first prerelease. The check of `server/discover` needs the real `powersharp-mcp` (T39.08.02) |
 | `T02.08.07` | Not begun: docfx (D-020) is not on the allow-list of spec 02 section 2.2, so the owner has to add it there or choose the generator of our own |
-| `T35.01.02` | The capture and its test are there; the run on the CI legs is missing |
 | `T35.02.08` | `--trace` is there; a recorded run with `dotnet-trace` is missing in `docs/perf/tracing.md` |
 | `T35.03.03` | The catalog of inputs and the registration of generated decks are there; no licensed deck of the real world is registered |
 | `T35.05.06` | Measured for S, and for M and L with linked resources: a single page of the M deck is refused (PS3010), because its video is over the limit |

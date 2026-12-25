@@ -48,7 +48,8 @@ internal static class OperationBenchmarks
         return new Case<Tuple<Presentation, DeckLinter>>(
             () => deck.Describe(id, "agent", "NFR-NFR-084"),
             () => Tuple.Create(Presentation.Load(deck.Bytes), linter()),
-            static state => _ = state.Item2.Lint(state.Item1));
+            static state => _ = state.Item2.Lint(state.Item1),
+            before: static state => Input.ChangeSharedContent(state.Item1));
     }
 
     // setText operations on the first text boxes of the deck, one per slide in turn.

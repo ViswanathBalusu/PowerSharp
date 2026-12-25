@@ -10,8 +10,10 @@ Every job calls `tools/Build/Build.cs` ([building.md](building.md)), so each job
 |---|---|---|---|
 | `ci` | Pull requests, pushes to `main`, weekly without the package cache | `format`, `build` (and the samples), `test`, `layering`, `public-api`, `aot-smoke`, `spec`, `generated`, `dependency-audit` | `Build.cs format`, `build`, `test`, `layering`, `aot`, `spec`, `audit`; the other steps are single commands in `ci.yml` |
 | `web` | Pull requests, pushes to `main`, nightly | The web app: checks, unit tests, end-to-end tests in three browsers, protocol clients | The `npm` scripts of `apps/web` |
+| `docs` | Pull requests, pushes to `main` | The XML documentation gate with the guides of each feature area, and one page per code | `dotnet run --project tools/DocChecks -c Release -- xml-docs` and `code-pages` |
 | `native` | Changes under `native/`, nightly | The Rust core: lints, tests, reproducible builds, parity with the managed renderer, [sanitizers and Miri](../../native/docs/sanitizers.md), licenses | `cargo xtask test` in `native/`, `powersharp-eng native-double-build` |
 | `nightly` | Nightly | Tier 2 systems, short fuzzing runs, veraPDF, benchmarks, dashboard | `Build.cs test` and `aot` on the system |
+| `perf-nightly` | Nightly, once the reference computer R1 exists | The benchmarks of the harness on R1 | [r1-runbook.md](../perf/r1-runbook.md) |
 | `fuzz-nightly` | Nightly | The fuzzing campaign | [fuzzing.md](../testing/fuzzing.md) |
 | `culture-matrix`, `weekly` | Schedule | Cultures; browser, time zone and determinism runs | The commands in the files |
 

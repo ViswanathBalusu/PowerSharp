@@ -12,6 +12,7 @@
       "tests\\PowerSharp.Smoke.Scenarios.Tests\\PowerSharp.Smoke.Scenarios.Tests.csproj",
       "tests\\PowerSharp.Tools.Tests\\PowerSharp.Tools.Tests.csproj",
       "tools\\CodeCatalog.Tests\\CodeCatalog.Tests.csproj",
+      "tools\\DocChecks.Tests\\DocChecks.Tests.csproj",
       "tools\\OutOfScope.Tests\\OutOfScope.Tests.csproj",
       "tools\\PowerSharp.Bench.Tests\\PowerSharp.Bench.Tests.csproj",
       "tools\\PowerSharp.CorpusGen.Tests\\PowerSharp.CorpusGen.Tests.csproj",

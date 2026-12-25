@@ -1,0 +1,15 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Tests of powersharp-doc-checks (T35.16.01, T35.16.05): each check is shown to fail on a planted bad sample and to pass on
+    the repository. MSTest.Sdk is pinned in global.json.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.DocChecks.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DocChecks\DocChecks.csproj" />
+  </ItemGroup>
+
+</Project>

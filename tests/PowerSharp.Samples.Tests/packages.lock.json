@@ -329,6 +329,13 @@
           "PowerSharp.Rendering": "[0.1.0-dev, )"
         }
       },
+      "powersharp.samples.rasteroutput": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.samples.rehearsal": {
         "type": "Project",
         "dependencies": {

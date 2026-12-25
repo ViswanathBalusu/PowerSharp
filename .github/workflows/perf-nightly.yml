@@ -1,0 +1,82 @@
+# The `perf-nightly` workflow (T35.01.03): the benchmarks of the harness on the reference computer R1, the only machine whose
+# times are judged against the absolute budgets of spec 35 (FR-NFR-001, FR-NFR-008). docs/perf/r1-runbook.md tells how the
+# computer is set up and registered with the label `powersharp-r1`. No such computer exists yet, so the job is skipped until
+# the repository variable R1_RUNNER is `true`.
+#
+# Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): read-only repository access, every third-party
+# action pinned to a full commit SHA with the release in a comment, no secrets, no privileged pull request trigger. A
+# self-hosted runner must not run code that nobody reviewed, so the job runs for the default branch only and there is no pull
+# request trigger (FR-TST-502, FR-TST-504).
+name: perf-nightly
+
+on:
+  schedule:
+    # 03:30 UTC, when nothing else uses the computer.
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  # One measurement at a time; a new one does not stop the one that runs.
+  group: perf-nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+  POWERSHARP_BENCH_MACHINE: R1
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  r1:
+    name: benchmarks on R1
+    if: ${{ vars.R1_RUNNER == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: [self-hosted, Linux, X64, powersharp-r1]
+    timeout-minutes: 240
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      # The state that FR-NFR-008 asks for is checked before an hour is spent and recorded beside the results.
+      - name: Check and record the state of the computer
+        run: |
+          mkdir -p artifacts/benchmarks/r1
+          profile=$(powerprofilesctl get)
+          if [ -r /sys/devices/system/cpu/cpufreq/boost ]; then
+            boost=$(cat /sys/devices/system/cpu/cpufreq/boost)
+          else
+            boost=$((1 - $(cat /sys/devices/system/cpu/intel_pstate/no_turbo)))
+          fi
+          {
+            echo "power profile: $profile"
+            echo "frequency boost: $boost"
+            echo "cores of the benchmark process: ${R1_CORES:?the runner has to set R1_CORES, see docs/perf/r1-runbook.md}"
+            uname -r
+          } | tee artifacts/benchmarks/r1/machine.txt
+          [ "$profile" = performance ] || { echo "::error::The power profile is $profile, not performance."; exit 1; }
+      - name: Run the harness on the performance cores
+        run: |
+          bash eng/ci/annotate.sh taskset -c "$R1_CORES" dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- run --out artifacts/benchmarks/r1
+          cat artifacts/benchmarks/r1/results.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmarks-r1
+          path: artifacts/benchmarks/r1
+          if-no-files-found: warn
+          retention-days: 90

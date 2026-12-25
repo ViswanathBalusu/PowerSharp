@@ -8,6 +8,7 @@ using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Agents;
 using PowerSharp.Benchmarks.Raster;
 using PowerSharp.CorpusGen;
+using PowerSharp.Rendering.Caching;
 
 namespace PowerSharp.Benchmarks.Agents;
 
@@ -16,9 +17,9 @@ internal sealed class AgentBenchmarkHost : IDisposable
 {
     public static readonly Principal User = new("bench-subject", "Bench");
 
-    public AgentBenchmarkHost(int slides)
+    public AgentBenchmarkHost(int slides, IRenderCacheStore? cache = null)
     {
-        Host = new AgentHost(new AgentHostOptions { ChatClientFactory = static _ => new Silent() });
+        Host = new AgentHost(new AgentHostOptions { ChatClientFactory = static _ => new Silent(), RenderCache = cache });
         using Presentation deck = BenchmarkDeck.Create(slides, seed: 1);
         using var file = new MemoryStream(CorpusGenerator.Save(deck, DocumentFormat.Pptx));
         Workspace = Wait(Host.Workspaces.CreateFromStreamAsync(User, file)).Id;

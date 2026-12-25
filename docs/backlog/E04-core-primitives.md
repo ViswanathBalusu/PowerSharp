@@ -901,7 +901,7 @@
 
 #### T04.14.03 — Allocation and size gates
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T04.14.01
 - Spec: NFR-CORE-002, NFR-CORE-010

@@ -1031,7 +1031,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.14.02 — XML stack overhead
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T06.03.07
 - Spec: NFR-PKG-005
@@ -1051,13 +1051,23 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.14.04 — Large-package memory and concurrency test
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T06.09.04
 - Spec: NFR-PKG-010, NFR-PKG-011
 - Files: tests/PowerSharp.Integration.Tests/Packaging/LargePackageMemoryTests.cs
 - Done when: A generated 2 GB package with 100 MB media parts loads and saves under 256 MB peak working set (measured in a child process), and 8 threads read distinct parts concurrently with correct content.
 - Tests: The integration test in the nightly run.
+
+#### T06.14.05 — MCE reader within its budget
+
+- Status: todo
+- Estimate: M
+- Depends on: T06.14.02
+- Spec: NFR-PKG-005
+- Files: src/PowerSharp.Packaging/Mce/MceXmlReader.cs, src/PowerSharp.Packaging/Mce/MceContextStack.cs
+- Done when: `pkg.xml` shows that the MCE reader adds under 10% to parts without MCE markup and under 25% to parts with it. On an M2 Max it adds 68% and 155% now; the time goes into the work for each element, also in parts without such markup.
+- Tests: The benchmark; the existing tests of the MCE reader pass unchanged.
 
 ### S06.15 — Documentation and samples
 

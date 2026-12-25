@@ -262,53 +262,68 @@ internal static class AccessibilityRules
 
     private sealed class LanguageRule : ILintRule
     {
+        // The key of what PageMemo keeps for ReadPage.
+        private static readonly object s_languagesOfPage = new();
+
         public LintRuleDescriptor Descriptor { get; } = new("PSL3814", LintRuleTarget.Deck);
 
         public void Check(LintContext context)
         {
-            var languages = new SortedSet<string>(StringComparer.Ordinal);
-            var untagged = new List<(ElementRef Shape, string Text)>();
+            var memo = PageMemo.For(context.Presentation);
+            var pages = new List<PageLanguages>(context.Presentation.Slides.Count);
             foreach (Slide slide in context.Presentation.Slides)
             {
                 context.CancellationToken.ThrowIfCancellationRequested();
-                foreach (Shape shape in ContentRules.Shapes(slide))
-                {
-                    string? sample = null;
-                    foreach (InlineItem item in ContentRules.Bodies(shape).SelectMany(static body => body.Paragraphs).SelectMany(static paragraph => paragraph.Items))
-                    {
-                        (string text, RunProperties? properties) = TextOf(item);
-                        if (!text.Any(char.IsLetter))
-                        {
-                            continue;
-                        }
-
-                        if (properties?.Language is { Length: > 0 } language)
-                        {
-                            _ = languages.Add(language.Split('-', 2)[0].ToLowerInvariant());
-                        }
-                        else
-                        {
-                            sample ??= text;
-                        }
-                    }
-
-                    if (sample is not null && ElementRef.TryOf(shape, out ElementRef? reference))
-                    {
-                        untagged.Add((reference, sample));
-                    }
-                }
+                pages.Add(memo.Get(slide, s_languagesOfPage, ReadPage));
             }
 
+            var languages = new SortedSet<string>(pages.SelectMany(static page => page.Languages), StringComparer.Ordinal);
             if (languages.Count < 2)
             {
                 return;
             }
 
             string all = string.Join(", ", languages);
-            foreach ((ElementRef shape, string text) in untagged)
+            foreach ((ElementRef shape, string text) in pages.SelectMany(static page => page.Untagged))
             {
                 context.Report(shape, "The deck has text in {languages}, and {text} has no language.", [new LintValue("languages", all), new LintValue("text", text)]);
             }
         }
+
+        private static PageLanguages ReadPage(SlideBase page)
+        {
+            var languages = new HashSet<string>(StringComparer.Ordinal);
+            var untagged = new List<(ElementRef Shape, string Text)>();
+            foreach (Shape shape in ContentRules.Shapes((Slide)page))
+            {
+                string? sample = null;
+                foreach (InlineItem item in ContentRules.Bodies(shape).SelectMany(static body => body.Paragraphs).SelectMany(static paragraph => paragraph.Items))
+                {
+                    (string text, RunProperties? properties) = TextOf(item);
+                    if (!text.Any(char.IsLetter))
+                    {
+                        continue;
+                    }
+
+                    if (properties?.Language is { Length: > 0 } language)
+                    {
+                        _ = languages.Add(language.Split('-', 2)[0].ToLowerInvariant());
+                    }
+                    else
+                    {
+                        sample ??= text;
+                    }
+                }
+
+                if (sample is not null && ElementRef.TryOf(shape, out ElementRef? reference))
+                {
+                    untagged.Add((reference, sample));
+                }
+            }
+
+            return new PageLanguages([.. languages], [.. untagged]);
+        }
+
+        private sealed record PageLanguages(string[] Languages, (ElementRef Shape, string Text)[] Untagged);
     }
 }

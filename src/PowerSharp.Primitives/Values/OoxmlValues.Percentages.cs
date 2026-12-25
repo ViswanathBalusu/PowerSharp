@@ -62,6 +62,31 @@ public static partial class OoxmlValues
             throw new ArgumentOutOfRangeException(nameof(syntax), syntax, "The value is not an OoxmlValueSyntax member.");
         }
 
+        if (TryReadPlainInteger(s, out long plain))
+        {
+            if (plain >= min && plain <= max)
+            {
+                return syntax == OoxmlValueSyntax.Strict
+                    ? new ValueParseResult<Ratio>(new Ratio((int)plain), ValueParseStatus.NonCanonical, ValueDiagnosticCodes.NonCanonicalValue)
+                    : ValueParseResult<Ratio>.Ok(new Ratio((int)plain));
+            }
+        }
+        else if (TryReadPlainDecimal(s, out ulong digits, out int scale, out int suffixStart) && suffixStart == s.Length - 1 && s[suffixStart] == '%')
+        {
+            long magnitude = (long)ScalePlainDecimal(digits, scale, UnitsPerPercentSign, out bool isExact);
+            plain = s[0] == '-' ? -magnitude : magnitude;
+            if (isExact && plain >= min && plain <= max)
+            {
+                return ValueParseResult<Ratio>.Ok(new Ratio((int)plain));
+            }
+        }
+
+        return ParsePercentageInAnyForm(s, min, max, syntax);
+    }
+
+    /// <summary>The general parser behind <see cref="ParsePercentage"/>, for the range of a type.</summary>
+    internal static ValueParseResult<Ratio> ParsePercentageInAnyForm(ReadOnlySpan<char> s, long min, long max, OoxmlValueSyntax syntax)
+    {
         if (s.Length > MaxNumericTextLength)
         {
             return ValueParseResult<Ratio>.Invalid(ValueDiagnosticCodes.InvalidValue);
@@ -80,7 +105,7 @@ public static partial class OoxmlValues
 
         if (number.SuffixStart == text.Length)
         {
-            ValueParseResult<long> integer = ParseInteger(text, min, max, ParseStrictness.Lenient);
+            ValueParseResult<long> integer = ParseIntegerInAnyForm(text, min, max, ParseStrictness.Lenient);
             if (!integer.HasValue)
             {
                 return new ValueParseResult<Ratio>(default, integer.Status, integer.DiagnosticCode);

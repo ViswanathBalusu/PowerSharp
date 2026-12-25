@@ -12,7 +12,7 @@ internal sealed class BrokenInternalLinkRule : ILintRule
     public void Check(LintContext context)
     {
         Presentation presentation = context.Presentation;
-        foreach (HyperlinkUse use in presentation.Hyperlinks)
+        foreach (HyperlinkUse use in HyperlinkQuery.ReadPresentation(presentation))
         {
             context.CancellationToken.ThrowIfCancellationRequested();
             Hyperlink link = use.Value;
