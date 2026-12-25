@@ -16,6 +16,7 @@ using PowerSharp.AgentInterface.Views;
 using PowerSharp.Formats;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Lint;
+using PowerSharp.Rendering.Text;
 using PowerSharp.Rendering.Vision;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Snapshots;
@@ -253,6 +254,12 @@ internal sealed class ScenarioRun : IDisposable
                 return Describe(body, at);
             case ScenarioStepKind.Apply:
                 return Apply(body, at);
+            case ScenarioStepKind.Build:
+                (Presentation made, BuildReport report) = Build(body["outline"], at + "/outline", new BuildOptions { Layout = ScenarioFonts.Layout, Capacity = new LayoutCapacityEstimator(), ResolveImage = ScenarioImages.Read });
+                _deck?.Dispose();
+                _deck = made;
+                _checkpoints.Clear();
+                return JsonNode.Parse(report.ToJson());
             case ScenarioStepKind.Lint:
                 return Read(Lint(body["rules"] is { } rules ? [.. Texts(rules, at + "/rules")] : null, body, at));
             case ScenarioStepKind.Fix:
@@ -292,22 +299,7 @@ internal sealed class ScenarioRun : IDisposable
                 Load(ScenarioDecks.Create(ScenarioJson.Text(body["deck"], "/start/deck"), create));
                 return new JsonObject();
             default:
-                DeckOutline outline;
-                try
-                {
-                    outline = DeckOutline.FromJson(ScenarioJson.Object(body["outline"], "/start/outline").ToJsonString());
-                }
-                catch (JsonException exception)
-                {
-                    throw new ScenarioFormatException("/start/outline" + exception.Path?.TrimStart('$'), exception.Message);
-                }
-
-                var options = new BuildOptions { Layout = ScenarioFonts.Layout, Linter = _linter, ResolveImage = ScenarioImages.Read };
-                DeckBuildResult built = DeckBuilder.Build(outline, options);
-                if (built.Presentation is not { } deck)
-                {
-                    throw new StepFailedException("The outline was not built: " + string.Join("; ", built.Report.Errors));
-                }
+                (Presentation deck, BuildReport report) = Build(body["outline"], "/start/outline", new BuildOptions { Layout = ScenarioFonts.Layout, Linter = _linter, ResolveImage = ScenarioImages.Read });
 
                 // A built deck has no history of its own; an agent opens the file that it got.
                 using (deck)
@@ -315,8 +307,24 @@ internal sealed class ScenarioRun : IDisposable
                     _ = Load(deck);
                 }
 
-                return JsonNode.Parse(built.Report.ToJson());
+                return JsonNode.Parse(report.ToJson());
         }
+    }
+
+    private static (Presentation Deck, BuildReport Report) Build(JsonNode? json, string at, BuildOptions options)
+    {
+        DeckOutline outline;
+        try
+        {
+            outline = DeckOutline.FromJson(ScenarioJson.Object(json, at).ToJsonString());
+        }
+        catch (JsonException exception)
+        {
+            throw new ScenarioFormatException(at + exception.Path?.TrimStart('$'), exception.Message);
+        }
+
+        DeckBuildResult built = DeckBuilder.Build(outline, options);
+        return built.Presentation is { } deck ? (deck, built.Report) : throw new StepFailedException("The outline was not built: " + string.Join("; ", built.Report.Errors));
     }
 
     private JsonNode? Describe(JsonObject body, string at)

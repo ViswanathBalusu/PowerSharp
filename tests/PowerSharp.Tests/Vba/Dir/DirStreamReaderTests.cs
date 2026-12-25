@@ -536,8 +536,8 @@ public sealed class DirStreamReaderTests
     public void ReadRecord_RejectsAStreamWithMoreThanOneMillionRecords()
     {
         byte[] record = Rec(0x7777, []);
-        byte[] stream = new byte[record.Length * (DirStreamReader.MaxRecords + 1)];
-        for (int i = 0; i <= DirStreamReader.MaxRecords; i++)
+        byte[] stream = new byte[record.Length * (VbaLimits.MaxDirRecords + 1)];
+        for (int i = 0; i <= VbaLimits.MaxDirRecords; i++)
         {
             record.CopyTo(stream, i * record.Length);
         }
@@ -546,7 +546,7 @@ public sealed class DirStreamReaderTests
         using (scope)
         {
             using var reader = new DirStreamReader(stream, scope);
-            for (int i = 0; i < DirStreamReader.MaxRecords; i++)
+            for (int i = 0; i < VbaLimits.MaxDirRecords; i++)
             {
                 reader.ReadRecord();
             }

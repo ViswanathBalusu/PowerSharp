@@ -16,6 +16,7 @@ dotnet run --project samples/PowerSharp.Samples.TypedTemplate -c Release
 
 Each layout of the template is a class, and each placeholder is a property of it.
 
+<!-- snippet: fragment -->
 ```csharp
 using var deck = Presentation.Load(Path.Combine(AppContext.BaseDirectory, "Contoso.potx"));
 
@@ -26,6 +27,7 @@ first.Subtitle.Text = "Contoso, third quarter";
 
 A placeholder for a chart or a table has a method that fills it:
 
+<!-- snippet: fragment -->
 ```csharp
 _ = sales.Trend.Insert(ChartType.ClusteredColumn, new NewChartData(["North", "South"], [new NewChartSeries("Sales", [4.5, 3.2])]));
 Table table = sales.Numbers.Insert(3, 2);
@@ -35,6 +37,7 @@ Table table = sales.Numbers.Insert(3, 2);
 
 The classes belong to their template. A deck that does not have the layout gets an exception that says so.
 
+<!-- snippet: fragment -->
 ```csharp
 try
 {

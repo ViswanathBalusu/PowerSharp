@@ -650,7 +650,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Milestone: M7
 - Priority: P3
 - Estimate: S
-- Depends on: T26.08.04, S35.05
+- Depends on: T26.08.04, T35.05.01
 - Spec: FR-NAT-071
 - Files: docs/native/image-decoding-decision.md, benchmarks/PowerSharp.Benchmarks/Native/DecodeShareBenchmarks.cs
 - Done when: A benchmark measures the share of PNG and JPEG decoding in the chapter 35 render suite with the managed decoders on each Tier 1 RID; the document records the numbers, the owner's decision on spec 26 open question 3 and, if native decoding is approved, the follow-up tasks added to this story with the next free IDs and the minor ABI version they would introduce.
@@ -858,7 +858,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.11.05 — Forced SIMD path and equivalence
 
-- Status: todo
+- Status: review (green runs of the jobs checks and parity with the test of each level)
 - Estimate: M
 - Depends on: T26.11.03, T26.11.04, T26.04.07
 - Spec: FR-NAT-152, FR-NAT-151, FR-NAT-243, FR-NAT-022
@@ -872,7 +872,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Milestone: M7
 - Priority: P2
 - Estimate: M
-- Depends on: T26.11.05, S35.05
+- Depends on: T26.11.05, T35.05.01
 - Spec: FR-NAT-150, FR-NAT-151
 - Files: native/crates/ps-simd/src/x86/avx512.rs, native/crates/ps-simd/src/dispatch.rs, docs/native/avx512-evaluation.md
 - Done when: AVX-512 (F, BW, VL) versions of the span-composite, gradient and blur kernels exist behind `PS_CPU_AVX512` and pass the equivalence tests on an AVX-512 runner; the document records chapter 35 render-suite timings with AVX2 and AVX-512 on at least two CPU generations and the decision on spec 26 open question 6 (selected automatically, or selectable only by force).
@@ -895,7 +895,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S26.01, S02.07
+- Depends on: S26.01, T02.07.01
 - Spec: FR-NAT-120..126, FR-PLT-034
 - Story: As a platform maintainer, I want the core built and tested for every RID that chapter 02 marks for native support, so that each runtime package asset is a tested binary and RIDs without one fall back to managed rendering.
 - Acceptance criteria:
@@ -908,7 +908,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 - Status: todo
 - Estimate: M
-- Depends on: T26.01.06
+- Depends on: T26.01.06, T02.07.04
 - Spec: FR-NAT-120, FR-NAT-126
 - Files: native/xtask/src/build.rs, native/xtask/src/rids.rs, native/xtask/src/test.rs, native/.cargo/config.toml, .github/workflows/native.yml
 - Done when: `cargo xtask build --rid` builds win-x64, win-x86, win-arm64, linux-x64, linux-arm64, linux-arm, linux-musl-x64, linux-musl-arm64, osx-x64 and osx-arm64 with per-target settings (static CRT on MSVC so the DLL needs no Visual C++ redistributable, a build ID on ELF and Mach-O outputs, symbol files beside each asset); every E26 crate compiles warning-free for each triple; the S02.07 matrix calls this command; `cargo xtask test --rid <rid>` runs the unit and ABI conformance tests on the runner, win-x86 on win-x64 runners and linux-arm under QEMU user mode.
@@ -928,7 +928,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 - Status: todo
 - Estimate: M
-- Depends on: T26.12.01
+- Depends on: T26.12.01, T02.07.05
 - Spec: FR-NAT-122, FR-NAT-126
 - Files: native/xtask/src/android.rs, native/xtask/src/elf.rs, native/.cargo/config.toml, .github/workflows/native.yml
 - Done when: android-arm64, android-x64, android-arm and android-x86 each build one `libpowersharp_render.so` with the NDK pinned by S02.07, linked with `-z max-page-size=16384`; xtask fails the build when any `PT_LOAD` segment is aligned below 0x4000; `cargo xtask test --rid android-x64` pushes the unit and ABI test binaries to an emulator with `adb` and runs them.
@@ -938,7 +938,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 - Status: todo
 - Estimate: M
-- Depends on: T26.12.01
+- Depends on: T26.12.01, T02.07.05
 - Spec: FR-NAT-123, FR-NAT-126
 - Files: native/xtask/src/apple.rs, native/rust-toolchain.toml, src/PowerSharp.Rendering.Native/buildTransitive/PowerSharp.Rendering.Native.targets, docs/native/tvos-toolchain.md
 - Done when: ios-arm64, iossimulator-arm64, iossimulator-x64, tvos-arm64, tvossimulator-arm64, maccatalyst-arm64 and maccatalyst-x64 build `libpowersharp_render.a` as deterministic archives; tvOS uses the pinned stable toolchain if it ships the tvOS standard library, otherwise `-Zbuild-std` on a pinned nightly, and `tvos-toolchain.md` records the choice (spec 26 open question 2); the system libraries that `rustc --print native-static-libs` reports become `LinkerFlags` on the `NativeReference` items of the S02.07 `buildTransitive` targets; `cargo xtask test --rid iossimulator-arm64` runs the unit and ABI tests in the simulator.
@@ -949,7 +949,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Status: todo
 - Priority: P3
 - Estimate: S
-- Depends on: T26.12.01, T26.10.02
+- Depends on: T26.12.01, T26.10.02, T02.07.05
 - Spec: FR-NAT-124, FR-NAT-153
 - Files: native/xtask/src/wasm.rs, native/crates/ps-compose/src/pool.rs, .github/workflows/native.yml
 - Done when: The weekly workflow builds `wasm32-unknown-emscripten` as a static library with a pinned Emscripten SDK in a `continue-on-error` job; without the `atomics` target feature the context never starts workers, whatever `max_threads` says; the browser-wasm smoke app links the library through the S02.07 `NativeFileReference` target.
@@ -994,7 +994,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 - Status: todo
 - Estimate: S
-- Depends on: T26.13.01, S02.07
+- Depends on: T26.13.01, T02.07.04
 - Spec: TR-NAT-004
 - Files: .github/workflows/native.yml
 - Done when: The `parity` job of S02.07 runs `NativeParitySuite` with the per-RID assets of the S02.07 build matrix on every change under `native/` for the Tier 1 RIDs and nightly for every native RID that can execute in CI (Tier 2 RIDs natively or under emulation), uploads the report and difference images, and fails on any tolerance violation.
@@ -1046,11 +1046,11 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.14.02 — Resample, blur and ABI call-sequence fuzz targets
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T26.14.01, T26.08.05
 - Spec: TR-NAT-005, FR-NAT-032
-- Files: native/fuzz/fuzz_targets/resample.rs, native/fuzz/fuzz_targets/blur.rs, native/fuzz/fuzz_targets/abi_sequence.rs
+- Files: native/fuzz/fuzz_targets/resample.rs, native/fuzz/fuzz_targets/blur.rs, native/fuzz/fuzz_targets/abi_sequence.rs, native/fuzz/src/driver.rs, native/fuzz/src/pixels.rs, native/fuzz/src/sequence.rs, native/fuzz/tests/repeat.rs
 - Done when: `resample` and `blur` fuzz sizes, strides, filters and σ values (non-finite included); `abi_sequence` drives random sequences of context, load, render, island, resample, blur, `last_error`, release and destroy calls with valid, null and wrong-kind handles and random struct sizes, never passing dangling pointers; every call returns a defined status.
 - Tests: Each target runs 100,000 iterations without findings locally and in the nightly job.
 
@@ -1058,7 +1058,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 - Status: todo
 - Estimate: S
-- Depends on: T26.14.02
+- Depends on: T26.14.01
 - Spec: TR-NAT-005
 - Files: .github/workflows/native.yml, native/xtask/src/fuzz.rs
 - Done when: `cargo xtask fuzz --target <name> --seconds <n>` builds and runs the targets of `native/fuzz`; a nightly job runs each target for at least one CPU hour (the driver ends an input after 10 s, and the allocator of the targets limits the memory of each call), keeps a minimized corpus in the cache per target, uploads crash inputs, opens an issue per new crash signature, and records the result per native source commit for the release guard of T26.14.06.
@@ -1066,19 +1066,19 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.14.04 — AddressSanitizer and LeakSanitizer job
 
-- Status: todo
+- Status: review (native run 12 is green; missing is a branch that leaks one context and must fail with a report of LeakSanitizer)
 - Estimate: S
 - Depends on: T26.14.01
 - Spec: TR-NAT-006
-- Files: .github/workflows/native.yml, native/xtask/src/sanitize.rs
-- Done when: On linux-x64 with the pinned nightly toolchain, `cargo xtask test --sanitize address` runs every crate's unit tests, the C harness and replays of every fuzz corpus with `-Zsanitizer=address` and `-Zbuild-std` and with LeakSanitizer enabled (`detect_leaks=1`), extending the S02.07 sanitizer job; any report fails the job.
+- Files: .github/workflows/native.yml, native/xtask/src/sanitize.rs, eng/ci/annotate.sh, native/fuzz/src/driver.rs, native/docs/sanitizers.md
+- Done when: On linux-x64 with the pinned nightly toolchain, `cargo xtask test --sanitize address` runs every crate's unit tests, the C harness and replays of every fuzz corpus (and 5,000 new inputs of every target, because a target without a finding has no corpus) with `-Zsanitizer=address` and `-Zbuild-std` and with LeakSanitizer enabled (`detect_leaks=1`), extending the S02.07 sanitizer job; any report fails the job.
 - Tests: A dispatched run is green; a branch that leaks one context in a test fails with a LeakSanitizer report (link recorded).
 
 #### T26.14.05 — Miri job
 
 - Status: todo
 - Estimate: S
-- Depends on: T26.14.04
+- Depends on: T26.14.01
 - Spec: TR-NAT-006, FR-NAT-004
 - Files: .github/workflows/native.yml, native/xtask/src/miri.rs
 - Done when: `cargo xtask test --miri` runs `cargo miri test` with `-Zmiri-strict-provenance` for every crate containing `unsafe` (powersharp-render, ps-raster, and ps-simd with the scalar table forced), skipping only tests that call the C harness, each skip listed with its reason in `miri.rs`.
@@ -1109,7 +1109,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Status: todo
 - Milestone: M7
 - Priority: P1
-- Depends on: S26.13, S26.10
+- Depends on: T26.13.01, S26.10
 - Spec: FR-NAT-190..194, NFR-NAT-001..005, TR-NAT-012
 - Story: As the project owner, I want the core enabled by default only on RIDs where it is measured at least 1.5× faster and passes parity, so that `Auto` users get speed without risk and every decision is traceable to evidence.
 - Acceptance criteria:
@@ -1122,7 +1122,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 - Status: todo
 - Estimate: M
-- Depends on: T26.10.05, T26.13.02, S35.01, S35.05
+- Depends on: T26.10.05, T26.13.01, T35.01.01, T35.01.02, T35.05.01
 - Spec: FR-NAT-190, FR-NAT-191
 - Files: native/xtask/src/gate.rs, native/xtask/src/stats.rs
 - Done when: `cargo xtask gate --rid <rid>` builds the native asset, runs the chapter 35 render benchmark suite with the managed and the native backend on the RID's reference runner (3 warm-ups and 15 timed renders per page at the suite resolution), computes t_m(p) and t_n(p) as medians and the speedup exp(mean over p of ln(t_m(p) ÷ t_n(p))) of spec 26 §6.4, reads the parity result of the same commit and RID from the parity job, and sets the decision to `enabled` only when the speedup is at least 1.5 and parity passed.
@@ -1162,7 +1162,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 - Status: todo
 - Estimate: M
-- Depends on: T26.10.05, S35.01, S35.05
+- Depends on: T26.10.05, T35.01.03, T35.05.01
 - Spec: NFR-NAT-001, NFR-NAT-002, NFR-NAT-003, NFR-NAT-004, NFR-NAT-005
 - Files: benchmarks/PowerSharp.Benchmarks/Native/NativeRenderBenchmarks.cs, benchmarks/PowerSharp.Benchmarks/Native/NativeStartupBenchmarks.cs, benchmarks/PowerSharp.Benchmarks/Native/NativeCallOverheadBenchmarks.cs, benchmarks/PowerSharp.Benchmarks/Native/NativeMemoryBenchmarks.cs
 - Done when: Nightly benchmarks on the reference runners measure single-threaded native against managed rendering of the typical slide at 1920 × 1080 (at least 1.5×, target 2.5× on x64 with AVX2), 4-thread against 1-thread native rendering at 3840 × 2160 (at least 2.8×), library load plus first context creation in a fresh process (under 5 ms), per-page call overhead with an empty display list excluding image materialization (under 50 µs), and native peak memory against the managed peak for the same page (not above it); results go to the E35 trend store, a miss of a MUST budget fails the nightly performance job, and a miss of the 2.5× target is reported as a warning.
@@ -1172,7 +1172,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 - Status: todo
 - Estimate: S
-- Depends on: T26.15.04, T26.15.05
+- Depends on: T26.15.04, T26.15.05, T26.13.02
 - Spec: TR-NAT-012, FR-NAT-191
 - Files: .github/workflows/native.yml, native/gate/README.md
 - Done when: A `gate` job, dispatched on release candidates, runs `cargo xtask gate` on the reference runner of each RID that has one and opens a pull request updating `native/gate/<rid>.json`; RIDs without a reference runner have no gate file and stay opt-in (spec 26 open question 8); the README lists each RID's runner and its latest decision.
@@ -1183,7 +1183,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Status: todo
 - Milestone: M7
 - Priority: P1
-- Depends on: S26.12, S02.06
+- Depends on: T02.06.02, T02.06.04, T02.06.05, T02.06.06
 - Spec: FR-NAT-210..217, TR-NAT-007, TR-NAT-013, NFR-NAT-007
 - Story: As a security-conscious adopter, I want the native package built only from approved MIT-compatible crates, reproducible byte for byte, signed, documented by notices and an SBOM, and within its size budget, so that I can audit and trust what I ship.
 - Acceptance criteria:
@@ -1206,7 +1206,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 - Status: todo
 - Estimate: S
-- Depends on: T26.16.01, S02.06
+- Depends on: T26.16.01, T02.06.04
 - Spec: FR-NAT-214, FR-PLT-037
 - Files: native/xtask/src/sbom.rs, native/xtask/src/pack.rs, src/PowerSharp.Rendering.Native/PowerSharp.Rendering.Native.csproj
 - Done when: `cargo xtask pack` regenerates `THIRD-PARTY-NOTICES.txt` from the locked graph with the S02.07 cargo-about templates, fails when it differs from the committed file, copies it into the package staging directory, and writes an SPDX JSON SBOM of the native binaries' crate graph (name, version, license, checksum, crates.io download location) that the S02.06 package SBOM step includes; the packed `PowerSharp.Rendering.Native` contains both files.
@@ -1257,7 +1257,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S26.04, S26.12
+- Depends on: S26.04
 - Spec: TR-NAT-001..003, TR-NAT-008..011, FR-NAT-022
 - Story: As a release manager, I want the ABI, the fallback paths and real package installs tested on every platform, so that a release proves the core loads, renders and degrades gracefully wherever PowerSharp runs.
 - Acceptance criteria:
@@ -1311,7 +1311,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 - Status: todo
 - Estimate: M
-- Depends on: T26.17.04, S02.04
+- Depends on: T26.17.04, T02.04.03, T02.05.04, T02.05.05, T02.07.06, T26.12.02, T26.12.03, T26.12.04
 - Spec: TR-NAT-008, FR-PLT-015, TR-PLT-006
 - Files: tests/PowerSharp.Rendering.Native.Smoke/PowerSharp.Rendering.Native.Smoke.csproj, tests/PowerSharp.Rendering.Native.Smoke/Program.cs, .github/workflows/native.yml
 - Done when: A smoke app restores `PowerSharp.Rendering.Native` from the locally packed package (S02.07 layout), calls `NativeRenderCore.Enable(new NativeBackendOptions(NativeMode.Prefer))`, renders a slide of the smoke deck, checks that the core rendered it (no PS2601–PS2605) and that the PNG matches the managed render within the 03 §7 tolerance, and prints `SMOKE native-render PASS <ms>` lines; it runs on win-x64, linux-x64 (glibc), linux-musl-x64 (Alpine), osx-arm64, the android-x64 emulator, the iOS simulator and Mac Catalyst, the mobile ones inside the platform hosts of the shared smoke scenario (FR-PLT-015).
@@ -1332,7 +1332,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Status: todo
 - Milestone: M7
 - Priority: P2
-- Depends on: S26.15
+- Depends on: T26.04.05
 - Spec: FR-NAT-260..261, NFR-NAT-006
 - Story: As an agent developer, I want tool results to state which backend rendered each image and why the core was not used, and users and contributors to have guides, so that slower renders are explainable and the core is easy to operate and extend.
 - Acceptance criteria:

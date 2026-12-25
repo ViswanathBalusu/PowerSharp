@@ -304,6 +304,9 @@ internal static class ShapingTestFaces
     /// <summary>Gets the glyph a ligature produces: he.</summary>
     public static ushort Lig => GlyphOf(0x05D4);
 
+    /// <summary>Gets another glyph with a width: vav.</summary>
+    public static ushort E => GlyphOf(0x05D5);
+
     /// <summary>Gets the glyph of U+0301 (class 230): hiriq.</summary>
     public static ushort M1 => GlyphOf(0x05B4);
 

@@ -1,0 +1,23 @@
+{
+  "kind": "deck",
+  "language": "en",
+  "script": "Latn",
+  "source": "team-authored/animations-chart-builds",
+  "license": "MIT",
+  "textSha256": "d00cbe6315a4306d83f29febdb5dc7ff107b473c3ce91c87a227156a876cb89e",
+  "tokenizers": [
+    {
+      "name": "cl100k_base",
+      "version": "sha256:223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    },
+    {
+      "name": "o200k_base",
+      "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    }
+  ],
+  "samples": ["slide:256/outline/json", "slide:256/outline/prompt", "slide:256/content/json", "slide:256/content/prompt", "slide:256/layout/json", "slide:256/layout/prompt", "slide:256/style/json", "slide:256/style/prompt", "slide:256/full/json", "slide:256/full/prompt", "slide:260/outline/json", "slide:260/outline/prompt", "slide:260/content/json", "slide:260/content/prompt", "slide:260/layout/json", "slide:260/layout/prompt", "slide:260/style/json", "slide:260/style/prompt", "slide:260/full/json", "slide:260/full/prompt", "slide:259/outline/json", "slide:259/outline/prompt", "slide:259/content/json", "slide:259/content/prompt", "slide:259/layout/json", "slide:259/layout/prompt", "slide:259/style/json", "slide:259/style/prompt", "slide:259/full/json", "slide:259/full/prompt", "slide:258/outline/json", "slide:258/outline/prompt", "slide:258/content/json", "slide:258/content/prompt", "slide:258/layout/json", "slide:258/layout/prompt", "slide:258/style/json", "slide:258/style/prompt", "slide:258/full/json", "slide:258/full/prompt", "slide:257/outline/json", "slide:257/outline/prompt", "slide:257/content/json", "slide:257/content/prompt", "slide:257/layout/json", "slide:257/layout/prompt", "slide:257/style/json", "slide:257/style/prompt", "slide:257/full/json", "slide:257/full/prompt"],
+  "counts": {
+    "cl100k_base": [131, 118, 319, 337, 460, 461, 559, 550, 947, 916, 131, 118, 319, 337, 460, 461, 559, 550, 997, 948, 131, 118, 319, 337, 460, 461, 559, 550, 1170, 1043, 131, 118, 319, 337, 460, 461, 559, 550, 1125, 1012, 131, 118, 319, 337, 460, 461, 559, 550, 842, 852],
+    "o200k_base": [135, 119, 330, 339, 466, 459, 565, 548, 959, 917, 135, 119, 330, 339, 466, 459, 565, 548, 1010, 949, 135, 119, 330, 339, 466, 459, 565, 548, 1186, 1044, 135, 119, 330, 339, 466, 459, 565, 548, 1140, 1013, 135, 119, 330, 339, 466, 459, 565, 548, 852, 853]
+  }
+}

@@ -2,7 +2,8 @@
 //!
 //! A handle is a live one, null, one of the other kind, or a block of memory that is no handle. Never one that was freed: that is
 //! a bug that the core cannot find. Sizes of structs, limits, pictures and pointers to results are right or wrong as well, and
-//! for each call it is known which statuses are right.
+//! for each call it is known which statuses are right. Half of the contexts and of the calls that draw have no mistake, because with
+//! one in nearly every call the core would hardly ever draw.
 
 use core::ffi::{c_char, c_void};
 use core::ptr;
@@ -10,8 +11,8 @@ use core::ptr;
 use powersharp_render::abi_types::{
     PS_ERR_CALLBACK, PS_ERR_CANCELLED, PS_ERR_DECODE, PS_ERR_INVALID_ARGUMENT, PS_ERR_LIMIT,
     PS_ERR_UNSUPPORTED, PS_ERR_UNSUPPORTED_VERSION, PS_OK, PsCallbacks, PsContext,
-    PsContextOptions, PsDisplayList, PsImageDesc, PsIslandParams, PsRenderParams, PsRenderResult,
-    PsStatus,
+    PsContextOptions, PsDisplayList, PsImageDesc, PsIslandParams, PsPathSink, PsRenderParams,
+    PsRenderResult, PsStatus,
 };
 
 use crate::api::{Recorder, check, table};
@@ -72,6 +73,7 @@ pub fn run(input: &[u8]) {
                 10 | 11 => caller.render(&mut source, true),
                 12 => caller.resample(&mut source),
                 13 => caller.blur(&mut source),
+                14 => caller.sink(&mut source),
                 _ => caller.last_error(&mut source),
             }
         }
@@ -123,15 +125,11 @@ impl Caller {
     }
 
     fn create(&mut self, source: &mut Source<'_>) {
-        let size = source.struct_size(size_of::<PsContextOptions>());
+        let mut none = Source::new(&[]);
+        let is_right = source.flag();
         let max_threads = match source.below(8) {
             7 => source.word(),
             other => other as u32 % 4,
-        };
-        let radius = if source.below(8) == 7 {
-            source.any_number()
-        } else {
-            100.0
         };
         let simd_override = match source.below(8) {
             0..=4 => 0,
@@ -139,10 +137,18 @@ impl Caller {
             6 => 2 + source.below(4) as u32,
             _ => source.word(),
         };
-        let max_pixels = [1 << 16, 1 << 16, 1 << 10, 1][source.below(4)];
-        let mut limit = |usual: u32| match source.below(4) {
-            3 => source.word(),
-            2 => source.below(4) as u32,
+        // An input that is at its end makes no mistakes.
+        let choices = if is_right { &mut none } else { &mut *source };
+        let size = choices.struct_size(size_of::<PsContextOptions>());
+        let radius = if choices.below(8) == 7 {
+            choices.any_number()
+        } else {
+            100.0
+        };
+        let max_pixels = [1 << 16, 1 << 16, 1 << 10, 1][choices.below(4)];
+        let mut limit = |usual: u32| match choices.below(4) {
+            3 => choices.word(),
+            2 => choices.below(4) as u32,
             _ => usual,
         };
         let options = PsContextOptions {
@@ -170,7 +176,7 @@ impl Caller {
         {
             refusals.push(PS_ERR_INVALID_ARGUMENT);
         }
-        let pointers = source.below(32);
+        let pointers = choices.below(32);
         let options_pointer = if pointers == 31 {
             ptr::null()
         } else {
@@ -313,7 +319,14 @@ impl Caller {
     fn render(&mut self, source: &mut Source<'_>, is_island: bool) {
         let (context, live) = self.context(source);
         let (list, is_list) = self.list(source);
-        let target = Description::new(source, live.map_or(1, |live| live.max_pixels));
+        let max_pixels = live.map_or(1, |live| live.max_pixels);
+        let mut none = Source::new(&[]);
+        let is_right = source.flag();
+        let target = if is_right {
+            Description::right(source, max_pixels)
+        } else {
+            Description::new(source, max_pixels)
+        };
         let mut refusals = target.refusals.clone();
         let mut refuse = |is_wrong: bool| {
             if is_wrong {
@@ -323,13 +336,31 @@ impl Caller {
         refuse(live.is_none() || !is_list);
 
         let mut transform = source.matrix();
+        let flags = source.word();
+        let layer_command_index = if source.flag() {
+            source.below(16) as i32
+        } else {
+            -1
+        };
+        let failing_call = if source.below(8) == 7 {
+            1 + source.below(3)
+        } else {
+            0
+        };
+        let cancel = i32::from(source.below(8) == 7);
+        let has_flag = source.flag();
+        let mut before = vec![0; target.memory()];
+        fill(source, &mut before);
+
+        // An input that is at its end makes no mistakes.
+        let source = if is_right { &mut none } else { source };
         if source.below(16) == 15 {
             transform[source.below(6)] = source.any_number();
         }
         refuse(transform.iter().any(|value| !value.is_finite()));
         let page = PsRenderParams {
             size: source.struct_size(size_of::<PsRenderParams>()),
-            flags: source.word(),
+            flags,
             device_transform: transform,
             interpolation_override: if source.below(16) == 15 {
                 source.word()
@@ -340,11 +371,7 @@ impl Caller {
         let island = PsIslandParams {
             size: source.struct_size(size_of::<PsIslandParams>()),
             flags: page.flags,
-            layer_command_index: if source.flag() {
-                source.below(16) as i32
-            } else {
-                -1
-            },
+            layer_command_index,
             device_transform: transform,
         };
         let has_params = source.below(32) != 31;
@@ -359,17 +386,12 @@ impl Caller {
         }
 
         let mut recorder = Recorder {
-            failing_call: if source.below(8) == 7 {
-                1 + source.below(3)
-            } else {
-                0
-            },
+            failing_call,
             ..Recorder::default()
         };
-        let cancel = i32::from(source.below(8) == 7);
         let mut callbacks = PsCallbacks {
             size: source.struct_size(size_of::<PsCallbacks>()),
-            cancel_flag: if source.flag() {
+            cancel_flag: if has_flag {
                 &raw const cancel
             } else {
                 ptr::null()
@@ -399,8 +421,6 @@ impl Caller {
         let has_result = source.below(4) != 3;
         refuse(has_result && (result.size as usize) < size_of::<PsRenderResult>());
 
-        let mut before = vec![0; target.memory()];
-        fill(source, &mut before);
         let mut memory = before.clone();
         let has_target = source.below(32) != 31;
         refuse(!has_target);
@@ -573,6 +593,28 @@ impl Caller {
             buffer[written..].iter().all(|&byte| byte == UNTOUCHED),
             "more than the text was written"
         );
+    }
+
+    /// Writes an outline into what is no sink: null, a context, a list or a foreign block. The core has to leave it as it is, which
+    /// the later calls with the handle show.
+    fn sink(&mut self, source: &mut Source<'_>) {
+        let context = self.contexts.first().map(|live| live.context.cast());
+        let list = self.lists.first().map(|list| list.cast());
+        let other = if source.flag() { context } else { list };
+        let sink: *mut PsPathSink = self.wrong(source, other.unwrap_or(ptr::null_mut())).cast();
+        for _ in 0..=source.below(4) {
+            let [a, b, c, d, e, f] = core::array::from_fn(|_| source.any_number());
+            // SAFETY: a live handle, or a pointer to readable memory that is none.
+            unsafe {
+                match source.below(5) {
+                    0 => (table().path_sink_move_to)(sink, a, b),
+                    1 => (table().path_sink_line_to)(sink, a, b),
+                    2 => (table().path_sink_quad_to)(sink, a, b, c, d),
+                    3 => (table().path_sink_cubic_to)(sink, a, b, c, d, e, f),
+                    _ => (table().path_sink_close)(sink),
+                }
+            }
+        }
     }
 
     /// Frees everything: lists first, or the contexts that made them.

@@ -126,6 +126,31 @@ public sealed class GraphicFrameLossRulesTests
         result.Expect("PS2260", ConversionLossKind.Approximated, LossSeverity.Major, "math");
     }
 
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void Table_WithTextInACoveredCell_LosesItOnlyWithoutTheDrawingMLOfTheTable(bool writesRoundTripRecords)
+    {
+        Result result = Save(
+            static slide =>
+            {
+                Table table = slide.Shapes.Shapes.AddTable(1, 2, s_bounds);
+                _ = table.MergeCells(new TableRange(0, 0, 1, 2));
+                table[0, 1].EnsureTextBody().Paragraphs[0].InsertItem(0, new Run("covered"));
+            },
+            s_services,
+            new PptSaveOptions { WriteRoundTripRecords = writesRoundTripRecords });
+
+        if (writesRoundTripRecords)
+        {
+            Assert.AreEqual("covered", result.Slide.Shapes.Shapes.OfType<Table>().Single()[0, 1].TextBody?.GetPlainText());
+        }
+        else
+        {
+            result.Expect("PS2249", ConversionLossKind.Dropped, LossSeverity.Info, "table.coveredText");
+        }
+    }
+
     // ---- SmartArt ----
 
     [TestMethod]

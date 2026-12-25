@@ -23,6 +23,7 @@ internal sealed class ResourceHandler(ToolsetOptions options, SessionLimits limi
     private const string Slides = "/slides/";
     private const string Image = "/image";
     private const string View = "/view";
+    private const string Code = "/code";
     private const long MaxExportBytes = 64L * 1024 * 1024;
     private const string DetailQuery = "?detail=";
 
@@ -60,10 +61,16 @@ internal sealed class ResourceHandler(ToolsetOptions options, SessionLimits limi
         return Catalog.Templates[1] with { Uri = Decks + deck + Slides + slide.ToString(CultureInfo.InvariantCulture) + Image, Description = "The slide as a PNG image." };
     }
 
+    /// <summary>Gets the link to the deck as code, which has no budget as the result of <c>export_deck_as_code</c> has.</summary>
+    internal static McpResource CodeLink(DeckHandle deck)
+    {
+        return Catalog.Templates[4] with { Uri = Decks + deck + Code, Description = "The whole deck as the JSON document that import_deck_as_code reads." };
+    }
+
     /// <summary>Finds the deck of a resource that changes with a deck.</summary>
     internal static bool TryGetDeck(string uri, out DeckHandle deck)
     {
-        return TryParse(uri, out deck, out _, out _);
+        return TryParseCode(uri, out deck) || TryParse(uri, out deck, out _, out _);
     }
 
     internal async ValueTask<McpResourceContent> ReadAsync(PresentationSession session, string uri, CancellationToken cancellationToken)
@@ -81,6 +88,12 @@ internal sealed class ResourceHandler(ToolsetOptions options, SessionLimits limi
         }
 
         // The same answer for a deck that is not open and for the deck of somebody else.
+        if (TryParseCode(uri, out DeckHandle whole) && session.Contains(whole))
+        {
+            ToolOutcome code = await limits.RunAsync(token => PresentationResources.ReadCodeAsync(session, whole, (int)MaxExportBytes, token), cancellationToken).ConfigureAwait(false);
+            return code.IsError ? throw ErrorMapping.UnknownResource(uri) : new McpResourceContent(uri, "application/json", code.Json, default, CacheMetadata.Deck);
+        }
+
         if (!TryParse(uri, out DeckHandle deck, out string? slide, out string? detail) || !session.Contains(deck))
         {
             throw ErrorMapping.UnknownResource(uri);
@@ -137,6 +150,13 @@ internal sealed class ResourceHandler(ToolsetOptions options, SessionLimits limi
         {
             throw ErrorMapping.UnknownResource(uri);
         }
+    }
+
+    private static bool TryParseCode(string uri, out DeckHandle deck)
+    {
+        deck = default;
+        return uri.StartsWith(Decks, StringComparison.Ordinal) && uri.EndsWith(Code, StringComparison.Ordinal) && uri.Length > Decks.Length + Code.Length
+            && DeckHandle.TryParse(uri[Decks.Length..^Code.Length], out deck);
     }
 
     // Exactly the forms of the templates; anything else is unknown.

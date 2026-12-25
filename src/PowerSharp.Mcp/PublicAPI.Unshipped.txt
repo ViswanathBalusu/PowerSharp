@@ -182,14 +182,20 @@ PowerSharp.Mcp.McpHostAuthentication.ResourceMetadata.init -> void
 PowerSharp.Mcp.McpHttpOptions.HostAuthentication.get -> PowerSharp.Mcp.McpHostAuthentication?
 PowerSharp.Mcp.McpHttpOptions.HostAuthentication.init -> void
 PowerSharp.Mcp.McpModelOptions
+PowerSharp.Mcp.McpModelOptions.AcceptsImages.get -> bool
+PowerSharp.Mcp.McpModelOptions.AcceptsImages.init -> void
 PowerSharp.Mcp.McpModelOptions.Budget.get -> PowerSharp.Ai.AiBudget!
 PowerSharp.Mcp.McpModelOptions.Budget.init -> void
 PowerSharp.Mcp.McpModelOptions.Client.get -> Microsoft.Extensions.AI.IChatClient!
 PowerSharp.Mcp.McpModelOptions.Client.init -> void
+PowerSharp.Mcp.McpModelOptions.EmbeddingGenerator.get -> Microsoft.Extensions.AI.IEmbeddingGenerator<string!, Microsoft.Extensions.AI.Embedding<float>!>?
+PowerSharp.Mcp.McpModelOptions.EmbeddingGenerator.init -> void
 PowerSharp.Mcp.McpModelOptions.Equals(PowerSharp.Mcp.McpModelOptions? other) -> bool
 PowerSharp.Mcp.McpModelOptions.McpModelOptions() -> void
 PowerSharp.Mcp.McpModelOptions.ModelId.get -> string?
 PowerSharp.Mcp.McpModelOptions.ModelId.init -> void
+PowerSharp.Mcp.McpModelOptions.Redactor.get -> PowerSharp.Ai.IRedactor?
+PowerSharp.Mcp.McpModelOptions.Redactor.init -> void
 PowerSharp.Mcp.McpServerBuilder
 PowerSharp.Mcp.McpServerBuilder.AllowDirectories(params System.Collections.Generic.IReadOnlyList<string!>! directories) -> PowerSharp.Mcp.McpServerBuilder!
 PowerSharp.Mcp.McpServerBuilder.AllowDirectoriesOf(System.Func<string!, System.Collections.Generic.IReadOnlyList<string!>!>! directoriesOf) -> PowerSharp.Mcp.McpServerBuilder!

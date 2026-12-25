@@ -268,11 +268,11 @@ internal static class VbaProjectWriter
         VbaTextEncoding text,
         OperationScope scope)
     {
-        if (project.Modules.Count > ModuleReader.MaxModules)
+        if (project.Modules.Count > VbaLimits.MaxModules)
         {
             scope.Diagnostics.ThrowLimitExceeded(
-                new LimitId(ModuleReader.ModulesLimitName),
-                ModuleReader.MaxModules,
+                new LimitId(VbaLimits.ModulesName),
+                VbaLimits.MaxModules,
                 project.Modules.Count,
                 new DiagnosticLocation(PartName: DirStreamReader.DefaultPartName));
         }
@@ -298,11 +298,11 @@ internal static class VbaProjectWriter
             string streamName = ChooseStreamName(module.Name, stored, used);
             string partName = VbaProjectStorage.VbaStorageName + "/" + streamName;
             byte[] source = text.EncodeStrict(module.SourceCode, "source of module '" + MessageText.Sanitize(module.Name) + "'", partName);
-            if (source.Length > ModuleReader.MaxSourceBytes)
+            if (source.Length > VbaLimits.MaxModuleSourceBytes)
             {
                 scope.Diagnostics.ThrowLimitExceeded(
-                    new LimitId(ModuleReader.SourceLimitName),
-                    ModuleReader.MaxSourceBytes,
+                    new LimitId(VbaLimits.ModuleSourceBytesName),
+                    VbaLimits.MaxModuleSourceBytes,
                     source.Length,
                     new DiagnosticLocation(PartName: partName));
             }

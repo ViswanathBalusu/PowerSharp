@@ -54,6 +54,12 @@ internal sealed class InkPartPreservation
     /// <summary>Gets a value indicating whether the content part was written <c>p14:contentPart</c> (the Office form); otherwise it was <c>p:contentPart</c>.</summary>
     public bool IsOfficeElement { get; internal set; }
 
+    /// <summary>
+    /// Gets a value indicating whether the content part had no <c>p14:nvContentPartPr</c>. The form of ECMA-376 is the <c>r:id</c> alone, and its schema allows no child, so the writer adds the container only
+    /// when it has something to say.
+    /// </summary>
+    public bool LacksProperties { get; internal set; }
+
     /// <summary>Gets the prefix the element was written with, or <see langword="null"/> for the writer's choice.</summary>
     public string? ElementPrefix { get; internal set; }
 
@@ -73,6 +79,7 @@ internal sealed class InkPartPreservation
             Timing = Timing,
             IsRecorded = IsRecorded,
             IsOfficeElement = IsOfficeElement,
+            LacksProperties = LacksProperties,
             ElementPrefix = ElementPrefix,
             SharedTarget = SharedTarget ?? target,
         };
@@ -323,7 +330,7 @@ internal sealed class InkContentPartMapping
             ElementPrefix = reader.Prefix.Length == 0 ? null : reader.Prefix,
         };
         FillTiming(document, drawn, preservation);
-        ReadElement(services, reader, part);
+        preservation.LacksProperties = !ReadElement(services, reader, part);
         _preservation[part] = preservation;
         return part;
     }
@@ -558,8 +565,8 @@ internal sealed class InkContentPartMapping
         return ToTime(milliseconds) is { } time && time >= TimeSpan.Zero ? time : null;
     }
 
-    // The attributes and children of the element, with the model holding the non-visual container and the transform.
-    private void ReadElement(ShapeReadServices services, PptxPartReader reader, ContentPart part)
+    // The attributes and children of the element, with the model holding the non-visual container and the transform. Gives whether the element had the container.
+    private bool ReadElement(ShapeReadServices services, PptxPartReader reader, ContentPart part)
     {
         var tracker = new ShapeChildTracker();
         using (services.Enter(part, tracker))
@@ -572,6 +579,7 @@ internal sealed class InkContentPartMapping
             _ = services.Recorder.RecordUnknownAttributes(s_isKnownAttribute);
             var walk = new Walk(this, services, part, tracker);
             _ = s_noRows.ReadChildren(services.Context, reader, PartKind.Unknown, part, walk.OnChild);
+            return walk.HasProperties;
         }
     }
 
@@ -638,7 +646,7 @@ internal sealed class InkContentPartMapping
         writer.WriteAttribute("r:id", _written.TryGetValue(shape, out string? written) ? written : services.MapRelationship((kept?.SharedTarget ?? part.Target).RelationshipId));
         services.WriteAttributes(own);
         var children = new PreservedChildWriter(services, own, s_slots);
-        if (!children.Contains(0) && !children.Contains(2))
+        if (!children.Contains(0) && !children.Contains(2) && (kept is not { LacksProperties: true } || HasProperties(shape)))
         {
             children.Before(0, counting: true);
             NonVisualPropertiesWriter.Write(services, ShapeElementKind.ContentPart, shape);
@@ -654,6 +662,14 @@ internal sealed class InkContentPartMapping
 
         children.Finish();
         writer.EndElement();
+    }
+
+    // Whether the container of the non-visual properties is needed. On a page with a timing an effect may name the ID of the shape, which only the container holds.
+    private static bool HasProperties(Shape shape)
+    {
+        return shape.Name.Length > 0 || shape.AltText is not null || shape.AltTextTitle is not null || shape.IsHidden || shape.IsDecorative || shape.ClickAction is not null || shape.HoverAction is not null
+            || shape.Locks != ShapeLockFlags.None || shape.CreationId is not null || shape.Placeholder is not null || shape.IsPhoto || shape.IsUserDrawn || shape.CustomData.Parts.Count > 0 || shape.CustomData.Tags.Count > 0
+            || shape.FindAncestor<SlideBase>() is Slide { Timing: not null } or SlideLayout { Timing: not null } or SlideMaster { Timing: not null };
     }
 
     // p14:xfrm of ink: the declared transform, which followed the strokes when they were edited. Of ink actions: a registered writer of the content part, or the declared transform. A shape without a
@@ -691,10 +707,14 @@ internal sealed class InkContentPartMapping
             _tracker = tracker;
         }
 
+        /// <summary>Gets a value indicating whether the element had a container of the non-visual properties, in either namespace.</summary>
+        public bool HasProperties { get; private set; }
+
         public void OnChild(in PptxUnhandledChild child, PptxPartReader reader)
         {
             bool known = false;
             bool handled = false;
+            HasProperties |= string.Equals(child.LocalName, NvContentPartPr, StringComparison.Ordinal);
             if (string.Equals(child.Namespace, P14, StringComparison.Ordinal))
             {
                 if (string.Equals(child.LocalName, NvContentPartPr, StringComparison.Ordinal) && !_nonVisualSeen)

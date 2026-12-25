@@ -129,7 +129,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S16.01, S16.02
+- Depends on: S16.01
 - Spec: FR-CMP-008
 - Story: As a user of decks with map charts, I want them preserved and rendered from their cached data and a clear error when new geodata would be needed, so that map charts never silently break.
 - Acceptance criteria:
@@ -140,7 +140,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 - Status: todo
 - Estimate: S
-- Depends on: S16.02
+- Depends on: T16.02.01
 - Spec: FR-CMP-008
 - Files: tests/PowerSharp.Conformance/Charts/MapChartRoundTripTests.cs
 - Done when: Map chart fixtures keep `cx:geography` and `cx:geoCache` byte-equivalent after round trip and render from the cache.
@@ -150,7 +150,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 - Status: todo
 - Estimate: S
-- Depends on: T37.03.01
+- Depends on: T16.17.05
 - Spec: FR-CMP-008
 - Files: src/PowerSharp/Charts/MapChartGeodataGuard.cs
 - Done when: Edits that add regions or change the map's region level without caller geometry throw `FeatureNotSupportedException` with the register alternative.
@@ -171,7 +171,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 - Status: todo
 - Milestone: M6
 - Priority: P2
-- Depends on: S39.06, S30.24
+- Depends on: S39.06, T30.24.02
 - Spec: FR-CMP-009, FR-CMP-010
 - Story: As a migrating user, I want documented replacements for vendor AI clients and Xamarin project templates, so that I can move those parts of my app too.
 - Acceptance criteria:
@@ -192,7 +192,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 - Status: todo
 - Estimate: S
-- Depends on: S30.24
+- Depends on: T30.24.02
 - Spec: FR-CMP-010
 - Files: docs/guides/xaml-in-apps.md
 - Done when: The guide shows XAML output used in .NET MAUI, WPF and WinUI apps without generated project templates.
@@ -347,7 +347,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 - Status: todo
 - Milestone: M7
 - Priority: P0
-- Depends on: S00.02
+- Depends on: T00.02.01, T00.02.02
 - Spec: FR-CMP-040..044, TR-CMP-008
 - Story: As the project owner, I want the facade and analyzers blocked until counsel approves them, so that no legally risky code ships by accident.
 - Acceptance criteria:

@@ -1,0 +1,23 @@
+{
+  "kind": "text",
+  "language": "uk",
+  "script": "Cyrl",
+  "source": "team",
+  "license": "MIT",
+  "textSha256": "d8e5e0151437d26148b9c01cb29c5dd3f63410a9f456c175095c18b3f84f6065",
+  "tokenizers": [
+    {
+      "name": "cl100k_base",
+      "version": "sha256:223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    },
+    {
+      "name": "o200k_base",
+      "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    }
+  ],
+  "samples": ["1", "2", "3"],
+  "counts": {
+    "cl100k_base": [113, 100, 66],
+    "o200k_base": [69, 58, 40]
+  }
+}

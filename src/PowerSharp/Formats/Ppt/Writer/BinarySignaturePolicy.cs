@@ -18,7 +18,7 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// <para>
 /// A signature of a binary document covers every stream of the file ([MS-OFFCRYPTO] 2.5.2.4), and a save makes the streams anew. So one changed text invalidates it, and there is no
 /// form of a save between "the file as it was" and "no signature". The file is written again only when nothing asks for anything else: the presentation has the version that it had
-/// after the load, the format is a binary one, whose three forms have the same bytes (FR-PPT-338), and no option names slides, properties or other content.
+/// after the load, the format is a binary one, whose three forms have the same bytes (FR-PPT-338), and no option names slides, properties, a signature of the VBA project or other content.
 /// </para>
 /// <para>Writing the file again says nothing about the signature: one that was not valid before is not valid afterwards.</para>
 /// </remarks>
@@ -39,6 +39,7 @@ internal static class BinarySignaturePolicy
             && presentation.ExistingSecurity is not { Signatures.KeepsFileSignatures: false }
             && !PropertyUpdatePolicy.RemovesPersonalInfo(presentation)
             && !ChangesContent(options)
+            && (options.Vba.Signature is null || presentation.VbaProject is null)
             ? presentation.Blobs.Get(file)
             : null;
     }

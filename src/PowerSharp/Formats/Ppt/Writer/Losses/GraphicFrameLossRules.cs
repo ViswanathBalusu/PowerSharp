@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Linq;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formatting;
 using PowerSharp.Media;
@@ -20,7 +21,7 @@ namespace PowerSharp.Formats.Ppt.Writer.Losses;
 /// </para>
 /// <para>
 /// PS2249 <c>table.style</c>: a table becomes a group of cells and lines with the formatting that is in effect. With <see cref="PptSaveOptions.WriteRoundTripRecords"/> the group
-/// also has the DrawingML of the table, which names the style, and nothing is lost (FR-PPT-362).
+/// also has the DrawingML of the table, which names the style, and nothing is lost (FR-PPT-362). Without them the text of the cells that a merged cell covers is lost too, as <c>table.coveredText</c>.
 /// </para>
 /// </remarks>
 internal sealed class GraphicFrameLossRules : IPptLossRule
@@ -82,6 +83,12 @@ internal sealed class GraphicFrameLossRules : IPptLossRule
             {
                 s_formatting.PlanFill(ModelFeatureSource.ToFacts(gradient, table.Tree?.Parent as SlideBase), recorder);
             }
+        }
+
+        int covered = recorder.Options.WriteRoundTripRecords ? 0 : table.Rows.Sum(static row => row.Cells.Count(static cell => cell.MergeState.IsContinuation && cell.TextBody?.GetPlainText().Length > 0));
+        if (covered > 0)
+        {
+            recorder.Report("PS2249", ConversionLossKind.Dropped, LossSeverity.Info, "table.coveredText", "omitted; a merged cell covers it", covered);
         }
 
         if (solids > 0)

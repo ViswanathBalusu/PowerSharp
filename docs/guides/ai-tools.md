@@ -10,6 +10,16 @@ The programs of this guide are [samples/Ai/FunctionCalling](../../samples/Ai/Fun
 dotnet run --project samples/Ai/FunctionCalling -c Release
 ```
 
+<!-- snippet-context
+using Microsoft.Extensions.AI;
+using PowerSharp;
+using PowerSharp.Ai;
+using PowerSharp.Mcp;
+static PresentationSession session = null!;
+static string folder = null!;
+sealed class KeepTheTitle : IApprovalHandler { public ValueTask<ApprovalDecision> RequestApprovalAsync(ApprovalRequest request, CancellationToken cancellationToken) => default; }
+-->
+
 ## A session holds the decks
 
 A `PresentationSession` has the decks that a model works on. The model knows them by handles, which come from the session, never by paths. All calls on one deck wait for each other, and calls on different decks do not.
@@ -43,6 +53,7 @@ What a model gets wrong comes back as an error with a code, the place in the req
 
 `ToolsetOptions.Approval` asks before something is taken away or overwritten:
 
+<!-- snippet: fragment -->
 ```csharp
 internal sealed class KeepTheTitle : IApprovalHandler
 {

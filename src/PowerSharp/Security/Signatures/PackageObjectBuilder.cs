@@ -64,6 +64,16 @@ internal static class PackageObjectBuilder
             }
         }
 
+        AppendTime(packageObject, time);
+        return packageObject;
+    }
+
+    /// <summary>Appends the property with the signing time to a package object, behind its manifest.</summary>
+    /// <param name="packageObject">The <c>Object</c> element.</param>
+    /// <param name="time">The signing time.</param>
+    internal static void AppendTime(XmlElement packageObject, DateTimeOffset time)
+    {
+        ArgumentNullException.ThrowIfNull(packageObject);
         XmlElement property = SignatureXml.Dsig(SignatureXml.Dsig(packageObject, "SignatureProperties"), "SignatureProperty");
         property.SetAttribute("Id", "idSignatureTime");
         property.SetAttribute("Target", SignatureXml.SignatureTarget);
@@ -71,7 +81,6 @@ internal static class PackageObjectBuilder
         SignatureXml.Declare(signatureTime);
         Mdssi(signatureTime, "Format", TimeFormat);
         Mdssi(signatureTime, "Value", SignatureXml.Time(time));
-        return packageObject;
     }
 
     private static string RelationshipsType(OpcPackage package, PartName part)

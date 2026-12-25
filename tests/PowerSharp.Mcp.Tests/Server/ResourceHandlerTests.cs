@@ -17,7 +17,7 @@ public sealed class ResourceHandlerTests
         await using var client = TestClient.Create();
         JsonElement templates = (await client.RequestAsync("resources/templates/list")).GetProperty("resourceTemplates");
         CollectionAssert.AreEqual(
-            (string?[])["powersharp://decks/{handle}/view{?detail}", "powersharp://decks/{handle}/slides/{slideId}/image", "powersharp://schemas/{name}", "powersharp://exports/{id}"],
+            (string?[])["powersharp://decks/{handle}/view{?detail}", "powersharp://decks/{handle}/slides/{slideId}/image", "powersharp://schemas/{name}", "powersharp://exports/{id}", "powersharp://decks/{handle}/code"],
             templates.EnumerateArray().Select(static item => item.GetProperty("uriTemplate").GetString()).ToArray());
     }
 
@@ -90,6 +90,25 @@ public sealed class ResourceHandlerTests
         string asked = uri.Contains("{deck}", StringComparison.Ordinal) ? uri.Replace("{deck}", await client.BuildAsync(), StringComparison.Ordinal) : uri;
         JsonElement error = await client.ErrorAsync("resources/read", "\"uri\":\"" + asked + "\"", -32602);
         Assert.AreEqual(asked, error.GetProperty("data").GetProperty("uri").GetString());
+    }
+
+    [TestMethod]
+    [Requirement("FR-AIS-112")]
+    [Requirement("FR-ENH-024")]
+    public async Task DeckAsCode_ThatIsTooLargeForAResult_IsInTheResourceOfItsLink()
+    {
+        await using var client = TestClient.Create();
+        string deck = await client.BuildAsync();
+        JsonElement failed = await client.CallAsync("export_deck_as_code", "{\"deck\":\"" + deck + "\"}");
+        Assert.IsTrue(failed.GetProperty("isError").GetBoolean(), failed.ToString());
+        JsonElement link = failed.GetProperty("content").EnumerateArray().Single(static part => part.GetProperty("type").GetString() == "resource_link");
+        Assert.AreEqual("powersharp://decks/" + deck + "/code", link.GetProperty("uri").GetString());
+
+        string document = (await ReadAsync(client, link.GetProperty("uri").GetString()!)).GetProperty("text").GetString()!;
+
+        JsonElement made = await client.UseAsync("import_deck_as_code", "{\"document\":" + JsonSerializer.Serialize(JsonElement.Parse(document)) + "}");
+        Assert.AreEqual(2, made.GetProperty("created").GetArrayLength());
+        _ = await client.ErrorAsync("resources/read", "\"uri\":\"powersharp://decks/deck-00000000000000000000000000000000/code\"", -32602);
     }
 
     private static async Task<JsonElement> ReadAsync(TestClient client, string uri)

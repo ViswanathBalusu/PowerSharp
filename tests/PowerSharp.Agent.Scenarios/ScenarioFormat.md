@@ -47,6 +47,7 @@ A built deck and a named deck are saved and loaded again, as an agent opens a fi
 |---|---|---|
 | `describe` | `detail` (`outline`, `content`, `layout`, `style`, `full`; default `content`), `scope` (refs), `includeHidden`, `maxTokens` | the `DeckView` |
 | `apply` | `ops`, `atomic`, `dryRun`, `ifMatchVersion`, `lint`, as in a request; `status` (default `applied`): the status that the batch must have | the `ApplyResult` |
+| `build` | `outline` (a `DeckOutline`) | the build report; the new deck takes the place of the deck so far, and it is not saved and loaded again |
 | `lint` | `rules` (only these), `scope`, `thresholds` (`{ "PSL1303": { "name": 1 } }`), `targetFormats` (what the deck is to be saved as, `[ "odp" ]`) | the `LintReport` |
 | `fix` | `rule`; `scope`, `thresholds` and `targetFormats` as in `lint`, or `brandKit` (then `checkBrandKit` finds); `rounds` (default 1) | `findings` (count before) and `ops` (what was applied) |
 | `render` | `slide`, `marks` (default true), `crop` (ref), `keepAs`, `compareTo` (names of images) | `width`, `height`, `mediaType`, `deckVersion`, `marks`; with `compareTo` also `changedPixels` and `changedRefs` |

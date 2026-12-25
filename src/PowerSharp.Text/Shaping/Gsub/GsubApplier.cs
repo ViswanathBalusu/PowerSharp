@@ -123,14 +123,15 @@ internal sealed class GsubApplier : ILookupRecursion
                 return;
             }
 
-            ApplyLookup(lookup.LookupIndex, lookup.Mask);
+            ApplyLookup(lookup.LookupIndex, lookup.Mask, lookup.ManualJoiners);
         }
     }
 
     /// <summary>Applies one lookup to the whole buffer.</summary>
     /// <param name="lookupIndex">The index of the lookup in the lookup list.</param>
     /// <param name="mask">The glyph mask the lookup applies to.</param>
-    public void ApplyLookup(int lookupIndex, uint mask)
+    /// <param name="manualJoiners">Whether the lookup does not pass over joiners (<see cref="FeatureFlags.ManualJoiners"/>).</param>
+    public void ApplyLookup(int lookupIndex, uint mask, bool manualJoiners = false)
     {
         if (_gsub.GetLookup(lookupIndex) is not { } lookup || _buffer.Count == 0)
         {
@@ -138,6 +139,7 @@ internal sealed class GsubApplier : ILookupRecursion
         }
 
         _matcher.LookupMask = mask;
+        _matcher.ManualJoiners = manualJoiners;
         _matcher.Filter = LookupFlagFilter.For(lookup, _gdef);
         _matcher.NestingLevel = 0;
         if (lookup.LookupType == (int)GsubLookupType.ReverseChainedSingle)
@@ -497,7 +499,7 @@ internal sealed class GsubApplier : ILookupRecursion
     /// </summary>
     private void SetSubstitutedClass(ref GlyphInfo glyph, GlyphClass guess, GlyphProperties add, GlyphProperties remove)
     {
-        glyph.Properties = (glyph.Properties | GlyphProperties.Substituted | add) & ~remove;
+        glyph.Properties = (glyph.Properties | GlyphProperties.Substituted | GlyphProperties.SubstitutedLately | add) & ~remove;
         if (_hasGlyphClasses)
         {
             glyph.SetClass(_gdef!.GetGlyphClass(glyph.GlyphId));

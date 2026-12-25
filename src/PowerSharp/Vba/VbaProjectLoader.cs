@@ -88,15 +88,6 @@ internal sealed class VbaLoadedProject
 /// </remarks>
 internal static class VbaProjectLoader
 {
-    /// <summary>The most bytes a project may have (FR-VBA-180: 256 MiB). T33.10.01 moves the bound into the VBA limits.</summary>
-    internal const long MaxProjectBytes = 256L * 1024 * 1024;
-
-    /// <summary>The name of the limit of <see cref="MaxProjectBytes"/> in a limit failure.</summary>
-    internal const string ProjectBytesLimitName = "MaxVbaProjectBytes";
-
-    /// <summary>The name of the limit of one preserved stream in a limit failure; the bound is that of a designer storage.</summary>
-    internal const string PreservedStreamLimitName = "MaxVbaPreservedStreamBytes";
-
     /// <summary>The prefix of the performance-cache streams of the host inside <c>VBA</c>.</summary>
     internal const string PerformanceCachePrefix = "__SRP_";
 
@@ -116,10 +107,7 @@ internal static class VbaProjectLoader
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(scope);
         scope.Cancellation.ThrowIfCancellationRequested();
-        if (data.Length > MaxProjectBytes)
-        {
-            scope.Diagnostics.ThrowLimitExceeded(new LimitId(ProjectBytesLimitName), MaxProjectBytes, data.Length);
-        }
+        VbaLimits.CheckProjectBytes(data.Length, scope);
 
         // The project keeps this copy: an unchanged project is written back as exactly these bytes (FR-VBA-086, IR-VBA-004).
         byte[] original = data.ToArray();
@@ -167,12 +155,14 @@ internal static class VbaProjectLoader
         DirProjectInformation information = dir.ReadProjectInformation();
         DirReferences references = ReferenceReader.Read(dir);
         ProjectStreamData? projectStream = ProjectStreamReader.Read(storage.ProjectStream, dir.Encoding, scope);
+        var budget = new VbaContentBudget(scope);
         IReadOnlyList<ModuleReadResult> modules = ModuleReader.ReadWithSection(
             dir,
             storage,
             projectStream?.Declarations ?? ProjectModuleDeclarations.Empty,
             scope,
-            out DirModulesSection section);
+            out DirModulesSection section,
+            budget);
 
         // The preserved entries are copied before the project is touched: that copy can fail on a damaged or oversized entry, and a
         // project whose read failed has to stay as it was so that the next access can read it again.
@@ -191,7 +181,7 @@ internal static class VbaProjectLoader
             }
         }
 
-        List<VbaPreservedCopy> preserved = CopyPreserved(storage, moduleStreams, designerStorages, scope);
+        List<VbaPreservedCopy> preserved = CopyPreserved(storage, moduleStreams, designerStorages, budget, scope);
 
         project.SetLoadedProperties(
             information.Name,
@@ -251,6 +241,7 @@ internal static class VbaProjectLoader
         VbaProjectStorage storage,
         HashSet<string> moduleStreams,
         HashSet<string> designerStorages,
+        VbaContentBudget budget,
         OperationScope scope)
     {
         var copies = new List<VbaPreservedCopy>();
@@ -261,7 +252,7 @@ internal static class VbaProjectLoader
                 continue;
             }
 
-            copies.Add(new VbaPreservedCopy(entry.ParentPath, Copy(entry.Entry, entry.Path, scope)));
+            copies.Add(new VbaPreservedCopy(entry.ParentPath, Copy(entry.Entry, entry.Path, budget, scope)));
         }
 
         foreach (CfbStreamEntry stream in storage.VbaStorageStreams)
@@ -271,30 +262,34 @@ internal static class VbaProjectLoader
                 continue;
             }
 
-            copies.Add(new VbaPreservedCopy(VbaProjectStorage.VbaStorageName, Copy(stream, VbaProjectStorage.VbaStorageName + "/" + stream.Name, scope)));
+            copies.Add(new VbaPreservedCopy(VbaProjectStorage.VbaStorageName, Copy(stream, VbaProjectStorage.VbaStorageName + "/" + stream.Name, budget, scope)));
         }
 
         return copies;
     }
 
-    private static VbaDesignerEntry Copy(CfbEntry entry, string path, OperationScope scope)
+    private static VbaDesignerEntry Copy(CfbEntry entry, string path, VbaContentBudget budget, OperationScope scope)
     {
         scope.Cancellation.ThrowIfCancellationRequested();
         if (entry is CfbStorage subtree)
         {
-            return DesignerStoragePreserver.Preserve(subtree, scope, path).Root;
+            VbaDesignerStorage copy = DesignerStoragePreserver.Preserve(subtree, scope, path);
+            budget.Add(copy.ContentBytes, path);
+            return copy.Root;
         }
 
         var stream = (CfbStreamEntry)entry;
         long length = stream.Length;
-        if (length > DesignerStoragePreserver.MaxDesignerStorageBytes)
+        if (length > VbaLimits.MaxDesignerStorageBytes)
         {
             scope.Diagnostics.ThrowLimitExceeded(
-                new LimitId(PreservedStreamLimitName),
-                DesignerStoragePreserver.MaxDesignerStorageBytes,
+                new LimitId(VbaLimits.PreservedStreamBytesName),
+                VbaLimits.MaxDesignerStorageBytes,
                 length,
                 new DiagnosticLocation(PartName: path));
         }
+
+        budget.Add(length, path);
 
         // length is at most 64 MiB, so the array is sized from a checked value (FR-VBA-181).
         byte[] content = new byte[(int)length];

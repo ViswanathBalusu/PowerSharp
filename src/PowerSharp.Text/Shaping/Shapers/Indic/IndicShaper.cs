@@ -22,7 +22,8 @@ namespace PowerSharp.Text.Shaping;
 /// apply to the glyphs initial reordering marks for them. Then final reordering, then the presentation features <c>init</c>,
 /// <c>pres</c>, <c>abvs</c>, <c>blws</c>, <c>psts</c> and <c>haln</c> together, then the default features (<c>calt</c> among them);
 /// <c>abvm</c> and <c>blwm</c> join the positioning features. <c>init</c> applies to the first syllable of each word only
-/// (<see cref="MarkWordInitialSyllables"/>).
+/// (<see cref="MarkWordInitialSyllables"/>). The substitutions of these features do not pass over ZWJ and ZWNJ
+/// (<see cref="FeatureFlags.ManualJoiners"/>).
 /// </para>
 /// <para>
 /// The hooks: preparation after normalization (split matras, dotted circles), the <c>init</c> masks after mapping, initial reordering
@@ -53,6 +54,9 @@ internal sealed class IndicShaper : ScriptShaper
     /// <summary>Gets the shared Indic shaper.</summary>
     public static IndicShaper Instance { get; } = new();
 
+    /// <inheritdoc />
+    public override MarkAdvances MarkAdvances => MarkAdvances.Keep;
+
     /// <summary>Tells whether a script is one of the Indic shaper.</summary>
     /// <param name="script">The script.</param>
     /// <returns><see langword="true"/> for the nine scripts of FR-LYT-173.</returns>
@@ -69,34 +73,34 @@ internal sealed class IndicShaper : ScriptShaper
         // Initial reordering follows ccmp and locl (the stage before this one) and precedes the basic shaping features: an empty stage
         // of its own, whose pause reorders the syllables and sets the masks of the features that apply to some glyphs only.
         builder.AddGsubPause(InitialReorder);
-        builder.AddFeature(IndicFeatureTags.Nukt);
+        builder.AddFeature(IndicFeatureTags.Nukt, FeatureFlags.Global | FeatureFlags.ManualJoiners);
         builder.AddGsubPause();
-        builder.AddFeature(IndicFeatureTags.Akhn);
+        builder.AddFeature(IndicFeatureTags.Akhn, FeatureFlags.Global | FeatureFlags.ManualJoiners);
         builder.AddGsubPause();
-        builder.AddFeature(IndicFeatureTags.Rphf, FeatureFlags.None);
+        builder.AddFeature(IndicFeatureTags.Rphf, FeatureFlags.ManualJoiners);
         builder.AddGsubPause();
-        builder.AddFeature(IndicFeatureTags.Rkrf);
+        builder.AddFeature(IndicFeatureTags.Rkrf, FeatureFlags.Global | FeatureFlags.ManualJoiners);
         builder.AddGsubPause();
-        builder.AddFeature(IndicFeatureTags.Pref, FeatureFlags.None);
+        builder.AddFeature(IndicFeatureTags.Pref, FeatureFlags.ManualJoiners);
         builder.AddGsubPause();
-        builder.AddFeature(IndicFeatureTags.Blwf, FeatureFlags.None);
+        builder.AddFeature(IndicFeatureTags.Blwf, FeatureFlags.ManualJoiners);
         builder.AddGsubPause();
-        builder.AddFeature(IndicFeatureTags.Abvf);
+        builder.AddFeature(IndicFeatureTags.Abvf, FeatureFlags.Global | FeatureFlags.ManualJoiners);
         builder.AddGsubPause();
-        builder.AddFeature(IndicFeatureTags.Half, FeatureFlags.None);
+        builder.AddFeature(IndicFeatureTags.Half, FeatureFlags.ManualJoiners);
         builder.AddGsubPause();
-        builder.AddFeature(IndicFeatureTags.Pstf, FeatureFlags.None);
+        builder.AddFeature(IndicFeatureTags.Pstf, FeatureFlags.ManualJoiners);
         builder.AddGsubPause();
-        builder.AddFeature(IndicFeatureTags.Vatu);
+        builder.AddFeature(IndicFeatureTags.Vatu, FeatureFlags.Global | FeatureFlags.ManualJoiners);
         builder.AddGsubPause();
-        builder.AddFeature(IndicFeatureTags.Cjct);
+        builder.AddFeature(IndicFeatureTags.Cjct, FeatureFlags.Global | FeatureFlags.ManualJoiners);
         builder.AddGsubPause(IndicReordering.FinalReorder);
-        builder.AddFeature(IndicFeatureTags.Init, FeatureFlags.None);
-        builder.AddFeature(IndicFeatureTags.Pres);
-        builder.AddFeature(IndicFeatureTags.Abvs);
-        builder.AddFeature(IndicFeatureTags.Blws);
-        builder.AddFeature(IndicFeatureTags.Psts);
-        builder.AddFeature(IndicFeatureTags.Haln);
+        builder.AddFeature(IndicFeatureTags.Init, FeatureFlags.ManualJoiners);
+        builder.AddFeature(IndicFeatureTags.Pres, FeatureFlags.Global | FeatureFlags.ManualJoiners);
+        builder.AddFeature(IndicFeatureTags.Abvs, FeatureFlags.Global | FeatureFlags.ManualJoiners);
+        builder.AddFeature(IndicFeatureTags.Blws, FeatureFlags.Global | FeatureFlags.ManualJoiners);
+        builder.AddFeature(IndicFeatureTags.Psts, FeatureFlags.Global | FeatureFlags.ManualJoiners);
+        builder.AddFeature(IndicFeatureTags.Haln, FeatureFlags.Global | FeatureFlags.ManualJoiners);
         builder.AddFeature(IndicFeatureTags.Abvm);
         builder.AddFeature(IndicFeatureTags.Blwm);
     }

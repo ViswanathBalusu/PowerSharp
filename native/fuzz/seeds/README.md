@@ -6,7 +6,7 @@
 | `render_commands` | The choices of a generator ([`src/gen.rs`](../src/gen.rs)) | The list loads, and the page or an island is drawn on 256 x 256 pixels with a defined status, nothing written after a row and every picture given back; the scalar kernels or three threads draw the same pixels |
 | `resample` | The choices of a generator ([`src/pixels.rs`](../src/pixels.rs)): a kernel, flags, two bitmaps with strides and sizes that may be wrong | `resample` refuses what the contract refuses and nothing else, writes no byte outside of the rows of the target, and the scalar kernels give the same pixels |
 | `blur` | The same for a bitmap and two radii | The same for `blur` |
-| `abi_sequence` | The choices of a sequence of calls ([`src/sequence.rs`](../src/sequence.rs)) with handles that live, are null, are of the other kind or are no handles, and structures of any size | Every call gives a status that is defined for it, whatever came before |
+| `abi_sequence` | The choices of a sequence of calls ([`src/sequence.rs`](../src/sequence.rs)) with handles that live, are null, are of the other kind or are no handles, and structures of any size | Every call gives a status that is defined for it, whatever came before, and an outline written into what is no sink changes nothing |
 
 All run with `panic = "abort"`, with overflow checks, and with an allocator that ends the process when one allocation is above the memory budget of the
 context, or all of a call are above the budget and 24 MiB for what the budget does not count (buffers below 4 KB, and the pictures of the callbacks).
@@ -43,7 +43,21 @@ On macOS add ` -Clink-arg=-Wl,-undefined,dynamic_lookup` to `RUSTFLAGS`: the dyn
 ../target/fuzz/<triple>/release/abi_sequence -runs=100000 -artifact_prefix=/tmp/sequence- seeds/abi_sequence
 ```
 
-Without `RUSTFLAGS` the targets work too, but every input is made from a seed. The options are at the top of [`src/driver.rs`](../src/driver.rs).
+Without `RUSTFLAGS` the targets work too, but they do not know what an input reached: half of the inputs are random bytes, some of which join the
+seeds, and the others are made from a seed. The options are at the top of [`src/driver.rs`](../src/driver.rs).
+
+## As a test
+
+`resample`, `blur` and `abi_sequence` also run 100,000 inputs each as an ordinary test, always the same ones, without the counters. It fails too when
+one of the statuses that a target is for comes in fewer than one of a thousand inputs. The input of a finding is in `target/tmp` of the build.
+
+```bash
+cd native/fuzz
+cargo test --locked --target-dir ../target/fuzz-test
+```
+
+`cargo xtask test --sanitize address` runs the seeds and 5,000 new inputs of every target with AddressSanitizer
+([`sanitizers.md`](../../docs/sanitizers.md)).
 
 ## A finding
 

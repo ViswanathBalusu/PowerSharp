@@ -136,6 +136,9 @@ internal sealed class MyanmarShaper : ScriptShaper
     /// <summary>Gets the shared Myanmar shaper.</summary>
     public static MyanmarShaper Instance { get; } = new();
 
+    /// <inheritdoc />
+    public override MarkAdvances MarkAdvances => MarkAdvances.ZeroBeforePositioning;
+
     /// <summary>Tells whether a script is Myanmar.</summary>
     /// <param name="script">The script.</param>
     /// <returns><see langword="true"/> for Myanmar.</returns>

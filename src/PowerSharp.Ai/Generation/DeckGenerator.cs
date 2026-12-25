@@ -15,6 +15,12 @@ using PowerSharp.Rendering.Lint;
 
 namespace PowerSharp.Ai.Generation;
 
+/// <summary>An outline that a model wrote.</summary>
+/// <param name="Outline">The outline.</param>
+/// <param name="OmittedParts">How many parts of the sources the model did not get.</param>
+/// <param name="Usage">What the run used.</param>
+internal sealed record OutlinePlan(DeckOutline Outline, int OmittedParts, UsageSummary Usage);
+
 /// <summary>Makes a presentation from a request: outline, approval, build, lint and review (FR-AIS-020, T39.09.04).</summary>
 internal static class DeckGenerator
 {
@@ -27,11 +33,28 @@ internal static class DeckGenerator
         return FeatureRun.RunAsync(Feature, options, run => GenerateAsync(run, prompt, sources, template, options, cancellationToken), cancellationToken);
     }
 
+    /// <summary>Has the model write the outline and stops there, for a host that has it approved and built in its own way.</summary>
+    internal static Task<OutlinePlan> PlanAsync(
+        string prompt, IReadOnlyList<GenerationSource> sources, Presentation? template, GenerateOptions options, CancellationToken cancellationToken)
+    {
+        return FeatureRun.RunAsync(
+            Feature,
+            options,
+            async run =>
+            {
+                var context = SourceContext.Create(prompt, sources, options.MaxSourceTokens, options.Tokens, cancellationToken);
+                DeckOutline outline = await OutlinePlanner.PlanAsync(run, prompt, context, template, options, cancellationToken).ConfigureAwait(false);
+                return new OutlinePlan(outline, context.OmittedParts, run.Meter.Summary);
+            },
+            cancellationToken);
+    }
+
     private static async Task<GenerationResult> GenerateAsync(
         FeatureRun run, string prompt, IReadOnlyList<GenerationSource> sources, Presentation? template, GenerateOptions options, CancellationToken cancellationToken)
     {
-        var context = SourceContext.Create(prompt, sources, options.MaxSourceTokens, options.Tokens, cancellationToken);
-        DeckOutline outline = await OutlinePlanner.PlanAsync(run, prompt, context, template, options, cancellationToken).ConfigureAwait(false);
+        // An outline that was approved needs no sources any more.
+        var context = SourceContext.Create(prompt, options.Planned is null ? sources : [], options.MaxSourceTokens, options.Tokens, cancellationToken);
+        DeckOutline outline = options.Planned ?? await OutlinePlanner.PlanAsync(run, prompt, context, template, options, cancellationToken).ConfigureAwait(false);
         outline = await OutlineApproval.RequestAsync(run, outline, options, cancellationToken).ConfigureAwait(false);
 
         using var images = new OutlineImageReader(options.Resources, options.Limits, cancellationToken);
@@ -89,7 +112,7 @@ internal static class DeckGenerator
         }
     }
 
-    private static string[] MissingImages(DeckOutline outline, OutlineImageReader images)
+    internal static string[] MissingImages(DeckOutline outline, OutlineImageReader images)
     {
         return
         [

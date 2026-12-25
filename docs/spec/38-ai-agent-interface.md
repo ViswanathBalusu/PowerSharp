@@ -112,7 +112,7 @@ Describes what a template or deck offers for generation: slide size; theme color
 
 ### 5.3 Token budgeting
 
-- `ITokenEstimator.Count(ReadOnlySpan<char>)`. The default heuristic counts UTF-8 bytes / 4 for Latin text and 1 token per CJK/Hangul/Kana code point, and must stay within ±15% of common BPE tokenizers on the token corpus ([36](36-testing-conformance.md)). `PowerSharp.Ai` can plug in exact tokenizers.
+- `ITokenEstimator.Count(ReadOnlySpan<char>)`. The default heuristic counts 1 token per CJK/Hangul/Kana code point, half a token per ASCII digit or punctuation mark, and a quarter per UTF-8 byte of the rest (four bytes a token alone was 20 % too low on the token corpus, because a quarter of the JSON of a view is punctuation), and must stay within ±15% of common BPE tokenizers on the token corpus ([36](36-testing-conformance.md)). `PowerSharp.Ai` can plug in exact tokenizers.
 - With `MaxTokens`, truncation is deterministic and fair: slide outlines first, then content allocated round-robin per slide, cut at paragraph boundaries. Truncated nodes carry `"truncated": true` with the ref to request them separately.
 
 ### 5.4 Untrusted content

@@ -76,13 +76,15 @@ internal static class VbaContentHasher
             uncovered.Add(Path(compiled.Name));
         }
 
+        // Several records can name one stream or one storage, so the size of the file does not bound what is hashed.
+        var budget = new VbaContentBudget(scope);
         Encoding encoding;
         using (var dir = DirStreamReader.Open(storage.DirStream, scope))
         {
             _ = dir.ReadProjectInformation();
             encoding = dir.Encoding;
             DirModulesSection section = ModuleReader.ReadRecords(dir, scope);
-            var modules = new ModuleSources(storage, section, covered, scope);
+            var modules = new ModuleSources(storage, section, covered, budget, scope);
             if (scheme == VbaSignatureScheme.V3)
             {
                 AppendV3Content(dir.Data.Span, modules, sink);
@@ -97,12 +99,12 @@ internal static class VbaContentHasher
         switch (scheme)
         {
             case VbaSignatureScheme.V3:
-                AppendProject(storage, project, sink, covered, scope);
+                AppendProject(storage, project, sink, covered, budget, scope);
                 break;
             case VbaSignatureScheme.Agile:
                 foreach (string designer in project.Designers)
                 {
-                    AppendDesigner(storage, designer, sink, covered, scope);
+                    AppendDesigner(storage, designer, sink, covered, budget, scope);
                 }
 
                 break;
@@ -306,7 +308,7 @@ internal static class VbaContentHasher
     }
 
     // 2.4.2.6, Project Normalized Data.
-    private static void AppendProject(VbaProjectStorage storage, ProjectLines project, Sink sink, List<string> covered, OperationScope scope)
+    private static void AppendProject(VbaProjectStorage storage, ProjectLines project, Sink sink, List<string> covered, VbaContentBudget budget, OperationScope scope)
     {
         if (storage.ProjectStream is null)
         {
@@ -318,7 +320,7 @@ internal static class VbaContentHasher
         {
             if (ProjectLines.IsDesigner(key))
             {
-                AppendDesigner(storage, project.NameOf(value), sink, covered, scope);
+                AppendDesigner(storage, project.NameOf(value), sink, covered, budget, scope);
             }
 
             if (key.ToUpperInvariant() is "ID" or "DOCUMENT" or "CMG" or "DPB" or "GC")
@@ -342,7 +344,7 @@ internal static class VbaContentHasher
     }
 
     // 2.4.2.2, Forms Normalized Data: every stream of the storage of a form in blocks of 1,023 bytes, the last one filled with zeros.
-    private static void AppendDesigner(VbaProjectStorage storage, string name, Sink sink, List<string> covered, OperationScope scope)
+    private static void AppendDesigner(VbaProjectStorage storage, string name, Sink sink, List<string> covered, VbaContentBudget budget, OperationScope scope)
     {
         if (storage.File.Root.GetStorage(name) is not { } designer)
         {
@@ -363,7 +365,9 @@ internal static class VbaContentHasher
                 continue;
             }
 
-            using Stream content = ((CfbStreamEntry)entry).OpenRead();
+            var stream = (CfbStreamEntry)entry;
+            budget.Add(stream.Length, designer.Name);
+            using Stream content = stream.OpenRead();
             for (int read; (read = content.ReadAtLeast(block, block.Length, throwOnEndOfStream: false)) > 0;)
             {
                 block.AsSpan(read).Clear();
@@ -535,14 +539,16 @@ internal static class VbaContentHasher
         private readonly VbaProjectStorage _storage;
         private readonly DirModulesSection _section;
         private readonly List<string> _covered;
+        private readonly VbaContentBudget _budget;
         private readonly OperationScope _scope;
         private int _next;
 
-        internal ModuleSources(VbaProjectStorage storage, DirModulesSection section, List<string> covered, OperationScope scope)
+        internal ModuleSources(VbaProjectStorage storage, DirModulesSection section, List<string> covered, VbaContentBudget budget, OperationScope scope)
         {
             _storage = storage;
             _section = section;
             _covered = covered;
+            _budget = budget;
             _scope = scope;
         }
 
@@ -561,6 +567,7 @@ internal static class VbaContentHasher
                 string path = Path(stream.Name);
                 source = ModuleReader.ReadSourceBytes(stream, record.TextOffset.GetValueOrDefault(), _scope, path);
                 _covered.Add(path);
+                _budget.Add(source?.Length ?? 0, path);
             }
 
             return true;

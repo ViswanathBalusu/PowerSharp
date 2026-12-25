@@ -696,7 +696,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S27.22, S27.23, S29.02
+- Depends on: T27.22.02, T27.22.03, S29.02
 - Spec: FR-SVG-150..156, TR-SVG-011
 - Story: As an AI agent, I want to export slides and shapes as SVG or EMF with every option through the shared export request, while scripts stay out of reach, so that I can produce web and Office graphics safely.
 - Acceptance criteria:
@@ -717,7 +717,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 - Status: todo
 - Estimate: S
-- Depends on: T29.15.01, T27.22.03
+- Depends on: T29.15.01, T27.22.03, T27.22.06
 - Spec: FR-SVG-151..154, FR-SVG-156
 - Files: src/PowerSharp.Export.Svg/Requests/SvgRequestValidator.cs, src/PowerSharp.Conversion/Export/ExportFormatCatalog.cs
 - Done when: `shapes` and `shapeAttributes` are validated (`PSA2901`, `PSA2902`); single-file targets for multi-file exports fail with `PSA2903`; event-handler fields fail with `PSA2904`; the catalog lists `svg` and `emf`.
@@ -822,7 +822,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 - Status: todo
 - Milestone: M3
 - Priority: P2
-- Depends on: S29.11, S29.15
+- Depends on: S29.11
 - Spec: IR-SVG-001, IR-SVG-003, FR-SVG-088
 - Story: As a developer, I want guides for SVG presets, fonts, callbacks and EMF modes, so that I can choose options quickly and use callbacks safely.
 - Acceptance criteria:

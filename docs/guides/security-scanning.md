@@ -4,6 +4,16 @@
 
 The code of this guide is part of [samples/PowerSharp.Samples.Provenance](../../samples/PowerSharp.Samples.Provenance/Program.cs).
 
+<!-- snippet-context
+using PowerSharp;
+using PowerSharp.Reporting;
+using PowerSharp.Reporting.Sarif;
+using PowerSharp.SecurityScanning;
+static Presentation deck = null!;
+static SecurityScanReport report = null!;
+static Stream sarif = null!;
+-->
+
 ## Scan
 
 ```csharp

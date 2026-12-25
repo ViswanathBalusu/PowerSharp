@@ -9,6 +9,7 @@ using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Shapes;
+using PowerSharp.Vba;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -29,7 +30,9 @@ internal class PptDrawingStage : PptContentStage
     /// <param name="scope">The operation.</param>
     /// <param name="services">Converts the pictures that the format has no form for, or <see langword="null"/> for nothing.</param>
     /// <param name="losses">Receives what the writers cannot write, or <see langword="null"/> for the diagnostics of the scope.</param>
-    internal PptDrawingStage(Presentation presentation, PptSaveOptions options, OperationScope scope, LayoutServices? services = null, PptWriteLosses? losses = null)
+    /// <param name="vbaSignature">The signature that the VBA project gets, or <see langword="null"/> for none.</param>
+    internal PptDrawingStage(
+        Presentation presentation, PptSaveOptions options, OperationScope scope, LayoutServices? services = null, PptWriteLosses? losses = null, VbaSignatureRequest? vbaSignature = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(scope);
@@ -37,7 +40,7 @@ internal class PptDrawingStage : PptContentStage
         _pictures = new BlipStoreWriter(presentation, options, scope, services ?? LayoutServices.None, losses);
         _actions = new ActionWriter(_objects, losses);
         _media = new MediaWriter(_objects, options.MediaLinks, losses);
-        _ole = new OleWriter(presentation, _objects, options, scope);
+        _ole = new OleWriter(presentation, _objects, options, scope, vbaSignature);
         _animation = new PageAnimationWriter(presentation, options, _objects, scope.Diagnostics);
     }
 

@@ -69,6 +69,20 @@ impl Description {
         made
     }
 
+    /// A right description of a picture with at most this many pixels.
+    pub(crate) fn right(source: &mut Source<'_>, max_pixels: u64) -> Self {
+        let most = max_pixels.clamp(1, MAX_PIXELS) as u32;
+        let width = (1 + u32::from(source.byte())).min(most);
+        Self {
+            width,
+            height: (1 + u32::from(source.byte())).min(most / width),
+            stride: width as usize * 4 + source.below(3) * 5,
+            format: PS_FORMAT_RGBA8_PREMUL,
+            is_null: false,
+            refusals: Vec::new(),
+        }
+    }
+
     pub(crate) const fn is_empty(&self) -> bool {
         self.width == 0 || self.height == 0
     }

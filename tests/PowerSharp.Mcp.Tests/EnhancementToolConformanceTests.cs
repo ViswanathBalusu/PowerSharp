@@ -12,7 +12,7 @@ namespace PowerSharp.Mcp.Tests;
 [Requirement("FR-ENH-902")]
 public sealed class EnhancementToolConformanceTests
 {
-    private static readonly string[] s_required = ["diff_decks", "inspect_document", "sanitize_document", "bind_template", "import_markdown", "check_brand_kit"];
+    private static readonly string[] s_required = ["diff_decks", "inspect_document", "sanitize_document", "bind_template", "import_markdown", "check_brand_kit", "scan_security"];
 
     [TestMethod]
     public async Task ToolsList_HasTheToolsOfTheSpecification_WithSchemasAndAnnotations()
@@ -31,6 +31,9 @@ public sealed class EnhancementToolConformanceTests
         }
 
         Assert.IsTrue(byName["diff_decks"].GetProperty("annotations").GetProperty("readOnlyHint").GetBoolean());
+        Assert.IsTrue(byName["scan_security"].GetProperty("annotations").GetProperty("readOnlyHint").GetBoolean());
+        CollectionAssert.AreEqual(
+            (string[])["json", "sarif"], byName["scan_security"].GetProperty("inputSchema").GetProperty("properties").GetProperty("format").GetProperty("enum").EnumerateArray().Select(static name => name.GetString()).ToArray());
         Assert.IsTrue(byName["sanitize_document"].GetProperty("annotations").GetProperty("destructiveHint").GetBoolean());
         Assert.IsTrue(byName["merge_decks"].GetProperty("annotations").GetProperty("destructiveHint").GetBoolean());
     }
@@ -51,12 +54,37 @@ public sealed class EnhancementToolConformanceTests
             ("bind_template", $$$"""{"deck":"{{{deck}}}","data":{}}"""),
             ("import_markdown", """{"markdown":"# Plan\n\n- Grow\n"}"""),
             ("sanitize_document", $$"""{"deck":"{{deck}}","categories":["speakerNotes"]}"""),
+            ("scan_security", $$"""{"deck":"{{deck}}"}"""),
+            ("scan_security", $$"""{"deck":"{{deck}}","format":"sarif","categories":["hyperlinks"]}"""),
             ("read_provenance", $$"""{"deck":"{{deck}}"}"""),
         ];
         foreach ((string tool, string arguments) in calls)
         {
             Schemas.AssertValid(schemas[tool], await client.UseAsync(tool, arguments), tool);
         }
+    }
+
+    [TestMethod]
+    [Requirement("FR-ENH-200")]
+    public async Task ScanSecurity_FindsALinkThatDeceives_InBothFormats()
+    {
+        await using var client = TestClient.Create();
+        string deck = await client.BuildAsync();
+        const string Link = """
+            {"ops":[
+              {"op":"addShape","parent":"slide#2","kind":"textBox","bounds":{"x":"1in","y":"5in","width":"6in","height":"1in"},"text":"https://bank.example/login","as":"box"},
+              {"op":"setHyperlink","target":"$box/text/para:0","event":"click","link":{"url":"https://thief.example/login"}}]}
+            """;
+        _ = await client.UseAsync("apply_operations", Link.ReplaceLineEndings(string.Empty));
+
+        JsonElement json = await client.UseAsync("scan_security", $$"""{"deck":"{{deck}}","categories":["hyperlinks"]}""");
+        JsonElement sarif = await client.UseAsync("scan_security", $$"""{"deck":"{{deck}}","categories":["hyperlinks"],"format":"sarif"}""");
+
+        JsonElement[] findings = [.. json.GetProperty("findings").EnumerateArray()];
+        Assert.IsNotEmpty(findings, json.ToString());
+        JsonElement log = sarif.GetProperty("sarif");
+        Assert.AreEqual("2.1.0", log.GetProperty("version").GetString());
+        Assert.HasCount(findings.Length, log.GetProperty("runs")[0].GetProperty("results").EnumerateArray().ToArray());
     }
 
     [TestMethod]
@@ -67,6 +95,8 @@ public sealed class EnhancementToolConformanceTests
 
         _ = await client.FailAsync("diff_decks", $$"""{"before":"{{deck}}","after":"deck-00000000000000000000000000000000"}""", "PSA4010");
         _ = await client.FailAsync("check_brand_kit", $$$"""{"deck":"{{{deck}}}","kit":{"allowedFonts":7}}""", "PSA4006");
+        _ = await client.FailAsync("scan_security", $$"""{"deck":"{{deck}}","categories":["weather"]}""", "PSA3805");
+        _ = await client.FailAsync("scan_security", $$"""{"deck":"{{deck}}","format":"xml"}""", "PSA3805");
         _ = await client.FailAsync("import_markdown", """{"markdown":"---\n: [\n---\n# A"}""", "PSA4004");
         _ = await client.FailAsync("inspect_document", """{"deck":"deck-00000000000000000000000000000000"}""", "PSA4010");
 

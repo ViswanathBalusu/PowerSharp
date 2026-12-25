@@ -2,6 +2,19 @@
 
 Drawing slides to PNG, JPEG, BMP, GIF, TIFF and WebP with `PowerSharp.Rendering`. The blocks below are one program; `presentation` is a loaded deck and `folder` a folder that you choose. A sample that builds and runs, `samples/PowerSharp.Samples.RasterOutput`, writes PNG thumbnails, a fax TIFF, a 1-bit BMP and a GIF.
 
+<!-- snippet-context
+using PowerSharp;
+using PowerSharp.Imaging;
+using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Rendering;
+using PowerSharp.Rendering.Raster;
+static Presentation presentation = null!;
+static Slide slide = null!;
+static RenderedImage atWidth = null!;
+static string folder = null!;
+-->
+
 ## Size
 
 The size in pixels is decided in this order:

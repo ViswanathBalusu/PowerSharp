@@ -120,6 +120,7 @@ internal sealed class ContextMatcher
     public const int MaxNestingLevel = TextLimits.ShapingMaxNestingLevel;
 
     private const int ZeroWidthNonJoiner = 0x200C;
+    private const int ZeroWidthJoiner = 0x200D;
     private const int MinimumPositions = 16;
 
     private readonly ShapingBuffer _buffer;
@@ -143,6 +144,9 @@ internal sealed class ContextMatcher
 
     /// <summary>Gets or sets the mask of the lookup being applied: input glyphs must share a bit with it.</summary>
     public uint LookupMask { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether ZWJ and ZWNJ in an input sequence take part in the match (<see cref="FeatureFlags.ManualJoiners"/>).</summary>
+    public bool ManualJoiners { get; set; }
 
     /// <summary>Gets or sets the flags of the lookup being applied (a nested lookup sets its own while it applies).</summary>
     public LookupFlagFilter Filter { get; set; }
@@ -186,6 +190,11 @@ internal sealed class ContextMatcher
         }
 
         int codePoint = info.CodePoint;
+        if (ManualJoiners && codePoint == ZeroWidthJoiner && !context)
+        {
+            return SkipDecision.No;
+        }
+
         return (codePoint == ZeroWidthNonJoiner && !context) || IsHidden(codePoint) ? SkipDecision.No : SkipDecision.Maybe;
     }
 

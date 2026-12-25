@@ -894,7 +894,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 - Status: todo
 - Priority: P1
 - Estimate: M
-- Depends on: T25.11.02, S03.11, S25.13
+- Depends on: T25.11.02, T03.11.01, T25.13.02
 - Spec: TR-RAS-013, FR-RAS-351
 - Files: tests/PowerSharp.Rendering.Wasm.Tests/PowerSharp.Rendering.Wasm.Tests.csproj, tests/PowerSharp.Rendering.Wasm.Tests/Program.cs, tools/WasmHeadlessRunner/WasmHeadlessRunner.cs, .github/workflows/weekly.yml
 - Done when: A browser-wasm test app, built single-threaded once with `WasmEnableSIMD` and once without, renders the S03.11 typical slide display list and every S03.12 conformance scene at 96 DPI with the managed backend and prints the SHA-256 of each surface; `WasmHeadlessRunner` (a C# file-based app) serves the published app on localhost, runs it in headless Chromium, collects the hashes from the console and compares them with the committed linux-x64 hashes of S25.13, failing on any difference; the weekly workflow runs both builds.
@@ -1001,7 +1001,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.13.03 — Determinism suite
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T25.13.02
 - Spec: RR-RAS-012
@@ -1195,7 +1195,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 - Status: todo
 - Estimate: M
-- Depends on: S03.11, S25.06, T25.10.02, T25.10.03, T25.10.04
+- Depends on: T03.11.01, S25.06, T25.10.02, T25.10.03, T25.10.04
 - Spec: TR-RAS-014, NFR-RAS-001, NFR-RAS-002, NFR-RAS-003, NFR-RAS-004, NFR-RAS-008
 - Files: benchmarks/PowerSharp.Benchmarks/Raster/RasterBenchmarkScenes.cs, benchmarks/PowerSharp.Benchmarks/Raster/RenderBenchmarks.cs, benchmarks/PowerSharp.Benchmarks/Raster/IslandBenchmarks.cs
 - Done when: Benchmarks written against the shared benchmark harness of chapter 35 render, single-threaded after warm-up, the S03.11 `TypicalSlideScene` at 1920 × 1080 and 3840 × 2160, an effects-heavy slide of 10 shapes with 10-pt blurred outer shadows and glow at 1920 × 1080, a vision render with a 1,568-pixel long edge, and a 2 × 2 inch raster island at 300 DPI; each reports the median time and allocated bytes against its declared budget (25 ms on x64 and 40 ms on arm64, 90 ms, 60 ms, 30 ms and 30 ms) and is registered in the nightly performance suite.
@@ -1270,7 +1270,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 - Status: todo
 - Milestone: M7
 - Priority: P1
-- Depends on: S25.16
+- Depends on: T25.13.02
 - Spec: NFR-RAS-009, FR-RAS-240
 - Story: As a server developer, I want wide-vector kernels and cache-friendly tiled effects, so that rendering throughput improves on modern CPUs without changing a single output byte.
 - Acceptance criteria:
@@ -1313,7 +1313,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 - Status: todo
 - Estimate: S
-- Depends on: T25.17.02, T25.17.03
+- Depends on: T25.17.02, T25.17.03, T25.16.01
 - Spec: NFR-RAS-009, FR-RAS-240
 - Files: benchmarks/PowerSharp.Benchmarks/Raster/SimdKernelBenchmarks.cs, benchmarks/PowerSharp.Benchmarks/Raster/EffectTilingBenchmarks.cs, docs/performance/raster-profile.md
 - Done when: Benchmarks compare scalar, `Vector128`, `Vector256` and `Vector512` span compositing and gradient fills on 1,920-pixel rows and report the speed-ups, with `Vector256` at least 2.5× scalar on the x64 reference runner (NFR-RAS-009), and compare tiled with untiled effects on the effects-heavy slide; the results are recorded in `docs/performance/raster-profile.md`.
@@ -1432,7 +1432,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 - Status: todo
 - Milestone: M6
 - Priority: P2
-- Depends on: S25.11
+- Depends on: T25.11.02
 - Spec: FR-RAS-352
 - Story: As a web developer, I want a Blazor WebAssembly sample that renders slides in the browser, so that I can see and copy a working client-side rendering path.
 - Acceptance criteria:

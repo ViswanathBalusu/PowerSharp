@@ -604,7 +604,7 @@
 - Status: todo
 - Milestone: M6
 - Priority: P0
-- Depends on: S34.08, S38.02, S38.03, S38.04, S38.07
+- Depends on: S34.08, T38.02.05, T38.02.08, S38.03, S38.04
 - Spec: FR-LOW-149..153
 - Story: As an agent developer working from the shell, I want describe, apply and lint commands that match the agent tools, and a CLI that chapter 40 can extend with diff and SARIF, so that I can script and debug agent workflows.
 - Acceptance criteria:
@@ -615,7 +615,7 @@
 
 - Status: todo
 - Estimate: S
-- Depends on: S38.02, S38.07
+- Depends on: T38.02.05, T38.02.08, T38.07.05
 - Spec: FR-LOW-149
 - Files: src/PowerSharp.Cli/Commands/DescribeCommand.cs
 - Done when: `DeckView` and `TemplateView` print in JSON or prompt form with detail, scope and token budget options.
@@ -718,7 +718,7 @@
 - Status: todo
 - Milestone: M6
 - Priority: P0
-- Depends on: S34.03, S34.04, S34.07, S34.10, S36.05
+- Depends on: S34.03, S34.04, S34.07, T34.10.02, T34.10.03, T34.10.04, T34.10.05, S36.05
 - Spec: TR-LOW-001..008, RR-LOW-001..003
 - Story: As the project owner, I want the convenience layer proven across formats and commands, so that users can rely on one-call operations.
 - Acceptance criteria:
@@ -789,7 +789,7 @@
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S34.02, S34.07, S34.10
+- Depends on: S34.02, S34.07, T34.10.02, T34.10.03, T34.10.04, T34.10.05
 - Spec: NFR-LOW-001, NFR-LOW-003, NFR-LOW-004, TR-LOW-009
 - Story: As a new user and operator, I want fast helpers and clear guidance, so that I adopt the convenience APIs and CLI confidently.
 - Acceptance criteria:
@@ -831,7 +831,7 @@
 - Status: todo
 - Milestone: M7
 - Priority: P2
-- Depends on: S34.13
+- Depends on: none
 - Spec: FR-LOW-159, NFR-LOW-002, NFR-LOW-005, NFR-LOW-006
 - Story: As an operator of large conversion farms, I want native CLI binaries and proven scaling, so that the tool starts fast and uses machines fully.
 - Acceptance criteria:
@@ -842,7 +842,7 @@
 
 - Status: todo
 - Estimate: M
-- Depends on: S02.06
+- Depends on: T02.08.01
 - Spec: FR-LOW-159
 - Files: src/PowerSharp.Cli/PowerSharp.Cli.csproj, .github/workflows/release.yml
 - Done when: Release builds publish single-file NativeAOT binaries per Tier 1 and Tier 2 RID with zero AOT warnings.

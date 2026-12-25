@@ -55,6 +55,28 @@ public sealed class InkSaveTests
         Assert.AreEqual(ColorSpec.FromHex("#00FF00"), InkOf(again).Single().Traces[0].Brush.Color);
     }
 
+    // The form of ECMA-376 is the relationship alone, and its schema allows no child (SR-SHP-007).
+    [TestMethod]
+    [Requirement("SR-SHP-007")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void AContentPartWithoutProperties_GetsThemOnlyWithAValue(bool isNamed)
+    {
+        byte[] bare = ReplaceContentPart(SaveNew(out _));
+        using Presentation presentation = Load(bare);
+        InkShape ink = InkOf(presentation).Single();
+        presentation.Slides[0].Name = "edited";
+        if (isNamed)
+        {
+            ink.Name = "Signature";
+        }
+
+        XElement written = Read(Save(presentation), "ppt/slides/slide1.xml").Descendants().Single(static element => element.Name.LocalName == "contentPart");
+
+        Assert.AreEqual(isNamed ? 1 : 0, written.Elements().Count(static element => element.Name.LocalName == "nvContentPartPr"));
+        Assert.IsTrue(isNamed || !written.HasElements, written.ToString());
+    }
+
     [TestMethod]
     [DataRow(false, false, 1)]
     [DataRow(true, false, 2)]
@@ -86,6 +108,31 @@ public sealed class InkSaveTests
         var brush = new InkBrush(null, ColorSpec.FromHex("#FF0000"), new Length(18_000), new Length(18_000), default, default, false, false, false, true, default, null);
         ink = slide.Shapes.Shapes.AddInk([new InkTrace(null, brush, [new(new Length(100_000), new Length(200_000), null, null), new(new Length(460_000), new Length(920_000), null, null)], null, null)]);
         return Save(presentation);
+    }
+
+    // The block around the content part becomes a content part with nothing but its relationship.
+    private static byte[] ReplaceContentPart(byte[] package)
+    {
+        using var stream = new MemoryStream();
+        stream.Write(package);
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            ZipArchiveEntry entry = archive.GetEntry("ppt/slides/slide1.xml")!;
+            XElement slide;
+            using (Stream input = entry.Open())
+            {
+                slide = XElement.Load(input);
+            }
+
+            XElement block = slide.Descendants(XName.Get("AlternateContent", Mc)).Single();
+            XElement part = block.Descendants().Single(static element => element.Name.LocalName == "contentPart");
+            block.ReplaceWith(new XElement(part.Name, part.Attributes().Where(static attribute => attribute.Name.LocalName == "id")));
+            entry.Delete();
+            using Stream output = archive.CreateEntry("ppt/slides/slide1.xml").Open();
+            slide.Save(output);
+        }
+
+        return stream.ToArray();
     }
 
     private static InkShape[] InkOf(Presentation presentation)

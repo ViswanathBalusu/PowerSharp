@@ -373,7 +373,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 - Status: todo
 - Milestone: M5
 - Priority: P1
-- Depends on: S33.04, S33.08, S38.02, S38.03, S38.04, S39.01
+- Depends on: S33.04, S33.08, T38.02.05, T38.02.08, S38.03, S38.04, S39.01
 - Spec: FR-VBA-200..205
 - Story: As an AI agent, I want to describe and analyse macros and edit them only with approval, so that I can act on macro-related requests without ever executing code or leaking a deck's instructions.
 - Acceptance criteria:
@@ -424,7 +424,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.10.01 — Limits and bounds
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T33.03.01
 - Spec: FR-VBA-180, FR-VBA-181, FR-VBA-185
@@ -434,7 +434,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.10.02 — No-execution audit
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T33.02.01
 - Spec: FR-VBA-182, FR-VBA-183, TR-VBA-008
@@ -464,7 +464,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.10.05 — Fuzzers and benchmarks
 
-- Status: todo
+- Status: review (first nightly run on GitHub)
 - Estimate: M
 - Depends on: T33.10.01
 - Spec: FR-VBA-184, TR-VBA-007, NFR-VBA-001, NFR-VBA-002, NFR-VBA-003, NFR-VBA-004
@@ -474,7 +474,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.10.06 — AOT smoke and docs
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T33.04.02, T33.09.03
 - Spec: NFR-VBA-005, TR-VBA-009
@@ -496,10 +496,10 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.11.01 — Agile and V3 signing
 
-- Status: todo
+- Status: review (compare with a macro project that Office signed)
 - Estimate: L
 - Depends on: T33.07.02, T32.06.04
 - Spec: FR-VBA-126
 - Files: src/PowerSharp/Vba/Signatures/VbaSigner.cs
-- Done when: Signing computes the scheme content hashes, builds the CMS with the E32 primitives, writes the agile and V3 signature streams (and the legacy stream when asked) with SHA-256 or stronger.
+- Done when: Signing computes the scheme content hashes, builds the CMS with the E32 primitives, writes the agile and V3 signature streams with SHA-256 or stronger. The legacy stream is not written: [MS-OSHARED] requires an MD5 hash in it, which FR-VBA-126 rules out.
 - Tests: tests/PowerSharp.Tests/Vba/Signatures/VbaSignerTests.cs verifies signed projects with the reader; the interop job confirms PowerPoint validity.

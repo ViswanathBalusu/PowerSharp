@@ -1,6 +1,5 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Text.RegularExpressions;
 using PowerSharp.Architecture.Tests.Layering;
 using PowerSharp.Architecture.Tests.Security;
 using PowerSharp.Testing;
@@ -17,16 +16,6 @@ namespace PowerSharp.Architecture.Tests;
 [Requirement("FR-PPT-435")]
 public sealed class PptNoExecutionTests
 {
-    private static readonly (string Name, Regex Pattern)[] s_rules =
-    [
-        ("process", Pattern(@"\bnew\s+Process\b|\bProcess\s*\.\s*(?:Start|Get\w+|EnterDebugMode)\b|\bProcessStartInfo\b|\bDiagnostics\s*\.\s*Process\b|\bShellExecute\w*\b|\bCreateProcess\w*\b|\bWinExec\b")),
-        ("network", Pattern(@"\bSystem\s*\.\s*Net\b|\b(?:Http(?:Client|MessageHandler|ClientHandler|WebRequest|Listener)|SocketsHttpHandler|WebRequest|WebClient|FtpWebRequest|Tcp(?:Client|Listener)|UdpClient|Socket|NetworkStream|ClientWebSocket|Dns)\b|\bXml(?:Url|Secure)Resolver\b")),
-        ("com", Pattern(@"\bCom(?:Import|Visible)(?:Attribute)?\b|\bMarshal\s*\.\s*(?:GetActiveObject|BindToMoniker|\w*(?:IUnknown|ComObject|NativeVariant|ComInterface)\w*)|\bGetTypeFrom(?:ProgID|CLSID)\b|\bInteropServices\s*\.\s*Com\w*|\bComWrappers\b|\bCo(?:CreateInstance|Initialize)\w*\b|\bOle(?:Initialize|Create|Load|Run)\w*\b\s*\(")),
-        ("native", Pattern(@"\b(?:DllImport|LibraryImport)(?:Attribute)?\b|\bNativeLibrary\b|\bunsafe\b")),
-        ("code", Pattern(@"\bAssembly\s*\.\s*(?:UnsafeLoad|Load)\w*\b|\bAssemblyLoadContext\b|\bActivator\s*\.\s*CreateInstance\w*\b|\bReflection\s*\.\s*Emit\b|\bDynamicMethod\b|\bdynamic\b")),
-        ("file", Pattern(@"\b(?:File|Directory|FileInfo|DirectoryInfo)\s*\.\s*\w+\s*\(|\bnew\s+(?:FileStream|FileInfo|DirectoryInfo)\b")),
-    ];
-
     [TestMethod]
     [TestCategory(TestCategories.Slow)]
     [Timeout(TestTimeouts.Slow)]
@@ -38,7 +27,7 @@ public sealed class PptNoExecutionTests
             CollectionAssert.Contains(files, "src/PowerSharp/Formats/Ppt/" + expected);
         }
 
-        string[] violations = [.. files.SelectMany(static file => Check(file, File.ReadAllText(Path.Combine(RepositoryReader.Root, file))))];
+        string[] violations = [.. files.SelectMany(static file => NoExecutionRules.Check(file, File.ReadAllText(Path.Combine(RepositoryReader.Root, file))))];
 
         Assert.IsEmpty(violations, string.Join('\n', violations));
     }
@@ -58,7 +47,7 @@ public sealed class PptNoExecutionTests
     [DataRow("using var s = new FileStream(link, FileMode.Open);", "file")]
     public void Check_ForbiddenUse_NamesTheRule(string code, string rule)
     {
-        string[] violations = [.. Check("A.cs", "int a;\n" + code)];
+        string[] violations = [.. NoExecutionRules.Check("A.cs", "int a;\n" + code)];
 
         Assert.IsTrue(violations.Any(message => message.StartsWith("A.cs:2: " + rule + ":", StringComparison.Ordinal)), string.Join('\n', violations));
     }
@@ -70,22 +59,11 @@ public sealed class PptNoExecutionTests
     [DataRow("void Process(ReadOnlySpan<byte> record) { }")]
     public void Check_OtherCode_Passes(string code)
     {
-        Assert.IsEmpty(Check("A.cs", code));
+        Assert.IsEmpty(NoExecutionRules.Check("A.cs", code));
     }
 
     private static bool IsPptCode(string path)
     {
         return path.Contains("/Formats/Ppt/", StringComparison.Ordinal);
-    }
-
-    private static IEnumerable<string> Check(string path, string text)
-    {
-        string code = CodeMasker.Mask(text);
-        return s_rules.SelectMany(rule => rule.Pattern.Matches(code).Select(match => $"{path}:{CodeMasker.LineOf(text, match.Index)}: {rule.Name}: '{match.Value.Trim()}'"));
-    }
-
-    private static Regex Pattern(string pattern)
-    {
-        return new Regex(pattern, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(5));
     }
 }

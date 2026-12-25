@@ -526,7 +526,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S27.22, S27.23
+- Depends on: T27.22.02, T27.22.03
 - Spec: FR-XPS-110..113, TR-XPS-012
 - Story: As an AI agent, I want to export XPS through the same request as PDF with every XPS option, so that I do not need a different tool per format.
 - Acceptance criteria:
@@ -547,7 +547,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 - Status: todo
 - Estimate: S
-- Depends on: T28.11.01, T27.22.03
+- Depends on: T28.11.01, T27.22.03, T27.22.06
 - Spec: FR-XPS-111, FR-XPS-113
 - Files: src/PowerSharp.Export.Xps/Requests/XpsRequestValidator.cs, src/PowerSharp.Conversion/Export/ExportFormatCatalog.cs
 - Done when: Variant and extension conflicts produce `PSA2801`, unembeddable fonts with `error` produce `PSA2802`, and `describeExportFormats` lists `xps` with both media types and the schema ID.
@@ -649,7 +649,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.13.03 — AOT smoke
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: none
 - Spec: NFR-XPS-004
@@ -662,7 +662,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 - Status: todo
 - Milestone: M3
 - Priority: P2
-- Depends on: S28.09, S28.11
+- Depends on: S28.09
 - Spec: IR-XPS-001, FR-XPS-100
 - Story: As a developer, I want a short XPS guide and sample, so that I can pick the right variant and options.
 - Acceptance criteria:

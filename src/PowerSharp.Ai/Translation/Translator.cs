@@ -166,6 +166,7 @@ internal static class Translator
         FeatureRun run, Presentation target, TranslationApplier applier, string language, TranslateOptions options, bool isComplete, CancellationToken cancellationToken)
     {
         var changes = new List<AiChangeRecord>();
+        var made = new List<DeckOperation>();
         IReadOnlyList<LintFinding> findings = [];
         IReadOnlyList<DeckOperation> operations = applier.CreateOperations();
         if (operations.Count > 0)
@@ -181,6 +182,7 @@ internal static class Translator
 
             // A shape whose text was made to fit has changed twice, at two times.
             Changes = [.. changes.DistinctBy(static change => (change.Ref, change.Kind))],
+            Operations = made,
             Usage = run.Meter.Summary,
             Findings = findings,
             SegmentCount = applier.Segments.Count,
@@ -200,6 +202,7 @@ internal static class Translator
                 version,
                 cancellationToken);
             check?.Invoke(result.Operations);
+            made.AddRange(batch);
             changes.AddRange(records);
         }
     }

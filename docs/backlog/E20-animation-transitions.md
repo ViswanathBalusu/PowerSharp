@@ -863,7 +863,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S20.11, S11.01, S16.01, S18.01
+- Depends on: S20.11, S11.01, S16.01, T18.01.03, T18.01.06
 - Spec: FR-ANI-144..146, FR-ANI-190..196, SR-ANI-210..212, FR-ANI-940, FR-ANI-941
 - Story: As a document-generation developer, I want to build bullets by paragraph level, words or letters, and charts by series or category, and SmartArt node by node, so that generated decks reveal content step by step like hand-made ones.
 - Acceptance criteria:
@@ -1838,7 +1838,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S20.11, S20.02, S38.01, S38.02
+- Depends on: S20.11, S20.02, S38.01, T38.02.05, T38.02.08
 - Spec: FR-ANI-900..905, FR-ANI-910, FR-ANI-911, FR-ANI-955
 - Story: As an AI agent, I want animations and transitions described compactly with refs, so that I can understand and target them without reading XML.
 - Acceptance criteria:

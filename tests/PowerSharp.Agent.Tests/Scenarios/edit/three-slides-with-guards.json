@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "id": "edit/three-slides-with-guards",
+  "kind": "edit",
+  "goal": "Shorten the title of the second slide to Next year, say that we hire two people, and say on the risks slide that the rent rises in May. Do not overwrite what a colleague changed.",
+  "start": {
+    "outline": {
+      "title": "Plan",
+      "slides": [
+        {
+          "kind": "title",
+          "title": "Plan",
+          "subtitle": "Next year"
+        },
+        {
+          "kind": "bullets",
+          "title": "What we are going to do next year",
+          "bullets": [
+            {
+              "text": "Hire"
+            },
+            {
+              "text": "Build"
+            }
+          ]
+        },
+        {
+          "kind": "bullets",
+          "title": "Risks",
+          "bullets": [
+            {
+              "text": "Rent rises"
+            },
+            {
+              "text": "Nobody applies"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "levels": [
+    "operation",
+    "tool"
+  ],
+  "script": {
+    "steps": [
+      {
+        "do": "apply",
+        "ops": [
+          {
+            "op": "setText",
+            "target": "slide:257/shape:2",
+            "text": "Next year",
+            "expectText": "What we are going to do next year"
+          },
+          {
+            "op": "setText",
+            "target": "slide:257/shape:3/text/para:0",
+            "text": "Hire two people",
+            "expectText": "Hire"
+          },
+          {
+            "op": "setText",
+            "target": "slide:258/shape:3/text/para:0",
+            "text": "The rent rises in May",
+            "expectText": "Rent rises"
+          }
+        ]
+      }
+    ],
+    "turns": [
+      {
+        "request": {
+          "lastMessageContains": "a colleague changed"
+        },
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c1",
+                  "name": "describe_presentation",
+                  "arguments": {
+                    "detail": "content"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c2",
+                  "name": "apply_operations",
+                  "arguments": {
+                    "ops": [
+                      {
+                        "op": "setText",
+                        "target": "slide:257/shape:2",
+                        "text": "Next year",
+                        "expectText": "What we are going to do next year"
+                      },
+                      {
+                        "op": "setText",
+                        "target": "slide:257/shape:3/text/para:0",
+                        "text": "Hire two people",
+                        "expectText": "Hire"
+                      },
+                      {
+                        "op": "setText",
+                        "target": "slide:258/shape:3/text/para:0",
+                        "text": "The rent rises in May",
+                        "expectText": "Rent rises"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "text": "Done."
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "on": "view",
+      "expect": [
+        {
+          "at": "/deck/slides/0/title",
+          "equals": "Plan"
+        },
+        {
+          "at": "/deck/slides/1/title",
+          "equals": "Next year"
+        },
+        {
+          "at": "/deck/slides/1/shapes",
+          "where": {
+            "text": {
+              "role": "obj"
+            }
+          },
+          "get": "/text/paragraphs/0/text",
+          "equals": "Hire two people"
+        },
+        {
+          "at": "/deck/slides/1/shapes",
+          "where": {
+            "text": {
+              "role": "obj"
+            }
+          },
+          "get": "/text/paragraphs/1/text",
+          "equals": "Build"
+        },
+        {
+          "at": "/deck/slides/2/shapes",
+          "where": {
+            "text": {
+              "role": "obj"
+            }
+          },
+          "get": "/text/paragraphs/0/text",
+          "equals": "The rent rises in May"
+        }
+      ]
+    },
+    {
+      "on": "result",
+      "expect": [
+        {
+          "at": "/status",
+          "equals": "applied"
+        },
+        {
+          "at": "/errors",
+          "count": 0
+        }
+      ]
+    }
+  ]
+}

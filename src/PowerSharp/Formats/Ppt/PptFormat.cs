@@ -20,10 +20,10 @@ namespace PowerSharp.Formats.Ppt;
 /// </para>
 /// <para>
 /// The class owns the entry points of the binary formats and routes them to <see cref="PptPresentationLoader"/> and <see cref="PptPresentationSaver"/>. A presentation
-/// with a password is written encrypted.
+/// with a password is written encrypted, and one with queued signatures signed.
 /// </para>
 /// </remarks>
-internal sealed class PptFormat : IPresentationReader, IEncryptingPresentationWriter
+internal sealed class PptFormat : IPresentationReader, ISigningPresentationWriter, IEncryptingPresentationWriter
 {
     private static readonly DocumentFormat[] s_formats = [DocumentFormat.Ppt, DocumentFormat.Pps, DocumentFormat.Pot];
 

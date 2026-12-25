@@ -117,7 +117,7 @@ public sealed class ArabicShaperTests
 
     [TestMethod]
     [Requirement("FR-LYT-170")]
-    [DataRow(new[] { Alaph }, new[] { Fin2 }, DisplayName = "alaph alone: final non-joining (S2)")]
+    [DataRow(new[] { Alaph }, new[] { Isol }, DisplayName = "alaph alone: isolated, since no letter is before it")]
     [DataRow(new[] { Beth, Alaph }, new[] { Init, Fina }, DisplayName = "after a joining letter: final joining (S1)")]
     [DataRow(new[] { Dalath, Alaph }, new[] { Isol, Fin3 }, DisplayName = "after dalath (S3)")]
     [DataRow(new[] { Rish, Alaph }, new[] { Isol, Fin3 }, DisplayName = "after rish (S3)")]
@@ -318,7 +318,7 @@ public sealed class ArabicShaperTests
     [Requirement("FR-LYT-170")]
     public void Shape_SyriacFinalForms()
     {
-        AssertGlyphs(Shape("\u0710", "Syrc"), 40);
+        AssertGlyphs(Shape("\u0710", "Syrc"), 28);
         AssertGlyphs(Shape("\u0712\u0710", "Syrc"), 34, 69);
         AssertGlyphs(Shape("\u0715\u0710", "Syrc"), 41, 30);
         AssertGlyphs(Shape("\u0717\u0710", "Syrc"), 40, 31);

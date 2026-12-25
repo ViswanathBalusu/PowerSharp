@@ -1066,7 +1066,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Status: todo
 - Milestone: M4
 - Priority: P2
-- Depends on: S10.14, S25.06
+- Depends on: T10.14.02, T10.14.03, S25.06
 - Spec: FR-FMT-189, RR-FMT-037, TR-FMT-010
 - Story: As a deck author, I want rotated, perspective and extruded 3D shapes approximated, so that 3D content is recognizable in exported files.
 - Acceptance criteria:
@@ -1486,7 +1486,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.22.01 — Formatting corpus
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-FMT-001
@@ -1496,7 +1496,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.22.02 — Round-trip assertions
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T10.22.01, S36.03
 - Spec: TR-FMT-001
@@ -1506,7 +1506,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.22.03 — Schema validation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T10.22.02, S36.05
 - Spec: TR-FMT-016

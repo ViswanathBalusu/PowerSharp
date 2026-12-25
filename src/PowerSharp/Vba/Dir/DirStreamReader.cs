@@ -10,6 +10,7 @@ using System.Text;
 using PowerSharp.Diagnostics;
 using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Vba.Compression;
 
@@ -30,7 +31,7 @@ namespace PowerSharp.Vba.Dir;
 /// A record whose id the project information does not know is skipped by its size and kept in
 /// <see cref="DirProjectInformation.UnknownRecords"/>, so the project can be written back unchanged (FR-VBA-025). A record whose size
 /// runs past the end of the stream, and a header cut short by it, fail with <c>CorruptDocumentException</c> and PS3303; so does a
-/// stream with more than <see cref="MaxRecords"/> records. Sizes are checked against the bytes that remain before anything is sliced
+/// stream with more than <see cref="VbaLimits.MaxDirRecords"/> records. Sizes are checked against the bytes that remain before anything is sliced
 /// or allocated (FR-VBA-181).
 /// </para>
 /// <para>
@@ -47,12 +48,6 @@ namespace PowerSharp.Vba.Dir;
 /// </remarks>
 internal sealed class DirStreamReader : IDisposable
 {
-    /// <summary>The most records the reader accepts in one stream (FR-VBA-180). T33.10.01 moves the bound into the VBA limits.</summary>
-    internal const int MaxRecords = 1_000_000;
-
-    /// <summary>How many records are read between two looks at the cancellation token (FR-VBA-185).</summary>
-    internal const int CancellationInterval = 100_000;
-
     /// <summary>The part name that diagnostics of the <c>dir</c> stream carry.</summary>
     internal const string DefaultPartName = "VBA/dir";
 
@@ -121,7 +116,7 @@ internal sealed class DirStreamReader : IDisposable
     /// <returns>The reader; the caller disposes it.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="CorruptDocumentException">The stream cannot be read, or its compression is corrupt or exceeds a limit (PS3301).</exception>
-    /// <exception cref="ResourceLimitExceededException">The stream is larger than <c>MaxCfbStreamBytes</c> (PS0511).</exception>
+    /// <exception cref="ResourceLimitExceededException">The stream is longer than <see cref="VbaLimits.MaxDecompressedStreamBytes"/> can compress to, or than <c>MaxCfbStreamBytes</c> (PS0511).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     internal static DirStreamReader Open(CfbStreamEntry dirStream, OperationScope scope)
     {
@@ -129,9 +124,15 @@ internal sealed class DirStreamReader : IDisposable
         ArgumentNullException.ThrowIfNull(scope);
         scope.Cancellation.ThrowIfCancellationRequested();
 
-        // The length is checked against MaxCfbStreamBytes by the entry, so the allocation is bounded before it happens.
+        // A stream that is longer than the largest content can be when it is stored would only be refused after it was read (FR-VBA-181).
         long length = dirStream.Length;
-        byte[] compressed = new byte[length];
+        long maxCompressed = VbaDecompressor.MaxCompressedBytes(VbaLimits.MaxDecompressedStreamBytes);
+        if (length > maxCompressed)
+        {
+            scope.Diagnostics.ThrowLimitExceeded(new LimitId(VbaLimits.DecompressedStreamBytesName), maxCompressed, length, new DiagnosticLocation(PartName: DefaultPartName));
+        }
+
+        byte[] compressed = new byte[(int)length];
         using (Stream content = dirStream.OpenRead())
         {
             content.ReadExactly(compressed);
@@ -188,7 +189,7 @@ internal sealed class DirStreamReader : IDisposable
 
     /// <summary>Reads the next record: its id, its size and that many bytes of data.</summary>
     /// <returns>The record, a view into the stream.</returns>
-    /// <exception cref="CorruptDocumentException">The header is cut short, the size runs past the end of the stream, or the stream has more than <see cref="MaxRecords"/> records (PS3303).</exception>
+    /// <exception cref="CorruptDocumentException">The header is cut short, the size runs past the end of the stream, or the stream has more than <see cref="VbaLimits.MaxDirRecords"/> records (PS3303).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     internal DirRecord ReadRecord()
     {
@@ -481,12 +482,12 @@ internal sealed class DirStreamReader : IDisposable
     private void CountRecord()
     {
         _recordCount++;
-        if (_recordCount > MaxRecords)
+        if (_recordCount > VbaLimits.MaxDirRecords)
         {
-            ThrowOverrun(_position, string.Create(CultureInfo.InvariantCulture, $"the stream has more than {MaxRecords} records"));
+            ThrowOverrun(_position, string.Create(CultureInfo.InvariantCulture, $"the stream has more than {VbaLimits.MaxDirRecords} records"));
         }
 
-        if (_recordCount % CancellationInterval == 1)
+        if (_recordCount % VbaLimits.DirRecordsPerCancellationCheck == 1)
         {
             _scope.Cancellation.ThrowIfCancellationRequested();
         }

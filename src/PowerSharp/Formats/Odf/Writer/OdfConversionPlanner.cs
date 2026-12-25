@@ -14,6 +14,7 @@ using PowerSharp.Formats.Ppt.Writer;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Vba;
 
 namespace PowerSharp.Formats.Odf.Writer;
 
@@ -100,10 +101,13 @@ internal static class OdfConversionPlanner
     /// <param name="format">The format.</param>
     /// <param name="scope">The operation, whose diagnostics receive the losses.</param>
     /// <returns>The plan.</returns>
-    /// <exception cref="FeatureNotSupportedException">The policy is <see cref="ConversionLossPolicy.Fail"/> and something would be lost.</exception>
+    /// <exception cref="FeatureNotSupportedException">
+    /// The policy is <see cref="ConversionLossPolicy.Fail"/> and something would be lost, or the presentation has a VBA project that the options do not let a save drop (FR-VBA-100).
+    /// </exception>
     /// <exception cref="InvalidOperationException">The caller wants no signature to be left out, and one would be.</exception>
     public static OdfConversionPlan PlanForSave(Presentation presentation, SaveOptions options, DocumentFormat format, OperationScope scope)
     {
+        _ = MacroFreeSavePolicy.Decide(format, presentation.VbaProject, MacroFreeSavePolicy.Resolve(options, format), scope);
         OdfConversionPlan plan = Plan(presentation, options, format, scope);
         options.Odp.ReportCollector?.Deliver(plan.Report);
         if (plan.Failure is { } failure)

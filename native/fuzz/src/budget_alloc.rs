@@ -19,15 +19,23 @@ static MOST: AtomicUsize = AtomicUsize::new(usize::MAX);
 #[derive(Debug)]
 pub struct BudgetAlloc;
 
+/// The limits hold until this is dropped, by a panic of a test too.
+struct Limits;
+
+impl Drop for Limits {
+    fn drop(&mut self) {
+        LARGEST.store(usize::MAX, Ordering::Relaxed);
+        MOST.store(usize::MAX, Ordering::Relaxed);
+    }
+}
+
 /// Runs a function that may not allocate more than a budget.
 pub fn within<R>(budget: usize, run: impl FnOnce() -> R) -> R {
     let most = LIVE.load(Ordering::Relaxed) + budget + UNPAID;
     LARGEST.store(budget, Ordering::Relaxed);
     MOST.store(most, Ordering::Relaxed);
-    let result = run();
-    LARGEST.store(usize::MAX, Ordering::Relaxed);
-    MOST.store(usize::MAX, Ordering::Relaxed);
-    result
+    let _limits = Limits;
+    run()
 }
 
 /// Counts an allocation and refuses one beyond the budget.
@@ -35,8 +43,7 @@ fn count(size: usize) {
     let live = LIVE.fetch_add(size, Ordering::Relaxed).wrapping_add(size);
     if size > LARGEST.load(Ordering::Relaxed) || live > MOST.load(Ordering::Relaxed) {
         // What reports the finding allocates too.
-        LARGEST.store(usize::MAX, Ordering::Relaxed);
-        MOST.store(usize::MAX, Ordering::Relaxed);
+        drop(Limits);
         eprintln!(
             "An allocation of {size} bytes, with which {live} are live, is beyond the memory budget."
         );

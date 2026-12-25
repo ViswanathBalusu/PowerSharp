@@ -74,6 +74,11 @@
     <Compile Include="..\..\tools\TableStyleCapture\TableStyleCatalogGenerator.cs" Link="TableStyleCapture\TableStyleCatalogGenerator.cs" />
   </ItemGroup>
 
+  <!-- tools/suites is a file-based app too: the fetcher of the external suites is compiled into this project, apart from the entry file (T36.17.01). -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\suites\SuiteFetcher.cs" Link="Suites\SuiteFetcher.cs" />
+  </ItemGroup>
+
   <!-- fuzz/campaign/Statistics.cs uses only the .NET libraries, so the statistics of the nightly campaign are compiled into this project too (T36.23.03). -->
   <ItemGroup>
     <Compile Include="..\..\fuzz\campaign\Statistics.cs" Link="FuzzCampaign\Statistics.cs" />

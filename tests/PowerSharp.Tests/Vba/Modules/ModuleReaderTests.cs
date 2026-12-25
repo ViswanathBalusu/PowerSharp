@@ -268,11 +268,11 @@ public sealed class ModuleReaderTests
         ResourceLimitExceededException exception = Assert.ThrowsExactly<ResourceLimitExceededException>(
             () => ModuleReader.ReadRecords(project.Dir, project.Scope, maxModules: 2));
 
-        Assert.AreEqual(ModuleReader.ModulesLimitName, exception.LimitId.Name);
+        Assert.AreEqual(VbaLimits.ModulesName, exception.LimitId.Name);
         Assert.AreEqual(2L, exception.ConfiguredValue);
         Assert.AreEqual(3L, exception.ObservedValue);
         project.Sink.Only("PS0511");
-        Assert.AreEqual(10_000, ModuleReader.MaxModules);
+        Assert.AreEqual(10_000, VbaLimits.MaxModules);
     }
 
     [TestMethod]
@@ -451,13 +451,13 @@ public sealed class ModuleReaderTests
             tooLong.SetContent(new byte[5000]);
             ResourceLimitExceededException exception = Assert.ThrowsExactly<ResourceLimitExceededException>(
                 () => ModuleReader.ReadSource(tooLong, 0, Encoding.ASCII, scope, "VBA/B", 100));
-            Assert.AreEqual(ModuleReader.SourceLimitName, exception.LimitId.Name);
+            Assert.AreEqual(VbaLimits.ModuleSourceBytesName, exception.LimitId.Name);
             Assert.AreEqual(4099L, exception.ConfiguredValue);
             Assert.AreEqual(5000L, exception.ObservedValue);
             sink.AssertCodes("PS3301", "PS0511");
         }
 
-        Assert.AreEqual(33_570_817L, ModuleReader.MaxCompressedBytes(32L * 1024 * 1024));
+        Assert.AreEqual(33_570_817L, VbaDecompressor.MaxCompressedBytes(32L * 1024 * 1024));
     }
 
     [TestMethod]
@@ -514,7 +514,7 @@ public sealed class ModuleReaderTests
             Assert.ThrowsExactly<ArgumentNullException>(() => ModuleReader.ReadSource(null, 0, Encoding.ASCII, null!, "p"));
             Assert.ThrowsExactly<ArgumentNullException>(() => ModuleReader.ReadSource(null, 0, Encoding.ASCII, scope, null!));
             Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ModuleReader.ReadSource(null, 0, Encoding.ASCII, scope, "p", 0));
-            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ModuleReader.ReadSource(null, 0, Encoding.ASCII, scope, "p", ModuleReader.MaxSourceBytes + 1));
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ModuleReader.ReadSource(null, 0, Encoding.ASCII, scope, "p", VbaLimits.MaxModuleSourceBytes + 1));
         }
     }
 

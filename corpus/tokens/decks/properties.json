@@ -1,0 +1,23 @@
+{
+  "kind": "deck",
+  "language": "en",
+  "script": "Latn",
+  "source": "team-authored/properties",
+  "license": "MIT",
+  "textSha256": "d0793dbfe89b10ff3da027005ada2730c524b378b99c6420d8964f172ff3b944",
+  "tokenizers": [
+    {
+      "name": "cl100k_base",
+      "version": "sha256:223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    },
+    {
+      "name": "o200k_base",
+      "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    }
+  ],
+  "samples": ["slide:256/outline/json", "slide:256/outline/prompt", "slide:256/content/json", "slide:256/content/prompt", "slide:256/layout/json", "slide:256/layout/prompt", "slide:256/style/json", "slide:256/style/prompt", "slide:256/full/json", "slide:256/full/prompt"],
+  "counts": {
+    "cl100k_base": [137, 135, 387, 451, 690, 715, 907, 967, 1445, 1594],
+    "o200k_base": [141, 137, 397, 455, 700, 711, 926, 965, 1476, 1594]
+  }
+}

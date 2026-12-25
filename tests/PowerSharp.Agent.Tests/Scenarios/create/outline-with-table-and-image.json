@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "id": "create/outline-with-table-and-image",
+  "kind": "create",
+  "goal": "Build a deck from my outline about the third quarter, with the sales table and the photo of the new office.",
+  "start": {
+    "empty": {}
+  },
+  "levels": [
+    "operation",
+    "tool"
+  ],
+  "script": {
+    "steps": [
+      {
+        "do": "build",
+        "outline": {
+          "title": "Quarter three",
+          "slides": [
+            {
+              "kind": "title",
+              "title": "Quarter three",
+              "subtitle": "Results for the board"
+            },
+            {
+              "kind": "bullets",
+              "title": "Highlights",
+              "notes": "Pause after the first point.",
+              "bullets": [
+                {
+                  "text": "Revenue grew",
+                  "items": [
+                    {
+                      "text": "Most of it in the north"
+                    }
+                  ]
+                },
+                {
+                  "text": "Costs fell"
+                }
+              ]
+            },
+            {
+              "kind": "table",
+              "title": "Sales by region",
+              "table": {
+                "headerRow": true,
+                "rows": [
+                  [
+                    "Region",
+                    "Sales"
+                  ],
+                  [
+                    "North",
+                    "120"
+                  ],
+                  [
+                    "South",
+                    "95"
+                  ]
+                ]
+              }
+            },
+            {
+              "kind": "picture",
+              "title": "The new office",
+              "image": {
+                "source": "photo-640x480.png",
+                "altText": "The entrance of the new office"
+              }
+            }
+          ]
+        },
+        "expect": [
+          {
+            "at": "/slides",
+            "count": 4
+          },
+          {
+            "at": "/errors",
+            "count": 0
+          }
+        ]
+      }
+    ],
+    "turns": [
+      {
+        "request": {
+          "lastMessageContains": "my outline",
+          "toolsInclude": [
+            "build_from_outline"
+          ]
+        },
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c1",
+                  "name": "build_from_outline",
+                  "arguments": {
+                    "outline": {
+                      "title": "Quarter three",
+                      "slides": [
+                        {
+                          "kind": "title",
+                          "title": "Quarter three",
+                          "subtitle": "Results for the board"
+                        },
+                        {
+                          "kind": "bullets",
+                          "title": "Highlights",
+                          "notes": "Pause after the first point.",
+                          "bullets": [
+                            {
+                              "text": "Revenue grew",
+                              "items": [
+                                {
+                                  "text": "Most of it in the north"
+                                }
+                              ]
+                            },
+                            {
+                              "text": "Costs fell"
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "table",
+                          "title": "Sales by region",
+                          "table": {
+                            "headerRow": true,
+                            "rows": [
+                              [
+                                "Region",
+                                "Sales"
+                              ],
+                              [
+                                "North",
+                                "120"
+                              ],
+                              [
+                                "South",
+                                "95"
+                              ]
+                            ]
+                          }
+                        },
+                        {
+                          "kind": "picture",
+                          "title": "The new office",
+                          "image": {
+                            "source": "photo-640x480.png",
+                            "altText": "The entrance of the new office"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "text": "Done."
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "on": "view",
+      "expect": [
+        {
+          "at": "/deck/slides",
+          "count": 4
+        },
+        {
+          "at": "/deck/slides/0/layout/type",
+          "equals": "title"
+        },
+        {
+          "at": "/deck/slides/0/title",
+          "equals": "Quarter three"
+        },
+        {
+          "at": "/deck/slides/1/notes",
+          "equals": "Pause after the first point."
+        },
+        {
+          "at": "/deck/slides/2/shapes",
+          "where": {
+            "kind": "table"
+          },
+          "get": "/table/cells/1",
+          "equals": [
+            "North",
+            "120"
+          ]
+        },
+        {
+          "at": "/deck/slides/3/shapes",
+          "where": {
+            "kind": "picture"
+          },
+          "get": "/altText",
+          "equals": "The entrance of the new office"
+        }
+      ]
+    },
+    {
+      "on": "lint",
+      "absent": [
+        "PSL3801",
+        "PSL3810",
+        "PSL3820",
+        "PSL3821",
+        "PSL3822"
+      ]
+    },
+    {
+      "on": "render",
+      "slide": 4,
+      "expect": [
+        {
+          "at": "/marks/entries",
+          "where": {
+            "kind": "picture"
+          },
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

@@ -379,7 +379,7 @@
 
 #### T39.04.03 — Feature tools over MCP
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.04.02, S39.09, S39.10, S39.11, S39.12
 - Spec: FR-AIS-113
@@ -391,7 +391,7 @@
 
 - Status: todo
 - Estimate: S
-- Depends on: T39.02.03, S31.28
+- Depends on: T39.02.03, T31.28.01, T31.28.02, T31.28.05
 - Spec: FR-AIS-104
 - Files: src/PowerSharp.Ai/Tools/DescribeImportSourceTool.cs
 - Done when: The tool returns PDF or workbook source views for registered sources, and hosts can register the import operation modules for `apply_operations`.
@@ -629,7 +629,7 @@
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S39.05, S39.07, S02.06
+- Depends on: S39.05, S39.07, T02.06.06
 - Spec: FR-AIS-093, FR-AIS-140..142
 - Story: As a user, I want to embed the server, install it as a dotnet tool or download a native binary, so that I can run it wherever my agent runs.
 - Acceptance criteria:
@@ -1186,7 +1186,7 @@
 
 #### T39.17.05 — CI wiring
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T39.17.02
 - Spec: TR-AIS-002
@@ -1293,7 +1293,7 @@
 - Status: todo
 - Milestone: M3
 - Priority: P2
-- Depends on: S38.02
+- Depends on: T38.02.05, T38.02.08
 - Spec: FR-AIS-154
 - Story: As an agent developer with strict context limits, I want exact token counts, so that budgets match my model.
 - Acceptance criteria:
@@ -1304,7 +1304,7 @@
 
 - Status: todo
 - Estimate: S
-- Depends on: T38.02.06
+- Depends on: T38.02.07
 - Spec: FR-AIS-154
 - Files: src/PowerSharp.Ai.Tokenizers/PowerSharp.Ai.Tokenizers.csproj, src/PowerSharp.Ai.Tokenizers/BpeTokenEstimator.cs
 - Done when: `ITokenEstimator` implementations wrap `Microsoft.ML.Tokenizers` vocabularies.
@@ -1314,7 +1314,7 @@
 
 - Status: todo
 - Estimate: S
-- Depends on: T39.20.01
+- Depends on: T39.20.01, T36.08.02
 - Spec: FR-AIS-154, FR-AIX-013
 - Files: tests/PowerSharp.Ai.Tokenizers.Tests/HeuristicAccuracyTests.cs
 - Done when: The heuristic estimator is compared with exact counts on the token corpus and the deviation is reported.

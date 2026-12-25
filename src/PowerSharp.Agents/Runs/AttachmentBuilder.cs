@@ -112,7 +112,9 @@ internal sealed class AttachmentBuilder(AgentHostOptions options)
         async ValueTask<long> AddTextAsync(JsonObject facts, Stream content, long budget)
         {
             (string text, bool isCut) = await ReadAsync(content, budget * MaxBytesPerToken, cancellationToken).ConfigureAwait(false);
+            // The end must not hide a value from the redactor.
             string shown = Fit(text, budget);
+            shown = shown.Length < text.Length ? Cut(text, RedactionBinding.Cut(options.Redactor, text, shown.Length)) : shown;
             if (isCut || shown.Length < text.Length)
             {
                 facts["truncated"] = true;

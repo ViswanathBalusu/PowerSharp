@@ -45,6 +45,23 @@ internal static class VbaSignatureLocator
         return null;
     }
 
+    /// <summary>Gets the name of the stream of a scheme.</summary>
+    /// <param name="scheme">The scheme.</param>
+    /// <returns>The name.</returns>
+    internal static string StreamOf(VbaSignatureScheme scheme)
+    {
+        return Array.Find(s_schemes, known => known.Scheme == scheme).Stream;
+    }
+
+    /// <summary>Gets the types of the part of a scheme.</summary>
+    /// <param name="scheme">The scheme.</param>
+    /// <returns>The type of the relationship from the project part, and the content type.</returns>
+    internal static (string Relationship, string Content) PartTypesOf(VbaSignatureScheme scheme)
+    {
+        (_, _, string relationship, string content) = Array.Find(s_schemes, known => known.Scheme == scheme);
+        return (relationship, content);
+    }
+
     /// <summary>Gets whether a relationship of the project part leads to a signature.</summary>
     /// <param name="relationship">The relationship.</param>
     /// <returns>Whether its type is that of one of the schemes, whatever it leads to.</returns>

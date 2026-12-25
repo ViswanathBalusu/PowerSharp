@@ -1,0 +1,23 @@
+{
+  "kind": "deck",
+  "language": "ur",
+  "script": "Arab",
+  "source": "team",
+  "license": "MIT",
+  "textSha256": "c9aaf98cf01424046d762b74eb7ca96f18b7977c86adbee312717e6589c10bf9",
+  "tokenizers": [
+    {
+      "name": "cl100k_base",
+      "version": "sha256:223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    },
+    {
+      "name": "o200k_base",
+      "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    }
+  ],
+  "samples": ["slide:256/outline/json", "slide:256/outline/prompt", "slide:256/content/json", "slide:256/content/prompt", "slide:256/layout/json", "slide:256/layout/prompt", "slide:256/style/json", "slide:256/style/prompt", "slide:256/full/json", "slide:256/full/prompt", "slide:257/outline/json", "slide:257/outline/prompt", "slide:257/content/json", "slide:257/content/prompt", "slide:257/layout/json", "slide:257/layout/prompt", "slide:257/style/json", "slide:257/style/prompt", "slide:257/full/json", "slide:257/full/prompt"],
+  "counts": {
+    "cl100k_base": [125, 112, 469, 474, 704, 677, 919, 895, 1197, 1193, 125, 112, 434, 439, 669, 642, 884, 860, 1158, 1154],
+    "o200k_base": [129, 113, 341, 339, 574, 534, 793, 752, 1076, 1051, 129, 113, 332, 330, 565, 525, 784, 743, 1063, 1038]
+  }
+}

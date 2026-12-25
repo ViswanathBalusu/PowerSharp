@@ -30,6 +30,9 @@ public enum ScenarioStepKind
     /// <summary>Applies a batch of operations.</summary>
     Apply,
 
+    /// <summary>Builds a new deck from an outline, which takes the place of the deck so far.</summary>
+    Build,
+
     /// <summary>Checks the deck with the lint rules.</summary>
     Lint,
 
@@ -94,6 +97,7 @@ public sealed class Scenario
         [ScenarioStepKind.Start] = ["empty", "outline", "deck"],
         [ScenarioStepKind.Describe] = ["detail", "scope", "includeHidden", "maxTokens"],
         [ScenarioStepKind.Apply] = ["ops", "atomic", "dryRun", "ifMatchVersion", "lint", "status"],
+        [ScenarioStepKind.Build] = ["outline"],
         [ScenarioStepKind.Lint] = ["rules", "scope", "thresholds", "targetFormats"],
         [ScenarioStepKind.Fix] = ["rule", "scope", "thresholds", "targetFormats", "rounds", "brandKit"],
         [ScenarioStepKind.Render] = ["slide", "marks", "crop", "keepAs", "compareTo"],

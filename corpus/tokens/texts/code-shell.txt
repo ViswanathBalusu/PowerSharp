@@ -1,0 +1,6 @@
+set -euo pipefail
+for file in decks/*.pptx; do
+  name="$(basename "$file" .pptx)"
+  powersharp convert "$file" --to pdf --output "out/${name}.pdf" || echo "failed: $name" >&2
+done
+find out -name '*.pdf' -size +10M -print0 | xargs -0 ls -lh

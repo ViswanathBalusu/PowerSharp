@@ -14,9 +14,9 @@
     "goal": { "description": "The task in the words of a person.", "type": "string", "minLength": 1 },
     "start": {
       "oneOf": [
-        { "type": "object", "required": ["empty"], "additionalProperties": false, "properties": { "empty": { "type": "object", "maxProperties": 0 } } },
-        { "type": "object", "required": ["outline"], "additionalProperties": false, "properties": { "outline": { "type": "object" } } },
-        { "type": "object", "required": ["corpus"], "additionalProperties": false, "properties": { "corpus": { "type": "string", "pattern": "^[a-z0-9-]+/.+$" } } }
+        { "type": "object", "required": ["empty"], "additionalProperties": false, "properties": { "empty": { "type": "object", "maxProperties": 0 }, "ops": { "$ref": "#/$defs/preparation" } } },
+        { "type": "object", "required": ["outline"], "additionalProperties": false, "properties": { "outline": { "type": "object" }, "ops": { "$ref": "#/$defs/preparation" } } },
+        { "type": "object", "required": ["corpus"], "additionalProperties": false, "properties": { "corpus": { "type": "string", "pattern": "^[a-z0-9-]+/.+$" }, "ops": { "$ref": "#/$defs/preparation" } } }
       ]
     },
     "levels": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["operation", "tool", "mcp"] } },
@@ -32,6 +32,7 @@
     "checks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/check" } }
   },
   "$defs": {
+    "preparation": { "description": "Operations that every level applies to the starting deck before its script.", "type": "array", "minItems": 1, "items": { "type": "object" } },
     "expect": { "type": "array", "minItems": 1, "items": { "type": "object" } },
     "check": {
       "oneOf": [

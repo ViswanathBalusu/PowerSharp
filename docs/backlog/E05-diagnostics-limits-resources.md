@@ -765,7 +765,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.12.03 — Host preset end-to-end tests
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T05.12.02
 - Spec: FR-DIA-314

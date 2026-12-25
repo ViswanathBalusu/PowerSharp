@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 1,
+  "id": "edit/stale-guard-then-reorder",
+  "kind": "edit",
+  "goal": "Say on the second slide that we hire one person, and put the risks before it. If somebody changed the text, look at the deck again first.",
+  "start": {
+    "outline": {
+      "title": "Plan",
+      "slides": [
+        {
+          "kind": "title",
+          "title": "Plan",
+          "subtitle": "Next year"
+        },
+        {
+          "kind": "bullets",
+          "title": "What we are going to do next year",
+          "bullets": [
+            {
+              "text": "Hire"
+            },
+            {
+              "text": "Build"
+            }
+          ]
+        },
+        {
+          "kind": "bullets",
+          "title": "Risks",
+          "bullets": [
+            {
+              "text": "Rent rises"
+            },
+            {
+              "text": "Nobody applies"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "levels": [
+    "operation",
+    "tool"
+  ],
+  "script": {
+    "steps": [
+      {
+        "do": "apply",
+        "ops": [
+          {
+            "op": "setText",
+            "target": "slide:257/shape:3/text/para:0",
+            "text": "Hire one",
+            "expectText": "Hire now"
+          },
+          {
+            "op": "deleteSlide",
+            "slides": [
+              "slide:258"
+            ]
+          }
+        ],
+        "status": "rejected",
+        "expect": [
+          {
+            "at": "/errors",
+            "where": {
+              "code": "PSA3802"
+            },
+            "count": 1
+          }
+        ]
+      },
+      {
+        "do": "describe"
+      },
+      {
+        "do": "apply",
+        "ops": [
+          {
+            "op": "setText",
+            "target": "slide:257/shape:3/text/para:0",
+            "text": "Hire one",
+            "expectText": "Hire"
+          },
+          {
+            "op": "moveSlide",
+            "slides": [
+              "slide:258"
+            ],
+            "position": 1
+          }
+        ]
+      }
+    ],
+    "turns": [
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c1",
+                  "name": "apply_operations",
+                  "arguments": {
+                    "ops": [
+                      {
+                        "op": "setText",
+                        "target": "slide:257/shape:3/text/para:0",
+                        "text": "Hire one",
+                        "expectText": "Hire now"
+                      },
+                      {
+                        "op": "deleteSlide",
+                        "slides": [
+                          "slide:258"
+                        ]
+                      }
+                    ],
+                    "dryRun": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "request": {
+          "roles": [
+            "user",
+            "assistant",
+            "tool"
+          ]
+        },
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c2",
+                  "name": "describe_presentation",
+                  "arguments": {
+                    "detail": "content"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c3",
+                  "name": "apply_operations",
+                  "arguments": {
+                    "ops": [
+                      {
+                        "op": "setText",
+                        "target": "slide:257/shape:3/text/para:0",
+                        "text": "Hire one",
+                        "expectText": "Hire"
+                      },
+                      {
+                        "op": "moveSlide",
+                        "slides": [
+                          "slide:258"
+                        ],
+                        "position": 1
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "text": "Done."
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "on": "view",
+      "expect": [
+        {
+          "at": "/deck/slides",
+          "count": 3
+        },
+        {
+          "at": "/deck/slides/1/title",
+          "equals": "Risks"
+        },
+        {
+          "at": "/deck/slides/2/shapes",
+          "where": {
+            "text": {
+              "role": "obj"
+            }
+          },
+          "get": "/text/paragraphs/0/text",
+          "equals": "Hire one"
+        }
+      ]
+    },
+    {
+      "on": "result",
+      "step": 0,
+      "expect": [
+        {
+          "at": "/status",
+          "equals": "rejected"
+        }
+      ]
+    },
+    {
+      "on": "result",
+      "step": 2,
+      "expect": [
+        {
+          "at": "/status",
+          "equals": "applied"
+        }
+      ]
+    }
+  ]
+}

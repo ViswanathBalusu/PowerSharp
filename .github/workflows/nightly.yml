@@ -798,6 +798,10 @@ jobs:
           tail -n 1 "$RUNNER_TEMP/libreoffice.log" >> "$GITHUB_STEP_SUMMARY"
           if [ "$code" -eq 3 ]; then code=0; fi
           exit "$code"
+      # T23.25.05, TR-ODP-009: PowerSharp encrypts and LibreOffice opens, and the other way round.
+      - name: Exchange encrypted OpenDocument files
+        if: ${{ !cancelled() }}
+        run: bash eng/interop/odf-encryption-both-ways.sh "$RUNNER_TEMP/odf-encryption" bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Tests -c Release
       - name: Upload the report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

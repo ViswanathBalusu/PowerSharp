@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sample for NFR-NFR-261 (T35.16.02), persona of a person who works with the deck agent: ask, watch, approve, undo, download. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>DeckAgent</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\..\src\PowerSharp.Agents\PowerSharp.Agents.csproj" />
+  </ItemGroup>
+
+</Project>

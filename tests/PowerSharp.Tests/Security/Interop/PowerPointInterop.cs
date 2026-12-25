@@ -68,17 +68,41 @@ internal static class PowerPointInterop
     /// <returns>One result per job, in the order of the jobs.</returns>
     internal static IReadOnlyList<PowerPointOpenResult> Open(IReadOnlyList<PowerPointOpenJob> jobs, string folder)
     {
-        string wrapper = RequireWrapper();
-        string script = Path.Combine(RepositoryRoot(), "eng", "interop", "open-encrypted-in-powerpoint.ps1");
-        Assert.IsTrue(File.Exists(script), "The script " + script + " is missing.");
-
         string jobsPath = Path.Combine(folder, "jobs.json");
         string reportPath = Path.Combine(folder, "report.json");
         File.WriteAllText(jobsPath, JsonSerializer.Serialize(jobs.Select(static j => new { file = j.File, password = j.Password })), new UTF8Encoding(false));
 
+        string text = Run("open-encrypted-in-powerpoint.ps1", reportPath, jobsPath, reportPath);
+        using var report = JsonDocument.Parse(File.ReadAllBytes(reportPath));
+        var results = new List<PowerPointOpenResult>();
+        foreach (JsonElement item in report.RootElement.EnumerateArray())
+        {
+            results.Add(new PowerPointOpenResult(
+                item.GetProperty("file").GetString()!,
+                item.GetProperty("opened").GetBoolean(),
+                item.GetProperty("method").GetString() ?? string.Empty,
+                item.GetProperty("slides").GetInt32(),
+                item.GetProperty("title").GetString() ?? string.Empty,
+                item.GetProperty("error").GetString() ?? string.Empty));
+        }
+
+        Assert.HasCount(jobs.Count, results, "The report has one result per job. Wrapper output: " + text.Trim());
+        return results;
+    }
+
+    /// <summary>Runs a script of <c>eng/interop</c> through the wrapper. The test is inconclusive when PowerPoint was not available, and fails when the script wrote no file.</summary>
+    /// <param name="scriptName">The file name of the script.</param>
+    /// <param name="expected">The path of the file that the script writes.</param>
+    /// <param name="arguments">The arguments of the script, none with a quotation mark.</param>
+    /// <returns>The output of the wrapper.</returns>
+    internal static string Run(string scriptName, string expected, params string[] arguments)
+    {
+        string wrapper = RequireWrapper();
+        string script = Path.Combine(RepositoryRoot(), "eng", "interop", scriptName);
+        Assert.IsTrue(File.Exists(script), "The script " + script + " is missing.");
         string command = string.Create(
             CultureInfo.InvariantCulture,
-            $"& '{wrapper}' -ScriptPath '{script}' -ArgumentList '{jobsPath}','{reportPath}' -TimeoutSeconds {WrapperTimeoutSeconds} -WaitSeconds {WrapperWaitSeconds}");
+            $"& '{wrapper}' -ScriptPath '{script}' -ArgumentList '{string.Join("','", arguments)}' -TimeoutSeconds {WrapperTimeoutSeconds} -WaitSeconds {WrapperWaitSeconds}");
         var start = new ProcessStartInfo
         {
             FileName = FindPowerShell(),
@@ -101,31 +125,17 @@ internal static class PowerPointInterop
         }
 
         string text = output.GetAwaiter().GetResult() + error.GetAwaiter().GetResult();
-        if (!File.Exists(reportPath))
+        if (!File.Exists(expected))
         {
             if (text.Contains("in use", StringComparison.OrdinalIgnoreCase) || text.Contains("did not start", StringComparison.OrdinalIgnoreCase))
             {
                 Assert.Inconclusive("PowerPoint was not available to the wrapper: " + text.Trim());
             }
 
-            Assert.Fail("The wrapper wrote no report. Its output was: " + text.Trim());
+            Assert.Fail("The wrapper wrote no file. Its output was: " + text.Trim());
         }
 
-        using var report = JsonDocument.Parse(File.ReadAllBytes(reportPath));
-        var results = new List<PowerPointOpenResult>();
-        foreach (JsonElement item in report.RootElement.EnumerateArray())
-        {
-            results.Add(new PowerPointOpenResult(
-                item.GetProperty("file").GetString()!,
-                item.GetProperty("opened").GetBoolean(),
-                item.GetProperty("method").GetString() ?? string.Empty,
-                item.GetProperty("slides").GetInt32(),
-                item.GetProperty("title").GetString() ?? string.Empty,
-                item.GetProperty("error").GetString() ?? string.Empty));
-        }
-
-        Assert.HasCount(jobs.Count, results, "The report has one result per job. Wrapper output: " + text.Trim());
-        return results;
+        return text;
     }
 
     /// <summary>Gets the repository root: the folder with <c>PowerSharp.slnx</c> above the test assembly.</summary>

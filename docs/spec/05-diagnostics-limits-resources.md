@@ -507,7 +507,7 @@ public enum StreamAccess
 | FR-DIA-311 | `DeckView` at `Full` level MUST include `loadDiagnostics`: the load summary grouped by code with count, severity, first message and first ref. | P1 | M1 | U |
 | FR-DIA-312 | Operation failures caused by limits, cancellation, time budgets and resources MUST map to PSA0501 to PSA0507 (§12.2) with `expected` and `found` values. | P0 | M1 | U |
 | FR-DIA-313 | The structural lint rules PSL0501 to PSL0503 (§12.3) MUST run in the core package, and PSL0501 MUST call resolvers only when `LintOptions.CheckExternalLinks` is true. | P1 | M2 | U |
-| FR-DIA-314 | Agent-facing hosts MUST expose which limits preset is in effect and let the host application, not the agent, choose it. | P1 | M3 | U |
+| FR-DIA-314 | Agent-facing hosts MUST expose which limits preset is in effect and let the host application, not the agent, choose it. A file that breaks a limit gives the error with the name of the limit; one that is only damaged gives the code of the reader, or opens with what is readable (such as an archive with absurd ZIP64 counts). | P1 | M3 | U |
 
 ### 4.16 Interface rules
 

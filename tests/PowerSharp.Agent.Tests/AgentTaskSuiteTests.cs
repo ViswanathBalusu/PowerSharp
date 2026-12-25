@@ -220,7 +220,7 @@ public sealed class AgentTaskSuiteTests
             model.VerifyAllConsumed();
 
             using var run = new Agent.Scenarios.ScenarioRun();
-            _ = run.Execute(new Agent.Scenarios.ScenarioStep(-1, Agent.Scenarios.ScenarioStepKind.Start, null, (JsonObject)scenario.Start.DeepClone(), [], []));
+            OperationLevelDriver.Begin(run, scenario, corpusDeck);
             var ops = JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(call.Arguments!["ops"]));
             var step = new Agent.Scenarios.ScenarioStep(0, Agent.Scenarios.ScenarioStepKind.Apply, null, new JsonObject { ["ops"] = ops }, [], []);
             return run.Execute(step) is { } failure ? throw new AgentStepException(string.Join("; ", failure.Messages)) : new AgentLevelRun(run.Save());

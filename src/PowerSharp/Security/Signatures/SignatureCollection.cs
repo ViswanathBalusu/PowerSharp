@@ -68,9 +68,13 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
     public DigitalSignature this[int index] => Loaded[index];
 
     /// <summary>
-    /// Queues a signature that the save computes over the final bytes of the package (FR-SEC-140, FR-SEC-164). The private key is checked when the
-    /// presentation is saved.
+    /// Queues a signature that the save computes over the final bytes of the package (FR-SEC-140, FR-SEC-164), or over the streams of a PPT file (FR-SEC-173). The private key is
+    /// checked when the presentation is saved.
     /// </summary>
+    /// <remarks>
+    /// The signatures that an unchanged PPT file has stay beside the new one, except one of the CryptoAPI, which covers the storage of the others: it is left out and PS3203 is
+    /// reported.
+    /// </remarks>
     /// <param name="request">The request.</param>
     /// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
     public void Add(SignatureRequest request)

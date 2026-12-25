@@ -1,0 +1,10 @@
+# Release plan
+
+| Milestone | Date       | Owner  |
+|-----------|------------|--------|
+| Beta      | 2026-03-02 | Team A |
+| Release   | 2026-05-18 | Team B |
+
+- [x] Freeze the *public* API
+- [ ] Translate the `README.md` into **four** languages
+1. See [the guide](https://example.org/guide#start) first.

@@ -14,7 +14,8 @@ using PowerSharp.Rendering.Text;
 namespace PowerSharp.Ai;
 
 /// <summary><c>build_from_outline</c>: a new deck from a <see cref="DeckOutline"/>. It never changes a deck that is open, which spec 39 SAF3 asks of generation.</summary>
-internal sealed class BuildFromOutlineTool(ToolsetOptions options) : Tool<BuildArguments>(options.Session!.BuildTarget is null ? s_definition : s_replacing.Value, options, ToolJsonContext.Default.BuildArguments)
+internal sealed class BuildFromOutlineTool(ToolsetOptions options)
+    : Tool<BuildArguments>(options.Session!.BuildTarget is null ? s_definition : s_replacing.Value, options, ToolJsonContext.Default.BuildArguments), IOutlineTool
 {
     internal const string ToolName = "build_from_outline";
 
@@ -133,7 +134,7 @@ internal sealed class BuildFromOutlineTool(ToolsetOptions options) : Tool<BuildA
 
     /// <summary>Checks an outline that a person wrote in the place of the one of the model: its form, its size and whether it can be built (FR-AGT-138).</summary>
     /// <returns>What is wrong with it, or <see langword="null"/>.</returns>
-    internal async ValueTask<ToolError?> CheckOutlineAsync(JsonElement edited, CancellationToken cancellationToken)
+    public async ValueTask<ToolError?> CheckOutlineAsync(JsonElement edited, CancellationToken cancellationToken)
     {
         try
         {

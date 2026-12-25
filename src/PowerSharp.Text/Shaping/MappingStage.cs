@@ -14,6 +14,9 @@ namespace PowerSharp.Text.Shaping;
 /// </summary>
 internal static class MappingStage
 {
+    private const int HangulChoseongFiller = 0x115F;
+    private const int HangulJungseongFiller = 0x1160;
+
     /// <summary>Maps every character of the buffer to a glyph and sets the glyph properties.</summary>
     /// <param name="buffer">The buffer, filled by the normalization stage.</param>
     /// <param name="face">The face.</param>
@@ -23,7 +26,8 @@ internal static class MappingStage
     /// default-ignorable, for the finishing stage to hide. A character the face does not map gets glyph 0 and
     /// <see cref="GlyphProperties.Unmapped"/>; font fallback has had its chance before shaping (chapter 12 section 6.4). A glyph is a
     /// mark when its <c>GDEF</c> class is mark or, for a face without glyph classes, when its character is a nonspacing or enclosing mark
-    /// that is not default-ignorable.
+    /// that is not default-ignorable. The Hangul fillers U+115F and U+1160 are default-ignorable too, but they stand for the missing jamo of a
+    /// block, and a face that has a glyph for them gives the block its width there: they are only hidden when the face does not map them.
     /// </remarks>
     public static void Map(ShapingBuffer buffer, FontFace face)
     {
@@ -65,6 +69,10 @@ internal static class MappingStage
             {
                 properties |= GlyphProperties.Unmapped;
             }
+            else if (codePoint is HangulChoseongFiller or HangulJungseongFiller)
+            {
+                properties &= ~GlyphProperties.DefaultIgnorable;
+            }
 
             info.GlyphId = glyph;
             info.CombiningClass = UnicodeTables.GetCanonicalCombiningClass(codePoint);
@@ -73,15 +81,14 @@ internal static class MappingStage
     }
 
     /// <summary>
-    /// Mirrors the characters of a right-to-left item (chapter 12 sections 6.8 and 6.10.1, step 3). When the feature plan of the item
-    /// has the face's <c>rtlm</c> feature, mirroring is that feature's job: every Bidi_Mirrored character gets the <c>rtlm</c> mask, so
-    /// the substitution stage applies the feature to it, and its glyph stays. Otherwise a character with a Bidi_Mirroring_Glyph takes the
-    /// glyph of that character when the face maps it.
+    /// Mirrors the characters of a right-to-left item (chapter 12 sections 6.8 and 6.10.1, step 3), as the OpenType specification describes it: a character
+    /// with a Bidi_Mirroring_Glyph takes the glyph of that character when the face maps it. The other Bidi_Mirrored characters are the job of the
+    /// face's <c>rtlm</c> feature, which fonts write for those only (Noto Sans has it without brackets and quotation marks): they get its mask when the feature plan has it.
     /// </summary>
     /// <param name="buffer">The mapped buffer.</param>
     /// <param name="face">The face.</param>
     /// <param name="rtlmMask">The mask of <c>rtlm</c> in the item's feature plan (<see cref="FeaturePlan.GetMask"/>); 0 when the face has no <c>rtlm</c> for the item.</param>
-    /// <remarks>A glyph chosen by a variation sequence is the font's explicit choice and is kept; a mirror image the face does not map leaves the glyph unchanged.</remarks>
+    /// <remarks>A glyph chosen by a variation sequence is the font's explicit choice and is kept; a mirror image that neither the face nor its <c>rtlm</c> has leaves the glyph unchanged.</remarks>
     public static void Mirror(ShapingBuffer buffer, FontFace face, uint rtlmMask)
     {
         ArgumentNullException.ThrowIfNull(buffer);
@@ -100,15 +107,10 @@ internal static class MappingStage
                 continue;
             }
 
-            if (rtlmMask != 0)
-            {
-                info.Mask |= rtlmMask;
-                continue;
-            }
-
             if (!UnicodeTables.TryGetBidiMirroringGlyph(info.CodePoint, out int mirrored)
                 || !face.TryGetGlyph(mirrored, out ushort glyph))
             {
+                info.Mask |= rtlmMask;
                 continue;
             }
 

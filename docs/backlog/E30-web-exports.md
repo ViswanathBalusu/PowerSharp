@@ -140,7 +140,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S30.01, S11.03, S13.01, S16.01, S18.01, S19.09, S38.01
+- Depends on: S30.01, S11.03, S13.01, S16.01, T18.01.03, T18.01.06, S19.09, S38.01
 - Spec: FR-WEB-025..028, SR-WEB-001..008
 - Story: As a reader using assistive technology or search, I want every slide's content as structured HTML, so that exported decks are accessible and indexable whatever the visual format.
 - Acceptance criteria:
@@ -476,7 +476,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S30.02, S30.03
+- Depends on: S30.02, T30.03.04
 - Spec: FR-WEB-029..038
 - Story: As a reader with a disability, I want navigation, focus, contrast, target sizes and reflow that meet WCAG 2.2 AA, so that every exported page is usable by keyboard and screen reader.
 - Acceptance criteria:
@@ -1145,7 +1145,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S27.22, S30.02, S30.17, S30.18
+- Depends on: T27.22.02, T27.22.03, S30.02, S30.17, S30.18
 - Spec: FR-WEB-340..343, FR-WEB-346, FR-WEB-348, FR-WEB-399
 - Story: As an AI agent, I want to export HTML, HTML5, Markdown, XAML, GIF and frames through the same request with every safe option, so that I can publish decks in any web format.
 - Acceptance criteria:
@@ -1156,7 +1156,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 - Status: todo
 - Estimate: M
-- Depends on: none
+- Depends on: T27.22.06
 - Spec: FR-WEB-340, FR-WEB-348
 - Files: src/PowerSharp.Export.Web/Requests/WebExportRequests.cs, src/PowerSharp.Export.Web/Requests/WebRequestMapper.cs, src/PowerSharp.Conversion/Export/ExportFormatCatalog.cs
 - Done when: The objects of spec §12.1 map to their options with ranges and JSON Pointers, a coverage test fails when an option has no field, and the format catalog lists the web formats with media types.
@@ -1187,7 +1187,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S30.10, S30.22, S38.05, S27.23
+- Depends on: S30.10, S30.22, S38.05
 - Spec: FR-WEB-344, FR-WEB-345, FR-WEB-347, TR-WEB-014
 - Story: As an AI agent, I want text-to-HTML conversion, animation frame renders and web preflight findings, so that I can reuse slide text and check animations and web readiness myself.
 - Acceptance criteria:
@@ -1229,7 +1229,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S30.11, S30.16, S36.04
+- Depends on: T30.11.01, T30.11.02, T30.11.03, S30.16, S36.04
 - Spec: TR-WEB-001..006, TR-WEB-008..011, TR-WEB-013, RR-WEB-001..004
 - Story: As a maintainer, I want web outputs validated, rendered and attacked in real browsers, so that regressions and injection bugs are caught before release.
 - Acceptance criteria:
@@ -1320,7 +1320,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.28.03 — AOT smoke
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: none
 - Spec: NFR-WEB-007
@@ -1333,7 +1333,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Status: todo
 - Milestone: M6
 - Priority: P2
-- Depends on: S30.14, S30.21, S30.25
+- Depends on: S30.14, S30.21
 - Spec: IR-WEB-001, FR-WEB-207, FR-WEB-254
 - Story: As a developer, I want guides for every web format, the template language and the LLM Markdown profile, so that I can adopt them quickly and safely.
 - Acceptance criteria:

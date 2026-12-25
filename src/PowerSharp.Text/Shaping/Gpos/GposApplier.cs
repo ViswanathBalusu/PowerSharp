@@ -220,8 +220,26 @@ internal sealed class GposApplier : ILookupRecursion
     }
 
     /// <summary>
-    /// Finishes positioning, once every advance is final (chapter 12 section 6.10.1, step 6): zeroes the advances of marks (glyphs whose
-    /// <see cref="GlyphInfo.Class"/> is mark), adds to the offset of every attached glyph the offset of the glyph it is attached to and,
+    /// Zeroes the advances of marks: of the glyphs whose <see cref="GlyphInfo.Class"/> is mark (chapter 12 section 6.10.1, step 6). When
+    /// it happens depends on the shaper (<see cref="MarkAdvances"/>).
+    /// </summary>
+    /// <param name="buffer">The buffer.</param>
+    public static void ZeroMarkAdvances(ShapingBuffer buffer)
+    {
+        ArgumentNullException.ThrowIfNull(buffer);
+        Span<GlyphInfo> info = buffer.Info;
+        Span<GlyphPosition> positions = buffer.Positions;
+        for (int i = 0; i < positions.Length; i++)
+        {
+            if (info[i].Class == GlyphClass.Mark)
+            {
+                positions[i] = positions[i] with { XAdvance = 0, YAdvance = 0 };
+            }
+        }
+    }
+
+    /// <summary>
+    /// Finishes positioning, once every advance is final (chapter 12 section 6.10.1, step 6): adds to the offset of every attached glyph the offset of the glyph it is attached to and,
     /// for a mark, the advances between the two, and for vertical text makes the offsets relative to the vertical origins again. Calling it
     /// again has no effect.
     /// </summary>
@@ -233,16 +251,7 @@ internal sealed class GposApplier : ILookupRecursion
         }
 
         _finished = true;
-        Span<GlyphInfo> info = _buffer.Info;
         Span<GlyphPosition> positions = _buffer.Positions;
-        for (int i = 0; i < positions.Length; i++)
-        {
-            if (info[i].Class == GlyphClass.Mark)
-            {
-                positions[i] = positions[i] with { XAdvance = 0, YAdvance = 0 };
-            }
-        }
-
         if (_anyAttachment)
         {
             PropagateAttachments(positions);

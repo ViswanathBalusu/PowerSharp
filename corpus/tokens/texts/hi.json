@@ -1,0 +1,23 @@
+{
+  "kind": "text",
+  "language": "hi",
+  "script": "Deva",
+  "source": "team",
+  "license": "MIT",
+  "textSha256": "794308b0d462a23d0e5ed6685d817c0e8284c1cd816bfbf69b29affc06644084",
+  "tokenizers": [
+    {
+      "name": "cl100k_base",
+      "version": "sha256:223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    },
+    {
+      "name": "o200k_base",
+      "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    }
+  ],
+  "samples": ["1", "2", "3"],
+  "counts": {
+    "cl100k_base": [175, 173, 126],
+    "o200k_base": [46, 53, 38]
+  }
+}

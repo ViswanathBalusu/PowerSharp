@@ -1,0 +1,23 @@
+{
+  "kind": "text",
+  "language": "ar",
+  "script": "Arab",
+  "source": "team",
+  "license": "MIT",
+  "textSha256": "c16bac68f7d6e3c1cb208ea9ec3f7967f288d0fc8b6b1a4836a6fb44d14e9219",
+  "tokenizers": [
+    {
+      "name": "cl100k_base",
+      "version": "sha256:223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    },
+    {
+      "name": "o200k_base",
+      "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    }
+  ],
+  "samples": ["1", "2", "3"],
+  "counts": {
+    "cl100k_base": [132, 108, 79],
+    "o200k_base": [53, 42, 32]
+  }
+}

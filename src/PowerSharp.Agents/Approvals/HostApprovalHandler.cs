@@ -71,7 +71,7 @@ internal sealed class HostApprovalHandler(
             }
 
             Question question = need == ApprovalNeed.Review
-                ? OutlineReview.Ask((BuildFromOutlineTool)tool, request, slides.Length, explanation)
+                ? OutlineReview.Ask((IOutlineTool)tool, request, slides.Length, explanation)
                 : Ask(request, impact, slides, proposed, brings);
             (Interaction interaction, InteractionResponse response) = await gate.AskAsync(question, callId, cancellationToken).ConfigureAwait(false);
             (IsApproved, Comment) = ReadDecision(response);

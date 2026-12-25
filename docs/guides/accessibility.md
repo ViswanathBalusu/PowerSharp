@@ -4,6 +4,18 @@ Some people hear a deck instead of seeing it, or cannot tell its colors apart. P
 
 The code of this guide is part of [samples/PowerSharp.Samples.MarkdownToDeck](../../samples/PowerSharp.Samples.MarkdownToDeck/Program.cs).
 
+<!-- snippet-context
+using PowerSharp;
+using PowerSharp.Accessibility;
+using PowerSharp.AgentInterface.Lint;
+using PowerSharp.AgentInterface.Operations;
+using PowerSharp.AgentInterface.Operations.Accessibility;
+using PowerSharp.Rendering;
+using PowerSharp.Rendering.Lint;
+static Presentation deck = null!;
+static string folder = null!;
+-->
+
 ## Check
 
 ```csharp

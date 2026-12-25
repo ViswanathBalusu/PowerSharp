@@ -1,0 +1,1010 @@
+# Arabic: the four joining forms of each letter, from the joining type of its neighbours
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0621	4=0+411	U+0621 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0621	4=1+411|316=0@410,-23+0|14=0+993	U+0621 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0621 0628	316=2@410,-23+0|14=2+993|4=1+411|316=0@410,-23+0|14=0+993	U+0621 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0621 0628	316=1@410,-23+0|14=1+993|4=0+411	U+0621 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0622	301=0@-57,126+0|12=0+235	U+0622 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0622	301=1@-58,126+0|13=1+289|316=0@31,-3+0|19=0+269	U+0622 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0622 0628	316=2@410,-23+0|14=2+993|301=1@-58,126+0|13=1+289|316=0@31,-3+0|19=0+269	U+0622 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0622 0628	316=1@410,-23+0|14=1+993|301=0@-57,126+0|12=0+235	U+0622 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0623	297=0@-16,126+0|12=0+235	U+0623 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0623	297=1@-17,126+0|13=1+289|316=0@31,-3+0|19=0+269	U+0623 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0623 0628	316=2@410,-23+0|14=2+993|297=1@-17,126+0|13=1+289|316=0@31,-3+0|19=0+269	U+0623 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0623 0628	316=1@410,-23+0|14=1+993|297=0@-16,126+0|12=0+235	U+0623 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0624	297=0@103,-181+0|98=0+447	U+0624 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0624	297=1@103,-180+0|100=1+472|316=0@31,-3+0|19=0+269	U+0624 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0624 0628	316=2@410,-23+0|14=2+993|297=1@103,-180+0|100=1+472|316=0@31,-3+0|19=0+269	U+0624 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0624 0628	316=1@410,-23+0|14=1+993|297=0@103,-181+0|98=0+447	U+0624 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0625	325=0@26,0+0|8=0+238	U+0625 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0625	325=1@30,0+0|9=1+291|316=0@31,-3+0|19=0+269	U+0625 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0625 0628	316=2@410,-23+0|14=2+993|325=1@30,0+0|9=1+291|316=0@31,-3+0|19=0+269	U+0625 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0625 0628	316=1@410,-23+0|14=1+993|325=0@26,0+0|8=0+238	U+0625 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0626	297=0@87,-368+0|103=0+760	U+0626 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0626	297=1@87,-368+0|104=1+736|316=0@31,-3+0|19=0+269	U+0626 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0626 0628	316=2@387,-23+0|15=2+1093|297=1@26,-235+0|16=1+343|316=0@31,-3+0|19=0+269	U+0626 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0626 0628	316=1@387,-23+0|15=1+1093|297=0@-2,-114+0|19=0+269	U+0626 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627	8=0+238	U+0627 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0627	9=1+291|316=0@31,-3+0|19=0+269	U+0627 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0627 0628	316=2@410,-23+0|14=2+993|9=1+291|316=0@31,-3+0|19=0+269	U+0627 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0628	316=1@410,-23+0|14=1+993|8=0+238	U+0627 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628	316=0@410,-23+0|14=0+993	U+0628 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0628	316=1@387,-23+0|15=1+1093|316=0@31,-3+0|19=0+269	U+0628 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0628 0628	316=2@387,-23+0|15=2+1093|316=1@94,-3+0|16=1+343|316=0@31,-3+0|19=0+269	U+0628 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0629	287=0@65,-6+0|92=0+405	U+0629 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0629	287=1@101,65+0|85=1+486|316=0@31,-3+0|19=0+269	U+0629 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0629 0628	316=2@410,-23+0|14=2+993|287=1@101,65+0|85=1+486|316=0@31,-3+0|19=0+269	U+0629 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0629 0628	316=1@410,-23+0|14=1+993|287=0@65,-6+0|92=0+405	U+0629 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062A	287=0@344,-165+0|14=0+993	U+062A alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 062A	287=1@345,-165+0|15=1+1093|316=0@31,-3+0|19=0+269	U+062A after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 062A 0628	316=2@387,-23+0|15=2+1093|287=1@54,-180+0|18=1+373|316=0@31,-3+0|19=0+269	U+062A between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062A 0628	316=1@387,-23+0|15=1+1093|287=0@5,-59+0|21=0+299	U+062A before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062B	292=0@344,-165+0|14=0+993	U+062B alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 062B	292=1@345,-165+0|15=1+1093|316=0@31,-3+0|19=0+269	U+062B after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 062B 0628	316=2@387,-23+0|15=2+1093|292=1@54,-180+0|18=1+373|316=0@31,-3+0|19=0+269	U+062B between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062B 0628	316=1@387,-23+0|15=1+1093|292=0@5,-59+0|21=0+299	U+062B before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062C	333=0@275,-66+0|22=0+639	U+062C alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 062C	333=1@275,-66+0|24=1+649|316=0@31,-3+0|19=0+269	U+062C after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 062C 0628	316=2@387,-23+0|15=2+1093|316=1@185,2+0|26=1+637|316=0@31,-3+0|19=0+269	U+062C between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062C 0628	316=1@387,-23+0|15=1+1093|316=0@203,2+0|27=0+589	U+062C before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062D	22=0+639	U+062D alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 062D	24=1+649|316=0@31,-3+0|19=0+269	U+062D after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 062D 0628	316=2@387,-23+0|15=2+1093|26=1+637|316=0@31,-3+0|19=0+269	U+062D between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062D 0628	316=1@387,-23+0|15=1+1093|27=0+589	U+062D before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062E	282=0@236,-47+0|22=0+639	U+062E alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 062E	282=1@236,-47+0|24=1+649|316=0@31,-3+0|19=0+269	U+062E after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 062E 0628	316=2@387,-23+0|15=2+1093|282=1@81,-111+0|26=1+637|316=0@31,-3+0|19=0+269	U+062E between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062E 0628	316=1@387,-23+0|15=1+1093|282=0@91,-111+0|27=0+589	U+062E before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062F	28=0+477	U+062F alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 062F	29=1+532|316=0@31,-3+0|19=0+269	U+062F after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 062F 0628	316=2@410,-23+0|14=2+993|29=1+532|316=0@31,-3+0|19=0+269	U+062F between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062F 0628	316=1@410,-23+0|14=1+993|28=0+477	U+062F before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0630	282=0@140,-6+0|28=0+477	U+0630 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0630	282=1@145,-6+0|29=1+532|316=0@31,-3+0|19=0+269	U+0630 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0630 0628	316=2@410,-23+0|14=2+993|282=1@145,-6+0|29=1+532|316=0@31,-3+0|19=0+269	U+0630 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0630 0628	316=1@410,-23+0|14=1+993|282=0@140,-6+0|28=0+477	U+0630 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0631	30=0+367	U+0631 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0631	31=1+396|316=0@31,-3+0|19=0+269	U+0631 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0631 0628	316=2@410,-23+0|14=2+993|31=1+396|316=0@31,-3+0|19=0+269	U+0631 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0631 0628	316=1@410,-23+0|14=1+993|30=0+367	U+0631 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0632	282=0@101,-112+0|30=0+367	U+0632 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0632	282=1@87,-112+0|31=1+396|316=0@31,-3+0|19=0+269	U+0632 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0632 0628	316=2@410,-23+0|14=2+993|282=1@87,-112+0|31=1+396|316=0@31,-3+0|19=0+269	U+0632 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0632 0628	316=1@410,-23+0|14=1+993|282=0@101,-112+0|30=0+367	U+0632 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633	34=0+1209	U+0633 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0633	35=1+1269|316=0@31,-3+0|19=0+269	U+0633 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0633 0628	316=2@387,-23+0|15=2+1093|36=1+850|316=0@31,-3+0|19=0+269	U+0633 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 0628	316=1@387,-23+0|15=1+1093|37=0+784	U+0633 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0634	292=0@679,-131+0|34=0+1209	U+0634 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0634	292=1@679,-131+0|35=1+1269|316=0@31,-3+0|19=0+269	U+0634 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0634 0628	316=2@387,-23+0|15=2+1093|292=1@286,-131+0|36=1+850|316=0@31,-3+0|19=0+269	U+0634 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0634 0628	316=1@387,-23+0|15=1+1093|292=0@286,-131+0|37=0+784	U+0634 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0635	38=0+1306	U+0635 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0635	39=1+1352|316=0@31,-3+0|19=0+269	U+0635 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0635 0628	316=2@387,-23+0|15=2+1093|40=1+949|316=0@31,-3+0|19=0+269	U+0635 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0635 0628	316=1@387,-23+0|15=1+1093|41=0+903	U+0635 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0636	282=0@979,-89+0|38=0+1306	U+0636 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0636	282=1@979,-89+0|39=1+1352|316=0@31,-3+0|19=0+269	U+0636 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0636 0628	316=2@387,-23+0|15=2+1093|282=1@576,-94+0|40=1+949|316=0@31,-3+0|19=0+269	U+0636 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0636 0628	316=1@387,-23+0|15=1+1093|282=0@576,-94+0|41=0+903	U+0636 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0637	42=0+788	U+0637 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0637	43=1+831|316=0@31,-3+0|19=0+269	U+0637 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0637 0628	316=2@387,-23+0|15=2+1093|44=1+710|316=0@31,-3+0|19=0+269	U+0637 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0637 0628	316=1@387,-23+0|15=1+1093|45=0+677	U+0637 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0638	282=0@491,-89+0|42=0+788	U+0638 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0638	282=1@441,-89+0|43=1+831|316=0@31,-3+0|19=0+269	U+0638 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0638 0628	316=2@387,-23+0|15=2+1093|282=1@330,-94+0|44=1+710|316=0@31,-3+0|19=0+269	U+0638 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0638 0628	316=1@387,-23+0|15=1+1093|282=0@330,-94+0|45=0+677	U+0638 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0639	46=0+507	U+0639 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0639	47=1+531|316=0@31,-3+0|19=0+269	U+0639 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0639 0628	316=2@387,-23+0|15=2+1093|48=1+521|316=0@31,-3+0|19=0+269	U+0639 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0639 0628	316=1@387,-23+0|15=1+1093|49=0+503	U+0639 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	063A	282=0@166,36+0|46=0+507	U+063A alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 063A	282=1@219,-52+0|47=1+531|316=0@31,-3+0|19=0+269	U+063A after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 063A 0628	316=2@387,-23+0|15=2+1093|282=1@199,-52+0|48=1+521|316=0@31,-3+0|19=0+269	U+063A between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	063A 0628	316=1@387,-23+0|15=1+1093|282=0@189,-24+0|49=0+503	U+063A before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0641	282=0@683,38+0|50=0+983	U+0641 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0641	282=1@774,-48+0|51=1+1098|316=0@31,-3+0|19=0+269	U+0641 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0641 0628	316=2@387,-23+0|15=2+1093|282=1@171,-48+0|52=1+495|316=0@31,-3+0|19=0+269	U+0641 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0641 0628	316=1@387,-23+0|15=1+1093|282=0@147,38+0|53=0+447	U+0641 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0642	287=0@407,-47+0|54=0+774	U+0642 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0642	287=1@426,-132+0|55=1+808|316=0@31,-3+0|19=0+269	U+0642 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0642 0628	316=2@387,-23+0|15=2+1093|287=1@104,-48+0|52=1+495|316=0@31,-3+0|19=0+269	U+0642 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0642 0628	316=1@387,-23+0|15=1+1093|287=0@80,38+0|53=0+447	U+0642 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0643	358=0+0|58=0+882	U+0643 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0643	358=1+0|59=1+922|316=0@31,-3+0|19=0+269	U+0643 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0643 0628	316=2@387,-23+0|15=2+1093|60=1+508|316=0@31,-3+0|19=0+269	U+0643 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0643 0628	316=1@387,-23+0|15=1+1093|61=0+412	U+0643 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644	68=0+695	U+0644 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0644	69=1+730|316=0@31,-3+0|19=0+269	U+0644 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0644 0628	316=2@387,-23+0|15=2+1093|70=1+300|316=0@31,-3+0|19=0+269	U+0644 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644 0628	316=1@387,-23+0|15=1+1093|72=0+260	U+0644 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0645	74=0+484	U+0645 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0645	77=1+562|316=0@31,-3+0|19=0+269	U+0645 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0645 0628	316=2@387,-23+0|15=2+1093|78=1+578|316=0@31,-3+0|19=0+269	U+0645 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0645 0628	316=1@387,-23+0|15=1+1093|79=0+525	U+0645 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0646	282=0@256,-168+0|80=0+685	U+0646 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0646	282=1@256,-168+0|83=1+730|316=0@31,-3+0|19=0+269	U+0646 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0646 0628	316=2@387,-23+0|15=2+1093|282=1@80,-180+0|16=1+343|316=0@31,-3+0|19=0+269	U+0646 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0646 0628	316=1@387,-23+0|15=1+1093|282=0@52,-59+0|19=0+269	U+0646 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0647	84=0+672	U+0647 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0647	85=1+486|316=0@31,-3+0|19=0+269	U+0647 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0647 0628	316=2@387,-23+0|15=2+1093|86=1+507|316=0@31,-3+0|19=0+269	U+0647 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0647 0628	316=1@387,-23+0|15=1+1093|87=0+574	U+0647 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0648	98=0+447	U+0648 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0648	100=1+472|316=0@31,-3+0|19=0+269	U+0648 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0648 0628	316=2@410,-23+0|14=2+993|100=1+472|316=0@31,-3+0|19=0+269	U+0648 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0648 0628	316=1@410,-23+0|14=1+993|98=0+447	U+0648 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0649	103=0+760	U+0649 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0649	104=1+736|316=0@31,-3+0|19=0+269	U+0649 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0649 0628	316=2@387,-23+0|15=2+1093|16=1+343|316=0@31,-3+0|19=0+269	U+0649 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0649 0628	316=1@387,-23+0|15=1+1093|19=0+269	U+0649 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	064A	318=0@215,-232+0|103=0+760	U+064A alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064A	318=1@185,-232+0|104=1+736|316=0@31,-3+0|19=0+269	U+064A after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064A 0628	316=2@387,-23+0|15=2+1093|318=1@39,-5+0|18=1+373|316=0@31,-3+0|19=0+269	U+064A between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	064A 0628	316=1@387,-23+0|15=1+1093|318=0@-28,-5+0|21=0+299	U+064A before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	067E	323=0@341,-28+0|14=0+993	U+067E alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 067E	323=1@318,-28+0|15=1+1093|316=0@31,-3+0|19=0+269	U+067E after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 067E 0628	316=2@387,-23+0|15=2+1093|323=1@35,-8+0|18=1+373|316=0@31,-3+0|19=0+269	U+067E between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	067E 0628	316=1@387,-23+0|15=1+1093|323=0@-32,-8+0|21=0+299	U+067E before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0686	340=0@207,-66+0|23=0+659	U+0686 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0686	340=1@207,-66+0|25=1+719|316=0@31,-3+0|19=0+269	U+0686 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0686 0628	316=2@387,-23+0|15=2+1093|323=1@116,-3+0|26=1+637|316=0@31,-3+0|19=0+269	U+0686 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0686 0628	316=1@387,-23+0|15=1+1093|323=0@134,-3+0|27=0+589	U+0686 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0698	292=0@34,-112+0|30=0+367	U+0698 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0698	292=1@20,-112+0|31=1+396|316=0@31,-3+0|19=0+269	U+0698 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0698 0628	316=2@410,-23+0|14=2+993|292=1@20,-112+0|31=1+396|316=0@31,-3+0|19=0+269	U+0698 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0698 0628	316=1@410,-23+0|14=1+993|292=0@34,-112+0|30=0+367	U+0698 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06A9	62=0+877	U+06A9 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06A9	63=1+975|316=0@31,-3+0|19=0+269	U+06A9 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06A9 0628	316=2@387,-23+0|15=2+1093|60=1+508|316=0@31,-3+0|19=0+269	U+06A9 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06A9 0628	316=1@387,-23+0|15=1+1093|61=0+412	U+06A9 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06AF	304=0@467,0+0|62=0+877	U+06AF alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06AF	304=1@467,0+0|63=1+975|316=0@31,-3+0|19=0+269	U+06AF after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06AF 0628	316=2@387,-23+0|15=2+1093|304=1@2,0+0|60=1+508|316=0@31,-3+0|19=0+269	U+06AF between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06AF 0628	316=1@387,-23+0|15=1+1093|304=0@2,0+0|61=0+412	U+06AF before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06CC	103=0+760	U+06CC alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06CC	104=1+736|316=0@31,-3+0|19=0+269	U+06CC after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06CC 0628	316=2@387,-23+0|15=2+1093|318=1@39,-5+0|18=1+373|316=0@31,-3+0|19=0+269	U+06CC between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06CC 0628	316=1@387,-23+0|15=1+1093|318=0@-28,-5+0|21=0+299	U+06CC before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06BE	93=0+672	U+06BE alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06BE	94=1+614|316=0@31,-3+0|19=0+269	U+06BE after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06BE 0628	316=2@387,-23+0|15=2+1093|96=1+507|316=0@31,-3+0|19=0+269	U+06BE between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06BE 0628	316=1@387,-23+0|15=1+1093|87=0+574	U+06BE before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06C1	88=0+405	U+06C1 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06C1	89=1+479|316=0@31,-3+0|19=0+269	U+06C1 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06C1 0628	316=2@387,-23+0|15=2+1093|90=1+438|316=0@31,-3+0|19=0+269	U+06C1 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06C1 0628	316=1@387,-23+0|15=1+1093|91=0+269	U+06C1 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06D2	105=0+942	U+06D2 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06D2	106=1+549|316=0@31,-3+0|19=0+269	U+06D2 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06D2 0628	316=2@410,-23+0|14=2+993|106=1+549|316=0@31,-3+0|19=0+269	U+06D2 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06D2 0628	316=1@410,-23+0|14=1+993|105=0+942	U+06D2 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0679	310=0@351,-132+0|14=0+993	U+0679 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0679	310=1@352,-132+0|15=1+1093|316=0@31,-3+0|19=0+269	U+0679 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0679 0628	316=2@387,-23+0|15=2+1093|310=1@61,-147+0|18=1+373|316=0@31,-3+0|19=0+269	U+0679 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0679 0628	316=1@387,-23+0|15=1+1093|310=0@12,-26+0|21=0+299	U+0679 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0688	310=0@80,27+0|28=0+477	U+0688 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0688	310=1@85,27+0|29=1+532|316=0@31,-3+0|19=0+269	U+0688 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0688 0628	316=2@410,-23+0|14=2+993|310=1@85,27+0|29=1+532|316=0@31,-3+0|19=0+269	U+0688 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0688 0628	316=1@410,-23+0|14=1+993|310=0@80,27+0|28=0+477	U+0688 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0691	310=0@41,-79+0|30=0+367	U+0691 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0691	310=1@27,-79+0|31=1+396|316=0@31,-3+0|19=0+269	U+0691 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0691 0628	316=2@410,-23+0|14=2+993|310=1@27,-79+0|31=1+396|316=0@31,-3+0|19=0+269	U+0691 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0691 0628	316=1@410,-23+0|14=1+993|310=0@41,-79+0|30=0+367	U+0691 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06BA	80=0+685	U+06BA alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06BA	83=1+730|316=0@31,-3+0|19=0+269	U+06BA after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06BA 0628	316=2@387,-23+0|15=2+1093|16=1+343|316=0@31,-3+0|19=0+269	U+06BA between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06BA 0628	316=1@387,-23+0|15=1+1093|19=0+269	U+06BA before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0681	297=0@182,-102+0|22=0+639	U+0681 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0681	297=1@182,-102+0|24=1+649|316=0@31,-3+0|19=0+269	U+0681 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0681 0628	316=2@387,-23+0|15=2+1093|297=1@27,-166+0|26=1+637|316=0@31,-3+0|19=0+269	U+0681 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0681 0628	316=1@387,-23+0|15=1+1093|297=0@37,-166+0|27=0+589	U+0681 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0685	292=0@169,-47+0|22=0+639	U+0685 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0685	292=1@169,-47+0|24=1+649|316=0@31,-3+0|19=0+269	U+0685 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0685 0628	316=2@387,-23+0|15=2+1093|292=1@14,-111+0|26=1+637|316=0@31,-3+0|19=0+269	U+0685 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0685 0628	316=1@387,-23+0|15=1+1093|292=0@24,-111+0|27=0+589	U+0685 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06AD	294=0@324,65+0|358=0+0|58=0+882	U+06AD alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06AD	294=1@324,65+0|358=1+0|59=1+922|316=0@31,-3+0|19=0+269	U+06AD after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06AD 0628	316=2@387,-23+0|15=2+1093|293=1@27,89+0|60=1+508|316=0@31,-3+0|19=0+269	U+06AD between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06AD 0628	316=1@387,-23+0|15=1+1093|293=0@47,100+0|61=0+412	U+06AD before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06C6	302=0@117,-93+0|98=0+447	U+06C6 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06C6	302=1@117,-92+0|100=1+472|316=0@31,-3+0|19=0+269	U+06C6 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06C6 0628	316=2@410,-23+0|14=2+993|302=1@117,-92+0|100=1+472|316=0@31,-3+0|19=0+269	U+06C6 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06C6 0628	316=1@410,-23+0|14=1+993|302=0@117,-93+0|98=0+447	U+06C6 before BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06D5	92=0+405	U+06D5 alone
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06D5	85=1+486|316=0@31,-3+0|19=0+269	U+06D5 after BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06D5 0628	316=2@410,-23+0|14=2+993|85=1+486|316=0@31,-3+0|19=0+269	U+06D5 between BEH
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06D5 0628	316=1@410,-23+0|14=1+993|92=0+405	U+06D5 before BEH
+# Arabic: the text around an item joins with it
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 | 0628 | 	316=0@387,-23+0|15=0+1093	U+0628 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	 | 0628 | 0628	316=0@31,-3+0|19=0+269	U+0628 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 | 0628 | 0628	316=0@94,-3+0|16=0+343	U+0628 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 | 0628 | 0628	316=0@31,-3+0|19=0+269	U+0628 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064E | 0628 | 0628	316=0@94,-3+0|16=0+343	U+0628 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0041 | 0628 | 0041	316=0@410,-23+0|14=0+993	U+0628 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 200C | 0628 | 0628	316=0@31,-3+0|19=0+269	U+0628 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0640 | 0628 | 0640	316=0@94,-3+0|16=0+343	U+0628 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0020 | 0628 | 0020 0628	316=0@410,-23+0|14=0+993	U+0628 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 | 0639 | 	47=0+531	U+0639 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	 | 0639 | 0628	49=0+503	U+0639 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 | 0639 | 0628	48=0+521	U+0639 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 | 0639 | 0628	49=0+503	U+0639 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064E | 0639 | 0628	48=0+521	U+0639 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0041 | 0639 | 0041	46=0+507	U+0639 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 200C | 0639 | 0628	49=0+503	U+0639 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0640 | 0639 | 0640	48=0+521	U+0639 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0020 | 0639 | 0020 0628	46=0+507	U+0639 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 | 0647 | 	85=0+486	U+0647 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	 | 0647 | 0628	87=0+574	U+0647 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 | 0647 | 0628	86=0+507	U+0647 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 | 0647 | 0628	87=0+574	U+0647 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064E | 0647 | 0628	86=0+507	U+0647 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0041 | 0647 | 0041	84=0+672	U+0647 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 200C | 0647 | 0628	87=0+574	U+0647 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0640 | 0647 | 0640	86=0+507	U+0647 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0020 | 0647 | 0020 0628	84=0+672	U+0647 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 | 0627 | 	9=0+291	U+0627 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	 | 0627 | 0628	8=0+238	U+0627 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 | 0627 | 0628	9=0+291	U+0627 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 | 0627 | 0628	8=0+238	U+0627 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064E | 0627 | 0628	9=0+291	U+0627 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0041 | 0627 | 0041	8=0+238	U+0627 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 200C | 0627 | 0628	8=0+238	U+0627 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0640 | 0627 | 0640	9=0+291	U+0627 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0020 | 0627 | 0020 0628	8=0+238	U+0627 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 | 062F | 	29=0+532	U+062F in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	 | 062F | 0628	28=0+477	U+062F in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 | 062F | 0628	29=0+532	U+062F in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 | 062F | 0628	28=0+477	U+062F in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064E | 062F | 0628	29=0+532	U+062F in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0041 | 062F | 0041	28=0+477	U+062F in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 200C | 062F | 0628	28=0+477	U+062F in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0640 | 062F | 0640	29=0+532	U+062F in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0020 | 062F | 0020 0628	28=0+477	U+062F in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 | 06CC | 	104=0+736	U+06CC in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	 | 06CC | 0628	318=0@-28,-5+0|21=0+299	U+06CC in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 | 06CC | 0628	318=0@39,-5+0|18=0+373	U+06CC in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 | 06CC | 0628	318=0@-28,-5+0|21=0+299	U+06CC in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064E | 06CC | 0628	318=0@39,-5+0|18=0+373	U+06CC in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0041 | 06CC | 0041	103=0+760	U+06CC in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 200C | 06CC | 0628	318=0@-28,-5+0|21=0+299	U+06CC in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0640 | 06CC | 0640	318=0@39,-5+0|18=0+373	U+06CC in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0020 | 06CC | 0020 0628	103=0+760	U+06CC in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 | 0645 | 	77=0+562	U+0645 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	 | 0645 | 0628	79=0+525	U+0645 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 | 0645 | 0628	78=0+578	U+0645 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 | 0645 | 0628	79=0+525	U+0645 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064E | 0645 | 0628	78=0+578	U+0645 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0041 | 0645 | 0041	74=0+484	U+0645 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 200C | 0645 | 0628	79=0+525	U+0645 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0640 | 0645 | 0640	78=0+578	U+0645 in context
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0020 | 0645 | 0020 0628	74=0+484	U+0645 in context
+# Arabic: ZWJ, ZWNJ and kashida
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0628 200D	3=0+0|316=0@31,-3+0|19=0+269	join controls
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	200D 0628	316=1@387,-23+0|15=1+1093|3=0+0	join controls
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	200D 0628 200D	3=1+0|316=1@94,-3+0|16=1+343|3=0+0	join controls
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0628 200C 0628	316=2@410,-23+0|14=2+993|3=0+0|316=0@410,-23+0|14=0+993	join controls
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0628 200D 0628	316=2@387,-23+0|15=2+1093|3=0+0|316=0@31,-3+0|19=0+269	join controls
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0647 200D	3=0+0|87=0+574	join controls
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0628 0640 0628	316=2@387,-23+0|15=2+1093|111=1+270|316=0@31,-3+0|19=0+269	join controls
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0628 0640 0640 0628	316=3@387,-23+0|15=3+1093|111=2+270|111=1+270|316=0@31,-3+0|19=0+269	join controls
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0640 0647	85=1+486|112=0+470	join controls
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0645 06CC 200C 062E 0648 0627 0647 0645	77=7+562|87=6+574|8=5+238|100=4+472|282=3@91,-111+0|27=3+589|3=1+0|104=1+736|79=0+525	join controls
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	062E 0627 0646 0647 200C 0647 0627	9=6+291|87=5+574|3=3+0|85=3+486|282=2@52,-59+0|19=2+269|9=1+291|282=0@91,-111+0|27=0+589	join controls
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0628 034F 0628	316=2@387,-23+0|15=2+1093|3=0+0|316=0@31,-3+0|19=0+269	join controls
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0628 00AD 0628	316=2@387,-23+0|15=2+1093|3=1+0|316=0@31,-3+0|19=0+269	join controls
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0627 200D 0628	316=2@387,-23+0|15=2+1093|3=0+0|8=0+238	join controls
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0628 2060 0628	316=2@387,-23+0|15=2+1093|3=1+0|316=0@31,-3+0|19=0+269	join controls
+# Arabic: lam-alef ligatures, with marks inside and with join controls
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644 0627	10=1+363|73=0+219	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0644 0627	10=1+363|73=0+219	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644 0623	297=1@-6,50+0|10=1+363|73=0+219	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0644 0623	297=1@-6,50+0|10=1+363|73=0+219	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644 0625	325=1@53,0+0|10=1+363|73=0+219	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0644 0625	325=1@53,0+0|10=1+363|73=0+219	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644 0622	301=1@-47,50+0|10=1+363|73=0+219	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0644 0622	301=1@-47,50+0|10=1+363|73=0+219	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0644 0627	11=2+379|71=1+220|316=0@31,-3+0|19=0+269	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0628 0644 0627	11=2+379|71=1+220|316=0@31,-3+0|19=0+269	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0644 0623	297=2@-11,34+0|11=2+379|71=1+220|316=0@31,-3+0|19=0+269	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0628 0644 0623	297=2@-11,34+0|11=2+379|71=1+220|316=0@31,-3+0|19=0+269	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0644 0625	325=2@118,0+0|11=2+379|71=1+220|316=0@31,-3+0|19=0+269	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0628 0644 0625	325=2@118,0+0|11=2+379|71=1+220|316=0@31,-3+0|19=0+269	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0644 0622	301=2@-52,34+0|11=2+379|71=1+220|316=0@31,-3+0|19=0+269	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0628 0644 0622	301=2@-52,34+0|11=2+379|71=1+220|316=0@31,-3+0|19=0+269	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644 200C 0627	8=2+238|3=0+0|68=0+695	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0644 200C 0627	8=2+238|3=0+0|68=0+695	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644 200D 0627	9=2+291|3=0+0|72=0+260	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0644 200D 0627	9=2+291|3=0+0|72=0+260	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644 0640 0627	9=2+291|111=1+270|72=0+260	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0644 0640 0627	9=2+291|111=1+270|72=0+260	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644 064E 0627	10=2+363|370=0@-114,256+0|73=0+219	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0644 064E 0627	10=2+363|370=0@-114,256+0|73=0+219	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644 064E 0651 0627	10=3+363|370=0@-131,456+0|367=0@-123,256+0|73=0+219	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0644 064E 0651 0627	10=3+363|370=0@-131,456+0|367=0@-123,256+0|73=0+219	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644 064B 0627	10=2+363|374=0@-114,257+0|73=0+219	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0644 064B 0627	10=2+363|374=0@-114,257+0|73=0+219	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644 0650 0625	325=2@53,0+0|10=2+363|426=0@-50,0+0|73=0+219	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0644 0650 0625	325=2@53,0+0|10=2+363|426=0@-50,0+0|73=0+219	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0644 0644 0647	85=3+486|70=2+300|72=1+260|8=0+238	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0627 0644 0644 0647	85=3+486|70=2+300|72=1+260|8=0+238	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644 0644 0647	85=2+486|70=1+300|72=0+260	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0644 0644 0647	85=2+486|70=1+300|72=0+260	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0648 0644 0644 0647	85=3+486|70=2+300|72=1+260|98=0+447	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0648 0644 0644 0647	85=3+486|70=2+300|72=1+260|98=0+447	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0644 0644 0651 0647	85=4+486|367=2@-27,256+0|70=2+300|72=1+260|8=0+238	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0627 0644 0644 0651 0647	85=4+486|367=2@-27,256+0|70=2+300|72=1+260|8=0+238	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0644 0644 064E 0651 0647 0650	426=5@111,0+0|85=5+486|370=2@-35,456+0|367=2@-27,256+0|70=2+300|72=1+260|8=0+238	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0627 0644 0644 064E 0651 0647 0650	426=5@111,0+0|85=5+486|370=2@-35,456+0|367=2@-27,256+0|70=2+300|72=1+260|8=0+238	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644 0627 0627	8=2+238|10=1+363|73=0+219	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0644 0627 0627	8=2+238|10=1+363|73=0+219	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644 0644 0627	11=2+379|71=1+220|72=0+260	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0644 0644 0627	11=2+379|71=1+220|72=0+260	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0644 0622 0646	282=3@256,-168+0|80=3+685|301=2@-47,50+0|10=2+363|73=1+219|8=0+238	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0627 0644 0622 0646	282=3@256,-168+0|80=3+685|301=2@-47,50+0|10=2+363|73=1+219|8=0+238	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0644 0623 0648 0644	68=4+695|98=3+447|297=2@-6,50+0|10=2+363|73=1+219|8=0+238	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0627 0644 0623 0648 0644	68=4+695|98=3+447|297=2@-6,50+0|10=2+363|73=1+219|8=0+238	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0644 0625 0633 0644 0627 0645	74=6+484|11=5+379|71=4+220|37=3+784|325=2@53,0+0|10=2+363|73=1+219|8=0+238	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0627 0644 0625 0633 0644 0627 0645	74=6+484|11=5+379|71=4+220|37=3+784|325=2@53,0+0|10=2+363|73=1+219|8=0+238	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 0644 0627 0645	74=3+484|11=2+379|71=1+220|37=0+784	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0633 0644 0627 0645	74=3+484|11=2+379|71=1+220|37=0+784	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	FDF2	233=0+1284	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	FDF2	233=0+1284	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	FEFB	1268=0+582	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	FEFB	1268=0+582	lam-alef, optional ligatures off
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0644 0671	300=1@-63,50+0|10=1+363|73=0+219	lam-alef
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-liga	0644 0671	300=1@-63,50+0|10=1+363|73=0+219	lam-alef, optional ligatures off
+# Arabic: vowel marks, their order (UTR 53) and marks on ligatures
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064B	374=0@324,-159+0|316=0@410,-23+0|14=0+993	U+064B on U+0628
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062D 064B	374=0@149,-41+0|22=0+639	U+064B on U+062D
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 064B	374=0@-33,257+0|8=0+238	U+064B on U+0627
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064C	375=0@302,-160+0|316=0@410,-23+0|14=0+993	U+064C on U+0628
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062D 064C	375=0@127,-42+0|22=0+639	U+064C on U+062D
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 064C	375=0@-55,256+0|8=0+238	U+064C on U+0627
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064D	427=0@344,-211+0|316=0@410,-23+0|14=0+993	U+064D on U+0628
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062D 064D	427=0@218,-394+0|22=0+639	U+064D on U+062D
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 064D	427=0@-10,0+0|8=0+238	U+064D on U+0627
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064E	370=0@324,-160+0|316=0@410,-23+0|14=0+993	U+064E on U+0628
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062D 064E	370=0@149,-42+0|22=0+639	U+064E on U+062D
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 064E	370=0@-33,256+0|8=0+238	U+064E on U+0627
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064F	371=0@312,-160+0|316=0@410,-23+0|14=0+993	U+064F on U+0628
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062D 064F	371=0@137,-42+0|22=0+639	U+064F on U+062D
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 064F	371=0@-45,256+0|8=0+238	U+064F on U+0627
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0650	426=0@344,-211+0|316=0@410,-23+0|14=0+993	U+0650 on U+0628
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062D 0650	426=0@218,-394+0|22=0+639	U+0650 on U+062D
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0650	426=0@-10,0+0|8=0+238	U+0650 on U+0627
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0651	367=0@315,-160+0|316=0@410,-23+0|14=0+993	U+0651 on U+0628
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062D 0651	367=0@140,-42+0|22=0+639	U+0651 on U+062D
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0651	367=0@-42,256+0|8=0+238	U+0651 on U+0627
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0652	378=0@359,-160+0|316=0@410,-23+0|14=0+993	U+0652 on U+0628
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062D 0652	378=0@184,-42+0|22=0+639	U+0652 on U+062D
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0652	378=0@2,256+0|8=0+238	U+0652 on U+0627
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0653	301=0@316,-220+0|316=0@410,-23+0|14=0+993	U+0653 on U+0628
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062D 0653	301=0@141,-102+0|22=0+639	U+0653 on U+062D
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0653	301=0@-57,126+0|12=0+235	U+0653 on U+0627
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0654	297=0@357,-220+0|316=0@410,-23+0|14=0+993	U+0654 on U+0628
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062D 0654	297=0@182,-102+0|22=0+639	U+0654 on U+062D
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0654	297=0@-16,126+0|12=0+235	U+0654 on U+0627
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0655	325=0@380,-211+0|316=0@410,-23+0|14=0+993	U+0655 on U+0628
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062D 0655	325=0@254,-394+0|22=0+639	U+0655 on U+062D
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0655	325=0@26,0+0|8=0+238	U+0655 on U+0627
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0656	445=0@417,-211+0|316=0@410,-23+0|14=0+993	U+0656 on U+0628
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062D 0656	445=0@291,-394+0|22=0+639	U+0656 on U+062D
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0656	445=0@63,0+0|8=0+238	U+0656 on U+0627
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0670	410=0@408,-160+0|316=0@410,-23+0|14=0+993	U+0670 on U+0628
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062D 0670	410=0@233,-42+0|22=0+639	U+0670 on U+062D
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0670	410=0@51,256+0|8=0+238	U+0670 on U+0627
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0651 064E	370=0@307,40+0|367=0@315,-160+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 0651 064E	370=0@642,74+0|367=0@650,-126+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064E 0651	370=0@307,40+0|367=0@315,-160+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 064E 0651	370=0@642,74+0|367=0@650,-126+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0651 0650	368=0@296,-360+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 0651 0650	368=0@631,-326+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0650 0651	368=0@296,-360+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 0650 0651	368=0@631,-326+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0651 064F	371=0@295,40+0|367=0@315,-160+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 0651 064F	371=0@630,74+0|367=0@650,-126+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064F 0651	371=0@295,40+0|367=0@315,-160+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 064F 0651	371=0@630,74+0|367=0@650,-126+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0651 064B	374=0@307,41+0|367=0@315,-160+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 0651 064B	374=0@642,75+0|367=0@650,-126+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064B 0651	374=0@307,41+0|367=0@315,-160+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 064B 0651	374=0@642,75+0|367=0@650,-126+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0654 064E	370=0@313,56+0|297=0@357,-220+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 0654 064E	370=0@648,90+0|297=0@692,-186+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 064E 0654	370=0@313,56+0|297=0@357,-220+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 064E 0654	370=0@648,90+0|297=0@692,-186+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0655 0650	426=0@365,-480+0|325=0@380,-211+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 0655 0650	426=0@718,-274+0|325=0@733,-5+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0650 0655	426=0@365,-480+0|325=0@380,-211+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 0650 0655	426=0@718,-274+0|325=0@733,-5+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0651 0670	410=0@391,40+0|367=0@315,-160+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 0651 0670	410=0@726,74+0|367=0@650,-126+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0670 0651	410=0@391,40+0|367=0@315,-160+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 0670 0651	410=0@726,74+0|367=0@650,-126+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0654 0651 064F	371=0@284,256+0|367=0@304,56+0|297=0@357,-220+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 0654 0651 064F	371=0@619,290+0|367=0@639,90+0|297=0@692,-186+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0653 064E	301=0@308,-42+0|370=0@324,-160+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 0653 064E	301=0@643,-8+0|370=0@659,-126+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0652 0654	378=0@348,56+0|297=0@357,-220+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 0652 0654	378=0@683,90+0|297=0@692,-186+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06DF 064E	401=0@365,18+0|370=0@324,-160+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 06DF 064E	401=0@700,52+0|370=0@659,-126+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 06E1 0654	297=0@385,42+0|402=0@363,-250+0|316=0@410,-23+0|14=0+993	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0633 06E1 0654	297=0@720,76+0|402=0@698,-216+0|34=0+1209	two marks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0645 064F 062D 064E 0645 064E 0651 062F	29=7+532|370=4@120,104+0|367=4@128,-96+0|78=4+578|370=2@-6,-106+0|26=2+637|371=0@130,-100+0|79=0+525	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0628 0650 0633 0652 0645 0650	426=4@139,0+0|77=4+562|378=2@301,-126+0|36=2+850|426=0@-35,-191+0|316=0@31,-3+0|19=0+269	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0644 0631 064E 0651 062D 0652 0645 0670 0646 0650	426=9@171,-232+0|282=9@256,-168+0|83=9+730|410=7@221,-96+0|78=7+578|378=5@39,-106+0|27=5+589|370=2@-57,93+0|367=2@-49,-107+0|31=2@-40,0+356|72=1+260|8=0+238	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0644 0631 064E 0651 062D 0650 064A 0645 0650	426=8@139,0+0|77=8+562|318=7@39,-5+0|18=7+373|426=5@137,0+0|27=5+589|370=2@-57,93+0|367=2@-49,-107+0|31=2@-40,0+356|72=1+260|8=0+238	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0643 0650 062A 064E 0627 0628 064C	375=5@302,-160+0|316=5@410,-23+0|14=5+993|9=4+291|370=2@29,27+0|287=2@54,-180+0|18=2+373|426=0@21,0+0|61=0+412	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0642 064F 0631 0652 0622 0646	282=5@256,-168+0|80=5+685|301=4@-57,126+0|12=4+235|378=2@10,-107+0|31=2@-25,0+371|371=0@43,245+0|287=0@80,38+0|53=0+447	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0645 064E 062F 0652 0631 064E 0633 064E 0629 064C	375=8@54,272+0|287=8@101,65+0|85=8+486|370=6@266,-126+0|37=6+784|370=4@-16,-107+0|30=4@-30,0+337|378=2@93,-1+0|29=2+532|370=0@142,-100+0|79=0+525	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0639 064E 0631 064E 0628 0650 064A 0651	367=6@45,-308+0|318=6@185,-232+0|104=6+736|426=4@-35,-191+0|316=4@31,-3+0|19=4+269|370=2@-30,-107+0|31=2@-30,0+366|370=0@102,-19+0|49=0+503	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0634 064F 0643 0652 0631 064B 0627	8=6+238|374=4@-25,-106+0|31=4@-25,0+371|378=2@55,147+0|60=2+508|371=0@257,186+0|292=0@286,-131+0|37=0+784	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0647 0670 0630 064E 0627	8=4+238|370=2@49,201+0|282=2@145,-6+0|29=2+532|410=0@159,-1+0|87=0+574	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0631 064E 0628 0650 0651	368=2@296,-360+0|316=2@410,-23+0|14=2+993|370=0@14,-107+0|30=0+367	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0625 0650 0646 064E 0651	370=2@143,239+0|367=2@151,39+0|282=2@256,-168+0|80=2+685|426=0@11,-269+0|325=0@26,0+0|8=0+238	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	064E	370=0+0	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0651 064E	370=0@-8,200+0|367=0+0	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	25CC 064E	370=0@183,133+0|232=0+658	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0648 0654	297=0@103,-181+0|98=0+447	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	064A 0654	297=0@87,-368+0|103=0+760	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0647 0654	297=0@197,-61+0|84=0+672	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06D3	297=0@65,-102+0|105=0+942	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06D2 0654	297=0@65,-102+0|105=0+942	vocalized word or composition
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06C2	297=0@78,-61+0|88=0+405	vocalized word or composition
+# Arabic: words of languages that use the script
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0645 0631 062D 0628 0627	9=4+291|316=3@94,-3+0|16=3+343|27=2+589|31=1@-40,0+356|79=0+525	word ar
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0627 0644 0639 0627 0644 0645	77=5+562|72=4+260|9=3+291|48=2+521|72=1+260|8=0+238	word ar
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0645 062F 0631 0633 0629	287=4@101,65+0|85=4+486|37=3+784|30=2@-30,0+337|29=1+532|79=0+525	word ar
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062C 0627 0645 0639 0629	287=4@101,65+0|85=4+486|48=3+521|79=2+525|9=1+291|316=0@203,2+0|27=0+589	word ar
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0643 062A 0627 0628	316=3@410,-23+0|14=3+993|9=2+291|287=1@54,-180+0|18=1+373|61=0+412	word ar
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0639 0631 0628 064A	318=3@185,-232+0|104=3+736|316=2@31,-3+0|19=2+269|31=1@-30,0+366|49=0+503	word ar
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0634 0631 0643 0629	287=3@101,65+0|85=3+486|61=2+412|31=1@-40,0+356|292=0@286,-131+0|37=0+784	word ar
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	062A 0642 0631 064A 0631	31=4+396|318=3@-28,-5+0|21=3+299|31=2@-30,0+366|287=1@104,-48+0|52=1+495|287=0@5,-59+0|21=0+299	word ar
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0646 062A 0627 0626 062C	333=4@275,-66+0|24=4+649|297=3@-2,-114+0|19=3+269|9=2+291|287=1@54,-180+0|18=1+373|282=0@52,-59+0|19=0+269	word ar
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0645 0628 064A 0639 0627 062A	287=5@344,-165+0|14=5+993|9=4+291|48=3+521|318=2@39,-5+0|18=2+373|316=1@94,-3+0|16=1+343|79=0+525	word ar
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0641 0627 0631 0633 06CC	104=4+736|37=3+784|30=2@-30,0+337|9=1+291|282=0@147,38+0|53=0+447	word fa
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	06AF 0641 062A 06AF 0648	100=4+472|304=3@2,0+0|60=3+508|287=2@54,-180+0|18=2+373|282=1@171,-48+0|52=1+495|304=0@2,0+0|61=0+412	word fa
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	067E 0698 0648 0647 0634	292=4@679,-131+0|35=4+1269|87=3+574|98=2+447|292=1@20,-112+0|31=1+396|323=0@-32,-8+0|21=0+299	word fa
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0686 06AF 0648 0646 0647	85=4+486|282=3@52,-59+0|19=3+269|100=2+472|304=1@2,0+0|60=1+508|323=0@134,-3+0|27=0+589	word fa
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0627 06CC 0631 0627 0646	282=4@256,-168+0|80=4+685|8=3+238|31=2@-25,0+371|318=1@-28,-5+0|21=1+299|8=0+238	word fa
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	06A9 062A 0627 0628 062E 0627 0646 0647	85=7+486|282=6@52,-59+0|19=6+269|9=5+291|282=4@81,-111+0|26=4+637|316=3@31,-3+0|19=3+269|9=2+291|287=1@54,-180+0|18=1+373|61=0+412	word fa
+noto-sans-arabic-regular.ttf	Arab	ur	rtl	-	0627 0631 062F 0648	98=3+447|28=2+477|30=1@-30,0+337|8=0+238	word ur
+noto-sans-arabic-regular.ttf	Arab	ur	rtl	-	067E 0627 06A9 0633 062A 0627 0646	282=6@256,-168+0|80=6+685|9=5+291|287=4@54,-180+0|18=4+373|36=3+850|61=2+412|9=1+291|323=0@-32,-8+0|21=0+299	word ur
+noto-sans-arabic-regular.ttf	Arab	ur	rtl	-	0679 06BE 06CC 06A9	63=3+975|318=2@39,-5+0|18=2+373|96=1+507|310=0@12,-26+0|21=0+299	word ur
+noto-sans-arabic-regular.ttf	Arab	ur	rtl	-	0691 06D2	105=1+942|310=0@41,-79+0|30=0+367	word ur
+noto-sans-arabic-regular.ttf	Arab	ur	rtl	-	06C1 06D2	106=1+549|91=0+269	word ur
+noto-sans-arabic-regular.ttf	Arab	ur	rtl	-	0645 06CC 06BA	83=2+730|318=1@39,-5+0|18=1+373|79=0+525	word ur
+noto-sans-arabic-regular.ttf	Arab	ur	rtl	-	06A9 06CC 0627	9=2+291|318=1@39,-5+0|18=1+373|61=0+412	word ur
+noto-sans-arabic-regular.ttf	Arab	ur	rtl	-	0628 06BE 0627 0626 06CC	104=4+736|297=3@-2,-114+0|19=3+269|9=2+291|96=1+507|316=0@31,-3+0|19=0+269	word ur
+noto-sans-arabic-regular.ttf	Arab	ps	rtl	-	067E 069A 062A 0648	100=3+472|287=2@54,-180+0|18=2+373|316=1@310,-3+0|282=1@353,-131+0|36=1+850|323=0@-32,-8+0|21=0+299	word ps
+noto-sans-arabic-regular.ttf	Arab	ps	rtl	-	0681 0648 0627 0646	282=3@256,-168+0|80=3+685|8=2+238|100=1+472|297=0@37,-166+0|27=0+589	word ps
+noto-sans-arabic-regular.ttf	Arab	ps	rtl	-	0693 0648 0646 062F	29=3+532|282=2@52,-59+0|19=2+269|98=1+447|359=0@140,-207+0|30=0+367	word ps
+noto-sans-arabic-regular.ttf	Arab	ps	rtl	-	0689 06D0 0631	31=2+396|320=1@31,-6+0|19=1+269|359=0@118,-126+0|28=0+477	word ps
+noto-sans-arabic-regular.ttf	Arab	ps	rtl	-	06AB 067C 0647	85=2+486|359=1@17,-113+0|287=1@54,-180+0|18=1+373|360=0@225,466+0|61=0+412	word ps
+noto-sans-arabic-regular.ttf	Arab	ku	rtl	-	06A9 0648 0631 062F 06CC	103=4+760|28=3+477|30=2@-30,0+337|100=1+472|61=0+412	word ku
+noto-sans-arabic-regular.ttf	Arab	ku	rtl	-	0695 06C6 0698	292=2@34,-112+0|30=2+367|302=1@117,-93+0|98=1+447|327=0@29,-214+0|30=0+367	word ku
+noto-sans-arabic-regular.ttf	Arab	ku	rtl	-	06B5 06CE	302=1@101,-280+0|104=1+736|302=0@15,284+0|72=0+260	word ku
+noto-sans-arabic-regular.ttf	Arab	ku	rtl	-	0626 06D5 0648 06D5	92=3+405|98=2+447|85=1+486|297=0@-2,-114+0|19=0+269	word ku
+noto-sans-arabic-regular.ttf	Arab	ckb	rtl	-	0647 06D5 0648 0644 06CE 0631	31=5+396|302=4@81,-147+0|318=4@39,-5+0|18=4+373|72=3+260|98=2+447|85=1+486|87=0+574	word ckb
+noto-sans-arabic-regular.ttf	Arab	sd	rtl	-	0633 0646 068C 064A	318=3@215,-232+0|103=3+760|287=2@78,-6+0|29=2+532|282=1@80,-180+0|16=1+343|37=0+784	word sd
+noto-sans-arabic-regular.ttf	Arab	sd	rtl	-	067B 0627 0631	30=2+367|9=1+291|320=0@31,-6+0|19=0+269	word sd
+noto-sans-arabic-regular.ttf	Arab	sd	rtl	-	0684 0627 06BB	310=2@196,-135+0|80=2+685|9=1+291|320=0@203,-1+0|27=0+589	word sd
+noto-sans-arabic-regular.ttf	Arab	sd	rtl	-	06B3 0648 067A	291=2@411,-165+0|14=2+993|100=1+472|320=0@87,-1+0|304=0@2,0+0|61=0+412	word sd
+noto-sans-arabic-regular.ttf	Arab	ug	rtl	-	0626 06C7 064A 063A 06C7 0631	30=5+367|306=4@164,-120+0|100=4+472|282=3@199,-52+0|48=3+521|318=2@-28,-5+0|21=2+299|306=1@164,-120+0|100=1+472|297=0@-2,-114+0|19=0+269	word ug
+noto-sans-arabic-regular.ttf	Arab	ug	rtl	-	06BE 06C6 0643 06C8 0645 06D5 062A	287=6@344,-165+0|14=6+993|85=5+486|79=4+525|410=3@154,-120+0|100=3+472|61=2+412|302=1@117,-92+0|100=1+472|87=0+574	word ug
+noto-sans-arabic-regular.ttf	Arab	ms	rtl	-	0628 0647 0627 0633	34=3+1209|9=2+291|86=1+507|316=0@31,-3+0|19=0+269	word ms
+noto-sans-arabic-regular.ttf	Arab	ms	rtl	-	0645 0644 0627 064A 0648	100=4+472|318=3@-28,-5+0|21=3+299|11=2+379|71=1+220|79=0+525	word ms
+noto-sans-arabic-regular.ttf	Arab	pa	rtl	-	067E 0646 062C 0627 0628 06CC	104=5+736|316=4@31,-3+0|19=4+269|9=3+291|316=2@185,2+0|26=2+637|282=1@80,-180+0|16=1+343|323=0@-32,-8+0|21=0+299	word pa
+noto-sans-arabic-regular.ttf	Arab	az	rtl	-	0622 0630 0631 0628 0627 06CC 062C 0627 0646	282=8@256,-168+0|80=8+685|9=7+291|316=6@185,2+0|26=6+637|318=5@-28,-5+0|21=5+299|9=4+291|316=3@31,-3+0|19=3+269|30=2@-30,0+337|282=1@140,-6+0|28=1+477|301=0@-57,126+0|12=0+235	word az
+noto-sans-arabic-regular.ttf	Arab	ks	rtl	-	0643 0672 0634 064F 0631	31=4+396|371=2@257,186+0|292=2@286,-131+0|37=2+784|299=1@-17,126+0|13=1+289|61=0+412	word ks
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0647 0647	85=1+486|87=0+574	localized ar
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	06F4 06F5 06F6 06F7	143=3+572|142=2+572|141=1+572|140=0+572	localized ar
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0664 0665 0666	134=2+572|133=1+572|132=0+572	localized ar
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0647	84=0+672	localized fa
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0647 0647	85=1+486|87=0+574	localized fa
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	06A9	62=0+877	localized fa
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	06F4 06F5 06F6 06F7	143=3+572|142=2+572|141=1+572|140=0+572	localized fa
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0664 0665 0666	134=2+572|133=1+572|132=0+572	localized fa
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0645	74=0+484	localized fa
+noto-sans-arabic-regular.ttf	Arab	fa	rtl	-	0626	297=0@87,-368+0|103=0+760	localized fa
+noto-sans-arabic-regular.ttf	Arab	ur	rtl	-	0647	84=0+672	localized ur
+noto-sans-arabic-regular.ttf	Arab	ur	rtl	-	0647 0647	85=1+486|87=0+574	localized ur
+noto-sans-arabic-regular.ttf	Arab	ur	rtl	-	06A9	62=0+877	localized ur
+noto-sans-arabic-regular.ttf	Arab	ur	rtl	-	06F4 06F5 06F6 06F7	161=3+572|134=2+572|141=1+572|160=0+572	localized ur
+noto-sans-arabic-regular.ttf	Arab	ur	rtl	-	0664 0665 0666	134=2+572|133=1+572|132=0+572	localized ur
+noto-sans-arabic-regular.ttf	Arab	ur	rtl	-	0645	74=0+484	localized ur
+noto-sans-arabic-regular.ttf	Arab	ur	rtl	-	0626	297=0@87,-368+0|103=0+760	localized ur
+noto-sans-arabic-regular.ttf	Arab	sd	rtl	-	0647	84=0+672	localized sd
+noto-sans-arabic-regular.ttf	Arab	sd	rtl	-	0647 0647	85=1+486|87=0+574	localized sd
+noto-sans-arabic-regular.ttf	Arab	sd	rtl	-	06A9	62=0+877	localized sd
+noto-sans-arabic-regular.ttf	Arab	sd	rtl	-	06F4 06F5 06F6 06F7	161=3+572|134=2+572|141=1+572|140=0+572	localized sd
+noto-sans-arabic-regular.ttf	Arab	sd	rtl	-	0664 0665 0666	134=2+572|133=1+572|132=0+572	localized sd
+noto-sans-arabic-regular.ttf	Arab	sd	rtl	-	0645	75=0+904	localized sd
+noto-sans-arabic-regular.ttf	Arab	sd	rtl	-	0626	297=0@87,-368+0|103=0+760	localized sd
+noto-sans-arabic-regular.ttf	Arab	ku	rtl	-	0647	84=0+672	localized ku
+noto-sans-arabic-regular.ttf	Arab	ku	rtl	-	0647 0647	85=1+486|87=0+574	localized ku
+noto-sans-arabic-regular.ttf	Arab	ku	rtl	-	06A9	62=0+877	localized ku
+noto-sans-arabic-regular.ttf	Arab	ku	rtl	-	06F4 06F5 06F6 06F7	143=3+572|142=2+572|141=1+572|140=0+572	localized ku
+noto-sans-arabic-regular.ttf	Arab	ku	rtl	-	0664 0665 0666	134=2+572|133=1+572|132=0+572	localized ku
+noto-sans-arabic-regular.ttf	Arab	ku	rtl	-	0645	74=0+484	localized ku
+noto-sans-arabic-regular.ttf	Arab	ku	rtl	-	0626	297=0@87,-368+0|103=0+760	localized ku
+# Arabic and Hebrew: characters that are mirrored in right-to-left text, and in left-to-right text not
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0028	0=0+600	mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0028 0628	316=1@410,-23+0|14=1+993|0=0+600	mirrored before a letter
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	0028	0=0+500	mirrored
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	0028 05D0	3=1+632|0=0+500	mirrored before a letter
+noto-sans-regular.ttf	Latn	en	rtl	-	0028 0061	68=1+561|12=0+300	right-to-left override of Latin text
+noto-sans-regular.ttf	Latn	en	ltr	-	0028 0061	11=0+300|68=1+561	not mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0029	0=0+600	mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	0029 0628	316=1@410,-23+0|14=1+993|0=0+600	mirrored before a letter
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	0029	0=0+500	mirrored
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	0029 05D0	3=1+632|0=0+500	mirrored before a letter
+noto-sans-regular.ttf	Latn	en	rtl	-	0029 0061	68=1+561|11=0+300	right-to-left override of Latin text
+noto-sans-regular.ttf	Latn	en	ltr	-	0029 0061	12=0+300|68=1+561	not mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	005B	0=0+600	mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	005B 0628	316=1@410,-23+0|14=1+993|0=0+600	mirrored before a letter
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	005B	0=0+500	mirrored
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	005B 05D0	3=1+632|0=0+500	mirrored before a letter
+noto-sans-regular.ttf	Latn	en	rtl	-	005B 0061	68=1+561|64=0+329	right-to-left override of Latin text
+noto-sans-regular.ttf	Latn	en	ltr	-	005B 0061	62=0+329|68=1+561	not mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	005D	0=0+600	mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	005D 0628	316=1@410,-23+0|14=1+993|0=0+600	mirrored before a letter
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	005D	0=0+500	mirrored
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	005D 05D0	3=1+632|0=0+500	mirrored before a letter
+noto-sans-regular.ttf	Latn	en	rtl	-	005D 0061	68=1+561|62=0+329	right-to-left override of Latin text
+noto-sans-regular.ttf	Latn	en	ltr	-	005D 0061	64=0+329|68=1+561	not mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	007B	0=0+600	mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	007B 0628	316=1@410,-23+0|14=1+993|0=0+600	mirrored before a letter
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	007B	0=0+500	mirrored
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	007B 05D0	3=1+632|0=0+500	mirrored before a letter
+noto-sans-regular.ttf	Latn	en	rtl	-	007B 0061	68=1+561|96=0+380	right-to-left override of Latin text
+noto-sans-regular.ttf	Latn	en	ltr	-	007B 0061	94=0+380|68=1+561	not mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	007D	0=0+600	mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	007D 0628	316=1@410,-23+0|14=1+993|0=0+600	mirrored before a letter
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	007D	0=0+500	mirrored
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	007D 05D0	3=1+632|0=0+500	mirrored before a letter
+noto-sans-regular.ttf	Latn	en	rtl	-	007D 0061	68=1+561|94=0+380	right-to-left override of Latin text
+noto-sans-regular.ttf	Latn	en	ltr	-	007D 0061	96=0+380|68=1+561	not mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	003C	0=0+600	mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	003C 0628	316=1@410,-23+0|14=1+993|0=0+600	mirrored before a letter
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	003C	0=0+500	mirrored
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	003C 05D0	3=1+632|0=0+500	mirrored before a letter
+noto-sans-regular.ttf	Latn	en	rtl	-	003C 0061	68=1+561|33=0+572	right-to-left override of Latin text
+noto-sans-regular.ttf	Latn	en	ltr	-	003C 0061	31=0+572|68=1+561	not mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	003E	0=0+600	mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	003E 0628	316=1@410,-23+0|14=1+993|0=0+600	mirrored before a letter
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	003E	0=0+500	mirrored
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	003E 05D0	3=1+632|0=0+500	mirrored before a letter
+noto-sans-regular.ttf	Latn	en	rtl	-	003E 0061	68=1+561|31=0+572	right-to-left override of Latin text
+noto-sans-regular.ttf	Latn	en	ltr	-	003E 0061	33=0+572|68=1+561	not mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	00AB	223=0+509	mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	00AB 0628	316=1@410,-23+0|14=1+993|223=0+509	mirrored before a letter
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	00AB	0=0+500	mirrored
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	00AB 05D0	3=1+632|0=0+500	mirrored before a letter
+noto-sans-regular.ttf	Latn	en	rtl	-	00AB 0061	68=1+561|125=0+509	right-to-left override of Latin text
+noto-sans-regular.ttf	Latn	en	ltr	-	00AB 0061	109=0+509|68=1+561	not mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	00BB	222=0+509	mirrored
+noto-sans-arabic-regular.ttf	Arab	ar	rtl	-	00BB 0628	316=1@410,-23+0|14=1+993|222=0+509	mirrored before a letter
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	00BB	0=0+500	mirrored
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	00BB 05D0	3=1+632|0=0+500	mirrored before a letter
+noto-sans-regular.ttf	Latn	en	rtl	-	00BB 0061	68=1+561|109=0+509	right-to-left override of Latin text
+noto-sans-regular.ttf	Latn	en	ltr	-	00BB 0061	125=0+509|68=1+561	not mirrored
+noto-sans-regular.ttf	Latn	en	rtl	-	2264	0=0+600	mirrored
+noto-sans-regular.ttf	Latn	en	ltr	-	2264	0=0+600	not mirrored
+noto-sans-regular.ttf	Latn	en	rtl	-	2265	0=0+600	mirrored
+noto-sans-regular.ttf	Latn	en	ltr	-	2265	0=0+600	not mirrored
+noto-sans-regular.ttf	Latn	en	rtl	-	2208	0=0+600	mirrored
+noto-sans-regular.ttf	Latn	en	ltr	-	2208	0=0+600	not mirrored
+noto-sans-regular.ttf	Latn	en	rtl	-	220B	0=0+600	mirrored
+noto-sans-regular.ttf	Latn	en	ltr	-	220B	0=0+600	not mirrored
+noto-sans-regular.ttf	Latn	en	rtl	-	2039	531=0+310	mirrored
+noto-sans-regular.ttf	Latn	en	ltr	-	2039	530=0+310	not mirrored
+noto-sans-regular.ttf	Latn	en	rtl	-	203A	530=0+310	mirrored
+noto-sans-regular.ttf	Latn	en	ltr	-	203A	531=0+310	not mirrored
+noto-sans-regular.ttf	Latn	en	rtl	-	2045	2297=0+324	mirrored
+noto-sans-regular.ttf	Latn	en	ltr	-	2045	2296=0+324	not mirrored
+noto-sans-regular.ttf	Latn	en	rtl	-	2046	2296=0+324	mirrored
+noto-sans-regular.ttf	Latn	en	ltr	-	2046	2297=0+324	not mirrored
+noto-sans-regular.ttf	Latn	en	rtl	-	207D	2405=0+226	mirrored
+noto-sans-regular.ttf	Latn	en	ltr	-	207D	2404=0+226	not mirrored
+noto-sans-regular.ttf	Latn	en	rtl	-	207E	2404=0+226	mirrored
+noto-sans-regular.ttf	Latn	en	ltr	-	207E	2405=0+226	not mirrored
+noto-sans-regular.ttf	Latn	en	rtl	-	2329	0=0+600	mirrored
+noto-sans-regular.ttf	Latn	en	ltr	-	2329	0=0+600	not mirrored
+noto-sans-regular.ttf	Latn	en	rtl	-	27E8	0=0+600	mirrored
+noto-sans-regular.ttf	Latn	en	ltr	-	27E8	0=0+600	not mirrored
+noto-sans-regular.ttf	Latn	en	rtl	-	27E9	0=0+600	mirrored
+noto-sans-regular.ttf	Latn	en	ltr	-	27E9	0=0+600	not mirrored
+noto-sans-regular.ttf	Latn	en	rtl	-	226A	0=0+600	mirrored
+noto-sans-regular.ttf	Latn	en	ltr	-	226A	0=0+600	not mirrored
+noto-sans-regular.ttf	Latn	en	rtl	-	2282	0=0+600	mirrored
+noto-sans-regular.ttf	Latn	en	ltr	-	2282	0=0+600	not mirrored
+noto-sans-arabic-regular.ttf	Arab	-	rtl	-	0028 0628 0029	0=2+600|316=1@410,-23+0|14=1+993|0=0+600	mirrored pair
+noto-sans-hebrew-regular.ttf	Hebr	-	rtl	-	005B 05D0 005D	0=2+500|3=1+632|0=0+500	mirrored pair
+noto-sans-hebrew-regular.ttf	Hebr	-	rtl	-	0028 0031 0029	0=2+500|0=1+500|0=0+500	mirrored pair
+noto-sans-hebrew-regular.ttf	Hebr	-	rtl	-	05D0 0028 05D1 0029 05D2	34=4+374|0=3+500|12=2+572|0=1+500|3=0+632	mirrored pair
+noto-sans-hebrew-regular.ttf	Hebr	-	rtl	-	0022 05D0 0022	0=2+500|3=1+632|0=0+500	mirrored pair
+noto-sans-arabic-regular.ttf	Arab	-	rtl	-	00AB 0628 00BB	222=2+509|316=1@410,-23+0|14=1+993|223=0+509	mirrored pair
+noto-sans-hebrew-regular.ttf	Hebr	-	rtl	-	007B 0078 007D	0=2+500|0=1+500|0=0+500	mirrored pair
+noto-sans-arabic-regular.ttf	Arab	-	rtl	-	066A 0665	133=1+572|225=0+473	mirrored pair
+noto-sans-hebrew-regular.ttf	Hebr	-	rtl	-	05D0 002D 05D1	12=2+572|48=1+321|3=0+632	mirrored pair
+noto-sans-hebrew-regular.ttf	Hebr	-	rtl	-	0061 003E 0062	0=2+500|0=1+500|0=0+500	mirrored pair
+# Hebrew: letters with points
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D0 05BC	15=0@200,-186+0|3=0+632	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05BC	15=0@126,0+0|12=0+572	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D2 05BC	15=0@26,12+0|34=0+374	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D3 05BC	15=0@80,0+0|16=0+542	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D4 05BC	15=0@214,0+0|42=0+627	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D5 05BC	15=0@-44,0+0|124=0+301	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D6 05BC	15=0@-65,0+0|146=0+330	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D7 05BC	15=0@256,0+0|44=0+662	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D8 05BC	15=0@234,12+0|111=0+634	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D9 05BC	15=0@-38,98+0|138=0+295	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DA 05BC	15=0@115,0+0|21=0+545	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DB 05BC	15=0@101,0+0|52=0+515	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 05BC	15=0@54,24+0|55=0+522	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DD 05BC	15=0@267,-3+0|23=0+684	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DE 05BC	15=0@273,0+0|61=0+660	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DF 05BC	15=0@14,0+0|24=0+329	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E0 05BC	15=0@23,0+0|67=0+379	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E1 05BC	15=0@248,0+0|89=0+643	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E2 05BC	15=0@244,54+0|10=0+593	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E3 05BC	15=0@258,-26+0|25=0+620	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E4 05BC	15=0@258,-10+0|75=0+601	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E5 05BC	15=0@174,154+0|27=0+529	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E6 05BC	15=0@60,-96+0|115=0+556	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E7 05BC	15=0@200,7+0|82=0+627	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E8 05BC	15=0@98,0+0|86=0+523	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05BC	15=0@363,-71+0|96=0+730	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05EA 05BC	15=0@293,-7+0|107=0+685	letter with dagesh
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05B0	95=0@285,0+0|96=0+730	point U+05B0
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05B0	95=0@192,0+0|12=0+572	point U+05B0
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 05B0	95=0@162,0+0|55=0+522	point U+05B0
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05B1	40=0@180,0+0|96=0+730	point U+05B1
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05B1	40=0@87,0+0|12=0+572	point U+05B1
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 05B1	40=0@57,0+0|55=0+522	point U+05B1
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05B2	36=0@178,0+0|96=0+730	point U+05B2
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05B2	36=0@85,0+0|12=0+572	point U+05B2
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 05B2	36=0@55,0+0|55=0+522	point U+05B2
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05B3	38=0@178,0+0|96=0+730	point U+05B3
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05B3	38=0@85,0+0|12=0+572	point U+05B3
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 05B3	38=0@55,0+0|55=0+522	point U+05B3
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05B4	45=0@284,0+0|96=0+730	point U+05B4
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05B4	45=0@191,0+0|12=0+572	point U+05B4
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 05B4	45=0@161,0+0|55=0+522	point U+05B4
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05B5	117=0@233,0+0|96=0+730	point U+05B5
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05B5	117=0@140,0+0|12=0+572	point U+05B5
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 05B5	117=0@110,0+0|55=0+522	point U+05B5
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05B6	91=0@230,0+0|96=0+730	point U+05B6
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05B6	91=0@137,0+0|12=0+572	point U+05B6
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 05B6	91=0@107,0+0|55=0+522	point U+05B6
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05B7	73=0@227,0+0|96=0+730	point U+05B7
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05B7	73=0@134,0+0|12=0+572	point U+05B7
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 05B7	73=0@104,0+0|55=0+522	point U+05B7
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05B8	79=0@227,0+0|96=0+730	point U+05B8
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05B8	79=0@134,0+0|12=0+572	point U+05B8
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 05B8	79=0@104,0+0|55=0+522	point U+05B8
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05B9	46=0@28,0+0|96=0+730	point U+05B9
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05B9	46=0@-50,0+0|12=0+572	point U+05B9
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 05B9	46=0@-131,0+0|55=0+522	point U+05B9
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05BA	47=0@28,0+0|96=0+730	point U+05BA
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05BA	47=0@-50,0+0|12=0+572	point U+05BA
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 05BA	47=0@-131,0+0|55=0+522	point U+05BA
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05BB	84=0@208,0+0|96=0+730	point U+05BB
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05BB	84=0@115,0+0|12=0+572	point U+05BB
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 05BB	84=0@85,0+0|55=0+522	point U+05BB
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05C1	100=0@539,0+0|96=0+730	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05C2	104=0@28,0+0|96=0+730	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05BC 05C1	15=0@363,-71+0|100=0@539,0+0|96=0+730	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05C1 05BC	15=0@363,-71+0|100=0@539,0+0|96=0+730	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05BC 05C2	15=0@363,-71+0|104=0@28,0+0|96=0+730	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05C2 05B8 05BC	79=0@227,0+0|15=0@363,-71+0|104=0@28,0+0|96=0+730	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05B8 05BC 05C2	79=0@227,0+0|15=0@363,-71+0|104=0@28,0+0|96=0+730	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D0 05B7	73=0@167,0+0|3=0+632	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D0 05B8	79=0@167,0+0|3=0+632	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D9 05B4	45=0@86,0+0|138=0+295	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D5 05B9	46=0@92,0+0|124=0+301	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D5 05BA	47=0@92,0+0|124=0+301	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05BF	85=0@76,0+0|12=0+572	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DB 05BF	85=0@22,0+0|52=0+515	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E4 05BF	85=0@124,0+0|75=0+601	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D9 05D9 05B7	73=1@29,0+0|138=1+295|138=0+295	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 05B9 05D0	3=2+632|46=0@-131,0+0|55=0+522	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05B0 05BC	95=0@192,0+0|15=0@126,0+0|12=0+572	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05BC 05B0	95=0@192,0+0|15=0@126,0+0|12=0+572	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05B0	95=0+0	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	25CC 05B0	95=0@215,0+0|122=0+594	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DA 05B8	79=0@57,226+0|21=0+545	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	FB2A	101=0+730	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	FB2C	98=0+730	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	FB31	13=0+572	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	FB4B	126=0+301	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	FB1D	140=0+306	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	FB1F	142=0+612	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	FB4F	5=0+643	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 05BD 05B8	103=0@152,0+0|79=0@104,0+0|55=0+522	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 05B8 05BD	103=0@152,0+0|79=0@104,0+0|55=0+522	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05C1 0591	20=0@6,0+0|100=0@539,0+0|96=0+730	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D3 0591 05B8	20=0@-18,0+0|79=0@227,0+0|16=0+542	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DC 0594	144=0@200,0+0|55=0+522	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D0 05AA	136=0@19,0+0|3=0+632	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D0 05A5 05B2	64=0@-34,0+0|36=0@118,0+0|3=0+632	points and accents
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05DC 05D5 05DD	23=3+684|124=2@-10,0+291|55=1+522|96=0+730	word
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E2 05D5 05DC 05DD	23=3+684|55=2+522|124=1+301|10=0+593	word
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E2 05B4 05D1 05B0 05E8 05B4 05D9 05EA	107=7+685|138=6@-20,0+275|45=4@319,0+0|86=4+523|95=2@167,0+0|12=2@-25,0+547|45=0@200,0+0|10=0+593	word
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05B0 05BC 05E8 05B5 05D0 05E9 05B4 05C1 05D9 05EA	107=10+685|138=9@-20,0+275|45=6@284,0+0|100=6@539,0+0|96=6+730|3=5@-20,0+612|117=3@268,0+0|86=3+523|95=0@167,0+0|15=0@101,0+0|12=0@-25,0+547	word
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D1 05B8 05BC 05E8 05B8 05D0	3=5+632|79=3@262,0+0|86=3+523|79=0@109,0+0|15=0@101,0+0|12=0@-25,0+547	word
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D0 05B1 05DC 05B9 05D4 05B4 05D9 05DD	23=7+684|138=6@-30,0+265|45=4@215,0+0|42=4+627|46=2@-131,0+0|55=2+522|40=0@114,0+0|3=0@-6,0+626	word
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05EA 05BC 05D5 05B9 05D3 05B8 05D4	42=6+627|79=4@207,0+0|16=4@-20,0+522|46=2@92,0+0|124=2+301|15=0@293,-7+0|107=0+685	word
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D9 05B4 05E9 05B0 05C2 05E8 05B8 05D0 05B5 05DC	55=9+522|117=7@167,0+0|3=7@-6,0+626|79=5@262,0+0|86=5+523|95=2@278,0+0|104=2@21,0+0|96=2@-7,0+723|45=0@86,0+0|138=0+295	word
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05DE 05E6 05D2 05EA	107=3+685|34=2+374|115=1+556|61=0+660	word
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D3 05D5 05D7	44=2+662|124=1+301|16=0+542	word
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05EA 05D5 05E6 05D0 05D5 05EA	107=5+685|124=4+301|3=3+632|115=2@-12,0+544|124=1+301|107=0+685	word
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E6 05D4 05F4 05DC	55=3+522|32=2+365|42=1+627|115=0+556	word
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D2 05F3 05D9 05E8 05E3	25=4+620|86=3@-30,0+493|138=2@-20,0+275|29=1+186|34=0+374	word
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05E9 05B8 05C1 05DC 05D5 05B9 05DD	23=6+684|46=4@82,0+0|124=4@-10,0+291|55=3+522|79=0@227,0+0|100=0@539,0+0|96=0+730	word
+noto-sans-hebrew-regular.ttf	Hebr	he	rtl	-	05D7 05B2 05E0 05BB 05DB 05B8 05BC 05D4	42=7+627|79=4@42,0+0|15=4@101,0+0|52=4+515|84=2@-16,0+0|67=2@-25,0+354|36=0@149,0+0|44=0+662	word
+noto-sans-hebrew-regular.ttf	Hebr	yi	rtl	-	05F2 05B7	73=0@173,0+0|141=0+599	word yi
+noto-sans-hebrew-regular.ttf	Hebr	yi	rtl	-	05D0 05B7	73=0@167,0+0|3=0+632	word yi
+noto-sans-hebrew-regular.ttf	Hebr	yi	rtl	-	05D9 05D9 05B4 05D3 05D9 05E9	96=5+730|138=4+295|16=3+542|45=1@86,0+0|138=1+295|138=0+295	word yi
+noto-sans-hebrew-regular.ttf	Hebr	yi	rtl	-	05E4 05BC 05D0 05B8 05DC 05D0 05B7	73=5@167,0+0|3=5+632|55=4+522|79=2@161,0+0|3=2@-6,0+626|15=0@258,-10+0|75=0+601	word yi
+noto-sans-hebrew-regular.ttf	Hebr	yi	rtl	-	05D1 05BF	85=0@76,0+0|12=0+572	word yi
+# Syriac: joining with the forms of alaph (fin2, fin3, med2), and marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0710 0712	15=2+958|262=1+986|18=0@-75,0+655	U+0710 between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0710	9=0+930	U+0710 alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0712 0712	16=2+968|17=1+740|18=0+730	U+0712 between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712	15=0+958	U+0712 alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0713 0712	16=2+968|21=1+571|18=0@-75,0+655	U+0713 between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0713	19=0+1091	U+0713 alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0715 0712	15=2+958|28=1+525|18=0+730	U+0715 between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0715	27=0+539	U+0715 alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0717 0712	15=2+958|32=1+942|18=0+730	U+0717 between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0717	31=0+930	U+0717 alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0718 0712	15=2+958|34=1+598|18=0+730	U+0718 between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0718	33=0+610	U+0718 alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0719 0712	15=2+958|36=1+277|18=0+730	U+0719 between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0719	35=0+275	U+0719 alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 071A 0712	16=2+968|39=1+541|18=0+730	U+071A between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	071A	37=0+701	U+071A alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 071B 0712	16=2+968|43=1+621|18=0@-100,0+630	U+071B between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	071B	41=0+999	U+071B alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 071D 0712	16=2+968|51=1+310|18=0+730	U+071D between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	071D	49=0+243	U+071D alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 071F 0712	16=2+968|56=1+643|18=0@-65,0+665	U+071F between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	071F	54=0+889	U+071F alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0720 0712	16=2+968|60=1+338|18=0+730	U+0720 between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0720	58=0+656	U+0720 alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0721 0712	16=2+968|64=1+896|18=0+730	U+0721 between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0721	62=0+885	U+0721 alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0722 0712	16=2+968|68=1+296|18=0+730	U+0722 between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0722	66=0+678	U+0722 alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0723 0712	16=2+968|72=1+895|18=0+730	U+0723 between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0723	70=0+886	U+0723 alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0725 0712	16=2+968|80=1+500|18=0@-85,0+645	U+0725 between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0725	78=0+953	U+0725 alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0726 0712	16=2+968|84=1+620|18=0+730	U+0726 between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0726	82=0+843	U+0726 alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0728 0712	15=2+958|91=1+556|18=0+730	U+0728 between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0728	90=0+626	U+0728 alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0729 0712	16=2+968|94=1+676|18=0+730	U+0729 between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0729	92=0+834	U+0729 alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 072A 0712	15=2+958|97=1+525|18=0+730	U+072A between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	072A	96=0+539	U+072A alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 072B 0712	16=2+968|100=1+544|18=0+730	U+072B between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	072B	98=0+945	U+072B alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 072C 0712	15=2+958|103=1+730|18=0+730	U+072C between BETH
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	072C	102=0+743	U+072C alone
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0710	260=1+986|18=0@-75,0+655	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0715 0710	10=1+930|27=0+539	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	072A 0710	10=1+930|96=0+539	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0710 0710	11=1+930|9=0+930	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0718 0710	11=1+930|33=0+610	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0715 0710 0712	15=2+958|9=1+930|27=0+539	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	072A 0710 0712	15=2+958|9=1+930|96=0+539	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0710 0020 0710	9=3+930|3=2+260|260=1+986|18=0@-75,0+655	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	072B 0720 0721 0710	260=3+986|64=2@-60,0+836|60=1+338|101=0+739	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0723 0718 072A 071D 071D 0710	12=5+870|51=4+310|52=3+278|96=2+539|34=1+598|73=0+890	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0721 0720 071F 0710	260=3+986|56=2+643|60=1+338|65=0+880	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0720 072B 0722 0710	260=3+986|68=2@-60,0+236|100=1+544|61=0+341	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0710 0712 0710	260=2+986|18=1@-75,0+655|9=0+930	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0730	141=0@570,-23+0|15=0+958	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	072B 0730 0720 0733	144=2@278,270+0|59=2+652|141=0@274,-5+0|101=0+739	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0715 073C	153=0@203,-73+0|27=0+539	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0747	164=0@570,-23+0|15=0+958	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	072C 0742	159=0@648,-106+0|102=0+743	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0741	158=0@820,-43+0|15=0+958	alaph or marks
+noto-sans-syriac-regular.ttf	Syrc	syr	rtl	-	0712 0308	171=0@570,-23+0|15=0+958	alaph or marks
+# N'Ko: joining and tone marks
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07CA 07D3	94=2+419|68=1+265|96=0+419	U+07CA between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07CB 07D3	94=2+419|71=1+660|96=0+419	U+07CB between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07CC 07D3	94=2+419|74=1+437|96=0+419	U+07CC between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07CD 07D3	94=2+419|77=1+619|96=0+419	U+07CD between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07CE 07D3	94=2+419|80=1+592|96=0+419	U+07CE between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07CF 07D3	94=2+419|83=1+551|96=0+419	U+07CF between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07D0 07D3	94=2+419|86=1+645|96=0+419	U+07D0 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07D1 07D3	94=2+419|89=1+522|96=0+419	U+07D1 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07D2 07D3	94=2+419|92=1+685|96=0+419	U+07D2 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07D3 07D3	94=2+419|95=1+419|96=0+419	U+07D3 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07D4 07D3	94=2+419|98=1+419|96=0+419	U+07D4 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07D5 07D3	94=2+419|101=1+564|96=0+419	U+07D5 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07D6 07D3	94=2+419|104=1+487|96=0+419	U+07D6 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07D7 07D3	94=2+419|107=1+377|96=0+419	U+07D7 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07D8 07D3	94=2+419|110=1+792|96=0+419	U+07D8 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07D9 07D3	94=2+419|113=1+391|96=0+419	U+07D9 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07DA 07D3	94=2+419|116=1+650|96=0+419	U+07DA between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07DB 07D3	94=2+419|119=1+708|96=0+419	U+07DB between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07DC 07D3	94=2+419|122=1+576|96=0+419	U+07DC between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07DD 07D3	94=2+419|125=1+733|96=0+419	U+07DD between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07DE 07D3	94=2+419|128=1+544|96=0+419	U+07DE between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07DF 07D3	94=2+419|131=1+578|96=0+419	U+07DF between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07E0 07D3	94=2+419|134=1+521|96=0+419	U+07E0 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07E1 07D3	94=2+419|137=1+576|96=0+419	U+07E1 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07E2 07D3	94=2+419|140=1+541|96=0+419	U+07E2 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07E3 07D3	94=2+419|143=1+544|96=0+419	U+07E3 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07E4 07D3	94=2+419|146=1+544|96=0+419	U+07E4 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07E5 07D3	94=2+419|149=1+525|96=0+419	U+07E5 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07E6 07D3	94=2+419|152=1+521|96=0+419	U+07E6 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07E7 07D3	94=2+419|155=1+529|96=0+419	U+07E7 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07E8 07D3	94=2+419|158=1+453|96=0+419	U+07E8 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07E9 07D3	94=2+419|161=1+453|96=0+419	U+07E9 between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07EA 07D3	94=2+419|164=1+391|96=0+419	U+07EA between BA
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D2 07DE 07CF	82=2+551|128=1+544|93=0+685	word or marks
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07F2	58=0@136,0+0|27=0+419	word or marks
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07CA 07EB	51=0@136,0+0|18=0+265	word or marks
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07CA 07EC 07D3	94=2+419|52=0@136,0+0|69=0+265	word or marks
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07DE 07ED	53=0@263,0+0|38=0+544	word or marks
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07D3 07EF	55=0@219,0+0|27=0+419	word or marks
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07C1 07C2	10=1+545|9=0+542	word or marks
+noto-sans-nko-regular.ttf	Nkoo	nqo	rtl	-	07FA 07D3	94=1+419|66=0+417	word or marks
+# Mongolian: joining and free variation selectors
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1820	1157=0+919	U+1820 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1820 182A	1292=0+863|1287=2+747	U+1820 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1821	1180=0+824	U+1821 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1821 182A	1296=0+863|1287=2+747	U+1821 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1822	1189=0+993	U+1822 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1822 182A	1301=0+917|1287=2+747	U+1822 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1823	1199=0+932	U+1823 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1823 182A	1305=0+933|1287=2+747	U+1823 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1824	1206=0+932	U+1824 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1824 182A	1309=0+933|1287=2+747	U+1824 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1825	1218=0+1235	U+1825 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1825 182A	1316=0+1224|1287=2+747	U+1825 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1826	1228=0+1235	U+1826 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1826 182A	1324=0+1224|1287=2+747	U+1826 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1827	1239=0+1200	U+1827 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1827 182A	1333=0+1006|1287=2+747	U+1827 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1828	1250=0+632	U+1828 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1828 182A	1288=0+557|1246=1+284|1287=2+747	U+1828 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1829	1270=0+754	U+1829 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1829 182A	1288=0+557|1268=1+614|1287=2+747	U+1829 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A	1289=0+697	U+182A alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 182A 182A	1288=0+557|1138=0+168|1290=1+511|1138=1+168|1287=2+747	U+182A between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182B	1385=0+692	U+182B alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 182B 182A	1288=0+557|1138=0+168|1386=1+507|1138=1+168|1287=2+747	U+182B between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182C	1450=0+928	U+182C alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 182C 182A	1288=0+557|1444=1+330|1138=1+168|1287=2+747	U+182C between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182D	1555=0+928	U+182D alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 182D 182A	1288=0+557|1544=1+330|1138=1+168|1287=2+747	U+182D between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182E	1654=0+632	U+182E alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 182E 182A	1336=0+863|1287=2+747	U+182E between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182F	1662=0+632	U+182F alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 182F 182A	1338=0+863|1287=2+747	U+182F between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1830	1670=0+821	U+1830 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1830 182A	1288=0+557|1671=1+581|1287=2+747	U+1830 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1831	1680=0+821	U+1831 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1831 182A	1288=0+557|1681=1+581|1287=2+747	U+1831 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1832	1686=0+810	U+1832 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1832 182A	1288=0+557|1138=0+168|1687=1+624|1287=2+747	U+1832 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1833	1691=0+813	U+1833 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1833 182A	1288=0+557|1138=0+168|1694=1+857|1287=2+747	U+1833 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1834	1700=0+832	U+1834 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1834 182A	1288=0+557|1701=1+530|1287=2+747	U+1834 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1835	1706=0+561	U+1835 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1835 182A	1288=0+557|1709=1+530|1287=2+747	U+1835 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1836	1718=0+561	U+1836 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1836 182A	1288=0+557|1719=1+361|1287=2+747	U+1836 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1837	1724=0+561	U+1837 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1837 182A	1288=0+557|1725=1+361|1287=2+747	U+1837 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1838	1731=0+660	U+1838 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1838 182A	1288=0+557|1732=1+458|1287=2+747	U+1838 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1839	1737=0+697	U+1839 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1839 182A	1288=0+557|1138=0+168|1738=1+511|1138=1+168|1287=2+747	U+1839 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	183A	1796=0+569	U+183A alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 183A 182A	1288=0+557|1138=0+168|1797=1+384|1138=1+168|1287=2+747	U+183A between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	183B	1913=0+568	U+183B alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 183B 182A	1288=0+557|1138=0+168|1914=1+381|1138=1+168|1287=2+747	U+183B between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	183C	2003=0+957	U+183C alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 183C 182A	1288=0+557|2004=1+655|1287=2+747	U+183C between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	183D	2009=0+880	U+183D alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 183D 182A	1288=0+557|2010=1+578|1287=2+747	U+183D between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	183E	2013=0+1153	U+183E alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 183E 182A	1288=0+557|2015=1+521|1287=2+747	U+183E between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	183F	2020=0+973	U+183F alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 183F 182A	1288=0+557|2021=1+787|1287=2+747	U+183F between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1840	2024=0+1153	U+1840 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1840 182A	1288=0+557|2025=1+805|1287=2+747	U+1840 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1841	2030=0+706	U+1841 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1841 182A	1288=0+557|2031=1+566|1287=2+747	U+1841 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1842	2035=0+1242	U+1842 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1842 182A	1288=0+557|2036=1+1102|1287=2+747	U+1842 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1844	2044=0+899	U+1844 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1844 182A	1288=0+557|2047=1+484|1287=2+747	U+1844 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1847	2078=0+1126	U+1847 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1847 182A	1288=0+557|2081=1+573|1287=2+747	U+1847 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	184B	2120=0+697	U+184B alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 184B 182A	1288=0+557|2121=1+511|1287=2+747	U+184B between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	185E	2511=0+993	U+185E alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 185E 182A	1351=0+917|1287=2+747	U+185E between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1860	2523=0+932	U+1860 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1860 182A	1359=0+933|1287=2+747	U+1860 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1873	2842=0+993	U+1873 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1873 182A	1371=0+917|1287=2+747	U+1873 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1876	2935=0+660	U+1876 alone
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1876 182A	1288=0+557|2936=1+540|1287=2+747	U+1876 between BA
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1820 180B	1154=0+824|1123=0+0	U+1820 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1820 180B	1295=0+1170|1123=0+0	final U+1820 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1820 180C	1160=0+415|1125=0+0	U+1820 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1820 180C	1288=0+557|1138=0+168|1152=1+427|1125=1+0	final U+1820 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1820 180D	1157=0+919|1127=0+0	U+1820 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1820 180D	1295=0+1170|963=0+770	final U+1820 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1821 180B	1184=0+415|1123=0+0	U+1821 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1821 180B	1299=0+1170|1123=0+0	final U+1821 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1821 180C	1180=0+824|1125=0+0	U+1821 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1821 180C	1288=0+557|1138=0+168|1178=1+427|1125=1+0	final U+1821 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1821 180D	1180=0+824|963=0+770	U+1821 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1821 180D	1299=0+1170|963=0+770	final U+1821 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1822 180B	1193=0+548|1123=0+0	U+1822 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1822 180B	1302=0+1167|961=0+770	final U+1822 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1822 180C	1196=0+548|1125=0+0	U+1822 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1822 180C	1302=0+1167|962=0+770	final U+1822 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1822 180D	1189=0+993|1127=0+0	U+1822 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1822 180D	1302=0+1167|963=0+770	final U+1822 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1828 180B	1245=0+632|1123=0+0	U+1828 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1828 180B	1288=0+557|1138=0+168|1247=1+427|1123=1+0	final U+1828 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1828 180C	1253=0+707|1125=0+0	U+1828 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1828 180C	1288=0+557|1138=0+168|1243=1+427|1125=1+0	final U+1828 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1828 180D	1250=0+632|963=0+770	U+1828 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1828 180D	1288=0+557|1254=1+427|1127=1+0	final U+1828 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182C 180B	1454=0+928|1123=0+0	U+182C with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 182C 180B	1288=0+557|1452=1+663|1123=1+0	final U+182C with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182C 180C	1443=0+517|1125=0+0	U+182C with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 182C 180C	1288=0+557|1448=1+663|962=1+770	final U+182C with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182C 180D	1450=0+928|963=0+770	U+182C with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 182C 180D	1288=0+557|1448=1+663|963=1+770	final U+182C with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182D 180B	1550=0+928|1123=0+0	U+182D with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 182D 180B	1288=0+557|1548=1+663|1123=1+0	final U+182D with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182D 180C	1543=0+517|1125=0+0	U+182D with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 182D 180C	1288=0+557|1138=0+168|1541=1+668|1125=1+0	final U+182D with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182D 180D	1555=0+928|963=0+770	U+182D with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 182D 180D	1288=0+557|1552=1+663|1127=1+0	final U+182D with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1830 180B	1670=0+821|961=0+770	U+1830 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1830 180B	1288=0+557|1673=1+428|1123=1+0	final U+1830 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1830 180C	1670=0+821|962=0+770	U+1830 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1830 180C	1288=0+557|1672=1+831|1125=1+0	final U+1830 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1830 180D	1670=0+821|963=0+770	U+1830 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1830 180D	1288=0+557|1668=1+685|963=1+770	final U+1830 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1833 180B	1696=0+810|1123=0+0	U+1833 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1833 180B	1288=0+557|1689=1+863|1123=1+0	final U+1833 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1833 180C	1691=0+813|962=0+770	U+1833 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1833 180C	1288=0+557|1138=0+168|1693=1+1000|962=1+770	final U+1833 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1833 180D	1691=0+813|963=0+770	U+1833 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1833 180D	1288=0+557|1138=0+168|1693=1+1000|963=1+770	final U+1833 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1836 180B	1714=0+561|1123=0+0	U+1836 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1836 180B	1288=0+557|1138=0+168|1712=1+501|961=1+770	final U+1836 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1836 180C	1718=0+561|962=0+770	U+1836 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1836 180C	1288=0+557|1138=0+168|1712=1+501|962=1+770	final U+1836 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1836 180D	1718=0+561|963=0+770	U+1836 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1836 180D	1288=0+557|1138=0+168|1712=1+501|963=1+770	final U+1836 with a variation selector
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182E 1823 1829 182D 1823 182F	1653=0+492|1202=1+573|1278=2+1142|1202=4+573|1660=5+383	word
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1822 1834 1822 182D	1301=0+917|1701=2+530|1194=3+361|1541=4+668	word
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182C 1820 182D 1820 1828	1449=0+788|1155=1+284|1556=2+568|1155=3+284|1243=4+427	word
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1830 1820 1822 1828	1669=0+681|1155=1+284|1195=2+722|1243=3+427	word
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182A 1820 1822 1828 180E 1820	1292=0+863|1195=2+722|1248=3+427|1=4+55|1160=5+415	word
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1826 1828	1225=0+1426|1243=1+427	word
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	182E 1823 1829 182D 1823 182F 202F 1824 1828	1653=0+492|1202=1+573|1278=2+1142|1202=4+573|1660=5+383|1137=6+260|1135=6+0|1209=7+618|1243=8+427	word
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1832 1821 1837 1821	1685=0+670|1181=1+284|1725=2+361|1178=3+427	word
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1821 182D 1826 1833 1821	1179=0+492|1616=1+838|1692=3+613|1178=4+427	word
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1810 1811	883=0+572|884=1+572	word
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1802	876=0+324	word
+noto-sans-mongolian-regular.ttf	Mong	mn	ltr	-	1828 1820 1837 1820	1249=0+492|1155=1+284|1725=2+361|1152=3+427	word

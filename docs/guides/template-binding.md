@@ -2,6 +2,16 @@
 
 `Presentation.Bind` fills a template with JSON data. A template is an ordinary deck: its texts hold tags such as `{{customer.name}}`, and shapes and slides that repeat or depend on a condition have a marker in their name or alternative text. Everything can be typed in a presentation program. The types are in the namespace `PowerSharp.Binding`. The code below is that of the sample `samples/PowerSharp.Samples.TemplateBinding`, which runs in the tests.
 
+<!-- snippet-context
+using System.Text.Json;
+using PowerSharp;
+using PowerSharp.Binding;
+static Stream file = null!;
+static string json = null!;
+static Presentation template = null!;
+static BindResult result = null!;
+-->
+
 ```csharp
 using var template = Presentation.Load(file);
 using var document = JsonDocument.Parse(json);

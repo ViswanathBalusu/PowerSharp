@@ -1,0 +1,5 @@
+loaded Ppt, slides 1
+replaced 1
+slide 1: Plan of the new year
+slide 2: Plan of the new year
+saved True

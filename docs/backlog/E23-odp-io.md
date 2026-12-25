@@ -1483,7 +1483,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.25.05 — Encryption interoperability
 
-- Status: todo
+- Status: review (first nightly run on GitHub)
 - Estimate: S
 - Depends on: T23.14.04
 - Spec: TR-ODP-009
@@ -1506,7 +1506,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 - Status: todo
 - Milestone: M5
 - Priority: P1
-- Depends on: S23.25, S36.06
+- Depends on: S36.06
 - Spec: TR-ODP-010, TR-ODP-011, FR-ODP-454, NFR-ODP-001..006, FR-ODP-505
 - Story: As the project owner, I want ODF robustness, speed and documentation in place, so that the epic can close with confidence.
 - Acceptance criteria:
@@ -1553,3 +1553,12 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 - Done when: The guide covers support, options, encryption, round-trip markers and the loss table; samples convert ODP ↔ PPTX with reports; agent docs describe ODF formats in `previewConversion`.
 - Tests: tests/PowerSharp.Tests/Docs/DocsCodeReferenceTests.cs covers the guide's codes; samples run in the samples job.
 
+#### T23.26.05 — Ink as a picture in ODP and PPT
+
+- Status: todo
+- Estimate: M
+- Depends on: T23.26.03, S15.23
+- Spec: FR-ODP-414
+- Files: src/PowerSharp/Formats/Odf/Writer/, src/PowerSharp/Formats/Ppt/Writer/, tests/PowerSharp.Tests/Formats/Odf/
+- Done when: Ink without a stored picture is drawn when the file is saved and written as a picture with the same frame, reported as `PS2359` in ODP and `PS2261` in PPT; without a drawing service it is left out and reported, as today.
+- Tests: Ink made by code is a picture in the saved ODP and PPT files and looks as in the rendered slide; the entries `omitted` of corpus/compat/manifest.json are gone for ink.

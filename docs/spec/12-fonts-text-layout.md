@@ -466,7 +466,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-141 | Shaping MUST run the stages of section 6.10.1 in order: normalization, character-to-glyph mapping with variation selectors, RTL mirroring, script-shaper preprocessing, GSUB feature stages, GPOS, fallback positioning, default-ignorable handling. | P0 | M2 | U |
 | FR-LYT-142 | GSUB lookup types 1–8 (single, multiple, alternate, ligature, context formats 1–3, chaining context formats 1–3, extension, reverse chaining single) MUST be implemented with every lookup flag and mark filtering set. | P0 | M2 | U |
 | FR-LYT-143 | GPOS lookup types 1–9 (single, pair formats 1 and 2, cursive, mark-to-base, mark-to-ligature, mark-to-mark, context, chaining context, extension) MUST be implemented; device tables MUST be ignored and variation-index deltas applied. | P0 | M2 | U |
-| FR-LYT-144 | Feature selection MUST map ISO 15924 scripts to OpenType script tags (preferring the new Indic tags such as `dev2`, `bng2`, `knd2`, `mym2`), map BCP 47 languages to language-system tags with a table generated from the OpenType language-tag registry, fall back to the default language system and `DFLT`, and apply the required feature. | P0 | M2 | U |
+| FR-LYT-144 | Feature selection MUST map ISO 15924 scripts to OpenType script tags (preferring the new Indic tags such as `dev2`, `bng2`, `knd2`, `mym2`), map BCP 47 languages to language-system tags with a table generated from the OpenType language-tag registry, fall back to the default language system and `DFLT`, and apply the required feature. The language systems `PGR ` and `KGE ` are selected only by `el-polyton` and `ka-Geok`. | P0 | M2 | U |
 | FR-LYT-145 | Default features MUST be those of section 6.10.3 for each shaper, with `kern` controlled by the run's kerning threshold ([11]). | P0 | M2 | U |
 | FR-LYT-146 | When GPOS has no `kern` feature for the script, the legacy `kern` table MUST supply pair adjustments. | P0 | M2 | U |
 | FR-LYT-147 | When GPOS does not position a combining mark, fallback mark positioning MUST place it by canonical combining class relative to the base glyph's bounds (section 6.10.4). | P1 | M2 | U, V |
@@ -481,14 +481,14 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-LYT-170 | The Arabic shaper MUST serve Arabic, Syriac, N'Ko, Mongolian, Mandaic, Manichaean, Psalter Pahlavi, Adlam, Hanifi Rohingya and Sogdian: joining analysis from Joining_Type with ZWJ and ZWNJ, features `isol`, `fina`, `fin2`, `fin3`, `medi`, `med2`, `init`, `rlig`, `calt`, `mset`, and mark reordering per UTR #53. | P0 | M2 | U, V |
+| FR-LYT-170 | The Arabic shaper MUST serve Arabic, Syriac, N'Ko, Mongolian, Mandaic, Manichaean, Psalter Pahlavi, Adlam, Hanifi Rohingya and Sogdian: joining analysis from Joining_Type with ZWJ and ZWNJ, features `isol`, `fina`, `fin2`, `fin3`, `medi`, `med2`, `init`, `rlig`, `calt`, `mset`, and mark reordering per UTR #53. An Alaph without a letter before it takes `isol`. | P0 | M2 | U, V |
 | FR-LYT-171 | Mongolian free variation selectors (U+180B–U+180D and U+180F) MUST be honoured through the font's `cmap` format 14 or GSUB. | P1 | M2 | U |
 | FR-LYT-172 | Hebrew MUST use the default shaper plus composition to presentation forms (U+FB1D–U+FB4F) when the font lacks GPOS mark positioning. | P1 | M2 | U |
-| FR-LYT-173 | The Indic shaper MUST cover Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada and Malayalam: syllable identification, base consonant selection, reph, pre-base matras, halant handling, the feature sequence of the Microsoft specification, old and new script-tag behaviour, and a dotted circle (U+25CC) for broken clusters. | P0 | M2 | U, V |
-| FR-LYT-174 | Khmer and Myanmar MUST use their dedicated shapers per their Microsoft specifications. | P1 | M2 | U |
-| FR-LYT-175 | Scripts the Universal Shaping Engine specification assigns to it MUST use a USE shaper with USE categories generated from the UCD and the specification's overrides. | P1 | M2 | U |
+| FR-LYT-173 | The Indic shaper MUST cover Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada and Malayalam: syllable identification, base consonant selection, reph, pre-base matras, halant handling, the feature sequence of the Microsoft specification, old and new script-tag behaviour, and a dotted circle (U+25CC) for broken clusters. Reph follows every vowel sign in Devanagari and Gujarati; Telugu forms it only for RA, virama and ZWJ; a consonant, virama and ZWJ at the end of a syllable is a half form; a ZWJ in the input of an Indic feature other than `abvm` and `blwm` is not skipped. | P0 | M2 | U, V |
+| FR-LYT-174 | Khmer and Myanmar MUST use their dedicated shapers per their Microsoft specifications. Khmer subscripts take `blwf` and `pstf`. | P1 | M2 | U |
+| FR-LYT-175 | Scripts the Universal Shaping Engine specification assigns to it MUST use a USE shaper with USE categories generated from the UCD and the specification's overrides. Sinhala U+0DCA after a vowel sign counts as a vowel sign above; a form that `pref` replaces by the same glyph is reordered too. | P1 | M2 | U |
 | FR-LYT-176 | Hangul MUST compose jamo sequences to precomposed syllables when the font has them, otherwise apply `ljmo`, `vjmo` and `tjmo`. | P0 | M2 | U |
-| FR-LYT-177 | Thai and Lao MUST decompose SARA AM (U+0E33, U+0EB3) when the font lacks the precomposed glyph and position marks; the legacy Windows PUA fallback for fonts without layout tables is P2. | P0 | M2 | U |
+| FR-LYT-177 | Thai and Lao MUST decompose SARA AM (U+0E33, U+0EB3) when the font maps both parts, so that the nikhahit stands below a tone mark, and position marks; the legacy Windows PUA fallback for fonts without layout tables is P2. | P0 | M2 | U |
 | FR-LYT-178 | Emoji ZWJ, modifier, keycap, tag and flag sequences MUST shape as one cluster through the font's GSUB or colour tables, falling back to their components when the font has no ligature. | P0 | M2 | U, V |
 
 ### 4.7 Paragraph layout
@@ -804,7 +804,7 @@ The Han, Hiragana and Katakana chains are ordered by the run language (`ja` firs
 
 - The bidi paragraph is the DrawingML paragraph. A line break item enters the bidi text as U+2028 (white space, not a paragraph separator); a tab as U+0009 (segment separator); fields' text as itself; inline objects and preserved items as U+FFFC.
 - Bullets and automatic-number labels are not part of the paragraph's bidi text; a label is resolved as its own bidi paragraph with the paragraph's direction.
-- Mirrored glyphs use the font's `rtlm` feature when present, else Bidi_Mirroring_Glyph.
+- Mirroring: a character is replaced by its Bidi_Mirroring_Glyph when the face maps that; only the other characters of an odd level get the feature `rtlm`.
 
 ### 6.9 Line-breaking tailoring
 
@@ -845,7 +845,7 @@ U+00AD (soft hyphen) is a break opportunity that renders a hyphen-minus when the
 3. **Mirror** characters at odd bidi levels (section 6.8).
 4. **Preprocess** with the script shaper: Arabic joining forms, Indic and USE syllable analysis and reordering, Hangul composition, Thai SARA AM decomposition.
 5. **Substitute**: apply GSUB features by stage (section 6.10.3); within one stage lookups run in lookup-list order with each lookup's flags.
-6. **Position**: start from `hmtx` (or `vmtx`) advances, apply GPOS features, the legacy `kern` table when GPOS has no `kern`, fallback mark positioning, and zero the advance of marks whose GDEF class is mark.
+6. **Position**: start from `hmtx` (or `vmtx`) advances, apply GPOS features, the legacy `kern` table when GPOS has no `kern`, fallback mark positioning, and zero the advance of glyphs whose GDEF class is mark: after positioning by default and for Arabic, Hebrew, Thai and Lao; before positioning for Myanmar and USE; never for Indic, Khmer and Hangul, whose fonts class spacing vowel signs as marks.
 7. **Finish**: hide default-ignorable code points (zero-advance invisible glyph), merge clusters to grapheme boundaries, compute `UnsafeToBreak` flags.
 
 #### 6.10.2 Shaper selection

@@ -1,5 +1,5 @@
 {
-  "$comment": "External archives that tests read (FR-TST-373, SR-TST-009). They are never committed: 'dotnet run tools/suites/FetchSuites.cs' downloads them into docs/standards/cache and checks every hash. 'sha256' is the hash of the download; 'member' is a file inside it that is kept instead of the whole archive, and 'memberSha256' its hash.",
+  "$comment": "External archives that tests read (FR-TST-373, SR-TST-009). They are never committed: 'dotnet run tools/suites/FetchSuites.cs' downloads them into docs/standards/cache and checks every hash. 'sha256' is the hash of the download; 'member' is a file inside it that is kept instead of the whole archive, and 'memberSha256' its hash. 'repositoryPath' stands in place of 'cachePath' for a file that is committed. A 'sha256' of null is an archive that nobody has fetched yet: '--only <suite>' prints its hash. 'expectedPass' lists the parts that pass completely with their numbers of cases, 'knownFailures' the names of the cases that do not.",
   "schemaVersion": 1,
   "suites": [
     {
@@ -202,6 +202,138 @@
           "url": "https://docs.oasis-open.org/office/OpenDocument/v1.4/os/schemas/OpenDocument-v1.4-dsig-schema.rng",
           "sha256": "e8a22d312eeaaa53068f4f84f7f4abd46312d9e18519452049a69cf496995305",
           "cachePath": "suites/odf-1.4/signatures.rng"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    },
+    {
+      "name": "ucd-17.0.0-tests",
+      "version": "Unicode 17.0.0 (UTS #51 17.0 for emoji-test.txt)",
+      "source": "https://www.unicode.org/Public/17.0.0/",
+      "license": "Unicode-3.0",
+      "archives": [
+        {
+          "url": "https://www.unicode.org/Public/17.0.0/ucd/BidiTest.txt",
+          "sha256": "888bdfc8090652272d1f859cdb00ae659e2dc6c26740be61ef1d03998a687620",
+          "repositoryPath": "eng/unicode/17.0.0/BidiTest.txt"
+        },
+        {
+          "url": "https://www.unicode.org/Public/17.0.0/ucd/BidiCharacterTest.txt",
+          "sha256": "a3e6e905ab5afbe318a96df5401d0372a04cd73ef139ab5e3cf0ae241c255488",
+          "repositoryPath": "eng/unicode/17.0.0/BidiCharacterTest.txt"
+        },
+        {
+          "url": "https://www.unicode.org/Public/17.0.0/ucd/auxiliary/LineBreakTest.txt",
+          "sha256": "e69884e0dde6a8724873f885d68c52dc14518abf9ae4ca9e2283b8773db3b752",
+          "repositoryPath": "eng/unicode/17.0.0/LineBreakTest.txt"
+        },
+        {
+          "url": "https://www.unicode.org/Public/17.0.0/ucd/auxiliary/GraphemeBreakTest.txt",
+          "sha256": "e2d134d2c52919bace503ebb6a551c1855fe1a1faec18478c78fff254a1793ec",
+          "repositoryPath": "eng/unicode/17.0.0/GraphemeBreakTest.txt"
+        },
+        {
+          "url": "https://www.unicode.org/Public/17.0.0/ucd/auxiliary/WordBreakTest.txt",
+          "sha256": "1de23a75f37904abc7d206239ee8d34f8fdf0fb4ab32a7174dfbabbde25419b2",
+          "repositoryPath": "eng/unicode/17.0.0/WordBreakTest.txt"
+        },
+        {
+          "url": "https://www.unicode.org/Public/17.0.0/ucd/auxiliary/SentenceBreakTest.txt",
+          "sha256": "12cb47d028ded0c1cb8a28558f95479cbcd24559c46977015c82f3b50a1cc6e4",
+          "repositoryPath": "eng/unicode/17.0.0/SentenceBreakTest.txt"
+        },
+        {
+          "url": "https://www.unicode.org/Public/17.0.0/ucd/NormalizationTest.txt",
+          "sha256": "5019ffd530751a741900c849c0e010332f142a3612234639bd200b82138a87db",
+          "repositoryPath": "eng/unicode/17.0.0/NormalizationTest.txt"
+        },
+        {
+          "url": "https://www.unicode.org/Public/17.0.0/emoji/emoji-test.txt",
+          "sha256": "1d8a944f88d7952f7ef7c5167fef3c67995bcae24543949710231b03a201acda",
+          "repositoryPath": "eng/unicode/17.0.0/emoji-test.txt"
+        }
+      ],
+      "expectedPass": [
+        { "name": "BidiTest.txt", "cases": 770241 },
+        { "name": "BidiCharacterTest.txt", "cases": 91707 },
+        { "name": "LineBreakTest.txt", "cases": 19338 },
+        { "name": "GraphemeBreakTest.txt", "cases": 766 },
+        { "name": "WordBreakTest.txt", "cases": 1944 },
+        { "name": "NormalizationTest.txt", "cases": 20034 },
+        { "name": "emoji-test.txt", "cases": 5225 }
+      ],
+      "knownFailures": []
+    },
+    {
+      "name": "pngsuite-2017jul19",
+      "version": "2017jul19",
+      "source": "http://www.schaik.com/pngsuite/",
+      "license": "LicenseRef-permission-1",
+      "archives": [
+        {
+          "url": "http://www.schaik.com/pngsuite/PngSuite-2017jul19.zip",
+          "sha256": "f9b919cbc2dbca6284941c50adbe23294e3d6fb1d005a06ef5686835c7d2de60",
+          "cachePath": "suites/pngsuite-2017jul19/PngSuite-2017jul19.zip"
+        }
+      ],
+      "expectedPass": [
+        { "name": "valid images", "cases": 162 },
+        { "name": "images with a wrong CRC of a critical chunk", "cases": 2 },
+        { "name": "corrupt images, which are rejected", "cases": 12 }
+      ],
+      "knownFailures": []
+    },
+    {
+      "name": "w3c-svg-1.1-tests",
+      "version": "SVG 1.1 (2nd edition) test suite, 16 August 2011",
+      "source": "https://www.w3.org/Graphics/SVG/Test/20110816/",
+      "license": "W3C-20150513",
+      "archives": [
+        {
+          "url": "https://www.w3.org/Graphics/SVG/Test/20110816/archives/W3C_SVG_11_TestSuite.tar.gz",
+          "sha256": null,
+          "cachePath": "suites/w3c-svg-1.1-tests/W3C_SVG_11_TestSuite.tar.gz"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    },
+    {
+      "name": "html5lib-tests",
+      "version": "commit c5495c539ca8a79c3c5107f5f14010bcff9a35d5",
+      "source": "https://github.com/html5lib/html5lib-tests",
+      "license": "MIT",
+      "archives": [
+        {
+          "url": "https://codeload.github.com/html5lib/html5lib-tests/zip/c5495c539ca8a79c3c5107f5f14010bcff9a35d5",
+          "sha256": null,
+          "cachePath": "suites/html5lib-tests/html5lib-tests.zip"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    },
+    {
+      "name": "token-vocabularies",
+      "version": "cl100k_base, o200k_base and r50k_base",
+      "source": "https://github.com/openai/tiktoken",
+      "license": "MIT",
+      "archives": [
+        {
+          "url": "https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken",
+          "sha256": "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7",
+          "cachePath": "suites/token-vocabularies/cl100k_base.tiktoken"
+        },
+        {
+          "url": "https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken",
+          "sha256": "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d",
+          "cachePath": "suites/token-vocabularies/o200k_base.tiktoken"
+        },
+        {
+          "url": "https://openaipublic.blob.core.windows.net/encodings/r50k_base.tiktoken",
+          "sha256": null,
+          "cachePath": "suites/token-vocabularies/r50k_base.tiktoken"
         }
       ],
       "expectedPass": [],

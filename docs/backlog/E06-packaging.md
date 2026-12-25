@@ -833,7 +833,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 - Status: todo
 - Milestone: M1
 - Priority: P1
-- Depends on: S38.02, S38.03, S38.04, S06.10
+- Depends on: T38.02.05, T38.02.08, S38.03, S38.04, S06.10
 - Spec: FR-PKG-500..502
 - Story: As an AI agent, I want to see a deck's package facts, choose save options safely and learn about orphan parts, repairs and signatures, so that I can save decks correctly and explain risks.
 - Acceptance criteria:
@@ -845,7 +845,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 - Status: todo
 - Estimate: S
-- Depends on: T06.10.01, S38.02
+- Depends on: T06.10.01, T38.02.05, T38.02.08
 - Spec: FR-PKG-500
 - Files: src/PowerSharp/Agent/View/PackageView.cs
 - Done when: `Describe` at `Full` level emits the `package` object of spec 06 §12.1 from the presentation's source package information.

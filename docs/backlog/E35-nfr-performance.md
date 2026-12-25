@@ -202,7 +202,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 - Status: todo
 - Milestone: M2
 - Priority: P1
-- Depends on: S35.03, S21.01, S21.02
+- Depends on: T35.03.02, S21.01, S21.02
 - Spec: NFR-NFR-001..010, NFR-NFR-070..073
 - Story: As a server developer, I want load and save speed measured per size class and format, so that I can rely on documented throughput.
 - Acceptance criteria:
@@ -256,7 +256,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S35.03, S24.01, S25.01, S25.07, S27.01, S12.05, S14.02
+- Depends on: T35.03.02, S24.01, S25.01, S25.07, S27.01, S12.05, S14.02
 - Spec: NFR-NFR-020..027, NFR-NFR-040..044, NFR-NFR-050..056, NFR-NFR-060..065
 - Story: As a server developer, I want rendering, export, text and codec costs measured, so that thumbnails, previews and PDF conversion have known throughput.
 - Acceptance criteria:
@@ -330,7 +330,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S35.03, S38.02, S38.03, S38.04, S38.05, S38.06, S38.08, S38.09, S39.02
+- Depends on: T35.03.02, T38.02.05, T38.02.08, S38.03, S38.04, S38.05, S38.06, S38.08, T38.09.05, S39.02
 - Spec: NFR-NFR-080..090
 - Story: As an AI agent developer, I want the agent paths measured, so that tool calls stay fast enough for interactive loops.
 - Acceptance criteria:
@@ -382,7 +382,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S35.03, S01.07, S27.01
+- Depends on: T35.03.02, S01.07, S27.01
 - Spec: NFR-NFR-100..109, TR-NFR-012
 - Story: As a server operator, I want memory use bounded and leak-free, so that conversion services run with predictable footprints.
 - Acceptance criteria:
@@ -444,7 +444,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S35.03, S02.04, S02.06
+- Depends on: T35.03.02, T02.04.03, T02.06.02, T02.06.04, T02.06.05, T02.06.06
 - Spec: NFR-NFR-120..124, NFR-NFR-130..134, NFR-NFR-140..145
 - Story: As a server and app developer, I want scaling, start-up and size measured, so that PowerSharp fits batch servers, serverless functions and mobile apps.
 - Acceptance criteria:
@@ -495,7 +495,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 - Status: todo
 - Estimate: S
-- Depends on: S02.06
+- Depends on: T02.06.06
 - Spec: NFR-NFR-140, NFR-NFR-141, NFR-NFR-142, NFR-NFR-143, NFR-NFR-144, NFR-NFR-145
 - Files: eng/size-budgets.json, tools/SizeCheck/SizeCheck.cs, .github/workflows/ci.yml
 - Done when: CI measures assembly, AOT app, MCP binary, native binary, resource and package sizes and saved-PPTX size ratios against the budgets file and fails on excess.
@@ -523,15 +523,15 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 - Done when: The quick suite runs on R2 against the main baseline, applies the time and allocation thresholds, and honours the `perf-accepted` label with a required justification.
 - Tests: A branch with an injected slowdown fails; the run log is recorded in the PR.
 
-#### T35.09.02 — Nightly suite and trend store
+#### T35.09.02 — Nightly suite on R1
 
 - Status: todo
 - Estimate: M
-- Depends on: T35.09.01, T35.01.03
+- Depends on: T35.09.01, T35.01.03, T35.09.06
 - Spec: FR-NFR-071, FR-NFR-074
-- Files: .github/workflows/perf-nightly.yml, tools/PowerSharp.Bench/TrendStore.cs
-- Done when: The full suite runs on R1 nightly and appends results to the trend store; baselines come only from main-branch results.
-- Tests: tools/PowerSharp.Bench.Tests/TrendStoreTests.cs covers append-only writes and baseline selection.
+- Files: .github/workflows/perf-nightly.yml
+- Done when: The full suite runs on R1 nightly and appends its results to the trend store of T35.09.06.
+- Tests: The nightly job on R1.
 
 #### T35.09.03 — Regression issue automation
 
@@ -557,18 +557,28 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 - Status: todo
 - Estimate: S
-- Depends on: T35.09.02
+- Depends on: T35.09.06
 - Spec: FR-NFR-073, NFR-NFR-266
 - Files: tools/PowerSharp.Bench/TrendReport.cs, docs/perf/README.md
 - Done when: Static trend charts and a budget-versus-measured table are generated for the docs site per release.
 - Tests: The docs build includes the generated pages; a snapshot test covers the table format.
+
+#### T35.09.06 — Trend store
+
+- Status: todo
+- Estimate: S
+- Depends on: T35.09.01
+- Spec: FR-NFR-071
+- Files: tools/PowerSharp.Bench/TrendStore.cs
+- Done when: Benchmark results are appended to a store of plain files with the commit, the branch and the computer of each run; baselines come only from results of the main branch on the same computer. The store needs no reference computer.
+- Tests: tools/PowerSharp.Bench.Tests/TrendStoreTests.cs covers append-only writes and baseline selection.
 
 ### S35.10 — Reliability: soak, determinism, cancellation and robustness
 
 - Status: todo
 - Milestone: M7
 - Priority: P0
-- Depends on: S35.03, S36.03, S36.06
+- Depends on: T35.03.02, S36.03, S36.06
 - Spec: NFR-NFR-150..158, TR-NFR-003, TR-NFR-004, TR-NFR-013, TR-NFR-014
 - Story: As a service operator, I want long-running, concurrent and cancelled workloads proven stable and deterministic, so that PowerSharp can run unattended.
 - Acceptance criteria:
@@ -579,7 +589,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 - Status: todo
 - Estimate: M
-- Depends on: T35.03.03
+- Depends on: T35.03.02
 - Spec: NFR-NFR-150, TR-NFR-003
 - Files: tools/PowerSharp.Soak/Soak.cs, .github/workflows/soak.yml
 - Done when: The procedure of spec §6.3 runs for a configurable duration, samples resources every minute, fits the trend and reports pass or fail.
@@ -671,7 +681,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 - Status: todo
 - Estimate: S
-- Depends on: T35.11.01
+- Depends on: none
 - Spec: FR-NFR-111, TR-NFR-009
 - Files: tools/DocChecks/ThreatModelLinks.cs
 - Done when: A check fails when a mitigation lacks a requirement ID or a test path, or links to one that does not exist.
@@ -742,7 +752,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 - Status: todo
 - Milestone: M7
 - Priority: P0
-- Depends on: S02.06, T02.03.02, T02.03.03
+- Depends on: T02.06.02, T02.06.04, T02.06.05, T02.06.06, T02.03.02, T02.03.03
 - Spec: NFR-NFR-200..205, TR-NFR-007
 - Story: As a consumer in a regulated organization, I want verifiable SBOMs, provenance and signatures, so that I can approve PowerSharp under supply-chain policies.
 - Acceptance criteria:
@@ -803,7 +813,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 - Status: todo
 - Estimate: S
-- Depends on: T02.06.04, T02.07.02, T02.08.03, T02.08.05, T35.12.03
+- Depends on: T02.06.04, T02.08.03, T02.08.05, T35.12.03
 - Spec: TR-NFR-007
 - Files: tools/SbomTools/ReleaseValidation.cs
 - Done when: The release gate validates SBOM schemas, provenance and signatures and records the Scorecard score.
@@ -814,7 +824,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 - Status: todo
 - Milestone: M7
 - Priority: P0
-- Depends on: S27.01, S38.04, S30.03, S30.11
+- Depends on: S27.01, S38.04, T30.03.04, T30.11.01, T30.11.02, T30.11.03
 - Spec: NFR-NFR-210..217, TR-NFR-008
 - Story: As a compliance engineer, I want measurable accessibility conformance per output format, so that products built on PowerSharp can meet the European Accessibility Act and EN 301 549.
 - Acceptance criteria:
@@ -835,7 +845,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 - Status: todo
 - Estimate: M
-- Depends on: S30.11
+- Depends on: T30.11.01, T30.11.02, T30.11.03
 - Spec: NFR-NFR-212
 - Files: tests/PowerSharp.Conformance/Accessibility/HtmlAccessibilityChecker.cs
 - Done when: An in-house checker verifies language, alternative text, heading order, table headers and contrast in HTML and HTML5 exports.
@@ -925,7 +935,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.14.04 — Unicode stress corpus
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: S12.03, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: NFR-NFR-233
@@ -967,7 +977,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.15.01 — Compatibility corpus
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: NFR-NFR-247
@@ -1049,19 +1059,19 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.16.02 — Samples job
 
-- Status: todo
+- Status: review (first run of the samples step on GitHub with the new samples)
 - Estimate: S
 - Depends on: T02.03.02, T02.03.03
 - Spec: NFR-NFR-261
-- Files: samples/Directory.Build.props, .github/workflows/samples.yml
+- Files: .github/workflows/ci.yml, tests/PowerSharp.Samples.Tests/PersonaSampleTests.cs
 - Done when: Every sample builds and runs in CI with expected-output checks, and each persona of [00] §4 has at least one sample.
 - Tests: The samples job.
 
 #### T35.16.03 — Snippet compilation
 
-- Status: todo
+- Status: review (first run of the docs workflow with the snippets step)
 - Estimate: M
-- Depends on: T35.16.02
+- Depends on: none
 - Spec: NFR-NFR-262
 - Files: tools/DocChecks/SnippetExtractor.cs
 - Done when: C# code blocks in `docs/guides` are extracted into a generated project and compiled in CI, with an opt-out marker for illustrative fragments.
@@ -1112,7 +1122,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 - Status: todo
 - Milestone: M7
 - Priority: P0
-- Depends on: S26.01, S36.07, S35.05
+- Depends on: S26.01, S36.07, T35.05.01
 - Spec: NFR-NFR-280..282, TR-NFR-011
 - Story: As the project owner, I want the native core on by default only where it is proven faster and equivalent, so that users get speed without risk.
 - Acceptance criteria:

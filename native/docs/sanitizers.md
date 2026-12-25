@@ -32,7 +32,13 @@ RUSTUP_TOOLCHAIN=nightly-2026-12-01 cargo xtask test --miri
 - AddressSanitizer runs on linux-x64 with clang, because LeakSanitizer does not work on the other systems of the core. The library is in
   `target/asan`, apart from the regular one.
 - The replays run every file of `fuzz/seeds/<target>` once, for `decode` also the golden and the malformed display lists, and the files of
-  `fuzz/corpus/<target>` when a corpus of the nightly campaign was put there.
+  `fuzz/corpus/<target>` when a corpus of the nightly campaign was put there. Then every target runs 5,000 new inputs, which are the same in
+  every run: a target without a finding has no seeds.
+- A report ends only the program that made it. The command runs the others too and fails at the end, so one run shows all reports.
+- The functions and lines in a report come from `llvm-symbolizer`, which is taken from the LLVM of the clang on the path, or from
+  `ASAN_SYMBOLIZER_PATH`.
+- On GitHub `eng/ci/annotate.sh` repeats the reports as annotations, without the frames of the standard library. The summary of the job has
+  what does not fit there.
 - Miri runs the scalar kernels: `ps_simd::detect` finds no instruction set there. Its list of crates is checked against the sources, so a crate
   that gets its first `unsafe` has to be added to `xtask/src/miri.rs`.
 - Miri skips `ps-abi-tests`, which calls the C harness.

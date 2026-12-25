@@ -33,7 +33,8 @@ internal enum UseGlyphFlags : byte
 /// <b>Characters.</b> After normalization the shaper decomposes every dependent vowel (Indic_Syllabic_Category Vowel_Dependent) with a
 /// canonical decomposition into its full decomposition, when the face maps every part (the specification requires fonts to have the
 /// parts; a face without them keeps the composite), classifies the characters (<see cref="UseCategories"/>), finds the clusters
-/// (<see cref="UseClusterMachine"/>) and puts a dotted circle (U+25CC) before the mark of each defective cluster.
+/// (<see cref="UseClusterMachine"/>) and puts a dotted circle (U+25CC) before the mark of each defective cluster, but only one in a
+/// grapheme cluster.
 /// </para>
 /// <para>
 /// <b>Features</b>, as GSUB stages: <c>locl</c> and <c>ccmp</c> (the default first stage), <c>nukt</c> and <c>akhn</c>; then <c>rphf</c>
@@ -57,9 +58,9 @@ internal enum UseGlyphFlags : byte
 /// <para>
 /// The data of a glyph lives in <see cref="GlyphInfo.Indic"/>, which the Indic shaper never sees for these scripts:
 /// <see cref="IndicGlyphData.Category"/> holds the <see cref="UseCategory"/>, <see cref="IndicGlyphData.Syllable"/> the serial number
-/// of the cluster, <see cref="IndicGlyphData.Flags"/> the <see cref="UseClusterType"/> (low three bits) and the
-/// <see cref="UseGlyphFlags"/>, and <see cref="IndicGlyphData.Position"/> with <see cref="IndicGlyphData.SyllableType"/> the glyph ID
-/// before the last feature stage, by which the shaper tells which glyphs <c>rphf</c> and <c>pref</c> substituted.
+/// of the cluster and <see cref="IndicGlyphData.Flags"/> the <see cref="UseClusterType"/> (low three bits) and the
+/// <see cref="UseGlyphFlags"/>. <see cref="GlyphProperties.SubstitutedLately"/> tells which glyphs <c>rphf</c> and <c>pref</c>
+/// substituted, also by the same glyph, as fonts do to have a form reordered.
 /// </para>
 /// </remarks>
 internal sealed class UseShaper : ScriptShaper
@@ -86,6 +87,9 @@ internal sealed class UseShaper : ScriptShaper
 
     /// <summary>Gets the shared shaper.</summary>
     public static UseShaper Instance { get; } = new();
+
+    /// <inheritdoc />
+    public override MarkAdvances MarkAdvances => MarkAdvances.ZeroBeforePositioning;
 
     /// <summary>Tells whether the specification lists a script (its table of registered tags).</summary>
     /// <param name="script">The script.</param>
@@ -312,7 +316,7 @@ internal sealed class UseShaper : ScriptShaper
             && (info.Properties & (GlyphProperties.Substituted | GlyphProperties.Ligature)) == 0;
     }
 
-    /// <summary>The pause after the pre-processing features: limits <c>rphf</c> to the first three glyphs of each cluster and records the glyphs.</summary>
+    /// <summary>The pause after the pre-processing features: limits <c>rphf</c> to the first three glyphs of each cluster.</summary>
     private static void PrepareRphf(ShapingBuffer buffer, FontFace face, FeaturePlan plan)
     {
         ArgumentNullException.ThrowIfNull(face);
@@ -330,7 +334,7 @@ internal sealed class UseShaper : ScriptShaper
             start = end;
         }
 
-        Record(buffer);
+        ForgetSubstitutions(buffer);
     }
 
     /// <summary>The pause after <c>rphf</c>: marks the glyph it substituted in each cluster as the reph.</summary>
@@ -347,7 +351,7 @@ internal sealed class UseShaper : ScriptShaper
                 int end = ClusterEnd(infos, start);
                 for (int i = start; i < Math.Min(end, start + 3); i++)
                 {
-                    if ((infos[i].Mask & rphf) != 0 && infos[i].GlyphId != Recorded(infos[i]))
+                    if ((infos[i].Mask & rphf) != 0 && (infos[i].Properties & GlyphProperties.SubstitutedLately) != 0)
                     {
                         AddFlags(ref infos[i], UseGlyphFlags.Reph);
                         break;
@@ -358,7 +362,7 @@ internal sealed class UseShaper : ScriptShaper
             }
         }
 
-        Record(buffer);
+        ForgetSubstitutions(buffer);
     }
 
     /// <summary>The pause after <c>pref</c>: marks the first glyph it substituted in each cluster as the pre-base form.</summary>
@@ -373,7 +377,7 @@ internal sealed class UseShaper : ScriptShaper
             int end = ClusterEnd(infos, start);
             for (int i = start; i < end; i++)
             {
-                if (infos[i].GlyphId != Recorded(infos[i]))
+                if ((infos[i].Properties & GlyphProperties.SubstitutedLately) != 0)
                 {
                     AddFlags(ref infos[i], UseGlyphFlags.Pref);
                     break;
@@ -393,18 +397,13 @@ internal sealed class UseShaper : ScriptShaper
         Reorder(buffer);
     }
 
-    private static void Record(ShapingBuffer buffer)
+    /// <summary>Clears the marks of the substitutions made so far, so that those of the next stage can be told.</summary>
+    private static void ForgetSubstitutions(ShapingBuffer buffer)
     {
         foreach (ref GlyphInfo info in buffer.Info)
         {
-            info.Indic.Position = (IndicPosition)(byte)(info.GlyphId >> 8);
-            info.Indic.SyllableType = (IndicSyllableType)(byte)info.GlyphId;
+            info.Properties &= ~GlyphProperties.SubstitutedLately;
         }
-    }
-
-    private static ushort Recorded(in GlyphInfo info)
-    {
-        return (ushort)(((byte)info.Indic.Position << 8) | (byte)info.Indic.SyllableType);
     }
 
     private static void AddFlags(ref GlyphInfo info, UseGlyphFlags flags)
@@ -665,12 +664,15 @@ internal sealed class UseShaper : ScriptShaper
     /// <summary>Puts a dotted circle before the mark of every defective cluster, in the mark's cluster.</summary>
     private static void InsertDottedCircles(ShapingBuffer buffer)
     {
+        // The marks of one grapheme cluster, such as the parts of a split vowel, stand on one circle.
+        int last = -1;
         buffer.ClearOutput();
         while (buffer.Index < buffer.Count)
         {
             ref GlyphInfo current = ref buffer.Current;
-            if (ClusterTypeOf(current) == UseClusterType.Broken && buffer.CanGrow(1))
+            if (ClusterTypeOf(current) == UseClusterType.Broken && current.Cluster != last && buffer.CanGrow(1))
             {
+                last = current.Cluster;
                 ref GlyphInfo circle = ref buffer.OutputGlyph(0);
                 circle.CodePoint = DottedCircle;
                 circle.CombiningClass = 0;

@@ -619,7 +619,7 @@
 - Status: todo
 - Milestone: M2
 - Priority: P1
-- Depends on: S04.03, S36.04, S36.15, S36.21
+- Depends on: S04.03, S36.04, T36.21.02
 - Spec: FR-CORE-175, FR-CORE-176, FR-CORE-198, TR-CORE-005
 - Story: As a user converting decks, I want transformed colors to look exactly as in PowerPoint, so that rendered output matches the original.
 - Acceptance criteria:
@@ -672,7 +672,7 @@
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S38.02, S38.03, S04.04, S04.05
+- Depends on: T38.02.05, T38.02.08, S38.03, S04.04, S04.05
 - Spec: FR-CORE-320..329, FR-CORE-341, IR-CORE-005, TR-CORE-014
 - Story: As an AI agent, I want to write lengths, angles, ratios and colors in natural forms and get canonical values back, so that I can edit decks without unit conversions or color arithmetic.
 - Acceptance criteria:
@@ -734,7 +734,7 @@
 
 - Status: todo
 - Estimate: S
-- Depends on: T04.10.03, S38.02
+- Depends on: T04.10.03, T38.02.05, T38.02.08
 - Spec: FR-CORE-327, FR-CORE-329
 - Files: src/PowerSharp/Agent/View/ValueRendering.cs
 - Done when: Helpers render lengths, angles, ratios, insets and colors in the JSON and prompt-text forms of spec 04 §12.1, including resolved hex, optional `explain`, and the nearest theme slot when within ΔE 2.0 of an unreferenced slot.
@@ -754,7 +754,7 @@
 
 #### T04.11.01 — Determinism vectors and golden hash
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T04.03.08, T04.02.07
 - Spec: TR-CORE-007, NFR-CORE-008
@@ -774,7 +774,7 @@
 
 #### T04.11.03 — Accuracy audit of deterministic functions
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T04.02.02
 - Spec: FR-CORE-111, FR-CORE-112
@@ -830,7 +830,7 @@
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S36.06, S04.05, S04.10
+- Depends on: S36.06, S04.05
 - Spec: TR-CORE-008, FR-CORE-340, FR-CORE-342
 - Story: As a server operator, I want hostile attribute values and agent literals to be harmless, so that untrusted input cannot crash or stall a conversion.
 - Acceptance criteria:
@@ -861,7 +861,7 @@
 
 - Status: todo
 - Estimate: S
-- Depends on: T04.13.01
+- Depends on: T04.05.08, T04.10.02
 - Spec: FR-CORE-340
 - Files: tests/PowerSharp.Primitives.Tests/Values/LinearTimeTests.cs
 - Done when: Adversarial inputs (long digit runs, long runs of '_x' prefixes, deeply nested transform calls) are parsed at sizes 1 KB, 10 KB and 100 KB, and the time ratio stays within 15× per 10× size step.

@@ -385,7 +385,7 @@ public sealed class ProjectStreamReaderTests
         ResourceLimitExceededException exception = Assert.ThrowsExactly<ResourceLimitExceededException>(
             () => ProjectStreamReader.Read(project.Storage.ProjectStream, Encoding.ASCII, project.Scope, length - 1));
 
-        Assert.AreEqual(ProjectStreamReader.LimitName, exception.LimitId.Name);
+        Assert.AreEqual(VbaLimits.ProjectStreamBytesName, exception.LimitId.Name);
         Assert.AreEqual(length - 1L, exception.ConfiguredValue);
         Assert.AreEqual((long)length, exception.ObservedValue);
         project.Sink.Only("PS0511");
@@ -393,7 +393,7 @@ public sealed class ProjectStreamReaderTests
         // A stream of exactly the limit is read.
         Assert.IsNotNull(ProjectStreamReader.Read(project.Storage.ProjectStream, Encoding.ASCII, project.Scope, length));
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ProjectStreamReader.Read(null, Encoding.ASCII, project.Scope, 0));
-        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ProjectStreamReader.Read(null, Encoding.ASCII, project.Scope, ProjectStreamReader.MaxBytes + 1));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ProjectStreamReader.Read(null, Encoding.ASCII, project.Scope, VbaLimits.MaxProjectTextStreamBytes + 1));
     }
 
     [TestMethod]

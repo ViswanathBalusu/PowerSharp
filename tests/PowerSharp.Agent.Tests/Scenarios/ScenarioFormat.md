@@ -56,7 +56,7 @@ An unknown member, an unknown name and a wrong type are errors.
 | `id` | The path below `Scenarios` without the extension. The folder is that of the kind: `create`, `edit`, `fix-lint` or `translate`. |
 | `kind` | `create`, `edit`, `fixLint` or `translate` (goal G9) |
 | `goal` | The task in the words of a person. The first request of the scripted model has it. |
-| `start` | One of `empty` (`{}`, only for `create`), `outline` (a `DeckOutline`) and `corpus` (the ID of a corpus file; the scenario is inconclusive when the file is not in the cache) |
+| `start` | One of `empty` (`{}`, only for `create`), `outline` (a `DeckOutline`) and `corpus` (the ID of a corpus file; the scenario is inconclusive when the file is not in the cache). Beside it, `ops` has operations that every level applies before its script, for what an outline cannot have, such as pale text; the deck is saved and opened again after them |
 | `levels` | Where the scenario runs: `operation`, `tool`, `mcp` |
 | `script.steps` | For the level `operation`: the [steps of chapter 38](../../PowerSharp.Agent.Scenarios/ScenarioFormat.md), with their assertions |
 | `script.turns` | For the levels `tool` and `mcp`: the turns of a [chat recording](../../PowerSharp.Ai.TestKit/Recordings/RecordingFormat.md), each with the summary of the request that it expects and the response |

@@ -6,6 +6,7 @@ using System.Text.Json;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Suites;
 using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
 
 namespace PowerSharp.Imaging.Tests.Codecs.Png;
@@ -107,6 +108,19 @@ public sealed class PngSuiteTests
         Assert.AreEqual(162, golden.Images.Count);
         Assert.AreEqual(2, golden.CrcDamaged.Count);
         Assert.AreEqual(12, golden.Rejected.Count);
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-371")]
+    [Requirement("FR-TST-373")]
+    public void RegistryOfTheSuites_HasTheArchiveAndExpectsEveryImageToPass()
+    {
+        ExternalSuite suite = ExternalSuites.Open(ExternalSuites.FindRepositoryRoot(AppContext.BaseDirectory)).Get("pngsuite-2017jul19");
+        Golden golden = s_golden.Value;
+
+        Assert.AreEqual(CorpusApi.Default.Get(ArchiveId).Sha256, suite.Archives.Single().Sha256);
+        CollectionAssert.AreEqual(new[] { golden.Images.Count, golden.CrcDamaged.Count, golden.Rejected.Count }, suite.ExpectedPass.Select(static pass => pass.Cases).ToArray());
+        Assert.IsEmpty(suite.KnownFailures);
     }
 
     // ---- Valid images (FR-IMG-211, FR-IMG-213..215, FR-IMG-225, FR-IMG-192) ----

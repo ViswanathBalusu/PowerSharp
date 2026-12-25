@@ -53,8 +53,9 @@ internal enum JoiningForm : byte
 /// <para>
 /// Syriac Alaph (Joining_Group Alaph) is Right_Joining with forms of its own. At the end of a word, that is when the next
 /// non-transparent character is Non_Joining or there is none, it is <c>fina</c> when the preceding character joins it (rule S1, the
-/// final joining form), <c>fin3</c> after a character of Joining_Group Dalath_Rish (S3) and <c>fin2</c> otherwise, also at the start
-/// of the text (S2). Inside a word it is <c>med2</c> when the preceding character joins it (the joining forms of Alaph come from
+/// final joining form), <c>fin3</c> after a character of Joining_Group Dalath_Rish (S3) and <c>fin2</c> after another letter
+/// that does not join it (S2); without a letter before it in the word, as at the start of the text or after a space, it stands alone and is
+/// <c>isol</c> (the Microsoft Syriac specification gives <c>fin2</c> by the preceding base character). Inside a word it is <c>med2</c> when the preceding character joins it (the joining forms of Alaph come from
 /// <c>med2</c>, never <c>medi</c>, as the Microsoft Syriac specification says) and <c>isol</c> otherwise.
 /// </para>
 /// <para>
@@ -162,7 +163,13 @@ internal static class ArabicJoining
             return JoiningForm.Final;
         }
 
-        return previous == Kind.DalathRish ? JoiningForm.Final3 : JoiningForm.Final2;
+        // Without a letter before it in the word the Alaph ends no word: it stands alone.
+        return previous switch
+        {
+            Kind.NonJoining => JoiningForm.Isolated,
+            Kind.DalathRish => JoiningForm.Final3,
+            _ => JoiningForm.Final2,
+        };
     }
 
     /// <summary>Tells whether a character of a kind joins the character after it, when that one joins back.</summary>

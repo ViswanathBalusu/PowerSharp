@@ -490,7 +490,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S38.02, S38.03, S08.03, S08.06
+- Depends on: T38.02.05, T38.02.08, S38.03, S08.03, S08.06
 - Spec: FR-THM-200, FR-THM-201, FR-THM-203
 - Story: As an AI agent, I want to read a deck's theme and change themes, colors, fonts, color maps, overrides and shape styles through operations, so that I can restyle decks consistently.
 - Acceptance criteria:
@@ -501,7 +501,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 - Status: todo
 - Estimate: S
-- Depends on: S38.02, T08.02.04
+- Depends on: T38.02.05, T38.02.08, T08.02.04
 - Spec: FR-THM-200
 - Files: src/PowerSharp/Agent/View/DeckViewThemes.cs
 - Done when: Outline, Style and Full fields are emitted, including slot names for effective element colors.
@@ -789,7 +789,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Status: todo
 - Milestone: M1
 - Priority: P1
-- Depends on: S08.06, S08.08
+- Depends on: S08.06
 - Spec: NFR-THM-001..004, FR-THM-162
 - Story: As a server developer and new user, I want fast theme resolution and clear guidance, so that theming is cheap and easy to adopt.
 - Acceptance criteria:
@@ -831,7 +831,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S38.07, S08.08
+- Depends on: T38.07.03, T38.07.04
 - Spec: FR-THM-204
 - Story: As an AI agent generating decks, I want the template's theme colors and fonts in TemplateView, so that I can choose on-brand colors and fonts.
 - Acceptance criteria:
@@ -841,7 +841,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 - Status: todo
 - Estimate: S
-- Depends on: S38.07, T08.08.01
+- Depends on: T38.07.03, T38.07.04, T08.08.01
 - Spec: FR-THM-204
 - Files: src/PowerSharp/Agent/View/TemplateViewThemes.cs
 - Done when: Colors and fonts per master are emitted with deterministic ordering.

@@ -572,6 +572,46 @@ public sealed class AgileEncryptorTests
     }
 
     [TestMethod]
+    [DataRow(65_535)]
+    [DataRow(65_536)]
+    [DataRow(65_537)]
+    [DataRow(262_144)]
+    [DataRow(262_145)]
+    [DataRow(700_001)]
+    public void PackageSource_SegmentsThatAreEncryptedAtTheSameTime_AreEachThatOfTheirNumber(int size)
+    {
+        using var run = new Run();
+        var parameters = new AgileEncryptionParameters(EncryptionCipherAlgorithm.Aes, EncryptionCipherChaining.Cbc, EncryptionHashAlgorithm.Sha512, 256, 1);
+        using var encryptor = AgileEncryptor.Create(parameters, Password, RandomSource.CreateDeterministic(1), run.Scope);
+        using Stream stream = encryptor.CreatePackageSource(new PatternSource(size), run.Scope).OpenRead();
+        byte[] whole = new byte[stream.Length];
+        stream.ReadExactly(whole);
+
+        // The package key is the fourth value that is drawn, after three of 16 bytes.
+        IRandomSource random = RandomSource.CreateDeterministic(1);
+        byte[] salt = RandomSource.GetBytes(random, 16);
+        _ = RandomSource.GetBytes(random, 16);
+        _ = RandomSource.GetBytes(random, 16);
+        using var aes = Aes.Create();
+        aes.SetKey(RandomSource.GetBytes(random, 32));
+        byte[] plain = new byte[size];
+        using (Stream pattern = new PatternSource(size).OpenRead())
+        {
+            pattern.ReadExactly(plain);
+        }
+
+        for (int segment = 0; segment * 4096 < size; segment++)
+        {
+            byte[] vector = SHA512.HashData([.. salt, .. BitConverter.GetBytes(segment)]);
+            int count = Math.Min(4096, size - (segment * 4096));
+            byte[] padded = new byte[(count + 15) / 16 * 16];
+            plain.AsSpan(segment * 4096, count).CopyTo(padded);
+            byte[] expected = aes.EncryptCbc(padded, vector.AsSpan(0, 16), PaddingMode.None);
+            Assert.IsTrue(expected.AsSpan().SequenceEqual(whole.AsSpan(8 + (segment * 4096), padded.Length)), "Segment " + segment.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
+
+    [TestMethod]
     public void WriteAgile_LargePackage_NeverHoldsACopyOfThePackage()
     {
         using var run = new Run();

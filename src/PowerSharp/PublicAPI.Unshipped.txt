@@ -29069,3 +29069,19 @@ static PowerSharp.Spreadsheet.Import.WorkbookView.operator ==(PowerSharp.Spreads
 ~override PowerSharp.Spreadsheet.Import.WorkbookCell.ToString() -> string
 ~override PowerSharp.Spreadsheet.Import.WorkbookChartSelector.Equals(object obj) -> bool
 ~override PowerSharp.Spreadsheet.Import.WorkbookChartSelector.ToString() -> string
+override PowerSharp.Vba.VbaSignatureRequest.Equals(object? obj) -> bool
+override PowerSharp.Vba.VbaSignatureRequest.GetHashCode() -> int
+override PowerSharp.Vba.VbaSignatureRequest.ToString() -> string!
+PowerSharp.Vba.VbaSignatureRequest
+PowerSharp.Vba.VbaSignatureRequest.<Clone>$() -> PowerSharp.Vba.VbaSignatureRequest!
+PowerSharp.Vba.VbaSignatureRequest.Certificate.get -> System.Security.Cryptography.X509Certificates.X509Certificate2!
+PowerSharp.Vba.VbaSignatureRequest.Certificate.init -> void
+PowerSharp.Vba.VbaSignatureRequest.Deconstruct(out System.Security.Cryptography.X509Certificates.X509Certificate2! Certificate) -> void
+PowerSharp.Vba.VbaSignatureRequest.Equals(PowerSharp.Vba.VbaSignatureRequest? other) -> bool
+PowerSharp.Vba.VbaSignatureRequest.Hash.get -> System.Security.Cryptography.HashAlgorithmName
+PowerSharp.Vba.VbaSignatureRequest.Hash.init -> void
+PowerSharp.Vba.VbaSignatureRequest.VbaSignatureRequest(System.Security.Cryptography.X509Certificates.X509Certificate2! Certificate) -> void
+PowerSharp.Vba.VbaWriteOptions.Signature.get -> PowerSharp.Vba.VbaSignatureRequest?
+PowerSharp.Vba.VbaWriteOptions.Signature.init -> void
+static PowerSharp.Vba.VbaSignatureRequest.operator !=(PowerSharp.Vba.VbaSignatureRequest? left, PowerSharp.Vba.VbaSignatureRequest? right) -> bool
+static PowerSharp.Vba.VbaSignatureRequest.operator ==(PowerSharp.Vba.VbaSignatureRequest? left, PowerSharp.Vba.VbaSignatureRequest? right) -> bool

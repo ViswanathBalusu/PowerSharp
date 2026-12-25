@@ -1,0 +1,23 @@
+{
+  "kind": "text",
+  "language": "zh-Hans",
+  "script": "Hans",
+  "source": "team",
+  "license": "MIT",
+  "textSha256": "786ae6548d5d2d86b0f18ffcf3c786c30cce0114da51769fed0bc88177f4c9cb",
+  "tokenizers": [
+    {
+      "name": "cl100k_base",
+      "version": "sha256:223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    },
+    {
+      "name": "o200k_base",
+      "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    }
+  ],
+  "samples": ["1", "2", "3"],
+  "counts": {
+    "cl100k_base": [59, 57, 42],
+    "o200k_base": [40, 42, 32]
+  }
+}

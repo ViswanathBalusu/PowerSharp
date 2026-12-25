@@ -157,6 +157,8 @@ internal static partial class LanguageSystemTags
     private static readonly uint s_zht = SfntTag.Make("ZHT");
     private static readonly uint s_zhh = SfntTag.Make("ZHH");
     private static readonly uint s_zhtm = SfntTag.Make("ZHTM");
+    private static readonly uint s_pgr = SfntTag.Make("PGR");
+    private static readonly uint s_kge = SfntTag.Make("KGE");
 
     /// <summary>Maps a BCP 47 language tag to language system tags.</summary>
     /// <param name="language">The tag, trimmed and not empty.</param>
@@ -171,6 +173,7 @@ internal static partial class LanguageSystemTags
         int scriptLength = 0;
         int regionLength = 0;
         int index = 0;
+        bool polytonic = false;
         ReadOnlySpan<char> rest = language;
         while (!rest.IsEmpty)
         {
@@ -201,6 +204,11 @@ internal static partial class LanguageSystemTags
             {
                 regionLength = Lower(subtag, region);
             }
+            else if (subtag.Equals("polyton", StringComparison.OrdinalIgnoreCase))
+            {
+                // The registered variant of polytonic Greek (el-polyton).
+                polytonic = true;
+            }
             else if (subtag.Length == 1)
             {
                 // A singleton starts extensions or private use; nothing after it is a script or region.
@@ -217,9 +225,21 @@ internal static partial class LanguageSystemTags
             return null;
         }
 
-        return found.Contains(s_zhs)
-            ? ChineseTags(primary, script[..scriptLength], region[..regionLength])
-            : found.ToArray();
+        if (found.Contains(s_zhs))
+        {
+            return ChineseTags(primary, script[..scriptLength], region[..regionLength]);
+        }
+
+        // The registry gives Greek and Georgian a second tag for a historic orthography. A font that has only that language system means it for texts in it, not
+        // for the language as such: monotonic Greek would get polytonic accents.
+        uint historic = found.Contains(s_pgr) ? s_pgr : found.Contains(s_kge) ? s_kge : 0;
+        if (historic == 0)
+        {
+            return found.ToArray();
+        }
+
+        uint[] modern = Array.FindAll(found.ToArray(), tag => tag != historic);
+        return polytonic || script[..scriptLength].SequenceEqual("geok") ? [historic, .. modern] : modern;
     }
 
     /// <summary>Finds the registry tags of a two- or three-letter language subtag in lowercase.</summary>

@@ -13,7 +13,9 @@ public sealed class UnicodeConformanceTests
 {
     public TestContext TestContext { get; set; } = null!;
 
-    // The numbers of cases keep a file that was cut off or is no longer understood from passing.
+    public static IEnumerable<object[]> FileNames => ConformanceRunner.FileNames.Select(static name => new object[] { name });
+
+    // The numbers of cases, which tests/external-suites.json has for the Unicode version of the library, keep a file that was cut off or is no longer understood from passing.
     [TestMethod]
     [Timeout(TestTimeouts.Slow)]
     [Requirement("FR-LYT-104")]
@@ -21,32 +23,28 @@ public sealed class UnicodeConformanceTests
     [Requirement("FR-LYT-109")]
     [Requirement("FR-LYT-111")]
     [Requirement("FR-LYT-112")]
-    [DataRow("BidiTest.txt", 700_000)]
-    [DataRow("BidiCharacterTest.txt", 90_000)]
-    [DataRow("LineBreakTest.txt", 19_000)]
-    [DataRow("GraphemeBreakTest.txt", 766)]
-    [DataRow("WordBreakTest.txt", 1944)]
-    [DataRow("NormalizationTest.txt", 20_034)]
-    [DataRow("emoji-test.txt", 4_500)]
-    public void ConformanceFile_PassesCompletely(string fileName, int leastCases)
+    [Requirement("FR-TST-370")]
+    [DynamicData(nameof(FileNames))]
+    public void ConformanceFile_PassesCompletely(string fileName)
     {
         ConformanceReport report = ConformanceRunner.Run(fileName);
 
         TestContext.WriteLine(report.ToString());
-        Assert.IsGreaterThanOrEqualTo(leastCases, report.Cases);
+        Assert.AreEqual(ConformanceRunner.Suite.ExpectedPass.Single(pass => pass.Name == fileName).Cases, report.Cases);
         Assert.AreEqual(report.Cases, report.Passed, report + Environment.NewLine + string.Join(Environment.NewLine, report.Failures));
     }
 
     [TestMethod]
     public void Files_AreThoseOfTheVersionOfTheLibrary()
     {
-        Assert.HasCount(7, ConformanceRunner.FileNames);
+        CollectionAssert.AreEquivalent(ConformanceRunner.Suite.ExpectedPass.Select(static pass => pass.Name).ToArray(), ConformanceRunner.FileNames.ToArray());
+        Assert.IsEmpty(ConformanceRunner.Suite.KnownFailures);
         foreach (string name in ConformanceRunner.FileNames)
         {
             // The emoji file has the version without the last number in a line of its own.
             string stem = Path.GetFileNameWithoutExtension(name);
             string expected = name == "emoji-test.txt" ? "# Version: " + UnicodeData.UnicodeVersion.ToString(2) : "# " + stem + "-" + UnicodeData.UnicodeVersion + ".txt";
-            Assert.IsTrue(File.ReadLines(ConformanceRunner.GetPath(name)).Take(20).Contains(expected), name);
+            Assert.IsTrue(ConformanceRunner.ReadLines(name).Take(20).Contains(expected), name);
         }
     }
 

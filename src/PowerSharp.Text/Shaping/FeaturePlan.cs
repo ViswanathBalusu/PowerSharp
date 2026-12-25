@@ -17,6 +17,12 @@ internal enum FeatureFlags
 
     /// <summary>The feature applies to every glyph: its lookups carry <see cref="FeaturePlan.GlobalMask"/>.</summary>
     Global = 1,
+
+    /// <summary>
+    /// ZWJ and ZWNJ take part in the input sequences of the feature's substitution lookups and are not passed over: in the Indic scripts
+    /// they ask for a form (Unicode Standard section 12.1), so a consonant, ZWJ and halant do not form what a consonant and halant do.
+    /// </summary>
+    ManualJoiners = 2,
 }
 
 /// <summary>
@@ -32,7 +38,8 @@ internal delegate void GsubPauseHandler(ShapingBuffer buffer, FontFace face, Fea
 /// <param name="LookupIndex">The index of the lookup in the lookup list of the table.</param>
 /// <param name="Mask">The glyph mask: the lookup applies to a glyph when the glyph's mask has one of these bits.</param>
 /// <param name="FeatureTag">The tag of the (first) feature that brought the lookup in, for diagnostics.</param>
-internal readonly record struct PlannedLookup(ushort LookupIndex, uint Mask, uint FeatureTag);
+/// <param name="ManualJoiners">Whether the lookup does not pass over joiners (<see cref="FeatureFlags.ManualJoiners"/>).</param>
+internal readonly record struct PlannedLookup(ushort LookupIndex, uint Mask, uint FeatureTag, bool ManualJoiners = false);
 
 /// <summary>One stage of a <see cref="FeaturePlan"/>: lookups that run together, in lookup-list order (chapter 12 section 6.10.1, step 5).</summary>
 /// <param name="Index">The index of the stage in its table, from 0.</param>
@@ -160,7 +167,7 @@ internal sealed class FeaturePlanBuilder
                 uint mask = MaskOf(feature, masks, ref nextBit);
                 if (mask != 0)
                 {
-                    AddLookups(table, featureTable, stages[substitution ? feature.GsubStage : feature.GposStage], mask, feature.Tag);
+                    AddLookups(table, featureTable, stages[substitution ? feature.GsubStage : feature.GposStage], mask, feature.Tag, (feature.Flags & FeatureFlags.ManualJoiners) != 0);
                 }
             }
 
@@ -287,14 +294,14 @@ internal sealed class FeaturePlanBuilder
         AddLookups(table, required, stages[stage], FeaturePlan.GlobalMask, tag);
     }
 
-    private static void AddLookups(OpenTypeLayoutTable table, FeatureTable feature, List<PlannedLookup> stage, uint mask, uint tag)
+    private static void AddLookups(OpenTypeLayoutTable table, FeatureTable feature, List<PlannedLookup> stage, uint mask, uint tag, bool manualJoiners = false)
     {
         foreach (ushort lookupIndex in feature.LookupIndices)
         {
             // A lookup that cannot be parsed was reported (PS1202) and is left out of the plan.
             if (table.GetLookup(lookupIndex) is not null)
             {
-                stage.Add(new PlannedLookup(lookupIndex, mask, tag));
+                stage.Add(new PlannedLookup(lookupIndex, mask, tag, manualJoiners));
             }
         }
     }

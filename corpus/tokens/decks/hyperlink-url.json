@@ -1,0 +1,23 @@
+{
+  "kind": "deck",
+  "language": "en",
+  "script": "Latn",
+  "source": "team-authored/hyperlink-url",
+  "license": "MIT",
+  "textSha256": "274ac2cca1140bcfd8281dea46959b320a8cb71f060a693cac9871f00bba67ed",
+  "tokenizers": [
+    {
+      "name": "cl100k_base",
+      "version": "sha256:223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    },
+    {
+      "name": "o200k_base",
+      "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    }
+  ],
+  "samples": ["slide:256/outline/json", "slide:256/outline/prompt", "slide:256/content/json", "slide:256/content/prompt", "slide:256/layout/json", "slide:256/layout/prompt", "slide:256/style/json", "slide:256/style/prompt", "slide:256/full/json", "slide:256/full/prompt", "slide:257/outline/json", "slide:257/outline/prompt", "slide:257/content/json", "slide:257/content/prompt", "slide:257/layout/json", "slide:257/layout/prompt", "slide:257/style/json", "slide:257/style/prompt", "slide:257/full/json", "slide:257/full/prompt"],
+  "counts": {
+    "cl100k_base": [127, 114, 610, 694, 1092, 1112, 1341, 1347, 1735, 1765, 127, 114, 130, 114, 130, 114, 155, 134, 209, 202],
+    "o200k_base": [131, 115, 635, 702, 1113, 1106, 1368, 1341, 1768, 1760, 131, 115, 135, 115, 135, 115, 160, 135, 215, 205]
+  }
+}

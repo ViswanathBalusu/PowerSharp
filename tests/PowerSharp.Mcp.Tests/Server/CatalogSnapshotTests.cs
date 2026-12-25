@@ -2,6 +2,8 @@
 
 using System.Text;
 using System.Text.Json;
+using PowerSharp.Ai;
+using PowerSharp.Ai.TestKit;
 using PowerSharp.Ai.Tests;
 using PowerSharp.Testing;
 
@@ -32,7 +34,8 @@ public sealed class CatalogSnapshotTests
     [TestMethod]
     public async Task Descriptions_OfTools_AreShortAndTheirExamplesFitTheSchemas()
     {
-        await using var client = TestClient.Create();
+        using ScriptedChatClient model = new ChatScript().CreateClient();
+        await using var client = TestClient.Create(WithModel(model));
         foreach (JsonElement tool in (await client.RequestAsync("tools/list")).GetProperty("tools").EnumerateArray())
         {
             string name = tool.GetProperty("name").GetString()!;
@@ -44,9 +47,16 @@ public sealed class CatalogSnapshotTests
         }
     }
 
+    // With a model, so that the tools that need one are in the catalog, too.
+    private static PowerSharpMcpServerOptions WithModel(ScriptedChatClient model)
+    {
+        return new PowerSharpMcpServerOptions { Model = new McpModelOptions { Client = model, AcceptsImages = true } };
+    }
+
     private static async Task<string> WriteAsync()
     {
-        await using var client = TestClient.Create();
+        using ScriptedChatClient model = new ChatScript().CreateClient();
+        await using var client = TestClient.Create(WithModel(model));
         var text = new StringBuilder();
         _ = text.Append("# Tools, resources and prompts of the MCP server\n\nWritten by `CatalogSnapshotTests` from the running server; do not change it by hand. The names are part of the public contract (FR-AIS-119).\n\n");
         _ = text.Append("## Instructions\n\n").Append((await client.RequestAsync("server/discover")).GetProperty("instructions").GetString()).Append("\n\n## Tools\n");
@@ -55,6 +65,7 @@ public sealed class CatalogSnapshotTests
             JsonElement hints = tool.GetProperty("annotations");
             _ = text.Append("\n### `").Append(tool.GetProperty("name").GetString()).Append("`: ").Append(tool.GetProperty("title").GetString()).Append("\n\n")
                 .Append(tool.GetProperty("description").GetString()).Append("\n\n")
+                .Append(PowerSharp.Ai.FeatureTools.Names.Contains(tool.GetProperty("name").GetString(), StringComparer.Ordinal) ? "Listed only when the host has configured a model. " : string.Empty)
                 .Append("Read-only: ").Append(YesNo(hints, "readOnlyHint")).Append(". Destructive: ").Append(YesNo(hints, "destructiveHint")).Append(". Idempotent: ").Append(YesNo(hints, "idempotentHint")).Append(".\n");
             JsonElement schema = tool.GetProperty("inputSchema");
             string?[] required = schema.TryGetProperty("required", out JsonElement names) ? [.. names.EnumerateArray().Select(static item => item.GetString())] : [];

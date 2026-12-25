@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "group": "security/certificate-encryption",
+  "description": "Encrypted PPTX files with a certificate key encryptor ([MS-OFFCRYPTO] 2.3.4.10) beside the password, for T32.17.03 (FR-SEC-030). No file exists yet: see notProduced.",
+  "purpose": "Reference for the encrypted package key, its RSA padding, which the standard does not name, and the certVerifier, taken from the application that defines what Office accepts.",
+  "storage": "The files are not in git (FR-TST-040). Once made they go into the corpus store, group team-authored. The private key of their certificate is thrown away or stays in the certificate store of the reference runner; it is never added to the repository or to the corpus.",
+  "generator": "eng/interop/save-encrypted-in-powerpoint.ps1, run by CertificateEncryptionInteropTests through the PowerPoint wrapper of the reference runner.",
+  "author": "PowerSharp team",
+  "license": "MIT",
+  "runner": {
+    "note": "A maintainer prepares the runner once. The scripts and tests change no certificate store, registry value or Office setting.",
+    "steps": [
+      "Make a throwaway self-signed RSA certificate that is used for nothing else, with its private key in the personal store of the current user.",
+      "Name its thumbprint in a string value of the registry key HKCU\\SOFTWARE\\Microsoft\\Office\\16.0\\Common\\Security\\Crypto\\EscrowCerts, as Microsoft describes in 'Remove or reset file passwords in Office 2016'. PowerPoint then adds a key encryptor for it to each PPTX that it saves with a password.",
+      "Install the DocRecrypt tool of Microsoft, which opens such a file with the private key.",
+      "Set POWERSHARP_POWERPOINT_WRAPPER, POWERSHARP_ESCROW_THUMBPRINT (the thumbprint) and POWERSHARP_DOCRECRYPT (the path of DocRecrypt.exe) for the test run, and remove the registry value and the certificate when the runs are over."
+    ]
+  },
+  "files": [],
+  "notProduced": [
+    {
+      "what": "A PPTX that PowerPoint saved with a password and an escrow certificate",
+      "why": "It needs Windows with PowerPoint and the registry value above. The machine on which T32.17.03 was done has neither, so nothing here confirms the RSA padding (PKCS #1 v1.5) that CertificateKeyEncryptor assumes."
+    }
+  ]
+}

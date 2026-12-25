@@ -6,6 +6,19 @@ using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Text.Shaping;
 
+/// <summary>What positioning does with the advances of the glyphs whose class is mark.</summary>
+internal enum MarkAdvances
+{
+    /// <summary>They become zero after the positioning features.</summary>
+    ZeroAfterPositioning,
+
+    /// <summary>The advances of <c>hmtx</c> become zero before the positioning features, whose adjustments of them stay.</summary>
+    ZeroBeforePositioning,
+
+    /// <summary>They stay: the marks of the script are spacing ones among others (matras), whose glyphs have the advance they need.</summary>
+    Keep,
+}
+
 /// <summary>
 /// The script-specific part of shaping (chapter 12 sections 6.10.1, steps 1 and 4, and 6.10.2): the features a script adds to the
 /// feature plan, and the changes it makes to the buffer before substitution. <see cref="TextShaper"/> asks <see cref="For"/> for the
@@ -17,6 +30,9 @@ namespace PowerSharp.Text.Shaping;
 /// </remarks>
 internal abstract class ScriptShaper
 {
+    /// <summary>Gets what positioning does with the advances of the glyphs whose class is mark (chapter 12 section 6.10.1, step 6).</summary>
+    public virtual MarkAdvances MarkAdvances => MarkAdvances.ZeroAfterPositioning;
+
     private static readonly ScriptTag s_hangul = ScriptTag.FromScript(UnicodeScript.Hangul);
     private static readonly ScriptTag s_korean = ScriptTag.Parse("Kore");
     private static readonly ScriptTag s_thai = ScriptTag.FromScript(UnicodeScript.Thai);

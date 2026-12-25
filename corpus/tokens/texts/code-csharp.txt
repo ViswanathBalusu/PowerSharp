@@ -1,0 +1,21 @@
+public static int CountWords(ReadOnlySpan<char> text)
+{
+    int count = 0;
+    bool inWord = false;
+    foreach (char c in text)
+    {
+        bool isLetter = char.IsLetterOrDigit(c);
+        count += isLetter && !inWord ? 1 : 0;
+        inWord = isLetter;
+    }
+
+    return count;
+}
+%%
+using var deck = Presentation.Create();
+Slide slide = deck.Slides.Add(SlideLayoutType.TitleAndContent);
+slide.Title.Text = "Quarterly results";
+foreach ((string region, decimal revenue) in totals.OrderByDescending(static t => t.Value))
+{
+    body.Paragraphs.Add($"{region}: {revenue:N1} million");
+}

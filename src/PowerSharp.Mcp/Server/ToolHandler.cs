@@ -28,11 +28,14 @@ internal sealed class ToolHandler
     private static readonly HashSet<string> s_exports = new(StringComparer.Ordinal) { "save_presentation", ExportTool.ToolName };
 
     // The tools that can take long (FR-AIS-117), imports among them.
-    private static readonly HashSet<string> s_long = new(StringComparer.Ordinal) { "render_contact_sheet", "build_from_outline", "import_markdown", "import_deck_as_code", ExportTool.ToolName };
+    private static readonly HashSet<string> s_long = new(
+        ["render_contact_sheet", "build_from_outline", "import_markdown", "import_deck_as_code", ExportTool.ToolName, .. Ai.FeatureTools.Names], StringComparer.Ordinal);
 
     private readonly ModelSource _model;
     private readonly RequestStateProtector _protector;
+    private readonly ProposalStore _proposals;
     private readonly Dictionary<string, ToolGroup> _groups;
+    private readonly Dictionary<string, string[]> _required;
     private readonly ToolsetOptions _options;
     private readonly SandboxProvider _sandboxes;
     private readonly SessionLimits _limits;
@@ -45,17 +48,20 @@ internal sealed class ToolHandler
     /// <summary>Initializes the handler. Wrong settings of the tools show now, and not at the first call.</summary>
     /// <exception cref="ArgumentException">The settings name a tool that does not exist, or two tools have the same name.</exception>
     internal ToolHandler(
-        ToolsetOptions options, SandboxProvider sandboxes, SessionLimits limits, AuditLog? audit, RequestStateProtector protector, ModelSource model)
+        ToolsetOptions options, SandboxProvider sandboxes, SessionLimits limits, AuditLog? audit, RequestStateProtector protector, ProposalStore proposals, ModelSource model)
     {
         _model = model;
         _protector = protector;
+        _proposals = proposals;
         _limits = limits;
         _audit = audit;
         _options = options;
         _sandboxes = sandboxes;
         _unattended = new UnattendedApprovalHandler(s_exports, sandboxes.MayOverwrite);
         using var probe = new PresentationSession();
-        _groups = Create(probe).ByName.ToDictionary(
+        Dictionary<string, AIFunction> tools = Create(probe).ByName;
+        _required = tools.ToDictionary(static tool => tool.Key, static tool => RequiredOf(tool.Value.JsonSchema), StringComparer.Ordinal);
+        _groups = tools.ToDictionary(
             static tool => tool.Key,
             static tool => s_exports.Contains(tool.Key) ? ToolGroup.Export : tool.Value is PowerSharpToolFunction { Annotations.ReadOnly: true } ? ToolGroup.Read : ToolGroup.Write,
             StringComparer.Ordinal);
@@ -73,14 +79,55 @@ internal sealed class ToolHandler
         return ToolsOf(session).Exports.Find(uri);
     }
 
+    /// <summary>Gets whether calls of a tool can become tasks.</summary>
+    internal bool IsLong(string name)
+    {
+        return s_long.Contains(name) && _groups.ContainsKey(name);
+    }
+
     /// <summary>Gets whether a call becomes a task. A call that may have a question for the client does not: questions come before a task.</summary>
     /// <param name="name">The name of the tool.</param>
     /// <param name="caller">The caller.</param>
-    /// <param name="overwrites">Whether the call may replace a file.</param>
-    internal bool RunsAsTask(string name, McpCaller caller, bool overwrites = false)
+    /// <param name="arguments">The arguments of the call.</param>
+    internal bool RunsAsTask(string name, McpCaller caller, IReadOnlyDictionary<string, JsonElement> arguments)
     {
-        bool asks = caller.CanElicit && GroupOf(name) != ToolGroup.Read && (overwrites || _options.ApprovalScope == ApprovalScope.EveryChange);
-        return s_long.Contains(name) && _groups.ContainsKey(name) && caller.RequestState is null && !asks;
+        if (!IsLong(name))
+        {
+            return false;
+        }
+
+        if (caller.RequestState is not null)
+        {
+            // A feature asks once, before its long part. With the answer there is nothing left to ask.
+            return Ai.FeatureTools.Names.Contains(name, StringComparer.Ordinal) && caller.Answers.ContainsKey(ElicitationApprovalHandler.Approval);
+        }
+
+        return !caller.CanElicit || !(IsIncomplete(name, arguments) || MayAskForApproval(name, arguments));
+    }
+
+    private bool IsIncomplete(string name, IReadOnlyDictionary<string, JsonElement> arguments)
+    {
+        return _required[name].Any(required => !arguments.ContainsKey(required));
+    }
+
+    private bool MayAskForApproval(string name, IReadOnlyDictionary<string, JsonElement> arguments)
+    {
+        return GroupOf(name) != ToolGroup.Read
+            && (_options.ApprovalScope == ApprovalScope.EveryChange
+                || (arguments.TryGetValue("output", out JsonElement output) && output.ValueKind == JsonValueKind.Object && IsTrue(output, "overwrite"))
+                || Ai.FeatureTools.Asks(name, flag => arguments.TryGetValue(flag, out JsonElement value) && value.ValueKind == JsonValueKind.True));
+    }
+
+    private static bool IsTrue(JsonElement value, string member)
+    {
+        return value.TryGetProperty(member, out JsonElement flag) && flag.ValueKind == JsonValueKind.True;
+    }
+
+    private static string[] RequiredOf(JsonElement schema)
+    {
+        return schema.ValueKind == JsonValueKind.Object && schema.TryGetProperty("required", out JsonElement required) && required.ValueKind == JsonValueKind.Array
+            ? [.. required.EnumerateArray().Where(static name => name.ValueKind == JsonValueKind.String).Select(static name => name.GetString()!)]
+            : [];
     }
 
     internal McpPage<McpTool> List(PresentationSession session, string? cursor, int pageSize = CacheMetadata.PageSize)
@@ -114,7 +161,7 @@ internal sealed class ToolHandler
         ElicitationApprovalHandler? asking = null;
         if (caller.CanElicit || caller.RequestState is not null)
         {
-            asking = new ElicitationApprovalHandler(_protector, caller, name, given);
+            asking = new ElicitationApprovalHandler(_protector, _proposals, caller, name, given);
             try
             {
                 given = asking.Complete(given, tool.JsonSchema);
@@ -134,7 +181,16 @@ internal sealed class ToolHandler
 
         // Without the capability the approval is that of the host, also when a state comes along. Without one, a caller from another machine is refused.
         IApprovalHandler? approval = !caller.CanElicit || asking is null ? (caller.IsRemote && _options.Approval is null ? _unattended : null) : _options.Approval is IApprovalTriage triage ? new TriagedApprovalHandler(triage, asking) : asking;
-        var context = new ToolCallContext { Approval = approval, Principal = caller.Principal, Progress = progress };
+        bool asksPerson = asking is not null && caller.CanElicit;
+        var context = new ToolCallContext
+        {
+            Approval = approval,
+            AsksPerson = asksPerson,
+            Principal = caller.Principal,
+            Progress = progress,
+            Proposal = asksPerson ? asking!.Proposal : null,
+            Keep = asksPerson ? proposal => asking!.Proposal = proposal : null,
+        };
         progress?.Start();
         return await RunAsync(
             lease,
@@ -142,11 +198,11 @@ internal sealed class ToolHandler
             given,
             async () =>
             {
-                ToolOutcome outcome = await _limits.RunAsync(token => tool.CallAsync(values, context, token), cancellationToken).ConfigureAwait(false);
+                ToolOutcome outcome = await _limits.RunAsync(token => tool.CallAsync(values, context, token), cancellationToken, _model.ExtraTimeOf(name)).ConfigureAwait(false);
                 return ErrorMapping.ToResult(outcome) with
                 {
                     Images = [.. outcome.Images.Select(static image => new McpImage(image.Data, image.MediaType))],
-                    Links = caller.KnowsResourceLinks ? LinksOf(outcome, ToolsOf(lease.Session).Exports) : [],
+                    Links = caller.KnowsResourceLinks ? LinksOf(name, outcome, ToolsOf(lease.Session).Exports) : [],
                 };
             },
             cancellationToken).ConfigureAwait(false);
@@ -174,7 +230,7 @@ internal sealed class ToolHandler
         return result;
     }
 
-    private static List<McpResource> LinksOf(ToolOutcome outcome, ExportLinks exports)
+    private static List<McpResource> LinksOf(string tool, ToolOutcome outcome, ExportLinks exports)
     {
         var links = new List<McpResource>();
         if (outcome.Deck is not { } deck)
@@ -190,6 +246,12 @@ internal sealed class ToolHandler
         if (LinkOf(outcome) is { } export && exports.Find(export) is { } file)
         {
             links.Add(ResourceHandler.ExportLink(export, file));
+        }
+
+        // The document cannot be cut, so the result is an error when it is too large. The resource has all of it.
+        if (outcome.IsError && tool == ExportDeckAsCodeToolFunction.ToolName)
+        {
+            links.Add(ResourceHandler.CodeLink(deck));
         }
 
         // What did not fit into the result is in the resource, which has no budget.

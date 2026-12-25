@@ -40,6 +40,8 @@ public sealed class HangulThaiEmojiTests
 
     private static ushort Kc => ShapingTestFaces.C;
 
+    private static ushort Ke => ShapingTestFaces.E;
+
     private static ushort Kx => ShapingTestFaces.X;
 
     private static ushort Kl => ShapingTestFaces.Lig;
@@ -92,14 +94,77 @@ public sealed class HangulThaiEmojiTests
 
     [TestMethod]
     [Requirement("FR-LYT-176")]
-    public void Hangul_FaceWithLvSyllablesOnly_ComposesTheLvAndShapesTheTrailingJamo()
+    public void Hangul_TrailingJamoWithoutASyllable_IsShapedWithTheJamoOfTheLvSyllable()
     {
+        // The face has the LV syllable and not the LVT one. The features make jamo forms that fit each other, not a syllable, so the block is shaped from its three jamo.
         FontFace face = JamoFace(new Dictionary<int, int> { [0x1100] = Ka, [0x1161] = Ka, [0x11A8] = Ka, [0xAC00] = Kc });
 
         ShapedText shaped = Shape(face, "\u1100\u1161\u11A8", s_hangul);
+        ShapedText precomposed = Shape(face, "\uAC00\u11A8", s_hangul);
+        ShapedText open = Shape(face, "\uAC00\uAC00", s_hangul);
+
+        CollectionAssert.AreEqual(new[] { Kx, Kl, Kb }, shaped.GlyphIds.ToArray());
+        AssertClusters(shaped, 0, 0, 0);
+        CollectionAssert.AreEqual(new[] { Kx, Kl, Kb }, precomposed.GlyphIds.ToArray());
+        CollectionAssert.AreEqual(new[] { Kc, Kc }, open.GlyphIds.ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-176")]
+    public void Hangul_TrailingJamoAndAFaceWithoutTheOtherJamo_KeepsTheLvSyllable()
+    {
+        FontFace face = JamoFace(new Dictionary<int, int> { [0x11A8] = Ka, [0xAC00] = Kc });
+
+        ShapedText shaped = Shape(face, "\uAC00\u11A8", s_hangul);
 
         CollectionAssert.AreEqual(new[] { Kc, Kb }, shaped.GlyphIds.ToArray(), "the LV syllable keeps its glyph; tjmo shapes the trailing jamo");
         AssertClusters(shaped, 0, 0);
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-176")]
+    public void Hangul_JamoOutsideASyllable_GetNoFormForABlock()
+    {
+        FontFace face = JamoFace(new Dictionary<int, int> { [0x1100] = Ka, [0x1161] = Ka, [0x11A8] = Ka, [0xAC00] = Kb, [0xAC01] = Kc });
+
+        // A vowel and a trailing jamo alone, and each after a complete syllable.
+        CollectionAssert.AreEqual(new[] { Ka }, Shape(face, "\u1161", s_hangul).GlyphIds.ToArray());
+        CollectionAssert.AreEqual(new[] { Ka }, Shape(face, "\u11A8", s_hangul).GlyphIds.ToArray());
+        CollectionAssert.AreEqual(new[] { Kc, Ka }, Shape(face, "\uAC01\u11A8", s_hangul).GlyphIds.ToArray());
+        CollectionAssert.AreEqual(new[] { Kc, Ka }, Shape(face, "\uAC01\u1161", s_hangul).GlyphIds.ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-176")]
+    public void Hangul_ToneMark_StandsInFrontOfItsSyllable()
+    {
+        FontFace face = JamoFace(new Dictionary<int, int> { [0x1100] = Ka, [0x1161] = Ka, [0xAC01] = Kc, [0x302E] = Ke });
+
+        ShapedText precomposed = Shape(face, "\uAC01\u302E\uAC01", s_hangul);
+        ShapedText jamo = Shape(face, "\u1100\u1161\u302E", s_hangul);
+        ShapedText alone = Shape(face, "\u302E", s_hangul);
+
+        CollectionAssert.AreEqual(new[] { Ke, Kc, Kc }, precomposed.GlyphIds.ToArray());
+        AssertClusters(precomposed, 0, 0, 2);
+        CollectionAssert.AreEqual(new[] { Ke, Kx, Kl }, jamo.GlyphIds.ToArray());
+        AssertClusters(jamo, 0, 0, 0);
+        CollectionAssert.AreEqual(new[] { Ke }, alone.GlyphIds.ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-176")]
+    public void Hangul_FillerTheFaceMaps_KeepsItsWidth()
+    {
+        FontFace face = JamoFace(new Dictionary<int, int> { [0x115F] = Kc, [0x1161] = Ka, [' '] = Ke });
+        FontFace without = JamoFace(new Dictionary<int, int> { [0x1161] = Ka, [' '] = Ke });
+
+        ShapedText shaped = Shape(face, "\u115F\u1161", s_hangul);
+        ShapedText hidden = Shape(without, "\u115F\u1161", s_hangul);
+
+        CollectionAssert.AreEqual(new[] { Kc, Kl }, shaped.GlyphIds.ToArray());
+        Assert.IsGreaterThan(0, shaped.Positions[0].XAdvance);
+        CollectionAssert.AreEqual(new[] { Ke, Kl }, hidden.GlyphIds.ToArray());
+        Assert.AreEqual(0, hidden.Positions[0].XAdvance);
     }
 
     [TestMethod]
@@ -193,9 +258,21 @@ public sealed class HangulThaiEmojiTests
 
     [TestMethod]
     [Requirement("FR-LYT-177")]
-    public void Thai_SaraAmTheFaceHas_StaysOneGlyph()
+    public void Thai_SaraAmTheFaceHas_IsDecomposedToo()
     {
-        FontFace face = ShapingTestFaces.Build(new Dictionary<int, int> { [0x0E01] = Ka, [0x0E32] = Kb, [0x0E4D] = Kc, [0x0E33] = Kl });
+        // The nikhahit has to stand under the tone mark, which one glyph for SARA AM after the tone mark cannot do.
+        FontFace face = ShapingTestFaces.Build(new Dictionary<int, int> { [0x0E01] = Ka, [0x0E32] = Kb, [0x0E4D] = Kc, [0x0E33] = Kl, [0x0E48] = Kx });
+
+        ShapedText shaped = Shape(face, "\u0E01\u0E48\u0E33", s_thai);
+
+        CollectionAssert.AreEqual(new[] { Ka, Kc, Kx, Kb }, shaped.GlyphIds.ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-177")]
+    public void Thai_SaraAmOfAFaceWithoutTheComponents_StaysOneGlyph()
+    {
+        FontFace face = ShapingTestFaces.Build(new Dictionary<int, int> { [0x0E01] = Ka, [0x0E32] = Kb, [0x0E33] = Kl });
 
         ShapedText shaped = Shape(face, "\u0E01\u0E33", s_thai);
 

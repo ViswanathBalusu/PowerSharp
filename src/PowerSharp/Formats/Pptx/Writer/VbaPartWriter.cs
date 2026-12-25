@@ -93,7 +93,8 @@ internal sealed record VbaPartPlan(PptxVariant Variant, VbaPartOutcome Outcome, 
 /// </para>
 /// <para>
 /// <b>Signatures.</b> The relationships of the signature parts of the project belong to <c>vbaProject.bin</c> (SR-VBA-008); the caller passes the ones it
-/// keeps and they are written with the part. Dropping the signatures of an edited project (PS3308) is the concern of the signature writer.
+/// keeps and they are written with the part. Dropping the signatures of an edited project (PS3308) is the concern of the signature writer. The parts of a new signature
+/// (<see cref="VbaWriteOptions.Signature"/>) are added by the save when it has the bytes of the project.
 /// </para>
 /// </remarks>
 internal static class VbaPartWriter
@@ -248,8 +249,8 @@ internal static class VbaPartWriter
             || string.Equals(relationship.OriginalType, ProjectRelationshipType, StringComparison.Ordinal);
     }
 
-    // The bytes of the part, built when first needed when the plan may copy the part from the source instead.
-    private sealed class ProjectBlob : IBlobSource
+    /// <summary>The bytes of a part, built when first needed when the plan may copy the part from the source instead.</summary>
+    internal sealed class ProjectBlob : IBlobSource
     {
         private readonly Func<byte[]>? _build;
         private byte[]? _bytes;

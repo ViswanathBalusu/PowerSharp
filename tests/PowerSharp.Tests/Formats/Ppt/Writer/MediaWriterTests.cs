@@ -84,6 +84,30 @@ public sealed class MediaWriterTests
         Assert.AreEqual(target, ((LinkedMedia)actual.Source).Target.OriginalString);
     }
 
+    // The frames of a PPT have no markup of a PPTX yet, and were written as pictures without media.
+    [TestMethod]
+    public void MediaOfAPpt_AreInThePptxSavedFromIt()
+    {
+        using Presentation presentation = CreateSlide(out Slide slide);
+        byte[] wave = AnimationDeck.CreateWave(3);
+        _ = slide.Shapes.Shapes.AddAudio(new EmbeddedWave(presentation.Media.Add(new MemoryStream(wave), "audio/wav"), "bell.wav"), Box);
+        _ = slide.Shapes.Shapes.AddAudio(new CdAudio(new AudioCdRange(2, TimeSpan.FromSeconds(3), 4, TimeSpan.FromSeconds(5))), Box);
+        _ = slide.Shapes.Shapes.AddAudio(new LinkedMedia(new Uri("song.wav", UriKind.Relative)), Box);
+        _ = slide.Shapes.Shapes.AddVideo(new LinkedMedia(new Uri("film.avi", UriKind.Relative)), Box);
+        var written = WrittenPpt.Write(presentation);
+        using var output = new MemoryStream();
+
+        written.Presentation.Save(output, DocumentFormat.Pptx);
+
+        using var actual = Presentation.Load(output.ToArray());
+        MediaFrame[] frames = [.. actual.Slides[0].Shapes.Shapes.Cast<MediaFrame>()];
+        CollectionAssert.AreEqual(wave, ObjectRecords.ReadAll(((EmbeddedWave)frames[0].Source).Asset.OpenRead()));
+        Assert.AreEqual("bell.wav", ((EmbeddedWave)frames[0].Source).Name);
+        Assert.AreEqual(new AudioCdRange(2, TimeSpan.FromSeconds(3), 4, TimeSpan.FromSeconds(5)), ((CdAudio)frames[1].Source).Range);
+        Assert.AreEqual("song.wav", ((LinkedMedia)frames[2].Source).Target.OriginalString);
+        Assert.AreEqual("film.avi", ((LinkedMedia)((VideoFrame)frames[3]).Source).Target.OriginalString);
+    }
+
     [TestMethod]
     [DataRow(null)]
     [DataRow("media\\film.mp4")]

@@ -38,6 +38,13 @@ public sealed record VbaWriteOptions
     /// </summary>
     public bool PreserveSignaturesWhenUnchanged { get; init; } = true;
 
+    /// <summary>
+    /// Gets the signature that the save makes for the VBA project (FR-VBA-126), or <see langword="null"/>, the default, for none. The signature is over the project as it is
+    /// written, in the agile and the V3 scheme, and takes the place of every signature that the project was loaded with. A presentation without a project, or a format that leaves the
+    /// project out, has nothing to sign.
+    /// </summary>
+    public VbaSignatureRequest? Signature { get; init; }
+
     /// <summary>Gets the default write options.</summary>
     public static VbaWriteOptions Default { get; } = new();
 

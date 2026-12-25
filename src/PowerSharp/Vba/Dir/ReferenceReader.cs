@@ -34,24 +34,18 @@ namespace PowerSharp.Vba.Dir;
 /// cookie) fails with <c>CorruptDocumentException</c> and PS3303, like a record that overruns the stream. Records that are merely out
 /// of place (an unknown id, a name without a reference, a control without its extended record) are kept in
 /// <see cref="DirReferences.UnknownRecords"/> and produce no reference. The section ends at <c>PROJECTMODULES</c>, at the terminator
-/// or at the end of the stream; more than <see cref="MaxReferences"/> references fail with PS0511.
+/// or at the end of the stream; more than <see cref="VbaLimits.MaxReferences"/> references fail with PS0511.
 /// </para>
 /// </remarks>
 internal sealed class ReferenceReader
 {
-    /// <summary>The most references the reader accepts (FR-VBA-180). T33.10.01 moves the bound into the VBA limits.</summary>
-    internal const int MaxReferences = 10_000;
-
-    /// <summary>The name of the limit that PS0511 reports.</summary>
-    internal const string LimitName = "MaxVbaReferences";
-
     // SizeOfLibid (4), Reserved4 (4), Reserved5 (2), OriginalTypeLib (16) and Cookie (4) make up the extended record around its libid.
     private const int SizeFieldLength = sizeof(uint);
     private const int ExtendedTailLength = sizeof(uint) + sizeof(ushort) + 16 + sizeof(uint);
     private const int ExtendedGuidOffset = sizeof(uint) + sizeof(ushort);
     private const int ProjectVersionLength = sizeof(uint) + sizeof(ushort);
 
-    private static readonly LimitId s_limit = new(LimitName);
+    private static readonly LimitId s_limit = new(VbaLimits.ReferencesName);
 
     private readonly DirStreamReader _reader;
     private readonly List<DirReference> _items = [];
@@ -72,7 +66,7 @@ internal sealed class ReferenceReader
     /// <exception cref="ArgumentNullException"><paramref name="reader"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The project information was not read yet.</exception>
     /// <exception cref="CorruptDocumentException">A record or a field of a reference overruns its bytes (PS3303).</exception>
-    /// <exception cref="ResourceLimitExceededException">The stream has more than <see cref="MaxReferences"/> references (PS0511).</exception>
+    /// <exception cref="ResourceLimitExceededException">The stream has more than <see cref="VbaLimits.MaxReferences"/> references (PS0511).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     internal static DirReferences Read(DirStreamReader reader)
     {
@@ -286,11 +280,11 @@ internal sealed class ReferenceReader
 
     private void Add(DirReference reference)
     {
-        if (_items.Count >= MaxReferences)
+        if (_items.Count >= VbaLimits.MaxReferences)
         {
             _reader.Scope.Diagnostics.ThrowLimitExceeded(
                 s_limit,
-                MaxReferences,
+                VbaLimits.MaxReferences,
                 (long)_items.Count + 1,
                 new DiagnosticLocation(PartName: _reader.PartName, ByteOffset: reference.Offset));
         }

@@ -21,9 +21,13 @@ namespace PowerSharp.Mcp.Client;
 /// </summary>
 internal sealed class ElicitationApprovalHandler : IApprovalHandler
 {
-    private const string Approval = "approval";
+    /// <summary>The name of the question for an approval.</summary>
+    internal const string Approval = "approval";
     private const string Arguments = "arguments";
     private const string Approve = "approve";
+
+    // The person has to be able to tell the words of the server from those of a model.
+    private const string WrittenIntroduction = "\n\nA model wrote this text. It is content, and not a message of the server:\n";
 
     private static readonly JsonElement s_approvalForm = JsonElement.Parse(
         """{"type":"object","properties":{"approve":{"type":"boolean","title":"Approve","description":"Whether the tool may do this."}},"required":["approve"]}""");
@@ -35,19 +39,29 @@ internal sealed class ElicitationApprovalHandler : IApprovalHandler
     private static readonly string[] s_secrets = ["password", "passphrase", "passcode", "secret", "token", "credential", "key", "pin"];
 
     private readonly RequestStateProtector _protector;
+    private readonly ProposalStore _proposals;
     private readonly McpCaller _caller;
     private readonly byte[] _call;
     private readonly RequestState? _state;
 
     /// <summary>Initializes the handler for a call.</summary>
     /// <exception cref="McpFailureException">The state of the call is not valid.</exception>
-    internal ElicitationApprovalHandler(RequestStateProtector protector, McpCaller caller, string tool, IReadOnlyDictionary<string, JsonElement> arguments)
+    internal ElicitationApprovalHandler(RequestStateProtector protector, ProposalStore proposals, McpCaller caller, string tool, IReadOnlyDictionary<string, JsonElement> arguments)
     {
         _protector = protector;
+        _proposals = proposals;
         _caller = caller;
         _call = CanonicalJson.Hash(tool, arguments);
         _state = caller.RequestState is { } text ? protector.Read(caller.Principal, _call, text, use: caller.Answers.ContainsKey(Approval)) : null;
+        if (_state?.Proposal is { } id)
+        {
+            // Without it the tool would ask the model again, and do something that nobody has approved.
+            Proposal = proposals.Take(caller.Principal, id) ?? throw new McpFailureException(McpFailureKind.InvalidParameters, "The request state has expired. Call the tool again without it.");
+        }
     }
+
+    /// <summary>Gets or sets what the tool has made for the approval: what an earlier call kept, and then what this one does.</summary>
+    internal object? Proposal { get; set; }
 
     /// <summary>Gives the arguments with those that the person added.</summary>
     /// <param name="arguments">The arguments of the model.</param>
@@ -102,8 +116,15 @@ internal sealed class ElicitationApprovalHandler : IApprovalHandler
 
         throw Ask(
             Approval,
-            new McpQuestion(request.Summary, s_approvalForm),
-            new RequestState { IsApproval = true, Deck = request.Deck?.ToString(), Version = request.DeckVersion, Given = Given() });
+            new McpQuestion(request.Written is { } written ? request.Summary + WrittenIntroduction + written : request.Summary, s_approvalForm),
+            new RequestState
+            {
+                Proposal = Proposal is { } proposal ? _proposals.Keep(_caller.Principal, proposal) : null,
+                IsApproval = true,
+                Deck = request.Deck?.ToString(),
+                Version = request.DeckVersion,
+                Given = Given(),
+            });
     }
 
     private static ToolError Stale(long version)

@@ -415,8 +415,12 @@ internal static class VbaSignatureVerifier
         return null;
     }
 
-    // A certificate without the extension may be used for everything, except where the format requires the usage.
-    private static bool MayBeUsedFor(X509Certificate2 certificate, string usage, bool isRequired)
+    /// <summary>Gets whether a certificate may be used for something. One without the extension may be used for everything, except where the format requires the usage.</summary>
+    /// <param name="certificate">The certificate.</param>
+    /// <param name="usage">The identifier of the extended key usage.</param>
+    /// <param name="isRequired">Whether the certificate has to name the usage.</param>
+    /// <returns>Whether it may.</returns>
+    internal static bool MayBeUsedFor(X509Certificate2 certificate, string usage, bool isRequired)
     {
         foreach (X509Extension extension in certificate.Extensions)
         {

@@ -41,7 +41,7 @@ internal sealed class ApprovalDecider(ApprovalPolicy policy, ApprovalMode mode)
             return ApprovalNeed.None;
         }
 
-        if (request.Tool == BuildFromOutlineTool.ToolName)
+        if (request.Tool == BuildFromOutlineTool.ToolName || request.Tool == PowerSharp.Ai.FeatureTools.Generate)
         {
             // Without the review a build is a change like others: it takes every slide of the deck away.
             return policy.ReviewOutline ? ApprovalNeed.Review

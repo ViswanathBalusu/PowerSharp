@@ -165,6 +165,8 @@ public sealed class UseShaperTests
     [DataRow(new[] { 0xFE00, 0x1B13, 0xFE00, 0xFE00 }, "N1 S2 N1", DisplayName = "a variation selector outside a cluster stands alone")]
     [DataRow(new[] { 0x11200, 0x1122C }, "S1 B1", DisplayName = "Khojki A and AA: a sequence of IndicShapingInvalidCluster.txt")]
     [DataRow(new[] { 0x11203, 0x1122C }, "S2", DisplayName = "Khojki I and AA: not in the list")]
+    [DataRow(new[] { 0x0D9A, 0x0DD9, 0x0DCA }, "S3", DisplayName = "Sinhala EE = E and al-lakuna, its canonical decomposition")]
+    [DataRow(new[] { 0x0D9A, 0x0DD9, 0x0DCF, 0x0DCA }, "S4", DisplayName = "Sinhala OO = E, AA and al-lakuna")]
     public void FindClusterEnd_FollowsTheClusterModels(int[] text, string expected)
     {
         Assert.AreEqual(expected, Clusters(text));
@@ -191,6 +193,19 @@ public sealed class UseShaperTests
         int[] expectedClusters = [0, 0, 1, 2, 3, 3, 4];
         CollectionAssert.AreEqual(expectedText, CodePoints(buffer));
         CollectionAssert.AreEqual(expectedClusters, buffer.Info.ToArray().Select(static g => g.Cluster).ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-175")]
+    public void AfterNormalization_PutsOneDottedCircleBeforeTheMarksOfAGraphemeCluster()
+    {
+        ShapingBuffer buffer = Buffer([0x1B3E, 0x1B3E, 0x1B3E]);
+        buffer.Info[1].Cluster = 0;
+
+        UseShaper.Instance.AfterNormalization(buffer, s_face.Value);
+
+        int[] expected = [0x25CC, 0x1B3E, 0x1B3E, 0x25CC, 0x1B3E];
+        CollectionAssert.AreEqual(expected, CodePoints(buffer));
     }
 
     [TestMethod]
@@ -297,6 +312,35 @@ public sealed class UseShaperTests
         Assert.IsTrue(moved);
         int[] expected = [99, 4, 1];
         CollectionAssert.AreEqual(expected, cluster.Select(static g => (int)g.GlyphId).ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-175")]
+    public void ReorderCluster_MovesAPreBaseFormThatPrefReplacedByItself()
+    {
+        // Fonts have pref substitute a ligature of an earlier feature by the same glyph, only so that it goes before the base.
+        GlyphInfo[] cluster = [Glyph(0xA9A4, 1), Glyph(0xA9A0, 2)];
+        cluster[1].Indic.Flags |= (IndicFlags)(byte)UseGlyphFlags.Pref;
+
+        Assert.IsTrue(UseShaper.ReorderCluster(cluster));
+
+        int[] expected = [2, 1];
+        CollectionAssert.AreEqual(expected, cluster.Select(static g => (int)g.GlyphId).ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-140")]
+    [DataRow("Taml", (int)MarkAdvances.Keep)]
+    [DataRow("Khmr", (int)MarkAdvances.Keep)]
+    [DataRow("Hang", (int)MarkAdvances.Keep)]
+    [DataRow("Mymr", (int)MarkAdvances.ZeroBeforePositioning)]
+    [DataRow("Bali", (int)MarkAdvances.ZeroBeforePositioning)]
+    [DataRow("Thai", (int)MarkAdvances.ZeroAfterPositioning)]
+    [DataRow("Arab", (int)MarkAdvances.ZeroAfterPositioning)]
+    [DataRow("Latn", (int)MarkAdvances.ZeroAfterPositioning)]
+    public void MarkAdvances_OfEachScript_KeepTheSpacingVowelSigns(string script, int expected)
+    {
+        Assert.AreEqual((MarkAdvances)expected, ScriptShaper.For(ScriptTag.Parse(script)).MarkAdvances);
     }
 
     private static GlyphInfo Glyph(int codePoint, ushort glyph)

@@ -67,6 +67,7 @@ internal static class BudgetedWriter
         var root = Item.Tree(deck);
         long left = budget;
         var slides = new List<Item>();
+        var others = new List<(Item Item, int Cost)>();
         root.Full = root.Kept = true;
         left -= Cost(root, root.Source.Fields.Where(static field => !field.Key.HoldsNodes));
         foreach (Item child in root.Children)
@@ -77,11 +78,25 @@ internal static class BudgetedWriter
             }
             else
             {
-                foreach (Item item in child.PreOrder())
-                {
-                    item.Full = item.Kept = true;
-                    left -= Cost(item, item.Values());
-                }
+                others.AddRange(child.PreOrder().Select(item => (item, Cost(item, item.Values()))));
+            }
+        }
+
+        // What stands beside the slides, such as the layouts in full detail, is whole unless it takes the room of the outlines: then it gets what they
+        // leave, but at least half.
+        long share = left;
+        if (others.Sum(static other => (long)other.Cost) > left / 2)
+        {
+            share = Math.Max(left / 2, left - slides.Sum(slide => (long)Cost(slide, slide.Outline())));
+        }
+
+        foreach ((Item item, int cost) in others)
+        {
+            if (cost <= share && item.Parent!.Kept)
+            {
+                item.Full = item.Kept = true;
+                share -= cost;
+                left -= cost;
             }
         }
 

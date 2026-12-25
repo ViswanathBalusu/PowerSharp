@@ -105,13 +105,13 @@ public sealed partial class Presentation
             return;
         }
 
-        Refuse(options, FormattableString.Invariant($"Signing a document is not implemented for the format {format} (spec 32). Nothing was written. Save a PPTX-family format or .odp to sign."));
+        Refuse(options, FormattableString.Invariant($"Signing a document is not implemented for the format {format} (spec 32). Nothing was written. Save a PPTX-family format, .odp or a binary PowerPoint format to sign."));
     }
 
     // OPC signatures sign the parts of an OOXML package: a save to another format leaves them out and says so (FR-SEC-163).
     private void ReportSignaturesDroppedBy(IPresentationWriter writer, SaveOptions options)
     {
-        if ((writer is not ISigningPresentationWriter || writer is Formats.Odf.OdfFormat) && ExistingSecurity is not { Signatures.IsCleared: true } && SourcePackage is { } source && SignatureSaveStage.IsSigned(source.Package))
+        if ((writer is not ISigningPresentationWriter || writer is Formats.Odf.OdfFormat or Formats.Ppt.PptFormat) && ExistingSecurity is not { Signatures.IsCleared: true } && SourcePackage is { } source && SignatureSaveStage.IsSigned(source.Package))
         {
             options.Diagnostics.CreateReporter().Report(DiagnosticDescriptors.SignaturesRemovedOrKeptInvalidBecause);
         }

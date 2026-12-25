@@ -1,0 +1,188 @@
+{
+  "description": "Texts that break when code counts UTF-16 units, normalizes, reorders or drops characters it does not know (T35.14.04, NFR-NFR-233). They were written for this file. tests/PowerSharp.Conformance/Localization/UnicodeStressTests.cs makes the decks from them in PPTX, PPT and ODP, so no deck is kept.",
+  "license": "MIT",
+  "texts": [
+    {
+      "id": "supplementary-cjk",
+      "category": "supplementary",
+      "language": "ja-JP",
+      "text": "\ud842\udfb7\u91ce\u5bb6 \ud840\udc0b \ud867\ude3d",
+      "note": "CJK ideographs of plane 2 between ones of plane 0"
+    },
+    {
+      "id": "supplementary-mathematical",
+      "category": "supplementary",
+      "language": "en-US",
+      "text": "\ud835\udc9c\ud835\udd05 \ud835\udfd8\ud835\udfd9 \ud835\udefc+\ud835\udefd",
+      "note": "mathematical letters and digits of plane 1"
+    },
+    {
+      "id": "supplementary-musical",
+      "category": "supplementary",
+      "language": "en-US",
+      "text": "\ud834\udd1e \ud834\udd58\ud834\udd65\ud834\udd6e",
+      "note": "musical symbols of plane 1, one made of three characters"
+    },
+    {
+      "id": "supplementary-alone",
+      "category": "supplementary",
+      "language": "ja-JP",
+      "text": "\ud842\udfb7",
+      "note": "one supplementary character as the whole text"
+    },
+    {
+      "id": "combining-latin",
+      "category": "combining",
+      "language": "en-US",
+      "text": "e\u0301 a\u0308\u0323 q\u0307\u0323 Z\u0337\u0327\u030c",
+      "note": "one, two and three marks on a letter, some without a composed form"
+    },
+    {
+      "id": "combining-order",
+      "category": "combining",
+      "language": "en-US",
+      "text": "a\u0323\u0302 a\u0302\u0323",
+      "note": "the same marks in two orders: neither may be normalized"
+    },
+    {
+      "id": "combining-vietnamese",
+      "category": "combining",
+      "language": "vi-VN",
+      "text": "Tie\u0302\u0301ng Vie\u0323\u0302t",
+      "note": "Vietnamese, decomposed"
+    },
+    {
+      "id": "combining-hangul",
+      "category": "combining",
+      "language": "ko-KR",
+      "text": "\u1112\u1161\u11ab\u1100\u1173\u11af \ud55c\uae00",
+      "note": "Hangul from conjoining letters and as syllables"
+    },
+    {
+      "id": "combining-devanagari",
+      "category": "combining",
+      "language": "hi-IN",
+      "text": "\u0915\u094d\u200d\u0937 \u0915\u094d\u200c\u0937 \u0915\u094d\u0937\u0924\u094d\u0930\u093f\u092f",
+      "note": "conjuncts with a joiner, with a non-joiner and without"
+    },
+    {
+      "id": "combining-thai",
+      "category": "combining",
+      "language": "th-TH",
+      "text": "\u0e17\u0e35\u0e48\u0e19\u0e35\u0e48 \u0e19\u0e49\u0e33 \u0e01\u0e39\u0e49",
+      "note": "two marks above a consonant, sara am"
+    },
+    {
+      "id": "combining-alone",
+      "category": "combining",
+      "language": "en-US",
+      "text": "\u25cc\u0301 \u00a0\u0308",
+      "note": "marks on a dotted circle and on a space"
+    },
+    {
+      "id": "emoji-zwj",
+      "category": "emoji",
+      "language": "en-US",
+      "text": "\ud83d\udc69\u200d\ud83d\udcbb \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 \ud83c\udff3\ufe0f\u200d\ud83c\udf08",
+      "note": "sequences joined with U+200D"
+    },
+    {
+      "id": "emoji-modifiers",
+      "category": "emoji",
+      "language": "en-US",
+      "text": "\ud83d\udc4d\ud83c\udffd \ud83d\udc69\ud83c\udfff\u200d\ud83d\ude80",
+      "note": "skin tones, one inside a joined sequence"
+    },
+    {
+      "id": "emoji-flags",
+      "category": "emoji",
+      "language": "en-US",
+      "text": "\ud83c\udde9\ud83c\uddea\ud83c\uddef\ud83c\uddf5 \ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f",
+      "note": "regional indicators without a space between two flags, and a flag made of tags"
+    },
+    {
+      "id": "emoji-keycaps",
+      "category": "emoji",
+      "language": "en-US",
+      "text": "1\ufe0f\u20e3 #\ufe0f\u20e3 \u263a\ufe0e \u263a\ufe0f",
+      "note": "keycaps and both presentations of one character"
+    },
+    {
+      "id": "variation-ideographic",
+      "category": "emoji",
+      "language": "ja-JP",
+      "text": "\u845b\udb40\udd00\u57ce \u845b\u57ce",
+      "note": "an ideographic variation sequence"
+    },
+    {
+      "id": "bidi-hebrew",
+      "category": "bidi",
+      "language": "he-IL",
+      "text": "\u05e9\u05dc\u05d5\u05dd ABC 123 (\u05d8\u05d5\u05d1)",
+      "note": "Hebrew with Latin, a number and brackets"
+    },
+    {
+      "id": "bidi-arabic",
+      "category": "bidi",
+      "language": "ar-SA",
+      "text": "\u0627\u0644\u0633\u0639\u0631 \u0661\u0662\u0663 USD 45.6 \u0641\u0642\u0637",
+      "note": "Arabic with digits of both kinds and Latin"
+    },
+    {
+      "id": "bidi-mixed",
+      "category": "bidi",
+      "language": "en-US",
+      "text": "File \"\u05d3\u05d5\u05d7 7.pdf\" of \u0627\u0644\u0639\u0631\u0628\u064a\u0629 (v2)",
+      "note": "both right-to-left scripts inside Latin text"
+    },
+    {
+      "id": "bidi-isolates",
+      "category": "bidi",
+      "language": "en-US",
+      "text": "a \u2067\u05e9\u05dc\u05d5\u05dd 12\u2069 b \u200f! \u200e?",
+      "note": "isolates and direction marks"
+    },
+    {
+      "id": "bidi-non-joiner",
+      "category": "bidi",
+      "language": "fa-IR",
+      "text": "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645",
+      "note": "a non-joiner inside a Persian word"
+    },
+    {
+      "id": "cjk-japanese",
+      "category": "cjk",
+      "language": "ja-JP",
+      "text": "\u65e5\u672c\u8a9e\u300c\u30c6\u30b9\u30c8\u300d\uff8a\uff9d\uff76\uff78 \uff76\uff9e \uff21\uff22\uff23\uff11\uff12\uff13\u3000\u3002",
+      "note": "brackets, half-width and full-width forms, an ideographic space"
+    },
+    {
+      "id": "cjk-korean",
+      "category": "cjk",
+      "language": "ko-KR",
+      "text": "\ud55c\uad6d\uc5b4 \ud14d\uc2a4\ud2b8, \ubdc1",
+      "note": "Hangul syllables"
+    },
+    {
+      "id": "cjk-chinese",
+      "category": "cjk",
+      "language": "zh-CN",
+      "text": "\u7b80\u4f53\u4e2d\u6587\uff0c\u7e41\u9ad4\u4e2d\u6587\uff1b\u3007\u4e8c\u4e09",
+      "note": "both forms of Chinese and the zero"
+    },
+    {
+      "id": "cjk-iteration",
+      "category": "cjk",
+      "language": "ja-JP",
+      "text": "\u6642\u3005 \u3044\u3059\u309e \u303b",
+      "note": "iteration marks"
+    },
+    {
+      "id": "spaces",
+      "category": "spaces",
+      "language": "fr-FR",
+      "text": "12\u202f345,6\u00a0\u20ac a\u2003b\u200bc\u2060d",
+      "note": "spaces of several widths, a zero-width space and a word joiner"
+    }
+  ]
+}

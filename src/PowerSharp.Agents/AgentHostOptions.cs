@@ -64,6 +64,13 @@ public sealed record AgentHostOptions : OptionsBase
     /// </summary>
     public IAiDisclosureHook? Disclosure { get; init; }
 
+    /// <summary>
+    /// Gets what finds personal data that no model gets to see, such as <see cref="PatternRedactor"/>, or <see langword="null"/>, the default, to send texts as they are (FR-AGT-513). It is used on
+    /// everything that a run sends to its model: the messages of the thread, the data about the deck and of the client, attached texts, and the arguments and results of tools. The model gets
+    /// placeholders, and in its answers they become the values again. Pictures are sent as they are, also those of slides. The redactor is called concurrently.
+    /// </summary>
+    public IRedactor? Redactor { get; init; }
+
     /// <summary>Gets whether the readers of a run see the reasoning of its model. The default is <see cref="ReasoningPolicy.Hidden"/> (FR-AGT-217).</summary>
     public ReasoningPolicy Reasoning { get; init; }
 
@@ -73,7 +80,8 @@ public sealed record AgentHostOptions : OptionsBase
     /// <summary>
     /// Gets which PowerSharp tools a run is offered. The host sets <see cref="ToolsetOptions.Session"/>, <see cref="ToolsetOptions.Approval"/>,
     /// <see cref="ToolsetOptions.Origin"/>, <see cref="ToolsetOptions.Exporter"/> and <see cref="ToolsetOptions.ExportHost"/> itself, and takes further tools from
-    /// <see cref="ExtraTools"/>. A run exports into the artifacts of its workspace; exclude <c>export_presentation</c> when it must not.
+    /// <see cref="ExtraTools"/>. A run exports into the artifacts of its workspace; exclude <c>export_presentation</c> when it must not. The tools that need a model work with the one of
+    /// the run; <see cref="ToolsetOptions.IncludeFeatureTools"/> switches them off.
     /// </summary>
     public ToolsetOptions Tools { get; init; } = ToolsetOptions.Default;
 
@@ -235,8 +243,8 @@ public sealed record AgentHostOptions : OptionsBase
 
         using var session = new PresentationSession(Session);
         ExportHostServices exports = CheckExports();
-        Check(nameof(ExtraTools), new ToolsetOptions { Session = session, AdditionalTools = ExtraTools, Exporter = ExportService.Exporter, ExportHost = exports });
-        Check(nameof(Tools), Tools with { Session = session, Exporter = ExportService.Exporter, ExportHost = exports });
+        Check(nameof(ExtraTools), FeatureToolSet.AddTo(new ToolsetOptions { Session = session, AdditionalTools = ExtraTools, Exporter = ExportService.Exporter, ExportHost = exports }));
+        Check(nameof(Tools), FeatureToolSet.AddTo(Tools with { Session = session, Exporter = ExportService.Exporter, ExportHost = exports }));
     }
 
     /// <summary>Gets the names of the tools of every run. The settings are valid.</summary>
@@ -246,7 +254,7 @@ public sealed record AgentHostOptions : OptionsBase
         ToolsetOptions tools = Tools with { Session = session, Exporter = ExportService.Exporter, ExportHost = CheckExports() };
         return Array.AsReadOnly<string>(
         [
-            .. PowerSharpTools.Create(tools).Concat(ExtraTools).Select(static tool => tool.Name).Concat(HostToolRegistry.Names).Order(StringComparer.Ordinal),
+            .. PowerSharpTools.Create(FeatureToolSet.AddTo(tools)).Concat(ExtraTools).Select(static tool => tool.Name).Concat(HostToolRegistry.Names).Order(StringComparer.Ordinal),
         ]);
     }
 
@@ -255,7 +263,7 @@ public sealed record AgentHostOptions : OptionsBase
     {
         using var session = new PresentationSession(Session);
         var all = new ToolsetOptions { Session = session, AdditionalTools = ExtraTools, IncludeReportTools = true, Exporter = ExportService.Exporter, ExportHost = CheckExports() };
-        return [.. PowerSharpTools.Create(all).Select(static tool => tool.Name), .. HostToolRegistry.Names];
+        return [.. PowerSharpTools.Create(all).Select(static tool => tool.Name), .. FeatureToolSet.Names, .. HostToolRegistry.Names];
     }
 
     private static ExportHostServices CheckExports()

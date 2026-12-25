@@ -58,3 +58,10 @@ opt-level = 3
 debug = "line-tables-only"
 debug-assertions = true
 overflow-checks = true
+
+# The tests run 100,000 inputs of a target each, with the same checks.
+[profile.test]
+opt-level = 3
+debug = "line-tables-only"
+debug-assertions = true
+overflow-checks = true

@@ -62,6 +62,18 @@ internal sealed class PackageSigner : ISignatureSigner
     /// <returns>The bytes of the signature part.</returns>
     internal static byte[] Build(OpcPackage package, HashSet<PartName> structure, SignatureRequest request, DateTimeOffset time, OperationScope scope)
     {
+        return Build((signature, digest) => PackageObjectBuilder.Append(signature, package, structure, digest, time, scope), request, time, scope);
+    }
+
+    /// <summary>Builds the signature of one request over content that is not a package, such as the streams of a binary file.</summary>
+    /// <param name="appendPackageObject">Appends the package object with the manifest to the signature that it gets, and returns it.</param>
+    /// <param name="request">The request.</param>
+    /// <param name="time">The signing time.</param>
+    /// <param name="scope">The operation.</param>
+    /// <returns>The bytes of the XML document.</returns>
+    internal static byte[] Build(Func<XmlElement, DigestAlgorithm, XmlElement> appendPackageObject, SignatureRequest request, DateTimeOffset time, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(appendPackageObject);
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(scope);
         XmlSignatureMethod method = SignatureAlgorithmSelector.Select(request.Certificate, request.Algorithm, request.Hash);
@@ -74,7 +86,7 @@ internal sealed class PackageSigner : ISignatureSigner
         XmlElement signatureValue = SignatureXml.Dsig(signature, "SignatureValue");
         XmlElement data = SignatureXml.Dsig(SignatureXml.Dsig(signature, "KeyInfo"), "X509Data");
         SignatureXml.Dsig(data, "X509Certificate", Convert.ToBase64String(request.Certificate.RawData));
-        XmlElement packageObject = PackageObjectBuilder.Append(signature, package, structure, digest, time, scope);
+        XmlElement packageObject = appendPackageObject(signature, digest);
         XmlElement officeObject = OfficeObjectBuilder.Append(signature, request, digest);
         XmlElement signedProperties = XadesBuilder.Append(signature, request, time);
 

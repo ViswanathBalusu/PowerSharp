@@ -9,10 +9,12 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Threading;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
+using PowerSharp.Primitives.Threading;
 
 namespace PowerSharp.Security.Encryption;
 
@@ -70,8 +72,9 @@ internal sealed record AgileEncryptionParameters(
 /// <para>
 /// The <c>EncryptedPackage</c> stream (<see cref="CreatePackageSource"/>) is the 8-byte little-endian plaintext length followed by the package in segments of 4,096
 /// bytes, segment <c>i</c> encrypted with the package key and the vector H(<c>keyData</c> salt ‖ <c>i</c> as 32-bit little-endian) cut to the block size, the last
-/// segment padded with zeros to the block size (FR-SEC-052). It is produced on demand from the plaintext blob, one segment at a time, whenever it is read: nothing but
-/// two segment buffers is held, whatever the size of the package (FR-SEC-055). Because the HMAC over the whole stream goes into <c>EncryptionInfo</c>, which the
+/// segment padded with zeros to the block size (FR-SEC-052). It is produced on demand from the plaintext blob, up to 64 segments at a time, whenever it is read: nothing but
+/// two buffers of 256 KB is held, whatever the size of the package (FR-SEC-055). The segments do not depend on each other, so they are encrypted on up to four threads where the
+/// platform has them. Because the HMAC over the whole stream goes into <c>EncryptionInfo</c>, which the
 /// compound file stores before the package, the stream is read twice: once by <see cref="ComputeDataIntegrity"/> and once by the compound-file writer. Encryption
 /// is deterministic once the keys are drawn, and a blob is immutable, so both reads see the same bytes. The HMAC key is a random value of the hash size, as Office
 /// writes it and as <see cref="DataIntegrityVerifier"/> reads it (the specification's text says the salt size); key and value are encrypted with the package
@@ -100,6 +103,8 @@ internal sealed class AgileEncryptor : IDisposable
     private const ushort AgileVersion = 4;
     private const uint AgileReserved = 0x40;
     private const int VersionHeaderBytes = 8;
+    private const int MaxLanes = 4;
+    private const int LaneBytes = EncryptedPackageReader.ProgressGroupBytes;
 
     [SensitiveBuffer]
     private readonly byte[] _packageKey;
@@ -518,14 +523,24 @@ internal sealed class AgileEncryptor : IDisposable
         public Stream OpenRead()
         {
             ObjectDisposedException.ThrowIf(_owner._disposed, _owner);
-            AgileBlockCipher cipher = AgileCipherFactory.Create(_owner.KeyData, _owner._packageKey, _scope);
+            int count = (int)Math.Clamp((_plaintextLength + LaneBytes - 1) / LaneBytes, 1, MaxLanes);
+            var lanes = new List<EncryptingLane>(Math.Min(count, ParallelismPolicy.EffectiveDegree(requested: null)));
             try
             {
-                return new EncryptingStream(_owner.KeyData, cipher, _plaintext.OpenRead(), _plaintextLength, Length, _scope);
+                while (lanes.Count < lanes.Capacity)
+                {
+                    lanes.Add(new EncryptingLane(_owner.KeyData, AgileCipherFactory.Create(_owner.KeyData, _owner._packageKey, _scope)));
+                }
+
+                return new EncryptingStream([.. lanes], _plaintext.OpenRead(), _plaintextLength, Length, _scope);
             }
             catch
             {
-                cipher.Dispose();
+                foreach (EncryptingLane lane in lanes)
+                {
+                    lane.Dispose();
+                }
+
                 throw;
             }
         }
@@ -533,44 +548,39 @@ internal sealed class AgileEncryptor : IDisposable
 
     /// <summary>
     /// The encrypted package as a read-only, seekable stream: the 8-byte size, then the segments, each encrypted from the plaintext when it is first read at its
-    /// position. One plaintext and one ciphertext segment are held.
+    /// position. One group of plaintext segments and one of ciphertext segments are held; the lanes encrypt equal parts of a group at the same time.
     /// </summary>
     private sealed class EncryptingStream : Stream
     {
         private const string EncryptedPackageName = "EncryptedPackage";
-        private const int CheckpointSegments = EncryptedPackageReader.ProgressGroupBytes / EncryptedPackageReader.SegmentSize;
 
-        private readonly AgileCipherParameters _keyData;
-        private readonly AgileBlockCipher _cipher;
+        private readonly EncryptingLane[] _lanes;
         private readonly Stream _plaintext;
         private readonly long _plaintextLength;
         private readonly long _length;
         private readonly OperationScope _scope;
         private readonly byte[] _header = new byte[EncryptedPackageReader.StreamSizeBytes];
-        private readonly byte[] _input = new byte[EncryptedPackageReader.SegmentSize];
-        private readonly byte[] _output = new byte[EncryptedPackageReader.SegmentSize];
-        private readonly byte[] _hashInput;
-        private readonly byte[] _digest = new byte[AgileKeyDerivation.MaxHashBytes];
-        private readonly byte[] _iv;
+        private readonly byte[] _input;
+        private readonly byte[] _output;
+        private readonly int _groupBytes;
         private CancellationCheckpoint _checkpoint;
         private long _position;
         private long _plaintextPosition;
-        private long _segment = -1;
-        private int _segmentBytes;
+        private long _group = -1;
+        private int _outputBytes;
         private bool _disposed;
 
-        internal EncryptingStream(AgileCipherParameters keyData, AgileBlockCipher cipher, Stream plaintext, long plaintextLength, long length, OperationScope scope)
+        internal EncryptingStream(EncryptingLane[] lanes, Stream plaintext, long plaintextLength, long length, OperationScope scope)
         {
-            _keyData = keyData;
-            _cipher = cipher;
+            _lanes = lanes;
             _plaintext = plaintext;
             _plaintextLength = plaintextLength;
             _length = length;
             _scope = scope;
-            _checkpoint = scope.CreateCheckpoint(CheckpointSegments);
-            _iv = new byte[cipher.BlockBytes];
-            _hashInput = new byte[keyData.Salt.Length + sizeof(uint)];
-            keyData.Salt.AsSpan().CopyTo(_hashInput);
+            _checkpoint = scope.CreateCheckpoint(1);
+            _groupBytes = lanes.Length * LaneBytes;
+            _input = new byte[(int)Math.Min(_groupBytes, length - EncryptedPackageReader.StreamSizeBytes)];
+            _output = new byte[_input.Length];
             BinaryPrimitives.WriteUInt64LittleEndian(_header, (ulong)plaintextLength);
             _plaintextPosition = plaintext.CanSeek ? plaintext.Position : 0;
         }
@@ -616,14 +626,14 @@ internal sealed class AgileEncryptor : IDisposable
             else
             {
                 long offset = _position - EncryptedPackageReader.StreamSizeBytes;
-                long segment = offset / EncryptedPackageReader.SegmentSize;
-                int within = (int)(offset % EncryptedPackageReader.SegmentSize);
-                if (segment != _segment)
+                long group = offset / _groupBytes;
+                int within = (int)(offset % _groupBytes);
+                if (group != _group)
                 {
-                    Encrypt(segment);
+                    Encrypt(group);
                 }
 
-                count = Math.Min(buffer.Length, _segmentBytes - within);
+                count = Math.Min(buffer.Length, _outputBytes - within);
                 _output.AsSpan(within, count).CopyTo(buffer);
             }
 
@@ -664,24 +674,27 @@ internal sealed class AgileEncryptor : IDisposable
             if (disposing && !_disposed)
             {
                 _disposed = true;
-                _cipher.Dispose();
+                foreach (EncryptingLane lane in _lanes)
+                {
+                    lane.Dispose();
+                }
+
                 _plaintext.Dispose();
                 CryptographicOperations.ZeroMemory(_input);
                 CryptographicOperations.ZeroMemory(_output);
-                CryptographicOperations.ZeroMemory(_digest);
-                CryptographicOperations.ZeroMemory(_iv);
             }
 
             base.Dispose(disposing);
         }
 
-        // Reads segment `segment` of the plaintext, pads it with zeros to the block size and encrypts it with the vector of the segment (FR-SEC-052).
-        private void Encrypt(long segment)
+        // Reads group `group` of the plaintext, pads the last one with zeros to the block size and encrypts its segments (FR-SEC-052).
+        private void Encrypt(long group)
         {
             _checkpoint.Tick();
-            long start = segment * EncryptedPackageReader.SegmentSize;
-            int plainBytes = (int)Math.Min(EncryptedPackageReader.SegmentSize, _plaintextLength - start);
-            int block = _cipher.BlockBytes;
+            _group = -1;
+            long start = group * _groupBytes;
+            int plainBytes = (int)Math.Min(_groupBytes, _plaintextLength - start);
+            int block = _lanes[0].BlockBytes;
             int paddedBytes = (plainBytes + block - 1) / block * block;
             if (_plaintextPosition != start)
             {
@@ -690,27 +703,80 @@ internal sealed class AgileEncryptor : IDisposable
             }
 
             Span<byte> input = _input.AsSpan(0, paddedBytes);
-            int read = _plaintext.ReadAtLeast(input[..plainBytes], plainBytes, throwOnEndOfStream: false);
-            _plaintextPosition += read;
-            bool last = start + plainBytes == _plaintextLength;
-            if (read != plainBytes || (last && _plaintext.Read(_digest, 0, 1) != 0))
+            Span<byte> probe = stackalloc byte[1];
+            try
             {
-                // The source ended before its length or goes on after it: it changed after the length was taken.
-                _segment = -1;
-                _plaintextPosition = -1;
-                _scope.Diagnostics.ThrowSourceModified(EncryptedPackageName);
+                int read = _plaintext.ReadAtLeast(input[..plainBytes], plainBytes, throwOnEndOfStream: false);
+                _plaintextPosition += read;
+                bool last = start + plainBytes == _plaintextLength;
+                if (read != plainBytes || (last && _plaintext.Read(probe) != 0))
+                {
+                    // The source ended before its length or goes on after it: it changed after the length was taken.
+                    _plaintextPosition = -1;
+                    _scope.Diagnostics.ThrowSourceModified(EncryptedPackageName);
+                }
+
+                input[plainBytes..].Clear();
+                uint firstSegment = (uint)(start / EncryptedPackageReader.SegmentSize);
+                var used = new ArraySegment<EncryptingLane>(_lanes, 0, (paddedBytes + LaneBytes - 1) / LaneBytes);
+                ParallelismPolicy.ForEach(
+                    used,
+                    used.Count,
+                    (lane, index) =>
+                    {
+                        int from = index * LaneBytes;
+                        int count = Math.Min(LaneBytes, paddedBytes - from);
+                        lane.Encrypt(firstSegment + (uint)(from / EncryptedPackageReader.SegmentSize), _input.AsSpan(from, count), _output.AsSpan(from, count));
+                    },
+                    CancellationToken.None);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(input);
+                CryptographicOperations.ZeroMemory(probe);
             }
 
-            input[plainBytes..].Clear();
-            BinaryPrimitives.WriteUInt32LittleEndian(_hashInput.AsSpan(_keyData.Salt.Length), (uint)segment);
-            int written = AgileCipherFactory.HashData(_keyData.Hash, _hashInput, _digest);
+            _group = group;
+            _outputBytes = paddedBytes;
+        }
+    }
 
-            // Every supported hash is at least as long as a block (8 or 16 bytes), so the vector is cut and never padded.
-            _digest.AsSpan(0, Math.Min(written, _iv.Length)).CopyTo(_iv);
-            _ = _cipher.Encrypt(_iv, input, _output.AsSpan(0, paddedBytes));
-            CryptographicOperations.ZeroMemory(input);
-            _segment = segment;
-            _segmentBytes = paddedBytes;
+    /// <summary>What one thread needs to encrypt segments: a cipher of its own and the buffers of the vector.</summary>
+    private sealed class EncryptingLane : IDisposable
+    {
+        private readonly AgileCipherParameters _keyData;
+        private readonly AgileBlockCipher _cipher;
+        private readonly byte[] _hashInput;
+        private readonly byte[] _digest = new byte[AgileKeyDerivation.MaxHashBytes];
+
+        internal EncryptingLane(AgileCipherParameters keyData, AgileBlockCipher cipher)
+        {
+            _keyData = keyData;
+            _cipher = cipher;
+            _hashInput = new byte[keyData.Salt.Length + sizeof(uint)];
+            keyData.Salt.AsSpan().CopyTo(_hashInput);
+        }
+
+        internal int BlockBytes => _cipher.BlockBytes;
+
+        public void Dispose()
+        {
+            _cipher.Dispose();
+            CryptographicOperations.ZeroMemory(_digest);
+        }
+
+        // Encrypts whole segments, the first of which has the number `segment`, each with the vector of its number.
+        internal void Encrypt(uint segment, ReadOnlySpan<byte> input, Span<byte> output)
+        {
+            for (int start = 0; start < input.Length; start += EncryptedPackageReader.SegmentSize, segment++)
+            {
+                int count = Math.Min(EncryptedPackageReader.SegmentSize, input.Length - start);
+                BinaryPrimitives.WriteUInt32LittleEndian(_hashInput.AsSpan(_keyData.Salt.Length), segment);
+                _ = AgileCipherFactory.HashData(_keyData.Hash, _hashInput, _digest);
+
+                // Every supported hash is at least as long as a block (8 or 16 bytes), so the vector is cut and never padded.
+                _ = _cipher.Encrypt(_digest.AsSpan(0, _cipher.BlockBytes), input.Slice(start, count), output.Slice(start, count));
+            }
         }
     }
 }

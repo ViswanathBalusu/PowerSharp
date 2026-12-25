@@ -130,7 +130,7 @@ internal sealed class VbaDesignerStorage
 /// same names, metadata and content, and re-reading the written file gives back the same subtree.
 /// </para>
 /// <para>
-/// The sum of the stream lengths is bounded by <see cref="MaxDesignerStorageBytes"/> (FR-VBA-180); each stream's length is checked
+/// The sum of the stream lengths is bounded by <see cref="VbaLimits.MaxDesignerStorageBytes"/> (FR-VBA-180); each stream's length is checked
 /// against what is left of that budget before its bytes are allocated (FR-VBA-181). The depth of the subtree does not use the call stack.
 /// A project that has more entries than <c>MaxCfbDirectoryEntries</c> never opens, so the entry count needs no bound of its own.
 /// </para>
@@ -141,22 +141,16 @@ internal sealed class VbaDesignerStorage
 /// </remarks>
 internal static class DesignerStoragePreserver
 {
-    /// <summary>The most bytes the streams of one designer storage may have (FR-VBA-180: 64 MiB). T33.10.01 moves the bound into the VBA limits.</summary>
-    internal const long MaxDesignerStorageBytes = 64L * 1024 * 1024;
-
-    /// <summary>The name of the limit of <see cref="MaxDesignerStorageBytes"/> in a limit failure.</summary>
-    internal const string DesignerStorageLimitName = "MaxVbaDesignerStorageBytes";
-
     /// <summary>
     /// Copies the subtree below <paramref name="source"/>, the storage of a form, so that it can be re-emitted unchanged.
     /// </summary>
     /// <param name="source">The designer storage of the opened project.</param>
     /// <param name="scope">The operation scope, for the limit, the diagnostics and the cancellation.</param>
     /// <param name="partName">The name of the storage for diagnostics, such as <c>UserForm1</c>.</param>
-    /// <param name="maxBytes">The most stream bytes accepted, <see cref="MaxDesignerStorageBytes"/> by default.</param>
+    /// <param name="maxBytes">The most stream bytes accepted, <see cref="VbaLimits.MaxDesignerStorageBytes"/> by default.</param>
     /// <returns>The preserved storage.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/>, <paramref name="scope"/> or <paramref name="partName"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxBytes"/> is not positive or is above <see cref="MaxDesignerStorageBytes"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxBytes"/> is not positive or is above <see cref="VbaLimits.MaxDesignerStorageBytes"/>.</exception>
     /// <exception cref="ResourceLimitExceededException">The streams have more bytes than <paramref name="maxBytes"/> (PS0511).</exception>
     /// <exception cref="CorruptDocumentException">The sector chain of a stream is not valid (PS0671).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
@@ -164,13 +158,13 @@ internal static class DesignerStoragePreserver
         CfbStorage source,
         OperationScope scope,
         string partName,
-        long maxBytes = MaxDesignerStorageBytes)
+        long maxBytes = VbaLimits.MaxDesignerStorageBytes)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(scope);
         ArgumentNullException.ThrowIfNull(partName);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxBytes);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(maxBytes, MaxDesignerStorageBytes);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(maxBytes, VbaLimits.MaxDesignerStorageBytes);
 
         var root = VbaDesignerEntry.ForStorage(source);
         var pending = new Stack<(CfbStorage Source, VbaDesignerEntry Target)>();
@@ -257,7 +251,7 @@ internal static class DesignerStoragePreserver
         if (length > maxBytes - total)
         {
             scope.Diagnostics.ThrowLimitExceeded(
-                new LimitId(DesignerStorageLimitName),
+                new LimitId(VbaLimits.DesignerStorageBytesName),
                 maxBytes,
                 total + length,
                 new DiagnosticLocation(PartName: partName, RecordPath: stream.Name));

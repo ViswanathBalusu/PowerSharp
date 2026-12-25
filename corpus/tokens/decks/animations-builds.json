@@ -1,0 +1,23 @@
+{
+  "kind": "deck",
+  "language": "en",
+  "script": "Latn",
+  "source": "team-authored/animations-builds",
+  "license": "MIT",
+  "textSha256": "6b28fca3680d79b09fd6e01f04770308c33350ddc034966bbee954742ff2d569",
+  "tokenizers": [
+    {
+      "name": "cl100k_base",
+      "version": "sha256:223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    },
+    {
+      "name": "o200k_base",
+      "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    }
+  ],
+  "samples": ["slide:256/outline/json", "slide:256/outline/prompt", "slide:256/content/json", "slide:256/content/prompt", "slide:256/layout/json", "slide:256/layout/prompt", "slide:256/style/json", "slide:256/style/prompt", "slide:256/full/json", "slide:256/full/prompt", "slide:283/outline/json", "slide:283/outline/prompt", "slide:283/content/json", "slide:283/content/prompt", "slide:283/layout/json", "slide:283/layout/prompt", "slide:283/style/json", "slide:283/style/prompt", "slide:283/full/json", "slide:283/full/prompt", "slide:310/outline/json", "slide:310/outline/prompt", "slide:310/content/json", "slide:310/content/prompt", "slide:310/layout/json", "slide:310/layout/prompt", "slide:310/style/json", "slide:310/style/prompt", "slide:310/full/json", "slide:310/full/prompt", "slide:338/outline/json", "slide:338/outline/prompt", "slide:338/content/json", "slide:338/content/prompt", "slide:338/layout/json", "slide:338/layout/prompt", "slide:338/style/json", "slide:338/style/prompt", "slide:338/full/json", "slide:338/full/prompt", "slide:365/outline/json", "slide:365/outline/prompt", "slide:365/content/json", "slide:365/content/prompt", "slide:365/layout/json", "slide:365/layout/prompt", "slide:365/style/json", "slide:365/style/prompt", "slide:365/full/json", "slide:365/full/prompt", "slide:393/outline/json", "slide:393/outline/prompt", "slide:393/content/json", "slide:393/content/prompt", "slide:393/layout/json", "slide:393/layout/prompt", "slide:393/style/json", "slide:393/style/prompt", "slide:393/full/json", "slide:393/full/prompt", "slide:420/outline/json", "slide:420/outline/prompt", "slide:420/content/json", "slide:420/content/prompt", "slide:420/layout/json", "slide:420/layout/prompt", "slide:420/style/json", "slide:420/style/prompt", "slide:420/full/json", "slide:420/full/prompt"],
+  "counts": {
+    "cl100k_base": [134, 121, 715, 797, 1199, 1217, 2026, 2100, 3666, 3884, 134, 121, 715, 797, 1199, 1217, 2026, 2100, 4134, 4133, 134, 121, 715, 797, 1199, 1217, 2026, 2100, 3666, 3884, 134, 121, 507, 549, 990, 968, 1445, 1427, 2510, 2447, 134, 121, 507, 549, 990, 968, 1445, 1427, 2512, 2445, 134, 121, 530, 576, 1013, 995, 1510, 1501, 2740, 2664, 134, 121, 201, 197, 322, 302, 406, 371, 583, 536],
+    "o200k_base": [138, 122, 729, 799, 1209, 1204, 2073, 2097, 3745, 3883, 138, 122, 729, 799, 1209, 1204, 2073, 2097, 4220, 4134, 138, 122, 729, 799, 1209, 1204, 2073, 2097, 3747, 3885, 138, 122, 521, 551, 1000, 955, 1468, 1416, 2550, 2439, 138, 122, 521, 551, 1000, 955, 1468, 1416, 2556, 2438, 138, 122, 544, 579, 1023, 983, 1534, 1491, 2786, 2657, 138, 122, 209, 198, 329, 299, 413, 368, 595, 537]
+  }
+}

@@ -111,8 +111,7 @@ internal static class BinaryXmlSignatureReader
             return new DigitalSignature(SignatureKind.BinaryXmlDsig, null, SignatureValidity.Invalid, malformed);
         }
 
-        var streams = new Dictionary<string, CfbStreamEntry>(StringComparer.OrdinalIgnoreCase);
-        Collect(root, streams);
+        Dictionary<string, CfbStreamEntry> streams = CollectStreams(root);
         var verified = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var signed = new SignatureVerifier.SignedContent(
             SignatureKind.BinaryXmlDsig,
@@ -136,9 +135,12 @@ internal static class BinaryXmlSignatureReader
         return SignatureVerifier.VerifyXml(signed, located, options, verificationTime, scope);
     }
 
-    // The streams that a signature has to cover, by their paths ([MS-OFFCRYPTO] 2.5.2.4).
-    private static void Collect(CfbStorage root, Dictionary<string, CfbStreamEntry> streams)
+    /// <summary>Finds the streams that a signature has to cover ([MS-OFFCRYPTO] 2.5.2.4).</summary>
+    /// <param name="root">The root storage of the file.</param>
+    /// <returns>The streams by their paths: the names of the storages and of the stream, separated by slashes.</returns>
+    internal static Dictionary<string, CfbStreamEntry> CollectStreams(CfbStorage root)
     {
+        var streams = new Dictionary<string, CfbStreamEntry>(StringComparer.OrdinalIgnoreCase);
         var pending = new Stack<(CfbStorage Storage, string Path)>();
         pending.Push((root, string.Empty));
         while (pending.Count > 0)
@@ -156,6 +158,8 @@ internal static class BinaryXmlSignatureReader
                 }
             }
         }
+
+        return streams;
     }
 
     private static ManifestVerification VerifyManifest(ReferenceGuard guard, Dictionary<string, CfbStreamEntry> streams, HashSet<string> verified, OperationScope scope)
@@ -253,6 +257,23 @@ internal static class BinaryXmlSignatureReader
             return result with { Status = ManifestReferenceStatus.DuplicateReference, GuardViolation = ReferenceGuardViolation.RepeatedResolution };
         }
 
+        if (!CryptographicOperations.FixedTimeEquals(ComputeDigest(path, stream, streams, digest), expected))
+        {
+            return result with { Status = ManifestReferenceStatus.DigestMismatch };
+        }
+
+        verified.Add(path);
+        return result with { Status = ManifestReferenceStatus.Valid };
+    }
+
+    /// <summary>Computes the digest of a stream as a signature holds it.</summary>
+    /// <param name="path">The path of the stream.</param>
+    /// <param name="stream">The stream.</param>
+    /// <param name="streams">All streams of the file: they tell a PPT file, whose <c>Current User</c> stream is hashed as empty.</param>
+    /// <param name="digest">The digest algorithm.</param>
+    /// <returns>The digest.</returns>
+    internal static byte[] ComputeDigest(string path, CfbStreamEntry stream, Dictionary<string, CfbStreamEntry> streams, DigestAlgorithm digest)
+    {
         using var hash = IncrementalHash.CreateHash(digest.Name);
         bool hashedAsEmpty = string.Equals(path, CurrentUser, StringComparison.OrdinalIgnoreCase) && streams.ContainsKey(PowerPointDocument);
         if (!hashedAsEmpty)
@@ -266,13 +287,7 @@ internal static class BinaryXmlSignatureReader
             }
         }
 
-        if (!CryptographicOperations.FixedTimeEquals(hash.GetHashAndReset(), expected))
-        {
-            return result with { Status = ManifestReferenceStatus.DigestMismatch };
-        }
-
-        verified.Add(path);
-        return result with { Status = ManifestReferenceStatus.Valid };
+        return hash.GetHashAndReset();
     }
 
     private static void ThrowLimit(OperationScope scope, string limitName, long configured, long observed)

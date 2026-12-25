@@ -49,40 +49,15 @@ namespace PowerSharp.Vba.Modules;
 /// </para>
 /// <para>
 /// Failures: a record that overruns the <c>dir</c> stream is PS3303, and a module stream whose compression is corrupt or expands past
-/// the source limit is PS3301, both <c>CorruptDocumentException</c>; more modules than <see cref="MaxModules"/>, or a module stream
-/// longer than any compressed source of <see cref="MaxSourceBytes"/> can be, is a <c>ResourceLimitExceededException</c> (PS0511).
+/// the source limit is PS3301, both <c>CorruptDocumentException</c>; more modules than <see cref="VbaLimits.MaxModules"/>, or a module stream
+/// longer than any compressed source of <see cref="VbaLimits.MaxModuleSourceBytes"/> can be, is a <c>ResourceLimitExceededException</c> (PS0511).
 /// Nothing is allocated from a size before it is checked against the stream and the limits (FR-VBA-181), and cancellation is
 /// honoured once per module (FR-VBA-185).
 /// </para>
 /// </remarks>
 internal static class ModuleReader
 {
-    /// <summary>The most modules a project may have (FR-VBA-180). T33.10.01 moves the bound into the VBA limits.</summary>
-    internal const int MaxModules = 10_000;
-
-    /// <summary>The most bytes the source of one module may have once decompressed (FR-VBA-180: 32 MiB). T33.10.01 moves the bound into the VBA limits.</summary>
-    internal const long MaxSourceBytes = 32L * 1024 * 1024;
-
-    /// <summary>The name of the limit of <see cref="MaxModules"/> in a limit failure.</summary>
-    internal const string ModulesLimitName = "MaxVbaModules";
-
-    /// <summary>The name of the limit of the compressed module stream in a limit failure.</summary>
-    internal const string SourceLimitName = "MaxVbaModuleSourceBytes";
-
-    private const int ChunkSize = VbaDecompressor.ChunkSize;
-    private const int MaxChunkBytes = 4098;
     private const string VbaStoragePrefix = VbaProjectStorage.VbaStorageName + "/";
-
-    /// <summary>
-    /// Returns the most bytes a compressed container of at most <paramref name="maxSourceBytes"/> decompressed bytes can have: the
-    /// signature byte and, per 4096-byte chunk, a header and at most 4096 stored bytes.
-    /// </summary>
-    /// <param name="maxSourceBytes">The decompressed bound.</param>
-    /// <returns>The compressed bound.</returns>
-    internal static long MaxCompressedBytes(long maxSourceBytes)
-    {
-        return 1 + (((maxSourceBytes + ChunkSize - 1) / ChunkSize) * MaxChunkBytes);
-    }
 
     /// <summary>
     /// Reads the records of the <c>PROJECTMODULES</c> section, from the cursor to the terminator of the <c>dir</c> stream (which it
@@ -90,14 +65,14 @@ internal static class ModuleReader
     /// </summary>
     /// <param name="dir">The <c>dir</c> reader, whose project information was read.</param>
     /// <param name="scope">The operation scope, for the limit and cancellation.</param>
-    /// <param name="maxModules">The most modules accepted, <see cref="MaxModules"/> by default.</param>
+    /// <param name="maxModules">The most modules accepted, <see cref="VbaLimits.MaxModules"/> by default.</param>
     /// <returns>The section.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="dir"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The project information of <paramref name="dir"/> was not read yet.</exception>
     /// <exception cref="CorruptDocumentException">A record overruns the stream (PS3303).</exception>
     /// <exception cref="ResourceLimitExceededException">The stream has more modules than <paramref name="maxModules"/> (PS0511).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    internal static DirModulesSection ReadRecords(DirStreamReader dir, OperationScope scope, int maxModules = MaxModules)
+    internal static DirModulesSection ReadRecords(DirStreamReader dir, OperationScope scope, int maxModules = VbaLimits.MaxModules)
     {
         ArgumentNullException.ThrowIfNull(dir);
         ArgumentNullException.ThrowIfNull(scope);
@@ -113,7 +88,7 @@ internal static class ModuleReader
                 if (section.Modules.Count >= maxModules)
                 {
                     scope.Diagnostics.ThrowLimitExceeded(
-                        new LimitId(ModulesLimitName),
+                        new LimitId(VbaLimits.ModulesName),
                         maxModules,
                         (long)section.Modules.Count + 1,
                         new DiagnosticLocation(PartName: DirStreamReader.DefaultPartName, ByteOffset: dir.Position));
@@ -151,10 +126,10 @@ internal static class ModuleReader
     /// <param name="encoding">The encoding of the project code page.</param>
     /// <param name="scope">The operation scope.</param>
     /// <param name="partName">The part name for diagnostics, such as <c>VBA/Module1</c>.</param>
-    /// <param name="maxSourceBytes">The most decompressed bytes accepted, <see cref="MaxSourceBytes"/> by default.</param>
+    /// <param name="maxSourceBytes">The most decompressed bytes accepted, <see cref="VbaLimits.MaxModuleSourceBytes"/> by default.</param>
     /// <returns>The source text; empty when the stream holds no source bytes at <paramref name="textOffset"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="encoding"/>, <paramref name="scope"/> or <paramref name="partName"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxSourceBytes"/> is not positive or is above <see cref="MaxSourceBytes"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxSourceBytes"/> is not positive or is above <see cref="VbaLimits.MaxModuleSourceBytes"/>.</exception>
     /// <exception cref="CorruptDocumentException">The compression of the source is corrupt or expands past <paramref name="maxSourceBytes"/> (PS3301), or the stream's sector chain is not valid (PS0671).</exception>
     /// <exception cref="ResourceLimitExceededException">The stream after <paramref name="textOffset"/> is longer than a source of <paramref name="maxSourceBytes"/> can compress to (PS0511).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
@@ -164,7 +139,7 @@ internal static class ModuleReader
         Encoding encoding,
         OperationScope scope,
         string partName,
-        long maxSourceBytes = MaxSourceBytes)
+        long maxSourceBytes = VbaLimits.MaxModuleSourceBytes)
     {
         ArgumentNullException.ThrowIfNull(encoding);
         using VbaDecompressedBuffer? buffer = ReadSourceBytes(stream, textOffset, scope, partName, maxSourceBytes);
@@ -185,12 +160,12 @@ internal static class ModuleReader
         uint textOffset,
         OperationScope scope,
         string partName,
-        long maxSourceBytes = MaxSourceBytes)
+        long maxSourceBytes = VbaLimits.MaxModuleSourceBytes)
     {
         ArgumentNullException.ThrowIfNull(scope);
         ArgumentNullException.ThrowIfNull(partName);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxSourceBytes);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(maxSourceBytes, MaxSourceBytes);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(maxSourceBytes, VbaLimits.MaxModuleSourceBytes);
         scope.Cancellation.ThrowIfCancellationRequested();
         if (stream is null)
         {
@@ -204,11 +179,11 @@ internal static class ModuleReader
         }
 
         long remaining = length - textOffset;
-        long maxCompressed = MaxCompressedBytes(maxSourceBytes);
+        long maxCompressed = VbaDecompressor.MaxCompressedBytes(maxSourceBytes);
         if (remaining > maxCompressed)
         {
             scope.Diagnostics.ThrowLimitExceeded(
-                new LimitId(SourceLimitName),
+                new LimitId(VbaLimits.ModuleSourceBytesName),
                 maxCompressed,
                 remaining,
                 new DiagnosticLocation(PartName: partName, ByteOffset: textOffset));
@@ -245,7 +220,7 @@ internal static class ModuleReader
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The project information of <paramref name="dir"/> was not read yet.</exception>
     /// <exception cref="CorruptDocumentException">A record overruns the <c>dir</c> stream (PS3303) or a module's compression is corrupt (PS3301).</exception>
-    /// <exception cref="ResourceLimitExceededException">A limit of <see cref="MaxModules"/> or <see cref="MaxSourceBytes"/> is exceeded (PS0511).</exception>
+    /// <exception cref="ResourceLimitExceededException">A limit of <see cref="VbaLimits.MaxModules"/> or <see cref="VbaLimits.MaxModuleSourceBytes"/> is exceeded (PS0511).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     internal static IReadOnlyList<ModuleReadResult> Read(
         DirStreamReader dir,
@@ -266,18 +241,20 @@ internal static class ModuleReader
     /// <param name="declarations">The module lists of the <c>PROJECT</c> stream.</param>
     /// <param name="scope">The operation scope.</param>
     /// <param name="section">The <c>PROJECTMODULES</c> section as read.</param>
+    /// <param name="budget">Counts what the project holds in memory, or <see langword="null"/> to count only the modules.</param>
     /// <returns>The modules with their records, in <c>dir</c> order.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The project information of <paramref name="dir"/> was not read yet.</exception>
     /// <exception cref="CorruptDocumentException">A record overruns the <c>dir</c> stream (PS3303) or a module's compression is corrupt (PS3301).</exception>
-    /// <exception cref="ResourceLimitExceededException">A limit of <see cref="MaxModules"/> or <see cref="MaxSourceBytes"/> is exceeded (PS0511).</exception>
+    /// <exception cref="ResourceLimitExceededException">A limit of <see cref="VbaLimits.MaxModules"/> or <see cref="VbaLimits.MaxModuleSourceBytes"/> is exceeded (PS0511).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     internal static IReadOnlyList<ModuleReadResult> ReadWithSection(
         DirStreamReader dir,
         VbaProjectStorage storage,
         ProjectModuleDeclarations declarations,
         OperationScope scope,
-        out DirModulesSection section)
+        out DirModulesSection section,
+        VbaContentBudget? budget = null)
     {
         ArgumentNullException.ThrowIfNull(dir);
         ArgumentNullException.ThrowIfNull(storage);
@@ -286,11 +263,12 @@ internal static class ModuleReader
 
         Encoding encoding = dir.Encoding;
         section = ReadRecords(dir, scope);
+        budget ??= new VbaContentBudget(scope);
         var results = new List<ModuleReadResult>(section.Modules.Count);
         foreach (DirModuleRecord record in section.Modules)
         {
             scope.Cancellation.ThrowIfCancellationRequested();
-            ModuleReadResult? result = Build(record, storage, declarations, encoding, scope);
+            ModuleReadResult? result = Build(record, storage, declarations, encoding, budget, scope);
             if (result is not null)
             {
                 results.Add(result);
@@ -305,6 +283,7 @@ internal static class ModuleReader
         VbaProjectStorage storage,
         ProjectModuleDeclarations declarations,
         Encoding encoding,
+        VbaContentBudget budget,
         OperationScope scope)
     {
         string? name = NameOf(record);
@@ -317,6 +296,9 @@ internal static class ModuleReader
         CfbStreamEntry? stream = FindStream(storage, record, name);
         string partName = VbaStoragePrefix + (stream?.Name ?? FirstNonEmpty(record.StreamNameUnicode, record.StreamName) ?? name);
         string source = ReadSource(stream, record.TextOffset.GetValueOrDefault(), encoding, scope, partName);
+
+        // Several records can name one stream or one storage, so the size of the file does not bound the sum.
+        budget.Add(source.Length, partName);
         source = RepairVbName(source, name, partName, scope);
 
         CfbStorage? designer = FindDesignerStorage(storage, record, name);
@@ -324,12 +306,19 @@ internal static class ModuleReader
         VbaModule module = kind switch
         {
             VbaModuleKind.Document => new VbaDocumentModule(name, source, declarations.TryGetDocumentCookie(name, out int cookie) ? cookie : null),
-            VbaModuleKind.Designer => new VbaDesignerModule(name, source, DesignerStoragePreserver.Preserve(designer!, scope, designer!.Name)),
+            VbaModuleKind.Designer => new VbaDesignerModule(name, source, Preserve(designer!, budget, scope)),
             VbaModuleKind.Class => new VbaClassModule(name, source),
             _ => new VbaStandardModule(name, source),
         };
         module.IsPrivate = record.IsPrivate;
         return new ModuleReadResult(module, record, stream?.Name);
+    }
+
+    private static VbaDesignerStorage Preserve(CfbStorage designer, VbaContentBudget budget, OperationScope scope)
+    {
+        VbaDesignerStorage copy = DesignerStoragePreserver.Preserve(designer, scope, designer.Name);
+        budget.Add(copy.ContentBytes, designer.Name);
+        return copy;
     }
 
     private static string? NameOf(DirModuleRecord record)

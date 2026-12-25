@@ -105,7 +105,8 @@ internal interface IPptRunExtrasSource
 /// one of their level are <c>PS2250</c> with <c>text.margin</c>, and those with other tab stops than the first one with <c>text.tabs</c>.
 /// </para>
 /// <para>
-/// WordArt keeps the fill, the outline and the effects of its letters, because they are those of the shape in the file.
+/// WordArt keeps the fill, the outline and the effects of its letters, because they are those of the shape in the file, and the shape also has properties for the spacing, kerning, small
+/// capitals and a strikethrough of its text (<see cref="WordArtPropertyWriter"/>).
 /// </para>
 /// </remarks>
 internal sealed class TextLossRules : IPptLossRule
@@ -282,17 +283,17 @@ internal sealed class TextLossRules : IPptLossRule
         CountIf(extras, PptRunExtras.Outline, Id.Outline, counts);
         CountIf(extras, PptRunExtras.Effects, Id.Effects, counts);
 
-        if (properties.Spacing is { } spacing && spacing.Emu != 0)
+        if (!isWordArt && properties.Spacing is { } spacing && spacing.Emu != 0)
         {
             counts[(int)Id.Spacing]++;
         }
 
-        if (properties.KerningMinSize is not null)
+        if (!isWordArt && properties.KerningMinSize is not null)
         {
             counts[(int)Id.Kerning]++;
         }
 
-        if (properties.Caps is { } caps && caps != TextCaps.None)
+        if (properties.Caps is { } caps && caps != TextCaps.None && !(isWordArt && caps == TextCaps.Small))
         {
             counts[(int)Id.Caps]++;
         }
@@ -301,7 +302,7 @@ internal sealed class TextLossRules : IPptLossRule
         {
             counts[(int)Id.DoubleStrike]++;
         }
-        else if (properties.Strike == TextStrike.Single)
+        else if (!isWordArt && properties.Strike == TextStrike.Single)
         {
             counts[(int)Id.Strike]++;
         }

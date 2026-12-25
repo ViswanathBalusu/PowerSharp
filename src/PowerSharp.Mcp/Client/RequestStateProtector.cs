@@ -28,6 +28,9 @@ internal sealed record RequestState
     /// <summary>Gets the arguments that the person gave in an earlier round.</summary>
     internal IReadOnlyDictionary<string, JsonElement> Given { get; init; } = new Dictionary<string, JsonElement>();
 
+    /// <summary>Gets the ID of what a tool has made for the approval and the server keeps (<see cref="ProposalStore"/>), or <see langword="null"/>.</summary>
+    internal string? Proposal { get; init; }
+
     /// <summary>Gets whether the question is for an approval.</summary>
     internal bool IsApproval { get; init; }
 }
@@ -58,6 +61,7 @@ internal sealed class RequestStateProtector(TimeProvider clock)
             writer.WriteString("deck", state.Deck);
             writer.WriteNumber("version", state.Version);
             writer.WriteBoolean("approval", state.IsApproval);
+            writer.WriteString("proposal", state.Proposal);
             writer.WriteStartArray("asked");
             foreach (string name in state.Asked)
             {
@@ -113,6 +117,7 @@ internal sealed class RequestStateProtector(TimeProvider clock)
             Deck = root.GetProperty("deck").GetString(),
             Version = root.GetProperty("version").GetInt64(),
             IsApproval = root.GetProperty("approval").GetBoolean(),
+            Proposal = root.GetProperty("proposal").GetString(),
             Asked = [.. root.GetProperty("asked").EnumerateArray().Select(static item => item.GetString()!)],
             Given = root.GetProperty("given").EnumerateObject().ToDictionary(static member => member.Name, static member => member.Value, StringComparer.Ordinal),
         };

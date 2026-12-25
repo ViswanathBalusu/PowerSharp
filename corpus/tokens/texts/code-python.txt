@@ -1,0 +1,8 @@
+def moving_average(values, window=3):
+    """Return the averages of every run of `window` values."""
+    total = sum(values[:window])
+    result = [total / window]
+    for i in range(window, len(values)):
+        total += values[i] - values[i - window]
+        result.append(total / window)
+    return result

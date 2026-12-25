@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Buffers.Binary;
+using PowerSharp.Formats;
 using PowerSharp.Imaging;
 using PowerSharp.Pictures;
 using PowerSharp.Shapes;
@@ -29,7 +30,7 @@ public static class CorpusGenerator
     {
         SizeClassSpec spec = SizeClasses.For(size);
         var random = new CorpusRandom(seed);
-        var presentation = Presentation.Create(new CreateOptions { TimeProvider = s_time, IdSeed = Seed(seed) });
+        Presentation presentation = CreateEmpty(seed);
         ImageReference[] pictures =
         [
             .. Enumerable.Range(0, spec.Pictures)
@@ -67,6 +68,14 @@ public static class CorpusGenerator
         return presentation;
     }
 
+    /// <summary>A deck without content whose identifiers and times depend on nothing but the seed.</summary>
+    /// <param name="seed">The same seed gives the same deck.</param>
+    /// <returns>The presentation; the caller disposes it.</returns>
+    public static Presentation CreateEmpty(ulong seed)
+    {
+        return Presentation.Create(new CreateOptions { TimeProvider = s_time, IdSeed = Seed(seed) });
+    }
+
     /// <summary>Builds the deck of a size class and saves it.</summary>
     /// <param name="size">The size class.</param>
     /// <param name="format">PPTX, PPT or ODP.</param>
@@ -78,11 +87,14 @@ public static class CorpusGenerator
     }
 
     /// <summary>Saves a generated deck with the fixed time, so that the bytes do not depend on the clock.</summary>
-    public static byte[] Save(Presentation presentation, DocumentFormat format)
+    /// <param name="presentation">The deck.</param>
+    /// <param name="format">The format.</param>
+    /// <param name="layout">The services that draw charts and diagrams for formats that have no such objects; without them these are left out.</param>
+    public static byte[] Save(Presentation presentation, DocumentFormat format, LayoutServices? layout = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         using var stream = new MemoryStream();
-        presentation.Save(stream, format, new SaveOptions { TimeProvider = s_time });
+        presentation.Save(stream, format, new SaveOptions { TimeProvider = s_time, Layout = layout ?? LayoutServices.None });
         return stream.ToArray();
     }
 

@@ -1,0 +1,9 @@
+{
+  "op": "addShape",
+  "slide": "s:256",
+  "shape": { "type": "roundRect", "bounds": { "x": 914400, "y": 1828800, "width": 2743200, "height": 914400 } },
+  "fill": { "type": "solid", "color": "accent1" },
+  "text": "Start here"
+}
+%%
+[{"id":1,"name":"north","revenue":412.5,"growth":0.081,"active":true},{"id":2,"name":"south","revenue":389.25,"growth":-0.012,"active":true},{"id":3,"name":"west","revenue":null,"growth":null,"active":false}]

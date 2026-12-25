@@ -645,7 +645,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 - Status: todo
 - Estimate: S
-- Depends on: T13.09.04, S10.14
+- Depends on: T13.09.04, T10.14.02, T10.14.03
 - Spec: RR-TBL-012, RR-TBL-013
 - Files: src/PowerSharp.Rendering/Scene/Tables/TableSceneBuilder.cs
 - Done when: Right-to-left tables render mirrored and cell 3D uses the level A bevel approximation.
@@ -963,7 +963,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.15.01 — Table corpus
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-TBL-001, TR-TBL-006
@@ -983,7 +983,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.15.03 — Schema validation
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T13.15.02, S36.05
 - Spec: TR-TBL-012
@@ -1058,7 +1058,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 - Status: todo
 - Milestone: M2
 - Priority: P1
-- Depends on: S13.07, S13.09
+- Depends on: S13.07, T13.09.02, T13.09.07
 - Spec: NFR-TBL-001..006, TR-TBL-013
 - Story: As a server developer, I want large tables read, resolved, laid out and rendered within budget, so that data-heavy decks convert quickly.
 - Acceptance criteria:

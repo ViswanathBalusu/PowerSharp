@@ -338,6 +338,28 @@ public sealed class StructureLossRulesTests
     }
 
     [TestMethod]
+    [DataRow(true, true, false)]
+    [DataRow(true, false, false)]
+    [DataRow(false, true, false)]
+    [DataRow(false, false, true)]
+    public void Footer_WithoutRoundTripRecordsAndWithoutOneOfTheMaster_IsDropped(bool writesRoundTripRecords, bool hasMasterFooter, bool isLost)
+    {
+        using var presentation = Presentation.Create();
+        SlideMaster master = presentation.Masters[0];
+        if (!hasMasterFooter)
+        {
+            Assert.IsTrue(master.Shapes.Shapes.Remove(master.Shapes.Shapes.Single(static shape => shape.Placeholder?.Type == PlaceholderType.Footer)));
+        }
+
+        Slide slide = presentation.Slides.Add(master.Layouts[0]);
+        slide.Shapes.Shapes.Add(new AutoShape { Placeholder = new Placeholder(PlaceholderType.Footer, 11) });
+
+        PptConversionPlan plan = Plan(presentation, new PptSaveOptions { WriteRoundTripRecords = writesRoundTripRecords }, new FakeStructure());
+
+        Assert.AreEqual(isLost ? "PS2256 placeholder.headerFooter Dropped" : string.Empty, string.Join(',', plan.Report.Losses.Select(static loss => $"{loss.Code} {loss.Feature} {loss.Kind}")));
+    }
+
+    [TestMethod]
     public void PlaceholderTypes_AVerticalPlaceholderWithoutAVerticalPlacement_IsWrittenHorizontal()
     {
         Presentation presentation = NewPresentation();

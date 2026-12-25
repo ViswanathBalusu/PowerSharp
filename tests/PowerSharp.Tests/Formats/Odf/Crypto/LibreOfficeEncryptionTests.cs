@@ -13,7 +13,8 @@ namespace PowerSharp.Tests.Formats.Odf.Crypto;
 
 /// <summary>
 /// Encryption both ways with LibreOffice (T23.25.05, TR-ODP-009): files that LibreOffice encrypted are read here; the files that PowerSharp encrypts are kept for
-/// <c>eng/interop/odp-open-in-libreoffice.sh --password powersharp</c> when <c>POWERSHARP_ODP_OUTPUT</c> names a folder.
+/// <c>eng/interop/odp-open-in-libreoffice.sh --password powersharp</c> when <c>POWERSHARP_ODP_OUTPUT</c> names a folder. The nightly job runs both directions with the LibreOffice
+/// that it installs: <c>eng/interop/odf-encryption-both-ways.sh</c>.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -71,6 +72,10 @@ public sealed class LibreOfficeEncryptionTests
     {
         using var plain = Presentation.Load(new MemoryStream(LibreOfficeEncryptedFiles.AesCbc13), new LoadOptions { Password = SecretValue.FromChars(LibreOfficeEncryptedFiles.Password) });
         using var output = new MemoryStream();
+        plain.Security.RemovePassword();
+        plain.Save(output, DocumentFormat.Odp);
+        OdfInteropOutput.Keep("plain", $"{version}-{cipher}.odp", output.ToArray());
+        output.SetLength(0);
         plain.Security.SetPassword(SecretValue.FromChars(LibreOfficeEncryptedFiles.Password));
 
         plain.Save(output, DocumentFormat.Odp, new SaveOptions { Odp = new OdpSaveOptions { Version = version, Encryption = new OdfEncryptionOptions { Cipher = cipher } } });
@@ -78,5 +83,30 @@ public sealed class LibreOfficeEncryptionTests
         OdfInteropOutput.Keep("encrypted", $"{version}-{cipher}.odp", output.ToArray());
         using var loaded = Presentation.Load(new MemoryStream(output.ToArray()), new LoadOptions { Password = SecretValue.FromChars(LibreOfficeEncryptedFiles.Password) });
         Assert.AreEqual(Text, TextOf(loaded));
+    }
+
+    // The files that LibreOffice on this machine encrypted, which the interoperability job makes first.
+    [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
+    [Requirement("FR-ODP-341")]
+    public void FilesOfTheInstalledLibreOffice_Open()
+    {
+        if (Environment.GetEnvironmentVariable("POWERSHARP_LIBREOFFICE_ENCRYPTED") is not { Length: > 0 } folder)
+        {
+            Assert.Inconclusive("POWERSHARP_LIBREOFFICE_ENCRYPTED names no folder; eng/interop/odf-encryption-both-ways.sh makes the files.");
+            return;
+        }
+
+        string[] files = [.. Directory.GetFiles(folder).Order(StringComparer.Ordinal)];
+        Assert.IsNotEmpty(files);
+        foreach (string file in files)
+        {
+            using var presentation = Presentation.Load(file, new LoadOptions { Password = SecretValue.FromChars(LibreOfficeEncryptedFiles.Password) });
+
+            Assert.IsNotNull(presentation.Security.Encryption, file);
+            Assert.AreEqual(Text, TextOf(presentation), file);
+            _ = Assert.ThrowsExactly<InvalidPasswordException>(() => Presentation.Load(file, new LoadOptions { Password = SecretValue.FromChars("other") }), file);
+        }
     }
 }

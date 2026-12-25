@@ -6,6 +6,8 @@
     <RootNamespace>CreateCharts</RootNamespace>
   </PropertyGroup>
 
+  <Import Project="..\NativeAot.props" />
+
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\PowerSharp\PowerSharp.csproj" />
   </ItemGroup>

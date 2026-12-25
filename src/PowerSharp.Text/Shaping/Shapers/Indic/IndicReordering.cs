@@ -64,13 +64,15 @@ internal readonly record struct IndicMasks(uint Rphf, uint Half, uint Pref, uint
 /// consonant that no form consumed, and after a joiner following it; without one they stay before the half forms. A formed reph (the
 /// halant after Ra is gone, or the character is a reph itself) moves, unless its class is after the post-base consonants, after the
 /// first such halant between it and the main consonant; otherwise before the first glyph after the main consonant whose position is
-/// after the reph's class, skipping a pre-base-reordering Ra; else to the end of the syllable. A formed pre-base form moves after the last
-/// such halant before the main consonant, else immediately before it. Whatever moves merges the clusters of its syllable.
+/// after the reph's class, skipping a pre-base-reordering Ra and, for a reph of Devanagari and Gujarati, which stands on the vowel sign to
+/// the right of the consonant (Unicode Standard section 12.1), every matra; else to the end of the syllable. A formed pre-base form moves after the last
+/// such halant before the main consonant, else immediately before it. The clusters whose glyphs cross merge.
 /// </para>
 /// </remarks>
 internal static class IndicReordering
 {
     private const int DottedCircle = 0x25CC;
+    private const int TeluguRa = 0x0C30;
 
     /// <summary>The longest split matra: its parts after full canonical decomposition.</summary>
     private const int MaxSplitParts = 4;
@@ -142,11 +144,11 @@ internal static class IndicReordering
             int end = SyllableEnd(infos, start);
             if (infos[start].Indic.SyllableType is IndicSyllableType.Consonant or IndicSyllableType.Vowel or IndicSyllableType.Standalone)
             {
+                // What a glyph of the syllable looks like and where it stands depends on all of it. Its clusters stay apart where the
+                // glyphs do not cross them; ShapingBuffer.MakeClustersMonotonic merges the others in the end.
+                SafeToBreak.Mark(buffer, start, end, true);
                 keys ??= new long[infos.Length];
-                if (ReorderInitially(infos[start..end], forms, masks, keys))
-                {
-                    buffer.MergeClusters(start, end);
-                }
+                ReorderInitially(infos[start..end], forms, masks, keys);
             }
 
             start = end;
@@ -175,10 +177,9 @@ internal static class IndicReordering
         while (start < infos.Length)
         {
             int end = SyllableEnd(infos, start);
-            if (infos[start].Indic.SyllableType is IndicSyllableType.Consonant or IndicSyllableType.Vowel or IndicSyllableType.Standalone
-                && ReorderFinally(infos[start..end]))
+            if (infos[start].Indic.SyllableType is IndicSyllableType.Consonant or IndicSyllableType.Vowel or IndicSyllableType.Standalone)
             {
-                buffer.MergeClusters(start, end);
+                ReorderFinally(infos[start..end]);
             }
 
             start = end;
@@ -302,7 +303,7 @@ internal static class IndicReordering
             s[0].Indic.Position = IndicPosition.Start;
             limit = 1;
         }
-        else if (n >= 3 && s[0].Indic.Category == IndicCategory.Ra && s[1].Indic.Category == IndicCategory.Halant
+        else if (n >= 3 && s[0].Indic.Category == IndicCategory.Ra && s[0].CodePoint != TeluguRa && s[1].Indic.Category == IndicCategory.Halant
             && !IndicSyllableMachine.IsJoiner(s[2].Indic.Category) && HasBaseAfter(s, 2, type)
             && forms.HasForm(IndicFeatureTags.Rphf, s[0].GlyphId, s[1].GlyphId))
         {
@@ -313,6 +314,16 @@ internal static class IndicReordering
             }
 
             limit = 2;
+        }
+        else if (n >= 3 && IsExplicitReph(s, type, forms))
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                s[i].Indic.Flags |= IndicFlags.Reph;
+                s[i].Indic.Position = IndicPosition.Start;
+            }
+
+            limit = 3;
         }
 
         int baseIndex = type == IndicSyllableType.Consonant ? FindBase(s, limit, forms) : limit;
@@ -377,6 +388,16 @@ internal static class IndicReordering
         return moved;
     }
 
+    /// <summary>
+    /// Tells whether the syllable starts with the reph of Telugu, which only Ra, halant and ZWJ ask for (Unicode Standard section 12.7):
+    /// without the joiner, Ra stays a full letter with the following consonant below it.
+    /// </summary>
+    private static bool IsExplicitReph(ReadOnlySpan<GlyphInfo> s, IndicSyllableType type, IIndicFontForms forms)
+    {
+        return s[0].CodePoint == TeluguRa && s[1].Indic.Category == IndicCategory.Halant && s[2].Indic.Category == IndicCategory.Zwj && HasBaseAfter(s, 3, type)
+            && (forms.HasForm(IndicFeatureTags.Rphf, s[0].GlyphId, s[1].GlyphId, s[2].GlyphId) || forms.HasForm(IndicFeatureTags.Rphf, s[0].GlyphId, s[1].GlyphId));
+    }
+
     /// <summary>Tells whether a base follows the reph candidate: a consonant in a consonant syllable, the vowel or placeholder in the others.</summary>
     private static bool HasBaseAfter(ReadOnlySpan<GlyphInfo> s, int from, IndicSyllableType type)
     {
@@ -396,7 +417,7 @@ internal static class IndicReordering
         return false;
     }
 
-    /// <summary>Finds the base consonant of a consonant syllable (see the class remarks).</summary>
+    /// <summary>Finds the base consonant of a consonant syllable (see the class remarks); the length of the syllable when it ends in a half form.</summary>
     private static int FindBase(ReadOnlySpan<GlyphInfo> s, int limit, IIndicFontForms forms)
     {
         int baseIndex = -1;
@@ -404,6 +425,12 @@ internal static class IndicReordering
         bool last = true;
         for (int i = s.Length - 1; i >= limit; i--)
         {
+            if (baseIndex < 0 && s[i].Indic.Category == IndicCategory.Zwj && i > limit && s[i - 1].Indic.Category == IndicCategory.Halant)
+            {
+                // No consonant follows the halant and ZWJ, which ask for the half form: every consonant is one before the base.
+                return s.Length;
+            }
+
             if (!IndicSyllableMachine.IsConsonant(s[i].Indic.Category))
             {
                 continue;
@@ -643,7 +670,10 @@ internal static class IndicReordering
             if (target < 0)
             {
                 target = baseIndex + 1;
-                while (target < n && (s[target].Indic.Position <= rephClass || (s[target].Indic.Flags & IndicFlags.Pref) != 0))
+                while (target < n
+                    && (s[target].Indic.Position <= rephClass
+                        || (s[target].Indic.Flags & IndicFlags.Pref) != 0
+                        || (rephClass == IndicPosition.BeforePostscript && s[target].Indic.Category == IndicCategory.Matra)))
                 {
                     target++;
                 }

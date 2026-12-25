@@ -6,6 +6,16 @@ An agent does not edit a presentation object by object. It reads a compact view,
 dotnet run --project samples/Agents/AgentLoop -c Release
 ```
 
+<!-- snippet-context
+using PowerSharp;
+using PowerSharp.AgentInterface;
+using PowerSharp.AgentInterface.Operations;
+using PowerSharp.AgentInterface.Views;
+using PowerSharp.Rendering.Vision;
+static Presentation deck = null!;
+static Slide slide = null!;
+-->
+
 ## Set up
 
 Turn the history on to be able to undo, and create one engine over the operation registry.

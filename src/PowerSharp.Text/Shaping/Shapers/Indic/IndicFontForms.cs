@@ -87,6 +87,17 @@ internal interface IIndicFontForms
     /// <param name="second">The second glyph.</param>
     /// <returns><see langword="true"/> when the two glyphs form one.</returns>
     bool HasForm(uint feature, ushort first, ushort second);
+
+    /// <summary>Tells whether a feature of the face turns three glyphs into one glyph, as <see cref="HasForm(uint, ushort, ushort)"/> does for two.</summary>
+    /// <param name="feature">The feature tag.</param>
+    /// <param name="first">The first glyph.</param>
+    /// <param name="second">The second glyph.</param>
+    /// <param name="third">The third glyph.</param>
+    /// <returns><see langword="true"/> when the three glyphs form one.</returns>
+    bool HasForm(uint feature, ushort first, ushort second, ushort third)
+    {
+        return false;
+    }
 }
 
 /// <summary>
@@ -103,7 +114,7 @@ internal sealed class IndicFontForms : IIndicFontForms
 
     private readonly FontFace _face;
     private readonly FeaturePlan _plan;
-    private readonly Dictionary<(uint Feature, ushort First, ushort Second), bool> _cache = [];
+    private readonly Dictionary<(uint Feature, ushort First, ushort Second, ushort Third), bool> _cache = [];
 
     /// <summary>Initializes the forms of a face under a plan.</summary>
     /// <param name="face">The face.</param>
@@ -123,12 +134,24 @@ internal sealed class IndicFontForms : IIndicFontForms
     /// <inheritdoc />
     public bool HasForm(uint feature, ushort first, ushort second)
     {
+        return FormsOne(feature, first, second, 0);
+    }
+
+    /// <inheritdoc />
+    public bool HasForm(uint feature, ushort first, ushort second, ushort third)
+    {
+        return third != 0 && FormsOne(feature, first, second, third);
+    }
+
+    /// <summary>Applies the lookups of a feature to two glyphs, or to three when <paramref name="third"/> is not 0.</summary>
+    private bool FormsOne(uint feature, ushort first, ushort second, ushort third)
+    {
         if (_face.Gsub is not { } gsub || first == 0 || second == 0)
         {
             return false;
         }
 
-        if (_cache.TryGetValue((feature, first, second), out bool known))
+        if (_cache.TryGetValue((feature, first, second, third), out bool known))
         {
             return known;
         }
@@ -153,14 +176,16 @@ internal sealed class IndicFontForms : IIndicFontForms
         bool result = false;
         if (lookups.Count > 0)
         {
-            var buffer = new ShapingBuffer(0, 2, TextDirection.LeftToRight, false);
-            buffer.TryAdd(0, 0);
-            buffer.TryAdd(0, 1);
-            Span<GlyphInfo> infos = buffer.Info;
-            infos[0].GlyphId = first;
-            infos[1].GlyphId = second;
-            infos[0].Mask = FeaturePlan.GlobalMask;
-            infos[1].Mask = FeaturePlan.GlobalMask;
+            ReadOnlySpan<ushort> glyphs = [first, second, third];
+            glyphs = third == 0 ? glyphs[..2] : glyphs;
+            var buffer = new ShapingBuffer(0, glyphs.Length, TextDirection.LeftToRight, false);
+            for (int i = 0; i < glyphs.Length; i++)
+            {
+                buffer.TryAdd(0, i);
+                buffer.Info[i].GlyphId = glyphs[i];
+                buffer.Info[i].Mask = FeaturePlan.GlobalMask;
+            }
+
             GsubApplier.SetGlyphClasses(buffer, _face.Gdef);
             var applier = new GsubApplier(buffer, gsub, _face.Gdef);
             applier.ApplyStage(new FeatureStage(0, locl));
@@ -168,7 +193,7 @@ internal sealed class IndicFontForms : IIndicFontForms
             result = buffer.Count == 1 && !buffer.LimitExceeded;
         }
 
-        _cache[(feature, first, second)] = result;
+        _cache[(feature, first, second, third)] = result;
         return result;
     }
 }

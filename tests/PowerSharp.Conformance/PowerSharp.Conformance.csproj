@@ -110,6 +110,12 @@
     <Compile Include="..\PowerSharp.Integration.Tests\Animation\CheckDecks.cs" Link="Animation\CheckDecks.cs" />
   </ItemGroup>
 
+  <!-- T15.21.01: the container files and the compound file that the media and object corpora embed. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Tests\Media\Probing\ProbeFiles.cs" Link="Corpora\Fixtures\ProbeFiles.cs" />
+    <Compile Include="..\PowerSharp.Tests\Formats\Pptx\Objects\CompoundFileBytes.cs" Link="Corpora\Fixtures\CompoundFileBytes.cs" />
+  </ItemGroup>
+
   <!-- T11.23.03: the expected values of the inheritance-matrix deck. -->
   <ItemGroup>
     <None Include="Text\InheritanceMatrix.expected.json" Link="Fixtures\InheritanceMatrix.expected.json" CopyToOutputDirectory="PreserveNewest" />

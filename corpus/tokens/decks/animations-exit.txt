@@ -1,0 +1,489 @@
+{"detail":"outline","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:256","index":0,"number":1,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=outline layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:256] index=0 number=1 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"content","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:256","index":0,"number":1,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"shapes":[{"ref":"slide:256/shape:2","kind":"autoShape","name":"Rectangle 1","text":{"ref":"slide:256/shape:2/text","role":"shape","paragraphs":[{"ref":"slide:256/shape:2/text/para:0","level":0,"text":"One"},{"ref":"slide:256/shape:2/text/para:1","level":0,"text":"Two"}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=content layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:256] index=0 number=1 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      shapes:
+        [slide:256/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content>
+          text:
+            [slide:256/shape:2/text] role=shape
+              paragraphs:
+                [slide:256/shape:2/text/para:0] level=0 text=<document_content>One</document_content>
+                [slide:256/shape:2/text/para:1] level=0 text=<document_content>Two</document_content>
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"layout","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:256","index":0,"number":1,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"shapes":[{"ref":"slide:256/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","text":{"ref":"slide:256/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:256/shape:2/text/para:0","level":0,"text":"One"},{"ref":"slide:256/shape:2/text/para:1","level":0,"text":"Two"}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=layout layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:256] index=0 number=1 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      shapes:
+        [slide:256/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect
+          text:
+            [slide:256/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:256/shape:2/text/para:0] level=0 text=<document_content>One</document_content>
+                [slide:256/shape:2/text/para:1] level=0 text=<document_content>Two</document_content>
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"style","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:256","index":0,"number":1,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"background":{"source":"style","fill":{"type":"solid","color":{"theme":"bg1","hex":"#FFFFFF"}}},"shapes":[{"ref":"slide:256/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","fill":{"type":"solid","color":{"theme":"accent1","hex":"#4472C4"}},"line":{"type":"solid","color":{"theme":"accent1","hex":"#172C51"},"width":1},"text":{"ref":"slide:256/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:256/shape:2/text/para:0","level":0,"text":"One","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"}},{"ref":"slide:256/shape:2/text/para:1","level":0,"text":"Two","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"}}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=style layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:256] index=0 number=1 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}}
+      shapes:
+        [slide:256/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect fill={type=solid color={theme=accent1 hex=#4472C4}} line={type=solid color={theme=accent1 hex=#172C51} width=1}
+          text:
+            [slide:256/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:256/shape:2/text/para:0] level=0 text=<document_content>One</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>}
+                [slide:256/shape:2/text/para:1] level=0 text=<document_content>Two</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>}
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"full","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"extendedProperties":{"application":"Microsoft Office PowerPoint","appVersion":"16.0000","presentationFormat":"Widescreen","totalEditingMinutes":0},"viewProperties":{"gridSpacing":{"cx":76200,"cy":76200}},"slides":[{"ref":"slide:256","index":0,"number":1,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"background":{"source":"style","fill":{"type":"solid","color":{"theme":"bg1","hex":"#FFFFFF"}}},"preserved":[{"kind":"element","name":"p:timing","count":1,"bytes":1361}],"animation":{"mainSequence":[{"ref":"slide:256/timing/main/effect:0","target":"slide:256/shape:2","preset":"appear","class":"exit","trigger":"onClick","durationMs":1}]},"creationId":371254481,"shapes":[{"ref":"slide:256/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","fill":{"type":"solid","color":{"theme":"accent1","hex":"#4472C4"}},"line":{"type":"solid","color":{"theme":"accent1","hex":"#172C51"},"width":1},"appearsAtStep":0,"hiddenAtStep":1,"creationId":"{FF3A0BBB-26B1-5279-2872-1A8CED40D7D9}","text":{"ref":"slide:256/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:256/shape:2/text/para:0","level":0,"text":"One","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"},"runFormats":[{"ref":"slide:256/shape:2/text/para:0/run:0","range":[0,3],"font":"Calibri","eastAsianFont":"","complexScriptFont":"","size":18,"bold":false,"italic":false,"underline":"none","color":{"theme":"lt1","hex":"#FFFFFF"},"highlight":null,"language":"en-US","strike":"none","caps":"none","spacing":0,"kerning":12,"baseline":0}]},{"ref":"slide:256/shape:2/text/para:1","level":0,"text":"Two","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"},"runFormats":[{"ref":"slide:256/shape:2/text/para:1/run:0","range":[0,3],"font":"Calibri","eastAsianFont":"","complexScriptFont":"","size":18,"bold":false,"italic":false,"underline":"none","color":{"theme":"lt1","hex":"#FFFFFF"},"highlight":null,"language":"en-US","strike":"none","caps":"none","spacing":0,"kerning":12,"baseline":0}]}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=full layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1 extendedProperties={application=<document_content>Microsoft Office PowerPoint</document_content> appVersion=<document_content>16.0000</document_content> presentationFormat=<document_content>Widescreen</document_content> totalEditingMinutes=0} viewProperties={gridSpacing={cx=76200 cy=76200}}
+  slides:
+    [slide:256] index=0 number=1 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}} preserved=[{kind=element name=<document_content>p:timing</document_content> count=1 bytes=1361}] creationId=371254481
+      animation:
+        [slide:256/timing/main/effect:0] Appear on [slide:256/shape:2] on click, 1 ms
+      shapes:
+        [slide:256/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect fill={type=solid color={theme=accent1 hex=#4472C4}} line={type=solid color={theme=accent1 hex=#172C51} width=1} appearsAtStep=0 hiddenAtStep=1 creationId={FF3A0BBB-26B1-5279-2872-1A8CED40D7D9}
+          text:
+            [slide:256/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:256/shape:2/text/para:0] level=0 text=<document_content>One</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:256/shape:2/text/para:0/run:0] range=[0, 3] font=<document_content>Calibri</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=18 bold=false italic=false underline=none color={theme=lt1 hex=#FFFFFF} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+                [slide:256/shape:2/text/para:1] level=0 text=<document_content>Two</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:256/shape:2/text/para:1/run:0] range=[0, 3] font=<document_content>Calibri</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=18 bold=false italic=false underline=none color={theme=lt1 hex=#FFFFFF} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"outline","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:270","index":14,"number":15,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=outline layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:270] index=14 number=15 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"content","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:270","index":14,"number":15,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"shapes":[{"ref":"slide:270/shape:2","kind":"autoShape","name":"Rectangle 1","text":{"ref":"slide:270/shape:2/text","role":"shape","paragraphs":[{"ref":"slide:270/shape:2/text/para:0","level":0,"text":"One"},{"ref":"slide:270/shape:2/text/para:1","level":0,"text":"Two"}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=content layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:270] index=14 number=15 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      shapes:
+        [slide:270/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content>
+          text:
+            [slide:270/shape:2/text] role=shape
+              paragraphs:
+                [slide:270/shape:2/text/para:0] level=0 text=<document_content>One</document_content>
+                [slide:270/shape:2/text/para:1] level=0 text=<document_content>Two</document_content>
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"layout","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:270","index":14,"number":15,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"shapes":[{"ref":"slide:270/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","text":{"ref":"slide:270/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:270/shape:2/text/para:0","level":0,"text":"One"},{"ref":"slide:270/shape:2/text/para:1","level":0,"text":"Two"}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=layout layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:270] index=14 number=15 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      shapes:
+        [slide:270/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect
+          text:
+            [slide:270/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:270/shape:2/text/para:0] level=0 text=<document_content>One</document_content>
+                [slide:270/shape:2/text/para:1] level=0 text=<document_content>Two</document_content>
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"style","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:270","index":14,"number":15,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"background":{"source":"style","fill":{"type":"solid","color":{"theme":"bg1","hex":"#FFFFFF"}}},"shapes":[{"ref":"slide:270/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","fill":{"type":"solid","color":{"theme":"accent1","hex":"#4472C4"}},"line":{"type":"solid","color":{"theme":"accent1","hex":"#172C51"},"width":1},"text":{"ref":"slide:270/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:270/shape:2/text/para:0","level":0,"text":"One","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"}},{"ref":"slide:270/shape:2/text/para:1","level":0,"text":"Two","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"}}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=style layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:270] index=14 number=15 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}}
+      shapes:
+        [slide:270/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect fill={type=solid color={theme=accent1 hex=#4472C4}} line={type=solid color={theme=accent1 hex=#172C51} width=1}
+          text:
+            [slide:270/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:270/shape:2/text/para:0] level=0 text=<document_content>One</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>}
+                [slide:270/shape:2/text/para:1] level=0 text=<document_content>Two</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>}
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"full","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"extendedProperties":{"application":"Microsoft Office PowerPoint","appVersion":"16.0000","presentationFormat":"Widescreen","totalEditingMinutes":0},"viewProperties":{"gridSpacing":{"cx":76200,"cy":76200}},"slides":[{"ref":"slide:270","index":14,"number":15,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"background":{"source":"style","fill":{"type":"solid","color":{"theme":"bg1","hex":"#FFFFFF"}}},"preserved":[{"kind":"element","name":"p:timing","count":1,"bytes":1521}],"animation":{"mainSequence":[{"ref":"slide:270/timing/main/effect:0","target":"slide:270/shape:2","preset":"checkerboard","class":"exit","subtype":"vertical","trigger":"onClick","durationMs":500}]},"creationId":2900116296,"shapes":[{"ref":"slide:270/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","fill":{"type":"solid","color":{"theme":"accent1","hex":"#4472C4"}},"line":{"type":"solid","color":{"theme":"accent1","hex":"#172C51"},"width":1},"appearsAtStep":0,"hiddenAtStep":1,"creationId":"{5A656CF3-0609-6BCC-797B-4FE697A1D751}","text":{"ref":"slide:270/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:270/shape:2/text/para:0","level":0,"text":"One","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"},"runFormats":[{"ref":"slide:270/shape:2/text/para:0/run:0","range":[0,3],"font":"Calibri","eastAsianFont":"","complexScriptFont":"","size":18,"bold":false,"italic":false,"underline":"none","color":{"theme":"lt1","hex":"#FFFFFF"},"highlight":null,"language":"en-US","strike":"none","caps":"none","spacing":0,"kerning":12,"baseline":0}]},{"ref":"slide:270/shape:2/text/para:1","level":0,"text":"Two","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"},"runFormats":[{"ref":"slide:270/shape:2/text/para:1/run:0","range":[0,3],"font":"Calibri","eastAsianFont":"","complexScriptFont":"","size":18,"bold":false,"italic":false,"underline":"none","color":{"theme":"lt1","hex":"#FFFFFF"},"highlight":null,"language":"en-US","strike":"none","caps":"none","spacing":0,"kerning":12,"baseline":0}]}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=full layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1 extendedProperties={application=<document_content>Microsoft Office PowerPoint</document_content> appVersion=<document_content>16.0000</document_content> presentationFormat=<document_content>Widescreen</document_content> totalEditingMinutes=0} viewProperties={gridSpacing={cx=76200 cy=76200}}
+  slides:
+    [slide:270] index=14 number=15 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}} preserved=[{kind=element name=<document_content>p:timing</document_content> count=1 bytes=1521}] creationId=2900116296
+      animation:
+        [slide:270/timing/main/effect:0] Checkerboard (vertical) on [slide:270/shape:2] on click, 500 ms
+      shapes:
+        [slide:270/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect fill={type=solid color={theme=accent1 hex=#4472C4}} line={type=solid color={theme=accent1 hex=#172C51} width=1} appearsAtStep=0 hiddenAtStep=1 creationId={5A656CF3-0609-6BCC-797B-4FE697A1D751}
+          text:
+            [slide:270/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:270/shape:2/text/para:0] level=0 text=<document_content>One</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:270/shape:2/text/para:0/run:0] range=[0, 3] font=<document_content>Calibri</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=18 bold=false italic=false underline=none color={theme=lt1 hex=#FFFFFF} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+                [slide:270/shape:2/text/para:1] level=0 text=<document_content>Two</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:270/shape:2/text/para:1/run:0] range=[0, 3] font=<document_content>Calibri</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=18 bold=false italic=false underline=none color={theme=lt1 hex=#FFFFFF} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"outline","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:284","index":28,"number":29,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=outline layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:284] index=28 number=29 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"content","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:284","index":28,"number":29,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"shapes":[{"ref":"slide:284/shape:2","kind":"autoShape","name":"Rectangle 1","text":{"ref":"slide:284/shape:2/text","role":"shape","paragraphs":[{"ref":"slide:284/shape:2/text/para:0","level":0,"text":"One"},{"ref":"slide:284/shape:2/text/para:1","level":0,"text":"Two"}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=content layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:284] index=28 number=29 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      shapes:
+        [slide:284/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content>
+          text:
+            [slide:284/shape:2/text] role=shape
+              paragraphs:
+                [slide:284/shape:2/text/para:0] level=0 text=<document_content>One</document_content>
+                [slide:284/shape:2/text/para:1] level=0 text=<document_content>Two</document_content>
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"layout","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:284","index":28,"number":29,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"shapes":[{"ref":"slide:284/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","text":{"ref":"slide:284/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:284/shape:2/text/para:0","level":0,"text":"One"},{"ref":"slide:284/shape:2/text/para:1","level":0,"text":"Two"}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=layout layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:284] index=28 number=29 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      shapes:
+        [slide:284/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect
+          text:
+            [slide:284/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:284/shape:2/text/para:0] level=0 text=<document_content>One</document_content>
+                [slide:284/shape:2/text/para:1] level=0 text=<document_content>Two</document_content>
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"style","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:284","index":28,"number":29,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"background":{"source":"style","fill":{"type":"solid","color":{"theme":"bg1","hex":"#FFFFFF"}}},"shapes":[{"ref":"slide:284/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","fill":{"type":"solid","color":{"theme":"accent1","hex":"#4472C4"}},"line":{"type":"solid","color":{"theme":"accent1","hex":"#172C51"},"width":1},"text":{"ref":"slide:284/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:284/shape:2/text/para:0","level":0,"text":"One","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"}},{"ref":"slide:284/shape:2/text/para:1","level":0,"text":"Two","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"}}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=style layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:284] index=28 number=29 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}}
+      shapes:
+        [slide:284/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect fill={type=solid color={theme=accent1 hex=#4472C4}} line={type=solid color={theme=accent1 hex=#172C51} width=1}
+          text:
+            [slide:284/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:284/shape:2/text/para:0] level=0 text=<document_content>One</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>}
+                [slide:284/shape:2/text/para:1] level=0 text=<document_content>Two</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>}
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"full","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"extendedProperties":{"application":"Microsoft Office PowerPoint","appVersion":"16.0000","presentationFormat":"Widescreen","totalEditingMinutes":0},"viewProperties":{"gridSpacing":{"cx":76200,"cy":76200}},"slides":[{"ref":"slide:284","index":28,"number":29,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"background":{"source":"style","fill":{"type":"solid","color":{"theme":"bg1","hex":"#FFFFFF"}}},"preserved":[{"kind":"element","name":"p:timing","count":1,"bytes":1508}],"animation":{"mainSequence":[{"ref":"slide:284/timing/main/effect:0","target":"slide:284/shape:2","preset":"fade","class":"exit","trigger":"onClick","durationMs":500}]},"creationId":3635361795,"shapes":[{"ref":"slide:284/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","fill":{"type":"solid","color":{"theme":"accent1","hex":"#4472C4"}},"line":{"type":"solid","color":{"theme":"accent1","hex":"#172C51"},"width":1},"appearsAtStep":0,"hiddenAtStep":1,"creationId":"{4C807206-7CD1-CE25-2D1F-B4672CA8176A}","text":{"ref":"slide:284/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:284/shape:2/text/para:0","level":0,"text":"One","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"},"runFormats":[{"ref":"slide:284/shape:2/text/para:0/run:0","range":[0,3],"font":"Calibri","eastAsianFont":"","complexScriptFont":"","size":18,"bold":false,"italic":false,"underline":"none","color":{"theme":"lt1","hex":"#FFFFFF"},"highlight":null,"language":"en-US","strike":"none","caps":"none","spacing":0,"kerning":12,"baseline":0}]},{"ref":"slide:284/shape:2/text/para:1","level":0,"text":"Two","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"},"runFormats":[{"ref":"slide:284/shape:2/text/para:1/run:0","range":[0,3],"font":"Calibri","eastAsianFont":"","complexScriptFont":"","size":18,"bold":false,"italic":false,"underline":"none","color":{"theme":"lt1","hex":"#FFFFFF"},"highlight":null,"language":"en-US","strike":"none","caps":"none","spacing":0,"kerning":12,"baseline":0}]}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=full layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1 extendedProperties={application=<document_content>Microsoft Office PowerPoint</document_content> appVersion=<document_content>16.0000</document_content> presentationFormat=<document_content>Widescreen</document_content> totalEditingMinutes=0} viewProperties={gridSpacing={cx=76200 cy=76200}}
+  slides:
+    [slide:284] index=28 number=29 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}} preserved=[{kind=element name=<document_content>p:timing</document_content> count=1 bytes=1508}] creationId=3635361795
+      animation:
+        [slide:284/timing/main/effect:0] Fade on [slide:284/shape:2] on click, 500 ms
+      shapes:
+        [slide:284/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect fill={type=solid color={theme=accent1 hex=#4472C4}} line={type=solid color={theme=accent1 hex=#172C51} width=1} appearsAtStep=0 hiddenAtStep=1 creationId={4C807206-7CD1-CE25-2D1F-B4672CA8176A}
+          text:
+            [slide:284/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:284/shape:2/text/para:0] level=0 text=<document_content>One</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:284/shape:2/text/para:0/run:0] range=[0, 3] font=<document_content>Calibri</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=18 bold=false italic=false underline=none color={theme=lt1 hex=#FFFFFF} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+                [slide:284/shape:2/text/para:1] level=0 text=<document_content>Two</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:284/shape:2/text/para:1/run:0] range=[0, 3] font=<document_content>Calibri</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=18 bold=false italic=false underline=none color={theme=lt1 hex=#FFFFFF} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"outline","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:298","index":42,"number":43,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=outline layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:298] index=42 number=43 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"content","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:298","index":42,"number":43,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"shapes":[{"ref":"slide:298/shape:2","kind":"autoShape","name":"Rectangle 1","text":{"ref":"slide:298/shape:2/text","role":"shape","paragraphs":[{"ref":"slide:298/shape:2/text/para:0","level":0,"text":"One"},{"ref":"slide:298/shape:2/text/para:1","level":0,"text":"Two"}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=content layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:298] index=42 number=43 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      shapes:
+        [slide:298/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content>
+          text:
+            [slide:298/shape:2/text] role=shape
+              paragraphs:
+                [slide:298/shape:2/text/para:0] level=0 text=<document_content>One</document_content>
+                [slide:298/shape:2/text/para:1] level=0 text=<document_content>Two</document_content>
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"layout","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:298","index":42,"number":43,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"shapes":[{"ref":"slide:298/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","text":{"ref":"slide:298/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:298/shape:2/text/para:0","level":0,"text":"One"},{"ref":"slide:298/shape:2/text/para:1","level":0,"text":"Two"}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=layout layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:298] index=42 number=43 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      shapes:
+        [slide:298/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect
+          text:
+            [slide:298/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:298/shape:2/text/para:0] level=0 text=<document_content>One</document_content>
+                [slide:298/shape:2/text/para:1] level=0 text=<document_content>Two</document_content>
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"style","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:298","index":42,"number":43,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"background":{"source":"style","fill":{"type":"solid","color":{"theme":"bg1","hex":"#FFFFFF"}}},"shapes":[{"ref":"slide:298/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","fill":{"type":"solid","color":{"theme":"accent1","hex":"#4472C4"}},"line":{"type":"solid","color":{"theme":"accent1","hex":"#172C51"},"width":1},"text":{"ref":"slide:298/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:298/shape:2/text/para:0","level":0,"text":"One","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"}},{"ref":"slide:298/shape:2/text/para:1","level":0,"text":"Two","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"}}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=style layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:298] index=42 number=43 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}}
+      shapes:
+        [slide:298/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect fill={type=solid color={theme=accent1 hex=#4472C4}} line={type=solid color={theme=accent1 hex=#172C51} width=1}
+          text:
+            [slide:298/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:298/shape:2/text/para:0] level=0 text=<document_content>One</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>}
+                [slide:298/shape:2/text/para:1] level=0 text=<document_content>Two</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>}
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"full","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"extendedProperties":{"application":"Microsoft Office PowerPoint","appVersion":"16.0000","presentationFormat":"Widescreen","totalEditingMinutes":0},"viewProperties":{"gridSpacing":{"cx":76200,"cy":76200}},"slides":[{"ref":"slide:298","index":42,"number":43,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"background":{"source":"style","fill":{"type":"solid","color":{"theme":"bg1","hex":"#FFFFFF"}}},"preserved":[{"kind":"element","name":"p:timing","count":1,"bytes":1522}],"animation":{"mainSequence":[{"ref":"slide:298/timing/main/effect:0","target":"slide:298/shape:2","preset":"split","class":"exit","subtype":"verticalOut","trigger":"onClick","durationMs":500}]},"creationId":546346539,"shapes":[{"ref":"slide:298/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","fill":{"type":"solid","color":{"theme":"accent1","hex":"#4472C4"}},"line":{"type":"solid","color":{"theme":"accent1","hex":"#172C51"},"width":1},"appearsAtStep":0,"hiddenAtStep":1,"creationId":"{6E75695E-231A-3EED-6770-B85691D10B87}","text":{"ref":"slide:298/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:298/shape:2/text/para:0","level":0,"text":"One","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"},"runFormats":[{"ref":"slide:298/shape:2/text/para:0/run:0","range":[0,3],"font":"Calibri","eastAsianFont":"","complexScriptFont":"","size":18,"bold":false,"italic":false,"underline":"none","color":{"theme":"lt1","hex":"#FFFFFF"},"highlight":null,"language":"en-US","strike":"none","caps":"none","spacing":0,"kerning":12,"baseline":0}]},{"ref":"slide:298/shape:2/text/para:1","level":0,"text":"Two","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"},"runFormats":[{"ref":"slide:298/shape:2/text/para:1/run:0","range":[0,3],"font":"Calibri","eastAsianFont":"","complexScriptFont":"","size":18,"bold":false,"italic":false,"underline":"none","color":{"theme":"lt1","hex":"#FFFFFF"},"highlight":null,"language":"en-US","strike":"none","caps":"none","spacing":0,"kerning":12,"baseline":0}]}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=full layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1 extendedProperties={application=<document_content>Microsoft Office PowerPoint</document_content> appVersion=<document_content>16.0000</document_content> presentationFormat=<document_content>Widescreen</document_content> totalEditingMinutes=0} viewProperties={gridSpacing={cx=76200 cy=76200}}
+  slides:
+    [slide:298] index=42 number=43 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}} preserved=[{kind=element name=<document_content>p:timing</document_content> count=1 bytes=1522}] creationId=546346539
+      animation:
+        [slide:298/timing/main/effect:0] Split (vertical out) on [slide:298/shape:2] on click, 500 ms
+      shapes:
+        [slide:298/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect fill={type=solid color={theme=accent1 hex=#4472C4}} line={type=solid color={theme=accent1 hex=#172C51} width=1} appearsAtStep=0 hiddenAtStep=1 creationId={6E75695E-231A-3EED-6770-B85691D10B87}
+          text:
+            [slide:298/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:298/shape:2/text/para:0] level=0 text=<document_content>One</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:298/shape:2/text/para:0/run:0] range=[0, 3] font=<document_content>Calibri</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=18 bold=false italic=false underline=none color={theme=lt1 hex=#FFFFFF} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+                [slide:298/shape:2/text/para:1] level=0 text=<document_content>Two</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:298/shape:2/text/para:1/run:0] range=[0, 3] font=<document_content>Calibri</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=18 bold=false italic=false underline=none color={theme=lt1 hex=#FFFFFF} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"outline","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:313","index":57,"number":58,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=outline layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:313] index=57 number=58 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"content","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:313","index":57,"number":58,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"shapes":[{"ref":"slide:313/shape:2","kind":"autoShape","name":"Rectangle 1","text":{"ref":"slide:313/shape:2/text","role":"shape","paragraphs":[{"ref":"slide:313/shape:2/text/para:0","level":0,"text":"One"},{"ref":"slide:313/shape:2/text/para:1","level":0,"text":"Two"}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=content layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:313] index=57 number=58 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      shapes:
+        [slide:313/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content>
+          text:
+            [slide:313/shape:2/text] role=shape
+              paragraphs:
+                [slide:313/shape:2/text/para:0] level=0 text=<document_content>One</document_content>
+                [slide:313/shape:2/text/para:1] level=0 text=<document_content>Two</document_content>
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"layout","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:313","index":57,"number":58,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"shapes":[{"ref":"slide:313/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","text":{"ref":"slide:313/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:313/shape:2/text/para:0","level":0,"text":"One"},{"ref":"slide:313/shape:2/text/para:1","level":0,"text":"Two"}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=layout layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:313] index=57 number=58 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      shapes:
+        [slide:313/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect
+          text:
+            [slide:313/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:313/shape:2/text/para:0] level=0 text=<document_content>One</document_content>
+                [slide:313/shape:2/text/para:1] level=0 text=<document_content>Two</document_content>
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"style","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:313","index":57,"number":58,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"background":{"source":"style","fill":{"type":"solid","color":{"theme":"bg1","hex":"#FFFFFF"}}},"shapes":[{"ref":"slide:313/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","fill":{"type":"solid","color":{"theme":"accent1","hex":"#4472C4"}},"line":{"type":"solid","color":{"theme":"accent1","hex":"#172C51"},"width":1},"text":{"ref":"slide:313/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:313/shape:2/text/para:0","level":0,"text":"One","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"}},{"ref":"slide:313/shape:2/text/para:1","level":0,"text":"Two","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"}}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=style layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:313] index=57 number=58 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}}
+      shapes:
+        [slide:313/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect fill={type=solid color={theme=accent1 hex=#4472C4}} line={type=solid color={theme=accent1 hex=#172C51} width=1}
+          text:
+            [slide:313/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:313/shape:2/text/para:0] level=0 text=<document_content>One</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>}
+                [slide:313/shape:2/text/para:1] level=0 text=<document_content>Two</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>}
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"full","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"extendedProperties":{"application":"Microsoft Office PowerPoint","appVersion":"16.0000","presentationFormat":"Widescreen","totalEditingMinutes":0},"viewProperties":{"gridSpacing":{"cx":76200,"cy":76200}},"slides":[{"ref":"slide:313","index":57,"number":58,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"background":{"source":"style","fill":{"type":"solid","color":{"theme":"bg1","hex":"#FFFFFF"}}},"preserved":[{"kind":"element","name":"p:timing","count":1,"bytes":1514}],"animation":{"mainSequence":[{"ref":"slide:313/timing/main/effect:0","target":"slide:313/shape:2","preset":"wheel","class":"exit","subtype":"wheel3","trigger":"onClick","durationMs":2000}]},"creationId":1707668559,"shapes":[{"ref":"slide:313/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","fill":{"type":"solid","color":{"theme":"accent1","hex":"#4472C4"}},"line":{"type":"solid","color":{"theme":"accent1","hex":"#172C51"},"width":1},"appearsAtStep":0,"hiddenAtStep":1,"creationId":"{6509174E-BB01-765D-AA88-C5AC34E02DF6}","text":{"ref":"slide:313/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:313/shape:2/text/para:0","level":0,"text":"One","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"},"runFormats":[{"ref":"slide:313/shape:2/text/para:0/run:0","range":[0,3],"font":"Calibri","eastAsianFont":"","complexScriptFont":"","size":18,"bold":false,"italic":false,"underline":"none","color":{"theme":"lt1","hex":"#FFFFFF"},"highlight":null,"language":"en-US","strike":"none","caps":"none","spacing":0,"kerning":12,"baseline":0}]},{"ref":"slide:313/shape:2/text/para:1","level":0,"text":"Two","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"},"runFormats":[{"ref":"slide:313/shape:2/text/para:1/run:0","range":[0,3],"font":"Calibri","eastAsianFont":"","complexScriptFont":"","size":18,"bold":false,"italic":false,"underline":"none","color":{"theme":"lt1","hex":"#FFFFFF"},"highlight":null,"language":"en-US","strike":"none","caps":"none","spacing":0,"kerning":12,"baseline":0}]}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=full layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1 extendedProperties={application=<document_content>Microsoft Office PowerPoint</document_content> appVersion=<document_content>16.0000</document_content> presentationFormat=<document_content>Widescreen</document_content> totalEditingMinutes=0} viewProperties={gridSpacing={cx=76200 cy=76200}}
+  slides:
+    [slide:313] index=57 number=58 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}} preserved=[{kind=element name=<document_content>p:timing</document_content> count=1 bytes=1514}] creationId=1707668559
+      animation:
+        [slide:313/timing/main/effect:0] Wheel (wheel3) on [slide:313/shape:2] on click, 2000 ms
+      shapes:
+        [slide:313/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect fill={type=solid color={theme=accent1 hex=#4472C4}} line={type=solid color={theme=accent1 hex=#172C51} width=1} appearsAtStep=0 hiddenAtStep=1 creationId={6509174E-BB01-765D-AA88-C5AC34E02DF6}
+          text:
+            [slide:313/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:313/shape:2/text/para:0] level=0 text=<document_content>One</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:313/shape:2/text/para:0/run:0] range=[0, 3] font=<document_content>Calibri</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=18 bold=false italic=false underline=none color={theme=lt1 hex=#FFFFFF} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+                [slide:313/shape:2/text/para:1] level=0 text=<document_content>Two</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:313/shape:2/text/para:1/run:0] range=[0, 3] font=<document_content>Calibri</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=18 bold=false italic=false underline=none color={theme=lt1 hex=#FFFFFF} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"outline","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:327","index":71,"number":72,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=outline layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:327] index=71 number=72 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"content","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:327","index":71,"number":72,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"shapes":[{"ref":"slide:327/shape:2","kind":"autoShape","name":"Rectangle 1","text":{"ref":"slide:327/shape:2/text","role":"shape","paragraphs":[{"ref":"slide:327/shape:2/text/para:0","level":0,"text":"One"},{"ref":"slide:327/shape:2/text/para:1","level":0,"text":"Two"}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=content layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:327] index=71 number=72 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      shapes:
+        [slide:327/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content>
+          text:
+            [slide:327/shape:2/text] role=shape
+              paragraphs:
+                [slide:327/shape:2/text/para:0] level=0 text=<document_content>One</document_content>
+                [slide:327/shape:2/text/para:1] level=0 text=<document_content>Two</document_content>
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"layout","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:327","index":71,"number":72,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"shapes":[{"ref":"slide:327/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","text":{"ref":"slide:327/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:327/shape:2/text/para:0","level":0,"text":"One"},{"ref":"slide:327/shape:2/text/para:1","level":0,"text":"Two"}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=layout layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:327] index=71 number=72 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      shapes:
+        [slide:327/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect
+          text:
+            [slide:327/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:327/shape:2/text/para:0] level=0 text=<document_content>One</document_content>
+                [slide:327/shape:2/text/para:1] level=0 text=<document_content>Two</document_content>
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"style","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:327","index":71,"number":72,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"background":{"source":"style","fill":{"type":"solid","color":{"theme":"bg1","hex":"#FFFFFF"}}},"shapes":[{"ref":"slide:327/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","fill":{"type":"solid","color":{"theme":"accent1","hex":"#4472C4"}},"line":{"type":"solid","color":{"theme":"accent1","hex":"#172C51"},"width":1},"text":{"ref":"slide:327/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:327/shape:2/text/para:0","level":0,"text":"One","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"}},{"ref":"slide:327/shape:2/text/para:1","level":0,"text":"Two","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"}}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=style layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:327] index=71 number=72 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}}
+      shapes:
+        [slide:327/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect fill={type=solid color={theme=accent1 hex=#4472C4}} line={type=solid color={theme=accent1 hex=#172C51} width=1}
+          text:
+            [slide:327/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:327/shape:2/text/para:0] level=0 text=<document_content>One</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>}
+                [slide:327/shape:2/text/para:1] level=0 text=<document_content>Two</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>}
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"full","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"extendedProperties":{"application":"Microsoft Office PowerPoint","appVersion":"16.0000","presentationFormat":"Widescreen","totalEditingMinutes":0},"viewProperties":{"gridSpacing":{"cx":76200,"cy":76200}},"slides":[{"ref":"slide:327","index":71,"number":72,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"background":{"source":"style","fill":{"type":"solid","color":{"theme":"bg1","hex":"#FFFFFF"}}},"preserved":[{"kind":"element","name":"p:timing","count":1,"bytes":4399}],"animation":{"mainSequence":[{"ref":"slide:327/timing/main/effect:0","target":"slide:327/shape:2","preset":"boomerang","class":"exit","trigger":"onClick","durationMs":1000}]},"creationId":2478389515,"shapes":[{"ref":"slide:327/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","fill":{"type":"solid","color":{"theme":"accent1","hex":"#4472C4"}},"line":{"type":"solid","color":{"theme":"accent1","hex":"#172C51"},"width":1},"appearsAtStep":0,"hiddenAtStep":1,"creationId":"{CE1E7CDE-93F4-3695-651D-560E36090973}","text":{"ref":"slide:327/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:327/shape:2/text/para:0","level":0,"text":"One","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"},"runFormats":[{"ref":"slide:327/shape:2/text/para:0/run:0","range":[0,3],"font":"Calibri","eastAsianFont":"","complexScriptFont":"","size":18,"bold":false,"italic":false,"underline":"none","color":{"theme":"lt1","hex":"#FFFFFF"},"highlight":null,"language":"en-US","strike":"none","caps":"none","spacing":0,"kerning":12,"baseline":0}]},{"ref":"slide:327/shape:2/text/para:1","level":0,"text":"Two","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"},"runFormats":[{"ref":"slide:327/shape:2/text/para:1/run:0","range":[0,3],"font":"Calibri","eastAsianFont":"","complexScriptFont":"","size":18,"bold":false,"italic":false,"underline":"none","color":{"theme":"lt1","hex":"#FFFFFF"},"highlight":null,"language":"en-US","strike":"none","caps":"none","spacing":0,"kerning":12,"baseline":0}]}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=full layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1 extendedProperties={application=<document_content>Microsoft Office PowerPoint</document_content> appVersion=<document_content>16.0000</document_content> presentationFormat=<document_content>Widescreen</document_content> totalEditingMinutes=0} viewProperties={gridSpacing={cx=76200 cy=76200}}
+  slides:
+    [slide:327] index=71 number=72 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}} preserved=[{kind=element name=<document_content>p:timing</document_content> count=1 bytes=4399}] creationId=2478389515
+      animation:
+        [slide:327/timing/main/effect:0] Boomerang on [slide:327/shape:2] on click, 1000 ms
+      shapes:
+        [slide:327/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect fill={type=solid color={theme=accent1 hex=#4472C4}} line={type=solid color={theme=accent1 hex=#172C51} width=1} appearsAtStep=0 hiddenAtStep=1 creationId={CE1E7CDE-93F4-3695-651D-560E36090973}
+          text:
+            [slide:327/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:327/shape:2/text/para:0] level=0 text=<document_content>One</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:327/shape:2/text/para:0/run:0] range=[0, 3] font=<document_content>Calibri</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=18 bold=false italic=false underline=none color={theme=lt1 hex=#FFFFFF} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+                [slide:327/shape:2/text/para:1] level=0 text=<document_content>Two</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:327/shape:2/text/para:1/run:0] range=[0, 3] font=<document_content>Calibri</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=18 bold=false italic=false underline=none color={theme=lt1 hex=#FFFFFF} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"outline","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:341","index":85,"number":86,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=outline layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:341] index=85 number=86 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"content","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:341","index":85,"number":86,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"shapes":[{"ref":"slide:341/shape:2","kind":"autoShape","name":"Rectangle 1","text":{"ref":"slide:341/shape:2/text","role":"shape","paragraphs":[{"ref":"slide:341/shape:2/text/para:0","level":0,"text":"One"},{"ref":"slide:341/shape:2/text/para:1","level":0,"text":"Two"}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=content layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:341] index=85 number=86 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      shapes:
+        [slide:341/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content>
+          text:
+            [slide:341/shape:2/text] role=shape
+              paragraphs:
+                [slide:341/shape:2/text/para:0] level=0 text=<document_content>One</document_content>
+                [slide:341/shape:2/text/para:1] level=0 text=<document_content>Two</document_content>
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"layout","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:341","index":85,"number":86,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"shapes":[{"ref":"slide:341/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","text":{"ref":"slide:341/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:341/shape:2/text/para:0","level":0,"text":"One"},{"ref":"slide:341/shape:2/text/para:1","level":0,"text":"Two"}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=layout layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:341] index=85 number=86 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      shapes:
+        [slide:341/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect
+          text:
+            [slide:341/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:341/shape:2/text/para:0] level=0 text=<document_content>One</document_content>
+                [slide:341/shape:2/text/para:1] level=0 text=<document_content>Two</document_content>
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"style","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"slides":[{"ref":"slide:341","index":85,"number":86,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"background":{"source":"style","fill":{"type":"solid","color":{"theme":"bg1","hex":"#FFFFFF"}}},"shapes":[{"ref":"slide:341/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","fill":{"type":"solid","color":{"theme":"accent1","hex":"#4472C4"}},"line":{"type":"solid","color":{"theme":"accent1","hex":"#172C51"},"width":1},"text":{"ref":"slide:341/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:341/shape:2/text/para:0","level":0,"text":"One","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"}},{"ref":"slide:341/shape:2/text/para:1","level":0,"text":"Two","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"}}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=style layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1
+  slides:
+    [slide:341] index=85 number=86 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}}
+      shapes:
+        [slide:341/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect fill={type=solid color={theme=accent1 hex=#4472C4}} line={type=solid color={theme=accent1 hex=#172C51} width=1}
+          text:
+            [slide:341/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:341/shape:2/text/para:0] level=0 text=<document_content>One</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>}
+                [slide:341/shape:2/text/para:1] level=0 text=<document_content>Two</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>}
+version=1050 etag=dcb934067abebfe4-1050
+%%
+{"detail":"full","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":100,"firstSlideNumber":1,"extendedProperties":{"application":"Microsoft Office PowerPoint","appVersion":"16.0000","presentationFormat":"Widescreen","totalEditingMinutes":0},"viewProperties":{"gridSpacing":{"cx":76200,"cy":76200}},"slides":[{"ref":"slide:341","index":85,"number":86,"hidden":false,"commentCount":0,"effectCount":1,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"background":{"source":"style","fill":{"type":"solid","color":{"theme":"bg1","hex":"#FFFFFF"}}},"preserved":[{"kind":"element","name":"p:timing","count":1,"bytes":2196}],"animation":{"mainSequence":[{"ref":"slide:341/timing/main/effect:0","target":"slide:341/shape:2","preset":"ascend","class":"exit","trigger":"onClick","durationMs":1000}]},"creationId":1328692635,"shapes":[{"ref":"slide:341/shape:2","kind":"autoShape","name":"Rectangle 1","bounds":{"x":2540000,"y":1905000,"cx":3048000,"cy":1524000,"xPct":20.83,"yPct":27.78,"cxPct":25,"cyPct":22.22},"zOrder":0,"paintOrder":0,"geometry":"rect","fill":{"type":"solid","color":{"theme":"accent1","hex":"#4472C4"}},"line":{"type":"solid","color":{"theme":"accent1","hex":"#172C51"},"width":1},"appearsAtStep":0,"hiddenAtStep":1,"creationId":"{7FB56681-9487-1D30-23FA-A748B5D42AEB}","text":{"ref":"slide:341/shape:2/text","role":"shape","bodyFormat":{"insets":{"left":"7.2pt","top":"3.6pt","right":"7.2pt","bottom":"3.6pt"},"anchor":"center","wrap":"square"},"autofit":{"mode":"none"},"paragraphs":[{"ref":"slide:341/shape:2/text/para:0","level":0,"text":"One","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"},"runFormats":[{"ref":"slide:341/shape:2/text/para:0/run:0","range":[0,3],"font":"Calibri","eastAsianFont":"","complexScriptFont":"","size":18,"bold":false,"italic":false,"underline":"none","color":{"theme":"lt1","hex":"#FFFFFF"},"highlight":null,"language":"en-US","strike":"none","caps":"none","spacing":0,"kerning":12,"baseline":0}]},{"ref":"slide:341/shape:2/text/para:1","level":0,"text":"Two","format":{"alignment":"center","lineSpacing":{"percent":100}},"style":{"font":"Calibri","size":18,"color":{"theme":"lt1","hex":"#FFFFFF"},"language":"en-US"},"runFormats":[{"ref":"slide:341/shape:2/text/para:1/run:0","range":[0,3],"font":"Calibri","eastAsianFont":"","complexScriptFont":"","size":18,"bold":false,"italic":false,"underline":"none","color":{"theme":"lt1","hex":"#FFFFFF"},"highlight":null,"language":"en-US","strike":"none","caps":"none","spacing":0,"kerning":12,"baseline":0}]}]}}]}]},"version":1050,"etag":"dcb934067abebfe4-1050"}
+%%
+detail=full layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=100 firstSlideNumber=1 extendedProperties={application=<document_content>Microsoft Office PowerPoint</document_content> appVersion=<document_content>16.0000</document_content> presentationFormat=<document_content>Widescreen</document_content> totalEditingMinutes=0} viewProperties={gridSpacing={cx=76200 cy=76200}}
+  slides:
+    [slide:341] index=85 number=86 hidden=false commentCount=0 effectCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}} preserved=[{kind=element name=<document_content>p:timing</document_content> count=1 bytes=2196}] creationId=1328692635
+      animation:
+        [slide:341/timing/main/effect:0] Ascend on [slide:341/shape:2] on click, 1000 ms
+      shapes:
+        [slide:341/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> bounds={x=2540000 y=1905000 cx=3048000 cy=1524000 xPct=20.83 yPct=27.78 cxPct=25 cyPct=22.22} zOrder=0 paintOrder=0 geometry=rect fill={type=solid color={theme=accent1 hex=#4472C4}} line={type=solid color={theme=accent1 hex=#172C51} width=1} appearsAtStep=0 hiddenAtStep=1 creationId={7FB56681-9487-1D30-23FA-A748B5D42AEB}
+          text:
+            [slide:341/shape:2/text] role=shape bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
+              paragraphs:
+                [slide:341/shape:2/text/para:0] level=0 text=<document_content>One</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:341/shape:2/text/para:0/run:0] range=[0, 3] font=<document_content>Calibri</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=18 bold=false italic=false underline=none color={theme=lt1 hex=#FFFFFF} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+                [slide:341/shape:2/text/para:1] level=0 text=<document_content>Two</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=18 color={theme=lt1 hex=#FFFFFF} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:341/shape:2/text/para:1/run:0] range=[0, 3] font=<document_content>Calibri</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=18 bold=false italic=false underline=none color={theme=lt1 hex=#FFFFFF} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+version=1050 etag=dcb934067abebfe4-1050

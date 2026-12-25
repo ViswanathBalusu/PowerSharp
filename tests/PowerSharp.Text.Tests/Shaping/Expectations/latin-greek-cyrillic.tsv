@@ -1,0 +1,1060 @@
+# Latin: ligatures of the default shaper, on and off
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 0069	1654=0+602	ligature fi
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0066 0069	73=0+344|76=1+258	ligatures off fi
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 0069	33=0+252|36=1+222	ligature fi
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0066 0069	33=0+252|36=1+222	ligatures off fi
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 006C	1655=0+602	ligature fl
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0066 006C	73=0+344|79=1+258	ligatures off fl
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 006C	33=0+252|39=1+230	ligature fl
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0066 006C	33=0+252|39=1+230	ligatures off fl
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 0066	1653=0+688	ligature ff
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0066 0066	73=0+344|73=1+344	ligatures off ff
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 0066	687=0+512	ligature ff
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0066 0066	33=0+252|33=1+252	ligatures off ff
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 0066 0069	1656=0+946	ligature ffi
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0066 0066 0069	73=0+344|73=1+344|76=2+258	ligatures off ffi
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 0066 0069	687=0+512|36=2+222	ligature ffi
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0066 0066 0069	33=0+252|33=1+252|36=2+222	ligatures off ffi
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 0066 006C	1657=0+946	ligature ffl
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0066 0066 006C	73=0+344|73=1+344|79=2+258	ligatures off ffl
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 0066 006C	687=0+512|39=2+230	ligature ffl
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0066 0066 006C	33=0+252|33=1+252|39=2+230	ligatures off ffl
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 006A	73=0+344|77=1+258	ligature fj
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0066 006A	73=0+344|77=1+258	ligatures off fj
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 006A	33=0+242|37=1+222	ligature fj
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0066 006A	33=0+242|37=1+222	ligatures off fj
+noto-sans-regular.ttf	Latn	en	ltr	-	006F 0066 0066 0069 0063 0065	82=0+605|1656=1+946|70=4+480|72=5+564	ligature office
+noto-sans-regular.ttf	Latn	en	ltr	-liga	006F 0066 0066 0069 0063 0065	82=0+605|73=1+344|73=2+344|76=3+258|70=4+480|72=5+564	ligatures off office
+source-sans-3-variable.otf	Latn	en	ltr	-	006F 0066 0066 0069 0063 0065	42=0+532|687=1+512|36=3+222|30=4+430|32=5+478	ligature office
+source-sans-3-variable.otf	Latn	en	ltr	-liga	006F 0066 0066 0069 0063 0065	42=0+532|33=1+252|33=2+252|36=3+222|30=4+430|32=5+478	ligatures off office
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0066 0066 006C 0075 0065 006E 0074	68=0+561|1657=1+946|88=4+618|72=5+564|81=6+618|87=7+361	ligature affluent
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0061 0066 0066 006C 0075 0065 006E 0074	68=0+561|73=1+344|73=2+344|79=3+258|88=4+618|72=5+564|81=6+618|87=7+361	ligatures off affluent
+source-sans-3-variable.otf	Latn	en	ltr	-	0061 0066 0066 006C 0075 0065 006E 0074	28=0+486|687=1+512|39=3+230|48=4+524|32=5+478|41=6+526|47=7+302	ligature affluent
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0061 0066 0066 006C 0075 0065 006E 0074	28=0+486|33=1+252|33=2+252|39=3+230|48=4+524|32=5+478|41=6+526|47=7+302	ligatures off affluent
+noto-sans-regular.ttf	Latn	en	ltr	-	0077 0061 0066 0066 006C 0065	90=0+786|68=1+561|1657=2+946|72=5+564	ligature waffle
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0077 0061 0066 0066 006C 0065	90=0+786|68=1+561|73=2+344|73=3+344|79=4+258|72=5+564	ligatures off waffle
+source-sans-3-variable.otf	Latn	en	ltr	-	0077 0061 0066 0066 006C 0065	50=0+662|28=1+486|687=2+512|39=4+230|32=5+478	ligature waffle
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0077 0061 0066 0066 006C 0065	50=0+662|28=1+486|33=2+252|33=3+252|39=4+230|32=5+478	ligatures off waffle
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 006A 006F 0072 0064	73=0+344|77=1+258|82=2+605|85=3+393|71=4+615	ligature fjord
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0066 006A 006F 0072 0064	73=0+344|77=1+258|82=2+605|85=3+393|71=4+615	ligatures off fjord
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 006A 006F 0072 0064	33=0+242|37=1+222|42=2+532|45=3+296|31=4+540	ligature fjord
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0066 006A 006F 0072 0064	33=0+242|37=1+222|42=2+532|45=3+296|31=4+540	ligatures off fjord
+noto-sans-regular.ttf	Latn	en	ltr	-	0053 0063 0068 0069 0066 0066 0066 0061 0068 0072 0074	54=0+549|70=1+480|75=2+618|76=3+258|1653=4+688|73=6+344|68=7+561|75=8+618|85=9+413|87=10+361	ligature Schifffahrt
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0053 0063 0068 0069 0066 0066 0066 0061 0068 0072 0074	54=0+549|70=1+480|75=2+618|76=3+258|73=4+344|73=5+344|73=6+344|68=7+561|75=8+618|85=9+413|87=10+361	ligatures off Schifffahrt
+source-sans-3-variable.otf	Latn	en	ltr	-	0053 0063 0068 0069 0066 0066 0066 0061 0068 0072 0074	20=0+516|30=1+446|35=2+522|36=3+222|687=4+512|33=6+232|28=7+486|35=8+522|45=9+306|47=10+302	ligature Schifffahrt
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0053 0063 0068 0069 0066 0066 0066 0061 0068 0072 0074	20=0+516|30=1+446|35=2+522|36=3+222|33=4+252|33=5+252|33=6+232|28=7+486|35=8+522|45=9+306|47=10+302	ligatures off Schifffahrt
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 0069 006E 0061 006C	1654=0+602|81=2+618|68=3+561|79=4+258	ligature final
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0066 0069 006E 0061 006C	73=0+344|76=1+258|81=2+618|68=3+561|79=4+258	ligatures off final
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 0069 006E 0061 006C	33=0+252|36=1+222|41=2+526|28=3+486|39=4+230	ligature final
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0066 0069 006E 0061 006C	33=0+252|36=1+222|41=2+526|28=3+486|39=4+230	ligatures off final
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 006C 0075 0066 0066	1655=0+602|88=2+618|1653=3+688	ligature fluff
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0066 006C 0075 0066 0066	73=0+344|79=1+258|88=2+618|73=3+344|73=4+344	ligatures off fluff
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 006C 0075 0066 0066	33=0+252|39=1+230|48=2+524|687=3+512	ligature fluff
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0066 006C 0075 0066 0066	33=0+252|39=1+230|48=2+524|33=3+252|33=4+252	ligatures off fluff
+noto-sans-regular.ttf	Latn	en	ltr	-	0041 0075 0066 0066 006C 0075 0067	36=0+639|88=1+618|1657=2+946|88=5+618|74=6+615	ligature Aufflug
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0041 0075 0066 0066 006C 0075 0067	36=0+639|88=1+618|73=2+344|73=3+344|79=4+258|88=5+618|74=6+615	ligatures off Aufflug
+source-sans-3-variable.otf	Latn	en	ltr	-	0041 0075 0066 0066 006C 0075 0067	2=0+510|48=1+524|687=2+512|39=4+230|48=5+524|34=6+480	ligature Aufflug
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0041 0075 0066 0066 006C 0075 0067	2=0+510|48=1+524|33=2+252|33=3+252|39=4+230|48=5+524|34=6+480	ligatures off Aufflug
+noto-sans-regular.ttf	Latn	en	ltr	-	0065 0066 0066 0069 007A 0069 0065 006E 0074	72=0+564|1656=1+946|93=4+470|76=5+258|72=6+564|81=7+618|87=8+361	ligature effizient
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0065 0066 0066 0069 007A 0069 0065 006E 0074	72=0+564|73=1+344|73=2+344|76=3+258|93=4+470|76=5+258|72=6+564|81=7+618|87=8+361	ligatures off effizient
+source-sans-3-variable.otf	Latn	en	ltr	-	0065 0066 0066 0069 007A 0069 0065 006E 0074	32=0+478|687=1+512|36=3+222|53=4+396|36=5+222|32=6+478|41=7+526|47=8+302	ligature effizient
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0065 0066 0066 0069 007A 0069 0065 006E 0074	32=0+478|33=1+252|33=2+252|36=3+222|53=4+396|36=5+222|32=6+478|41=7+526|47=8+302	ligatures off effizient
+noto-sans-regular.ttf	Latn	en	ltr	-	0062 0061 0066 0066 006C 0069 006E 0067	69=0+615|68=1+561|1657=2+946|76=5+258|81=6+618|74=7+615	ligature baffling
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0062 0061 0066 0066 006C 0069 006E 0067	69=0+615|68=1+561|73=2+344|73=3+344|79=4+258|76=5+258|81=6+618|74=7+615	ligatures off baffling
+source-sans-3-variable.otf	Latn	en	ltr	-	0062 0061 0066 0066 006C 0069 006E 0067	29=0+522|28=1+486|687=2+512|39=4+230|36=5+222|41=6+526|34=7+480	ligature baffling
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0062 0061 0066 0066 006C 0069 006E 0067	29=0+522|28=1+486|33=2+252|33=3+252|39=4+230|36=5+222|41=6+526|34=7+480	ligatures off baffling
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 0074 0070	73=0+344|87=1+361|83=2+615	ligature ftp
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0066 0074 0070	73=0+344|87=1+361|83=2+615	ligatures off ftp
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 0074 0070	690=0+518|43=2+540	ligature ftp
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0066 0074 0070	33=0+252|47=1+302|43=2+540	ligatures off ftp
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 0062 0069	73=0+344|69=1+615|76=2+258	ligature fbi
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0066 0062 0069	73=0+344|69=1+615|76=2+258	ligatures off fbi
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 0062 0069	33=0+252|29=1+538|36=2+222	ligature fbi
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0066 0062 0069	33=0+252|29=1+538|36=2+222	ligatures off fbi
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 0068 006B	73=0+344|75=1+618|78=2+534	ligature fhk
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0066 0068 006B	73=0+344|75=1+618|78=2+534	ligatures off fhk
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 0068 006B	33=0+252|35=1+522|38=2+452	ligature fhk
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0066 0068 006B	33=0+252|35=1+522|38=2+452	ligatures off fhk
+noto-sans-regular.ttf	Latn	en	ltr	-	0074 0074	87=0+361|87=1+361	ligature tt
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0074 0074	87=0+361|87=1+361	ligatures off tt
+source-sans-3-variable.otf	Latn	en	ltr	-	0074 0074	47=0+282|47=1+302	ligature tt
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0074 0074	47=0+282|47=1+302	ligatures off tt
+noto-sans-regular.ttf	Latn	en	ltr	-	0074 0069	87=0+361|76=1+258	ligature ti
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0074 0069	87=0+361|76=1+258	ligatures off ti
+source-sans-3-variable.otf	Latn	en	ltr	-	0074 0069	47=0+302|36=1+222	ligature ti
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0074 0069	47=0+302|36=1+222	ligatures off ti
+noto-sans-regular.ttf	Latn	en	ltr	-	0073 0074	86=0+479|87=1+361	ligature st
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0073 0074	86=0+479|87=1+361	ligatures off st
+source-sans-3-variable.otf	Latn	en	ltr	-	0073 0074	46=0+380|47=1+302	ligature st
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0073 0074	46=0+380|47=1+302	ligatures off st
+noto-sans-regular.ttf	Latn	en	ltr	-	0063 0074	70=0+480|87=1+361	ligature ct
+noto-sans-regular.ttf	Latn	en	ltr	-liga	0063 0074	70=0+480|87=1+361	ligatures off ct
+source-sans-3-variable.otf	Latn	en	ltr	-	0063 0074	30=0+436|47=1+302	ligature ct
+source-sans-3-variable.otf	Latn	en	ltr	-liga	0063 0074	30=0+436|47=1+302	ligatures off ct
+# Latin: a ZWNJ and a ZWJ between the letters of a ligature
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 200C 0069	73=0+344|3=0+0|76=2+258	ligature interrupted
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 200C 0069	33=0+252|1=0+0|36=2+222	ligature interrupted
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 200B 0069	1654=0+602|3=0+0	ligature interrupted
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 200B 0069	33=0+252|1=1+0|36=2+222	ligature interrupted
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 200D 0069	1654=0+602|3=0+0	ligature interrupted
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 200D 0069	33=0+252|1=0+0|36=2+222	ligature interrupted
+noto-sans-regular.ttf	Latn	en	ltr	-	006F 0066 200C 0066 0069 0063 0065	82=0+605|73=1+344|3=1+0|1654=3+602|70=5+480|72=6+564	ligature interrupted
+source-sans-3-variable.otf	Latn	en	ltr	-	006F 0066 200C 0066 0069 0063 0065	42=0+532|33=1+252|1=1+0|33=3+252|36=4+222|30=5+430|32=6+478	ligature interrupted
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 034F 0069	1654=0+602|3=0+0	ligature interrupted
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 034F 0069	33=0+252|1=0+0|36=2+222	ligature interrupted
+# Latin: pair kerning, on and off
+noto-sans-regular.ttf	Latn	en	ltr	-	0041 0056	36=0+599|57=1+600	kerning AV
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0041 0056	36=0+639|57=1+600	kerning off AV
+source-sans-3-variable.otf	Latn	en	ltr	-	0041 0056	2=0+510|23=1+482	kerning AV
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0041 0056	2=0+520|23=1+482	kerning off AV
+noto-sans-regular.ttf	Latn	en	ltr	-	0056 0041	57=0+560|36=1+639	kerning VA
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0056 0041	57=0+600|36=1+639	kerning off VA
+source-sans-3-variable.otf	Latn	en	ltr	-	0056 0041	23=0+472|2=1+520	kerning VA
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0056 0041	23=0+482|2=1+520	kerning off VA
+noto-sans-regular.ttf	Latn	en	ltr	-	0041 0057	36=0+599|58=1+930	kerning AW
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0041 0057	36=0+639|58=1+930	kerning off AW
+source-sans-3-variable.otf	Latn	en	ltr	-	0041 0057	2=0+520|24=1+764	kerning AW
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0041 0057	2=0+520|24=1+764	kerning off AW
+noto-sans-regular.ttf	Latn	en	ltr	-	0054 0061	55=0+476|68=1+561	kerning Ta
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0054 0061	55=0+556|68=1+561	kerning off Ta
+source-sans-3-variable.otf	Latn	en	ltr	-	0054 0061	21=0+440|28=1+486	kerning Ta
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0054 0061	21=0+520|28=1+486	kerning off Ta
+noto-sans-regular.ttf	Latn	en	ltr	-	0054 0065	55=0+486|72=1+564	kerning Te
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0054 0065	55=0+556|72=1+564	kerning off Te
+source-sans-3-variable.otf	Latn	en	ltr	-	0054 0065	21=0+462|32=1+478	kerning Te
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0054 0065	21=0+520|32=1+478	kerning off Te
+noto-sans-regular.ttf	Latn	en	ltr	-	0054 006F	55=0+486|82=1+605	kerning To
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0054 006F	55=0+556|82=1+605	kerning off To
+source-sans-3-variable.otf	Latn	en	ltr	-	0054 006F	21=0+462|42=1+532	kerning To
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0054 006F	21=0+520|42=1+532	kerning off To
+noto-sans-regular.ttf	Latn	en	ltr	-	0054 0072	55=0+506|85=1+413	kerning Tr
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0054 0072	55=0+556|85=1+413	kerning off Tr
+source-sans-3-variable.otf	Latn	en	ltr	-	0054 0072	21=0+470|45=1+306	kerning Tr
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0054 0072	21=0+520|45=1+306	kerning off Tr
+noto-sans-regular.ttf	Latn	en	ltr	-	0054 0079	55=0+536|92=1+510	kerning Ty
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0054 0079	55=0+556|92=1+510	kerning off Ty
+source-sans-3-variable.otf	Latn	en	ltr	-	0054 0079	21=0+480|52=1+424	kerning Ty
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0054 0079	21=0+520|52=1+424	kerning off Ty
+noto-sans-regular.ttf	Latn	en	ltr	-	0059 006F	60=0+516|82=1+605	kerning Yo
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0059 006F	60=0+566|82=1+605	kerning off Yo
+source-sans-3-variable.otf	Latn	en	ltr	-	0059 006F	26=0+406|42=1+532	kerning Yo
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0059 006F	26=0+436|42=1+532	kerning off Yo
+noto-sans-regular.ttf	Latn	en	ltr	-	0059 0065	60=0+516|72=1+564	kerning Ye
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0059 0065	60=0+566|72=1+564	kerning off Ye
+source-sans-3-variable.otf	Latn	en	ltr	-	0059 0065	26=0+406|32=1+478	kerning Ye
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0059 0065	26=0+436|32=1+478	kerning off Ye
+noto-sans-regular.ttf	Latn	en	ltr	-	0050 002E	51=0+475|17=1+268	kerning P.
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0050 002E	51=0+605|17=1+268	kerning off P.
+source-sans-3-variable.otf	Latn	en	ltr	-	0050 002E	17=0+446|1387=1+208	kerning P.
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0050 002E	17=0+542|1387=1+208	kerning off P.
+noto-sans-regular.ttf	Latn	en	ltr	-	0046 002C	41=0+459|15=1+268	kerning F,
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0046 002C	41=0+519|15=1+268	kerning off F,
+source-sans-3-variable.otf	Latn	en	ltr	-	0046 002C	7=0+414|1388=1+208	kerning F,
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0046 002C	7=0+470|1388=1+208	kerning off F,
+noto-sans-regular.ttf	Latn	en	ltr	-	004C 0054	47=0+504|55=1+556	kerning LT
+noto-sans-regular.ttf	Latn	en	ltr	-kern	004C 0054	47=0+524|55=1+556	kerning off LT
+source-sans-3-variable.otf	Latn	en	ltr	-	004C 0054	13=0+340|21=1+520	kerning LT
+source-sans-3-variable.otf	Latn	en	ltr	-kern	004C 0054	13=0+460|21=1+520	kerning off LT
+noto-sans-regular.ttf	Latn	en	ltr	-	004C 0056	47=0+504|57=1+600	kerning LV
+noto-sans-regular.ttf	Latn	en	ltr	-kern	004C 0056	47=0+524|57=1+600	kerning off LV
+source-sans-3-variable.otf	Latn	en	ltr	-	004C 0056	13=0+386|23=1+482	kerning LV
+source-sans-3-variable.otf	Latn	en	ltr	-kern	004C 0056	13=0+460|23=1+482	kerning off LV
+noto-sans-regular.ttf	Latn	en	ltr	-	004C 0059	47=0+494|60=1+566	kerning LY
+noto-sans-regular.ttf	Latn	en	ltr	-kern	004C 0059	47=0+524|60=1+566	kerning off LY
+source-sans-3-variable.otf	Latn	en	ltr	-	004C 0059	13=0+392|26=1+436	kerning LY
+source-sans-3-variable.otf	Latn	en	ltr	-kern	004C 0059	13=0+460|26=1+436	kerning off LY
+noto-sans-regular.ttf	Latn	en	ltr	-	0056 0061	57=0+580|68=1+561	kerning Va
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0056 0061	57=0+600|68=1+561	kerning off Va
+source-sans-3-variable.otf	Latn	en	ltr	-	0056 0061	23=0+470|28=1+486	kerning Va
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0056 0061	23=0+482|28=1+486	kerning off Va
+noto-sans-regular.ttf	Latn	en	ltr	-	0057 0061	58=0+910|68=1+561	kerning Wa
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0057 0061	58=0+930|68=1+561	kerning off Wa
+source-sans-3-variable.otf	Latn	en	ltr	-	0057 0061	24=0+744|28=1+486	kerning Wa
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0057 0061	24=0+764|28=1+486	kerning off Wa
+noto-sans-regular.ttf	Latn	en	ltr	-	0057 0065	58=0+910|72=1+564	kerning We
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0057 0065	58=0+930|72=1+564	kerning off We
+source-sans-3-variable.otf	Latn	en	ltr	-	0057 0065	24=0+764|32=1+478	kerning We
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0057 0065	24=0+764|32=1+478	kerning off We
+noto-sans-regular.ttf	Latn	en	ltr	-	0072 002E	85=0+253|17=1+268	kerning r.
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0072 002E	85=0+413|17=1+268	kerning off r.
+source-sans-3-variable.otf	Latn	en	ltr	-	0072 002E	45=0+274|1387=1+208	kerning r.
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0072 002E	45=0+306|1387=1+208	kerning off r.
+noto-sans-regular.ttf	Latn	en	ltr	-	0079 002C	92=0+470|15=1+268	kerning y,
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0079 002C	92=0+510|15=1+268	kerning off y,
+source-sans-3-variable.otf	Latn	en	ltr	-	0079 002C	52=0+410|1388=1+208	kerning y,
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0079 002C	52=0+424|1388=1+208	kerning off y,
+noto-sans-regular.ttf	Latn	en	ltr	-	0077 002E	90=0+746|17=1+268	kerning w.
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0077 002E	90=0+786|17=1+268	kerning off w.
+source-sans-3-variable.otf	Latn	en	ltr	-	0077 002E	50=0+666|1387=1+208	kerning w.
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0077 002E	50=0+672|1387=1+208	kerning off w.
+noto-sans-regular.ttf	Latn	en	ltr	-	0041 0076	36=0+639|89=1+508	kerning Av
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0041 0076	36=0+639|89=1+508	kerning off Av
+source-sans-3-variable.otf	Latn	en	ltr	-	0041 0076	2=0+520|49=1+422	kerning Av
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0041 0076	2=0+520|49=1+422	kerning off Av
+noto-sans-regular.ttf	Latn	en	ltr	-	0022 0041	5=0+338|36=1+639	kerning "A
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0022 0041	5=0+408|36=1+639	kerning off "A
+source-sans-3-variable.otf	Latn	en	ltr	-	0022 0041	1397=0+296|2=1+520	kerning "A
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0022 0041	1397=0+336|2=1+520	kerning off "A
+noto-sans-regular.ttf	Latn	en	ltr	-	0041 0022	36=0+569|5=1+408	kerning A"
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0041 0022	36=0+639|5=1+408	kerning off A"
+source-sans-3-variable.otf	Latn	en	ltr	-	0041 0022	2=0+480|1397=1+336	kerning A"
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0041 0022	2=0+520|1397=1+336	kerning off A"
+noto-sans-regular.ttf	Latn	en	ltr	-	004B 004F	46=0+599|50=1+781	kerning KO
+noto-sans-regular.ttf	Latn	en	ltr	-kern	004B 004F	46=0+619|50=1+781	kerning off KO
+source-sans-3-variable.otf	Latn	en	ltr	-	004B 004F	12=0+536|16=1+648	kerning KO
+source-sans-3-variable.otf	Latn	en	ltr	-kern	004B 004F	12=0+550|16=1+648	kerning off KO
+noto-sans-regular.ttf	Latn	en	ltr	-	0052 0054	53=0+622|55=1+556	kerning RT
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0052 0054	53=0+622|55=1+556	kerning off RT
+source-sans-3-variable.otf	Latn	en	ltr	-	0052 0054	19=0+524|21=1+520	kerning RT
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0052 0054	19=0+534|21=1+520	kerning off RT
+noto-sans-regular.ttf	Latn	en	ltr	-	004C 2019	47=0+444|517=1+175	kerning L’
+noto-sans-regular.ttf	Latn	en	ltr	-kern	004C 2019	47=0+524|517=1+175	kerning off L’
+source-sans-3-variable.otf	Latn	en	ltr	-	004C 2019	13=0+406|1399=1+208	kerning L’
+source-sans-3-variable.otf	Latn	en	ltr	-kern	004C 2019	13=0+460|1399=1+208	kerning off L’
+noto-sans-regular.ttf	Latn	en	ltr	-	2018 0041	516=0+105|36=1+639	kerning ‘A
+noto-sans-regular.ttf	Latn	en	ltr	-kern	2018 0041	516=0+175|36=1+639	kerning off ‘A
+source-sans-3-variable.otf	Latn	en	ltr	-	2018 0041	1398=0+154|2=1+520	kerning ‘A
+source-sans-3-variable.otf	Latn	en	ltr	-kern	2018 0041	1398=0+208|2=1+520	kerning off ‘A
+noto-sans-regular.ttf	Latn	en	ltr	-	0054 002D	55=0+516|16=1+322	kerning T-
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0054 002D	55=0+556|16=1+322	kerning off T-
+source-sans-3-variable.otf	Latn	en	ltr	-	0054 002D	21=0+440|1415=1+294	kerning T-
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0054 002D	21=0+520|1415=1+294	kerning off T-
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 2019	73=0+404|517=1+175	kerning f’
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0066 2019	73=0+344|517=1+175	kerning off f’
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 2019	33=0+294|1399=1+208	kerning f’
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0066 2019	33=0+252|1399=1+208	kerning off f’
+noto-sans-regular.ttf	Latn	en	ltr	-	0066 0054	73=0+344|55=1+556	kerning fT
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0066 0054	73=0+344|55=1+556	kerning off fT
+source-sans-3-variable.otf	Latn	en	ltr	-	0066 0054	33=0+302|21=1+520	kerning fT
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0066 0054	33=0+252|21=1+520	kerning off fT
+noto-sans-regular.ttf	Latn	en	ltr	-	0037 002E	26=0+572|17=1+268	kerning 7.
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0037 002E	26=0+572|17=1+268	kerning off 7.
+source-sans-3-variable.otf	Latn	en	ltr	-	0037 002E	1340=0+472|1387=1+208	kerning 7.
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0037 002E	1340=0+472|1387=1+208	kerning off 7.
+noto-sans-regular.ttf	Latn	en	ltr	-	0037 0034	26=0+572|23=1+572	kerning 74
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0037 0034	26=0+572|23=1+572	kerning off 74
+source-sans-3-variable.otf	Latn	en	ltr	-	0037 0034	1340=0+472|1337=1+472	kerning 74
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0037 0034	1340=0+472|1337=1+472	kerning off 74
+noto-sans-regular.ttf	Latn	en	ltr	-	0054 0056	55=0+556|57=1+600	kerning TV
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0054 0056	55=0+556|57=1+600	kerning off TV
+source-sans-3-variable.otf	Latn	en	ltr	-	0054 0056	21=0+520|23=1+482	kerning TV
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0054 0056	21=0+520|23=1+482	kerning off TV
+noto-sans-regular.ttf	Latn	en	ltr	-	0041 0056 0041 0054 0041 0052	36=0+599|57=1+560|36=2+569|55=3+486|36=4+639|53=5+622	kerning AVATAR
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0041 0056 0041 0054 0041 0052	36=0+639|57=1+600|36=2+639|55=3+556|36=4+639|53=5+622	kerning off AVATAR
+source-sans-3-variable.otf	Latn	en	ltr	-	0041 0056 0041 0054 0041 0052	2=0+510|23=1+472|2=2+480|21=3+480|2=4+520|19=5+534	kerning AVATAR
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0041 0056 0041 0054 0041 0052	2=0+520|23=1+482|2=2+520|21=3+520|2=4+520|19=5+534	kerning off AVATAR
+noto-sans-regular.ttf	Latn	en	ltr	-	0057 0041 0056 0045	58=0+890|36=1+599|57=2+600|40=3+556	kerning WAVE
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0057 0041 0056 0045	58=0+930|36=1+639|57=2+600|40=3+556	kerning off WAVE
+source-sans-3-variable.otf	Latn	en	ltr	-	0057 0041 0056 0045	24=0+764|2=1+510|23=2+482|6=3+510	kerning WAVE
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0057 0041 0056 0045	24=0+764|2=1+520|23=2+482|6=3+510	kerning off WAVE
+noto-sans-regular.ttf	Latn	en	ltr	-	0054 006F 006B 0079 006F	55=0+486|82=1+605|78=2+534|92=3+510|82=4+605	kerning Tokyo
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0054 006F 006B 0079 006F	55=0+556|82=1+605|78=2+534|92=3+510|82=4+605	kerning off Tokyo
+source-sans-3-variable.otf	Latn	en	ltr	-	0054 006F 006B 0079 006F	21=0+462|42=1+532|38=2+452|52=3+424|42=4+532	kerning Tokyo
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0054 006F 006B 0079 006F	21=0+520|42=1+532|38=2+452|52=3+424|42=4+532	kerning off Tokyo
+noto-sans-regular.ttf	Latn	en	ltr	-	0059 0076 006F 006E 006E 0065	60=0+566|89=1+508|82=2+605|81=3+618|81=4+618|72=5+564	kerning Yvonne
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0059 0076 006F 006E 006E 0065	60=0+566|89=1+508|82=2+605|81=3+618|81=4+618|72=5+564	kerning off Yvonne
+source-sans-3-variable.otf	Latn	en	ltr	-	0059 0076 006F 006E 006E 0065	26=0+426|49=1+422|42=2+532|41=3+526|41=4+526|32=5+478	kerning Yvonne
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0059 0076 006F 006E 006E 0065	26=0+436|49=1+422|42=2+532|41=3+526|41=4+526|32=5+478	kerning off Yvonne
+noto-sans-regular.ttf	Latn	en	ltr	-	0056 006F 0067 0075 0065	57=0+580|82=1+605|74=2+615|88=3+618|72=4+564	kerning Vogue
+noto-sans-regular.ttf	Latn	en	ltr	-kern	0056 006F 0067 0075 0065	57=0+600|82=1+605|74=2+615|88=3+618|72=4+564	kerning off Vogue
+source-sans-3-variable.otf	Latn	en	ltr	-	0056 006F 0067 0075 0065	23=0+470|42=1+532|34=2+480|48=3+524|32=4+478	kerning Vogue
+source-sans-3-variable.otf	Latn	en	ltr	-kern	0056 006F 0067 0075 0065	23=0+482|42=1+532|34=2+480|48=3+524|32=4+478	kerning off Vogue
+noto-sans-regular.ttf	Latn	en	ltr	-	004B 0079 006F 0074 006F	46=0+619|92=1+510|82=2+605|87=3+361|82=4+605	kerning Kyoto
+noto-sans-regular.ttf	Latn	en	ltr	-kern	004B 0079 006F 0074 006F	46=0+619|92=1+510|82=2+605|87=3+361|82=4+605	kerning off Kyoto
+source-sans-3-variable.otf	Latn	en	ltr	-	004B 0079 006F 0074 006F	12=0+542|52=1+424|42=2+522|47=3+292|42=4+532	kerning Kyoto
+source-sans-3-variable.otf	Latn	en	ltr	-kern	004B 0079 006F 0074 006F	12=0+550|52=1+424|42=2+532|47=3+302|42=4+532	kerning off Kyoto
+# Latin: weights of a variable CFF2 face: advances, kerning and marks with variation deltas
+source-sans-3-variable.otf	Latn	en	ltr	wght=200	0041 0056 0041 0054 0041 0052	2=0+510|23=1+472|2=2+480|21=3+480|2=4+520|19=5+534	wght=200 AVATAR
+source-sans-3-variable.otf	Latn	en	ltr	wght=200	0054 006F 006B 0079 006F	21=0+462|42=1+532|38=2+452|52=3+424|42=4+532	wght=200 Tokyo
+source-sans-3-variable.otf	Latn	en	ltr	wght=200	006F 0066 0066 0069 0063 0065	42=0+532|687=1+512|36=3+222|30=4+430|32=5+478	wght=200 office
+source-sans-3-variable.otf	Latn	en	ltr	wght=200	0078 0301 0323	51=0+392|2356=0@-196,0+0|2303=0@-196,0+0	wght=200 xU+0301U+0323
+source-sans-3-variable.otf	Latn	en	ltr	wght=200	0057 0071 0308	24=0+764|44=1+540|2320=1@-274,0+0	wght=200 WqU+0308
+source-sans-3-variable.otf	Latn	en	ltr	wght=300	0041 0056 0041 0054 0041 0052	2=0+515|23=1+480|2=2+482|21=3+484|2=4+526|19=5+544	wght=300 AVATAR
+source-sans-3-variable.otf	Latn	en	ltr	wght=300	0054 006F 006B 0079 006F	21=0+464|42=1+535|38=2+464|52=3+435|42=4+535	wght=300 Tokyo
+source-sans-3-variable.otf	Latn	en	ltr	wght=300	006F 0066 0066 0069 0063 0065	42=0+534|687=1+530|36=3+229|30=4+432|32=5+483	wght=300 office
+source-sans-3-variable.otf	Latn	en	ltr	wght=300	0078 0301 0323	51=0+407|2356=0@-204,0+0|2303=0@-204,0+0	wght=300 xU+0301U+0323
+source-sans-3-variable.otf	Latn	en	ltr	wght=300	0057 0071 0308	24=0+770|44=1+544|2320=1@-275,0+0	wght=300 WqU+0308
+source-sans-3-variable.otf	Latn	en	ltr	wght=555	0041 0056 0041 0054 0041 0052	2=0+540|23=1+516|2=2+493|21=3+504|2=4+555|19=5+587	wght=555 AVATAR
+source-sans-3-variable.otf	Latn	en	ltr	wght=555	0054 006F 006B 0079 006F	21=0+474|42=1+547|38=2+516|52=3+484|42=4+547	wght=555 Tokyo
+source-sans-3-variable.otf	Latn	en	ltr	wght=555	006F 0066 0066 0069 0063 0065	42=0+544|687=1+609|36=3+258|30=4+437|32=5+505	wght=555 office
+source-sans-3-variable.otf	Latn	en	ltr	wght=555	0078 0301 0323	51=0+473|2356=0@-236,0+0|2303=0@-236,0+0	wght=555 xU+0301U+0323
+source-sans-3-variable.otf	Latn	en	ltr	wght=555	0057 0071 0308	24=0+797|44=1+562|2320=1@-278,0+0	wght=555 WqU+0308
+source-sans-3-variable.otf	Latn	en	ltr	wght=700	0041 0056 0041 0054 0041 0052	2=0+555|23=1+538|2=2+500|21=3+516|2=4+573|19=5+613	wght=700 AVATAR
+source-sans-3-variable.otf	Latn	en	ltr	wght=700	0054 006F 006B 0079 006F	21=0+480|42=1+555|38=2+548|52=3+513|42=4+555	wght=700 Tokyo
+source-sans-3-variable.otf	Latn	en	ltr	wght=700	006F 0066 0066 0069 0063 0065	42=0+550|687=1+657|36=3+276|30=4+440|32=5+518	wght=700 office
+source-sans-3-variable.otf	Latn	en	ltr	wght=700	0078 0301 0323	51=0+514|2356=0@-257,0+0|2303=0@-257,0+0	wght=700 xU+0301U+0323
+source-sans-3-variable.otf	Latn	en	ltr	wght=700	0057 0071 0308	24=0+813|44=1+573|2320=1@-281,0+0	wght=700 WqU+0308
+source-sans-3-variable.otf	Latn	en	ltr	wght=900	0041 0056 0041 0054 0041 0052	2=0+564|23=1+552|2=2+504|21=3+524|2=4+584|19=5+630	wght=900 AVATAR
+source-sans-3-variable.otf	Latn	en	ltr	wght=900	0054 006F 006B 0079 006F	21=0+484|42=1+560|38=2+568|52=3+532|42=4+560	wght=900 Tokyo
+source-sans-3-variable.otf	Latn	en	ltr	wght=900	006F 0066 0066 0069 0063 0065	42=0+554|687=1+688|36=3+288|30=4+442|32=5+526	wght=900 office
+source-sans-3-variable.otf	Latn	en	ltr	wght=900	0078 0301 0323	51=0+540|2356=0@-270,0+0|2303=0@-270,0+0	wght=900 xU+0301U+0323
+source-sans-3-variable.otf	Latn	en	ltr	wght=900	0057 0071 0308	24=0+824|44=1+580|2320=1@-282,0+0	wght=900 WqU+0308
+# Latin: small caps
+source-sans-3-variable.otf	Latn	en	ltr	+smcp	0053 006D 0061 006C 006C	20=0+516|1510=1+616|1498=2+444|1509=3+410|1509=4+410	small caps
+source-sans-3-variable.otf	Latn	en	ltr	+smcp	0043 0061 0070 0073	4=0+568|1498=1+444|1513=2+484|1516=3+450	small caps
+source-sans-3-variable.otf	Latn	en	ltr	+smcp	006F 0066 0066 0069 0063 0065	1512=0+568|1503=1+417|1503=2+417|1506=3+232|1500=4+490|1502=5+456	small caps
+source-sans-3-variable.otf	Latn	en	ltr	+smcp	0041 0076 0065 006E 0075 0065	2=0+540|1519=1+412|1502=2+456|1511=3+568|1518=4+564|1502=5+456	small caps
+source-sans-3-variable.otf	Latn	en	ltr	+smcp	00E9 0074 00E9	1572=0+456|1517=1+448|1572=2+456	small caps
+source-sans-3-variable.otf	Latn	en	ltr	+smcp	0073 0074 0072 0061 00DF 0065	1516=0+430|1517=1+448|1515=2+492|1498=3+434|1707=4+890|1502=5+456	small caps
+source-sans-3-variable.otf	Latn	en	ltr	+smcp	0031 0032 0033	1944=0+314|1945=1+419|1946=2+430	small caps
+source-sans-3-variable.otf	Latn	en	ltr	+smcp	0061 0301	1525=0+444	small caps
+# Latin: combining marks, precomposed by the shaper where the face has the letter, else placed by GPOS
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0300	162=0+561	a with U+0300
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0300	91=0+529|2664=0@97,0+0	x with U+0300
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0300	174=0+258	i with U+0300
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0300	48=0+907|2664=0@-90,178+0	M with U+0300
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0300	84=0+615|2664=0@56,0+0	q with U+0300
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0300	148=0+781	O with U+0300
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0301	163=0+561	a with U+0301
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0301	91=0+529|2665=0@6,0+0	x with U+0301
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0301	175=0+258	i with U+0301
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0301	572=0+907	M with U+0301
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0301	84=0+615|2665=0@-35,0+0	q with U+0301
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0301	149=0+781	O with U+0301
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0302	164=0+561	a with U+0302
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0302	91=0+529|2667=0@-268,0+0	x with U+0302
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0302	176=0+258	i with U+0302
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0302	48=0+907|2667=0@-455,178+0	M with U+0302
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0302	84=0+615|2667=0@-309,0+0	q with U+0302
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0302	150=0+781	O with U+0302
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0303	165=0+561	a with U+0303
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0303	91=0+529|2671=0@42,0+0	x with U+0303
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0303	235=0+258	i with U+0303
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0303	48=0+907|2671=0@-145,178+0	M with U+0303
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0303	84=0+615|2671=0@1,0+0	q with U+0303
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0303	151=0+781	O with U+0303
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0304	195=0+561	a with U+0304
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0304	91=0+529|2672=0@-267,0+0	x with U+0304
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0304	237=0+258	i with U+0304
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0304	48=0+907|2672=0@-454,178+0	M with U+0304
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0304	84=0+615|2672=0@-308,0+0	q with U+0304
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0304	269=0+781	O with U+0304
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0306	197=0+561	a with U+0306
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0306	91=0+529|2669=0@-267,0+0	x with U+0306
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0306	239=0+258	i with U+0306
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0306	48=0+907|2669=0@-454,178+0	M with U+0306
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0306	84=0+615|2669=0@-308,0+0	q with U+0306
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0306	271=0+781	O with U+0306
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0307	999=0+561	a with U+0307
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0307	1514=0+529	x with U+0307
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0307	1768=0+258|2663=0@-129,0+0	i with U+0307
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0307	1445=0+907	M with U+0307
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0307	84=0+615|2663=0@-307,0+0	q with U+0307
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0307	1006=0+781	O with U+0307
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0308	166=0+561	a with U+0308
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0308	1516=0+529	x with U+0308
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0308	177=0+258	i with U+0308
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0308	48=0+907|2662=0@-452,178+0	M with U+0308
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0308	84=0+615|2662=0@-306,0+0	q with U+0308
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0308	152=0+781	O with U+0308
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0309	761=0+561	a with U+0309
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0309	91=0+529|1200=0@27,0+0	x with U+0309
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0309	799=0+258	i with U+0309
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0309	48=0+907|1200=0@-160,178+0	M with U+0309
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0309	84=0+615|1200=0@-14,0+0	q with U+0309
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0309	804=0+781	O with U+0309
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 030A	167=0+561	a with U+030A
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 030A	91=0+529|2670=0@-268,0+0	x with U+030A
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 030A	1768=0+258|2670=0@-131,0+0	i with U+030A
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 030A	48=0+907|2670=0@-455,178+0	M with U+030A
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 030A	84=0+615|2670=0@-309,0+0	q with U+030A
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 030A	50=0+781|2670=0@-392,178+0	O with U+030A
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 030B	68=0+561|2666=0@-334,0+0	a with U+030B
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 030B	91=0+529|2666=0@-320,0+0	x with U+030B
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 030B	1768=0+258|2666=0@-183,0+0	i with U+030B
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 030B	48=0+907|2666=0@-507,178+0	M with U+030B
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 030B	84=0+615|2666=0@-361,0+0	q with U+030B
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 030B	273=0+781	O with U+030B
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 030C	922=0+561	a with U+030C
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 030C	91=0+529|2668=0@-266,0+0	x with U+030C
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 030C	924=0+258	i with U+030C
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 030C	48=0+907|2668=0@-453,178+0	M with U+030C
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 030C	84=0+615|2668=0@-307,0+0	q with U+030C
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 030C	925=0+781	O with U+030C
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 030F	965=0+561	a with U+030F
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 030F	91=0+529|2676=0@28,0+0	x with U+030F
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 030F	973=0+258	i with U+030F
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 030F	48=0+907|2676=0@-159,178+0	M with U+030F
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 030F	84=0+615|2676=0@-13,0+0	q with U+030F
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 030F	976=0+781	O with U+030F
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0311	967=0+561	a with U+0311
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0311	91=0+529|2678=0@-266,0+0	x with U+0311
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0311	975=0+258	i with U+0311
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0311	48=0+907|2678=0@-453,178+0	M with U+0311
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0311	84=0+615|2678=0@-307,0+0	q with U+0311
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0311	978=0+781	O with U+0311
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 031B	68=0+561|2688=0@-33,-81+0	a with U+031B
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 031B	91=0+529|2688=0@-3,-81+0	x with U+031B
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 031B	76=0+258|2688=0@-3,120+0	i with U+031B
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 031B	48=0+907|2688=0@-3,97+0	M with U+031B
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 031B	84=0+615|2688=0@-43,-81+0	q with U+031B
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 031B	577=0+784	O with U+031B
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0323	759=0+561	a with U+0323
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0323	91=0+529|2696=0@34,0+0	x with U+0323
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0323	76=0+258|2696=0@171,0+0	i with U+0323
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0323	1447=0+907	M with U+0323
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0323	84=0+615|2696=0@169,-240+0	q with U+0323
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0323	802=0+781	O with U+0323
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0324	68=0+561|2697=0@-279,0+0	a with U+0324
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0324	91=0+529|2697=0@-263,0+0	x with U+0324
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0324	76=0+258|2697=0@-126,0+0	i with U+0324
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0324	48=0+907|2697=0@-458,0+0	M with U+0324
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0324	84=0+615|2697=0@-128,-240+0	q with U+0324
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0324	50=0+781|2697=0@-388,0+0	O with U+0324
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0325	575=0+561	a with U+0325
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0325	91=0+529|2698=0@-266,0+0	x with U+0325
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0325	76=0+258|2698=0@-129,0+0	i with U+0325
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0325	48=0+907|2698=0@-461,0+0	M with U+0325
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0325	84=0+615|2698=0@-131,-240+0	q with U+0325
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0325	50=0+781|2698=0@-391,0+0	O with U+0325
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0327	68=0+561|2699=0@-281,0+0	a with U+0327
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0327	91=0+529|2699=0@-265,0+0	x with U+0327
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0327	76=0+258|2699=0@-128,0+0	i with U+0327
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0327	48=0+907|2699=0@-460,0+0	M with U+0327
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0327	84=0+615|2699=0@-130,-240+0	q with U+0327
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0327	50=0+781|2699=0@-390,0+0	O with U+0327
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0328	199=0+561	a with U+0328
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0328	91=0+529|2700=0@-265,0+0	x with U+0328
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0328	241=0+258	i with U+0328
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0328	48=0+907|2700=0@-460,0+0	M with U+0328
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0328	84=0+615|2700=0@-130,-240+0	q with U+0328
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0328	949=0+781	O with U+0328
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 032D	68=0+561|2705=0@-280,0+0	a with U+032D
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 032D	91=0+529|2705=0@-264,0+0	x with U+032D
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 032D	76=0+258|2705=0@-127,0+0	i with U+032D
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 032D	48=0+907|2705=0@-459,0+0	M with U+032D
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 032D	84=0+615|2705=0@-129,-240+0	q with U+032D
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 032D	50=0+781|2705=0@-389,0+0	O with U+032D
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0331	68=0+561|2709=0@-280,0+0	a with U+0331
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0331	91=0+529|2709=0@-264,0+0	x with U+0331
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0331	76=0+258|2709=0@-127,0+0	i with U+0331
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0331	48=0+907|2709=0@-459,0+0	M with U+0331
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0331	84=0+615|2709=0@-129,-240+0	q with U+0331
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0331	50=0+781|2709=0@-389,0+0	O with U+0331
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 0338	68=0+561|2716=0@-298,-83+0	a with U+0338
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 0338	91=0+529|2716=0@-265,-82+0	x with U+0338
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 0338	76=0+258|2716=0@-129,18+0	i with U+0338
+noto-sans-regular.ttf	Latn	en	ltr	-	004D 0338	48=0+907|2716=0@-454,7+0	M with U+0338
+noto-sans-regular.ttf	Latn	en	ltr	-	0071 0338	84=0+615|2716=0@-323,-197+0	q with U+0338
+noto-sans-regular.ttf	Latn	en	ltr	-	004F 0338	50=0+781|2716=0@-390,7+0	O with U+0338
+source-sans-3-variable.otf	Latn	en	ltr	-	0067 0300	34=0+480|2300=0@-230,0+0	g with U+0300
+source-sans-3-variable.otf	Latn	en	ltr	-	004A 0300	11=0+456|2301=0@-118,0+0	J with U+0300
+source-sans-3-variable.otf	Latn	en	ltr	-	0067 0301	392=0+480	g with U+0301
+source-sans-3-variable.otf	Latn	en	ltr	-	004A 0301	11=0+456|2304=0@-118,0+0	J with U+0301
+source-sans-3-variable.otf	Latn	en	ltr	-	0067 0302	393=0+480	g with U+0302
+source-sans-3-variable.otf	Latn	en	ltr	-	004A 0302	158=0+456	J with U+0302
+source-sans-3-variable.otf	Latn	en	ltr	-	0067 0303	400=0+480	g with U+0303
+source-sans-3-variable.otf	Latn	en	ltr	-	004A 0303	11=0+456|2309=0@-118,0+0	J with U+0303
+source-sans-3-variable.otf	Latn	en	ltr	-	0067 0304	394=0+480	g with U+0304
+source-sans-3-variable.otf	Latn	en	ltr	-	004A 0304	11=0+456|2311=0@-118,0+0	J with U+0304
+source-sans-3-variable.otf	Latn	en	ltr	-	0067 0306	395=0+480	g with U+0306
+source-sans-3-variable.otf	Latn	en	ltr	-	004A 0306	11=0+456|2315=0@-118,0+0	J with U+0306
+source-sans-3-variable.otf	Latn	en	ltr	-	0067 0307	396=0+480	g with U+0307
+source-sans-3-variable.otf	Latn	en	ltr	-	004A 0307	11=0+456|2319=0@-118,0+0	J with U+0307
+source-sans-3-variable.otf	Latn	en	ltr	-	0067 0308	34=0+480|2320=0@-230,0+0	g with U+0308
+source-sans-3-variable.otf	Latn	en	ltr	-	004A 0308	11=0+456|2321=0@-118,0+0	J with U+0308
+source-sans-3-variable.otf	Latn	en	ltr	-	0067 0309	34=0+480|2322=0@-230,0+0	g with U+0309
+source-sans-3-variable.otf	Latn	en	ltr	-	004A 0309	11=0+456|2323=0@-118,0+0	J with U+0309
+source-sans-3-variable.otf	Latn	en	ltr	-	0067 030A	34=0+480|2324=0@-230,0+0	g with U+030A
+source-sans-3-variable.otf	Latn	en	ltr	-	004A 030A	11=0+456|2325=0@-118,0+0	J with U+030A
+source-sans-3-variable.otf	Latn	en	ltr	-	0067 030B	34=0+480|2326=0@-230,0+0	g with U+030B
+source-sans-3-variable.otf	Latn	en	ltr	-	004A 030B	11=0+456|2327=0@-118,0+0	J with U+030B
+source-sans-3-variable.otf	Latn	en	ltr	-	0067 030C	397=0+480	g with U+030C
+source-sans-3-variable.otf	Latn	en	ltr	-	004A 030C	159=0+456	J with U+030C
+# Latin: several marks on one letter
+noto-sans-regular.ttf	Latn	vi	ltr	-	0061 0323 0302	771=0+561	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0061 0323 0302	343=0+486	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0061 0302 0323	771=0+561	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0061 0302 0323	343=0+486	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0061 0302 0301	763=0+561	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0061 0302 0301	339=0+486	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0061 0301 0302	163=0+561|2667=0@-282,230+0	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0061 0301 0302	325=0+486|2306=0+0	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	006F 031B 0301	817=0+616	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	006F 031B 0301	487=0+532	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	006F 0301 031B	817=0+616	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	006F 0301 031B	487=0+532	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0078 0323 0301	91=0+529|2696=0@34,0+0|2665=0@6,0+0	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0078 0323 0301	51=0+392|2356=0@-196,0+0|2303=0@-196,0+0	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0078 0301 0323	91=0+529|2696=0@34,0+0|2665=0@6,0+0	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0078 0301 0323	51=0+392|2356=0@-196,0+0|2303=0@-196,0+0	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0078 0301 0301 0301	91=0+529|2665=0@6,0+0|2665=0@6,229+0|2665=0@6,458+0	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0078 0301 0301 0301	51=0+392|2303=0@-196,0+0|2303=0@-196,0+0|2303=0@-196,0+0	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0078 0308 0304	1516=0+529|2672=0@-267,194+0	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0078 0308 0304	51=0+392|2430=0@-196,0+0	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0071 0323 0331	84=0+615|2696=0@169,-240+0|2709=0@-128,-416+0	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0071 0323 0331	44=0+540|2356=0@-120,-200+0|2371=0@-120,-200+0	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0065 0328 0301	219=0+564|2665=0@-7,0+0	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0065 0328 0301	585=0+478	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0069 0301 0328	2947=0+258|2665=0@143,0+0	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0069 0301 0328	792=0+222|2303=0@-112,0+0	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0131 0301	1768=0+258|2665=0@143,0+0	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0131 0301	424=0+222|2303=0@-112,0+0	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	006A 0301	1769=0+258|2665=0@143,0+0	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	006A 0301	429=0+222|2303=0@-110,0+0	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0069 0307 0301	1768=0+258|2663=0@-129,0+0|2665=0@143,201+0	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0069 0307 0301	424=0+222|2318=0@-112,0+0|2303=0@-112,180+0	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0075 0308 030C	934=0+618	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0075 0308 030C	533=0+524	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0041 030A 0301	322=0+640	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0041 030A 0301	79=0+520	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	006C 0323 0304	1440=0+258	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	006C 0323 0304	438=0+230	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0073 0323 0307	1486=0+479	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0073 0323 0307	46=0+400|2356=0@-190,0+0|2318=0@-200,0+0	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0078 0327 0328	91=0+529|2699=0@-265,0+0|2700=0@-263,-240+0	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0078 0327 0328	51=0+392|2361=0+0|2363=0+0	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	1EBF	789=0+564	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	1EBF	384=0+478	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	1EC7	797=0+564	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	1EC7	388=0+478	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	01D8	932=0+618	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	01D8	532=0+524	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	25CC 0301	1586=0+594|2665=0@-25,4+0	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	25CC 0301	2299=0+592|2303=0@-296,0+0	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0301	2665=0+0	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0301	2303=0+0	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0301 0061	2665=0+0|68=1+561	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0301 0061	2303=0+0|28=1+486	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0061 0361 0062	68=0+561|2752=0@58,-72+0|69=2+615	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0061 0361 0062	28=0+486|2394=0+0|29=2+538	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0074 035C 0073	87=0+361|2747=0@103,0+0|86=2+479	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0074 035C 0073	47=0+302|2388=0+0|46=2+400	marks
+noto-sans-regular.ttf	Latn	vi	ltr	-	0061 0020 0301	68=0+561|3=1+260|2665=1+0	marks
+source-sans-3-variable.otf	Latn	vi	ltr	-	0061 0020 0301	28=0+486|1=1+200|2303=1+0	marks
+# Latin: words with diacritics, composed and decomposed
+noto-sans-regular.ttf	Latn	vi	ltr	-	0054 0069 1EBF 006E 0067	55=0+556|76=1+258|789=2+564|81=3+618|74=4+615	word vi
+noto-sans-regular.ttf	Latn	vi	ltr	-	0054 0069 0065 0302 0301 006E 0067	55=0+556|76=1+258|789=2+564|81=5+618|74=6+615	word vi decomposed
+noto-sans-regular.ttf	Latn	vi	ltr	-	0056 0069 1EC7 0074	57=0+600|76=1+258|797=2+564|87=3+361	word vi
+noto-sans-regular.ttf	Latn	vi	ltr	-	0056 0069 0065 0323 0302 0074	57=0+600|76=1+258|797=2+564|87=5+361	word vi decomposed
+noto-sans-regular.ttf	Latn	vi	ltr	-	004E 0067 0075 0079 1EC5 006E	49=0+760|74=1+615|88=2+618|92=3+510|795=4+564|81=5+618	word vi
+noto-sans-regular.ttf	Latn	vi	ltr	-	004E 0067 0075 0079 0065 0302 0303 006E	49=0+760|74=1+615|88=2+618|92=3+510|795=4+564|81=7+618	word vi decomposed
+noto-sans-regular.ttf	Latn	vi	ltr	-	0110 01B0 1EDD 006E 0067	210=0+730|580=1+674|819=2+616|81=3+618|74=4+615	word vi
+noto-sans-regular.ttf	Latn	vi	ltr	-	0110 0075 031B 006F 031B 0300 006E 0067	210=0+730|580=1+674|819=3+616|81=6+618|74=7+615	word vi decomposed
+noto-sans-regular.ttf	Latn	vi	ltr	-	0070 0068 1EDF	83=0+615|75=1+618|821=2+616	word vi
+noto-sans-regular.ttf	Latn	vi	ltr	-	0070 0068 006F 031B 0309	83=0+615|75=1+618|821=2+616	word vi decomposed
+noto-sans-regular.ttf	Latn	pl	ltr	-	007A 0061 017C 00F3 0142 0107	93=0+470|68=1+561|317=2+470|181=3+605|259=4+258|201=5+480	word pl
+noto-sans-regular.ttf	Latn	pl	ltr	-	007A 0061 007A 0307 006F 0301 0142 0063 0301	93=0+470|68=1+561|317=2+470|181=4+605|259=6+258|201=7+480	word pl decomposed
+noto-sans-regular.ttf	Latn	pl	ltr	-	0067 0119 015B 006C 0105	74=0+615|219=1+564|284=2+479|79=3+258|199=4+561	word pl
+noto-sans-regular.ttf	Latn	pl	ltr	-	0067 0065 0328 0073 0301 006C 0061 0328	74=0+615|219=1+564|284=3+479|79=5+258|199=6+561	word pl decomposed
+noto-sans-regular.ttf	Latn	pl	ltr	-	006A 0061 017A 0144	77=0+258|68=1+561|315=2+470|261=3+618	word pl
+noto-sans-regular.ttf	Latn	pl	ltr	-	006A 0061 007A 0301 006E 0301	77=0+258|68=1+561|315=2+470|261=4+618	word pl decomposed
+noto-sans-regular.ttf	Latn	pl	ltr	-	0141 00F3 0064 017A	258=0+524|181=1+605|71=2+615|315=3+470	word pl
+noto-sans-regular.ttf	Latn	pl	ltr	-	0141 006F 0301 0064 007A 0301	258=0+524|181=1+605|71=3+615|315=4+470	word pl decomposed
+noto-sans-regular.ttf	Latn	cs	ltr	-	0070 0159 00ED 006C 0069 0161	83=0+615|282=1+413|175=2+258|79=3+258|76=4+258|290=5+479	word cs
+noto-sans-regular.ttf	Latn	cs	ltr	-	0070 0072 030C 0069 0301 006C 0069 0073 030C	83=0+615|282=1+413|175=3+258|79=5+258|76=6+258|290=7+479	word cs decomposed
+noto-sans-regular.ttf	Latn	cs	ltr	-	017E 006C 0075 0165 006F 0075 010D 006B 00FD	319=0+470|79=1+258|88=2+618|294=3+361|82=4+605|88=5+618|207=6+480|78=7+534|191=8+510	word cs
+noto-sans-regular.ttf	Latn	cs	ltr	-	007A 030C 006C 0075 0074 030C 006F 0075 0063 030C 006B 0079 0301	319=0+470|79=2+258|88=3+618|294=4+361|82=6+605|88=7+618|207=8+480|78=10+534|191=11+510	word cs decomposed
+noto-sans-regular.ttf	Latn	cs	ltr	-	006B 016F 0148	78=0+534|304=1+618|265=2+618	word cs
+noto-sans-regular.ttf	Latn	cs	ltr	-	006B 0075 030A 006E 030C	78=0+534|304=1+618|265=3+618	word cs decomposed
+noto-sans-regular.ttf	Latn	sk	ltr	-	013E 00FA 0062 0069 0165	255=0+258|188=1+618|69=2+615|76=3+258|294=4+361	word sk
+noto-sans-regular.ttf	Latn	sk	ltr	-	006C 030C 0075 0301 0062 0069 0074 030C	255=0+258|188=2+618|69=4+615|76=5+258|294=6+361	word sk decomposed
+noto-sans-regular.ttf	Latn	sk	ltr	-	006B 00F4 0148	78=0+534|182=1+605|265=2+618	word sk
+noto-sans-regular.ttf	Latn	sk	ltr	-	006B 006F 0302 006E 030C	78=0+534|182=1+605|265=3+618	word sk decomposed
+noto-sans-regular.ttf	Latn	hu	ltr	-	00E1 0072 0076 00ED 007A 0074 0171 0072 0151	163=0+561|85=1+413|89=2+508|175=3+258|93=4+470|87=5+361|306=6+618|85=7+393|274=8+605	word hu
+noto-sans-regular.ttf	Latn	hu	ltr	-	0061 0301 0072 0076 0069 0301 007A 0074 0075 030B 0072 006F 030B	163=0+561|85=2+413|89=3+508|175=4+258|93=6+470|87=7+361|306=8+618|85=10+393|274=11+605	word hu decomposed
+noto-sans-regular.ttf	Latn	hu	ltr	-	0074 00FC 006B 00F6 0072 0066 00FA 0072 00F3 0067 00E9 0070	87=0+361|190=1+618|78=2+534|184=3+605|85=4+413|73=5+344|188=6+618|85=7+393|181=8+605|74=9+615|171=10+564|83=11+615	word hu
+noto-sans-regular.ttf	Latn	hu	ltr	-	0074 0075 0308 006B 006F 0308 0072 0066 0075 0301 0072 006F 0301 0067 0065 0301 0070	87=0+361|190=1+618|78=3+534|184=4+605|85=6+413|73=7+344|188=8+618|85=10+393|181=11+605|74=13+615|171=14+564|83=16+615	word hu decomposed
+noto-sans-regular.ttf	Latn	de	ltr	-	0047 0072 00F6 00DF 0065	42=0+728|85=1+393|184=2+605|161=3+631|72=4+564	word de
+noto-sans-regular.ttf	Latn	de	ltr	-	0047 0072 006F 0308 00DF 0065	42=0+728|85=1+393|184=2+605|161=4+631|72=5+564	word de decomposed
+noto-sans-regular.ttf	Latn	de	ltr	-	00DC 0062 0065 0072 006D 00E4 00DF 0069 0067	158=0+731|69=1+615|72=2+564|85=3+413|80=4+935|166=5+561|161=6+631|76=7+258|74=8+615	word de
+noto-sans-regular.ttf	Latn	de	ltr	-	0055 0308 0062 0065 0072 006D 0061 0308 00DF 0069 0067	158=0+731|69=2+615|72=3+564|85=4+413|80=5+935|166=6+561|161=8+631|76=9+258|74=10+615	word de decomposed
+noto-sans-regular.ttf	Latn	fr	ltr	-	0153 0075 0076 0072 0065	276=0+946|88=1+618|89=2+508|85=3+393|72=4+564	word fr
+noto-sans-regular.ttf	Latn	fr	ltr	-	004E 006F 00EB 006C	49=0+760|82=1+605|173=2+564|79=3+258	word fr
+noto-sans-regular.ttf	Latn	fr	ltr	-	004E 006F 0065 0308 006C	49=0+760|82=1+605|173=2+564|79=4+258	word fr decomposed
+noto-sans-regular.ttf	Latn	fr	ltr	-	00E7 00E0	169=0+480|162=1+561	word fr
+noto-sans-regular.ttf	Latn	fr	ltr	-	0063 0327 0061 0300	169=0+480|162=2+561	word fr decomposed
+noto-sans-regular.ttf	Latn	es	ltr	-	0070 0069 006E 0067 00FC 0069 006E 006F	83=0+615|76=1+258|81=2+618|74=3+615|190=4+618|76=5+258|81=6+618|82=7+605	word es
+noto-sans-regular.ttf	Latn	es	ltr	-	0070 0069 006E 0067 0075 0308 0069 006E 006F	83=0+615|76=1+258|81=2+618|74=3+615|190=4+618|76=6+258|81=7+618|82=8+605	word es decomposed
+noto-sans-regular.ttf	Latn	es	ltr	-	00F1 0061 006E 0064 00FA	179=0+618|68=1+561|81=2+618|71=3+615|188=4+618	word es
+noto-sans-regular.ttf	Latn	es	ltr	-	006E 0303 0061 006E 0064 0075 0301	179=0+618|68=2+561|81=3+618|71=4+615|188=5+618	word es decomposed
+noto-sans-regular.ttf	Latn	pt	ltr	-	0063 006F 0072 0061 00E7 00E3 006F	70=0+480|82=1+605|85=2+393|68=3+561|169=4+480|165=5+561|82=6+605	word pt
+noto-sans-regular.ttf	Latn	pt	ltr	-	0063 006F 0072 0061 0063 0327 0061 0303 006F	70=0+480|82=1+605|85=2+393|68=3+561|169=4+480|165=6+561|82=8+605	word pt decomposed
+noto-sans-regular.ttf	Latn	pt	ltr	-	0061 00E7 00E3 006F	68=0+561|169=1+480|165=2+561|82=3+605	word pt
+noto-sans-regular.ttf	Latn	pt	ltr	-	0061 0063 0327 0061 0303 006F	68=0+561|169=1+480|165=3+561|82=5+605	word pt decomposed
+noto-sans-regular.ttf	Latn	ro	ltr	-	0052 006F 006D 00E2 006E 0069 0061	53=0+622|82=1+605|80=2+935|164=3+561|81=4+618|76=5+258|68=6+561	word ro
+noto-sans-regular.ttf	Latn	ro	ltr	-	0052 006F 006D 0061 0302 006E 0069 0061	53=0+622|82=1+605|80=2+935|164=3+561|81=5+618|76=6+258|68=7+561	word ro decomposed
+noto-sans-regular.ttf	Latn	ro	ltr	-	0219 0074 0069 0069 006E 021B 0065	329=0+479|87=1+361|76=2+258|76=3+258|81=4+618|292=5+361|72=6+564	word ro
+noto-sans-regular.ttf	Latn	ro	ltr	-	0073 0326 0074 0069 0069 006E 0074 0326 0065	329=0+479|87=2+361|76=3+258|76=4+258|81=5+618|292=6+361|72=8+564	word ro decomposed
+noto-sans-regular.ttf	Latn	tr	ltr	-	0130 0073 0074 0061 006E 0062 0075 006C	242=0+339|86=1+479|87=2+361|68=3+561|81=4+618|69=5+615|88=6+618|79=7+258	word tr
+noto-sans-regular.ttf	Latn	tr	ltr	-	0049 0307 0073 0074 0061 006E 0062 0075 006C	242=0+339|86=2+479|87=3+361|68=4+561|81=5+618|69=6+615|88=7+618|79=8+258	word tr decomposed
+noto-sans-regular.ttf	Latn	tr	ltr	-	0131 006C 0131 006B	1768=0+258|79=1+258|1768=2+258|78=3+534	word tr
+noto-sans-regular.ttf	Latn	tr	ltr	-	015F 0065 0079	288=0+479|72=1+544|92=2+510	word tr
+noto-sans-regular.ttf	Latn	tr	ltr	-	0073 0327 0065 0079	288=0+479|72=2+544|92=3+510	word tr decomposed
+noto-sans-regular.ttf	Latn	az	ltr	-	0042 0061 006B 0131	37=0+650|68=1+561|78=2+534|1768=3+258	word az
+noto-sans-regular.ttf	Latn	az	ltr	-	0047 0259 006E 0063 0259	42=0+728|1048=1+564|81=2+618|70=3+480|1048=4+564	word az
+noto-sans-regular.ttf	Latn	lv	ltr	-	0137 0069 0072 0062 0069 0073	248=0+534|76=1+258|85=2+413|69=3+615|76=4+258|86=5+479	word lv
+noto-sans-regular.ttf	Latn	lv	ltr	-	006B 0327 0069 0072 0062 0069 0073	248=0+534|76=2+258|85=3+413|69=4+615|76=5+258|86=6+479	word lv decomposed
+noto-sans-regular.ttf	Latn	lv	ltr	-	0123 0069 006D 0065 006E 0065	229=0+615|76=1+258|80=2+935|72=3+564|81=4+618|72=5+564	word lv
+noto-sans-regular.ttf	Latn	lv	ltr	-	0067 0327 0069 006D 0065 006E 0065	229=0+615|76=2+258|80=3+935|72=4+564|81=5+618|72=6+564	word lv decomposed
+noto-sans-regular.ttf	Latn	lt	ltr	-	0105 017E 0075 006F 006C 0061 0073	199=0+561|319=1+470|88=2+618|82=3+605|79=4+258|68=5+561|86=6+479	word lt
+noto-sans-regular.ttf	Latn	lt	ltr	-	0061 0328 007A 030C 0075 006F 006C 0061 0073	199=0+561|319=2+470|88=4+618|82=5+605|79=6+258|68=7+561|86=8+479	word lt decomposed
+noto-sans-regular.ttf	Latn	lt	ltr	-	012F 0117 006A 0069 006D 0061 0073	241=0+258|217=1+564|77=2+258|76=3+258|80=4+935|68=5+561|86=6+479	word lt
+noto-sans-regular.ttf	Latn	lt	ltr	-	0069 0328 0065 0307 006A 0069 006D 0061 0073	241=0+258|217=2+564|77=4+258|76=5+258|80=6+935|68=7+561|86=8+479	word lt decomposed
+noto-sans-regular.ttf	Latn	et	ltr	-	006A 00E4 00E4 0074 006D 00F5 0069 0073	77=0+258|166=1+561|166=2+561|87=3+361|80=4+935|183=5+605|76=6+258|86=7+479	word et
+noto-sans-regular.ttf	Latn	et	ltr	-	006A 0061 0308 0061 0308 0074 006D 006F 0303 0069 0073	77=0+258|166=1+561|166=3+561|87=5+361|80=6+935|183=7+605|76=9+258|86=10+479	word et decomposed
+noto-sans-regular.ttf	Latn	fi	ltr	-	0068 0079 0076 00E4 00E4	75=0+618|92=1+510|89=2+508|166=3+561|166=4+561	word fi
+noto-sans-regular.ttf	Latn	fi	ltr	-	0068 0079 0076 0061 0308 0061 0308	75=0+618|92=1+510|89=2+508|166=3+561|166=5+561	word fi decomposed
+noto-sans-regular.ttf	Latn	fi	ltr	-	0079 00F6 0074 00E4	92=0+510|184=1+605|87=2+361|166=3+561	word fi
+noto-sans-regular.ttf	Latn	fi	ltr	-	0079 006F 0308 0074 0061 0308	92=0+510|184=1+605|87=3+361|166=4+561	word fi decomposed
+noto-sans-regular.ttf	Latn	sv	ltr	-	00C5 006C 0061 006E 0064	135=0+639|79=1+258|68=2+561|81=3+618|71=4+615	word sv
+noto-sans-regular.ttf	Latn	sv	ltr	-	0041 030A 006C 0061 006E 0064	135=0+639|79=2+258|68=3+561|81=4+618|71=5+615	word sv decomposed
+noto-sans-regular.ttf	Latn	sv	ltr	-	0072 00E4 006B 0073 006D 00F6 0072 0067 00E5 0073	85=0+393|166=1+561|78=2+534|86=3+479|80=4+935|184=5+605|85=6+403|74=7+615|167=8+561|86=9+479	word sv
+noto-sans-regular.ttf	Latn	sv	ltr	-	0072 0061 0308 006B 0073 006D 006F 0308 0072 0067 0061 030A 0073	85=0+393|166=1+561|78=3+534|86=4+479|80=5+935|184=6+605|85=8+403|74=9+615|167=10+561|86=12+479	word sv decomposed
+noto-sans-regular.ttf	Latn	nb	ltr	-	0062 006C 00E5 0062 00E6 0072 00F8 006C	69=0+615|79=1+258|167=2+561|69=3+615|168=4+864|85=5+393|186=6+605|79=7+258	word nb
+noto-sans-regular.ttf	Latn	nb	ltr	-	0062 006C 0061 030A 0062 00E6 0072 00F8 006C	69=0+615|79=1+258|167=2+561|69=4+615|168=5+864|85=6+393|186=7+605|79=8+258	word nb decomposed
+noto-sans-regular.ttf	Latn	da	ltr	-	00C6 0072 00F8	136=0+881|85=1+393|186=2+605	word da
+noto-sans-regular.ttf	Latn	is	ltr	-	00FE 006A 00F3 00F0 0076 0065 0067 0075 0072	192=0+615|77=1+258|181=2+605|178=3+585|89=4+508|72=5+564|74=6+615|88=7+618|85=8+413	word is
+noto-sans-regular.ttf	Latn	is	ltr	-	00FE 006A 006F 0301 00F0 0076 0065 0067 0075 0072	192=0+615|77=1+258|181=2+605|178=4+585|89=5+508|72=6+564|74=7+615|88=8+618|85=9+413	word is decomposed
+noto-sans-regular.ttf	Latn	is	ltr	-	00C6 00F0 0065 0079	136=0+881|178=1+605|72=2+544|92=3+510	word is
+noto-sans-regular.ttf	Latn	mt	ltr	-	0127 006F 0062 017C	233=0+618|82=1+605|69=2+605|317=3+470	word mt
+noto-sans-regular.ttf	Latn	mt	ltr	-	0127 006F 0062 007A 0307	233=0+618|82=1+605|69=2+605|317=3+470	word mt decomposed
+noto-sans-regular.ttf	Latn	mt	ltr	-	0121 0062 0065 006A 006E 0061	227=0+615|69=1+615|72=2+564|77=3+258|81=4+618|68=5+561	word mt
+noto-sans-regular.ttf	Latn	mt	ltr	-	0067 0307 0062 0065 006A 006E 0061	227=0+615|69=2+615|72=3+564|77=4+258|81=5+618|68=6+561	word mt decomposed
+noto-sans-regular.ttf	Latn	cy	ltr	-	0175 0079 0072	310=0+786|92=1+510|85=2+413	word cy
+noto-sans-regular.ttf	Latn	cy	ltr	-	0077 0302 0079 0072	310=0+786|92=2+510|85=3+413	word cy decomposed
+noto-sans-regular.ttf	Latn	cy	ltr	-	0074 0177	87=0+361|312=1+510	word cy
+noto-sans-regular.ttf	Latn	cy	ltr	-	0074 0079 0302	87=0+361|312=1+510	word cy decomposed
+noto-sans-regular.ttf	Latn	ga	ltr	-	00C9 0069 0072 0065	139=0+556|76=1+258|85=2+393|72=3+564	word ga
+noto-sans-regular.ttf	Latn	ga	ltr	-	0045 0301 0069 0072 0065	139=0+556|76=2+258|85=3+393|72=4+564	word ga decomposed
+noto-sans-regular.ttf	Latn	eo	ltr	-	0109 0069 0075 0135 0061 016D 0064 0065	203=0+480|76=1+258|88=2+618|246=3+258|68=4+561|302=5+618|71=6+615|72=7+564	word eo
+noto-sans-regular.ttf	Latn	eo	ltr	-	0063 0302 0069 0075 006A 0302 0061 0075 0306 0064 0065	203=0+480|76=2+258|88=3+618|246=4+258|68=6+561|302=7+618|71=9+615|72=10+564	word eo decomposed
+noto-sans-regular.ttf	Latn	hr	ltr	-	010D 0107 0111 0161 017E	207=0+480|201=1+480|211=2+617|290=3+479|319=4+470	word hr
+noto-sans-regular.ttf	Latn	hr	ltr	-	0063 030C 0063 0301 0111 0073 030C 007A 030C	207=0+480|201=2+480|211=4+617|290=5+479|319=7+470	word hr decomposed
+noto-sans-regular.ttf	Latn	sq	ltr	-	00C7 006D 0069 006D	137=0+632|80=1+935|76=2+258|80=3+935	word sq
+noto-sans-regular.ttf	Latn	sq	ltr	-	0043 0327 006D 0069 006D	137=0+632|80=2+935|76=3+258|80=4+935	word sq decomposed
+noto-sans-regular.ttf	Latn	ca	ltr	-	0063 006F 006C 00B7 006C 0065 0067 0069	70=0+480|82=1+605|257=2+268|79=4+258|72=5+564|74=6+615|76=7+258	word ca
+noto-sans-regular.ttf	Latn	ca	ltr	-	0069 006C 00B7 006C 0075 0073 0069 00F3	76=0+258|257=1+268|79=3+258|88=4+618|86=5+479|76=6+258|181=7+605	word ca
+noto-sans-regular.ttf	Latn	ca	ltr	-	0069 006C 00B7 006C 0075 0073 0069 006F 0301	76=0+258|257=1+268|79=3+258|88=4+618|86=5+479|76=6+258|181=7+605	word ca decomposed
+noto-sans-regular.ttf	Latn	nl	ltr	-	0069 006A 0073	76=0+258|77=1+258|86=2+479	word nl
+noto-sans-regular.ttf	Latn	nl	ltr	-	0049 004A 0073 006C 0061 006E 0064	44=0+339|45=1+273|86=2+479|79=3+258|68=4+561|81=5+618|71=6+615	word nl
+noto-sans-regular.ttf	Latn	yo	ltr	-	1ECC 0300 1E63 0075 006E	802=0+781|2664=0@-27,178+0|86=2+479|2696=2@59,0+0|88=3+618|81=4+618	word yo
+noto-sans-regular.ttf	Latn	yo	ltr	-	004F 0323 0300 0073 0323 0075 006E	802=0+781|2664=0@-27,178+0|86=3+479|2696=3@59,0+0|88=5+618|81=6+618	word yo decomposed
+noto-sans-regular.ttf	Latn	yo	ltr	-	1EB9 0300 006B 1ECD 0301	72=0+564|2696=0@35,0+0|2664=0@84,0+0|78=2+534|82=3+605|2696=3@-6,0+0|2665=3@-30,0+0	word yo
+noto-sans-regular.ttf	Latn	yo	ltr	-	0065 0323 0300 006B 006F 0323 0301	72=0+564|2696=0@35,0+0|2664=0@84,0+0|78=3+534|82=4+605|2696=4@-6,0+0|2665=4@-30,0+0	word yo decomposed
+noto-sans-regular.ttf	Latn	ig	ltr	-	1ECC 0300 006B 1EE5 0301	802=0+781|2664=0@-27,178+0|78=2+534|88=3+618|2696=3@-26,0+0|2665=3@-37,0+0	word ig
+noto-sans-regular.ttf	Latn	ig	ltr	-	004F 0323 0300 006B 0075 0323 0301	802=0+781|2664=0@-27,178+0|78=3+534|88=4+618|2696=4@-26,0+0|2665=4@-37,0+0	word ig decomposed
+noto-sans-regular.ttf	Latn	ee	ltr	-	0045 028B 0065 0067 0062 0065	40=0+556|1095=1+605|72=2+564|74=3+615|69=4+615|72=5+564	word ee
+noto-sans-regular.ttf	Latn	ee	ltr	-	014B 0075 0074 0254	268=0+618|88=1+618|87=2+361|1043=3+480	word ee
+noto-sans-regular.ttf	Latn	ha	ltr	-	0199 0061 0073 0061	873=0+534|68=1+561|86=2+479|68=3+561	word ha
+noto-sans-regular.ttf	Latn	ha	ltr	-	0257 0061 006E	1046=0+615|68=1+561|81=2+618	word ha
+noto-sans-regular.ttf	Latn	mi	ltr	-	004D 0101 006F 0072 0069	48=0+907|195=1+561|82=2+605|85=3+413|76=4+258	word mi
+noto-sans-regular.ttf	Latn	mi	ltr	-	004D 0061 0304 006F 0072 0069	48=0+907|195=1+561|82=3+605|85=4+413|76=5+258	word mi decomposed
+noto-sans-regular.ttf	Latn	haw	ltr	-	0048 0061 0077 0061 0069 02BB 0069	43=0+741|68=1+561|90=2+786|68=3+561|76=4+258|1143=5+175|76=6+258	word haw
+noto-sans-regular.ttf	Latn	nv	ltr	-	0044 0069 006E 00E9	39=0+730|76=1+258|81=2+618|171=3+564	word nv
+noto-sans-regular.ttf	Latn	nv	ltr	-	0044 0069 006E 0065 0301	39=0+730|76=1+258|81=2+618|171=3+564	word nv decomposed
+noto-sans-regular.ttf	Latn	nv	ltr	-	0062 0069 007A 0061 0061 0064	69=0+615|76=1+258|93=2+470|68=3+561|68=4+561|71=5+615	word nv
+noto-sans-regular.ttf	Latn	tk	ltr	-	00FD 00FC 0148	191=0+510|190=1+618|265=2+618	word tk
+noto-sans-regular.ttf	Latn	tk	ltr	-	0079 0301 0075 0308 006E 030C	191=0+510|190=2+618|265=4+618	word tk decomposed
+# Latin: localized forms (locl)
+noto-sans-regular.ttf	Latn	ro	ltr	-	015F	329=0+479	localized ro
+source-sans-3-variable.otf	Latn	ro	ltr	-	015F	504=0+400	localized ro
+noto-sans-regular.ttf	Latn	ro	ltr	-	0163	292=0+361	localized ro
+source-sans-3-variable.otf	Latn	ro	ltr	-	0163	512=0+302	localized ro
+noto-sans-regular.ttf	Latn	ro	ltr	-	015E	328=0+549	localized ro
+source-sans-3-variable.otf	Latn	ro	ltr	-	015E	233=0+516	localized ro
+noto-sans-regular.ttf	Latn	ro	ltr	-	0162	291=0+556	localized ro
+source-sans-3-variable.otf	Latn	ro	ltr	-	0162	240=0+520	localized ro
+noto-sans-regular.ttf	Latn	mo	ltr	-	015F	329=0+479	localized mo
+source-sans-3-variable.otf	Latn	mo	ltr	-	015F	504=0+400	localized mo
+noto-sans-regular.ttf	Latn	mo	ltr	-	0163	292=0+361	localized mo
+source-sans-3-variable.otf	Latn	mo	ltr	-	0163	512=0+302	localized mo
+noto-sans-regular.ttf	Latn	tr	ltr	-	0066 0069	1654=0+602	localized tr
+source-sans-3-variable.otf	Latn	tr	ltr	-	0066 0069	33=0+252|36=1+222	localized tr
+noto-sans-regular.ttf	Latn	tr	ltr	-	0066 0066 0069	1656=0+946	localized tr
+source-sans-3-variable.otf	Latn	tr	ltr	-	0066 0066 0069	687=0+512|36=2+222	localized tr
+noto-sans-regular.ttf	Latn	tr	ltr	-	0069 0307	1768=0+258|2663=0@-129,0+0	localized tr
+source-sans-3-variable.otf	Latn	tr	ltr	-	0069 0307	424=0+222|2318=0@-112,0+0	localized tr
+noto-sans-regular.ttf	Latn	tr	ltr	-	0066 0131	73=0+344|1768=1+258	localized tr
+source-sans-3-variable.otf	Latn	tr	ltr	-	0066 0131	33=0+252|424=1+222	localized tr
+noto-sans-regular.ttf	Latn	az	ltr	-	0066 0069	1654=0+602	localized az
+source-sans-3-variable.otf	Latn	az	ltr	-	0066 0069	33=0+252|36=1+222	localized az
+noto-sans-regular.ttf	Latn	crh	ltr	-	0066 0069	1654=0+602	localized crh
+source-sans-3-variable.otf	Latn	crh	ltr	-	0066 0069	33=0+252|36=1+222	localized crh
+noto-sans-regular.ttf	Latn	nl	ltr	-	0069 006A	76=0+258|77=1+258	localized nl
+source-sans-3-variable.otf	Latn	nl	ltr	-	0069 006A	36=0+222|37=1+222	localized nl
+noto-sans-regular.ttf	Latn	nl	ltr	-	0049 004A	44=0+339|45=1+273	localized nl
+source-sans-3-variable.otf	Latn	nl	ltr	-	0049 004A	10=0+232|11=1+456	localized nl
+noto-sans-regular.ttf	Latn	nl	ltr	-	0069 0301 006A 0301	175=0+258|1769=2+258|2665=2@143,0+0	localized nl
+source-sans-3-variable.otf	Latn	nl	ltr	-	0069 0301 006A 0301	412=0+222|429=2+222|2303=2@-110,0+0	localized nl
+noto-sans-regular.ttf	Latn	nl	ltr	-	00ED 006A 0301	175=0+258|1769=1+258|2665=1@143,0+0	localized nl
+source-sans-3-variable.otf	Latn	nl	ltr	-	00ED 006A 0301	412=0+222|429=1+222|2303=1@-110,0+0	localized nl
+noto-sans-regular.ttf	Latn	ca	ltr	-	006C 00B7 006C	257=0+268|79=2+258	localized ca
+source-sans-3-variable.otf	Latn	ca	ltr	-	006C 00B7 006C	582=0+518	localized ca
+noto-sans-regular.ttf	Latn	ca	ltr	-	004C 00B7 004C	256=0+524|47=2+524	localized ca
+source-sans-3-variable.otf	Latn	ca	ltr	-	004C 00B7 004C	315=0+920	localized ca
+noto-sans-regular.ttf	Latn	mh	ltr	-	013C	1850=0+258	localized mh
+source-sans-3-variable.otf	Latn	mh	ltr	-	013C	436=0+230	localized mh
+noto-sans-regular.ttf	Latn	mh	ltr	-	0146	1851=0+618	localized mh
+source-sans-3-variable.otf	Latn	mh	ltr	-	0146	454=0+526	localized mh
+noto-sans-regular.ttf	Latn	mh	ltr	-	013B	1732=0+524	localized mh
+source-sans-3-variable.otf	Latn	mh	ltr	-	013B	166=0+460	localized mh
+noto-sans-regular.ttf	Latn	mh	ltr	-	0145	1733=0+760	localized mh
+source-sans-3-variable.otf	Latn	mh	ltr	-	0145	184=0+632	localized mh
+noto-sans-regular.ttf	Latn	mh	ltr	-	006D 0327	80=0+935|2699=0@-465,0+0	localized mh
+source-sans-3-variable.otf	Latn	mh	ltr	-	006D 0327	40=0+806|2361=0+0	localized mh
+noto-sans-regular.ttf	Latn	lt	ltr	-	0069 0307 0301	1768=0+258|2663=0@-129,0+0|2665=0@143,201+0	localized lt
+source-sans-3-variable.otf	Latn	lt	ltr	-	0069 0307 0301	424=0+222|2318=0@-112,0+0|2303=0@-112,180+0	localized lt
+noto-sans-regular.ttf	Latn	lt	ltr	-	006A 0307 0303	1769=0+258|2663=0@-129,0+0|2671=0@179,201+0	localized lt
+source-sans-3-variable.otf	Latn	lt	ltr	-	006A 0307 0303	429=0+222|2318=0@-110,0+0|2308=0@-110,180+0	localized lt
+noto-sans-regular.ttf	Latn	mt	ltr	-	0066 0069	1654=0+602	localized mt
+source-sans-3-variable.otf	Latn	mt	ltr	-	0066 0069	33=0+252|36=1+222	localized mt
+noto-sans-regular.ttf	Latn	pl	ltr	-	00F3	181=0+605	localized pl
+source-sans-3-variable.otf	Latn	pl	ltr	-	00F3	461=0+532	localized pl
+noto-sans-regular.ttf	Latn	pl	ltr	-	0144	261=0+618	localized pl
+source-sans-3-variable.otf	Latn	pl	ltr	-	0144	450=0+526	localized pl
+noto-sans-regular.ttf	Latn	pl	ltr	-	0106	200=0+632	localized pl
+source-sans-3-variable.otf	Latn	pl	ltr	-	0106	89=0+562	localized pl
+noto-sans-regular.ttf	Latn	de	ltr	-	0066 0069	1654=0+602	localized de
+source-sans-3-variable.otf	Latn	de	ltr	-	0066 0069	33=0+252|36=1+222	localized de
+noto-sans-regular.ttf	Latn	de	ltr	-	00DF	161=0+631	localized de
+source-sans-3-variable.otf	Latn	de	ltr	-	00DF	508=0+530	localized de
+noto-sans-regular.ttf	Latn	de	ltr	-	1E9E	1660=0+709	localized de
+source-sans-3-variable.otf	Latn	de	ltr	-	1E9E	237=0+636	localized de
+noto-sans-regular.ttf	Latn	en	ltr	-	015F	288=0+479	localized en
+source-sans-3-variable.otf	Latn	en	ltr	-	015F	504=0+400	localized en
+noto-sans-regular.ttf	Latn	en	ltr	-	0163	848=0+361	localized en
+source-sans-3-variable.otf	Latn	en	ltr	-	0163	512=0+302	localized en
+noto-sans-regular.ttf	Latn	en	ltr	-	0069 006A	76=0+258|77=1+258	localized en
+source-sans-3-variable.otf	Latn	en	ltr	-	0069 006A	36=0+222|37=1+222	localized en
+# Latin: punctuation, figures and default-ignorable characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0031 002F 0032	20=0+572|18=1+372|21=2+572	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0033 2044 0034	2275=0+350|533=1+130|2266=2+350	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0031 0032 003A 0033 0030	20=0+572|21=1+572|29=2+268|22=3+572|19=4+572	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0028 0041 0029	11=0+300|36=1+639|12=2+300	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	00A1 0048 006F 006C 0061 0021	99=0+269|43=1+741|82=2+605|79=3+258|68=4+561|4=5+269	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	00BF 0051 0075 0065 003F	129=0+434|52=1+781|88=2+618|72=3+564|34=4+434	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0041 00AD 0042	36=0+639|3=1+0|37=2+650	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0041 200B 0042	36=0+639|3=1+0|37=2+650	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0041 2060 0042	36=0+639|3=1+0|37=2+650	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0041 200E 200F 0042	36=0+639|3=1+0|3=2+0|37=3+650	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	FEFF 0041	3=0+0|36=1+639	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0041 034F 0042	36=0+639|3=0+0|37=2+650	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 00A0 0062	68=0+561|98=1+260|69=2+615	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 2009 0062	68=0+561|564=1+166|69=2+615	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 2011 0062	68=0+561|2408=1+322|69=2+615	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	201E 0047 0075 0074 201C	522=0+366|42=1+728|88=2+618|87=3+361|520=4+359	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	002D 002D 003E	16=0+322|16=1+322|33=2+572	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	003A 003A	29=0+268|29=1+268	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	00AB 0041 00BB	109=0+509|36=1+639|125=2+509	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0078 00B2	91=0+529|116=1+350	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0048 2082 004F	43=0+741|2254=1+350|50=2+781	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	2126	543=0+717	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	212B	2122=0+639	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	1E9B 0323	1530=0+326|2696=0@135,0+0	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0041 FE00 0042	36=0+639|3=0+0|37=2+650	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0061 2026 0062	68=0+561|526=1+791|69=2+615	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0344	2870=0+0	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0340 0061	2724=0+0|68=1+561	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0E00 0041	0=0+600|36=1+639	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0041 E0001 0042	36=0+639|3=1+0|37=3+650	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	2212 0020 0035	3755=0+572|3=1+260|24=2+572	characters
+noto-sans-regular.ttf	Latn	en	ltr	-	0035 202F 0025	24=0+572|1543=1+166|8=2+831	characters
+# Greek: words, monotonic and polytonic
+noto-sans-regular.ttf	Grek	el	ltr	-	0395 03BB 03BB 03B7 03BD 03B9 03BA 03AC	354=0+556|391=1+519|391=2+519|387=3+603|393=4+516|389=5+332|390=6+534|376=7+623	word
+noto-sans-regular.ttf	Grek	el	ltr	-	0395 03BB 03BB 03B7 03BD 03B9 03BA 03B1 0301	354=0+556|391=1+519|391=2+519|387=3+603|393=4+516|389=5+332|390=6+534|376=7+623	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	0395 03BB 03BB 03B7 03BD 03B9 03BA 03AC	799=0+510|839=1+448|839=2+448|835=3+524|841=4+434|837=5+230|838=6+452|863=7+532	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	03AC 03BD 03B8 03C1 03C9 03C0 03BF 03C2	376=0+618|393=1+516|388=2+594|397=3+600|404=4+789|396=5+643|395=6+605|3286=7+487	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03B1 0301 03BD 03B8 03C1 03C9 03C0 03BF 03C2	376=0+618|393=2+516|388=3+594|397=4+600|404=5+789|396=6+643|395=7+605|3286=8+487	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	03AC 03BD 03B8 03C1 03C9 03C0 03BF 03C2	863=0+532|841=1+434|836=2+500|845=3+534|852=4+664|844=5+546|843=6+520|853=7+420	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	03B0 03C8 03BF 03C2	380=0+598|403=1+749|395=2+605|3286=3+487	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03C5 0308 0301 03C8 03BF 03C2	380=0+598|403=3+749|395=4+605|3286=5+487	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	03B0 03C8 03BF 03C2	873=0+492|851=1+638|843=2+520|853=3+420	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	038F 03C1 03B1	348=0+841|397=1+600|381=2+623	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03A9 0301 03C1 03B1	348=0+841|397=2+600|381=3+623	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	038F 03C1 03B1	828=0+682|845=1+534|829=2+532	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	0390	349=0+332	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03B9 0308 0301	349=0+332	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	0390	872=0+230	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1FB3	3152=0+623	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03B1 0345	3152=0+623	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1FB3	1055=0+532	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1FB4	3154=0+623	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03B1 0301 0345	3154=0+623	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1FB4	1059=0+532	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1FB7	3163=0+623	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03B1 0342 0345	3163=0+623	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1FB7	1066=0+532	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1F00 03C1 03C7 03AE	3139=0+623|397=1+580|402=2+594|378=3+608	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03B1 0313 03C1 03C7 03B7 0301	3139=0+623|397=2+580|402=3+594|378=4+608	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1F00 03C1 03C7 03AE	970=0+532|845=1+534|850=2+444|865=3+524	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1F04 03BD 03B8 03C1 03C9 03C0 03BF 03C2	3143=0+618|393=1+516|388=2+594|397=3+600|404=4+789|396=5+643|395=6+605|3286=7+487	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03B1 0313 0301 03BD 03B8 03C1 03C9 03C0 03BF 03C2	3143=0+618|393=3+516|388=4+594|397=5+600|404=6+789|396=7+643|395=8+605|3286=9+487	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1F04 03BD 03B8 03C1 03C9 03C0 03BF 03C2	976=0+532|841=1+434|836=2+500|845=3+534|852=4+664|844=5+546|843=6+520|853=7+420	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1F26 03BD	3178=0+603|393=1+516	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03B7 0313 0342 03BD	3178=0+603|393=3+516	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1F26 03BD	999=0+524|841=1+434	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1F4D 03BC 03B7 03C1 03BF 03C2	3052=0+1056|392=1+626|387=2+608|397=3+600|395=4+605|3286=5+487	word
+noto-sans-regular.ttf	Grek	el	ltr	-	039F 0314 0301 03BC 03B7 03C1 03BF 03C2	3052=0+1056|392=3+626|387=4+608|397=5+600|395=6+605|3286=7+487	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1F4D 03BC 03B7 03C1 03BF 03C2	923=0+828|840=1+536|835=2+524|845=3+534|843=4+520|853=5+420	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1FE5 03AD 03C9	3220=0+600|377=1+460|404=2+799	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03C1 0314 03B5 0301 03C9	3220=0+600|377=2+460|404=4+799	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1FE5 03AD 03C9	1027=0+534|864=1+430|852=2+664	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1FA0 03B4 03AE	3251=0+799|384=1+588|378=2+608	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03C9 0313 0345 03B4 03B7 0301	3251=0+799|384=3+588|378=4+608	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1FA0 03B4 03AE	1080=0+664|832=1+518|865=2+524	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1F55 03B4 03C9 03C1	3226=0+598|384=1+588|404=2+799|397=3+600	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03C5 0314 0301 03B4 03C9 03C1	3226=0+598|384=3+588|404=4+799|397=5+600	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1F55 03B4 03C9 03C1	1035=0+492|832=1+518|852=2+664|845=3+534	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	03BB 03CC 03B3 03BF 03C2	391=0+509|407=1+585|383=2+506|395=3+605|3286=4+487	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03BB 03BF 0301 03B3 03BF 03C2	391=0+509|407=1+585|383=3+506|395=4+605|3286=5+487	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	03BB 03CC 03B3 03BF 03C2	839=0+448|868=1+520|831=2+444|843=3+520|853=4+420	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1F08 03B8 1FC6 03BD 03B1 03B9	2987=0+694|388=1+594|3182=2+603|393=3+506|381=4+623|389=5+332	word
+noto-sans-regular.ttf	Grek	el	ltr	-	0391 0313 03B8 03B7 0342 03BD 03B1 03B9	2987=0+694|388=2+594|3182=3+603|393=5+506|381=6+623|389=7+332	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1F08 03B8 1FC6 03BD 03B1 03B9	874=0+520|836=1+500|1001=2+524|841=3+434|829=4+532|837=5+230	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	0391 03A5 03A4 039F	350=0+579|369=1+566|368=2+536|364=3+781	word
+source-sans-3-variable.otf	Grek	el	ltr	-kern	0391 03A5 03A4 039F	795=0+520|814=1+436|813=2+520|809=3+648	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	03A4 0391 03A5	368=0+486|350=1+579|369=2+566	word
+source-sans-3-variable.otf	Grek	el	ltr	-kern	03A4 0391 03A5	813=0+520|795=1+520|814=2+436	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	039B 039F 0393 039F 03A3	360=0+589|364=1+781|352=2+479|364=3+771|367=4+572	word
+source-sans-3-variable.otf	Grek	el	ltr	-kern	039B 039F 0393 039F 03A3	805=0+482|809=1+648|797=2+480|809=3+648|812=4+528	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	03A1 0391	366=0+605|350=1+639	word
+source-sans-3-variable.otf	Grek	el	ltr	-kern	03A1 0391	811=0+542|795=1+520	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	03AA	374=0+339	word
+noto-sans-regular.ttf	Grek	el	ltr	-	0399 0308	374=0+339	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	03AA	824=0+232	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	03CB	406=0+598	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03C5 0308	406=0+598	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	03CB	870=0+492	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1FEC	3055=0+765	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03A1 0314	3055=0+765	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1FEC	924=0+644	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1FAF	3082=0+1074	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03A9 0314 0342 0345	3082=0+1074	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1FAF	969=0+1022	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1F27	3179=0+608	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03B7 0314 0342	3179=0+608	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1F27	1000=0+524	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1FA7	3258=0+799	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03C9 0314 0342 0345	3258=0+799	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1FA7	1089=0+664	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1FD2	3208=0+332	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03B9 0308 0300	3208=0+332	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1FD2	1015=0+230	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1FE7	3236=0+598	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03C5 0308 0342	3236=0+598	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1FE7	1043=0+492	kerning off
+noto-sans-regular.ttf	Grek	el	ltr	-	1F85	3160=0+623	word
+noto-sans-regular.ttf	Grek	el	ltr	-	03B1 0314 0301 0345	3160=0+623	word decomposed
+source-sans-3-variable.otf	Grek	el	ltr	-kern	1F85	1063=0+532	kerning off
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B1 0313 0301	3143=0+623	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B1 0314 0300	3142=0+623	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B1 0342	3149=0+623	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B1 0345	3152=0+623	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B1 0306	3150=0+623	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B1 0313 0342 0345	3161=0+623	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B5 0313 0301	3168=0+470	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B5 0314 0300	3167=0+470	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B5 0342	385=0+470|2868=0@-209,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B5 0345	385=0+470|2871=0@-207,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B5 0306	385=0+470|2669=0@-210,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B5 0313 0342 0345	3164=0+470|2868=0@-209,0+0|2871=0@-207,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B7 0313 0301	3176=0+608	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B7 0314 0300	3175=0+608	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B7 0342	3182=0+608	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B7 0345	3183=0+608	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B7 0306	387=0+608|2669=0@-363,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B7 0313 0342 0345	3192=0+608	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B9 0313 0301	3199=0+332	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B9 0314 0300	3198=0+332	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B9 0342	3205=0+332	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B9 0345	389=0+332|2871=0@-138,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B9 0306	3206=0+332	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03B9 0313 0342 0345	3201=0+332|2871=0@-138,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03BF 0313 0301	3215=0+605	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03BF 0314 0300	3214=0+605	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03BF 0342	395=0+605|2868=0@-302,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03BF 0345	395=0+605|2871=0@-308,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03BF 0306	395=0+605|2669=0@-303,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03BF 0313 0342 0345	3211=0+605|2868=0@-302,0+0|2871=0@-308,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C5 0313 0301	3225=0+598	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C5 0314 0300	3224=0+598	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C5 0342	3231=0+598	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C5 0345	400=0+598|2871=0@-315,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C5 0306	3232=0+598	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C5 0313 0342 0345	3227=0+598|2871=0@-315,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C9 0313 0301	3241=0+799	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C9 0314 0300	3240=0+799	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C9 0342	3247=0+799	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C9 0345	3248=0+799	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C9 0306	404=0+799|2669=0@-400,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C9 0313 0342 0345	3257=0+799	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C1 0313 0301	3219=0+600|2665=0@-34,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C1 0314 0300	3220=0+600|2664=0@57,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C1 0342	397=0+600|2868=0@-306,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C1 0345	397=0+600|2871=0@-310,-240+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C1 0306	397=0+600|2669=0@-307,0+0	letter with marks
+noto-sans-regular.ttf	Grek	grc	ltr	-	03C1 0313 0342 0345	3219=0+600|2868=0@-306,0+0|2871=0@-310,-240+0	letter with marks
+# Cyrillic: words, composed and decomposed, and marks
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	041F 0440 0438 0432 0435 0442	439=0+733|472=1+608|464=2+621|458=3+564|461=4+541|474=5+465	word ru
+source-sans-3-variable.otf	Cyrl	ru	ltr	-	041F 0440 0438 0432 0435 0442	1142=0+630|1221=1+540|1213=2+550|1207=3+492|1210=4+468|1223=5+434	word ru
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	041C 043E 0441 043A 0432 0430	436=0+907|470=1+594|473=2+493|466=3+531|458=4+564|456=5+556	word ru
+source-sans-3-variable.otf	Cyrl	ru	ltr	-	041C 043E 0441 043A 0432 0430	1139=0+698|1219=1+532|1222=2+446|1215=3+452|1207=4+492|1205=5+486	word ru
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0451 043B 043A 0430	488=0+551|467=1+587|466=2+511|456=3+556	word ru
+source-sans-3-variable.otf	Cyrl	ru	ltr	-	0451 043B 043A 0430	1238=0+478|1216=1+496|1215=2+442|1205=3+486	word ru
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0435 0308 043B 043A 0430	488=0+551|467=2+587|466=3+511|456=4+556	word ru decomposed
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	043F 043E 0434 044A 0435 0437 0434	471=0+606|470=1+584|460=2+592|482=3+623|461=4+551|463=5+488|460=6+607	word ru
+source-sans-3-variable.otf	Cyrl	ru	ltr	-	043F 043E 0434 044A 0435 0437 0434	1220=0+536|1219=1+532|1209=2+482|1231=3+574|1210=4+478|1212=5+440|1209=6+492	word ru
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0413 041E 0421 0422	427=0+489|438=1+761|441=2+640|442=3+556	word ru
+source-sans-3-variable.otf	Cyrl	ru	ltr	-	0413 041E 0421 0422	1130=0+440|1141=1+648|1144=2+540|1145=3+520	word ru
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0422 0443 043B 0430	442=0+536|475=1+459|467=2+587|456=3+556	word ru
+source-sans-3-variable.otf	Cyrl	ru	ltr	-	0422 0443 043B 0430	1145=0+480|1224=1+424|1216=2+496|1205=3+486	word ru
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0423 0414 0410 0420	443=0+516|428=1+729|424=2+638|440=3+605	word ru
+source-sans-3-variable.otf	Cyrl	ru	ltr	-	0423 0414 0410 0420	1146=0+422|1131=1+612|1127=2+520|1143=3+542	word ru
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0413 0410	427=0+439|424=1+638	word ru
+source-sans-3-variable.otf	Cyrl	ru	ltr	-	0413 0410	1130=0+420|1127=1+520	word ru
+noto-sans-regular.ttf	Cyrl	uk	ltr	-	0423 043A 0440 0430 0457 043D 0430	443=0+606|466=1+531|472=2+608|456=3+556|494=4+258|469=5+614|456=6+556	word uk
+source-sans-3-variable.otf	Cyrl	uk	ltr	-	0423 043A 0440 0430 0457 043D 0430	1146=0+452|1215=1+452|1221=2+524|1205=3+486|1244=4+222|1218=5+546|1205=6+486	word uk
+noto-sans-regular.ttf	Cyrl	uk	ltr	-	0423 043A 0440 0430 0456 0308 043D 0430	443=0+606|466=1+531|472=2+608|456=3+556|494=4+258|469=6+614|456=7+556	word uk decomposed
+noto-sans-regular.ttf	Cyrl	uk	ltr	-	0457 0436 0430 043A	494=0+258|462=1+739|456=2+556|466=3+531	word uk
+source-sans-3-variable.otf	Cyrl	uk	ltr	-	0457 0436 0430 043A	1244=0+222|1211=1+618|1205=2+486|1215=3+452	word uk
+noto-sans-regular.ttf	Cyrl	uk	ltr	-	0456 0308 0436 0430 043A	494=0+258|462=2+739|456=3+556|466=4+531	word uk decomposed
+noto-sans-regular.ttf	Cyrl	uk	ltr	-	0491 0430 043D 043E 043A	503=0+426|456=1+556|469=2+614|470=3+594|466=4+531	word uk
+source-sans-3-variable.otf	Cyrl	uk	ltr	-	0491 0430 043D 043E 043A	1256=0+372|1205=1+486|1218=2+546|1219=3+532|1215=4+452	word uk
+noto-sans-regular.ttf	Cyrl	uk	ltr	-	041A 0438 0457 0432	434=0+625|464=1+621|494=2+258|458=3+564	word uk
+source-sans-3-variable.otf	Cyrl	uk	ltr	-	041A 0438 0457 0432	1137=0+550|1213=1+550|1244=2+222|1207=3+492	word uk
+noto-sans-regular.ttf	Cyrl	uk	ltr	-	041A 0438 0456 0308 0432	434=0+625|464=1+621|494=2+258|458=4+564	word uk decomposed
+noto-sans-regular.ttf	Cyrl	be	ltr	-	0411 0435 043B 0430 0440 0443 0441 044C	425=0+614|461=1+551|467=2+587|456=3+556|472=4+578|475=5+479|473=6+493|484=7+545	word be
+source-sans-3-variable.otf	Cyrl	be	ltr	-	0411 0435 043B 0430 0440 0443 0441 044C	1128=0+564|1210=1+478|1216=2+496|1205=3+486|1221=4+540|1224=5+424|1222=6+446|1233=7+470	word be
+noto-sans-regular.ttf	Cyrl	be	ltr	-	045E 0441 0451	500=0+479|473=1+483|488=2+551	word be
+source-sans-3-variable.otf	Cyrl	be	ltr	-	045E 0441 0451	1251=0+424|1222=1+430|1238=2+478	word be
+noto-sans-regular.ttf	Cyrl	be	ltr	-	0443 0306 0441 0435 0308	500=0+479|473=2+483|488=3+551	word be decomposed
+noto-sans-regular.ttf	Cyrl	bg	ltr	-	0411 044A 043B 0433 0430 0440 0438 044F	425=0+614|482=1+623|467=2+587|459=3+438|456=4+556|472=5+608|464=6+621|487=7+577	word bg
+source-sans-3-variable.otf	Cyrl	bg	ltr	-	0411 044A 043B 0433 0430 0440 0438 044F	1128=0+504|1231=1+574|1303=2+422|1315=3+400|1205=4+486|1221=5+540|1318=6+524|1236=7+490	word bg
+noto-sans-regular.ttf	Cyrl	bg	ltr	-	0436 044A 043B 0442	462=0+759|482=1+623|467=2+587|474=3+465	word bg
+source-sans-3-variable.otf	Cyrl	bg	ltr	-	0436 044A 043B 0442	1327=0+618|1231=1+574|1303=2+422|1321=3+806	word bg
+noto-sans-regular.ttf	Cyrl	bg	ltr	-	0434 044A 0436 0434	460=0+592|482=1+603|462=2+759|460=3+607	word bg
+source-sans-3-variable.otf	Cyrl	bg	ltr	-	0434 044A 0436 0434	1300=0+508|1231=1+574|1327=2+628|1300=3+518	word bg
+noto-sans-regular.ttf	Cyrl	bg	ltr	-	0432 044A 043B 043A	458=0+554|482=1+623|467=2+587|466=3+531	word bg
+source-sans-3-variable.otf	Cyrl	bg	ltr	-	0432 044A 043B 043A	1314=0+488|1231=1+574|1303=2+422|1328=3+452	word bg
+noto-sans-regular.ttf	Cyrl	bg	ltr	-	0433 0434 0437 043A 043B 043F 0442	459=0+398|460=1+607|463=2+488|466=3+531|467=4+587|471=5+606|474=6+465	word bg
+source-sans-3-variable.otf	Cyrl	bg	ltr	-	0433 0434 0437 043A 043B 043F 0442	1315=0+400|1300=1+518|1317=2+396|1328=3+452|1303=4+422|1320=5+526|1321=6+806	word bg
+noto-sans-regular.ttf	Cyrl	sr	ltr	-	0411 0435 043E 0433 0440 0430 0434	425=0+614|461=1+551|470=2+594|459=3+438|472=4+608|456=5+556|460=6+607	word sr
+source-sans-3-variable.otf	Cyrl	sr	ltr	-	0411 0435 043E 0433 0440 0430 0434	1128=0+564|1210=1+478|1219=2+532|1208=3+394|1221=4+524|1205=5+486|1209=6+492	word sr
+noto-sans-regular.ttf	Cyrl	sr	ltr	-	0452 0430 043A	489=0+619|456=1+556|466=2+531	word sr
+source-sans-3-variable.otf	Cyrl	sr	ltr	-	0452 0430 043A	1239=0+548|1205=1+486|1215=2+452	word sr
+noto-sans-regular.ttf	Cyrl	sr	ltr	-	0459 0443 0431 0430 0432	496=0+814|475=1+509|2092=2+604|456=3+556|458=4+564	word sr
+source-sans-3-variable.otf	Cyrl	sr	ltr	-	0459 0443 0431 0430 0432	1246=0+688|1224=1+424|1313=2+510|1205=3+486|1207=4+492	word sr
+noto-sans-regular.ttf	Cyrl	sr	ltr	-	0431 0433 0434 043F 0442	2092=0+604|459=1+398|460=2+607|471=3+606|474=4+465	word sr
+source-sans-3-variable.otf	Cyrl	sr	ltr	-	0431 0433 0434 043F 0442	1313=0+510|1208=1+334|1209=2+492|1220=3+536|1223=4+434	word sr
+noto-sans-regular.ttf	Cyrl	mk	ltr	-	041C 0430 043A 0435 0434 043E 043D 0438 0458 0430	436=0+907|456=1+556|466=2+511|461=3+541|460=4+607|470=5+594|469=6+614|464=7+621|495=8+258|456=9+556	word mk
+source-sans-3-variable.otf	Cyrl	mk	ltr	-	041C 0430 043A 0435 0434 043E 043D 0438 0458 0430	1139=0+698|1205=1+486|1215=2+442|1210=3+478|1209=4+492|1219=5+532|1218=6+546|1213=7+550|1245=8+222|1205=9+486	word mk
+noto-sans-regular.ttf	Cyrl	mk	ltr	-	0453 0430 0432 043E 043B	490=0+438|456=1+556|458=2+564|470=3+594|467=4+587	word mk
+source-sans-3-variable.otf	Cyrl	mk	ltr	-	0453 0430 0432 043E 043B	1240=0+364|1205=1+486|1207=2+492|1219=3+532|1216=4+496	word mk
+noto-sans-regular.ttf	Cyrl	mk	ltr	-	0433 0301 0430 0432 043E 043B	490=0+438|456=2+556|458=3+564|470=4+594|467=5+587	word mk decomposed
+noto-sans-regular.ttf	Cyrl	mk	ltr	-	045C 0435 0440 043A 0430	499=0+511|461=1+551|472=2+608|466=3+511|456=4+556	word mk
+source-sans-3-variable.otf	Cyrl	mk	ltr	-	045C 0435 0440 043A 0430	1249=0+442|1210=1+478|1221=2+540|1215=3+442|1205=4+486	word mk
+noto-sans-regular.ttf	Cyrl	mk	ltr	-	043A 0301 0435 0440 043A 0430	499=0+511|461=2+551|472=3+608|466=4+511|456=5+556	word mk decomposed
+noto-sans-regular.ttf	Cyrl	mk	ltr	-	0431 0433 0434 043F 0442	2092=0+604|459=1+398|460=2+607|471=3+606|474=4+465	word mk
+source-sans-3-variable.otf	Cyrl	mk	ltr	-	0431 0433 0434 043F 0442	1206=0+530|1208=1+334|1209=2+492|1220=3+536|1223=4+434	word mk
+noto-sans-regular.ttf	Cyrl	kk	ltr	-	049A 0430 0437 0430 049B 0441 0442 0430 043D	636=0+670|456=1+556|463=2+488|456=3+556|637=4+557|473=5+493|474=6+465|456=7+556|469=8+614	word kk
+source-sans-3-variable.otf	Cyrl	kk	ltr	-	049A 0430 0437 0430 049B 0441 0442 0430 043D	1183=0+596|1205=1+486|1212=2+440|1205=3+486|1261=4+494|1222=5+436|1223=6+412|1205=7+486|1218=8+546	word kk
+noto-sans-regular.ttf	Cyrl	kk	ltr	-	04D9 04A3 0433 0456 043C 0435	699=0+564|645=1+657|459=2+438|493=3+258|468=4+768|461=5+551	word kk
+source-sans-3-variable.otf	Cyrl	kk	ltr	-	04D9 04A3 0433 0456 043C 0435	1277=0+478|1264=1+546|1208=2+394|1243=3+222|1217=4+612|1210=5+478	word kk
+noto-sans-regular.ttf	Cyrl	kk	ltr	-	04B1 043B 0442	659=0+508|467=1+587|474=2+465	word kk
+source-sans-3-variable.otf	Cyrl	kk	ltr	-	04B1 043B 0442	1268=0+422|1216=1+496|1223=2+434	word kk
+noto-sans-regular.ttf	Cyrl	tt	ltr	-	0497 04D9 0439	633=0+796|699=1+564|465=2+621	word tt
+source-sans-3-variable.otf	Cyrl	tt	ltr	-	0497 04D9 0439	1259=0+664|1277=1+478|1214=2+550	word tt
+noto-sans-regular.ttf	Cyrl	tt	ltr	-	0497 04D9 0438 0306	633=0+796|699=1+564|465=2+621	word tt decomposed
+noto-sans-regular.ttf	Cyrl	tt	ltr	-	04AF 0437 04D9 043D	657=0+508|463=1+488|699=2+564|469=3+614	word tt
+source-sans-3-variable.otf	Cyrl	tt	ltr	-	04AF 0437 04D9 043D	1267=0+412|1212=1+440|1277=2+478|1218=3+546	word tt
+noto-sans-regular.ttf	Cyrl	ba	ltr	-	04A1 043E 0448	643=0+603|470=1+594|480=2+894	word ba
+source-sans-3-variable.otf	Cyrl	ba	ltr	-	04A1 043E 0448	1262=0+562|1219=1+532|1229=2+706	word ba
+noto-sans-regular.ttf	Cyrl	ba	ltr	-	0499 0443 0440	635=0+478|475=1+509|472=2+608	word ba
+source-sans-3-variable.otf	Cyrl	ba	ltr	-	0499 0443 0440	1260=0+440|1224=1+424|1221=2+540	word ba
+noto-sans-regular.ttf	Cyrl	ba	ltr	-	04AB 04D9 0441 04D9 043D	653=0+480|699=1+564|473=2+493|699=3+564|469=4+614	word ba
+source-sans-3-variable.otf	Cyrl	ba	ltr	-	04AB 04D9 0441 04D9 043D	1266=0+446|1277=1+478|1222=2+446|1277=3+478|1218=4+546	word ba
+noto-sans-regular.ttf	Cyrl	cv	ltr	-	04D1 04AB 0442 0430	691=0+561|653=1+480|474=2+465|456=3+556	word cv
+source-sans-3-variable.otf	Cyrl	cv	ltr	-	04D1 04AB 0442 0430	1274=0+486|1266=1+436|1223=2+412|1205=3+486	word cv
+noto-sans-regular.ttf	Cyrl	cv	ltr	-	0430 0306 04AB 0442 0430	691=0+561|653=2+480|474=3+465|456=4+556	word cv decomposed
+noto-sans-regular.ttf	Cyrl	mn	ltr	-	041C 043E 043D 0433 043E 043B	436=0+907|470=1+594|469=2+614|459=3+428|470=4+594|467=5+587	word mn
+source-sans-3-variable.otf	Cyrl	mn	ltr	-	041C 043E 043D 0433 043E 043B	1139=0+698|1219=1+532|1218=2+546|1208=3+344|1219=4+532|1216=5+496	word mn
+noto-sans-regular.ttf	Cyrl	mn	ltr	-	04E9 0434 04E9 0440	715=0+595|460=1+607|715=2+605|472=3+608	word mn
+source-sans-3-variable.otf	Cyrl	mn	ltr	-	04E9 0434 04E9 0440	1280=0+532|1209=1+492|1280=2+532|1221=3+540	word mn
+noto-sans-regular.ttf	Cyrl	tg	ltr	-	04B7 0443 043C 04B3 0443 0440 04E3	665=0+621|475=1+509|468=2+768|661=3+552|475=4+509|472=5+608|709=6+621	word tg
+source-sans-3-variable.otf	Cyrl	tg	ltr	-	04B7 0443 043C 04B3 0443 0440 04E3	1270=0+476|1224=1+424|1217=2+612|1269=3+438|1224=4+424|1221=5+540|1278=6+550	word tg
+noto-sans-regular.ttf	Cyrl	tg	ltr	-	04B7 0443 043C 04B3 0443 0440 0438 0304	665=0+621|475=1+509|468=2+768|661=3+552|475=4+509|472=5+608|709=6+621	word tg decomposed
+noto-sans-regular.ttf	Cyrl	ky	ltr	-	04E9 04A3 0433 04E9 043B 04E9 0448	715=0+605|645=1+657|459=2+438|715=3+605|467=4+587|715=5+605|480=6+894	word ky
+source-sans-3-variable.otf	Cyrl	ky	ltr	-	04E9 04A3 0433 04E9 043B 04E9 0448	1280=0+532|1264=1+546|1208=2+344|1280=3+532|1216=4+496|1280=5+532|1229=6+706	word ky
+noto-sans-regular.ttf	Cyrl	ce	ltr	-	043D 043E 0445 0447 0438 0439 043D	469=0+614|470=1+574|477=2+491|479=3+589|464=4+621|465=5+621|469=6+614	word ce
+source-sans-3-variable.otf	Cyrl	ce	ltr	-	043D 043E 0445 0447 0438 0439 043D	1218=0+546|1219=1+522|1226=2+382|1228=3+482|1213=4+550|1214=5+550|1218=6+546	word ce
+noto-sans-regular.ttf	Cyrl	ce	ltr	-	043D 043E 0445 0447 0438 0438 0306 043D	469=0+614|470=1+574|477=2+491|479=3+589|464=4+621|465=5+621|469=7+614	word ce decomposed
+noto-sans-regular.ttf	Cyrl	os	ltr	-	00E6 0440 0432 043E 043D	168=0+864|472=1+608|458=2+564|470=3+594|469=4+614	word os
+source-sans-3-variable.otf	Cyrl	os	ltr	-	00E6 0440 0432 043E 043D	350=0+776|1221=1+540|1207=2+492|1219=3+532|1218=4+546	word os
+noto-sans-regular.ttf	Cyrl	ab	ltr	-	0430 0525 0441 0443 0430	456=0+556|1649=1+643|473=2+493|475=3+499|456=4+556	word ab
+source-sans-3-variable.otf	Cyrl	ab	ltr	-	0430 0525 0441 0443 0430	1205=0+486|0=1+624|1222=2+456|1224=3+404|1205=4+486	word ab
+noto-sans-regular.ttf	Cyrl	cu	ltr	-	0433 0434 2DED 0487 044C	459=0+398|460=1+607|2825=1@-312,0+0|2876=1@-310,138+0|484=4+545	word cu
+source-sans-3-variable.otf	Cyrl	cu	ltr	-	0433 0434 2DED 0487 044C	1208=0+334|1209=1+492|0=1+624|0=1+624|1233=4+470	word cu
+noto-sans-regular.ttf	Cyrl	cu	ltr	-	0431 0433 0483 044A	457=0+597|459=1+438|2872=1@92,0+0|482=3+623	word cu
+source-sans-3-variable.otf	Cyrl	cu	ltr	-	0431 0433 0483 044A	1206=0+530|1208=1+394|0=1+624|1231=3+574	word cu
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0430 0301	456=0+556|2665=0@-5,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0430 0300	456=0+556|2664=0@86,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0430 0304	456=0+556|2672=0@-278,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0430 0308	693=0+561	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0435 0301	461=0+551|2665=0@2,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0435 0300	583=0+551	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0435 0304	461=0+551|2672=0@-271,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0435 0308	488=0+551	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0438 0301	464=0+621|2665=0@-30,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0438 0300	584=0+621	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0438 0304	709=0+621	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0438 0308	711=0+621	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	043E 0301	470=0+594|2665=0@-25,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	043E 0300	470=0+594|2664=0@66,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	043E 0304	470=0+594|2672=0@-298,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	043E 0308	713=0+605	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0443 0301	475=0+509|2665=0@18,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0443 0300	475=0+509|2664=0@109,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0443 0304	721=0+509	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0443 0308	723=0+509	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	044B 0301	483=0+759|2665=0@-107,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	044B 0300	483=0+759|2664=0@-16,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	044B 0304	483=0+759|2672=0@-380,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	044B 0308	731=0+759	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	044E 0301	486=0+799|2665=0@-109,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	044E 0300	486=0+799|2664=0@-18,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	044E 0304	486=0+799|2672=0@-382,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	044E 0308	486=0+799|2662=0@-380,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	044F 0301	487=0+577|2665=0@-7,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	044F 0300	487=0+577|2664=0@84,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	044F 0304	487=0+577|2672=0@-280,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	044F 0308	487=0+577|2662=0@-278,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0410 0301	424=0+638|2665=0@-48,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0410 0300	424=0+638|2664=0@43,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0410 0304	424=0+638|2672=0@-321,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0410 0308	692=0+639	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0415 0301	429=0+556|2665=0@21,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0415 0300	581=0+556	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0415 0304	429=0+556|2672=0@-252,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0415 0308	410=0+556	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0418 0301	432=0+756|2665=0@-94,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0418 0300	582=0+756	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0418 0304	708=0+756	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0418 0308	710=0+756	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	041E 0301	438=0+761|2665=0@-108,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	041E 0300	438=0+761|2664=0@-17,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	041E 0304	438=0+761|2672=0@-381,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	041E 0308	712=0+781	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0423 0301	443=0+616|2665=0@-27,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0423 0300	443=0+616|2664=0@64,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0423 0304	720=0+616	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0423 0308	722=0+616	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	042E 0301	454=0+999|2665=0@-209,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	042E 0300	454=0+999|2664=0@-118,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	042E 0304	454=0+999|2672=0@-482,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	042E 0308	454=0+999|2662=0@-480,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	042F 0301	455=0+638|2665=0@-46,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	042F 0300	455=0+638|2664=0@45,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	042F 0304	455=0+638|2672=0@-319,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	042F 0308	455=0+638|2662=0@-317,178+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0436 0301	462=0+759|2665=0@-107,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0436 0300	462=0+759|2664=0@-16,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0436 0304	462=0+759|2672=0@-380,0+0	letter with a mark
+noto-sans-regular.ttf	Cyrl	ru	ltr	-	0436 0308	703=0+759	letter with a mark
+noto-sans-regular.ttf	Cyrl	cu	ltr	-	0430 0483	456=0+556|2872=0@1,0+0	church slavonic marks
+noto-sans-regular.ttf	Cyrl	cu	ltr	-	0431 0484	457=0+597|2873=0@-24,229+0	church slavonic marks
+noto-sans-regular.ttf	Cyrl	cu	ltr	-	0432 0487	458=0+564|2876=0@-279,-164+0	church slavonic marks
+noto-sans-regular.ttf	Cyrl	cu	ltr	-	0442 2DED	474=0+465|2825=0@-233,0+0	church slavonic marks
+noto-sans-regular.ttf	Cyrl	cu	ltr	-	0430 0301 0308	456=0+556|2665=0@-5,0+0|2662=0@-276,229+0	church slavonic marks
+noto-sans-regular.ttf	Cyrl	cu	ltr	-	0031 0488	20=0+572|620=0+0	church slavonic marks
+noto-sans-regular.ttf	Cyrl	cu	ltr	-	0410 20DD	424=0+638|0=0+600	church slavonic marks

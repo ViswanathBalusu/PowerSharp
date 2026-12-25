@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/overflow",
+  "kind": "fixLint",
+  "goal": "The text on the slide Reasons runs out of its box. Make it fit without making it small.",
+  "start": {
+    "outline": {
+      "title": "Move",
+      "slides": [
+        {
+          "kind": "title",
+          "title": "Move"
+        }
+      ]
+    },
+    "ops": [
+      {
+        "op": "addSlide",
+        "layout": {
+          "type": "titleOnly"
+        },
+        "placeholders": {
+          "title": "Reasons"
+        },
+        "as": "s"
+      },
+      {
+        "op": "addShape",
+        "parent": "$s",
+        "kind": "textBox",
+        "bounds": {
+          "x": "1in",
+          "y": "2in",
+          "width": "3in",
+          "height": "1in"
+        },
+        "text": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word",
+        "as": "x"
+      },
+      {
+        "op": "setAutofit",
+        "target": "$x",
+        "mode": "none"
+      }
+    ]
+  },
+  "levels": [
+    "operation",
+    "tool"
+  ],
+  "script": {
+    "steps": [
+      {
+        "do": "lint",
+        "rules": [
+          "PSL3820"
+        ],
+        "expect": [
+          {
+            "at": "/findings",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "do": "apply",
+        "ops": [
+          {
+            "op": "setBounds",
+            "target": "slide:257/shape:3",
+            "width": "10in",
+            "height": "2in"
+          }
+        ]
+      }
+    ],
+    "turns": [
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c1",
+                  "name": "lint_presentation",
+                  "arguments": {
+                    "rules": [
+                      "PSL3820"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c2",
+                  "name": "apply_operations",
+                  "arguments": {
+                    "ops": [
+                      {
+                        "op": "setBounds",
+                        "target": "slide:257/shape:3",
+                        "width": "10in",
+                        "height": "2in"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c3",
+                  "name": "lint_presentation",
+                  "arguments": {
+                    "rules": [
+                      "PSL3820"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "text": "Done."
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "on": "lint",
+      "absent": [
+        "PSL3820"
+      ]
+    },
+    {
+      "on": "view",
+      "detail": "style",
+      "expect": [
+        {
+          "at": "/deck/slides",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "on": "result",
+      "expect": [
+        {
+          "at": "/status",
+          "equals": "applied"
+        }
+      ]
+    }
+  ]
+}

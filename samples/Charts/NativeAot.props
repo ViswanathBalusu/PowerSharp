@@ -1,0 +1,24 @@
+<Project>
+
+  <!--
+    The NativeAOT settings of the smoke app (tests/PowerSharp.Aot.Smoke) for the chart samples (T16.30.03). Every build runs the analyzers for trimming and NativeAOT;
+    publish with: dotnet publish -c Release -r <rid> -p:PowerSharpSampleAot=true
+    That mode has lock files of its own under obj/ (Directory.Build.props), so the committed ones do not change.
+  -->
+  <PropertyGroup>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(PowerSharpSampleAot)' == 'true'">
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TrimMode>full</TrimMode>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+    <IlcGenerateStackTraceData>false</IlcGenerateStackTraceData>
+  </PropertyGroup>
+
+</Project>

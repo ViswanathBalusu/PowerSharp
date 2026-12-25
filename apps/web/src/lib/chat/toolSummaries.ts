@@ -109,6 +109,13 @@ const WORDS: Record<string, [running: MessageKey, done: MessageKey | ((call: Too
   update_plan: ['step.plan', 'step.planDone'],
   undo: ['step.undo', 'step.undoDone'],
   export_presentation: ['step.export', 'step.exportDone'],
+  generate_presentation: ['step.write', 'step.writeDone'],
+  generate_alt_text: ['step.altText', 'step.altTextDone'],
+  generate_notes: ['step.notes', 'step.notesDone'],
+  translate_presentation: ['step.translate', 'step.translateDone'],
+  summarize_presentation: ['step.summarize', 'step.summarizeDone'],
+  review_presentation: ['step.review', 'step.reviewDone'],
+  ask_presentation: ['step.answer', 'step.answerDone'],
 };
 
 export function summarize(call: ToolCall, name: SlideName): string {

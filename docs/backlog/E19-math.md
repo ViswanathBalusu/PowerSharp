@@ -963,7 +963,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S38.01, S38.02, S38.03, S19.05, S19.07
+- Depends on: S38.01, T38.02.05, T38.02.08, S38.03, S19.05, S19.07
 - Spec: FR-MTH-077, FR-MTH-400..406, TR-MTH-010
 - Story: As an AI agent, I want to read equations as LaTeX, address them, and insert, replace, format, convert or delete them by operations, so that I can work with math the same way I work with text.
 - Acceptance criteria:
@@ -1035,7 +1035,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S38.04, S19.18
+- Depends on: S38.04
 - Spec: FR-MTH-407, TR-MTH-010
 - Story: As an AI agent, I want findings for equations without math fonts, equation pictures and unconverted LaTeX, with fixes, so that decks use native, accessible math.
 - Acceptance criteria:
@@ -1046,7 +1046,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 - Status: todo
 - Estimate: S
-- Depends on: none
+- Depends on: T19.18.04, T19.18.05
 - Spec: FR-MTH-407
 - Files: src/PowerSharp/Agent/Lint/Math/CoreMathRules.cs
 - Done when: PSL1902 (non-math typeface), PSL1903 (picture whose alt text or name parses as LaTeX) and PSL1905 (unconverted LaTeX spans) run in the core with suggested operations.
@@ -1056,7 +1056,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 - Status: todo
 - Estimate: S
-- Depends on: none
+- Depends on: T19.18.04
 - Spec: FR-MTH-407
 - Files: src/PowerSharp.Rendering/Agent/Lint/MathLayoutRules.cs
 - Done when: PSL1901 (degraded layout) and PSL1904 (equation wider than its area) use the layout engine and suggest `setMathFormat`.
@@ -1170,7 +1170,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 - Status: todo
 - Estimate: S
-- Depends on: T19.21.01
+- Depends on: T19.20.01
 - Spec: FR-MTH-212
 - Files: tests/PowerSharp.Rendering.Tests/Visual/Math/MathFallbackVisualTests.cs
 - Done when: Fallback pictures written by PowerSharp match the normal rendering, and a deck with PowerSharp fallbacks shows them in a reader that ignores `a14`.
@@ -1180,7 +1180,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 - Status: todo
 - Estimate: S
-- Depends on: T19.21.01, S27.01
+- Depends on: T19.20.01, S27.01
 - Spec: TR-MTH-012
 - Files: tests/PowerSharp.Conformance/Math/MathPdfUaTests.cs
 - Done when: Tagged PDF of the equation deck passes PDF/UA formula checks with veraPDF.
@@ -1304,7 +1304,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S19.18
+- Depends on: S19.05, S19.07
 - Spec: FR-MTH-090, FR-MTH-110, FR-MTH-406
 - Story: As a new user, I want guides and samples for building, converting and inserting equations, so that adding math to decks is straightforward.
 - Acceptance criteria:
@@ -1325,7 +1325,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 - Status: todo
 - Estimate: S
-- Depends on: T19.24.01
+- Depends on: none
 - Spec: FR-MTH-090, FR-MTH-110
 - Files: samples/Math/EquationsFromLatex/Program.cs, samples/Math/BuilderApi/Program.cs
 - Done when: Two samples produce decks with editable equations that validate.

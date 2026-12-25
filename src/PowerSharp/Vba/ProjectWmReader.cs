@@ -29,17 +29,11 @@ namespace PowerSharp.Vba;
 /// </para>
 /// <para>
 /// On save the map is regenerated from the module names (FR-VBA-063); this type reads only. The stream length is checked against
-/// <see cref="MaxBytes"/> before anything is allocated (FR-VBA-181).
+/// <see cref="VbaLimits.MaxProjectTextStreamBytes"/> before anything is allocated (FR-VBA-181).
 /// </para>
 /// </remarks>
 internal static class ProjectWmReader
 {
-    /// <summary>The most bytes the <c>PROJECTwm</c> stream may have (spec 33 states no bound; see the report of T33.01.06). T33.10.01 moves the bound into the VBA limits.</summary>
-    internal const long MaxBytes = 16L * 1024 * 1024;
-
-    /// <summary>The name of the limit of <see cref="MaxBytes"/> in a limit failure.</summary>
-    internal const string LimitName = "MaxVbaProjectWmStreamBytes";
-
     /// <summary>The part name that diagnostics of the stream carry.</summary>
     internal const string PartName = VbaProjectStorage.ProjectWmStreamName;
 
@@ -49,19 +43,19 @@ internal static class ProjectWmReader
     /// <param name="stream">The <c>PROJECTwm</c> stream, or <see langword="null"/> when the project has none, which gives no data.</param>
     /// <param name="encoding">The encoding of the project code page.</param>
     /// <param name="scope">The operation scope.</param>
-    /// <param name="maxBytes">The most bytes accepted, <see cref="MaxBytes"/> by default.</param>
+    /// <param name="maxBytes">The most bytes accepted, <see cref="VbaLimits.MaxProjectTextStreamBytes"/> by default.</param>
     /// <returns>The map, or <see langword="null"/> when <paramref name="stream"/> is <see langword="null"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="encoding"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxBytes"/> is not positive or is above <see cref="MaxBytes"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxBytes"/> is not positive or is above <see cref="VbaLimits.MaxProjectTextStreamBytes"/>.</exception>
     /// <exception cref="CorruptDocumentException">The stream's sector chain is not valid (PS0671).</exception>
     /// <exception cref="ResourceLimitExceededException">The stream is longer than <paramref name="maxBytes"/> (PS0511).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    internal static ProjectWmData? Read(CfbStreamEntry? stream, Encoding encoding, OperationScope scope, long maxBytes = MaxBytes)
+    internal static ProjectWmData? Read(CfbStreamEntry? stream, Encoding encoding, OperationScope scope, long maxBytes = VbaLimits.MaxProjectTextStreamBytes)
     {
         ArgumentNullException.ThrowIfNull(encoding);
         ArgumentNullException.ThrowIfNull(scope);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxBytes);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(maxBytes, MaxBytes);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(maxBytes, VbaLimits.MaxProjectTextStreamBytes);
         scope.Cancellation.ThrowIfCancellationRequested();
         if (stream is null)
         {
@@ -71,7 +65,7 @@ internal static class ProjectWmReader
         long length = stream.Length;
         if (length > maxBytes)
         {
-            scope.Diagnostics.ThrowLimitExceeded(new LimitId(LimitName), maxBytes, length, new DiagnosticLocation(PartName: PartName));
+            scope.Diagnostics.ThrowLimitExceeded(new LimitId(VbaLimits.ProjectWmStreamBytesName), maxBytes, length, new DiagnosticLocation(PartName: PartName));
         }
 
         // length is at most maxBytes, so the array is sized from a checked value (FR-VBA-181).

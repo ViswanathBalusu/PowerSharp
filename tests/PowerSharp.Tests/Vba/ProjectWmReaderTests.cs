@@ -174,13 +174,13 @@ public sealed class ProjectWmReaderTests
         ResourceLimitExceededException exception = Assert.ThrowsExactly<ResourceLimitExceededException>(
             () => ProjectWmReader.Read(entry, Encoding.ASCII, scope, length - 1));
 
-        Assert.AreEqual(ProjectWmReader.LimitName, exception.LimitId.Name);
+        Assert.AreEqual(VbaLimits.ProjectWmStreamBytesName, exception.LimitId.Name);
         Assert.AreEqual(length - 1, exception.ConfiguredValue);
         Assert.AreEqual(length, exception.ObservedValue);
         sink.Only("PS0511");
         Assert.IsNotNull(ProjectWmReader.Read(entry, Encoding.ASCII, scope, length));
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ProjectWmReader.Read(entry, Encoding.ASCII, scope, 0));
-        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ProjectWmReader.Read(entry, Encoding.ASCII, scope, ProjectWmReader.MaxBytes + 1));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ProjectWmReader.Read(entry, Encoding.ASCII, scope, VbaLimits.MaxProjectTextStreamBytes + 1));
     }
 
     [TestMethod]

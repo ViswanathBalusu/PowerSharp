@@ -1,9 +1,10 @@
-//! `cargo xtask test --sanitize address` (spec 26 TR-NAT-006, T26.14.04): the tests of every crate, the C harness and the seeds
+//! `cargo xtask test --sanitize address` (spec 26 TR-NAT-006, T26.14.04): the tests of every crate, the C harness and the inputs
 //! of every fuzz target under AddressSanitizer, with LeakSanitizer.
 //!
 //! It needs linux-x64, because LeakSanitizer does not work on the other systems of the core, and a nightly toolchain with
 //! `rust-src`: the standard library is built with the checks too. The C files are compiled by clang, whose checks are those of
-//! rustc; gcc has a runtime of its own. A report ends the process that made it, so the command fails.
+//! rustc; gcc has a runtime of its own. A report ends the process that made it, so the command fails, but only at its end: one run
+//! shows the reports of all programs.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -22,6 +23,33 @@ const RUST_FLAGS: &str = "-Zsanitizer=address -Cforce-frame-pointers=yes --cap-l
 const C_FLAGS: &str = "-fsanitize=address -fno-omit-frame-pointer";
 const OPTIONS: &str = "detect_leaks=1:halt_on_error=1:abort_on_error=0:exitcode=99";
 
+/// The inputs that a fuzz target makes after it ran those it has. They are the same in every run.
+const NEW_INPUTS: &str = "-runs=5000";
+
+/// Seconds after which an input of a fuzz target hangs. It is 10 without the checks, which make the slowest pages 13 times slower.
+const TIMEOUT: &str = "-timeout=60";
+
+/// The program that gives the reports their functions and lines. The LLVM of a distribution has it beside its clang and not always on
+/// the path, and without it a report has only addresses.
+fn symbolizer() -> Option<PathBuf> {
+    if let Some(path) = std::env::var_os("ASAN_SYMBOLIZER_PATH") {
+        return Some(path.into());
+    }
+    let mut clang = Command::new("clang");
+    clang.arg("-print-prog-name=llvm-symbolizer");
+    let answer = tool::capture(&mut clang, "clang -print-prog-name").ok()?;
+    // Without one clang answers with the bare name, which the sanitizer looks for on the path by itself.
+    Some(PathBuf::from(answer.trim())).filter(|path| path.is_absolute() && path.is_file())
+}
+
+/// Sets what a program with the checks reads when it runs.
+fn with_options(command: &mut Command) -> &mut Command {
+    if let Some(path) = symbolizer() {
+        command.env("ASAN_SYMBOLIZER_PATH", path);
+    }
+    command.env("ASAN_OPTIONS", OPTIONS)
+}
+
 /// A cargo command that compiles with the checks.
 fn cargo(arguments: &[&str]) -> Command {
     let mut command = tool::cargo();
@@ -33,8 +61,8 @@ fn cargo(arguments: &[&str]) -> Command {
         .env("CC_x86_64_unknown_linux_gnu", "clang")
         .env("CXX_x86_64_unknown_linux_gnu", "clang++")
         .env("CFLAGS_x86_64_unknown_linux_gnu", C_FLAGS)
-        .env("CXXFLAGS_x86_64_unknown_linux_gnu", C_FLAGS)
-        .env("ASAN_OPTIONS", OPTIONS);
+        .env("CXXFLAGS_x86_64_unknown_linux_gnu", C_FLAGS);
+    with_options(&mut command);
     command
 }
 
@@ -76,12 +104,8 @@ fn inputs(root: &Path, target: &str) -> Vec<PathBuf> {
     folders
 }
 
-/// Runs the inputs of a target once each: without a number of runs the driver makes no new ones.
-fn replay(root: &Path, target: &str) -> Option<Command> {
-    let folders = inputs(root, target);
-    if folders.is_empty() {
-        return None;
-    }
+/// Runs the inputs of a target once each, and then new ones: a target without a finding has no seeds, and must run too.
+fn replay(root: &Path, target: &str) -> Command {
     let program = root
         .join(TARGET_FOLDER)
         .join(TRIPLE)
@@ -90,35 +114,53 @@ fn replay(root: &Path, target: &str) -> Option<Command> {
     let mut command = Command::new(program);
     command
         .current_dir(root)
-        .env("ASAN_OPTIONS", OPTIONS)
-        .arg("-artifact_prefix=target/asan/")
-        .args(folders);
-    Some(command)
+        .args([NEW_INPUTS, TIMEOUT, "-artifact_prefix=target/asan/"])
+        .args(inputs(root, target));
+    with_options(&mut command);
+    command
 }
 
 /// Runs the tests and the inputs.
 ///
 /// # Errors
 ///
-/// Returns a [`Failure`] for another host, and for the first command that fails.
+/// Returns a [`Failure`] for another host, and one that names every command that failed.
 pub fn run() -> Outcome {
     if rids::host().is_none_or(|host| host.triple != TRIPLE) {
         return Err(Failure::new(
             "`test --sanitize address` runs on linux-x64 only: there is no LeakSanitizer for the other systems of the core",
         ));
     }
-    tool::run(&mut tests(), "the tests under AddressSanitizer")?;
-    tool::run(&mut fuzz_build(), "the build of the fuzz targets")?;
     let root = tool::native_root();
-    for target in source::fuzz_targets(&root).map_err(Failure::new)? {
-        let Some(mut command) = replay(&root, &target) else {
-            println!("xtask: the fuzz target {target} has no inputs to run");
-            continue;
-        };
-        tool::run(&mut command, &format!("the inputs of {target}"))?;
+    let targets = source::fuzz_targets(&root).map_err(Failure::new)?;
+    let mut results = vec![tool::run(&mut tests(), "the tests under AddressSanitizer")];
+    let build = tool::run(&mut fuzz_build(), "the build of the fuzz targets");
+    if build.is_ok() {
+        results.extend(targets.iter().map(|target| {
+            tool::run(
+                &mut replay(&root, target),
+                &format!("the inputs of {target}"),
+            )
+        }));
     }
+    results.push(build);
+    all(results)?;
     println!("xtask: no report of AddressSanitizer or LeakSanitizer");
     Ok(())
+}
+
+/// One failure with the messages of all.
+fn all(results: Vec<Outcome>) -> Outcome {
+    let messages: Vec<String> = results
+        .into_iter()
+        .filter_map(Result::err)
+        .map(|failure| failure.message)
+        .collect();
+    if messages.is_empty() {
+        Ok(())
+    } else {
+        Err(Failure::new(messages.join("\n")))
+    }
 }
 
 #[cfg(test)]
@@ -156,17 +198,36 @@ mod tests {
     }
 
     #[test]
-    fn a_target_with_inputs_runs_them_without_making_others() {
+    fn every_target_runs_its_inputs_and_new_ones() {
         let root = tool::native_root();
         let targets = source::fuzz_targets(&root).unwrap();
-        assert!(targets.iter().any(|target| target == "decode"));
-        let decode = replay(&root, "decode").unwrap();
-        let line = tool::display(&decode).replace('\\', "/");
-        assert!(line.contains("psdl-malformed"), "{line}");
-        assert!(line.ends_with("tests/fixtures/psdl"), "{line}");
-        assert!(!line.contains("-runs"), "{line}");
-        assert!(variable(&decode, "ASAN_OPTIONS").contains("detect_leaks=1"));
-        assert!(replay(&root, "render_commands").is_some());
-        assert!(replay(&root, "no-such-target").is_none());
+        for name in [
+            "abi_sequence",
+            "blur",
+            "decode",
+            "render_commands",
+            "resample",
+        ] {
+            assert!(targets.iter().any(|target| target == name), "{name}");
+        }
+        for target in targets {
+            let command = replay(&root, &target);
+            let line = tool::display(&command).replace('\\', "/");
+            assert!(line.contains(" -runs=5000 -timeout=60 "), "{line}");
+            assert!(line.contains(&format!("fuzz/seeds/{target}")), "{line}");
+            assert!(variable(&command, "ASAN_OPTIONS").contains("detect_leaks=1"));
+            if target == "decode" {
+                assert!(line.contains("psdl-malformed"), "{line}");
+                assert!(line.ends_with("tests/fixtures/psdl"), "{line}");
+            }
+        }
+    }
+
+    #[test]
+    fn every_command_that_failed_is_named() {
+        assert_eq!(all(vec![Ok(()), Ok(())]), Ok(()));
+        let failed = |name: &str| Err(Failure::new(name));
+        let failure = all(vec![failed("a"), Ok(()), failed("b")]).unwrap_err();
+        assert_eq!(failure, Failure::new("a\nb"));
     }
 }

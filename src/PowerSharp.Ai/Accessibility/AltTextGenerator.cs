@@ -87,6 +87,7 @@ internal static class AltTextGenerator
                 IsComplete = isComplete,
                 IsDryRun = options.DryRun,
                 Changes = changes,
+                Operations = operations,
                 Usage = run.Meter.Summary,
                 Described = described,
                 MarkedDecorative = decorative,

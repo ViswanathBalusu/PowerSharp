@@ -66,6 +66,9 @@ public sealed record GenerateOptions : AiFeatureOptions
     /// <summary>Gets a value indicating whether the model gets an image of the slides in a review round, which it does unless this is <see langword="false"/>. Set it so for a model that accepts no images.</summary>
     public bool IncludeImage { get; init; } = true;
 
+    /// <summary>Gets the outline that was planned and approved before, or <see langword="null"/> to plan one. The model is then not asked for another.</summary>
+    internal DeckOutline? Planned { get; init; }
+
     /// <summary>Gets the most bullets of a slide, or of a column of a slide with two.</summary>
     internal int BulletLimit => Density switch { ContentDensity.Brief => 3, ContentDensity.Detailed => 8, _ => 5 };
 

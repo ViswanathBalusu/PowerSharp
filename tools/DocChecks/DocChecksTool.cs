@@ -7,12 +7,12 @@ using PowerSharp.CodeRegistry;
 namespace PowerSharp.DocChecks;
 
 /// <summary>
-/// <c>powersharp-doc-checks xml-docs|code-pages [--root &lt;dir&gt;] [--out &lt;dir&gt;]</c>. Exit codes: 0 success, 1 findings, 2 usage error
+/// <c>powersharp-doc-checks xml-docs|code-pages|snippets [--root &lt;dir&gt;] [--out &lt;dir&gt;]</c>. Exit codes: 0 success, 1 findings, 2 usage error
 /// or unreadable input.
 /// </summary>
 internal static class DocChecksTool
 {
-    private const string Usage = "usage: powersharp-doc-checks xml-docs|code-pages [--root <dir>] [--out <dir>]";
+    private const string Usage = "usage: powersharp-doc-checks xml-docs|code-pages|snippets [--root <dir>] [--out <dir>]";
 
     public static int Run(IReadOnlyList<string> args, TextWriter output, TextWriter error)
     {
@@ -29,7 +29,7 @@ internal static class DocChecksTool
             {
                 outputFolder = args[++i];
             }
-            else if (command is null && args[i] is "xml-docs" or "code-pages")
+            else if (command is null && args[i] is "xml-docs" or "code-pages" or "snippets")
             {
                 command = args[i];
             }
@@ -48,7 +48,12 @@ internal static class DocChecksTool
 
         try
         {
-            return command == "xml-docs" ? XmlDocs(root, outputFolder, output, error) : CodePages(root, outputFolder, output, error);
+            return command switch
+            {
+                "xml-docs" => XmlDocs(root, outputFolder, output, error),
+                "snippets" => Snippets(root, outputFolder, output, error),
+                _ => CodePages(root, outputFolder, output, error),
+            };
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or RegistryException or System.Text.Json.JsonException or KeyNotFoundException or InvalidOperationException)
         {
@@ -65,6 +70,15 @@ internal static class DocChecksTool
         File.WriteAllText(Path.Combine(folder, "xml-doc-coverage.md"), result.Report, new UTF8Encoding(false));
         output.Write(result.Report);
         return Report("xml-docs", result.Findings, output, error);
+    }
+
+    private static int Snippets(string root, string? outputFolder, TextWriter output, TextWriter error)
+    {
+        string full = Path.GetFullPath(root);
+        string folder = Path.GetFullPath(outputFolder ?? Path.Combine(full, "artifacts", "docs", "snippets"));
+        (int guides, int blocks, int fragments, IReadOnlyList<string> findings) = SnippetExtractor.Write(full, folder);
+        output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"snippets: {blocks} blocks of {guides} guides to compile, {fragments} fragments left out"));
+        return Report("snippets", findings, output, error);
     }
 
     private static int CodePages(string root, string? outputFolder, TextWriter output, TextWriter error)

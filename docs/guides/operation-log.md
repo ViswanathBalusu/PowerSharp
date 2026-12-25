@@ -12,6 +12,14 @@ dotnet run --project samples/PowerSharp.Samples.OperationLog -c Release
 
 The log is off unless you turn it on when the deck is made or loaded. The last argument of `ApplyJson` says who does it.
 
+<!-- snippet-context
+using PowerSharp;
+using PowerSharp.AgentInterface.History;
+using PowerSharp.AgentInterface.Operations;
+static Presentation deck = null!;
+static string lines = null!;
+-->
+
 ```csharp
 using var deck = Presentation.Create(new CreateOptions { EnableOperationLog = true });
 var engine = new OperationEngine(OperationRegistry.Core);

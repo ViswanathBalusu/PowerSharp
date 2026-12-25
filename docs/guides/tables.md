@@ -2,6 +2,15 @@
 
 A table is a shape: `slide.Shapes.Shapes.AddTable` creates it, and its rows, columns and cells are read and changed through it. Indexes count from 0. The code below is compiled and run by `TablesGuideSnippets`; `TableLayoutEngine` and `TableAutoFit` are in the package `PowerSharp.Rendering`.
 
+<!-- snippet-context
+using PowerSharp;
+using PowerSharp.Primitives;
+using PowerSharp.Rendering.Tables;
+using PowerSharp.Tables;
+static Presentation presentation = null!;
+static Table table = null!;
+-->
+
 ## Creation
 
 ```csharp

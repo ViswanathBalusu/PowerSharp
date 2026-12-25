@@ -100,9 +100,10 @@ internal enum KhmerCategory : byte
 /// </para>
 /// <para>
 /// <b>Features.</b> The glyphs get the masks of the features that apply to some glyphs only, as the specification assigns them:
-/// <c>pref</c> to COENG RO; <c>blwf</c> to COENG and the consonant of a subscript of type one, and to a register shifter immediately
-/// before an above vowel (a ZWNJ between them keeps it above); <c>abvf</c> to U+17BE; <c>pstf</c> to COENG and the consonant of a
-/// subscript of type three and to the vowels with a post-base part. Then the stages <c>pref</c>, <c>blwf</c>, <c>abvf</c>, <c>pstf</c>,
+/// <c>pref</c> to COENG RO; <c>blwf</c> and <c>pstf</c> to COENG and the consonant of another subscript; <c>blwf</c> to a register shifter immediately
+/// before an above vowel (a ZWNJ between them keeps it above); <c>abvf</c> to U+17BE; <c>pstf</c> to the vowels with a post-base part. The
+/// specification gives <c>blwf</c> to subscripts of type one and <c>pstf</c> to those of type three, but fonts put a letter under the feature of the form they draw:
+/// Noto Sans Khmer has the subscripts of U+179E and U+17A1 (type three) in <c>blwf</c>, and they would be lost. Then the stages <c>pref</c>, <c>blwf</c>, <c>abvf</c>, <c>pstf</c>,
 /// <c>cfar</c> (section 6.10.3), each over the whole item before the next, then <c>pres</c>, <c>abvs</c>, <c>blws</c> and <c>psts</c>
 /// together (the specification lists <c>blws</c> before <c>abvs</c>; the lookups of one stage run in lookup-list order, which the font
 /// writes as the specification asks), then the default features (<c>clig</c> among them); <c>abvm</c> and <c>blwm</c> join the
@@ -129,6 +130,9 @@ internal sealed class KhmerShaper : ScriptShaper
 
     /// <summary>Gets the shared Khmer shaper.</summary>
     public static KhmerShaper Instance { get; } = new();
+
+    /// <inheritdoc />
+    public override MarkAdvances MarkAdvances => MarkAdvances.Keep;
 
     /// <summary>Tells whether a script is Khmer.</summary>
     /// <param name="script">The script.</param>
@@ -525,7 +529,7 @@ internal sealed class KhmerShaper : ScriptShaper
                 }
                 else
                 {
-                    marks[i] = marks[i + 1] = (byte)(type == 1 ? KhmerMarks.Blwf : KhmerMarks.Pstf);
+                    marks[i] = marks[i + 1] = (byte)(KhmerMarks.Blwf | KhmerMarks.Pstf);
                 }
 
                 i += 2;

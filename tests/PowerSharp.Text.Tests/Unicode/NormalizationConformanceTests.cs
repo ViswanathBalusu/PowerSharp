@@ -3,6 +3,7 @@
 using System.Globalization;
 using System.Text;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Suites.Ucd;
 using PowerSharp.Text.Unicode;
 
 namespace PowerSharp.Text.Tests.Unicode;
@@ -18,7 +19,6 @@ namespace PowerSharp.Text.Tests.Unicode;
 [Requirement("FR-LYT-117")]
 public sealed class NormalizationConformanceTests
 {
-    private const string UcdDirectory = "17.0.0";
     private const int Part1Lines = 17086;
 
     [TestMethod]
@@ -268,47 +268,6 @@ public sealed class NormalizationConformanceTests
     /// <summary>Reads the lines of NormalizationTest.txt: the line number, the five fields and the part.</summary>
     private static IEnumerable<(int LineNumber, string[] Fields, int Part)> ReadNormalizationTest()
     {
-        int part = 0;
-        int lineNumber = 0;
-        foreach (string line in File.ReadLines(UcdFile("NormalizationTest.txt")))
-        {
-            lineNumber++;
-            if (line.StartsWith("@Part", StringComparison.Ordinal))
-            {
-                part = line[5] - '0';
-                continue;
-            }
-
-            if (line.Length == 0 || line[0] == '#')
-            {
-                continue;
-            }
-
-            string[] fields = line.Split(';');
-            string[] columns = new string[5];
-            for (int i = 0; i < 5; i++)
-            {
-                columns[i] = string.Concat(fields[i].Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(
-                    t => char.ConvertFromUtf32(int.Parse(t, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture))));
-            }
-
-            yield return (lineNumber, columns, part);
-        }
-    }
-
-    private static string UcdFile(string name)
-    {
-        return Path.Combine(RepositoryRoot(), "eng", "unicode", UcdDirectory, name);
-    }
-
-    private static string RepositoryRoot()
-    {
-        DirectoryInfo? directory = new(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "PowerSharp.slnx")))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory?.FullName ?? throw new InvalidOperationException("PowerSharp.slnx was not found above " + AppContext.BaseDirectory);
+        return UcdTestFileReader.ReadNormalizationTest(ConformanceRunner.ReadLines("NormalizationTest.txt")).Select(static item => (item.Line, item.Columns.ToArray(), item.Part));
     }
 }

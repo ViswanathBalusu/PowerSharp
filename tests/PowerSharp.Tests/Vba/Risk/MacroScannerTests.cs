@@ -720,13 +720,13 @@ public sealed class MacroScannerTests
     [Requirement("FR-VBA-170")]
     public void Scan_RejectsASourceBeyondTheModuleSourceLimit()
     {
-        string source = new(' ', (int)ModuleReader.MaxSourceBytes + 1);
+        string source = new(' ', (int)VbaLimits.MaxModuleSourceBytes + 1);
 
         ResourceLimitExceededException exception = Assert.ThrowsExactly<ResourceLimitExceededException>(
             () => MacroScanner.ScanSource("Big", VbaModuleKind.Standard, source, Table(Rule("VBAR001", MacroPattern.Identifier("Shell")))));
 
-        Assert.AreEqual(ModuleReader.SourceLimitName, exception.LimitId.Name);
-        Assert.AreEqual(ModuleReader.MaxSourceBytes, exception.ConfiguredValue);
+        Assert.AreEqual(VbaLimits.ModuleSourceBytesName, exception.LimitId.Name);
+        Assert.AreEqual(VbaLimits.MaxModuleSourceBytes, exception.ConfiguredValue);
         Assert.AreEqual((long)source.Length, exception.ObservedValue);
     }
 
@@ -734,7 +734,7 @@ public sealed class MacroScannerTests
     [Requirement("FR-VBA-170")]
     public void Scan_AcceptsASourceAtTheModuleSourceLimit()
     {
-        string source = new(' ', (int)ModuleReader.MaxSourceBytes);
+        string source = new(' ', (int)VbaLimits.MaxModuleSourceBytes);
 
         MacroScanResult result = MacroScanner.ScanSource("Big", VbaModuleKind.Standard, source, Table(Rule("VBAR001", MacroPattern.Identifier("Shell"))));
 

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sample for NFR-NFR-261 (T35.16.02), persona compliance engineer: PDF/A and PDF/UA export. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ArchivalPdf</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\..\src\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />
+  </ItemGroup>
+
+</Project>

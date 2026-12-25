@@ -12,6 +12,15 @@ dotnet run --project samples/PowerSharp.Samples.DistributedRenderCache -c Releas
 
 Implement `IRenderCacheStore` with two methods, `GetAsync` and `SetAsync`, and set it in the options:
 
+<!-- snippet-context
+using PowerSharp;
+using PowerSharp.Rendering;
+using PowerSharp.Rendering.Caching;
+using PowerSharp.Rendering.Raster;
+static Presentation presentation = null!;
+static IRenderCacheStore store = null!;
+-->
+
 ```csharp
 var options = new RenderOptions { Cache = store };
 var pictures = new List<byte[]>();
@@ -28,6 +37,7 @@ The key of a picture comes from what is drawn and from the options, so a changed
 
 A failing cache should cost a new drawing and not the request. Catch the errors of your cache inside the store:
 
+<!-- snippet: fragment -->
 ```csharp
 try
 {

@@ -242,7 +242,8 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S00.02"
+      "T00.02.01",
+      "T00.02.02"
     ],
     "file": "E00-program-setup.md",
     "line": 182
@@ -257,7 +258,6 @@
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "T00.02.03",
       "T02.08.01"
     ],
     "file": "E00-program-setup.md",
@@ -1351,7 +1351,8 @@
     "estimate": "S",
     "dependsOn": [
       "T02.04.03",
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "S38.03",
       "S38.04",
       "S38.10",
@@ -1449,7 +1450,7 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "T02.05.01",
+      "T02.04.01",
       "T36.01.01"
     ],
     "file": "E02-build-packaging-ci.md",
@@ -1478,7 +1479,7 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "T02.05.01"
+      "T02.04.01"
     ],
     "file": "E02-build-packaging-ci.md",
     "line": 417
@@ -1493,7 +1494,7 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "T02.05.01"
+      "T02.04.01"
     ],
     "file": "E02-build-packaging-ci.md",
     "line": 427
@@ -1523,7 +1524,7 @@
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "T02.05.01"
+      "T02.04.01"
     ],
     "file": "E02-build-packaging-ci.md",
     "line": 447
@@ -1537,10 +1538,7 @@
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
-    "dependsOn": [
-      "T02.05.01",
-      "T02.03.04"
-    ],
+    "dependsOn": [],
     "file": "E02-build-packaging-ci.md",
     "line": 457
   },
@@ -1655,7 +1653,7 @@
     "id": "T02.06.07",
     "title": "Pack job in CI",
     "parent": "S02.06",
-    "status": "todo",
+    "status": "review",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "S",
@@ -1701,7 +1699,7 @@
     "id": "T02.07.02",
     "title": "Reproducible builds and the double-build check",
     "parent": "S02.07",
-    "status": "review",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -1736,7 +1734,7 @@
     "priority": "P1",
     "estimate": "M",
     "dependsOn": [
-      "T02.07.02"
+      "T02.07.01"
     ],
     "file": "E02-build-packaging-ci.md",
     "line": 599
@@ -1783,7 +1781,6 @@
     "estimate": "M",
     "dependsOn": [
       "T02.07.04",
-      "T02.07.03",
       "T02.05.08"
     ],
     "file": "E02-build-packaging-ci.md",
@@ -1794,7 +1791,7 @@
     "id": "T02.07.08",
     "title": "Rasterizer parity job",
     "parent": "S02.07",
-    "status": "todo",
+    "status": "review",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -1816,8 +1813,10 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S02.06",
-      "T02.04.07"
+      "T02.06.02",
+      "T02.06.04",
+      "T02.06.05",
+      "T02.06.06"
     ],
     "file": "E02-build-packaging-ci.md",
     "line": 649
@@ -1879,7 +1878,8 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "T39.08.03"
+      "T39.08.03",
+      "T02.04.07"
     ],
     "file": "E02-build-packaging-ci.md",
     "line": 694
@@ -1946,7 +1946,6 @@
     "priority": "P2",
     "estimate": null,
     "dependsOn": [
-      "T02.05.01",
       "T02.04.01"
     ],
     "file": "E02-build-packaging-ci.md",
@@ -1978,7 +1977,7 @@
     "estimate": "S",
     "dependsOn": [
       "T02.09.01",
-      "T35.09.02"
+      "T35.09.06"
     ],
     "file": "E02-build-packaging-ci.md",
     "line": 767
@@ -2054,8 +2053,7 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "T02.05.01",
-      "T02.05.08"
+      "T02.03.01"
     ],
     "file": "E02-build-packaging-ci.md",
     "line": 819
@@ -2085,7 +2083,10 @@
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "S36.02",
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09",
       "S36.03"
     ],
     "file": "E02-build-packaging-ci.md",
@@ -2117,7 +2118,7 @@
     "priority": "P0",
     "estimate": "XS",
     "dependsOn": [
-      "T35.09.02"
+      "T35.09.06"
     ],
     "file": "E02-build-packaging-ci.md",
     "line": 863
@@ -4821,8 +4822,7 @@
     "dependsOn": [
       "S04.03",
       "S36.04",
-      "S36.15",
-      "S36.21"
+      "T36.21.02"
     ],
     "file": "E04-core-primitives.md",
     "line": 617
@@ -4899,7 +4899,8 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "S38.03",
       "S04.04",
       "S04.05"
@@ -4996,7 +4997,8 @@
     "estimate": "S",
     "dependsOn": [
       "T04.10.03",
-      "S38.02"
+      "T38.02.05",
+      "T38.02.08"
     ],
     "file": "E04-core-primitives.md",
     "line": 733
@@ -5023,7 +5025,7 @@
     "id": "T04.11.01",
     "title": "Determinism vectors and golden hash",
     "parent": "S04.11",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -5054,7 +5056,7 @@
     "id": "T04.11.03",
     "title": "Accuracy audit of deterministic functions",
     "parent": "S04.11",
-    "status": "todo",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -5140,8 +5142,7 @@
     "estimate": null,
     "dependsOn": [
       "S36.06",
-      "S04.05",
-      "S04.10"
+      "S04.05"
     ],
     "file": "E04-core-primitives.md",
     "line": 828
@@ -5188,7 +5189,8 @@
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "T04.13.01"
+      "T04.05.08",
+      "T04.10.02"
     ],
     "file": "E04-core-primitives.md",
     "line": 860
@@ -6456,7 +6458,7 @@
     "id": "T05.12.03",
     "title": "Host preset end-to-end tests",
     "parent": "S05.12",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -7975,7 +7977,8 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "S38.03",
       "S38.04",
       "S06.10"
@@ -7994,7 +7997,8 @@
     "estimate": "S",
     "dependsOn": [
       "T06.10.01",
-      "S38.02"
+      "T38.02.05",
+      "T38.02.08"
     ],
     "file": "E06-packaging.md",
     "line": 844
@@ -11121,7 +11125,8 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S38.07",
+      "T38.07.03",
+      "T38.07.04",
       "S07.18",
       "S07.19"
     ],
@@ -11138,7 +11143,8 @@
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "S38.07",
+      "T38.07.03",
+      "T38.07.04",
       "T07.18.04"
     ],
     "file": "E07-document-model.md",
@@ -12002,7 +12008,8 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "S38.03",
       "S08.03",
       "S08.06"
@@ -12020,7 +12027,8 @@
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "T08.02.04"
     ],
     "file": "E08-themes-styles.md",
@@ -12479,8 +12487,7 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S08.06",
-      "S08.08"
+      "S08.06"
     ],
     "file": "E08-themes-styles.md",
     "line": 787
@@ -12540,8 +12547,8 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S38.07",
-      "S08.08"
+      "T38.07.03",
+      "T38.07.04"
     ],
     "file": "E08-themes-styles.md",
     "line": 829
@@ -12556,7 +12563,8 @@
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "S38.07",
+      "T38.07.03",
+      "T38.07.04",
       "T08.08.01"
     ],
     "file": "E08-themes-styles.md",
@@ -14343,7 +14351,8 @@
     "estimate": null,
     "dependsOn": [
       "S09.06",
-      "S38.02"
+      "T38.02.05",
+      "T38.02.08"
     ],
     "file": "E09-shapes-geometry.md",
     "line": 1139
@@ -14358,7 +14367,8 @@
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "T09.01.05"
     ],
     "file": "E09-shapes-geometry.md",
@@ -14534,7 +14544,7 @@
     "id": "T09.18.01",
     "title": "Shape corpus",
     "parent": "S09.18",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "M",
@@ -14552,7 +14562,7 @@
     "id": "T09.18.02",
     "title": "Round-trip assertions",
     "parent": "S09.18",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "S",
@@ -15337,7 +15347,7 @@
     "id": "T09.25.06",
     "title": "Smart routing visual tests and benchmarks",
     "parent": "S09.25",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "S",
@@ -17240,7 +17250,8 @@
     "priority": "P2",
     "estimate": null,
     "dependsOn": [
-      "S10.14",
+      "T10.14.02",
+      "T10.14.03",
       "S25.06"
     ],
     "file": "E10-fill-line-effects-3d.md",
@@ -17899,7 +17910,7 @@
     "id": "T10.22.01",
     "title": "Formatting corpus",
     "parent": "S10.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "M",
@@ -17917,7 +17928,7 @@
     "id": "T10.22.02",
     "title": "Round-trip assertions",
     "parent": "S10.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "S",
@@ -17933,7 +17944,7 @@
     "id": "T10.22.03",
     "title": "Schema validation",
     "parent": "S10.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "S",
@@ -23212,7 +23223,7 @@
     "id": "T12.22.03",
     "title": "Shaping expectation format and runner",
     "parent": "S12.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P0",
     "estimate": "M",
@@ -23228,7 +23239,7 @@
     "id": "T12.22.04",
     "title": "Expectations for Latin, Greek, Cyrillic, Arabic and Hebrew",
     "parent": "S12.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P0",
     "estimate": "M",
@@ -23244,7 +23255,7 @@
     "id": "T12.22.05",
     "title": "Expectations for Indic, Southeast Asian, CJK and emoji",
     "parent": "S12.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P0",
     "estimate": "M",
@@ -23343,7 +23354,7 @@
     "id": "T12.23.05",
     "title": "Discovery tests and determinism hashes",
     "parent": "S12.23",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P0",
     "estimate": "S",
@@ -23639,8 +23650,7 @@
     "priority": "P2",
     "estimate": null,
     "dependsOn": [
-      "S12.05",
-      "S12.25"
+      "S12.05"
     ],
     "file": "E12-fonts-text-layout.md",
     "line": 1845
@@ -24753,7 +24763,8 @@
     "estimate": "S",
     "dependsOn": [
       "T13.09.04",
-      "S10.14"
+      "T10.14.02",
+      "T10.14.03"
     ],
     "file": "E13-tables.md",
     "line": 644
@@ -25259,7 +25270,7 @@
     "id": "T13.15.01",
     "title": "Table corpus",
     "parent": "S13.15",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "M",
@@ -25293,7 +25304,7 @@
     "id": "T13.15.03",
     "title": "Schema validation",
     "parent": "S13.15",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "XS",
@@ -25408,7 +25419,8 @@
     "estimate": null,
     "dependsOn": [
       "S13.07",
-      "S13.09"
+      "T13.09.02",
+      "T13.09.07"
     ],
     "file": "E13-tables.md",
     "line": 1056
@@ -28099,12 +28111,12 @@
     "id": "T14.25.02",
     "title": "Round-trip suite",
     "parent": "S14.25",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "T14.25.01"
+      "S36.03"
     ],
     "file": "E14-pictures-imaging.md",
     "line": 1782
@@ -28114,12 +28126,12 @@
     "id": "T14.25.03",
     "title": "MS-OI29500 picture deviations",
     "parent": "S14.25",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "T14.25.01"
+      "S36.03"
     ],
     "file": "E14-pictures-imaging.md",
     "line": 1792
@@ -28144,7 +28156,7 @@
     "id": "T14.25.05",
     "title": "Undecodable images survive a round trip",
     "parent": "S14.25",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "S",
@@ -28167,7 +28179,10 @@
       "S14.15",
       "S14.21",
       "S36.04",
-      "S36.02",
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09",
       "S24.05"
     ],
     "file": "E14-pictures-imaging.md",
@@ -28330,7 +28345,8 @@
       "S14.03",
       "S14.05",
       "S14.06",
-      "S14.12",
+      "T14.12.03",
+      "T14.12.05",
       "S14.15"
     ],
     "file": "E14-pictures-imaging.md",
@@ -29405,7 +29421,8 @@
     "estimate": null,
     "dependsOn": [
       "S09.02",
-      "S18.01"
+      "T18.01.03",
+      "T18.01.06"
     ],
     "file": "E15-media-ole-ink-zoom.md",
     "line": 581
@@ -29466,7 +29483,8 @@
     "estimate": "M",
     "dependsOn": [
       "T15.10.02",
-      "S18.01"
+      "T18.01.03",
+      "T18.01.06"
     ],
     "file": "E15-media-ole-ink-zoom.md",
     "line": 623
@@ -30190,7 +30208,7 @@
       "T15.08.05",
       "T15.08.06",
       "S15.09",
-      "S15.10",
+      "T15.10.03",
       "S15.11",
       "S15.12",
       "S15.13"
@@ -30316,8 +30334,14 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S15.18",
-      "S38.02",
+      "T15.18.01",
+      "T15.18.02",
+      "T15.18.03",
+      "T15.18.04",
+      "T15.18.06",
+      "T15.18.07",
+      "T38.02.05",
+      "T38.02.08",
       "S38.04"
     ],
     "file": "E15-media-ole-ink-zoom.md",
@@ -30333,7 +30357,8 @@
     "priority": "P1",
     "estimate": "S",
     "dependsOn": [
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "T15.04.05"
     ],
     "file": "E15-media-ole-ink-zoom.md",
@@ -30557,7 +30582,7 @@
     "id": "T15.21.03",
     "title": "Schema validation",
     "parent": "S15.21",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P0",
     "estimate": "XS",
@@ -30593,7 +30618,11 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S15.15",
+      "T15.15.02",
+      "T15.15.04",
+      "T15.15.05",
+      "T15.15.07",
+      "T15.15.08",
       "S36.04"
     ],
     "file": "E15-media-ole-ink-zoom.md",
@@ -30693,8 +30722,17 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S15.18",
-      "S15.15"
+      "T15.18.01",
+      "T15.18.02",
+      "T15.18.03",
+      "T15.18.04",
+      "T15.18.06",
+      "T15.18.07",
+      "T15.15.02",
+      "T15.15.04",
+      "T15.15.05",
+      "T15.15.07",
+      "T15.15.08"
     ],
     "file": "E15-media-ole-ink-zoom.md",
     "line": 1407
@@ -34264,7 +34302,6 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S16.02",
       "T16.03.04",
       "T16.03.05",
       "T16.03.06",
@@ -34431,7 +34468,7 @@
     "id": "T16.30.03",
     "title": "Samples",
     "parent": "S16.30",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "S",
@@ -34489,7 +34526,8 @@
     "estimate": null,
     "dependsOn": [
       "S16.01",
-      "S16.16",
+      "T16.16.04",
+      "T16.16.05",
       "S16.18",
       "T24.07.01",
       "S03.02",
@@ -34561,7 +34599,7 @@
     "id": "T17.01.05",
     "title": "Determinism and no-mutation round-trip tests",
     "parent": "S17.01",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P0",
     "estimate": "S",
@@ -37008,7 +37046,8 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S17.28"
+      "T17.28.01",
+      "T17.28.03"
     ],
     "file": "E17-charts-rendering.md",
     "line": 1799
@@ -37365,7 +37404,7 @@
     "estimate": null,
     "dependsOn": [
       "S17.17",
-      "S17.09",
+      "T17.09.03",
       "S17.13",
       "S24.02",
       "S17.31"
@@ -37440,7 +37479,8 @@
     "priority": "P2",
     "estimate": "S",
     "dependsOn": [
-      "T17.33.04",
+      "T17.33.02",
+      "T17.33.03",
       "S38.05"
     ],
     "file": "E17-charts-rendering.md",
@@ -39055,7 +39095,9 @@
     "dependsOn": [
       "T18.14.01",
       "T18.14.02",
-      "T18.14.03"
+      "T18.14.03",
+      "S18.12",
+      "S18.13"
     ],
     "file": "E18-smartart.md",
     "line": 1051
@@ -39070,9 +39112,8 @@
     "priority": "P2",
     "estimate": null,
     "dependsOn": [
-      "S18.12",
-      "S18.13",
-      "S18.14"
+      "T18.12.01",
+      "T18.12.04"
     ],
     "file": "E18-smartart.md",
     "line": 1061
@@ -39193,9 +39234,8 @@
     "priority": "P2",
     "estimate": null,
     "dependsOn": [
-      "S18.12",
-      "S18.13",
-      "S18.14"
+      "T18.12.01",
+      "T18.12.04"
     ],
     "file": "E18-smartart.md",
     "line": 1153
@@ -39313,7 +39353,8 @@
       "T18.15.03",
       "T18.15.04",
       "T18.15.05",
-      "T18.15.06"
+      "T18.15.06",
+      "T18.14.04"
     ],
     "file": "E18-smartart.md",
     "line": 1235
@@ -40089,7 +40130,8 @@
       "S18.09",
       "S18.10",
       "S38.01",
-      "S38.02"
+      "T38.02.05",
+      "T38.02.08"
     ],
     "file": "E18-smartart.md",
     "line": 1762
@@ -40321,7 +40363,8 @@
     "dependsOn": [
       "S18.10",
       "S18.21",
-      "S18.24",
+      "T18.24.03",
+      "T18.24.05",
       "S38.04"
     ],
     "file": "E18-smartart.md",
@@ -40416,7 +40459,8 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S18.01",
+      "T18.01.03",
+      "T18.01.06",
       "S18.09",
       "S36.03",
       "S36.06"
@@ -40521,9 +40565,8 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S18.12",
-      "S18.13",
-      "S18.14",
+      "T18.12.01",
+      "T18.12.04",
       "S18.23",
       "S36.04"
     ],
@@ -40539,7 +40582,9 @@
     "milestone": "M4",
     "priority": "P1",
     "estimate": "M",
-    "dependsOn": [],
+    "dependsOn": [
+      "T18.14.04"
+    ],
     "file": "E18-smartart.md",
     "line": 2055
   },
@@ -40565,7 +40610,9 @@
     "milestone": "M4",
     "priority": "P1",
     "estimate": "S",
-    "dependsOn": [],
+    "dependsOn": [
+      "T18.14.04"
+    ],
     "file": "E18-smartart.md",
     "line": 2075
   },
@@ -40599,8 +40646,7 @@
       "T35.02.03",
       "T35.02.05",
       "T35.02.06",
-      "T35.02.07",
-      "S35.09"
+      "T35.02.07"
     ],
     "file": "E18-smartart.md",
     "line": 2095
@@ -40925,8 +40971,9 @@
       "S18.10",
       "S18.21",
       "S18.23",
-      "S18.24",
-      "S18.26"
+      "T18.24.03",
+      "T18.24.05",
+      "T18.26.05"
     ],
     "file": "E18-smartart.md",
     "line": 2322
@@ -42393,7 +42440,8 @@
     "estimate": null,
     "dependsOn": [
       "S38.01",
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "S38.03",
       "S19.05",
       "S19.07"
@@ -42498,8 +42546,7 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S38.04",
-      "S19.18"
+      "S38.04"
     ],
     "file": "E19-math.md",
     "line": 1033
@@ -42513,7 +42560,10 @@
     "milestone": "M4",
     "priority": "P1",
     "estimate": "S",
-    "dependsOn": [],
+    "dependsOn": [
+      "T19.18.04",
+      "T19.18.05"
+    ],
     "file": "E19-math.md",
     "line": 1045
   },
@@ -42526,7 +42576,9 @@
     "milestone": "M4",
     "priority": "P1",
     "estimate": "S",
-    "dependsOn": [],
+    "dependsOn": [
+      "T19.18.04"
+    ],
     "file": "E19-math.md",
     "line": 1055
   },
@@ -42690,7 +42742,7 @@
     "priority": "P1",
     "estimate": "S",
     "dependsOn": [
-      "T19.21.01"
+      "T19.20.01"
     ],
     "file": "E19-math.md",
     "line": 1169
@@ -42705,7 +42757,7 @@
     "priority": "P1",
     "estimate": "S",
     "dependsOn": [
-      "T19.21.01",
+      "T19.20.01",
       "S27.01"
     ],
     "file": "E19-math.md",
@@ -42884,7 +42936,8 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S19.18"
+      "S19.05",
+      "S19.07"
     ],
     "file": "E19-math.md",
     "line": 1302
@@ -42911,9 +42964,7 @@
     "milestone": "M4",
     "priority": "P1",
     "estimate": "S",
-    "dependsOn": [
-      "T19.24.01"
-    ],
+    "dependsOn": [],
     "file": "E19-math.md",
     "line": 1324
   },
@@ -44186,7 +44237,8 @@
       "S20.11",
       "S11.01",
       "S16.01",
-      "S18.01"
+      "T18.01.03",
+      "T18.01.06"
     ],
     "file": "E20-animation-transitions.md",
     "line": 861
@@ -45599,7 +45651,8 @@
       "S20.11",
       "S20.02",
       "S38.01",
-      "S38.02"
+      "T38.02.05",
+      "T38.02.08"
     ],
     "file": "E20-animation-transitions.md",
     "line": 1836
@@ -47785,7 +47838,8 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "S38.03",
       "S38.04",
       "S21.03",
@@ -47804,7 +47858,8 @@
     "priority": "P1",
     "estimate": "S",
     "dependsOn": [
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "T21.03.08",
       "T21.01.08"
     ],
@@ -50811,7 +50866,8 @@
     "estimate": null,
     "dependsOn": [
       "S22.22",
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "S38.03",
       "S38.04"
     ],
@@ -50984,7 +51040,7 @@
     "id": "T22.26.05",
     "title": "PPTX \u2192 PPT \u2192 PPTX loss accounting",
     "parent": "S22.26",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -51020,7 +51076,6 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S22.26",
       "S36.04",
       "S36.06"
     ],
@@ -51097,7 +51152,9 @@
     "priority": "P3",
     "estimate": null,
     "dependsOn": [
-      "S22.24"
+      "T22.24.01",
+      "T22.24.02",
+      "T22.24.03"
     ],
     "file": "E22-ppt-binary-io.md",
     "line": 1703
@@ -51156,9 +51213,7 @@
     "milestone": "M5",
     "priority": "P1",
     "estimate": null,
-    "dependsOn": [
-      "S22.25"
-    ],
+    "dependsOn": [],
     "file": "E22-ppt-binary-io.md",
     "line": 1745
   },
@@ -53431,7 +53486,7 @@
     "id": "T23.25.05",
     "title": "Encryption interoperability",
     "parent": "S23.25",
-    "status": "todo",
+    "status": "review",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -53466,7 +53521,6 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S23.25",
       "S36.06"
     ],
     "file": "E23-odp-io.md",
@@ -53531,6 +53585,22 @@
     ],
     "file": "E23-odp-io.md",
     "line": 1546
+  },
+  {
+    "kind": "task",
+    "id": "T23.26.05",
+    "title": "Ink as a picture in ODP and PPT",
+    "parent": "S23.26",
+    "status": "todo",
+    "milestone": "M5",
+    "priority": "P1",
+    "estimate": "M",
+    "dependsOn": [
+      "T23.26.03",
+      "S15.23"
+    ],
+    "file": "E23-odp-io.md",
+    "line": 1556
   },
   {
     "kind": "epic",
@@ -55747,7 +55817,8 @@
     "dependsOn": [
       "S24.16",
       "S24.17",
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "S38.03",
       "S38.04",
       "S38.05"
@@ -56185,7 +56256,7 @@
     "id": "T24.25.08",
     "title": "Metrics and determinism suites",
     "parent": "S24.25",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P0",
     "estimate": "M",
@@ -56342,7 +56413,7 @@
     "estimate": "S",
     "dependsOn": [
       "T24.25.02",
-      "S35.03"
+      "T35.03.02"
     ],
     "file": "E24-scene-construction.md",
     "line": 1908
@@ -56594,9 +56665,7 @@
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
-    "dependsOn": [
-      "T24.20.05"
-    ],
+    "dependsOn": [],
     "file": "E24-scene-construction.md",
     "line": 2066
   },
@@ -57888,8 +57957,8 @@
     "estimate": "M",
     "dependsOn": [
       "T25.11.02",
-      "S03.11",
-      "S25.13"
+      "T03.11.01",
+      "T25.13.02"
     ],
     "file": "E25-raster-backend.md",
     "line": 892
@@ -58045,7 +58114,7 @@
     "id": "T25.13.03",
     "title": "Determinism suite",
     "parent": "S25.13",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P0",
     "estimate": "S",
@@ -58352,7 +58421,7 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "S03.11",
+      "T03.11.01",
       "S25.06",
       "T25.10.02",
       "T25.10.03",
@@ -58468,7 +58537,7 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S25.16"
+      "T25.13.02"
     ],
     "file": "E25-raster-backend.md",
     "line": 1268
@@ -58525,7 +58594,8 @@
     "estimate": "S",
     "dependsOn": [
       "T25.17.02",
-      "T25.17.03"
+      "T25.17.03",
+      "T25.16.01"
     ],
     "file": "E25-raster-backend.md",
     "line": 1312
@@ -58695,7 +58765,7 @@
     "priority": "P2",
     "estimate": null,
     "dependsOn": [
-      "S25.11"
+      "T25.11.02"
     ],
     "file": "E25-raster-backend.md",
     "line": 1430
@@ -59844,7 +59914,7 @@
     "estimate": "S",
     "dependsOn": [
       "T26.08.04",
-      "S35.05"
+      "T35.05.01"
     ],
     "file": "E26-native-core.md",
     "line": 647
@@ -60152,7 +60222,7 @@
     "id": "T26.11.05",
     "title": "Forced SIMD path and equivalence",
     "parent": "S26.11",
-    "status": "todo",
+    "status": "review",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -60175,7 +60245,7 @@
     "estimate": "M",
     "dependsOn": [
       "T26.11.05",
-      "S35.05"
+      "T35.05.01"
     ],
     "file": "E26-native-core.md",
     "line": 869
@@ -60207,7 +60277,7 @@
     "estimate": null,
     "dependsOn": [
       "S26.01",
-      "S02.07"
+      "T02.07.01"
     ],
     "file": "E26-native-core.md",
     "line": 893
@@ -60222,7 +60292,8 @@
     "priority": "P1",
     "estimate": "M",
     "dependsOn": [
-      "T26.01.06"
+      "T26.01.06",
+      "T02.07.04"
     ],
     "file": "E26-native-core.md",
     "line": 907
@@ -60252,7 +60323,8 @@
     "priority": "P1",
     "estimate": "M",
     "dependsOn": [
-      "T26.12.01"
+      "T26.12.01",
+      "T02.07.05"
     ],
     "file": "E26-native-core.md",
     "line": 927
@@ -60267,7 +60339,8 @@
     "priority": "P1",
     "estimate": "M",
     "dependsOn": [
-      "T26.12.01"
+      "T26.12.01",
+      "T02.07.05"
     ],
     "file": "E26-native-core.md",
     "line": 937
@@ -60283,7 +60356,8 @@
     "estimate": "S",
     "dependsOn": [
       "T26.12.01",
-      "T26.10.02"
+      "T26.10.02",
+      "T02.07.05"
     ],
     "file": "E26-native-core.md",
     "line": 947
@@ -60348,7 +60422,7 @@
     "estimate": "S",
     "dependsOn": [
       "T26.13.01",
-      "S02.07"
+      "T02.07.04"
     ],
     "file": "E26-native-core.md",
     "line": 993
@@ -60421,7 +60495,7 @@
     "id": "T26.14.02",
     "title": "Resample, blur and ABI call-sequence fuzz targets",
     "parent": "S26.14",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -60442,7 +60516,7 @@
     "priority": "P1",
     "estimate": "S",
     "dependsOn": [
-      "T26.14.02"
+      "T26.14.01"
     ],
     "file": "E26-native-core.md",
     "line": 1057
@@ -60452,7 +60526,7 @@
     "id": "T26.14.04",
     "title": "AddressSanitizer and LeakSanitizer job",
     "parent": "S26.14",
-    "status": "todo",
+    "status": "review",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -60472,7 +60546,7 @@
     "priority": "P1",
     "estimate": "S",
     "dependsOn": [
-      "T26.14.04"
+      "T26.14.01"
     ],
     "file": "E26-native-core.md",
     "line": 1077
@@ -60519,7 +60593,7 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S26.13",
+      "T26.13.01",
       "S26.10"
     ],
     "file": "E26-native-core.md",
@@ -60536,9 +60610,10 @@
     "estimate": "M",
     "dependsOn": [
       "T26.10.05",
-      "T26.13.02",
-      "S35.01",
-      "S35.05"
+      "T26.13.01",
+      "T35.01.01",
+      "T35.01.02",
+      "T35.05.01"
     ],
     "file": "E26-native-core.md",
     "line": 1121
@@ -60601,8 +60676,8 @@
     "estimate": "M",
     "dependsOn": [
       "T26.10.05",
-      "S35.01",
-      "S35.05"
+      "T35.01.03",
+      "T35.05.01"
     ],
     "file": "E26-native-core.md",
     "line": 1161
@@ -60618,7 +60693,8 @@
     "estimate": "S",
     "dependsOn": [
       "T26.15.04",
-      "T26.15.05"
+      "T26.15.05",
+      "T26.13.02"
     ],
     "file": "E26-native-core.md",
     "line": 1171
@@ -60633,8 +60709,10 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S26.12",
-      "S02.06"
+      "T02.06.02",
+      "T02.06.04",
+      "T02.06.05",
+      "T02.06.06"
     ],
     "file": "E26-native-core.md",
     "line": 1181
@@ -60665,7 +60743,7 @@
     "estimate": "S",
     "dependsOn": [
       "T26.16.01",
-      "S02.06"
+      "T02.06.04"
     ],
     "file": "E26-native-core.md",
     "line": 1205
@@ -60743,8 +60821,7 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S26.04",
-      "S26.12"
+      "S26.04"
     ],
     "file": "E26-native-core.md",
     "line": 1255
@@ -60825,7 +60902,13 @@
     "estimate": "M",
     "dependsOn": [
       "T26.17.04",
-      "S02.04"
+      "T02.04.03",
+      "T02.05.04",
+      "T02.05.05",
+      "T02.07.06",
+      "T26.12.02",
+      "T26.12.03",
+      "T26.12.04"
     ],
     "file": "E26-native-core.md",
     "line": 1310
@@ -60857,7 +60940,7 @@
     "priority": "P2",
     "estimate": null,
     "dependsOn": [
-      "S26.15"
+      "T26.04.05"
     ],
     "file": "E26-native-core.md",
     "line": 1330
@@ -62516,8 +62599,7 @@
       "S27.08",
       "S27.09",
       "S27.11",
-      "S27.14",
-      "S36.14"
+      "S27.14"
     ],
     "file": "E27-pdf-export.md",
     "line": 1002
@@ -63277,7 +63359,8 @@
     "dependsOn": [
       "S27.03",
       "S38.01",
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "S38.03"
     ],
     "file": "E27-pdf-export.md",
@@ -63397,7 +63480,7 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S27.22",
+      "T27.22.03",
       "S38.04"
     ],
     "file": "E27-pdf-export.md",
@@ -63628,7 +63711,7 @@
     "id": "T27.25.04",
     "title": "AOT size check",
     "parent": "S27.25",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "XS",
@@ -63659,9 +63742,12 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S27.17",
+      "T27.17.03",
+      "T27.17.04",
+      "T27.17.05",
       "S27.18",
-      "S27.22"
+      "T27.22.02",
+      "T27.22.03"
     ],
     "file": "E27-pdf-export.md",
     "line": 1766
@@ -63701,7 +63787,10 @@
     "milestone": "M3",
     "priority": "P1",
     "estimate": "XS",
-    "dependsOn": [],
+    "dependsOn": [
+      "T27.22.01",
+      "T27.23.04"
+    ],
     "file": "E27-pdf-export.md",
     "line": 1798
   },
@@ -64490,8 +64579,8 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S27.22",
-      "S27.23"
+      "T27.22.02",
+      "T27.22.03"
     ],
     "file": "E28-xps-export.md",
     "line": 524
@@ -64522,7 +64611,8 @@
     "estimate": "S",
     "dependsOn": [
       "T28.11.01",
-      "T27.22.03"
+      "T27.22.03",
+      "T27.22.06"
     ],
     "file": "E28-xps-export.md",
     "line": 546
@@ -64668,7 +64758,7 @@
     "id": "T28.13.03",
     "title": "AOT smoke",
     "parent": "S28.13",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "XS",
@@ -64686,8 +64776,7 @@
     "priority": "P2",
     "estimate": null,
     "dependsOn": [
-      "S28.09",
-      "S28.11"
+      "S28.09"
     ],
     "file": "E28-xps-export.md",
     "line": 660
@@ -65746,8 +65835,8 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S27.22",
-      "S27.23",
+      "T27.22.02",
+      "T27.22.03",
       "S29.02"
     ],
     "file": "E29-svg-emf-export.md",
@@ -65779,7 +65868,8 @@
     "estimate": "S",
     "dependsOn": [
       "T29.15.01",
-      "T27.22.03"
+      "T27.22.03",
+      "T27.22.06"
     ],
     "file": "E29-svg-emf-export.md",
     "line": 716
@@ -65929,8 +66019,7 @@
     "priority": "P2",
     "estimate": null,
     "dependsOn": [
-      "S29.11",
-      "S29.15"
+      "S29.11"
     ],
     "file": "E29-svg-emf-export.md",
     "line": 820
@@ -66172,7 +66261,8 @@
       "S11.03",
       "S13.01",
       "S16.01",
-      "S18.01",
+      "T18.01.03",
+      "T18.01.06",
       "S19.09",
       "S38.01"
     ],
@@ -66669,7 +66759,7 @@
     "estimate": null,
     "dependsOn": [
       "S30.02",
-      "S30.03"
+      "T30.03.04"
     ],
     "file": "E30-web-exports.md",
     "line": 474
@@ -67647,7 +67737,8 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S27.22",
+      "T27.22.02",
+      "T27.22.03",
       "S30.02",
       "S30.17",
       "S30.18"
@@ -67664,7 +67755,9 @@
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
-    "dependsOn": [],
+    "dependsOn": [
+      "T27.22.06"
+    ],
     "file": "E30-web-exports.md",
     "line": 1155
   },
@@ -67711,8 +67804,7 @@
     "dependsOn": [
       "S30.10",
       "S30.22",
-      "S38.05",
-      "S27.23"
+      "S38.05"
     ],
     "file": "E30-web-exports.md",
     "line": 1185
@@ -67772,7 +67864,9 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S30.11",
+      "T30.11.01",
+      "T30.11.02",
+      "T30.11.03",
       "S30.16",
       "S36.04"
     ],
@@ -67892,7 +67986,7 @@
     "id": "T30.28.03",
     "title": "AOT smoke",
     "parent": "S30.28",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "XS",
@@ -67911,8 +68005,7 @@
     "estimate": null,
     "dependsOn": [
       "S30.14",
-      "S30.21",
-      "S30.25"
+      "S30.21"
     ],
     "file": "E30-web-exports.md",
     "line": 1331
@@ -68445,7 +68538,7 @@
     "id": "T31.04.08",
     "title": "Filter reference-vector suite",
     "parent": "S31.04",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -68556,7 +68649,7 @@
     "id": "T31.05.06",
     "title": "Decryption test matrix",
     "parent": "S31.05",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -70135,7 +70228,7 @@
     "id": "T31.18.05",
     "title": "Table detection accuracy benchmark",
     "parent": "S31.18",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -70510,8 +70603,7 @@
     "priority": "P3",
     "estimate": null,
     "dependsOn": [
-      "S31.19",
-      "S31.26"
+      "S31.19"
     ],
     "file": "E31-import.md",
     "line": 1667
@@ -70850,7 +70942,7 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S31.24",
+      "T31.24.07",
       "S11.01",
       "S11.02",
       "S11.03",
@@ -71277,7 +71369,6 @@
     "estimate": null,
     "dependsOn": [
       "S31.19",
-      "S31.25",
       "S31.27",
       "T38.03.02",
       "T38.03.08",
@@ -71412,7 +71503,6 @@
     "estimate": null,
     "dependsOn": [
       "S31.19",
-      "S31.25",
       "S31.27",
       "T36.02.04",
       "T36.02.06",
@@ -71514,7 +71604,7 @@
     "priority": "P1",
     "estimate": "M",
     "dependsOn": [
-      "T31.29.01"
+      "T31.25.08"
     ],
     "file": "E31-import.md",
     "line": 2303
@@ -71545,7 +71635,6 @@
     "estimate": null,
     "dependsOn": [
       "S31.19",
-      "S31.25",
       "S31.27",
       "T35.02.03",
       "T35.02.05",
@@ -71601,7 +71690,8 @@
       "T35.02.03",
       "T35.02.05",
       "T35.02.06",
-      "T35.02.07"
+      "T35.02.07",
+      "T31.25.07"
     ],
     "file": "E31-import.md",
     "line": 2355
@@ -71616,7 +71706,8 @@
     "priority": "P2",
     "estimate": "S",
     "dependsOn": [
-      "S02.04"
+      "T02.04.03",
+      "T31.25.07"
     ],
     "file": "E31-import.md",
     "line": 2365
@@ -72962,7 +73053,8 @@
       "T32.06.05",
       "T32.06.06",
       "S32.10",
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "S38.03",
       "S38.04",
       "S39.01"
@@ -73158,7 +73250,7 @@
     "id": "T32.15.04",
     "title": "Benchmarks",
     "parent": "S32.15",
-    "status": "todo",
+    "status": "review",
     "milestone": "M5",
     "priority": "P0",
     "estimate": "S",
@@ -73177,9 +73269,7 @@
     "milestone": "M5",
     "priority": "P1",
     "estimate": null,
-    "dependsOn": [
-      "S32.14"
-    ],
+    "dependsOn": [],
     "file": "E32-security.md",
     "line": 1007
   },
@@ -73264,7 +73354,7 @@
     "id": "T32.17.02",
     "title": "PPT signing",
     "parent": "S32.17",
-    "status": "todo",
+    "status": "review",
     "milestone": "M7",
     "priority": "P3",
     "estimate": "M",
@@ -73873,7 +73963,8 @@
     "dependsOn": [
       "S33.04",
       "S33.08",
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "S38.03",
       "S38.04",
       "S39.01"
@@ -73953,7 +74044,7 @@
     "id": "T33.10.01",
     "title": "Limits and bounds",
     "parent": "S33.10",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -73968,7 +74059,7 @@
     "id": "T33.10.02",
     "title": "No-execution audit",
     "parent": "S33.10",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "XS",
@@ -74017,7 +74108,7 @@
     "id": "T33.10.05",
     "title": "Fuzzers and benchmarks",
     "parent": "S33.10",
-    "status": "todo",
+    "status": "review",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "M",
@@ -74032,7 +74123,7 @@
     "id": "T33.10.06",
     "title": "AOT smoke and docs",
     "parent": "S33.10",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -74066,7 +74157,7 @@
     "id": "T33.11.01",
     "title": "Agile and V3 signing",
     "parent": "S33.11",
-    "status": "todo",
+    "status": "review",
     "milestone": "M7",
     "priority": "P3",
     "estimate": "L",
@@ -74996,10 +75087,10 @@
     "estimate": null,
     "dependsOn": [
       "S34.08",
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "S38.03",
-      "S38.04",
-      "S38.07"
+      "S38.04"
     ],
     "file": "E34-convenience-apis.md",
     "line": 602
@@ -75014,8 +75105,9 @@
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "S38.02",
-      "S38.07"
+      "T38.02.05",
+      "T38.02.08",
+      "T38.07.05"
     ],
     "file": "E34-convenience-apis.md",
     "line": 614
@@ -75176,7 +75268,10 @@
       "S34.03",
       "S34.04",
       "S34.07",
-      "S34.10",
+      "T34.10.02",
+      "T34.10.03",
+      "T34.10.04",
+      "T34.10.05",
       "S36.05"
     ],
     "file": "E34-convenience-apis.md",
@@ -75287,7 +75382,10 @@
     "dependsOn": [
       "S34.02",
       "S34.07",
-      "S34.10"
+      "T34.10.02",
+      "T34.10.03",
+      "T34.10.04",
+      "T34.10.05"
     ],
     "file": "E34-convenience-apis.md",
     "line": 787
@@ -75348,9 +75446,7 @@
     "milestone": "M7",
     "priority": "P2",
     "estimate": null,
-    "dependsOn": [
-      "S34.13"
-    ],
+    "dependsOn": [],
     "file": "E34-convenience-apis.md",
     "line": 829
   },
@@ -75364,7 +75460,7 @@
     "priority": "P2",
     "estimate": "M",
     "dependsOn": [
-      "S02.06"
+      "T02.08.01"
     ],
     "file": "E34-convenience-apis.md",
     "line": 841
@@ -75694,7 +75790,7 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S35.03",
+      "T35.03.02",
       "S21.01",
       "S21.02"
     ],
@@ -75781,7 +75877,7 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S35.03",
+      "T35.03.02",
       "S24.01",
       "S25.01",
       "S25.07",
@@ -75910,14 +76006,15 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S35.03",
-      "S38.02",
+      "T35.03.02",
+      "T38.02.05",
+      "T38.02.08",
       "S38.03",
       "S38.04",
       "S38.05",
       "S38.06",
       "S38.08",
-      "S38.09",
+      "T38.09.05",
       "S39.02"
     ],
     "file": "E35-nfr-performance.md",
@@ -76001,7 +76098,7 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S35.03",
+      "T35.03.02",
       "S01.07",
       "S27.01"
     ],
@@ -76096,9 +76193,12 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S35.03",
-      "S02.04",
-      "S02.06"
+      "T35.03.02",
+      "T02.04.03",
+      "T02.06.02",
+      "T02.06.04",
+      "T02.06.05",
+      "T02.06.06"
     ],
     "file": "E35-nfr-performance.md",
     "line": 442
@@ -76176,7 +76276,7 @@
     "priority": "P1",
     "estimate": "S",
     "dependsOn": [
-      "S02.06"
+      "T02.06.06"
     ],
     "file": "E35-nfr-performance.md",
     "line": 494
@@ -76216,7 +76316,7 @@
   {
     "kind": "task",
     "id": "T35.09.02",
-    "title": "Nightly suite and trend store",
+    "title": "Nightly suite on R1",
     "parent": "S35.09",
     "status": "todo",
     "milestone": "M2",
@@ -76224,7 +76324,8 @@
     "estimate": "M",
     "dependsOn": [
       "T35.09.01",
-      "T35.01.03"
+      "T35.01.03",
+      "T35.09.06"
     ],
     "file": "E35-nfr-performance.md",
     "line": 526
@@ -76269,10 +76370,25 @@
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "T35.09.02"
+      "T35.09.06"
     ],
     "file": "E35-nfr-performance.md",
     "line": 556
+  },
+  {
+    "kind": "task",
+    "id": "T35.09.06",
+    "title": "Trend store",
+    "parent": "S35.09",
+    "status": "todo",
+    "milestone": "M2",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T35.09.01"
+    ],
+    "file": "E35-nfr-performance.md",
+    "line": 566
   },
   {
     "kind": "story",
@@ -76284,12 +76400,12 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S35.03",
+      "T35.03.02",
       "S36.03",
       "S36.06"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 566
+    "line": 576
   },
   {
     "kind": "task",
@@ -76301,10 +76417,10 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "T35.03.03"
+      "T35.03.02"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 578
+    "line": 588
   },
   {
     "kind": "task",
@@ -76319,7 +76435,7 @@
       "S36.03"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 588
+    "line": 598
   },
   {
     "kind": "task",
@@ -76334,7 +76450,7 @@
       "T35.03.02"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 598
+    "line": 608
   },
   {
     "kind": "task",
@@ -76352,7 +76468,7 @@
       "T36.02.09"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 608
+    "line": 618
   },
   {
     "kind": "task",
@@ -76367,7 +76483,7 @@
       "S25.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 618
+    "line": 628
   },
   {
     "kind": "task",
@@ -76382,7 +76498,7 @@
       "S26.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 628
+    "line": 638
   },
   {
     "kind": "task",
@@ -76397,7 +76513,7 @@
       "T35.10.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 638
+    "line": 648
   },
   {
     "kind": "story",
@@ -76413,7 +76529,7 @@
       "S01.02"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 648
+    "line": 658
   },
   {
     "kind": "task",
@@ -76426,7 +76542,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E35-nfr-performance.md",
-    "line": 660
+    "line": 670
   },
   {
     "kind": "task",
@@ -76437,11 +76553,9 @@
     "milestone": "M1",
     "priority": "P0",
     "estimate": "S",
-    "dependsOn": [
-      "T35.11.01"
-    ],
+    "dependsOn": [],
     "file": "E35-nfr-performance.md",
-    "line": 670
+    "line": 680
   },
   {
     "kind": "task",
@@ -76456,7 +76570,7 @@
       "T01.03.03"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 680
+    "line": 690
   },
   {
     "kind": "task",
@@ -76471,7 +76585,7 @@
       "S01.08"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 690
+    "line": 700
   },
   {
     "kind": "task",
@@ -76486,7 +76600,7 @@
       "S01.07"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 700
+    "line": 710
   },
   {
     "kind": "task",
@@ -76502,7 +76616,7 @@
       "T02.03.03"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 710
+    "line": 720
   },
   {
     "kind": "task",
@@ -76515,7 +76629,7 @@
     "estimate": "XS",
     "dependsOn": [],
     "file": "E35-nfr-performance.md",
-    "line": 720
+    "line": 730
   },
   {
     "kind": "task",
@@ -76530,7 +76644,7 @@
       "T01.02.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 730
+    "line": 740
   },
   {
     "kind": "story",
@@ -76542,12 +76656,15 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S02.06",
+      "T02.06.02",
+      "T02.06.04",
+      "T02.06.05",
+      "T02.06.06",
       "T02.03.02",
       "T02.03.03"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 740
+    "line": 750
   },
   {
     "kind": "task",
@@ -76562,7 +76679,7 @@
       "S02.06"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 752
+    "line": 762
   },
   {
     "kind": "task",
@@ -76577,7 +76694,7 @@
       "T35.12.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 762
+    "line": 772
   },
   {
     "kind": "task",
@@ -76593,7 +76710,7 @@
       "T02.03.03"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 772
+    "line": 782
   },
   {
     "kind": "task",
@@ -76608,7 +76725,7 @@
       "S02.06"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 782
+    "line": 792
   },
   {
     "kind": "task",
@@ -76623,7 +76740,7 @@
       "T35.12.02"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 792
+    "line": 802
   },
   {
     "kind": "task",
@@ -76636,13 +76753,12 @@
     "estimate": "S",
     "dependsOn": [
       "T02.06.04",
-      "T02.07.02",
       "T02.08.03",
       "T02.08.05",
       "T35.12.03"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 802
+    "line": 812
   },
   {
     "kind": "story",
@@ -76656,11 +76772,13 @@
     "dependsOn": [
       "S27.01",
       "S38.04",
-      "S30.03",
-      "S30.11"
+      "T30.03.04",
+      "T30.11.01",
+      "T30.11.02",
+      "T30.11.03"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 812
+    "line": 822
   },
   {
     "kind": "task",
@@ -76676,7 +76794,7 @@
       "S36.05"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 824
+    "line": 834
   },
   {
     "kind": "task",
@@ -76688,10 +76806,12 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "S30.11"
+      "T30.11.01",
+      "T30.11.02",
+      "T30.11.03"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 834
+    "line": 844
   },
   {
     "kind": "task",
@@ -76710,7 +76830,7 @@
       "S23.17"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 844
+    "line": 854
   },
   {
     "kind": "task",
@@ -76726,7 +76846,7 @@
       "S39.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 854
+    "line": 864
   },
   {
     "kind": "task",
@@ -76743,7 +76863,7 @@
       "T35.13.03"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 864
+    "line": 874
   },
   {
     "kind": "task",
@@ -76758,7 +76878,7 @@
       "T35.16.04"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 874
+    "line": 884
   },
   {
     "kind": "story",
@@ -76773,7 +76893,7 @@
       "S36.03"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 884
+    "line": 894
   },
   {
     "kind": "task",
@@ -76788,7 +76908,7 @@
       "S36.03"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 896
+    "line": 906
   },
   {
     "kind": "task",
@@ -76803,7 +76923,7 @@
       "T01.02.02"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 906
+    "line": 916
   },
   {
     "kind": "task",
@@ -76818,14 +76938,14 @@
       "T35.14.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 916
+    "line": 926
   },
   {
     "kind": "task",
     "id": "T35.14.04",
     "title": "Unicode stress corpus",
     "parent": "S35.14",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "S",
@@ -76837,7 +76957,7 @@
       "T36.02.09"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 926
+    "line": 936
   },
   {
     "kind": "task",
@@ -76852,7 +76972,7 @@
       "T35.14.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 936
+    "line": 946
   },
   {
     "kind": "task",
@@ -76867,7 +76987,7 @@
       "T05.01.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 946
+    "line": 956
   },
   {
     "kind": "story",
@@ -76883,14 +77003,14 @@
       "S21.02"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 956
+    "line": 966
   },
   {
     "kind": "task",
     "id": "T35.15.01",
     "title": "Compatibility corpus",
     "parent": "S35.15",
-    "status": "todo",
+    "status": "done",
     "milestone": "M7",
     "priority": "P0",
     "estimate": "M",
@@ -76901,7 +77021,7 @@
       "T36.02.09"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 968
+    "line": 978
   },
   {
     "kind": "task",
@@ -76916,7 +77036,7 @@
       "T35.15.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 978
+    "line": 988
   },
   {
     "kind": "task",
@@ -76931,7 +77051,7 @@
       "T35.15.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 988
+    "line": 998
   },
   {
     "kind": "task",
@@ -76946,7 +77066,7 @@
       "S21.02"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 998
+    "line": 1008
   },
   {
     "kind": "task",
@@ -76964,7 +77084,7 @@
       "S30.17"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1008
+    "line": 1018
   },
   {
     "kind": "task",
@@ -76979,7 +77099,7 @@
       "S21.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1018
+    "line": 1028
   },
   {
     "kind": "story",
@@ -76996,7 +77116,7 @@
       "T02.03.03"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1028
+    "line": 1038
   },
   {
     "kind": "task",
@@ -77011,14 +77131,14 @@
       "T01.03.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1040
+    "line": 1050
   },
   {
     "kind": "task",
     "id": "T35.16.02",
     "title": "Samples job",
     "parent": "S35.16",
-    "status": "todo",
+    "status": "review",
     "milestone": "M7",
     "priority": "P0",
     "estimate": "S",
@@ -77027,22 +77147,20 @@
       "T02.03.03"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1050
+    "line": 1060
   },
   {
     "kind": "task",
     "id": "T35.16.03",
     "title": "Snippet compilation",
     "parent": "S35.16",
-    "status": "todo",
+    "status": "review",
     "milestone": "M7",
     "priority": "P0",
     "estimate": "M",
-    "dependsOn": [
-      "T35.16.02"
-    ],
+    "dependsOn": [],
     "file": "E35-nfr-performance.md",
-    "line": 1060
+    "line": 1070
   },
   {
     "kind": "task",
@@ -77057,7 +77175,7 @@
       "T35.16.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1070
+    "line": 1080
   },
   {
     "kind": "task",
@@ -77072,7 +77190,7 @@
       "T38.10.05"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1080
+    "line": 1090
   },
   {
     "kind": "task",
@@ -77088,7 +77206,7 @@
       "T35.02.05"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1090
+    "line": 1100
   },
   {
     "kind": "task",
@@ -77103,7 +77221,7 @@
       "T35.16.06"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1100
+    "line": 1110
   },
   {
     "kind": "story",
@@ -77117,10 +77235,10 @@
     "dependsOn": [
       "S26.01",
       "S36.07",
-      "S35.05"
+      "T35.05.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1110
+    "line": 1120
   },
   {
     "kind": "task",
@@ -77135,7 +77253,7 @@
       "T35.05.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1122
+    "line": 1132
   },
   {
     "kind": "task",
@@ -77150,7 +77268,7 @@
       "T35.17.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1132
+    "line": 1142
   },
   {
     "kind": "task",
@@ -77165,7 +77283,7 @@
       "T35.17.02"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1142
+    "line": 1152
   },
   {
     "kind": "story",
@@ -77180,7 +77298,7 @@
       "S38.04"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1152
+    "line": 1162
   },
   {
     "kind": "task",
@@ -77195,7 +77313,7 @@
       "T38.04.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1164
+    "line": 1174
   },
   {
     "kind": "task",
@@ -77210,7 +77328,7 @@
       "T38.04.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1174
+    "line": 1184
   },
   {
     "kind": "task",
@@ -77225,7 +77343,7 @@
       "T38.04.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1184
+    "line": 1194
   },
   {
     "kind": "task",
@@ -77240,7 +77358,7 @@
       "T38.04.03"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1194
+    "line": 1204
   },
   {
     "kind": "story",
@@ -77255,7 +77373,7 @@
       "S00.02"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1204
+    "line": 1214
   },
   {
     "kind": "task",
@@ -77270,7 +77388,7 @@
       "T00.02.03"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1216
+    "line": 1226
   },
   {
     "kind": "task",
@@ -77285,7 +77403,7 @@
       "T35.19.01"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1226
+    "line": 1236
   },
   {
     "kind": "task",
@@ -77300,7 +77418,7 @@
       "T35.19.02"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1236
+    "line": 1246
   },
   {
     "kind": "task",
@@ -77315,7 +77433,7 @@
       "T35.19.03"
     ],
     "file": "E35-nfr-performance.md",
-    "line": 1246
+    "line": 1256
   },
   {
     "kind": "epic",
@@ -78112,7 +78230,7 @@
       "T36.02.06",
       "T36.02.07",
       "T36.02.09",
-      "S38.02"
+      "T38.02.08"
     ],
     "file": "E36-testing-conformance.md",
     "line": 545
@@ -78122,13 +78240,13 @@
     "id": "T36.08.01",
     "title": "Sample generation",
     "parent": "S36.08",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P1",
     "estimate": "M",
     "dependsOn": [
       "T36.02.04",
-      "S38.02"
+      "T38.02.08"
     ],
     "file": "E36-testing-conformance.md",
     "line": 557
@@ -78231,7 +78349,7 @@
     "id": "T36.09.04",
     "title": "Create, edit and fix-lint goal scenarios",
     "parent": "S36.09",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "M",
@@ -78251,7 +78369,7 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S36.09",
+      "T36.09.03",
       "S39.02"
     ],
     "file": "E36-testing-conformance.md",
@@ -78385,7 +78503,7 @@
     "id": "T36.12.01",
     "title": "Retry and flaky recording",
     "parent": "S36.12",
-    "status": "review",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "S",
@@ -78405,7 +78523,7 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "T36.12.01"
+      "T36.01.04"
     ],
     "file": "E36-testing-conformance.md",
     "line": 746
@@ -78435,8 +78553,7 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S36.01",
-      "S02.05"
+      "S36.01"
     ],
     "file": "E36-testing-conformance.md",
     "line": 766
@@ -78769,7 +78886,7 @@
     "id": "T36.17.02",
     "title": "UCD test-file readers",
     "parent": "S36.17",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "M",
@@ -78784,7 +78901,7 @@
     "id": "T36.17.03",
     "title": "PngSuite and codec suites",
     "parent": "S36.17",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "S",
@@ -78862,7 +78979,7 @@
     "id": "T36.18.03",
     "title": "Nightly dashboard and regression issues",
     "parent": "S36.18",
-    "status": "review",
+    "status": "done",
     "milestone": "M0",
     "priority": "P0",
     "estimate": "M",
@@ -78883,7 +79000,10 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S36.02"
+      "T36.02.04",
+      "T36.02.06",
+      "T36.02.07",
+      "T36.02.09"
     ],
     "file": "E36-testing-conformance.md",
     "line": 1070
@@ -78945,7 +79065,8 @@
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "T36.19.02"
+      "T36.19.02",
+      "T36.02.08"
     ],
     "file": "E36-testing-conformance.md",
     "line": 1112
@@ -79096,8 +79217,7 @@
     "priority": "P0",
     "estimate": "S",
     "dependsOn": [
-      "T36.21.03",
-      "T36.21.04"
+      "T36.21.03"
     ],
     "file": "E36-testing-conformance.md",
     "line": 1217
@@ -79112,9 +79232,7 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S02.06",
-      "S02.08",
-      "S35.12"
+      "T02.06.04"
     ],
     "file": "E36-testing-conformance.md",
     "line": 1227
@@ -79129,7 +79247,7 @@
     "priority": "P1",
     "estimate": "M",
     "dependsOn": [
-      "S02.06"
+      "T02.06.04"
     ],
     "file": "E36-testing-conformance.md",
     "line": 1240
@@ -79144,7 +79262,8 @@
     "priority": "P1",
     "estimate": "M",
     "dependsOn": [
-      "S02.08"
+      "T02.08.01",
+      "T02.08.05"
     ],
     "file": "E36-testing-conformance.md",
     "line": 1250
@@ -79159,7 +79278,7 @@
     "priority": "P1",
     "estimate": "S",
     "dependsOn": [
-      "S35.12"
+      "T35.12.03"
     ],
     "file": "E36-testing-conformance.md",
     "line": 1260
@@ -79440,7 +79559,7 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S36.09",
+      "T36.09.03",
       "S39.11",
       "S39.18"
     ],
@@ -79753,8 +79872,7 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S16.01",
-      "S16.02"
+      "S16.01"
     ],
     "file": "E37-compat-out-of-scope.md",
     "line": 127
@@ -79769,7 +79887,7 @@
     "priority": "P1",
     "estimate": "S",
     "dependsOn": [
-      "S16.02"
+      "T16.02.01"
     ],
     "file": "E37-compat-out-of-scope.md",
     "line": 139
@@ -79784,7 +79902,7 @@
     "priority": "P1",
     "estimate": "S",
     "dependsOn": [
-      "T37.03.01"
+      "T16.17.05"
     ],
     "file": "E37-compat-out-of-scope.md",
     "line": 149
@@ -79815,7 +79933,7 @@
     "estimate": null,
     "dependsOn": [
       "S39.06",
-      "S30.24"
+      "T30.24.02"
     ],
     "file": "E37-compat-out-of-scope.md",
     "line": 169
@@ -79845,7 +79963,7 @@
     "priority": "P2",
     "estimate": "S",
     "dependsOn": [
-      "S30.24"
+      "T30.24.02"
     ],
     "file": "E37-compat-out-of-scope.md",
     "line": 191
@@ -80071,7 +80189,8 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S00.02"
+      "T00.02.01",
+      "T00.02.02"
     ],
     "file": "E37-compat-out-of-scope.md",
     "line": 345
@@ -80737,7 +80856,7 @@
     "id": "T38.02.06",
     "title": "Token estimator",
     "parent": "S38.02",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P0",
     "estimate": "S",
@@ -80746,7 +80865,8 @@
       "T36.02.04",
       "T36.02.06",
       "T36.02.07",
-      "T36.02.09"
+      "T36.02.09",
+      "T36.08.02"
     ],
     "file": "E38-ai-agent-interface.md",
     "line": 158
@@ -80761,7 +80881,7 @@
     "priority": "P0",
     "estimate": "M",
     "dependsOn": [
-      "T38.02.06",
+      "T38.02.01",
       "T38.02.03"
     ],
     "file": "E38-ai-agent-interface.md",
@@ -81358,7 +81478,8 @@
     "priority": "P0",
     "estimate": null,
     "dependsOn": [
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "S07.02",
       "S08.01",
       "S12.05"
@@ -81587,7 +81708,8 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S38.02"
+      "T38.02.05",
+      "T38.02.08"
     ],
     "file": "E38-ai-agent-interface.md",
     "line": 700
@@ -81649,7 +81771,7 @@
     "estimate": "S",
     "dependsOn": [
       "T38.09.03",
-      "T38.02.06"
+      "T38.02.07"
     ],
     "file": "E38-ai-agent-interface.md",
     "line": 742
@@ -82150,7 +82272,8 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S38.02",
+      "T38.02.05",
+      "T38.02.08",
       "S38.03",
       "T35.02.03",
       "T35.02.05",
@@ -82870,7 +82993,7 @@
     "id": "T39.04.03",
     "title": "Feature tools over MCP",
     "parent": "S39.04",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -82895,7 +83018,9 @@
     "estimate": "S",
     "dependsOn": [
       "T39.02.03",
-      "S31.28"
+      "T31.28.01",
+      "T31.28.02",
+      "T31.28.05"
     ],
     "file": "E39-ai-services-mcp.md",
     "line": 390
@@ -83248,7 +83373,7 @@
     "dependsOn": [
       "S39.05",
       "S39.07",
-      "S02.06"
+      "T02.06.06"
     ],
     "file": "E39-ai-services-mcp.md",
     "line": 627
@@ -84075,7 +84200,7 @@
     "id": "T39.17.05",
     "title": "CI wiring",
     "parent": "S39.17",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "XS",
@@ -84238,7 +84363,8 @@
     "priority": "P2",
     "estimate": null,
     "dependsOn": [
-      "S38.02"
+      "T38.02.05",
+      "T38.02.08"
     ],
     "file": "E39-ai-services-mcp.md",
     "line": 1291
@@ -84253,7 +84379,7 @@
     "priority": "P2",
     "estimate": "S",
     "dependsOn": [
-      "T38.02.06"
+      "T38.02.07"
     ],
     "file": "E39-ai-services-mcp.md",
     "line": 1303
@@ -84268,7 +84394,8 @@
     "priority": "P2",
     "estimate": "S",
     "dependsOn": [
-      "T39.20.01"
+      "T39.20.01",
+      "T36.08.02"
     ],
     "file": "E39-ai-services-mcp.md",
     "line": 1313
@@ -86718,7 +86845,7 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "T40.22.05"
+      "T40.22.04"
     ],
     "file": "E40-enhancements.md",
     "line": 1543
@@ -86809,8 +86936,9 @@
     "priority": "P1",
     "estimate": null,
     "dependsOn": [
-      "S40.22",
-      "S38.02"
+      "T40.22.04",
+      "T38.02.05",
+      "T38.02.08"
     ],
     "file": "E40-enhancements.md",
     "line": 1607
@@ -87731,8 +87859,7 @@
     "dependsOn": [
       "S25.07",
       "S27.01",
-      "T02.05.06",
-      "S02.09"
+      "T25.11.02"
     ],
     "file": "E40-enhancements.md",
     "line": 2241
@@ -88000,7 +88127,7 @@
     "id": "T40.35.06",
     "title": "MCP exposure of scanSecurity",
     "parent": "S40.35",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -88477,7 +88604,9 @@
     "estimate": "M",
     "dependsOn": [
       "T40.01.04",
-      "S16.17"
+      "T16.17.05",
+      "T16.17.06",
+      "T16.17.07"
     ],
     "file": "E40-enhancements.md",
     "line": 2754
@@ -90016,7 +90145,7 @@
     "id": "T41.09.04",
     "title": "Reproducible build, SBOM and notices",
     "parent": "S41.09",
-    "status": "review",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -90036,8 +90165,7 @@
     "priority": "P2",
     "estimate": "XS",
     "dependsOn": [
-      "T41.09.03",
-      "T02.03.07"
+      "T41.09.03"
     ],
     "file": "E41-agent-host-web-app.md",
     "line": 1034
@@ -90701,7 +90829,7 @@
     "id": "T41.14.01",
     "title": "Feature tools in the run tool set",
     "parent": "S41.14",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -90714,7 +90842,7 @@
     "id": "T41.14.02",
     "title": "One budget for runs and features",
     "parent": "S41.14",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -90730,7 +90858,7 @@
     "id": "T41.14.03",
     "title": "Redaction option and the model shown to the person",
     "parent": "S41.14",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -91003,7 +91131,7 @@
     "id": "T41.17.03",
     "title": "Web app size and speed budgets",
     "parent": "S41.17",
-    "status": "review",
+    "status": "done",
     "milestone": "M7",
     "priority": "P1",
     "estimate": "M",
@@ -91016,7 +91144,7 @@
     "id": "T41.17.04",
     "title": "NativeAOT publish and smoke test",
     "parent": "S41.17",
-    "status": "review",
+    "status": "done",
     "milestone": "M7",
     "priority": "P1",
     "estimate": "M",

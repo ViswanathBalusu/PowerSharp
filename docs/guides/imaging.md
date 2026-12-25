@@ -2,6 +2,22 @@
 
 Decoding, encoding and interpreting pictures with `PowerSharp.Imaging`. The blocks below are one program; `photoPath` and `metafilePath` are files of your own.
 
+<!-- snippet-context
+using PowerSharp.Imaging;
+using PowerSharp.Imaging.Metafiles;
+using PowerSharp.Imaging.Svg;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Imaging;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Rendering.Raster;
+using ImageFormat = PowerSharp.Primitives.Imaging.ImageFormat;
+using VectorImage = PowerSharp.Imaging.VectorImage;
+static string photoPath = null!;
+static string metafilePath = null!;
+static byte[] data = null!;
+static RasterImage image = null!;
+-->
+
 ## Decoding and encoding
 
 `PowerSharp.Imaging` reads PNG, JPEG, GIF, BMP, TIFF, ICO and WebP with managed code. `RasterImage.Decode` finds the format from the first bytes, and `ImageSniffer` does only that. `Encode` takes the options of the output format. A JPEG has no transparency, so `Background` says what transparent pixels are flattened onto.

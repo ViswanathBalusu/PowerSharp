@@ -1,0 +1,4 @@
+macro Exports.WriteTitles, line 2
+1 finding(s) in 1 module(s), highest severity: Low
+VBAR025 FileSystemAndRegistry Exports:3 Open "titles.txt" For Output
+macros in the PPTX copy: none

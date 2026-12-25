@@ -78,21 +78,26 @@ public sealed class ForcedSimdTests
 
     [TestMethod]
     [Requirement("FR-NAT-152")]
-    public void Render_EveryLevelOfTheProcessor_IsAccepted()
+    [DataRow("scalar")]
+    [DataRow("sse41")]
+    [DataRow("avx2")]
+    [DataRow("neon")]
+    public void Render_LevelOfTheProcessor_IsAccepted(string level)
     {
-        INativeRenderApi native = NativeBuild.ApiOrInconclusive();
-        DisplayList page = ConformanceScenes.Load("effects-stack").List;
-        foreach (string level in SimdScope.Available(NativeRenderCore.Status.CpuFeatures))
+        var api = new RecordingNativeApi(NativeBuild.ApiOrInconclusive());
+        if (!SimdScope.Available(NativeRenderCore.Status.CpuFeatures).Contains(level))
         {
-            using var scope = new SimdScope(level);
-            var api = new RecordingNativeApi(native);
-            var sink = new CollectingDiagnosticsSink();
-
-            _ = EngineDrawing.Draw(page, new NativeRasterBackend(new NativeRasterResources(api), RasterBackendOptions.Default, new NativeBackendOptions(NativeMode.Prefer)), sink);
-
-            Assert.IsNotEmpty(api.Renders, level);
-            Assert.IsEmpty(sink.Diagnostics, level);
+            Assert.Inconclusive($"This processor has no {level}.");
         }
+
+        using var scope = new SimdScope(level);
+        var sink = new CollectingDiagnosticsSink();
+        DisplayList page = ConformanceScenes.Load("effects-stack").List;
+
+        _ = EngineDrawing.Draw(page, new NativeRasterBackend(new NativeRasterResources(api), RasterBackendOptions.Default, new NativeBackendOptions(NativeMode.Prefer)), sink);
+
+        Assert.IsNotEmpty(api.Renders);
+        Assert.IsEmpty(sink.Diagnostics);
     }
 
     private static uint RentedOverride()

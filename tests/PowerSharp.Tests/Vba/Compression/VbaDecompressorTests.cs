@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text;
+using PowerSharp.Vba;
 using PowerSharp.Vba.Compression;
 using static PowerSharp.Tests.Vba.Compression.VbaChunkBuilder;
 
@@ -423,7 +424,7 @@ public sealed class VbaDecompressorTests
         try
         {
             using VbaDecompressedBuffer result = VbaDecompressor.Decompress(container);
-            Assert.IsLessThanOrEqualTo(container.Length * VbaDecompressor.DefaultMaxExpansionRatio, result.Length);
+            Assert.IsLessThanOrEqualTo(container.Length * VbaLimits.MaxExpansionRatio, result.Length);
         }
         catch (InvalidDataException exception)
         {

@@ -1022,7 +1022,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.09.04 — Reproducible build, SBOM and notices
 
-- Status: review (first run of the job reproducible of the web workflow on GitHub)
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T41.09.03
@@ -1036,7 +1036,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 - Status: todo
 - Priority: P2
 - Estimate: XS
-- Depends on: T41.09.03, T02.03.07
+- Depends on: T41.09.03
 - Spec: FR-PLT-058
 - Files: .github/dependabot.yml
 - Done when: A weekly update job exists for `npm` in `/apps/web`, with exact versions kept; its pull requests are labelled `dependencies` and must pass the `web` workflow, the policy checks included, before merge.
@@ -1338,7 +1338,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.12.06 — Committed viewer file and staleness check
 
-- Status: review (one recorded run of the web workflow in which a changed viewer source without a new committed file fails)
+- Status: review (the check runs in every web run and is green; missing is a recorded run in which a changed viewer source without a new file fails)
 - Estimate: S
 - Depends on: T41.12.04, T41.12.05
 - Spec: FR-AGT-336, TR-AGT-015
@@ -1496,7 +1496,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.14.01 — Feature tools in the run tool set
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-AGT-105
@@ -1506,7 +1506,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.14.02 — One budget for runs and features
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.14.01, T39.06.01
 - Spec: FR-AGT-106
@@ -1516,7 +1516,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.14.03 — Redaction option and the model shown to the person
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.14.04
 - Spec: FR-AGT-513
@@ -1654,7 +1654,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.16.05 — Fuzzing workflow for the door targets
 
-- Status: review (list of targets of a recorded nightly run; every target of TargetRegistry runs, the five door targets included)
+- Status: review (fuzz-nightly run 2 ran before the list could be read: it ended red with findings, and "Open the reports" needs the secret FUZZ_SECURITY_TOKEN)
 - Priority: P1
 - Estimate: XS
 - Depends on: T41.16.04, T36.23.01
@@ -1699,7 +1699,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.17.02 — Streaming overhead benchmark
 
-- Status: review (first nightly run of the new step; here less than 0.01 ms for each delta)
+- Status: review (first nightly run of the job harness benchmarks; here less than 0.01 ms for each delta)
 - Priority: P2
 - Estimate: S
 - Depends on: T35.02.06
@@ -1710,7 +1710,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.17.03 — Web app size and speed budgets
 
-- Status: review (first nightly run of the job `perf` on GitHub)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: NFR-AGT-007, NFR-AGT-008
@@ -1720,7 +1720,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.17.04 — NativeAOT publish and smoke test
 
-- Status: review (first run of the job aot-smoke on the Tier 1 legs; osx-arm64 passed here)
+- Status: done
 - Estimate: M
 - Depends on: T02.04.01
 - Spec: NFR-AGT-012

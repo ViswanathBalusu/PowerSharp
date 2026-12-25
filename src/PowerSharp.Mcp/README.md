@@ -34,7 +34,13 @@ await using McpServerHost host = new McpServerBuilder()
 await host.RunAsync(stop);
 ```
 
-`UseSessions` takes a session provider of your own, `UseApproval` an approval handler, and `UseModel` a model for tools that need one. No tool needs one yet.
+`UseSessions` takes a session provider of your own, `UseApproval` an approval handler, and `UseModel` a model for tools that need one:
+
+```csharp
+builder.UseModel(new McpModelOptions { Client = chatClient, Redactor = new PatternRedactor() });
+```
+
+With a model there are the tools `generate_presentation`, `generate_alt_text`, `generate_notes`, `translate_presentation`, `summarize_presentation`, `review_presentation` and `ask_presentation`. What they read of a deck goes to that model. They can run as tasks, and they ask the person behind the client before they write over content or build a deck from the outline of the model.
 
 ## HTTP
 

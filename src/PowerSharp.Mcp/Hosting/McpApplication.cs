@@ -34,7 +34,7 @@ internal sealed class McpApplication : IMcpApplication, IDisposable
         var limits = new SessionLimits(options.CallTimeout, options.TimeProvider);
         _tasks = new TaskManager(options.TimeProvider, ReportUnexpected);
         _sandboxes = new SandboxProvider(options.AllowedRoots, options.RootsOfPrincipal, options.AllowOverwriteWithoutApproval);
-        _tools = new ToolHandler(options.Tools, _sandboxes, limits, _audit, new RequestStateProtector(options.TimeProvider), new ModelSource(options.Model, options.FeatureTools));
+        _tools = new ToolHandler(options.Tools, _sandboxes, limits, _audit, new RequestStateProtector(options.TimeProvider), new ProposalStore(options.TimeProvider), new ModelSource(options.Model, options.FeatureTools));
         _sessions = new SessionManager(options.Sessions, options.Session, options.DeckIdleTimeout, options.TimeProvider);
 
         // The limits of sessions that the host makes itself are not known here.
@@ -64,12 +64,12 @@ internal sealed class McpApplication : IMcpApplication, IDisposable
     public async ValueTask<McpToolResult> CallToolAsync(
         McpCaller caller, string name, IEnumerable<KeyValuePair<string, JsonElement>> arguments, CancellationToken cancellationToken)
     {
-        if (caller.CanRunTasks && _tools.RunsAsTask(name, caller, arguments.Any(static item => item.Key == "output" && Overwrites(item.Value))))
+        if (caller.CanRunTasks && _tools.IsLong(name))
         {
-            // The message that the arguments are part of is gone when the task reads them.
-            KeyValuePair<string, JsonElement>[] kept = [.. arguments.Select(static item => KeyValuePair.Create(item.Key, item.Value.Clone()))];
+            // The message that the arguments are part of is gone when a task reads them.
+            var kept = arguments.ToDictionary(static item => item.Key, static item => item.Value.Clone(), StringComparer.Ordinal);
             McpCaller later = caller with { CanRunTasks = false, Progress = null };
-            if (_tasks.TryStart(caller.Principal, stop => CallToolAsync(later, name, kept, stop).AsTask(), GroupOf(name)) is { } task)
+            if (_tools.RunsAsTask(name, caller, kept) && _tasks.TryStart(caller.Principal, stop => CallToolAsync(later, name, kept, stop).AsTask(), GroupOf(name)) is { } task)
             {
                 return new McpToolResult(string.Empty) { Task = task };
             }
@@ -79,11 +79,6 @@ internal sealed class McpApplication : IMcpApplication, IDisposable
 
         using SessionLease lease = await _sessions.AcquireAsync(caller.Principal, cancellationToken).ConfigureAwait(false);
         return await _tools.CallAsync(lease, caller, name, arguments, cancellationToken).ConfigureAwait(false);
-    }
-
-    private static bool Overwrites(JsonElement output)
-    {
-        return output.ValueKind == JsonValueKind.Object && output.TryGetProperty("overwrite", out JsonElement value) && value.ValueKind == JsonValueKind.True;
     }
 
     public McpTask GetTask(McpCaller caller, string id)

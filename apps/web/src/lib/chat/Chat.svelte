@@ -4,15 +4,19 @@
   import { t } from '../i18n/t';
   import InteractionPanel from '../interactions/InteractionPanel.svelte';
   import { keepFocusInSight } from '../shell/focusInSight';
+  import { getApp } from '../shell/context';
   import { notices } from '../shell/noticeList.svelte';
   import type { DeckView } from '../workspaces/deckView.svelte';
   import type { ChatSession } from './chatSession.svelte';
   import Composer from './Composer.svelte';
   import Message from './Message.svelte';
+  import ModelNotice from './ModelNotice.svelte';
   import Plan from './Plan.svelte';
   import RunStatus from './RunStatus.svelte';
 
   let { workspace, state: deck, chat, view }: { workspace: string; state: AgentUiState; chat: ChatSession; view: DeckView } = $props();
+
+  const { config } = getApp();
 
   let composer = $state<Composer>();
   let log = $state<HTMLElement>();
@@ -100,6 +104,7 @@
       onstop={() => chat.stop().catch((error: unknown) => notices.add(t('chat.stopFailed'), error))}
     />
     <Composer bind:this={composer} {workspace} {chat} {view} {isWorking} isAsked={isWaiting} invitation={deck.slides.length === 0 ? t('chat.askTopic') : t('chat.askChange')} />
+    <ModelNotice model={config.model} />
   </footer>
 </section>
 

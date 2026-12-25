@@ -21,11 +21,17 @@ internal sealed class ModelAnswer
     private readonly StringBuilder _text = new();
     private readonly PieceJoiner _pieces = new();
     private readonly PieceJoiner _reasoningPieces = new();
+    private readonly RedactionBinding? _redaction;
+    private readonly RedactionBinding.Restorer? _restorer;
+    private readonly RedactionBinding.Restorer? _reasoningRestorer;
     private readonly long _maxBytes;
     private long _bytes;
 
-    internal ModelAnswer(long maxBytes)
+    internal ModelAnswer(long maxBytes, RedactionBinding? redaction = null)
     {
+        _redaction = redaction;
+        _restorer = redaction?.CreateRestorer();
+        _reasoningRestorer = redaction?.CreateRestorer();
         _maxBytes = maxBytes;
     }
 
@@ -96,9 +102,10 @@ internal sealed class ModelAnswer
             }
         }
 
-        NewReasoning = reasoningText.ToString();
-        _ = _text.Append(text);
-        return text.ToString();
+        NewReasoning = Restore(_reasoningRestorer, reasoningText.ToString());
+        string restored = Restore(_restorer, text.ToString());
+        _ = _text.Append(restored);
+        return restored;
     }
 
     /// <summary>Ends the answer. What it returns is the last text: a sign for the half of a character whose other half never came.</summary>
@@ -110,8 +117,8 @@ internal sealed class ModelAnswer
             Reasoning = [.. Reasoning.Select(piece => new ChatResponseUpdate(ChatRole.Assistant, [piece])).ToChatResponse().Messages.SelectMany(message => message.Contents)];
         }
 
-        NewReasoning = _reasoningPieces.Complete();
-        string rest = _pieces.Complete();
+        NewReasoning = _reasoningRestorer?.Complete() + _reasoningPieces.Complete();
+        string rest = _restorer?.Complete() + _pieces.Complete();
         _ = _text.Append(rest);
         return rest;
     }
@@ -123,7 +130,20 @@ internal sealed class ModelAnswer
         Count(Calls.Sum(call => (long)Encoding.UTF8.GetByteCount(call.Json)));
     }
 
-    private static ModelToolCall Read(FunctionCallContent call, RunTranscript transcript, long maxBytes)
+    // The value can be longer than its placeholder, which a model can write as often as it wants.
+    private string Restore(RedactionBinding.Restorer? restorer, string text)
+    {
+        if (restorer is null)
+        {
+            return text;
+        }
+
+        string restored = restorer.Add(text);
+        Count(Math.Max(0, restored.Length - text.Length) * 3L);
+        return restored;
+    }
+
+    private ModelToolCall Read(FunctionCallContent call, RunTranscript transcript, long maxBytes)
     {
         string id = transcript.TakeCallId(call.CallId);
 
@@ -137,6 +157,7 @@ internal sealed class ModelAnswer
         try
         {
             JsonElement json = ToolJson.ReadArguments(call.Arguments ?? new Dictionary<string, object?>(), maxBytes);
+            json = _redaction?.Restore(json) ?? json;
             var arguments = new Dictionary<string, object?>(StringComparer.Ordinal);
             foreach (JsonProperty member in json.EnumerateObject())
             {

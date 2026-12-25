@@ -105,6 +105,11 @@ public static class PowerSharpTools
             all.Add(new ExportTool(options));
         }
 
+        if (options is { IncludeFeatureTools: true, Features: { } features })
+        {
+            all.AddRange(FeatureTools.Create(options, features));
+        }
+
         all.AddRange(options.AdditionalTools);
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (AIFunction tool in all)
@@ -141,7 +146,8 @@ public static class PowerSharpTools
     {
         foreach (string name in wanted ?? [])
         {
-            if (!names.Contains(name))
+            // A tool that needs a model can be named also where there is none.
+            if (!names.Contains(name) && !FeatureTools.Names.Contains(name, StringComparer.Ordinal))
             {
                 throw new ArgumentException(property + " names the tool '" + MessageText.Sanitize(name) + "', which does not exist.", parameterName);
             }

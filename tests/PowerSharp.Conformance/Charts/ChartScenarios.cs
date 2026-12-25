@@ -12,6 +12,7 @@ using PowerSharp.Formats;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Spreadsheet;
+using PowerSharp.Testing.Conformance;
 
 namespace PowerSharp.Conformance.Charts;
 
@@ -71,40 +72,10 @@ internal static class ChartScenarios
         return XElement.Load(part);
     }
 
-    /// <summary>
-    /// Gets a copy for the schema that [MS-ODRAWXML] prints, which differs from what PowerPoint writes and accepts in four places (spec 16 sections 5.11 and 5.12, corpus/charts/observations/chartex-requires).
-    /// These, and only these, get the form of the schema; everything else is checked as it is.
-    /// </summary>
+    /// <summary>Gets a copy for the schema that [MS-ODRAWXML] prints (<see cref="PrintedChartSchema"/>).</summary>
     public static byte[] ToPrintedSchema(byte[] file)
     {
-        XNamespace cx = "http://schemas.microsoft.com/office/drawing/2014/chartex";
-        using var stream = new MemoryStream();
-        stream.Write(file);
-        using (var package = new ZipArchive(stream, ZipArchiveMode.Update, leaveOpen: true))
-        {
-            foreach (ZipArchiveEntry entry in package.Entries.Where(static entry => entry.FullName.StartsWith("ppt/charts/chartEx", StringComparison.Ordinal) && entry.FullName.EndsWith(".xml", StringComparison.Ordinal)).ToArray())
-            {
-                using Stream part = entry.Open();
-                var root = XElement.Load(part);
-                foreach (XElement element in root.Descendants().Where(element => element.Name == cx + "axisId" || element.Name == cx + "binSize" || element.Name == cx + "binCount"))
-                {
-                    XAttribute value = element.Attribute("val")!;
-                    element.Value = value.Value;
-                    value.Remove();
-                }
-
-                foreach (XAttribute update in root.Descendants(cx + "externalData").Attributes(cx + "autoUpdate").ToArray())
-                {
-                    update.Parent!.SetAttributeValue("autoUpdate", update.Value);
-                    update.Remove();
-                }
-
-                part.SetLength(0);
-                root.Save(part);
-            }
-        }
-
-        return stream.ToArray();
+        return PrintedChartSchema.Convert(file);
     }
 
     /// <summary>Changes the first sheet of the workbook in a saved deck, for what only another application writes.</summary>

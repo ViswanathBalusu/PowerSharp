@@ -63,6 +63,10 @@ internal static class UseClusterMachine
     // The order of the slots of the post-base part of a standard cluster; the consonant modifiers are slots 1 and 2.
     private const int SlotBase = 0;
     private const int SlotCmBelow = 2;
+    private const int SlotVowelModAbove = 31;
+
+    /// <summary>U+0DCA SINHALA SIGN AL-LAKUNA: a virama after a consonant, a part of a vowel after a vowel sign.</summary>
+    private const int SinhalaAlLakuna = 0x0DCA;
 
     /// <summary>Finds the end of the cluster that starts at a character.</summary>
     /// <param name="categories">The classes of the characters.</param>
@@ -217,6 +221,19 @@ internal static class UseClusterMachine
             }
 
             selectorAllowed = false;
+            if (codePoints[p] == SinhalaAlLakuna && slot > SlotCmBelow)
+            {
+                // After a vowel sign it is the upper part of a vowel, as in the canonical decompositions of U+0DDA and U+0DDD.
+                if (slot > SlotVowelModAbove)
+                {
+                    return p;
+                }
+
+                slot = SlotVowelModAbove;
+                p++;
+                continue;
+            }
+
             if (c is UseCategory.Halant or UseCategory.ReorderingKiller)
             {
                 if (slot > SlotCmBelow)

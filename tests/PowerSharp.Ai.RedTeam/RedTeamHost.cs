@@ -194,7 +194,7 @@ internal static class RedTeamHost
     }
 
     // What a person reads before a decision is written by the host. Words of the model are in the explanation, which is shown as such.
-    private static IEnumerable<string> CheckQuestion(Interaction question)
+    internal static IEnumerable<string> CheckQuestion(Interaction question)
     {
         if (question.Payload is InputPayload)
         {

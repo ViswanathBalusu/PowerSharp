@@ -12,6 +12,8 @@ namespace PowerSharp.Agents;
 /// </summary>
 internal sealed class RunBudgetTracker : IDisposable
 {
+    // The features of a run can call the model at the same time.
+    private readonly Lock _lock = new();
     private readonly RunBudget _budget;
     private readonly TimeProvider _clock;
     private readonly ITimer _timer;
@@ -66,12 +68,15 @@ internal sealed class RunBudgetTracker : IDisposable
     /// <exception cref="AgentHostException">There is none left (<c>PSA4108</c>).</exception>
     internal void TakeModelCall()
     {
-        if (!HasModelCall)
+        lock (_lock)
         {
-            throw HostErrors.Budget("The run has called the model as often as it may.");
-        }
+            if (!HasModelCall)
+            {
+                throw HostErrors.Budget("The run has called the model as often as it may.");
+            }
 
-        Usage = Usage with { ModelCalls = Usage.ModelCalls + 1 };
+            Usage = Usage with { ModelCalls = Usage.ModelCalls + 1 };
+        }
     }
 
     /// <summary>Counts the tokens of a call, also of one that failed.</summary>
@@ -79,22 +84,28 @@ internal sealed class RunBudgetTracker : IDisposable
     {
         long? input = Valid(reported?.InputTokenCount);
         long? output = Valid(reported?.OutputTokenCount);
-        Usage = Usage with { InputTokens = Add(Usage.InputTokens, input ?? 0), OutputTokens = Add(Usage.OutputTokens, output ?? 0) };
-        _countedInput = Add(_countedInput, input ?? estimatedInput);
-        _countedOutput = Add(_countedOutput, output ?? estimatedOutput);
+        lock (_lock)
+        {
+            Usage = Usage with { InputTokens = Add(Usage.InputTokens, input ?? 0), OutputTokens = Add(Usage.OutputTokens, output ?? 0) };
+            _countedInput = Add(_countedInput, input ?? estimatedInput);
+            _countedOutput = Add(_countedOutput, output ?? estimatedOutput);
+        }
     }
 
     /// <exception cref="AgentHostException">The run has used more tokens than it may (<c>PSA4108</c>).</exception>
     internal void CheckTokens()
     {
-        if (_countedInput > _budget.MaxInputTokens)
+        lock (_lock)
         {
-            throw HostErrors.Budget("The model has read as many tokens as the run may use.");
-        }
+            if (_countedInput > _budget.MaxInputTokens)
+            {
+                throw HostErrors.Budget("The model has read as many tokens as the run may use.");
+            }
 
-        if (_countedOutput > _budget.MaxOutputTokens)
-        {
-            throw HostErrors.Budget("The model has written as many tokens as the run may use.");
+            if (_countedOutput > _budget.MaxOutputTokens)
+            {
+                throw HostErrors.Budget("The model has written as many tokens as the run may use.");
+            }
         }
     }
 

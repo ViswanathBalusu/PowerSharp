@@ -864,6 +864,8 @@ static PowerSharp.Ai.AgentSkill.Read(string! path) -> string!
 PowerSharp.Ai.MarkdownDeckImport
 PowerSharp.Ai.ToolsetOptions.IncludeEnhancementTools.get -> bool
 PowerSharp.Ai.ToolsetOptions.IncludeEnhancementTools.init -> void
+PowerSharp.Ai.ToolsetOptions.IncludeFeatureTools.get -> bool
+PowerSharp.Ai.ToolsetOptions.IncludeFeatureTools.init -> void
 PowerSharp.Ai.ToolsetOptions.MarkdownImporter.get -> PowerSharp.Ai.MarkdownDeckImport?
 PowerSharp.Ai.ToolsetOptions.MarkdownImporter.init -> void
 PowerSharp.Ai.ToolsetOptions.ProvenanceReader.get -> System.Func<PowerSharp.Presentation!, string!>?

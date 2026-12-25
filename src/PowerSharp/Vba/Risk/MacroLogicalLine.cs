@@ -37,7 +37,7 @@ internal sealed class MacroLogicalLine
     internal ReadOnlySpan<char> Masked => _masked.Span;
 
     /// <summary>Gets the string literals in order of their position.</summary>
-    internal IReadOnlyList<MacroLiteral> Literals => _literals;
+    internal List<MacroLiteral> Literals => _literals;
 
     /// <summary>Gets a value indicating whether the line has no code.</summary>
     internal bool IsBlank

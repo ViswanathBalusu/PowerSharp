@@ -157,9 +157,9 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.02.06 — Token estimator
 
-- Status: todo
+- Status: done
 - Estimate: S
-- Depends on: T38.02.01, T36.02.04, T36.02.06, T36.02.07, T36.02.09
+- Depends on: T38.02.01, T36.02.04, T36.02.06, T36.02.07, T36.02.09, T36.08.02
 - Spec: FR-AIX-013
 - Files: src/PowerSharp/Agent/Views/ITokenEstimator.cs, src/PowerSharp/Agent/Views/HeuristicTokenEstimator.cs, corpus/tokens/manifest.json
 - Done when: The heuristic of spec §5.3 is implemented without allocation and stays within ±15% of recorded reference counts on the token corpus.
@@ -169,7 +169,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 - Status: done
 - Estimate: M
-- Depends on: T38.02.06, T38.02.03
+- Depends on: T38.02.01, T38.02.03
 - Spec: FR-AIX-012, FR-AIX-114
 - Files: src/PowerSharp/Agent/Views/BudgetedWriter.cs, src/PowerSharp/Agent/Views/PromptProfiles.cs
 - Done when: `MaxTokens` keeps outlines first, allocates content round-robin per slide, cuts at paragraph boundaries, marks truncated nodes with refs, and the `Compact` profile meets its budget.
@@ -558,7 +558,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S38.02, S07.02, S08.01, S12.05
+- Depends on: T38.02.05, T38.02.08, S07.02, S08.01, S12.05
 - Spec: FR-AIX-020, FR-AIX-120..122
 - Story: As a generating agent, I want to know which layouts and placeholders a template offers and how much text fits, so that I can plan content that fits.
 - Acceptance criteria:
@@ -702,7 +702,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 - Status: todo
 - Milestone: M2
 - Priority: P1
-- Depends on: S38.02
+- Depends on: T38.02.05, T38.02.08
 - Spec: FR-AIX-080, FR-AIX-190, FR-AIX-191
 - Story: As a retrieval developer, I want decks split into stable, self-contained chunks with metadata, so that search and question answering cite precise slides.
 - Acceptance criteria:
@@ -743,7 +743,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 - Status: todo
 - Estimate: S
-- Depends on: T38.09.03, T38.02.06
+- Depends on: T38.09.03, T38.02.07
 - Spec: FR-AIX-191
 - Files: src/PowerSharp/Agent/Chunking/ChunkSplitter.cs
 - Done when: Oversized chunks split at paragraph boundaries with overlap, repeating the title context.
@@ -1072,7 +1072,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 - Status: todo
 - Milestone: M2
 - Priority: P1
-- Depends on: S38.02, S38.03, T35.02.03, T35.02.05, T35.02.06, T35.02.07
+- Depends on: T38.02.05, T38.02.08, S38.03, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-AIX-001..004
 - Story: As an agent developer, I want the agent interface fast and AOT-safe, so that interactive loops and native tools work.
 - Acceptance criteria:

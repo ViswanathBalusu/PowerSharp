@@ -8,7 +8,7 @@ using PowerSharp.Testing;
 namespace PowerSharp.Tests.Benchmarks;
 
 /// <summary>
-/// Runs the benchmarks of shapes and of format resolution on small sizes, so that they keep working (T09.24.01, T09.24.03, T10.24.01). With the
+/// Runs the benchmarks of shapes and of format resolution on small sizes, so that they keep working (T09.24.01, T09.24.03, T09.25.06, T10.24.01). With the
 /// environment variable <c>POWERSHARP_BENCHMARK</c> set, as in the performance job, it runs them at the sizes of the budgets, writes each result and
 /// fails when a budget is exceeded.
 /// </summary>
@@ -59,6 +59,19 @@ public sealed class ShapeBenchmarkTests
 
         Report(repair.ToString());
         AssertBudgets(results.All(static result => result.WithinBudget) && repair.WithinBudget, string.Join("; ", results.Select(static result => result.ToString())) + "; " + repair);
+    }
+
+    [TestMethod]
+    [Timeout(600_000)]
+    [Requirement("NFR-SHP-006")]
+    public void Routes_AreMeasured()
+    {
+        bool full = s_output is not null;
+        BudgetResult smart = full ? RoutingBenchmarks.Smart() : RoutingBenchmarks.Smart(20, 1);
+        BudgetResult elbow = full ? RoutingBenchmarks.Elbow() : RoutingBenchmarks.Elbow(20, 1);
+        Report(smart.ToString());
+        Report(elbow.ToString());
+        AssertBudgets(smart.WithinBudget && elbow.WithinBudget, smart + "; " + elbow);
     }
 
     [TestMethod]

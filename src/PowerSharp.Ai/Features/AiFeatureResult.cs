@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using PowerSharp.AgentInterface.Operations;
 
 namespace PowerSharp.Ai;
 
@@ -20,6 +21,9 @@ public abstract record AiFeatureResult
 
     /// <summary>Gets every change of the presentation, with the feature, the model and the time (FR-AIS-207); empty for a feature that changes nothing.</summary>
     public IReadOnlyList<AiChangeRecord> Changes { get; init; } = [];
+
+    /// <summary>Gets the operations that made the changes, in their order, so that a tool can make them again on the deck of a session.</summary>
+    internal IReadOnlyList<DeckOperation> Operations { get; init; } = [];
 
     /// <summary>Gets what the run used.</summary>
     public UsageSummary Usage { get; init; } = UsageSummary.Empty;

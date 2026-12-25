@@ -23,14 +23,7 @@ internal sealed class ToolLevelDriver : IAgentLevelDriver
     {
         // The deck begins as it does at the operation level, with the same clock and the same IDs.
         using var start = new ScenarioRun();
-        if (corpusDeck is not null)
-        {
-            start.Open(corpusDeck);
-        }
-        else if (start.Execute(new ScenarioStep(-1, ScenarioStepKind.Start, null, (JsonObject)scenario.Start.DeepClone(), [], [])) is { } failure)
-        {
-            throw new AgentStepException("The start failed: " + string.Join("; ", failure.Messages));
-        }
+        OperationLevelDriver.Begin(start, scenario, corpusDeck);
 
         using var session = new PresentationSession(new PresentationSessionOptions { Layout = ScenarioFonts.Layout, Resources = ScenarioImages.Resolver });
         DeckHandle deck = session.Add(start.Deck, "deck", leaveOpen: true);

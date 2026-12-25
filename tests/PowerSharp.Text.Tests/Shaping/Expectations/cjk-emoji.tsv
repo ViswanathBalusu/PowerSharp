@@ -1,0 +1,371 @@
+# Hangul: conjoining jamo compose to syllables, old jamo use ljmo, vjmo and tjmo
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1100 1161	47611=0+920	LV of U+1100
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1100 1169 11AB	47839=0+920	LVT of U+1100
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1101 1161	48199=0+920	LV of U+1101
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1101 1169 11AB	48427=0+920	LVT of U+1101
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1102 1161	48787=0+920	LV of U+1102
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1102 1169 11AB	49015=0+920	LVT of U+1102
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1103 1161	49375=0+920	LV of U+1103
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1103 1169 11AB	49603=0+920	LVT of U+1103
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1104 1161	49963=0+920	LV of U+1104
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1104 1169 11AB	50191=0+920	LVT of U+1104
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1105 1161	50551=0+920	LV of U+1105
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1105 1169 11AB	50779=0+920	LVT of U+1105
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1106 1161	51139=0+920	LV of U+1106
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1106 1169 11AB	51367=0+920	LVT of U+1106
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1107 1161	51727=0+920	LV of U+1107
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1107 1169 11AB	51955=0+920	LVT of U+1107
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1108 1161	52315=0+920	LV of U+1108
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1108 1169 11AB	52543=0+920	LVT of U+1108
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1109 1161	52903=0+920	LV of U+1109
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1109 1169 11AB	53131=0+920	LVT of U+1109
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	110A 1161	53491=0+920	LV of U+110A
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	110A 1169 11AB	53719=0+920	LVT of U+110A
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	110B 1161	54079=0+920	LV of U+110B
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	110B 1169 11AB	54307=0+920	LVT of U+110B
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	110C 1161	54667=0+920	LV of U+110C
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	110C 1169 11AB	54895=0+920	LVT of U+110C
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	110D 1161	55255=0+920	LV of U+110D
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	110D 1169 11AB	55483=0+920	LVT of U+110D
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	110E 1161	55843=0+920	LV of U+110E
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	110E 1169 11AB	56071=0+920	LVT of U+110E
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	110F 1161	56431=0+920	LV of U+110F
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	110F 1169 11AB	56659=0+920	LVT of U+110F
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1110 1161	57019=0+920	LV of U+1110
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1110 1169 11AB	57247=0+920	LVT of U+1110
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1111 1161	57607=0+920	LV of U+1111
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1111 1169 11AB	57835=0+920	LVT of U+1111
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1112 1161	58195=0+920	LV of U+1112
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1112 1169 11AB	58423=0+920	LVT of U+1112
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11A8	47612=0+920	LV syllable with U+11A8
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11A9	47613=0+920	LV syllable with U+11A9
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11AA	47614=0+920	LV syllable with U+11AA
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11AB	47615=0+920	LV syllable with U+11AB
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11AC	47616=0+920	LV syllable with U+11AC
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11AD	47617=0+920	LV syllable with U+11AD
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11AE	47618=0+920	LV syllable with U+11AE
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11AF	47619=0+920	LV syllable with U+11AF
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11B0	47620=0+920	LV syllable with U+11B0
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11B1	47621=0+920	LV syllable with U+11B1
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11B2	47622=0+920	LV syllable with U+11B2
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11B3	47623=0+920	LV syllable with U+11B3
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11B4	47624=0+920	LV syllable with U+11B4
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11B5	47625=0+920	LV syllable with U+11B5
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11B6	47626=0+920	LV syllable with U+11B6
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11B7	47627=0+920	LV syllable with U+11B7
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11B8	47628=0+920	LV syllable with U+11B8
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11B9	47629=0+920	LV syllable with U+11B9
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11BA	47630=0+920	LV syllable with U+11BA
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11BB	47631=0+920	LV syllable with U+11BB
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11BC	47632=0+920	LV syllable with U+11BC
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11BD	47633=0+920	LV syllable with U+11BD
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11BE	47634=0+920	LV syllable with U+11BE
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11BF	47635=0+920	LV syllable with U+11BF
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11C0	47636=0+920	LV syllable with U+11C0
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11C1	47637=0+920	LV syllable with U+11C1
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11C2	47638=0+920	LV syllable with U+11C2
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	D55C AD6D C5B4	58199=0+920|47976=1+920|54191=2+920	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1112 1161 11AB 1100 116E 11A8	58199=0+920|47976=3+920	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1113 1161	64174=0+920|64498=0+0	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	115F 1161	467=0+920|64498=0+0	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1100 1160 11A8	63907=0+920|64403=0+0|65003=0+0	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1100	372=0+920	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1161	469=0+920	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	11A8	540=0+920	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1100 1161 11EB	63783=0+920|64404=0+0|64659=0+0	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 11EB	63783=0+920|64404=0+0|64659=0+0	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1140 119E 11AB	63741=0+920	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1100 1100 1161	372=0+920|47611=0+920	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC01 11A8	47612=0+920|540=0+920	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	112B 1169 11BC	63950=0+920|64412=0+0|65023=0+0	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AE00 302E	1442=0+250|48123=0+920	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1100 119E 302F	1443=0+250|63301=0+920	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	3131 314F	1692=0+920|1722=1+920	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	BCF4 ACE0 C11C	51951=0+920|47835=1+920|53015=2+920	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	AC00 1161	47611=0+920|469=0+920	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	A960 1161 11A8	63878=0+920|64404=0+0|64592=0+0	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1100 1161 D7CB	63783=0+920|64404=0+0|64680=0+0	word or jamo sequence
+noto-sans-cjk-sc-regular.otf	Hang	ko	ltr	-	1100 D7B0	64279=0+920|64569=0+0	word or jamo sequence
+# Han and Kana: localized forms (locl), variation sequences, punctuation
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ltr	-	9AA8	45133=0+1000	localized zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ltr	-	76F4	27874=0+1000	localized zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ltr	-	4ECA	9771=0+1000	localized zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ltr	-	4EE4	9809=0+1000	localized zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ltr	-	5203	62118=0+1000	localized zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ltr	-	6D77	23487=0+1000	localized zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ltr	-	6236	18578=0+1000	localized zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ltr	-	7CF8	30792=0+1000	localized zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ltr	-	66DC	20608=0+1000	localized zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ltr	-	4E0E	9498=0+1000	localized zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ltr	-	8FD4	40110=0+1000	localized zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ltr	-	3001 3002	1397=0+1000|1398=1+1000	localized zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ltr	-	300C 300D	1408=0+1000|1409=1+1000	localized zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ltr	-	FF0C FF01	59058=0+1000|63147=1+1000	localized zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ltr	-	9AA8	45134=0+1000	localized zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ltr	-	76F4	27874=0+1000	localized zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ltr	-	4ECA	9772=0+1000	localized zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ltr	-	4EE4	9810=0+1000	localized zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ltr	-	5203	11139=0+1000	localized zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ltr	-	6D77	23487=0+1000	localized zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ltr	-	6236	18578=0+1000	localized zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ltr	-	7CF8	30792=0+1000	localized zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ltr	-	66DC	20609=0+1000	localized zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ltr	-	4E0E	9498=0+1000	localized zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ltr	-	8FD4	40111=0+1000	localized zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ltr	-	3001 3002	63145=0+1000|63146=1+1000	localized zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ltr	-	300C 300D	1408=0+1000|1409=1+1000	localized zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ltr	-	FF0C FF01	63148=0+1000|59047=1+1000	localized zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-HK	ltr	-	9AA8	45132=0+1000	localized zh-HK
+noto-sans-cjk-sc-regular.otf	Hani	zh-HK	ltr	-	76F4	27875=0+1000	localized zh-HK
+noto-sans-cjk-sc-regular.otf	Hani	zh-HK	ltr	-	4ECA	9772=0+1000	localized zh-HK
+noto-sans-cjk-sc-regular.otf	Hani	zh-HK	ltr	-	4EE4	9810=0+1000	localized zh-HK
+noto-sans-cjk-sc-regular.otf	Hani	zh-HK	ltr	-	5203	11139=0+1000	localized zh-HK
+noto-sans-cjk-sc-regular.otf	Hani	zh-HK	ltr	-	6D77	23487=0+1000	localized zh-HK
+noto-sans-cjk-sc-regular.otf	Hani	zh-HK	ltr	-	6236	18578=0+1000	localized zh-HK
+noto-sans-cjk-sc-regular.otf	Hani	zh-HK	ltr	-	7CF8	30792=0+1000	localized zh-HK
+noto-sans-cjk-sc-regular.otf	Hani	zh-HK	ltr	-	66DC	20609=0+1000	localized zh-HK
+noto-sans-cjk-sc-regular.otf	Hani	zh-HK	ltr	-	4E0E	9499=0+1000	localized zh-HK
+noto-sans-cjk-sc-regular.otf	Hani	zh-HK	ltr	-	8FD4	40112=0+1000	localized zh-HK
+noto-sans-cjk-sc-regular.otf	Hani	zh-HK	ltr	-	3001 3002	63145=0+1000|63146=1+1000	localized zh-HK
+noto-sans-cjk-sc-regular.otf	Hani	zh-HK	ltr	-	300C 300D	1408=0+1000|1409=1+1000	localized zh-HK
+noto-sans-cjk-sc-regular.otf	Hani	zh-HK	ltr	-	FF0C FF01	63148=0+1000|59047=1+1000	localized zh-HK
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	9AA8	45132=0+1000	localized ja
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	76F4	27873=0+1000	localized ja
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	4ECA	9770=0+1000	localized ja
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	4EE4	9808=0+1000	localized ja
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	5203	11138=0+1000	localized ja
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	6D77	23486=0+1000	localized ja
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	6236	18577=0+1000	localized ja
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	7CF8	30791=0+1000	localized ja
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	66DC	20607=0+1000	localized ja
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	4E0E	9497=0+1000	localized ja
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	8FD4	40109=0+1000	localized ja
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	3001 3002	1397=0+1000|1398=1+1000	localized ja
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	300C 300D	1408=0+1000|1409=1+1000	localized ja
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	FF0C FF01	59058=0+1000|59047=1+1000	localized ja
+noto-sans-cjk-sc-regular.otf	Hani	ko	ltr	-	9AA8	45132=0+1000	localized ko
+noto-sans-cjk-sc-regular.otf	Hani	ko	ltr	-	76F4	27873=0+1000	localized ko
+noto-sans-cjk-sc-regular.otf	Hani	ko	ltr	-	4ECA	9770=0+1000	localized ko
+noto-sans-cjk-sc-regular.otf	Hani	ko	ltr	-	4EE4	9808=0+1000	localized ko
+noto-sans-cjk-sc-regular.otf	Hani	ko	ltr	-	5203	62118=0+1000	localized ko
+noto-sans-cjk-sc-regular.otf	Hani	ko	ltr	-	6D77	58933=0+1000	localized ko
+noto-sans-cjk-sc-regular.otf	Hani	ko	ltr	-	6236	18577=0+1000	localized ko
+noto-sans-cjk-sc-regular.otf	Hani	ko	ltr	-	7CF8	30791=0+1000	localized ko
+noto-sans-cjk-sc-regular.otf	Hani	ko	ltr	-	66DC	62377=0+1000	localized ko
+noto-sans-cjk-sc-regular.otf	Hani	ko	ltr	-	4E0E	9497=0+1000	localized ko
+noto-sans-cjk-sc-regular.otf	Hani	ko	ltr	-	8FD4	62850=0+1000	localized ko
+noto-sans-cjk-sc-regular.otf	Hani	ko	ltr	-	3001 3002	1397=0+1000|1398=1+1000	localized ko
+noto-sans-cjk-sc-regular.otf	Hani	ko	ltr	-	300C 300D	1408=0+1000|1409=1+1000	localized ko
+noto-sans-cjk-sc-regular.otf	Hani	ko	ltr	-	FF0C FF01	59058=0+1000|59047=1+1000	localized ko
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	845B E0100	34624=0+1000|1=0+0	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	845B E0101	34624=0+1000|1=0+0	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	8FBB E0100	40043=0+1000|1=0+0	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	82A6 FE00	33707=0+1000|1=0+0	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	6F22 5B57	24227=0+1000|15364=1+1000	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	3402	2443=0+1000	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	20000	0=0+1000	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	4E2D 6587 6D4B 8BD5	9544=0+1000|20035=1+1000|23422=2+1000|38482=3+1000	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hira	ja	ltr	-	304B 3099	1471=0+1000	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hira	ja	ltr	-	306F 309A	1508=0+1000	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hira	ja	ltr	-	30AB 3099	1565=0+1000	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hira	ja	ltr	-	304C	1471=0+1000	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hira	ja	ltr	-	304B 309A	61876=0+1000	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hira	ja	ltr	-	30FC	1645=0+1000	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	65E5 672C 8A9E	20220=0+1000|20758=1+1000|37860=2+1000	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hira	ja	ltr	-	30C6 30B9 30C8	1591=0+1000|1578=1+1000|1593=2+1000	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	FF76 FF9E	59163=0+500|59203=0+500	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	337F	2311=0+1000	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	2026	735=0+1000	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	2014 2014	63143=0+2000	kana marks or variation sequence
+noto-sans-cjk-sc-regular.otf	Hani	ja	ltr	-	6F22 FE00	24227=0+1000|1=0+0	kana marks or variation sequence
+# Vertical text: vertical alternates (vert, vrt2) and vertical metrics
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	300C	59006=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	300D	59007=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	FF08	58994=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	FF09	58995=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	300E	59008=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	300F	59009=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	3010	59000=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	3011	59001=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	3001	58980=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	3002	58981=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	30FC	65339=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	301C	65154=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	2026	58988=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	2025	58989=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	FF1A	65454=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	FF1B	59073=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	FF1D	65455=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	FF3B	59012=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	FF3D	59013=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	FF5B	58996=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	FF5D	58997=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	3008	59004=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	3009	59005=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	300A	59002=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	300B	59003=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	3014	58998=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	3015	58999=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	3063	65191=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	30C3	65283=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	3083	65223=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	30A1	65249=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	3041	65157=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	30A3	65251=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	339D	2342=0@-500,-772+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	3314	65380=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	7E26 66F8 304D	31414=0@-500,-880+0,-1000|20660=1@-500,-880+0,-1000|65169=2@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	300C 65E5 672C 300D	59006=0@-500,-880+0,-1000|20220=1@-500,-880+0,-1000|20758=2@-500,-880+0,-1000|59007=3@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	672C 3001	20758=0@-500,-880+0,-1000|58980=1@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	30C7 30FC 30BF	65287=0@-500,-880+0,-1000|65339=1@-500,-880+0,-1000|65279=2@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	304C	65168=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	304B 3099	65168=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	0041	34=0@-304,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	0031	18=0@-277,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	2014	58990=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	2500	1078=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	2192	796=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	FF61	59142=0@-250,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	FF62	59143=0@-250,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	FF3F	58992=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	FFE3	65459=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	FF41	59111=0@-500,-772+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	FF11	59063=0@-500,-867+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	309B	65243=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hira	ja	ttb	-	30F7	65335=0@-500,-880+0,-1000	vertical ja
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	300C	59006=0@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	300D	59007=0@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	FF0C	58979=0@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	3002	58981=0@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	FF01	58984=0@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	FF1F	58985=0@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	3001	58980=0@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	FF1A	58982=0@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	201C 4E2D 201D	59008=0@-500,-880+0,-1000|9544=1@-500,-880+0,-1000|59009=2@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	4E2D 6587	9544=0@-500,-880+0,-1000|20036=1@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	FF08 4E2D FF09	58994=0@-500,-880+0,-1000|9544=1@-500,-880+0,-1000|58995=2@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	2026 2026	58988=0@-500,-880+0,-1000|58988=1@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	2014 2014	65147=0@-500,-1380+0,-2000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	300B	59003=0@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	3008	59004=0@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	FF1B	58983=0@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	300A 4E66 300B	59002=0@-500,-880+0,-1000|9617=1@-500,-880+0,-1000|59003=2@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	4F60 597D FF0C	9987=0@-500,-880+0,-1000|14225=1@-500,-880+0,-1000|58979=2@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hans	ttb	-	56FD	13185=0@-500,-880+0,-1000	vertical zh-Hans
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ttb	-	300C	59006=0@-500,-880+0,-1000	vertical zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ttb	-	300D	59007=0@-500,-880+0,-1000	vertical zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ttb	-	FF0C	63148=0@-500,-880+0,-1000	vertical zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ttb	-	3002	63146=0@-500,-880+0,-1000	vertical zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ttb	-	FF01	59047=0@-500,-880+0,-1000	vertical zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ttb	-	FF1F	59077=0@-500,-880+0,-1000	vertical zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ttb	-	3001	63145=0@-500,-880+0,-1000	vertical zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ttb	-	4E2D 6587	9544=0@-500,-880+0,-1000|20036=1@-500,-880+0,-1000	vertical zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ttb	-	FF08	58994=0@-500,-880+0,-1000	vertical zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ttb	-	FF1A	59072=0@-500,-880+0,-1000	vertical zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ttb	-	FF1B	59073=0@-500,-880+0,-1000	vertical zh-Hant
+noto-sans-cjk-sc-regular.otf	Hani	zh-Hant	ttb	-	570B	13212=0@-500,-880+0,-1000	vertical zh-Hant
+noto-sans-cjk-sc-regular.otf	Hang	ko	ttb	-	300C	59006=0@-500,-880+0,-1000	vertical ko
+noto-sans-cjk-sc-regular.otf	Hang	ko	ttb	-	D55C AD6D	58199=0@-460,-880+0,-1000|47976=1@-460,-880+0,-1000	vertical ko
+noto-sans-cjk-sc-regular.otf	Hang	ko	ttb	-	0028	63112=0@-169,-880+0,-1000	vertical ko
+noto-sans-cjk-sc-regular.otf	Hang	ko	ttb	-	0029	63113=0@-169,-880+0,-1000	vertical ko
+noto-sans-cjk-sc-regular.otf	Hang	ko	ttb	-	D55C AE00 002C	58199=0@-460,-880+0,-1000|48123=1@-460,-880+0,-1000|63114=2@-139,-880+0,-1000	vertical ko
+noto-sans-cjk-sc-regular.otf	Hang	ko	ttb	-	3008	59004=0@-500,-880+0,-1000	vertical ko
+noto-sans-cjk-sc-regular.otf	Hang	ko	ttb	-	AC00 3002	47611=0@-460,-880+0,-1000|58981=1@-500,-880+0,-1000	vertical ko
+noto-sans-cjk-sc-regular.otf	Hang	ko	ttb	-	FF1A	58982=0@-500,-880+0,-1000	vertical ko
+# Emoji: ZWJ, modifier, keycap, tag and flag sequences
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F600	2268=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F44D 1F3FD	2802=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F44B 1F3FF	2792=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F469 200D 1F680	701=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F468 200D 1F469 200D 1F467 200D 1F466	342=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F469 1F3FD 200D 1F4BB	503=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F3F3 FE0F 200D 1F308	2739=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F3F4 200D 2620 FE0F	2741=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	2764 FE0F	2656=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	2764 FE0F 200D 1F525	3329=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F9D1 200D 1F91D 200D 1F9D1	1554=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F9D1 1F3FB 200D 1F91D 200D 1F9D1 1F3FF	1328=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F469 200D 2764 FE0F 200D 1F48B 200D 1F468	718=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F415 200D 1F9BA	71=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F43B 200D 2744 FE0F	2745=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	0031 FE0F 20E3	2564=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	0023 FE0F 20E3	2563=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	002A FE0F 20E3	7=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	0039 FE0F 20E3	2572=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F1EB 1F1F7	2555=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F1E9 1F1EA	2556=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F1FA 1F1F8	2554=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F1EF 1F1F5	2553=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F1EE 1F1F3	1819=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F1FA 1F1F3	1937=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F1EA 1F1FA	1785=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F3F4 E0067 E0062 E0065 E006E E0067 E007F	1955=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F3F4 E0067 E0062 E0073 E0063 E0074 E007F	1956=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F3F4 E0067 E0062 E0077 E006C E0073 E007F	1957=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	2600 FE0F	3398=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	2602 FE0F	3970=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	2708 FE0F	4002=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	00A9 FE0F	2670=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	2122 FE0F	3351=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	203C FE0F	6=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F575 FE0F 200D 2640 FE0F	931=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F575 1F3FD 200D 2642 FE0F	924=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F3C3 200D 2640 FE0F	43=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F3C3 1F3FB 200D 2642 FE0F 200D 27A1 FE0F	17=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F441 FE0F 200D 1F5E8 FE0F	72=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F937 1F3FC	1129=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F48F	2117=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1FAF1 1F3FB 200D 1FAF2 1F3FF	3064=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F9D4 200D 2642 FE0F	1598=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F468 200D 1F9B0	352=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F9D1 200D 1F384	1544=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F636 200D 1F32B FE0F	939=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F642 200D 2194 FE0F	2933=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F426 200D 2B1B	2743=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F34B 200D 1F7E9	2678=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	26F9 FE0F 200D 2640 FE0F	3301=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F3CB 1F3FE	2730=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F9DC 1F3FD 200D 2640 FE0F	3221=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1FAF6 1F3FC	3263=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F9B8 200D 2642 FE0F	1215=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1FAE0	3963=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F170 FE0F	1959=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F201	1974=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	231A	2583=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	23E9	2585=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F004	3353=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F0CF	3354=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F1FF 1F1FC	1954=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F1E6 1F1F6	1726=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F468 200D 2695 FE0F	360=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F469 200D 2696 FE0F	714=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F9D1 200D 1F3A8	3189=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F46F 200D 2640 FE0F	767=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F93C 200D 2642 FE0F	1176=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F590 1F3FE	2917=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	270C 1F3FB	3317=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	261D 1F3FF	3284=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F91D 1F3FD	3058=0+1275	emoji sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F44D 1F3FD 1F44D	2802=0+1275|2815=4+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F600 1F600	2268=0+1275|2268=2+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F1EB 1F1F7 1F1E9 1F1EA	2555=0+1275|2556=4+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F1EB 1F1F7 1F1E9	2555=0+1275|3358=4+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F1EB	3360=0+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F469 200D	2089=0+1275|1=0+0	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	200D 1F469	1=0+0|2089=1+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F469 200D 1F600	2089=0+1275|1=0+0|2268=0+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F600 1F3FD	2268=0+1275|2063=0+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F3FD	2063=0+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F600 FE0E	2268=0+1275|1=0+0	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F600 FE0F	2268=0+1275|1=0+0	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	0031 20E3	2564=0+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	0031 FE0F	3346=0+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	0031 0032	3346=0+1275|3352=1+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F1FD 1F1FD	3330=0+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F468 200D 1F469 200D 1F467 200D 1F466 1F468 200D 1F469 200D 1F467	342=0+1275|341=11+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F3F4 E0067 E007F	3330=0+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F469 200C 1F680	2089=0+1275|1=0+0|3731=3+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F44D 0020 1F3FD	2815=0+1275|1=2+1275|2063=2+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	2764	2656=0+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	263A	1958=0+1275	neighbouring, incomplete or unknown sequence
+noto-color-emoji-regular.ttf	Zyyy	en	ltr	-	1F468 200D 1F468 200D 1F468 200D 1F468	2088=0+1275|1=0+0|2088=0+1275|1=0+0|2088=0+1275|1=0+0|2088=0+1275	neighbouring, incomplete or unknown sequence

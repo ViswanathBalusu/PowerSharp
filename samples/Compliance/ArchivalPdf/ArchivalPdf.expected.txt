@@ -1,0 +1,4 @@
+compliance pdfa-2a
+header %PDF-
+claims PDF/A part 2: True
+claims conformance A, which needs tags: True

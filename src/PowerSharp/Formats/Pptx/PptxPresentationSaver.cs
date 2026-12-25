@@ -481,13 +481,14 @@ internal sealed class PptxPresentationSaver
         PartName main = _loaded.MainName ?? PartName.Parse(PptxPartTable.Get(PartKind.Presentation).NamePattern!);
         PartName? source = _loaded.FindRelated(main, PartKind.VbaProject);
         bool untouched = _presentation.IsVbaProjectUntouched;
-        if (untouched && _variant.IsMacroEnabled)
+        VbaSignatureRequest? signing = _isCopy || !_variant.IsMacroEnabled ? null : _options.Vba.Signature;
+        if (untouched && _variant.IsMacroEnabled && signing is null)
         {
             return;
         }
 
         // A project that is dropped is not parsed for it: a damaged one must not stop a save that leaves it out.
-        VbaProject? project = untouched ? new VbaProject() : _presentation.VbaProject;
+        VbaProject? project = untouched && signing is null ? new VbaProject() : _presentation.VbaProject;
         if (project is null && source is null)
         {
             return;
@@ -512,10 +513,15 @@ internal sealed class PptxPresentationSaver
 
         if (_macros.Vba.Entry is { } entry)
         {
-            _drafts[entry.Name] = new PartDraft(entry.Name, entry.Kind, entry.Part.ContentType, entry.Part.Relationships)
+            VbaSignedProject? signed = signing is null ? null : SignProject(_macros.Content!, signing);
+            _drafts[entry.Name] = new PartDraft(
+                entry.Name,
+                entry.Kind,
+                entry.Part.ContentType,
+                signed is null ? entry.Part.Relationships : AddSignatureParts(entry.Name, entry.Part.Relationships, _loaded.RelationshipsOf(source), signed))
             {
                 Source = entry.Part.Source,
-                Blob = isVerbatim ? null : _macros.Content,
+                Blob = signed is { HadStreams: true } ? new VbaPartWriter.ProjectBlob(signed.Project) : isVerbatim ? null : _macros.Content,
             };
         }
 
@@ -530,6 +536,45 @@ internal sealed class PptxPresentationSaver
                 }
             }
         }
+    }
+
+    // The signature is over the bytes that the part gets (FR-VBA-126).
+    private VbaSignedProject SignProject(IBlobSource content, VbaSignatureRequest request)
+    {
+        using Stream stream = content.OpenRead();
+        byte[] project = new byte[(int)content.Length];
+        stream.ReadExactly(project);
+        return VbaSigner.Sign(project, request, _scope);
+    }
+
+    // The parts of new signatures take the place of those that the source has: nothing leads to these any more, so they fall out.
+    private ImmutableArray<Relationship> AddSignatureParts(PartName project, ImmutableArray<Relationship> relationships, ImmutableArray<Relationship> loaded, VbaSignedProject signed)
+    {
+        HashSet<PartName> replaced = [.. (loaded.IsDefault ? [] : loaded).Where(VbaSignatureLocator.IsSignature).Select(static relationship => relationship.ResolvedTarget).OfType<PartName>()];
+        var ids = new RelationshipIdAllocator();
+        ImmutableArray<Relationship>.Builder result = ImmutableArray.CreateBuilder<Relationship>();
+        foreach (Relationship relationship in relationships.Where(static relationship => !VbaSignatureLocator.IsSignature(relationship)))
+        {
+            _ = ids.Reserve(relationship.Id);
+            result.Add(relationship);
+        }
+
+        foreach (VbaNewSignature signature in signed.Signatures)
+        {
+            string stem = signature.Scheme == VbaSignatureScheme.V3 ? "/ppt/vbaProjectSignatureV3" : "/ppt/vbaProjectSignatureAgile";
+            var name = PartName.Parse(stem + ".bin");
+            for (int number = 2; _drafts.ContainsKey(name) && !replaced.Contains(name); number++)
+            {
+                name = PartName.Parse(FormattableString.Invariant($"{stem}{number}.bin"));
+            }
+
+            (string relationshipType, string contentType) = VbaSignatureLocator.PartTypesOf(signature.Scheme);
+            _ = _names.Reserve(name);
+            _drafts[name] = new PartDraft(name, PartKind.Unknown, contentType, []) { Blob = new VbaPartWriter.ProjectBlob(signature.Data) };
+            result.Add(new Relationship(ids.Allocate(), relationshipType, project.MakeRelative(name), TargetMode.Internal) { ResolvedTarget = name });
+        }
+
+        return result.ToImmutable();
     }
 
     // ---- images -------------------------------------------------------------------------------------------------------------------------------------------------------

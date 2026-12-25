@@ -1004,7 +1004,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Status: todo
 - Milestone: M3
 - Priority: P0
-- Depends on: S27.05, S27.08, S27.09, S27.11, S27.14, S36.14
+- Depends on: S27.05, S27.08, S27.09, S27.11, S27.14
 - Spec: FR-PDF-290..305, FR-PDF-102, SR-PDF-007, RR-PDF-014, TR-PDF-020
 - Story: As a compliance engineer, I want PDF/A output that passes veraPDF with zero findings, so that exported decks can be archived under regulation.
 - Acceptance criteria:
@@ -1509,7 +1509,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Status: todo
 - Milestone: M3
 - Priority: P0
-- Depends on: S27.03, S38.01, S38.02, S38.03
+- Depends on: S27.03, S38.01, T38.02.05, T38.02.08, S38.03
 - Spec: FR-PDF-480..487, FR-PDF-490..493
 - Story: As an AI agent, I want one validated `exportPresentation` request with PDF parameters, dry run and a compact result, so that I can export exactly what the typed API can and recover from errors myself.
 - Acceptance criteria:
@@ -1592,7 +1592,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S27.22, S38.04
+- Depends on: T27.22.03, S38.04
 - Spec: FR-PDF-488, FR-PDF-489, TR-PDF-029
 - Story: As an AI agent, I want to preflight a deck for a target format and conformance level before exporting, so that I can fix issues with suggested operations instead of reading failures.
 - Acceptance criteria:
@@ -1745,7 +1745,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.25.04 — AOT size check
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: none
 - Spec: NFR-PDF-008
@@ -1768,7 +1768,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S27.17, S27.18, S27.22
+- Depends on: T27.17.03, T27.17.04, T27.17.05, S27.18, T27.22.02, T27.22.03
 - Spec: IR-PDF-001, FR-PDF-305, FR-AIX-092
 - Story: As a developer or agent author, I want guides and samples for PDF export, conformance levels and the export request, so that I can choose the right options quickly.
 - Acceptance criteria:
@@ -1799,7 +1799,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 - Status: todo
 - Estimate: XS
-- Depends on: none
+- Depends on: T27.22.01, T27.23.04
 - Spec: FR-AIX-092, FR-PDF-487
 - Files: docs/llms-full.txt, docs/ai/export-requests.md
 - Done when: The export request envelope, PDF parameters, error codes and preflight rules are summarized for models, generated from the schemas.

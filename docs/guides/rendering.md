@@ -4,6 +4,30 @@
 
 In the examples `presentation` is a loaded deck and `slide` is one of its slides.
 
+<!-- snippet-context
+using PowerSharp;
+using PowerSharp.AgentInterface;
+using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paths;
+using PowerSharp.Graphics.Resources;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Fonts;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering;
+using PowerSharp.Rendering.Raster;
+using PowerSharp.Shapes;
+static Presentation presentation = null!;
+static Slide slide = null!;
+static Shape shape = null!;
+static RenderSession session = null!;
+static RenderOptions options = null!;
+static string fontFolder = null!;
+static int pages;
+-->
+
 ## Pages and sessions
 
 `BuildScene` and `RenderToImage` are for one page. For several pages create a `RenderSession`: it reads the fonts, themes and pictures once. A session belongs to one version of the presentation, which must not change while pages are built. Dispose the session afterwards.
@@ -168,7 +192,7 @@ private sealed class Outlines : ISceneOverlay
     }
 }
 
-private static Graphics.Paths.Path Box(RectangleF box)
+private static PowerSharp.Graphics.Paths.Path Box(RectangleF box)
 {
     return new PathBuilder()
         .MoveTo(new(box.Left, box.Top)).LineTo(new(box.Right, box.Top)).LineTo(new(box.Right, box.Bottom)).LineTo(new(box.Left, box.Bottom)).Close()

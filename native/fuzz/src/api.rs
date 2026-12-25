@@ -2,6 +2,7 @@
 
 use core::ffi::{c_char, c_void};
 use core::ptr;
+use core::sync::atomic::{AtomicU64, Ordering};
 
 use powersharp_render::abi_types::{
     PS_ERR_CALLBACK, PS_FORMAT_RGBA8_PREMUL, PS_OK, PsApi, PsCallbacks, PsContext,
@@ -12,6 +13,17 @@ use powersharp_render::ps_get_api;
 
 /// The lowest status that is defined, `PS_ERR_INTERNAL`.
 const LAST_STATUS: PsStatus = -10;
+
+/// How often each status came, by its number without the sign.
+static SEEN: [AtomicU64; 10] = [const { AtomicU64::new(0) }; 10];
+
+/// How often the calls that a target checks gave a status, since the program started. It tells a test that its inputs reach what
+/// they are for.
+#[must_use]
+pub fn times(status: PsStatus) -> u64 {
+    SEEN.get(status.unsigned_abs() as usize)
+        .map_or(0, |count| count.load(Ordering::Relaxed))
+}
 
 /// The table of the library.
 pub(crate) fn table() -> &'static PsApi {
@@ -28,6 +40,7 @@ pub(crate) fn check(status: PsStatus) -> PsStatus {
         status <= PS_OK && status > LAST_STATUS,
         "the status is {status}"
     );
+    SEEN[status.unsigned_abs() as usize].fetch_add(1, Ordering::Relaxed);
     status
 }
 

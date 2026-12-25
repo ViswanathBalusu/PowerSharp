@@ -1,4 +1,5 @@
 tool apply_operations
+tool ask_presentation
 tool ask_user
 tool build_from_outline
 tool describe_presentation
@@ -8,11 +9,17 @@ tool explain_formatting
 tool explain_text_layout
 tool export_presentation
 tool find_text
+tool generate_alt_text
+tool generate_notes
+tool generate_presentation
 tool get_schema
 tool lint_presentation
 tool measure_text
 tool render_contact_sheet
 tool render_slide
+tool review_presentation
+tool summarize_presentation
+tool translate_presentation
 tool undo
 tool update_plan
 == system TextContent

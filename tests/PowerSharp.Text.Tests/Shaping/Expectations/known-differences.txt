@@ -1,0 +1,72 @@
+# The rows of the expectation files that PowerSharp does not meet, and why (README.md). A line "## reason" starts a group; an entry is the file, font, language, settings
+# and characters of a row. The runner fails when a listed row holds.
+
+## A mark that GPOS leaves alone is placed by its combining class (spec 12 section 6.10.4, FR-LYT-147); HarfBuzz leaves it where it is when the font positions marks
+latin-greek-cyrillic.tsv	source-sans-3-variable.otf	vi	-	0061 0301 0302
+latin-greek-cyrillic.tsv	source-sans-3-variable.otf	vi	-	0078 0327 0328
+latin-greek-cyrillic.tsv	noto-sans-regular.ttf	vi	-	0061 0020 0301
+latin-greek-cyrillic.tsv	source-sans-3-variable.otf	vi	-	0061 0020 0301
+latin-greek-cyrillic.tsv	source-sans-3-variable.otf	mh	-	006D 0327
+
+## No fraction is made of the digits around U+2044: frac is no default feature (spec 12 section 6.10.3)
+latin-greek-cyrillic.tsv	noto-sans-regular.ttf	en	-	0033 2044 0034
+
+## U+0344 is always its decomposition U+0308 U+0301, since it is excluded from composition (UAX #15); HarfBuzz takes the glyph the font has for it
+latin-greek-cyrillic.tsv	noto-sans-regular.ttf	en	-	0344
+
+## The kashida U+0640 is Join_Causing and joins the letter after it, so heh is final (Unicode Standard section 9.2, rules R1 to R7)
+arabic-hebrew.tsv	noto-sans-arabic-regular.ttf	fa	-	0640 0647
+
+## A ZWJ between lam and alef does not keep the font from forming the ligature (Unicode Standard section 23.2: a joiner asks for the more connected form)
+arabic-hebrew.tsv	noto-sans-arabic-regular.ttf	ar	-	0644 200D 0627
+arabic-hebrew.tsv	noto-sans-arabic-regular.ttf	ar	-liga	0644 200D 0627
+
+## Hebrew points stand in canonical order (UAX #15, spec 12 section 6.10.1, step 1); HarfBuzz has an order of its own. The glyphs stand at the same places
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	05E9 05BC 05C1
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	05E9 05C1 05BC
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	05E9 05BC 05C2
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	05E9 05C2 05B8 05BC
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	05E9 05B8 05BC 05C2
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	05D1 05B0 05BC
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	05D1 05BC 05B0
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	05D1 05B0 05BC 05E8 05B5 05D0 05E9 05B4 05C1 05D9 05EA
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	05D1 05B8 05BC 05E8 05B8 05D0
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	05D9 05B4 05E9 05B0 05C2 05E8 05B8 05D0 05B5 05DC
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	05E9 05B8 05C1 05DC 05D5 05B9 05DD
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	05D7 05B2 05E0 05BB 05DB 05B8 05BC 05D4
+
+## A Hebrew presentation form is always its canonical decomposition, so that equivalent texts look the same (UAX #15); HarfBuzz takes the glyph the font has for it
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	FB2A
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	FB2C
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	FB31
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	FB4B
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	FB1D
+arabic-hebrew.tsv	noto-sans-hebrew-regular.ttf	he	-	FB1F
+
+## A character that the face lacks is .notdef (spec 12 section 6.10.1, step 2), since font fallback comes before shaping; HarfBuzz takes the space glyph for U+00A0
+indic.tsv	noto-sans-gujarati-regular.ttf	gu	-	00A0 0ABF
+
+## Ra, halant and ZWJ of Kannada: HarfBuzz reads this usage of old texts as Ra, ZWJ and halant; spec 12 has no such exception
+indic.tsv	noto-sans-kannada-regular.ttf	kn	-	0CB0 0CCD 200D 0C95
+
+## What does not fit the cluster of the Microsoft Khmer specification (FR-LYT-174), such as a coeng without a consonant, is a broken cluster with a dotted circle of its own
+sea-use.tsv	noto-sans-khmer-variable.ttf	km	-	1780 17D2
+sea-use.tsv	noto-sans-khmer-variable.ttf	km	-	1794 17D2
+sea-use.tsv	noto-sans-khmer-variable.ttf	km	-	1780 17D2 1780 17D2
+sea-use.tsv	noto-sans-khmer-variable.ttf	km	-	179F 17D2 179A 17D2 178F 17B8
+sea-use.tsv	noto-sans-khmer-variable.ttf	km	-	1780 17D2 200D 1780
+sea-use.tsv	noto-sans-khmer-variable.ttf	km	-	1780 200C 17D2 1780
+sea-use.tsv	noto-sans-khmer-variable.ttf	km	-	1794 17CA 17D2 179A 17CA
+
+## PowerSharp and HarfBuzz round the variation deltas of anchors at different steps; OpenType leaves the rounding open
+sea-use.tsv	noto-sans-khmer-variable.ttf	km	wght=300	1780 1798 17D2 1796 17BB 1787 17B6
+sea-use.tsv	noto-sans-khmer-variable.ttf	km	wght=300	179F 17CA 17B8
+sea-use.tsv	noto-sans-khmer-variable.ttf	km	wght=300	1780 17C9 17B8
+
+## The clusters of a reordered Myanmar syllable become one cluster, also where a grapheme cluster ends inside it
+sea-use.tsv	noto-sans-myanmar-regular.ttf	my	-	1000 103B 103D 1014 103A 1010 1031 102C 103A
+sea-use.tsv	noto-sans-myanmar-regular.ttf	my	-	1000 103C 103D 1031 1038
+sea-use.tsv	noto-sans-myanmar-regular.ttf	my	-	1000 103C 1031 102C 103A
+
+## Nga and asat are a syllable of the Microsoft Myanmar specification, so only the virama after them is a broken cluster; HarfBuzz puts a kinzi on a dotted circle
+sea-use.tsv	noto-sans-myanmar-regular.ttf	my	-	1004 103A 1039

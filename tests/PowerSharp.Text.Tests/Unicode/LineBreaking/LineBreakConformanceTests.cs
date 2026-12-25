@@ -1,7 +1,5 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Globalization;
-using System.Text;
 using PowerSharp.Testing;
 using PowerSharp.Text.Unicode;
 
@@ -99,34 +97,6 @@ public sealed class LineBreakConformanceTests
         }
 
         return [.. result];
-    }
-
-    /// <summary>Parses a case ("x 0041 / 0020 x ..." with U+00D7 for x and U+00F7 for /) into the text and the UTF-16 indices of the U+00F7 marks.</summary>
-    internal static (string Text, List<int> Breaks) ParseCase(string data)
-    {
-        StringBuilder text = new();
-        List<int> breaks = [];
-        foreach (string token in data.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (token == "\u00F7")
-            {
-                breaks.Add(text.Length);
-            }
-            else if (token != "\u00D7")
-            {
-                int codePoint = int.Parse(token, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-                if (codePoint < 0x10000)
-                {
-                    text.Append((char)codePoint);
-                }
-                else
-                {
-                    text.Append(char.ConvertFromUtf32(codePoint));
-                }
-            }
-        }
-
-        return (text.ToString(), breaks);
     }
 
     internal static string RepositoryRoot()

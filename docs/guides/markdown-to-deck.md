@@ -8,6 +8,15 @@ The code of this guide is the program [samples/PowerSharp.Samples.MarkdownToDeck
 dotnet run --project samples/PowerSharp.Samples.MarkdownToDeck -c Release
 ```
 
+<!-- snippet-context
+using PowerSharp;
+using PowerSharp.Import.Markdown;
+using PowerSharp.Primitives.Resources;
+using PowerSharp.Rendering;
+static string source = null!;
+static MarkdownImportResult result = null!;
+-->
+
 ## Import
 
 ```csharp

@@ -113,7 +113,10 @@ internal sealed class MediaWriter
 
         // PowerPoint does not open a file with p14:media next to a:wavAudioFile, so a sound with times or captions is an a:audioFile, which has no name.
         bool isWave = frame.Source is EmbeddedWave && !hasTimes && !(office >= 0 && FindMedia(GraphicDataXml.Load(payloads[office], map))?.Element(XName.Get("extLst", P14)) is not null);
-        bool isNewElement = isNewSource || (frame.Source is EmbeddedWave && !isWave && legacy >= 0 && payloads[legacy].LocalName == "wavAudioFile");
+
+        // A frame that was read from another format has no element yet.
+        bool isWithoutElement = legacy < 0 && office < 0 && frame.Source is not MissingMedia;
+        bool isNewElement = isNewSource || isWithoutElement || (frame.Source is EmbeddedWave && !isWave && legacy >= 0 && payloads[legacy].LocalName == "wavAudioFile");
         if (isNewElement)
         {
             PreservedPayload? before = legacy < 0 ? null : payloads[legacy];

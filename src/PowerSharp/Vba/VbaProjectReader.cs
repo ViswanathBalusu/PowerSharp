@@ -89,7 +89,7 @@ internal sealed class VbaProjectReader : IDisposable
     /// <returns>The project, or <see langword="null"/> when the document holds no VBA project.</returns>
     /// <exception cref="ObjectDisposedException">The reader was disposed.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.CorruptDocumentException">The bytes are not a compound file that can be read (PS0671).</exception>
-    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The directory is larger than <c>MaxCfbDirectoryEntries</c> (PS0511).</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The project is larger than <see cref="VbaLimits.MaxProjectBytes"/>, or its directory than <c>MaxCfbDirectoryEntries</c> (PS0511).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     internal VbaProject? GetProject()
     {
@@ -152,6 +152,7 @@ internal sealed class VbaProjectReader : IDisposable
         }
 
         _scope.Cancellation.ThrowIfCancellationRequested();
+        VbaLimits.CheckProjectBytes(_source.Length, _scope);
         Stream stream = _source.OpenRead();
         CompoundFile? file = null;
         try

@@ -7,6 +7,7 @@ using PowerSharp.Formats.Ppt.Persist;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security.Rc4;
+using PowerSharp.Vba;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -45,7 +46,7 @@ internal static class PptPresentationWriter
         var writer = new RecordWriter(content, scope.Diagnostics, PptStreamSet.PowerPointDocumentName);
         var persist = new PersistWriter(writer, scope.Diagnostics);
         var plan = PptWritePlan.Create(presentation, options.WriteRoundTripRecords, persist.Allocate, request?.Slides);
-        using var context = new PptWriteContext(presentation, options, scope, plan, stage ?? new PptDrawingStage(presentation, options, scope, services, losses), services, losses, request?.Forms);
+        using var context = new PptWriteContext(presentation, options, scope, plan, stage ?? new PptDrawingStage(presentation, options, scope, services, losses, request?.VbaSignature), services, losses, request?.Forms);
         using DowngradedOoxmlTagWriter? copies = options.PreserveDowngradedOoxml && request is { Encrypts: true } ? new DowngradedOoxmlTagWriter(context) : null;
         var pages = new List<byte[]>(plan.Pages.Length);
         foreach (PptPageEntry page in plan.Pages)
@@ -147,4 +148,7 @@ internal sealed record PptWriteRequest(PptWriteLosses Losses, FrameForms Forms)
 
     /// <summary>Gets a value indicating whether the password of the presentation encrypts the parts. A preview has no use for that.</summary>
     internal bool Encrypts { get; init; } = true;
+
+    /// <summary>Gets the signature that the VBA project gets, or <see langword="null"/>. A preview asks for none: it does not use a private key.</summary>
+    internal VbaSignatureRequest? VbaSignature { get; init; }
 }

@@ -69,6 +69,21 @@ public sealed class BudgetedWriterTests
     }
 
     [TestMethod]
+    public void WhatStandsBesideTheSlides_LeavesRoomForTheOutlines()
+    {
+        // In full detail the layouts alone are larger than this budget.
+        using Presentation deck = Deck(5, 3);
+        int whole = s_tokens.Count(deck.Describe(new DescribeOptions(DetailLevel.Full)).ToJson());
+        int budget = whole / 4;
+
+        DeckView view = deck.Describe(new DescribeOptions(DetailLevel.Full) { MaxTokens = budget });
+
+        Assert.IsLessThanOrEqualTo(budget, s_tokens.Count(view.ToJson()));
+        Assert.HasCount(5, view.Deck["slides"].AsArray());
+        Assert.Contains("\"truncated\":true", view.ToJson());
+    }
+
+    [TestMethod]
     public void TheCompactProfileFitsFiftySlidesIntoItsBudget()
     {
         using Presentation deck = Deck(50, 8);

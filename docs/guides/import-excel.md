@@ -2,6 +2,21 @@
 
 `PowerSharp.Spreadsheet.Import` reads workbooks (`.xlsx`, `.xlsm`, `.xltx`, `.xltm`) and CSV files, and puts ranges on slides as tables and charts as charts that can be edited. Excel is not needed. A workbook is only read; nothing that is imported changes it. The code below is compiled and run by `ImportExcelGuideSnippets`. The rules are in [chapter 31 of the specification](../spec/31-import.md).
 
+<!-- snippet-context
+using PowerSharp;
+using PowerSharp.Formats;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Shapes;
+using PowerSharp.Spreadsheet;
+using PowerSharp.Spreadsheet.Import;
+static Presentation presentation = null!;
+static Stream file = null!;
+static Workbook workbook = null!;
+static ShapeCollection shapes = null!;
+static WorkbookTableImportResult table = null!;
+-->
+
 ## Open and look
 
 ```csharp

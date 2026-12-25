@@ -9,6 +9,7 @@ using PowerSharp.Fuzz.Scene;
 using PowerSharp.Fuzz.Seeds;
 using PowerSharp.Fuzz.Svg;
 using PowerSharp.Fuzz.Targets;
+using PowerSharp.Fuzz.Vba;
 using PowerSharp.Fuzz.Xps;
 
 namespace PowerSharp.Fuzz;
@@ -158,6 +159,14 @@ public sealed class TargetRegistry
             .Register(new InkMLTarget())
             .Register(new ActiveXTarget())
             .Register(new GlbTarget())
+
+            // PowerSharp, VBA projects (spec 33)
+            .Register(new VbaCompressionTarget())
+            .Register(new VbaDirTarget())
+            .Register(new VbaProjectTextTarget())
+            .Register(new VbaSignatureTarget())
+            .Register(new VbaSourceTarget())
+            .Register(new VbaProjectTarget())
 
             // PowerSharp, OpenDocument (spec 23)
             .Register(new OdfGeometryTarget())

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Shapes;
@@ -126,6 +127,7 @@ internal sealed class PptModelStructureSource : IPptStructureSource
 /// <item><term>PS2259 <c>customXml</c></term><description>Custom XML parts are dropped: the structure of <c>MsoDataStore</c> is not confirmed, so the writer only preserves what it loaded (FR-PPT-006, open question 4).</description></item>
 /// <item><term>PS2258 <c>font.embedded</c></term><description>Embedded fonts are dropped unless <see cref="PptSaveOptions.EmbedFonts"/> is set and the permissions of the font allow embedding.</description></item>
 /// <item><term>PS2256 <c>placeholder.type</c>, <c>placeholder.orientation</c></term><description>A placeholder type outside <c>ST_PlaceholderType</c> is written as a content placeholder; a vertical placeholder other than title, body or content is written horizontal.</description></item>
+/// <item><term>PS2256 <c>placeholder.headerFooter</c></term><description>With <see cref="PptSaveOptions.WriteRoundTripRecords"/> off, a slide shows the date, footer and number of its master, so one that the master does not have is dropped.</description></item>
 /// <item><term>PS2257 <c>hyperlink.targetFrame</c>, <c>hyperlink.history</c>, <c>hyperlink.colorSource</c></term><description>Hyperlink options that <c>InteractiveInfoAtom</c> and <c>ExHyperlinkContainer</c> cannot hold are dropped (FR-PPT-191, FR-PPT-195).</description></item>
 /// <item><term>PS2264 <c>theme.roundTrip</c></term><description>With <see cref="PptSaveOptions.WriteRoundTripRecords"/> off, theme features beyond the scheme colors and fonts are reduced; information level, reported once.</description></item>
 /// </list>
@@ -337,6 +339,14 @@ internal sealed class StructureLossRules : IPptLossRule
             && placeholder.Type is not (PlaceholderType.Title or PlaceholderType.Body or PlaceholderType.Object))
         {
             recorder.Report("PS2256", ConversionLossKind.Approximated, LossSeverity.Minor, "placeholder.orientation", "written as a horizontal placeholder");
+        }
+        else if (!recorder.Options.WriteRoundTripRecords
+            && placeholder.Type is PlaceholderType.DateTime or PlaceholderType.Footer or PlaceholderType.SlideNumber
+            && shape.Tree?.Parent is Slide { Layout.Master: { } master }
+            && !master.Shapes.Shapes.Any(other => other.Placeholder?.Type == placeholder.Type))
+        {
+            // The settings of the slide turn on the item of the master, and this master has none.
+            recorder.Report("PS2256", ConversionLossKind.Dropped, LossSeverity.Minor, "placeholder.headerFooter", "omitted; the master has none");
         }
     }
 

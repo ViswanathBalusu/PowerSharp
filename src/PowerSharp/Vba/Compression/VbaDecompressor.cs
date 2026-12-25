@@ -41,15 +41,21 @@ internal static class VbaDecompressor
     /// <summary>The number of decompressed bytes in every chunk but the last.</summary>
     internal const int ChunkSize = 4096;
 
-    /// <summary>The default bound of the decompressed size (FR-VBA-180: 128 MiB).</summary>
-    internal const long DefaultMaxOutputBytes = 128L * 1024 * 1024;
-
-    /// <summary>The default bound of the decompressed size divided by the compressed size (FR-VBA-180: 2000:1).</summary>
-    internal const int DefaultMaxExpansionRatio = 2000;
-
     private const byte SignatureByte = 0x01;
     private const int HeaderSignature = 0b011;
     private const int MinCopyLength = 3;
+    private const int MaxChunkBytes = ChunkSize + 2;
+
+    /// <summary>
+    /// Returns the most bytes a compressed container of at most <paramref name="maxSourceBytes"/> decompressed bytes can have: the
+    /// signature byte and, per 4096-byte chunk, a header and at most 4096 stored bytes.
+    /// </summary>
+    /// <param name="maxSourceBytes">The decompressed bound.</param>
+    /// <returns>The compressed bound.</returns>
+    internal static long MaxCompressedBytes(long maxSourceBytes)
+    {
+        return 1 + (((maxSourceBytes + ChunkSize - 1) / ChunkSize) * MaxChunkBytes);
+    }
 
     /// <summary>
     /// Decompresses <paramref name="input"/>, a complete CompressedContainer, into a pooled buffer.
@@ -66,8 +72,8 @@ internal static class VbaDecompressor
     /// <exception cref="ArgumentOutOfRangeException">A limit is not positive.</exception>
     internal static VbaDecompressedBuffer Decompress(
         ReadOnlySpan<byte> input,
-        long maxOutputBytes = DefaultMaxOutputBytes,
-        int maxExpansionRatio = DefaultMaxExpansionRatio)
+        long maxOutputBytes = VbaLimits.MaxDecompressedStreamBytes,
+        int maxExpansionRatio = VbaLimits.MaxExpansionRatio)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(maxOutputBytes);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxExpansionRatio);

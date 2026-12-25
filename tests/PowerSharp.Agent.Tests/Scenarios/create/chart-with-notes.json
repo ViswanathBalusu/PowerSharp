@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 1,
+  "id": "create/chart-with-notes",
+  "kind": "create",
+  "goal": "Make one slide with a column chart of the sales of north and south in two quarters, say what it shows for people who cannot see it, look at it, and add a note for the speaker.",
+  "start": {
+    "empty": {}
+  },
+  "levels": [
+    "operation",
+    "tool"
+  ],
+  "script": {
+    "steps": [
+      {
+        "do": "apply",
+        "ops": [
+          {
+            "op": "setProperties",
+            "core": {
+              "title": "Regions"
+            }
+          },
+          {
+            "op": "addSlide",
+            "layout": {
+              "type": "titleOnly"
+            },
+            "placeholders": {
+              "title": "Sales grew in both regions"
+            },
+            "as": "c"
+          },
+          {
+            "op": "addChart",
+            "slide": "$c",
+            "bounds": {
+              "x": "1in",
+              "y": "2in",
+              "width": "8in",
+              "height": "4in"
+            },
+            "type": "clusteredColumn",
+            "data": {
+              "categories": [
+                "Q1",
+                "Q2"
+              ],
+              "series": [
+                {
+                  "name": "North",
+                  "values": [
+                    100,
+                    120
+                  ]
+                },
+                {
+                  "name": "South",
+                  "values": [
+                    90,
+                    95
+                  ]
+                }
+              ]
+            },
+            "as": "ch"
+          },
+          {
+            "op": "setAltText",
+            "target": "$ch",
+            "altText": "Columns of the sales of both regions, which grow from the first to the second quarter"
+          }
+        ]
+      },
+      {
+        "do": "describe",
+        "detail": "content"
+      },
+      {
+        "do": "apply",
+        "ops": [
+          {
+            "op": "setNotes",
+            "slide": "slide#1",
+            "text": "Say that the south began later."
+          }
+        ]
+      }
+    ],
+    "turns": [
+      {
+        "request": {
+          "lastMessageContains": "column chart"
+        },
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c1",
+                  "name": "apply_operations",
+                  "arguments": {
+                    "ops": [
+                      {
+                        "op": "setProperties",
+                        "core": {
+                          "title": "Regions"
+                        }
+                      },
+                      {
+                        "op": "addSlide",
+                        "layout": {
+                          "type": "titleOnly"
+                        },
+                        "placeholders": {
+                          "title": "Sales grew in both regions"
+                        },
+                        "as": "c"
+                      },
+                      {
+                        "op": "addChart",
+                        "slide": "$c",
+                        "bounds": {
+                          "x": "1in",
+                          "y": "2in",
+                          "width": "8in",
+                          "height": "4in"
+                        },
+                        "type": "clusteredColumn",
+                        "data": {
+                          "categories": [
+                            "Q1",
+                            "Q2"
+                          ],
+                          "series": [
+                            {
+                              "name": "North",
+                              "values": [
+                                100,
+                                120
+                              ]
+                            },
+                            {
+                              "name": "South",
+                              "values": [
+                                90,
+                                95
+                              ]
+                            }
+                          ]
+                        },
+                        "as": "ch"
+                      },
+                      {
+                        "op": "setAltText",
+                        "target": "$ch",
+                        "altText": "Columns of the sales of both regions, which grow from the first to the second quarter"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c2",
+                  "name": "describe_presentation",
+                  "arguments": {
+                    "detail": "content"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c3",
+                  "name": "apply_operations",
+                  "arguments": {
+                    "ops": [
+                      {
+                        "op": "setNotes",
+                        "slide": "slide#1",
+                        "text": "Say that the south began later."
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "text": "Done."
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "on": "view",
+      "expect": [
+        {
+          "at": "/deck/slides",
+          "count": 1
+        },
+        {
+          "at": "/deck/slides/0/notes",
+          "equals": "Say that the south began later."
+        },
+        {
+          "at": "/deck/slides/0/shapes",
+          "where": {
+            "kind": "chart"
+          },
+          "get": "/chart/series/0/values",
+          "equals": [
+            100,
+            120
+          ]
+        }
+      ]
+    },
+    {
+      "on": "lint",
+      "absent": [
+        "PSL3801",
+        "PSL3810",
+        "PSL3820"
+      ]
+    },
+    {
+      "on": "result",
+      "step": 0,
+      "expect": [
+        {
+          "at": "/operations",
+          "where": {
+            "status": "applied"
+          },
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

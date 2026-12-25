@@ -18,6 +18,10 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <PackAsTool>true</PackAsTool>
+    <!-- A tool is run and not referenced: the XML documentation of the libraries (17 MB of PowerSharp alone) stays out, and so do their symbols, which their own symbol packages have. -->
+    <AllowedReferenceRelatedFileExtensions>.none</AllowedReferenceRelatedFileExtensions>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
     <RollForward>Major</RollForward>
   </PropertyGroup>
 </Project>

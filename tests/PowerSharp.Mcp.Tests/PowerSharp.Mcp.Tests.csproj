@@ -17,6 +17,10 @@
 
   <ItemGroup>
     <Compile Include="..\PowerSharp.Ai.Tests\Schemas.cs" Link="Schemas.cs" />
+    <Compile Include="..\PowerSharp.Ai.Tests\Features\FakeModel.cs" Link="FakeModel.cs" />
+    <!-- T05.12.03: the bomb corpus is made in process, as in PowerSharp.Conformance. -->
+    <Compile Include="..\..\tools\bombs\BombDeflate.cs" Link="Bombs\BombDeflate.cs" />
+    <Compile Include="..\..\tools\bombs\BombGenerator.cs" Link="Bombs\BombGenerator.cs" />
   </ItemGroup>
 
 </Project>

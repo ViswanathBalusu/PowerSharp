@@ -1,0 +1,23 @@
+{
+  "kind": "text",
+  "language": "bg",
+  "script": "Cyrl",
+  "source": "team",
+  "license": "MIT",
+  "textSha256": "c4d7ed4e87b86b5d76b2da4984451464a9faa902b3758415304e7236336f8616",
+  "tokenizers": [
+    {
+      "name": "cl100k_base",
+      "version": "sha256:223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    },
+    {
+      "name": "o200k_base",
+      "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    }
+  ],
+  "samples": ["1", "2"],
+  "counts": {
+    "cl100k_base": [94, 86],
+    "o200k_base": [64, 53]
+  }
+}

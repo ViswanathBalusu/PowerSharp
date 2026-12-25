@@ -1,0 +1,7 @@
+SELECT r.name AS region, SUM(o.amount) AS revenue, COUNT(DISTINCT o.customer_id) AS customers
+FROM orders o
+JOIN regions r ON r.id = o.region_id
+WHERE o.created_at >= DATE '2026-01-01' AND o.status <> 'cancelled'
+GROUP BY r.name
+HAVING SUM(o.amount) > 10000
+ORDER BY revenue DESC;

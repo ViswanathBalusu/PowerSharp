@@ -19,7 +19,9 @@ internal sealed class RunToolSet : IDisposable
     private readonly Dictionary<string, AIFunctionDeclaration> _tools = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ExtraToolAdapter> _extra = new(StringComparer.Ordinal);
 
-    internal RunToolSet(AgentHostOptions options, ISharedDecks decks, WorkspaceCatalog workspaces, AgentRun run, InteractionGate gate, RunExporter exporter, IReadOnlyList<ClientTool> clientTools)
+    internal RunToolSet(
+        AgentHostOptions options, ISharedDecks decks, WorkspaceCatalog workspaces, AgentRun run, InteractionGate gate, RunExporter exporter, IReadOnlyList<ClientTool> clientTools,
+        IChatClient chat, RedactionBinding? redaction)
     {
         _session = new PresentationSession(options.Session, decks);
         ToolsetOptions tools = options.Tools with
@@ -30,7 +32,7 @@ internal sealed class RunToolSet : IDisposable
             Exporter = exporter,
             ExportHost = exporter.CreateServices(),
         };
-        foreach (AIFunction tool in PowerSharpTools.Create(tools).Concat(options.ExtraTools))
+        foreach (AIFunction tool in PowerSharpTools.Create(FeatureToolSet.AddTo(tools, options, run, chat)).Concat(options.ExtraTools))
         {
             _tools.Add(tool.Name, tool);
         }
@@ -52,7 +54,7 @@ internal sealed class RunToolSet : IDisposable
         }
 
         // Ordered by name, so that the beginning of a request is the same in every run.
-        Declarations = [.. _tools.Values.OrderBy(tool => tool.Name, StringComparer.Ordinal).Select(tool => new Declaration(tool))];
+        Declarations = [.. _tools.Values.OrderBy(tool => tool.Name, StringComparer.Ordinal).Select(tool => new Declaration(tool, tool is ClientTool ? redaction : null))];
     }
 
     /// <summary>Gets what the model is told of the tools. A chat client cannot call them: the declarations do not lead to the functions (FR-AGT-093).</summary>
@@ -82,14 +84,14 @@ internal sealed class RunToolSet : IDisposable
         _session.Dispose();
     }
 
-    private sealed class Declaration(AIFunctionDeclaration tool) : AIFunctionDeclaration
+    private sealed class Declaration(AIFunctionDeclaration tool, RedactionBinding? redaction) : AIFunctionDeclaration
     {
         // Copies: the tool itself is not reachable from here.
         public override string Name { get; } = tool.Name;
 
-        public override string Description { get; } = tool.Description;
+        public override string Description { get; } = redaction?.Redact(tool.Description) ?? tool.Description;
 
-        public override JsonElement JsonSchema { get; } = tool.JsonSchema;
+        public override JsonElement JsonSchema { get; } = redaction?.Redact(tool.JsonSchema) ?? tool.JsonSchema;
 
         public override JsonElement? ReturnJsonSchema { get; } = tool.ReturnJsonSchema;
     }

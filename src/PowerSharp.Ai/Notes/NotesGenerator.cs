@@ -115,6 +115,7 @@ internal static class NotesGenerator
                 IsComplete = isComplete,
                 IsDryRun = options.DryRun,
                 Changes = changes,
+                Operations = operations,
                 Usage = run.Meter.Summary,
                 Written = [.. written.Select(static slide => ElementRef.Of(slide))],
                 Skipped = skipped,

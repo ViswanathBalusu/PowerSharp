@@ -247,7 +247,7 @@ public enum LabelRemoval { MarkRemoved, Delete }
 | FR-SEC-052 | The package MUST be encrypted in 4096-byte segments with per-segment IVs, the last segment padded to the block size, and `StreamSize` set to the plaintext length. | P0 | M5 | U |
 | FR-SEC-053 | The HMAC over the written `EncryptedPackage` stream MUST be computed and stored encrypted as FR-SEC-027 describes. | P0 | M5 | U |
 | FR-SEC-054 | `EncryptionKind.Standard` MUST write AES-128-ECB with SHA-1, flags `fCryptoAPI` and `fAES`, version (4, 2), the AES provider name and type, and MUST report `PS3201` (weak) at save. | P2 | M5 | U, C |
-| FR-SEC-055 | Encryption MUST stream from the plaintext package blob into the compound file within the blob-store memory budget. | P0 | M5 | B |
+| FR-SEC-055 | Encryption MUST stream from the plaintext package blob into the compound file within the blob-store memory budget. Agile encryption MAY work on groups of up to 64 segments on up to four threads under the parallelism policy; the bytes MUST NOT depend on it. | P0 | M5 | B |
 | FR-SEC-056 | All OOXML presentation formats (PPTX, PPTM, PPSX, PPSM, POTX, POTM) MUST encrypt the same way. | P0 | M5 | U |
 | FR-SEC-057 | With the deterministic test random source, encrypted output MUST be byte-identical across runs. | P0 | M5 | R |
 | FR-SEC-058 | After `RemovePassword`, saving MUST write a plain package. | P0 | M5 | U |
@@ -331,7 +331,7 @@ public enum LabelRemoval { MarkRemoved, Delete }
 | FR-SEC-170 | PPT `_xmlsignatures` storages MUST be read and verified as [MS-OFFCRYPTO] 2.5 defines for XML-DSig signatures of binary documents (streams as references). | P2 | M5 | U |
 | FR-SEC-171 | PPT `_signatures` storages (CryptoAPI signatures) MUST be read and verified as [MS-OFFCRYPTO] 2.5 defines. | P2 | M5 | U |
 | FR-SEC-172 | Binary signatures MUST be preserved when the PPT is saved unchanged and removed with `PS3203` otherwise. A save is unchanged when the presentation has the version that it had after the load, the format is a binary one and no option asks for other content; it writes the loaded file again byte for byte. `SignatureSavePolicy.Fail` ends every other save of a signed file before a byte is written; `KeepInvalid` has no form in a binary file and removes the signatures. | P1 | M5 | U |
-| FR-SEC-173 | Signing PPT files MAY be supported later. | P3 | M7 | U |
+| FR-SEC-173 | Signing PPT files MAY be supported. It MUST then add one XML signature for each request to `_xmlsignatures` over the streams of [MS-OFFCRYPTO] 2.5.2.4, as they are stored. XML signatures of an unchanged file stay; a CryptoAPI signature, which covers the storage of the others, is removed with `PS3203`, or the save fails under `SignatureSavePolicy.Fail`. | P3 | M7 | U |
 | FR-SEC-174 | VBA project signatures MUST appear in `Signatures` with kind `VbaProject` and the validity reported by [33](33-vba.md); their preservation and removal follow that chapter. | P1 | M5 | U |
 
 ### 4.11 Sensitivity labels

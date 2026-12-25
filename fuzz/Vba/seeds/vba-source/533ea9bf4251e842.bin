@@ -1,0 +1,10 @@
+Attribute VB_Name = "Module1"
+Option Explicit
+Private Declare PtrSafe Function Beep Lib "kernel32" (ByVal f As Long) As Long
+Public Sub Auto_Open() ' starts
+    Dim o As Object: Set o = CreateObject("Scripting." & _
+        "FileSystemObject")
+    x = Chr(72) & Chr(105) & "a""b"
+End Sub
+Function Add(a, Optional b = 1)
+End Function

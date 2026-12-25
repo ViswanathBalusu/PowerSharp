@@ -74,12 +74,13 @@ public sealed class AgentScenario
 
     private static readonly Lazy<JsonElement> s_schema = new(static () => JsonElement.Parse(File.ReadAllText(Path.Combine(Folder, "scenario.schema.json"))));
 
-    private AgentScenario(string id, AgentTaskKind kind, string goal, JsonObject start, IReadOnlySet<AgentScenarioLevel> levels, Scenario? operations, ChatScript? turns, IReadOnlyList<AgentCheck> checks)
+    private AgentScenario(string id, AgentTaskKind kind, string goal, JsonObject start, ScenarioStep? preparation, IReadOnlySet<AgentScenarioLevel> levels, Scenario? operations, ChatScript? turns, IReadOnlyList<AgentCheck> checks)
     {
         Id = id;
         Kind = kind;
         Goal = goal;
         Start = start;
+        Preparation = preparation;
         Levels = levels;
         Operations = operations;
         Turns = turns;
@@ -95,8 +96,14 @@ public sealed class AgentScenario
     /// <summary>Gets the task in the words of a person.</summary>
     public string Goal { get; }
 
-    /// <summary>Gets the starting deck: exactly one of the members <c>empty</c>, <c>outline</c> and <c>corpus</c>.</summary>
+    /// <summary>Gets the starting deck: exactly one of the members <c>empty</c>, <c>outline</c> and <c>corpus</c>. The operations of the file are in <see cref="Preparation"/>.</summary>
     public JsonObject Start { get; }
+
+    /// <summary>
+    /// Gets the batch that every level applies to the starting deck before its script, or <see langword="null"/>: it makes what neither an outline nor an empty deck has, such as pale text. The deck
+    /// is saved and opened again after it, so an agent finds a file and no history.
+    /// </summary>
+    public ScenarioStep? Preparation { get; }
 
     /// <summary>Gets the ID of the corpus file that the scenario starts with, or <see langword="null"/>.</summary>
     public string? StartCorpus => (string?)Start["corpus"];
@@ -179,6 +186,8 @@ public sealed class AgentScenario
         string goal = (string)root["goal"]!;
         AgentTaskKind kind = Read<AgentTaskKind>(root["kind"]!);
         JsonObject start = root["start"]!.AsObject();
+        ScenarioStep? preparation = start["ops"] is { } prepared ? new ScenarioStep(-1, ScenarioStepKind.Apply, null, new JsonObject { ["ops"] = prepared.DeepClone() }, [], []) : null;
+        _ = start.Remove("ops");
         HashSet<AgentScenarioLevel> levels = [.. root["levels"]!.AsArray().Select(static level => Read<AgentScenarioLevel>(level!))];
         string folder = kind == AgentTaskKind.FixLint ? "fix-lint" : kind.ToString().ToLowerInvariant();
         if (!id.StartsWith(folder + "/", StringComparison.Ordinal))
@@ -195,7 +204,7 @@ public sealed class AgentScenario
         RequireScript(script, "steps", levels.Contains(AgentScenarioLevel.Operation), "operation");
         RequireScript(script, "turns", levels.Contains(AgentScenarioLevel.Tool) || levels.Contains(AgentScenarioLevel.Mcp), "tool or mcp");
         Scenario? operations = script["steps"] is { } steps ? ReadSteps(id, goal, start, steps) : null;
-        return new AgentScenario(id, kind, goal, start, levels, operations, script["turns"] is { } turns ? ReadTurns(turns) : null, ReadChecks(root["checks"]!.AsArray(), operations))
+        return new AgentScenario(id, kind, goal, start, preparation, levels, operations, script["turns"] is { } turns ? ReadTurns(turns) : null, ReadChecks(root["checks"]!.AsArray(), operations))
         {
             ScriptedRequests = [.. FindRequests(script["turns"], "/script/turns")],
         };

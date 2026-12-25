@@ -20,6 +20,7 @@ internal sealed class DeckAgentLoop(
     private readonly ITokenEstimator _tokens = options.Tools.Tokens;
     private readonly RunCancellation _cancellation = run.Cancellation;
     private readonly RunBudgetTracker _budget = run.Budget;
+    private readonly RedactionBinding? _redaction = options.Redactor is { } redactor ? new RedactionBinding(redactor) : null;
 
     /// <summary>Works until the model is finished or calls a tool of the client.</summary>
     /// <returns>The calls that the client has to execute.</returns>
@@ -49,11 +50,11 @@ internal sealed class DeckAgentLoop(
         using var sources = new AttachedDecks(options, run.Context, uploads);
         DisclosureBinding? disclosure = options.Disclosure is { } hook ? new DisclosureBinding(hook, options.TimeProvider, run.Id) : null;
         var decks = new RunDecks(workspaces, run, sources, disclosure);
-        using var tools = new RunToolSet(options, decks, workspaces, run, gate, new RunExporter(exports, workspace, run, decks), clientTools);
+        IChatClient chat = CreateClient();
+        using var tools = new RunToolSet(options, decks, workspaces, run, gate, new RunExporter(exports, workspace, run, decks), clientTools, chat, _redaction);
         var decider = new ApprovalDecider(options.Approval, options.Approval.ModeFor(run.Context.Channel));
         var dispatcher = new ToolDispatcher(tools, run, new ApprovalExecutor(decider, gate, run, decks, transcript, new ApprovalPreviewRenderer(options), new BroughtTargets(options.Session)), telemetry);
         var failures = new RepeatedFailureGuard(options.Budget.MaxRepeatedFailures);
-        IChatClient chat = CreateClient();
         while (true)
         {
             if (!transcript.HasRoom(1))
@@ -121,8 +122,9 @@ internal sealed class DeckAgentLoop(
         return await retry.CallAsync(
             () =>
             {
-                last = new ModelAnswer(options.Limits.MaxModelAnswerBytes);
-                return ReadAnswerAsync(chat, last, context.Build(), tools);
+                last = new ModelAnswer(options.Limits.MaxModelAnswerBytes, _redaction);
+                List<ChatMessage> messages = context.Build();
+                return ReadAnswerAsync(chat, last, _redaction?.Redact(messages) ?? messages, tools);
             },
             () => last is { MessageId: not null }).ConfigureAwait(false);
     }
@@ -310,15 +312,6 @@ internal sealed class DeckAgentLoop(
     private long Estimate(List<ChatMessage> messages)
     {
         // Counted only when a limit depends on it.
-        return options.Budget.MaxInputTokens is null
-            ? 0
-            : messages.Sum(message => message.Contents.Sum(content => content switch
-            {
-                TextContent text => (long)_tokens.Count(text.Text),
-                FunctionResultContent { Result: string result } => _tokens.Count(result),
-                FunctionCallContent call => 16 + _tokens.Count(call.Name),
-                DataContent => HistoryBudget.TokensPerImage,
-                _ => 0,
-            }));
+        return options.Budget.MaxInputTokens is null ? 0 : JoinedBudget.Estimate(messages, _tokens);
     }
 }

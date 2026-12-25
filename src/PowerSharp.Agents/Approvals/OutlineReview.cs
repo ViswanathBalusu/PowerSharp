@@ -13,7 +13,7 @@ internal static class OutlineReview
 {
     private const string EditedPointer = "/editedArgs";
 
-    internal static Question Ask(BuildFromOutlineTool tool, ApprovalRequest request, int slides, string? explanation)
+    internal static Question Ask(IOutlineTool tool, ApprovalRequest request, int slides, string? explanation)
     {
         string message = "The agent wants to build the deck from this outline. " + (slides == 0
             ? "The deck has no slides yet."
@@ -32,7 +32,7 @@ internal static class OutlineReview
         return response.TryGetProperty("editedArgs"u8, out JsonElement edited) ? edited.GetProperty("outline"u8) : null;
     }
 
-    private static async ValueTask<ResponseProblem?> CheckAsync(BuildFromOutlineTool tool, JsonElement response, CancellationToken cancellationToken)
+    private static async ValueTask<ResponseProblem?> CheckAsync(IOutlineTool tool, JsonElement response, CancellationToken cancellationToken)
     {
         return GetEdited(response) is { } edited && await tool.CheckOutlineAsync(edited, cancellationToken).ConfigureAwait(false) is { } error
             ? new ResponseProblem(EditedPointer + error.Pointer, error.Message)

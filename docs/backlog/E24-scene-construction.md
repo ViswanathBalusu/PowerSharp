@@ -1507,7 +1507,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S24.16, S24.17, S38.02, S38.03, S38.04, S38.05
+- Depends on: S24.16, S24.17, T38.02.05, T38.02.08, S38.03, S38.04, S38.05
 - Spec: FR-SCN-520..525
 - Story: As an agent developer, I want measured layout facts in `DeckView`, the two chapter 24 operations and rendering lint rules computed from the same scenes as rendering, so that agents can see and fix overflow, occlusion and print problems.
 - Acceptance criteria:
@@ -1806,7 +1806,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.25.08 — Metrics and determinism suites
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T24.25.03, T24.16.04, T24.19.01, T24.08.04
 - Spec: TR-SCN-016, TR-SCN-017
@@ -1909,7 +1909,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 - Status: todo
 - Estimate: S
-- Depends on: T24.25.02, S35.03
+- Depends on: T24.25.02, T35.03.02
 - Spec: TR-SCN-019, NFR-SCN-001, NFR-SCN-002
 - Files: benchmarks/PowerSharp.Benchmarks/Scene/SceneBenchmarkDecks.cs
 - Done when: Deterministic generators produce the typical slide (40 shapes, 2 images, 500 glyphs) through the chapter 35 corpus generator, plus the 100-slide benchmark deck (one master, three layouts, mixed content), a 50-slide single-layout deck, a notes-heavy deck and a slide with 100 warped glyphs, each with a committed content hash.
@@ -2067,7 +2067,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 - Status: todo
 - Estimate: S
-- Depends on: T24.20.05
+- Depends on: none
 - Spec: FR-SCN-494, IR-ARC-003
 - Files: docs/api/reviews/E24-scene-api.md, src/PowerSharp.Rendering/Scene/RenderSession.cs, src/PowerSharp.Rendering/Scene/RenderOptions.cs, src/PowerSharp.Rendering/Scene/SceneMetrics.cs
 - Done when: Every public scene type and member documents its units (points), defaults, thread safety and the diagnostics it can report; the review record lists each documentation fix; the Release build of `PowerSharp.Rendering` reports no missing XML comment (CS1591 as an error).

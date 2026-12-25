@@ -8,6 +8,25 @@ The code of this guide is the program [samples/PowerSharp.Samples.Provenance](..
 dotnet run --project samples/PowerSharp.Samples.Provenance -c Release
 ```
 
+<!-- snippet-context
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using PowerSharp;
+using PowerSharp.AgentInterface;
+using PowerSharp.Disclosure;
+using PowerSharp.Provenance.Manifest;
+using PowerSharp.Provenance.Signing;
+using PowerSharp.Provenance.Verification;
+static Presentation deck = null!;
+static Slide slide = null!;
+static byte[] png = null!;
+static byte[] signedPicture = null!;
+static X509Certificate2 certificate = null!;
+static X509Certificate2 root = null!;
+// SignedPng is a class of the sample that puts a manifest into a PNG file.
+static class SignedPng { public static byte[] Sign(byte[] picture, ProvenanceManifest manifest, X509ProvenanceSigner signer) => picture; }
+-->
+
 ## What the law asks for
 
 Article 50 of the EU AI Act (Regulation (EU) 2024/1689) has duties of transparency. In short, providers of systems that generate text, pictures, sound or video mark the output in a form that a machine can read, and those who publish a deep fake, or a text that informs the public on matters of public interest, say that it was made or changed by AI. There are exceptions, for example for a text that a person has reviewed and is responsible for.

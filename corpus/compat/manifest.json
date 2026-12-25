@@ -1,0 +1,280 @@
+{
+  "description": "The compatibility corpus (T35.15.01, NFR-NFR-247): one deck for each family of features in PPTX, PPT and ODP, and what a viewer has to show. The decks are built by tools/PowerSharp.CorpusGen/CompatFixtures.cs and never stored; CompatFixtures.Generate gives the bytes of one. \"omitted\" names the formats in which a shape of the deck is left out, which the save reports. No file may cause a repair prompt or an error message on opening. The expectations are what the formats can hold; a check that finds less records it in the matrix of T35.15.02 and T35.15.03.",
+  "generator": "tools/PowerSharp.CorpusGen/CompatFixtures.cs",
+  "license": "MIT",
+  "formats": [
+    "pptx",
+    "ppt",
+    "odp"
+  ],
+  "files": [
+    {
+      "id": "generated/compat-animation",
+      "family": "animation",
+      "chapter": 20,
+      "content": "Two rectangles; the first fades in on a click, the second flies in from the left after it.",
+      "expected": {
+        "pptx": "Both effects play.",
+        "ppt": "Both effects play.",
+        "odp": "Both effects play; a viewer that knows no such effect may show the shapes at once."
+      }
+    },
+    {
+      "id": "generated/compat-charts",
+      "family": "charts",
+      "chapter": 16,
+      "content": "A column, a line and a pie chart.",
+      "expected": {
+        "pptx": "Native charts; Edit Data opens the workbook.",
+        "ppt": "Charts, native or as embedded objects with a picture.",
+        "odp": "Native charts."
+      }
+    },
+    {
+      "id": "generated/compat-charts-extended",
+      "family": "charts-extended",
+      "chapter": 16,
+      "content": "A waterfall chart.",
+      "expected": {
+        "pptx": "PowerPoint 2016 and later show the chart, older versions the text or picture of the fallback.",
+        "ppt": "A picture or an embedded object in place of the chart.",
+        "odp": "A picture or a chart of another type."
+      }
+    },
+    {
+      "id": "generated/compat-comments",
+      "family": "comments",
+      "chapter": 7,
+      "content": "A rectangle and one comment of the author Reviewer.",
+      "expected": {
+        "pptx": "The comment is in the comments pane.",
+        "ppt": "The comment is shown.",
+        "odp": "The comment is shown as an annotation."
+      }
+    },
+    {
+      "id": "generated/compat-connectors-and-groups",
+      "family": "connectors-and-groups",
+      "chapter": 9,
+      "content": "Two rectangles joined by an elbow connector, and a group of two shapes.",
+      "expected": {
+        "pptx": "The connector follows a rectangle that is moved; the group is one object.",
+        "ppt": "The connector follows a rectangle that is moved; the group is one object.",
+        "odp": "The connector follows a rectangle that is moved; the group is one object."
+      }
+    },
+    {
+      "id": "generated/compat-controls",
+      "family": "controls",
+      "chapter": 15,
+      "content": "A rectangle and a media player control.",
+      "expected": {
+        "pptx": "PowerPoint for Windows shows the control or asks before it activates it; other viewers show its picture.",
+        "ppt": "The control or its picture.",
+        "odp": "The control is left out or a picture stands in its place."
+      }
+    },
+    {
+      "id": "generated/compat-custom-shows-and-sections",
+      "family": "custom-shows-and-sections",
+      "chapter": 7,
+      "content": "Two slides in the sections One and Two, and the custom show Second only.",
+      "expected": {
+        "pptx": "Both sections and the custom show are there; PowerPoint 2007 has no sections.",
+        "ppt": "The custom show is there; sections may be missing.",
+        "odp": "The custom show is there; sections may be missing."
+      }
+    },
+    {
+      "id": "generated/compat-effects-and-3d",
+      "family": "effects-and-3d",
+      "chapter": 10,
+      "content": "Rectangles with a glow, a soft edge and an extrusion.",
+      "expected": {
+        "pptx": "All three effects are drawn.",
+        "ppt": "The shapes are there; effects that PPT cannot hold may be missing.",
+        "odp": "Glow and soft edge are drawn; the extrusion may be missing."
+      }
+    },
+    {
+      "id": "generated/compat-fills-and-lines",
+      "family": "fills-and-lines",
+      "chapter": 10,
+      "content": "A solid, an empty and a picture fill, and a line of 6 pt.",
+      "expected": {
+        "pptx": "Drawn as described.",
+        "ppt": "Drawn as described.",
+        "odp": "Drawn as described."
+      }
+    },
+    {
+      "id": "generated/compat-headers-and-footers",
+      "family": "headers-and-footers",
+      "chapter": 7,
+      "content": "A title slide with a footer, a slide number and a fixed date.",
+      "expected": {
+        "pptx": "The three texts are on the slide.",
+        "ppt": "The three texts are on the slide.",
+        "odp": "The three texts are on the slide."
+      }
+    },
+    {
+      "id": "generated/compat-hyperlinks",
+      "family": "hyperlinks",
+      "chapter": 7,
+      "content": "A link in text and a rectangle that leads to slide 2.",
+      "expected": {
+        "pptx": "Both links work in the slide show.",
+        "ppt": "Both links work in the slide show.",
+        "odp": "Both links work in the slide show."
+      }
+    },
+    {
+      "id": "generated/compat-ink",
+      "family": "ink",
+      "chapter": 15,
+      "content": "A zigzag stroke of a pen, and a rectangle with text below it.",
+      "expected": {
+        "pptx": "PowerPoint 2010 and later show ink, older versions its picture or nothing.",
+        "ppt": "The text below the stroke. The stroke is left out, because it has no picture.",
+        "odp": "The text below the stroke. The stroke is left out, because it has no picture."
+      },
+      "omitted": [
+        "ppt",
+        "odp"
+      ]
+    },
+    {
+      "id": "generated/compat-math",
+      "family": "math",
+      "chapter": 19,
+      "content": "A text with the quadratic formula.",
+      "expected": {
+        "pptx": "PowerPoint 2010 and later show an equation that can be edited, older versions its fallback.",
+        "ppt": "The formula as a picture or as text.",
+        "odp": "The formula as an object, a picture or text."
+      }
+    },
+    {
+      "id": "generated/compat-media",
+      "family": "media",
+      "chapter": 15,
+      "content": "A video frame and a sound icon. The video has no playable stream.",
+      "expected": {
+        "pptx": "Both frames are there; the sound plays silence, the video says that it cannot be played.",
+        "ppt": "Both frames are there.",
+        "odp": "Both frames are there."
+      }
+    },
+    {
+      "id": "generated/compat-model-3d",
+      "family": "model-3d",
+      "chapter": 15,
+      "content": "A triangle as a 3D model.",
+      "expected": {
+        "pptx": "PowerPoint 2019 and later show the model, older versions its picture.",
+        "ppt": "A picture of the model.",
+        "odp": "A picture of the model."
+      }
+    },
+    {
+      "id": "generated/compat-notes",
+      "family": "notes",
+      "chapter": 7,
+      "content": "A rectangle and speaker notes.",
+      "expected": {
+        "pptx": "The notes page has the text.",
+        "ppt": "The notes page has the text.",
+        "odp": "The notes page has the text."
+      }
+    },
+    {
+      "id": "generated/compat-ole-objects",
+      "family": "ole-objects",
+      "chapter": 15,
+      "content": "A text file as an embedded package with a picture.",
+      "expected": {
+        "pptx": "A double click opens the file after a question.",
+        "ppt": "A double click opens the file after a question.",
+        "odp": "The picture is shown; the file may be opened."
+      }
+    },
+    {
+      "id": "generated/compat-pictures",
+      "family": "pictures",
+      "chapter": 14,
+      "content": "A photograph, whole and with a quarter cut off at the left and at the right.",
+      "expected": {
+        "pptx": "The second picture shows the middle, without distortion.",
+        "ppt": "The second picture shows the middle, without distortion.",
+        "odp": "The second picture shows the middle, without distortion."
+      }
+    },
+    {
+      "id": "generated/compat-shapes",
+      "family": "shapes",
+      "chapter": 9,
+      "content": "Eight preset shapes with their names.",
+      "expected": {
+        "pptx": "Each shape has the form of its name.",
+        "ppt": "Each shape has the form of its name.",
+        "odp": "Each shape has the form of its name."
+      }
+    },
+    {
+      "id": "generated/compat-smartart",
+      "family": "smartart",
+      "chapter": 18,
+      "content": "A block list of Plan, Build and Check.",
+      "expected": {
+        "pptx": "A diagram that can be edited.",
+        "ppt": "A picture or a group of three blocks.",
+        "odp": "A group of three blocks."
+      }
+    },
+    {
+      "id": "generated/compat-tables",
+      "family": "tables",
+      "chapter": 13,
+      "content": "A table of four rows; the last row is one merged cell.",
+      "expected": {
+        "pptx": "A table that can be edited.",
+        "ppt": "A table that can be edited.",
+        "odp": "A table that can be edited."
+      }
+    },
+    {
+      "id": "generated/compat-text",
+      "family": "text",
+      "chapter": 11,
+      "content": "Bold italic text, a bullet, a number, and Hebrew, Japanese and an emoji.",
+      "expected": {
+        "pptx": "No character is missing or a box.",
+        "ppt": "No character is missing; the emoji may be of one color.",
+        "odp": "No character is missing."
+      }
+    },
+    {
+      "id": "generated/compat-transitions",
+      "family": "transitions",
+      "chapter": 20,
+      "content": "Two slides, a push from below and a morph.",
+      "expected": {
+        "pptx": "PowerPoint 2019 and later morph, older versions fade.",
+        "ppt": "The push plays; the morph is another transition or none.",
+        "odp": "The push plays; the morph is another transition or none."
+      }
+    },
+    {
+      "id": "generated/compat-zoom",
+      "family": "zoom",
+      "chapter": 15,
+      "content": "A slide zoom and a section zoom to slide 2 with preview pictures, and a rectangle with text below them.",
+      "expected": {
+        "pptx": "PowerPoint 2019 and later zoom, older versions show pictures that link to slide 2.",
+        "ppt": "The preview pictures in place of the zooms.",
+        "odp": "The preview pictures in place of the zooms."
+      }
+    }
+  ]
+}

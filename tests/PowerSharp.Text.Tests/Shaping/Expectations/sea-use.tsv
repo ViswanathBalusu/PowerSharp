@@ -1,0 +1,772 @@
+# Khmer: signs, subscripts, split vowels, register shifters
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17B6	212=0+924	U+17B6 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17B6	254=0+923	U+17B6 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17B6	212=0+924|159=0@-290,-26+0	U+17B6 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17B7	25=0+636|81=0@-23,-29+0	U+17B7 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17B7	46=0+635|81=0@-46,-29+0	U+17B7 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17B7	25=0+636|159=0@-2,-26+0|81=0@-23,-29+0	U+17B7 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17B8	25=0+636|85=0@-23,-29+0	U+17B8 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17B8	46=0+635|85=0@-46,-29+0	U+17B8 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17B8	25=0+636|159=0@-2,-26+0|85=0@-23,-29+0	U+17B8 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17B9	25=0+636|87=0@-23,-29+0	U+17B9 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17B9	46=0+635|87=0@-46,-29+0	U+17B9 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17B9	25=0+636|159=0@-2,-26+0|87=0@-23,-29+0	U+17B9 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17BA	25=0+636|89=0@-23,-29+0	U+17BA on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17BA	46=0+635|89=0@-46,-29+0	U+17BA on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17BA	25=0+636|159=0@-2,-26+0|89=0@-23,-29+0	U+17BA on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17BB	25=0+636|91=0@-22,-26+0	U+17BB on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17BB	46=0+635|91=0@-21,-26+0	U+17BB on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17BB	25=0+636|159=0@-2,-26+0|91=0@-22,-296+0	U+17BB on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17BC	25=0+636|93=0@-22,-26+0	U+17BC on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17BC	46=0+635|93=0@-21,-26+0	U+17BC on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17BC	25=0+636|159=0@-2,-26+0|93=0@-22,-296+0	U+17BC on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17BD	25=0+636|95=0@-22,-26+0	U+17BD on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17BD	46=0+635|95=0@-21,-26+0	U+17BD on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17BD	25=0+636|159=0@-2,-26+0|95=0@-22,-296+0	U+17BD on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17BE	107=0+288|25=0+636|85=0@-23,-29+0	U+17BE on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17BE	107=0+288|46=0+635|85=0@-46,-29+0	U+17BE on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17BE	107=0+288|25=0+636|159=0@-2,-26+0|85=0@-23,-29+0	U+17BE on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17BF	107=0+288|25=0+636|99=0+288	U+17BF on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17BF	107=0+288|46=0+635|99=0+288	U+17BF on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17BF	107=0+288|25=0+636|159=0@-2,-26+0|100=0+288	U+17BF on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17C0	107=0+288|25=0+636|103=0+288	U+17C0 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17C0	107=0+288|46=0+635|103=0+288	U+17C0 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17C0	107=0+288|25=0+636|159=0@-2,-26+0|105=0+288	U+17C0 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17C1	107=0+288|25=0+636	U+17C1 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17C1	107=0+288|46=0+635	U+17C1 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17C1	107=0+288|25=0+636|159=0@-2,-26+0	U+17C1 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17C2	108=0+288|25=0+636	U+17C2 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17C2	108=0+288|46=0+635	U+17C2 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17C2	108=0+288|25=0+636|159=0@-2,-26+0	U+17C2 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17C3	109=0+288|25=0+636	U+17C3 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17C3	109=0+288|46=0+635	U+17C3 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17C3	109=0+288|25=0+636|159=0@-2,-26+0	U+17C3 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17C4	107=0+288|212=0+924	U+17C4 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17C4	107=0+288|254=0+923	U+17C4 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17C4	107=0+288|212=0+924|159=0@-290,-26+0	U+17C4 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17C5	107=0+288|213=0+924	U+17C5 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17C5	107=0+288|256=0+923	U+17C5 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17C5	107=0+288|213=0+924|159=0@-290,-26+0	U+17C5 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17C6	25=0+636|113=0@-23,-29+0	U+17C6 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17C6	46=0+635|113=0@-46,-29+0	U+17C6 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17C6	25=0+636|159=0@-2,-26+0|113=0@-23,-29+0	U+17C6 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17C7	25=0+636|115=0+386	U+17C7 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17C7	46=0+635|115=0+386	U+17C7 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17C7	25=0+636|159=0@-2,-26+0|115=0+386	U+17C7 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17C8	25=0+636|116=0+283	U+17C8 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17C8	46=0+635|116=0+283	U+17C8 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17C8	25=0+636|159=0@-2,-26+0|116=0+283	U+17C8 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17C9	25=0+636|117=0@-23,-29+0	U+17C9 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17C9	46=0+635|117=0@-46,-29+0	U+17C9 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17C9	25=0+636|159=0@-2,-26+0|117=0@-23,-29+0	U+17C9 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17CA	25=0+636|120=0@-23,-29+0	U+17CA on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17CA	46=0+635|120=0@-46,-29+0	U+17CA on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17CA	25=0+636|159=0@-2,-26+0|120=0@-23,-29+0	U+17CA on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17CB	25=0+636|122=0@-23,-29+0	U+17CB on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17CB	46=0+635|122=0@-46,-29+0	U+17CB on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17CB	25=0+636|159=0@-2,-26+0|122=0@-23,-29+0	U+17CB on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17CC	25=0+636|124=0@-22,-29+0	U+17CC on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17CC	46=0+635|124=0@-45,-29+0	U+17CC on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17CC	25=0+636|159=0@-2,-26+0|124=0@-22,-29+0	U+17CC on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17CD	25=0+636|126=0@-23,-29+0	U+17CD on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17CD	46=0+635|126=0@-46,-29+0	U+17CD on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17CD	25=0+636|159=0@-2,-26+0|126=0@-23,-29+0	U+17CD on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17CE	25=0+636|128=0@-23,-29+0	U+17CE on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17CE	46=0+635|128=0@-46,-29+0	U+17CE on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17CE	25=0+636|159=0@-2,-26+0|128=0@-23,-29+0	U+17CE on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17CF	25=0+636|130=0@-23,-29+0	U+17CF on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17CF	46=0+635|130=0@-46,-29+0	U+17CF on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17CF	25=0+636|159=0@-2,-26+0|130=0@-23,-29+0	U+17CF on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D0	25=0+636|132=0@-23,-29+0	U+17D0 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17D0	46=0+635|132=0@-46,-29+0	U+17D0 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17D0	25=0+636|159=0@-2,-26+0|132=0@-23,-29+0	U+17D0 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D1	25=0+636|133=0@-23,-19+0	U+17D1 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17D1	46=0+635|133=0@-46,-19+0	U+17D1 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17D1	25=0+636|159=0@-2,-26+0|133=0@-23,-19+0	U+17D1 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2	25=0+636|135=0+0	U+17D2 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17D2	46=0+635|135=0+0	U+17D2 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17D2	25=0+636|159=0@-2,-26+0|135=0+0	U+17D2 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D3	25=0+636|136=0@-23,-29+0	U+17D3 on U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17D3	46=0+635|136=0@-46,-29+0	U+17D3 on U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780 17D3	25=0+636|159=0@-2,-26+0|136=0@-23,-29+0	U+17D3 on a stack
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1780	25=0+636|159=0@-2,-26+0	subscript U+1780
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1781	25=0+636|160=0@-2,-26+0	subscript U+1781
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1782	25=0+636|161=0@-2,-26+0	subscript U+1782
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1783	25=0+636|162=0+294	subscript U+1783
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1784	25=0+636|164=0@-2,-26+0	subscript U+1784
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1785	25=0+636|165=0@-2,-26+0	subscript U+1785
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1786	25=0+636|166=0@10,-26+0	subscript U+1786
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1787	25=0+636|167=0@-17,-26+0	subscript U+1787
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1788	25=0+636|168=0+234	subscript U+1788
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1789	25=0+636|170=0@-5,-26+0	subscript U+1789
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 178A	25=0+636|172=0@-2,-26+0	subscript U+178A
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 178B	25=0+636|174=0@-5,-26+0	subscript U+178B
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 178C	25=0+636|175=0@-2,-26+0	subscript U+178C
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 178D	25=0+636|176=0+303	subscript U+178D
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 178E	25=0+636|178=0@301,-26+0	subscript U+178E
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 178F	25=0+636|180=0@-2,-26+0	subscript U+178F
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1790	25=0+636|182=0@14,-26+0	subscript U+1790
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1791	25=0+636|183=0@-2,-26+0	subscript U+1791
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1792	25=0+636|184=0@-2,-26+0	subscript U+1792
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1793	25=0+636|185=0@4,-26+0	subscript U+1793
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1794	25=0+636|186=0+294	subscript U+1794
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1795	25=0+636|188=0@-2,-26+0	subscript U+1795
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1796	25=0+636|189=0@-2,-26+0	subscript U+1796
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1797	25=0+636|190=0@24,-26+0	subscript U+1797
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1798	25=0+636|192=0@21,-26+0	subscript U+1798
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1799	25=0+636|194=0+298	subscript U+1799
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 179A	196=0+287|25=0+636	subscript U+179A
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 179B	25=0+636|198=0@-2,-26+0	subscript U+179B
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 179C	25=0+636|199=0@-2,-26+0	subscript U+179C
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 179D	25=0+636|200=0@-2,-26+0	subscript U+179D
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 179E	25=0+636|201=0+297	subscript U+179E
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 179F	25=0+636|203=0+302	subscript U+179F
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 17A0	25=0+636|205=0@-2,-26+0	subscript U+17A0
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 17A1	25=0+636|206=0+288	subscript U+17A1
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 17A2	25=0+636|207=0@3,-26+0	subscript U+17A2
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1797 17B6 179F 17B6 1781 17D2 1798 17C2 179A	262=0+923|278=2+1216|108=4+288|26=4+635|192=4@22,-26+0|54=8+288	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 1798 17D2 1796 17BB 1787 17B6	25=0+636|52=1+635|189=1@-1,-26+0|91=1@-22,-296+0|226=5+923	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	179F 17BD 179F 17D2 178F 17B8	59=0+928|95=0@-6,-26+0|59=2+928|180=2@14,-26+0|85=2@-32,-29+0	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1796 17D2 179A 17C7	196=0+287|50=0+635|115=0+386	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	179F 17D2 179A 17D2 178F 17B8	196=0+287|59=0+928|180=0@14,-26+0|85=0@-32,-29+0	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 179A 17BB 1798	196=0+287|25=0+636|92=0@127,-26+0|52=4+635	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1781 17D2 1789 17BB 17C6	26=0+635|170=0@-4,-26+0|91=0@-11,-282+0|113=0@-20,-29+0	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	179F 17CA 17B8	59=0+928|91=0@-6,-26+0|85=0@-32,-29+0	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17C9 17BB 1793 17D2 178F 17C2	46=0+635|117=0@-46,-29+0|91=0@-21,-26+0|108=3+288|45=3+635|180=3@-1,-26+0	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1798 17C9 17C4 1784	107=0+288|264=0+923|117=0@-334,-29+0|29=3+635	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	179F 17CA 17BE	107=0+288|59=0+928|91=0@-6,-26+0|85=0@-32,-29+0	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1789 17D2 1789	35=0+952|171=0@19,-22+0	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	179F 17D2 178F 17D2 179A 17B8	196=0+287|59=0+928|180=0@14,-26+0|85=0@-32,-29+0	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1784 17C9 17C3	109=0+288|29=0+635|117=0@-46,30+0	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 179A 17C5	107=0+288|196=0+287|213=0+924	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17C4 17C7	107=0+288|212=0+924|115=0+386	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	17E1 17E2 17E3	150=0+635|151=1+752|152=2+861	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	17D4	138=0+586	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	17D7	141=0+586	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	17D2 1780	360=0+635|159=0@0,-26+0	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	17B6	360=0+635|80=0+288	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 200D 1780	25=0+636|135=0+0|3=0+0|25=0+636	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 200C 17D2 1780	25=0+636|3=0+0|360=0+635|159=0@0,-26+0	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1780 17D2 1781 17D2 179A	197=0+287|25=0+636|160=0@-2,-26+0	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	-	1794 17CA 17D2 179A 17CA	196=0+287|46=0+635|120=0@-46,-29+0|120=0@-46,113+0	word or broken cluster
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	wght=300	1780 1798 17D2 1796 17BB 1787 17B6	25=0+614|52=1+614|189=1@20,-26+0|91=1@-1,-296+0|226=5+876	wght=300
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	wght=300	1796 17D2 179A 17C7	196=0+298|50=0+615|115=0+393	wght=300
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	wght=300	179F 17CA 17B8	59=0+907|91=0@5,-26+0|85=0@-22,-29+0	wght=300
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	wght=300	1780 17C9 17B8	25=0+614|117=0@-12,-29+0|85=0@-12,237+0	wght=300
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	wght=700	1780 1798 17D2 1796 17BB 1787 17B6	25=0+681|52=1+683|189=1@-18,-26+0|91=1@-39,-296+0|226=5+985	wght=700
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	wght=700	1796 17D2 179A 17C7	196=0+270|50=0+673|115=0+404	wght=700
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	wght=700	179F 17CA 17B8	59=0+973|91=0@-28,-26+0|85=0@-48,-29+0	wght=700
+noto-sans-khmer-variable.ttf	Khmr	km	ltr	wght=700	1780 17C9 17B8	25=0+681|117=0@-45,-29+0|85=0@-45,237+0	wght=700
+# Myanmar: medials, kinzi, stacks, vowels, tones
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 102B	4=0+1124|367=1+267	U+102B on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 102B	24=0+570|367=1+267	U+102B on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 102C	4=0+1124|368=1+455	U+102C on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 102C	24=0+570|368=1+455	U+102C on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 102D	4=0+1124|369=0@-27,0+0	U+102D on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 102D	24=0+570|369=0@43,0+0	U+102D on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 102E	4=0+1124|370=0@-27,0+0	U+102E on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 102E	24=0+570|370=0@43,0+0	U+102E on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 102F	4=0+1124|209=0@-5,0+0	U+102F on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 102F	262=0+630|209=0@6,0+0	U+102F on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 1030	4=0+1124|360=0@-7,0+0	U+1030 on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 1030	262=0+630|360=0@4,0+0	U+1030 on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 1031	372=0+618|4=0+1124	U+1031 on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 1031	372=0+618|24=0+570	U+1031 on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 1032	4=0+1124|373=0@-27,20+0	U+1032 on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 1032	24=0+570|373=0@43,20+0	U+1032 on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 1033	4=0+1124|374=0@-12,0+0	U+1033 on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 1033	24=0+570|374=0@58,0+0	U+1033 on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 1034	4=0+1124|375=0@-27,20+0	U+1034 on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 1034	24=0+570|375=0@43,20+0	U+1034 on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 1035	4=0+1124|376=0@-27,0+0	U+1035 on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 1035	24=0+570|376=0@43,0+0	U+1035 on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 1036	4=0+1124|377=0@-27,0+0	U+1036 on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 1036	24=0+570|377=0@43,0+0	U+1036 on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 1037	4=0+1124|378=0@-2,0+0	U+1037 on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 1037	24=0+570|378=0@328,0+0	U+1037 on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 1038	4=0+1124|379=1+346	U+1038 on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 1038	24=0+570|379=1+346	U+1038 on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 1039	4=0+1124|380=0@-12,-24+0	U+1039 on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 1039	24=0+570|380=0@318,-24+0	U+1039 on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 103A	4=0+1124|381=0@-27,0+0	U+103A on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 103A	24=0+570|381=0@43,0+0	U+103A on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 103B	4=0+1124|382=0+257	U+103B on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 103B	262=0+630|425=0+257	U+103B on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 103C	198=0+229|4=0+1124	U+103C on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 103C	47=0+229|262=0+630	U+103C on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 103D	4=0+1124|48=0@-4,0+0	U+103D on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 103D	262=0+630|48=0@7,0+0	U+103D on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 103E	4=0+1124|384=0@-12,0+0	U+103E on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 103E	262=0+630|384=0@-1,0+0	U+103E on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 1039 1000	4=0+1124|211=0@-235,0+0	stack of U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1000	4=0+1124|189=0@-1,0+0	kinzi on U+1000
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1001 1039 1001	5=0+676|213=0@-41,-24+0	stack of U+1001
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1001	5=0+676|189=0@-18,0+0	kinzi on U+1001
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1001 103C	47=0+229|5=0+676	medial RA round U+1001
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1002 1039 1002	6=0+668|215=0@-14,-24+0	stack of U+1002
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1002	6=0+668|189=0@-4,0+0	kinzi on U+1002
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1002 103C	47=0+229|6=0+668	medial RA round U+1002
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1003 1039 1003	7=0+1125|217=0@-244,0+0	stack of U+1003
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1003	7=0+1125|189=0@13,0+0	kinzi on U+1003
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1003 103C	198=0+229|7=0+1125	medial RA round U+1003
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1005 1039 1005	9=0+674|221=0@-20,-24+0	stack of U+1005
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1005	9=0+674|189=0@-5,0+0	kinzi on U+1005
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1005 103C	47=0+229|9=0+674	medial RA round U+1005
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1006 1039 1006	10=0+1127|223=0@-262,0+0	stack of U+1006
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1006	10=0+1127|189=0@-9,0+0	kinzi on U+1006
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1006 103C	198=0+229|10=0+1127	medial RA round U+1006
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1007 1039 1007	11=0+684|225=0@-20,-24+0	stack of U+1007
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1007	11=0+684|189=0@-16,0+0	kinzi on U+1007
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1007 103C	47=0+229|11=0+684	medial RA round U+1007
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1010 1039 1010	20=0+1124|254=0@-235,0+0	stack of U+1010
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1010	20=0+1124|189=0@-1,0+0	kinzi on U+1010
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1010 103C	198=0+229|20=0+1124	medial RA round U+1010
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1011 1039 1011	21=0+1125|256=0@-241,0+0	stack of U+1011
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1011	21=0+1125|189=0@-2,0+0	kinzi on U+1011
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1011 103C	198=0+229|21=0+1125	medial RA round U+1011
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1012 1039 1012	22=0+640|258=0@-2,-24+0	stack of U+1012
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1012	22=0+640|189=0@19,0+0	kinzi on U+1012
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1012 103C	47=0+229|22=0+640	medial RA round U+1012
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1013 1039 1013	23=0+674|260=0@-20,-24+0	stack of U+1013
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1013	23=0+674|189=0@-5,0+0	kinzi on U+1013
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1013 103C	47=0+229|23=0+674	medial RA round U+1013
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 1039 1014	262=0+630|263=0@2,-24+0	stack of U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1014	24=0+570|189=0@69,0+0	kinzi on U+1014
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1015 1039 1015	25=0+676|265=0@-22,-24+0	stack of U+1015
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1015	25=0+676|189=0@-10,0+0	kinzi on U+1015
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1015 103C	47=0+229|25=0+676	medial RA round U+1015
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1016 1039 1016	26=0+675|267=0@-21,-24+0	stack of U+1016
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1016	26=0+675|189=0@-16,0+0	kinzi on U+1016
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1016 103C	47=0+229|26=0+675	medial RA round U+1016
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1017 1039 1017	27=0+676|269=0@-18,-24+0	stack of U+1017
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1017	27=0+676|189=0@-10,0+0	kinzi on U+1017
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1017 103C	47=0+229|27=0+676	medial RA round U+1017
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1018 1039 1018	28=0+1124|271=0@-258,0+0	stack of U+1018
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1018	28=0+1124|189=0@-11,0+0	kinzi on U+1018
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1018 103C	198=0+229|28=0+1124	medial RA round U+1018
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1019 1039 1019	29=0+676|273=0@-18,-24+0	stack of U+1019
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 1019	29=0+676|189=0@-9,0+0	kinzi on U+1019
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1019 103C	47=0+229|29=0+676	medial RA round U+1019
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	101C 1039 101C	32=0+1126|280=0@-251,0+0	stack of U+101C
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039 101C	32=0+1126|189=0@22,0+0	kinzi on U+101C
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	101C 103C	198=0+229|32=0+1126	medial RA round U+101C
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1019 103C 1014 103A 1019 102C	47=0+229|29=0+676|24=2+570|381=2@43,0+0|29=4+676|368=5+455	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1018 102C 101E 102C	28=0+1124|368=1+455|34=2+1127|368=3+455	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1019 1004 103A 1039 1002 101C 102C 1015 102B	29=0+676|6=1+668|189=1@-4,0+0|32=5+1126|368=6+455|25=7+676|367=8+267	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 103B 103D 1014 103A 1010 1031 102C 103A	4=0+1124|366=0+257|24=3+570|381=3@43,0+0|372=5+618|20=5+1124|368=7+455|381=7@-36,0+0	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 103C 103D 1031 1038	372=0+618|195=0+229|4=0+1124|379=4+346	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1029	45=0+1369	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	103F	49=0+1584	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1021 1004 103A 1039 1002 101C 102D 1015 103A	37=0+1068|6=1+668|189=1@-4,0+0|32=5+1126|369=5@-4,0+0|25=7+676|381=7@-36,0+0	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 102D 102F	4=0+1124|369=0@-27,0+0|209=0@-5,0+0	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 102D 102F 101A 1037 103A	4=0+1124|369=0@-27,0+0|209=0@-5,0+0|30=3+1126|378=3@-4,0+0|381=3@-9,0+0	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1010 102D 102F 1037	20=0+1124|369=0@-27,0+0|398=0@-138,0+0	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	101E 1030 1037	34=0+1127|397=0@-75,0+0	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	101C 1030 1037	32=0+1126|397=0@-51,0+0	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	100A 103D 103E 1014 103A	232=0+1110|362=0@2,0+0|24=3+570|381=3@43,0+0	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1014 103E 102F 1010 103A	262=0+630|384=0@-1,0+0|210=0+261|20=3+1124|381=3@-27,0+0	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1015 103C 102F	47=0+229|25=0+676|210=0+261|610=0+0	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 103C 1031 102C 103A	372=0+618|198=0+229|4=0+1124|368=3+455|381=3@-36,0+0	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1041 1042 1043	51=0+623|52=1+675|53=2+618	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	104A	60=0+270	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	101B 103D 103E 1031 1037	372=0+618|31=0+689|362=0@-79,0+0|401=0+202	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1019 103C 103D 103E	405=0+229|29=0+676	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1025 103A	41=0+661|381=0+0	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1026 1038	42=0+661|379=1+346	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	102B	388=0+594|367=0+267	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1031	372=0+618|388=0+594	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1031 1000	372=0+618|388=0+594|4=1+1124	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1039 1000	597=0+90|388=0+594|211=0@23,0+0	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 1031 200C 102C	372=0+618|4=0+1124|3=0+0|388=3+594|368=3+455	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1000 1039 200B 1000	4=0+1124|211=0@-235,0+0|3=0+0	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	104E 1004 103A 1038	64=0+659|8=1+650|381=1@-7,0+0|379=3+346	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	my	ltr	-	1004 103A 1039	388=0+594|189=0@35,-42+0	word or broken syllable
+noto-sans-myanmar-regular.ttf	Mymr	shn	ltr	-	1081 1030 1019 103A 1038	115=0+653|361=0+461|610=0+0|29=2+676|381=2@-35,0+0|379=4+346	word shn
+noto-sans-myanmar-regular.ttf	Mymr	shn	ltr	-	1010 1086 1038	20=0+1124|120=0@-27,0+0|379=2+346	word shn
+noto-sans-myanmar-regular.ttf	Mymr	shn	ltr	-	AA61	147=0+1124	word shn
+noto-sans-myanmar-regular.ttf	Mymr	shn	ltr	-	107C 1019 103A 1089	110=0+1129|29=1+676|381=1@-35,0+0|123=3+346	word shn
+# Thai: vowels and tone marks, SARA AM
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E34	29=0+600|92=0@-2,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E35	29=0+600|94=0@-2,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E36	29=0+600|99=0@-2,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E37	29=0+600|101=0@-2,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E38	29=0+600|97=0@9,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E39	29=0+600|103=0@9,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E31	29=0+600|45=0@-2,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E47	29=0+600|53=0@-2,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E48	29=0+600|42=0@-2,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E49	29=0+600|47=0@-2,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E4A	29=0+600|50=0@-2,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E4B	29=0+600|39=0@-2,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E4C	29=0+600|112=0@-2,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E4D	29=0+600|59=0@-2,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E33	29=0+600|59=0@-2,0+0|86=0+406	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E48 0E33	29=0+600|59=0@-2,0+0|44=0@-31,0+0|86=0+406	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E35 0E48	29=0+600|94=0@-2,0+0|44=0@-2,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E37 0E49	29=0+600|101=0@-2,0+0|49=0@-67,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E31 0E48	29=0+600|45=0@-2,0+0|44=0@28,-57+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E38 0E48	29=0+600|97=0@9,0+0|42=0@-2,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E34 0E4C	29=0+600|92=0@-2,0+0|114=0@-2,-59+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E39 0E49	29=0+600|103=0@9,0+0|47=0@-2,0+0	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E49 0E33	29=0+600|59=0@-2,0+0|49=0@-31,0+0|86=0+406	marks on U+0E01
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E34	80=0+605|93=0+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E35	80=0+605|95=0+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E36	80=0+605|100=0+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E37	80=0+605|102=0@-1,0+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E38	80=0+605|97=0@-14,0+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E39	80=0+605|103=0@-14,0+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E31	80=0+605|46=0@-1,0+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E47	80=0+605|54=0+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E48	80=0+605|43=0@1,0+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E49	80=0+605|48=0@1,-1+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E4A	80=0+605|51=0@1,0+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E4B	80=0+605|40=0+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E4C	80=0+605|113=0@58,0+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E4D	80=0+605|60=0@1,0+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E33	80=0+605|60=0@1,0+0|86=0+406	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E48 0E33	80=0+605|60=0@1,0+0|44=0@-204,0+0|86=0+406	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E35 0E48	80=0+605|95=0+0|44=0@-138,0+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E37 0E49	80=0+605|102=0@-1,0+0|49=0@-199,0+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E31 0E48	80=0+605|46=0@-1,0+0|44=0@-188,-40+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E38 0E48	80=0+605|97=0@-14,0+0|43=0@1,0+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E34 0E4C	80=0+605|93=0+0|114=0@-138,-59+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E39 0E49	80=0+605|103=0@-14,0+0|48=0@1,-1+0	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1B 0E49 0E33	80=0+605|60=0@1,0+0|49=0@-204,0+0|86=0+406	marks on U+0E1B
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E34	15=0+652|93=0@-21,0+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E35	15=0+652|95=0@-21,0+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E36	15=0+652|100=0@-21,0+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E37	15=0+652|102=0@-22,0+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E38	15=0+652|97=0@-3,0+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E39	15=0+652|103=0@-3,0+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E31	15=0+652|46=0@-22,0+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E47	15=0+652|54=0@-21,0+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E48	15=0+652|43=0@-20,0+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E49	15=0+652|48=0@-20,-1+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E4A	15=0+652|51=0@-20,0+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E4B	15=0+652|40=0@-21,0+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E4C	15=0+652|113=0@37,0+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E4D	15=0+652|60=0@-20,0+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E33	15=0+652|60=0@-20,0+0|86=0+406	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E48 0E33	15=0+652|60=0@-20,0+0|44=0@-225,0+0|86=0+406	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E35 0E48	15=0+652|95=0@-21,0+0|44=0@-159,0+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E37 0E49	15=0+652|102=0@-22,0+0|49=0@-220,0+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E31 0E48	15=0+652|46=0@-22,0+0|44=0@-209,-40+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E38 0E48	15=0+652|97=0@-3,0+0|43=0@-20,0+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E34 0E4C	15=0+652|93=0@-21,0+0|114=0@-159,-59+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E39 0E49	15=0+652|103=0@-3,0+0|48=0@-20,-1+0	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1D 0E49 0E33	15=0+652|60=0@-20,0+0|49=0@-225,0+0|86=0+406	marks on U+0E1D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E34	137=0+909|92=0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E35	137=0+909|94=0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E36	137=0+909|99=0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E37	137=0+909|101=0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E38	138=0+891|97=0@-10,0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E39	138=0+891|103=0@-10,0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E31	137=0+909|45=0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E47	137=0+909|53=0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E48	137=0+909|42=0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E49	137=0+909|47=0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E4A	137=0+909|50=0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E4B	137=0+909|39=0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E4C	137=0+909|112=0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E4D	137=0+909|59=0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E33	137=0+909|59=0+0|86=0+406	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E48 0E33	137=0+909|59=0+0|44=0@-29,0+0|86=0+406	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E35 0E48	137=0+909|94=0+0|44=0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E37 0E49	137=0+909|101=0+0|49=0@-65,0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E31 0E48	137=0+909|45=0+0|44=0@30,-57+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E38 0E48	138=0+891|97=0@-10,0+0|42=0@8,0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E34 0E4C	137=0+909|92=0+0|114=0@0,-59+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E39 0E49	138=0+891|103=0@-10,0+0|47=0@8,0+0	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E0D 0E49 0E33	137=0+909|59=0+0|49=0@-29,0+0|86=0+406	marks on U+0E0D
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E34	118=0+547|92=0@8,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E35	118=0+547|94=0@8,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E36	118=0+547|99=0@8,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E37	118=0+547|101=0@8,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E38	119=0+547|97=0@-31,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E39	119=0+547|103=0@-31,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E31	118=0+547|45=0@8,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E47	118=0+547|53=0@8,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E48	118=0+547|42=0@8,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E49	118=0+547|47=0@8,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E4A	118=0+547|50=0@8,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E4B	118=0+547|39=0@8,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E4C	118=0+547|112=0@8,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E4D	118=0+547|59=0@8,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E33	118=0+547|59=0@8,0+0|86=0+406	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E48 0E33	118=0+547|59=0@8,0+0|44=0@-21,0+0|86=0+406	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E35 0E48	118=0+547|94=0@8,0+0|44=0@8,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E37 0E49	118=0+547|101=0@8,0+0|49=0@-57,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E31 0E48	118=0+547|45=0@8,0+0|44=0@38,-57+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E38 0E48	119=0+547|97=0@-31,0+0|42=0@21,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E34 0E4C	118=0+547|92=0@8,0+0|114=0@8,-59+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E39 0E49	119=0+547|103=0@-31,0+0|47=0@21,0+0	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E10 0E49 0E33	118=0+547|59=0@8,0+0|49=0@-21,0+0|86=0+406	marks on U+0E10
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E20 0E32 0E29 0E32 0E44 0E17 0E22	79=0+603|86=1+406|107=2+640|86=3+406|88=4+304|117=5+609|136=6+594	word or lone mark
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E2A 0E27 0E31 0E2A 0E14 0E35	110=0+572|134=1+492|45=1@10,0+0|110=3+572|12=4+616|94=4+0	word or lone mark
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E19 0E49 0E33	71=0+613|59=0+0|49=0@-29,0+0|86=0+406	word or lone mark
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E17 0E31 0E49 0E07 0E2B 0E21 0E14	117=0+609|45=0@-3,0+0|49=0@27,-57+0|58=3+537|19=4+587|56=5+614|12=6+616	word or lone mark
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 0E23 0E38 0E07 0E40 0E17 0E1E 0E2F	29=0+600|81=1+488|97=1+0|58=3+537|91=4+295|117=5+609|77=6+695|74=7+519	word or lone mark
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E1C 0E39 0E49 0E43 0E2B 0E0D 0E48	78=0+648|103=0@1,0+0|47=0@1,0+0|89=3+289|19=4+587|137=5+909|42=5+0	word or lone mark
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E17 0E35 0E48 0E0D 0E35 0E48 0E1B 0E38 0E48 0E19	117=0+609|94=0@-3,0+0|44=0@-3,0+0|137=3+909|94=3+0|44=3+0|80=6+605|97=6@-14,0+0|43=6@1,0+0|71=9+613	word or lone mark
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E40 0E01 0E47 0E1A	91=0+295|29=1+600|53=1@-2,0+0|5=3+604	word or lone mark
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E51 0E52 0E53	73=0+545|127=1+613|122=2+559	word or lone mark
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E24 0E45	84=0+942	word or lone mark
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E46	55=0+595	word or lone mark
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E33	59=0+0|86=0+406	word or lone mark
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E48	42=0+0	word or lone mark
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	002D 0E48	21=0+322|42=0+0	word or lone mark
+noto-sans-thai-regular.ttf	Thai	th	ltr	-	0E01 200B 0E33	29=0+600|111=1+0|59=2@-2,0+0|86=2+406	word or lone mark
+# Lao
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E81 0EB4	9=0+614|67=0@-582,0+0	marks on U+0E81
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E81 0EB5	9=0+614|69=0@-582,0+0	marks on U+0E81
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E81 0EB8	9=0+614|75=0@-276,0+0	marks on U+0E81
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E81 0EB9	9=0+614|78=0@-431,0+0	marks on U+0E81
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E81 0EB1	9=0+614|61=0@-404,0+0	marks on U+0E81
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E81 0EBB	9=0+614|64=0@-405,0+0	marks on U+0E81
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E81 0EBC	9=0+614|56=0@-492,0+0	marks on U+0E81
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E81 0EC8	9=0+614|90=0@-230,0+0	marks on U+0E81
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E81 0EC9	9=0+614|93=0@-401,0+0	marks on U+0E81
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E81 0ECD	9=0+614|86=0@-432,0+0	marks on U+0E81
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E81 0EB3	9=0+614|88=0@-307,0+0|60=0+324	marks on U+0E81
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E81 0EC8 0EB3	9=0+614|109=0@-307,0+0|60=0+324	marks on U+0E81
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E81 0EB5 0EC8	9=0+614|69=0@-582,0+0|92=0@-276,0+0	marks on U+0E81
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E81 0EB8 0EC9	9=0+614|75=0@-276,0+0|93=0@-401,0+0	marks on U+0E81
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E81 0EBB 0EC9	9=0+614|64=0@-405,0+0|95=0@-341,-62+0	marks on U+0E81
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9B 0EB4	32=0+616|68=0@-644,0+0	marks on U+0E9B
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9B 0EB5	32=0+616|70=0@-664,0+0	marks on U+0E9B
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9B 0EB8	32=0+616|75=0@-286,0+0	marks on U+0E9B
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9B 0EB9	32=0+616|78=0@-441,0+0	marks on U+0E9B
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9B 0EB1	32=0+616|62=0@-606,0+0	marks on U+0E9B
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9B 0EBB	32=0+616|65=0@-606,0+0	marks on U+0E9B
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9B 0EBC	32=0+616|56=0@-502,0+0	marks on U+0E9B
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9B 0EC8	32=0+616|91=0@-430,0+0	marks on U+0E9B
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9B 0EC9	32=0+616|94=0@-556,0+0	marks on U+0E9B
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9B 0ECD	32=0+616|86=0@-480,0+0	marks on U+0E9B
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9B 0EB3	32=0+616|86=0@-480,0+0|60=0+324	marks on U+0E9B
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9B 0EC8 0EB3	32=0+616|113=0@-499,0+0|60=0+324	marks on U+0E9B
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9B 0EB5 0EC8	32=0+616|70=0@-664,0+0|92=0@-374,0+0	marks on U+0E9B
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9B 0EB8 0EC9	32=0+616|75=0@-286,0+0|94=0@-556,0+0	marks on U+0E9B
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9B 0EBB 0EC9	32=0+616|65=0@-606,0+0|95=0@-542,-62+0	marks on U+0E9B
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9D 0EB4	34=0+726|68=0@-644,0+0	marks on U+0E9D
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9D 0EB5	34=0+726|70=0@-664,0+0	marks on U+0E9D
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9D 0EB8	34=0+726|75=0@-286,0+0	marks on U+0E9D
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9D 0EB9	34=0+726|78=0@-441,0+0	marks on U+0E9D
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9D 0EB1	34=0+726|62=0@-606,0+0	marks on U+0E9D
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9D 0EBB	34=0+726|65=0@-606,0+0	marks on U+0E9D
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9D 0EBC	34=0+726|56=0@-502,0+0	marks on U+0E9D
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9D 0EC8	34=0+726|91=0@-430,0+0	marks on U+0E9D
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9D 0EC9	34=0+726|94=0@-556,0+0	marks on U+0E9D
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9D 0ECD	34=0+726|86=0@-514,0+0	marks on U+0E9D
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9D 0EB3	34=0+726|86=0@-514,0+0|60=0+324	marks on U+0E9D
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9D 0EC8 0EB3	34=0+726|113=0@-499,0+0|60=0+324	marks on U+0E9D
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9D 0EB5 0EC8	34=0+726|70=0@-664,0+0|92=0@-374,0+0	marks on U+0E9D
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9D 0EB8 0EC9	34=0+726|75=0@-286,0+0|94=0@-556,0+0	marks on U+0E9D
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9D 0EBB 0EC9	34=0+726|65=0@-606,0+0|95=0@-542,-62+0	marks on U+0E9D
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E9E 0EB2 0EAA 0EB2 0EA5 0EB2 0EA7	35=0+732|60=1+324|45=2+635|60=3+324|41=4+626|60=5+324|42=6+586	word
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0EAA 0EB0 0E9A 0EB2 0E8D 0E94 0EB5	45=0+635|59=1+372|31=2+614|60=3+324|24=4+614|25=5+636|69=5@-582,0+0	word
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E99 0EC9 0EB3	30=0+614|110=0@-334,0+0|60=0+324	word
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0EAB 0EBC 0EB2 0E8D	48=0+726|56=0@-492,0+0|60=2+324|24=3+614	word
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0EAB 0E99 0EB9	48=0+726|30=1+614|78=1@-441,0+0	word
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0EDC 0EB9	51=0+967|78=0@-441,0+0	word
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0EC6	131=0+627	word
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0ED1 0ED2	122=0+586|123=1+583	word
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0E82 0EAD 0E9A 0EC3 0E88	10=0+615|49=1+620|31=2+614|84=3+250|14=4+566	word
+noto-sans-lao-regular.ttf	Laoo	lo	ltr	-	0EA2 0EB9 0EC8	39=0+619|78=0@-441,0+0|91=0@-430,0+0	word
+# Tibetan (Universal Shaping Engine): stacks, vowels and signs
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0F90	1088=0+675	SA over U+0F90
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0F91	1096=0+675	SA over U+0F91
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0F92	1097=0+675	SA over U+0F92
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0F93	131=0+675|1487=0@-604,-172+0	SA over U+0F93
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0F94	1104=0+625	SA over U+0F94
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0F95	131=0+675|1499=0@-574,-173+0	SA over U+0F95
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0F96	131=0+675|1509=0@-620,-173+0	SA over U+0F96
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0F97	131=0+675|1519=0@-597,-173+0	SA over U+0F97
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0F99	1106=0+625	SA over U+0F99
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0F9A	1109=0+625	SA over U+0F9A
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0F9B	131=0+675|1553=0@-620,-173+0	SA over U+0F9B
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0F9C	131=0+675|1563=0@-579,-173+0	SA over U+0F9C
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0F9D	131=0+675|1575=0@-547,-173+0	SA over U+0F9D
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0F9E	131=0+675|1577=0@-617,-173+0	SA over U+0F9E
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0F9F	1111=0+625	SA over U+0F9F
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FA0	1122=0+645	SA over U+0FA0
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FA1	1127=0+645	SA over U+0FA1
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FA2	131=0+675|1631=0@-577,-173+0	SA over U+0FA2
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FA3	1130=0+675	SA over U+0FA3
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FA4	1135=0+675	SA over U+0FA4
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FA5	1141=0+675	SA over U+0FA5
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FA6	1146=0+675	SA over U+0FA6
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FA7	131=0+675|1689=0@-621,-173+0	SA over U+0FA7
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FA8	1153=0+675	SA over U+0FA8
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FA9	1161=0+730	SA over U+0FA9
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FAA	131=0+675|1715=0@-620,-173+50	SA over U+0FAA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FAB	131=0+675|1725=0@-597,-173+50	SA over U+0FAB
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FAC	131=0+675|1735=0@-597,-173+0	SA over U+0FAC
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FAD	1163=0+675	SA over U+0FAD
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FAE	131=0+675|1739=0@-596,-173+0	SA over U+0FAE
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FAF	131=0+675|1751=0@-599,-173+0	SA over U+0FAF
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FB0	131=0+675|1761=0@-564,-173+0	SA over U+0FB0
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FB1	1165=0+675	SA over U+0FB1
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FB2	1168=0+675	SA over U+0FB2
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FB3	1171=0+675	SA over U+0FB3
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FB4	131=0+675|1777=0@-611,-173+0	SA over U+0FB4
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FB5	131=0+675|1795=0@-596,-173+0	SA over U+0FB5
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FB6	1174=0+675	SA over U+0FB6
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FB7	1176=0+675	SA over U+0FB7
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FB8	131=0+675|1833=0@-651,-173+0	SA over U+0FB8
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FB9	131=0+675|1835=0@-599,-173+0	SA over U+0FB9
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FBA	131=0+675|1837=0@-639,-173+0	SA over U+0FBA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FBB	131=0+675|1847=0@-675,-173+0	SA over U+0FBB
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0FBC	131=0+675|1857=0@-548,-173+0	SA over U+0FBC
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F71	155=0+704	U+0F71 on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F71	849=0+704|1421=0@-481,-807+0	U+0F71 on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F72	6=0+704|1328=0@-614,0+0	U+0F72 on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F72	849=0+704|1328=0@-614,0+0	U+0F72 on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F73	155=0+704|1328=0@-614,0+0	U+0F73 on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F73	849=0+704|1421=0@-481,-807+0|1328=0@-614,0+0	U+0F73 on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F74	157=0+704	U+0F74 on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F74	850=0+704	U+0F74 on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F75	156=0+704	U+0F75 on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F75	124=0+623|1480=0@-656,150+0|1424=0@-671,-466+0	U+0F75 on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F7A	6=0+704|1337=0@-599,0+0	U+0F7A on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F7A	849=0+704|1337=0@-599,0+0	U+0F7A on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F7B	6=0+704|1339=0@-599,0+0	U+0F7B on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F7B	849=0+704|1339=0@-599,0+0	U+0F7B on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F7C	6=0+704|1341=0@-712,0+0	U+0F7C on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F7C	849=0+704|1341=0@-722,0+0	U+0F7C on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F7D	6=0+704|1343=0@-712,0+0	U+0F7D on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F7D	849=0+704|1343=0@-722,0+0	U+0F7D on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F7E	6=0+704|1345=0@-467,0+0	U+0F7E on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F7E	849=0+704|1345=0@-477,0+0	U+0F7E on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F7F	6=0+704|1346=0+380	U+0F7F on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F7F	849=0+704|1346=0+380	U+0F7F on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F80	6=0+704|1347=0@-665,0+0	U+0F80 on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F80	849=0+704|1347=0@-675,0+0	U+0F80 on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F81	155=0+704|1347=0@-665,0+0	U+0F81 on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F81	849=0+704|1421=0@-481,-807+0|1347=0@-675,0+0	U+0F81 on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F82	6=0+704|1350=0@-567,0+0	U+0F82 on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F82	849=0+704|1350=0@-577,0+0	U+0F82 on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F83	6=0+704|1351=0@-567,0+0	U+0F83 on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F83	849=0+704|1351=0@-577,0+0	U+0F83 on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F84	6=0+704|1352=0@-364,-440+0	U+0F84 on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F84	849=0+704|1352=0@-364,-429+0	U+0F84 on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F35	6=0+704|1322=0@-147,100+0	U+0F35 on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F35	849=0+704|1322=0@-95,-389+0	U+0F35 on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F37	6=0+704|1323=0@-247,100+0	U+0F37 on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F37	849=0+704|1323=0@-195,-389+0	U+0F37 on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0F39	6=0+704|1324=0@-103,0+0	U+0F39 on KA
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0F92 0FB1 0F39	849=0+704|1324=0@-103,-190+0	U+0F39 on a stack
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F56 0F7C 0F51 0F0B 0F66 0F90 0F51 0F0B	27=0+641|1341=0@-681,0+0|22=2+579|1261=3+210|1088=4+675|22=6+579|1261=7+210	word or broken cluster
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F56 0F40 0FB2 0F0B 0F64 0F72 0F66 0F0B	27=0+641|180=1+704|1261=3+140|41=4+632|1328=4@-614,0+0|43=6+675|1261=7+210	word or broken cluster
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F56 0F51 0F7A 0F0B 0F63 0F7A 0F42 0F66 0F0D	27=0+641|22=1+579|1337=1@-581,0+0|1261=3+180|40=4+706|1337=4@-599,0+0|8=6+704|43=7+675|1263=8+222	word or broken cluster
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F68 0F7C 0F7E 0F0B	135=0+801|1342=0@-770,0+0|1261=3+210	word or broken cluster
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F58 0F0B 0F4E 0F72 0F0B	29=0+702|1261=1+210|19=2+667|1328=2@-614,0+0|1261=4+210	word or broken cluster
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F54 0F51 0FA8 0F7A 0F0B	25=0+641|524=1+579|1337=1@-581,0+0|1261=4+210	word or broken cluster
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F67 0F71 0F74 0F83 0F14	1180=0+562|1351=0@-511,0+0|1269=4+380	word or broken cluster
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F66 0F92 0FB2 0F74 0F56 0F0B	1103=0+675|27=4+641|1261=5+210	word or broken cluster
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F62 0FAB 0F7C 0F42 0F66 0F0B	934=0+682|1341=0@-739,0+0|8=3+704|43=4+675|1261=5+210	word or broken cluster
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F21 0F22 0F23	1241=0+484|1242=1+518|1243=2+516	word or broken cluster
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F40 0FB5	46=0+704	word or broken cluster
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F72 0F72	1282=0+550|1431=0@-652,0+0|1431=0@-652,190+0	word or broken cluster
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F90	1282=0+550|1443=0@-651,-234+0	word or broken cluster
+noto-serif-tibetan-regular.ttf	Tibt	bo	ltr	-	0F67 0F71 0F74 0F7E	1180=0+562|1345=0@-411,0+0	word or broken cluster
+# Javanese (Universal Shaping Engine): pasangan, vowels, medials
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A98F	24=0+1221|257=0@-1,0+0	pasangan U+A98F
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A990	24=0+1221|258=0@-1,0+0	pasangan U+A990
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A991	24=0+1221|259=0@55,0+0	pasangan U+A991
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A992	24=0+1221|260=0@-1,0+0	pasangan U+A992
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A993	24=0+1221|261=0@-128,0+0	pasangan U+A993
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A994	24=0+1221|262=0@-1,0+0	pasangan U+A994
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A995	24=0+1221|263=0@-1,0+0	pasangan U+A995
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A996	24=0+1221|264=0@-143,0+0	pasangan U+A996
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A997	24=0+1221|265=0@199,0+0	pasangan U+A997
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A998	24=0+1221|266=0@199,0+0	pasangan U+A998
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A999	24=0+1221|267=0+247	pasangan U+A999
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A99A	24=0+1221|268=0+376	pasangan U+A99A
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A99B	24=0+1221|270=0@-1,0+0	pasangan U+A99B
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A99C	24=0+1221|271=0@-1,0+0	pasangan U+A99C
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A99D	24=0+1221|272=0@-1,0+0	pasangan U+A99D
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A99E	24=0+1221|273=0@-1,0+0	pasangan U+A99E
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A99F	24=0+1221|274=0@-1,0+0	pasangan U+A99F
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9A0	24=0+1221|275=0@-1,0+0	pasangan U+A9A0
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9A1	24=0+1221|276=0@-1,0+0	pasangan U+A9A1
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9A2	24=0+1221|277=0@-1,0+0	pasangan U+A9A2
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9A3	24=0+1221|278=0@-1,0+0	pasangan U+A9A3
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9A4	24=0+1221|279=0@-1,0+0	pasangan U+A9A4
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9A5	24=0+1221|280=0+830	pasangan U+A9A5
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9A6	24=0+1221|281=0+1054	pasangan U+A9A6
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9A7	24=0+1221|282=0@-1,0+0	pasangan U+A9A7
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9A8	24=0+1221|283=0@-1,0+0	pasangan U+A9A8
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9A9	24=0+1221|284=0@-1,0+0	pasangan U+A9A9
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9AA	24=0+1221|285=0+0	pasangan U+A9AA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9AB	24=0+1221|286=0@-1,0+0	pasangan U+A9AB
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9AC	24=0+1221|287=0@-1,0+0	pasangan U+A9AC
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9AD	24=0+1221|288=0@-277,0+0	pasangan U+A9AD
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9AE	24=0+1221|290=0@-1,0+0	pasangan U+A9AE
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9AF	24=0+1221|292=0@-1,0+0	pasangan U+A9AF
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9B0	24=0+1221|294=0+830	pasangan U+A9B0
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9B1	24=0+1221|293=0+830	pasangan U+A9B1
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0 A9B2	24=0+1221|296=0+1090	pasangan U+A9B2
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A980	24=0+1221|9=0@15,10+0	U+A980 on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A980	47=0+989|275=0+0|9=0@-14,10+0	U+A980 on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A981	24=0+1221|10=0@-301,10+0	U+A981 on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A981	47=0+989|275=0+0|10=0@-330,10+0	U+A981 on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A982	24=0+1221|11=0@-250,10+0	U+A982 on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A982	47=0+989|275=0+0|11=0@-279,10+0	U+A982 on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A983	24=0+1221|12=0+353	U+A983 on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A983	47=0+989|275=0+0|12=0+353	U+A983 on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9B3	24=0+1221|62=0@-252,10+0	U+A9B3 on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A9B3	47=0+989|275=0+0|62=0@-135,10+0	U+A9B3 on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9B4	24=0+1221|78=0+413	U+A9B4 on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A9B4	47=0+989|275=0+0|78=0+413	U+A9B4 on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9B5	24=0+1221|79=0+439	U+A9B5 on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A9B5	47=0+989|275=0+0|79=0+439	U+A9B5 on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9B6	24=0+1221|80=0@-42,10+0	U+A9B6 on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A9B6	47=0+989|275=0+0|80=0@-71,10+0	U+A9B6 on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9B7	24=0+1221|84=0@9,10+0	U+A9B7 on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A9B7	47=0+989|275=0+0|84=0@-20,10+0	U+A9B7 on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9B8	24=0+1221|88=0@-1,0+0	U+A9B8 on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A9B8	47=0+989|350=0+0|89=0+0	U+A9B8 on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9B9	24=0+1221|90=0@-1,0+0	U+A9B9 on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A9B9	47=0+989|350=0+0|91=0+0	U+A9B9 on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9BA	92=0+677|24=0+1221	U+A9BA on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A9BA	92=0+677|47=0+989|275=0+0	U+A9BA on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9BB	93=0+677|24=0+1221	U+A9BB on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A9BB	93=0+677|47=0+989|275=0+0	U+A9BB on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9BC	24=0+1221|94=0@-39,10+0	U+A9BC on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A9BC	47=0+989|275=0+0|94=0@-68,10+0	U+A9BC on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9BD	24=0+1221|98=0@-1,0+0	U+A9BD on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A9BD	47=0+989|350=0+0|99=0+0	U+A9BD on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9BE	24=0+1221|100=0+376	U+A9BE on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A9BE	47=0+989|350=0+0|103=0+376	U+A9BE on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9BF	162=0+1465	U+A9BF on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A9BF	193=0+253|47=0+989	U+A9BF on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9C0	24=0+1221|112=0+391	U+A9C0 on KA
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A4 A9C0 A9A0 A9C0	47=0+989|275=0+0|112=0+391	U+A9C0 on a stack
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A7 A9B1 A997 A9AE	50=0+1207|60=1+1088|32=2+991|57=3+967	word or broken cluster
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9B2 A98F A9C0 A9B1 A9AB A997 A9AE	61=0+1195|24=1+1221|293=1+830|54=4+915|32=5+991|57=6+967	word or broken cluster
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9B1 A9B8 A992 A9BC A981	60=0+1088|88=0+0|27=2+938|96=2@9,10+0	word or broken cluster
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9BF A9BA	92=0+677|162=0+1465	word or broken cluster
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F A9BE A9BA A9B4	92=0+677|24=0+1221|100=0+376|78=0+413	word or broken cluster
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9A5 A9BF A9B6	179=0+1221|80=0@-61,10+0	word or broken cluster
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9D1 A9D2	128=0+938|129=1+977	word or broken cluster
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9BA	92=0+677|8=0+594	word or broken cluster
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9B4	8=0+594|78=0+413	word or broken cluster
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A9C0 A98F	8=0+594|257=0@1,0+0	word or broken cluster
+noto-sans-javanese-regular.ttf	Java	jv	ltr	-	A98F 200D A9C0 A98F	24=0+1221|3=0+0|257=0@-1,0+0	word or broken cluster
+# Sinhala (Universal Shaping Engine): vowel signs, rakaransaya, yansaya, repaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0D82	23=0+1007|64=0+470	U+0D82 on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0D82	55=0+690|64=0+470	U+0D82 on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0D82	23=0+1007|130=0@-865,0+0|64=0+470	U+0D82 with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0D83	23=0+1007|65=0+318	U+0D83 on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0D83	55=0+690|65=0+318	U+0D83 on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0D83	23=0+1007|130=0@-865,0+0|65=0+318	U+0D83 with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA	23=0+1007|79=0@-315,0+0	U+0DCA on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DCA	153=0+690	U+0DCA on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DCA	23=0+1007|130=0@-865,0+0|79=0@-315,0+0	U+0DCA with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCF	23=0+1007|82=0+338	U+0DCF on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DCF	55=0+690|82=0+338	U+0DCF on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DCF	23=0+1007|130=0@-865,0+0|82=0+338	U+0DCF with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DD0	23=0+1007|83=0+309	U+0DD0 on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DD0	234=0+956	U+0DD0 on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DD0	23=0+1007|130=0@-865,0+0|83=0+309	U+0DD0 with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DD1	23=0+1007|84=0+313	U+0DD1 on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DD1	235=0+956	U+0DD1 on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DD1	23=0+1007|130=0@-865,0+0|84=0+313	U+0DD1 with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DD2	23=0+1007|88=0@-642,0+0	U+0DD2 on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DD2	176=0+702	U+0DD2 on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DD2	23=0+1007|130=0@-865,0+0|88=0@-642,0+0	U+0DD2 with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DD3	23=0+1007|98=0@-599,0+0	U+0DD3 on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DD3	199=0+690	U+0DD3 on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DD3	23=0+1007|130=0@-865,0+0|98=0@-599,0+0	U+0DD3 with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DD4	209=0+1007	U+0DD4 on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DD4	55=0+690|83=0+309	U+0DD4 on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DD4	23=0+1007|130=0@-865,0+0|134=0+323	U+0DD4 with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DD6	222=0+1007	U+0DD6 on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DD6	55=0+690|84=0+313	U+0DD6 on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DD6	23=0+1007|130=0@-865,0+0|135=0+314	U+0DD6 with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DD8	23=0+1007|113=0+445	U+0DD8 on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DD8	55=0+690|113=0+445	U+0DD8 on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DD8	23=0+1007|130=0@-865,0+0|113=0+445	U+0DD8 with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DD9	114=0+631|23=0+1007	U+0DD9 on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DD9	114=0+631|55=0+690	U+0DD9 on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DD9	114=0+631|23=0+1007|130=0@-865,0+0	U+0DD9 with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DDA	114=0+631|23=0+1007|79=0@-315,0+0	U+0DDA on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DDA	114=0+631|153=0+690	U+0DDA on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DDA	114=0+631|23=0+1007|130=0@-865,0+0|79=0@-315,0+0	U+0DDA with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DDB	116=0+1262|23=0+1007	U+0DDB on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DDB	116=0+1262|55=0+690	U+0DDB on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DDB	116=0+1262|23=0+1007|130=0@-865,0+0	U+0DDB with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DDC	114=0+631|23=0+1007|82=0+338	U+0DDC on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DDC	114=0+631|55=0+690|82=0+338	U+0DDC on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DDC	114=0+631|23=0+1007|130=0@-865,0+0|82=0+338	U+0DDC with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DDD	114=0+631|23=0+1007|133=0+343	U+0DDD on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DDD	114=0+631|55=0+690|133=0+343	U+0DDD on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DDD	114=0+631|23=0+1007|130=0@-865,0+0|133=0+343	U+0DDD with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DDE	114=0+631|23=0+1007|120=0+523	U+0DDE on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DDE	114=0+631|55=0+690|120=0+523	U+0DDE on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DDE	114=0+631|23=0+1007|130=0@-865,0+0|120=0+523	U+0DDE with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DDF	23=0+1007|120=0+523	U+0DDF on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DDF	55=0+690|120=0+523	U+0DDF on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DDF	23=0+1007|130=0@-865,0+0|120=0+523	U+0DDF with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DF2	23=0+1007|121=0+890	U+0DF2 on U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DF2	55=0+690|121=0+890	U+0DF2 on U+0DBB
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB 0DF2	23=0+1007|130=0@-865,0+0|121=0+890	U+0DF2 with rakaransaya
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBB	23=0+1007|130=0@-865,0+0	conjunct of U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DBA	23=0+1007|126=0+635	conjunct of U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DCA 200D 0D9A	23=0+1007|124=0@-640,0+0	conjunct of U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 0D9A	23=0+1007|79=0@-315,0+0|23=2+1007	conjunct of U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 200D 0DCA 0D9A	23=0+1007|314=0+-90|23=3+1007	conjunct of U+0D9A
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9C 0DCA 200D 0DBB	25=0+910|130=0@-865,0+0	conjunct of U+0D9C
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9C 0DCA 200D 0DBA	25=0+910|126=0+635	conjunct of U+0D9C
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DCA 200D 0D9C	25=0+910|124=0@-732,22+0	conjunct of U+0D9C
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9C 0DCA 0D9C	25=0+910|79=0@-268,0+0|25=2+910	conjunct of U+0D9C
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9C 200D 0DCA 0D9C	25=0+910|314=0+-90|25=3+910	conjunct of U+0D9C
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DAD 0DCA 200D 0DBB	42=0+938|127=0@-789,0+0	conjunct of U+0DAD
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DAD 0DCA 200D 0DBA	42=0+938|126=0+635	conjunct of U+0DAD
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DCA 200D 0DAD	42=0+938|124=0@-600,0+0	conjunct of U+0DAD
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DAD 0DCA 0DAD	42=0+938|79=0@-306,0+0|42=2+938	conjunct of U+0DAD
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DAD 200D 0DCA 0DAD	42=0+938|314=0+-90|42=3+938	conjunct of U+0DAD
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DAF 0DCA 200D 0DBB	139=0+625	conjunct of U+0DAF
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DAF 0DCA 200D 0DBA	44=0+592|126=0+635	conjunct of U+0DAF
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DCA 200D 0DAF	44=0+592|124=0@-532,5+0	conjunct of U+0DAF
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DAF 0DCA 0DAF	44=0+592|79=0@-280,0+0|44=2+592	conjunct of U+0DAF
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DAF 200D 0DCA 0DAF	44=0+592|314=0+-90|44=3+592	conjunct of U+0DAF
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DB4 0DCA 200D 0DBB	48=0+830|128=0@-756,0+0	conjunct of U+0DB4
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DB4 0DCA 200D 0DBA	48=0+830|126=0+635	conjunct of U+0DB4
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DCA 200D 0DB4	48=0+830|124=0@-686,-5+0	conjunct of U+0DB4
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DB4 0DCA 0DB4	48=0+830|79=0@-288,0+0|48=2+830	conjunct of U+0DB4
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DB4 200D 0DCA 0DB4	48=0+830|314=0+-90|48=3+830	conjunct of U+0DB4
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DB6 0DCA 200D 0DBB	50=0+887|127=0@-801,0+0	conjunct of U+0DB6
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DB6 0DCA 200D 0DBA	50=0+887|126=0+635	conjunct of U+0DB6
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DCA 200D 0DB6	50=0+887|124=0@-711,226+0	conjunct of U+0DB6
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DB6 0DCA 0DB6	150=0+887|50=2+887	conjunct of U+0DB6
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DB6 200D 0DCA 0DB6	50=0+887|314=0+-90|50=3+887	conjunct of U+0DB6
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DB8 0DCA 200D 0DBB	52=0+863|127=0@-801,0+0	conjunct of U+0DB8
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DB8 0DCA 200D 0DBA	52=0+863|126=0+635	conjunct of U+0DB8
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DCA 200D 0DB8	52=0+863|124=0@-703,226+0	conjunct of U+0DB8
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DB8 0DCA 0DB8	151=0+866|52=2+863	conjunct of U+0DB8
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DB8 200D 0DCA 0DB8	52=0+863|314=0+-90|52=3+863	conjunct of U+0DB8
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DC0 0DCA 200D 0DBB	57=0+828|129=0@-786,0+0	conjunct of U+0DC0
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DC0 0DCA 200D 0DBA	57=0+828|126=0+635	conjunct of U+0DC0
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DCA 200D 0DC0	57=0+828|124=0@-682,226+0	conjunct of U+0DC0
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DC0 0DCA 0DC0	154=0+840|57=2+828	conjunct of U+0DC0
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DC0 200D 0DCA 0DC0	57=0+828|314=0+-90|57=3+828	conjunct of U+0DC0
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DC3 0DCA 200D 0DBB	60=0+898|131=0@-756,0+0	conjunct of U+0DC3
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DC3 0DCA 200D 0DBA	60=0+898|126=0+635	conjunct of U+0DC3
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DCA 200D 0DC3	60=0+898|124=0@-706,-5+0	conjunct of U+0DC3
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DC3 0DCA 0DC3	60=0+898|79=0@-322,0+0|60=2+898	conjunct of U+0DC3
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DC3 200D 0DCA 0DC3	60=0+898|314=0+-90|60=3+898	conjunct of U+0DC3
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DC4 0DCA 200D 0DBB	61=0+970|130=0@-865,0+0	conjunct of U+0DC4
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DC4 0DCA 200D 0DBA	61=0+970|126=0+635	conjunct of U+0DC4
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBB 0DCA 200D 0DC4	61=0+970|124=0@-785,-9+0	conjunct of U+0DC4
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DC4 0DCA 0DC4	61=0+970|79=0@-308,0+0|61=2+970	conjunct of U+0DC4
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DC4 200D 0DCA 0DC4	61=0+970|314=0+-90|61=3+970	conjunct of U+0DC4
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DC3 0DD2 0D82 0DC4 0DBD	60=0+898|85=0@-727,0+0|64=0+470|61=3+970|56=4+852	word or broken cluster
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DC1 0DCA 200D 0DBB 0DD3	58=0+915|130=0@-865,0+0|96=0@-748,0+0	word or broken cluster
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DBD 0D82 0D9A 0DCF 0DC0	56=0+852|64=0+470|23=2+1007|82=2+338|57=4+828	word or broken cluster
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D86 0DBA 0DD4 0DB6 0DDD 0DC0 0DB1 0DCA	6=0+1062|54=1+877|107=1@-802,0+0|114=3+631|50=3+887|133=3+343|57=5+828|46=6+967|79=6@-325,0+0	word or broken cluster
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0D9A 0DCA 200D 0DC2 0DBA	67=0+1424|54=4+877	word or broken cluster
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DC0 0DD2 0DAF 0DCA 200D 0DBA 0DCF 0DC0	177=0+834|44=2+592|126=2+635|82=2+338|57=7+828	word or broken cluster
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DDA	114=0+631|318=0+622|79=0@-275,193+0	word or broken cluster
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DCA 0D9A	318=0+622|79=0@-275,193+0|23=1+1007	word or broken cluster
+noto-sans-sinhala-regular.ttf	Sinh	si	ltr	-	0DB0 0DBB 0DCA 200D 0DB8 0DBA	45=0+883|52=1+863|124=1@-703,226+0|54=5+877	word or broken cluster

@@ -1,14 +1,16 @@
 //! Runs a target on seeds and on inputs that are made from them.
 //!
 //! ```text
-//! <target> [-runs=<n>] [-max_total_time=<seconds>] [-seed=<n>] [-max_len=<n>] [-artifact_prefix=<path>] <folder>...
+//! <target> [-runs=<n>] [-max_total_time=<seconds>] [-seed=<n>] [-max_len=<n>] [-timeout=<seconds>]
+//!          [-artifact_prefix=<path>] <folder>...
 //! <target> <file>...                          runs these inputs once
 //! <target> -minimize=<file> [-runs=<n>]       makes an input that ends the target smaller
 //! ```
 //!
 //! The options have the names and the meaning of those of libFuzzer. The files of all folders are the seeds; an input that reaches
 //! new code joins them and is written to the first folder that is named with `-corpus=<folder>`. Which code runs is known only in a
-//! build with the counters of the compiler (seeds/README.md); without them every input is made from a seed.
+//! build with the counters of the compiler (seeds/README.md); without them half of the inputs are random bytes, some of which
+//! join the seeds, and the others are made from a seed.
 //!
 //! One seed and one number of runs always give the same inputs, unless the time ends the run. A finding ends the process: the input
 //! is written to `<prefix>crash-<checksum>` first. The slowest input so far is kept as `<prefix>slow-<checksum>` when it took more than
@@ -17,15 +19,21 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicPtr, AtomicUsize, Ordering};
+use std::sync::{Mutex, Once};
 use std::time::{Duration, Instant};
 
-/// Longer than this is a hang, as `-timeout=10` of libFuzzer.
+/// Longer than this is a hang, unless `-timeout` says another time: with the checks of a sanitizer an input takes ten times as long.
 const SLOWEST: Duration = Duration::from_secs(10);
 
 /// An input that takes longer than this is worth a look.
 const SLOW: Duration = Duration::from_secs(2);
+
+/// Without counters one input in this many joins the seeds.
+const KEPT: u64 = 64;
+
+/// The most seeds without counters.
+const MOST_KEPT: usize = 4096;
 
 /// What the finding is written from: the input that runs, and the start of the name of its file.
 static CURRENT: Mutex<(Vec<u8>, String)> = Mutex::new((Vec::new(), String::new()));
@@ -61,9 +69,12 @@ fn checksum(bytes: &[u8]) -> u64 {
     })
 }
 
+/// What the command line says.
+#[derive(Debug)]
 struct Options {
     runs: Option<u64>,
     time: Option<Duration>,
+    timeout: Duration,
     seed: u64,
     max_length: usize,
     prefix: String,
@@ -72,17 +83,24 @@ struct Options {
     paths: Vec<PathBuf>,
 }
 
+impl Default for Options {
+    fn default() -> Self {
+        Self {
+            runs: None,
+            time: None,
+            timeout: SLOWEST,
+            seed: 1,
+            max_length: 1 << 16,
+            prefix: String::new(),
+            corpus: None,
+            minimize: None,
+            paths: Vec::new(),
+        }
+    }
+}
+
 fn options() -> Result<Options, String> {
-    let mut options = Options {
-        runs: None,
-        time: None,
-        seed: 1,
-        max_length: 1 << 16,
-        prefix: String::new(),
-        corpus: None,
-        minimize: None,
-        paths: Vec::new(),
-    };
+    let mut options = Options::default();
     for argument in std::env::args().skip(1) {
         let Some((name, value)) = argument.strip_prefix('-').and_then(|a| a.split_once('=')) else {
             options.paths.push(argument.into());
@@ -96,6 +114,7 @@ fn options() -> Result<Options, String> {
         match name {
             "runs" => options.runs = Some(number()?),
             "max_total_time" => options.time = Some(Duration::from_secs(number()?)),
+            "timeout" => options.timeout = Duration::from_secs(number()?),
             "seed" => options.seed = number()?.max(1),
             "max_len" => options.max_length = usize::try_from(number()?).unwrap_or(usize::MAX),
             "artifact_prefix" => value.clone_into(&mut options.prefix),
@@ -122,8 +141,30 @@ pub fn run(name: &str, target: fn(&[u8])) -> ExitCode {
     }
 }
 
+/// Runs a target on its seeds and on a number of inputs that are always the same, for an ordinary test. The input of a finding is
+/// written to a file whose name begins with `prefix`.
+///
+/// # Errors
+///
+/// Returns a text when the seeds cannot be read or an input takes too long. Any other finding is a panic of the target.
+pub fn repeat(
+    name: &str,
+    target: fn(&[u8]),
+    runs: u64,
+    prefix: &str,
+    seeds: &Path,
+) -> Result<(), String> {
+    let options = Options {
+        runs: Some(runs),
+        prefix: prefix.to_owned(),
+        paths: vec![seeds.to_owned()],
+        ..Options::default()
+    };
+    fuzz(name, target, &options)
+}
+
 /// Runs an input. What it reaches is in the counters.
-fn run_one(target: fn(&[u8]), input: &[u8]) -> Result<(), String> {
+fn run_one(target: fn(&[u8]), input: &[u8], timeout: Duration) -> Result<(), String> {
     if let Ok(mut current) = CURRENT.lock() {
         current.0.clear();
         current.0.extend_from_slice(input);
@@ -131,7 +172,7 @@ fn run_one(target: fn(&[u8]), input: &[u8]) -> Result<(), String> {
     let start = Instant::now();
     target(input);
     let time = start.elapsed();
-    if time > SLOWEST {
+    if time > timeout {
         save_finding();
         return Err(format!("The input took {time:?}."));
     }
@@ -142,11 +183,14 @@ fn fuzz(name: &str, target: fn(&[u8]), options: &Options) -> Result<(), String> 
     if let Ok(mut current) = CURRENT.lock() {
         current.1.clone_from(&options.prefix);
     }
-    let hook = std::panic::take_hook();
-    std::panic::set_hook(Box::new(move |info| {
-        hook(info);
-        save_finding();
-    }));
+    static HOOK: Once = Once::new();
+    HOOK.call_once(|| {
+        let hook = std::panic::take_hook();
+        std::panic::set_hook(Box::new(move |info| {
+            hook(info);
+            save_finding();
+        }));
+    });
 
     let mut seeds = Vec::new();
     for path in &options.paths {
@@ -157,7 +201,7 @@ fn fuzz(name: &str, target: fn(&[u8]), options: &Options) -> Result<(), String> 
     let mut slowest = Duration::ZERO;
     for seed in &seeds {
         let before = Instant::now();
-        run_one(target, seed)?;
+        run_one(target, seed, options.timeout)?;
         slowest = slowest.max(before.elapsed());
         coverage.add();
     }
@@ -183,10 +227,15 @@ fn fuzz(name: &str, target: fn(&[u8]), options: &Options) -> Result<(), String> 
     let mut runs = 0;
     let mut shown = Instant::now();
     while runs < most && options.time.is_none_or(|time| start.elapsed() < time) {
-        let mut input = mutate(&seeds, &mut random);
+        // Nothing tells which inputs are worth a change then, and the changes of a short seed alone would never be a long input.
+        let mut input = if coverage.seen.is_empty() && random.below(2) == 0 {
+            random.bytes()
+        } else {
+            mutate(&seeds, &mut random)
+        };
         input.truncate(options.max_length);
         let before = Instant::now();
-        run_one(target, &input)?;
+        run_one(target, &input, options.timeout)?;
         let time = before.elapsed();
         if time > slowest.max(SLOW) {
             let path = format!("{}slow-{:016x}", options.prefix, checksum(&input));
@@ -200,6 +249,8 @@ fn fuzz(name: &str, target: fn(&[u8]), options: &Options) -> Result<(), String> 
                 let path = folder.join(format!("{:016x}", checksum(&input)));
                 std::fs::write(path, &input).map_err(|error| error.to_string())?;
             }
+            seeds.push(input);
+        } else if coverage.seen.is_empty() && runs % KEPT == 0 && seeds.len() < MOST_KEPT {
             seeds.push(input);
         }
         if shown.elapsed() > Duration::from_secs(30) {
@@ -308,6 +359,14 @@ impl Random {
 
     fn below(&mut self, limit: usize) -> usize {
         ((self.next() >> 32) as usize) % limit.max(1)
+    }
+
+    /// Up to eight kilobytes, mostly less.
+    fn bytes(&mut self) -> Vec<u8> {
+        let most = 64 << self.below(8);
+        (0..self.below(most))
+            .map(|_| (self.next() >> 56) as u8)
+            .collect()
     }
 }
 

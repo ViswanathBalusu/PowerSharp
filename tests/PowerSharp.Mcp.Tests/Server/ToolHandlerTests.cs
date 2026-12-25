@@ -97,7 +97,7 @@ public sealed class ToolHandlerTests
     [TestMethod]
     public void List_SmallPages_GiveEveryToolOnce()
     {
-        var handler = new ToolHandler(new ToolsetOptions(), new SandboxProvider([], null, false), new SessionLimits(Timeout.InfiniteTimeSpan, TimeProvider.System), null, new RequestStateProtector(TimeProvider.System), new ModelSource(null, []));
+        var handler = new ToolHandler(new ToolsetOptions(), new SandboxProvider([], null, false), new SessionLimits(Timeout.InfiniteTimeSpan, TimeProvider.System), null, new RequestStateProtector(TimeProvider.System), new PowerSharp.Mcp.Client.ProposalStore(TimeProvider.System), new ModelSource(null, []));
         using var session = new PresentationSession();
         var names = new List<string>();
         string? cursor = null;

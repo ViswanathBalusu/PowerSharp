@@ -1,0 +1,23 @@
+{
+  "kind": "deck",
+  "language": "en",
+  "script": "Latn",
+  "source": "team-authored/theme-components-libreoffice",
+  "license": "MIT",
+  "textSha256": "3d65c6d0e624d757a1c7e1e4d08dd887676320d9560d0030b9f7dd4ade6e8d8c",
+  "tokenizers": [
+    {
+      "name": "cl100k_base",
+      "version": "sha256:223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    },
+    {
+      "name": "o200k_base",
+      "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    }
+  ],
+  "samples": ["slide:256/outline/json", "slide:256/outline/prompt", "slide:256/content/json", "slide:256/content/prompt", "slide:256/layout/json", "slide:256/layout/prompt", "slide:256/style/json", "slide:256/style/prompt", "slide:256/full/json", "slide:256/full/prompt", "slide:257/outline/json", "slide:257/outline/prompt", "slide:257/content/json", "slide:257/content/prompt", "slide:257/layout/json", "slide:257/layout/prompt", "slide:257/style/json", "slide:257/style/prompt", "slide:257/full/json", "slide:257/full/prompt"],
+  "counts": {
+    "cl100k_base": [136, 133, 304, 334, 615, 604, 725, 712, 1040, 1045, 136, 134, 309, 346, 620, 615, 793, 804, 1208, 1247],
+    "o200k_base": [140, 136, 314, 338, 625, 600, 737, 708, 1056, 1043, 140, 136, 318, 349, 629, 610, 808, 800, 1229, 1245]
+  }
+}

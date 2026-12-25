@@ -252,20 +252,32 @@ public sealed class ShapingBufferTests
 
     [TestMethod]
     [Requirement("FR-LYT-141")]
-    public void Mirroring_FaceWithRtlm_IsLeftToTheFeature()
+    public void Mirroring_FaceWithRtlm_MirrorsTheCharactersWithAPairAnyway()
     {
-        // A GSUB with 'rtlm' in every language system (chapter 12 section 6.8): mirroring is the feature's job, so the glyphs stay.
-        // Its 'latn' script has only the 'TRK ' language system, so the item asks for Turkish.
+        // A GSUB with 'rtlm' in every language system (chapter 12 section 6.8). OpenType mirrors characters with a Bidi_Mirroring_Glyph first and leaves only the others to the
+        // feature, so '(' and ']' are exchanged: a font has no need to repeat them there. The 'latn' script has only the 'TRK ' language system, so the item asks for Turkish.
         byte[] gsub = LayoutTestData.LayoutTable([("rtlm", [])], []);
         FontFace face = SyntheticFace(s_latin, gsub: gsub);
 
         ShapedText shaped = Shape("(a]", face, TextDirection.RightToLeft, LanguageSystemTag.FromLanguage("tr"));
         ShapedText common = Shape("(]", face, TextDirection.RightToLeft);
 
-        AssertGlyphs(shaped, 10, 6, 7);
+        AssertGlyphs(shaped, 9, 6, 8);
 
         // Only Common characters: no script tag, so the 'DFLT' script and its default language system, which has 'rtlm'.
-        AssertGlyphs(common, 10, 7);
+        AssertGlyphs(common, 9, 8);
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-141")]
+    public void Mirroring_ImageTheFaceDoesNotMap_IsLeftToRtlm()
+    {
+        // Glyph 11 is that of U+2264, whose mirror image U+2265 the face does not map; its 'rtlm' has a form for it.
+        byte[] gsub = LayoutTestData.LayoutTable([("rtlm", [0])], [LayoutTestData.Lookup(1, 0, ShapingTestFaces.Single(11, 6))]);
+        FontFace face = SyntheticFace(s_latin, gsub: gsub);
+
+        AssertGlyphs(Shape(Text(0x2264), face, TextDirection.RightToLeft), 6);
+        AssertGlyphs(Shape(Text(0x2264), face, TextDirection.LeftToRight), 11);
     }
 
     [TestMethod]

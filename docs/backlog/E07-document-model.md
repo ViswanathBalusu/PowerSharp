@@ -1762,7 +1762,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S38.07, S07.18, S07.19
+- Depends on: T38.07.03, T38.07.04, S07.18, S07.19
 - Spec: FR-DOM-406, FR-DOM-408
 - Story: As an AI agent generating decks, I want layouts described with roles, capacities and usage hints and to add slides by hint, so that I can pick suitable layouts without knowing template names.
 - Acceptance criteria:
@@ -1773,7 +1773,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 - Status: todo
 - Estimate: S
-- Depends on: S38.07, T07.18.04
+- Depends on: T38.07.03, T38.07.04, T07.18.04
 - Spec: FR-DOM-406
 - Files: src/PowerSharp/Agent/View/TemplateViewDocumentModel.cs
 - Done when: Layout names, types, placeholders (role, index, bounds, prompt) and usage hints per chapter 07 §12.1 are emitted.

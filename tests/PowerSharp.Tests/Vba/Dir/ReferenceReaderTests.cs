@@ -468,7 +468,7 @@ public sealed class ReferenceReaderTests
     [Requirement("FR-VBA-180")]
     public void Read_AcceptsTenThousandReferences()
     {
-        DirReferences references = ReadAll(Cat(Header(), Repeat(Registered(string.Empty), ReferenceReader.MaxReferences)), out _);
+        DirReferences references = ReadAll(Cat(Header(), Repeat(Registered(string.Empty), VbaLimits.MaxReferences)), out _);
 
         Assert.HasCount(10_000, references.Items);
     }
@@ -477,7 +477,7 @@ public sealed class ReferenceReaderTests
     [Requirement("FR-VBA-180")]
     public void Read_RejectsMoreThanTenThousandReferencesWithPS0511()
     {
-        byte[] stream = Cat(Header(), Repeat(Registered(string.Empty), ReferenceReader.MaxReferences + 1));
+        byte[] stream = Cat(Header(), Repeat(Registered(string.Empty), VbaLimits.MaxReferences + 1));
 
         (ResourceLimitExceededException exception, RecordingDiagnosticsSink sink) = ReadFailing<ResourceLimitExceededException>(stream);
 

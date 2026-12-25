@@ -118,6 +118,14 @@ jobs:
       - name: Test
         working-directory: native
         run: bash ../eng/ci/annotate.sh cargo xtask test --rid "${{ matrix.rid }}"
+      # T26.14.02: a workspace of its own, so none of the steps above sees it. The targets compare the SIMD kernels of the runner with
+      # the scalar ones, on 100,000 inputs each. The nightly campaign is T26.14.03.
+      - name: Test the fuzz targets
+        working-directory: native/fuzz
+        run: |
+          bash ../../eng/ci/annotate.sh cargo fmt --all --check
+          bash ../../eng/ci/annotate.sh cargo clippy --all-targets --locked --target-dir ../target/fuzz-test -- -D warnings
+          bash ../../eng/ci/annotate.sh cargo test --locked --target-dir ../target/fuzz-test
       - name: Build the release library
         working-directory: native
         run: bash ../eng/ci/annotate.sh cargo xtask build --rid "${{ matrix.rid }}" --out ../artifacts/native-xtask
@@ -358,7 +366,11 @@ jobs:
           runtime="$(clang -print-file-name=libclang_rt.asan-x86_64.so)"
           test -f "$runtime" || runtime="$(clang -print-file-name=libclang_rt.asan.so)"
           test -f "$runtime"
-          ASAN_OPTIONS=detect_leaks=0:handle_segv=0:allow_user_segv_handler=1:use_sigaltstack=0:halt_on_error=1 LD_PRELOAD="$runtime" \
+          # Without it a report has only addresses.
+          symbolizer="$(clang -print-prog-name=llvm-symbolizer)"
+          if [ -x "$symbolizer" ]; then export ASAN_SYMBOLIZER_PATH="$symbolizer"; fi
+          bash "$GITHUB_WORKSPACE/eng/ci/annotate.sh" env \
+            ASAN_OPTIONS=detect_leaks=0:handle_segv=0:allow_user_segv_handler=1:use_sigaltstack=0:halt_on_error=1 LD_PRELOAD="$runtime" \
             dotnet PowerSharp.Rendering.Native.Tests.dll --filter 'FullyQualifiedName~.Interop.|FullyQualifiedName~.Loading.|FullyQualifiedName~.Rendering.|FullyQualifiedName~.Imaging.|FullyQualifiedName~AbiVersionTests|FullyQualifiedName~SmokeTests' --progress off
 
   # T26.14.05, T26.14.07: the crates with `unsafe` code under Miri, which stands for UndefinedBehaviorSanitizer: rustc has none.

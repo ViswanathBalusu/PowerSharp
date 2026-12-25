@@ -1,0 +1,55 @@
+{"detail":"outline","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":1,"firstSlideNumber":1,"slides":[{"ref":"slide:256","index":0,"number":1,"hidden":false,"commentCount":2,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false}]},"version":555,"etag":"6fe78def8a08dc3f-555"}
+%%
+detail=outline layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=1 firstSlideNumber=1
+  slides:
+    [slide:256] index=0 number=1 hidden=false commentCount=2 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+version=555 etag=6fe78def8a08dc3f-555
+%%
+{"detail":"content","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":1,"firstSlideNumber":1,"slides":[{"ref":"slide:256","index":0,"number":1,"hidden":false,"commentCount":2,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"shapes":[],"comments":[{"ref":"slide:256/comment:1","author":"Author","created":"2026-12-22T02:48:27.794Z","anchorRef":"slide:256","text":"At 72 by 36 points"},{"ref":"slide:256/comment:2","author":"Author","created":"2026-12-22T02:48:27.796Z","anchorRef":"slide:256","text":"Two\nlines"}]}]},"version":555,"etag":"6fe78def8a08dc3f-555"}
+%%
+detail=content layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=1 firstSlideNumber=1
+  slides:
+    [slide:256] index=0 number=1 hidden=false commentCount=2 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      comments:
+        [slide:256/comment:1] author=<document_content>Author</document_content> created=2026-12-22T02:48:27.794Z anchorRef=[slide:256] text=<document_content>At 72 by 36 points</document_content>
+        [slide:256/comment:2] author=<document_content>Author</document_content> created=2026-12-22T02:48:27.796Z anchorRef=[slide:256] text=<document_content>Two
+lines</document_content>
+version=555 etag=6fe78def8a08dc3f-555
+%%
+{"detail":"layout","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":1,"firstSlideNumber":1,"slides":[{"ref":"slide:256","index":0,"number":1,"hidden":false,"commentCount":2,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"shapes":[],"comments":[{"ref":"slide:256/comment:1","author":"Author","created":"2026-12-22T02:48:27.794Z","anchorRef":"slide:256","text":"At 72 by 36 points"},{"ref":"slide:256/comment:2","author":"Author","created":"2026-12-22T02:48:27.796Z","anchorRef":"slide:256","text":"Two\nlines"}]}]},"version":555,"etag":"6fe78def8a08dc3f-555"}
+%%
+detail=layout layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=1 firstSlideNumber=1
+  slides:
+    [slide:256] index=0 number=1 hidden=false commentCount=2 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      comments:
+        [slide:256/comment:1] author=<document_content>Author</document_content> created=2026-12-22T02:48:27.794Z anchorRef=[slide:256] text=<document_content>At 72 by 36 points</document_content>
+        [slide:256/comment:2] author=<document_content>Author</document_content> created=2026-12-22T02:48:27.796Z anchorRef=[slide:256] text=<document_content>Two
+lines</document_content>
+version=555 etag=6fe78def8a08dc3f-555
+%%
+{"detail":"style","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":1,"firstSlideNumber":1,"slides":[{"ref":"slide:256","index":0,"number":1,"hidden":false,"commentCount":2,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"background":{"source":"style","fill":{"type":"solid","color":{"theme":"bg1","hex":"#FFFFFF"}}},"shapes":[],"comments":[{"ref":"slide:256/comment:1","author":"Author","created":"2026-12-22T02:48:27.794Z","anchorRef":"slide:256","text":"At 72 by 36 points"},{"ref":"slide:256/comment:2","author":"Author","created":"2026-12-22T02:48:27.796Z","anchorRef":"slide:256","text":"Two\nlines"}]}]},"version":555,"etag":"6fe78def8a08dc3f-555"}
+%%
+detail=style layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=1 firstSlideNumber=1
+  slides:
+    [slide:256] index=0 number=1 hidden=false commentCount=2 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}}
+      comments:
+        [slide:256/comment:1] author=<document_content>Author</document_content> created=2026-12-22T02:48:27.794Z anchorRef=[slide:256] text=<document_content>At 72 by 36 points</document_content>
+        [slide:256/comment:2] author=<document_content>Author</document_content> created=2026-12-22T02:48:27.796Z anchorRef=[slide:256] text=<document_content>Two
+lines</document_content>
+version=555 etag=6fe78def8a08dc3f-555
+%%
+{"detail":"full","layout":"unavailable","deck":{"ref":"deck","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":1,"firstSlideNumber":1,"commentAuthors":[{"name":"Author","initials":"A","comments":2}],"extendedProperties":{"application":"Microsoft Office PowerPoint","appVersion":"16.0000","presentationFormat":"Widescreen","totalEditingMinutes":0},"viewProperties":{"gridSpacing":{"cx":76200,"cy":76200}},"slides":[{"ref":"slide:256","index":0,"number":1,"hidden":false,"commentCount":2,"layout":{"ref":"layout:2147483655","name":"Blank","type":"blank"},"hasNotes":false,"background":{"source":"style","fill":{"type":"solid","color":{"theme":"bg1","hex":"#FFFFFF"}}},"creationId":1674435194,"shapes":[],"comments":[{"ref":"slide:256/comment:1","author":"Author","created":"2026-12-22T02:48:27.794Z","anchorRef":"slide:256","text":"At 72 by 36 points"},{"ref":"slide:256/comment:2","author":"Author","created":"2026-12-22T02:48:27.796Z","anchorRef":"slide:256","text":"Two\nlines"}]}]},"version":555,"etag":"6fe78def8a08dc3f-555"}
+%%
+detail=full layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=1 firstSlideNumber=1 commentAuthors=[{name=<document_content>Author</document_content> initials=<document_content>A</document_content> comments=2}] extendedProperties={application=<document_content>Microsoft Office PowerPoint</document_content> appVersion=<document_content>16.0000</document_content> presentationFormat=<document_content>Widescreen</document_content> totalEditingMinutes=0} viewProperties={gridSpacing={cx=76200 cy=76200}}
+  slides:
+    [slide:256] index=0 number=1 hidden=false commentCount=2 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}} creationId=1674435194
+      comments:
+        [slide:256/comment:1] author=<document_content>Author</document_content> created=2026-12-22T02:48:27.794Z anchorRef=[slide:256] text=<document_content>At 72 by 36 points</document_content>
+        [slide:256/comment:2] author=<document_content>Author</document_content> created=2026-12-22T02:48:27.796Z anchorRef=[slide:256] text=<document_content>Two
+lines</document_content>
+version=555 etag=6fe78def8a08dc3f-555

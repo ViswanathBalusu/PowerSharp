@@ -139,7 +139,11 @@ public sealed class IndicShaperTests
         foreach (bool old in new[] { false, true })
         {
             string version = old ? spec.OldTag : spec.NewTag;
-            AssertShaped(name, old, FormSet.Basic, Chars(spec.Ra, spec.Virama, spec.Ka), [Ka, Reph], version + ": the reph goes after the base");
+
+            // Telugu writes the reph only where a ZWJ asks for it (Unicode Standard section 12.7); the joiner is an invisible glyph then.
+            bool joiner = name == "Telugu";
+            string reph = joiner ? Chars(spec.Ra, spec.Virama, 0x200D, spec.Ka) : Chars(spec.Ra, spec.Virama, spec.Ka);
+            AssertShaped(name, old, FormSet.Basic, reph, joiner ? [Space, Ka, Reph] : [Ka, Reph], version + ": the reph goes after the base");
             AssertShaped(name, old, FormSet.Basic, Chars(spec.Ka, spec.Virama, spec.Sa), [HalfKa, Sa], version + ": a half form before the base");
             AssertShaped(name, old, FormSet.Basic, Chars(spec.Ka, spec.Virama, spec.Ra), [Ka, BelowRa], version + ": below-base Ra");
             AssertShaped(name, old, FormSet.Basic, Chars(spec.Ka, spec.Virama, spec.Ya), [Ka, PostYa], version + ": post-base Ya");
@@ -168,6 +172,25 @@ public sealed class IndicShaperTests
         ShapedText shaped = Shape(face, spec, Chars(spec.Ka, spec.Virama, spec.Ra));
 
         CollectionAssert.AreEqual(new[] { HalfKa, Ra }, Glyphs(shaped), "Ra is the base: Ka takes its half form");
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-173")]
+    public void Telugu_RaAndViramaWithoutAJoiner_FormNoReph()
+    {
+        ScriptSpec spec = s_scripts["Telugu"];
+
+        ShapedText shaped = Shape(Face("Telugu", old: false, FormSet.Basic), spec, Chars(spec.Ra, spec.Virama, spec.Ka));
+
+        CollectionAssert.DoesNotContain(Glyphs(shaped), Reph);
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-173")]
+    public void ConsonantViramaAndJoiner_WithoutAConsonantAfterThem_IsAHalfForm()
+    {
+        // Unicode Standard section 12.1: a ZWJ after the virama asks for the half form, also of a consonant that stands alone.
+        AssertShaped("Devanagari", false, FormSet.Basic, "\u0915\u094D\u200D", [HalfKa, Space], "with the joiner, an invisible glyph");
     }
 
     [TestMethod]

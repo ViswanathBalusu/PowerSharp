@@ -311,6 +311,32 @@ public sealed class TextLossRulesTests
     }
 
     [TestMethod]
+    [DataRow(false, "text.caps,text.kerning,text.spacing,text.strike")]
+    [DataRow(true, "")]
+    public void PropertiesThatAShapeHasForItsText_AreReported_ExceptInWordArt(bool isWordArt, string features)
+    {
+        Presentation presentation = NewPresentation();
+        TextShape shape = AddTextShape(AddSlide(presentation), "text");
+        TextBody body = shape.EnsureTextBody();
+        _ = Add(body, static p =>
+        {
+            p.Caps = TextCaps.Small;
+            p.KerningMinSize = Length.FromPoints(12);
+            p.Spacing = Length.FromPoints(2);
+            p.Strike = TextStrike.Single;
+        });
+        if (isWordArt)
+        {
+            body.Properties.FromWordArt = true;
+            body.Properties.Warp = new TextWarp(TextWarpPreset.Plain);
+        }
+
+        PptConversionPlan plan = new PptConversionPlanner([new TextLossRules()]).Plan(presentation, new PptSaveOptions(), DocumentFormat.Ppt);
+
+        Assert.AreEqual(features, string.Join(',', plan.Report.Losses.Select(static loss => loss.Feature).Order(StringComparer.Ordinal)));
+    }
+
+    [TestMethod]
     public void Underline_OtherThanSingle_IsApproximatedBySingle()
     {
         PptConversionPlan plan = Plan(body =>

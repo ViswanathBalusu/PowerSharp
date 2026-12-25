@@ -34,7 +34,8 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// <param name="objects">Gives the identifiers.</param>
 /// <param name="options">The options of the save.</param>
 /// <param name="scope">The operation.</param>
-internal sealed class OleWriter(Presentation presentation, ExternalObjectWriter objects, PptSaveOptions options, OperationScope scope)
+/// <param name="vbaSignature">The signature that the VBA project gets, or <see langword="null"/> for none.</param>
+internal sealed class OleWriter(Presentation presentation, ExternalObjectWriter objects, PptSaveOptions options, OperationScope scope, VbaSignatureRequest? vbaSignature = null)
 {
     private const uint ContentAspect = 1;
     private const uint IconAspect = 4;
@@ -179,7 +180,7 @@ internal sealed class OleWriter(Presentation presentation, ExternalObjectWriter 
         if (_project is not null)
         {
             _ = persist.BeginObject(_projectId);
-            VbaStorageWriter.WriteStorageObject(writer, VbaStorageWriter.BuildStorage(_project, scope), options.CompressEmbeddedStorages);
+            VbaStorageWriter.WriteStorageObject(writer, VbaStorageWriter.BuildStorage(_project, scope, vbaSignature), options.CompressEmbeddedStorages);
         }
     }
 

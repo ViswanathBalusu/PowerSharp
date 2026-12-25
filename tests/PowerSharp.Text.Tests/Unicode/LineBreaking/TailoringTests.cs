@@ -1,8 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
-using System.Text;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Suites.Ucd;
 using PowerSharp.Text.Unicode;
 
 namespace PowerSharp.Text.Tests.Unicode.LineBreaking;
@@ -219,30 +219,21 @@ public sealed class TailoringTests
     [Requirement("FR-LYT-106")]
     public void LineBreakTest_WithATailoringThatChangesNothing_StillPasses()
     {
-        string path = Path.Combine(LineBreakConformanceTests.RepositoryRoot(), "eng", "unicode", "17.0.0", "LineBreakTest.txt");
         LineBreakTailoring neutral = Tailoring(true, false, null, ConditionalJapaneseStarter.Strict);
         LineBreakTailoring emptyKinsoku = neutral with { Kinsoku = new KinsokuSet("ja", "", "") };
         int total = 0;
         int passed = 0;
         List<string> failures = [];
-        foreach (string line in File.ReadLines(path, Encoding.UTF8))
+        foreach (BreakTestCase item in UcdTestFileReader.ReadBreakTest(ConformanceRunner.ReadLines("LineBreakTest.txt")))
         {
-            int hash = line.IndexOf('#', StringComparison.Ordinal);
-            string data = (hash >= 0 ? line[..hash] : line).Trim();
-            if (data.Length == 0)
-            {
-                continue;
-            }
-
             total++;
-            (string text, List<int> expected) = LineBreakConformanceTests.ParseCase(data);
-            if (Breaks(text, neutral).SequenceEqual(expected) && Breaks(text, emptyKinsoku).SequenceEqual(expected))
+            if (Breaks(item.Text, neutral).SequenceEqual(item.Boundaries) && Breaks(item.Text, emptyKinsoku).SequenceEqual(item.Boundaries))
             {
                 passed++;
             }
             else if (failures.Count < 20)
             {
-                failures.Add(line);
+                failures.Add($"line {item.Line}: {item.Comment}");
             }
         }
 

@@ -100,27 +100,19 @@ public static class MacroScanner
         ScanState state,
         CancellationToken cancellationToken)
     {
-        if (source.Length > ModuleReader.MaxSourceBytes)
+        if (source.Length > VbaLimits.MaxModuleSourceBytes)
         {
             var reporter = new DiagnosticsReporter(DiagnosticsSinks.Null);
             reporter.ThrowLimitExceeded(
-                new LimitId(ModuleReader.SourceLimitName),
-                ModuleReader.MaxSourceBytes,
+                new LimitId(VbaLimits.ModuleSourceBytesName),
+                VbaLimits.MaxModuleSourceBytes,
                 source.Length,
                 new DiagnosticLocation(PartName: "VBA/" + moduleName));
         }
 
         state.ModulesScanned++;
-        var rules = new List<MacroRule>();
-        foreach (MacroRule rule in table.Rules)
-        {
-            if (rule.AppliesTo(kind))
-            {
-                rules.Add(rule);
-            }
-        }
-
-        if (rules.Count == 0)
+        MacroCandidates candidates = state.CandidatesFor(table, kind);
+        if (candidates.Rules.Count == 0)
         {
             return;
         }
@@ -130,6 +122,10 @@ public static class MacroScanner
         int position = 0;
         int lineNumber = 0;
         bool continued = false;
+        int statementStart = 0;
+        var remarks = new MacroTextCursor(source, MacroCandidates.Remark);
+        var words = new MacroTextCursor(source, candidates.Words);
+        var procedures = new MacroTextCursor(source, MacroCandidates.Procedures);
         while (position < source.Length)
         {
             int lineStart = position;
@@ -148,8 +144,13 @@ public static class MacroScanner
             }
 
             ReadOnlySpan<char> physical = source.AsSpan(lineStart, lineEnd - lineStart);
-            int codeLength = MacroText.CodeLength(physical, !continued);
+            int codeLength = remarks.IsIn(lineStart, lineEnd) || physical.Contains('\'') ? MacroText.CodeLength(physical, !continued) : physical.Length;
             bool continues = MacroText.Continues(physical[..codeLength], out int trimmedLength);
+            if (!continued)
+            {
+                statementStart = lineStart;
+            }
+
             line.Add(source, lineStart, continues ? trimmedLength : codeLength, lineNumber);
             if (continues && line.PhysicalLines < MaxContinuationLines && position < source.Length)
             {
@@ -158,7 +159,7 @@ public static class MacroScanner
             }
 
             continued = false;
-            ScanStatement(moduleName, rules, line, state);
+            ScanStatement(moduleName, candidates.Rules, line, words.IsIn(statementStart, lineEnd), procedures.IsIn(statementStart, lineEnd), state);
             line.Reset();
             if (state.IsTruncated)
             {
@@ -167,7 +168,7 @@ public static class MacroScanner
         }
     }
 
-    private static void ScanStatement(string moduleName, List<MacroRule> rules, MacroLogicalLine line, ScanState state)
+    private static void ScanStatement(string moduleName, IReadOnlyList<MacroRule> rules, MacroLogicalLine line, bool hasWord, bool hasProcedure, ScanState state)
     {
         if (line.IsBlank)
         {
@@ -175,6 +176,12 @@ public static class MacroScanner
         }
 
         line.Prepare();
+        bool hasLiteral = line.Literals.Count > 0;
+        if (!hasWord && !hasProcedure && !hasLiteral)
+        {
+            return;
+        }
+
         List<PendingMatch> pending = state.Pending;
         pending.Clear();
         for (int ruleIndex = 0; ruleIndex < rules.Count; ruleIndex++)
@@ -184,7 +191,13 @@ public static class MacroScanner
             MacroMatch best = default;
             foreach (MacroPattern pattern in rule.Patterns)
             {
-                if (MacroPatternMatcher.TryMatch(pattern, line, out MacroMatch match) && (!found || match.Start < best.Start))
+                bool isCandidate = pattern.Kind switch
+                {
+                    MacroPatternKind.ProgId or MacroPatternKind.Base64Literal => hasLiteral,
+                    MacroPatternKind.Procedure or MacroPatternKind.Declare => hasProcedure,
+                    _ => hasWord,
+                };
+                if (isCandidate && MacroPatternMatcher.TryMatch(pattern, line, out MacroMatch match) && (!found || match.Start < best.Start))
                 {
                     best = match;
                     found = true;
@@ -228,6 +241,8 @@ public static class MacroScanner
 
     private sealed class ScanState
     {
+        private readonly Dictionary<VbaModuleKind, MacroCandidates> _candidates = [];
+
         internal MacroLogicalLine Line { get; } = new();
 
         internal List<PendingMatch> Pending { get; } = [];
@@ -237,6 +252,26 @@ public static class MacroScanner
         internal int ModulesScanned { get; set; }
 
         internal bool IsTruncated { get; set; }
+
+        internal MacroCandidates CandidatesFor(MacroRuleTable table, VbaModuleKind kind)
+        {
+            if (!_candidates.TryGetValue(kind, out MacroCandidates? candidates))
+            {
+                var rules = new List<MacroRule>();
+                foreach (MacroRule rule in table.Rules)
+                {
+                    if (rule.AppliesTo(kind))
+                    {
+                        rules.Add(rule);
+                    }
+                }
+
+                candidates = new MacroCandidates(rules);
+                _candidates.Add(kind, candidates);
+            }
+
+            return candidates;
+        }
 
         internal MacroScanResult ToResult(MacroRuleTable table)
         {

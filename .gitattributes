@@ -12,6 +12,9 @@
 *.ttf binary
 *.otf binary
 
+# Seeds of the fuzz targets: byte-exact, the name of a seed is the start of its SHA-256
+fuzz/**/seeds/** -text
+
 # Pinned UCD data files: byte-exact, so the SHA-256 of eng/unicode/versions.json holds on every checkout
 eng/unicode/*/*.txt -text
 

@@ -58,6 +58,16 @@ public sealed record ToolsetOptions : OptionsBase
     public bool IncludeEnhancementTools { get; init; }
 
     /// <summary>
+    /// Gets whether the tools that need a model are offered where there is one: <c>generate_presentation</c>, <c>generate_alt_text</c>, <c>generate_notes</c>, <c>translate_presentation</c>,
+    /// <c>summarize_presentation</c>, <c>review_presentation</c> and <c>ask_presentation</c> (spec 39 section 5). An agent run has the model of the run, and an MCP server the one that is
+    /// configured for it; <see cref="PowerSharpTools.Create"/> itself has none and offers none. The default is <see langword="true"/>. Single ones go away with <see cref="Exclude"/>.
+    /// </summary>
+    public bool IncludeFeatureTools { get; init; } = true;
+
+    /// <summary>Gets what the tools that need a model run on, or <see langword="null"/> for no such tools. A host sets it.</summary>
+    internal FeatureToolSettings? Features { get; init; }
+
+    /// <summary>
     /// Gets what makes a deck from Markdown for the tool <c>import_markdown</c>, which <c>PowerSharp.Import.Markdown</c> implements as <c>ImportMarkdownOperation.RunAsync</c>,
     /// or <see langword="null"/> (the default) for no such tool.
     /// </summary>

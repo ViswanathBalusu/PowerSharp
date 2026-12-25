@@ -332,7 +332,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.04.08 — Filter reference-vector suite
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.04.06, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-IMP-003
@@ -404,7 +404,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.05.06 — Decryption test matrix
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.05.05, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-IMP-004
@@ -1430,7 +1430,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.18.05 — Table detection accuracy benchmark
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.18.04, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-IMP-009
@@ -1669,7 +1669,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Status: todo
 - Milestone: M6
 - Priority: P3
-- Depends on: S31.19, S31.26
+- Depends on: S31.19
 - Spec: FR-IMP-110, FR-IMP-203, FR-IMP-265, FR-IMP-303, FR-IMP-334, FR-IMP-425, SR-IMP-023, SR-IMP-113
 - Story: As a power user, I want bookmarks, sticky notes, grouped forms, borderless tables, original fonts and Excel table references carried over, so that imports need less clean-up.
 - Acceptance criteria:
@@ -1895,7 +1895,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S31.24, S11.01, S11.02, S11.03, S05.04
+- Depends on: T31.24.07, S11.01, S11.02, S11.03, S05.04
 - Spec: FR-IMP-360..386, FR-IMP-400..404, SR-IMP-060..082
 - Story: As a document-generation developer, I want HTML turned into formatted paragraphs or whole slides, so that content from web pages, editors and models lands in decks with its formatting.
 - Acceptance criteria:
@@ -2161,7 +2161,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S31.19, S31.25, S31.27, T38.03.02, T38.03.08, T38.02.01, T38.04.01
+- Depends on: S31.19, S31.27, T38.03.02, T38.03.08, T38.02.01, T38.04.01
 - Spec: FR-IMP-470..480, TR-IMP-018, TR-IMP-019
 - Story: As an AI agent, I want to import PDFs, HTML and workbook data through validated operations and inspect sources first, so that I can build decks from documents the user provides.
 - Acceptance criteria:
@@ -2243,7 +2243,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S31.19, S31.25, S31.27, T36.02.04, T36.02.06, T36.02.07, T36.02.09, S36.03, S36.04
+- Depends on: S31.19, S31.27, T36.02.04, T36.02.06, T36.02.07, T36.02.09, S36.03, S36.04
 - Spec: TR-IMP-005..008, TR-IMP-012..015, FR-IMP-005
 - Story: As the project owner, I want measurable import quality on licensed corpora, so that fidelity regressions are caught and release claims are backed by data.
 - Acceptance criteria:
@@ -2304,7 +2304,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 - Status: todo
 - Estimate: M
-- Depends on: T31.29.01
+- Depends on: T31.25.08
 - Spec: TR-IMP-012, TR-IMP-013, TR-IMP-014
 - Files: tests/PowerSharp.Import.Html.Tests/Snapshots/HtmlStyleSnapshotTests.cs, tests/PowerSharp.Tests/Spreadsheets/ExcelFixtureSuiteTests.cs
 - Done when: Style-level DeckView snapshots exist for each supported element and property; Excel fixtures cover formats, styles and charts; a manual PowerPoint and Excel open check is recorded per release.
@@ -2325,7 +2325,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Status: todo
 - Milestone: M7
 - Priority: P2
-- Depends on: S31.19, S31.25, S31.27, T35.02.03, T35.02.05, T35.02.06, T35.02.07
+- Depends on: S31.19, S31.27, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-IMP-001..010, NFR-NFR-260, NFR-NFR-261
 - Story: As a server developer, I want import budgets measured and documented with samples, so that I can size services and adopt the importers quickly.
 - Acceptance criteria:
@@ -2356,7 +2356,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 - Status: todo
 - Estimate: S
-- Depends on: T35.02.03, T35.02.05, T35.02.06, T35.02.07
+- Depends on: T35.02.03, T35.02.05, T35.02.06, T35.02.07, T31.25.07
 - Spec: NFR-IMP-006, NFR-IMP-007, NFR-IMP-008
 - Files: benchmarks/PowerSharp.Benchmarks/Import/HtmlImportBenchmarks.cs, benchmarks/PowerSharp.Benchmarks/Import/WorkbookBenchmarks.cs
 - Done when: HTML import, tokenizer throughput, workbook open and describe, table and chart import and number formatting are measured against budgets.
@@ -2366,7 +2366,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 - Status: todo
 - Estimate: S
-- Depends on: S02.04
+- Depends on: T02.04.03, T31.25.07
 - Spec: NFR-IMP-009, NFR-IMP-010
 - Files: tests/PowerSharp.Aot.Smoke/ImportSmoke.cs, tests/PowerSharp.Import.Pdf.Tests/Api/CancellationLatencyTests.cs
 - Done when: The AOT smoke app imports a PDF, HTML and a workbook with zero AOT warnings, and cancellation latency is under 50 ms in the three importers.

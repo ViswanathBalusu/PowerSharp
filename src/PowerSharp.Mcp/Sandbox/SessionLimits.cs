@@ -32,9 +32,9 @@ internal sealed class SessionLimits(TimeSpan callTimeout, TimeProvider clock)
     /// </summary>
     /// <remarks>The tool runs on another thread, because most tools compute without waiting: the transport must go on reading, or it would see a cancellation only after the call.</remarks>
     /// <exception cref="OperationCanceledException">The caller cancelled the call.</exception>
-    internal ValueTask<ToolOutcome> RunAsync(Func<CancellationToken, ValueTask<ToolOutcome>> call, CancellationToken cancellationToken)
+    internal ValueTask<ToolOutcome> RunAsync(Func<CancellationToken, ValueTask<ToolOutcome>> call, CancellationToken cancellationToken, TimeSpan? extra = null)
     {
-        return RunAsync(call, static outcome => outcome.IsError, static outcome => outcome, cancellationToken);
+        return RunAsync(call, static outcome => outcome.IsError, static outcome => outcome, cancellationToken, extra);
     }
 
     /// <summary>Runs a call whose result is of another type.</summary>
@@ -42,10 +42,12 @@ internal sealed class SessionLimits(TimeSpan callTimeout, TimeProvider clock)
     /// <param name="isError">Whether a result is that of a failure.</param>
     /// <param name="expired">Makes the result of a call whose time is over.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <param name="extra">What the call may take beyond the limit, because a model works for it, or <see langword="null"/>.</param>
     internal async ValueTask<TResult> RunAsync<TResult>(
-        Func<CancellationToken, ValueTask<TResult>> call, Func<TResult, bool> isError, Func<ToolOutcome, TResult> expired, CancellationToken cancellationToken)
+        Func<CancellationToken, ValueTask<TResult>> call, Func<TResult, bool> isError, Func<ToolOutcome, TResult> expired, CancellationToken cancellationToken, TimeSpan? extra = null)
     {
-        using var time = new CancellationTokenSource(callTimeout, clock);
+        TimeSpan limit = callTimeout == Timeout.InfiniteTimeSpan || extra == Timeout.InfiniteTimeSpan ? Timeout.InfiniteTimeSpan : callTimeout + (extra ?? TimeSpan.Zero);
+        using var time = new CancellationTokenSource(limit, clock);
         using var either = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, time.Token);
         try
         {
@@ -58,17 +60,17 @@ internal sealed class SessionLimits(TimeSpan callTimeout, TimeProvider clock)
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            return time.IsCancellationRequested ? expired(Expired()) : result;
+            return time.IsCancellationRequested ? expired(Expired(limit)) : result;
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && time.IsCancellationRequested)
         {
-            return expired(Expired());
+            return expired(Expired(limit));
         }
     }
 
-    private ToolOutcome Expired()
+    private static ToolOutcome Expired(TimeSpan limit)
     {
-        string seconds = MessageText.Invariant((long)Math.Ceiling(callTimeout.TotalSeconds));
+        string seconds = MessageText.Invariant((long)Math.Ceiling(limit.TotalSeconds));
         return ToolOutcome.Failure(ToolError.Of(OutOfTime, "The limit is " + seconds + " seconds.") with { Expected = [seconds + " seconds"] });
     }
 }

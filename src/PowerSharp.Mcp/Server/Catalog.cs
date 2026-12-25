@@ -28,6 +28,8 @@ internal static class Catalog
 
     internal const string ViewTemplate = "powersharp://decks/{handle}/view{?detail}";
 
+    internal const string CodeTemplate = "powersharp://decks/{handle}/code";
+
     internal const string ImageTemplate = "powersharp://decks/{handle}/slides/{slideId}/image";
 
     internal const string SchemaTemplate = "powersharp://schemas/{name}";
@@ -86,6 +88,13 @@ internal static class Catalog
         ["sanitize_document"] = "shield",
         ["bind_template"] = "build",
         ["extract_binding_schema"] = "schema",
+        ["generate_presentation"] = "build",
+        ["generate_alt_text"] = "access",
+        ["generate_notes"] = "text",
+        ["translate_presentation"] = "translate",
+        ["summarize_presentation"] = "list",
+        ["review_presentation"] = "check",
+        ["ask_presentation"] = "find",
         ["import_markdown"] = "new",
         ["pseudo_localize"] = "translate",
         ["preview_reflow"] = "pictures",
@@ -165,6 +174,13 @@ internal static class Catalog
             "Exported file",
             "A file that export_presentation wrote in this session, up to 64 MiB; the result of the tool has the link. Example: powersharp://exports/0123456789abcdef0123456789abcdef",
             "application/octet-stream",
+            Icon("export")),
+        new(
+            CodeTemplate,
+            "deck_as_code",
+            "Deck as code",
+            "An open deck as the JSON document that import_deck_as_code reads, however large it is. Example: powersharp://decks/deck-0123456789abcdef0123456789abcdef/code",
+            "application/json",
             Icon("export")),
     ];
 

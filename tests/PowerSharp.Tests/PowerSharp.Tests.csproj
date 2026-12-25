@@ -15,12 +15,14 @@
     snapshot tests run it in process (T22.01.05). The snapshots are the committed dumps of three presentations built in the tests.
   -->
   <ItemGroup>
+    <Compile Include="..\..\tools\tokens\TokenSamples.cs;..\..\tools\tokens\TokenCounts.cs;..\..\tools\tokens\BytePairTokenizer.cs" Link="Tokens\Sources\%(Filename).cs" />
     <Compile Include="..\..\tools\PptDump\PptDumper.cs" Link="PptDump\PptDumper.cs" />
     <Compile Include="..\..\tools\ExtensionScan\ExtensionScanner.cs" Link="ExtensionScan\ExtensionScanner.cs" />
     <None Include="Equations\Latex\Corpus\formulas.tsv" Link="Fixtures\Latex\formulas.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Animation\Timeline\Golden\*.state.txt" Link="Golden\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="..\..\fuzz\DocumentModelOperations\DocumentModelSequences.cs" Link="Fuzz\DocumentModelSequences.cs" />
     <Compile Include="..\..\fuzz\Odf\OdfFuzzDocuments.cs" Link="Fuzz\OdfFuzzDocuments.cs" />
+    <Compile Include="..\..\fuzz\Vba\VbaFuzzInputs.cs" Link="Fuzz\VbaFuzzInputs.cs" />
     <Compile Include="..\..\fuzz\PowerSharp.Fuzz.Binding\BindingFuzzCase.cs" Link="Fuzz\BindingFuzzCase.cs" />
     <None Include="Formats\Ppt\Snapshots\*.txt" Link="Snapshots\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
@@ -78,6 +80,8 @@
     <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\SmartArt\LoadBenchmarks.cs" Link="Benchmarks\Sources\SmartArt\LoadBenchmarks.cs" />
     <!-- T09.24.01, T09.24.03 and T10.24.01: the benchmarks of shapes and of format resolution. -->
     <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Shapes\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\Formatting\FormatResolutionBenchmarks.cs" Link="Benchmarks\Sources\%(Filename).cs" />
+    <!-- T32.15.04: the benchmarks of encryption and signatures. -->
+    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Security\SecurityBenchmarks.cs" Link="Benchmarks\Sources\SecurityBenchmarks.cs" />
   </ItemGroup>
 
 </Project>

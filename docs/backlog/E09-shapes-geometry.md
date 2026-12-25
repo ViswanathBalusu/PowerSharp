@@ -1141,7 +1141,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S09.06, S38.02
+- Depends on: S09.06, T38.02.05, T38.02.08
 - Spec: FR-SHP-305, FR-SHP-440..443, TR-SHP-013
 - Story: As an AI agent, I want compact, budgeted descriptions of every shape at each detail level, so that I can understand a slide before editing it.
 - Acceptance criteria:
@@ -1152,7 +1152,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 - Status: todo
 - Estimate: S
-- Depends on: S38.02, T09.01.05
+- Depends on: T38.02.05, T38.02.08, T09.01.05
 - Spec: FR-SHP-440, TR-SHP-013
 - Files: src/PowerSharp/Agent/DeckView/Shapes/ShapeContentDescriber.cs
 - Done when: Every shape contributes `ref`, `kind`, `name`, `altText`, `altTitle`, `decorative`, `hidden` (with `IncludeHidden`), `hyperlink` and nested `children` for groups.
@@ -1264,7 +1264,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.18.01 — Shape corpus
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-SHP-004, TR-SHP-007
@@ -1274,7 +1274,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.18.02 — Round-trip assertions
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T09.18.01, S36.03
 - Spec: TR-SHP-004
@@ -1788,7 +1788,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.25.06 — Smart routing visual tests and benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T09.25.05, S36.04
 - Spec: NFR-SHP-006, FR-SHP-189

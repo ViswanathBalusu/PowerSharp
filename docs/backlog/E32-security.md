@@ -874,7 +874,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Status: todo
 - Milestone: M5
 - Priority: P1
-- Depends on: T32.04.03, T32.04.04, T32.04.05, T32.06.02, T32.06.05, T32.06.06, S32.10, S38.02, S38.03, S38.04, S39.01
+- Depends on: T32.04.03, T32.04.04, T32.04.05, T32.06.02, T32.06.05, T32.06.06, S32.10, T38.02.05, T38.02.08, S38.03, S38.04, S39.01
 - Spec: FR-SEC-300..306
 - Story: As an AI agent, I want to see and manage a deck's protection, signatures and labels without ever handling raw secrets, so that I can follow security instructions safely and with human approval.
 - Acceptance criteria:
@@ -996,7 +996,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.15.04 — Benchmarks
 
-- Status: todo
+- Status: review (first nightly run on GitHub)
 - Estimate: S
 - Depends on: T32.01.07
 - Spec: NFR-SEC-001, NFR-SEC-002, NFR-SEC-003, NFR-SEC-004
@@ -1009,7 +1009,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Status: todo
 - Milestone: M5
 - Priority: P1
-- Depends on: S32.14
+- Depends on: none
 - Spec: TR-SEC-008, FR-SEC-140, FR-SEC-306
 - Story: As an API consumer, I want clear guidance on encryption, signing and labels, so that I configure security correctly the first time.
 - Acceptance criteria:
@@ -1070,7 +1070,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.17.02 — PPT signing
 
-- Status: todo
+- Status: review (open a signed file once in PowerPoint; the URI form of a reference is not in the standard)
 - Estimate: M
 - Depends on: T32.09.01
 - Spec: FR-SEC-173
@@ -1084,7 +1084,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Estimate: S
 - Depends on: T32.17.01
 - Spec: FR-SEC-030
-- Files: corpus/security/certificate-encryption/manifest.json, tests/PowerSharp.Interop/CertificateEncryptionInteropTests.cs
+- Files: corpus/security/certificate-encryption/manifest.json, tests/PowerSharp.Tests/Security/Interop/CertificateEncryptionInteropTests.cs, eng/interop/save-encrypted-in-powerpoint.ps1
 - Done when: Fixtures and an interop job cover certificate-encrypted files in both directions.
 - Tests: The interop job.
 

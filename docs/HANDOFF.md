@@ -45,7 +45,7 @@ Everything builds. Two tests fail now and then, and the rest pass:
 ## Known open points
 
 - `T39.03.05`: exports, contact sheets and outline builds run as tasks; the server has no import tool yet. The converter writes every format, PPT, PPS and POT included. `T27.22.01`: only the `pdf` slot of an export request has a contract. `T27.22.05`: `preflight` is empty until S27.23.
-- Command line program: `T34.09.05` (`validate --schema`) waits for D-087. `T34.10.01` (describe) waits for `T38.02.06` and `T38.07.05`, and `T34.10.06` for it. The number of hidden slides of a PPTX is known only after loading. Ctrl+C, SIGTERM and `--timeout` were tried on macOS only.
+- Command line program: `T34.09.05` (`validate --schema`) waits for D-087. `T34.10.01` (describe) waits for `T38.07.05`, and `T34.10.06` for it. The number of hidden slides of a PPTX is known only after loading. Ctrl+C, SIGTERM and `--timeout` were tried on macOS only.
 - Over budget by the new benchmarks, measured under load on an M2 Max: a state update of the agent host 83 ms (NFR-AGT-001 allows 20), parsing of a coordinate 211 ns, of a percentage 309 to 443 ns and of a double 66 ns (NFR-CORE-001 allows 20).
 - Tasks that need an idle computer: `T08.13.01`, `T11.26.03`.
 - Waiting for a decision or another story: `T31.15.06` (D-123), `T31.18.05` (S36.02), `T27.16.07` (veraPDF).
@@ -58,8 +58,8 @@ Everything builds. Two tests fail now and then, and the rest pass:
 
 ### Native rasterizer (E26)
 
-- Threads, NEON, parity and the ABI checks are done and were run on osx-arm64 only. The other platforms, ThreadSanitizer and the 32-bit layouts are jobs of `.github/workflows/native.yml` that have never run (`T26.10.05`, `T26.11.04`, `T26.13.01`, `T26.17.01`, `T26.17.02`, `T26.17.04`): look at their first run.
-- Open: `T26.11.05` on win-x64 and linux-arm64, `T26.17.06`, the release guard (`T26.14.06`), `T26.08.06` (D-063). The SSE4.1 and AVX2 kernels (`T26.11.02`, `T26.11.03`) ran in QEMU on arm64 only, where they are byte-identical with the scalar ones; the first run on a real CPU is that of `native.yml`, and their speed was never measured. The job that opens an issue for a parity failure (`T26.13.04`) never ran on GitHub.
+- Threads, NEON, parity and the ABI checks are done and ran green on GitHub on win-x64, linux-x64, linux-arm64 and osx-arm64, with ThreadSanitizer and the 32-bit layouts (native runs 10 and 11, 2026-12-25). The runners have no corpus, so parity on pages of decks ran only here.
+- Open: `T26.11.05` (the first green runs of `checks` and `parity` with the test of each level), `T26.17.06` (the comparison of surface hashes between platforms and the corpus pages), the release guard (`T26.14.06`), `T26.08.06` (D-063). The SSE4.1 and AVX2 kernels (`T26.11.02`, `T26.11.03`) are byte-identical with the scalar ones, on the x64 runners of GitHub too; their speed was never measured. The job that opens an issue for a parity failure (`T26.13.04`) never ran on GitHub.
 - A pattern tile is drawn whole, also where the page needs a small part of it: the slowest generated input of `render_commands` takes 4 to 6 s because of that.
 - NFR-NAT-002 (2.8 times with 4 threads) is not shown; measure on a quiet computer. Pages of many small drawings gain nothing from threads.
 - The interface 1.0 has no field for `MaxRenderDimension`; pages with images, patterns or shape gradients under another limit than 32,768 go to the managed backend. Interface 1.1 needs `uint32_t max_render_dimension` at the end of `PsContextOptions`.
@@ -105,7 +105,7 @@ Everything builds. Two tests fail now and then, and the rest pass:
 - MCP over HTTP (S39.05, S39.07) had a security review; its findings are fixed. Still open: on macOS the final path of an opened file is not checked (`Sandbox/OpenedFile.cs`), so a short gap between check and open remains there, test it first on the Mac; no limit on requests per time; NativeAOT was published again on 2026-12-24 for osx-arm64 only.
 - HTML5 player (S30.15 to S30.17): `transitions.js` repeats numbers of `TransitionComposer`; whoever changes one changes the other and the pinned hash. Sounds of effects are not played, clip fronts are hard, and charts move as a whole. The browser tests need an installed Chrome or Edge and are inconclusive without one.
 - Benchmarks of chapter 35 (S35.03 to S35.06) measure size classes XS to M; L and XL were not run. On a busy M2 Max these missed their budget by two times or more (median in ms, budget in brackets): layout lint 4100 (400), structural lint 37.8 (15), load FODP 1205 (130), load flat OPC 617 (90), PDF of one slide 115 (12) and of the M deck 2587 (900), SVG, EMF and XPS of one slide 51, 75 and 145 (10, 10, 15), inspect 17.6 (2), thumbnail 42 (5), detect PPTX 1.07 (0.2), scene and display list 11.4 (3), dry run of 50 operations 72 (20), JPEG 40.6 (12), prompt text 50 (18), three raster islands 83 (40), `ForceRewrite` 42 (20). Measure them again on an idle computer before changing code. Retained memory needs a field in the result schema.
-- SmartArt (S18.31, S18.32): open are the review of 41 fixtures by a person (`T18.31.03`), a `StructuredList` sample for veraPDF (`T18.32.03`) and the layout benchmark (`T18.32.05`). Layout capacities were measured with Windows fonts.
+- SmartArt (S18.31, S18.32): open are the review of 41 fixtures by a person (`T18.31.03`), a `StructuredList` sample for veraPDF (`T18.32.03`) and a benchmark that shows that the finished trace costs nothing when it is off (`T18.32.05`). Layout capacities were measured with Windows fonts.
 
 ## Tasks that are partly done
 
@@ -126,89 +126,88 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T35.16.06` | The catalog and its test are there; the overhead benchmark is missing. The library does not start the spans of load, save, font resolution and decryption, and adds nothing to `powersharp.io.bytes_read` and `powersharp.operation.duration` |
 | `T35.01.03` | The runbook and the workflow `perf-nightly` are there; the reference computer is missing |
 | `T16.29.06`, `T16.29.07` | Chart budgets, measured/budget in ms: load 400/15, write 239/10, workbook 83/30, refresh 82/40, recalculation 214/50 |
-| `T02.06.07` | `Build.cs -- package` does all steps of the job; the `pack` job in `ci.yml` and its first green run are missing |
+| `T02.06.07` | The job `pack` of `ci.yml` is there and green in ci runs 23 to 26. Missing: a run of a branch that deletes the README of a package and must fail |
 | `T02.08.05`, `T02.08.08` | The workflows `_attest.yml` and `_verify-release.yml` and the command `release-notes` are there and never ran: they need a first prerelease. The check of `server/discover` needs the real `powersharp-mcp` (T39.08.02) |
 | `T02.08.07` | Not begun: docfx (D-020) is not on the allow-list of spec 02 section 2.2, so the owner has to add it there or choose the generator of our own |
 | `T35.02.08` | `--trace` is there; a recorded run with `dotnet-trace` is missing in `docs/perf/tracing.md` |
-| `T35.03.03` | The catalog of inputs and the registration of generated decks are there; no licensed deck of the real world is registered |
+| `T35.03.03` | The catalog of inputs, its hashes and the registration of generated decks are there; at least 20 licensed decks of the real world for each size class are missing (FR-NFR-051) |
+| `T14.25.01` | All 70 cases have a file, 27 only a generated one: `cstate` values, linked pictures, picture bullets, negative crops, locks with extensions and others need decks made in PowerPoint and LibreOffice |
+| `T15.21.01` | All 82 cases have a file, 40 only a generated one: narration, captions, camera feeds, ActiveX controls, legacy diagrams and ink effects need decks made in PowerPoint, some containers need licensed files |
+| `T16.02.01` | Not started. The 928 charts of the store are all from PowerPoint; files of other producers, Strict files, user shapes and links to external workbooks are missing |
 | `T35.05.06` | Measured for S, and for M and L with linked resources: a single page of the M deck is refused (PS3010), because its video is over the limit |
 | `T35.09.01` | The gate is a command of the benchmark tool; the workflow is missing. A quick run of all benchmarks takes about 17 minutes, mostly warm-up, and has a deadline of 10, so pull requests need a selection |
 | `T36.02.08` | The groups `hostile` and `malformed` are filled; `m0-smoke` and `m1-roundtrip` need a person who reviews the privacy of each deck |
 | `T14.12.04` | The kernels, the switch and the harness are done, also for Arm, and the benchmark of resizing runs in the nightly job. NFR-IMG-005 probably does not hold: on an M2 Max under load the scalar code takes 4.4 to 4.7 times as long as the vectors (4 are allowed), and wider vectors make that worse. It is checked only on a processor with 256-bit vectors, so expect a red night. Either the scalar code gets faster or the owner changes the number |
-| `T14.27.04` | The nightly job is there (16 targets, 60 minutes each) and the cancellation is tested; its test, a planted crash that opens an issue, needs GitHub |
+| `T14.27.04`, `T41.16.05` | The nightly campaign runs on GitHub and finds things, but the step "Open the reports" fails: the secret `FUZZ_SECURITY_TOKEN` is not set, which only the owner can do. The cancellation is tested. Then a planted crash that opens an issue is missing |
 | `T24.28.04` | The seeds are in `fuzz/regressions/`; the clean run of 24 hours is missing |
 | `T14.11.01`, `T14.11.02`, `T14.11.04` | AVIF, JPEG XL and JPEG XR need tables of standards that are not in the repository, and files with reference decodes |
 | `T14.29.02`, `T14.29.03` | Done in the API; the operations do not offer `"focalPoint": "auto"` and `contentAware` yet |
-| `T16.29.05`, `T16.30.03` | Fuzz campaigns; the CI job of the samples was not run. Their AOT publish was run for osx-arm64: no IL warnings and the same transcripts |
+| `T16.29.05` | The targets are there; the fuzz campaigns are missing |
 | `T15.08.04` | Done but for opening the object in PowerPoint. The file name label needs `OleIconRenderer` of PowerSharp.Rendering |
 | `T15.15.06`, `T15.21.04`, `T15.23.01` | Ink textures are drawn, their likeness to those of PowerPoint is not measured; checks in PowerPoint, documentation remarks |
-| `T17.01.05`, `T17.02.05` | Comparison between platforms in CI; the vector-only guard per chart kind |
 | `T16.03.01`, `T16.17.08` | Done but for the reference files of PowerPoint (`"reference": null` in every scenario) |
 | `T18.11.05` | 13 of the 14 quick styles exist. No file of the corpus declares SunsetScene (`3d8`) and the gallery of PowerPoint 16 does not list it: it needs a file that uses it |
 | `T18.12.02`, `T18.12.03`, `T18.12.05`, `T18.12.06`, S18.13, S18.14 | The other 27 layouts of the 1.0 subset. Each needs its positions measured in PowerPoint first (`tools/SmartArtIdentity/LayoutOracle.cs` write, vary, read); no deck of the corpus has a built-in layout, so without PowerPoint they cannot be checked |
 | `T18.13.03`, `T18.24.04`, `T18.26.04` | Checked layouts, budgets for agents, rule PSL1801 |
 | `T20.13.06`, `T19.20.01`, `T19.21.01` | Edits of charts with chart animations, the deck of equations and the comparison of equations need PowerPoint |
-| `S41.10` | Done on macOS with Node.js 24.24.0. Open: the changed `web` workflow has not run on GitHub yet, no real model and no screen reader was tried (S41.18), and the content security policy blocks an identity provider whose token endpoint is on another origin than its authority. Firefox of Playwright starts here only with `HOME` set to an empty folder |
+| `S41.10` | Done. The workflow `web` is green on GitHub (run 28: check, viewer, interop, end-to-end tests in three browsers, reproducible build). Open: no real model and no screen reader was tried (S41.18), and the content security policy blocks an identity provider whose token endpoint is on another origin than its authority. Firefox of Playwright starts on a Mac only with `HOME` set to an empty folder |
 | D-165 | A browser cannot sign in to a server with bearer tokens until this is decided; the loopback mode works |
-| `T41.06.08` | Done; the conformance suite ran on macOS arm64 only so far, the other Tier 1 legs wait for CI |
 | `T41.03.07` | Done but for the 200 ms, which nothing measures: the tests avoid real time and show that a run ends while the model or a tool hangs |
 | `T41.11.07` | An unknown kind of question is shown as plain text. The A2UI renderer needs a new npm package (D-170) |
-| `T41.17.03` | The size check is part of every build; the speed tests pass here and wait for the first nightly run of the `perf` job |
-| `T41.03.09` | The golden file of a scripted run and the network guard are there in every test project of the epic, and the weekly hash job runs the scripted runs; its first comparison between platforms is missing |
-| `T39.17.05` | The red-team and HTTP suites are wired into the workflows, which a test of PowerSharp.Eng.Tests checks; they did not run on GitHub yet |
+| `T41.03.09` | The golden file of a scripted run and the network guard are there in every test project of the epic; the golden file matched on all four Tier 1 platforms (ci run 24). The weekly hash job runs the scripted runs too; its first comparison is on 2026-12-27 |
 | `T39.06.07` | The prompt catalog and the public features are there; the guide and its sample program are missing |
-| `T40.35.04` | Done. With the default `MaxResultTokens` of 16,000 the tool `export_deck_as_code` refuses even a deck of three slides (105 kB of 48 kB, PSA3806): it needs a larger limit of its own, or a result as a resource |
 | `T39.21.01` | Waits for D-167 (package of Microsoft Agent Framework) |
 | `T40.39.05` | The guides and the sample are there; embedding is shown for PNG only until `T40.23.01` to `T40.23.05` are done, and a SARIF finding does not name the deck in the repository, so a code host cannot place it |
-| `T24.25.08` | The suites are done; their hashes still have to match on every Tier 1 leg of `ci.yml` |
-| `T25.13.03`, `T12.23.05` | The suites and their committed hashes are done and pass on osx-arm64; the other legs of `ci.yml` and the weekly job `instruction sets` have not run them yet |
 | `T25.14.08` | Passes at 0 and 128 bits on osx-arm64. The widths of 256 and 512 bits need x64, one runner with AVX-512 |
-| `T27.24.03` | The job `determinism` of `ci.yml` compares the outputs of the four platforms; its first run is missing. If only the lines `deflate` and the packed files differ, the deflater of the runtime is not the same everywhere, and FR-PDF-391 needs one of our own (D-034) |
+| `T27.24.03`, `T28.12.03`, `T29.16.04`, `T21.16.04`, `T35.10.02` | The job `determinism` of `ci.yml` ran first on 2026-12-25 (run 26) and is red for the decks `drawing` and `multilingual`: they are made with `Presentation.Create()`, which writes the time of day into `docProps/core.xml`, so each platform starts from another deck; `minimal`, a fixed file, is not in the message, and two runs on one Mac differ for the same two decks only. Give `DeterminismDecks.Drawing` and `XpsDeterminismTests.MultilingualDeck` a fixed `TimeProvider`, then look again: the message is cut after 3,500 characters. If then only the lines `deflate` and the packed files differ, the deflater of the runtime is not the same everywhere, and FR-PDF-391 needs one of our own (D-034) |
 | `T25.15.01` | The managed renderer is compared with PowerPoint on 473 of 476 slides of the corpus: median SSIM 0.9743 (M2 asks for 0.95), fifth percentile 0.899 (0.92 for 1.0). All 114 slides below 0.95 are charts, the lowest `charts-axes` slide 64 with 0.746. Three slides have no picture. Missing: the scene corpus of `T24.26.01` and a run of the nightly job |
 | `T25.15.03` | Done; T25.15.05 cured the memory of dashed strokes on very long paths in the managed renderer, and the native stroker does the same |
 | `T07.16.07`, `T32.04.02` | The code and its tests exist; missing are comment decks of PowerPoint 365 and three files of PowerPoint 2007 |
 | `T12.21.04` | About 188 of the 240 CPU minutes are run without a finding, partly estimated: `woff`, `woff2` and `woff2-tables` 40 minutes each, `eot`, `mtx` and `mtx-blocks` 21 to 26 minutes each. About 52 minutes of the last three are missing |
-| `T26.14.02` | The targets `resample`, `blur` and `abi_sequence` ran more than 100,000 inputs each here without a finding; the nightly job is `T26.14.03` |
 | `T30.19.03` | Done, but the escape corpus is read back with our own CommonMark parser; the check with cmark-gfm waits for D-075 |
 | `T12.24.03`, `T12.24.04` | The benchmarks are there; one budget is missed (MicroType Express), T12.24.06 is the cure, and the nightly job fails until then |
 | `T40.19.06` | `exportXliff` and `importXliff` are there; the schema test needs the XLIFF 2.1 core schema in the standards cache (a download with its hash in `tests/external-suites.json`) |
 | `T40.35.01` | The catalog lists all 29 names of spec 40 section 12; those that have no operation or tool yet get their schemas with the task that implements them |
 | `T40.25.05` | SARIF is tested against a hand-made part of the schema (`tests/fixtures/schemas/sarif-schema-2.1.0-subset.json`); the official schema has to come into the standards cache (a download with its hash in `tests/external-suites.json`) |
 | `T24.06.07`, `T12.23.03` | 3D text was never compared with PowerPoint; the visual layout fixtures need its reference pictures |
-| `T12.26.03` | The transcript of `samples/Fonts/DeterministicRendering` holds a pixel hash that was measured on macOS arm64 only |
 | `T21.07.05` | The automated part is done. A new PowerPoint run is open, because the Strict and first-edition output changed after the run of 2026-12-22: [strict-output.md](testing/manual/strict-output.md) |
-| `T21.16.04` | The tests are done; the comparison between Windows and Linux is in `weekly.yml` and was never run |
 | S36.25 | The report of the chains is done (`T36.25.03`). A plain deck still has 548 differences through PPT and 138 through ODP that no rule names: text styles that the writers state explicitly, statistics of the document, view and show settings |
 | `T36.25.02` | Not started: it needs a validator for ODF of a third party, pinned by its digest, and the permission to download it |
 | `T21.16.05` | Done but for the losses that `PartKindPreservationTests` still lists: marks and alternate content inside some frames, and the place of kept content among its siblings in some lists |
 | `T21.16.06` | The Microsoft 365 fixtures are made by hand; parts that only PowerPoint makes (Loop, cameo, live feed) are missing |
 | `T21.14.04` | Encrypted round trips are tested, with PowerPoint's files too; the output was not opened in PowerPoint |
-| `T26.14.04`, `T26.14.05`, `T26.14.07` | The commands `cargo xtask test --sanitize address` and `--miri`, the jobs of `native.yml` and `_native-gate.yml` are written. Missing: green runs on GitHub, runs with a planted leak and a planted read past the end, and a release workflow that calls the gate |
+| `T26.14.04`, `T26.14.05`, `T26.14.07` | The commands `cargo xtask test --sanitize address` and `--miri`, the jobs of `native.yml` and `_native-gate.yml` are written. AddressSanitizer is green on GitHub since native run 12; Miri needs more than an hour and has no finished run yet. Missing: a green run of Miri, runs with a planted leak and a planted read past the end, and a release workflow that calls the gate |
 | `T26.14.06` | The inventory exists; the guard waits for `T26.14.03` and a release workflow |
 | `T14.11.01`, `T14.11.04` | The AV1 specification and ITU-T T.832 are not in the cache of standards; their tables cannot be derived |
 | `T33.07.02` | Done; no VBA signature made by Office was available, the tests sign with their own certificates |
 | `T21.21.02` | Deferred slide parsing gave different results and was not kept |
 | `T10.13.01`, `T10.13.03` | Picture corrections and sketched lines are drawn and tested; the comparison with PowerPoint (SSIM) needs reference pictures, `docs/research/picture-corrections.md` says how to make them |
 | `T36.15.01`, `T36.15.02`, `T36.15.05` | The reference tool for Windows and macOS, the script for the runner and the nightly job are written. Missing: a run with PowerPoint (`m0-smoke` has no members until the privacy reviews are done: use `--query` or `--id`), a run of `Provision.ps1` on Windows, and `powersharp-corpus fetch --exclude-group`, without which the job has no files (FR-TST-500). Unknown is the width of the PNG files of PowerPoint for macOS: any other width than 1920 is refused |
-| `T21.16.07` | `tools/LibreOfficeCheck` opened 716 files made from 179 decks in LibreOffice on a Mac without a new error. The nightly job `libreoffice` did not run yet, and without the corpus it only says that files are missing |
+| `T21.16.07` | `tools/LibreOfficeCheck` opened 716 files made from 179 decks in LibreOffice on a Mac without a new error. The nightly job `libreoffice` is newer than the last nightly run, and without the corpus it only says that files are missing |
 | `T25.14.05` | Every effect with a blur of 8 pixels (σ) or less meets the bound of 0.995. Wider blurs give 0.988 to 0.992 for the alpha against the exact kernel, because they are three boxes; open question 8 of spec 25 says what can be decided |
 | `T25.19.03` | The documentation is complete and the review is written (D-172); the sign-off of the owner is missing |
 | `FR-PPT-012` | To check: `SlideWriter.WritePreserved` writes a preserved `ProgBinaryTag` of another program directly into the slide, while [MS-PPT] has it inside `SlideProgTagsContainer` |
-| `T27.15.06`, `T27.16.07`, `T18.32.03`, `T27.17.06`, `T27.21.06` | veraPDF was never run here; the nightly job runs it. Signed files were checked with pdfsig, OpenSSL and qpdf. pdfsig does not know document time-stamps and shows that of B-LTA as "not yet verified" |
+| `T27.15.06`, `T27.16.07`, `T18.32.03`, `T27.17.06`, `T27.21.06` | The nightly job `veraPDF` was green on 2026-12-25 for the built decks in PDF/A-1 to PDF/A-3 and PDF/UA-1, and uploads its reports. PDF/A-4, PDF/UA-2, WTPDF and the signed files came into it later and wait for the next night; the runner has no conformance corpus. Signed files were checked with pdfsig, OpenSSL and qpdf. pdfsig does not know document time-stamps and shows that of B-LTA as "not yet verified" |
 | `T28.10.03`, `T28.14.02` | XPS schemas; publishing with NativeAOT |
-| `T28.13.03`, `T27.25.04` | Met on osx-arm64 (the PDF export adds 2.06 MB, limit 3 MB); the other Tier 1 RIDs run in CI only |
-| `T28.12.03`, `T28.12.04`, `T29.16.04` | Determinism, golden files and the fuzz targets `xps-export`, `svg-export` and `emf-export` are there, and SVG text extraction in a browser. Text extraction from the markup and with MuPDF is tested; the MuPDF part was never run, and the other Tier 1 RIDs are missing |
+| `T28.12.03`, `T28.12.04`, `T29.16.04` | Determinism, golden files and the fuzz targets `xps-export`, `svg-export` and `emf-export` are there, and SVG text extraction in a browser. Text extraction from the markup and with MuPDF is tested; the MuPDF part was never run. For the comparison between platforms see `T27.24.03` |
 | `T28.13.01`, `T27.25.01` | Benchmarks and the lines of the nightly gate are written; the budgets need an idle computer, and the gate has not read them in a run. The nightly job fetches no corpus fonts, so the CJK benchmark is inconclusive there |
 | `T28.12.01` | The visual harness is there (`docs/testing/visual.md`, in the test project of the assembly that draws, FR-TST-002); the MuPDF renderer is missing |
 | `T30.03.03`, `T30.11.04`, `T30.19.03` | Chart data table; axe-core, a development package of `apps/web` that `SvgAccessibilityTests` already uses; escaping compared with a reference implementation |
-| `T30.28.03` | The AOT app of the web exports was published and run for osx-arm64 only; the three other Tier 1 RIDs are missing |
 | `T30.28.02`, `T30.24.03` | Browser tests need Playwright; no XAML page was loaded in WPF, which needs Windows |
-| `T33.11.01` | Needs a macro project that Office signed. [MS-OSHARED] 2.3.2.4.3.2 asks for the DER encoding of `SigDataV1Serialized` but gives it the sizes of a packed structure, and [MS-OVBA] 2.4.2.6 does not say whether the quotation marks of a property value are hashed. The reader accepts both forms; a writer has to choose |
-| `T32.17.02` | Needs a PPT file that PowerPoint signed: [MS-OFFCRYPTO] 2.5.2.4 does not give the form of the `URI` of a manifest reference to a stream |
+| `T33.11.01` | The signer is there and our reader accepts it. Needs a macro project that Office signed: [MS-OSHARED] 2.3.2.4.3.2 asks for the DER encoding of `SigDataV1Serialized` but gives it the sizes of a packed structure, [MS-OVBA] 2.4.2.6 does not say whether the quotation marks of `PROJECT` values are hashed, and [MS-XLSB] names another relationship type for the agile part (2006) than our code (2014) |
+| `T32.17.02` | The signer is there and our reader accepts it. Needs a PPT file that PowerPoint signed: [MS-OFFCRYPTO] 2.5.2.4 does not give the form of the `URI` of a manifest reference to a stream |
+| `T41.14.03` | Done as an option of the host. `apps/agent-server` has no setting for the redactor yet, its MCP door has no model and so no feature tools, and pictures are not redacted |
+| `T32.17.03` | The tests of both directions and the script are written and never ran: they need PowerPoint on Windows, Microsoft's DocRecrypt and an escrow certificate (`corpus/security/certificate-encryption/manifest.json` says how to prepare the computer) |
+| `T36.08.02`, `T36.08.03` | The samples, the counting tool and the test are there with two reference vocabularies. The third (`r50k_base`, MIT, 0.8 MB) has to be downloaded; `tests/external-suites.json` has its address |
+| `T36.17.01`, `T36.17.04` | Everything is registered and read except the W3C SVG 1.1 suite (14.7 MB, W3C license), which has to be downloaded; the test is written |
+| `T31.24.08` | The fragment of the clipboard is read. Missing: the html5lib tokenizer suite (MIT, to be downloaded) and texts that real programs put on the clipboard |
 | `T32.06.07` | No signature made by PowerPoint; PowerPoint accepts only XAdES `SigningCertificate` version 1 |
 | `T23.22.03` | LibreOffice 26.8.4 opened all 1,392 files of the schema suite without repair (`eng/interop/odp-open-in-libreoffice.sh`). Missing: PowerPoint and the CI job |
 | `T23.25.04` | 13 flat documents made by LibreOffice are in `tests/PowerSharp.Conformance/Odf/Pairs`. It writes no witness for black and white circled, full-width and Thai digits, Devanagari vowels, the actions `last-visited-page` and `none`, and the AutoLayout of an organization chart |
-| `T23.25.05` | Works in both directions by hand; missing is the interop job |
+| `T23.25.05`, `T32.15.04`, `T33.10.05` | The nightly steps are there and pass here by hand; their first run on GitHub is missing |
+| `T33.10.03` | The suite runs on a deck made by code. Missing from PowerPoint: a PPTM and a PPT with macros of all module and reference kinds, non-ASCII names, a locked project, and legacy, agile and V3 signatures (`corpus/vba/manifest.json` waits for them) |
+| `T32.15.01` | `corpus/security` has agile OOXML and RC4 PPT only. Missing from PowerPoint: standard encryption, each form of write protection, each signature algorithm, each form of label |
+| `T22.26.06` | No pair of a PPT and a PPTX file made by PowerPoint exists for the "verify" rows |
 | `T23.15.01` | Done; no file signed by LibreOffice was read yet |
 | `T33.07.01` | The part types of the agile and V3 signatures were never compared with a signed PPTM of PowerPoint |
 | `T07.16.07`, `T16.06.05`, `T16.17.06`, `T18.19.06`, `T21.19.05`, `T27.07.04`, `T28.06.04`, `T32.04.02` | Begun, state not recorded: compare "Done when" with the code. Some may be complete |

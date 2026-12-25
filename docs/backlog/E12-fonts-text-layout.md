@@ -1563,7 +1563,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.22.03 — Shaping expectation format and runner
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T12.22.01, T12.04.04
 - Spec: TR-LYT-004
@@ -1573,7 +1573,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.22.04 — Expectations for Latin, Greek, Cyrillic, Arabic and Hebrew
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T12.22.03, T12.08.02
 - Spec: TR-LYT-004
@@ -1583,7 +1583,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.22.05 — Expectations for Indic, Southeast Asian, CJK and emoji
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T12.22.03, T12.08.04, T12.08.05, T12.08.06, T12.08.07
 - Spec: TR-LYT-004
@@ -1646,7 +1646,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.23.05 — Discovery tests and determinism hashes
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T12.23.02
 - Spec: TR-LYT-011, TR-LYT-012, NFR-LYT-012
@@ -1847,7 +1847,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 - Status: todo
 - Milestone: M7
 - Priority: P2
-- Depends on: S12.05, S12.25
+- Depends on: S12.05
 - Spec: FR-LYT-045, FR-LYT-115, FR-LYT-196, FR-LYT-204, FR-LYT-213
 - Story: As a user producing PDF or HTML that will not be reopened in PowerPoint, I want optional higher-quality line breaking, justification and CJK typography and a faster cold start, so that output can exceed PowerPoint's typography when compatibility is not required.
 - Acceptance criteria:

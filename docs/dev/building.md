@@ -100,7 +100,9 @@ Options: `--configuration <c>` (default `Release`), `--no-build` (`dotnet run --
 - The run exits with `1` when a sample differs, exits with a code other than `0`, fails to build, runs out of time or has no `<Name>.expected.txt`, and with `2` for a usage error. It always runs the remaining samples.
 - To change a transcript after you changed a sample on purpose, run the sample (`dotnet run --project samples/<Area>/<Name> -c Release`), check the output and save it as `<Name>.expected.txt`. Output that contains a date, a path, a random value or a machine name does not belong in a sample.
 
-The `build` job of CI runs `run-samples --no-build` after the solution build.
+The `build` job of CI runs `run-samples --no-build` after the solution build. The chart samples are also published with NativeAOT in the `aot-smoke` job (`dotnet publish -c Release -r <rid> -p:PowerSharpSampleAot=true`).
+
+A guide under `docs/guides` may hold only C# that compiles: `powersharp-doc-checks snippets` writes its blocks into a project that the `docs` job builds. A hidden `<!-- snippet-context ... -->` comment of the guide declares what the blocks assume, and `<!-- snippet: fragment -->` on the line before a block leaves it out.
 
 ## Packing locally
 

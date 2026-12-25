@@ -79,6 +79,15 @@
   </PropertyGroup>
 
   <!--
+    The NativeAOT publish of a sample (samples/Charts/NativeAot.props, T16.30.03): "-r" gives its RID to every referenced project, which no committed lock file
+    has. That publish uses lock files of its own under obj/ and no locked mode; every other restore stays as it is.
+  -->
+  <PropertyGroup Condition="'$(PowerSharpSampleAot)' == 'true'">
+    <NuGetLockFilePath>$(MSBuildProjectDirectory)/obj/aot.packages.lock.json</NuGetLockFilePath>
+    <RestoreLockedMode>false</RestoreLockedMode>
+  </PropertyGroup>
+
+  <!--
     Known vulnerabilities (NFR-NFR-182, T35.11.06): restore audits the whole closure against the advisories of nuget.org, and
     TreatWarningsAsErrors makes each finding (NU1901 to NU1904) an error. A reviewed false positive is a NuGetAuditSuppress
     item here together with an entry of eng/vulnerability-allowlist.json.

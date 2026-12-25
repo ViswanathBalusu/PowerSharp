@@ -166,15 +166,7 @@ internal sealed class OperationLevelDriver : IAgentLevelDriver
     {
         Scenario script = scenario.Operations!;
         using var run = new ScenarioRun();
-        if (corpusDeck is not null)
-        {
-            run.Open(corpusDeck);
-        }
-        else
-        {
-            Execute(run, script.Start);
-        }
-
+        Begin(run, scenario, corpusDeck);
         var results = new List<JsonNode?>();
         foreach (ScenarioStep step in script.Steps)
         {
@@ -185,6 +177,28 @@ internal sealed class OperationLevelDriver : IAgentLevelDriver
         return Task.FromResult(new AgentLevelRun(run.Save()) { StepResults = results, LastBatch = run.LastBatch });
     }
 
+    /// <summary>Makes the deck that every level of a scenario begins with.</summary>
+    /// <param name="run">The run that gets the deck.</param>
+    /// <param name="scenario">The scenario.</param>
+    /// <param name="corpusDeck">The file that it starts with, or <see langword="null"/> when <c>start</c> makes one.</param>
+    internal static void Begin(ScenarioRun run, AgentScenario scenario, byte[]? corpusDeck)
+    {
+        if (corpusDeck is not null)
+        {
+            run.Open(corpusDeck);
+        }
+        else
+        {
+            Execute(run, new ScenarioStep(-1, ScenarioStepKind.Start, null, (JsonObject)scenario.Start.DeepClone(), [], []));
+        }
+
+        if (scenario.Preparation is { } preparation)
+        {
+            Execute(run, preparation);
+            run.Open(run.Save());
+        }
+    }
+
     private static void Execute(ScenarioRun run, ScenarioStep step)
     {
         if (run.Execute(step) is not { } failure)
@@ -192,7 +206,7 @@ internal sealed class OperationLevelDriver : IAgentLevelDriver
             return;
         }
 
-        string message = step + " failed: " + string.Join("; ", failure.Messages);
+        string message = step + " failed: " + string.Join("; ", failure.Messages) + (failure.Operations.Count == 0 ? string.Empty : " (" + string.Join("; ", failure.Operations) + ")");
         throw run.LastRequestErrors.Count == 0
             ? new AgentStepException(message)
             : new AgentStepException(string.Join("; ", run.LastRequestErrors.Select(error => step + ": " + AgentTaskSuite.Describe(error, run.LastOperations))), isScriptBroken: true);

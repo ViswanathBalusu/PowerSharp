@@ -152,6 +152,12 @@
           "PowerSharp.Text": "[0.1.0-dev, )"
         }
       },
+      "agentchartbatch": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
       "buildbullets": {
         "type": "Project",
         "dependencies": {
@@ -178,7 +184,19 @@
           "PowerSharp.Rendering": "[0.1.0-dev, )"
         }
       },
+      "createcharts": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
       "decktransitions": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
+      "editchartdata": {
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )"

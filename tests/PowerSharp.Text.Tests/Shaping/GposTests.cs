@@ -51,7 +51,7 @@ public sealed class GposTests
         byte[] gpos = Gpos(LayoutTestData.Lookup(1, 0, Single1(0x0007, [10, 20, 30], [A, C])));
         ShapingBuffer buffer = Buffer(null, A, B, C);
 
-        Apply(buffer, gpos).Finish();
+        Finish(Apply(buffer, gpos), buffer);
 
         AssertPositions(buffer, new(530, 0, 10, 20), new(500, 0, 0, 0), new(530, 0, 10, 20));
     }
@@ -63,7 +63,7 @@ public sealed class GposTests
         byte[] gpos = Gpos(LayoutTestData.Lookup(1, 0, Single2(0x0004, [[-20], [40]], [A, B])));
         ShapingBuffer buffer = Buffer(null, A, B, C);
 
-        Apply(buffer, gpos).Finish();
+        Finish(Apply(buffer, gpos), buffer);
 
         AssertPositions(buffer, new(480, 0, 0, 0), new(540, 0, 0, 0), new(500, 0, 0, 0));
     }
@@ -76,7 +76,7 @@ public sealed class GposTests
         byte[] gpos = Gpos(LayoutTestData.Lookup(1, 0, Single1(0x0009, [7, 50], [A])));
         ShapingBuffer buffer = Buffer(null, TextDirection.LeftToRight, true, A);
 
-        Apply(buffer, gpos).Finish();
+        Finish(Apply(buffer, gpos), buffer);
 
         AssertPositions(buffer, new GlyphPosition(0, -550, 7, 0));
     }
@@ -91,7 +91,7 @@ public sealed class GposTests
         byte[] gpos = Gpos(LayoutTestData.Lookup(2, 0, Pair1(0x0004, 0x0001, (A, [(B, [-50], [7])]), (B, [(C, [-30], [0])]))));
         ShapingBuffer buffer = Buffer(null, A, B, C);
 
-        Apply(buffer, gpos).Finish();
+        Finish(Apply(buffer, gpos), buffer);
 
         AssertPositions(buffer, new(450, 0, 0, 0), new(500, 0, 7, 0), new(500, 0, 0, 0));
     }
@@ -103,7 +103,7 @@ public sealed class GposTests
         byte[] gpos = Gpos(LayoutTestData.Lookup(2, 0, Pair1(0x0004, 0, (A, [(B, [-50], [])]), (B, [(C, [-30], [])]))));
         ShapingBuffer buffer = Buffer(null, A, B, C);
 
-        Apply(buffer, gpos).Finish();
+        Finish(Apply(buffer, gpos), buffer);
 
         AssertPositions(buffer, new(450, 0, 0, 0), new(470, 0, 0, 0), new(500, 0, 0, 0));
     }
@@ -141,7 +141,7 @@ public sealed class GposTests
             [[0, 0], [-1, 1], [-2, 2], [-10, 0], [-20, 3], [-30, 4]])));
         ShapingBuffer buffer = Buffer(null, A, C, B, B);
 
-        Apply(buffer, gpos).Finish();
+        Finish(Apply(buffer, gpos), buffer);
 
         // (A, C) is class pair (1, 2): A -30, C +4; the pass goes on after C: (B, B) is (0, 1): B -1, B +1.
         AssertPositions(buffer, new(470, 0, 0, 0), new(500, 0, 4, 0), new(499, 0, 0, 0), new(500, 0, 1, 0));
@@ -158,7 +158,7 @@ public sealed class GposTests
             Pair2(0x0004, 0, [A], [(A, A, 1)], [(B, B, 1)], 2, 2, [[0], [0], [0], [-15]])));
         ShapingBuffer buffer = Buffer(null, A, B);
 
-        Apply(buffer, gpos).Finish();
+        Finish(Apply(buffer, gpos), buffer);
 
         Assert.AreEqual(485, buffer.Positions[0].XAdvance);
     }
@@ -172,7 +172,7 @@ public sealed class GposTests
         byte[] gpos = Gpos(LayoutTestData.Lookup(3, 0, Cursive((X, null, new Anchor(400, 100)), (Y, new Anchor(50, 20), null))));
         ShapingBuffer buffer = Buffer(null, X, Y);
 
-        Apply(buffer, gpos).Finish();
+        Finish(Apply(buffer, gpos), buffer);
 
         // X ends at its exit (400); Y starts 50 before the pen so that its entry is there, and rises by 100 - 20.
         AssertPositions(buffer, new(400, 0, 0, 0), new(450, 0, -50, 80));
@@ -191,7 +191,7 @@ public sealed class GposTests
         byte[] gpos = Gpos(LayoutTestData.Lookup(3, rightToLeftFlag ? 1 : 0, Cursive((X, entry, exit), (Y, entry, exit), (Z, entry, exit))));
         ShapingBuffer buffer = Buffer(null, TextDirection.RightToLeft, false, X, Y, Z);
 
-        Apply(buffer, gpos).Finish();
+        Finish(Apply(buffer, gpos), buffer);
 
         AssertJoined(buffer, 0, exit, 1, entry);
         AssertJoined(buffer, 1, exit, 2, entry);
@@ -211,7 +211,7 @@ public sealed class GposTests
         ShapingBuffer buffer = Buffer(null, X, Y);
 
         GposApplier applier = Apply(buffer, gpos, null, 0, 1);
-        applier.Finish();
+        Finish(applier, buffer);
 
         AssertPositions(buffer, new(400, 0, 0, -80), new(450, 0, -50, 0));
         AssertJoined(buffer, 0, new Anchor(400, 100), 1, new Anchor(50, 20));
@@ -227,7 +227,7 @@ public sealed class GposTests
         ShapingBuffer buffer = Buffer(null, X, Y);
 
         GposApplier applier = Apply(buffer, gpos);
-        applier.Finish();
+        Finish(applier, buffer);
 
         AssertPositions(buffer, new(500, 0, 0, 0), new(500, 0, 0, 0));
         Assert.IsFalse(applier.IsAttached(0) || applier.IsAttached(1));
@@ -244,7 +244,7 @@ public sealed class GposTests
         ShapingBuffer buffer = Buffer(gdef, A, M1, B);
 
         GposApplier applier = Apply(buffer, gpos, gdef);
-        applier.Finish();
+        Finish(applier, buffer);
 
         // The mark's pen is at 500; its origin must be at 300 - 100 = 200 across and 600 + 10 up.
         AssertPositions(buffer, new(500, 0, 0, 0), new(0, 0, -300, 610), new(500, 0, 0, 0));
@@ -260,7 +260,7 @@ public sealed class GposTests
         GdefTable gdef = Gdef(Classes());
         ShapingBuffer buffer = Buffer(gdef, TextDirection.RightToLeft, false, B, A, M1, M2);
 
-        Apply(buffer, gpos, gdef).Finish();
+        Finish(Apply(buffer, gpos, gdef), buffer);
 
         AssertJoined(buffer, 2, new Anchor(100, -10), 1, new Anchor(300, 600));
         AssertJoined(buffer, 3, new Anchor(60, 0), 1, new Anchor(300, 600));
@@ -276,7 +276,7 @@ public sealed class GposTests
         ShapingBuffer buffer = Buffer(gdef, A, M2, M1, B, M3);
 
         GposApplier applier = Apply(buffer, gpos, gdef);
-        applier.Finish();
+        Finish(applier, buffer);
 
         AssertJoined(buffer, 2, new Anchor(0, 0), 0, new Anchor(250, 700));
         Assert.AreEqual(new GlyphPosition(0, 0, 250 - 500, 700), buffer.Positions[2], "the zero advance of M2 lies between");
@@ -301,7 +301,7 @@ public sealed class GposTests
         }
 
         GposApplier applier = Apply(buffer, gpos, gdef);
-        applier.Finish();
+        Finish(applier, buffer);
 
         Assert.IsTrue(applier.IsAttached(2));
         AssertJoined(buffer, 2, new Anchor(0, 0), expectedBase, new Anchor(expectedBase == 0 ? 100 : 200, 500));
@@ -323,7 +323,7 @@ public sealed class GposTests
         (buffer.Info[1].LigatureId, buffer.Info[1].LigatureComponent) = (7, 1);
         (buffer.Info[2].LigatureId, buffer.Info[2].LigatureComponent) = (7, 2);
 
-        Apply(buffer, gpos, gdef).Finish();
+        Finish(Apply(buffer, gpos, gdef), buffer);
 
         AssertPositions(buffer, new(600, 0, 0, 0), new(0, 0, 100 - 600, 700), new(0, 0, 300 - 600, 710), new(0, 0, 500 - 600, 720));
     }
@@ -339,7 +339,7 @@ public sealed class GposTests
         buffer.Info[0].LigatureId = 7;
         (buffer.Info[1].LigatureId, buffer.Info[1].LigatureComponent) = (8, 1);
 
-        Apply(buffer, gpos, gdef).Finish();
+        Finish(Apply(buffer, gpos, gdef), buffer);
 
         Assert.AreEqual(new GlyphPosition(0, 0, 300 - 600, 710), buffer.Positions[1]);
     }
@@ -357,7 +357,7 @@ public sealed class GposTests
         ShapingBuffer buffer = Buffer(gdef, A, M1, M2);
 
         GposApplier applier = Apply(buffer, gpos, gdef, 0, 1);
-        applier.Finish();
+        Finish(applier, buffer);
 
         AssertPositions(buffer, new(500, 0, 0, 0), new(0, 0, -300, 600), new(0, 0, -250, 900));
         AssertJoined(buffer, 2, new Anchor(50, 0), 1, new Anchor(100, 300));
@@ -397,7 +397,7 @@ public sealed class GposTests
 
         GposApplier applier = Apply(skipping, gpos, gdef);
         GposApplier stopped = Apply(blocked, gpos, gdef);
-        applier.Finish();
+        Finish(applier, skipping);
 
         AssertJoined(skipping, 3, new Anchor(0, 0), 1, new Anchor(0, 300));
         Assert.IsFalse(stopped.IsAttached(2));
@@ -434,7 +434,7 @@ public sealed class GposTests
             LayoutTestData.Lookup(1, 0, Single1(0x0004, [10], [B, C])));
         ShapingBuffer buffer = Buffer(null, B, A, B, A, C, C);
 
-        Apply(buffer, gpos).Finish();
+        Finish(Apply(buffer, gpos), buffer);
 
         int[] advances = [500, 500, 510, 500, 510, 500];
         CollectionAssert.AreEqual(advances, buffer.Positions.ToArray().Select(static p => p.XAdvance).ToArray());
@@ -450,7 +450,7 @@ public sealed class GposTests
             LayoutTestData.Lookup(2, 0, Pair1(0x0004, 0, (A, [(B, [-40], [])]))));
         ShapingBuffer buffer = Buffer(null, C, A, B, A, B);
 
-        Apply(buffer, gpos).Finish();
+        Finish(Apply(buffer, gpos), buffer);
 
         int[] advances = [500, 460, 500, 500, 500];
         CollectionAssert.AreEqual(advances, buffer.Positions.ToArray().Select(static p => p.XAdvance).ToArray());
@@ -466,7 +466,7 @@ public sealed class GposTests
         GdefTable gdef = Gdef(Classes());
         ShapingBuffer buffer = Buffer(gdef, A, M1);
 
-        Apply(buffer, gpos, gdef, 0, 1).Finish();
+        Finish(Apply(buffer, gpos, gdef, 0, 1), buffer);
 
         AssertPositions(buffer, new(525, 0, 0, 0), new(0, 0, 200 - 525, 400));
     }
@@ -479,7 +479,7 @@ public sealed class GposTests
         byte[] gpos = Gpos(LayoutTestData.Lookup(7, 0, Context3([[A]], (0, 0), (0, 0))));
         ShapingBuffer buffer = Buffer(null, A, B);
 
-        Apply(buffer, gpos).Finish();
+        Finish(Apply(buffer, gpos), buffer);
 
         Assert.IsTrue(buffer.OperationLimitExceeded);
         AssertPositions(buffer, new(500, 0, 0, 0), new(500, 0, 0, 0));
@@ -495,7 +495,7 @@ public sealed class GposTests
         byte[] gpos = Gpos(LayoutTestData.Lookup(1, 0, SingleWithDevice(A, 30, 12, 12, 1, 0x4000)));
         ShapingBuffer buffer = Buffer(null, A);
 
-        Apply(buffer, gpos).Finish();
+        Finish(Apply(buffer, gpos), buffer);
 
         Assert.AreEqual(530, buffer.Positions[0].XAdvance);
     }
@@ -513,7 +513,7 @@ public sealed class GposTests
         GdefTable gdef = Gdef(Classes(), store: VariationStore());
         ShapingBuffer buffer = Buffer(gdef, A);
 
-        Apply(buffer, gpos, gdef, coordinates: [coordinate]).Finish();
+        Finish(Apply(buffer, gpos, gdef, coordinates: [coordinate]), buffer);
 
         Assert.AreEqual(BaseAdvance + expectedAdjustment, buffer.Positions[0].XAdvance);
     }
@@ -528,8 +528,8 @@ public sealed class GposTests
         ShapingBuffer atDefault = Buffer(gdef, A, M1);
         ShapingBuffer atPeak = Buffer(gdef, A, M1);
 
-        Apply(atDefault, gpos, gdef).Finish();
-        Apply(atPeak, gpos, gdef, coordinates: [16384]).Finish();
+        Finish(Apply(atDefault, gpos, gdef), atDefault);
+        Finish(Apply(atPeak, gpos, gdef, coordinates: [16384]), atPeak);
 
         Assert.AreEqual(300 - 500, atDefault.Positions[1].XOffset);
         Assert.AreEqual(260 - 500, atPeak.Positions[1].XOffset);
@@ -1092,6 +1092,13 @@ public sealed class GposTests
         }
 
         return applier;
+    }
+
+    /// <summary>Ends positioning as the shaper does for most scripts: the advances of marks become zero, then the attachments are resolved.</summary>
+    private static void Finish(GposApplier applier, ShapingBuffer buffer)
+    {
+        GposApplier.ZeroMarkAdvances(buffer);
+        applier.Finish();
     }
 
     private static void AssertPositions(ShapingBuffer buffer, params GlyphPosition[] expected)

@@ -8,6 +8,15 @@ The code of this guide is the program [samples/PowerSharp.Samples.Sanitize](../.
 dotnet run --project samples/PowerSharp.Samples.Sanitize -c Release
 ```
 
+<!-- snippet-context
+using PowerSharp;
+using PowerSharp.Inspection;
+using PowerSharp.Privacy;
+using PowerSharp.Sanitization;
+static Presentation deck = null!;
+static InspectionReport report = null!;
+-->
+
 ## Look
 
 ```csharp

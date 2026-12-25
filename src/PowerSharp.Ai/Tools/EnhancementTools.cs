@@ -569,8 +569,10 @@ internal sealed class PreviewReflowToolFunction(ToolsetOptions options) : PowerS
 /// <summary><c>export_deck_as_code</c>: the deck as one JSON document (FR-ENH-024).</summary>
 internal sealed class ExportDeckAsCodeToolFunction(ToolsetOptions options) : Tool<DeckArguments>(s_definition, options, ToolJsonContext.Default.DeckArguments)
 {
+    internal const string ToolName = "export_deck_as_code";
+
     private static readonly ToolDefinition s_definition = new(
-        "export_deck_as_code",
+        ToolName,
         "Export deck as code",
         "Returns the whole deck as one JSON document that import_deck_as_code reads back. Pictures that do not fit are named and not included. For reading slides, describe_presentation is smaller. Example: {}",
         ToolSchemas.Input(ToolSchemas.DeckProperty),
@@ -586,8 +588,16 @@ internal sealed class ExportDeckAsCodeToolFunction(ToolsetOptions options) : Too
             {
                 // About three characters of JSON are a token.
                 ExportDeckAsCodeResult result = ExportDeckAsCodeTool.Run(open.Presentation, (int)Math.Min(Options.MaxResultTokens * 3L, int.MaxValue));
-                Enhancements.ThrowOn(result.ErrorCode, result.ErrorCode is null ? null : string.Empty, result.ErrorMessage);
-                return Enhancements.Whole(Options, handle, ToolJson.Read(result.Deck!.Json));
+                try
+                {
+                    Enhancements.ThrowOn(result.ErrorCode, result.ErrorCode is null ? null : string.Empty, result.ErrorMessage);
+                    return Enhancements.Whole(Options, handle, ToolJson.Read(result.Deck!.Json));
+                }
+                catch (ToolFailureException failure)
+                {
+                    // With the deck, so that a server can link to the resource that has the document.
+                    return ToolOutcome.Failure(failure.Error) with { Deck = handle };
+                }
             },
             cancellationToken).ConfigureAwait(false);
     }

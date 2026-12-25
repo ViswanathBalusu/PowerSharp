@@ -264,7 +264,7 @@ public sealed class DesignerStoragePreserverTests
         ResourceLimitExceededException exception = Assert.ThrowsExactly<ResourceLimitExceededException>(
             () => DesignerStoragePreserver.Preserve(form, scope, FormName, maxBytes: 199));
 
-        Assert.AreEqual(DesignerStoragePreserver.DesignerStorageLimitName, exception.LimitId.Name);
+        Assert.AreEqual(VbaLimits.DesignerStorageBytesName, exception.LimitId.Name);
         Assert.AreEqual(199L, exception.ConfiguredValue);
         Assert.AreEqual(200L, exception.ObservedValue);
         Assert.AreEqual(FormName, exception.Location!.PartName);
@@ -285,7 +285,7 @@ public sealed class DesignerStoragePreserverTests
             () => DesignerStoragePreserver.Preserve(form, scope, FormName));
 
         Assert.AreEqual(3L * 1024 * 1024 * 1024, exception.ObservedValue);
-        Assert.AreEqual(DesignerStoragePreserver.MaxDesignerStorageBytes, exception.ConfiguredValue);
+        Assert.AreEqual(VbaLimits.MaxDesignerStorageBytes, exception.ConfiguredValue);
         sink.Only("PS0511");
     }
 
@@ -346,7 +346,7 @@ public sealed class DesignerStoragePreserverTests
         Assert.ThrowsExactly<ArgumentNullException>(() => DesignerStoragePreserver.Preserve(form.FormStorage, form.Scope, null!));
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => DesignerStoragePreserver.Preserve(form.FormStorage, form.Scope, FormName, 0));
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(
-            () => DesignerStoragePreserver.Preserve(form.FormStorage, form.Scope, FormName, DesignerStoragePreserver.MaxDesignerStorageBytes + 1));
+            () => DesignerStoragePreserver.Preserve(form.FormStorage, form.Scope, FormName, VbaLimits.MaxDesignerStorageBytes + 1));
         Assert.ThrowsExactly<ArgumentNullException>(() => DesignerStoragePreserver.Emit(null!, target.Root));
         Assert.ThrowsExactly<ArgumentNullException>(() => DesignerStoragePreserver.Emit(designer, null!));
     }

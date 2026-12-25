@@ -22,12 +22,31 @@ dotnet run --project samples/Ai/AiFeatures -c Release
 
 A model that works on a deck with tools, step by step, is another thing: see [Tools for models](ai-tools.md).
 
+<!-- snippet-context
+using Microsoft.Extensions.AI;
+using PowerSharp;
+using PowerSharp.Ai;
+using PowerSharp.Media;
+using PowerSharp.Privacy;
+using System.Net.Http;
+#pragma warning disable PSEXP001, MEAI001 // the speech captions are experimental
+static Presentation deck = null!;
+static IChatClient client = null!;
+static HttpClient http = null!;
+static VideoFrame video = null!;
+static ISpeechToTextClient speech = null!;
+static void Print(string line) { }
+static IEmbeddingGenerator<string, Embedding<float>> generator = null!;
+sealed class AskThePerson : IApprovalHandler { public ValueTask<ApprovalDecision> RequestApprovalAsync(ApprovalRequest request, CancellationToken cancellationToken) => default; }
+-->
+
 ## The client
 
 ### A fake one for tests
 
 The features need nothing but an `IChatClient`, so a test can answer in place of the model. The name of the JSON Schema in the request says what is asked:
 
+<!-- snippet: fragment -->
 ```csharp
 internal static string Answer(string? schema, string question)
 {
@@ -35,6 +54,7 @@ internal static string Answer(string? schema, string question)
     {
 ```
 
+<!-- snippet: fragment -->
 ```csharp
 using (var model = new FakeModel())
 using (var embeddings = new FakeEmbeddings())
@@ -46,10 +66,12 @@ The clock is an option too (`TimeProvider`), so a test gets the same file every 
 
 Most providers have a package with an `IChatClient`. Take it, and give it to the features. When there is none, a small class is enough; the sample has one for servers with the chat completions interface, which many servers for local models offer:
 
+<!-- snippet: fragment -->
 ```csharp
 internal sealed class CompletionsClient(HttpClient http, string model) : IChatClient
 ```
 
+<!-- snippet: fragment -->
 ```csharp
 using (var model = new CompletionsClient(http, "example-model"))
 using (var embeddings = new EmbeddingsClient(http, "example-embeddings"))
@@ -166,6 +188,7 @@ NotesResult preview = await PresentationAssistant.GenerateNotesAsync(deck, new N
 
 `Approval` asks before the presentation changes, with the operations and the result of a trial:
 
+<!-- snippet: fragment -->
 ```csharp
 internal sealed class AskThePerson : IApprovalHandler
 {
@@ -184,6 +207,7 @@ Every result lists its changes, with the element, the kind, the feature, the mod
 var options = new NotesOptions { Client = client, Overwrite = true, Budget = new AiBudget { MaxCalls = 1, MaxDuration = TimeSpan.FromMinutes(1) } };
 ```
 
+<!-- snippet: fragment -->
 ```csharp
 catch (PowerSharpAiException exception) when (exception.Cause == AiFailureCause.Budget)
 ```

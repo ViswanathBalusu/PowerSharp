@@ -48,6 +48,9 @@ public sealed record ApprovalRequest
 
     /// <summary>Gets the batch that waits for the approval, for a host that shows what it would do, or <see langword="null"/> when the call is no batch.</summary>
     internal ApplyRequest? Batch { get; init; }
+
+    /// <summary>Gets what a model wrote and the approval is about, as plain lines, or <see langword="null"/>. It is data: whoever shows it says that a model wrote it.</summary>
+    internal string? Written { get; init; }
 }
 
 /// <summary>The answer to an <see cref="ApprovalRequest"/>.</summary>

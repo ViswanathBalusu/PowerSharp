@@ -273,7 +273,7 @@ public sealed class RenderingGuideSnippets
         }
     }
 
-    private static Graphics.Paths.Path Box(RectangleF box)
+    private static PowerSharp.Graphics.Paths.Path Box(RectangleF box)
     {
         return new PathBuilder()
             .MoveTo(new(box.Left, box.Top)).LineTo(new(box.Right, box.Top)).LineTo(new(box.Right, box.Bottom)).LineTo(new(box.Left, box.Bottom)).Close()

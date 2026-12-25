@@ -18,6 +18,7 @@ using PowerSharp.Benchmarks.Resources;
 using PowerSharp.Benchmarks.Save;
 using PowerSharp.Benchmarks.Text;
 using PowerSharp.Benchmarks.Values;
+using PowerSharp.Benchmarks.Vba;
 using PowerSharp.Benchmarks.Web;
 
 namespace PowerSharp.Benchmarks.Harness;
@@ -64,6 +65,7 @@ public static class HarnessCatalog
             .. DiffBenchmarks.Create(),
             .. BindBenchmarks.Create(),
             .. InspectSanitizeBenchmarks.Create(),
+            .. VbaBenchmarks.Create(),
             .. RenderCacheBenchmarks.Create(),
             .. MarkdownImportBenchmarks.Create(),
             .. XliffScanBenchmarks.Create(),

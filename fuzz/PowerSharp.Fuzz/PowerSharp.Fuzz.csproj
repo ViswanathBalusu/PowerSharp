@@ -53,6 +53,8 @@
     <Compile Include="..\campaign\*.cs" LinkBase="Campaign" />
     <!-- T32.13.04: the targets of the security parsers, with their regression seeds under fuzz/Security/seeds. -->
     <Compile Include="..\Security\*.cs" LinkBase="Security" />
+    <!-- T33.10.05: the targets of the VBA readers, with their regression seeds under fuzz/Vba/seeds. -->
+    <Compile Include="..\Vba\*.cs" LinkBase="Vba" />
     <!-- T23.26.01: the targets of the OpenDocument reader, with their regression seeds under fuzz/Odf/seeds. -->
     <Compile Include="..\Odf\*.cs" LinkBase="Odf" />
     <!-- T41.16.04: the targets of the doors of the agent host. -->

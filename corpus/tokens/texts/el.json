@@ -1,0 +1,23 @@
+{
+  "kind": "text",
+  "language": "el",
+  "script": "Grek",
+  "source": "team",
+  "license": "MIT",
+  "textSha256": "63a76bb4575f97ad374da572b0bf1021a3f7dd6927cbefdc4c580bdc901c32f4",
+  "tokenizers": [
+    {
+      "name": "cl100k_base",
+      "version": "sha256:223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    },
+    {
+      "name": "o200k_base",
+      "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    }
+  ],
+  "samples": ["1", "2", "3"],
+  "counts": {
+    "cl100k_base": [188, 173, 111],
+    "o200k_base": [79, 68, 44]
+  }
+}

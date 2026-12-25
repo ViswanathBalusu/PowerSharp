@@ -957,7 +957,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Status: todo
 - Milestone: M1
 - Priority: P1
-- Depends on: S38.02, S38.03, S38.04, S21.03, S21.11
+- Depends on: T38.02.05, T38.02.08, S38.03, S38.04, S21.03, S21.11
 - Spec: FR-PPTX-300..303
 - Story: As an AI agent, I want to see a deck's format, repairs and preserved content and to choose save settings and clean preserved content through schemas, so that I can save decks correctly and explain what was kept.
 - Acceptance criteria:
@@ -968,7 +968,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 - Status: todo
 - Estimate: S
-- Depends on: S38.02, T21.03.08, T21.01.08
+- Depends on: T38.02.05, T38.02.08, T21.03.08, T21.01.08
 - Spec: FR-PPTX-300
 - Files: src/PowerSharp/Agent/View/DeckViewPackage.cs
 - Done when: Outline and Full fields of chapter 21 §12.1 are emitted deterministically.

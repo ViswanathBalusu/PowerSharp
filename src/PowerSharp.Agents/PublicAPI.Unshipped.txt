@@ -151,6 +151,8 @@ PowerSharp.Agents.AgentHostOptions.Reasoning.get -> PowerSharp.Agents.ReasoningP
 PowerSharp.Agents.AgentHostOptions.Reasoning.init -> void
 PowerSharp.Agents.AgentHostOptions.RenderCache.get -> PowerSharp.Rendering.Caching.IRenderCacheStore?
 PowerSharp.Agents.AgentHostOptions.RenderCache.init -> void
+PowerSharp.Agents.AgentHostOptions.Redactor.get -> PowerSharp.Ai.IRedactor?
+PowerSharp.Agents.AgentHostOptions.Redactor.init -> void
 PowerSharp.Agents.AgentHostOptions.RunFailure.get -> System.Action<PowerSharp.Agents.RunContext!, System.Exception!>?
 PowerSharp.Agents.AgentHostOptions.RunFailure.init -> void
 PowerSharp.Agents.AgentHostOptions.Session.get -> PowerSharp.Ai.PresentationSessionOptions!

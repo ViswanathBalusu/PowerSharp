@@ -253,7 +253,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.03.05 — NuGet caching and cold-cache run
 
-- Status: review (first scheduled run on GitHub)
+- Status: review (first weekly cold-cache run, Monday 2026-12-28 at 03:30 UTC)
 - Estimate: XS
 - Depends on: T02.03.01
 - Spec: FR-PLT-054
@@ -273,7 +273,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.03.07 — Automated dependency updates
 
-- Status: review (first update PR on GitHub must pass ci)
+- Status: review (pull requests 1 to 3 of the update service exist, their ci runs failed; a green one is missing)
 - Estimate: XS
 - Depends on: T02.02.06
 - Spec: FR-PLT-058
@@ -331,7 +331,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 - Status: todo
 - Milestone: M1
 - Estimate: S
-- Depends on: T02.04.03, S38.02, S38.03, S38.04, S38.10, T38.16.01
+- Depends on: T02.04.03, T38.02.05, T38.02.08, S38.03, S38.04, S38.10, T38.16.01
 - Spec: FR-PLT-062, NFR-AIX-003
 - Files: tests/PowerSharp.Smoke.Scenarios/Steps/AgentSteps.cs
 - Done when: Step `describe` produces `DeckView` JSON at `Content` level and checks that every slide node has a `ref`; `apply` applies a two-operation batch (`setText`, `addShape`) and checks `ApplyResult.status == applied` and the created ref; `lint` runs structural lint and checks the finding count of the edited deck; `schemas` exports the `DeckOperation` JSON schema and checks its `$id`.
@@ -386,7 +386,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.01 — Nightly Tier 2 test matrix
 
-- Status: review (first nightly run on GitHub that gets to the tests; both runner labels work)
+- Status: review (nightly run 2 got to the tests on all legs of the matrix, most failed; needs a green run and a planted musl failure)
 - Estimate: M
 - Depends on: none
 - Spec: FR-PLT-011, FR-PLT-010
@@ -398,7 +398,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 - Status: todo
 - Estimate: M
-- Depends on: T02.05.01, T36.01.01
+- Depends on: T02.04.01, T36.01.01
 - Spec: FR-PLT-016
 - Files: .github/workflows/nightly.yml, .github/workflows/weekly.yml, tests/Directory.Build.props
 - Done when: Tests carry `[TestCategory("Portable")]` when they need no native assets or large corpora (convention documented in tests/README.md); nightly runs the portable subset and the smoke scenario for linux-arm in an arm32v7 SDK container under QEMU user-mode emulation; weekly cross-publishes the smoke scenario self-contained for linux-riscv64 and linux-loongarch64 and runs it under `qemu-riscv64`/`qemu-loongarch64`, with `continue-on-error: true` and results written to the job summary.
@@ -418,7 +418,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 - Status: todo
 - Estimate: M
-- Depends on: T02.05.01
+- Depends on: T02.04.01
 - Spec: FR-PLT-015
 - Files: tests/PowerSharp.Smoke.Android/PowerSharp.Smoke.Android.csproj, tests/PowerSharp.Smoke.Android/MainActivity.cs, .github/workflows/weekly.yml
 - Done when: The host app (platform TFM `net10.0-android`; libraries stay `net10.0`) runs the shared scenario on launch and logs `SMOKE` lines to logcat; `weekly.yml` builds APKs for android-arm64, android-arm, android-x64 and android-x86, boots an x64 emulator with KVM on a Linux runner, installs and launches the app and fails unless logcat shows `SMOKE DONE PASS` within 5 minutes.
@@ -428,7 +428,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 - Status: todo
 - Estimate: M
-- Depends on: T02.05.01
+- Depends on: T02.04.01
 - Spec: FR-PLT-015
 - Files: tests/PowerSharp.Smoke.Apple/PowerSharp.Smoke.Apple.csproj, tests/PowerSharp.Smoke.Apple/AppDelegate.cs, .github/workflows/weekly.yml
 - Done when: The host app builds for ios-arm64, iossimulator-arm64, tvos-arm64 and maccatalyst-arm64 on a macOS runner; it runs in an iOS simulator through `xcrun simctl launch --console` and as a MacCatalyst app directly, each required to print `SMOKE DONE PASS`; tvOS is build-only.
@@ -436,7 +436,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.06 — Browser WebAssembly smoke without threads
 
-- Status: review (the weekly run on GitHub, with its link recorded, waits until the repository has a GitHub remote; passes locally in headless Chromium)
+- Status: review (first weekly run, Sunday 2026-12-27 at 04:00 UTC; passes locally in headless Chromium)
 - Estimate: M
 - Depends on: T02.05.03
 - Spec: FR-PLT-015, FR-PLT-012, FR-PLT-014
@@ -448,7 +448,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 - Status: todo
 - Estimate: S
-- Depends on: T02.05.01
+- Depends on: T02.04.01
 - Spec: FR-PLT-015, FR-PLT-016
 - Files: tests/PowerSharp.Smoke.Wasi/PowerSharp.Smoke.Wasi.csproj, tests/PowerSharp.Smoke.Wasi/Program.cs, .github/workflows/weekly.yml
 - Done when: The host builds for `wasi-wasm` with the experimental WASI workload and runs under `wasmtime` with a preopened temporary directory; the job is `continue-on-error: true` and writes the `SMOKE` lines to the job summary.
@@ -458,7 +458,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 - Status: todo
 - Estimate: S
-- Depends on: T02.05.01, T02.03.04
+- Depends on: none
 - Spec: FR-PLT-055
 - Files: .github/actions/report-failure/action.yml, .github/workflows/nightly.yml, .github/workflows/weekly.yml
 - Done when: A composite action, run with `if: always()` at the end of each scheduled job with `issues: write`, opens an issue titled `[<workflow>] <job> failing` labelled `ci-failure` (or comments on the open one) with the run URL and the first failed test from the TRX summary, and closes the open issue when the job passes.
@@ -542,7 +542,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.06.07 — Pack job in CI
 
-- Status: todo
+- Status: review (the job pack is green in ci runs 23 to 26; missing is a branch that deletes the README of a package and must fail)
 - Milestone: M1
 - Estimate: S
 - Depends on: T02.06.02, T02.06.04, T02.06.06, T02.03.01
@@ -578,7 +578,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.07.02 — Reproducible builds and the double-build check
 
-- Status: review (double build on linux-x64 and osx-arm64 in the next native.yml run; linux-arm64 passed)
+- Status: done
 - Estimate: S
 - Depends on: T02.07.01
 - Spec: FR-PLT-030, FR-PLT-033, NFR-NFR-203
@@ -588,7 +588,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.07.03 — cargo-deny policy and native third-party notices
 
-- Status: review (cargo-deny and cargo-about run in the first native.yml run)
+- Status: review (cargo-deny and cargo-about are green since native run 7; missing is a branch with a GPL crate that must fail)
 - Estimate: S
 - Depends on: T02.07.01
 - Spec: FR-PLT-031, FR-PLT-036, FR-PLT-037
@@ -600,7 +600,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 - Status: todo
 - Estimate: M
-- Depends on: T02.07.02
+- Depends on: T02.07.01
 - Spec: FR-PLT-034
 - Files: .github/workflows/native.yml, tools/PowerSharp.Eng/Native/RidTargets.cs, tests/PowerSharp.Eng.Tests/Native/RidTargetsTests.cs
 - Done when: `RidTargets` maps each RID to its Rust target and output name; the matrix builds win-x64, win-x86 and win-arm64 (MSVC on Windows runners), linux-x64, linux-arm64 and linux-arm against glibc 2.17 (`cargo-zigbuild` or a manylinux2014 container), linux-musl-x64 and linux-musl-arm64 (static CRT), osx-arm64 and osx-x64 (separate dylibs); a symbol-version check fails if any Linux glibc asset needs a symbol newer than `GLIBC_2.17`; assets and symbol files upload as `native-<rid>` artifacts.
@@ -630,7 +630,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 - Status: todo
 - Estimate: M
-- Depends on: T02.07.04, T02.07.03, T02.05.08
+- Depends on: T02.07.04, T02.05.08
 - Spec: FR-PLT-038, FR-PLT-039, FR-PLT-035
 - Files: .github/workflows/native.yml
 - Done when: `native.yml` triggers on changes under `native/**`, on the nightly schedule and on dispatch; it runs `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test --locked` on each RID that can execute on its runner, the C ABI conformance suite of E26 S26.17 (crate `ps-abi-tests` through `cargo test`, plus the C harness in `native/tests/c-harness` built with gcc, clang or MSVC for the RID and given the golden-file paths of `tests/fixtures/psdl`; until S26.17 lands the harness step builds an empty case table), AddressSanitizer (`-Zsanitizer=address` with a pinned nightly) and `cargo miri test` on linux-x64; symbol files (PDB, split DWARF, dSYM) upload with the build ID in their names; failures use the report-failure action of T02.05.08.
@@ -638,7 +638,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.07.08 — Rasterizer parity job
 
-- Status: todo
+- Status: review (green on all four RIDs with the report as artifact in native runs 10 and 11; the runners have no parity corpus, so its pages are inconclusive there)
 - Estimate: S
 - Depends on: T02.07.07, S36.07, S03.12
 - Spec: FR-PLT-039, RR-DLS-002
@@ -651,7 +651,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 - Status: todo
 - Milestone: M3
 - Priority: P0
-- Depends on: S02.06, T02.04.07
+- Depends on: T02.06.02, T02.06.04, T02.06.05, T02.06.06
 - Spec: FR-PLT-070..078, FR-AIS-093
 - Story: As the project owner, I want a tag to produce a complete, verifiable release (packages, tools, NativeAOT MCP binaries, SBOMs, provenance, docs) or nothing at all, so that every published artifact is traceable to a reviewed commit.
 - Acceptance criteria:
@@ -695,7 +695,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 - Status: todo
 - Estimate: M
-- Depends on: T39.08.03
+- Depends on: T39.08.03, T02.04.07
 - Spec: FR-PLT-071, FR-AIS-093
 - Files: .github/workflows/_aot-binaries.yml
 - Done when: A called workflow runs the NativeAOT publish defined by E39 (`eng/McpBinaries.targets`, T39.08.03) to build `powersharp-mcp` as a single file for win-x64, linux-x64, linux-arm64 and osx-arm64 (Tier 1) and win-x86, win-arm64, linux-musl-x64, linux-musl-arm64, linux-arm and osx-x64 (Tier 2) on matching runners or containers, archives each as `powersharp-mcp-<version>-<rid>.zip` (Windows) or `.tar.gz`, runs the MCP smoke client of T02.04.07 against every binary its runner can execute, and writes `SHA256SUMS`.
@@ -746,7 +746,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 - Status: todo
 - Milestone: M2
 - Priority: P2
-- Depends on: T02.05.01, T02.04.01
+- Depends on: T02.04.01
 - Spec: NFR-PLT-001..005
 - Story: As a maintainer, I want build time, CI duration and the size of assemblies and NativeAOT apps measured continuously against budgets, so that the build stays fast and apps that use PowerSharp stay small.
 - Acceptance criteria:
@@ -768,7 +768,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 - Status: todo
 - Estimate: S
-- Depends on: T02.09.01, T35.09.02
+- Depends on: T02.09.01, T35.09.06
 - Spec: NFR-PLT-001
 - Files: .github/workflows/nightly.yml
 - Done when: A nightly job on a 4-core linux-x64 runner does a fresh clone with a warm NuGet cache, `dotnet build-server shutdown`, then a timed Release build with a binary log; the measurement goes to the E35 trend store and is evaluated against its budget; the binlog uploads as an artifact.
@@ -821,7 +821,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: T02.05.01, T02.05.08
+- Depends on: T02.03.01
 - Spec: FR-PLT-056
 - Story: As a maintainer, I want the slow quality checks (visual regression, conformance corpus, veraPDF, performance, fuzzing) to run every night with artifacts and automatic issues, so that regressions surface within a day without slowing pull requests.
 - Acceptance criteria:
@@ -843,7 +843,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 - Status: todo
 - Estimate: S
-- Depends on: S36.02, S36.03
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09, S36.03
 - Spec: FR-PLT-056
 - Files: .github/workflows/nightly.yml
 - Done when: A `conformance` job restores the corpus through the pipeline of S36.02 (license manifest checked first), runs the round-trip harness of S36.03 over the full corpus, uploads per-file results and XML diffs, and fails on failures that are not in the stored baseline.
@@ -864,7 +864,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 - Status: todo
 - Estimate: XS
-- Depends on: T35.09.02
+- Depends on: T35.09.06
 - Spec: FR-PLT-056
 - Files: .github/workflows/nightly.yml
 - Done when: `nightly.yml` calls the E35 nightly performance workflow as a reusable workflow so its result appears in the nightly run and summary; regression detection and issues stay with T35.09.03.

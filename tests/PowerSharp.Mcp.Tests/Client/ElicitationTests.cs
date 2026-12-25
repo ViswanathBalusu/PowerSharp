@@ -136,7 +136,7 @@ public sealed class ElicitationTests
         }
 
         var protector = new PowerSharp.Mcp.Client.RequestStateProtector(TimeProvider.System);
-        var handler = new PowerSharp.Mcp.Client.ElicitationApprovalHandler(protector, new PowerSharp.Mcp.Hosting.McpCaller("p", "2026-07-28") { CanElicit = true }, "t", new Dictionary<string, JsonElement>());
+        var handler = new PowerSharp.Mcp.Client.ElicitationApprovalHandler(protector, new PowerSharp.Mcp.Client.ProposalStore(TimeProvider.System), new PowerSharp.Mcp.Hosting.McpCaller("p", "2026-07-28") { CanElicit = true }, "t", new Dictionary<string, JsonElement>());
         foreach (string name in new[] { "password", "apiKey", "access_token", "clientSecret" })
         {
             var schema = JsonElement.Parse("{\"properties\":{\"" + name + "\":{\"type\":\"string\"}},\"required\":[\"" + name + "\"]}");

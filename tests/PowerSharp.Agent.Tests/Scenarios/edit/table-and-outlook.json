@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "id": "edit/table-and-outlook",
+  "kind": "edit",
+  "goal": "The north sold 125, not 120. Correct the table, say on the last slide that we grow in the south, and note the new number for the speaker.",
+  "start": {
+    "outline": {
+      "title": "Sales",
+      "slides": [
+        {
+          "kind": "title",
+          "title": "Sales"
+        },
+        {
+          "kind": "table",
+          "title": "Sales by region",
+          "table": {
+            "headerRow": true,
+            "rows": [
+              [
+                "Region",
+                "Sales"
+              ],
+              [
+                "North",
+                "120"
+              ],
+              [
+                "South",
+                "95"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "bullets",
+          "title": "Outlook",
+          "bullets": [
+            {
+              "text": "Grow"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "levels": [
+    "operation",
+    "tool"
+  ],
+  "script": {
+    "steps": [
+      {
+        "do": "apply",
+        "ops": [
+          {
+            "op": "setCells",
+            "target": "slide:257/shape:4",
+            "start": {
+              "row": 1,
+              "column": 1
+            },
+            "values": [
+              [
+                "125"
+              ]
+            ]
+          },
+          {
+            "op": "setText",
+            "target": "slide:258/shape:3/text/para:0",
+            "text": "Grow in the south",
+            "expectText": "Grow"
+          },
+          {
+            "op": "setNotes",
+            "slide": "slide:258",
+            "text": "The north is at 125."
+          }
+        ]
+      }
+    ],
+    "turns": [
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c1",
+                  "name": "describe_slide",
+                  "arguments": {
+                    "slide": "slide:257"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c2",
+                  "name": "apply_operations",
+                  "arguments": {
+                    "ops": [
+                      {
+                        "op": "setCells",
+                        "target": "slide:257/shape:4",
+                        "start": {
+                          "row": 1,
+                          "column": 1
+                        },
+                        "values": [
+                          [
+                            "125"
+                          ]
+                        ]
+                      },
+                      {
+                        "op": "setText",
+                        "target": "slide:258/shape:3/text/para:0",
+                        "text": "Grow in the south",
+                        "expectText": "Grow"
+                      },
+                      {
+                        "op": "setNotes",
+                        "slide": "slide:258",
+                        "text": "The north is at 125."
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "text": "Done."
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "on": "view",
+      "expect": [
+        {
+          "at": "/deck/slides/1/shapes",
+          "where": {
+            "kind": "table"
+          },
+          "get": "/table/cells/1",
+          "equals": [
+            "North",
+            "125"
+          ]
+        },
+        {
+          "at": "/deck/slides/1/shapes",
+          "where": {
+            "kind": "table"
+          },
+          "get": "/table/cells/2",
+          "equals": [
+            "South",
+            "95"
+          ]
+        },
+        {
+          "at": "/deck/slides/2/notes",
+          "equals": "The north is at 125."
+        }
+      ]
+    },
+    {
+      "on": "lint",
+      "absent": [
+        "PSL3820"
+      ]
+    },
+    {
+      "on": "result",
+      "expect": [
+        {
+          "at": "/operations",
+          "where": {
+            "status": "applied"
+          },
+          "count": 3
+        }
+      ]
+    }
+  ]
+}

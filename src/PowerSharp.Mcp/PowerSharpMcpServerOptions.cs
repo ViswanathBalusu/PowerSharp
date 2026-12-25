@@ -77,7 +77,7 @@ public sealed record PowerSharpMcpServerOptions : OptionsBase
     public McpModelOptions? Model { get; init; }
 
     /// <summary>Gets the tools that need <see cref="Model"/>. The tools of the features come with T39.04.03.</summary>
-    internal IReadOnlyList<FeatureTool> FeatureTools { get; init; } = [];
+    internal IReadOnlyList<FeatureTool> FeatureTools { get; init; } = Server.FeatureTools.All;
 
     /// <summary>Gets the clock of the timeouts and of the audit log.</summary>
     public TimeProvider TimeProvider { get; init; } = TimeProvider.System;

@@ -52,6 +52,12 @@ internal enum GlyphProperties : ushort
 
     /// <summary>A lookup looked at glyphs on both sides of the start of this glyph's cluster, whether or not it applied (<see cref="SafeToBreak"/>).</summary>
     UnsafeToConcat = 1 << 10,
+
+    /// <summary>
+    /// A GSUB lookup substituted the glyph since a script shaper last cleared the flag, also by the same glyph: fonts mark a pre-base form with
+    /// such a substitution (<see cref="UseShaper"/>).
+    /// </summary>
+    SubstitutedLately = 1 << 11,
 }
 
 /// <summary>One glyph of a <see cref="ShapingBuffer"/>.</summary>

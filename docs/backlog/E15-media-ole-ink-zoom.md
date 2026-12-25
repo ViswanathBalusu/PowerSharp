@@ -583,7 +583,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S09.02, S18.01
+- Depends on: S09.02, T18.01.03, T18.01.06
 - Spec: FR-MED-150..153, SR-MED-050, IR-MED-002
 - Story: As a user with old decks, I want Office 2003 diagrams preserved and convertible to shapes or SmartArt, so that old content stays usable.
 - Acceptance criteria:
@@ -624,7 +624,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 - Status: todo
 - Estimate: M
-- Depends on: T15.10.02, S18.01
+- Depends on: T15.10.02, T18.01.03, T18.01.06
 - Spec: FR-MED-153
 - Files: src/PowerSharp/Objects/LegacyDiagramToSmartArt.cs
 - Done when: The six diagram kinds map to the team-chosen SmartArt layouts with node text and hierarchy.
@@ -1099,7 +1099,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S15.17, T15.08.03, T15.08.05, T15.08.06, S15.09, S15.10, S15.11, S15.12, S15.13
+- Depends on: S15.17, T15.08.03, T15.08.05, T15.08.06, S15.09, T15.10.03, S15.11, S15.12, S15.13
 - Spec: FR-MED-305, FR-MED-414..420, TR-MED-011
 - Story: As an AI agent, I want to create and edit embedded objects, zooms, ink, controls and 3D models through operations, so that every object kind is reachable without the typed API.
 - Acceptance criteria:
@@ -1181,7 +1181,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S15.18, S38.02, S38.04
+- Depends on: T15.18.01, T15.18.02, T15.18.03, T15.18.04, T15.18.06, T15.18.07, T38.02.05, T38.02.08, S38.04
 - Spec: FR-MED-304, FR-MED-440..442, FR-MED-450, TR-MED-013, TR-MED-012
 - Story: As an AI agent, I want media and objects described with their key facts and checked for accessibility and portability problems, so that I can fix captions, links and previews.
 - Acceptance criteria:
@@ -1192,7 +1192,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 - Status: todo
 - Estimate: S
-- Depends on: S38.02, T15.04.05
+- Depends on: T38.02.05, T38.02.08, T15.04.05
 - Spec: FR-MED-440, FR-MED-442, FR-MED-304, TR-MED-012
 - Files: src/PowerSharp/Agents/DeckView/Objects/MediaObjectDescriber.cs
 - Done when: Media, OLE, control, zoom, ink, 3D, legacy-diagram and camera-feed content fields are emitted, with linked targets, labels and caption text escaped as untrusted data.
@@ -1324,7 +1324,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.21.03 — Schema validation
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T15.21.02, S36.05
 - Spec: TR-MED-015
@@ -1347,7 +1347,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S15.15, S36.04
+- Depends on: T15.15.02, T15.15.04, T15.15.05, T15.15.07, T15.15.08, S36.04
 - Spec: RR-MED-018, TR-MED-007, TR-MED-009, TR-MED-016, NFR-MED-001..007
 - Story: As the project owner, I want object renders compared with PowerPoint and media handling within budget, so that G3 and G6 hold for rich content.
 - Acceptance criteria:
@@ -1409,7 +1409,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S15.18, S15.15
+- Depends on: T15.18.01, T15.18.02, T15.18.03, T15.18.04, T15.18.06, T15.18.07, T15.15.02, T15.15.04, T15.15.05, T15.15.07, T15.15.08
 - Spec: IR-MED-008, FR-MED-400, FR-AIX-092
 - Story: As a new user, I want guides and samples for media, captions, OLE objects, zooms, ink and 3D models, so that I can use them correctly and safely.
 - Acceptance criteria:

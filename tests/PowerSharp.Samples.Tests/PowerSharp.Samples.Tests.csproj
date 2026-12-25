@@ -17,7 +17,10 @@
     <ProjectReference Include="..\..\samples\Animation\DeckTransitions\DeckTransitions.csproj" />
     <ProjectReference Include="..\..\samples\Animation\ExportFrames\ExportFrames.csproj" />
     <ProjectReference Include="..\..\samples\Charts\ActualLayout\ActualLayout.csproj" />
+    <ProjectReference Include="..\..\samples\Charts\AgentChartBatch\AgentChartBatch.csproj" />
     <ProjectReference Include="..\..\samples\Charts\ChartSnapshot\ChartSnapshot.csproj" />
+    <ProjectReference Include="..\..\samples\Charts\CreateCharts\CreateCharts.csproj" />
+    <ProjectReference Include="..\..\samples\Charts\EditChartData\EditChartData.csproj" />
     <ProjectReference Include="..\..\samples\Charts\RenderChart\RenderChart.csproj" />
     <ProjectReference Include="..\..\samples\Resources\HttpResolver\HttpResolver.csproj" />
     <ProjectReference Include="..\..\samples\Text\BulletsAndNumbering\BulletsAndNumbering.csproj" />
@@ -38,6 +41,11 @@
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.OperationLog\PowerSharp.Samples.OperationLog.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.Rehearsal\PowerSharp.Samples.Rehearsal.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+  <!-- The one reader of the code blocks of the guides (T35.16.03). -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\DocChecks\SnippetExtractor.cs" Link="Shared\SnippetExtractor.cs" />
   </ItemGroup>
 
   <ItemGroup>

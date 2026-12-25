@@ -240,6 +240,96 @@ internal sealed record RehearsalArguments
     public double? WordsPerMinute { get; set; }
 }
 
+internal sealed record SourceArguments
+{
+    public string? Name { get; set; }
+
+    public string? Text { get; set; }
+
+    public string? Deck { get; set; }
+}
+
+internal sealed record GenerateArguments
+{
+    public required string Prompt { get; set; }
+
+    public IReadOnlyList<SourceArguments>? Sources { get; set; }
+
+    public string? Template { get; set; }
+
+    public string? Name { get; set; }
+
+    public string? Language { get; set; }
+
+    public int? MaxSlides { get; set; }
+
+    public ContentDensity Density { get; set; }
+}
+
+internal sealed record AltTextArguments
+{
+    public string? Deck { get; set; }
+
+    public string? Language { get; set; }
+
+    public bool DryRun { get; set; }
+}
+
+internal sealed record NotesArguments
+{
+    public string? Deck { get; set; }
+
+    public string? Language { get; set; }
+
+    public bool Overwrite { get; set; }
+
+    public int TargetWords { get; set; } = 120;
+
+    public bool DryRun { get; set; }
+}
+
+internal sealed record TranslateArguments
+{
+    public string? Deck { get; set; }
+
+    public required string Language { get; set; }
+
+    public bool InPlace { get; set; }
+
+    public bool IncludeNotes { get; set; } = true;
+
+    public bool IncludeAltText { get; set; } = true;
+
+    public bool DryRun { get; set; }
+}
+
+internal sealed record SummarizeArguments
+{
+    public string? Deck { get; set; }
+
+    public string? Language { get; set; }
+
+    public int MaxStatements { get; set; } = 5;
+
+    public bool IncludeSections { get; set; }
+}
+
+internal sealed record ReviewArguments
+{
+    public string? Deck { get; set; }
+
+    public string? Language { get; set; }
+
+    public int MaxFindings { get; set; } = 10;
+}
+
+internal sealed record AskArguments
+{
+    public string? Deck { get; set; }
+
+    public required string Question { get; set; }
+}
+
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
@@ -247,6 +337,7 @@ internal sealed record RehearsalArguments
     Converters =
     [
         typeof(DetailLevelConverter), typeof(MarkScopeConverter), typeof(ImageFormatConverter), typeof(SeverityConverter), typeof(ReportFormatConverter), typeof(DocumentFormatConverter),
+        typeof(DensityConverter),
     ])]
 [JsonSerializable(typeof(DescribePresentationArguments))]
 [JsonSerializable(typeof(DescribeSlideArguments))]
@@ -269,6 +360,13 @@ internal sealed record RehearsalArguments
 [JsonSerializable(typeof(XliffArguments))]
 [JsonSerializable(typeof(OperationLogArguments))]
 [JsonSerializable(typeof(RehearsalArguments))]
+[JsonSerializable(typeof(GenerateArguments))]
+[JsonSerializable(typeof(AltTextArguments))]
+[JsonSerializable(typeof(NotesArguments))]
+[JsonSerializable(typeof(TranslateArguments))]
+[JsonSerializable(typeof(SummarizeArguments))]
+[JsonSerializable(typeof(ReviewArguments))]
+[JsonSerializable(typeof(AskArguments))]
 internal sealed partial class ToolJsonContext : JsonSerializerContext
 {
     internal sealed class DetailLevelConverter() : JsonStringEnumConverter<DetailLevel>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
@@ -280,6 +378,8 @@ internal sealed partial class ToolJsonContext : JsonSerializerContext
     internal sealed class SeverityConverter() : JsonStringEnumConverter<DiagnosticSeverity>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
     internal sealed class DocumentFormatConverter() : JsonStringEnumConverter<DocumentFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+    internal sealed class DensityConverter() : JsonStringEnumConverter<ContentDensity>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
     internal sealed class ReportFormatConverter() : JsonStringEnumConverter<ReportFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 }

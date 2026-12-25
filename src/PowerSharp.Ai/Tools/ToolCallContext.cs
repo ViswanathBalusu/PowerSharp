@@ -14,6 +14,18 @@ internal sealed record ToolCallContext
     /// <summary>Gets for whom a server makes the call, or <see langword="null"/>.</summary>
     internal string? Principal { get; init; }
 
+    /// <summary>Gets whether <see cref="Approval"/> asks the person behind the request, who can then look at what a model wrote before it is used (FR-AIS-161).</summary>
+    internal bool AsksPerson { get; init; }
+
+    /// <summary>
+    /// Gets what an earlier call kept with <see cref="Keep"/> before it was interrupted for a question, or <see langword="null"/>. What the person has seen is used now, and no model is
+    /// asked for it a second time: its answer could be another one.
+    /// </summary>
+    internal object? Proposal { get; init; }
+
+    /// <summary>Gets what a tool gives its proposal to before it asks, or <see langword="null"/> when a call never goes on in another one.</summary>
+    internal Action<object>? Keep { get; init; }
+
     /// <summary>Gets who hears of the progress, or <see langword="null"/>.</summary>
     internal IProgress<ProgressInfo>? Progress { get; init; }
 }

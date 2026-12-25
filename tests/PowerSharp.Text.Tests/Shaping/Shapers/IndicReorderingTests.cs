@@ -172,6 +172,7 @@ public sealed class IndicReorderingTests
         ShapingBuffer buffer = Initial("\u0915\u093F", new FakeForms());
 
         AssertCodePoints(buffer, string.Empty, 0x093F, 0x0915);
+        buffer.MakeClustersMonotonic();
         AssertInts(buffer.Info.ToArray().Select(static i => i.Cluster).ToArray(), 0, 0);
     }
 
@@ -335,6 +336,19 @@ public sealed class IndicReorderingTests
         IndicReordering.FinalReorder(buffer);
 
         AssertCodePoints(buffer, "the Bengali reph (AfterSubscript) follows the U sign (AfterSubscript)", 0x0995, 0x09C1, 0x09B0);
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-173")]
+    public void Gujarati_Reph_GoesAfterThePostBaseMatra()
+    {
+        FakeForms forms = new FakeForms().Add(IndicFeatureTags.Rphf, 0x0AB0, 0x0ACD);
+        ShapingBuffer buffer = Initial("\u0AB0\u0ACD\u0A95\u0AC0", forms);
+
+        Ligate(buffer, 0);
+        IndicReordering.FinalReorder(buffer);
+
+        AssertCodePoints(buffer, "the reph stands on the last sign of the syllable", 0x0A95, 0x0AC0, 0x0AB0);
     }
 
     [TestMethod]

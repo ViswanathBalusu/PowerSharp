@@ -82,7 +82,7 @@ public sealed class MacroRule
     internal int Number { get; }
 
     /// <summary>Gets the patterns of the rule.</summary>
-    internal IReadOnlyList<MacroPattern> Patterns { get; }
+    internal MacroPattern[] Patterns { get; }
 
     /// <summary>Returns whether the rule applies to modules of <paramref name="kind"/>.</summary>
     /// <param name="kind">The module kind.</param>

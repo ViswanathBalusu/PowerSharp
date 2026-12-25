@@ -1,0 +1,23 @@
+{
+  "kind": "text",
+  "language": "pl",
+  "script": "Latn",
+  "source": "team",
+  "license": "MIT",
+  "textSha256": "3f997971ba77d6d3794c50ff834f2b3bf93428154b71901093af30234f26a86e",
+  "tokenizers": [
+    {
+      "name": "cl100k_base",
+      "version": "sha256:223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    },
+    {
+      "name": "o200k_base",
+      "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    }
+  ],
+  "samples": ["1", "2", "3"],
+  "counts": {
+    "cl100k_base": [72, 71, 45],
+    "o200k_base": [62, 61, 39]
+  }
+}

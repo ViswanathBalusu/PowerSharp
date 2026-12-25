@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/contrast",
+  "kind": "fixLint",
+  "goal": "Nobody can read the pale text on the slide Dates. Give it a color that can be read.",
+  "start": {
+    "outline": {
+      "title": "Dates",
+      "slides": [
+        {
+          "kind": "title",
+          "title": "Dates"
+        }
+      ]
+    },
+    "ops": [
+      {
+        "op": "addSlide",
+        "layout": {
+          "type": "titleOnly"
+        },
+        "placeholders": {
+          "title": "Dates"
+        },
+        "as": "s"
+      },
+      {
+        "op": "addShape",
+        "parent": "$s",
+        "kind": "textBox",
+        "bounds": {
+          "x": "1in",
+          "y": "2in",
+          "width": "4in",
+          "height": "0.6in"
+        },
+        "text": "We open in May",
+        "as": "x"
+      },
+      {
+        "op": "formatText",
+        "target": "$x/text",
+        "format": {
+          "color": "#DDDDDD"
+        }
+      }
+    ]
+  },
+  "levels": [
+    "operation",
+    "tool"
+  ],
+  "script": {
+    "steps": [
+      {
+        "do": "lint",
+        "rules": [
+          "PSL3823"
+        ],
+        "expect": [
+          {
+            "at": "/findings",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "do": "apply",
+        "ops": [
+          {
+            "op": "formatText",
+            "target": "slide:257/shape:3/text",
+            "format": {
+              "color": "tx1"
+            }
+          }
+        ]
+      }
+    ],
+    "turns": [
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c1",
+                  "name": "lint_presentation",
+                  "arguments": {
+                    "rules": [
+                      "PSL3823"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c2",
+                  "name": "apply_operations",
+                  "arguments": {
+                    "ops": [
+                      {
+                        "op": "formatText",
+                        "target": "slide:257/shape:3/text",
+                        "format": {
+                          "color": "tx1"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "messages": [
+            {
+              "role": "assistant",
+              "contents": [
+                {
+                  "type": "functionCall",
+                  "callId": "c3",
+                  "name": "lint_presentation",
+                  "arguments": {
+                    "rules": [
+                      "PSL3823"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "response": {
+          "text": "Done."
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "on": "lint",
+      "absent": [
+        "PSL3823"
+      ]
+    },
+    {
+      "on": "view",
+      "detail": "style",
+      "expect": [
+        {
+          "at": "/deck/slides",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "on": "result",
+      "expect": [
+        {
+          "at": "/status",
+          "equals": "applied"
+        }
+      ]
+    }
+  ]
+}

@@ -1545,7 +1545,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: T40.22.05
+- Depends on: T40.22.04
 - Spec: FR-ENH-161, FR-ENH-162, SR-ENH-001, SR-ENH-004
 - Story: As a publisher, I want manifests embedded in the JPEG, PNG and PDF files PowerSharp exports, as sidecars for anything else, and stored in decks, so that provenance travels with the content.
 - Acceptance criteria:
@@ -1609,7 +1609,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S40.22, S38.02
+- Depends on: T40.22.04, T38.02.05, T38.02.08
 - Spec: FR-ENH-163..165, FR-ENH-408, FR-ENH-908, FR-ENH-914, RR-ENH-003
 - Story: As a compliance engineer, I want AI-generated content marked as such, manifests in imported images verified, and decks checked for missing disclosure, so that PowerSharp users can meet transparency obligations such as EU AI Act Article 50.
 - Acceptance criteria:
@@ -2243,7 +2243,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Status: todo
 - Milestone: M7
 - Priority: P1
-- Depends on: S25.07, S27.01, T02.05.06, S02.09
+- Depends on: S25.07, S27.01, T25.11.02
 - Spec: FR-ENH-320..322, TR-ENH-019
 - Story: As a web or cloud developer, I want working samples and measured profiles for running PowerSharp in the browser and in serverless containers, so that I can ship client-side conversion and fast-starting functions.
 - Acceptance criteria:
@@ -2432,7 +2432,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.35.06 — MCP exposure of scanSecurity
 
-- Status: todo
+- Status: done
 - Milestone: M5
 - Estimate: S
 - Depends on: T40.35.05, T40.26.08
@@ -2755,7 +2755,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 - Status: todo
 - Estimate: M
-- Depends on: T40.01.04, S16.17
+- Depends on: T40.01.04, T16.17.05, T16.17.06, T16.17.07
 - Spec: FR-ENH-001, FR-ENH-010
 - Files: src/PowerSharp/Diff/Detectors/ChartDetector.cs, tests/PowerSharp.Tests/Diff/ChartDetectorTests.cs
 - Done when: Matched charts are compared on chart type and family, categories, series names and values, titles, axes and legend, emitting `Changed` with chart ref steps (`chart/series:1/point:4`) as property paths; formatting-only chart changes follow `IncludeFormatting`.

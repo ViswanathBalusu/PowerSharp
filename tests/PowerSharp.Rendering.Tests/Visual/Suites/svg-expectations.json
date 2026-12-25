@@ -1,0 +1,18 @@
+{
+  "$comment": [
+    "What tests/PowerSharp.Rendering.Tests/Visual/Suites/SvgSuiteTests.cs expects of the W3C SVG 1.1 test suite (T36.17.04, FR-TST-372).",
+    "minSsim is the relaxed threshold: the reference pictures were made with other fonts and another anti-aliasing. excluded names the tests that are not run, by the start of their name, with",
+    "the reason; knownFailures the tests below the threshold, with the reason. A listed test that passes has to be removed from the list."
+  ],
+  "minSsim": 0.9,
+  "excluded": [
+    { "prefix": "animate-", "reason": "animation: the picture shows a moment of it, and the interpreter draws static content" },
+    { "prefix": "interact-", "reason": "interaction" },
+    { "prefix": "script-", "reason": "scripts are not run" },
+    { "prefix": "linking-", "reason": "links are followed by a user" },
+    { "prefix": "fonts-", "reason": "fonts inside the SVG file" },
+    { "prefix": "svgdom-", "reason": "scripts are not run" },
+    { "prefix": "types-dom-", "reason": "scripts are not run" }
+  ],
+  "knownFailures": []
+}

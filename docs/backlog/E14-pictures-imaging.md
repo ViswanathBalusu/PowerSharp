@@ -1781,9 +1781,9 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.25.02 — Round-trip suite
 
-- Status: todo
+- Status: done
 - Estimate: S
-- Depends on: T14.25.01
+- Depends on: S36.03
 - Spec: TR-IMG-014
 - Files: tests/PowerSharp.Conformance/Pictures/PictureRoundTripTests.cs
 - Done when: Each corpus deck loads and saves with the S36.03 harness with no semantic diff outside documented normalizations, and image parts are byte-identical under `PreserveParts`.
@@ -1791,9 +1791,9 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.25.03 — MS-OI29500 picture deviations
 
-- Status: todo
+- Status: done
 - Estimate: S
-- Depends on: T14.25.01
+- Depends on: S36.03
 - Spec: TR-IMG-024, SR-IMG-009
 - Files: docs/conformance/pictures.md, tests/PowerSharp.Conformance/Pictures/Oi29500PictureTests.cs
 - Done when: Every [MS-OI29500] note on `p:pic`, `a:blip` and image relationships is listed with the reader and writer behaviour and one fixture each.
@@ -1812,7 +1812,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.25.05 — Undecodable images survive a round trip
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T14.25.02
 - Spec: FR-IMG-706, TR-IMG-014
@@ -1825,7 +1825,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S14.15, S14.21, S36.04, S36.02, S24.05
+- Depends on: S14.15, S14.21, S36.04, T36.02.04, T36.02.06, T36.02.07, T36.02.09, S24.05
 - Spec: TR-IMG-001..013, TR-IMG-019, TR-IMG-025..026
 - Story: As a maintainer, I want golden and visual test suites for every codec, interpreter and effect, so that imaging quality is measured, not assumed.
 - Acceptance criteria:
@@ -1939,7 +1939,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Status: todo
 - Milestone: M2
 - Priority: P1
-- Depends on: S14.03, S14.05, S14.06, S14.12, S14.15
+- Depends on: S14.03, S14.05, S14.06, T14.12.03, T14.12.05, S14.15
 - Spec: NFR-IMG-001..007, NFR-IMG-009..012, NFR-IMG-014, TR-IMG-020..021
 - Story: As a server developer, I want measured codec and imaging performance and proven determinism, so that batch rendering stays fast and reproducible.
 - Acceptance criteria:

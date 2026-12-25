@@ -20,9 +20,9 @@ namespace PowerSharp.Text.Shaping;
 /// <list type="number">
 /// <item><description>Normalize: each grapheme cluster is decomposed canonically and recomposed as far as the face maps the composites.</description></item>
 /// <item><description>Map characters to glyphs with the <c>cmap</c>, variation sequences through its format 14 subtable.</description></item>
-/// <item><description>Mirror: in a right-to-left item, mirrored characters take the glyph of their Bidi_Mirroring_Glyph unless the feature plan has the face's <c>rtlm</c>, which then gets them.</description></item>
+/// <item><description>Mirror: in a right-to-left item, mirrored characters take the glyph of their Bidi_Mirroring_Glyph; those without one the face maps are left to the face's <c>rtlm</c>.</description></item>
 /// <item><description>Script-shaper preprocessing, GSUB features and GPOS features: the <see cref="FeaturePlan"/> of the item chooses the language system of the font for the request's script and language and collects the lookups of each stage; the GSUB stages apply them (<see cref="GsubApplier"/>), then the GPOS stages (<see cref="GposApplier"/>).</description></item>
-/// <item><description>Position: every glyph starts with its <c>hmtx</c> advance, or for vertical text its <c>vmtx</c> advance height downwards; GPOS adjusts them; when GPOS has no <c>kern</c> feature for the item, the legacy <c>kern</c> table does (<see cref="LegacyKern"/>); default-ignorable characters get zero advances, the advances of marks become zero and attached glyphs take the offsets of the glyphs they attach to; marks GPOS left unpositioned are placed by their combining class (<see cref="FallbackMarkPositioning"/>).</description></item>
+/// <item><description>Position: every glyph starts with its <c>hmtx</c> advance, or for vertical text its <c>vmtx</c> advance height downwards; GPOS adjusts them; when GPOS has no <c>kern</c> feature for the item, the legacy <c>kern</c> table does (<see cref="LegacyKern"/>); default-ignorable characters get zero advances, the advances of marks become zero (<see cref="MarkAdvances"/> has the scripts whose marks keep theirs) and attached glyphs take the offsets of the glyphs they attach to; marks GPOS left unpositioned are placed by their combining class (<see cref="FallbackMarkPositioning"/>).</description></item>
 /// <item><description>Finish: default-ignorable characters become invisible glyphs (<see cref="DefaultIgnorables"/>), the clusters are made monotonic, the safe-to-break flags are set per cluster (<see cref="SafeToBreak"/>), and the glyphs are put in visual order.</description></item>
 /// </list>
 /// <para>
@@ -109,6 +109,10 @@ public sealed class TextShaper
             // Stage 6, before any positioning feature: the default advances, of glyphs the face has.
             ShapingLimits.RepairGlyphIds(buffer, face);
             SetDefaultAdvances(buffer, face);
+            if (shaper.MarkAdvances == MarkAdvances.ZeroBeforePositioning)
+            {
+                GposApplier.ZeroMarkAdvances(buffer);
+            }
 
             // Stage 6, GPOS features (FR-LYT-143), then the legacy kern table where GPOS has no kern (FR-LYT-146).
             var positioning = GposApplier.Position(buffer, face, plan, buffer.Coordinates.Normalized);
@@ -124,6 +128,11 @@ public sealed class TextShaper
 
             // Attachments are resolved once every advance is final; then the marks GPOS left alone are placed (FR-LYT-147).
             DefaultIgnorables.ZeroAdvances(buffer);
+            if (shaper.MarkAdvances == MarkAdvances.ZeroAfterPositioning)
+            {
+                GposApplier.ZeroMarkAdvances(buffer);
+            }
+
             positioning.Finish();
             FallbackMarkPositioning.Position(buffer, face, positioning);
             EmojiShaping.PositionKeycaps(buffer, face, item, start);
@@ -174,6 +183,11 @@ public sealed class TextShaper
         SetDefaultAdvances(buffer, face);
         var positioning = new GposApplier(buffer, null, face.Gdef);
         DefaultIgnorables.ZeroAdvances(buffer);
+        if (shaper.MarkAdvances != MarkAdvances.Keep)
+        {
+            GposApplier.ZeroMarkAdvances(buffer);
+        }
+
         positioning.Finish();
         FallbackMarkPositioning.Position(buffer, face, positioning);
         EmojiShaping.PositionKeycaps(buffer, face, item, start);

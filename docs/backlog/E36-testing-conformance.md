@@ -547,7 +547,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Status: todo
 - Milestone: M1
 - Priority: P1
-- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09, S38.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09, T38.02.08
 - Spec: FR-TST-390..393, SR-TST-008
 - Story: As the DeckView implementer, I want a multilingual token corpus with reference counts, so that the default token estimator's accuracy is measured rather than assumed.
 - Acceptance criteria:
@@ -556,9 +556,9 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.08.01 — Sample generation
 
-- Status: todo
+- Status: done
 - Estimate: M
-- Depends on: T36.02.04, S38.02
+- Depends on: T36.02.04, T38.02.08
 - Spec: FR-TST-390, SR-TST-008
 - Files: tools/tokens/GenerateSamples.cs, corpus/tokens/manifest.json
 - Done when: The tool produces `DeckView` JSON and prompt-text samples from corpus decks at each detail level and collects licensed natural-language and code-like texts for the required scripts, storing samples with sidecars.
@@ -571,7 +571,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Depends on: T36.08.01
 - Spec: FR-TST-391, FR-TST-393
 - Files: tools/tokens/CountTokens.cs
-- Done when: A tool outside the library counts tokens with three reference tokenizers (through `Microsoft.ML.Tokenizers`), records tokenizer names and versions in the sidecars, and is rerun when samples change.
+- Done when: A tool outside the library counts tokens with three reference tokenizers (through `Microsoft.ML.Tokenizers`, or a tokenizer of the tool that reads the published vocabularies), records tokenizer names and versions in the sidecars, and is rerun when samples change.
 - Tests: tests/PowerSharp.Tools.Tests/Tokens/CountTokensTests.cs on fixed strings with known counts.
 
 #### T36.08.03 — Estimator accuracy test
@@ -629,7 +629,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.09.04 — Create, edit and fix-lint goal scenarios
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.09.03
 - Spec: FR-TST-410
@@ -642,7 +642,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S36.09, S39.02
+- Depends on: T36.09.03, S39.02
 - Spec: FR-TST-412, FR-TST-413
 - Story: As an MCP client developer, I want the goal scenarios proven through the MCP server, so that agents using any MCP client get the same results as in-process tools.
 - Acceptance criteria:
@@ -735,7 +735,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.12.01 — Retry and flaky recording
 
-- Status: review (planted flaky test on a branch still to record)
+- Status: done
 - Estimate: S
 - Depends on: T36.01.04
 - Spec: FR-TST-460, FR-TST-463
@@ -747,7 +747,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 - Status: todo
 - Estimate: M
-- Depends on: T36.12.01
+- Depends on: T36.01.04
 - Spec: FR-TST-461, FR-TST-462
 - Files: tools/flaky/Quarantine.cs, tests/quarantine.json, .github/workflows/nightly.yml
 - Done when: The nightly job applies spec 36 §6.8 to the last 20 outcomes, updates `tests/quarantine.json` through a pull request, opens issues, runs quarantined tests in a separate non-gating job, and fails the report for quarantines older than 14 days.
@@ -768,7 +768,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Status: todo
 - Milestone: M2
 - Priority: P1
-- Depends on: S36.01, S02.05
+- Depends on: S36.01
 - Spec: FR-TST-340, FR-TST-341, FR-TST-345
 - Story: As a user exchanging files with LibreOffice users, I want PowerSharp output opened and rendered by LibreOffice nightly, so that interoperability problems surface early.
 - Acceptance criteria:
@@ -997,7 +997,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.17.02 — UCD test-file readers
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.17.01
 - Spec: FR-TST-370
@@ -1007,7 +1007,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.17.03 — PngSuite and codec suites
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.17.01, S14.02
 - Spec: FR-TST-371
@@ -1059,7 +1059,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.18.03 — Nightly dashboard and regression issues
 
-- Status: review (gh run download layout, jq and gh issue steps, and the base-coverage download run only on GitHub)
+- Status: done
 - Estimate: M
 - Depends on: T36.18.01, T36.18.02
 - Spec: FR-TST-482, FR-TST-483
@@ -1072,7 +1072,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S36.02
+- Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: FR-TST-045, FR-TST-046
 - Story: As the owner of goal G1, I want the corpus to contain what current PowerPoint produces, including its newest features, so that round-trip and rendering are tested on real modern decks.
 - Acceptance criteria:
@@ -1113,7 +1113,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 - Status: todo
 - Estimate: S
-- Depends on: T36.19.02
+- Depends on: T36.19.02, T36.02.08
 - Spec: FR-TST-045
 - Files: corpus/manifest/m365-variants.json
 - Done when: For the M1 round-trip subset, PowerPoint-saved Strict (ISO/IEC 29500 Strict) and flat XML variants are ingested and linked to their originals, for the comparisons of E06 and E21.
@@ -1218,7 +1218,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 - Status: todo
 - Estimate: S
-- Depends on: T36.21.03, T36.21.04
+- Depends on: T36.21.03
 - Spec: FR-TST-324, TR-TST-010
 - Files: tests/PowerSharp.Architecture.Tests/TestBuilderIndependenceTests.cs
 - Done when: An architecture test asserts the builders' code references none of `PowerSharp`, `PowerSharp.Packaging` and `PowerSharp.Rendering`, and self-tests read every builder output with `ZipArchive`, `XmlReader` and the independent CFB reader.
@@ -1229,7 +1229,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Status: todo
 - Milestone: M7
 - Priority: P1
-- Depends on: S02.06, S02.08, S35.12
+- Depends on: T02.06.04
 - Spec: NFR-TST-008..010
 - Story: As a security-conscious consumer, I want SBOMs, build provenance and the repository's security posture verified before release, so that PowerSharp's supply chain claims are checked, not assumed.
 - Acceptance criteria:
@@ -1241,7 +1241,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 - Status: todo
 - Estimate: M
-- Depends on: S02.06
+- Depends on: T02.06.04
 - Spec: NFR-TST-008
 - Files: tools/supply-chain/VerifySbom.cs, tests/fixtures/schemas/spdx-3.0.json, tests/fixtures/schemas/cyclonedx-1.6.json
 - Done when: The check validates each SBOM produced by E02's packaging against its schema and compares listed components with the dependency allow-list (spec 02 §2), failing on unknown components.
@@ -1251,7 +1251,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 - Status: todo
 - Estimate: M
-- Depends on: S02.08
+- Depends on: T02.08.01, T02.08.05
 - Spec: NFR-TST-009
 - Files: tools/supply-chain/VerifyProvenance.cs, .github/workflows/release.yml
 - Done when: The release job verifies the SLSA provenance attestations of every artifact (subject digests, builder identity, build level 2 or higher) before publishing and fails otherwise.
@@ -1261,7 +1261,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 - Status: todo
 - Estimate: S
-- Depends on: S35.12
+- Depends on: T35.12.03
 - Spec: NFR-TST-010
 - Files: tools/supply-chain/ScorecardGate.cs
 - Done when: The weekly Scorecard result (from E35's workflow) is checked against the 7.0 aggregate threshold, and checks below 5 get tracking issues.
@@ -1449,7 +1449,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S36.09, S39.11, S39.18
+- Depends on: T36.09.03, S39.11, S39.18
 - Spec: FR-TST-410, FR-TST-414, FR-TST-416
 - Story: As the project owner, I want translation and prompt-injection scenarios and a way to record new scripts, so that goal G9 is covered completely at 1.0.
 - Acceptance criteria:

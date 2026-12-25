@@ -27,7 +27,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S16.01, S16.16, S16.18, T24.07.01, S03.02, S03.09
+- Depends on: S16.01, T16.16.04, T16.16.05, S16.18, T24.07.01, S03.02, S03.09
 - Spec: FR-CHR-001..009, IR-CHR-005, SR-CHR-007, RR-CHR-001..003, TR-CHR-003, TR-CHR-004
 - Story: As a server developer, I want charts on any slide to go through one deterministic chart pipeline, so that every chart family plugs into the same render input, layout and emission stages.
 - Acceptance criteria:
@@ -77,7 +77,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.01.05 — Determinism and no-mutation round-trip tests
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T17.01.04, S36.03
 - Spec: FR-CHR-004, TR-CHR-003, TR-CHR-004
@@ -1801,7 +1801,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 - Status: todo
 - Milestone: M7
 - Priority: P1
-- Depends on: S17.28
+- Depends on: T17.28.01, T17.28.03
 - Spec: NFR-CHR-010, NFR-CHR-011
 - Story: As a server developer, I want chart rendering free of per-point allocations, so that very large charts do not dominate conversion time.
 - Acceptance criteria:
@@ -2053,7 +2053,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 - Status: todo
 - Milestone: M4
 - Priority: P2
-- Depends on: S17.17, S17.09, S17.13, S24.02, S17.31
+- Depends on: S17.17, T17.09.03, S17.13, S24.02, S17.31
 - Spec: FR-CHR-205..207, TR-CHR-042
 - Story: As a report author, I want exports that stay readable for people with color-vision deficiencies and charts without overlapping labels, so that shared PDFs and images work for every reader even where PowerPoint's own rendering does not.
 - Acceptance criteria:
@@ -2105,7 +2105,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 - Status: todo
 - Estimate: S
-- Depends on: T17.33.04, S38.05
+- Depends on: T17.33.02, T17.33.03, S38.05
 - Spec: FR-CHR-205, FR-CHR-207, FR-CHR-196
 - Files: src/PowerSharp.Rendering/Agent/Vision/VisionChartOptions.cs, docs/agents/charts-rendering.md
 - Done when: The optional `charts` object (`colorVisionSafe`, `resolveLabelCollisions`, `dataTable`) is accepted by vision renders and passed to export tools as spec 17 §12.3 proposes, with schema entries and agent docs.

@@ -1,21 +1,39 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 
 namespace PowerSharp.Testing.Suites;
 
-/// <summary>One file of an external suite in the cache.</summary>
-/// <param name="CachePath">The path below the cache directory, with forward slashes.</param>
-/// <param name="Sha256">The SHA-256 of the cached file, in lower-case hexadecimal digits.</param>
-public sealed record ExternalArchive(string CachePath, string Sha256);
+/// <summary>One file of an external suite, in the cache or in the repository.</summary>
+/// <param name="CachePath">The path below the cache directory, or below the root of the repository when <paramref name="IsInRepository"/> is set, with forward slashes.</param>
+/// <param name="Sha256">The SHA-256 of the file, in lower-case hexadecimal digits; empty for a file that nobody has fetched yet, which a test cannot read.</param>
+/// <param name="IsInRepository">Whether the file is committed (<c>repositoryPath</c> of the registry), as the files of the Unicode Character Database are.</param>
+public sealed record ExternalArchive(string CachePath, string Sha256, bool IsInRepository = false)
+{
+    /// <summary>Gets the name of the file.</summary>
+    public string FileName => CachePath[(CachePath.LastIndexOf('/') + 1)..];
+}
+
+/// <summary>A part of a suite that has to pass completely.</summary>
+/// <param name="Name">The name of the part, for example of a file of the suite.</param>
+/// <param name="Cases">The number of its cases, so that a part that was cut off or is no longer understood does not pass.</param>
+public sealed record ExternalSuitePass(string Name, int Cases);
 
 /// <summary>An external suite of <c>tests/external-suites.json</c> (FR-TST-373, SR-TST-009).</summary>
 /// <param name="Name">The name.</param>
 /// <param name="Version">The version or edition.</param>
 /// <param name="License">The license.</param>
 /// <param name="Archives">The files, in the order of the registry.</param>
-public sealed record ExternalSuite(string Name, string Version, string License, IReadOnlyList<ExternalArchive> Archives);
+public sealed record ExternalSuite(string Name, string Version, string License, IReadOnlyList<ExternalArchive> Archives)
+{
+    /// <summary>Gets the parts that have to pass completely, with the numbers of their cases.</summary>
+    public IReadOnlyList<ExternalSuitePass> ExpectedPass { get; init; } = [];
+
+    /// <summary>Gets the names of the cases that are known to fail.</summary>
+    public IReadOnlyList<string> KnownFailures { get; init; } = [];
+}
 
 /// <summary>A suite that a test needs is not in the cache. This is a missing prerequisite, not a failure: a test reports it as inconclusive.</summary>
 public sealed class SuiteNotCachedException : Exception
@@ -41,15 +59,18 @@ public sealed class ExternalSuites
     public const string CacheVariable = "POWERSHARP_STANDARDS_CACHE";
 
     private readonly Dictionary<string, ExternalSuite> _suites;
+    private readonly string? _repositoryRoot;
 
     /// <summary>Initializes a registry.</summary>
     /// <param name="cacheDirectory">The cache directory.</param>
     /// <param name="suites">The suites.</param>
-    public ExternalSuites(string cacheDirectory, IEnumerable<ExternalSuite> suites)
+    /// <param name="repositoryRoot">The root of the repository, for the suites whose files are committed; <see langword="null"/> when there are none.</param>
+    public ExternalSuites(string cacheDirectory, IEnumerable<ExternalSuite> suites, string? repositoryRoot = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(cacheDirectory);
         ArgumentNullException.ThrowIfNull(suites);
         CacheDirectory = Path.GetFullPath(cacheDirectory);
+        _repositoryRoot = repositoryRoot is null ? null : Path.GetFullPath(repositoryRoot);
         _suites = suites.ToDictionary(static suite => suite.Name, StringComparer.Ordinal);
     }
 
@@ -68,7 +89,7 @@ public sealed class ExternalSuites
         ArgumentException.ThrowIfNullOrWhiteSpace(repositoryRoot);
         string? configured = Environment.GetEnvironmentVariable(CacheVariable);
         string cache = string.IsNullOrWhiteSpace(configured) ? Path.Combine(repositoryRoot, "docs", "standards", "cache") : configured;
-        return new ExternalSuites(cache, Parse(File.ReadAllBytes(Path.Combine(repositoryRoot, "tests", "external-suites.json"))));
+        return new ExternalSuites(cache, Parse(File.ReadAllBytes(Path.Combine(repositoryRoot, "tests", "external-suites.json"))), repositoryRoot);
     }
 
     /// <summary>Finds the repository root: the nearest directory from <paramref name="startDirectory"/> upwards that holds <c>tests/external-suites.json</c>.</summary>
@@ -107,7 +128,7 @@ public sealed class ExternalSuites
     public bool AreCached(params IEnumerable<string> names)
     {
         ArgumentNullException.ThrowIfNull(names);
-        return names.SelectMany(name => Get(name).Archives).All(archive => File.Exists(PathOf(archive)));
+        return names.SelectMany(name => Get(name).Archives).All(archive => archive.Sha256.Length != 0 && File.Exists(PathOf(archive)));
     }
 
     /// <summary>Reads the files of a suite from the cache and checks their hashes.</summary>
@@ -117,27 +138,42 @@ public sealed class ExternalSuites
     /// <exception cref="InvalidDataException">A file does not have the registered hash.</exception>
     public IReadOnlyList<byte[]> Read(string name)
     {
-        ExternalSuite suite = Get(name);
-        List<byte[]> contents = [];
-        foreach (ExternalArchive archive in suite.Archives)
+        return [.. Get(name).Archives.Select(archive => Read(name, archive))];
+    }
+
+    /// <summary>Reads one file of a suite and checks its hash.</summary>
+    /// <param name="name">The name of the suite.</param>
+    /// <param name="fileName">The name of the file, without a directory.</param>
+    /// <returns>The content.</returns>
+    /// <exception cref="ArgumentException">The suite has no such file.</exception>
+    /// <exception cref="SuiteNotCachedException">The file is not in the cache.</exception>
+    /// <exception cref="InvalidDataException">The file does not have the registered hash.</exception>
+    public byte[] Read(string name, string fileName)
+    {
+        ExternalArchive archive = Get(name).Archives.FirstOrDefault(archive => archive.FileName == fileName)
+            ?? throw new ArgumentException($"The suite '{name}' has no file '{fileName}'.", nameof(fileName));
+        return Read(name, archive);
+    }
+
+    /// <summary>Reads the lines of a UTF-8 text file of a suite and checks its hash.</summary>
+    /// <param name="name">The name of the suite.</param>
+    /// <param name="fileName">The name of the file, without a directory.</param>
+    /// <returns>The lines, read as they are asked for.</returns>
+    /// <exception cref="ArgumentException">The suite has no such file.</exception>
+    /// <exception cref="SuiteNotCachedException">The file is not in the cache.</exception>
+    /// <exception cref="InvalidDataException">The file does not have the registered hash.</exception>
+    public IEnumerable<string> ReadLines(string name, string fileName)
+    {
+        return Lines(Read(name, fileName));
+
+        static IEnumerable<string> Lines(byte[] content)
         {
-            string path = PathOf(archive);
-            if (!File.Exists(path))
+            using var reader = new StreamReader(new MemoryStream(content), Encoding.UTF8);
+            while (reader.ReadLine() is { } line)
             {
-                throw new SuiteNotCachedException($"The suite '{name}' is not in the cache ({archive.CachePath} is missing in {CacheDirectory}). Fetch it with: {FetchCommand}");
+                yield return line;
             }
-
-            byte[] content = File.ReadAllBytes(path);
-            string actual = Convert.ToHexStringLower(SHA256.HashData(content));
-            if (!string.Equals(actual, archive.Sha256, StringComparison.Ordinal))
-            {
-                throw new InvalidDataException($"{path} has the SHA-256 {actual}, but tests/external-suites.json records {archive.Sha256} for the suite '{name}'. Delete the file and run: {FetchCommand}");
-            }
-
-            contents.Add(content);
         }
-
-        return contents;
     }
 
     internal static IReadOnlyList<ExternalSuite> Parse(byte[] json)
@@ -151,17 +187,23 @@ public sealed class ExternalSuites
                 List<ExternalArchive> archives = [];
                 foreach (JsonElement archive in suite.GetProperty("archives").EnumerateArray())
                 {
-                    string hash = archive.TryGetProperty("memberSha256", out JsonElement member) ? Text(member) : Text(archive.GetProperty("sha256"));
-                    string path = Text(archive.GetProperty("cachePath"));
+                    // A null hash stands for a file that is registered before anybody has fetched it.
+                    JsonElement hash = archive.TryGetProperty("memberSha256", out JsonElement member) ? member : archive.GetProperty("sha256");
+                    bool isInRepository = archive.TryGetProperty("repositoryPath", out JsonElement repositoryPath);
+                    string path = Text(isInRepository ? repositoryPath : archive.GetProperty("cachePath"));
                     if (Path.IsPathRooted(path) || path.Split('/', '\\').Contains(".."))
                     {
-                        throw new InvalidDataException($"tests/external-suites.json: the cache path '{path}' leaves the cache.");
+                        throw new InvalidDataException($"tests/external-suites.json: the path '{path}' leaves the {(isInRepository ? "repository" : "cache")}.");
                     }
 
-                    archives.Add(new ExternalArchive(path, hash));
+                    archives.Add(new ExternalArchive(path, hash.ValueKind == JsonValueKind.Null ? string.Empty : Text(hash), isInRepository));
                 }
 
-                suites.Add(new ExternalSuite(Text(suite.GetProperty("name")), Text(suite.GetProperty("version")), Text(suite.GetProperty("license")), archives));
+                suites.Add(new ExternalSuite(Text(suite.GetProperty("name")), Text(suite.GetProperty("version")), Text(suite.GetProperty("license")), archives)
+                {
+                    ExpectedPass = [.. suite.GetProperty("expectedPass").EnumerateArray().Select(static pass => new ExternalSuitePass(Text(pass.GetProperty("name")), pass.GetProperty("cases").GetInt32()))],
+                    KnownFailures = [.. suite.GetProperty("knownFailures").EnumerateArray().Select(Text)],
+                });
             }
 
             return suites;
@@ -177,8 +219,28 @@ public sealed class ExternalSuites
         return element.GetString() is { Length: > 0 } text ? text : throw new InvalidDataException("tests/external-suites.json has an empty text.");
     }
 
+    private byte[] Read(string name, ExternalArchive archive)
+    {
+        string path = PathOf(archive);
+        if (archive.Sha256.Length == 0 || !File.Exists(path))
+        {
+            throw new SuiteNotCachedException(archive.Sha256.Length == 0
+                ? $"The suite '{name}' has not been fetched by anybody yet: {archive.CachePath} has no SHA-256 in tests/external-suites.json. Run {FetchCommand} -- --only {name}, which prints it, and record it."
+                : $"The suite '{name}' is not in the cache ({archive.CachePath} is missing in {(archive.IsInRepository ? _repositoryRoot : CacheDirectory)}). Fetch it with: {FetchCommand}");
+        }
+
+        byte[] content = File.ReadAllBytes(path);
+        string actual = Convert.ToHexStringLower(SHA256.HashData(content));
+        return string.Equals(actual, archive.Sha256, StringComparison.Ordinal)
+            ? content
+            : throw new InvalidDataException($"{path} has the SHA-256 {actual}, but tests/external-suites.json records {archive.Sha256} for the suite '{name}'. Delete the file and run: {FetchCommand}");
+    }
+
     private string PathOf(ExternalArchive archive)
     {
-        return Path.Combine(CacheDirectory, archive.CachePath.Replace('/', Path.DirectorySeparatorChar));
+        string directory = archive.IsInRepository
+            ? _repositoryRoot ?? throw new InvalidOperationException("A suite with files in the repository needs the root of the repository.")
+            : CacheDirectory;
+        return Path.Combine(directory, archive.CachePath.Replace('/', Path.DirectorySeparatorChar));
     }
 }

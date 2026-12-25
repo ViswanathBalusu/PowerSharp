@@ -1,0 +1,23 @@
+{
+  "kind": "deck",
+  "language": "nl",
+  "script": "Latn",
+  "source": "team",
+  "license": "MIT",
+  "textSha256": "06d4c059af49ffecbaa343d27daf67396b66e7af5ebece0dbdbd1841e5dc7ab9",
+  "tokenizers": [
+    {
+      "name": "cl100k_base",
+      "version": "sha256:223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    },
+    {
+      "name": "o200k_base",
+      "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    }
+  ],
+  "samples": ["slide:256/outline/json", "slide:256/outline/prompt", "slide:256/content/json", "slide:256/content/prompt", "slide:256/layout/json", "slide:256/layout/prompt", "slide:256/style/json", "slide:256/style/prompt", "slide:256/full/json", "slide:256/full/prompt", "slide:257/outline/json", "slide:257/outline/prompt", "slide:257/content/json", "slide:257/content/prompt", "slide:257/layout/json", "slide:257/layout/prompt", "slide:257/style/json", "slide:257/style/prompt", "slide:257/full/json", "slide:257/full/prompt", "slide:258/outline/json", "slide:258/outline/prompt", "slide:258/content/json", "slide:258/content/prompt", "slide:258/layout/json", "slide:258/layout/prompt", "slide:258/style/json", "slide:258/style/prompt", "slide:258/full/json", "slide:258/full/prompt"],
+  "counts": {
+    "cl100k_base": [126, 113, 348, 350, 583, 553, 790, 751, 1060, 1041, 126, 113, 331, 334, 566, 537, 773, 735, 1050, 1032, 126, 113, 303, 308, 538, 511, 745, 709, 1019, 1003],
+    "o200k_base": [130, 114, 332, 327, 565, 522, 776, 720, 1051, 1011, 130, 114, 311, 309, 544, 504, 755, 702, 1037, 1000, 130, 114, 302, 300, 535, 495, 746, 693, 1025, 988]
+  }
+}

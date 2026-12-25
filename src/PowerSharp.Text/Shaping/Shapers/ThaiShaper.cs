@@ -6,24 +6,22 @@ using PowerSharp.Text.Fonts;
 namespace PowerSharp.Text.Shaping;
 
 /// <summary>
-/// The Thai and Lao shaper (chapter 12 sections 6.10.2 and 6.10.3, FR-LYT-177): decomposes SARA AM into NIKHAHIT and SARA AA when the
-/// face has no glyph for it, and leaves the positioning of the marks to the face's <c>mark</c> and <c>mkmk</c> lookups and to the
+/// The Thai and Lao shaper (chapter 12 sections 6.10.2 and 6.10.3, FR-LYT-177): decomposes SARA AM into NIKHAHIT and SARA AA, and leaves the positioning of the marks to the face's <c>mark</c> and <c>mkmk</c> lookups and to the
 /// fallback mark positioning.
 /// </summary>
 /// <remarks>
 /// <para>
 /// Thai SARA AM (U+0E33) and Lao SARA AM (U+0EB3) are a nikhahit (U+0E4D, U+0ECD), a mark above the base consonant, followed by SARA
 /// AA (U+0E32, U+0EB2), a spacing vowel. Their Unicode decomposition is a compatibility one, so the normalization stage leaves them
-/// alone. When the face maps the parts but not the character, the character is replaced by the two parts; when it maps the character,
-/// or lacks a glyph for either part, nothing is done (the character stays one glyph, unmapped when the face lacks it, since two missing
-/// glyphs are no better than one). The nikhahit moves in front of the tone marks (Thai U+0E48 to U+0E4B, Lao U+0EC8 to U+0ECB) that sit
+/// alone. When the face maps the parts, the character is replaced by the two parts, also when the face has a glyph for the character:
+/// after a tone mark that glyph, or a decomposition by the face's own <c>ccmp</c>, would put the nikhahit above the tone mark instead of
+/// under it. When the face lacks a glyph for either part, nothing is done. The nikhahit moves in front of the tone marks (Thai U+0E48 to U+0E4B, Lao U+0EC8 to U+0ECB) that sit
 /// directly before the character, since the nikhahit stands next to the consonant and the tone mark above it: consonant, tone mark and
 /// SARA AM become consonant, nikhahit, tone mark and SARA AA. Both parts take the cluster of the SARA AM; the finishing stage merges
 /// clusters that cross.
 /// </para>
 /// <para>
-/// A face that has a glyph for SARA AM keeps it: the face's own <c>ccmp</c> decomposes it where it wants to. The legacy Windows
-/// private-use fallback for fonts without layout tables is not implemented (P2).
+/// The legacy Windows private-use fallback for fonts without layout tables is not implemented (P2).
 /// </para>
 /// </remarks>
 internal sealed class ThaiShaper : ScriptShaper
@@ -56,7 +54,7 @@ internal sealed class ThaiShaper : ScriptShaper
         while (buffer.Index < buffer.Count)
         {
             int codePoint = buffer.Current.CodePoint;
-            if (IsSaraAm(codePoint, out int nikhahit, out int saraAa) && NeedsDecomposition(face, codePoint, nikhahit, saraAa) && buffer.CanGrow(1))
+            if (IsSaraAm(codePoint, out int nikhahit, out int saraAa) && CanDecompose(face, nikhahit, saraAa) && buffer.CanGrow(1))
             {
                 Decompose(buffer, nikhahit, saraAa);
             }
@@ -73,7 +71,7 @@ internal sealed class ThaiShaper : ScriptShaper
     {
         foreach (ref readonly GlyphInfo info in buffer.Info)
         {
-            if (IsSaraAm(info.CodePoint, out int nikhahit, out int saraAa) && NeedsDecomposition(face, info.CodePoint, nikhahit, saraAa))
+            if (IsSaraAm(info.CodePoint, out int nikhahit, out int saraAa) && CanDecompose(face, nikhahit, saraAa))
             {
                 return true;
             }
@@ -98,9 +96,9 @@ internal sealed class ThaiShaper : ScriptShaper
         }
     }
 
-    private static bool NeedsDecomposition(FontFace face, int saraAm, int nikhahit, int saraAa)
+    private static bool CanDecompose(FontFace face, int nikhahit, int saraAa)
     {
-        return !face.TryGetGlyph(saraAm, out _) && face.TryGetGlyph(nikhahit, out _) && face.TryGetGlyph(saraAa, out _);
+        return face.TryGetGlyph(nikhahit, out _) && face.TryGetGlyph(saraAa, out _);
     }
 
     private static bool IsToneMark(int codePoint)

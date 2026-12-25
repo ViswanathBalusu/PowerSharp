@@ -515,6 +515,17 @@ jobs:
         run: |
           mkdir -p artifacts/aot
           bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- aot --ci --rid "$RID" 2>&1 | tee "artifacts/aot/smoke-$RID.log"
+      # T16.30.03, FR-CHM-437: the chart samples publish with NativeAOT and the settings of the smoke app (samples/Charts/NativeAot.props), and what
+      # comes out prints what <Name>.expected.txt says. Their files are checked against the schemas by tests/PowerSharp.Samples.Tests.
+      - name: Publish and run the chart samples
+        if: matrix.rid == 'linux-x64'
+        env:
+          RID: ${{ matrix.rid }}
+        run: |
+          for name in CreateCharts EditChartData AgentChartBatch; do
+            bash eng/ci/annotate.sh dotnet publish "samples/Charts/$name" -c Release -r "$RID" -p:PowerSharpSampleAot=true -o "artifacts/aot-samples/$name"
+            "artifacts/aot-samples/$name/$name" | tr -d '\r' | diff --strip-trailing-cr "samples/Charts/$name/$name.expected.txt" -
+          done
       # T41.17.04, NFR-AGT-012: the agent server publishes with NativeAOT without a warning, and what comes out starts, is healthy and completes
       # a run against a loopback stub of a model service (tests/PowerSharp.AgentServer.Smoke).
       - name: Publish the agent server and run its smoke test

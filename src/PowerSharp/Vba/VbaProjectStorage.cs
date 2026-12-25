@@ -120,17 +120,14 @@ internal sealed class VbaProjectStorage : IDisposable
     /// </summary>
     /// <param name="scope">The operation scope, for the limit on the size of a project and for cancellation.</param>
     /// <returns>A new array with the bytes.</returns>
-    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The file is larger than <see cref="VbaProjectLoader.MaxProjectBytes"/> (PS0511).</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The file is larger than <see cref="VbaLimits.MaxProjectBytes"/> (PS0511).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     /// <exception cref="ObjectDisposedException">The storage was disposed.</exception>
     internal byte[] ReadAllBytes(OperationScope scope)
     {
         scope.Cancellation.ThrowIfCancellationRequested();
         long length = _source.Length;
-        if (length > VbaProjectLoader.MaxProjectBytes)
-        {
-            scope.Diagnostics.ThrowLimitExceeded(new LimitId(VbaProjectLoader.ProjectBytesLimitName), VbaProjectLoader.MaxProjectBytes, length);
-        }
+        VbaLimits.CheckProjectBytes(length, scope);
 
         long position = _source.Position;
         try

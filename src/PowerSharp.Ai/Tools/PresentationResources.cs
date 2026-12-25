@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.AI;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.AgentInterface.Tools;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Formats;
 using PowerSharp.Rendering;
@@ -36,6 +37,24 @@ internal static class PresentationResources
         try
         {
             return await options.Session!.UseAsync(deck, open => slide is null ? View(open, detail) : Image(open, slide, options, cancellationToken), cancellationToken).ConfigureAwait(false);
+        }
+        catch (DeckNotOpenException)
+        {
+            return ToolOutcome.Failure(ToolError.NoDeck(deck.ToString()));
+        }
+    }
+
+    /// <summary>Reads the deck as one JSON document, with its pictures when all of it stays within a number of bytes.</summary>
+    internal static async ValueTask<ToolOutcome> ReadCodeAsync(PresentationSession session, DeckHandle deck, int maxBytes, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await session.UseAsync(
+                deck,
+                open => ExportDeckAsCodeTool.Run(open.Presentation, maxBytes) is { Deck: { } code }
+                    ? new ToolOutcome(code.Json)
+                    : ToolOutcome.Failure(ToolError.Of(ToolError.LimitExceeded, "The deck is too large to be read as code.")),
+                cancellationToken).ConfigureAwait(false);
         }
         catch (DeckNotOpenException)
         {

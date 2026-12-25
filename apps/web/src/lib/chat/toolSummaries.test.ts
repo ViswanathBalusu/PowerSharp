@@ -32,6 +32,13 @@ describe('summarize', () => {
     expect(say(call('some_new_tool', {}))).toBe('Used some new tool');
   });
 
+  it('has words for the features that use the model', () => {
+    expect(say(call('translate_presentation'))).toBe('Translating the deck');
+    expect(say(call('generate_alt_text', {}))).toBe('Described the pictures');
+    expect(say(call('generate_presentation', { status: 'declined', message: 'x' }, {}, true))).toBe('Writing the presentation: you did not want this');
+    for (const tool of ['generate_notes', 'summarize_presentation', 'review_presentation', 'ask_presentation']) expect(say(call(tool, {}))).not.toMatch(/^Used/);
+  });
+
   it('copes with every recorded call', () => {
     for (const segments of recordings.values()) {
       const calls = new Map<string, ToolCall>();

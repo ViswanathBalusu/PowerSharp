@@ -184,7 +184,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 - Status: todo
 - Milestone: M7
 - Priority: P0
-- Depends on: S00.02
+- Depends on: T00.02.01, T00.02.02
 - Spec: FR-GEN-006
 - Story: As the project owner, I want the legal and licensing gates closed before publishing, so that the first public release is defensible.
 - Acceptance criteria:
@@ -195,7 +195,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 - Status: todo
 - Estimate: S
-- Depends on: T00.02.03, T02.08.01
+- Depends on: T02.08.01
 - Spec: FR-GEN-006
 - Files: .github/workflows/release.yml, docs/decisions.md
 - Done when: The release workflow reads `docs/decisions.md` and refuses to publish unless D-001 (license) and D-011 (legal review) have status `decided` and `approved`.
