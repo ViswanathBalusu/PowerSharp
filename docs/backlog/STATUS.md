@@ -10,7 +10,7 @@
 | [E04](E04-core-primitives.md) | Core primitives | 15 | 75 | 55 | 0 | 0 | 109.3 |
 | [E05](E05-diagnostics-limits-resources.md) | Diagnostics, limits, cancellation, resource loading | 16 | 72 | 66 | 0 | 0 | 101.5 |
 | [E06](E06-packaging.md) | Packaging: OPC, ZIP, CFB, MCE | 15 | 89 | 80 | 0 | 0 | 136 |
-| [E07](E07-document-model.md) | Presentation document model | 30 | 147 | 141 | 0 | 0 | 200.3 |
+| [E07](E07-document-model.md) | Presentation document model | 30 | 147 | 142 | 0 | 0 | 200.3 |
 | [E08](E08-themes-styles.md) | Themes, color mapping and style matrix | 14 | 68 | 61 | 0 | 0 | 75.5 |
 | [E09](E09-shapes-geometry.md) | Shapes and geometry | 29 | 160 | 147 | 0 | 0 | 186 |
 | [E10](E10-fill-line-effects-3d.md) | Fill, line, effects and 3D | 26 | 141 | 120 | 0 | 0 | 170 |
@@ -24,7 +24,7 @@
 | [E18](E18-smartart.md) | SmartArt | 32 | 197 | 145 | 0 | 0 | 325 |
 | [E19](E19-math.md) | Math (OMML) | 24 | 103 | 83 | 0 | 0 | 159 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 190 | 0 | 0 | 317.3 |
-| [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 102 | 0 | 0 | 153 |
+| [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 103 | 0 | 0 | 153 |
 | [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 118 | 0 | 0 | 222 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 122 | 112 | 0 | 0 | 196.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 162 | 127 | 0 | 0 | 250.8 |
@@ -38,14 +38,14 @@
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 87 | 65 | 0 | 0 | 105 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 25 | 0 | 0 | 49.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 68 | 53 | 0 | 0 | 84.3 |
-| [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 100 | 24 | 0 | 0 | 129.3 |
+| [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 100 | 35 | 0 | 0 | 129.3 |
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 72 | 0 | 0 | 179 |
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 14 | 0 | 0 | 51.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 97 | 91 | 0 | 0 | 142.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 64 | 0 | 0 | 148.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 219 | 153 | 0 | 0 | 328 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 121 | 0 | 0 | 253 |
-| **Total** | | 929 | 4872 | 3945 | 0 | 1 | 7141.5 |
+| **Total** | | 929 | 4872 | 3958 | 0 | 1 | 7141.5 |
 
 Requirements defined in the spec: 8864.
 

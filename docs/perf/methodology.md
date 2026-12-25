@@ -13,10 +13,15 @@ The machines are in [machines.md](machines.md), traces in [tracing.md](tracing.m
 | `run --cold` | One fresh process per sample, 10 or more (`--samples`) |
 | `run --parallel 8` | 8 workers at the same time, in a process with server GC |
 | `compare <baseline.json> <candidate.json>` | Significant regressions and improvements; exit code 1 on a regression |
+| `gate <baseline.json> <candidate.json>` | The pull-request gate: fails on a regression unless `--label perf-accepted` and a `Perf justification:` line in the `--description` file |
 | `check-budgets` | Budgets of spec 35 section 9 that no benchmark declares |
 | `startup` | Publishes the start-up app as JIT and NativeAOT and times process start |
 
 Results go to `artifacts/perf/results.json` (schema `schemas/perf/benchmark-result.schema.json`) and `results.md`.
+
+## Inputs
+
+`tools/PowerSharp.CorpusGen` builds the decks of spec 35 section 3.3 from a seed: `dotnet run --project tools/PowerSharp.CorpusGen -c Release -- --size XS,S,M --format pptx,ppt,odp --seed 1 --out artifacts/corpus`. It prints the size and SHA-256 of each deck; generated decks are never committed. The benchmarks use seed 1 and build what they need in memory. Their registered hashes are in `corpus/perf/manifest.json`; another hash starts a new baseline (FR-NFR-052). Licensed real-world decks are not registered yet (FR-NFR-051).
 
 ## Budget semantics
 

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    powersharp-corpusgen: the deterministic generator of the decks of spec 35 section 3.3 (T35.03.01, T35.03.02, FR-NFR-050, FR-NFR-053). It
+    reaches the library through its public API only. The benchmarks compile no copy of it: they reference this project. Generated decks are
+    never committed. Never packed.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>powersharp-corpusgen</AssemblyName>
+    <RootNamespace>PowerSharp.CorpusGen</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Imaging\PowerSharp.Imaging.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+  </ItemGroup>
+
+</Project>

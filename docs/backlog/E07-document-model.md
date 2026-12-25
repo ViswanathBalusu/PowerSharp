@@ -1688,7 +1688,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.26.02 — Placeholder, clone and import benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T07.14.06
 - Spec: NFR-DOM-002, NFR-DOM-003

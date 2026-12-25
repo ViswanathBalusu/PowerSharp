@@ -19,17 +19,22 @@ public static class PlaceholderAndImportBenchmarks
         (double time, long bytes) = BudgetResult.Best(
             runs,
             () => SlideEditingBenchmarks.Deck(slides),
-            static deck =>
-            {
-                foreach (Slide slide in deck.Slides)
-                {
-                    foreach (Shape shape in slide.Shapes.Shapes)
-                    {
-                        _ = shape.GetPlaceholderChain();
-                    }
-                }
-            });
+            ResolveChains);
         return new BudgetResult("NFR-DOM-002 resolve the chains of the slides", time, bytes, 20, 0);
+    }
+
+    /// <summary>Asks every shape of every slide for its placeholder chain.</summary>
+    /// <param name="deck">The deck.</param>
+    public static void ResolveChains(Presentation deck)
+    {
+        System.ArgumentNullException.ThrowIfNull(deck);
+        foreach (Slide slide in deck.Slides)
+        {
+            foreach (Shape shape in slide.Shapes.Shapes)
+            {
+                _ = shape.GetPlaceholderChain();
+            }
+        }
     }
 
     /// <summary>Clones a slide of many shapes within its presentation.</summary>

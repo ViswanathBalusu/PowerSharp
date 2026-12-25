@@ -13,6 +13,7 @@
       "tools\\CodeCatalog.Tests\\CodeCatalog.Tests.csproj",
       "tools\\OutOfScope.Tests\\OutOfScope.Tests.csproj",
       "tools\\PowerSharp.Bench.Tests\\PowerSharp.Bench.Tests.csproj",
+      "tools\\PowerSharp.CorpusGen.Tests\\PowerSharp.CorpusGen.Tests.csproj",
       "tools\\PowerSharp.SchemaGen.Tests\\PowerSharp.SchemaGen.Tests.csproj"
     ]
   }

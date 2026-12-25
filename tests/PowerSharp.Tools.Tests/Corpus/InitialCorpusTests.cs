@@ -151,6 +151,27 @@ public sealed class InitialCorpusTests
         CollectionAssert.AreEqual(s_expectedFlagged, MalformedOrHostile(files));
     }
 
+    [TestMethod]
+    [Requirement("FR-TST-047")]
+    [DataRow("hostile", "bombs", "bombs")]
+    [DataRow("malformed", "damaged", "archives")]
+    public void SpecialGroups_HoldTheFilesOfTheirGenerators(string group, string generator, string list)
+    {
+        // The generated files themselves are never committed; the generator manifests describe them and have their own up-to-date checks.
+        using var generated = JsonDocument.Parse(File.ReadAllText(Path.Combine(RepositoryRoot(), "corpus", generator, "manifest.json")));
+        string[] expected =
+        [
+            .. generated.RootElement.GetProperty(list).EnumerateArray()
+                .Where(static item => !item.TryGetProperty("damage", out JsonElement damage) || damage.GetString() != "none")
+                .Select(static item => item.GetProperty("sha256").GetString()!)
+                .Order(StringComparer.Ordinal),
+        ];
+
+        string[] members = [.. CorpusApi.Open(RepositoryRoot()).Files.Where(f => f.Group == group).Select(static f => f.Sha256).Order(StringComparer.Ordinal)];
+
+        CollectionAssert.AreEqual(expected, members);
+    }
+
     private static string[] MalformedOrHostile(IEnumerable<CorpusFile> files)
     {
         return [.. files

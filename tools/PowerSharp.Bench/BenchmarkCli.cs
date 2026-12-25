@@ -16,6 +16,7 @@ public static class BenchmarkCli
         + "  run                 [--out folder] [--parallel n] [--cold [--samples n]]\n"
         + "  --trace <id>        [--out folder]\n"
         + "  compare <baseline.json> <candidate.json>\n"
+        + "  gate <baseline.json> <candidate.json> [--label l] [--description file]\n"
         + "  check-budgets       [--spec docs/spec/35-nfr-performance.md]\n"
         + "  startup             [--out folder] [--input deck]\n"
         + "exit codes: 0 success, 1 regressions, unmeasured budgets or skipped benchmarks, 2 usage error\n";
@@ -36,7 +37,7 @@ public static class BenchmarkCli
             {
                 options[arg] = [];
             }
-            else if (arg is "--filter" or "--category" or "--tag" or "--size" or "--budget" or "--out" or "--parallel" or "--samples" or "--spec" or "--input" or "--trace")
+            else if (arg is "--filter" or "--category" or "--tag" or "--size" or "--budget" or "--out" or "--parallel" or "--samples" or "--spec" or "--input" or "--trace" or "--label" or "--description")
             {
                 if (i + 1 >= args.Count)
                 {
@@ -98,6 +99,9 @@ public static class BenchmarkCli
 
             case "compare" when words.Count == 3:
                 return CompareRuns(words[1], words[2], output, error);
+
+            case "gate" when words.Count == 3:
+                return RunGate(words[1], words[2], Values(options, "--label"), Value(options, "--description"), output, error);
 
             case "check-budgets":
                 string spec = Value(options, "--spec") ?? "docs/spec/35-nfr-performance.md";
@@ -188,6 +192,26 @@ public static class BenchmarkCli
             IReadOnlyList<ComparisonEntry> entries = Comparer.Compare(ResultWriter.FromJson(File.ReadAllText(baseline)), ResultWriter.FromJson(File.ReadAllText(candidate)));
             output.Write(Comparer.ToMarkdown(entries));
             return entries.Any(entry => entry.Verdict == ComparisonVerdict.Regression) ? 1 : 0;
+        }
+        catch (Exception exception) when (exception is IOException or JsonException)
+        {
+            error.WriteLine($"powersharp-bench: {exception.Message}");
+            return 2;
+        }
+    }
+
+    private static int RunGate(string baseline, string candidate, IReadOnlyList<string> labels, string? descriptionFile, TextWriter output, TextWriter error)
+    {
+        try
+        {
+            GateOutcome outcome = Gate.Judge(
+                ResultWriter.FromJson(File.ReadAllText(baseline)),
+                ResultWriter.FromJson(File.ReadAllText(candidate)),
+                labels,
+                descriptionFile is null ? null : File.ReadAllText(descriptionFile));
+            output.Write(Comparer.ToMarkdown(outcome.Entries));
+            output.WriteLine((outcome.Passed ? "gate passed: " : "gate failed: ") + outcome.Summary);
+            return outcome.Passed ? 0 : 1;
         }
         catch (Exception exception) when (exception is IOException or JsonException)
         {

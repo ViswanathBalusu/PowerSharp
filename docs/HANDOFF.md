@@ -46,7 +46,7 @@ Everything builds. The first test below always fails, two more fail now and then
 
 - `T39.03.05`: exports, contact sheets and outline builds run as tasks; the server has no import tool yet. The converter writes every format, PPT, PPS and POT included. `T27.22.01`: only the `pdf` slot of an export request has a contract. `T27.22.05`: `preflight` is empty until S27.23.
 - Command line program: `T34.09.05` (`validate --schema`) waits for D-087. `T34.10.01` (describe) waits for `T38.02.06` and `T38.07.05`, and `T34.10.06` for it. The number of hidden slides of a PPTX is known only after loading. Ctrl+C, SIGTERM and `--timeout` were tried on macOS only.
-- Tasks that need an idle computer: `T07.26.02`, `T11.26.01`, `T08.13.01`, `T11.26.03`.
+- Tasks that need an idle computer: `T11.26.01`, `T08.13.01`, `T11.26.03`.
 - Waiting for a decision or another story: `T31.15.06` (D-123), `T31.18.05` (S36.02), `T27.16.07` (veraPDF).
 - The corpus deck `ole-embedded` shows a product icon and must be remade with an own icon. Privacy and licence reviews of the team decks are pending.
 - The benchmark gate compares only with the previous night and needs a fixed baseline; numbers from the PC do not apply to the Mac.
@@ -104,6 +104,7 @@ Everything builds. The first test below always fails, two more fail now and then
 - Transitions: Honeycomb, Vortex, Shred, Wind, Prestige, Checker and the random kinds do not match PowerPoint; see `docs/animation/transitions.md`. 3D turns and jumps, font size, fill and line opacity effects are not drawn.
 - MCP over HTTP (S39.05, S39.07) had a security review; its findings are fixed. Still open: on macOS the final path of an opened file is not checked (`Sandbox/OpenedFile.cs`), so a short gap between check and open remains there, test it first on the Mac; no limit on requests per time; NativeAOT was published again on 2026-12-24 for osx-arm64 only.
 - HTML5 player (S30.15 to S30.17): `transitions.js` repeats numbers of `TransitionComposer`; whoever changes one changes the other and the pinned hash. Sounds of effects are not played, clip fronts are hard, and charts move as a whole. The browser tests need an installed Chrome or Edge and are inconclusive without one.
+- Benchmarks of chapter 35 (S35.03 to S35.06) measure size classes XS to M; L and XL were not run. On a busy M2 Max these missed their budget by two times or more (median in ms, budget in brackets): layout lint 4100 (400), structural lint 37.8 (15), load FODP 1205 (130), load flat OPC 617 (90), PDF of one slide 115 (12) and of the M deck 2587 (900), SVG, EMF and XPS of one slide 51, 75 and 145 (10, 10, 15), inspect 17.6 (2), thumbnail 42 (5), detect PPTX 1.07 (0.2), scene and display list 11.4 (3), dry run of 50 operations 72 (20), JPEG 40.6 (12), prompt text 50 (18), three raster islands 83 (40), `ForceRewrite` 42 (20). Measure them again on an idle computer before changing code. Retained memory needs a field in the result schema.
 - SmartArt (S18.31, S18.32): open are the review of 41 fixtures by a person (`T18.31.03`), a `StructuredList` sample for veraPDF (`T18.32.03`) and the layout benchmark (`T18.32.05`). Layout capacities were measured with Windows fonts.
 
 ## Tasks that are partly done
@@ -112,13 +113,17 @@ Code for most of these exists; look for it first and finish what is named here. 
 
 | Tasks | What is missing |
 |---|---|
-| `T07.26.02`, `T08.13.01`, `T11.26.01`, `T11.26.03`, `T13.17.01` to `.03`, `T15.22.04`, `T28.13.01` | Benchmarks or budgets that were missed or need an idle computer. Measured under load: removing a slide 29 ms (budget 1), scheme colors 436 ms (20) |
+| `T08.13.01`, `T11.26.01`, `T11.26.03`, `T13.17.01` to `.03`, `T15.22.04`, `T28.13.01` | Benchmarks or budgets that were missed or need an idle computer. Measured under load: removing a slide 29 ms (budget 1), scheme colors 436 ms (20) |
 | `T16.29.06`, `T16.29.07` | Chart budgets, measured/budget in ms: load 400/15, write 239/10, workbook 83/30, refresh 82/40, recalculation 214/50 |
 | `T02.06.07` | `Build.cs -- package` does all steps of the job; the `pack` job in `ci.yml` and its first green run are missing |
 | `T02.08.05`, `T02.08.08` | The workflows `_attest.yml` and `_verify-release.yml` and the command `release-notes` are there and never ran: they need a first prerelease. The check of `server/discover` needs the real `powersharp-mcp` (T39.08.02) |
 | `T02.08.07` | Not begun: docfx (D-020) is not on the allow-list of spec 02 section 2.2, so the owner has to add it there or choose the generator of our own |
 | `T35.01.02` | The capture and its test are there; the run on the CI legs is missing |
 | `T35.02.08` | `--trace` is there; a recorded run with `dotnet-trace` is missing in `docs/perf/tracing.md` |
+| `T35.03.03` | The catalog of inputs and the registration of generated decks are there; no licensed deck of the real world is registered |
+| `T35.05.06` | Measured for S, and for M and L with linked resources: a single page of the M deck is refused (PS3010), because its video is over the limit |
+| `T35.09.01` | The gate is a command of the benchmark tool; the workflow is missing. A quick run of all benchmarks takes about 17 minutes, mostly warm-up, and has a deadline of 10, so pull requests need a selection |
+| `T36.02.08` | The groups `hostile` and `malformed` are filled; `m0-smoke` and `m1-roundtrip` need a person who reviews the privacy of each deck |
 | `T14.12.04` | The kernels, the switch and the harness are done, also for Arm. Lanczos takes 52.5 ms on a busy M2 Max; the budget of 25 ms (NFR-IMG-005) is for 256-bit vectors: run `ResampleBenchmarks.Measure()` on x64. |
 | `T14.27.04` | The nightly job is there (16 targets, 60 minutes each) and the cancellation is tested; its test, a planted crash that opens an issue, needs GitHub |
 | `T24.28.04` | The seeds are in `fuzz/regressions/`; the clean run of 24 hours is missing |
@@ -160,7 +165,6 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T21.16.04` | The tests are done; the comparison between Windows and Linux is in `weekly.yml` and was never run |
 | `T21.16.05` | Done but for the losses that `PartKindPreservationTests` still lists: marks and alternate content inside some frames, and the place of kept content among its siblings in some lists |
 | `T21.16.06` | The Microsoft 365 fixtures are made by hand; parts that only PowerPoint makes (Loop, cameo, live feed) are missing |
-| `T21.19.01` | Loading 100 slides allocates 63.2 MB, budget 62.9 MB (0.43 % over); the time is met. Not profiled |
 | `T21.14.04` | Encrypted round trips are tested, with PowerPoint's files too; the output was not opened in PowerPoint |
 | `T14.11.05` | Blocked: no file of the corpus has a PICT picture, which its test needs |
 | `T33.07.02` | Done; no VBA signature made by Office was available, the tests sign with their own certificates |

@@ -1193,7 +1193,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.19.01 — Load benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: S21.04, T21.22.01
 - Spec: NFR-PPTX-001, TR-PPTX-014

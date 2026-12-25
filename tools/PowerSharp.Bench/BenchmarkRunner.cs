@@ -53,11 +53,12 @@ public sealed class BenchmarkRunner : IBenchmarkRunner
     public BenchmarkResult Run(IBenchmark benchmark)
     {
         ArgumentNullException.ThrowIfNull(benchmark);
-        BenchmarkDescriptor descriptor = benchmark.Descriptor;
         int degree = _options.DegreeOfParallelism;
         benchmark.Setup(degree);
         try
         {
+            // Read after the setup, so that the hash of a generated input is that of the bytes measured (FR-NFR-052).
+            BenchmarkDescriptor descriptor = benchmark.Descriptor;
             using Workers workers = new(benchmark, degree, _options.Clock);
             (int warmups, string warmupEnd) = WarmUp(workers);
 

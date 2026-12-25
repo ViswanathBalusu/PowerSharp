@@ -169,7 +169,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.03.01 — Generator core and typical slide
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T35.02.01
 - Spec: FR-NFR-050, FR-NFR-053
@@ -179,7 +179,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.03.02 — Size classes and formats
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.03.01
 - Spec: FR-NFR-050
@@ -211,9 +211,9 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.04.01 — PPTX load benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
-- Depends on: T35.03.03
+- Depends on: T35.03.02
 - Spec: NFR-NFR-001, NFR-NFR-002, NFR-NFR-003, NFR-NFR-004, NFR-NFR-008, NFR-NFR-010
 - Files: benchmarks/PowerSharp.Benchmarks/Load/PptxLoadBenchmarks.cs
 - Done when: Load per size class, `Inspect` and flat OPC load are measured, asserting that no media bytes are read.
@@ -221,7 +221,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.04.02 — PPTX save and edit benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.04.01
 - Spec: NFR-NFR-005, NFR-NFR-006, NFR-NFR-007
@@ -231,7 +231,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.04.03 — Encrypted open benchmark
 
-- Status: todo
+- Status: done
 - Milestone: M5
 - Estimate: S
 - Depends on: T35.04.01, S32.01
@@ -265,7 +265,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.05.01 — Rendering benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T35.03.01, S25.07
 - Spec: NFR-NFR-020, NFR-NFR-021, NFR-NFR-022, NFR-NFR-023, NFR-NFR-024, NFR-NFR-025, NFR-NFR-026
@@ -275,7 +275,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.05.02 — Chart and SmartArt rendering benchmarks
 
-- Status: todo
+- Status: done
 - Milestone: M4
 - Estimate: S
 - Depends on: T35.05.01, S16.01, S18.01
@@ -286,7 +286,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.05.03 — PDF, XPS, SVG and EMF export benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T35.05.01, S27.01, S28.02, S29.01, S29.13
 - Spec: NFR-NFR-040, NFR-NFR-041, NFR-NFR-042, NFR-NFR-043, NFR-NFR-044
@@ -339,7 +339,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.06.01 — DeckView and ref benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.03.02, S38.02
 - Spec: NFR-NFR-080, NFR-NFR-081, NFR-NFR-082
@@ -349,7 +349,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.06.02 — Operation, history and lint benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.06.01, S38.03, S38.04, S38.06
 - Spec: NFR-NFR-083, NFR-NFR-084, NFR-NFR-090
@@ -359,7 +359,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.06.03 — Vision, builder and chunking benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.06.01, S38.05, S38.08, S38.09
 - Spec: NFR-NFR-085, NFR-NFR-086, NFR-NFR-087

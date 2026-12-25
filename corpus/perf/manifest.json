@@ -1,0 +1,13 @@
+{
+  "inputs": [
+    {"id": "corpusgen/l-1.pptx", "sha256": "b5766d76448cd9fe24118a4103c38001ad5485d516801f4187bbf305526376c3", "bytes": 242904115, "source": "generated", "license": "MIT"},
+    {"id": "corpusgen/m-1.fodp", "sha256": "2668c296adab3a27fd541f21c2df54f380c26256b4118ec56e4e1b7f72195569", "bytes": 81285953, "source": "generated", "license": "MIT"},
+    {"id": "corpusgen/m-1.fopc", "sha256": "c8f84fbd8838fe5ee9420f31f9e0bbac7fb0b5e88b8ef1e8c2ffc77e59d1ebd9", "bytes": 53290180, "source": "generated", "license": "MIT"},
+    {"id": "corpusgen/m-1.odp", "sha256": "fa8b1772427a92e9eebff1fc5d7caf1f126105ef1fc488a217c05cb399c1e300", "bytes": 37764219, "source": "generated", "license": "MIT"},
+    {"id": "corpusgen/m-1.ppt", "sha256": "0026beb88cec0167a6fc19bab2ca1729583a30db1931ee29bce081b35bae0c58", "bytes": 18451968, "source": "generated", "license": "MIT"},
+    {"id": "corpusgen/m-1.pptx", "sha256": "831b1318a649400696ddd8974e3a38b7af38ec14b3bb02a782eb323a5aa13002", "bytes": 38027614, "source": "generated", "license": "MIT"},
+    {"id": "corpusgen/s-1.pptx", "sha256": "6247f590c805bede6eaa0f8da68cd26649502fabfbde9173904c275e80219610", "bytes": 1977437, "source": "generated", "license": "MIT"},
+    {"id": "corpusgen/xl-1.pptx", "sha256": "45970038c0629677d4c69970141633e3e284c9d11469578258f3e7505f4273f3", "bytes": 553351332, "source": "generated", "license": "MIT"},
+    {"id": "corpusgen/xs-1.pptx", "sha256": "295194773e19bb2b5a25a85e373c0bc5c53dfdcd7c4c0383ae42af2b47f6cd63", "bytes": 294388, "source": "generated", "license": "MIT"}
+  ]
+}

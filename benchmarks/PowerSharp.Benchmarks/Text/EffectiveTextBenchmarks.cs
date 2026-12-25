@@ -71,38 +71,17 @@ public static class EffectiveTextBenchmarks
         for (int i = -warmup; i < iterations; i++)
         {
             using Presentation presentation = CreateDeck();
-            var all = new System.Collections.Generic.List<Run>(Slides * RunsPerSlide);
-            foreach (Slide slide in presentation.Slides)
-            {
-                foreach (Shape shape in slide.Shapes.Descendants())
-                {
-                    if (shape is AutoShape { TextBody: { } body })
-                    {
-                        foreach (Paragraph paragraph in body.Paragraphs)
-                        {
-                            all.AddRange(paragraph.Runs);
-                        }
-                    }
-                }
-            }
+            System.Collections.Generic.List<Run> all = Runs(presentation);
 
             runs = all.Count;
             GC.Collect();
             long before = GC.GetAllocatedBytesForCurrentThread();
             var clock = Stopwatch.StartNew();
-            foreach (Run run in all)
-            {
-                _ = run.GetEffective().Size;
-            }
-
+            Resolve(all);
             clock.Stop();
             long after = GC.GetAllocatedBytesForCurrentThread();
             var again = Stopwatch.StartNew();
-            foreach (Run run in all)
-            {
-                _ = run.GetEffective().Size;
-            }
-
+            Resolve(all);
             again.Stop();
             if (i >= 0)
             {
@@ -116,6 +95,41 @@ public static class EffectiveTextBenchmarks
         Array.Sort(cached);
         Array.Sort(bytes);
         return new EffectiveTextResult(runs, resolve[iterations / 2], bytes[iterations / 2], cached[iterations / 2]);
+    }
+
+    /// <summary>Lists every run of every shape of the deck.</summary>
+    /// <param name="presentation">The deck.</param>
+    /// <returns>The runs in slide order.</returns>
+    public static System.Collections.Generic.List<Run> Runs(Presentation presentation)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        var all = new System.Collections.Generic.List<Run>(Slides * RunsPerSlide);
+        foreach (Slide slide in presentation.Slides)
+        {
+            foreach (Shape shape in slide.Shapes.Descendants())
+            {
+                if (shape is AutoShape { TextBody: { } body })
+                {
+                    foreach (Paragraph paragraph in body.Paragraphs)
+                    {
+                        all.AddRange(paragraph.Runs);
+                    }
+                }
+            }
+        }
+
+        return all;
+    }
+
+    /// <summary>Reads the effective size of every run.</summary>
+    /// <param name="runs">The runs.</param>
+    public static void Resolve(System.Collections.Generic.IReadOnlyList<Run> runs)
+    {
+        ArgumentNullException.ThrowIfNull(runs);
+        for (int i = 0; i < runs.Count; i++)
+        {
+            _ = runs[i].GetEffective().Size;
+        }
     }
 }
 

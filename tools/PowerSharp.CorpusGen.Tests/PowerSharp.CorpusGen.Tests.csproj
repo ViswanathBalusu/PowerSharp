@@ -1,0 +1,15 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!-- Tests of powersharp-corpusgen (story S35.03). MSTest.Sdk is pinned in global.json. -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.CorpusGen.Tests</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.CorpusGen\PowerSharp.CorpusGen.csproj" />
+    <!-- One iteration of every benchmark up to size class M, so that the tests keep them working (T35.05.06). -->
+    <ProjectReference Include="..\..\benchmarks\PowerSharp.Benchmarks\PowerSharp.Benchmarks.csproj" />
+  </ItemGroup>
+
+</Project>
