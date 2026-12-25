@@ -1,8 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Concurrent;
+using PowerSharp.Graphics.Backends;
+using PowerSharp.Graphics.Images;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering;
+using PowerSharp.Rendering.Raster;
 using PowerSharp.Testing.Corpus;
 using PowerSharp.Text.Fonts;
 
@@ -77,7 +80,10 @@ public sealed class EmfRoundTripTests
 
             using (presentation)
             {
-                using var session = RenderSession.Create(presentation);
+                // As the export does it: what a perspective camera sees is a picture with the exact view of the camera (T24.06.09).
+                var islands = new Islands();
+                using var session = RenderSession.Create(presentation, new RenderOptions { Contributors = SceneContributors.Default with { Islands = islands } });
+                islands.Pictures = session.ImageMaterializer;
                 foreach (PageRef page in session.GetPages(PageSelection.AllSlides with { IncludeHidden = true }))
                 {
                     Slide slide = presentation.Slides[page.Index];
@@ -118,5 +124,15 @@ public sealed class EmfRoundTripTests
         TestContext.WriteLine(FormattableString.Invariant($"{files.Length} files, {unreadable.Count} not loaded, {slides.Length} slides."));
         string[] poor = [.. listed, .. slides.Where(s => s.Plus < MinPlus || s.Gdi < MinGdi).Select(s => FormattableString.Invariant($"{s.Slide} {s.Plus:F4} {s.Gdi:F4}"))];
         Assert.IsEmpty(poor, string.Join('\n', poor));
+    }
+
+    private sealed class Islands : IRasterIslandRenderer
+    {
+        public IImageMaterializer? Pictures { get; set; }
+
+        public RasterIsland Render(IslandRequest request, CancellationToken ct)
+        {
+            return new ManagedRasterBackend(new RasterBackendOptions { ImageMaterializer = Pictures! }).Render(request, ct);
+        }
     }
 }

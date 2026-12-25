@@ -28,7 +28,8 @@ public sealed record SceneContributors(
 
     /// <summary>
     /// Gets what makes pixels of the shapes that a perspective camera sees, which are drawn as a picture with the exact view of the camera (FR-SCN-185), for example a
-    /// <see cref="Raster.ManagedRasterBackend"/> that reads the pictures of the presentation. With <see langword="null"/>, the default, they are drawn as vectors with the nearest parallel view.
+    /// <see cref="Raster.ManagedRasterBackend"/> that reads the pictures of the presentation. With <see langword="null"/>, the default, every export and every method that renders to
+    /// pixels uses such a backend, and a page that a <see cref="RenderSession"/> or <c>BuildScene</c> gives has them as vectors with the nearest parallel view.
     /// </summary>
     public IRasterIslandRenderer? Islands { get; init; }
 

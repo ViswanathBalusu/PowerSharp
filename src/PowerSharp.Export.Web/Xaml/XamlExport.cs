@@ -63,7 +63,8 @@ public static class XamlExport
         using var scene = new ExportPageSource(
             presentation,
             used.Rendering.WithoutChartDataTables() with { Diagnostics = sink, IncludeHiddenSlides = used.IncludeHiddenSlides || used.Rendering.IncludeHiddenSlides },
-            SlidePageLayout.Default);
+            SlidePageLayout.Default,
+            used.Runtime.Limits);
         IReadOnlyList<PageRef> pages = scene.GetPages(used.Pages);
         if (pages.Count == 0)
         {

@@ -7,8 +7,10 @@ using System.Threading;
 using PowerSharp.Animation;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Animation;
 using PowerSharp.Rendering.Export;
+using PowerSharp.Rendering.Raster;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 
@@ -25,10 +27,11 @@ internal sealed class ExportPageSource : IDisposable
     /// <param name="presentation">The presentation. It must not change during the export.</param>
     /// <param name="rendering">How the pages are built.</param>
     /// <param name="layout">What the pages show; it takes the place of <see cref="RenderOptions.PageLayout"/>.</param>
-    internal ExportPageSource(Presentation presentation, RenderOptions rendering, PageLayoutOptions layout)
+    /// <param name="limits">The limits of the export, or <see langword="null"/> for <see cref="ResourceLimits.Server"/>.</param>
+    internal ExportPageSource(Presentation presentation, RenderOptions rendering, PageLayoutOptions layout, ResourceLimits? limits = null)
     {
         _presentation = presentation;
-        Session = RenderSession.Create(presentation, rendering with { PageLayout = layout }, fonts: null, caches: CacheSwitch.Export);
+        Session = SessionIslands.CreateSession(presentation, rendering with { PageLayout = layout }, fonts: null, CacheSwitch.Export, RasterLimits.From(limits ?? ResourceLimits.Server));
     }
 
     internal RenderSession Session { get; }

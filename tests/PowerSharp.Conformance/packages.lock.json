@@ -336,6 +336,13 @@
           "PowerSharp.Primitives": "[0.1.0-dev, )"
         }
       },
+      "stylingsample": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
       "Microsoft.Extensions.AI.Abstractions": {
         "type": "CentralTransitive",
         "requested": "[11.1.0, )",

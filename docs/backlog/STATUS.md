@@ -13,7 +13,7 @@
 | [E07](E07-document-model.md) | Presentation document model | 30 | 147 | 142 | 0 | 0 | 200.3 |
 | [E08](E08-themes-styles.md) | Themes, color mapping and style matrix | 14 | 68 | 61 | 0 | 0 | 75.5 |
 | [E09](E09-shapes-geometry.md) | Shapes and geometry | 29 | 160 | 147 | 0 | 0 | 186 |
-| [E10](E10-fill-line-effects-3d.md) | Fill, line, effects and 3D | 26 | 141 | 120 | 0 | 0 | 170 |
+| [E10](E10-fill-line-effects-3d.md) | Fill, line, effects and 3D | 26 | 141 | 121 | 0 | 0 | 170 |
 | [E11](E11-text-model.md) | Text model | 29 | 136 | 134 | 0 | 0 | 188.5 |
 | [E12](E12-fonts-text-layout.md) | Fonts and text layout engine | 28 | 157 | 136 | 0 | 0 | 301 |
 | [E13](E13-tables.md) | Tables | 19 | 92 | 86 | 0 | 0 | 103.5 |
@@ -27,7 +27,7 @@
 | [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 103 | 0 | 0 | 153 |
 | [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 118 | 0 | 0 | 222 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 122 | 112 | 0 | 0 | 196.3 |
-| [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 162 | 127 | 0 | 0 | 250.8 |
+| [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 162 | 131 | 0 | 0 | 250.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 97 | 0 | 0 | 172 |
 | [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 78 | 0 | 0 | 180 |
 | [E27](E27-pdf-export.md) | PDF export | 26 | 145 | 111 | 0 | 0 | 209.3 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 64 | 0 | 0 | 148.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 219 | 153 | 0 | 0 | 328 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 121 | 0 | 0 | 253 |
-| **Total** | | 929 | 4872 | 3958 | 0 | 1 | 7141.5 |
+| **Total** | | 929 | 4872 | 3963 | 0 | 1 | 7141.5 |
 
 Requirements defined in the spec: 8864.
 

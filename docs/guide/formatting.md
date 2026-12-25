@@ -117,3 +117,7 @@ shape.Format.Materialize();
 ## Agents
 
 Agents change the same things with [formatting operations](../agents/operations/formatting.md).
+
+## Sample
+
+[samples/Formatting/StylingSample](../../samples/Formatting/StylingSample/Program.cs) styles shapes with a gradient, a pattern, a picture, an arrow and shadows on a slide with a background, and writes the slide as PPTX and PNG.

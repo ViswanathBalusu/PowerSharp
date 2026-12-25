@@ -1,0 +1,6 @@
+background: GradientFill
+Gradient: fill GradientFill, line end none, effects none
+Pattern: fill PatternFill, line end none, effects shadow
+Picture: fill PictureFill, line end none, effects shadow, glow
+Arrow: fill SolidFill, line end Triangle, effects none
+styling.png: 1280 x 720

@@ -112,6 +112,7 @@
     <Project Path="samples/Fonts/DeterministicRendering/DeterministicRendering.csproj" />
     <Project Path="samples/Fonts/EmbedFonts/EmbedFonts.csproj" />
     <Project Path="samples/Fonts/MeasureAndFit/MeasureAndFit.csproj" />
+    <Project Path="samples/Formatting/StylingSample/StylingSample.csproj" />
     <Project Path="samples/Mcp/EmbeddedServer/EmbeddedServer.csproj" />
     <Project Path="samples/Media/EmbedWorkbookSample/EmbedWorkbookSample.csproj" />
     <Project Path="samples/Media/VideoWithCaptionsSample/VideoWithCaptionsSample.csproj" />

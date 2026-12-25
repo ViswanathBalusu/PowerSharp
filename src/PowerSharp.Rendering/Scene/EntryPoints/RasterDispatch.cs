@@ -31,7 +31,7 @@ internal sealed class RasterDispatch : IDisposable
         RasterBackendOptions given = raster.BackendOptions ?? RasterBackendOptions.Default;
         var diagnostics = new DiagnosticsReporter(given.Diagnostics ?? scene.Diagnostics ?? DiagnosticsSinks.Null);
         RasterEncoder.RequireSupported(raster.Format, diagnostics);
-        Session = RenderSession.Create(presentation, scene, fonts);
+        Session = SessionIslands.CreateSession(presentation, scene, fonts, CacheSwitch.Enabled, given.Limits);
         try
         {
             _backend = given with

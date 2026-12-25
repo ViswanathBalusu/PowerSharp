@@ -94,7 +94,8 @@ internal sealed class PdfExportJob : IDisposable
                 ColorGlyphs = _options.Fonts.ColorGlyphs ? _options.Rendering.ColorGlyphs : ColorGlyphMode.Never,
                 MetafilesAsImages = _options.Images.MetafilesAsPng,
             },
-            _options.Layout);
+            _options.Layout,
+            _options.Runtime.Limits);
         _session = _scene.Session;
         _source = new PdfPageSource(_scene, _options, _reporter);
         int[] slides = [.. (_options.Rendering.IncludeHiddenSlides ? _options.Pages with { IncludeHidden = true } : _options.Pages).Resolve(_presentation).Select(static position => position - 1)];

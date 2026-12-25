@@ -21,6 +21,8 @@
     <!-- T29.11.04: the security scan reads whole SVG exports. -->
     <ProjectReference Include="..\..\src\PowerSharp.Export.Svg\PowerSharp.Export.Svg.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Export.Xps\PowerSharp.Export.Xps.csproj" />
+    <!-- T10.25.03: the round trip of the deck that the formatting sample writes. -->
+    <ProjectReference Include="..\..\samples\Formatting\StylingSample\StylingSample.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 

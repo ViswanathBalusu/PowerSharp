@@ -81,6 +81,9 @@ internal sealed class PageBuildState
     /// <summary>Gets the pattern tiles that the display list of the page has.</summary>
     internal Dictionary<PatternTileKey, SubListId> PatternTiles { get; } = [];
 
+    /// <summary>Gets the tiles of ink effects that the display list of the page has.</summary>
+    internal Dictionary<InkTileKey, SubListId> InkTiles { get; } = [];
+
     /// <summary>Gets the vector images that the display list of the page has.</summary>
     internal Dictionary<VectorImage, SubListId> VectorImages => ForTone(_vectorImages);
 

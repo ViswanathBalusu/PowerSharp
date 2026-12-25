@@ -522,7 +522,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.06.09 — Raster islands for perspective in every export
 
-- Status: todo
+- Status: done
 - Priority: P2
 - Estimate: S
 - Depends on: T24.06.06
@@ -1659,13 +1659,13 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.23.02 — Curved, freehand and scribble styles
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T24.23.01, T24.02.08
 - Spec: FR-SCN-107
 - Files: src/PowerSharp.Rendering/Scene/Strokes/Sketch/SketchStrokeEmitter.cs
 - Done when: Sketched lines displace each sample along its normal by noise of amplitude 0.5 W + 0.5 pt (`curved`) or 1.5 W + 1 pt (`freehand`), and `scribble` draws the outline twice with independent noise; the perturbed path is stroked with the line's style and paint, and arrowheads attach to the perturbed ends; the style comes from the chapter 10 line sketch property.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Strokes/SketchStrokeTests.cs (the maximum displacement stays within the amplitude; scribble emits two strokes; a display-list snapshot per style on a rectangle).
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Strokes/SketchStrokeTests.cs (the maximum displacement stays within the amplitude; scribble strokes one path with two figures, so that a translucent line does not darken where the passes cross; a display-list snapshot per style on a rectangle).
 
 #### T24.23.03 — Sketch visual tests
 
@@ -1702,7 +1702,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.24.02 — Linearization of chains and trees
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T24.24.01
 - Spec: FR-SCN-183
@@ -2035,13 +2035,13 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.29.01 — Rendering guide
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SCN-490, FR-SCN-491, FR-SCN-492
 - Files: docs/guides/rendering.md
 - Done when: The guide explains render sessions, page selection and page layouts (slides, notes pages, handouts, comments areas), render options (fonts, hidden content, colour modes, ink, links, tagging, element markers, 3D-text and line-end switches), shape images, vector shape pages and thumbnails, contributors and the diagnostics PS2401–PS2414, each with a runnable snippet.
-- Tests: tests/PowerSharp.Samples.Tests/GuideSnippetTests.cs compiles and runs the guide's snippets.
+- Tests: tests/PowerSharp.Rendering.Tests/Docs/RenderingGuideSnippets.cs compiles and runs the guide's snippets.
 
 #### T24.29.02 — Rendering samples
 

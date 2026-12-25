@@ -143,10 +143,19 @@ internal sealed class InkRenderer : IElementPart
             paintAlpha = 1f;
         }
 
+        bool isRectangle = brush.Tip == InkTip.Rectangle;
+        float aspect = height / width;
         PaintId paint;
         if (brush.Effect is not (InkEffect.None or InkEffect.Unknown))
         {
-            paint = InkEffectTextures.Add(builder, brush.Effect, paintAlpha);
+            if (paintAlpha < 1)
+            {
+                // The colors of a texture lie above each other, which a translucent paint would show.
+                builder.PushLayer(new LayerParams(paintAlpha));
+            }
+
+            // The line of an elliptical tip is drawn in a stretched space.
+            paint = builder.AddPaint(InkEffectTextures.Get(element.Page, brush.Effect, isRectangle ? Matrix3x2.Identity : Matrix3x2.CreateScale(1, 1 / aspect)));
         }
         else
         {
@@ -154,8 +163,6 @@ internal sealed class InkRenderer : IElementPart
             paint = builder.AddPaint(new SolidPaint(color with { A = color.A * paintAlpha }));
         }
 
-        bool isRectangle = brush.Tip == InkTip.Rectangle;
-        float aspect = height / width;
         if (isRectangle || varies)
         {
             (Vector2[] line, float[] values) = brush.FitToCurve && points.Length > 1 ? InkStrokeBuilder.Smooth(points, widths) : (points, widths);

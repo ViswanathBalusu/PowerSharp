@@ -131,7 +131,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T14.29.02`, `T14.29.03` | Done in the API; the operations do not offer `"focalPoint": "auto"` and `contentAware` yet |
 | `T16.29.05`, `T16.30.03` | Fuzz campaigns; the CI job of the samples was not run. Their AOT publish was run for osx-arm64: no IL warnings and the same transcripts |
 | `T15.08.04` | Done but for opening the object in PowerPoint. The file name label needs `OleIconRenderer` of PowerSharp.Rendering |
-| `T15.15.06`, `T15.21.04`, `T15.23.01` | Ink textures, checks in PowerPoint, documentation remarks |
+| `T15.15.06`, `T15.21.04`, `T15.23.01` | Ink textures are drawn, their likeness to those of PowerPoint is not measured; checks in PowerPoint, documentation remarks |
 | `T17.01.05`, `T17.02.05` | Comparison between platforms in CI; the vector-only guard per chart kind |
 | `T16.03.01`, `T16.17.08` | Done but for the reference files of PowerPoint (`"reference": null` in every scenario) |
 | `T18.11.05` | 13 of the 14 quick styles exist. No file of the corpus declares SunsetScene (`3d8`) and the gallery of PowerPoint 16 does not list it: it needs a file that uses it |

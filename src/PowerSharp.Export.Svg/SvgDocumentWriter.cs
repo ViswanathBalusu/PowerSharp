@@ -62,7 +62,7 @@ internal sealed class SvgDocumentWriter : IDisposable
 
         // The callback of a span needs the markers of the runs (FR-SVG-086).
         ElementMarkerLevel markers = options.Callbacks?.OnTextSpan is null ? options.Rendering.ElementMarkers : ElementMarkerLevel.Run;
-        Scene = new ExportPageSource(presentation, options.Rendering.WithoutChartDataTables() with { Diagnostics = _sink, ElementMarkers = markers, CroppedVectorsAsImages = options.DeleteCroppedAreas, MetafilesAsImages = options.MetafilesAsImages }, layout);
+        Scene = new ExportPageSource(presentation, options.Rendering.WithoutChartDataTables() with { Diagnostics = _sink, ElementMarkers = markers, CroppedVectorsAsImages = options.DeleteCroppedAreas, MetafilesAsImages = options.MetafilesAsImages }, layout, options.Runtime.Limits);
     }
 
     public ExportPageSource Scene { get; }

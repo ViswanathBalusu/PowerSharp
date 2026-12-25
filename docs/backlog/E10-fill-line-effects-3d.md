@@ -1671,13 +1671,13 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.25.03 — Samples
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T10.25.02
 - Spec: FR-FMT-410
 - Files: samples/Formatting/StylingSample/Program.cs
 - Done when: A sample styles shapes with gradients, patterns, picture fills, arrows, shadows and a background, and runs in CI producing a PPTX and a PNG.
-- Tests: CI runs the sample and validates the output with the round-trip harness.
+- Tests: tests/PowerSharp.Conformance/Formatting/StylingSampleTests.cs runs the sample and validates the output with the round-trip harness; `powersharp-eng run-samples` compares what it prints.
 
 #### T10.25.04 — Agent documentation
 

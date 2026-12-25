@@ -203,7 +203,8 @@
           "PowerSharp.Fuzz": "[0.1.0-dev, )",
           "PowerSharp.Imaging": "[0.1.0-dev, )",
           "PowerSharp.Packaging": "[0.1.0-dev, )",
-          "PowerSharp.TestUtilities": "[0.1.0-dev, )"
+          "PowerSharp.TestUtilities": "[0.1.0-dev, )",
+          "StylingSample": "[0.1.0-dev, )"
         }
       },
       "powersharp.conversion": {
@@ -353,6 +354,13 @@
         "dependencies": {
           "PowerSharp.Graphics": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )"
+        }
+      },
+      "stylingsample": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
         }
       },
       "Microsoft.Extensions.AI.Abstractions": {

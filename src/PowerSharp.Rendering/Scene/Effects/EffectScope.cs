@@ -12,6 +12,7 @@ using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.Themes;
 using CoreDiagnostics = PowerSharp.Diagnostics.DiagnosticDescriptors;
 
@@ -86,16 +87,21 @@ internal readonly record struct EffectScope(PageBuildState Page, EffectPlacement
         return isOpened;
     }
 
-    /// <summary>Gets the effects as a list and reports a graph that a list does not draw exactly (FR-FMT-130).</summary>
+    /// <summary>Gets the effects as a list and reports a graph that a list does not draw exactly (FR-FMT-130), and one of which the list is only a part (FR-SCN-183).</summary>
     internal static EffectList ToList(PageBuildState page, EffectProperties effects, string elementRef)
     {
-        EffectList list = EffectDagMapper.ToList(effects, out bool isExact);
-        if (!isExact)
+        LinearizedEffects linear = EffectDagMapper.Linearize(effects);
+        if (!linear.IsExact)
         {
             page.ReportOnce(CoreDiagnostics.EffectDAGRenderedApproximately, elementRef, elementRef);
         }
 
-        return list;
+        if (!linear.IsLinear)
+        {
+            page.ReportOnce(DiagnosticDescriptors.EffectDagApproximated, elementRef, elementRef);
+        }
+
+        return linear.Effects;
     }
 
     /// <summary>Gets the layers from the inside to the outside, with <see langword="null"/> for one without a visible effect.</summary>
