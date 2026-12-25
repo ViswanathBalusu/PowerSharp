@@ -149,7 +149,7 @@ internal sealed class PagePictureStrategy(PageRenderer renderer, ImageCollection
         TextGlyph end = last.Glyphs[^1];
         PdfPoint start = next.Glyphs[0].Origin;
         double limit = PointsPerEm * Math.Max(last.Size, next.Size);
-        return double.Hypot(end.Origin.X + end.Advance.X - start.X, end.Origin.Y + end.Advance.Y - start.Y) <= limit;
+        return DeterministicMath.Hypot(end.Origin.X + end.Advance.X - start.X, end.Origin.Y + end.Advance.Y - start.Y) <= limit;
     }
 
     private static Rect2D ToRect(in PdfRectangle bounds)

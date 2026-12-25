@@ -108,7 +108,8 @@ internal static class TextNormalization
         {
             PdfPoint a = first.Glyphs[i].Origin;
             PdfPoint b = second.Glyphs[i].Origin;
-            if (first.Glyphs[i].Code != second.Glyphs[i].Code || !(Math.Pow(a.X - b.X, 2) + Math.Pow(a.Y - b.Y, 2) <= most * most))
+            (double x, double y) = (a.X - b.X, a.Y - b.Y);
+            if (first.Glyphs[i].Code != second.Glyphs[i].Code || !((x * x) + (y * y) <= most * most))
             {
                 return false;
             }

@@ -95,14 +95,14 @@ internal static class MeasureConverter
     // The text runs along the line and is never upside down.
     private static void AddText(GroupShape group, OdfShapeAttributes attributes, OdfPageContext page, string text, double x, double y, double ux, double uy, double length)
     {
-        double angle = Math.Atan2(uy, ux);
+        double angle = DeterministicMath.Atan2(uy, ux);
         bool turned = angle is > (Math.PI / 2) + 1e-9 or <= (-Math.PI / 2) + 1e-9;
         if (turned)
         {
             angle += angle > 0 ? -Math.PI : Math.PI;
         }
 
-        (double sin, double cos) = Math.SinCos(angle);
+        (double sin, double cos) = DeterministicMath.SinCos(angle);
         double width = Math.Max(length, 3 * TextHeight);
 
         // Up and to the side as the reader of the text sees them.

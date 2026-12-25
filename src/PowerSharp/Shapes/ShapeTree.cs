@@ -231,25 +231,27 @@ public sealed partial class ShapeTree : ModelNode
     }
 
     // Depth-first, pre-order and without recursion, so the nesting depth does not touch the call stack. Enumerators of the
-    // collections are kept, so a change to any of them during enumeration throws.
+    // collections are kept, so a change to any of them during enumeration throws. Most trees have no group, and then there is no stack.
     private static IEnumerable<Shape> EnumerateSubtrees(ShapeCollection shapes)
     {
-        var pending = new Stack<ModelCollection<Shape>.Enumerator>();
-        pending.Push(shapes.GetEnumerator());
-        while (pending.Count > 0)
+        ModelCollection<Shape>.Enumerator current = shapes.GetEnumerator();
+        Stack<ModelCollection<Shape>.Enumerator>? outer = null;
+        while (true)
         {
-            ModelCollection<Shape>.Enumerator enumerator = pending.Pop();
-            if (!enumerator.MoveNext())
+            while (current.MoveNext())
             {
-                continue;
+                Shape shape = current.Current;
+                yield return shape;
+                if (shape is GroupShape group)
+                {
+                    (outer ??= []).Push(current);
+                    current = group.Shapes.GetEnumerator();
+                }
             }
 
-            Shape shape = enumerator.Current;
-            pending.Push(enumerator);
-            yield return shape;
-            if (shape is GroupShape group)
+            if (outer is null || !outer.TryPop(out current))
             {
-                pending.Push(group.Shapes.GetEnumerator());
+                yield break;
             }
         }
     }

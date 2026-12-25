@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Formats.Ppt.Tables;
@@ -331,8 +332,8 @@ internal static class AdjustValueMap
         double degrees = units / (double)Angle.UnitsPerDegree;
         if (width > 0 && height > 0 && width != height)
         {
-            (double sin, double cos) = Math.SinCos(degrees * Math.PI / 180);
-            degrees = Math.Atan2(sin / height, cos / width) * 180 / Math.PI;
+            (double sin, double cos) = DeterministicMath.SinCos(degrees * Math.PI / 180);
+            degrees = DeterministicMath.Atan2(sin / height, cos / width) * 180 / Math.PI;
         }
 
         return ToAdjust(degrees * 65536);
@@ -360,8 +361,8 @@ internal static class AdjustValueMap
         double degrees = fixedDegrees / 65536d;
         if (width > 0 && height > 0 && width != height)
         {
-            (double sin, double cos) = Math.SinCos(degrees * Math.PI / 180);
-            degrees = Math.Atan2(sin * height, cos * width) * 180 / Math.PI;
+            (double sin, double cos) = DeterministicMath.SinCos(degrees * Math.PI / 180);
+            degrees = DeterministicMath.Atan2(sin * height, cos * width) * 180 / Math.PI;
         }
 
         long units = Round(degrees * Angle.UnitsPerDegree);

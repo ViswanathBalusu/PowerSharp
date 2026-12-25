@@ -12,6 +12,7 @@ using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Formats.Odf.Media;
@@ -109,7 +110,7 @@ internal static class OdfMediaReader
     {
         return double.IsNaN(decibel) || decibel >= 0 ? Ratio.One
             : decibel <= SilentDecibel ? Ratio.Zero
-            : new Ratio((int)Math.Round(Ratio.UnitsPerWhole * Math.Pow(10, decibel / DecibelPerTen), MidpointRounding.AwayFromZero));
+            : new Ratio((int)Math.Round(Ratio.UnitsPerWhole * DeterministicMath.Pow(10, decibel / DecibelPerTen), MidpointRounding.AwayFromZero));
     }
 
     private static void ReadParameters(XmlReader reader, MediaFrame frame, OdfPageContext page, DiagnosticLocation? location)

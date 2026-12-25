@@ -38,7 +38,7 @@ internal static partial class KernelFixtureWriter
         int index = 0;
         foreach ((float scale, Size2I size) in s_scaledImages)
         {
-            foreach (Matrix3x2 turn in new[] { Matrix3x2.Identity, Matrix3x2.CreateRotation(0.5f), new Matrix3x2(1f, 0.15f, -0.5f, 1f, 0f, 0f) })
+            foreach (Matrix3x2 turn in new[] { Matrix3x2.Identity, Turn(0.5f), new Matrix3x2(1f, 0.15f, -0.5f, 1f, 0f, 0f) })
             {
                 foreach (RectangleF part in new RectangleF[] { new(0, 0, 1, 1), new(0.21f, 0.13f, 0.5f, 0.64f) })
                 {
@@ -62,7 +62,7 @@ internal static partial class KernelFixtureWriter
         {
             var size = new Size2I(131, 97);
             var whole = new RectangleF(0, 0, 1, 1);
-            Matrix3x2 device = Matrix3x2.CreateScale(size.Width, size.Height) * Matrix3x2.CreateRotation(0.2f) * Matrix3x2.CreateScale(scale) * Matrix3x2.CreateTranslation(12.3f, -4.6f);
+            Matrix3x2 device = Matrix3x2.CreateScale(size.Width, size.Height) * Turn(0.2f) * Matrix3x2.CreateScale(scale) * Matrix3x2.CreateTranslation(12.3f, -4.6f);
             text.Append(CultureInfo.InvariantCulture, $"draw.{index++} {ImageInterpolation.HighQuality} {size.Width} {size.Height} {Hex(device)} {Hex(whole)} {Hex([1f])} => {Drawn(ImageInterpolation.HighQuality, size, device, whole, 1f):x16}\n");
         }
 

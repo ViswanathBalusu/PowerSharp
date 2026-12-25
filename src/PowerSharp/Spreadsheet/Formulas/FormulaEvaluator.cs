@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Spreadsheet.Formulas;
 
@@ -540,7 +541,7 @@ internal sealed class FormulaEvaluator
             return CellValue.FromError(CellError.Num);
         }
 
-        return Coercion.NumberResult(Math.Pow(x, y));
+        return Coercion.NumberResult(DeterministicMath.Pow(x, y));
     }
 
     private FormulaValue Leaf(FormulaExpression node)

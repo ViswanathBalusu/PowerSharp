@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Imaging.Codecs.Png;
 
@@ -20,9 +21,8 @@ internal abstract class PngColorTransform
 /// (SMPTE ST 2084 as BT.2100 uses it), hybrid log-gamma (BT.2100) and the primaries of ITU-T H.273 (the values of cICP).
 /// </summary>
 /// <remarks>
-/// The functions are evaluated in double precision with <see cref="Math.Pow(double, double)"/> and <see cref="Math.Exp(double)"/>. The
-/// platform maths library may differ in the last bit between runtime identifiers, so a sample can differ by one 16-bit code between them;
-/// 8-bit output is the same (NFR-IMG-010 covers codecs, not colour management).
+/// The functions are evaluated in double precision with <see cref="DeterministicMath"/>, so that a sample is the same on every platform
+/// (FR-CORE-112).
 /// </remarks>
 internal static class PngTransfer
 {
@@ -56,7 +56,7 @@ internal static class PngTransfer
             return 1.0;
         }
 
-        return linear <= 0.0031308 ? 12.92 * linear : (1.055 * Math.Pow(linear, 1.0 / 2.4)) - 0.055;
+        return linear <= 0.0031308 ? 12.92 * linear : (1.055 * DeterministicMath.Pow(linear, 1.0 / 2.4)) - 0.055;
     }
 
     /// <summary>The inverse of <see cref="SrgbEncode"/>, encoded signal to linear light.</summary>
@@ -64,7 +64,7 @@ internal static class PngTransfer
     /// <returns>The linear value.</returns>
     internal static double SrgbDecode(double encoded)
     {
-        return encoded <= 0.04045 ? encoded / 12.92 : Math.Pow((encoded + 0.055) / 1.055, 2.4);
+        return encoded <= 0.04045 ? encoded / 12.92 : DeterministicMath.Pow((encoded + 0.055) / 1.055, 2.4);
     }
 
     /// <summary>The PQ electro-optical transfer function: an encoded signal from 0 to 1 to luminance in cd/m².</summary>
@@ -73,10 +73,10 @@ internal static class PngTransfer
     internal static double PqDecode(double encoded)
     {
         double e = Math.Clamp(encoded, 0.0, 1.0);
-        double power = Math.Pow(e, 1.0 / PqM2);
+        double power = DeterministicMath.Pow(e, 1.0 / PqM2);
         double numerator = Math.Max(power - PqC1, 0.0);
         double denominator = PqC2 - (PqC3 * power);
-        return denominator <= 0.0 ? PqPeak : PqPeak * Math.Pow(numerator / denominator, 1.0 / PqM1);
+        return denominator <= 0.0 ? PqPeak : PqPeak * DeterministicMath.Pow(numerator / denominator, 1.0 / PqM1);
     }
 
     /// <summary>The inverse of <see cref="PqDecode"/>: luminance in cd/m² to the encoded signal from 0 to 1.</summary>
@@ -85,8 +85,8 @@ internal static class PngTransfer
     internal static double PqEncode(double luminance)
     {
         double y = Math.Clamp(luminance / PqPeak, 0.0, 1.0);
-        double power = Math.Pow(y, PqM1);
-        return Math.Pow((PqC1 + (PqC2 * power)) / (1.0 + (PqC3 * power)), PqM2);
+        double power = DeterministicMath.Pow(y, PqM1);
+        return DeterministicMath.Pow((PqC1 + (PqC2 * power)) / (1.0 + (PqC3 * power)), PqM2);
     }
 
     /// <summary>The inverse of the HLG opto-electronic transfer function: an encoded signal from 0 to 1 to scene light from 0 to 1.</summary>
@@ -95,7 +95,7 @@ internal static class PngTransfer
     internal static double HlgDecode(double encoded)
     {
         double e = Math.Clamp(encoded, 0.0, 1.0);
-        return e <= 0.5 ? e * e / 3.0 : (Math.Exp((e - HlgC) / HlgA) + HlgB) / 12.0;
+        return e <= 0.5 ? e * e / 3.0 : (DeterministicMath.Exp((e - HlgC) / HlgA) + HlgB) / 12.0;
     }
 
     /// <summary>Gets the chromaticities of a colour primaries code of ITU-T H.273 (the second field of cICP).</summary>
@@ -242,7 +242,7 @@ internal sealed class PngGammaTransform : PngColorTransform
         double exponent = 100_000.0 / gamma;
         for (int sample = 0; sample < _table.Length; sample++)
         {
-            double linear = Math.Pow(sample / 65535.0, exponent);
+            double linear = DeterministicMath.Pow(sample / 65535.0, exponent);
             _table[sample] = ToSample(PngTransfer.SrgbEncode(linear));
         }
     }
@@ -427,7 +427,7 @@ internal sealed class PngHdrTransform : PngColorTransform
             {
                 // Scene light to display light: the system gamma depends on the luminance of the pixel (BT.2100, table 5).
                 double scene = (Bt2020Red * red) + (Bt2020Green * green) + (Bt2020Blue * blue);
-                double gain = HlgDisplayPeak * Math.Pow(Math.Max(scene, 0.0), HlgSystemGamma - 1.0);
+                double gain = HlgDisplayPeak * DeterministicMath.Pow(Math.Max(scene, 0.0), HlgSystemGamma - 1.0);
                 red *= gain;
                 green *= gain;
                 blue *= gain;

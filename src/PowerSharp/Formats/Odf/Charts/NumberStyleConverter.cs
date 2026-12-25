@@ -10,6 +10,7 @@ using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Writer;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Spreadsheet;
 
@@ -743,7 +744,7 @@ internal static class NumberStyleConverter
 
             if (section.ScalingCount > 0 && section.ScalingCount <= 5)
             {
-                MasterPageWriter.Attribute(writer, OdfNamespace.Number, "display-factor", OdfNumber.Format(Math.Pow(1000, section.ScalingCount)));
+                MasterPageWriter.Attribute(writer, OdfNamespace.Number, "display-factor", OdfNumber.Format(DeterministicMath.Pow(1000, section.ScalingCount)));
             }
         }
 

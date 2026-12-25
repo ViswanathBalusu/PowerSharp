@@ -86,9 +86,14 @@
     <RemoveDir Directories="$(_McpBinaryFolder);$(_McpBinaryDrop)" />
     <Copy SourceFiles="$(PublishDir)$(AssemblyName)$(_McpBinaryExtension)" DestinationFiles="$(_McpBinaryDrop)$(_McpBinaryName)" />
 
+    <!-- Exec runs a batch file on Windows, where one percent sign is lost (eng/Packaging.targets). -->
+    <PropertyGroup>
+      <_McpPercent>%25</_McpPercent>
+      <_McpPercent Condition="$([MSBuild]::IsOSPlatform('Windows'))">%25%25</_McpPercent>
+    </PropertyGroup>
     <!-- Without git or outside a checkout the command fails, and the SBOM keeps the time of the build. -->
     <Exec Condition="'$(_McpTimestamp)' == ''"
-          Command="git log -1 --format=%25ct"
+          Command="git log -1 --format=$(_McpPercent)ct"
           WorkingDirectory="$(MSBuildProjectDirectory)"
           ConsoleToMSBuild="true"
           StandardOutputImportance="low"

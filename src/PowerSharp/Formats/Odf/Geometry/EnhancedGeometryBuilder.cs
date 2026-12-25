@@ -7,6 +7,7 @@ using PowerSharp.Formats.Odf.Slides;
 using PowerSharp.Formats.Ppt.Geometry;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Shapes.Geometry;
 
@@ -288,7 +289,7 @@ internal sealed class EnhancedGeometryBuilder
         double start = from * Math.PI / 180;
         double startAngle = OdfPathGeometry.ToModelAngle(start, radiusX, radiusY);
         double endAngle = OdfPathGeometry.ToModelAngle(start + (swing * Math.PI / 180), radiusX, radiusY);
-        (double sin, double cos) = Math.SinCos(start);
+        (double sin, double cos) = DeterministicMath.SinCos(start);
         Arc(
             new ModelArc(
                 centerX + (radiusX * cos),

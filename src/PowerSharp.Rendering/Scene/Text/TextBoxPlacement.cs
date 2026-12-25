@@ -35,7 +35,7 @@ internal readonly record struct TextBoxPlacement(SizeF Size, Matrix3x2 Rectangle
         Matrix3x2 transform = Matrix3x2.CreateTranslation(-size.Width / 2, -size.Height / 2) * turn * Matrix3x2.CreateTranslation(center);
 
         // The matrix has single precision. Rounding brings back angles such as 45 degrees, where upright text changes its rectangle.
-        double degrees = Math.Round(double.Atan2Pi(turn.M12, turn.M11) * 180, 3);
+        double degrees = Math.Round(DeterministicMath.Atan2(turn.M12, turn.M11) * 180 / Math.PI, 3);
         return new TextBoxPlacement(size, transform, (float)degrees);
     }
 }

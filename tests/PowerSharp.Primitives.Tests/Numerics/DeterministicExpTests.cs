@@ -12,7 +12,9 @@ namespace PowerSharp.Primitives.Tests.Numerics;
 /// (T04.02.02, FR-CORE-110, FR-CORE-111, FR-CORE-113). The reference is <see cref="HighPrecisionExp"/>, a BigInteger
 /// implementation with at least 400 fraction bits; the bound is 1 ULP of the exact result (FR-CORE-111).
 /// </summary>
+// Its tests use every processor themselves; beside them, small tests of other classes got none for ten seconds.
 [TestClass]
+[DoNotParallelize]
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-CORE-110")]
 [Requirement("FR-CORE-111")]

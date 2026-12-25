@@ -115,11 +115,14 @@
       <_PowerSharpDotnet>$(DOTNET_HOST_PATH)</_PowerSharpDotnet>
       <_PowerSharpDotnet Condition="'$(_PowerSharpDotnet)' == ''">dotnet</_PowerSharpDotnet>
       <_PowerSharpSbomTimestamp>$(SOURCE_DATE_EPOCH)</_PowerSharpSbomTimestamp>
+      <!-- Exec runs a batch file on Windows, where one percent sign is lost and git answers "ct", which is no time. -->
+      <_PowerSharpPercent>%25</_PowerSharpPercent>
+      <_PowerSharpPercent Condition="$([MSBuild]::IsOSPlatform('Windows'))">%25%25</_PowerSharpPercent>
     </PropertyGroup>
 
     <!-- Without git or outside a checkout the command fails, and the manifest keeps the time of the pack. -->
     <Exec Condition="'$(_PowerSharpSbomTimestamp)' == ''"
-          Command="git log -1 --format=%25ct"
+          Command="git log -1 --format=$(_PowerSharpPercent)ct"
           WorkingDirectory="$(MSBuildProjectDirectory)"
           ConsoleToMSBuild="true"
           StandardOutputImportance="low"

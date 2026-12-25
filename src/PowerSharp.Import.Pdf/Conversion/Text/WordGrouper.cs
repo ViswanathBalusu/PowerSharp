@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using PowerSharp.Import.Pdf.Fonts;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Unicode;
 
 namespace PowerSharp.Import.Pdf.Conversion.Text;
@@ -79,7 +80,7 @@ internal sealed class WordGrouper
             if (glyph.Text.Length != 0 && Find(glyph, size, most) is { } index && kept[index] is { } copy)
             {
                 kept[index] = null;
-                double offset = double.Hypot(copy.Start - glyph.Start, copy.Baseline - glyph.Baseline) / glyph.Size;
+                double offset = DeterministicMath.Hypot(copy.Start - glyph.Start, copy.Baseline - glyph.Baseline) / glyph.Size;
                 glyph.IsBold |= copy.IsBold || (offset is >= MinBoldOffset and <= MaxBoldOffset && copy.Mark.Fill == glyph.Mark.Fill && copy.Mark.Mode == glyph.Mark.Mode);
             }
 

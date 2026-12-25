@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.SmartArt.Constraints;
 using PowerSharp.SmartArt;
 
@@ -174,6 +175,7 @@ internal static class CycleAlgorithm
 
     private static (double X, double Y) PointAt(double degrees)
     {
-        return (double.SinPi(degrees / 180), -double.CosPi(degrees / 180));
+        (double sine, double cosine) = DeterministicMath.SinCosDegrees(degrees);
+        return (sine, -cosine);
     }
 }

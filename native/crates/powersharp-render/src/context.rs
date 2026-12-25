@@ -378,12 +378,13 @@ unsafe fn read_options(options: *const PsContextOptions) -> Result<PsContextOpti
     if options.is_null() {
         return Err(Error::invalid_argument("context_create: options is null"));
     }
-    if !options.is_aligned() {
+    // The struct has 64-bit fields, but a C compiler for 32-bit Windows puts one on the stack at a multiple of 4 only.
+    if !options.cast::<u32>().is_aligned() {
         return Err(Error::invalid_argument(
             "context_create: options is not aligned",
         ));
     }
-    // SAFETY: `options` is not null and aligned, and the caller guarantees that `size` is readable. Reading the one field
+    // SAFETY: `options` is not null and aligned for its `u32`, and the caller guarantees that `size` is readable. Reading the one field
     // first means a short struct is never read past its end.
     let size = unsafe { (&raw const (*options).size).read() };
     if (size as usize) < size_of::<PsContextOptions>() {
@@ -392,8 +393,8 @@ unsafe fn read_options(options: *const PsContextOptions) -> Result<PsContextOpti
         ));
     }
     // SAFETY: `size` is at least the 1.0 size, so the caller guarantees the 1.0 fields are readable; bytes after them,
-    // which a later minor version may define, are not touched.
-    Ok(unsafe { options.read() })
+    // which a later minor version may define, are not touched. The read asks for no alignment.
+    Ok(unsafe { options.read_unaligned() })
 }
 
 /// Implements `context_create`: validates the arguments, builds the context and writes it to `*out`.

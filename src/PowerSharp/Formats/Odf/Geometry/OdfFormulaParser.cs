@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Formats.Odf.Geometry;
 
@@ -186,11 +187,11 @@ internal sealed record OdfExpression(OdfExpressionKind Kind, OdfExpression? A = 
             OdfExpressionKind.Divide => a / b,
             OdfExpressionKind.Abs => Math.Abs(a),
             OdfExpressionKind.Sqrt => Math.Sqrt(a),
-            OdfExpressionKind.Sin => Math.Sin(a),
-            OdfExpressionKind.Cos => Math.Cos(a),
-            OdfExpressionKind.Tan => Math.Tan(a),
-            OdfExpressionKind.Atan => Math.Atan(a),
-            OdfExpressionKind.Atan2 => Math.Atan2(a, b),
+            OdfExpressionKind.Sin => DeterministicMath.Sin(a),
+            OdfExpressionKind.Cos => DeterministicMath.Cos(a),
+            OdfExpressionKind.Tan => DeterministicMath.Tan(a),
+            OdfExpressionKind.Atan => DeterministicMath.Atan(a),
+            OdfExpressionKind.Atan2 => DeterministicMath.Atan2(a, b),
             OdfExpressionKind.Min => Math.Min(a, b),
             OdfExpressionKind.Max => Math.Max(a, b),
             OdfExpressionKind.If => a > 0 ? b : c,

@@ -2124,14 +2124,19 @@ static PowerSharp.Primitives.Geometry.Affine.TransformBounds(PowerSharp.Primitiv
 static PowerSharp.Primitives.Geometry.Affine.TryInvert(System.Numerics.Matrix3x2 m, out System.Numerics.Matrix3x2 inverse) -> bool
 static PowerSharp.Primitives.Geometry.AffineDecomposition.operator !=(PowerSharp.Primitives.Geometry.AffineDecomposition left, PowerSharp.Primitives.Geometry.AffineDecomposition right) -> bool
 static PowerSharp.Primitives.Geometry.AffineDecomposition.operator ==(PowerSharp.Primitives.Geometry.AffineDecomposition left, PowerSharp.Primitives.Geometry.AffineDecomposition right) -> bool
+static PowerSharp.Primitives.Geometry.DeterministicMath.Asin(double value) -> double
 static PowerSharp.Primitives.Geometry.DeterministicMath.Atan(double value) -> double
 static PowerSharp.Primitives.Geometry.DeterministicMath.Atan2(double y, double x) -> double
+static PowerSharp.Primitives.Geometry.DeterministicMath.Cbrt(double x) -> double
 static PowerSharp.Primitives.Geometry.DeterministicMath.Cos(double radians) -> double
 static PowerSharp.Primitives.Geometry.DeterministicMath.Exp(double x) -> double
+static PowerSharp.Primitives.Geometry.DeterministicMath.Hypot(double x, double y) -> double
 static PowerSharp.Primitives.Geometry.DeterministicMath.Log(double x) -> double
+static PowerSharp.Primitives.Geometry.DeterministicMath.Log10(double x) -> double
 static PowerSharp.Primitives.Geometry.DeterministicMath.Pow(double x, double y) -> double
 static PowerSharp.Primitives.Geometry.DeterministicMath.Sin(double radians) -> double
 static PowerSharp.Primitives.Geometry.DeterministicMath.SinCos(double radians) -> (double Sin, double Cos)
+static PowerSharp.Primitives.Geometry.DeterministicMath.SinCosDegrees(double degrees) -> (double Sin, double Cos)
 static PowerSharp.Primitives.Geometry.DeterministicMath.Tan(double radians) -> double
 static PowerSharp.Primitives.Geometry.EllipseMath.ParametricFromPolar(double radiusX, double radiusY, double polarAngle) -> double
 static PowerSharp.Primitives.Geometry.EllipseMath.PointAt(float radiusX, float radiusY, PowerSharp.Primitives.Angle parametricAngle) -> PowerSharp.Primitives.Geometry.PointF

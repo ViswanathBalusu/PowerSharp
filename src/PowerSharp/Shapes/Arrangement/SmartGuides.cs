@@ -203,7 +203,7 @@ internal sealed class SmartGuides
             return frame;
         }
 
-        (double sin, double cos) = Math.SinCos(degrees * Math.PI / 180);
+        (double sin, double cos) = DeterministicMath.SinCos(degrees * Math.PI / 180);
         long width = (long)Math.Round((Math.Abs(cos) * frame.Width) + (Math.Abs(sin) * frame.Height), MidpointRounding.ToEven);
         long height = (long)Math.Round((Math.Abs(sin) * frame.Width) + (Math.Abs(cos) * frame.Height), MidpointRounding.ToEven);
         return new GuideRect(frame.X + ((frame.Width - width) / 2), frame.Y + ((frame.Height - height) / 2), width, height);

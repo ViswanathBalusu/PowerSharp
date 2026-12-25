@@ -35,7 +35,7 @@
 
   <ItemGroup>
     <!-- The skill folder of the repository, which AgentSkill reads (T40.32.01, FR-ENH-300). -->
-    <EmbeddedResource Include="..\..\agents\skills\powersharp\**\*.md" LogicalName="PowerSharp.Ai.Skills.powersharp/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
+    <EmbeddedResource Include="..\..\agents\skills\powersharp\**\*.md" LogicalName="PowerSharp.Ai.Skills.powersharp/$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 
 </Project>

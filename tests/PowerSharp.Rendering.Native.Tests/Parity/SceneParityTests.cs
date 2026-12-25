@@ -24,94 +24,35 @@ namespace PowerSharp.Rendering.Native.Tests.Parity;
 [Requirement("RR-NAT-003")]
 public sealed class SceneParityTests
 {
+    private const int LargeDpi = 300;
+    private static readonly string[] s_categories = ["fill", "stroke", "glyph", "image", "paint", "composite", "effects"];
+
+    /// <summary>Gets the category and the name of each scene that is drawn at 300 DPI.</summary>
+    public static IEnumerable<object[]> LargeScenes => s_categories.SelectMany(static category => ScenesOf(category, LargeDpi)).Select(static scene => new object[] { scene.Category, scene.Name });
+
     /// <summary>Gets or sets the test, which links the pictures of a difference.</summary>
     public TestContext TestContext { get; set; } = null!;
 
     [TestMethod]
-    [DataRow("fill", 72, 0)]
-    [DataRow("fill", 96, 0)]
-    [DataRow("fill", 300, 0)]
-    [DataRow("fill", 300, 1)]
-    [DataRow("fill", 300, 2)]
-    [DataRow("fill", 300, 3)]
-    [DataRow("fill", 300, 4)]
-    [DataRow("fill", 300, 5)]
-    [DataRow("fill", 300, 6)]
-    [DataRow("fill", 300, 7)]
-    [DataRow("stroke", 72, 0)]
-    [DataRow("stroke", 96, 0)]
-    [DataRow("stroke", 300, 0)]
-    [DataRow("stroke", 300, 1)]
-    [DataRow("stroke", 300, 2)]
-    [DataRow("stroke", 300, 3)]
-    [DataRow("stroke", 300, 4)]
-    [DataRow("stroke", 300, 5)]
-    [DataRow("stroke", 300, 6)]
-    [DataRow("stroke", 300, 7)]
-    [DataRow("glyph", 72, 0)]
-    [DataRow("glyph", 96, 0)]
-    [DataRow("glyph", 300, 0)]
-    [DataRow("glyph", 300, 1)]
-    [DataRow("glyph", 300, 2)]
-    [DataRow("glyph", 300, 3)]
-    [DataRow("glyph", 300, 4)]
-    [DataRow("glyph", 300, 5)]
-    [DataRow("glyph", 300, 6)]
-    [DataRow("glyph", 300, 7)]
-    [DataRow("image", 72, 0)]
-    [DataRow("image", 96, 0)]
-    [DataRow("image", 300, 0)]
-    [DataRow("image", 300, 1)]
-    [DataRow("image", 300, 2)]
-    [DataRow("image", 300, 3)]
-    [DataRow("image", 300, 4)]
-    [DataRow("image", 300, 5)]
-    [DataRow("image", 300, 6)]
-    [DataRow("image", 300, 7)]
-    [DataRow("paint", 72, 0)]
-    [DataRow("paint", 96, 0)]
-    [DataRow("paint", 300, 0)]
-    [DataRow("paint", 300, 1)]
-    [DataRow("paint", 300, 2)]
-    [DataRow("paint", 300, 3)]
-    [DataRow("paint", 300, 4)]
-    [DataRow("paint", 300, 5)]
-    [DataRow("paint", 300, 6)]
-    [DataRow("paint", 300, 7)]
-    [DataRow("composite", 72, 0)]
-    [DataRow("composite", 96, 0)]
-    [DataRow("composite", 300, 0)]
-    [DataRow("composite", 300, 1)]
-    [DataRow("composite", 300, 2)]
-    [DataRow("composite", 300, 3)]
-    [DataRow("composite", 300, 4)]
-    [DataRow("composite", 300, 5)]
-    [DataRow("composite", 300, 6)]
-    [DataRow("composite", 300, 7)]
-    [DataRow("effects", 72, 0)]
-    [DataRow("effects", 96, 0)]
-    [DataRow("effects", 300, 0)]
-    [DataRow("effects", 300, 1)]
-    [DataRow("effects", 300, 2)]
-    [DataRow("effects", 300, 3)]
-    [DataRow("effects", 300, 4)]
-    [DataRow("effects", 300, 5)]
-    [DataRow("effects", 300, 6)]
-    [DataRow("effects", 300, 7)]
-    public void Scenes_DrawnByTheCore_MatchTheManagedRasterizer(string category, int dpi, int part)
+    [DataRow("fill", 72)]
+    [DataRow("fill", 96)]
+    [DataRow("stroke", 72)]
+    [DataRow("stroke", 96)]
+    [DataRow("glyph", 72)]
+    [DataRow("glyph", 96)]
+    [DataRow("image", 72)]
+    [DataRow("image", 96)]
+    [DataRow("paint", 72)]
+    [DataRow("paint", 96)]
+    [DataRow("composite", 72)]
+    [DataRow("composite", 96)]
+    [DataRow("effects", 72)]
+    [DataRow("effects", 96)]
+    public void Scenes_DrawnByTheCore_MatchTheManagedRasterizer(string category, int dpi)
     {
-        // Every eighth scene in a test at 300 DPI, so that each is far from its time limit on a slow machine too.
-        int parts = dpi == 300 ? 8 : 1;
         List<string> failures = [];
-        foreach (ConformanceSceneInfo info in ConformanceScenes.All.Where(scene => scene.Category == category).Where((_, index) => index % parts == part))
+        foreach (ConformanceSceneInfo info in ScenesOf(category, dpi))
         {
-            // The managed rasterizer refuses a page above MaxRenderPixels.
-            double scale = dpi / 72.0;
-            if (info.PageWidth * scale * info.PageHeight * scale > new RasterLimits().MaxRenderPixels)
-            {
-                continue;
-            }
-
             if (Compare(info, dpi) is { } failure)
             {
                 failures.Add(failure);
@@ -121,14 +62,30 @@ public sealed class SceneParityTests
         Assert.IsEmpty(failures, string.Join(Environment.NewLine, failures));
     }
 
+    // At 300 DPI each scene is a test, so that a few slow ones do not share one time limit.
+    [TestMethod]
+    [DynamicData(nameof(LargeScenes))]
+    public void Scene_At300Dpi_MatchesTheManagedRasterizer(string category, string name)
+    {
+        ConformanceSceneInfo info = ScenesOf(category, LargeDpi).Single(scene => scene.Name == name);
+
+        Assert.IsNull(Compare(info, LargeDpi));
+    }
+
+    // The managed rasterizer refuses a page above MaxRenderPixels.
+    private static IEnumerable<ConformanceSceneInfo> ScenesOf(string category, int dpi)
+    {
+        double scale = dpi / 72.0;
+        long most = new RasterLimits().MaxRenderPixels;
+        return ConformanceScenes.All.Where(scene => scene.Category == category && scene.PageWidth * scale * scene.PageHeight * scale <= most);
+    }
+
     private string? Compare(ConformanceSceneInfo info, int dpi)
     {
         ConformanceScene scene = ConformanceScenes.Load(info.Name);
         var api = new RecordingNativeApi(NativeBuild.ApiOrInconclusive());
-        using var managed = new RasterParityBackend("managed", scene);
         using var native = new RasterParityBackend("native", scene, new RecordingFactory(api));
-        RgbaImage expected = managed.Render(scene.List, dpi);
-        RgbaImage actual = native.Render(scene.List, dpi);
+        (RgbaImage expected, RgbaImage actual) = native.RenderBoth(scene.List, dpi);
         foreach ((PsStatus status, string? error) in api.Renders)
         {
             if (status != PsStatus.Ok)

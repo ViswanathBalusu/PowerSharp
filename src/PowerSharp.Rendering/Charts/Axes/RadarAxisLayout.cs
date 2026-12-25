@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using PowerSharp.Charts;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Rendering.Charts.Axes;
 
@@ -13,7 +14,7 @@ internal static class RadarAxisLayout
     /// <summary>Gets the end of a spoke. The first one goes up, and the others follow clockwise.</summary>
     internal static (double X, double Y) GetPoint(ChartRect web, int index, int count, double fraction = 1)
     {
-        (double sine, double cosine) = Math.SinCos(2 * Math.PI * index / Math.Max(count, 1));
+        (double sine, double cosine) = DeterministicMath.SinCos(2 * Math.PI * index / Math.Max(count, 1));
         double radius = web.Width / 2 * fraction;
         return (web.CenterX + (radius * sine), web.CenterY - (radius * cosine));
     }

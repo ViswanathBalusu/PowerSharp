@@ -28,7 +28,7 @@ namespace PowerSharp.Imaging.Codecs.Jpeg;
 /// <b>Arithmetic.</b> The two passes are those of <see cref="IntegerIdct"/>: the entries of <c>Mₙ</c> rounded to multiples of 2⁻¹⁶ in the first
 /// pass and 2⁻¹⁴ in the second, the first-pass results kept in units of 2⁻⁵ and clamped to ±1,024, the result level-shifted by 128, rounded
 /// (ties up) and clamped to 0 to 255, all in 32-bit integers, so that every runtime identifier gives the same samples. The entries are
-/// literals, not computed with <see cref="Math.Cos(double)"/>. No sum overflows: the largest absolute row sum of the entries is 89,154 ÷ 2¹⁶
+/// literals, not computed with <c>Math.Cos</c>. No sum overflows: the largest absolute row sum of the entries is 89,154 ÷ 2¹⁶
 /// (<c>n = 4</c>), which with an input limited to ±8,192 is far below 2³¹, and likewise in the second pass.
 /// </para>
 /// </remarks>

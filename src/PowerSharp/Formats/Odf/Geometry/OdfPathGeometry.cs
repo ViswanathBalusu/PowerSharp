@@ -7,6 +7,7 @@ using PowerSharp.Formats.Odf.Tables;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 
@@ -219,8 +220,8 @@ internal static class OdfPathGeometry
             double distance = Math.Sqrt(Math.Max(0, (1 - ratio) / ratio)) * (arc.LargeArc == arc.Sweep ? -1 : 1);
             double centerX = distance * unitY;
             double centerY = -distance * unitX;
-            double from = Math.Atan2(unitY - centerY, unitX - centerX);
-            double to = Math.Atan2(-unitY - centerY, -unitX - centerX);
+            double from = DeterministicMath.Atan2(unitY - centerY, unitX - centerX);
+            double to = DeterministicMath.Atan2(-unitY - centerY, -unitX - centerX);
             double swing = to - from;
             if (arc.Sweep && swing < 0)
             {
@@ -288,8 +289,8 @@ internal static class OdfPathGeometry
     /// <returns>The direction in radians.</returns>
     internal static double ToModelAngle(double parameter, double radiusX, double radiusY)
     {
-        (double sin, double cos) = Math.SinCos(parameter);
-        double direction = Math.Atan2(radiusY * sin, radiusX * cos);
+        (double sin, double cos) = DeterministicMath.SinCos(parameter);
+        double direction = DeterministicMath.Atan2(radiusY * sin, radiusX * cos);
         return direction + (Math.Tau * Math.Round((parameter - direction) / Math.Tau));
     }
 

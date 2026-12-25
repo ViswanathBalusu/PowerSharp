@@ -13,6 +13,7 @@ using System.Xml.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Parts;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
@@ -33,7 +34,7 @@ namespace PowerSharp.Defaults;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The default parts are embedded PresentationML. They are put into a flat XML package in memory once, and every call loads that package with the PPTX reader, as if it were a file. The package is
+/// The default parts are embedded PresentationML. They are put into a package in memory once, and every call loads that package with the PPTX reader, as if it were a file. The package is
 /// then let go, so a presentation made from it is saved like any other new one. The text styles are not in these parts: <see cref="DefaultTextStyles"/> gives them.
 /// </para>
 /// <para>
@@ -47,8 +48,6 @@ internal static class DefaultTemplate
     internal const int LayoutCount = 11;
 
     private const string ResourcePrefix = "PowerSharp.DefaultTemplate.";
-    private const string PackageNamespace = "http://schemas.microsoft.com/office/2006/xmlPackage";
-    private const string RelationshipsNamespace = "http://schemas.openxmlformats.org/package/2006/relationships";
     private const string RelationshipTypePrefix = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
     private const string PresentationMlType = "application/vnd.openxmlformats-officedocument.presentationml.";
     private const string DrawingNamespace = "http://schemas.openxmlformats.org/drawingml/2006/main";
@@ -288,30 +287,29 @@ internal static class DefaultTemplate
 
     // ---- the package --------------------------------------------------------------------------------------------------------------------------------------------------
 
+    // An archive without compression, whose parts are read from where they are: every presentation that is made reads them.
     private static byte[] BuildPackage()
     {
-        int[] layouts = [.. Enumerable.Range(1, LayoutCount)];
-        using var stream = new MemoryStream();
-        using (var xml = XmlWriter.Create(stream, new XmlWriterSettings { Encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false) }))
+        using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
+        using var package = OpcPackage.Create();
+        OpcPart presentation = AddPart(package, "/ppt/presentation.xml", PresentationMlType + "presentation.main+xml", OpenResource("presentation.xml"));
+        OpcPart master = AddPart(package, "/ppt/slideMasters/slideMaster1.xml", PresentationMlType + "slideMaster+xml", OpenResource("slideMaster1.xml"));
+        Relate(package.Relationships, "officeDocument", presentation, 1);
+        Relate(presentation.Relationships, "slideMaster", master, 1);
+
+        // The master names layout n as rId n.
+        for (int number = 1; number <= LayoutCount; number++)
         {
-            xml.WriteStartElement("pkg", "package", PackageNamespace);
-            WriteRelationships(xml, "/_rels/.rels", [("officeDocument", "ppt/presentation.xml")]);
-            WritePart(xml, "/ppt/presentation.xml", PresentationMlType + "presentation.main+xml", OpenResource("presentation.xml"));
-            WriteRelationships(xml, "/ppt/_rels/presentation.xml.rels", [("slideMaster", "slideMasters/slideMaster1.xml")]);
-            WritePart(xml, "/ppt/slideMasters/slideMaster1.xml", PresentationMlType + "slideMaster+xml", OpenResource("slideMaster1.xml"));
-
-            // The master names layout n as rId n.
-            WriteRelationships(xml, "/ppt/slideMasters/_rels/slideMaster1.xml.rels", [.. layouts.Select(static n => ("slideLayout", "../slideLayouts/" + LayoutName(n))), ("theme", "../theme/theme1.xml")]);
-            foreach (string name in layouts.Select(LayoutName))
-            {
-                WritePart(xml, "/ppt/slideLayouts/" + name, PresentationMlType + "slideLayout+xml", OpenResource(name));
-                WriteRelationships(xml, "/ppt/slideLayouts/_rels/" + name + ".rels", [("slideMaster", "../slideMasters/slideMaster1.xml")]);
-            }
-
-            WritePart(xml, "/ppt/theme/theme1.xml", "application/vnd.openxmlformats-officedocument.theme+xml", BuiltInThemes.OpenResource(BuiltInThemes.DefaultName));
-            xml.WriteEndElement();
+            string name = LayoutName(number);
+            OpcPart layout = AddPart(package, "/ppt/slideLayouts/" + name, PresentationMlType + "slideLayout+xml", OpenResource(name));
+            Relate(master.Relationships, "slideLayout", layout, number);
+            Relate(layout.Relationships, "slideMaster", master, 1);
         }
 
+        OpcPart theme = AddPart(package, "/ppt/theme/theme1.xml", "application/vnd.openxmlformats-officedocument.theme+xml", BuiltInThemes.OpenResource(BuiltInThemes.DefaultName));
+        Relate(master.Relationships, "theme", theme, LayoutCount + 1);
+        using var stream = new MemoryStream();
+        package.Save(stream, new PackageWriteOptions { CompressionLevel = 0 }, partOrder: null, scope);
         return stream.ToArray();
     }
 
@@ -320,46 +318,19 @@ internal static class DefaultTemplate
         return string.Create(CultureInfo.InvariantCulture, $"slideLayout{number}.xml");
     }
 
-    private static void WritePart(XmlWriter xml, string name, string contentType, Stream content)
+    private static OpcPart AddPart(OpcPackage package, string name, string contentType, Stream content)
     {
         using (content)
-        using (var reader = XmlReader.Create(content, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }))
         {
-            _ = reader.MoveToContent();
-            StartPart(xml, name, contentType);
-            xml.WriteNode(reader, defattr: false);
-            EndPart(xml);
+            OpcPart part = package.AddPart(PartName.Parse(name), contentType);
+            using Stream output = part.OpenWrite();
+            content.CopyTo(output);
+            return part;
         }
     }
 
-    private static void WriteRelationships(XmlWriter xml, string name, IReadOnlyList<(string Type, string Target)> relationships)
+    private static void Relate(RelationshipCollection relationships, string type, OpcPart target, int number)
     {
-        StartPart(xml, name, "application/vnd.openxmlformats-package.relationships+xml");
-        xml.WriteStartElement("Relationships", RelationshipsNamespace);
-        for (int i = 0; i < relationships.Count; i++)
-        {
-            xml.WriteStartElement("Relationship", RelationshipsNamespace);
-            xml.WriteAttributeString("Id", string.Create(CultureInfo.InvariantCulture, $"rId{i + 1}"));
-            xml.WriteAttributeString("Type", RelationshipTypePrefix + relationships[i].Type);
-            xml.WriteAttributeString("Target", relationships[i].Target);
-            xml.WriteEndElement();
-        }
-
-        xml.WriteEndElement();
-        EndPart(xml);
-    }
-
-    private static void StartPart(XmlWriter xml, string name, string contentType)
-    {
-        xml.WriteStartElement("part", PackageNamespace);
-        xml.WriteAttributeString("name", PackageNamespace, name);
-        xml.WriteAttributeString("contentType", PackageNamespace, contentType);
-        xml.WriteStartElement("xmlData", PackageNamespace);
-    }
-
-    private static void EndPart(XmlWriter xml)
-    {
-        xml.WriteEndElement();
-        xml.WriteEndElement();
+        _ = relationships.AddInternal(RelationshipTypePrefix + type, target.Name, string.Create(CultureInfo.InvariantCulture, $"rId{number}"));
     }
 }

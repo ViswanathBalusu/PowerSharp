@@ -28,7 +28,10 @@ namespace PowerSharp.Agents.Tests.Determinism;
 [Requirement("TR-AGT-001")]
 public sealed class RunDeterminismTests
 {
+    // Five whole runs, one after the other.
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public async Task Run_WithToolCalls_GivesTheSameBytesEverywhere()
     {
         (string first, byte[] deck) = await RunAsync();

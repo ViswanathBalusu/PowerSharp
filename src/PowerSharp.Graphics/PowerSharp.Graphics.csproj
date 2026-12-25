@@ -5,15 +5,6 @@
     <PackageTags>powersharp;graphics;display-list;vector;path;rendering</PackageTags>
   </PropertyGroup>
 
-  <!--
-    Determinism of geometry and paint evaluation (FR-DLS-103, T03.03.09): BannedSymbols.txt makes the transcendental functions of
-    System.Math, System.MathF and the generic-math and vector forms an RS0030 error in this project. Calls go through
-    PowerSharp.Primitives.Geometry.DeterministicMath. The file adds to eng/BannedSymbols.txt, which applies to every library.
-  -->
-  <ItemGroup>
-    <AdditionalFiles Include="BannedSymbols.txt" />
-  </ItemGroup>
-
   <ItemGroup>
     <!-- T24.13.03: the scene changes the colors of what it records. -->
     <InternalsVisibleTo Include="PowerSharp.Rendering" />

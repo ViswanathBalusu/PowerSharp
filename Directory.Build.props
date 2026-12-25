@@ -95,10 +95,13 @@
     host-culture formatting, randomness). Any use is RS0030, an error through TreatWarningsAsErrors.
     Libraries only: tests, tools and apps may use these APIs. A justified exception in a library is a local
     #pragma warning disable RS0030 with the reason in a comment.
+    eng/BannedSymbols.Math.txt adds the transcendental functions of Math, MathF, the generic-math and the vector forms
+    (FR-CORE-112, FR-DLS-103): each platform has its own, and the last bit differs. DeterministicMath has them.
   -->
   <ItemGroup Condition="'$(PowerSharpProjectKind)' == 'library'">
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
     <AdditionalFiles Include="$(PowerSharpEngDir)BannedSymbols.txt" Link="eng/BannedSymbols.txt" />
+    <AdditionalFiles Include="$(PowerSharpEngDir)BannedSymbols.Math.txt" Link="eng/BannedSymbols.Math.txt" Condition="Exists('$(PowerSharpEngDir)BannedSymbols.Math.txt')" />
   </ItemGroup>
 
   <!--

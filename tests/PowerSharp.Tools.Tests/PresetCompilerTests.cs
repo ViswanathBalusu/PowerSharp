@@ -1,6 +1,5 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Runtime.CompilerServices;
 using PowerSharp.PresetCompiler;
 
 namespace PowerSharp.Tools.Tests;
@@ -189,8 +188,15 @@ public sealed class PresetCompilerTests
         return File.ReadAllText(Path.Combine(Root(), PresetSourceCompiler.Folder, "presets.xsd"));
     }
 
-    private static string Root([CallerFilePath] string path = "")
+    // Not from the path of this file, which is /_/tests/... in a build of GitHub.
+    private static string Root()
     {
-        return Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, "..", ".."));
+        string? directory = AppContext.BaseDirectory;
+        while (directory is not null && !File.Exists(Path.Combine(directory, "PowerSharp.slnx")))
+        {
+            directory = Path.GetDirectoryName(directory);
+        }
+
+        return directory ?? throw new DirectoryNotFoundException("The repository was not found above " + AppContext.BaseDirectory);
     }
 }

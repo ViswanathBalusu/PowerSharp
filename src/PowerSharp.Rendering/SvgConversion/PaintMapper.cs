@@ -124,7 +124,7 @@ internal static class PaintMapper
             return null;
         }
 
-        double degrees = Math.Atan2(alongY / height, alongX / width) * 180 / Math.PI;
+        double degrees = DeterministicMath.Atan2(alongY / height, alongX / width) * 180 / Math.PI;
         var angle = Angle.FromDegrees((degrees + 360) % 360);
         return new GradientFill(Stops(paint.Stops, from, to, opacity), new LinearShading(angle, false), null, TileFlip.None, true);
     }

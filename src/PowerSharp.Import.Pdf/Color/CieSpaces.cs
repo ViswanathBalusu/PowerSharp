@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Import.Pdf.Syntax;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Import.Pdf.Color;
 
@@ -72,7 +73,7 @@ internal sealed class CieAdaptation
 
     private static double Encode(double linear)
     {
-        return linear <= 0.0031308 ? 12.92 * linear : (1.055 * Math.Pow(linear, 1 / 2.4)) - 0.055;
+        return linear <= 0.0031308 ? 12.92 * linear : (1.055 * DeterministicMath.Pow(linear, 1 / 2.4)) - 0.055;
     }
 }
 
@@ -92,7 +93,7 @@ internal sealed class CalGraySpace(CieXyz white, double gamma) : PdfColorSpace
     /// <inheritdoc />
     public override PdfRgb ToRgb(ReadOnlySpan<double> components)
     {
-        double luminance = Math.Pow(components[0], gamma);
+        double luminance = DeterministicMath.Pow(components[0], gamma);
         return _adaptation.ToRgb(new CieXyz(white.X * luminance, white.Y * luminance, white.Z * luminance));
     }
 }
@@ -114,9 +115,9 @@ internal sealed class CalRgbSpace(CieXyz white, IReadOnlyList<double> gamma, IRe
     /// <inheritdoc />
     public override PdfRgb ToRgb(ReadOnlySpan<double> components)
     {
-        double a = Math.Pow(components[0], gamma[0]);
-        double b = Math.Pow(components[1], gamma[1]);
-        double c = Math.Pow(components[2], gamma[2]);
+        double a = DeterministicMath.Pow(components[0], gamma[0]);
+        double b = DeterministicMath.Pow(components[1], gamma[1]);
+        double c = DeterministicMath.Pow(components[2], gamma[2]);
         return _adaptation.ToRgb(new CieXyz(
             (matrix[0] * a) + (matrix[3] * b) + (matrix[6] * c),
             (matrix[1] * a) + (matrix[4] * b) + (matrix[7] * c),

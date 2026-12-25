@@ -127,12 +127,18 @@ public sealed class PlainXmlReaderTests
     }
 
     [TestMethod]
-    public void DamagedDocuments_ReadAsWithTheFrameworkReader()
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(2)]
+    [DataRow(3)]
+    [DataRow(4)]
+    public void DamagedDocuments_ReadAsWithTheFrameworkReader(int part)
     {
-        var random = new Random(20261224);
+        // Five parts of 4,000 documents, so that each has room in the time limit on a slow computer.
+        var random = new Random(20261224 + part);
         byte[] original = Encoding.UTF8.GetBytes(Slide);
         int plain = 0;
-        const int Count = 20_000;
+        const int Count = 4_000;
         for (int i = 0; i < Count; i++)
         {
             List<byte> bytes = [.. original];

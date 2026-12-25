@@ -1266,8 +1266,10 @@ internal static class SvgTextLayout
         if (!head.IsPlain)
         {
             var origin = new Vector2((float)originX, (float)originY);
+            (double sine, double cosine) = DeterministicMath.SinCosDegrees(head.Rotation);
+            (float s, float c) = ((float)sine, (float)cosine);
             transform = Matrix3x2.CreateScale((float)head.ScaleX, (float)head.ScaleY, origin)
-                * Matrix3x2.CreateRotation((float)(head.Rotation * Math.PI / 180.0), origin);
+                * new Matrix3x2(c, s, -s, c, (origin.X * (1 - c)) + (origin.Y * s), (origin.Y * (1 - c)) - (origin.X * s));
         }
 
         for (int i = 0; i < count; i++)

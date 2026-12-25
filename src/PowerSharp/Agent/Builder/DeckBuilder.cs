@@ -281,6 +281,14 @@ internal sealed record Piece(PieceRole Role, string Item)
 internal sealed class BuildSession
 {
     private const string Continued = " (cont.)";
+
+    // The built-in template is the same in every new presentation, and describing its layouts costs as much as building a short deck.
+    private static readonly Lazy<TemplateView> s_defaultView = new(static () =>
+    {
+        using var presentation = Presentation.Create();
+        return presentation.DescribeTemplate();
+    });
+
     private readonly DeckOutline _outline;
     private readonly BuildOptions _options;
     private readonly Presentation _presentation;
@@ -359,7 +367,9 @@ internal sealed class BuildSession
         }
 
         _layouts = [.. _presentation.Masters.SelectMany(static master => master.Layouts)];
-        _view = _presentation.DescribeTemplate(_options.Capacity, _cancellationToken);
+        _view = _template is null && _outline.Theme is null && ReferenceEquals(_options.Capacity, CapacityEstimator.Heuristic)
+            ? s_defaultView.Value
+            : _presentation.DescribeTemplate(_options.Capacity, _cancellationToken);
     }
 
     internal void BuildSlide(string item, OutlineSlide source, ApplyContext context)

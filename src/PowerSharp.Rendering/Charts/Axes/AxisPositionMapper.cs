@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Charts;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Rendering.Charts.Axes;
 
@@ -65,7 +66,7 @@ internal sealed class AxisPositionMapper
 
         double share = scale.LogBase is null
             ? (value - scale.Minimum) / (scale.Maximum - scale.Minimum)
-            : Math.Log(value / scale.Minimum) / Math.Log(scale.Maximum / scale.Minimum);
+            : DeterministicMath.Log(value / scale.Minimum) / DeterministicMath.Log(scale.Maximum / scale.Minimum);
         share = double.IsFinite(share) ? share : 0;
         return _length * (_isReversed ? 1 - share : share);
     }

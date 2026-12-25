@@ -327,6 +327,37 @@ fn an_options_struct_with_only_its_size_field_in_reach_is_never_read_past_the_en
 }
 
 #[test]
+fn an_options_struct_at_a_multiple_of_four_is_accepted_and_at_an_odd_address_is_refused() {
+    // The C compiler for 32-bit Windows aligns a local struct with 64-bit fields to 4 bytes only.
+    const SIZE: usize = size_of::<PsContextOptions>();
+    #[repr(align(8))]
+    struct Buffer([u8; SIZE + 8]);
+    for (offset, expected) in [
+        (0, PS_OK),
+        (4, PS_OK),
+        (1, PS_ERR_INVALID_ARGUMENT),
+        (2, PS_ERR_INVALID_ARGUMENT),
+    ] {
+        let mut buffer = Buffer([0; SIZE + 8]);
+        // SAFETY: the offset leaves room for the struct in the buffer, and the write asks for no alignment.
+        let place = unsafe {
+            let place = buffer.0.as_mut_ptr().add(offset).cast::<PsContextOptions>();
+            place.write_unaligned(options());
+            place
+        };
+        let mut ctx = sentinel_context();
+
+        // SAFETY: `place` holds valid options; only its alignment differs.
+        let status = unsafe { (table().context_create)(place, &mut ctx) };
+
+        assert_eq!(status, expected, "offset {offset}");
+        assert_eq!(ctx.is_null(), expected != PS_OK, "offset {offset}");
+        // SAFETY: `ctx` is null or was created above and is destroyed once.
+        unsafe { (table().context_destroy)(ctx) };
+    }
+}
+
+#[test]
 fn an_options_struct_64_bytes_larger_with_non_zero_trailing_bytes_is_accepted() {
     let mut larger = LargerOptions {
         head: options(),

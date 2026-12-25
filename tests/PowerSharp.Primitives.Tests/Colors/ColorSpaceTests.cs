@@ -10,7 +10,9 @@ namespace PowerSharp.Primitives.Tests.Colors;
 /// The sRGB transfer functions, the RGB and HSL conversions and the running color (T04.03.05, spec 04 sections 6.5 and
 /// 6.7, FR-CORE-172 to FR-CORE-174).
 /// </summary>
+// Its tests use every processor themselves; beside them, small tests of other classes got none for ten seconds.
 [TestClass]
+[DoNotParallelize]
 [TestCategory(TestCategories.Unit)]
 public sealed class ColorSpaceTests
 {

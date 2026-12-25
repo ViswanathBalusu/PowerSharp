@@ -17,7 +17,9 @@ namespace PowerSharp.Primitives.Tests;
 /// round-trip form since .NET Core 3.0 but is used here only as an independent oracle. ShortestDigitsTests checks
 /// the digit generation against an exact <see cref="System.Numerics.BigInteger"/> reference as well.
 /// </summary>
+// Its tests use every processor themselves; beside them, small tests of other classes got none for ten seconds.
 [TestClass]
+[DoNotParallelize]
 [TestCategory(TestCategories.Unit)]
 public sealed class DoubleFormattingTests
 {

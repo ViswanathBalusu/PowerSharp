@@ -238,7 +238,7 @@ internal static class BasicShapeReader
         if (concave)
         {
             Ratio sharpness = OdfPercent.TryRead(Draw(reader, "sharpness"), part.Scope, "draw:sharpness", attributes.Location, out Ratio read) ? read : Ratio.Zero;
-            inner = Math.Cos(Math.PI / count) * Math.Clamp(1 - (sharpness.Percent / 100), 0, 1);
+            inner = DeterministicMath.Cos(Math.PI / count) * Math.Clamp(1 - (sharpness.Percent / 100), 0, 1);
             foreach ((int corners, PresetShape preset) in s_stars)
             {
                 if (corners == count)
@@ -274,7 +274,7 @@ internal static class BasicShapeReader
         for (int i = 0; i < steps; i++)
         {
             double radius = concave && i % 2 == 1 ? inner : 1;
-            (double sin, double cos) = Math.SinCos(Math.Tau * i / steps);
+            (double sin, double cos) = DeterministicMath.SinCos(Math.Tau * i / steps);
             points.Add((radius * sin, -radius * cos));
         }
 

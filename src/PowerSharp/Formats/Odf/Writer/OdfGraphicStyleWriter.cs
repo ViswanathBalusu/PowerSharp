@@ -753,7 +753,7 @@ internal sealed class OdfGraphicStyleWriter
             if (linear?.Scaled == true && size.Width > Length.Zero && size.Height > Length.Zero)
             {
                 (double sin, double cos) = angle.SinCos();
-                angle = Angle.FromRadians(Math.Atan2(sin * size.Height.Emu, cos * size.Width.Emu));
+                angle = Angle.FromRadians(DeterministicMath.Atan2(sin * size.Height.Emu, cos * size.Width.Emu));
             }
 
             // The model turns clockwise from "to the right"; ODF counterclockwise from "down".

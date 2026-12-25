@@ -14,6 +14,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Fonts;
+using PowerSharp.Text.Fonts;
 using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Imaging.Tests.Svg;
@@ -548,6 +549,28 @@ public sealed class SvgTextTests
     // ---- the real font system ----
 
     [TestMethod]
+    public void MissingFamily_IsStoodInForAsInTheTextOfASlide()
+    {
+        // Linux has Liberation Sans for Arial. The first family of the provider is not what a slide shows for Arial.
+        FontFace other = FontFace.Load(MathTestFont.Create(null))[0];
+        FontFace liberation = FontFace.Load(MathTestFont.Create(null))[0];
+        var shaper = new SvgFontTextShaper(new TwoFamilies(("Another Family", other), ("Liberation Sans", liberation)));
+
+        Assert.AreSame(liberation, Shape("Arial"), "a stand-in of the family");
+        Assert.AreSame(liberation, Shape("No Such Family", "arial"), "the next family of the list has one");
+        Assert.AreSame(other, Shape("Arial", "Another Family", first: "Another Family"), "the order of the list");
+        Assert.AreSame(other, Shape("No Such Family"), "the last resort");
+
+        IFontFaceRef Shape(string family, string? second = null, string? first = null)
+        {
+            string[] families = [.. new[] { first, family, second }.OfType<string>()];
+            var items = new List<SvgShapedItem>();
+            Assert.IsTrue(shaper.TryShape("A", new SvgTextFont(families, 16f, false, false), false, items));
+            return items[0].Face;
+        }
+    }
+
+    [TestMethod]
     public void RealFonts_LatinText_ShapesWithTheProvider()
     {
         var shaper = new SvgFontTextShaper(TestFonts.Provider);
@@ -578,5 +601,26 @@ public sealed class SvgTextTests
         Assert.IsTrue(glyphs is >= 3 and <= 4);
         GlyphCluster first = items[0].Clusters[0];
         Assert.AreEqual(3, first.Start);
+    }
+
+    private sealed class TwoFamilies(params (string Name, FontFace Face)[] families) : IFontProvider
+    {
+        public long Version => 1;
+
+        public FontResolution Resolve(in FontRequest request)
+        {
+            string name = request.Family;
+            return new FontResolution(families.FirstOrDefault(family => family.Name.Equals(name, StringComparison.OrdinalIgnoreCase)).Face, request);
+        }
+
+        public FontFace? FindFallback(in FallbackRequest request)
+        {
+            return null;
+        }
+
+        public IReadOnlyList<FontFamilyInfo> GetFamilies()
+        {
+            return [.. families.Select(static family => new FontFamilyInfo(family.Name, 1, ["Regular"]))];
+        }
     }
 }

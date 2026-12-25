@@ -326,7 +326,7 @@ internal static class SvgSniffer
 
         if (mantissa != 0)
         {
-            mantissa = scale < 0 ? mantissa / Math.Pow(10, -scale) : mantissa * Math.Pow(10, scale);
+            mantissa = scale < 0 ? mantissa / DeterministicMath.Pow(10, -scale) : mantissa * DeterministicMath.Pow(10, scale);
         }
 
         index = i;

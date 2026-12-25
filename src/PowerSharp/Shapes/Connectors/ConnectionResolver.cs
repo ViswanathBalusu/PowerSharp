@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes.Effective;
 using PowerSharp.Shapes.Geometry;
 
@@ -93,8 +94,8 @@ internal static class ConnectionResolver
         {
             EvaluatedConnectionSite site = sites[i];
             (double x, double y) = transform.TransformPoint(site.X, site.Y);
-            (double sin, double cos) = Math.SinCos(site.Direction);
-            ends[i] = new ResolvedEnd(x, y, Math.Atan2((cos * transform.M12) + (sin * transform.M22), (cos * transform.M11) + (sin * transform.M21)), box, IsAttached: true);
+            (double sin, double cos) = DeterministicMath.SinCos(site.Direction);
+            ends[i] = new ResolvedEnd(x, y, DeterministicMath.Atan2((cos * transform.M12) + (sin * transform.M22), (cos * transform.M11) + (sin * transform.M21)), box, IsAttached: true);
         }
 
         return ends;

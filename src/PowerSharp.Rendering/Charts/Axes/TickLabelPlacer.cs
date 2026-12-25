@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using PowerSharp.Charts;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Rendering.Charts.Axes;
 
@@ -225,7 +226,7 @@ internal sealed class TickLabelPlacer
             (first, last) = (last, first);
         }
 
-        (double sine, double cosine) = Math.SinCos(fit.Rotation * Math.PI / 180);
+        (double sine, double cosine) = DeterministicMath.SinCos(fit.Rotation * Math.PI / 180);
         double along = Math.Abs(axis.IsHorizontal ? cosine : sine);
         if (Math.Abs(sine) < 1e-3)
         {
@@ -251,7 +252,7 @@ internal sealed class TickLabelPlacer
             return 0;
         }
 
-        (double sine, double cosine) = Math.SinCos(block.RotationDegrees * Math.PI / 180);
+        (double sine, double cosine) = DeterministicMath.SinCos(block.RotationDegrees * Math.PI / 180);
         cosine = Math.Abs(cosine);
         bool isLeft = axis.LabelAlignment == LabelAlignment.Left;
         if (axis.IsHorizontal && Math.Abs(sine) > 1e-3 && cosine > 1e-3)
@@ -270,7 +271,7 @@ internal sealed class TickLabelPlacer
     private static ChartPlacedText PlaceAt(ChartTextBlock block, bool isHorizontal, TickLabelLine line, ChartRect inner, double position, double offset, bool isAtTick)
     {
         double turn = block.RotationDegrees * Math.PI / 180;
-        (double sine, double cosine) = Math.SinCos(turn);
+        (double sine, double cosine) = DeterministicMath.SinCos(turn);
         bool isTurned = isAtTick && Math.Abs(sine) > 1e-3 && Math.Abs(cosine) > 1e-3;
         double half = block.TextWidth / 2;
         double width = block.Width;

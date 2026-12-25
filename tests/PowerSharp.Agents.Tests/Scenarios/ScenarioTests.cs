@@ -60,6 +60,7 @@ public sealed class ScenarioTests
     /// <summary>Ends the process at every step that writes something. A host that starts on what is left has a whole deck and a whole thread, and works on.</summary>
     [TestMethod]
     [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     [Requirement("FR-AGT-026")]
     public async Task Crash_AtEveryWriteStep_LeavesAWorkspaceThatOpens()
     {

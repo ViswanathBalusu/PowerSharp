@@ -76,6 +76,9 @@
     <InternalsVisibleTo Include="PowerSharp.Export.Pdf" />
     <InternalsVisibleTo Include="PowerSharp.Import.Pdf" />
 
+    <!-- The families that stand for a missing one, for the text of SVG images. -->
+    <InternalsVisibleTo Include="PowerSharp.Imaging" />
+
     <!-- The line metrics (spec 12 section 6.11.2) that place the text boxes made of SVG text. -->
     <InternalsVisibleTo Include="PowerSharp.Rendering" />
   </ItemGroup>

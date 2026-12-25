@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Import.Pdf.Color.Functions;
 
@@ -15,7 +16,7 @@ internal sealed class ExponentialFunction(double[] domain, double[]? range, doub
     /// <inheritdoc />
     protected override bool TryCompute(ReadOnlySpan<double> inputs, Span<double> outputs)
     {
-        double factor = exponent == 1 ? inputs[0] : Math.Pow(inputs[0], exponent);
+        double factor = exponent == 1 ? inputs[0] : DeterministicMath.Pow(inputs[0], exponent);
         for (int i = 0; i < outputs.Length; i++)
         {
             outputs[i] = start[i] + (factor * (end[i] - start[i]));

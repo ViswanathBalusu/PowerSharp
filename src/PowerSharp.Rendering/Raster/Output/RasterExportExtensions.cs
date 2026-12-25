@@ -29,7 +29,15 @@ public static class RasterExportExtensions
     /// <param name="pages">The slides, or <see langword="null"/> for all of them.</param>
     /// <param name="ct">The token that stops the export between pages and between the commands of a page.</param>
     /// <example>
-    /// <code>presentation.SaveAsImages(page => File.Create($"slide{page.Index + 1}.png"));</code>
+    /// <code>
+    /// FileStream? file = null;
+    /// presentation.SaveAsImages(page =>
+    /// {
+    ///     file?.Dispose();
+    ///     return file = File.Create($"slide{page.Index + 1}.png");
+    /// });
+    /// file?.Dispose();
+    /// </code>
     /// </example>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> or <paramref name="output"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">An option is invalid.</exception>

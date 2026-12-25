@@ -15,7 +15,10 @@ namespace PowerSharp.Graphics.Tests.Paths;
 /// <summary>Inputs that take many passes of snap rounding, many edges side by side, many edges through one point, and the ends of the grid.</summary>
 public sealed partial class SweepLineTests
 {
+    // The reference compares all pairs of edges in each of the 200 passes.
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void EdgeDraggedFromVertexToVertex_Settles()
     {
         // The tips of needles lie so that a long edge meets one of them only after it was bent to the one before: every pass bends it once more.

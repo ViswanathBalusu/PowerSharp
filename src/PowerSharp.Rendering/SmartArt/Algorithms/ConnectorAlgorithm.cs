@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
 
@@ -357,9 +358,9 @@ internal static class ConnectorAlgorithm
             return new ConnectorPoint(x, y);
         }
 
-        double turn = 2 * Math.Asin(Math.Min(1, target.Box.Width / 4 / radius));
+        double turn = 2 * DeterministicMath.Asin(Math.Min(1, target.Box.Width / 4 / radius));
         bool isClockwise = (fromX * (otherY - center.Y)) - (fromY * (otherX - center.X)) >= 0;
-        (double sine, double cosine) = Math.SinCos(isClockwise ? turn : -turn);
+        (double sine, double cosine) = DeterministicMath.SinCos(isClockwise ? turn : -turn);
         return new ConnectorPoint(center.X + (fromX * cosine) - (fromY * sine), center.Y + (fromX * sine) + (fromY * cosine));
 
         static (double X, double Y) Middle(BlockBounds box)

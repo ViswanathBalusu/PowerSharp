@@ -3,6 +3,7 @@
 using System;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 
 namespace PowerSharp.Formats.Odf.Text;
@@ -54,6 +55,6 @@ internal static class WindowFontColor
     private static double ToLinear(byte component)
     {
         double value = component / 255d;
-        return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+        return value <= 0.04045 ? value / 12.92 : DeterministicMath.Pow((value + 0.055) / 1.055, 2.4);
     }
 }

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using PowerSharp.Formats;
 using PowerSharp.Import.Pdf.Diagnostics;
 using PowerSharp.Import.Pdf.Syntax;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Import.Pdf.Color.Functions;
 
@@ -390,19 +391,19 @@ internal sealed class PostScriptCalculator : PdfFunction
                 return Value.TryMake(number, ValueType.Real, out result);
 
             case Operation.Sin:
-                return Value.TryMake(double.SinPi(number / 180), ValueType.Real, out result);
+                return Value.TryMake(DeterministicMath.SinCosDegrees(number).Sin, ValueType.Real, out result);
 
             case Operation.Cos:
-                return Value.TryMake(double.CosPi(number / 180), ValueType.Real, out result);
+                return Value.TryMake(DeterministicMath.SinCosDegrees(number).Cos, ValueType.Real, out result);
 
             case Operation.Sqrt:
                 return Value.TryMake(Math.Sqrt(number), ValueType.Real, out result);
 
             case Operation.Ln:
-                return Value.TryMake(Math.Log(number), ValueType.Real, out result);
+                return Value.TryMake(DeterministicMath.Log(number), ValueType.Real, out result);
 
             default:
-                return Value.TryMake(Math.Log10(number), ValueType.Real, out result);
+                return Value.TryMake(DeterministicMath.Log10(number), ValueType.Real, out result);
         }
     }
 
@@ -470,11 +471,11 @@ internal sealed class PostScriptCalculator : PdfFunction
                 return Value.TryMake(left.Number / right.Number, ValueType.Real, out result);
 
             case Operation.Exp:
-                return Value.TryMake(Math.Pow(left.Number, right.Number), ValueType.Real, out result);
+                return Value.TryMake(DeterministicMath.Pow(left.Number, right.Number), ValueType.Real, out result);
 
             default:
                 // atan: degrees from 0 up to 360, undefined for 0 0.
-                double angle = Math.Atan2(left.Number, right.Number) * 180 / Math.PI;
+                double angle = DeterministicMath.Atan2(left.Number, right.Number) * 180 / Math.PI;
                 return (left.Number != 0 || right.Number != 0) && Value.TryMake(angle < 0 ? angle + 360 : angle, ValueType.Real, out result);
         }
     }

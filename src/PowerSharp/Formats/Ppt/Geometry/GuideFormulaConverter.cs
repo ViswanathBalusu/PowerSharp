@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Formats.Ppt.Geometry;
@@ -277,15 +278,15 @@ internal static class GuideFormulaConverter
                 BinaryFormula.Max => Math.Max(a, b),
                 BinaryFormula.If => a > 0 ? b : c,
                 BinaryFormula.Mod => Math.Sqrt((a * a) + (b * b) + (c * c)),
-                BinaryFormula.ArcTan2 => Math.Atan2(b, a) * 180 / Math.PI * 65536,
-                BinaryFormula.Sin => a * Math.Sin(ToRadians(b)),
-                BinaryFormula.Cos => a * Math.Cos(ToRadians(b)),
-                BinaryFormula.CosArcTan2 => a * Math.Cos(Math.Atan2(c, b)),
-                BinaryFormula.SinArcTan2 => a * Math.Sin(Math.Atan2(c, b)),
+                BinaryFormula.ArcTan2 => DeterministicMath.Atan2(b, a) * 180 / Math.PI * 65536,
+                BinaryFormula.Sin => a * DeterministicMath.Sin(ToRadians(b)),
+                BinaryFormula.Cos => a * DeterministicMath.Cos(ToRadians(b)),
+                BinaryFormula.CosArcTan2 => a * DeterministicMath.Cos(DeterministicMath.Atan2(c, b)),
+                BinaryFormula.SinArcTan2 => a * DeterministicMath.Sin(DeterministicMath.Atan2(c, b)),
                 BinaryFormula.SquareRoot => Math.Sqrt(a),
                 BinaryFormula.SumAngle => a + ((b - c) * 65536),
                 BinaryFormula.Ellipse => c * Math.Sqrt(1 - (a / b * (a / b))),
-                BinaryFormula.Tan => a * Math.Tan(ToRadians(b)),
+                BinaryFormula.Tan => a * DeterministicMath.Tan(ToRadians(b)),
                 _ => 0,
             };
             values[i] = double.IsFinite(value) ? value : 0;

@@ -18,7 +18,9 @@ namespace PowerSharp.Imaging.Svg;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Families.</b> The families are tried in order and the first that resolves wins; <c>serif</c>, <c>sans-serif</c>, <c>monospace</c>,
+/// <b>Families.</b> The families are tried in order and the first that resolves wins. A missing family is stood in for by the families that
+/// stand in for it in the text of a slide (<see cref="BuiltInSubstitutions"/>: Liberation Sans for Arial), before the next one of the list is
+/// tried; <c>serif</c>, <c>sans-serif</c>, <c>monospace</c>,
 /// <c>cursive</c> and <c>fantasy</c> are tried as the faces in <see cref="GetGenericFamilies"/> in order, and when no family resolves
 /// the first family of the provider is the last resort. A face that lacks bold or italic is drawn with the synthetic bold and oblique that
 /// the resolution asks for (an eighth of a point per em for bold, 12 degrees for oblique, as the other renderers of the library do).
@@ -175,6 +177,14 @@ internal sealed class SvgFontTextShaper : ISvgTextShaper
                 if (ResolveFamily(family, font) is { } named)
                 {
                     return named;
+                }
+
+                foreach (string substitute in BuiltInSubstitutions.GetSubstitutes(family))
+                {
+                    if (ResolveFamily(substitute, font) is { } standIn)
+                    {
+                        return standIn;
+                    }
                 }
 
                 continue;

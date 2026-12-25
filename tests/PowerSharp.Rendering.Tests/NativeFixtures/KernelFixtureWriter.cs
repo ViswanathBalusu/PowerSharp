@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using System.Numerics;
 using System.Text;
 using PowerSharp.Primitives.Geometry;
 
@@ -28,6 +29,20 @@ internal static partial class KernelFixtureWriter
     private const ulong LogOffsetBits = 0x3FE6900000000000;
 
     private const ulong FnvOffset = 0xCBF29CE484222325;
+
+    /// <summary>A rotation about a point. <c>Matrix3x2.CreateRotation</c> uses the sine of the platform, whose last bit differs.</summary>
+    private static Matrix3x2 Turn(float radians, Vector2 center = default)
+    {
+        (double sine, double cosine) = DeterministicMath.SinCos(radians);
+        (float s, float c) = ((float)sine, (float)cosine);
+        return new Matrix3x2(c, s, -s, c, (center.X * (1 - c)) + (center.Y * s), (center.Y * (1 - c)) - (center.X * s));
+    }
+
+    /// <summary>A horizontal shear, for the same reason.</summary>
+    private static Matrix3x2 Skew(float radians)
+    {
+        return new Matrix3x2(1, 0, (float)DeterministicMath.Tan(radians), 1, 0, 0);
+    }
 
     /// <summary><c>math.txt</c> and <c>math.sums</c>.</summary>
     public static KernelFixture Math()

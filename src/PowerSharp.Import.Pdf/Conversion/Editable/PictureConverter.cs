@@ -155,7 +155,7 @@ internal sealed class PictureConverter(ImageStore store, ImageCollection images,
     {
         double centerX = place.X + (place.Width / 2);
         double centerY = place.Y + (place.Height / 2);
-        (double sin, double cos) = Math.SinCos(place.Rotation * Math.PI / 180);
+        (double sin, double cos) = DeterministicMath.SinCos(place.Rotation * Math.PI / 180);
         double flip = place.FlipHorizontal ? -1 : 1;
         PdfMatrix turn = new PdfMatrix(1, 0, 0, 1, -centerX, -centerY) * new PdfMatrix(flip * cos, flip * sin, -sin, cos, centerX, centerY);
         if (place.Rotation != 0 || place.FlipHorizontal)

@@ -108,7 +108,7 @@ internal static class ArrowheadEmitter
                 _ = builder.MoveTo(At(-half, 0)).LineTo(At(0, shape.HalfWidth)).LineTo(At(half, 0)).LineTo(At(0, -shape.HalfWidth)).Close();
                 break;
             case LineEndType.Oval:
-                float rotation = MathF.Atan2(place.Axis.Y, place.Axis.X);
+                float rotation = (float)DeterministicMath.Atan2(place.Axis.Y, place.Axis.X);
                 _ = builder.MoveTo(At(shape.Length / 2, 0)).ArcTo(place.Tip, new Vector2(shape.Length / 2, shape.HalfWidth), rotation, 0, MathF.Tau).Close();
                 break;
             default:

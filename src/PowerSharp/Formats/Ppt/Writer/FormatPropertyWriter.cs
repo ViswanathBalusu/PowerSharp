@@ -222,15 +222,15 @@ internal sealed class FormatPropertyWriter(PptContentStage stage, EffectiveTheme
         double scaleY = shadow.ScaleY.Units / (double)Ratio.UnitsPerWhole;
         int xToX = ToFixed(scaleX);
         int yToY = ToFixed(scaleY);
-        int yToX = ToFixed(Math.Tan(shadow.SkewX.Radians) * Math.Abs(scaleX));
-        int xToY = ToFixed(Math.Tan(shadow.SkewY.Radians) * Math.Abs(scaleY));
+        int yToX = ToFixed(DeterministicMath.Tan(shadow.SkewX.Radians) * Math.Abs(scaleX));
+        int xToY = ToFixed(DeterministicMath.Tan(shadow.SkewY.Radians) * Math.Abs(scaleY));
         bool isPlain = xToX == FixedOne && yToY == FixedOne && yToX == 0 && xToY == 0;
         int type = shadow.RotateWithShape ? 3 : isPlain ? 0 : 2;
         if (second is not null)
         {
             // Two shadows on the same side are a double shadow, on two sides an embossed shape.
             type = second.Direction == shadow.Direction ? 1 : 5;
-            (double secondSin, double secondCos) = Math.SinCos(second.Direction.Radians);
+            (double secondSin, double secondCos) = DeterministicMath.SinCos(second.Direction.Radians);
             target.Set(PropertyIds.ShadowHighlight, ToColor(second.Color).Color);
             target.Set(PropertyIds.ShadowSecondOffsetX, ToInt32(second.Distance.Emu * secondCos), 0);
             target.Set(PropertyIds.ShadowSecondOffsetY, ToInt32(second.Distance.Emu * secondSin), 0);
@@ -238,7 +238,7 @@ internal sealed class FormatPropertyWriter(PptContentStage stage, EffectiveTheme
 
         target.Set(PropertyIds.ShadowType, type, 0);
         WriteColor(target, shadow.Color, PropertyIds.ShadowColor, PropertyIds.ShadowOpacity);
-        (double sin, double cos) = Math.SinCos(shadow.Direction.Radians);
+        (double sin, double cos) = DeterministicMath.SinCos(shadow.Direction.Radians);
         target.Set(PropertyIds.ShadowOffsetX, ToInt32(shadow.Distance.Emu * cos), 25400);
         target.Set(PropertyIds.ShadowOffsetY, ToInt32(shadow.Distance.Emu * sin), 25400);
         target.Set(PropertyIds.ShadowScaleXToX, xToX, FixedOne);

@@ -3,6 +3,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Agents;
 
@@ -17,7 +18,7 @@ internal sealed class WorkspaceSaver(IWorkspaceStore store, TimeProvider clock, 
     internal void Schedule(Workspace workspace)
     {
         // After failures the time doubles, up to five minutes, so that a store that is down is not asked every few seconds.
-        double factor = Math.Pow(2, Math.Min(workspace.FailedSaves, 16));
+        double factor = DeterministicMath.Pow(2, Math.Min(workspace.FailedSaves, 16));
         TimeSpan delay = limits.SaveDelay;
         TimeSpan wait = delay >= s_longestDelay ? delay : TimeSpan.FromTicks((long)Math.Min(delay.Ticks * factor, s_longestDelay.Ticks));
         workspace.StartSaveTimer(clock, wait, due => tasks.Start(() => SaveLaterAsync(due)));

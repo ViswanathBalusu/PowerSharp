@@ -41,7 +41,7 @@ internal static class Model3DDefaults
         double halfY = (box.MaxY - box.MinY) * scale / 2;
         double halfZ = (box.MaxZ - box.MinZ) * scale / 2;
         double radius = Math.Sqrt((halfX * halfX) + (halfY * halfY) + (halfZ * halfZ));
-        double distance = radius / Math.Sin(HalfFieldOfView);
+        double distance = radius / DeterministicMath.Sin(HalfFieldOfView);
         var view = new Model3DView(
             new Point3D(default, default, Meters(distance)),
             new Vector3D(default, Meters(1), default),
@@ -58,7 +58,7 @@ internal static class Model3DDefaults
         double unit = Math.Min(
             halfX > 0 ? frame.Width.Emu / (2 * halfX * near) : double.MaxValue,
             halfY > 0 ? frame.Height.Emu / (2 * halfY * near) : double.MaxValue);
-        double viewport = unit < double.MaxValue ? unit * 2 * radius / Math.Cos(HalfFieldOfView) : Math.Max(frame.Width.Emu, frame.Height.Emu);
+        double viewport = unit < double.MaxValue ? unit * 2 * radius / DeterministicMath.Cos(HalfFieldOfView) : Math.Max(frame.Width.Emu, frame.Height.Emu);
         return (view, new Length((long)Math.Round(Math.Clamp(viewport, 1, int.MaxValue))));
     }
 

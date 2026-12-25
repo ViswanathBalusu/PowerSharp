@@ -13,14 +13,15 @@ using PowerSharp.Testing;
 namespace PowerSharp.Graphics.Tests.Determinism;
 
 /// <summary>
-/// Guards <c>src/PowerSharp.Graphics/BannedSymbols.txt</c> (FR-DLS-103, T03.03.09): the file lists every transcendental function of
+/// Guards <c>eng/BannedSymbols.Math.txt</c> (FR-DLS-103, FR-CORE-112, T03.03.09): the file lists every transcendental function of
 /// <see cref="Math"/>, <see cref="MathF"/>, the floating-point types, the vector types and <see cref="Complex"/>, every entry
-/// resolves to a real member, the project wires the file in, and the allowed functions stay allowed. The compiler's RS0030 does
+/// resolves to a real member, every library gets the file, and the allowed functions stay allowed. The compiler's RS0030 does
 /// the enforcement; these tests keep the list complete when the runtime adds overloads.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-DLS-103")]
+[Requirement("FR-CORE-112")]
 public sealed class BannedTranscendentalsTests
 {
     // The functions whose results are not guaranteed to be identical on every platform. Sqrt, Abs, Min, Max, rounding, ILogB and
@@ -42,7 +43,7 @@ public sealed class BannedTranscendentalsTests
 
     private static string[] LoadEntries(out string[] lines)
     {
-        string path = System.IO.Path.Combine(FindRepositoryRoot(), "src", "PowerSharp.Graphics", "BannedSymbols.txt");
+        string path = System.IO.Path.Combine(FindRepositoryRoot(), "eng", "BannedSymbols.Math.txt");
         lines = File.ReadAllLines(path);
         return [.. lines.Select(static line => line.Trim()).Where(static line => line.Length > 0 && !line.StartsWith("//", StringComparison.Ordinal))];
     }
@@ -162,10 +163,12 @@ public sealed class BannedTranscendentalsTests
     }
 
     [TestMethod]
-    public void TheProject_WiresTheBannedSymbolsFileIn()
+    public void EveryLibrary_GetsTheBannedSymbolsFile()
     {
-        string project = File.ReadAllText(System.IO.Path.Combine(FindRepositoryRoot(), "src", "PowerSharp.Graphics", "PowerSharp.Graphics.csproj"));
-        Assert.Contains("<AdditionalFiles Include=\"BannedSymbols.txt\" />", project, "PowerSharp.Graphics.csproj must pass BannedSymbols.txt to the banned-API analyzer");
+        string props = File.ReadAllText(System.IO.Path.Combine(FindRepositoryRoot(), "Directory.Build.props"));
+        int start = props.IndexOf("<ItemGroup Condition=\"'$(PowerSharpProjectKind)' == 'library'\">", StringComparison.Ordinal);
+        string libraries = props[start..props.IndexOf("</ItemGroup>", start, StringComparison.Ordinal)];
+        Assert.Contains("<AdditionalFiles Include=\"$(PowerSharpEngDir)BannedSymbols.Math.txt\"", libraries, "Directory.Build.props must pass the file to the banned-API analyzer");
     }
 
     [TestMethod]
@@ -173,7 +176,7 @@ public sealed class BannedTranscendentalsTests
     {
         // The reasons in the file send callers to these functions; they must exist (spec 04 FR-CORE-110).
         Type type = typeof(DeterministicMath);
-        foreach (string name in new[] { "Sin", "Cos", "SinCos", "Tan", "Atan", "Atan2", "Exp", "Log", "Pow" })
+        foreach (string name in new[] { "Sin", "Cos", "SinCos", "SinCosDegrees", "Tan", "Asin", "Atan", "Atan2", "Exp", "Log", "Log10", "Pow", "Cbrt", "Hypot" })
         {
             Assert.IsNotNull(type.GetMethod(name, BindingFlags.Public | BindingFlags.Static), "DeterministicMath." + name);
         }

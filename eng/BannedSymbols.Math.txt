@@ -1,36 +1,36 @@
-// Banned transcendental functions of PowerSharp.Graphics (spec 03 FR-DLS-103, spec 04 FR-CORE-110, T03.03.09).
+// Banned transcendental functions of library code (spec 04 FR-CORE-110 and FR-CORE-112, spec 03 FR-DLS-103, T03.03.09).
 //
-// Geometry and paint evaluation compute sin, cos, tan, atan2, exp, log and pow with PowerSharp.Primitives.Geometry.DeterministicMath,
-// so that flattening, arcs, strokes, gradients and effects are bit-identical on every platform. System.Math, System.MathF and the
-// generic-math and vectorized forms of the same functions call the C runtime or a vector kernel of the host, whose last bit differs
-// between operating systems, processors and runtime versions. A use of any symbol below in this project is RS0030, an error because
-// warnings are errors.
+// Libraries compute sin, cos, tan, asin, atan2, exp, log, pow, cube roots and hypotenuses with
+// PowerSharp.Primitives.Geometry.DeterministicMath, so that layout, geometry, paints, effects and every saved or exported file are
+// bit-identical on every platform (spec 00 section 6). System.Math, System.MathF and the generic-math and vectorized forms of the same
+// functions call the C runtime or a vector kernel of the host, whose last bit differs between operating systems, processors and runtime
+// versions. A use of any symbol below in a library is RS0030, an error because warnings are errors.
 //
 // Allowed and not listed: + - * /, Math.Sqrt and MathF.Sqrt (IEEE 754 correctly rounded on every platform), Math.Abs, Min, Max, Clamp,
 // Sign, CopySign, Floor, Ceiling, Round, Truncate, IEEERemainder, FusedMultiplyAdd, ILogB, ScaleB, BitIncrement and BitDecrement
 // (all exact), and the constants Math.PI and Math.E.
 //
-// This file adds to eng/BannedSymbols.txt, which applies to every library. It is wired in PowerSharp.Graphics.csproj as an
-// AdditionalFiles item. Format and rules are those of eng/BannedSymbols.txt. A justified exception is a local
-// "#pragma warning disable RS0030" with the reason in a comment. tests/PowerSharp.Graphics.Tests/Determinism/BannedTranscendentalsTests.cs
-// checks by reflection that every transcendental function of the types below is listed and that every ID resolves.
+// This file adds to eng/BannedSymbols.txt. Directory.Build.props passes both to every project of kind "library". Format and rules are
+// those of eng/BannedSymbols.txt. A justified exception is a local "#pragma warning disable RS0030" with the reason in a comment.
+// tests/PowerSharp.Graphics.Tests/Determinism/BannedTranscendentalsTests.cs checks by reflection that every transcendental function of the
+// types below is listed and that every ID resolves.
 // ---------------------------------------------------------------------------
 // System.Math and System.MathF transcendental functions (FR-DLS-103)
 // ---------------------------------------------------------------------------
 M:System.Math.Acos(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Math.Acosh(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Math.Asin(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Math.Asin(System.Double);Not bit-identical across platforms. Call DeterministicMath.Asin (FR-DLS-103).
 M:System.Math.Asinh(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Math.Atan(System.Double);Results are not bit-identical across platforms. Call DeterministicMath.Atan (FR-DLS-103).
 M:System.Math.Atan2(System.Double,System.Double);Results are not bit-identical across platforms. Call DeterministicMath.Atan2 (FR-DLS-103).
 M:System.Math.Atanh(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Math.Cbrt(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Math.Cbrt(System.Double);Not bit-identical across platforms. Call DeterministicMath.Cbrt (FR-DLS-103).
 M:System.Math.Cos(System.Double);Results are not bit-identical across platforms. Call DeterministicMath.Cos (FR-DLS-103).
 M:System.Math.Cosh(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Math.Exp(System.Double);Results are not bit-identical across platforms. Call DeterministicMath.Exp (FR-DLS-103).
 M:System.Math.Log(System.Double,System.Double);Results are not bit-identical across platforms. Call DeterministicMath.Log (FR-DLS-103).
 M:System.Math.Log(System.Double);Results are not bit-identical across platforms. Call DeterministicMath.Log (FR-DLS-103).
-M:System.Math.Log10(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Math.Log10(System.Double);Not bit-identical across platforms. Call DeterministicMath.Log10 (FR-DLS-103).
 M:System.Math.Log2(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Math.Pow(System.Double,System.Double);Results are not bit-identical across platforms. Call DeterministicMath.Pow (FR-DLS-103).
 M:System.Math.Sin(System.Double);Results are not bit-identical across platforms. Call DeterministicMath.Sin (FR-DLS-103).
@@ -40,18 +40,18 @@ M:System.Math.Tan(System.Double);Results are not bit-identical across platforms.
 M:System.Math.Tanh(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.MathF.Acos(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.MathF.Acosh(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.MathF.Asin(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.MathF.Asin(System.Single);Not bit-identical across platforms. Call DeterministicMath.Asin (FR-DLS-103).
 M:System.MathF.Asinh(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.MathF.Atan(System.Single);Results are not bit-identical across platforms. Call DeterministicMath.Atan (FR-DLS-103).
 M:System.MathF.Atan2(System.Single,System.Single);Results are not bit-identical across platforms. Call DeterministicMath.Atan2 (FR-DLS-103).
 M:System.MathF.Atanh(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.MathF.Cbrt(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.MathF.Cbrt(System.Single);Not bit-identical across platforms. Call DeterministicMath.Cbrt (FR-DLS-103).
 M:System.MathF.Cos(System.Single);Results are not bit-identical across platforms. Call DeterministicMath.Cos (FR-DLS-103).
 M:System.MathF.Cosh(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.MathF.Exp(System.Single);Results are not bit-identical across platforms. Call DeterministicMath.Exp (FR-DLS-103).
 M:System.MathF.Log(System.Single,System.Single);Results are not bit-identical across platforms. Call DeterministicMath.Log (FR-DLS-103).
 M:System.MathF.Log(System.Single);Results are not bit-identical across platforms. Call DeterministicMath.Log (FR-DLS-103).
-M:System.MathF.Log10(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.MathF.Log10(System.Single);Not bit-identical across platforms. Call DeterministicMath.Log10 (FR-DLS-103).
 M:System.MathF.Log2(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.MathF.Pow(System.Single,System.Single);Results are not bit-identical across platforms. Call DeterministicMath.Pow (FR-DLS-103).
 M:System.MathF.Sin(System.Single);Results are not bit-identical across platforms. Call DeterministicMath.Sin (FR-DLS-103).
@@ -66,7 +66,7 @@ M:System.MathF.Tanh(System.Single);Not bit-identical across platforms and no Det
 M:System.Double.Acos(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Double.Acosh(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Double.AcosPi(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Double.Asin(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Double.Asin(System.Double);Not bit-identical across platforms. Call DeterministicMath.Asin (FR-DLS-103).
 M:System.Double.Asinh(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Double.AsinPi(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Double.Atan(System.Double);Results are not bit-identical across platforms. Call DeterministicMath.Atan (FR-DLS-103).
@@ -74,20 +74,20 @@ M:System.Double.Atan2(System.Double,System.Double);Results are not bit-identical
 M:System.Double.Atan2Pi(System.Double,System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Double.Atanh(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Double.AtanPi(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Double.Cbrt(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Double.Cbrt(System.Double);Not bit-identical across platforms. Call DeterministicMath.Cbrt (FR-DLS-103).
 M:System.Double.Cos(System.Double);Results are not bit-identical across platforms. Call DeterministicMath.Cos (FR-DLS-103).
 M:System.Double.Cosh(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Double.CosPi(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Double.CosPi(System.Double);Not bit-identical across platforms. Call DeterministicMath.SinCosDegrees (FR-DLS-103).
 M:System.Double.Exp(System.Double);Results are not bit-identical across platforms. Call DeterministicMath.Exp (FR-DLS-103).
 M:System.Double.Exp10(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Double.Exp10M1(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Double.Exp2(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Double.Exp2M1(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Double.ExpM1(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Double.Hypot(System.Double,System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Double.Hypot(System.Double,System.Double);Not bit-identical across platforms. Call DeterministicMath.Hypot (FR-DLS-103).
 M:System.Double.Log(System.Double,System.Double);Results are not bit-identical across platforms. Call DeterministicMath.Log (FR-DLS-103).
 M:System.Double.Log(System.Double);Results are not bit-identical across platforms. Call DeterministicMath.Log (FR-DLS-103).
-M:System.Double.Log10(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Double.Log10(System.Double);Not bit-identical across platforms. Call DeterministicMath.Log10 (FR-DLS-103).
 M:System.Double.Log10P1(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Double.Log2(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Double.Log2P1(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
@@ -96,16 +96,16 @@ M:System.Double.Pow(System.Double,System.Double);Results are not bit-identical a
 M:System.Double.RootN(System.Double,System.Int32);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Double.Sin(System.Double);Results are not bit-identical across platforms. Call DeterministicMath.Sin (FR-DLS-103).
 M:System.Double.SinCos(System.Double);Results are not bit-identical across platforms. Call DeterministicMath.SinCos (FR-DLS-103).
-M:System.Double.SinCosPi(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Double.SinCosPi(System.Double);Not bit-identical across platforms. Call DeterministicMath.SinCosDegrees (FR-DLS-103).
 M:System.Double.Sinh(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Double.SinPi(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Double.SinPi(System.Double);Not bit-identical across platforms. Call DeterministicMath.SinCosDegrees (FR-DLS-103).
 M:System.Double.Tan(System.Double);Results are not bit-identical across platforms. Call DeterministicMath.Tan (FR-DLS-103).
 M:System.Double.Tanh(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Double.TanPi(System.Double);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Single.Acos(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Single.Acosh(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Single.AcosPi(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Single.Asin(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Single.Asin(System.Single);Not bit-identical across platforms. Call DeterministicMath.Asin (FR-DLS-103).
 M:System.Single.Asinh(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Single.AsinPi(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Single.Atan(System.Single);Results are not bit-identical across platforms. Call DeterministicMath.Atan (FR-DLS-103).
@@ -113,20 +113,20 @@ M:System.Single.Atan2(System.Single,System.Single);Results are not bit-identical
 M:System.Single.Atan2Pi(System.Single,System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Single.Atanh(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Single.AtanPi(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Single.Cbrt(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Single.Cbrt(System.Single);Not bit-identical across platforms. Call DeterministicMath.Cbrt (FR-DLS-103).
 M:System.Single.Cos(System.Single);Results are not bit-identical across platforms. Call DeterministicMath.Cos (FR-DLS-103).
 M:System.Single.Cosh(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Single.CosPi(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Single.CosPi(System.Single);Not bit-identical across platforms. Call DeterministicMath.SinCosDegrees (FR-DLS-103).
 M:System.Single.Exp(System.Single);Results are not bit-identical across platforms. Call DeterministicMath.Exp (FR-DLS-103).
 M:System.Single.Exp10(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Single.Exp10M1(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Single.Exp2(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Single.Exp2M1(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Single.ExpM1(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Single.Hypot(System.Single,System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Single.Hypot(System.Single,System.Single);Not bit-identical across platforms. Call DeterministicMath.Hypot (FR-DLS-103).
 M:System.Single.Log(System.Single,System.Single);Results are not bit-identical across platforms. Call DeterministicMath.Log (FR-DLS-103).
 M:System.Single.Log(System.Single);Results are not bit-identical across platforms. Call DeterministicMath.Log (FR-DLS-103).
-M:System.Single.Log10(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Single.Log10(System.Single);Not bit-identical across platforms. Call DeterministicMath.Log10 (FR-DLS-103).
 M:System.Single.Log10P1(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Single.Log2(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Single.Log2P1(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
@@ -135,16 +135,16 @@ M:System.Single.Pow(System.Single,System.Single);Results are not bit-identical a
 M:System.Single.RootN(System.Single,System.Int32);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Single.Sin(System.Single);Results are not bit-identical across platforms. Call DeterministicMath.Sin (FR-DLS-103).
 M:System.Single.SinCos(System.Single);Results are not bit-identical across platforms. Call DeterministicMath.SinCos (FR-DLS-103).
-M:System.Single.SinCosPi(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Single.SinCosPi(System.Single);Not bit-identical across platforms. Call DeterministicMath.SinCosDegrees (FR-DLS-103).
 M:System.Single.Sinh(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Single.SinPi(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Single.SinPi(System.Single);Not bit-identical across platforms. Call DeterministicMath.SinCosDegrees (FR-DLS-103).
 M:System.Single.Tan(System.Single);Results are not bit-identical across platforms. Call DeterministicMath.Tan (FR-DLS-103).
 M:System.Single.Tanh(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Single.TanPi(System.Single);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Half.Acos(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Half.Acosh(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Half.AcosPi(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Half.Asin(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Half.Asin(System.Half);Not bit-identical across platforms. Call DeterministicMath.Asin (FR-DLS-103).
 M:System.Half.Asinh(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Half.AsinPi(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Half.Atan(System.Half);Results are not bit-identical across platforms. Call DeterministicMath.Atan (FR-DLS-103).
@@ -152,20 +152,20 @@ M:System.Half.Atan2(System.Half,System.Half);Results are not bit-identical acros
 M:System.Half.Atan2Pi(System.Half,System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Half.Atanh(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Half.AtanPi(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Half.Cbrt(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Half.Cbrt(System.Half);Not bit-identical across platforms. Call DeterministicMath.Cbrt (FR-DLS-103).
 M:System.Half.Cos(System.Half);Results are not bit-identical across platforms. Call DeterministicMath.Cos (FR-DLS-103).
 M:System.Half.Cosh(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Half.CosPi(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Half.CosPi(System.Half);Not bit-identical across platforms. Call DeterministicMath.SinCosDegrees (FR-DLS-103).
 M:System.Half.Exp(System.Half);Results are not bit-identical across platforms. Call DeterministicMath.Exp (FR-DLS-103).
 M:System.Half.Exp10(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Half.Exp10M1(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Half.Exp2(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Half.Exp2M1(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Half.ExpM1(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Half.Hypot(System.Half,System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Half.Hypot(System.Half,System.Half);Not bit-identical across platforms. Call DeterministicMath.Hypot (FR-DLS-103).
 M:System.Half.Log(System.Half,System.Half);Results are not bit-identical across platforms. Call DeterministicMath.Log (FR-DLS-103).
 M:System.Half.Log(System.Half);Results are not bit-identical across platforms. Call DeterministicMath.Log (FR-DLS-103).
-M:System.Half.Log10(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Half.Log10(System.Half);Not bit-identical across platforms. Call DeterministicMath.Log10 (FR-DLS-103).
 M:System.Half.Log10P1(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Half.Log2(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Half.Log2P1(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
@@ -174,9 +174,9 @@ M:System.Half.Pow(System.Half,System.Half);Results are not bit-identical across 
 M:System.Half.RootN(System.Half,System.Int32);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Half.Sin(System.Half);Results are not bit-identical across platforms. Call DeterministicMath.Sin (FR-DLS-103).
 M:System.Half.SinCos(System.Half);Results are not bit-identical across platforms. Call DeterministicMath.SinCos (FR-DLS-103).
-M:System.Half.SinCosPi(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Half.SinCosPi(System.Half);Not bit-identical across platforms. Call DeterministicMath.SinCosDegrees (FR-DLS-103).
 M:System.Half.Sinh(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
-M:System.Half.SinPi(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
+M:System.Half.SinPi(System.Half);Not bit-identical across platforms. Call DeterministicMath.SinCosDegrees (FR-DLS-103).
 M:System.Half.Tan(System.Half);Results are not bit-identical across platforms. Call DeterministicMath.Tan (FR-DLS-103).
 M:System.Half.Tanh(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).
 M:System.Half.TanPi(System.Half);Not bit-identical across platforms and no DeterministicMath equivalent. Compose it from DeterministicMath and Math.Sqrt or add it to PowerSharp.Primitives (FR-DLS-103).

@@ -12,7 +12,7 @@
     <EmbeddedResource Include="..\PowerSharp.Agents.Tests\Scenarios\Scripts\*.json" LogicalName="Scenarios.%(Filename)%(Extension)" Link="Scenarios\%(Filename)%(Extension)" />
 
     <!-- What the published specification says. -->
-    <EmbeddedResource Include="Fixtures\**\*.json;Fixtures\**\*.proto" LogicalName="Fixtures.%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Fixtures\**\*.json;Fixtures\**\*.proto" LogicalName="Fixtures.$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

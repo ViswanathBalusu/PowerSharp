@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Formats.Ppt.Geometry;
 
@@ -38,8 +39,8 @@ internal static class ArcConversion
         double centerY = (box.Top + box.Bottom) / 2;
         double radiusX = Math.Abs(box.Right - box.Left) / 2;
         double radiusY = Math.Abs(box.Bottom - box.Top) / 2;
-        double from = Math.Atan2(start.Y - centerY, start.X - centerX);
-        double to = Math.Atan2(end.Y - centerY, end.X - centerX);
+        double from = DeterministicMath.Atan2(start.Y - centerY, start.X - centerX);
+        double to = DeterministicMath.Atan2(end.Y - centerY, end.X - centerX);
         double swing = (((to - from) % FullTurn) + FullTurn) % FullTurn;
         if (!clockwise)
         {
@@ -72,7 +73,7 @@ internal static class ArcConversion
         double to = from + turn;
         double startAngle = ToDirection(from, radiusX, radiusY);
         double endAngle = ToDirection(to, radiusX, radiusY);
-        (double sin, double cos) = Math.SinCos(from);
+        (double sin, double cos) = DeterministicMath.SinCos(from);
         return new ModelArc(center.X + (radiusX * cos), center.Y + (radiusY * sin), radiusX, radiusY, ToUnits(startAngle), ToUnits(endAngle - startAngle));
     }
 
@@ -84,8 +85,8 @@ internal static class ArcConversion
             return angle;
         }
 
-        (double sin, double cos) = Math.SinCos(angle);
-        double direction = Math.Atan2(radiusY * sin, radiusX * cos);
+        (double sin, double cos) = DeterministicMath.SinCos(angle);
+        double direction = DeterministicMath.Atan2(radiusY * sin, radiusX * cos);
         return direction + (Math.Round((angle - direction) / FullTurn) * FullTurn);
     }
 
@@ -96,7 +97,7 @@ internal static class ArcConversion
     /// <returns>The point.</returns>
     internal static (double X, double Y) PointInDirection(double radiusX, double radiusY, double angle)
     {
-        (double sin, double cos) = Math.SinCos(angle);
+        (double sin, double cos) = DeterministicMath.SinCos(angle);
         double length = Math.Sqrt((radiusY * cos * radiusY * cos) + (radiusX * sin * radiusX * sin));
         return length == 0 ? (0, 0) : (radiusX * radiusY * cos / length, radiusX * radiusY * sin / length);
     }

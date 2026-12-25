@@ -7,6 +7,7 @@ using System.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
@@ -94,8 +95,8 @@ internal static class GeometryDetectors
     {
         ShapeFrame frame = shape.ParentGroup is null ? shape.GetEffectiveFrame().Value : ShapePose.Of(shape).ToFrameIn(null);
         double radians = frame.Rotation.Degrees * Math.PI / 180.0;
-        double halfWidth = ((Math.Abs(Math.Cos(radians)) * frame.Width.Emu) + (Math.Abs(Math.Sin(radians)) * frame.Height.Emu)) / 2.0;
-        double halfHeight = ((Math.Abs(Math.Sin(radians)) * frame.Width.Emu) + (Math.Abs(Math.Cos(radians)) * frame.Height.Emu)) / 2.0;
+        double halfWidth = ((Math.Abs(DeterministicMath.Cos(radians)) * frame.Width.Emu) + (Math.Abs(DeterministicMath.Sin(radians)) * frame.Height.Emu)) / 2.0;
+        double halfHeight = ((Math.Abs(DeterministicMath.Sin(radians)) * frame.Width.Emu) + (Math.Abs(DeterministicMath.Cos(radians)) * frame.Height.Emu)) / 2.0;
         double x = frame.X.Emu + (frame.Width.Emu / 2.0);
         double y = frame.Y.Emu + (frame.Height.Emu / 2.0);
 

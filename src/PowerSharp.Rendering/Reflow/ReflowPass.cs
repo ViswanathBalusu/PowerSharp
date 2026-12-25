@@ -133,7 +133,7 @@ internal static class ReflowPass
         public static Box Of(Shape shape)
         {
             PowerSharp.Shapes.ShapeFrame frame = shape.GetEffectiveFrame().Value;
-            (double sin, double cos) = Math.SinCos(frame.Rotation.Degrees * Math.PI / 180);
+            (double sin, double cos) = DeterministicMath.SinCos(frame.Rotation.Degrees * Math.PI / 180);
             (double width, double height) = (frame.Extent.Width.Emu, frame.Extent.Height.Emu);
             double x = frame.Offset.X.Emu + (width / 2);
             double y = frame.Offset.Y.Emu + (height / 2);

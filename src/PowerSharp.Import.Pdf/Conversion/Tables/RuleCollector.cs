@@ -6,6 +6,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using PowerSharp.Import.Pdf.Content;
 using PowerSharp.Import.Pdf.Document;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Import.Pdf.Conversion.Tables;
 
@@ -75,7 +76,7 @@ internal static class RuleCollector
     // The points of a rectangle that is closed twice: by a line and by the operator.
     private const int MaxCorners = 5;
 
-    private static readonly double s_slope = Math.Tan(MaxSlope * Math.PI / 180);
+    private static readonly double s_slope = DeterministicMath.Tan(MaxSlope * Math.PI / 180);
 
     /// <summary>Finds the lines and filled rectangles, of any direction.</summary>
     /// <param name="marks">The marks in painting order.</param>
@@ -294,10 +295,10 @@ internal static class RuleCollector
         PdfPoint b = points[1];
         PdfPoint c = points[2];
         PdfPoint d = points[3];
-        double width = double.Hypot(b.X - a.X, b.Y - a.Y);
-        double height = double.Hypot(c.X - b.X, c.Y - b.Y);
+        double width = DeterministicMath.Hypot(b.X - a.X, b.Y - a.Y);
+        double height = DeterministicMath.Hypot(c.X - b.X, c.Y - b.Y);
         double corner = ((b.X - a.X) * (c.X - b.X)) + ((b.Y - a.Y) * (c.Y - b.Y));
-        double open = double.Hypot(a.X + c.X - b.X - d.X, a.Y + c.Y - b.Y - d.Y);
+        double open = DeterministicMath.Hypot(a.X + c.X - b.X - d.X, a.Y + c.Y - b.Y - d.Y);
         if (Math.Abs(corner) > MaxCornerCosine * width * height || open > MaxCornerCosine * (width + height))
         {
             path.HasOther = true;

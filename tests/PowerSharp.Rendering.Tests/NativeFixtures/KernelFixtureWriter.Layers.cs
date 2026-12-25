@@ -70,7 +70,7 @@ internal static partial class KernelFixtureWriter
         {
             Append(text, $"empty.{i}", Page(builder =>
             {
-                builder.PushTransform(Matrix3x2.CreateRotation(0.1f));
+                builder.PushTransform(Turn(0.1f));
                 builder.PushLayer(new LayerParams(0.5f, isolated: i != 1, bounds: hints[i]));
                 Fill(builder, new ColorF(1, 0, 0, 1), 0, 0, 48, 48);
                 builder.PushLayer(new LayerParams(0.5f, BlendMode.Multiply));
@@ -100,7 +100,7 @@ internal static partial class KernelFixtureWriter
                 SoftMask mask = Mask(r, builder, i);
                 RectangleF? bounds = i % 3 == 0 ? new RectangleF(4.5f, 6.25f, 33, 30) : null;
                 EffectStack? effects = i % 8 == 7 ? EffectStack.Create(new BlurEffect(4, true)) : null;
-                builder.PushTransform(Matrix3x2.CreateRotation(0.05f * (i % 5)));
+                builder.PushTransform(Turn(0.05f * (i % 5)));
                 builder.PushLayer(new LayerParams((i % 4 + 1) / 4f, isolated: i % 2 == 0, mask: mask, effects: effects, bounds: bounds));
                 Content(r, builder, 1, LayerPages.Masks);
                 builder.PopLayer();
@@ -294,7 +294,7 @@ internal static partial class KernelFixtureWriter
         {
             Fill(builder, new ColorF(0.8f, 0.9f, 0.3f, 0.6f), 0, 20, 48, 14);
             RectangleF? bounds = index % 2 == 0 ? new RectangleF(10, 8, 22, 18) : null;
-            builder.PushTransform(index % 3 == 0 ? Matrix3x2.Identity : Matrix3x2.CreateRotation(0.2f, new Vector2(20, 20)) * Matrix3x2.CreateScale(1.1f, 0.9f));
+            builder.PushTransform(index % 3 == 0 ? Matrix3x2.Identity : Turn(0.2f, new Vector2(20, 20)) * Matrix3x2.CreateScale(1.1f, 0.9f));
             builder.PushLayer(new LayerParams(1f, isolated: true, effects: EffectStack.Create(effects(builder)), bounds: bounds));
             Fill(builder, new ColorF(0.1f, 0.4f, 0.9f, 1f), 10, 8, 16, 12);
             builder.FillPath(builder.AddPath(Polygon(18, 12, 32.5f, 14, 25, 26)), builder.AddPaint(new SolidPaint(new ColorF(0.9f, 0.6f, 0.1f, 0.7f))));
@@ -350,7 +350,7 @@ internal static partial class KernelFixtureWriter
             bool isClipped = r.Below(3) == 0;
             if (isMoved)
             {
-                builder.PushTransform(Matrix3x2.CreateRotation(Number(r, -0.4, 0.4), new Vector2(24, 24)) * Matrix3x2.CreateScale(Number(r, 0.6, 1.4)));
+                builder.PushTransform(Turn(Number(r, -0.4, 0.4), new Vector2(24, 24)) * Matrix3x2.CreateScale(Number(r, 0.6, 1.4)));
             }
 
             if (isClipped)

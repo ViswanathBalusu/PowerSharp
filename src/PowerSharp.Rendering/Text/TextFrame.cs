@@ -76,7 +76,7 @@ internal sealed record TextFrame(TextBody Body, SizeF TextRectangle, float Shape
         RectangleF rectangle = TextRectangleProvider.Get(geometry, size.Width, size.Height, cancellationToken: cancellationToken);
 
         // Text is not mirrored: it runs down along the y axis of the shape, as in the scene.
-        double turn = double.Atan2Pi(-transform.M21, transform.M22) * 180;
+        double turn = DeterministicMath.Atan2(-transform.M21, transform.M22) * 180 / Math.PI;
         return new TextFrame(body, new SizeF(rectangle.Width, rectangle.Height), (float)turn, shape, size, null) { Corner = new PointF(rectangle.X, rectangle.Y) };
     }
 

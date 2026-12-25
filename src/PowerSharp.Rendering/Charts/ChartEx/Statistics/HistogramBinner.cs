@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Charts;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Rendering.Charts;
 
@@ -51,7 +52,7 @@ internal static class HistogramBinner
         double range = end - start;
         bool spreads = deviation > 0 && count > 1;
         double width = spec.BinWidth
-            ?? (spec.BinCount is { } bins ? range > 0 ? range / bins : SingleWidth : spreads ? RoundWidth(WidthFactor * deviation / Math.Cbrt(count)) : SingleWidth);
+            ?? (spec.BinCount is { } bins ? range > 0 ? range / bins : SingleWidth : spreads ? RoundWidth(WidthFactor * deviation / DeterministicMath.Cbrt(count)) : SingleWidth);
         bool isClamped = range / width > limit;
         width = isClamped ? range / limit : width;
 
@@ -145,7 +146,7 @@ internal static class HistogramBinner
             return value;
         }
 
-        int shift = digits - 1 - (int)Math.Floor(Math.Log10(Math.Abs(value)));
+        int shift = digits - 1 - (int)Math.Floor(DeterministicMath.Log10(Math.Abs(value)));
         double rounded = shift is >= 0 and <= 22 ? Math.Round(value * Power(shift), MidpointRounding.AwayFromZero) / Power(shift)
             : shift is < 0 and >= -22 ? Math.Round(value / Power(-shift), MidpointRounding.AwayFromZero) * Power(-shift)
             : value;

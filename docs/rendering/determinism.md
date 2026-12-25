@@ -1,6 +1,7 @@
 # Determinism of geometry and paint evaluation
 
-Applies to `PowerSharp.Graphics`: arc conversion, flattening, bounds, stroking, dashing, hit testing, gradients and effect evaluators.
+Applies to every library under `src`; the examples are of `PowerSharp.Graphics`: arc conversion, flattening, bounds, stroking, dashing, hit testing,
+gradients and effect evaluators.
 Requirement: FR-DLS-103 in [spec 03](../spec/03-display-list.md), tasks T03.03.08 and T03.03.09. The same page records the
 float precision study that settles open question 1 of spec 03.
 
@@ -13,15 +14,17 @@ Two things make that true:
    no code fuses a multiply and an add and the order of operations is fixed. The flattener, the bounds code and the transforms use
    `double` in a fixed order and convert to `float` once.
 2. **Transcendental functions.** `Math.Sin`, `Math.Cos`, `Math.Atan2`, `Math.Pow` and the rest call the C runtime or a vector kernel
-   of the host. Their last bit differs between operating systems, processors and runtime versions. Code in `PowerSharp.Graphics`
+   of the host. Their last bit differs between operating systems, processors and runtime versions. Library code
    calls `PowerSharp.Primitives.Geometry.DeterministicMath` instead (spec 04, FR-CORE-110 to FR-CORE-113).
 
 | Need | Call | Notes |
 |---|---|---|
-| sin, cos | `DeterministicMath.Sin`, `Cos`, `SinCos` | `SinCos` shares one argument reduction. For exact results at multiples of 90 degrees use `Angle.SinCos`. |
+| sin, cos | `DeterministicMath.Sin`, `Cos`, `SinCos` | `SinCos` shares one argument reduction. |
+| sin and cos of degrees | `DeterministicMath.SinCosDegrees`, `Angle.SinCos` | Exact at multiples of 90 degrees. |
 | tan | `DeterministicMath.Tan` | |
-| atan, atan2 | `DeterministicMath.Atan`, `Atan2` | asin and acos: `Atan2(x, Math.Sqrt((1 - x) * (1 + x)))` and `Atan2(Math.Sqrt((1 - x) * (1 + x)), x)` for finite x in [-1, 1]. |
-| exp, log, pow | `DeterministicMath.Exp`, `Log`, `Pow` | log2 and log10: `Log(x) / Log(2.0)` and `Log(x) / Log(10.0)` in `double`. |
+| asin, atan, atan2 | `DeterministicMath.Asin`, `Atan`, `Atan2` | acos: `Atan2(Math.Sqrt((1 - x) * (1 + x)), x)` for finite x in [-1, 1]. |
+| exp, log, log10, pow | `DeterministicMath.Exp`, `Log`, `Log10`, `Pow` | `Log10` is exact for a power of ten. log2: `Log(x) / Log(2.0)` in `double`. |
+| cbrt, hypot | `DeterministicMath.Cbrt`, `Hypot` | `Cbrt` is exact for a cube. |
 | square root | `Math.Sqrt`, `MathF.Sqrt` | Correctly rounded, allowed. |
 | rotation matrix | `Affine.Rotation`, or `DeterministicMath.SinCos` and the `Matrix3x2` constructor | `Matrix3x2.CreateRotation` and `CreateSkew` use `MathF`. |
 
@@ -30,9 +33,8 @@ Functions that are exact stay allowed: `Math.Abs`, `Min`, `Max`, `Clamp`, `Sign`
 
 ## 2. Enforcement
 
-* `src/PowerSharp.Graphics/BannedSymbols.txt` lists the symbols that are not allowed in the project. It is passed to
-  `Microsoft.CodeAnalysis.BannedApiAnalyzers` through an `AdditionalFiles` item in `PowerSharp.Graphics.csproj` and adds to
-  `eng/BannedSymbols.txt`, which applies to every library. A use is RS0030, an error because warnings are errors.
+* `eng/BannedSymbols.Math.txt` lists the symbols that are not allowed in a library. `Directory.Build.props` passes it to
+  `Microsoft.CodeAnalysis.BannedApiAnalyzers` through an `AdditionalFiles` item for every library, next to `eng/BannedSymbols.txt`. A use is RS0030, an error because warnings are errors.
 * The file covers `Math` and `MathF`, the generic-math entry points of `double`, `float` and `Half` (`double.Atan2` and friends are
   public static in .NET 10), the vectorized `Sin`, `Cos`, `Exp`, `Log`, `SinCos` and `Hypot` of `Vector`, `Vector2/3/4` and
   `Vector64/128/256/512`, `Complex`, the `System.Numerics` factories that compute trigonometry inside (`Matrix3x2.CreateRotation`,
@@ -41,7 +43,7 @@ Functions that are exact stay allowed: `Math.Abs`, `Min`, `Max`, `Clamp`, `Sign`
   `IExponentialFunctions<T>`, `ILogarithmicFunctions<T>`, `IPowerFunctions<T>` and `IRootFunctions<T>`.
 * `tests/PowerSharp.Graphics.Tests/Determinism/BannedTranscendentalsTests.cs` checks by reflection that the file lists every
   transcendental method of those types (a new overload in a later runtime fails the test until it is added), that every entry
-  resolves and has a reason, that no allowed function is listed and that the project wires the file in.
+  resolves and has a reason, that no allowed function is listed and that every library gets the file.
 * A justified exception is a local `#pragma warning disable RS0030` with the reason in a comment. There is no project-wide `NoWarn`.
 * Adding a function: put it in `PowerSharp.Primitives` as a `DeterministicMath` member first (spec 04), then point the reason of the
   matching entry at it.

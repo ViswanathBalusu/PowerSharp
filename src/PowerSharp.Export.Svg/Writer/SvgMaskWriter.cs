@@ -6,6 +6,7 @@ using System.Text;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Export.Svg.Writer;
 
@@ -46,7 +47,7 @@ internal readonly record struct SvgRegion(double MinX, double MinY, double MaxX,
             maxY = Math.Max(maxY, ty);
         }
 
-        double scale = Math.Pow(10d, decimals);
+        double scale = DeterministicMath.Pow(10d, decimals);
         result = new SvgRegion(Math.Floor(minX * scale) / scale, Math.Floor(minY * scale) / scale, Math.Ceiling(maxX * scale) / scale, Math.Ceiling(maxY * scale) / scale);
         return double.IsFinite(result.MinX) && double.IsFinite(result.MinY) && double.IsFinite(result.MaxX) && double.IsFinite(result.MaxY)
             && result.MaxX > result.MinX && result.MaxY > result.MinY;

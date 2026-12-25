@@ -41,7 +41,7 @@ internal static partial class KernelFixtureWriter
             foreach ((float start, float end) in new[] { (0f, 360f), (45f, 135f), (270f, 90f), (-30f, 30f), (90f, 90f), (0f, 0f), (300f, 1000f) })
             {
                 Append(new SweepGradientPaint(center, Degrees(start), Degrees(end), RandomStops(sequence), extend, (GradientSpace)sequence.Below(2), (AlphaInterpolation)sequence.Below(2)), Matrix3x2.Identity);
-                Matrix3x2 own = Matrix3x2.CreateScale(1.7f, -0.6f) * Matrix3x2.CreateRotation(0.5f) * Matrix3x2.CreateTranslation(20f, 60f);
+                Matrix3x2 own = Matrix3x2.CreateScale(1.7f, -0.6f) * Turn(0.5f) * Matrix3x2.CreateTranslation(20f, 60f);
                 Append(new SweepGradientPaint(new PointF(3f, -4f), Degrees(start), Degrees(end), RandomStops(sequence), extend, transform: own), new Matrix3x2(1.2f, 0.1f, -0.3f, 0.8f, 2f, 1f));
             }
         }

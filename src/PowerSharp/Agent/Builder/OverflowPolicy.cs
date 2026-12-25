@@ -130,9 +130,12 @@ internal sealed class TextFiller(OverflowPolicy policy, ITextFitService? service
 
         // The same content and the same code as setText with paragraphs and keepFormatting false (spec 11 section 12.3).
         TextContent.Replace(body, 0, body.Paragraphs.Count, [.. paragraphs.Select(ContentOf)], keep: false, context: null);
+
+        // No paragraph changes what another one inherits. A change makes the presentation look up all of it again, so everything is read first.
+        EffectiveParagraphProperties[] effective = [.. body.Paragraphs.Select(static paragraph => paragraph.GetEffective())];
         for (int i = 0; i < paragraphs.Count; i++)
         {
-            SetBullet(body.Paragraphs[i], paragraphs[i], starts[i], highest, keepsList);
+            SetBullet(body.Paragraphs[i].Properties, effective[i], paragraphs[i], starts[i], highest, keepsList);
         }
     }
 
@@ -155,10 +158,8 @@ internal sealed class TextFiller(OverflowPolicy policy, ITextFitService? service
         };
     }
     // The placeholder decides how its list looks; only what it does not say is declared.
-    private static void SetBullet(Paragraph paragraph, MarkdownParagraph source, int start, int highest, bool keepsList)
+    private static void SetBullet(ParagraphProperties declared, EffectiveParagraphProperties effective, MarkdownParagraph source, int start, int highest, bool keepsList)
     {
-        EffectiveParagraphProperties effective = paragraph.GetEffective();
-        ParagraphProperties declared = paragraph.Properties;
         bool hasBullet = effective.Bullet.Kind != BulletKind.None;
         if (source.Kind == MarkdownKind.Paragraph || !keepsList)
         {
@@ -302,7 +303,10 @@ internal sealed class TextFiller(OverflowPolicy policy, ITextFitService? service
 
     private MarkdownParagraph[]? Split(Shape shape, IReadOnlyList<MarkdownParagraph> paragraphs)
     {
-        int count = FindLast(paragraphs.Count - 1, n => Try([.. paragraphs.Take(n)]));
+        // The shape has all paragraphs. The first ones take the same place without the others, unless the width of a number depends on how many follow, so they are not written for each try.
+        int count = service is null && paragraphs.All(static paragraph => paragraph.Kind != MarkdownKind.Number)
+            ? Math.Min(CountFitting(shape, 1, 0), paragraphs.Count - 1)
+            : FindLast(paragraphs.Count - 1, n => Try([.. paragraphs.Take(n)]));
         MarkdownParagraph[] first;
         MarkdownParagraph[] rest;
         if (count > 0)
@@ -411,6 +415,12 @@ internal sealed class TextFiller(OverflowPolicy policy, ITextFitService? service
     // Without fonts a character is half as wide as the size and a line 1.2 times as high, as in CapacityEstimator.
     private static bool FitsRoughly(Shape shape, double scale, double reduction)
     {
+        return CountFitting(shape, scale, reduction) == BodyOf(shape).Paragraphs.Count;
+    }
+
+    // The number of paragraphs from the first one on that fit.
+    private static int CountFitting(Shape shape, double scale, double reduction)
+    {
         TextBody body = BodyOf(shape);
         Rect2D bounds = shape.GetSlideBounds(BoundsKind.Frame);
         EffectiveTextBodyProperties box = body.GetEffective();
@@ -423,7 +433,9 @@ internal sealed class TextFiller(OverflowPolicy policy, ITextFitService? service
 
         int columns = Math.Max(box.ColumnCount, 1);
         width = (width - ((columns - 1) * box.ColumnSpacing.ToPoints())) / columns;
+        double most = (height * columns) + Tolerance;
         double used = 0;
+        int count = 0;
         foreach (Paragraph paragraph in body.Paragraphs)
         {
             EffectiveParagraphProperties effective = paragraph.GetEffective();
@@ -434,6 +446,12 @@ internal sealed class TextFiller(OverflowPolicy policy, ITextFitService? service
                 : effective.LineSpacing.Points.ToPoints();
             double room = width - effective.MarginLeft.ToPoints() - effective.MarginRight.ToPoints();
             used += (used > 0 ? Space(effective.SpaceBefore) : 0) + (CountLines(AgentText.GetText(paragraph), room / (CharacterWidth * size)) * line) + Space(effective.SpaceAfter);
+            if (!(used <= most))
+            {
+                break;
+            }
+
+            count++;
 
             double Space(TextSpacing spacing)
             {
@@ -441,6 +459,6 @@ internal sealed class TextFiller(OverflowPolicy policy, ITextFitService? service
             }
         }
 
-        return used <= (height * columns) + Tolerance;
+        return count;
     }
 }

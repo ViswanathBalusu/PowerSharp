@@ -88,7 +88,7 @@ internal static partial class KernelFixtureWriter
         })
         {
             Append(new RectGradientPaint(focus, bounds, s_ruler), Matrix3x2.Identity);
-            Append(new RectGradientPaint(focus, bounds, s_ruler, transform: Matrix3x2.CreateRotation(0.4f, new Vector2(50, 50))), Matrix3x2.CreateScale(1.1f, 0.9f));
+            Append(new RectGradientPaint(focus, bounds, s_ruler, transform: Turn(0.4f, new Vector2(50, 50))), Matrix3x2.CreateScale(1.1f, 0.9f));
         }
 
         Append(new RectGradientPaint(new RectangleF(50, 50, 0, 0), new RectangleF(50, 50, 0, 0), s_ruler), Matrix3x2.Identity);
@@ -141,7 +141,7 @@ internal static partial class KernelFixtureWriter
         {
             foreach (Matrix3x2 turn in new[]
             {
-                Matrix3x2.Identity, Matrix3x2.CreateTranslation(3.3f, -7.7f), Matrix3x2.CreateScale(-1f, 1f), Matrix3x2.CreateScale(1.03f, -0.97f), Matrix3x2.CreateRotation(0.5f),
+                Matrix3x2.Identity, Matrix3x2.CreateTranslation(3.3f, -7.7f), Matrix3x2.CreateScale(-1f, 1f), Matrix3x2.CreateScale(1.03f, -0.97f), Turn(0.5f),
                 new Matrix3x2(1f, 0.2f, -0.6f, 1f, 5f, 9f),
             })
             {
@@ -172,8 +172,8 @@ internal static partial class KernelFixtureWriter
                     var size = new Size2I(11, 6 + (index % 3));
                     var alignment = (ImageAlignment)(index % 9);
                     var box = new RectangleF(4.5f, 3f, 48f, 55.25f);
-                    Matrix3x2 current = index % 2 == 0 ? Matrix3x2.Identity : Matrix3x2.CreateRotation(-0.3f, new Vector2(20f, 30f));
-                    Matrix3x2 own = index % 5 == 0 ? Matrix3x2.CreateSkew(0.2f, 0f) : Matrix3x2.CreateTranslation(0.5f, 0.25f);
+                    Matrix3x2 current = index % 2 == 0 ? Matrix3x2.Identity : Turn(-0.3f, new Vector2(20f, 30f));
+                    Matrix3x2 own = index % 5 == 0 ? Skew(0.2f) : Matrix3x2.CreateTranslation(0.5f, 0.25f);
                     string pixels = WithPaint(size, interpolation, image => new ImagePaint(image, mode, alignment, scale, scale * 1.1f, own), current, box);
                     text.Append(CultureInfo.InvariantCulture, $"image.{index++} {mode} {(int)alignment} {interpolation} {size.Width} {size.Height} {Hex(own)} {Hex(current)} {Hex(box)} {Hex([scale, scale * 1.1f])} => {pixels}\n");
                 }
@@ -195,7 +195,7 @@ internal static partial class KernelFixtureWriter
             Polygon(20, 20, 20.2f, 20, 20.2f, 20.2f),
         ];
         RectangleF[] focuses = [new(30, 14, 0, 0), new(12, 10, 20, 8), new(5, 5, 50, 50)];
-        Matrix3x2[] transforms = [Matrix3x2.Identity, Matrix3x2.CreateRotation(0.35f, new Vector2(32, 32)) * Matrix3x2.CreateScale(0.9f, 0.7f)];
+        Matrix3x2[] transforms = [Matrix3x2.Identity, Turn(0.35f, new Vector2(32, 32)) * Matrix3x2.CreateScale(0.9f, 0.7f)];
         int index = 0;
         foreach (Path path in paths)
         {

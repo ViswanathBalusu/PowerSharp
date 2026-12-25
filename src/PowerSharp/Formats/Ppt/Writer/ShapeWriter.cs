@@ -634,7 +634,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         double y = top + ((height - frame.Height.Emu) / 2);
         x = frame.FlipHorizontal ? -x : x;
         y = frame.FlipVertical ? -y : y;
-        (double sin, double cos) = Math.SinCos(frame.Rotation.Radians);
+        (double sin, double cos) = DeterministicMath.SinCos(frame.Rotation.Radians);
         double centerX = frame.X.Emu + (frame.Width.Emu / 2d) + (x * cos) - (y * sin);
         double centerY = frame.Y.Emu + (frame.Height.Emu / 2d) + (x * sin) + (y * cos);
         return new ShapeFrame(

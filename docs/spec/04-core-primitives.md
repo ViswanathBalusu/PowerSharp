@@ -204,6 +204,15 @@ public static class DeterministicMath
     public static double Pow(double x, double y);
     public static double Exp(double x);
     public static double Log(double x);
+    public static double Sin(double radians);
+    public static double Cos(double radians);
+    public static double Tan(double radians);
+    public static double Asin(double value);
+    public static double Atan(double x);
+    public static (double Sin, double Cos) SinCosDegrees(double degrees);
+    public static double Log10(double x);
+    public static double Cbrt(double x);
+    public static double Hypot(double x, double y);
 }
 public static class EllipseMath
 {
@@ -468,9 +477,9 @@ public enum DoubleField { XsdDouble, XsdFloat, XsdDecimal }
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-CORE-110 | `DeterministicMath` MUST provide sine, cosine, two-argument arctangent, power, exponential and natural logarithm whose results are bit-identical on every supported RID and runtime, without calling platform `libm` functions. | P0 | M0 | U |
+| FR-CORE-110 | `DeterministicMath` MUST provide sine, cosine, tangent, arcsine, arctangent, two-argument arctangent, sine and cosine of degrees, power, exponential, natural and decimal logarithm, cube root and hypotenuse whose results are bit-identical on every supported RID and runtime, without calling platform `libm` functions. | P0 | M0 | U |
 | FR-CORE-111 | `DeterministicMath` functions MUST be accurate to within 1 ULP over their documented domains; square roots MAY use `Math.Sqrt`, which IEEE 754 requires to be correctly rounded. | P0 | M0 | U |
-| FR-CORE-112 | Unit conversions, color transforms and geometry helpers whose results can reach saved or exported output MUST use `DeterministicMath` instead of the transcendental functions of `Math` and `MathF`. | P0 | M0 | U |
+| FR-CORE-112 | Unit conversions, color transforms and geometry helpers whose results can reach saved or exported output MUST use `DeterministicMath` instead of the transcendental functions of `Math` and `MathF`. `eng/BannedSymbols.Math.txt` enforces it in every library (RS0030). | P0 | M0 | U |
 | FR-CORE-113 | Code in this chapter MUST NOT depend on fused multiply-add or on SIMD paths whose rounding differs from scalar IEEE arithmetic. | P0 | M0 | A |
 
 ### 4.7 Color specifications

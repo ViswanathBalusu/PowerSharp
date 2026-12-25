@@ -2,6 +2,7 @@
 
 using System;
 using System.Globalization;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Rendering.Charts.Axes;
 
@@ -24,7 +25,7 @@ internal static class NiceNumbers
             throw new ArgumentOutOfRangeException(nameof(step), step, "The step must be finite and greater than zero.");
         }
 
-        int exponent = (int)Math.Floor(Math.Log10(step));
+        int exponent = (int)Math.Floor(DeterministicMath.Log10(step));
         for (int k = exponent - 1; ; k++)
         {
             foreach (double mantissa in mantissas)

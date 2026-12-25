@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Formats.Ppt.Geometry;
@@ -155,7 +156,7 @@ internal static class LegacyPresetGeometry
         double radius = Center - width;
         if (radius > width / 2)
         {
-            double half = Math.Asin(width / 2 / radius) * 180 / Math.PI;
+            double half = DeterministicMath.Asin(width / 2 / radius) * 180 / Math.PI;
             Segment(drawing, radius, 45 - half, (2 * half) - 180);
             Segment(drawing, radius, -135 - half, (2 * half) - 180);
         }
@@ -333,7 +334,7 @@ internal static class LegacyPresetGeometry
         drawing.Line(x, y);
         (x, y) = OnCircle((Center + radius) / 2, head);
         double reach = (Center + (2 * Barb) - radius) / 2;
-        (double sin, double cos) = Math.SinCos(head * Math.PI / 180);
+        (double sin, double cos) = DeterministicMath.SinCos(head * Math.PI / 180);
         drawing.Line(x - (reach * sin), y + (reach * cos));
         (x, y) = OnCircle(radius - Barb, head);
         drawing.Line(x, y);
@@ -396,7 +397,7 @@ internal static class LegacyPresetGeometry
 
     private static (double X, double Y) OnCircle(double radius, double degrees)
     {
-        (double sin, double cos) = Math.SinCos(degrees * Math.PI / 180);
+        (double sin, double cos) = DeterministicMath.SinCos(degrees * Math.PI / 180);
         return (Center + (radius * cos), Center + (radius * sin));
     }
 

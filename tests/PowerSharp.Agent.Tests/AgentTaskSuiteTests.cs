@@ -20,6 +20,15 @@ public sealed class AgentTaskSuiteTests
 
     public TestContext TestContext { get; set; } = null!;
 
+    // Before the tests, so that no test pays for the compilation of all that code out of its ten seconds.
+    [AssemblyInitialize]
+    public static async Task WarmUpAsync(TestContext context)
+    {
+        AgentSuiteReport report = await RunAsync(Scenario("create/good", ["operation", "tool"], AddPlan, ViewCheck));
+        Assert.IsEmpty(report.Failures, report.ToMarkdown());
+        context.CancellationToken.ThrowIfCancellationRequested();
+    }
+
     [TestMethod]
     [Requirement("FR-TST-413")]
     public async Task PassingScenario_PassesAtEachLevel()

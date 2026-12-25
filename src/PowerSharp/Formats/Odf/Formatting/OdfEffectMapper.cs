@@ -6,6 +6,7 @@ using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Formats.Odf.Formatting;
 
@@ -60,7 +61,7 @@ internal static class OdfEffectMapper
             color,
             blur,
             new Length((long)Math.Round(Math.Sqrt((x * x) + (y * y)), MidpointRounding.AwayFromZero)),
-            Angle.FromRadians(Math.Atan2(y, x)).Normalize(),
+            Angle.FromRadians(DeterministicMath.Atan2(y, x)).Normalize(),
             Ratio.One,
             Ratio.One,
             Angle.Zero,

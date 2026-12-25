@@ -17,7 +17,7 @@ namespace PowerSharp.Imaging.Codecs.Jpeg;
 /// vertical frequency as the row. The first pass computes <c>G = M F</c> with the entries of <c>M</c> rounded to multiples of 2⁻¹⁶ and
 /// rounds <c>G</c> to multiples of 2⁻⁵; the second computes <c>G Mᵀ</c> with the entries rounded to multiples of 2⁻¹⁴ and rounds the
 /// result to an integer, ties upwards. The rounded entries are the integer tables below; they are literals, not computed with
-/// <see cref="Math.Cos(double)"/>, whose last bit may differ between platforms.
+/// <c>Math.Cos</c>, whose last bit may differ between platforms.
 /// </para>
 /// <para>
 /// <b>Range.</b> Inputs are clamped to ±8,192 and the first-pass results to ±1,024 (−32,768 to 32,767 in units of 2⁻⁵), so no sum

@@ -2,13 +2,14 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Rendering.Charts.Axes;
 
 /// <summary>The scale of a logarithmic value axis (spec 17 section 6.3.5).</summary>
 internal static class LogAxisScaler
 {
-    // Whole exponents are recognized up to this difference: Math.Log of a power of the base is not exact.
+    // Whole exponents are recognized up to this difference: the quotient of two logarithms is not exact.
     private const double ExponentTolerance = 1e-9;
 
     /// <summary>Gets the range of the positive values, or <see langword="null"/> when there are none.</summary>
@@ -69,7 +70,7 @@ internal static class LogAxisScaler
         double major = Factor(options.MajorUnit) ?? Power(logBase, Math.Max(1, Math.Ceiling(powers / budget)));
         if (trace is not null)
         {
-            (trace.Data, trace.Budget, trace.RawStep) = (data, budget, Math.Pow(logBase, powers / budget));
+            (trace.Data, trace.Budget, trace.RawStep) = (data, budget, DeterministicMath.Pow(logBase, powers / budget));
             trace.LabelExtent = LinearAxisScaler.GetSpacing(extent, parameters, 1);
         }
 
@@ -91,7 +92,7 @@ internal static class LogAxisScaler
         List<double> ticks = [];
         for (int i = 0; i < NiceNumbers.MaxTicks; i++)
         {
-            double tick = NiceNumbers.Round15(scale.Minimum * Math.Pow(scale.MajorUnit, i));
+            double tick = NiceNumbers.Round15(scale.Minimum * DeterministicMath.Pow(scale.MajorUnit, i));
             if (!(tick <= scale.Maximum * (1 + ExponentTolerance)))
             {
                 break;
@@ -123,7 +124,7 @@ internal static class LogAxisScaler
         List<double> ticks = [];
         for (int i = 0; i < NiceNumbers.MaxTicks && ticks.Count < NiceNumbers.MaxTicks; i++)
         {
-            double start = scale.Minimum * Math.Pow(factor, i);
+            double start = scale.Minimum * DeterministicMath.Pow(factor, i);
             if (!(start < scale.Maximum))
             {
                 break;
@@ -150,14 +151,14 @@ internal static class LogAxisScaler
 
     private static double Exponent(double value, double logBase)
     {
-        double exponent = Math.Log(value) / Math.Log(logBase);
+        double exponent = DeterministicMath.Log(value) / DeterministicMath.Log(logBase);
         double nearest = Math.Round(exponent);
         return Math.Abs(exponent - nearest) <= ExponentTolerance ? nearest : exponent;
     }
 
     private static double Power(double logBase, double exponent)
     {
-        return NiceNumbers.Round15(Math.Pow(logBase, exponent));
+        return NiceNumbers.Round15(DeterministicMath.Pow(logBase, exponent));
     }
 
     private static double? Bound(double? value)

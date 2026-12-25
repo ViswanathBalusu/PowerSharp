@@ -219,7 +219,7 @@ internal static class ClipShapes
             for (int i = 0; i <= steps; i++)
             {
                 double angle = (from + ((to - from) * i / steps)) * 2 * Math.PI;
-                Point(0.5 + (1.5 * Math.Sin(angle)), 0.5 - (1.5 * Math.Cos(angle)));
+                Point(0.5 + (1.5 * DeterministicMath.Sin(angle)), 0.5 - (1.5 * DeterministicMath.Cos(angle)));
             }
         }
 
@@ -229,7 +229,7 @@ internal static class ClipShapes
             for (int i = 0; i < points; i++)
             {
                 double angle = turn + (direction * i * 2 * Math.PI / points);
-                Point(0.5 + (radius * Math.Cos(angle)), 0.5 + (radius * Math.Sin(angle)));
+                Point(0.5 + (radius * DeterministicMath.Cos(angle)), 0.5 + (radius * DeterministicMath.Sin(angle)));
             }
         }
 

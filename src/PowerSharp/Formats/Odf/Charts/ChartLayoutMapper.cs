@@ -151,8 +151,8 @@ internal static class ChartLayoutMapper
         }
 
         double[] upright = [(n[1] * right[2]) - (n[2] * right[1]), (n[2] * right[0]) - (n[0] * right[2]), (n[0] * right[1]) - (n[1] * right[0])];
-        double y = Math.Atan2(Row(0, n), Row(0, right));
-        double x = Math.Atan2(-Row(2, upright), Row(1, upright));
+        double y = DeterministicMath.Atan2(Row(0, n), Row(0, right));
+        double x = DeterministicMath.Atan2(-Row(2, upright), Row(1, upright));
         return (x * 180 / Math.PI, y * 180 / Math.PI);
 
         double Row(int row, double[] vector)

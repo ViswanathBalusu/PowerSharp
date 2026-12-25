@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Rendering.SmartArt;
 
@@ -21,8 +22,8 @@ internal static class ShapeTurn
             return (width, height);
         }
 
-        double sine = Math.Abs(double.SinPi(degrees / 180));
-        double cosine = Math.Abs(double.CosPi(degrees / 180));
+        (double sine, double cosine) = DeterministicMath.SinCosDegrees(degrees);
+        (sine, cosine) = (Math.Abs(sine), Math.Abs(cosine));
         if (sine < 1e-9)
         {
             return (width, height);

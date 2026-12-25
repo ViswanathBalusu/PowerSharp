@@ -3,6 +3,7 @@
 using System;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Themes;
 
 namespace PowerSharp.Formats.Ppt.Masters;
@@ -94,8 +95,8 @@ internal static class ThemeSynthesis
         {
             // The transfer functions of IEC 61966-2-1.
             double encoded = value / 255.0;
-            double linear = change(encoded <= 0.04045 ? encoded / 12.92 : Math.Pow((encoded + 0.055) / 1.055, 2.4));
-            double result = linear <= 0.0031308 ? 12.92 * linear : (1.055 * Math.Pow(linear, 1.0 / 2.4)) - 0.055;
+            double linear = change(encoded <= 0.04045 ? encoded / 12.92 : DeterministicMath.Pow((encoded + 0.055) / 1.055, 2.4));
+            double result = linear <= 0.0031308 ? 12.92 * linear : (1.055 * DeterministicMath.Pow(linear, 1.0 / 2.4)) - 0.055;
             return (byte)Math.Clamp(Math.Round(255.0 * result, MidpointRounding.AwayFromZero), 0.0, 255.0);
         }
     }

@@ -27,6 +27,9 @@ public static class MarkdownImporter
     private const int MaxImageBytes = 32 * 1024 * 1024;
     private const long MaxTotalImageBytes = 256L * 1024 * 1024;
 
+    // The import lints once at its end, when the footer, the formulas and the colors of the code are in the deck too, so the builder has nothing to check.
+    private static readonly DeckLinter s_noRules = new(new LintRuleRegistryBuilder().Build());
+
     /// <summary>Makes a deck from Markdown.</summary>
     /// <param name="markdown">The document.</param>
     /// <param name="template">The deck whose masters and layouts the new deck uses, or <see langword="null"/> for the built-in one. It is not changed, and wins over the front matter.</param>
@@ -104,6 +107,7 @@ public static class MarkdownImporter
                     ResolveImage = source => images.TryGetValue(source, out ReadOnlyMemory<byte> bytes) ? bytes : null,
                     Layout = options.Layout,
                     Overflow = options.Overflow,
+                    Linter = s_noRules,
                 },
                 cancellationToken);
             var report = new MarkdownBuildReport
@@ -134,25 +138,20 @@ public static class MarkdownImporter
         bool finished = false;
         try
         {
-            bool changed = false;
             if (size.IsKnown && (presentation.SlideSize.Width != size.Size.Width || presentation.SlideSize.Height != size.Size.Height))
             {
                 presentation.ResizeSlides(size.Size, SlideResizeMode.Fit);
-                changed = true;
             }
 
-            changed |= ApplyFooter(presentation, front, notes);
-            changed |= MathMapper.Apply(presentation, report.Build, mapped.Formulas, notes);
-            changed |= CodeLanguageTags.Apply(presentation, report.Build, mapped.Code);
+            ApplyFooter(presentation, front, notes);
+            _ = MathMapper.Apply(presentation, report.Build, mapped.Formulas, notes);
+            _ = CodeLanguageTags.Apply(presentation, report.Build, mapped.Code);
             if (options.HighlightCode)
             {
-                changed |= CodeColorizer.Apply(presentation, report.Build, mapped.Code);
+                _ = CodeColorizer.Apply(presentation, report.Build, mapped.Code);
             }
 
-            if (changed)
-            {
-                report = report with { Build = report.Build with { Lint = new DeckLinter().Lint(presentation, null, cancellationToken) } };
-            }
+            report = report with { Build = report.Build with { Lint = new DeckLinter().Lint(presentation, null, cancellationToken) } };
 
             // The time of the import is no property of the document.
             presentation.Properties.Core.Created = null;
@@ -169,7 +168,7 @@ public static class MarkdownImporter
         }
     }
 
-    private static bool ApplyFooter(Presentation presentation, FrontMatterResult front, List<MarkdownNote> notes)
+    private static void ApplyFooter(Presentation presentation, FrontMatterResult front, List<MarkdownNote> notes)
     {
         string? footer = OutlineMapper.TextOf(front, "footer");
         bool? numbers = null;
@@ -187,13 +186,12 @@ public static class MarkdownImporter
 
         if (footer is null && numbers is null)
         {
-            return false;
+            return;
         }
 
         try
         {
             presentation.HeaderFooter.Apply(new HeaderFooterSettings(FooterText: footer, SlideNumberVisible: numbers));
-            return true;
         }
         catch (InvalidOperationException exception)
         {
@@ -203,8 +201,6 @@ public static class MarkdownImporter
         {
             notes.Add(new MarkdownNote(1, "The footer has a character that a presentation cannot hold and is left out."));
         }
-
-        return false;
     }
 
     private static (SlideSize Size, bool IsKnown) ReadSize(FrontMatterResult front, List<MarkdownNote> notes)

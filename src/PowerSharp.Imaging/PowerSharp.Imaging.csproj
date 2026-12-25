@@ -12,6 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- PowerSharp.Text grants its internals to this assembly, and with them its own copy of the attribute; two would be ambiguous (CS0436). -->
+    <Compile Remove="$(PowerSharpEngDir)ModelHierarchyAttribute.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The raster backend draws the missing-image placeholder with the icon of the materializer (RR-IMG-040). -->
     <InternalsVisibleTo Include="PowerSharp.Rendering" />
   </ItemGroup>

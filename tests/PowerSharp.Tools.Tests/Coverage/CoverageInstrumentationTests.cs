@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Xml.Linq;
 using PowerSharp.Testing;
 
@@ -76,6 +77,14 @@ public sealed class CoverageInstrumentationTests
             string report = Path.Combine(results[i], "ScratchLib.Tests.cobertura.xml");
             Assert.IsTrue(File.Exists(report), "run " + i.ToString(CultureInfo.InvariantCulture) + " wrote no report: " + runs[i].Result.Output);
             (int lines, int hit) = CountLines(report, "ScratchLib");
+            if (RuntimeInformation.ProcessArchitecture == Architecture.Arm64 && !OperatingSystem.IsWindows())
+            {
+                // The package has a native engine for Arm64 on Windows only, so on Linux and macOS a run passes and its report is empty. When
+                // this fails, a new version has the engine: remove the branch.
+                Assert.AreEqual(0, lines, "run " + i.ToString(CultureInfo.InvariantCulture) + ": the engine instruments on Arm64 now");
+                continue;
+            }
+
             Assert.IsTrue(lines > 0, "run " + i.ToString(CultureInfo.InvariantCulture) + ": package ScratchLib is missing from the report");
             Assert.IsTrue(hit > 0, "run " + i.ToString(CultureInfo.InvariantCulture) + ": " + lines.ToString(CultureInfo.InvariantCulture) + " instrumented lines of ScratchLib and none was hit although the tests passed");
         }

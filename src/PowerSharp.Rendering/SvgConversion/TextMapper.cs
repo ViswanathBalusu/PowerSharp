@@ -65,8 +65,8 @@ internal sealed class TextMapper
             return false;
         }
 
-        double cos = Math.Cos(angle);
-        double sin = Math.Sin(angle);
+        double cos = DeterministicMath.Cos(angle);
+        double sin = DeterministicMath.Sin(angle);
         double size = run.EmSize * scale;
         ReadOnlySpan<float> advances = run.Positions.Advances;
         TextMapper? line = lines.Count > 0 ? lines[^1] : null;
@@ -112,8 +112,8 @@ internal sealed class TextMapper
             return false;
         }
 
-        double cos = Math.Cos(angle);
-        double sin = Math.Sin(angle);
+        double cos = DeterministicMath.Cos(angle);
+        double sin = DeterministicMath.Sin(angle);
         var from = Vector2.Transform(new Vector2(bar.Left, bar.Top + (bar.Height / 2)), toSlide);
         double left = (from.X * cos) + (from.Y * sin);
         double right = left + (bar.Width * scale);
@@ -183,8 +183,8 @@ internal sealed class TextMapper
         // A turned box is turned about its middle.
         double along = left + (width / 2);
         double across = top + (height / 2);
-        double cos = Math.Cos(_angle);
-        double sin = Math.Sin(_angle);
+        double cos = DeterministicMath.Cos(_angle);
+        double sin = DeterministicMath.Sin(_angle);
         double x = (along * cos) - (across * sin) - (width / 2);
         double y = (along * sin) + (across * cos) - (height / 2);
         var frame = new Rect2D(Emu(x), Emu(y), Emu(Math.Max(width, 1)), Emu(Math.Max(height, 1)));
@@ -213,7 +213,7 @@ internal sealed class TextMapper
     {
         double across = Math.Sqrt(((double)toSlide.M11 * toSlide.M11) + ((double)toSlide.M12 * toSlide.M12));
         double down = Math.Sqrt(((double)toSlide.M21 * toSlide.M21) + ((double)toSlide.M22 * toSlide.M22));
-        angle = Math.Atan2(toSlide.M12, toSlide.M11);
+        angle = DeterministicMath.Atan2(toSlide.M12, toSlide.M11);
         angle = Math.Abs(angle) < 1e-4 ? 0 : angle;
         scale = down;
         double skew = ((double)toSlide.M11 * toSlide.M21) + ((double)toSlide.M12 * toSlide.M22);

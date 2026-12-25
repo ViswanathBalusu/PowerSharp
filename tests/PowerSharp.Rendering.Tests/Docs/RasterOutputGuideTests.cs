@@ -129,11 +129,17 @@ public sealed class RasterOutputGuideTests
         using var bmp = new FileStream(Path.Combine(folder, "slide.bmp"), FileMode.Create);
         atWidth.Save(bmp, RasterFormat.Bmp);
 
-        // One file for each slide.
+        // One file for each slide. Its stream belongs to the caller, who closes it when the next one is asked for and after the last.
+        FileStream? file = null;
         presentation.SaveAsImages(
-            page => File.Create(Path.Combine(folder, $"slide{page.Index + 1}.png")),
+            page =>
+            {
+                file?.Dispose();
+                return file = File.Create(Path.Combine(folder, $"slide{page.Index + 1}.png"));
+            },
             new RasterOptions { Width = 640 },
             new RenderOptions { MaxDegreeOfParallelism = 4 });
+        file?.Dispose();
 
         // Multi-page TIFF.
         using FileStream tiff = File.Create(Path.Combine(folder, "deck.tif"));

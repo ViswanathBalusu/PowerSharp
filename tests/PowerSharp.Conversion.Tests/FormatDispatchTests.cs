@@ -17,35 +17,35 @@ namespace PowerSharp.Conversion.Tests;
 [TestCategory(TestCategories.Unit)]
 public sealed class FormatDispatchTests
 {
+    public static IEnumerable<object[]> Formats => Enum.GetValues<ExportFormat>().Select(static format => new object[] { format });
+
     [TestMethod]
     [Requirement("FR-LOW-005")]
-    public void EveryFormat_IsWrittenByItsWriter()
+    [DynamicData(nameof(Formats))]
+    public void EveryFormat_IsWrittenByItsWriter(ExportFormat format)
     {
         using Presentation presentation = Deck(slides: 2);
-        foreach (ExportFormat format in Enum.GetValues<ExportFormat>())
+        var output = new MemoryExportOutput();
+        var target = new DispatchTarget(output, "deck" + ExportFormats.GetDefaultExtension(format), DiagnosticsSinks.Null)
         {
-            var output = new MemoryExportOutput();
-            var target = new DispatchTarget(output, "deck" + ExportFormats.GetDefaultExtension(format), DiagnosticsSinks.Null)
-            {
-                NameOf = (_, position) => $"slide{position}{ExportFormats.GetDefaultExtension(format)}",
-            };
-            DispatchResult result = FormatDispatch.Write(presentation, format, [1, 2], target, new ConvertOptions(), CancellationToken.None);
+            NameOf = (_, position) => $"slide{position}{ExportFormats.GetDefaultExtension(format)}",
+        };
+        DispatchResult result = FormatDispatch.Write(presentation, format, [1, 2], target, new ConvertOptions(), CancellationToken.None);
 
-            Assert.AreEqual(2, result.PageCount, format.ToString());
-            byte[][] files = [.. output.Files.Select(static file => file.Value.ToArray())];
-            int expected = ExportFormats.GetKind(format) == ExportFormatKind.PerSlide ? 2 : 1;
-            Assert.IsGreaterThanOrEqualTo(expected, files.Length, format.ToString());
-            Assert.IsTrue(StartsAsItsFormat(format, files[0]), format.ToString());
-            if (ExportFormats.GetKind(format) == ExportFormatKind.Document)
-            {
-                using var loaded = Presentation.Load(new MemoryStream(files[0], writable: false));
+        Assert.AreEqual(2, result.PageCount, format.ToString());
+        byte[][] files = [.. output.Files.Select(static file => file.Value.ToArray())];
+        int expected = ExportFormats.GetKind(format) == ExportFormatKind.PerSlide ? 2 : 1;
+        Assert.IsGreaterThanOrEqualTo(expected, files.Length, format.ToString());
+        Assert.IsTrue(StartsAsItsFormat(format, files[0]), format.ToString());
+        if (ExportFormats.GetKind(format) == ExportFormatKind.Document)
+        {
+            using var loaded = Presentation.Load(new MemoryStream(files[0], writable: false));
 
-                // A slide show and a template of the binary format differ from a presentation in the name of the file only.
-                DocumentFormat expectedFormat = format is ExportFormat.Pps or ExportFormat.Pot ? DocumentFormat.Ppt : ExportFormats.ToDocumentFormat(format);
-                Assert.AreEqual(expectedFormat, loaded.SourceFormat);
-                Assert.HasCount(2, loaded.Slides);
-                Assert.Contains("text of slide 2", TextFormatters.ToPlainText([.. PresentationText.Extract(loaded).Slides]));
-            }
+            // A slide show and a template of the binary format differ from a presentation in the name of the file only.
+            DocumentFormat expectedFormat = format is ExportFormat.Pps or ExportFormat.Pot ? DocumentFormat.Ppt : ExportFormats.ToDocumentFormat(format);
+            Assert.AreEqual(expectedFormat, loaded.SourceFormat);
+            Assert.HasCount(2, loaded.Slides);
+            Assert.Contains("text of slide 2", TextFormatters.ToPlainText([.. PresentationText.Extract(loaded).Slides]));
         }
     }
 

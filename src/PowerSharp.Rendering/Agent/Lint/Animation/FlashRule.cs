@@ -141,6 +141,6 @@ internal sealed class FlashRule : ILintRule
     private static double Linear(byte channel)
     {
         double value = channel / 255.0;
-        return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+        return value <= 0.04045 ? value / 12.92 : DeterministicMath.Pow((value + 0.055) / 1.055, 2.4);
     }
 }

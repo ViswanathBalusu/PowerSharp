@@ -46,7 +46,15 @@ internal sealed class StoreFiles : IStoreFiles
 
     public void MoveFile(string source, string target)
     {
-        File.Move(source, target, overwrite: true);
+        try
+        {
+            File.Move(source, target, overwrite: true);
+        }
+        catch (UnauthorizedAccessException) when (File.Exists(target))
+        {
+            // Windows moves no file over one that somebody still reads, but it replaces such a file. The reader keeps the old content.
+            File.Replace(source, target, destinationBackupFileName: null, ignoreMetadataErrors: true);
+        }
     }
 
     public void MoveDirectory(string source, string target)

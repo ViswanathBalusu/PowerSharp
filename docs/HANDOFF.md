@@ -11,9 +11,9 @@ Written 2026-12-23, when the work moved from a Windows PC to a Mac (Apple silico
 
 ## First run on macOS (2026-12-23, Apple silicon, .NET 10.0.16)
 
-Everything builds. The first test below always fails, two more fail now and then, and the rest pass:
+Everything builds. Two tests fail now and then, and the rest pass:
 
-- `CoverageRun_LibraryUnderTest_ReportsHitsEvenWhenRunsOverlap` fails. The Microsoft coverage engine has dynamic instrumentation for Windows, Linux x64 and macOS x64 only. With static instrumentation, two of three overlapping runs lost the library from their reports, as `tests/coverage.runsettings` says. Measure coverage on another system. The Arm64 legs of `ci.yml` (Ubuntu and macOS) will meet the same.
+- The Microsoft coverage engine has dynamic instrumentation for Windows, Linux x64 and macOS x64 only, so a coverage report is empty on a Mac with Apple silicon and on Linux for Arm64; `CoverageRun_LibraryUnderTest_ReportsHitsEvenWhenRunsOverlap` expects that there and fails when a new version brings the engine. With static instrumentation, two of three overlapping runs lost the library from their reports, as `tests/coverage.runsettings` says. Measure coverage on another system.
 - A 10 second timeout in a run of all projects is load; each of them passed alone.
 - `GC.GetTotalMemory` counts surviving small objects twice on this runtime. Use `RetainedMemory` of the test utilities for memory budgets. These still use the old call and read too high on a Mac: `ModelMemoryBenchmarks`, `TimelineBenchmarks`, `ChartEffectiveBenchmarks`, `FlatOdfReaderTests`, `EncryptedPackageReaderTests`, `LargeMediaMemoryTests`.
 - `Exp_OneMillionRandomArguments_...` failed in 4 of about 25 runs with an overflow in the test's own `BigInteger` reference, for fixed inputs. A program with the same steps did not show it in 466 runs. Cause unknown.

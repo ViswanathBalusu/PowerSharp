@@ -39,6 +39,8 @@ public sealed class LibreOfficeEncryptionTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // The key derivation of AES-GCM files is slow on purpose.
+    [Timeout(TestTimeouts.Slow)]
     [Requirement("FR-ODP-341")]
     [Requirement("FR-ODP-348")]
     [DataRow("blowfish")]
@@ -57,6 +59,8 @@ public sealed class LibreOfficeEncryptionTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // The key derivation of AES-GCM files is slow on purpose.
+    [Timeout(TestTimeouts.Slow)]
     [Requirement("FR-ODP-346")]
     [Requirement("FR-ODP-347")]
     [DataRow(OdfVersion.Odf12, OdfCipher.Aes256Cbc)]

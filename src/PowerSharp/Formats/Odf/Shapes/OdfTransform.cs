@@ -107,7 +107,7 @@ internal readonly record struct OdfTransform(double A, double B, double C, doubl
 
         skewed = Math.Abs((A * C) + (B * D)) > SkewTolerance * lengthX * lengthY;
         bool flip = determinant < 0;
-        double rotation = flip ? Math.Atan2(-B, -A) : Math.Atan2(B, A);
+        double rotation = flip ? DeterministicMath.Atan2(-B, -A) : DeterministicMath.Atan2(B, A);
         double centerX = box.X.Emu + (box.Width.Emu / 2.0);
         double centerY = box.Y.Emu + (box.Height.Emu / 2.0);
         double width = box.Width.Emu * lengthX;
@@ -217,17 +217,17 @@ internal readonly record struct OdfTransform(double A, double B, double C, doubl
         switch (name)
         {
             case "rotate" when values.Length == 1:
-                (double sin, double cos) = Math.SinCos(values[0]);
+                (double sin, double cos) = DeterministicMath.SinCos(values[0]);
                 step = new OdfTransform(cos, -sin, sin, cos, 0, 0);
                 return true;
             case "scale" when values.Length is 1 or 2:
                 step = new OdfTransform(values[0], 0, 0, values[^1], 0, 0);
                 return true;
             case "skewX" when values.Length == 1:
-                step = new OdfTransform(1, 0, -Math.Tan(values[0]), 1, 0, 0);
+                step = new OdfTransform(1, 0, -DeterministicMath.Tan(values[0]), 1, 0, 0);
                 return true;
             case "skewY" when values.Length == 1:
-                step = new OdfTransform(1, -Math.Tan(values[0]), 0, 1, 0, 0);
+                step = new OdfTransform(1, -DeterministicMath.Tan(values[0]), 0, 1, 0, 0);
                 return true;
             case "translate" when values.Length is 1 or 2:
                 step = new OdfTransform(1, 0, 0, 1, values[0], values.Length == 2 ? values[1] : 0);

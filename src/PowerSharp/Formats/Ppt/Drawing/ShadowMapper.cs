@@ -4,6 +4,7 @@ using System;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Formats.Ppt.Drawing;
 
@@ -53,7 +54,7 @@ internal static class ShadowMapper
             color,
             new Length(Math.Max(properties.GetInt32(PropertyIds.ShadowSoftness, 0), 0)),
             new Length((long)Math.Round(Math.Sqrt((x * x) + (y * y)))),
-            Angle.FromRadians(Math.Atan2(y, x)).Normalize(),
+            Angle.FromRadians(DeterministicMath.Atan2(y, x)).Normalize(),
             FillMapper.ToRatio(properties.GetInt32(PropertyIds.ShadowScaleXToX, 0x10000)),
             FillMapper.ToRatio(properties.GetInt32(PropertyIds.ShadowScaleYToY, 0x10000)),
             ToSkew(properties.GetInt32(PropertyIds.ShadowScaleYToX, 0), properties.GetInt32(PropertyIds.ShadowScaleXToX, 0x10000)),
@@ -65,7 +66,7 @@ internal static class ShadowMapper
     // The matrix of the file has the product of the scale and the skew.
     private static Angle ToSkew(int factor, int scale)
     {
-        return Angle.FromRadians(Math.Atan(scale == 0 ? 0 : factor / Math.Abs((double)scale)));
+        return Angle.FromRadians(DeterministicMath.Atan(scale == 0 ? 0 : factor / Math.Abs((double)scale)));
     }
 
     // The origin is a fraction of the shape from its center; the model has the nine points at the center, the sides and the corners only.

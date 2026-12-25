@@ -5,6 +5,7 @@ using System.Collections.Immutable;
 using PowerSharp.Import.Pdf.Content;
 using PowerSharp.Import.Pdf.Document;
 using PowerSharp.Import.Pdf.Fonts;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Import.Pdf.Text;
 
@@ -43,9 +44,9 @@ internal sealed class TextMark : PageMark
         double length = Math.Sqrt((matrix.A * matrix.A) + (matrix.B * matrix.B));
         double lean = Math.Sqrt((matrix.C * matrix.C) + (matrix.D * matrix.D));
         Size = Math.Abs(matrix.Determinant) / length;
-        Angle = Math.Atan2(matrix.B, matrix.A);
+        Angle = DeterministicMath.Atan2(matrix.B, matrix.A);
         IsMirrored = matrix.Determinant < 0;
-        Shear = Math.Asin(Math.Clamp(((matrix.A * matrix.C) + (matrix.B * matrix.D)) / (length * lean), -1, 1));
+        Shear = DeterministicMath.Asin(Math.Clamp(((matrix.A * matrix.C) + (matrix.B * matrix.D)) / (length * lean), -1, 1));
         HorizontalScale = length / Size;
         CharacterSpacing = state.Text.CharacterSpacing * length / state.Text.FontSize;
         Rise = Size * state.Text.Rise / state.Text.FontSize;

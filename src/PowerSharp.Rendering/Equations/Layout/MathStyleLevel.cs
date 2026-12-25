@@ -2,6 +2,7 @@
 
 using System;
 using System.Globalization;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Rendering.Equations.Layout;
 
@@ -220,7 +221,7 @@ internal readonly struct MathStyleLevel : IEquatable<MathStyleLevel>
             0 => 1,
             1 => script / 100,
             2 => scriptScript / 100,
-            _ => Math.Pow(100 / script, -_level),
+            _ => DeterministicMath.Pow(100 / script, -_level),
         };
         return (float)factor;
     }

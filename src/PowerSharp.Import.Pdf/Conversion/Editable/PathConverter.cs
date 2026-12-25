@@ -269,7 +269,7 @@ internal static class PathConverter
 
         static bool IsUnit(PdfPoint point)
         {
-            return Math.Abs(double.Hypot(point.X, point.Y) - 1) <= EllipseTolerance && Math.Min(Math.Abs(point.X), Math.Abs(point.Y)) <= EllipseTolerance;
+            return Math.Abs(DeterministicMath.Hypot(point.X, point.Y) - 1) <= EllipseTolerance && Math.Min(Math.Abs(point.X), Math.Abs(point.Y)) <= EllipseTolerance;
         }
 
         static bool IsOn(PdfPoint control, PdfPoint near, PdfPoint far)

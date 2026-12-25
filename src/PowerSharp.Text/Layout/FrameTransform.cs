@@ -62,7 +62,7 @@ internal static class FrameTransform
         }
 
         // Quarter turns are exact.
-        (double sin, double cos) = double.SinCosPi(degrees / 180);
+        (double sin, double cos) = DeterministicMath.SinCosDegrees(degrees);
         var turn = new Matrix3x2((float)cos, (float)sin, (float)-sin, (float)cos, 0, 0);
         return frame
             * Matrix3x2.CreateTranslation(-rectangle.Width / 2, -rectangle.Height / 2)

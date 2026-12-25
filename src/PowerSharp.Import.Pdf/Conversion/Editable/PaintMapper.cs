@@ -10,6 +10,7 @@ using PowerSharp.Import.Pdf.Diagnostics;
 using PowerSharp.Import.Pdf.Document;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Import.Pdf.Conversion.Editable;
@@ -71,8 +72,8 @@ internal sealed class PaintMapper(LimitGuard guard)
         }
 
         // The singular values are the sum and the difference of these.
-        double turn = double.Hypot(matrix.A + matrix.D, matrix.B - matrix.C) / 2;
-        double mirror = double.Hypot(matrix.A - matrix.D, matrix.B + matrix.C) / 2;
+        double turn = DeterministicMath.Hypot(matrix.A + matrix.D, matrix.B - matrix.C) / 2;
+        double mirror = DeterministicMath.Hypot(matrix.A - matrix.D, matrix.B + matrix.C) / 2;
         return turn + mirror > MaxAnisotropy * Math.Abs(turn - mirror) || Length.FromPoints(Math.Min(stroke.Width * matrix.MeanScale, 1e6)) > LineProperties.MaxWidth;
     }
 

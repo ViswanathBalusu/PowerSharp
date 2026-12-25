@@ -142,9 +142,11 @@ internal readonly record struct ResolvedWorkerLimits(long MemoryBytes, TimeSpan 
         info.ArgumentList.Clear();
         info.ArgumentList.Add("-c");
 
+        // The hard limit of the time is higher than the soft one: at the soft one the system sends SIGXCPU, which says what happened. Linux
+        // sends SIGKILL when both are the same, and that looks like any other end.
         // $1 is the processor time in seconds, $2 the address space in kilobytes (0: none). A limit that cannot be set ends the shell
         // with 125, so the worker never runs without the limits it was promised.
-        info.ArgumentList.Add("ulimit -t \"$1\" || exit 125; if [ \"$2\" != 0 ]; then ulimit -v \"$2\" || exit 125; fi; shift 2; exec \"$@\"");
+        info.ArgumentList.Add("ulimit -S -t \"$1\" || exit 125; ulimit -H -t $(($1 + 5)) || exit 125; if [ \"$2\" != 0 ]; then ulimit -v \"$2\" || exit 125; fi; shift 2; exec \"$@\"");
         info.ArgumentList.Add("powersharp-worker");
         info.ArgumentList.Add(CpuSeconds.ToString(CultureInfo.InvariantCulture));
         info.ArgumentList.Add((AddressSpaceBytes / 1024).ToString(CultureInfo.InvariantCulture));

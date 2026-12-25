@@ -70,7 +70,7 @@ internal sealed record ChartTextBlock(ChartTextInput Input, TextLayoutInput Sour
         {
             0 => (0.0, 1.0),
             90 or -90 => (1.0, 0.0),
-            _ => Math.SinCos(RotationDegrees * Math.PI / 180),
+            _ => DeterministicMath.SinCos(RotationDegrees * Math.PI / 180),
         };
         return (Math.Abs(cosine) * along) + (Math.Abs(sine) * across);
     }

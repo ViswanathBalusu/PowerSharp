@@ -187,7 +187,7 @@ internal sealed class ShadingAdapter(SharedResources shared, DisplayListBuilder 
     // Circles that move further than they grow leave a cone. A gradient takes the last circle through a point, also when it lies beyond the end and is not painted.
     private static bool IsOpenCone(RadialShading radial)
     {
-        return !radial.ExtendEnd && double.Hypot(radial.End.X - radial.Start.X, radial.End.Y - radial.Start.Y) > Math.Abs(radial.EndRadius - radial.StartRadius);
+        return !radial.ExtendEnd && DeterministicMath.Hypot(radial.End.X - radial.Start.X, radial.End.Y - radial.Start.Y) > Math.Abs(radial.EndRadius - radial.StartRadius);
     }
 
     private static PointF Point(PdfPoint point)
@@ -202,7 +202,7 @@ internal sealed class ShadingAdapter(SharedResources shared, DisplayListBuilder 
 
     private static double Distance(PdfPoint a, PdfPoint b)
     {
-        return double.Hypot(a.X - b.X, a.Y - b.Y);
+        return DeterministicMath.Hypot(a.X - b.X, a.Y - b.Y);
     }
 
     // The overlap at the end of an edge.

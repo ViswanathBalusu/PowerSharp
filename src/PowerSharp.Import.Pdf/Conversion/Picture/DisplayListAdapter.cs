@@ -484,7 +484,7 @@ internal sealed class MarkWriter(SharedResources shared, DisplayListBuilder buil
             Matrix3x2 transform = ToMatrix(new PdfMatrix(1, 0, 0, -1, 0, 1) * unit);
             PdfMatrix pixels = unit * toDevice;
             double down = Math.Max(
-                image.Width / Math.Max(double.Hypot(pixels.A, pixels.B), 1e-9), image.Height / Math.Max(double.Hypot(pixels.C, pixels.D), 1e-9));
+                image.Width / Math.Max(DeterministicMath.Hypot(pixels.A, pixels.B), 1e-9), image.Height / Math.Max(DeterministicMath.Hypot(pixels.C, pixels.D), 1e-9));
             ImageInterpolation interpolation = down > DownscaleForHighQuality ? ImageInterpolation.HighQuality : ImageInterpolation.Bilinear;
             ImageId id = builder.AddImage(ImageResource.CreateRaster(image.Blob, image.Format == Primitives.Imaging.ImageFormat.Jpeg ? ImageFormat.Jpeg : ImageFormat.Png, new PowerSharp.Graphics.Geometry.Size2I(image.Width, image.Height)));
             var whole = new RectangleF(0, 0, 1, 1);

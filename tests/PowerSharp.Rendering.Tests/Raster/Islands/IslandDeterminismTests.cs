@@ -100,6 +100,8 @@ public sealed class IslandDeterminismTests
 
     public static IEnumerable<object[]> Scenes => s_scenes.Select(static s => new object[] { s });
 
+    public static IEnumerable<object[]> ScenesAndResolutions => s_scenes.SelectMany(static s => s_dpis.Select(dpi => new object[] { s, dpi }));
+
     public static IEnumerable<object[]> ScenesAndWidths => s_scenes.SelectMany(static s => s_forcedWidths.Select(w => new object[] { s, w }));
 
     // ------------------------------------------------------------------ the tests
@@ -120,6 +122,8 @@ public sealed class IslandDeterminismTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // Without vector instructions.
+    [Timeout(TestTimeouts.Slow)]
     [DynamicData(nameof(ScenesAndWidths))]
     public void IslandHashes_WithTheKernelsForcedToAWidth_EqualTheCommittedValues(string scene, int width)
     {
@@ -131,30 +135,27 @@ public sealed class IslandDeterminismTests
     }
 
     [TestMethod]
-    [DynamicData(nameof(Scenes))]
-    public void RepeatedRenders_InOneProcess_AreByteIdentical(string scene)
+    [DynamicData(nameof(ScenesAndResolutions))]
+    public void RepeatedRenders_InOneProcess_AreByteIdentical(string scene, float dpi)
     {
         DisplayList page = ConformanceScenes.Load(scene).List;
         var warm = new ManagedRasterBackend(new RasterBackendOptions());
         var fresh = new ManagedRasterBackend(new RasterBackendOptions());
-        foreach (float dpi in s_dpis)
+        foreach (Spec spec in Specs(page, dpi))
         {
-            foreach (Spec spec in Specs(page, dpi))
+            using RasterIsland first = Render(warm, spec.Request);
+            byte[] expected = Tight(first);
+            using RasterIsland again = Render(warm, spec.Request);
+            Assert.IsTrue(SameBytes(expected, again), $"{scene}/{spec.Island} at {dpi} dpi: the second render on the same backend differs.");
+
+            // A new backend starts with empty caches; one resolution is enough to show that the pixels do not depend on them.
+            if (dpi == s_dpis[0])
             {
-                using RasterIsland first = Render(warm, spec.Request);
-                byte[] expected = Tight(first);
-                using RasterIsland again = Render(warm, spec.Request);
-                Assert.IsTrue(SameBytes(expected, again), $"{scene}/{spec.Island} at {dpi} dpi: the second render on the same backend differs.");
-
-                // A new backend starts with empty caches; one resolution is enough to show that the pixels do not depend on them.
-                if (dpi == s_dpis[0])
-                {
-                    using RasterIsland other = Render(fresh, spec.Request);
-                    Assert.IsTrue(SameBytes(expected, other), $"{scene}/{spec.Island} at {dpi} dpi: the render on a new backend differs.");
-                }
-
-                Assert.AreEqual(first.Placement, again.Placement, $"{scene}/{spec.Island} at {dpi} dpi: the placement.");
+                using RasterIsland other = Render(fresh, spec.Request);
+                Assert.IsTrue(SameBytes(expected, other), $"{scene}/{spec.Island} at {dpi} dpi: the render on a new backend differs.");
             }
+
+            Assert.AreEqual(first.Placement, again.Placement, $"{scene}/{spec.Island} at {dpi} dpi: the placement.");
         }
     }
 

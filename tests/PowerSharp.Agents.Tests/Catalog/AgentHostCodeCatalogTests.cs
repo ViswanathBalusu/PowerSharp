@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Diagnostics;
@@ -76,9 +75,10 @@ public sealed partial class AgentHostCodeCatalogTests
         _ = Assert.Throws<ArgumentNullException>(() => new AgentHostException(null!));
     }
 
-    private static string FindRoot([CallerFilePath] string path = "")
+    // Not from the path of this file, which is /_/tests/... in a build of GitHub.
+    private static string FindRoot()
     {
-        string? directory = Path.GetDirectoryName(path);
+        string? directory = AppContext.BaseDirectory;
         while (directory is not null && !File.Exists(Path.Combine(directory, "global.json")))
         {
             directory = Path.GetDirectoryName(directory);

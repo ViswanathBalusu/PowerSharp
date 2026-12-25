@@ -82,12 +82,19 @@ atWidth.Save(bmp, RasterFormat.Bmp);
 ## One file for each slide
 
 `SaveAsImages` asks for a stream for every slide and writes the slides in order. `MaxDegreeOfParallelism` pages are built and drawn at a time.
+The streams belong to the caller: close each one when the next is asked for, and the last one after the call.
 
 ```csharp
+FileStream? file = null;
 presentation.SaveAsImages(
-    page => File.Create(Path.Combine(folder, $"slide{page.Index + 1}.png")),
+    page =>
+    {
+        file?.Dispose();
+        return file = File.Create(Path.Combine(folder, $"slide{page.Index + 1}.png"));
+    },
     new RasterOptions { Width = 640 },
     new RenderOptions { MaxDegreeOfParallelism = 4 });
+file?.Dispose();
 ```
 
 ## Multi-page TIFF

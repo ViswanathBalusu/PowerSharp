@@ -65,11 +65,11 @@ internal static class GradientConverter
     {
         double largest = Math.Max(shading.StartRadius, shading.EndRadius);
         double growth = shading.EndRadius - shading.StartRadius;
-        double across = double.Hypot(matrix.A, matrix.B);
-        double down = double.Hypot(matrix.C, matrix.D);
+        double across = DeterministicMath.Hypot(matrix.A, matrix.B);
+        double down = DeterministicMath.Hypot(matrix.C, matrix.D);
         PdfPoint center = matrix.Transform(shading.Start);
         if (!(Math.Abs(growth) > CenterTolerance * largest)
-            || double.Hypot(shading.End.X - shading.Start.X, shading.End.Y - shading.Start.Y) > CenterTolerance * largest
+            || DeterministicMath.Hypot(shading.End.X - shading.Start.X, shading.End.Y - shading.Start.Y) > CenterTolerance * largest
             || Math.Abs(across - down) > SimilarityTolerance * across
             || Math.Abs((matrix.A * matrix.C) + (matrix.B * matrix.D)) > SimilarityTolerance * across * down
             || bounds.IsEmpty
@@ -96,14 +96,14 @@ internal static class GradientConverter
         }
 
         var focus = new RelativeRect(Ratio.FromFraction(x), Ratio.FromFraction(y), Ratio.FromFraction(1 - x), Ratio.FromFraction(1 - y));
-        double radius = double.Hypot(halfWidth, halfHeight) / matrix.MeanScale;
+        double radius = DeterministicMath.Hypot(halfWidth, halfHeight) / matrix.MeanScale;
         var ramp = new Ramp(shading.Color, shading.First, shading.Last, shading.ExtendStart, shading.ExtendEnd, background, alpha);
         return ramp.CreateFill(-shading.StartRadius / growth, (radius - shading.StartRadius) / growth, new PathShading(PathShadeKind.Circle, focus), tile);
     }
 
     private static Angle ToAngle(double x, double y)
     {
-        return Angle.FromDegrees(Math.Atan2(y, x) * 180 / Math.PI).Normalize();
+        return Angle.FromDegrees(DeterministicMath.Atan2(y, x) * 180 / Math.PI).Normalize();
     }
 
     private static bool Contains(in PdfRectangle outer, in PdfRectangle inner)

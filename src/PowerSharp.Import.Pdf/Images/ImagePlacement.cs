@@ -4,6 +4,7 @@ using System;
 using PowerSharp.Formats;
 using PowerSharp.Imaging;
 using PowerSharp.Import.Pdf.Document;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Import.Pdf.Images;
 
@@ -34,8 +35,8 @@ internal readonly record struct ImagePlacement(
     public static ImagePlacement Create(in PdfMatrix unitToSlide)
     {
         PdfMatrix matrix = new PdfMatrix(1, 0, 0, -1, 0, 1) * unitToSlide;
-        double width = double.Hypot(matrix.A, matrix.B);
-        double height = double.Hypot(matrix.C, matrix.D);
+        double width = DeterministicMath.Hypot(matrix.A, matrix.B);
+        double height = DeterministicMath.Hypot(matrix.C, matrix.D);
         if (Math.Abs((matrix.A * matrix.C) + (matrix.B * matrix.D)) > MaxShear * width * height)
         {
             PdfRectangle bounds = matrix.TransformBounds(new PdfRectangle(0, 0, 1, 1));
@@ -43,7 +44,7 @@ internal readonly record struct ImagePlacement(
         }
 
         bool flip = matrix.Determinant < 0;
-        double units = Math.Round(Math.Atan2(matrix.B, matrix.A) * 180 / Math.PI * AngleUnits) + (flip ? 180 * AngleUnits : 0);
+        double units = Math.Round(DeterministicMath.Atan2(matrix.B, matrix.A) * 180 / Math.PI * AngleUnits) + (flip ? 180 * AngleUnits : 0);
         double rotation = ((units % (360 * AngleUnits)) + (360 * AngleUnits)) % (360 * AngleUnits) / AngleUnits;
         PdfPoint center = matrix.Transform(0.5, 0.5);
         return new ImagePlacement(center.X - (width / 2), center.Y - (height / 2), width, height, rotation, flip, false, matrix);

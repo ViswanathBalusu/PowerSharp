@@ -13,7 +13,7 @@
     <Compile Include="..\PowerSharp.Agents.Tests\State\JsonPatch.cs" Link="JsonPatch.cs" />
 
     <!-- What the published specification says, and a request for each rejection. -->
-    <EmbeddedResource Include="Fixtures\**\*.json" LogicalName="Fixtures.%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Fixtures\**\*.json" LogicalName="Fixtures.$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

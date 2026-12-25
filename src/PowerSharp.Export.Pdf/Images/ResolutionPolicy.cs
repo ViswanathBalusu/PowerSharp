@@ -19,7 +19,7 @@ internal static class ResolutionPolicy
     /// <returns>The lengths of the sides along the first and the second axis of the picture.</returns>
     public static (double Width, double Height) PlacedInches(in PdfMatrix placed, double userUnit)
     {
-        return (double.Hypot(placed.A, placed.B) * userUnit / 72, double.Hypot(placed.C, placed.D) * userUnit / 72);
+        return (DeterministicMath.Hypot(placed.A, placed.B) * userUnit / 72, DeterministicMath.Hypot(placed.C, placed.D) * userUnit / 72);
     }
 
     /// <summary>Gets the pixels that a whole picture needs when a part of it fills a placed size.</summary>

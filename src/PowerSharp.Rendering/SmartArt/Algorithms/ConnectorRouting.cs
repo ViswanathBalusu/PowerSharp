@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
 
@@ -96,7 +97,7 @@ internal static class ConnectorRouting
         double part = distance > 0 ? (beginPadding + (length / 2)) / distance : 0;
         double x = from.X + ((to.X - from.X) * part);
         double y = from.Y + ((to.Y - from.Y) * part);
-        double degrees = double.Atan2Pi(to.Y - from.Y, to.X - from.X) * 180;
+        double degrees = DeterministicMath.Atan2(to.Y - from.Y, to.X - from.X) * 180 / Math.PI;
         degrees = degrees < 0 ? degrees + 360 : degrees;
         if (look.Shape is { } shape)
         {
@@ -137,14 +138,14 @@ internal static class ConnectorRouting
 
         bool isClockwise = look.Routing == DiagramConnectorRouting.Curve;
         double turn = isClockwise ? 1 : -1;
-        double begin = double.Atan2Pi(from.Y - y, from.X - x) * 180;
+        double begin = DeterministicMath.Atan2(from.Y - y, from.X - x) * 180 / Math.PI;
         double cut = double.RadiansToDegrees(beginPadding / radius);
         double sweep = Math.Max(0, 180 - cut - double.RadiansToDegrees(endPadding / radius)) * turn;
         double start = Turn(begin + (cut * turn));
         double end = Turn(start + sweep);
         if (look.Dimension == DiagramConnectorDimension.OneDimensional)
         {
-            (double sine, double cosine) = double.SinCosPi(start / 180);
+            (double sine, double cosine) = DeterministicMath.SinCosDegrees(start);
             var size = GeometryValue.Of(Emu(radius));
             return new ConnectorRoute(x, y, radius * 2, radius * 2, 0, Path(
                 radius * 2,
@@ -161,7 +162,7 @@ internal static class ConnectorRouting
             return new ConnectorRoute(x, y, band, band, 0, Adjust(PresetShape.BlockArc, Angle(isClockwise ? start : end), Angle(isClockwise ? end : start), Part(stem / band)));
         }
 
-        double head = double.RadiansToDegrees(2 * Math.Asin(Math.Min(1, Math.Max(LeastThickness, look.HeadWidth) / 2 / radius)));
+        double head = double.RadiansToDegrees(2 * DeterministicMath.Asin(Math.Min(1, Math.Max(LeastThickness, look.HeadWidth) / 2 / radius)));
         double headHeight = Math.Max(LeastThickness, look.HeadHeight);
         double box = (radius * 2) + headHeight + (stem / 2);
         long thickness = Part(stem / box);

@@ -2,6 +2,7 @@
 
 using System;
 using System.Numerics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Rendering.Charts;
@@ -31,8 +32,13 @@ internal sealed class ChartTextEmitter(ElementContext element, Matrix3x2 toPage)
     {
         var middle = new Vector2(block.Lines.X + (block.Lines.Width / 2), block.Lines.Y + (block.Lines.Height / 2));
         var target = new Vector2((float)box.CenterX, (float)box.CenterY);
-        return block.RotationDegrees == 0
-            ? Matrix3x2.CreateTranslation(target - middle)
-            : Matrix3x2.CreateTranslation(-middle) * Matrix3x2.CreateRotation((float)(block.RotationDegrees * Math.PI / 180)) * Matrix3x2.CreateTranslation(target);
+        if (block.RotationDegrees == 0)
+        {
+            return Matrix3x2.CreateTranslation(target - middle);
+        }
+
+        (double sine, double cosine) = DeterministicMath.SinCosDegrees(block.RotationDegrees);
+        var turn = new Matrix3x2((float)cosine, (float)sine, (float)-sine, (float)cosine, 0, 0);
+        return Matrix3x2.CreateTranslation(-middle) * turn * Matrix3x2.CreateTranslation(target);
     }
 }

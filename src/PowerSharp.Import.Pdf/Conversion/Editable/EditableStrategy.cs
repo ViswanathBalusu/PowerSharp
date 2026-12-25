@@ -192,7 +192,7 @@ internal sealed class EditableStrategy(ImageStore store, ImageCollection images,
         private double GetReach(PathMark mark, PdfStroke stroke)
         {
             PdfMatrix matrix = stroke.Matrix * toSlide;
-            double half = stroke.IsHairline ? PaintMapper.HairlineWidth / 2 : stroke.Width / 2 * Math.Max(double.Hypot(matrix.A, matrix.B), double.Hypot(matrix.C, matrix.D));
+            double half = stroke.IsHairline ? PaintMapper.HairlineWidth / 2 : stroke.Width / 2 * Math.Max(DeterministicMath.Hypot(matrix.A, matrix.B), DeterministicMath.Hypot(matrix.C, matrix.D));
             double corner = stroke.Join == PdfLineJoin.Miter && mark.Path.Points.Length > 2 && PathConverter.ToRectangle(mark.Path) is null ? Math.Max(1, stroke.MiterLimit) : 1;
             return half * Math.Max(corner, stroke.Cap == PdfLineCap.Butt ? 1 : Math.Sqrt(2));
         }

@@ -6,6 +6,7 @@ using System.Globalization;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Formats.Odf.Geometry;
@@ -435,7 +436,7 @@ internal sealed class OdfFormulaToGuides
                 Operand x = expression.B is null ? new Operand(1, null) : Emit(expression.B);
                 if (x.Guide is null && y.Guide is null)
                 {
-                    product.Multiply(Math.Atan2(y.Number, x.Number), inverse);
+                    product.Multiply(DeterministicMath.Atan2(y.Number, x.Number), inverse);
                     return;
                 }
 
@@ -489,7 +490,7 @@ internal sealed class OdfFormulaToGuides
 
     private Operand EmitProduct(Product product)
     {
-        double factor = product.Factor * Math.Pow(Math.PI, product.PiPower);
+        double factor = product.Factor * DeterministicMath.Pow(Math.PI, product.PiPower);
         if (factor == 0 || !double.IsFinite(factor))
         {
             return default;

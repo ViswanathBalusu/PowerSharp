@@ -154,7 +154,7 @@ public sealed class CultureMatrixTests
         var hindi = CultureInfo.GetCultureInfo("hi-IN");
         CollectionAssert.AreEqual(s_indianGroupSizes, hindi.NumberFormat.NumberGroupSizes, "hi-IN groups the digits 3;2");
 
-        var arabic = CultureInfo.GetCultureInfo("ar-SA");
+        CultureInfo arabic = Resolve("ar-SA");
         Assert.IsInstanceOfType<UmAlQuraCalendar>(arabic.DateTimeFormat.Calendar, "ar-SA must use the Um al-Qura calendar");
         Assert.AreEqual("٫", arabic.NumberFormat.NumberDecimalSeparator);
         Assert.AreEqual("١", arabic.NumberFormat.NativeDigits[1]);
@@ -167,7 +167,17 @@ public sealed class CultureMatrixTests
 
     private static CultureInfo Resolve(string cultureName)
     {
-        return cultureName == InvariantName ? CultureInfo.InvariantCulture : CultureInfo.GetCultureInfo(cultureName);
+        var culture = CultureInfo.GetCultureInfo(cultureName == InvariantName ? string.Empty : cultureName);
+        if (cultureName != "ar-SA" || culture.DateTimeFormat.Calendar is UmAlQuraCalendar)
+        {
+            return culture;
+        }
+
+        // Which calendar is the first of Saudi Arabia depends on the version of ICU: Um al-Qura, or the Gregorian one with the other as an option.
+        // The matrix needs a calendar that counts other years, so it chooses it, as a user of that culture can.
+        culture = (CultureInfo)culture.Clone();
+        culture.DateTimeFormat.Calendar = culture.OptionalCalendars.OfType<UmAlQuraCalendar>().First();
+        return culture;
     }
 
     private static void UnderCulture(CultureInfo culture, CultureInfo uiCulture, Action action)

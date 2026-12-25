@@ -295,7 +295,7 @@ Out of scope: turning model objects into commands (E24), rasterization and the i
 - Estimate: S
 - Depends on: T04.02.01, T04.02.02, T03.03.02
 - Spec: FR-DLS-103
-- Files: src/PowerSharp.Graphics/PowerSharp.Graphics.csproj, src/PowerSharp.Graphics/BannedSymbols.txt, docs/rendering/determinism.md
+- Files: src/PowerSharp.Graphics/PowerSharp.Graphics.csproj, eng/BannedSymbols.Math.txt, docs/rendering/determinism.md
 - Done when: Arc conversion, flattening, stroking, gradients and effect evaluators call `DeterministicMath` for sin, cos, tan, atan2, exp, log and pow; a banned-symbol file makes `System.Math`/`MathF` transcendental methods a build error in PowerSharp.Graphics (basic arithmetic, `Sqrt`, `Abs`, `Min`, `Max` and rounding stay allowed).
 - Tests: tests/PowerSharp.Graphics.Tests/Determinism/GeometryHashTests.cs compares content hashes of the conformance scenes with committed values recorded on another OS in CI.
 

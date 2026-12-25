@@ -126,44 +126,48 @@ public sealed class LutProfileTests
     }
 
     [TestMethod]
-    public void TryRead_DamagedElements_GiveNothingOrATableThatWorks()
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(2)]
+    [DataRow(3)]
+    [DataRow(4)]
+    public void TryRead_DamagedElements_GiveNothingOrATableThatWorks(int kind)
     {
-        byte[][] elements =
-        [
-            IccTestLut.Elements(true), IccTestLut.Elements(false), IccTestLut.Elements(true, toDevice: true),
-            IccTestLut.Table(3, 3, wide: false, [0, 1], static v => v), IccTestLut.Table(3, 3, wide: true, [0, 1], static v => v),
-        ];
-        var random = new Random(11);
-        int refused = 0;
-        foreach (byte[] element in elements)
+        byte[] element = kind switch
         {
-            Assert.IsNotNull(IccLut.TryRead(element, xyzInput: true));
-            for (int length = 0; length < element.Length; length += 1 + (length / 40))
-            {
-                Assert.IsNull(IccLut.TryRead(element.AsMemory(0, length), xyzInput: true), $"{length} of {element.Length} bytes");
-            }
-
-            for (int i = 0; i < 2000; i++)
-            {
-                byte[] damaged = [.. element];
-                for (int change = 0; change < 3; change++)
-                {
-                    damaged[random.Next(Math.Min(damaged.Length, change == 0 ? 64 : damaged.Length))] = (byte)random.Next(256);
-                }
-
-                if (IccLut.TryRead(damaged, xyzInput: true) is not { } table)
-                {
-                    refused++;
-                    continue;
-                }
-
-                float[] values = [.. Enumerable.Range(0, IccLut.MaxChannels).Select(_ => random.NextSingle())];
-                table.Evaluate(values);
-                Assert.IsTrue(values.All(float.IsFinite));
-            }
+            0 => IccTestLut.Elements(true),
+            1 => IccTestLut.Elements(false),
+            2 => IccTestLut.Elements(true, toDevice: true),
+            _ => IccTestLut.Table(3, 3, wide: kind == 4, [0, 1], static v => v),
+        };
+        var random = new Random(11 + kind);
+        int refused = 0;
+        Assert.IsNotNull(IccLut.TryRead(element, xyzInput: true));
+        for (int length = 0; length < element.Length; length += 1 + (length / 40))
+        {
+            Assert.IsNull(IccLut.TryRead(element.AsMemory(0, length), xyzInput: true), $"{length} of {element.Length} bytes");
         }
 
-        Assert.IsGreaterThan(500, refused);
+        for (int i = 0; i < 2000; i++)
+        {
+            byte[] damaged = [.. element];
+            for (int change = 0; change < 3; change++)
+            {
+                damaged[random.Next(Math.Min(damaged.Length, change == 0 ? 64 : damaged.Length))] = (byte)random.Next(256);
+            }
+
+            if (IccLut.TryRead(damaged, xyzInput: true) is not { } table)
+            {
+                refused++;
+                continue;
+            }
+
+            float[] values = [.. Enumerable.Range(0, IccLut.MaxChannels).Select(_ => random.NextSingle())];
+            table.Evaluate(values);
+            Assert.IsTrue(values.All(float.IsFinite));
+        }
+
+        Assert.IsGreaterThan(100, refused);
     }
 
     [TestMethod]

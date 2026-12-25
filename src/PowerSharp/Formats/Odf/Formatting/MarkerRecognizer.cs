@@ -7,6 +7,7 @@ using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Formats.Odf.Formatting;
@@ -216,7 +217,7 @@ internal static class MarkerRecognizer
         var points = new (double, double)[count];
         for (int i = 0; i < count; i++)
         {
-            (double sin, double cos) = Math.SinCos(2 * Math.PI * i / count);
+            (double sin, double cos) = DeterministicMath.SinCos(2 * Math.PI * i / count);
             points[i] = (0.5 + (cos / 2), 0.5 + (sin / 2));
         }
 
@@ -312,7 +313,7 @@ internal static class MarkerRecognizer
         // The angles of the model are directions; the point there has another parameter when the radii differ.
         (double X, double Y) OnEllipse(double direction)
         {
-            (double sin, double cos) = Math.SinCos(direction);
+            (double sin, double cos) = DeterministicMath.SinCos(direction);
             double length = Math.Sqrt((ry * ry * cos * cos) + (rx * rx * sin * sin));
             return length == 0 ? default : (rx * ry * cos / length, rx * ry * sin / length);
         }

@@ -755,8 +755,8 @@ internal sealed class OdfChartWriter
             double y = isPie ? 0 : (view.RotationY ?? (view.IsDeclared ? 0 : 20)) * Math.PI / 180;
             bool isRight = !isPie && (view.RightAngleAxes ?? view.IsDeclared);
             style = style.Set("right-angled-axes", isRight);
-            (double sinX, double cosX) = Math.SinCos(x);
-            (double sinY, double cosY) = Math.SinCos(y);
+            (double sinX, double cosX) = DeterministicMath.SinCos(x);
+            (double sinY, double cosY) = DeterministicMath.SinCos(y);
             double[] matrix = [cosY, 0, sinY, -sinY * sinX, cosX, cosY * sinX, -sinY * cosX, -sinX, cosY * cosX];
             Write("transform", "matrix (" + string.Join(' ', matrix.Select(static value => Math.Round(value, 12).ToString("R", CultureInfo.InvariantCulture))) + " 0cm 0cm 0cm)");
             Write("vrp", "(0 0 35000)");

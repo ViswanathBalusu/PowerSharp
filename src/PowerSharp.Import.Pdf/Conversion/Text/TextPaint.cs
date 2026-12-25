@@ -12,6 +12,7 @@ using PowerSharp.Import.Pdf.Document;
 using PowerSharp.Import.Pdf.Paint;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Import.Pdf.Conversion.Text;
 
@@ -162,7 +163,7 @@ internal sealed class TextPaint(TextConversionOptions options, PdfMatrix toSlide
         List<double> places = [.. Enumerable.Range(0, MaxStops - 2).Select(i => first + ((last - first) * i / (MaxStops - 3)))];
         places.AddRange(s_ends.Where(t => t > first && t < last));
         GradientStop[] stops = [.. places.Order().Select(t => new GradientStop(Ratio.FromFraction((t - first) / (last - first)), ToColor(At(axial, t), alpha)))];
-        double angle = Math.Atan2(y, x) * 180 / Math.PI;
+        double angle = DeterministicMath.Atan2(y, x) * 180 / Math.PI;
         return Fill.LinearGradient(Angle.FromDegrees(angle < 0 ? angle + 360 : angle), stops) with { RotateWithShape = true };
     }
 

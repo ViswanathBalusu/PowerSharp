@@ -15,6 +15,7 @@ namespace PowerSharp.Import.Markdown.Tests;
 // a minute, and find nothing. A target accepts success and PowerSharpException subtypes (ResourceLimitExceededException is the rejection of
 // FR-ENH-401). The import target takes a document to a deck and accepts a deck or a result with PSA4004 or a code of the deck builder.
 [TestClass]
+[DoNotParallelize] // It measures time.
 [TestCategory(TestCategories.Fuzz)]
 [Requirement("FR-ENH-401")]
 public sealed class FuzzSmokeTests

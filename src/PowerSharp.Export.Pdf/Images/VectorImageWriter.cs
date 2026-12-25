@@ -77,8 +77,8 @@ internal sealed class VectorImageWriter
             source.Width * visible.Width,
             source.Height * visible.Height);
         PdfMatrix placed = PdfMatrix.From(transform).Then(content.CurrentTransform);
-        double inchesPerWidth = double.Hypot(placed.A, placed.B) * userUnit / 72;
-        double inchesPerHeight = double.Hypot(placed.C, placed.D) * userUnit / 72;
+        double inchesPerWidth = DeterministicMath.Hypot(placed.A, placed.B) * userUnit / 72;
+        double inchesPerHeight = DeterministicMath.Hypot(placed.C, placed.D) * userUnit / 72;
         float dpi = (float)(_metafileDpi!.Value * 72 * Math.Max(inchesPerWidth / region.Width, inchesPerHeight / region.Height));
         if (!(dpi > 0f && float.IsFinite(dpi)))
         {

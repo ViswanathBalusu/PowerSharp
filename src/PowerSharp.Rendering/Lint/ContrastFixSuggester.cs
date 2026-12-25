@@ -13,6 +13,7 @@ using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Themes;
 
@@ -161,7 +162,7 @@ internal static class ContrastFixSuggester
         static double Linear(float channel)
         {
             double value = Math.Clamp(channel, 0f, 1f);
-            return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+            return value <= 0.04045 ? value / 12.92 : DeterministicMath.Pow((value + 0.055) / 1.055, 2.4);
         }
     }
 }

@@ -403,7 +403,7 @@ internal sealed class OdfShapeWriter
         double angle = frame.Rotation.Degrees * Math.PI / 180.0;
         double halfWidth = frame.Width.Emu / 2.0;
         double halfHeight = frame.Height.Emu / 2.0;
-        (double sin, double cos) = Math.SinCos(angle);
+        (double sin, double cos) = DeterministicMath.SinCos(angle);
         double x = frame.X.Emu + halfWidth - ((halfWidth * cos) - (halfHeight * sin));
         double y = frame.Y.Emu + halfHeight - ((halfWidth * sin) + (halfHeight * cos));
         Attribute(
@@ -1150,7 +1150,7 @@ internal sealed class OdfShapeWriter
                 isPlaceholder ? null : FindSource(media.Fill),
                 playback.Loop,
                 playback.Volume.Muted,
-                level > 0 ? DecibelPerTen * Math.Log10(level) : null,
+                level > 0 ? DecibelPerTen * DeterministicMath.Log10(level) : null,
                 media.Bookmarks.Count > 0,
                 media.Trim != default,
                 media.Fade != default));

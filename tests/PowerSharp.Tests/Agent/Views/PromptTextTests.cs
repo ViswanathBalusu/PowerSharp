@@ -3,7 +3,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Text.Json;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Primitives;
@@ -11,6 +10,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
+using PowerSharp.Tests.Diagnostics;
 
 namespace PowerSharp.Tests.Agent.Views;
 
@@ -23,9 +23,9 @@ public sealed class PromptTextTests
         return slide.Shapes.Shapes.AddAutoShape(PresetShape.Rectangle, new Rect2D(new Length(0), new Length(0), new Length(914400), new Length(914400)), text);
     }
 
-    private static string[] Corpus([CallerFilePath] string here = "")
+    private static string[] Corpus()
     {
-        using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(Path.GetDirectoryName(here)!, "InjectionCorpus", "corpus.json")));
+        using var json = JsonDocument.Parse(File.ReadAllText(RepositoryFiles.Path("tests/PowerSharp.Tests/Agent/Views/InjectionCorpus/corpus.json")));
         return [.. json.RootElement.EnumerateArray().Select(static element => element.GetString()!)];
     }
 

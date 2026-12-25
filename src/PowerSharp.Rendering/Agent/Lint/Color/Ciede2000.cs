@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Rendering.Lint.Color;
 
@@ -21,7 +22,7 @@ internal readonly record struct LabColor(double L, double A, double B)
         static double Scale(double value)
         {
             const double Edge = 6.0 / 29.0;
-            return value > Edge * Edge * Edge ? Math.Cbrt(value) : (value / (3 * Edge * Edge)) + (4.0 / 29.0);
+            return value > Edge * Edge * Edge ? DeterministicMath.Cbrt(value) : (value / (3 * Edge * Edge)) + (4.0 / 29.0);
         }
     }
 
@@ -34,7 +35,7 @@ internal readonly record struct LabColor(double L, double A, double B)
     internal static double ToLinear(float component)
     {
         double value = Math.Clamp(component, 0f, 1f);
-        return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
+        return value <= 0.04045 ? value / 12.92 : DeterministicMath.Pow((value + 0.055) / 1.055, 2.4);
     }
 }
 
@@ -71,7 +72,7 @@ internal static class Ciede2000
         double weightL = 1 + (0.015 * fromMiddle / Math.Sqrt(20 + fromMiddle));
         double weightC = 1 + (0.045 * meanC);
         double weightH = 1 + (0.015 * meanC * t);
-        double blue = 30 * Math.Exp(-((meanH - 275) / 25) * ((meanH - 275) / 25));
+        double blue = 30 * DeterministicMath.Exp(-((meanH - 275) / 25) * ((meanH - 275) / 25));
         double rotation = -Sin(2 * blue) * 2 * Math.Sqrt(Pow7(meanC) / (Pow7(meanC) + Pow7(25)));
         (double l, double c, double h) = (lightness / weightL, chroma / weightC, hue / weightH);
         return Math.Sqrt((l * l) + (c * c) + (h * h) + (rotation * c * h));
@@ -84,7 +85,7 @@ internal static class Ciede2000
 
     private static double Hue(double a, double b)
     {
-        double degrees = a == 0 && b == 0 ? 0 : Math.Atan2(b, a) * 180 / Math.PI;
+        double degrees = a == 0 && b == 0 ? 0 : DeterministicMath.Atan2(b, a) * 180 / Math.PI;
         return degrees < 0 ? degrees + 360 : degrees;
     }
 
@@ -96,11 +97,11 @@ internal static class Ciede2000
 
     private static double Sin(double degrees)
     {
-        return Math.Sin(degrees * Math.PI / 180);
+        return DeterministicMath.Sin(degrees * Math.PI / 180);
     }
 
     private static double Cos(double degrees)
     {
-        return Math.Cos(degrees * Math.PI / 180);
+        return DeterministicMath.Cos(degrees * Math.PI / 180);
     }
 }

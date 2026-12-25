@@ -69,7 +69,7 @@ public sealed partial record PresetGeometry
                 return Distance(handle.X - centerX, handle.Y - centerY) - Distance(targetX - centerX, targetY - centerY);
             }
 
-            double difference = Math.Atan2(handle.Y - centerY, handle.X - centerX) - Math.Atan2(targetY - centerY, targetX - centerX);
+            double difference = DeterministicMath.Atan2(handle.Y - centerY, handle.X - centerX) - DeterministicMath.Atan2(targetY - centerY, targetX - centerX);
             return Math.IEEERemainder(difference, 2 * Math.PI) * (FullCircle / (2 * Math.PI));
         }
     }

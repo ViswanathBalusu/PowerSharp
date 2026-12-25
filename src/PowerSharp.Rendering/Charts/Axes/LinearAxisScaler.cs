@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Rendering.Charts.Axes;
 
@@ -177,7 +178,7 @@ internal static class LinearAxisScaler
     private static int IntegerDigits(DataRange target)
     {
         double size = Math.Max(Math.Abs(target.Minimum), Math.Abs(target.Maximum));
-        return size < 10 ? 1 : (int)Math.Floor(Math.Log10(size) + 1e-12) + 1;
+        return size < 10 ? 1 : (int)Math.Floor(DeterministicMath.Log10(size) + 1e-12) + 1;
     }
 
     private static double WithoutCollisions(DataRange bounds, double major, AxisExtent extent, AxisScalingParameters parameters)

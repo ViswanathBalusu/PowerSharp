@@ -34,7 +34,7 @@ internal sealed class GlyphRunAdapter(MarkWriter writer, DisplayListBuilder buil
     {
         ArgumentNullException.ThrowIfNull(mark);
         PdfMatrix em = mark.Matrix * toList with { E = 0, F = 0 };
-        double size = Math.Abs(em.Determinant) / double.Hypot(em.A, em.B);
+        double size = Math.Abs(em.Determinant) / DeterministicMath.Hypot(em.A, em.B);
         if (!(size is > 0 and <= MaxSize))
         {
             return;

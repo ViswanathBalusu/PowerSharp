@@ -2,6 +2,7 @@
 
 using System;
 using System.Threading;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Imaging;
 
@@ -137,7 +138,7 @@ public static partial class ImageProcessor
         for (int i = 0; i < count; i++)
         {
             double distance = (i - center) / deviation;
-            result[i] = (int)Math.Round((1 << WeightBits) * Math.Exp(-0.5 * distance * distance));
+            result[i] = (int)Math.Round((1 << WeightBits) * DeterministicMath.Exp(-0.5 * distance * distance));
         }
 
         return result;

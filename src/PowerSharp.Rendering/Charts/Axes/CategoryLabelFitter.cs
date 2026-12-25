@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Charts;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 
 namespace PowerSharp.Rendering.Charts.Axes;
@@ -149,7 +150,7 @@ internal sealed class CategoryLabelFitter
         double slot = Math.Max(request.Slot, 1e-6);
         var probe = new ChartTextInput(string.Empty, request.Style);
         double? rotation = probe.HasRotation ? probe.RotationDegrees : null;
-        if (rotation is { } declared && Math.Abs(Math.Sin(ToRadians(declared))) > 1e-3)
+        if (rotation is { } declared && Math.Abs(DeterministicMath.Sin(ToRadians(declared))) > 1e-3)
         {
             return FitTurned(request, labels, line, slot, declared, request.Skip) with { Strategy = CategoryLabelStrategy.Declared };
         }
@@ -216,7 +217,7 @@ internal sealed class CategoryLabelFitter
         width = GetWidest(request.MaxExtent);
         foreach (int angle in (ReadOnlySpan<int>)[30, 60])
         {
-            (double sine, double cosine) = Math.SinCos(ToRadians(angle));
+            (double sine, double cosine) = DeterministicMath.SinCos(ToRadians(angle));
             if ((width * cosine) + (line * sine) <= slot * parameters.TurnedLabelFraction)
             {
                 return new CategoryLabelFit(-angle, 1, (width * sine) + (line * cosine), request.MaxExtent, 1) { CutsAtWords = true, Strategy = CategoryLabelStrategy.Extended, Slot = slot, Widest = width, LineHeight = line };
@@ -308,8 +309,8 @@ internal sealed class CategoryLabelFitter
 
     private CategoryLabelFit FitTurned(CategoryLabelRequest request, string[] labels, double line, double slot, double rotation, int? skip)
     {
-        double sine = Math.Abs(Math.Sin(ToRadians(rotation)));
-        double cosine = Math.Abs(Math.Cos(ToRadians(rotation)));
+        double sine = Math.Abs(DeterministicMath.Sin(ToRadians(rotation)));
+        double cosine = Math.Abs(DeterministicMath.Cos(ToRadians(rotation)));
         (double across, double along) = request.IsHorizontal ? (sine, cosine) : (cosine, sine);
 
         // Across the axis a label takes its width times the one, and its height times the other.

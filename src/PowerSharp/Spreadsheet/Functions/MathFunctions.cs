@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Spreadsheet.Formulas;
 
 namespace PowerSharp.Spreadsheet.Functions;
@@ -37,7 +38,7 @@ internal interface IFormulaRandomSource
 /// <para>
 /// Decisions where the spec is silent. <c>INT</c> floors the binary64 value without the decimal rounding. <c>MOD</c> takes the remainder of the
 /// exact quotient (<c>number % divisor</c>, which is exact in binary64) and moves it by the divisor when its sign differs, which is the formula of
-/// the table without the rounding error of <c>number ÷ divisor</c>. <c>LOG</c> with the default base uses <see cref="Math.Log10(double)"/> and any
+/// the table without the rounding error of <c>number ÷ divisor</c>. <c>LOG</c> with the default base uses <see cref="DeterministicMath.Log10(double)"/> and any
 /// other base the quotient of natural logarithms; a base of 1 gives <c>#DIV/0!</c> only after the domain of number and base was checked. <c>POWER</c>
 /// is the <c>^</c> operator of <see cref="FormulaEvaluator"/>. <c>SUMPRODUCT</c> pairs entries by position inside a single area of each argument;
 /// an argument of several areas or worksheets, or of differing dimensions, is <c>#VALUE!</c>; a Boolean, text or an empty entry counts as 0, also
@@ -312,7 +313,7 @@ internal static class MathFunctions
     private static FormulaValue Exp(FunctionCall call)
     {
         CellValue number = call.Number(0);
-        return number.Kind == CellValueKind.Error ? FormulaValue.FromScalar(number) : FromNumber(Math.Exp(number.Number));
+        return number.Kind == CellValueKind.Error ? FormulaValue.FromScalar(number) : FromNumber(DeterministicMath.Exp(number.Number));
     }
 
     private static FormulaValue Ln(FunctionCall call)
@@ -323,7 +324,7 @@ internal static class MathFunctions
             return FormulaValue.FromScalar(number);
         }
 
-        return number.Number <= 0d ? FromError(CellError.Num) : FromNumber(Math.Log(number.Number));
+        return number.Number <= 0d ? FromError(CellError.Num) : FromNumber(DeterministicMath.Log(number.Number));
     }
 
     private static FormulaValue Log10(FunctionCall call)
@@ -334,7 +335,7 @@ internal static class MathFunctions
             return FormulaValue.FromScalar(number);
         }
 
-        return number.Number <= 0d ? FromError(CellError.Num) : FromNumber(Math.Log10(number.Number));
+        return number.Number <= 0d ? FromError(CellError.Num) : FromNumber(DeterministicMath.Log10(number.Number));
     }
 
     private static FormulaValue Log(FunctionCall call)
@@ -364,7 +365,7 @@ internal static class MathFunctions
             return FromError(CellError.Div0);
         }
 
-        return FromNumber(b == 10d ? Math.Log10(x) : Math.Log(x) / Math.Log(b));
+        return FromNumber(b == 10d ? DeterministicMath.Log10(x) : DeterministicMath.Log(x) / DeterministicMath.Log(b));
     }
 
     // ---------------------------------------------------------------------------------------------------------------------------------

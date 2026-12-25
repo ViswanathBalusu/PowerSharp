@@ -214,7 +214,7 @@ internal static class SvgFilterBuilder
         // The offset is a vector of the page, seen from the space of the layer.
         private string Offset(string input, float distance, float direction)
         {
-            var offset = new Vector2((float)(distance * Math.Cos(direction)), (float)(distance * Math.Sin(direction)));
+            var offset = new Vector2((float)(distance * DeterministicMath.Cos(direction)), (float)(distance * DeterministicMath.Sin(direction)));
             _ = Affine.TryInvert(toPage, out Matrix3x2 inverse);
             offset = Vector2.TransformNormal(offset, inverse);
             string x = Number(offset.X);

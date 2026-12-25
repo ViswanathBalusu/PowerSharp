@@ -144,7 +144,7 @@ internal static class TextAlgorithm
         const double EmuPerPoint = 12700;
         double x = (rectangle.X + (rectangle.Width / 2)) * EmuPerPoint - (shape.Width.Emu / 2.0);
         double y = (rectangle.Y + (rectangle.Height / 2)) * EmuPerPoint - (shape.Height.Emu / 2.0);
-        (double sine, double cosine) = Math.SinCos(shapeRotation * Math.PI / 180);
+        (double sine, double cosine) = DeterministicMath.SinCos(shapeRotation * Math.PI / 180);
 
         // The text goes around the center of the shape with it, and then turns around its own center.
         double centerX = shape.X.Emu + (shape.Width.Emu / 2.0) + (x * cosine) - (y * sine);

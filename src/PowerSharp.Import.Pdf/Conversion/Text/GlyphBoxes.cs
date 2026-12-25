@@ -11,6 +11,7 @@ using PowerSharp.Import.Pdf.Diagnostics;
 using PowerSharp.Import.Pdf.Document;
 using PowerSharp.Import.Pdf.Fonts;
 using PowerSharp.Import.Pdf.Text;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Text.Unicode;
 
 namespace PowerSharp.Import.Pdf.Conversion.Text;
@@ -54,7 +55,7 @@ internal sealed record TextFrame(double Angle, bool IsVertical, bool IsArtifact,
             0 => 1,
             90 or 270 => 0,
             180 => -1,
-            _ => Math.Cos(degrees * Math.PI / 180),
+            _ => DeterministicMath.Cos(degrees * Math.PI / 180),
         };
     }
 }
@@ -245,7 +246,7 @@ internal static class GlyphBoxes
     {
         TextMark mark = text.Mark;
         PdfMatrix em = mark.Matrix * toSlide with { E = 0, F = 0 };
-        double length = double.Hypot(em.A, em.B);
+        double length = DeterministicMath.Hypot(em.A, em.B);
         double size = Math.Abs(em.Determinant) / length;
         if (!(size is >= MinSize and <= MaxSize) || !double.IsFinite(length))
         {
@@ -258,7 +259,7 @@ internal static class GlyphBoxes
             guard.Aggregator?.Report(DiagnosticDescriptors.PdfGeometryApproximated);
         }
 
-        double angle = Math.Atan2(em.B, em.A) * 180 / Math.PI;
+        double angle = DeterministicMath.Atan2(em.B, em.A) * 180 / Math.PI;
         angle += angle < -AngleTolerance / 2 ? 360 : 0;
         return new PlacedMark(text, order, size, length) { Angle = angle };
     }
@@ -402,7 +403,7 @@ internal static class GlyphBoxes
             TextGlyph glyph = mark.Text.Mark.Glyphs[0];
             PdfPoint at = toSlide.Transform(glyph.Origin);
             double radians = mark.Angle * Math.PI / 180;
-            (double sin, double cos) = Math.SinCos(radians);
+            (double sin, double cos) = DeterministicMath.SinCos(radians);
             return ((((at.X * cos) + (at.Y * sin)) / mark.Size) + (glyph.Width / 2), ((at.Y * cos) - (at.X * sin)) / mark.Size);
         }
 
