@@ -146,6 +146,7 @@ internal static class WorkerServer
         }
 
         WorkerProtocol.WriteFrame(output, WorkerProtocol.EncodeReady(target.Name, Environment.ProcessId));
+        var garbage = new GarbageCleaner(memoryBudget);
         while (true)
         {
             byte[]? request;
@@ -166,6 +167,7 @@ internal static class WorkerServer
 
             FuzzExecution execution = Engine.RunInput(target, request, oracle);
             WorkerProtocol.WriteFrame(output, WorkerProtocol.EncodeExecution(execution));
+            garbage.CleanUp();
         }
     }
 
@@ -200,6 +202,31 @@ internal static class WorkerServer
             Name = "PowerSharp.Fuzz parent watch",
         };
         watcher.Start();
+    }
+
+    /// <summary>
+    /// Gives the memory that earlier inputs left for the garbage collector back to the system. The watchdog measures how much this process has grown since it
+    /// started, and the collector lets garbage lie while its limit is far, so an input that needs little would be stopped for what the ones before it needed.
+    /// Memory that the target really keeps stays, and is still found.
+    /// </summary>
+    /// <param name="memoryBudget">The memory budget of an input.</param>
+    private sealed class GarbageCleaner(long memoryBudget)
+    {
+        private readonly long _share = memoryBudget / 4;
+        private long _threshold = memoryBudget / 4;
+
+        public void CleanUp()
+        {
+            if (Math.Max(GC.GetTotalMemory(forceFullCollection: false), GC.GetGCMemoryInfo(GCKind.Any).TotalCommittedBytes) <= _threshold)
+            {
+                return;
+            }
+
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+
+            // What is left is in use: the next time is when a share of the budget has come on top of it, not after every input.
+            _threshold = GC.GetGCMemoryInfo(GCKind.Any).TotalCommittedBytes + _share;
+        }
     }
 
     private static int Fail(TextWriter error, string message)

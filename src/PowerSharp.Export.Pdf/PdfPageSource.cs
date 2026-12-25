@@ -48,9 +48,9 @@ internal sealed class PdfPageSource
         _options = options;
         _reporter = reporter;
         Pages = scene.GetPages(options.Pages);
-        if (options is { PagePerBuildStep: true, Layout: SlidePageLayout })
+        if (options is { ExpandBuildSteps: { } expand, Layout: SlidePageLayout })
         {
-            Pages = BuildStepPages.Expand(scene.Presentation, Pages);
+            Pages = expand(scene.Presentation, Pages);
         }
 
         if (Pages.Count == 0)

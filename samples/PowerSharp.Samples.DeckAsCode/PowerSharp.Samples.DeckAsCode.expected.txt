@@ -1,0 +1,4 @@
+Changed files: deck.json, slides/0002-257.json
+From the folder: 2 slides, "Plan for spring"
+From one JSON text: 2 slides
+Operation: new deck "copy", error none

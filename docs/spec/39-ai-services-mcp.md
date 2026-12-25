@@ -49,6 +49,8 @@ The core and rendering packages never reference these. The MCP Apps linkage of s
 
 `PowerSharpTools.Create(ToolsetOptions)` returns `IReadOnlyList<AIFunction>` for use with any `IChatClient` that supports function calling.
 
+The tools `import_markdown` and `read_provenance` are in the list only when the host gives their service (`ToolsetOptions.MarkdownImporter`, `ToolsetOptions.ProvenanceReader`), because `PowerSharp.Ai` does not reference `PowerSharp.Import.Markdown` or `PowerSharp.Provenance`. The MCP server gives both.
+
 | Tool | Wraps | Read-only |
 |---|---|---|
 | `describe_presentation` | `Describe` with detail level and token budget | yes |

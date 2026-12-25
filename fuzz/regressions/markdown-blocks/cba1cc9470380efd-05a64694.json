@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "markdown-blocks",
+  "kind": "UnexpectedException",
+  "signature": "cba1cc9470380efd",
+  "exception": "System.ArgumentOutOfRangeException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 51701950394,
+  "firstSeen": "2026-12-25T11:17:38.1925620Z",
+  "lastSeen": "2026-12-25T11:17:38.1925620Z",
+  "message": "Unexpected System.ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection. (Parameter \u0027index\u0027)"
+}

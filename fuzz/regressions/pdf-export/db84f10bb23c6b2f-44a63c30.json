@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "pdf-export",
+  "kind": "MemoryBudgetExceeded",
+  "signature": "db84f10bb23c6b2f",
+  "exception": null,
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 51701950394,
+  "firstSeen": "2026-12-25T10:35:09.9449370Z",
+  "lastSeen": "2026-12-25T10:35:09.9449370Z",
+  "message": "The worker\u0027s memory grew by 1096269824 bytes; the budget is 1073741824 bytes; the watchdog killed the worker."
+}

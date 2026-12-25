@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "inkml",
+  "kind": "UnexpectedException",
+  "signature": "ed12fcdc8a7de112",
+  "exception": "System.ArgumentException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 51701950394,
+  "firstSeen": "2026-12-25T11:10:03.6657330Z",
+  "lastSeen": "2026-12-25T11:10:03.6657330Z",
+  "message": "Unexpected System.ArgumentException: Cannot bind to the reserved namespace."
+}

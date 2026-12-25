@@ -1,6 +1,6 @@
 # Raster output
 
-Drawing slides to PNG, JPEG, BMP, GIF and TIFF with `PowerSharp.Rendering`. The blocks below are one program; `presentation` is a loaded deck and `folder` a folder that you choose.
+Drawing slides to PNG, JPEG, BMP, GIF, TIFF and WebP with `PowerSharp.Rendering`. The blocks below are one program; `presentation` is a loaded deck and `folder` a folder that you choose.
 
 ## Size
 
@@ -69,14 +69,20 @@ using RenderedImage fax = slide.RenderToImage(new RasterOptions { PixelFormat = 
 | BMP | `Indexed1`, `Indexed4`, `Indexed8`, `Rgb24`, `Rgba32` | resolution |
 | GIF | indexed, with one transparent entry when needed | one global palette, no loop |
 | TIFF | all | resolution, page numbers, page names, `Software` |
+| WebP | `Rgb24`, `Rgba32` | none: no EXIF, XMP or color profile |
 
-A pixel format that the file format does not hold is replaced by the nearest one and `PS2508` is reported. `JpegQuality` and `PngCompression` go to the encoders. No output holds a time or a computer name, so the same input gives the same pixels. WebP cannot be written yet (`PS2509`).
+A pixel format that the file format does not hold is replaced by the nearest one and `PS2508` is reported. `JpegQuality` and `PngCompression` go to the encoders. No output holds a time or a computer name, so the same input gives the same pixels. 
+
+WebP is lossless unless you set `JpegQuality` below 100, also when the value is 90, the default of JPEG. A lossy WebP file is smaller and does not keep every pixel; its transparency is kept without loss. Lossless as the default is the current choice of the project; [spec 25](../spec/25-raster-backend.md) lists it as open question 10, so it can change.
 
 ```csharp
 atWidth.Save(Path.Combine(folder, "slide.png"));
 ReadOnlyMemory<byte> jpeg = atWidth.Encode(RasterFormat.Jpeg);
 using var bmp = new FileStream(Path.Combine(folder, "slide.bmp"), FileMode.Create);
 atWidth.Save(bmp, RasterFormat.Bmp);
+atWidth.Save(Path.Combine(folder, "slide.webp"));
+using RenderedImage small = slide.RenderToImage(new RasterOptions { Format = RasterFormat.WebP, JpegQuality = 80 });
+ReadOnlyMemory<byte> lossy = small.Encode();
 ```
 
 ## One file for each slide

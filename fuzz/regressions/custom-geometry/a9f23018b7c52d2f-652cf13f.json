@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "custom-geometry",
+  "kind": "UnexpectedException",
+  "signature": "a9f23018b7c52d2f",
+  "exception": "PowerSharp.Fuzz.Targets.CustomGeometryTarget.GeometryInvariantException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 51701950394,
+  "firstSeen": "2026-12-25T10:58:18.7743740Z",
+  "lastSeen": "2026-12-25T10:58:18.7743740Z",
+  "message": "Unexpected PowerSharp.Fuzz.Targets.CustomGeometryTarget\u002BGeometryInvariantException: Writing the geometry that was read from the written part gives another part. First write: \u003C?xml version=\u00221.0\u0022 encoding=\u0022UTF-8\u0022 standalone=\u0022yes\u0022?\u003E\\u000D\\u000A\u003Cp:sld xmlns:p=\u0022http://schemas.openxmlformats.org/presentationml/2006/main\u0022 xmlns:a=\u0022http://schemas..."
+}

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sample for FR-SCN-492 (T24.29.02). Kind sample (Directory.Build.props). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Handouts</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+  </ItemGroup>
+
+</Project>

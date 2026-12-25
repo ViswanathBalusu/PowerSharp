@@ -92,6 +92,11 @@ internal static class GenericRegion
             return null;
         }
 
+        if (bitmap.Area == 0)
+        {
+            return bitmap;
+        }
+
         Template shape = s_templates[template];
         int moved = 0;
         for (int i = 0; i < pixels.Length; i++)

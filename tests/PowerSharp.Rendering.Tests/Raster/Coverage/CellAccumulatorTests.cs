@@ -636,6 +636,56 @@ public sealed class CellAccumulatorTests
         Assert.IsTrue(CoverPerRow(harness.Cells).Values.All(static s => s == 0));
     }
 
+    // Found by the pdf-export fuzz target: every edge that starts left of the last cell was searched for from the head of the row. One dashed line, in a row of 32,768 columns, took 18 seconds.
+    [TestMethod]
+    [DataRow(32_768, 1, 1 << 21)]
+    [DataRow(32_768, 3, 1 << 17)]
+    [DataRow(700, 2_000, 1 << 17)]
+    [Timeout(TestTimeouts.Slow)]
+    public void EdgesInAnyOrderInWideRows_GiveTheSumOfEveryCell(int columns, int rows, int count)
+    {
+        // Vertical edges of one row each, at places that a linear congruential generator gives, so that most are left of the one before.
+        const int Left = -5;
+        const int Top = 7;
+        var edges = new FixedEdge[count];
+        int[,] cover = new int[rows, columns];
+        int[,] area = new int[rows, columns];
+        uint random = 1;
+        for (int i = 0; i < count; i++)
+        {
+            random = unchecked((random * 1_664_525) + 1_013_904_223);
+            int column = (int)((random >> 8) % (uint)columns);
+            int row = (int)((random >> 3) % (uint)rows);
+            int x = ((column + Left) * 256) + 64;
+            int y = (row + Top) * 256;
+            edges[i] = new FixedEdge(x, y, x, y + 128);
+            cover[row, column] += 128;
+            area[row, column] += 128 * 128;
+        }
+
+        using var harness = new Harness();
+        CellAccumulator.Accumulate(edges, new HandlerGuards.PixelBox(Left, Top, Left + columns, Top + rows), harness.Cells);
+
+        int cells = 0;
+        for (int row = harness.Cells.Top; row < harness.Cells.Bottom; row++)
+        {
+            int last = Left - 1;
+            foreach (Cell cell in harness.Cells.GetRow(row))
+            {
+                Assert.IsGreaterThan(last, cell.Column, "The columns of a row go up.");
+                last = cell.Column;
+                if (cell.Cover != cover[row - Top, cell.Column - Left] || cell.Area != area[row - Top, cell.Column - Left])
+                {
+                    Assert.Fail($"Row {row}, column {cell.Column}: {cell}.");
+                }
+
+                cells++;
+            }
+        }
+
+        Assert.AreEqual(cover.Cast<int>().Count(static value => value != 0), cells);
+    }
+
     [TestMethod]
     public void AccumulatingWithWarmBuffers_AllocatesNothing()
     {

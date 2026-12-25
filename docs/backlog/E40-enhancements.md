@@ -1601,7 +1601,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Depends on: T40.23.04, S38.03
 - Spec: FR-ENH-900, FR-ENH-160
 - Files: src/PowerSharp.Provenance/Agent/AddProvenanceOperation.cs
-- Done when: `addProvenance` (`assertions`, `credential` handle registered by the host) attaches a signed manifest to the deck part and to subsequent exports; without a configured credential it fails with `PSA4009`; credentials are referenced by handle and never serialized.
+- Done when: `addProvenance` (`assertions`, `credential` handle registered by the host) attaches a signed manifest to the deck part and to subsequent exports; without a configured credential it fails with `PSA4009`; credentials are referenced by handle and never serialized; `PowerSharpTools.Create` wraps it as the other tools of T40.35.04.
 - Tests: tests/PowerSharp.Provenance.Tests/Agent/AddProvenanceOperationTests.cs (valid apply with a test signer, `PSA4009`, dry run).
 
 ### S40.24 — Provenance verification and AI-disclosure marking
@@ -2412,7 +2412,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.35.04 — AIFunction wrappers
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.35.02, T40.35.03, S39.01
 - Spec: FR-ENH-902, FR-ENH-903
@@ -2422,7 +2422,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.35.05 — MCP exposure
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.35.04, S39.02
 - Spec: FR-ENH-902
@@ -2730,14 +2730,14 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.39.06 — Deck-as-code, generator, operation-log, rehearsal and render-cache guides
 
-- Status: todo
+- Status: done
 - Milestone: M6
 - Estimate: S
 - Depends on: T40.05.06, T40.29.06, T40.30.06, T40.31.04, T40.34.05
 - Spec: FR-ENH-020, FR-ENH-240, FR-ENH-260, FR-ENH-280, FR-ENH-340
 - Files: docs/guides/deck-as-code.md, docs/guides/typed-templates.md, docs/guides/operation-log.md, docs/guides/rehearsal.md, docs/guides/render-cache.md
 - Done when: Each guide explains the feature with typed-API and operation examples and links its sample or test.
-- Tests: Manual review; code snippets compile through tests/PowerSharp.Samples.Tests/GuideSnippetTests.cs.
+- Tests: Manual review; code snippets compile through tests/PowerSharp.Samples.Tests/GuideCodeTests.cs.
 
 ### S40.40 — Chart support for deck diff and redaction
 

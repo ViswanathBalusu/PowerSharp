@@ -1,0 +1,6 @@
+slide 1: 6 seconds
+slide 2: 20 seconds
+talk: 26 seconds
+notesReadability: The notes have 10 words in 2 sentences, 5 on average and 9 in the longest.
+notesReadability: The notes have 34 words in 1 sentence, 34 on average and 34 in the longest. Sentences of more than 25 words are hard to say and to follow.
+tool: error none, report given

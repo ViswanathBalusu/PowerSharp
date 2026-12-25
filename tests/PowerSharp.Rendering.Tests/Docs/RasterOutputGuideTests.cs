@@ -128,6 +128,9 @@ public sealed class RasterOutputGuideTests
         ReadOnlyMemory<byte> jpeg = atWidth.Encode(RasterFormat.Jpeg);
         using var bmp = new FileStream(Path.Combine(folder, "slide.bmp"), FileMode.Create);
         atWidth.Save(bmp, RasterFormat.Bmp);
+        atWidth.Save(Path.Combine(folder, "slide.webp"));
+        using RenderedImage small = slide.RenderToImage(new RasterOptions { Format = RasterFormat.WebP, JpegQuality = 80 });
+        ReadOnlyMemory<byte> lossy = small.Encode();
 
         // One file for each slide. Its stream belongs to the caller, who closes it when the next one is asked for and after the last.
         FileStream? file = null;
@@ -165,6 +168,6 @@ public sealed class RasterOutputGuideTests
         Assert.AreEqual((300, 300), (stretched.Width, stretched.Height));
         Assert.AreEqual((1000, 563), (capped.Width, capped.Height));
         Assert.AreEqual(RasterBackendKind.Managed, managed.Backend);
-        Assert.IsGreaterThan(0, jpeg.Length + (int)notes.Length + (int)handouts.Length);
+        Assert.IsGreaterThan(0, jpeg.Length + lossy.Length + (int)notes.Length + (int)handouts.Length);
     }
 }

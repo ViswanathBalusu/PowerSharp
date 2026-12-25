@@ -80,7 +80,7 @@ internal interface IMcpApplication
 }
 
 /// <summary>The identity and the settings of the server.</summary>
-internal sealed record McpServerInfo(string Name, string Title, string Version, string Instructions, bool AcceptLegacyClients);
+internal sealed record McpServerInfo(string Name, string Title, string Version, string? Description, string Instructions, bool AcceptLegacyClients);
 
 /// <summary>Who asks, and with which revision of the protocol.</summary>
 /// <param name="Principal">The owner of the decks.</param>

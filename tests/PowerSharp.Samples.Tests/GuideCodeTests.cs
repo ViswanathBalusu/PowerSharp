@@ -22,6 +22,11 @@ public sealed partial class GuideCodeTests
     [DataRow("accessibility.md", "PowerSharp.Samples.MarkdownToDeck")]
     [DataRow("inspect-and-sanitize.md", "PowerSharp.Samples.Sanitize")]
     [DataRow("template-binding.md", "PowerSharp.Samples.TemplateBinding")]
+    [DataRow("deck-as-code.md", "PowerSharp.Samples.DeckAsCode")]
+    [DataRow("typed-templates.md", "PowerSharp.Samples.TypedTemplate")]
+    [DataRow("operation-log.md", "PowerSharp.Samples.OperationLog")]
+    [DataRow("rehearsal.md", "PowerSharp.Samples.Rehearsal")]
+    [DataRow("render-cache.md", "PowerSharp.Samples.DistributedRenderCache")]
     public void Code_IsThatOfTheSample(string guide, string samples)
     {
         string text = File.ReadAllText(Path.Combine(s_root, "docs", "guides", guide));
@@ -44,6 +49,11 @@ public sealed partial class GuideCodeTests
     [DataRow("accessibility.md")]
     [DataRow("inspect-and-sanitize.md")]
     [DataRow("template-binding.md")]
+    [DataRow("deck-as-code.md")]
+    [DataRow("typed-templates.md")]
+    [DataRow("operation-log.md")]
+    [DataRow("rehearsal.md")]
+    [DataRow("render-cache.md")]
     public void Links_LeadToFiles(string guide)
     {
         string folder = Path.Combine(s_root, "docs", "guides");

@@ -755,7 +755,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.12.02 — MCP server default and configuration
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T05.12.01, S39.02
 - Spec: FR-DIA-132

@@ -63,7 +63,7 @@ internal sealed record ZipEndRecords(
     /// <exception cref="ResourceLimitExceededException">The source is larger than <c>MaxInputBytes</c>, after PS0511 was reported.</exception>
     /// <exception cref="UnsupportedFormatException">The archive spans several disks (PS0605, FR-PKG-008).</exception>
     /// <exception cref="CorruptDocumentException">
-    /// There is no end record, or a record is cut off, or the Zip64 locator or record, the directory offset, the directory size or the
+    /// There is no end record, or a record is cut off, or the end record and the Zip64 record hold different values, or the Zip64 locator or record, the directory offset, the directory size or the
     /// entry count is inconsistent with the source (PS0610, FR-PKG-030, FR-PKG-039). The caller decides whether recovery applies.
     /// </exception>
     public static ZipEndRecords Read(Stream source, OperationScope scope)
@@ -113,7 +113,23 @@ internal sealed record ZipEndRecords(
         }
 
         (long zip64Offset, ulong zip64Entries, ulong zip64Size, ulong zip64DirectoryOffset) = ReadZip64(source, scope, locatorOffset);
+
+        // Two end records that say different things make two archives of one file: a program that ignores the Zip64 record because no field sends it there would list other entries.
+        if (!Agrees(entriesOnDisk, ZipSignatures.Marker16, zip64Entries)
+            || !Agrees(totalEntries, ZipSignatures.Marker16, zip64Entries)
+            || !Agrees(directorySize, ZipSignatures.Marker32, zip64Size)
+            || !Agrees(directoryOffset, ZipSignatures.Marker32, zip64DirectoryOffset))
+        {
+            ThrowCorrupt(scope, "The end record and the Zip64 end record hold different values.", zip64Offset);
+        }
+
         return Complete(scope, endOffset, zip64Offset, zip64Entries, zip64Size, zip64DirectoryOffset, commentLength);
+    }
+
+    // A field of the end record either sends the reader to the Zip64 record or has the same value.
+    private static bool Agrees(uint field, uint marker, ulong zip64Value)
+    {
+        return field == marker || field == zip64Value;
     }
 
     private static ZipEndRecords Complete(

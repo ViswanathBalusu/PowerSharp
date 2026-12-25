@@ -2045,7 +2045,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.29.02 — Rendering samples
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T24.29.01, T24.09.05, T24.11.04, T24.15.06, T24.14.02
 - Spec: FR-SCN-492, FR-SCN-403

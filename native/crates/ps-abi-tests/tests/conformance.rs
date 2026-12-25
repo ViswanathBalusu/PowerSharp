@@ -406,6 +406,9 @@ fn every_case_gives_its_status_and_every_error_a_message() {
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    // No case may have harmed the handles that it got for another kind.
+    assert_eq!(fixture.blur("valid"), PS_OK);
+    assert_eq!(fixture.render("valid", false), PS_OK);
 }
 
 #[test]

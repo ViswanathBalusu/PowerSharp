@@ -52,6 +52,25 @@ public static class PowerSharpTools
         static options => new DeriveBrandTool(options),
     ];
 
+    // The other tools of spec 40 section 12, which ToolsetOptions.IncludeEnhancementTools adds.
+    private static readonly Func<ToolsetOptions, PowerSharpToolFunction?>[] s_enhancements =
+    [
+        static options => new DiffDecksToolFunction(options),
+        static options => new MergeDecksToolFunction(options),
+        static options => new SanitizeToolFunction(options),
+        static options => new BindTemplateToolFunction(options),
+        static options => new BindingSchemaToolFunction(options),
+        static options => options.MarkdownImporter is null ? null : new ImportMarkdownToolFunction(options),
+        static options => new PseudoLocalizeToolFunction(options),
+        static options => new PreviewReflowToolFunction(options),
+        static options => new ExportDeckAsCodeToolFunction(options),
+        static options => new ImportDeckAsCodeToolFunction(options),
+        static options => new ExportXliffToolFunction(options),
+        static options => new ExportOperationLogToolFunction(options),
+        static options => new EstimateRehearsalToolFunction(options),
+        static options => options.ProvenanceReader is null ? null : new ReadProvenanceToolFunction(options),
+    ];
+
     /// <summary>Makes the tools.</summary>
     /// <param name="options">The session and the settings.</param>
     /// <returns>The tools, always in the same order: the built-in ones, then those of <see cref="ToolsetOptions.AdditionalTools"/>.</returns>
@@ -74,6 +93,11 @@ public static class PowerSharpTools
         foreach (Func<ToolsetOptions, PowerSharpToolFunction> create in options.IncludeReportTools ? s_builtIn.Concat(s_reports) : s_builtIn)
         {
             all.Add(create(options));
+        }
+
+        if (options.IncludeEnhancementTools)
+        {
+            all.AddRange(s_enhancements.Select(create => create(options)).OfType<PowerSharpToolFunction>());
         }
 
         if (options.Exporter is not null)

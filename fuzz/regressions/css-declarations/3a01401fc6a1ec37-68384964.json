@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "css-declarations",
+  "kind": "UnexpectedException",
+  "signature": "3a01401fc6a1ec37",
+  "exception": "System.InvalidOperationException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 51701950394,
+  "firstSeen": "2026-12-25T11:16:51.9652600Z",
+  "lastSeen": "2026-12-25T11:16:51.9652600Z",
+  "message": "Unexpected System.InvalidOperationException: A value ends in !important."
+}

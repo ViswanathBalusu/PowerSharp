@@ -55,6 +55,11 @@ internal static class RefinementRegion
             return null;
         }
 
+        if (bitmap.Area == 0)
+        {
+            return bitmap;
+        }
+
         // One pixel of margin on both sides, so the index of a column is one more than the column.
         int columns = bitmap.Width;
         byte[] above = new byte[columns + 2];

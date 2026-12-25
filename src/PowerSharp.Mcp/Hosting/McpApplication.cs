@@ -34,9 +34,12 @@ internal sealed class McpApplication : IMcpApplication, IDisposable
         var limits = new SessionLimits(options.CallTimeout, options.TimeProvider);
         _tasks = new TaskManager(options.TimeProvider, ReportUnexpected);
         _sandboxes = new SandboxProvider(options.AllowedRoots, options.RootsOfPrincipal, options.AllowOverwriteWithoutApproval);
-        _tools = new ToolHandler(options.Tools, _sandboxes, limits, _audit, new RequestStateProtector(options.TimeProvider));
+        _tools = new ToolHandler(options.Tools, _sandboxes, limits, _audit, new RequestStateProtector(options.TimeProvider), new ModelSource(options.Model, options.FeatureTools));
         _sessions = new SessionManager(options.Sessions, options.Session, options.DeckIdleTimeout, options.TimeProvider);
-        Info = new McpServerInfo(Catalog.ServerName, Catalog.ServerTitle, VersionOf(typeof(McpApplication).Assembly), Catalog.Instructions, options.AcceptLegacyClients);
+
+        // The limits of sessions that the host makes itself are not known here.
+        string? description = options.Sessions is null ? McpLimitsOptions.Describe(options.Session.Limits) : null;
+        Info = new McpServerInfo(Catalog.ServerName, Catalog.ServerTitle, VersionOf(typeof(McpApplication).Assembly), description, Catalog.Instructions, options.AcceptLegacyClients);
         Resources = new ResourceHandler(options.Tools, limits);
     }
 

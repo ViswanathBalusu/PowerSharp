@@ -14516,7 +14516,7 @@
       ],
       "chapter": "31",
       "priority": "P1",
-      "notes": "Positions are `Rect` values in `Length` units; `embedAllWorkbook` maps to `EmbeddedWorkbookPolicy`; overloads taking paths or streams open a `Workbook` first.",
+      "notes": "Positions are `Rect2D` values; `embedAllWorkbook` maps to `EmbeddedWorkbookPolicy`; overloads taking paths or streams open a `Workbook` first.",
       "facade": false
     },
     {

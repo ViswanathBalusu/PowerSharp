@@ -1569,10 +1569,10 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.22.03 — WebP in output tests, contracts and docs
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T25.22.02, T25.14.07, T25.18.03, T25.19.01
 - Spec: FR-RAS-328, TR-RAS-008
 - Files: tests/PowerSharp.Rendering.Tests/Raster/Reference/OutputFormatMatrixTests.cs, tests/PowerSharp.Rendering.Tests/Raster/Output/SaveAsImagesTests.cs, src/PowerSharp.Rendering/Raster/Contracts/RasterParameterValidator.cs, docs/guides/raster-output.md
-- Done when: The output-format matrix covers WebP with every pixel format (exact for lossless, PSNR ≥ 40 dB for lossy at quality 90), `SaveAsImages` writes WebP pages, the agent validator reports PSA2502 for pixel formats WebP does not support under strict conversion, and the raster output guide documents WebP, its lossless default and open question 10.
+- Done when: The output-format matrix covers WebP with every pixel format (exact for lossless, PSNR ≥ 40 dB for lossy at quality 90 as FR-RAS-328 says), `SaveAsImages` writes WebP pages, the agent validator reports PSA2502 for pixel formats WebP does not support under strict conversion, and the raster output guide documents WebP, its lossless default and open question 10.
 - Tests: tests/PowerSharp.Rendering.Tests/Raster/Reference/OutputFormatMatrixTests.cs and SaveAsImagesTests.cs (WebP cases), tests/PowerSharp.Rendering.Tests/Raster/Contracts/RasterParameterValidatorTests.cs (the WebP PSA2502 case).

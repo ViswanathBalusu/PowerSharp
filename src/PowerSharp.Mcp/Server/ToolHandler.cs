@@ -27,9 +27,10 @@ internal sealed class ToolHandler
     // The tools that write files.
     private static readonly HashSet<string> s_exports = new(StringComparer.Ordinal) { "save_presentation", ExportTool.ToolName };
 
-    // The tools that can take long (FR-AIS-117). Imports belong in here as well.
-    private static readonly HashSet<string> s_long = new(StringComparer.Ordinal) { "render_contact_sheet", "build_from_outline", ExportTool.ToolName };
+    // The tools that can take long (FR-AIS-117), imports among them.
+    private static readonly HashSet<string> s_long = new(StringComparer.Ordinal) { "render_contact_sheet", "build_from_outline", "import_markdown", "import_deck_as_code", ExportTool.ToolName };
 
+    private readonly ModelSource _model;
     private readonly RequestStateProtector _protector;
     private readonly Dictionary<string, ToolGroup> _groups;
     private readonly ToolsetOptions _options;
@@ -43,8 +44,10 @@ internal sealed class ToolHandler
 
     /// <summary>Initializes the handler. Wrong settings of the tools show now, and not at the first call.</summary>
     /// <exception cref="ArgumentException">The settings name a tool that does not exist, or two tools have the same name.</exception>
-    internal ToolHandler(ToolsetOptions options, SandboxProvider sandboxes, SessionLimits limits, AuditLog? audit, RequestStateProtector protector)
+    internal ToolHandler(
+        ToolsetOptions options, SandboxProvider sandboxes, SessionLimits limits, AuditLog? audit, RequestStateProtector protector, ModelSource model)
     {
+        _model = model;
         _protector = protector;
         _limits = limits;
         _audit = audit;
@@ -91,6 +94,11 @@ internal sealed class ToolHandler
     {
         if (!ToolsOf(lease.Session).ByName.TryGetValue(name, out AIFunction? function))
         {
+            if (_model.Unconfigured(name) is { } unconfigured)
+            {
+                return ErrorMapping.ToResult(ToolOutcome.Failure(unconfigured));
+            }
+
             throw ErrorMapping.UnknownTool(name);
         }
 
@@ -273,8 +281,8 @@ internal sealed class ToolHandler
             };
         }
 
-        withSession = withSession with { Exporter = _options.Exporter ?? ExportOperations.Default, IncludeReportTools = true };
-        IReadOnlyList<AIFunction> tools = PowerSharpTools.Create(withSession with { AdditionalTools = [.. SessionTools.Create(withSession, _sandboxes), .. _options.AdditionalTools] });
+        withSession = EnhancementMcpTools.Include(withSession with { Exporter = _options.Exporter ?? ExportOperations.Default });
+        IReadOnlyList<AIFunction> tools = PowerSharpTools.Create(withSession with { AdditionalTools = [.. SessionTools.Create(withSession, _sandboxes), .. _model.ToolsFor(withSession), .. _options.AdditionalTools] });
         return new Toolset(tools, links);
     }
 

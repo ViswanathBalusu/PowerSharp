@@ -203,10 +203,24 @@
           "PowerSharp": "[0.1.0-dev, )"
         }
       },
+      "handouts": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
       "httpresolver": {
         "type": "Project",
         "dependencies": {
           "PowerSharp.Primitives": "[0.1.0-dev, )"
+        }
+      },
+      "notespages": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
         }
       },
       "powersharp": {
@@ -273,6 +287,12 @@
           "PowerSharp.Text": "[0.1.0-dev, )"
         }
       },
+      "powersharp.samples.deckascode": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.samples.deckdiff": {
         "type": "Project",
         "dependencies": {
@@ -295,12 +315,24 @@
           "PowerSharp.Rendering": "[0.1.0-dev, )"
         }
       },
+      "powersharp.samples.operationlog": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.samples.provenance": {
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )",
           "PowerSharp.Provenance": "[0.1.0-dev, )",
           "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.samples.rehearsal": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
         }
       },
       "powersharp.samples.sanitize": {
@@ -332,6 +364,20 @@
         }
       },
       "renderchart": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
+      "shapeimages": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
+      "taggedscene": {
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )",

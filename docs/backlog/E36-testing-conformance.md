@@ -619,7 +619,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.09.03 — Tool-level driver
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.09.02, T39.16.02
 - Spec: FR-TST-411, FR-TST-412

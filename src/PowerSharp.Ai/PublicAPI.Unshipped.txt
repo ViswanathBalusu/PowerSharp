@@ -861,3 +861,11 @@ static PowerSharp.Ai.AgentSkill.Files.get -> System.Collections.Generic.IReadOnl
 static PowerSharp.Ai.AgentSkill.Read(string! path) -> string!
 ~override PowerSharp.Ai.RedactionMatch.Equals(object obj) -> bool
 ~override PowerSharp.Ai.RedactionMatch.ToString() -> string
+PowerSharp.Ai.MarkdownDeckImport
+PowerSharp.Ai.ToolsetOptions.IncludeEnhancementTools.get -> bool
+PowerSharp.Ai.ToolsetOptions.IncludeEnhancementTools.init -> void
+PowerSharp.Ai.ToolsetOptions.MarkdownImporter.get -> PowerSharp.Ai.MarkdownDeckImport?
+PowerSharp.Ai.ToolsetOptions.MarkdownImporter.init -> void
+PowerSharp.Ai.ToolsetOptions.ProvenanceReader.get -> System.Func<PowerSharp.Presentation!, string!>?
+PowerSharp.Ai.ToolsetOptions.ProvenanceReader.init -> void
+virtual PowerSharp.Ai.MarkdownDeckImport.Invoke(string! markdown, string? template, string? splitOn, System.Func<string!, PowerSharp.Presentation?>! findDeck, System.Func<PowerSharp.Presentation!, string!>! keepDeck, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<PowerSharp.AgentInterface.Tools.NewDeckResult!>!

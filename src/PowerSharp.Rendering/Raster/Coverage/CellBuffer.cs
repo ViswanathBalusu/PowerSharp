@@ -30,6 +30,11 @@ internal readonly record struct Cell(int Column, int Cover, int Area);
 /// grown to the largest one (NFR-RAS-003). <see cref="Dispose"/> returns them.
 /// </para>
 /// <para>
+/// <b>Wide rows.</b> An edge that starts left of the last cell is searched for from the head of its row, which takes long in a row of thousands of cells. When the searches
+/// of a path have passed <see cref="WalkLimit"/> cells, the buffer makes an index: for every block of columns of a row its first cell, from which a search goes on. Small paths
+/// never have one, so they pay nothing for it.
+/// </para>
+/// <para>
 /// <b>The box.</b> <see cref="Reset"/> sets the columns <c>[Left, Right)</c> and rows <c>[Top, Bottom)</c> that the buffer holds. A
 /// contribution to a row outside them, or to a column at or right of <see cref="Right"/>, is dropped: it cannot change a pixel of the
 /// box (the edge clipper leaves a piece that ends on the right side of the clip at x = <c>Right</c> × 256, and column <c>Right</c> is
@@ -52,9 +57,22 @@ internal sealed class CellBuffer : IDisposable
     // The end of a row's list.
     private const int None = -1;
 
+    // The cells that the searches of one path pass before the index is made; about the time that making it takes.
+    private const int WalkLimit = 1 << 16;
+
+    // The most blocks of the index, 4 MiB, and the fewest columns of a block as a power of two.
+    private const long MaxBlocks = 1L << 20;
+    private const int MinBlockShift = 4;
+
     private readonly ResourceBudget _budget;
     private RentedBuffer<Node>? _nodes;
     private RentedBuffer<int>? _heads;
+
+    // The index: the first cell of each block of 1 << _blockShift columns, _blocks of them for each row. _blocks is 0 while there is no index.
+    private RentedBuffer<int>? _firsts;
+    private int _blocks;
+    private int _blockShift;
+    private long _walked;
     private int _count;
     private int _left;
     private int _top;
@@ -108,6 +126,8 @@ internal sealed class CellBuffer : IDisposable
         }
 
         _count = 0;
+        _blocks = 0;
+        _walked = 0;
         _lastIndex = None;
         _left = left;
         _top = top;
@@ -171,10 +191,23 @@ internal sealed class CellBuffer : IDisposable
             }
         }
 
+        if (_blocks != 0 && (previous == None || column - nodes![previous].Column > 1 << _blockShift))
+        {
+            FindInIndex(nodes!, column, row, ref previous, ref current);
+        }
+
+        int walked = 0;
         while (current != None && nodes![current].Column < column)
         {
             previous = current;
             current = nodes[current].Next;
+            walked++;
+        }
+
+        _walked += walked;
+        if (_blocks == 0 && _walked > WalkLimit)
+        {
+            MakeIndex(nodes!);
         }
 
         if (current != None && nodes![current].Column == column)
@@ -201,6 +234,10 @@ internal sealed class CellBuffer : IDisposable
 
         _lastIndex = index;
         _lastRow = row;
+        if (_blocks != 0)
+        {
+            AddToIndex(nodes, index, row);
+        }
     }
 
     /// <summary>Gets the cells of a row in increasing column order; a row outside the box has none.</summary>
@@ -223,12 +260,90 @@ internal sealed class CellBuffer : IDisposable
         _nodes = null;
         _heads?.Dispose();
         _heads = null;
+        _firsts?.Dispose();
+        _firsts = null;
+        _blocks = 0;
+        _walked = 0;
         _count = 0;
         _lastIndex = None;
         _left = 0;
         _top = 0;
         _right = 0;
         _bottom = 0;
+    }
+
+    // Moves a search to the last cell that the index knows in front of the column, or to the cell of the column. What the index does not know better stays.
+    private void FindInIndex(Node[] nodes, int column, int row, ref int previous, ref int current)
+    {
+        ReadOnlySpan<int> firsts = _firsts!.Array.AsSpan((row - _top) * _blocks, _blocks);
+        int block = (column - _left) >> _blockShift;
+        int first = firsts[block];
+        if (first != None && nodes[first].Column == column)
+        {
+            current = first;
+            return;
+        }
+
+        if (first == None || nodes[first].Column > column)
+        {
+            int filled = firsts[..block].LastIndexOfAnyExcept(None);
+            if (filled < 0)
+            {
+                return;
+            }
+
+            first = firsts[filled];
+        }
+
+        previous = first;
+        current = nodes[first].Next;
+    }
+
+    private void AddToIndex(Node[] nodes, int index, int row)
+    {
+        ref int first = ref _firsts!.Array[((row - _top) * _blocks) + ((nodes[index].Column - _left) >> _blockShift)];
+        if (first == None || nodes[first].Column > nodes[index].Column)
+        {
+            first = index;
+        }
+    }
+
+    // Makes the index of the cells that there are. Its blocks are as narrow as its greatest size allows; for a box of so many rows that one block for each is too much, there is none.
+    private void MakeIndex(Node[] nodes)
+    {
+        long rows = (long)_bottom - _top;
+        long columns = (long)_right - _left;
+        _walked = 0;
+        if (rows > MaxBlocks)
+        {
+            return;
+        }
+
+        int shift = MinBlockShift;
+        while ((((columns - 1) >> shift) + 1) * rows > MaxBlocks)
+        {
+            shift++;
+        }
+
+        int blocks = (int)((columns - 1) >> shift) + 1;
+        int size = blocks * (int)rows;
+        if (_firsts is null || _firsts.Length < size)
+        {
+            _firsts?.Dispose();
+            _firsts = null;
+            _firsts = _budget.Buffers.Rent<int>(size);
+        }
+
+        _firsts.Array.AsSpan(0, size).Fill(None);
+        _blockShift = shift;
+        _blocks = blocks;
+        for (int row = _top; row < _bottom; row++)
+        {
+            for (int index = _heads!.Array[row - _top]; index != None; index = nodes[index].Next)
+            {
+                AddToIndex(nodes, index, row);
+            }
+        }
     }
 
     private Node[] Grow()

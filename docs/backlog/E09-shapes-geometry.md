@@ -1872,7 +1872,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.27.03 — Samples
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T09.27.02
 - Spec: FR-SHP-183, FR-SHP-230

@@ -489,6 +489,15 @@ public sealed class CascadeTests
     }
 
     [TestMethod]
+    [DataRow("color:#222222 !important !important")]
+    [DataRow("color:#222222 !IMPORTANT!important")]
+    public void Value_WithASecondImportant_IsInvalid(string declaration)
+    {
+        // The parser of the declarations takes one "!important" off; no property takes the other one.
+        Assert.AreEqual("111111", ColorOf("<style>p {color:#111111}</style><p id=x style='" + declaration + "'>t</p>", "x"));
+    }
+
+    [TestMethod]
     public void Declarations_Invalid_NeverBeatAValidOne()
     {
         Assert.AreEqual("111111", ColorOf("<style>p {color:#111111} p {color:bogus} #x {color: 12}</style><p id=x>t</p>", "x"));

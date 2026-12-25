@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { saveFile } from '../lib/api/blobImage';
   import { toApiError, type ApiError } from '../lib/api/problem';
   import type { WorkspaceInfo } from '../lib/api/types';
@@ -19,6 +20,7 @@
   let error = $state.raw<ApiError | null>(null);
   let dialog = $state.raw<{ name: 'create' } | { name: 'rename' | 'delete'; workspace: WorkspaceInfo } | null>(null);
   let downloading = $state.raw<string | null>(null);
+  let newDeck = $state<HTMLButtonElement>();
 
   async function load(): Promise<void> {
     error = null;
@@ -35,6 +37,13 @@
     dialog = null;
     announcer.say(words);
     void load();
+  }
+
+  // The button that opened the dialog goes with the deck, and a browser would start again somewhere else: the focus goes to a control that stays.
+  async function deleted(): Promise<void> {
+    done(t('decks.deleted'));
+    await tick();
+    newDeck?.focus();
   }
 
   async function download(workspace: WorkspaceInfo): Promise<void> {
@@ -54,7 +63,7 @@
 <main>
   <header>
     <h1>{t('decks.title')}</h1>
-    <button type="button" class="button main" onclick={() => (dialog = { name: 'create' })}>{t('decks.new')}</button>
+    <button bind:this={newDeck} type="button" class="button main" onclick={() => (dialog = { name: 'create' })}>{t('decks.new')}</button>
   </header>
 
   {#if error !== null}
@@ -94,7 +103,7 @@
 {:else if dialog?.name === 'rename'}
   <RenameWorkspace workspace={dialog.workspace} onrenamed={() => done(t('decks.renamed'))} onclose={() => (dialog = null)} />
 {:else if dialog?.name === 'delete'}
-  <DeleteWorkspace workspace={dialog.workspace} ondeleted={() => done(t('decks.deleted'))} onclose={() => (dialog = null)} />
+  <DeleteWorkspace workspace={dialog.workspace} ondeleted={deleted} onclose={() => (dialog = null)} />
 {/if}
 
 <style>

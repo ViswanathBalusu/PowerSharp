@@ -369,7 +369,7 @@
 
 #### T39.04.02 — Model source configuration
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.02.03, T39.06.03
 - Spec: FR-AIS-113
@@ -854,7 +854,7 @@
 
 #### T39.11.06 — Text of charts and SmartArt in translations
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.11.03
 - Spec: FR-AIS-040, FR-ENH-140
@@ -1406,7 +1406,7 @@
 
 #### T39.22.02 — AOT smoke steps for agent tool functions
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T02.04.01
 - Spec: FR-AIS-010

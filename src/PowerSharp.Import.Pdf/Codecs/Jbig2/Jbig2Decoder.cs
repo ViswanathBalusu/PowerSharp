@@ -152,7 +152,7 @@ internal sealed class Jbig2Decoder
             return false;
         }
 
-        _maxRows = (int)Math.Min(int.MaxValue, _work.MaxPixels / width);
+        _maxRows = (int)Math.Min(_work.MaxSide, _work.MaxPixels / width);
         _growing = height == UnknownHeight;
         if (_growing)
         {

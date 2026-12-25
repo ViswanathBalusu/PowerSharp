@@ -173,6 +173,73 @@ internal sealed record GetSchemaArguments
     public string? Name { get; set; }
 }
 
+internal sealed record DiffArguments
+{
+    public required string Before { get; set; }
+
+    public required string After { get; set; }
+
+    public bool IncludeVisual { get; set; }
+
+    public ReportFormat Format { get; set; } = ReportFormat.Json;
+}
+
+internal sealed record MergeArguments
+{
+    public required string Base { get; set; }
+
+    public required string Ours { get; set; }
+
+    public required string Theirs { get; set; }
+
+    public string? Policy { get; set; }
+
+    public bool DryRun { get; set; }
+}
+
+internal sealed record MarkdownArguments
+{
+    public required string Markdown { get; set; }
+
+    public string? Template { get; set; }
+
+    public string? SplitOn { get; set; }
+
+    public bool DryRun { get; set; }
+}
+
+internal sealed record DeckAsCodeArguments
+{
+    public required JsonElement Document { get; set; }
+
+    public bool DryRun { get; set; }
+}
+
+internal sealed record XliffArguments
+{
+    public string? Deck { get; set; }
+
+    public string? Language { get; set; }
+
+    public string? Granularity { get; set; }
+}
+
+internal sealed record OperationLogArguments
+{
+    public string? Deck { get; set; }
+
+    public long? From { get; set; }
+
+    public long? To { get; set; }
+}
+
+internal sealed record RehearsalArguments
+{
+    public string? Deck { get; set; }
+
+    public double? WordsPerMinute { get; set; }
+}
+
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
@@ -195,6 +262,13 @@ internal sealed record GetSchemaArguments
 [JsonSerializable(typeof(AccessibilityArguments))]
 [JsonSerializable(typeof(BrandArguments))]
 [JsonSerializable(typeof(GetSchemaArguments))]
+[JsonSerializable(typeof(DiffArguments))]
+[JsonSerializable(typeof(MergeArguments))]
+[JsonSerializable(typeof(MarkdownArguments))]
+[JsonSerializable(typeof(DeckAsCodeArguments))]
+[JsonSerializable(typeof(XliffArguments))]
+[JsonSerializable(typeof(OperationLogArguments))]
+[JsonSerializable(typeof(RehearsalArguments))]
 internal sealed partial class ToolJsonContext : JsonSerializerContext
 {
     internal sealed class DetailLevelConverter() : JsonStringEnumConverter<DetailLevel>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);

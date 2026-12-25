@@ -2,6 +2,7 @@
 
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.AI;
+using PowerSharp.Agent.Tests.Drivers;
 using PowerSharp.Agent.Tests.Scenarios;
 using PowerSharp.Agent.Tests.Suite;
 using PowerSharp.Ai.TestKit;
@@ -150,7 +151,7 @@ public sealed class AgentTaskSuiteTests
     [TestMethod]
     public async Task Suite_EveryScenario_Passes()
     {
-        AgentSuiteReport report = await new AgentTaskSuite(new OperationLevelDriver()).RunAsync(AgentScenario.LoadAll());
+        AgentSuiteReport report = await new AgentTaskSuite(new OperationLevelDriver(), new ToolLevelDriver()).RunAsync(AgentScenario.LoadAll());
         string path = Path.Combine(TestContext.TestRunResultsDirectory ?? AppContext.BaseDirectory, "agent-task-suite.md");
         await File.WriteAllTextAsync(path, report.ToMarkdown(), TestContext.CancellationToken);
         TestContext.AddResultFile(path);

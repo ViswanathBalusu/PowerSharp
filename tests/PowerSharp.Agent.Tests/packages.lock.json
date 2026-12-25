@@ -153,6 +153,14 @@
           "System.Security.Cryptography.Xml": "[11.0.1, )"
         }
       },
+      "powersharp.ai": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "[11.1.0, )",
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.ai.testkit": {
         "type": "Project",
         "dependencies": {

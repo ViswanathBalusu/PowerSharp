@@ -81,6 +81,7 @@
     <Project Path="tests/PowerSharp.Rendering.Native.Tests/PowerSharp.Rendering.Native.Tests.csproj" />
     <Project Path="tests/PowerSharp.Rendering.Tests/PowerSharp.Rendering.Tests.csproj" />
     <Project Path="tests/PowerSharp.Samples.Tests/PowerSharp.Samples.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Smoke.Scenarios.Tests/PowerSharp.Smoke.Scenarios.Tests.csproj" />
     <Project Path="tests/PowerSharp.Smoke.Scenarios/PowerSharp.Smoke.Scenarios.csproj" />
     <Project Path="tests/PowerSharp.Tests/PowerSharp.Tests.csproj" />
     <Project Path="tests/PowerSharp.TestUtilities.Tests/PowerSharp.TestUtilities.Tests.csproj" />
@@ -118,10 +119,13 @@
     <Project Path="samples/Mcp/EmbeddedServer/EmbeddedServer.csproj" />
     <Project Path="samples/Media/EmbedWorkbookSample/EmbedWorkbookSample.csproj" />
     <Project Path="samples/Media/VideoWithCaptionsSample/VideoWithCaptionsSample.csproj" />
+    <Project Path="samples/PowerSharp.Samples.DeckAsCode/PowerSharp.Samples.DeckAsCode.csproj" />
     <Project Path="samples/PowerSharp.Samples.DeckDiff/PowerSharp.Samples.DeckDiff.csproj" />
     <Project Path="samples/PowerSharp.Samples.DistributedRenderCache/PowerSharp.Samples.DistributedRenderCache.csproj" />
     <Project Path="samples/PowerSharp.Samples.MarkdownToDeck/PowerSharp.Samples.MarkdownToDeck.csproj" />
+    <Project Path="samples/PowerSharp.Samples.OperationLog/PowerSharp.Samples.OperationLog.csproj" />
     <Project Path="samples/PowerSharp.Samples.Provenance/PowerSharp.Samples.Provenance.csproj" />
+    <Project Path="samples/PowerSharp.Samples.Rehearsal/PowerSharp.Samples.Rehearsal.csproj" />
     <Project Path="samples/PowerSharp.Samples.Sanitize/PowerSharp.Samples.Sanitize.csproj" />
     <Project Path="samples/PowerSharp.Samples.TypedTemplate/PowerSharp.Samples.TypedTemplate.csproj" />
     <Project Path="samples/PowerSharp.Samples.TemplateBinding/PowerSharp.Samples.TemplateBinding.csproj" />
@@ -135,7 +139,13 @@
     <Project Path="samples/Pptx/InspectFolder/InspectFolder.csproj" />
     <Project Path="samples/Pptx/SaveVariants/SaveVariants.csproj" />
     <Project Path="samples/Primitives/UnitsAndColors/UnitsAndColors.csproj" />
+    <Project Path="samples/Rendering/Handouts/Handouts.csproj" />
+    <Project Path="samples/Rendering/NotesPages/NotesPages.csproj" />
+    <Project Path="samples/Rendering/ShapeImages/ShapeImages.csproj" />
+    <Project Path="samples/Rendering/TaggedScene/TaggedScene.csproj" />
     <Project Path="samples/Resources/HttpResolver/HttpResolver.csproj" />
+    <Project Path="samples/Shapes/FlowchartSample/FlowchartSample.csproj" />
+    <Project Path="samples/Shapes/FreeformSample/FreeformSample.csproj" />
     <Project Path="samples/SmartArt/ConvertToShapes/ConvertToShapes.csproj" />
     <Project Path="samples/SmartArt/CreateOrgChart/CreateOrgChart.csproj" />
     <Project Path="samples/SmartArt/ProcessFromData/ProcessFromData.csproj" />

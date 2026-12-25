@@ -39,7 +39,6 @@ public sealed class OutputFormatMatrixTests
 
     public static IEnumerable<object[]> Matrix =>
         from format in Enum.GetValues<RasterFormat>()
-        where format != RasterFormat.WebP
         from pixels in Enum.GetValues<RasterPixelFormat>()
         select new object[] { format, pixels };
 
@@ -57,18 +56,65 @@ public sealed class OutputFormatMatrixTests
         byte[] expected = Rgba(image.Pixels, image.Palette.Span);
         if (format == RasterFormat.Jpeg)
         {
-            double squared = 0;
-            for (int i = 0; i < actual.Length; i++)
-            {
-                squared += Math.Pow(actual[i] - expected[i], 2);
-            }
-
-            Assert.IsGreaterThanOrEqualTo(40.0, 10 * Math.Log10(255.0 * 255.0 * actual.Length / Math.Max(squared, 1e-9)));
+            Assert.IsGreaterThanOrEqualTo(40.0, Psnr(expected, actual));
         }
         else
         {
             CollectionAssert.AreEqual(expected, actual);
         }
+    }
+
+    [TestMethod]
+    [Requirement("FR-RAS-328")]
+    [DataRow(RasterPixelFormat.Rgba32)]
+    [DataRow(RasterPixelFormat.Rgb24)]
+    [DataRow(RasterPixelFormat.Gray8)]
+    [DataRow(RasterPixelFormat.Indexed8)]
+    [DataRow(RasterPixelFormat.Indexed4)]
+    [DataRow(RasterPixelFormat.Indexed1)]
+    public void ALossyWebP_StaysClose(RasterPixelFormat pixelFormat)
+    {
+        // Lossy WebP keeps one color sample for four pixels (RFC 6386), so the page has greys only: the edges between saturated colors of the other page reach 33 dB.
+        using RenderedImage image = Render(new RasterOptions { Format = RasterFormat.WebP, PixelFormat = pixelFormat, JpegQuality = 90 }, grey: true);
+
+        byte[] file = image.Encode().ToArray();
+        using var decoded = RasterImage.Decode(file);
+
+        Assert.IsGreaterThanOrEqualTo(0, file.AsSpan().IndexOf("VP8 "u8), "The file is not lossy.");
+        Assert.IsGreaterThanOrEqualTo(40.0, Psnr(Rgba(image.Pixels, image.Palette.Span), Rgba(decoded, default)));
+    }
+
+    [TestMethod]
+    [Requirement("FR-RAS-328")]
+    public void ALossyWebP_KeepsTheLumaOfColoredEdges()
+    {
+        using RenderedImage image = Render(new RasterOptions { Format = RasterFormat.WebP, PixelFormat = RasterPixelFormat.Rgb24, JpegQuality = 90 });
+        using var decoded = RasterImage.Decode(image.Encode().ToArray());
+
+        Assert.IsGreaterThanOrEqualTo(40.0, Psnr(Luma(Rgba(image.Pixels, image.Palette.Span)), Luma(Rgba(decoded, default))));
+    }
+
+    // The luma of BT.601, which VP8 stores for every pixel.
+    private static byte[] Luma(byte[] rgba)
+    {
+        byte[] luma = new byte[rgba.Length / 4];
+        for (int i = 0; i < luma.Length; i++)
+        {
+            luma[i] = (byte)(((299 * rgba[4 * i]) + (587 * rgba[(4 * i) + 1]) + (114 * rgba[(4 * i) + 2]) + 500) / 1000);
+        }
+
+        return luma;
+    }
+
+    private static double Psnr(byte[] expected, byte[] actual)
+    {
+        double squared = 0;
+        for (int i = 0; i < actual.Length; i++)
+        {
+            squared += Math.Pow(actual[i] - expected[i], 2);
+        }
+
+        return 10 * Math.Log10(255.0 * 255.0 * actual.Length / Math.Max(squared, 1e-9));
     }
 
     [TestMethod]
@@ -200,13 +246,13 @@ public sealed class OutputFormatMatrixTests
     }
 
     // A page with a grey ramp, two colors, a translucent bar and a slanted edge, which every conversion treats differently.
-    private static RenderedImage Render(RasterOptions options)
+    private static RenderedImage Render(RasterOptions options, bool grey = false)
     {
         var builder = new DisplayListBuilder(new SizeF(Width, Height));
         var ramp = GradientStops.Create([new GradientStop(0f, new ColorF(0f, 0f, 0f, 1f)), new GradientStop(1f, new ColorF(1f, 1f, 1f, 1f))]);
         Fill(builder, new LinearGradientPaint(new PointF(0, 0), new PointF(Width, 0), ramp), (0, 0), (Width, 0), (Width, 16), (0, 16));
-        Fill(builder, new SolidPaint(new ColorF(0.8f, 0.1f, 0.1f, 1f)), (0, 16), (16, 16), (16, Height), (0, Height));
-        Fill(builder, new SolidPaint(new ColorF(0.1f, 0.6f, 0.2f, 1f)), (16, 16), (40, 16), (28, Height));
+        Fill(builder, new SolidPaint(grey ? new ColorF(0.3f, 0.3f, 0.3f, 1f) : new ColorF(0.8f, 0.1f, 0.1f, 1f)), (0, 16), (16, 16), (16, Height), (0, Height));
+        Fill(builder, new SolidPaint(grey ? new ColorF(0.6f, 0.6f, 0.6f, 1f) : new ColorF(0.1f, 0.6f, 0.2f, 1f)), (16, 16), (40, 16), (28, Height));
         return new ManagedRasterBackend().Render(builder.Build(), options with { Scale = options.Width is null ? 1f : null });
     }
 

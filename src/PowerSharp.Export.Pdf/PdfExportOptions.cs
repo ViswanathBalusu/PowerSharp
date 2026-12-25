@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using PowerSharp.Export.Pdf.Layouts;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
 
@@ -36,7 +38,11 @@ public sealed record PdfExportOptions
     /// Gets a value that tells whether a slide with animations gets a page for its state before the first click and one for its state after each click (FR-PDF-406). The default is <see langword="false"/>.
     /// The pages of a slide share its label and outline entry. In a tagged file only the last of them has structure, links and comments, and the others are artifacts. Notes pages and handouts show slides at rest.
     /// </summary>
-    public bool PagePerBuildStep { get; init; }
+    public bool PagePerBuildStep
+    {
+        get => ExpandBuildSteps is not null;
+        init => ExpandBuildSteps = value ? BuildStepPages.Expand : null;
+    }
 
     /// <summary>Gets the font settings.</summary>
     public PdfFontOptions Fonts { get; init; } = new();
@@ -71,6 +77,13 @@ public sealed record PdfExportOptions
 
     /// <summary>Gets the settings of the run: diagnostics, progress, parallelism and limits.</summary>
     public ExportRuntimeOptions Runtime { get; init; } = new();
+
+    /// <summary>Gets what puts the pages of the steps in the place of each slide, or <see langword="null"/> when <see cref="PagePerBuildStep"/> is off.</summary>
+    /// <remarks>
+    /// The export reaches the code of the animations only through this member. A trimmed app that never sets <see cref="PagePerBuildStep"/> then leaves that code out, which is a large part of what
+    /// the export would add to it (NFR-PDF-008).
+    /// </remarks>
+    internal Func<Presentation, IReadOnlyList<PageRef>, IReadOnlyList<PageRef>>? ExpandBuildSteps { get; private init; }
 
     /// <summary>Checks every value (IR-PDF-002). An export calls it before it writes anything.</summary>
     /// <exception cref="ArgumentException">A value is not allowed. <see cref="ArgumentException.ParamName"/> is the name of the property.</exception>

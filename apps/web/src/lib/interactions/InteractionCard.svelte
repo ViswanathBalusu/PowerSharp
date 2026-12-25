@@ -5,6 +5,7 @@
   import { t } from '../i18n/t';
   import { getApp } from '../shell/context';
   import Failure from '../shell/Failure.svelte';
+  import { keepFocusInSight } from '../shell/focusInSight';
   import type { DeckView } from '../workspaces/deckView.svelte';
   import A2uiFallback from './A2uiFallback.svelte';
   import Approval from './Approval.svelte';
@@ -49,9 +50,10 @@
     error = null;
     try {
       interaction = await api.interaction(workspace, summary.id);
-      // The run waits, so the question comes into sight. The focus stays where it is.
+      // The run waits, so the question comes into sight. The focus stays where it is, and in sight too when it is on a button below.
       await tick();
       card?.scrollIntoView({ block: 'start' });
+      keepFocusInSight(card);
     } catch (thrown) {
       error = toApiError(thrown);
     }

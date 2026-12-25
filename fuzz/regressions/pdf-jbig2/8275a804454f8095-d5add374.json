@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "pdf-jbig2",
+  "kind": "MemoryBudgetExceeded",
+  "signature": "8275a804454f8095",
+  "exception": "System.OutOfMemoryException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 51701950394,
+  "firstSeen": "2026-12-25T10:39:26.7449010Z",
+  "lastSeen": "2026-12-25T10:39:26.7449010Z",
+  "message": "The run ran out of memory: Exception of type \u0027System.OutOfMemoryException\u0027 was thrown."
+}

@@ -21,7 +21,7 @@
 #                of this workflow MUST be added to its `needs`.
 #
 # The scripted model is a small test server that speaks the chat-completions format (apps/web/tests/support/scriptedModel.ts). The suites
-# start it and the published agent server themselves on loopback (apps/web/tests/support/agentServer.ts, AGENT_SERVER_DLL), so the server
+# start it and the built agent server themselves on loopback (apps/web/tests/support/agentServer.ts), so the server
 # needs no test code and no switch for tests. The loopback token of the server (FR-AGT-353) stays in the memory of the suite.
 #
 # Supply chain (FR-PLT-081, D-147): Node.js comes from actions/setup-node at the version of apps/web/.nvmrc, and the job fails when
@@ -301,13 +301,12 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
         run: npx --no-install playwright install --with-deps "$BROWSER"
-      - name: Publish the agent server
-        run: bash eng/ci/annotate.sh dotnet publish apps/agent-server/PowerSharp.AgentServer.csproj -c Release -o artifacts/agent-server
+      - name: Build the agent server
+        run: bash eng/ci/annotate.sh dotnet build apps/agent-server/PowerSharp.AgentServer.csproj -c Release
       - name: End-to-end tests
         working-directory: apps/web
         env:
           BROWSER: ${{ matrix.browser }}
-          AGENT_SERVER_DLL: ${{ github.workspace }}/artifacts/agent-server/PowerSharp.AgentServer.dll
         run: npm run test:e2e -- --project="$BROWSER"
       - name: Upload the reports and screenshots
         if: always()
@@ -354,12 +353,10 @@ jobs:
       - name: Install the packages from the lock file
         working-directory: apps/web
         run: npm ci --ignore-scripts
-      - name: Publish the agent server
-        run: bash eng/ci/annotate.sh dotnet publish apps/agent-server/PowerSharp.AgentServer.csproj -c Release -o artifacts/agent-server
+      - name: Build the agent server
+        run: bash eng/ci/annotate.sh dotnet build apps/agent-server/PowerSharp.AgentServer.csproj -c Release
       - name: Interoperability tests
         working-directory: apps/web
-        env:
-          AGENT_SERVER_DLL: ${{ github.workspace }}/artifacts/agent-server/PowerSharp.AgentServer.dll
         run: bash ../../eng/ci/annotate.sh npm run test:interop
 
   # How fast the built app answers a person (T41.17.03, NFR-AGT-008), in Chromium, which reports the largest paint. Times on a shared runner vary, so it is part of the nightly run and
@@ -403,12 +400,10 @@ jobs:
       - name: Install the Playwright browser
         working-directory: apps/web
         run: npx --no-install playwright install --with-deps chromium
-      - name: Publish the agent server
-        run: dotnet publish apps/agent-server/PowerSharp.AgentServer.csproj -c Release -o artifacts/agent-server
+      - name: Build the agent server
+        run: dotnet build apps/agent-server/PowerSharp.AgentServer.csproj -c Release
       - name: Performance tests
         working-directory: apps/web
-        env:
-          AGENT_SERVER_DLL: ${{ github.workspace }}/artifacts/agent-server/PowerSharp.AgentServer.dll
         run: npm run test:perf
 
   # The one check of this workflow that branch protection requires, next to `ci-success`. It always runs, so a pull request that

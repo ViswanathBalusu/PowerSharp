@@ -23,7 +23,7 @@ public sealed class ToolHandlerTests
     {
         await using var client = TestClient.Create();
         JsonElement tools = (await client.RequestAsync("tools/list")).GetProperty("tools");
-        Assert.AreEqual(25, tools.GetArrayLength());
+        Assert.AreEqual(39, tools.GetArrayLength());
         foreach (JsonElement tool in tools.EnumerateArray())
         {
             string name = tool.GetProperty("name").GetString()!;
@@ -97,7 +97,7 @@ public sealed class ToolHandlerTests
     [TestMethod]
     public void List_SmallPages_GiveEveryToolOnce()
     {
-        var handler = new ToolHandler(new ToolsetOptions(), new SandboxProvider([], null, false), new SessionLimits(Timeout.InfiniteTimeSpan, TimeProvider.System), null, new RequestStateProtector(TimeProvider.System));
+        var handler = new ToolHandler(new ToolsetOptions(), new SandboxProvider([], null, false), new SessionLimits(Timeout.InfiniteTimeSpan, TimeProvider.System), null, new RequestStateProtector(TimeProvider.System), new ModelSource(null, []));
         using var session = new PresentationSession();
         var names = new List<string>();
         string? cursor = null;
@@ -110,7 +110,7 @@ public sealed class ToolHandlerTests
             pages++;
         }
         while (cursor is not null);
-        Assert.AreEqual(4, pages);
+        Assert.AreEqual(6, pages);
         CollectionAssert.AreEqual(handler.List(session, null).Items.Select(static item => item.Name).ToArray(), names);
     }
 

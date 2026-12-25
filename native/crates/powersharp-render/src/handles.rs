@@ -1,11 +1,11 @@
 //! Handle tags, tag checks and fallible allocation (spec 26 FR-NAT-024, FR-NAT-025, FR-NAT-032).
 //!
-//! `PsContext` and `PsDisplayList` are opaque heap objects that the library creates and destroys (FR-NAT-024). Both kinds
-//! start with a distinct 64-bit type tag, which every entry that receives a handle checks before it dereferences anything
+//! `PsContext` and `PsDisplayList` are opaque heap objects that the library creates and destroys (FR-NAT-024), and
+//! `PsPathSink` is a part of a context that a callback gets. All three kinds start with a distinct 64-bit type tag, which every entry that receives a handle checks before it dereferences anything
 //! else:
 //!
 //! - a display list passed as a context, or a context passed as a display list, fails with `PS_ERR_INVALID_ARGUMENT`
-//!   instead of being misread;
+//!   instead of being misread, and a path-sink function ignores both;
 //! - the destroy and release functions overwrite the tag with [`RELEASED_TAG`] before they free the block.
 //!
 //! The last point is a diagnostic aid and not a guarantee. A handle that was already destroyed is a caller bug, and
@@ -28,6 +28,8 @@ use crate::error::Error;
 pub const CONTEXT_TAG: u64 = 0x5053_4354_5800_0001;
 /// Tag of a live [`PsDisplayList`] (ASCII "PSDLS" and a version byte).
 pub const DISPLAY_LIST_TAG: u64 = 0x5053_444C_5300_0001;
+/// Tag of a [`crate::path_sink::PsPathSink`] (ASCII "PSSNK" and a version byte).
+pub const PATH_SINK_TAG: u64 = 0x5053_534E_4B00_0001;
 /// Tag written over a handle when it is destroyed or released.
 pub const RELEASED_TAG: u64 = 0xDEAD_5053_DEAD_5053;
 
@@ -40,6 +42,8 @@ pub enum HandleKind {
     Context,
     /// A live display list.
     DisplayList,
+    /// The path sink of a live context.
+    PathSink,
     /// A handle that was destroyed or released (the tag [`RELEASED_TAG`]).
     Released,
     /// Anything else: not a handle of this library, or a misaligned pointer.
@@ -53,6 +57,7 @@ impl HandleKind {
             Self::Null => "null",
             Self::Context => "a context",
             Self::DisplayList => "a display list",
+            Self::PathSink => "a path sink",
             Self::Released => "an already released handle",
             Self::Unknown => "not a handle of this library",
         }
@@ -79,6 +84,7 @@ pub unsafe fn kind_of(handle: *const c_void) -> HandleKind {
     match unsafe { tag.read() } {
         CONTEXT_TAG => HandleKind::Context,
         DISPLAY_LIST_TAG => HandleKind::DisplayList,
+        PATH_SINK_TAG => HandleKind::PathSink,
         RELEASED_TAG => HandleKind::Released,
         _ => HandleKind::Unknown,
     }
@@ -152,11 +158,13 @@ pub unsafe fn free<T>(block: *mut T) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::path_sink::PsPathSink;
 
     #[test]
     fn kinds_follow_the_first_eight_bytes() {
         let context = PsContext::new();
         let list = PsDisplayList::empty();
+        let sink = PsPathSink::new();
         let junk = [0x1122_3344_5566_7788_u64; 2];
 
         // SAFETY: every pointer is to a live object of at least eight bytes.
@@ -164,6 +172,7 @@ mod tests {
             assert_eq!(kind_of(core::ptr::null()), HandleKind::Null);
             assert_eq!(kind_of((&raw const context).cast()), HandleKind::Context);
             assert_eq!(kind_of((&raw const list).cast()), HandleKind::DisplayList);
+            assert_eq!(kind_of((&raw const sink).cast()), HandleKind::PathSink);
             assert_eq!(kind_of(junk.as_ptr().cast()), HandleKind::Unknown);
         }
     }

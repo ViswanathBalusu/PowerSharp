@@ -132,9 +132,9 @@ public sealed class JwtTokenValidator : IMcpTokenValidator
             using var rsa = RSA.Create(parameters);
             return rsa.VerifyData(signed, signature, HashAlgorithmName.SHA256, algorithm == "PS256" ? RSASignaturePadding.Pss : RSASignaturePadding.Pkcs1);
         }
-        catch (CryptographicException)
+        catch (Exception exception) when (exception is CryptographicException or PlatformNotSupportedException { InnerException: CryptographicException })
         {
-            // A key that is none, such as a point beside the curve.
+            // A key that is none, such as a point beside the curve, which Windows reports as a curve that the platform does not support.
             return false;
         }
     }

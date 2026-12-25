@@ -3,6 +3,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using PowerSharp.Ai;
 using PowerSharp.Ai.Tests;
 using PowerSharp.Testing;
 
@@ -121,7 +122,9 @@ public sealed class CoreConformanceTests
     public async Task EveryTool_AnswersWithTheStructureOfItsSchema(bool isHttp)
     {
         using var folder = new TestTempDirectory();
-        await using McpTestHost host = await McpTestHost.StartAsync(isHttp, new PowerSharpMcpServerOptions { AllowedRoots = [folder.Path] });
+        // A deck of the default template is 105 kB as code, more than the default budget of a result.
+        var options = new PowerSharpMcpServerOptions { AllowedRoots = [folder.Path], Tools = new ToolsetOptions { MaxResultTokens = 100_000 } };
+        await using McpTestHost host = await McpTestHost.StartAsync(isHttp, options);
         await using McpTestClient client = await host.ConnectAsync();
         var schemas = (await client.RequestAsync("tools/list")).GetProperty("tools").EnumerateArray()
             .ToDictionary(static tool => tool.GetProperty("name").GetString()!, static tool => (Input: tool.GetProperty("inputSchema"), Output: tool.GetProperty("outputSchema")), StringComparer.Ordinal);
@@ -156,6 +159,28 @@ public sealed class CoreConformanceTests
         _ = await UseAsync("open_presentation", """{"path":"plan.pptx"}""");
         Assert.AreEqual(3, (await UseAsync("list_open_presentations", "{}")).GetProperty("decks").GetArrayLength());
         _ = await UseAsync("close_presentation", Of());
+
+        // The tools of the enhancements (spec 40 section 12).
+        string other = (await UseAsync("create_presentation", """{"name":"Other"}""")).GetProperty("deck").GetString()!;
+        deck = (await UseAsync("create_presentation", """{"name":"Third"}""")).GetProperty("deck").GetString()!;
+        _ = await UseAsync("apply_operations", Of("\"ops\":[{\"op\":\"addSlide\",\"layout\":{\"hint\":\"title\"},\"placeholders\":{\"title\":\"Plan\"}}]"));
+        _ = await UseAsync("diff_decks", "{\"before\":\"" + deck + "\",\"after\":\"" + other + "\"}");
+        _ = await UseAsync("merge_decks", "{\"base\":\"" + deck + "\",\"ours\":\"" + deck + "\",\"theirs\":\"" + deck + "\"}");
+        _ = await UseAsync("extract_binding_schema", Of());
+        _ = await UseAsync("bind_template", Of("\"data\":{}"));
+        _ = await UseAsync("import_markdown", """{"markdown":"# Plan"}""");
+        _ = await UseAsync("pseudo_localize", Of());
+        _ = await UseAsync("preview_reflow", Of("\"size\":\"screen4x3\",\"mode\":\"fit\""));
+        JsonElement document = await UseAsync("export_deck_as_code", Of());
+        _ = await UseAsync("import_deck_as_code", "{\"document\":" + document.GetRawText() + "}");
+        _ = await UseAsync("export_xliff", Of("\"language\":\"de-DE\""));
+        _ = await UseAsync("estimate_rehearsal", Of());
+        _ = await UseAsync("read_provenance", Of());
+        _ = await UseAsync("sanitize_document", Of("\"categories\":[\"speakerNotes\"]"));
+
+        // A session of the server records no operation log, so this one answers with an error.
+        Assert.IsTrue(McpTestClient.IsError(await client.CallAsync("export_operation_log", Of())));
+        _ = called.Add("export_operation_log");
 
         // A tool that this test does not know yet makes it fail, so that no tool stays without a call.
         CollectionAssert.AreEquivalent(schemas.Keys.ToArray(), called.ToArray());

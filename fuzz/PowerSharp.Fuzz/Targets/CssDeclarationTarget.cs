@@ -17,7 +17,7 @@ namespace PowerSharp.Fuzz.Targets;
 /// <remarks>
 /// A run fails (an <see cref="InvalidOperationException"/>, which the oracle does not accept) when a result breaks a promise of the parser: the tokenizer does not
 /// move or makes more tokens than characters, a kept declaration has an unsupported or upper-case name, an empty value, white space at the ends of its value,
-/// adjacent white-space tokens, a bad string or URL, <c>!important</c> as its last tokens, or functions and blocks that are not balanced or nest deeper than the
+/// adjacent white-space tokens, a bad string or URL, <c>!important</c> as its last tokens although it is not important, or functions and blocks that are not balanced or nest deeper than the
 /// limit, or <see cref="CssDeclarationList.Effective"/> holds a name twice or a declaration that the list does not hold.
 /// </remarks>
 internal sealed class CssDeclarationTarget : IFuzzTarget
@@ -116,7 +116,9 @@ internal sealed class CssDeclarationTarget : IFuzzTarget
         if (value.Count >= 2 && value[^1].Kind == CssTokenKind.Ident && value[^1].Value.Equals("important", StringComparison.OrdinalIgnoreCase))
         {
             int bang = value[^2].Kind == CssTokenKind.Whitespace ? value.Count - 3 : value.Count - 2;
-            Require(bang < 0 || !value[bang].IsDelimiter('!'), "A value ends in !important.");
+
+            // The parser takes one "!important" off and sets the flag for it. A second one stays in the value, which the parsers of the values refuse.
+            Require(declaration.IsImportant || bang < 0 || !value[bang].IsDelimiter('!'), "A value ends in !important, and the declaration is not important.");
         }
 
         var closers = new Stack<CssTokenKind>();

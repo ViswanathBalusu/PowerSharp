@@ -16,15 +16,9 @@ namespace PowerSharp.Ai;
 /// <c>apply_operations</c>: the operations engine (spec 38 section 6). The arguments are the request of the engine with the deck next to it, so
 /// <see cref="RequestReader"/> reads and checks them; there is no second description of an operation here.
 /// </summary>
-internal sealed class ApplyOperationsTool(ToolsetOptions options) : PowerSharpToolFunction(DefinitionFor(options.Session!.Options.Operations), options)
+internal sealed class ApplyOperationsTool(ToolsetOptions options) : BatchTool(DefinitionFor(options.Session!.Options.Operations), options)
 {
     private static readonly ToolDefinition s_core = Define(OperationRegistry.Core);
-
-    /// <summary>The lists of a result that give way to the budget: the differences first, the errors last.</summary>
-    private static readonly TrimmableList[] s_lists =
-    [
-        TrimmableList.Of("diff", "ref"), TrimmableList.Of("lint.notes", "ref"), TrimmableList.Of("lint.findings", "ref"), TrimmableList.Operations, TrimmableList.Plain("errors"),
-    ];
 
     private protected override async ValueTask<ToolOutcome> RunAsync(JsonElement arguments, CancellationToken cancellationToken)
     {
@@ -40,54 +34,7 @@ internal sealed class ApplyOperationsTool(ToolsetOptions options) : PowerSharpTo
             return Outcome(deck, rejected, registry);
         }
 
-        ApplyRequest request = read.Request;
-        string[] destructive =
-        [
-            .. request.Operations
-                .Select(registry.GetDescriptor)
-                .Where(static descriptor => descriptor.IsDestructive)
-                .Select(static descriptor => descriptor.Name)
-                .Distinct(StringComparer.Ordinal),
-        ];
-        bool changes = request.Operations.Any(operation => !registry.GetDescriptor(operation).IsReadOnly);
-        bool asks = Approval is not null
-            && !request.Options.DryRun
-            && (destructive.Length > 0 || (Options.ApprovalScope == ApprovalScope.EveryChange && changes));
-        if (asks)
-        {
-            // Nobody is asked about a batch that would fail. What is approved is applied to the version that the dry run saw, or not at all.
-            ApplyResult dryRun = await Session.ApplyAsync(
-                deck, new ApplyRequest(request.Operations, request.Options with { DryRun = true }), Options.Origin, cancellationToken).ConfigureAwait(false);
-            if (dryRun.Status == ApplyStatus.Rejected)
-            {
-                return Outcome(deck, dryRun, registry);
-            }
-
-            string count = MessageText.Invariant(request.Operations.Count) + (request.Operations.Count == 1 ? " operation" : " operations");
-            ApprovalDecision decision = await RequireApprovalAsync(
-                new ApprovalRequest
-                {
-                    Tool = Name,
-                    Summary = destructive.Length == 0
-                        ? "Apply " + count + " to the deck."
-                        : "Apply " + count + " to the deck, of which these can delete or overwrite content: " + string.Join(", ", destructive) + ".",
-                    Deck = deck,
-                    DeckVersion = dryRun.VersionBefore,
-                    DestructiveOperations = destructive,
-                    Arguments = arguments,
-                    DryRun = dryRun,
-                    Batch = request,
-                },
-                cancellationToken).ConfigureAwait(false);
-            request = new ApplyRequest(request.Operations, request.Options with { IfMatchVersion = decision.DeckVersion ?? dryRun.VersionBefore });
-        }
-
-        if (Progress is { } progress)
-        {
-            request = new ApplyRequest(request.Operations, request.Options with { Progress = progress });
-        }
-
-        return Outcome(deck, await Session.ApplyAsync(deck, request, Options.Origin, cancellationToken).ConfigureAwait(false), registry);
+        return await ApplyAsync(deck, read.Request, arguments, cancellationToken).ConfigureAwait(false);
     }
 
     private static ToolDefinition DefinitionFor(OperationRegistry registry)
@@ -155,11 +102,5 @@ internal sealed class ApplyOperationsTool(ToolsetOptions options) : PowerSharpTo
         }
 
         return (deck, buffer.WrittenMemory);
-    }
-
-    private ToolOutcome Outcome(DeckHandle deck, ApplyResult result, OperationRegistry registry)
-    {
-        string json = new ResultBudget(Options.MaxResultTokens, Options.Tokens).Fit(result.ToJson(registry), s_lists);
-        return new ToolOutcome(json) { Deck = deck, IsError = result.Status == ApplyStatus.Rejected, ErrorCode = result.Errors.Count == 0 ? null : result.Errors[0].Code };
     }
 }

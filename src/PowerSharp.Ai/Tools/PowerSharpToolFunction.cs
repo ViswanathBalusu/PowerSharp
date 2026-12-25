@@ -192,6 +192,23 @@ public abstract class PowerSharpToolFunction : AIFunction
 
     private protected abstract ValueTask<ToolOutcome> RunAsync(JsonElement arguments, CancellationToken cancellationToken);
 
+    /// <summary>Ends the call with the first violation when the arguments do not follow the schema of the tool.</summary>
+    private protected void Check(JsonElement arguments)
+    {
+        JsonSchemaValidationResult checkedArguments = Definition.Validator.Validate(arguments);
+        if (!checkedArguments.IsValid)
+        {
+            JsonSchemaViolation violation = checkedArguments.Violations[0];
+            throw new ToolFailureException(new ToolError(violation.Code, violation.Message)
+            {
+                Pointer = violation.InstancePointer,
+                Expected = violation.Expected,
+                Found = violation.Found,
+                Hint = violation.Hint ?? PsaCodes.DefaultHint(violation.Code),
+            });
+        }
+    }
+
     /// <summary>Finds the deck that a call means.</summary>
     private protected DeckHandle ResolveDeck(string? text)
     {
@@ -279,18 +296,7 @@ internal abstract class Tool<TArguments>(ToolDefinition definition, ToolsetOptio
 {
     private protected sealed override ValueTask<ToolOutcome> RunAsync(JsonElement arguments, CancellationToken cancellationToken)
     {
-        JsonSchemaValidationResult checkedArguments = Definition.Validator.Validate(arguments);
-        if (!checkedArguments.IsValid)
-        {
-            JsonSchemaViolation violation = checkedArguments.Violations[0];
-            throw new ToolFailureException(new ToolError(violation.Code, violation.Message)
-            {
-                Pointer = violation.InstancePointer,
-                Expected = violation.Expected,
-                Found = violation.Found,
-                Hint = violation.Hint ?? PsaCodes.DefaultHint(violation.Code),
-            });
-        }
+        Check(arguments);
 
         return RunAsync(arguments.Deserialize(contract)!, arguments, cancellationToken);
     }

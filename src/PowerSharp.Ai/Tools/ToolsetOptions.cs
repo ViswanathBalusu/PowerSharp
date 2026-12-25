@@ -49,6 +49,26 @@ public sealed record ToolsetOptions : OptionsBase
     /// </summary>
     public bool IncludeReportTools { get; init; }
 
+    /// <summary>
+    /// Gets whether the other tools of spec 40 section 12 are offered too: <c>diff_decks</c>, <c>merge_decks</c>, <c>sanitize_document</c>, <c>bind_template</c>, <c>extract_binding_schema</c>,
+    /// <c>pseudo_localize</c>, <c>preview_reflow</c>, <c>export_deck_as_code</c>, <c>import_deck_as_code</c>, <c>export_xliff</c>, <c>export_operation_log</c> and
+    /// <c>estimate_rehearsal</c>, and with their services <c>import_markdown</c> (<see cref="MarkdownImporter"/>) and <c>read_provenance</c> (<see cref="ProvenanceReader"/>).
+    /// The other operations of that section need no tool of their own: <c>apply_operations</c> has them. The default is <see langword="false"/>; the MCP server always offers them.
+    /// </summary>
+    public bool IncludeEnhancementTools { get; init; }
+
+    /// <summary>
+    /// Gets what makes a deck from Markdown for the tool <c>import_markdown</c>, which <c>PowerSharp.Import.Markdown</c> implements as <c>ImportMarkdownOperation.RunAsync</c>,
+    /// or <see langword="null"/> (the default) for no such tool.
+    /// </summary>
+    public MarkdownDeckImport? MarkdownImporter { get; init; }
+
+    /// <summary>
+    /// Gets what tells where the content of a deck comes from, as JSON, for the tool <c>read_provenance</c>, which <c>PowerSharp.Provenance</c> implements as
+    /// <c>ReadProvenanceTool.Run</c>, or <see langword="null"/> (the default) for no such tool.
+    /// </summary>
+    public Func<Presentation, string>? ProvenanceReader { get; init; }
+
     /// <summary>Gets further tools of the host, which come after the built-in ones and must not share a name with them.</summary>
     public IReadOnlyList<AIFunction> AdditionalTools { get; init; } = [];
 

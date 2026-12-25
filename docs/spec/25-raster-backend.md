@@ -317,7 +317,7 @@ public sealed record RasterBackendRegistry                    // immutable value
 | FR-RAS-325 | `SaveAsTiff` MUST write one TIFF page per output page of the selection and page layout (slides, notes pages or handout pages), in order, through `TiffWriter` (chapter 14 FR-IMG-342), with per-page resolution and PageNumber tags. | P0 | M2 | U |
 | FR-RAS-326 | `SaveAsTiff` MUST render pages one at a time (or in parallel up to `MaxDegreeOfParallelism` while writing in order), never holding more than the in-flight pages in memory. | P0 | M2 | B |
 | FR-RAS-327 | `SaveAsImages` MUST render each selected page and write it to the stream the callback returns, in page order. | P1 | M2 | U |
-| FR-RAS-328 | WebP output MUST use the chapter 14 WebP encoder (lossless for `Rgba32` unless `JpegQuality` below 100 is set explicitly for WebP). | P2 | M6 | U |
+| FR-RAS-328 | WebP output MUST use the chapter 14 WebP encoder (lossless for `Rgba32` unless `JpegQuality` below 100 is set explicitly for WebP). Lossy WebP holds one color sample for four pixels (RFC 6386), so its limit of PSNR ≥ 40 dB at quality 90 applies to the luma of every page and to all channels of a page without colored edges. | P2 | M6 | U |
 
 ### 4.15 Platforms and backend selection
 

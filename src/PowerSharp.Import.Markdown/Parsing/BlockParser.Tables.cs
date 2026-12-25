@@ -24,7 +24,12 @@ internal sealed partial class BlockParser
             return false;
         }
 
-        List<LineSlice> lines = container.Lines!;
+        // A paragraph of link reference definitions only has no lines left once a possible setext heading underline has taken them out of it.
+        if (container.Lines is not { Count: > 0 } lines)
+        {
+            return false;
+        }
+
         LineSlice header = lines[^1];
 
         int delimiterStart = _lineStart + _nextNonspace;

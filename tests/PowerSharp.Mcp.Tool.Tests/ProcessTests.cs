@@ -46,6 +46,22 @@ public sealed class ProcessTests
     }
 
     [TestMethod]
+    [Requirement("FR-DIA-132")]
+    [DataRow(null, "untrusted")]
+    [DataRow("untrusted", "untrusted")]
+    [DataRow("server", "server")]
+    [DataRow("trusted-desktop", "trusted-desktop")]
+    public async Task Stdio_LimitsOption_IsNamedInTheServerInfo(string? option, string preset)
+    {
+        using var directory = new TestTempDirectory();
+        using var tool = new ToolProcess(directory.Path, ["--allow-root", directory.Path, .. option is null ? Array.Empty<string>() : ["--limits", option]]);
+        JsonElement discovered = await tool.RequestAsync("server/discover");
+        string? description = discovered.GetProperty("_meta").GetProperty("io.modelcontextprotocol/serverInfo").GetProperty("description").GetString();
+        Assert.AreEqual("Limits for the content of files: " + preset + ".", description);
+        Assert.AreEqual(ToolApplication.Success, (await tool.EndAsync()).ExitCode);
+    }
+
+    [TestMethod]
     public async Task Stdio_WithoutOptions_UsesTheCurrentDirectoryAndNothingElse()
     {
         using var directory = new TestTempDirectory();

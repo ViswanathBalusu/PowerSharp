@@ -144,6 +144,18 @@
         "resolved": "11.0.1",
         "contentHash": "rzqaW4lgIbNIgsoVRWzJPvICIabDiX119h35j0kF8EQBAo0ef6N4tB/CpA6QlKj2SYg14u6A5n7VszXGkrc9oA=="
       },
+      "flowchartsample": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
+      "freeformsample": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
       "powersharp": {
         "type": "Project",
         "dependencies": {

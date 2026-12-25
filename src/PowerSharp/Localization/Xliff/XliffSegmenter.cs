@@ -4,11 +4,13 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using PowerSharp.Charts;
 using PowerSharp.Enhancements;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
 using PowerSharp.Tables;
 
 namespace PowerSharp.Localization;
@@ -80,6 +82,9 @@ internal sealed class XliffUnit
 
     /// <summary>Gets the agent text of the unit; the paragraphs of a shape unit are joined by <c>\n</c>.</summary>
     internal string Text { get; }
+
+    /// <summary>Gets what writes a plain text that is not a comment or an alternative text, such as that of a chart series; <see langword="null"/> otherwise.</summary>
+    internal Action<string>? Write { get; init; }
 
     /// <summary>Gets the node that owns the text: the shape, the table, the comment.</summary>
     internal ModelNode Node { get; }
@@ -267,10 +272,12 @@ internal static class XliffUnitIds
 /// row by row; the continuation cells of merged areas give none (T13.19.01).
 /// </para>
 /// <para>
-/// <b>Left out.</b> The texts of charts and of SmartArt diagrams give no units yet.
+/// <b>Charts and SmartArt.</b> The nodes of a SmartArt diagram give units of the slide (<c>s257-sh4-n0-p0</c>). The titles of a chart and of its axes, the names of its series and the
+/// texts of its categories give units of the chart group (<c>s257-sh4-title</c>, <c>-axis0</c>, <c>-ser0</c>, <c>-cat0</c>, each distinct category text once). Writing them changes the
+/// embedded workbook too. Left out: data labels, trendline names, shapes drawn on a chart, and the texts of a chart whose data is in another workbook, which the next refresh would undo.
 /// </para>
 /// </remarks>
-internal static class XliffSegmenter
+internal static partial class XliffSegmenter
 {
     private const string UnitLimitName = nameof(EnhancementLimits.MaxXliffUnits);
 
@@ -345,6 +352,7 @@ internal static class XliffSegmenter
         uint slideId = slide.Id;
         var units = new List<XliffUnit>();
         var altUnits = new List<XliffUnit>();
+        var chartUnits = new List<XliffUnit>();
         foreach (Shape shape in slide.Shapes.Descendants())
         {
             string prefix = XliffUnitIds.Shape(slideId, shape.Id);
@@ -367,7 +375,14 @@ internal static class XliffSegmenter
                 AddAltText(altUnits, shape, prefix, counter);
             }
 
-            // Chart text joins the chart group here once chapter 16 gives a chart a model.
+            if (shape is SmartArtFrame diagram)
+            {
+                AddSmartArt(units, diagram, prefix, options, counter);
+            }
+            else if (shape is ChartFrame frame && options.IncludeChartText)
+            {
+                AddChartText(chartUnits, frame, prefix, options, counter);
+            }
         }
 
         var groups = new List<XliffGroup>();
@@ -382,6 +397,7 @@ internal static class XliffSegmenter
         }
 
         AddGroup(groups, slideId, XliffGroupKind.AltText, altUnits);
+        AddGroup(groups, slideId, XliffGroupKind.ChartText, chartUnits);
 
         if (units.Count == 0 && groups.Count == 0)
         {

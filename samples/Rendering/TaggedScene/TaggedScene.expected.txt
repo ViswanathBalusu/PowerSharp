@@ -1,0 +1,5 @@
+Sect
+  Artifact Layout
+  H1
+  P
+  Figure: A large green dot

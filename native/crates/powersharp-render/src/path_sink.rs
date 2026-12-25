@@ -11,6 +11,8 @@ use core::mem::size_of;
 
 use ps_dl::{Point, Verb};
 
+use crate::handles::PATH_SINK_TAG;
+
 /// An outline in the units of its display list.
 #[derive(Debug, Default)]
 pub struct Outline {
@@ -99,18 +101,32 @@ fn make_room<T>(
 }
 
 /// The path sink of a context; opaque to C.
-#[derive(Debug, Default)]
+#[derive(Debug)]
+#[repr(C)]
 pub struct PsPathSink {
+    // First, as in the other handles: the functions of the sink look at it before they write anything.
+    tag: u64,
     active: Cell<bool>,
     ignored: Cell<u64>,
     builder: RefCell<Builder>,
+}
+
+impl Default for PsPathSink {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl PsPathSink {
     /// A sink that ignores every call.
     #[must_use]
     pub fn new() -> Self {
-        Self::default()
+        Self {
+            tag: PATH_SINK_TAG,
+            active: Cell::new(false),
+            ignored: Cell::new(0),
+            builder: RefCell::new(Builder::default()),
+        }
     }
 
     /// Starts an empty outline of at most `allowance` bytes.

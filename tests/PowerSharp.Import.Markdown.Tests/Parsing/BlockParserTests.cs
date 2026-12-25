@@ -762,6 +762,21 @@ public sealed class BlockParserTests
     }
     // ---------------------------------------------------------------- GFM tables
 
+    // The second line looks like a setext heading underline, so the definition leaves the paragraph, and then like a delimiter row without a header row.
+    [TestMethod]
+    [DataRow("-")]
+    [DataRow("--")]
+    public void Parse_UnderlineBelowADefinition_IsAParagraph(string line)
+    {
+        AssertTree(
+            $"""
+            document
+              link_definition label="r" "-"
+              paragraph "{line}"
+            """,
+            "[r]:-\n" + line);
+    }
+
     [TestMethod]
     public void Parse_Table_BuildsHeaderAndBodyRowsWithAlignments()
     {

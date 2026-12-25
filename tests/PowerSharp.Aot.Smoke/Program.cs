@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Smoke.Scenarios;
+using PowerSharp.Smoke.Scenarios.Steps;
 
 namespace PowerSharp.Aot.Smoke;
 
@@ -14,7 +15,7 @@ internal static class Program
         try
         {
             ConsoleSmokeHost host = new(temporaryDirectory);
-            bool passed = SmokeScenario.CreateDefault().Run(host) && SecuritySmoke.Run(host) && TextScenario.Run(host) && XpsSmoke.Run(host) && ImagingSmoke.Run(host) && SvgSmoke.Run(host) && WebSmoke.Run(host) && ChartDataSmoke.Run(host) && ChartSmoke.Run(host) && AnimationSmoke.Run(host) && AiToolSmoke.Run(host) && McpSmoke.Run(host) && OdpSmoke.Run(host) && PdfSmoke.Run(host);
+            bool passed = SmokeScenario.CreateDefault().Run(host) && SecuritySmoke.Run(host) && TextScenario.Run(host) && XpsSmoke.Run(host) && ImagingSmoke.Run(host) && SvgSmoke.Run(host) && WebSmoke.Run(host) && ChartDataSmoke.Run(host) && ChartSmoke.Run(host) && AnimationSmoke.Run(host) && new SmokeScenario(AiToolSteps.CreateAll()).Run(host) && McpSmoke.Run(host) && OdpSmoke.Run(host) && PdfSmoke.Run(host);
             return passed ? 0 : 1;
         }
         finally

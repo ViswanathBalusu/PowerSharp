@@ -23,6 +23,9 @@
     <ProjectReference Include="..\..\src\PowerSharp.Export.Xps\PowerSharp.Export.Xps.csproj" />
     <!-- T10.25.03: the round trip of the deck that the formatting sample writes. -->
     <ProjectReference Include="..\..\samples\Formatting\StylingSample\StylingSample.csproj" />
+    <!-- T09.27.03: the decks that the shape samples write. -->
+    <ProjectReference Include="..\..\samples\Shapes\FlowchartSample\FlowchartSample.csproj" />
+    <ProjectReference Include="..\..\samples\Shapes\FreeformSample\FreeformSample.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 

@@ -3,6 +3,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime;
 using System.Runtime.CompilerServices;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
@@ -44,6 +45,9 @@ internal enum PlantedFault
 
     /// <summary>A run that starts a process of its own and reports how it ended: a worker under the active-process limit of a job object cannot (T36.06.09).</summary>
     SpawnProcess,
+
+    /// <summary>No fault: a run that leaves <see cref="PlantedFaultTarget.LitterBytes"/> for the garbage collector, which does not come by itself.</summary>
+    Litter,
 }
 
 /// <summary>
@@ -74,6 +78,7 @@ internal static class SelfTestTargets
             PlantedFault.Spin => "self-test.spin",
             PlantedFault.ReportLimits => "self-test.limits",
             PlantedFault.SpawnProcess => "self-test.spawn",
+            PlantedFault.Litter => "self-test.litter",
             _ => throw new ArgumentOutOfRangeException(nameof(fault), fault, null),
         };
     }
@@ -98,6 +103,9 @@ internal sealed class PlantedFaultTarget(PlantedFault fault) : IFuzzTarget
 {
     /// <summary>The most memory the allocation fault takes when no watchdog stops it: it then returns, and the worker's oracle reports the allocation.</summary>
     public const long AllocationCapBytes = 1L << 30;
+
+    /// <summary>The memory that a run of the litter target leaves behind.</summary>
+    public const long LitterBytes = 60L << 20;
 
     /// <summary>The outcome of the limits target when its scope carries <c>ResourceLimits.Untrusted</c>.</summary>
     public const string LimitsAreUntrusted = "limits:untrusted";
@@ -169,13 +177,18 @@ internal sealed class PlantedFaultTarget(PlantedFault fault) : IFuzzTarget
                 Thread.Sleep(Timeout.Infinite);
                 break;
             case PlantedFault.Allocate:
-                Allocate();
+                Allocate(AllocationCapBytes);
                 break;
             case PlantedFault.Recurse:
                 _ = Recurse(0);
                 break;
             case PlantedFault.Spin:
                 Spin();
+                break;
+            case PlantedFault.Litter:
+                // The collector does not take garbage of the oldest generation back by itself in this mode, as when much memory is free.
+                GCSettings.LatencyMode = GCLatencyMode.LowLatency;
+                Allocate(LitterBytes);
                 break;
             default:
                 break;
@@ -220,11 +233,11 @@ internal sealed class PlantedFaultTarget(PlantedFault fault) : IFuzzTarget
         }
     }
 
-    private static void Allocate()
+    private static void Allocate(long bytes)
     {
         // Chunks are touched page by page so that they count as memory on every platform, and kept so the collector cannot free them.
         List<byte[]> kept = [];
-        for (long total = 0; total < AllocationCapBytes; total += ChunkBytes)
+        for (long total = 0; total < bytes; total += ChunkBytes)
         {
             byte[] chunk = new byte[ChunkBytes];
             for (int offset = 0; offset < chunk.Length; offset += PageBytes)

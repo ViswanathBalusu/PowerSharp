@@ -345,6 +345,27 @@ public sealed class ZipEndRecordTests
         Assert.AreEqual(layout.CentralDirectoryOffset, records.CentralDirectoryOffset);
     }
 
+    // Found by the zip-differential fuzz target: such a file is one archive for this reader and another one for a program that looks at the end record only.
+    [TestMethod]
+    [DataRow(8, 2, DisplayName = "the entries on the disk")]
+    [DataRow(10, 2, DisplayName = "the entries")]
+    [DataRow(12, 4, DisplayName = "the size of the directory")]
+    [DataRow(16, 4, DisplayName = "the offset of the directory")]
+    public void Read_EndRecordWithAnotherValueThanTheZip64Record_IsCorrupt(int field, int length)
+    {
+        ZipBuilder builder = SmallArchive();
+        builder.Zip64EndOfCentralDirectory = true;
+        builder.Zip64Markers = false;
+        byte[] archive = builder.Build();
+        Span<byte> end = archive.AsSpan(archive.Length - ZipSignatures.EndOfCentralDirectoryLength);
+        end[field]++;
+        AssertCorrupt(archive, "hold different values");
+
+        // A marker in the same field sends the reader to the Zip64 record.
+        end.Slice(field, length).Fill(0xFF);
+        Assert.IsTrue(Read(archive).UsesZip64);
+    }
+
     [TestMethod]
     public void Read_Zip64RecordValuesWinOverTheEndRecord()
     {

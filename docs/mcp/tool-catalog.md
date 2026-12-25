@@ -254,6 +254,182 @@ Read-only: yes. Destructive: no. Idempotent: yes.
 |---|---|---|
 | `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
 
+### `diff_decks`: Compare decks
+
+Lists what differs between two open decks. includeVisual adds pictures of the changed slides. Example: {"before":"deck-…","after":"deck-…"}
+
+Read-only: yes. Destructive: no. Idempotent: yes.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `before` | yes | Handle of the deck before the changes. |
+| `after` | yes | Handle of the deck after the changes. |
+| `includeVisual` | no | Whether pictures of the changed slides come too, at most 8. |
+| `format` | no | json for the report, or sarif for a SARIF 2.1.0 log of the findings in the member sarif. |
+
+### `merge_decks`: Merge decks
+
+Merges the changes of two decks that both come from a base deck into a new deck. The three decks stay as they are. With policy fail, the default, conflicts make no deck; the report lists them. Example: {"base":"deck-…","ours":"deck-…","theirs":"deck-…"}
+
+Read-only: no. Destructive: yes. Idempotent: no.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `base` | yes | Handle of the deck that both others come from. |
+| `ours` | yes | Handle of the one changed deck. |
+| `theirs` | yes | Handle of the other changed deck. |
+| `policy` | no | What happens to a change of both decks at one place. |
+| `dryRun` | no | Whether to check and report without making or changing a deck. |
+
+### `sanitize_document`: Sanitize document
+
+Removes hidden and personal data from a deck, such as notes, comments, hidden slides, personal properties and macros. It cannot be taken back once the deck is saved: run inspect_document first, and set dryRun to see what would go. Example: {"categories":["speakerNotes","comments"]}
+
+Read-only: no. Destructive: yes. Idempotent: no.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
+| `dryRun` | no | Whether to check and report without making or changing a deck. |
+| `categories` | yes | What to remove: comments, speakerNotes, hiddenSlides, hiddenShapes, offSlideContent, coveredShapes, tinyOrTransparentText, personalDocumentProperties, customProperties, customXmlParts, embeddedObjects, externalLinks, macros, recordingsAndTimings, embeddedFonts, thumbnails, revisionAndCreationIds, unusedMasters, unusedLayouts, unusedMedia, sensitivityLabels, aiGenerationRecords, piiRedaction, oleExecutables, unsafeLinks, operationLog. inspectDocument and scanSecurity name the category of each finding. |
+| `piiPatterns` | no | Regular expressions that piiRedaction redacts besides the built-in kinds; no backreferences or lookarounds. |
+| `mask` | no | The text for a redacted value; [redacted] when absent. |
+
+### `bind_template`: Bind template
+
+Fills the markers of a template, such as {{ name }}, with data. extract_binding_schema says which data it takes. asNewDeck fills a copy and leaves the template as it is. Example: {"data":{"name":"Q3"},"asNewDeck":true}
+
+Read-only: no. Destructive: no. Idempotent: no.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
+| `dryRun` | no | Whether to check and report without making or changing a deck. |
+| `asNewDeck` | no | Whether the result is a new deck and the template stays as it is. |
+| `data` | yes | The data that extractBindingSchema describes. Texts are inserted literally. |
+| `culture` | no | Language tag for the number and date filters, such as de-DE; the invariant culture when absent. |
+| `unresolved` | no | What happens to paths without a value: keep the tag (the default), blank, or error. |
+| `fit` | no | How pictures fill their frame when their marker does not say it; contain when absent. |
+| `schema` | no | A schema that the data must follow, such as that of extractBindingSchema; a required path without a value then fails. |
+| `maxGeneratedParagraphs` | no | Lowers the limit of the host, 10000 by default. |
+| `maxGeneratedSlides` | no | Lowers the limit of the host, 1000 by default. |
+| `maxNestingDepth` | no | Lowers the limit of the host, 16 by default. |
+
+### `extract_binding_schema`: Extract binding schema
+
+Says which data a template takes, as a JSON Schema in the member schema. Fill the template with bind_template. Example: {}
+
+Read-only: yes. Destructive: no. Idempotent: yes.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
+
+### `import_markdown`: Import Markdown
+
+Makes a new deck from Markdown. Headings and thematic breaks start slides; lists, tables and code become slide content. It opens no file and no address that the text names. Example: {"markdown":"# Plan\n\n- Grow"}
+
+Read-only: no. Destructive: no. Idempotent: no.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `markdown` | yes | The document. |
+| `template` | no | Handle of the open deck whose masters and layouts the new deck uses; the built-in ones when absent. |
+| `splitOn` | no | Where slides start. |
+| `dryRun` | no | Whether to check and report without making or changing a deck. |
+
+### `pseudo_localize`: Pseudo-localize
+
+Makes a new deck whose text is longer and marked, to find what will not fit after translation. Lint it with PSL4010 or look at it. The deck stays as it is. Example: {"factor":1.4}
+
+Read-only: no. Destructive: no. Idempotent: no.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
+| `dryRun` | no | Whether to check and report without making or changing a deck. |
+| `factor` | no | How long the text gets, as a multiple of its length; 1.4 when absent. |
+| `targets` | no | Refs of slides or of elements on slides; every slide when absent. |
+
+### `preview_reflow`: Preview slide size
+
+Shows the slides as resizeSlides would make them, without changing the deck: one picture for each slide, with what moved marked. Example: {"size":"screen4x3","mode":"reflow","slides":["slide:256"]}
+
+Read-only: yes. Destructive: no. Idempotent: yes.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
+| `slides` | no | Refs of the slides to show; all of them when absent, which a large deck does not allow. |
+| `size` | yes |  |
+| `mode` | yes | scale fills the new size with one factor, so parts may leave the slide; fit keeps everything on it; stretch scales width and height on their own; reflow keeps text sizes and the distances to the slide edges, fits the text and warns with PSA4007 about shapes that then stand badly. |
+
+### `export_deck_as_code`: Export deck as code
+
+Returns the whole deck as one JSON document that import_deck_as_code reads back. Pictures that do not fit are named and not included. For reading slides, describe_presentation is smaller. Example: {}
+
+Read-only: yes. Destructive: no. Idempotent: yes.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
+
+### `import_deck_as_code`: Import deck as code
+
+Makes a new deck from a deck-as-code document, as export_deck_as_code returns it. get_schema with deck-as-code has its members. Give as document what export_deck_as_code returned. Example: {"document":{},"dryRun":true}
+
+Read-only: no. Destructive: no. Idempotent: no.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `document` | yes | The document; its schema is deck-as-code. |
+| `dryRun` | no | Whether to check and report without making or changing a deck. |
+
+### `export_xliff`: Export XLIFF
+
+Returns the text of a deck as an XLIFF 2.1 document for translators. Bring the translation back with the operation importXliff. Example: {"language":"de-DE"}
+
+Read-only: yes. Destructive: no. Idempotent: yes.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
+| `language` | no | The BCP 47 tag of the language to translate into. |
+| `granularity` | no | What one unit of the document holds. |
+
+### `export_operation_log`: Export operation log
+
+Returns the batches that changed a deck, one JSON object on each line, when the host keeps a log. from and to are deck versions. Example: {}
+
+Read-only: yes. Destructive: no. Idempotent: yes.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
+| `from` | no | Only batches that began at this version or later. |
+| `to` | no | Only batches that ended at this version or earlier. |
+
+### `estimate_rehearsal`: Estimate talk time
+
+Estimates how long it takes to present a deck, from its notes, transitions, animations and media, slide by slide. Example: {"wordsPerMinute":130}
+
+Read-only: yes. Destructive: no. Idempotent: yes.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
+| `wordsPerMinute` | no | How fast the speaker talks. |
+
+### `read_provenance`: Read provenance
+
+Says which images of a deck carry signed provenance or say how they were made, and what AI made or changed by the records of the deck. Names in it come from the files. Example: {}
+
+Read-only: yes. Destructive: no. Idempotent: yes.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
+
 ### `export_presentation`: Export presentation
 
 Exports a deck to a file: PDF, XPS, images, HTML or Markdown. The deck does not change. Passwords are given only as names of secrets of the host. Several image files go into one target that ends in .zip. Set dryRun to check first. Example: {"format":"pdf","output":{"target":"q3-review.pdf"}}

@@ -2,6 +2,24 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, tabKey, test } from '../fixtures/app.ts';
 import { edit } from '../../support/deck.ts';
 
+/** The control with the focus when nobody sees it: it is outside the window or scrolled away in the area around it. Null when it is in sight. */
+const outOfSight = (page: Page): Promise<string | null> =>
+  page.evaluate(async () => {
+    // WebKit scrolls to a control in a task of its own after it has given it the focus. What counts is the frame that a person sees after the key.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const element = document.activeElement;
+    if (element === null || element === document.body) return null;
+    const box = element.getBoundingClientRect();
+    let [left, top, right, bottom] = [0, 0, innerWidth, innerHeight];
+    for (let area = element.parentElement; area !== null && area !== document.body; area = area.parentElement) {
+      if (!/auto|scroll/.test(getComputedStyle(area).overflowY)) continue;
+      const frame = area.getBoundingClientRect();
+      [left, top, right, bottom] = [Math.max(left, frame.left), Math.max(top, frame.top), Math.min(right, frame.right), Math.min(bottom, frame.bottom)];
+    }
+    const inSight = box.bottom > top && box.right > left && box.top < bottom && box.left < right;
+    return inSight ? null : `${element.tagName}.${element.className} ${element.textContent?.slice(0, 40)}`;
+  });
+
 /** Goes on with the key for the next control until the wanted one has the focus, and checks on the way that the focus is always in sight. */
 async function reach(page: Page, target: Locator, key: string, most = 80): Promise<void> {
   await target.waitFor();
@@ -9,14 +27,7 @@ async function reach(page: Page, target: Locator, key: string, most = 80): Promi
     const isThere = await target.evaluate((element) => element === document.activeElement);
     if (isThere) return;
     await page.keyboard.press(key);
-    const hidden = await page.evaluate(() => {
-      const element = document.activeElement;
-      if (element === null || element === document.body) return null;
-      const box = element.getBoundingClientRect();
-      const inSight = box.bottom > 0 && box.right > 0 && box.top < innerHeight && box.left < innerWidth;
-      return inSight ? null : `${element.tagName}.${element.className} ${element.textContent?.slice(0, 40)}`;
-    });
-    expect(hidden, 'a control with the focus that nobody sees').toBeNull();
+    expect(await outOfSight(page), 'a control with the focus that nobody sees').toBeNull();
   }
   throw new Error(`The keyboard does not reach ${target.toString()}.`);
 }
@@ -143,7 +154,7 @@ test('questions are answered, and decks are renamed and deleted, with the keyboa
   await press(page.getByRole('dialog').getByRole('button', { name: 'Delete the deck' }));
   await expect(page.getByRole('link', { name: 'Questions answered' })).toHaveCount(0);
   // The focus is not lost with the deck that is gone.
-  await reach(page, page.getByRole('button', { name: 'New deck' }), tab);
+  await expect(page.getByRole('button', { name: 'New deck' })).toBeFocused();
 });
 
 test('quick edits, the check and the versions work with the keyboard alone', async ({ app, page, browserName }) => {
@@ -212,4 +223,35 @@ test('quick edits, the check and the versions work with the keyboard alone', asy
   await press(page.getByTestId('snapshots').getByRole('button', { name: 'Restore' }), 'Enter', back);
   await press(page.getByRole('dialog').getByRole('button', { name: 'Restore it' }));
   await expect(app.thumbnail(2)).toContainText('Typed');
+});
+
+test('the control with the focus stays in sight while the conversation grows', async ({ app, page, browserName }) => {
+  const back = tabKey(browserName).replace('Tab', 'Shift+Tab');
+  await app.open('In sight', 'empty');
+
+  // The question is still being loaded when its button gets the focus. Then it grows by more than the conversation is high.
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/interactions/*', async (route) => {
+    await released;
+    await route.continue();
+  });
+  await app.say('Make me a deck');
+  const cancel = app.card.getByRole('button', { name: 'Cancel this request' });
+  await expect(cancel).toBeEnabled();
+  await reach(page, cancel, back);
+  release();
+  await expect(app.card.getByRole('button', { name: /^Build/ })).toBeVisible();
+  await expect(cancel).toBeFocused();
+  expect(await outOfSight(page), 'the button of a question that has just been loaded').toBeNull();
+  await page.keyboard.press('Enter');
+  await expect(app.log.getByText('I built nothing.')).toBeVisible();
+  await expect(app.status).toContainText('Done');
+
+  // The focus is on a step of the last answer while the next one grows below it.
+  await app.say('Give me a long answer');
+  await reach(page, app.log.locator('summary').last(), back);
+  await expect(app.log.getByText('Sentence 60 of a long answer.')).toBeAttached({ timeout: 30_000 });
+  await expect(app.log.locator('summary').last()).toBeFocused();
+  expect(await outOfSight(page), 'a step above an answer that grows').toBeNull();
 });

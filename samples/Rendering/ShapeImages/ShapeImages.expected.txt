@@ -1,0 +1,4 @@
+Slide: 1280 x 720
+Shape: 267 x 202
+Appearance: 281 x 215
+Frame: 321 x 269

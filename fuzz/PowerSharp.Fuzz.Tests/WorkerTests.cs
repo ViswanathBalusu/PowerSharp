@@ -195,6 +195,23 @@ public sealed class WorkerTests
         AssertWorkerGoesOn(host, restarts: 1);
     }
 
+    [TestMethod]
+    [Requirement("FR-TST-213")]
+    [Requirement("FR-TST-217")]
+    public void GarbageOfEarlierInputs_DoesNotCountAgainstTheNextOne()
+    {
+        var oracle = new OracleOptions { MemoryBudgetBytes = 200L << 20, TimeBudget = TimeSpan.FromSeconds(30) };
+        using WorkerHost host = Host(PlantedFault.Litter, oracle);
+
+        for (int i = 0; i < 10; i++)
+        {
+            FuzzExecution run = host.Run(s_trigger);
+            Assert.AreEqual(RunOutcome.Clean, run.Verdict.Outcome, $"Input {i}: {run.Verdict.Primary?.Message}");
+        }
+
+        Assert.AreEqual(1, host.WorkersStarted);
+    }
+
     // ------------------------------------------------------------------ campaigns
 
     [TestMethod]

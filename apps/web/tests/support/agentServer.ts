@@ -17,7 +17,7 @@ export interface RunningServer {
   stop(): Promise<void>;
 }
 
-/** The program to test: the published one in the workflow, and the last build otherwise. */
+/** The program to test: the last build, or the one that AGENT_SERVER_DLL names. */
 function serverPath(): string {
   const path = process.env['AGENT_SERVER_DLL'] ?? at('../../../agent-server/bin/Release/net10.0/PowerSharp.AgentServer.dll');
   if (!existsSync(path)) throw new Error('The agent server is not built. Build apps/agent-server in Release, or set AGENT_SERVER_DLL to its PowerSharp.AgentServer.dll.');

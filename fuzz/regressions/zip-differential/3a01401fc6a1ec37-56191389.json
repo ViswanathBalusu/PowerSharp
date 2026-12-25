@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "zip-differential",
+  "kind": "UnexpectedException",
+  "signature": "3a01401fc6a1ec37",
+  "exception": "System.InvalidOperationException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 51701950394,
+  "firstSeen": "2026-12-25T10:55:28.6048270Z",
+  "lastSeen": "2026-12-25T10:55:28.6048270Z",
+  "message": "Unexpected System.InvalidOperationException: A difference between the pre-scan and ZipArchive that no rule of spec 06 explains: entry 0: only the reader fails, although the CRC and the length are right."
+}

@@ -158,6 +158,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T41.03.09` | The golden file of a scripted run and the network guard are there in every test project of the epic, and the weekly hash job runs the scripted runs; its first comparison between platforms is missing |
 | `T39.17.05` | The red-team and HTTP suites are wired into the workflows, which a test of PowerSharp.Eng.Tests checks; they did not run on GitHub yet |
 | `T39.06.07` | The prompt catalog and the public features are there; the guide and its sample program are missing |
+| `T40.35.04` | Done. With the default `MaxResultTokens` of 16,000 the tool `export_deck_as_code` refuses even a deck of three slides (105 kB of 48 kB, PSA3806): it needs a larger limit of its own, or a result as a resource |
 | `T39.21.01` | Waits for D-167 (package of Microsoft Agent Framework) |
 | `T40.39.05` | The guides and the sample are there; embedding is shown for PNG only until `T40.23.01` to `T40.23.05` are done, and a SARIF finding does not name the deck in the repository, so a code host cannot place it |
 | `T24.25.08` | The suites are done; their hashes still have to match on every Tier 1 leg of `ci.yml` |

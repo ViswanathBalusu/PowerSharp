@@ -29,6 +29,13 @@
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.Provenance\PowerSharp.Samples.Provenance.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.Sanitize\PowerSharp.Samples.Sanitize.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.TemplateBinding\PowerSharp.Samples.TemplateBinding.csproj" />
+    <ProjectReference Include="..\..\samples\Rendering\Handouts\Handouts.csproj" />
+    <ProjectReference Include="..\..\samples\Rendering\NotesPages\NotesPages.csproj" />
+    <ProjectReference Include="..\..\samples\Rendering\ShapeImages\ShapeImages.csproj" />
+    <ProjectReference Include="..\..\samples\Rendering\TaggedScene\TaggedScene.csproj" />
+    <ProjectReference Include="..\..\samples\PowerSharp.Samples.DeckAsCode\PowerSharp.Samples.DeckAsCode.csproj" />
+    <ProjectReference Include="..\..\samples\PowerSharp.Samples.OperationLog\PowerSharp.Samples.OperationLog.csproj" />
+    <ProjectReference Include="..\..\samples\PowerSharp.Samples.Rehearsal\PowerSharp.Samples.Rehearsal.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 

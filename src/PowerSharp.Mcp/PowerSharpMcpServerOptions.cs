@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.Ai;
+using PowerSharp.Mcp.Hosting;
 using PowerSharp.Mcp.Sandbox;
 using PowerSharp.Primitives;
 
@@ -74,6 +75,9 @@ public sealed record PowerSharpMcpServerOptions : OptionsBase
 
     /// <summary>Gets the model for tools that need one (FR-AIS-113), or <see langword="null"/>, the default, for none.</summary>
     public McpModelOptions? Model { get; init; }
+
+    /// <summary>Gets the tools that need <see cref="Model"/>. The tools of the features come with T39.04.03.</summary>
+    internal IReadOnlyList<FeatureTool> FeatureTools { get; init; } = [];
 
     /// <summary>Gets the clock of the timeouts and of the audit log.</summary>
     public TimeProvider TimeProvider { get; init; } = TimeProvider.System;

@@ -899,7 +899,8 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
 
         foreach (PreservedPayload payload in content)
         {
-            if (!IsClaimed(claimed, payload))
+            // What a guide, a command or a point of the geometry held is found by the path of that element and written there (GeometryElementContent).
+            if (payload.Element is null && !IsClaimed(claimed, payload))
             {
                 own.Add(payload);
             }

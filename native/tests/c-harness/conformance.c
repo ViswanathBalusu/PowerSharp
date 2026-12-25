@@ -444,6 +444,8 @@ int ps_conformance_run(const uint8_t* data, size_t length)
     check_last_error(&fixture);
     /* The cases with a handle of the wrong kind left both alive. */
     TAP_EQ_INT(fixture.api->blur(fixture.ctx, NULL, 1.0f, 1.0f), PS_ERR_INVALID_ARGUMENT, "the context is still one");
+    TAP_EQ_INT(blur(&fixture, "valid"), PS_OK, "the context still works");
+    TAP_EQ_INT(render(&fixture, "valid", 0), PS_OK, "the display list still draws");
     fixture.api->display_list_release(fixture.list);
     fixture.api->context_destroy(fixture.ctx);
     return tap_finish();

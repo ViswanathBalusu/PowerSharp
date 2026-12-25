@@ -154,9 +154,9 @@ internal sealed class PdfExportJob : IDisposable
     /// <returns>A task for the callbacks of the signer.</returns>
     public async Task SignAsync()
     {
-        PdfDocumentWriter writer = _writer!;
-        var signer = new PdfDocumentSigner(_options.Signature!, _signingTime, _unsigned!, _reporter);
-        _signed = await signer.SignAsync(writer.Revision!, writer.SignaturePlaces, writer.SignatureFields!, _ct).ConfigureAwait(false);
+        PdfSignatureOptions options = _options.Signature!;
+        var signer = new PdfDocumentSigner(options, _signingTime, _unsigned!, _reporter);
+        _signed = await options.Signer.SignDocument(signer, _writer!, _ct).ConfigureAwait(false);
     }
 
     /// <summary>Copies the signed file to the output.</summary>

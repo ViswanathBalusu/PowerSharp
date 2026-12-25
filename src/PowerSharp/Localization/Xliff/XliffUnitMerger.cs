@@ -752,6 +752,12 @@ internal static class XliffUnitMerger
         // A comment and an alternative text have no language and no direction.
         internal override void Apply(string language, bool rightToLeft)
         {
+            if (_unit.Write is { } write)
+            {
+                write(_text);
+                return;
+            }
+
             switch (_unit.Node)
             {
                 case Comment comment:

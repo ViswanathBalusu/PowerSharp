@@ -85,6 +85,15 @@ public sealed class RasterParameterValidatorTests
     }
 
     [TestMethod]
+    [Requirement("FR-RAS-328")]
+    public void APixelFormatThatWebPDoesNotHold_IsAnErrorWhenStrict()
+    {
+        AssertErrors(Check(new RasterOptions { Format = RasterFormat.WebP, PixelFormat = RasterPixelFormat.Gray8 }, strict: true), "PSA2502 /pixelFormat [rgb24|rgba32] gray8");
+        Assert.IsEmpty(Check(new RasterOptions { Format = RasterFormat.WebP, PixelFormat = RasterPixelFormat.Rgb24 }, strict: true));
+        Assert.IsEmpty(Check(new RasterOptions { Format = RasterFormat.WebP, PixelFormat = RasterPixelFormat.Gray8 }));
+    }
+
+    [TestMethod]
     public void ACompressionOfTiff_NeedsTiff_AndCcittNeedsOneBit()
     {
         AssertErrors(Check(new RasterOptions { TiffCompression = TiffOutputCompression.Lzw }), "PSA2503 /tiffCompression [default] lzw");

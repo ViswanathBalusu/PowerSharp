@@ -212,10 +212,28 @@ internal static class OpenPgpSessionKey
             return null;
         }
 
-        using var sender = ECDiffieHellman.Create(new ECParameters { Curve = own.Curve, Q = point });
+        using ECDiffieHellman? sender = CreateSender(own.Curve, point);
+        if (sender is null)
+        {
+            return null;
+        }
+
         using ECDiffieHellmanPublicKey senderKey = sender.PublicKey;
         using Aes wrap = CreateWrapCipher((ECDiffieHellman)key.PrivateKey, senderKey, key.Key);
         return Unwrap(wrapped.ToArray(), wrap);
+    }
+
+    // Windows says of a point beside the curve that the platform does not support the curve. It does: the key of the recipient is on it.
+    private static ECDiffieHellman? CreateSender(ECCurve curve, ECPoint point)
+    {
+        try
+        {
+            return ECDiffieHellman.Create(new ECParameters { Curve = curve, Q = point });
+        }
+        catch (PlatformNotSupportedException exception) when (exception.InnerException is CryptographicException)
+        {
+            return null;
+        }
     }
 
     private static void WriteWrapped(MemoryStream packet, byte[] encoded, OpenPgpKeyPacket recipient)

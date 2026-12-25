@@ -123,6 +123,25 @@ public sealed class GeometryMappingTests
         AssertSpPr(input, GeometryTreeHarness.ShapePropertiesOf(GeometryTreeHarness.Write(reading, out _), "cxnSp").Single(), "The custom outline of a connector");
     }
 
+    // Found by the custom-geometry fuzz target: what a command held was also written behind p:spPr, once more with every save.
+    [TestMethod]
+    [DataRow("<a:custGeom><a:pathLst><a:path><a:lnTo><a:pt x=\"0\" y=\"0\"/><z/></a:lnTo></a:path></a:pathLst></a:custGeom>", DisplayName = "in a command")]
+    [DataRow("<a:custGeom><a:pathLst><a:path><a:lnTo z=\"1\"><a:pt x=\"0\" y=\"0\" z=\"2\"><z/></a:pt></a:lnTo></a:path></a:pathLst></a:custGeom>", DisplayName = "attributes and in a point")]
+    [DataRow("<a:prstGeom prst=\"roundRect\"><a:avLst><a:gd name=\"adj\" fmla=\"val 1\" z=\"1\"><z/></a:gd></a:avLst></a:prstGeom>", DisplayName = "in a guide of a preset")]
+    public void Geometry_WithUnknownContentInAnElementOfIt_IsWrittenInThatElementOnly(string geometry)
+    {
+        GeometryTreeHarness.Reading first = GeometryTreeHarness.Read(GeometryTreeHarness.Sp(2, Xfrm + geometry));
+
+        XElement written = GeometryTreeHarness.Write(first, out _);
+
+        XElement shape = written.Elements(XName.Get("sp", P)).Single();
+        Assert.AreEqual(1, shape.Descendants("z").Count());
+        Assert.IsTrue(shape.Descendants("z").Single().Ancestors(XName.Get("spPr", P)).Any(), "It is in the geometry.");
+        Assert.IsNull(shape.Attribute("z"));
+        GeometryTreeHarness.Reading second = GeometryTreeHarness.Read(shape.ToString(System.Xml.Linq.SaveOptions.DisableFormatting));
+        GeometryTreeHarness.AssertSameXml(written, GeometryTreeHarness.Write(second, out _), "The second write is the first");
+    }
+
     // ---- one mapping for the three elements ----
 
     [TestMethod]

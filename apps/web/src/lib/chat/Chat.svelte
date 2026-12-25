@@ -3,6 +3,7 @@
   import type { AgentUiState } from '../api/types';
   import { t } from '../i18n/t';
   import InteractionPanel from '../interactions/InteractionPanel.svelte';
+  import { keepFocusInSight } from '../shell/focusInSight';
   import { notices } from '../shell/noticeList.svelte';
   import type { DeckView } from '../workspaces/deckView.svelte';
   import type { ChatSession } from './chatSession.svelte';
@@ -14,6 +15,7 @@
   let { workspace, state: deck, chat, view }: { workspace: string; state: AgentUiState; chat: ChatSession; view: DeckView } = $props();
 
   let composer = $state<Composer>();
+  let log = $state<HTMLElement>();
   let end = $state<HTMLElement>();
   let drags = $state(0);
   let isAtEnd = true;
@@ -35,7 +37,12 @@
     void [chat.items.length, deck.interactions.length, last?.kind === 'text' ? last.text.length : 0];
     const isOwn = last?.kind === 'user' && chat.isStreaming;
     untrack(() => {
-      if (isAtEnd || isOwn) void tick().then(() => end?.scrollIntoView({ block: 'nearest' }));
+      if (!isAtEnd && !isOwn) return;
+      void tick().then(() => {
+        end?.scrollIntoView({ block: 'nearest' });
+        // A long answer does not push the control with the focus out at the top.
+        keepFocusInSight(log);
+      });
     });
   });
 
@@ -67,7 +74,7 @@
   </header>
 
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div class="log" role="region" aria-label={t('chat.messages')} tabindex="0">
+  <div class="log" role="region" aria-label={t('chat.messages')} tabindex="0" bind:this={log}>
     {#if chat.isLoaded && chat.items.length === 0}
       <p class="empty">
         {deck.slides.length === 0

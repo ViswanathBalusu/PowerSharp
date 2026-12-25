@@ -132,6 +132,13 @@ internal sealed class ZipDifferentialTarget : IFuzzTarget
 
         if (ours.CompressedSize != theirs.CompressedLength || ours.UncompressedSize != theirs.Length || ours.Crc32 != theirs.Crc32)
         {
+            if (ours.Crc32 == theirs.Crc32 && HasFullZip64Field(data, ours))
+            {
+                // The reader takes the values that the markers announce, in the order of the standard (FR-PKG-003); ZipArchive passes over the others in a field that has them all.
+                _ = rules.Add("zip64-field-layout");
+                return;
+            }
+
             throw Unexplained(where + "the sizes or the CRC of the directory differ");
         }
 
@@ -158,7 +165,8 @@ internal sealed class ZipDifferentialTarget : IFuzzTarget
         else if (mine is null)
         {
             // The reader checks what ZipArchive does not: the CRC and the declared length (FR-PKG-014) and the limits (FR-PKG-010).
-            if (Crc32.HashToUInt32(other!) == ours.Crc32 && other!.Length == ours.UncompressedSize)
+            // ZipArchive also stops at the declared length, so data behind it is seen by the reader only.
+            if (Crc32.HashToUInt32(other!) == ours.Crc32 && other!.Length == ours.UncompressedSize && !GoesOn(data, ours))
             {
                 throw Unexplained(where + "only the reader fails, although the CRC and the length are right");
             }
@@ -178,6 +186,40 @@ internal sealed class ZipDifferentialTarget : IFuzzTarget
             }
 
             _ = rules.Add("crc-or-length");
+        }
+    }
+
+    // Tells whether the data of an entry goes on behind its declared length.
+    private static bool GoesOn(byte[] data, ZipPackageEntry entry)
+    {
+        if (entry.Method == 0)
+        {
+            return entry.CompressedSize > entry.UncompressedSize;
+        }
+
+        if (entry.Method != 8)
+        {
+            return false;
+        }
+
+        int start = (int)(End(data, entry.LocalHeaderOffset, entry.CompressedSize) - entry.CompressedSize);
+        try
+        {
+            using var inflater = new DeflateStream(new MemoryStream(data, start, (int)entry.CompressedSize, writable: false), CompressionMode.Decompress);
+            byte[] buffer = new byte[16 * 1024];
+            long length = 0;
+            int read;
+            while (length <= entry.UncompressedSize && (read = inflater.Read(buffer)) > 0)
+            {
+                length += read;
+            }
+
+            return length > entry.UncompressedSize;
+        }
+        catch (InvalidDataException)
+        {
+            // Damaged behind the declared length, which ZipArchive does not read.
+            return true;
         }
     }
 
@@ -288,35 +330,76 @@ internal sealed class ZipDifferentialTarget : IFuzzTarget
         return compressedSize > data.Length ? long.MaxValue / 2 : end + compressedSize;
     }
 
-    // The offset of the central directory: its size before the end record, or before the Zip64 end record when the size is in there.
+    // The offset of the central directory that the end record holds, or the Zip64 end record when a locator stands before the end record. It is not the size of the directory before the
+    // end record: other bytes may stand between the two.
     private static long DirectoryStart(byte[] data)
     {
         int end = data.AsSpan().LastIndexOf("PK\u0005\u0006"u8);
-        if (end < 0 || end + 16 > data.Length)
+        if (end < 0 || end + 20 > data.Length)
         {
             return data.Length;
         }
 
-        long size = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(end + 12));
-        int zip64 = data.AsSpan(0, end).LastIndexOf("PK\u0006\u0006"u8);
-        return zip64 >= 0 && zip64 + 48 <= end ? zip64 - BinaryPrimitives.ReadInt64LittleEndian(data.AsSpan(zip64 + 40)) : end - size;
+        if (end >= 20 && data.AsSpan(end - 20).StartsWith("PK\u0006\u0007"u8))
+        {
+            long zip64 = BinaryPrimitives.ReadInt64LittleEndian(data.AsSpan(end - 12));
+            return zip64 >= 0 && zip64 <= end - 56 ? BinaryPrimitives.ReadInt64LittleEndian(data.AsSpan((int)zip64 + 48)) : data.Length;
+        }
+
+        return BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(end + 16));
     }
 
     private static int DirectoryFlags(byte[] data, long directory, int index)
     {
+        long record = DirectoryRecord(data, directory, index);
+        return record < 0 ? 0 : data[record + 8];
+    }
+
+    // Tells whether an entry has a Zip64 field with room for all four values although its markers announce only some of them.
+    private static bool HasFullZip64Field(byte[] data, ZipPackageEntry entry)
+    {
+        long start = DirectoryRecord(data, DirectoryStart(data), entry.Index);
+        if (start < 0)
+        {
+            return false;
+        }
+
+        ReadOnlySpan<byte> record = data.AsSpan((int)start);
+        int markers = (BinaryPrimitives.ReadUInt32LittleEndian(record[20..]) == uint.MaxValue ? 1 : 0)
+            + (BinaryPrimitives.ReadUInt32LittleEndian(record[24..]) == uint.MaxValue ? 1 : 0)
+            + (BinaryPrimitives.ReadUInt32LittleEndian(record[42..]) == uint.MaxValue ? 1 : 0)
+            + (BinaryPrimitives.ReadUInt16LittleEndian(record[34..]) == ushort.MaxValue ? 1 : 0);
+        ReadOnlySpan<byte> extra = record.Slice(46 + BinaryPrimitives.ReadUInt16LittleEndian(record[28..]), BinaryPrimitives.ReadUInt16LittleEndian(record[30..]));
+        while (extra.Length >= 4)
+        {
+            int length = BinaryPrimitives.ReadUInt16LittleEndian(extra[2..]);
+            if (BinaryPrimitives.ReadUInt16LittleEndian(extra) == 1)
+            {
+                return markers is > 0 and < 4 && length >= 28;
+            }
+
+            extra = extra[Math.Min(extra.Length, 4 + length)..];
+        }
+
+        return false;
+    }
+
+    // The offset of the record of an entry in the central directory, or -1.
+    private static long DirectoryRecord(byte[] data, long directory, int index)
+    {
         long position = directory;
         for (int i = 0; position >= 0 && position + 46 <= data.Length; i++)
         {
-            ReadOnlySpan<byte> record = data.AsSpan((int)position);
             if (i == index)
             {
-                return record[8];
+                return position;
             }
 
+            ReadOnlySpan<byte> record = data.AsSpan((int)position);
             position += 46 + BinaryPrimitives.ReadUInt16LittleEndian(record[28..]) + BinaryPrimitives.ReadUInt16LittleEndian(record[30..]) + BinaryPrimitives.ReadUInt16LittleEndian(record[32..]);
         }
 
-        return 0;
+        return -1;
     }
 
     private static InvalidOperationException Unexplained(string difference)

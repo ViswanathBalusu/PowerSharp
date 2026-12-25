@@ -891,6 +891,19 @@ public sealed class InkMLReaderTests
         Assert.IsNotNull(Read(Wrap(nested)).Document, "within the default depth limit the same document reads");
     }
 
+    // An element with a prefix that XML reserves, where unknown elements are kept: in the document, a brush and a context (found by the inkml fuzz target).
+    [TestMethod]
+    [DataRow("<xmlns:x/>")]
+    [DataRow("<definitions><brush><xmlns:x/></brush></definitions>")]
+    [DataRow("<definitions><context><xmlns:x/></context></definitions>")]
+    public void ElementWithTheXmlnsPrefix_ReportsPs1509(string body)
+    {
+        (InkDocument? document, CollectingDiagnosticsSink sink) = Read(Wrap(body));
+
+        Assert.IsNull(document);
+        Assert.AreEqual("PS1509", sink.Diagnostics.Single().Code.Value);
+    }
+
     [TestMethod]
     public void XmlPartOverItsByteLimit_ReportsPs1509()
     {

@@ -67,6 +67,38 @@ public sealed class XmlFrameworkFaultTests
         Assert.IsNotNull(exception.InnerException);
     }
 
+    // The framework reader accepts the prefix xmlns, and the framework writer that ReadOuterXml copies with does not (found by the inkml fuzz target).
+    [TestMethod]
+    [DataRow("<xmlns:x/>")]
+    [DataRow("<a><xmlns:x>text</xmlns:x></a>")]
+    [DataRow("<a xmlns:p=\"http://www.w3.org/2000/xmlns/\"/>")]
+    public void ReadOuterXml_OfAReservedName_EndsInAnXmlException(string element)
+    {
+        using OperationScope scope = NewScope();
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes("<root>" + element + "</root>"), writable: false);
+        using XmlReader reader = SafeXml.CreateReader(stream, SafeXmlReaderOptions.Default, scope, PartName);
+
+        _ = Assert.ThrowsExactly<XmlException>(() =>
+        {
+            _ = reader.Read();
+            _ = reader.Read();
+            _ = reader.ReadOuterXml();
+        });
+    }
+
+    [TestMethod]
+    public void ReadOuterXml_OfAnOrdinaryElement_IsTheElement()
+    {
+        using OperationScope scope = NewScope();
+        using var stream = new MemoryStream("<root><a b=\"1\"><c/></a><d/></root>"u8.ToArray(), writable: false);
+        using XmlReader reader = SafeXml.CreateReader(stream, SafeXmlReaderOptions.Default, scope, PartName);
+        _ = reader.Read();
+        _ = reader.Read();
+
+        Assert.AreEqual("<a b=\"1\"><c /></a>", reader.ReadOuterXml());
+        Assert.AreEqual("d", reader.LocalName);
+    }
+
     [TestMethod]
     public void Read_TheFuzzFindingOfTheMceTarget_ThroughTheMarkupCompatibilityReader_EndsInAnXmlException()
     {

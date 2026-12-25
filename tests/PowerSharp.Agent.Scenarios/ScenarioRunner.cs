@@ -90,7 +90,7 @@ internal sealed class ScenarioRun : IDisposable
 
     internal IReadOnlyList<RequestError> LastRequestErrors { get; private set; } = [];
 
-    private Presentation Deck => _deck ?? throw new InvalidOperationException("The scenario has no deck yet.");
+    internal Presentation Deck => _deck ?? throw new InvalidOperationException("The scenario has no deck yet.");
 
     public void Dispose()
     {

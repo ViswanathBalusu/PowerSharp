@@ -12,7 +12,7 @@ internal sealed class FakeApplication : IMcpApplication
 {
     private static readonly McpCache s_cache = new(TimeSpan.FromSeconds(5), IsPublic: true);
 
-    public McpServerInfo Info { get; } = new("fake", "Fake", "1.0", "None.", AcceptLegacyClients: true);
+    public McpServerInfo Info { get; } = new("fake", "Fake", "1.0", Description: null, "None.", AcceptLegacyClients: true);
 
     internal McpFailureException? Failure { get; init; }
 

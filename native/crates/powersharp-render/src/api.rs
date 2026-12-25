@@ -49,6 +49,7 @@ use crate::abi_types::{
     PsPathSink, PsRenderParams, PsRenderResult, PsStatus, PsSurfaceDesc,
 };
 use crate::error::Error;
+use crate::handles::HandleKind;
 use crate::version::{
     ABI_MAJOR, ABI_MINOR, DISPLAY_LIST_MAJOR, DISPLAY_LIST_MAX_MINOR, version_ptr,
 };
@@ -305,14 +306,15 @@ unsafe extern "C" fn entry_last_error(
     unsafe { ffi::last_error(ctx, buffer, capacity) }
 }
 
-/// The sink behind a pointer that a callback passed; null and a misaligned pointer are ignored.
+/// The sink behind a pointer that a callback passed; null, a misaligned pointer and a handle of another kind are ignored.
 ///
 /// # Safety
 ///
-/// `sink` must be null or the pointer that a `get_glyph_outline` got from a context that is still live, and the call must
-/// come from the thread that got it.
+/// `sink` must be null, the pointer that a `get_glyph_outline` got from a context that is still live, or a pointer that
+/// [`handles::kind_of`] may read, and the call must come from the thread that got it.
 unsafe fn sink_push(sink: *mut PsPathSink, verb: Verb, points: &[Point]) {
-    if sink.is_null() || !sink.is_aligned() {
+    // SAFETY: the contract of `kind_of` is part of this function's contract.
+    if unsafe { handles::kind_of(sink.cast_const().cast()) } != HandleKind::PathSink {
         return;
     }
     // SAFETY: the sink lives as long as its context (this function's contract), and only shared references to it exist.

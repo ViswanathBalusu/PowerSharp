@@ -26,6 +26,11 @@ internal sealed class Jbig2Work(LimitGuard guard, PdfImportLimits limits)
     /// <summary>How many times more pixels than <see cref="PdfImportLimits.MaxImagePixels"/> a bitmap may have.</summary>
     public const int Oversize = 4;
 
+    // The sides of a bitmap, also of one without pixels: a decoder keeps up to five rows with a byte for each pixel. The first number is the largest side
+    // of a small limit, the second the part of the pixels that a side may have.
+    private const int SmallSide = 1 << 16;
+    private const int SideShare = 16;
+
     private const int Layers = 10;
     private const long Allowance = 1 << 20;
 
@@ -33,6 +38,9 @@ internal sealed class Jbig2Work(LimitGuard guard, PdfImportLimits limits)
 
     /// <summary>Gets the most pixels that a bitmap may have.</summary>
     public long MaxPixels { get; } = Math.Min(limits.MaxImagePixels, int.MaxValue) * Oversize;
+
+    /// <summary>Gets the most rows or columns that a bitmap may have.</summary>
+    public long MaxSide { get; } = Math.Max(SmallSide, Math.Min(limits.MaxImagePixels, int.MaxValue) / SideShare);
 
     /// <summary>Gets a value that tells whether something was refused, which is reported as PS3119.</summary>
     public bool IsExceeded { get; private set; }
@@ -73,12 +81,13 @@ internal sealed class Jbig2Work(LimitGuard guard, PdfImportLimits limits)
             return null;
         }
 
-        if (width > int.MaxValue || height > int.MaxValue || width * height > MaxPixels)
+        if (width > MaxSide || height > MaxSide || width * height > MaxPixels)
         {
             IsExceeded = true;
             return null;
         }
 
-        return Pay(width * height) ? new Jbig2Bitmap((int)width, (int)height) : null;
+        // The rows and columns have a price of their own, because a bitmap that is only high or only wide has no pixels to pay for.
+        return Pay((width * height) + width + height) ? new Jbig2Bitmap((int)width, (int)height) : null;
     }
 }

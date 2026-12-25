@@ -38,6 +38,10 @@ namespace PowerSharp.Packaging.Xml;
 /// framework exception.
 /// </para>
 /// <para>
+/// <see cref="ReadOuterXml"/> does the same for the exceptions of the framework writer that makes the copy, which refuses reserved names that the
+/// framework reader accepts.
+/// </para>
+/// <para>
 /// Every other member forwards to the wrapped reader. The movement helpers of <see cref="XmlReader"/> (<c>Skip</c>, <c>ReadSubtree</c>,
 /// <c>ReadElementContentAsString</c> and the others) are not overridden, so they move through <see cref="Read"/> and are checked too.
 /// </para>
@@ -330,6 +334,23 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
         catch (ArgumentException exception) when (ArgumentsAreValid(buffer, index, count))
         {
             // The arguments are the caller's and checked here, so an ArgumentException with valid arguments comes from the damaged part.
+            throw Malformed(exception);
+        }
+    }
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// The framework reader lets names through that Namespaces in XML reserves (an element named <c>xmlns:x</c>), and the framework writer that makes the copy refuses them with an
+    /// <see cref="ArgumentException"/> or an <see cref="InvalidOperationException"/>. The part is malformed then, and the consumer gets the <see cref="XmlException"/> of a malformed part.
+    /// </remarks>
+    public override string ReadOuterXml()
+    {
+        try
+        {
+            return base.ReadOuterXml();
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+        {
             throw Malformed(exception);
         }
     }

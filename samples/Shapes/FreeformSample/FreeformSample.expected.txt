@@ -1,0 +1,2 @@
+Drop: paths 1, closed parts 1
+Ring: paths 1, closed parts 2

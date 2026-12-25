@@ -19,7 +19,7 @@ internal static class Discovery
     {
         return new McpServerOptions
         {
-            ServerInfo = new Implementation { Name = info.Name, Title = info.Title, Version = info.Version },
+            ServerInfo = new Implementation { Name = info.Name, Title = info.Title, Version = info.Version, Description = info.Description },
             ServerInstructions = info.Instructions,
             Capabilities = new ServerCapabilities
             {

@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Threading.Tasks;
+using PowerSharp.Export.Pdf.Signing;
 using PowerSharp.Security.Signatures;
 
 namespace PowerSharp.Export.Pdf;
@@ -32,7 +33,9 @@ public sealed class PdfSigner
         }
 
         Certificates = certificates;
-        RequireDigest(HashAlgorithmName.SHA256);
+        RequireDigest = CheckDigest;
+        SignDocument = static (signer, writer, ct) => signer.SignAsync(writer.Revision!, writer.SignaturePlaces, writer.SignatureFields!, ct);
+        CheckDigest(HashAlgorithmName.SHA256);
     }
 
     /// <summary>Gets the certificate that signs.</summary>
@@ -40,6 +43,16 @@ public sealed class PdfSigner
 
     /// <summary>Gets the certificates that the signature carries, the one that signs first.</summary>
     internal IReadOnlyList<X509Certificate2> Certificates { get; }
+
+    /// <summary>Gets what checks that the key can sign with a hash. It throws an <see cref="ArgumentException"/> when the hash is not SHA-256, SHA-384 or SHA-512, or the key is of another kind or too short.</summary>
+    /// <remarks>
+    /// The export reaches the code that signs only through this member and <see cref="SignDocument"/>. A trimmed app that never makes a signer
+    /// then leaves out the X.509 and CMS code of .NET, which is a large part of what the export adds to it (NFR-PDF-008).
+    /// </remarks>
+    internal Action<HashAlgorithmName> RequireDigest { get; }
+
+    /// <summary>Gets what signs the finished file of a writer. A delegate for the reason that <see cref="RequireDigest"/> states.</summary>
+    internal Func<PdfDocumentSigner, PdfDocumentWriter, CancellationToken, ValueTask<ByteRangePatcher>> SignDocument { get; }
 
     /// <summary>Creates a signer with a key on this computer.</summary>
     /// <param name="certificateWithPrivateKey">The certificate, with its RSA or ECDSA key.</param>
@@ -71,14 +84,6 @@ public sealed class PdfSigner
         return new PdfSigner(certificate, chain, signDigest);
     }
 
-    /// <summary>Checks that the key can sign with a hash.</summary>
-    /// <param name="hash">The hash.</param>
-    /// <exception cref="ArgumentException">The hash is not SHA-256, SHA-384 or SHA-512, or the key is of another kind or too short.</exception>
-    internal void RequireDigest(HashAlgorithmName hash)
-    {
-        _ = SignatureAlgorithmSelector.Select(Certificate, PowerSharp.Security.SignatureAlgorithmChoice.Auto, hash);
-    }
-
     /// <summary>Signs a digest and checks the signature with the certificate, so that a file never has one that does not verify.</summary>
     /// <param name="digest">The digest.</param>
     /// <param name="hash">The hash that made it.</param>
@@ -103,6 +108,11 @@ public sealed class PdfSigner
 
         using ECDsa key = certificate.GetECDsaPrivateKey() ?? throw new CryptographicException("The private key of the certificate cannot be used.");
         return key.SignHash(digest, DSASignatureFormat.Rfc3279DerSequence);
+    }
+
+    private void CheckDigest(HashAlgorithmName hash)
+    {
+        _ = SignatureAlgorithmSelector.Select(Certificate, PowerSharp.Security.SignatureAlgorithmChoice.Auto, hash);
     }
 
     private bool Verifies(byte[] digest, byte[] signature, HashAlgorithmName hash)

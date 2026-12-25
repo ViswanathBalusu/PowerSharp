@@ -425,4 +425,49 @@ public sealed class GenericRegionTests
             out _);
         Assert.AreEqual(100, actual!.Height);
     }
+
+    // A bitmap with one side of zero has no pixels to pay for, so its other side has a limit and a price of its own.
+    [TestMethod]
+    [Requirement("TR-IMP-010")]
+    [DataRow(0L, (long)int.MaxValue)]
+    [DataRow((long)int.MaxValue, 0L)]
+    [DataRow(1L, 1L << 20)]
+    [DataRow(1L << 20, 1L)]
+    public void Work_BitmapThatIsOnlyWideOrHigh_IsRefused(long width, long height)
+    {
+        Jbig2Work work = Work();
+
+        Assert.IsNull(work.Create(width, height));
+        Assert.IsTrue(work.IsExceeded);
+    }
+
+    [TestMethod]
+    [Requirement("TR-IMP-010")]
+    public void Work_EmptyBitmaps_AreMadeAndUseUpTheBudget()
+    {
+        Jbig2Work work = Work();
+        int made = 0;
+        while (made < 100_000 && work.Create(0, work.MaxSide) is { Area: 0 })
+        {
+            made++;
+        }
+
+        Assert.IsInRange(1, 1_000, made);
+        Assert.IsTrue(work.IsExceeded);
+    }
+
+    [TestMethod]
+    [Requirement("TR-IMP-010")]
+    public void Decode_EmptyBitmap_ReadsNoData()
+    {
+        byte[] contexts = new byte[GenericRegion.ContextCount];
+        var decoder = new MqDecoder(new byte[] { 0x84, 0xC7, 0x3B, 0xFC, 0xE1 });
+
+        Jbig2Bitmap? generic = GenericRegion.Decode(decoder, contexts, 0, 1_000, 0, GenericRegion.NominalPixels(0), typicalPrediction: false, null, Work());
+        Jbig2Bitmap? refined = RefinementRegion.Decode(decoder, contexts, 1_000, 0, 1, new Jbig2Bitmap(4, 4), 0, 0, [], typicalPrediction: false, Work());
+
+        Assert.AreEqual((0, 1_000), (generic!.Width, generic.Height));
+        Assert.AreEqual((1_000, 0), (refined!.Width, refined.Height));
+        Assert.IsTrue(contexts.All(static context => context == 0));
+    }
 }

@@ -1,0 +1,1 @@
+shapes 4, connectors 4, distinct centers 1
