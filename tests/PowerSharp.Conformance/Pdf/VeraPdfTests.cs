@@ -13,12 +13,12 @@ using CorpusFile = PowerSharp.Testing.Corpus.CorpusFile;
 
 namespace PowerSharp.Conformance.Pdf;
 
-/// <summary>veraPDF over exports in every level of PDF/A-1 to PDF/A-3 (T27.15.06, spec 27 TR-PDF-020).</summary>
+/// <summary>veraPDF over exports in every level of PDF/A-1 to PDF/A-4, in PDF/UA-2 and in Well-Tagged PDF (T27.15.06, T27.17.06, spec 27 TR-PDF-020).</summary>
 [TestClass]
 [TestCategory(TestCategories.RoundTrip)]
 public sealed class VeraPdfTests
 {
-    private static readonly string[] s_levels = ["pdfa-1a", "pdfa-1b", "pdfa-2a", "pdfa-2b", "pdfa-2u", "pdfa-3a", "pdfa-3b", "pdfa-3u"];
+    private static readonly string[] s_levels = ["pdfa-1a", "pdfa-1b", "pdfa-2a", "pdfa-2b", "pdfa-2u", "pdfa-3a", "pdfa-3b", "pdfa-3u", "pdfa-4", "pdfa-4f", "pdfa-4e", "pdfua-2+wtpdf-accessibility"];
 
     public static IEnumerable<string> Levels => s_levels;
 
@@ -100,13 +100,17 @@ public sealed class VeraPdfTests
         {
             _ = deck.SaveAsPdf(output, options);
         }
-        catch (PdfExportException exception) when (level.EndsWith('a'))
+        catch (PdfExportException exception) when (level.EndsWith('a') || level.StartsWith("pdfua", StringComparison.Ordinal))
         {
             // Level a refuses a deck whose figures have no descriptions, which is not a fault of the writer.
             Assert.Inconclusive(name + " cannot be exported as " + level + ": " + exception.Message);
         }
 
-        IReadOnlyList<string> failed = VeraPdf.Validate(output.ToArray(), level["pdfa-".Length..], name);
-        Assert.AreEqual(0, failed.Count, name + " as " + level + " fails: " + string.Join("; ", failed));
+        string[] flavours = level.StartsWith("pdfua-2", StringComparison.Ordinal) ? ["ua2", "wt1a"] : [level["pdfa-".Length..]];
+        foreach (string flavour in flavours)
+        {
+            IReadOnlyList<string> failed = VeraPdf.Validate(output.ToArray(), flavour, name);
+            Assert.AreEqual(0, failed.Count, name + " as " + flavour + " fails: " + string.Join("; ", failed));
+        }
     }
 }

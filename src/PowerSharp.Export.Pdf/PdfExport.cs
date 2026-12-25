@@ -138,6 +138,13 @@ public static class PdfExport
         }
 
         job.Finish();
+        if (job.NeedsSignature)
+        {
+            // The callbacks run on a pool thread, so that one that returns to a captured context cannot deadlock the save.
+            Task.Run(job.SignAsync, ct).GetAwaiter().GetResult();
+            job.WriteSigned();
+        }
+
         return job.Complete();
     }
 
@@ -157,6 +164,12 @@ public static class PdfExport
 
         await Task.Run(job.Finish, ct).ConfigureAwait(false);
         await bridge.DrainAsync().ConfigureAwait(false);
+        if (job.NeedsSignature)
+        {
+            await job.SignAsync().ConfigureAwait(false);
+            await job.WriteSignedAsync(output).ConfigureAwait(false);
+        }
+
         await output.FlushAsync(ct).ConfigureAwait(false);
         return job.Complete();
     }

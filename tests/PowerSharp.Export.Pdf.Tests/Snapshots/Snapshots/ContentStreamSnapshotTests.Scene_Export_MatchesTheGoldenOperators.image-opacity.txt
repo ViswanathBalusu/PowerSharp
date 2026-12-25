@@ -1,0 +1,81 @@
+% page
+1 0 0 -1 0 250 cm
+/Artifact <</Type/Background/BBox[0 0 600 250]>> BDC
+1 1 1 rg
+0 0 600 250 re
+f
+EMC
+0 0 0 rg
+0 0 20 250 re
+40 0 20 250 re
+80 0 20 250 re
+120 0 20 250 re
+160 0 20 250 re
+200 0 20 250 re
+240 0 20 250 re
+280 0 20 250 re
+320 0 20 250 re
+360 0 20 250 re
+400 0 20 250 re
+440 0 20 250 re
+480 0 20 250 re
+520 0 20 250 re
+560 0 20 250 re
+f
+q
+96 0 0 -72 20 92 cm
+/Im1 Do
+Q
+q
+/GS1 gs
+q
+96 0 0 -72 136 92 cm
+/Im1 Do
+Q
+Q
+q
+/GS2 gs
+q
+96 0 0 -72 252 92 cm
+/Im1 Do
+Q
+Q
+q
+/GS3 gs
+q
+96 0 0 -72 368 92 cm
+/Im1 Do
+Q
+Q
+q
+/GS4 gs
+q
+96 0 0 -72 484 92 cm
+/Im1 Do
+Q
+Q
+q
+96 0 0 -72 20 202 cm
+/Im2 Do
+Q
+q
+/GS2 gs
+q
+96 0 0 -72 136 202 cm
+/Im2 Do
+Q
+Q
+q
+/GS2 gs
+q
+72 0 0 -72 252 202 cm
+/Im3 Do
+Q
+Q
+q
+/GS2 gs
+q
+90.2104 32.834 24.6255 -67.658 362.582 183.4121 cm
+/Im1 Do
+Q
+Q

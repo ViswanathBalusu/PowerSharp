@@ -5,6 +5,7 @@ using System.Buffers;
 using System.Collections.Generic;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Resources;
@@ -121,6 +122,9 @@ internal ref struct FallbackScan
                     break;
                 case Opcode.DrawList:
                     DrawList(command.AsDrawList(payloads).SubList);
+                    break;
+                case Opcode.DrawImage:
+                    MarkContent(command.AsDrawImage(payloads).Image);
                     break;
                 case Opcode.Link:
                     Add(scope, i, i, BackendCapabilities.Links);
@@ -383,10 +387,19 @@ internal ref struct FallbackScan
                 {
                     MarkReached(tile);
                 }
+                else if (paint is PatternPaint { TileImage: { } picture })
+                {
+                    MarkContent(picture);
+                }
 
                 Add(scope, index, index, BackendCapabilities.PatternPaint);
                 break;
             case PaintKind.Image:
+                if (paint is ImagePaint image)
+                {
+                    MarkContent(image.Image);
+                }
+
                 if (paint is ImagePaint { TileMode: not ImageTileMode.None })
                 {
                     Add(scope, index, index, BackendCapabilities.ImageTiling);
@@ -395,6 +408,15 @@ internal ref struct FallbackScan
                 break;
             default:
                 break;
+        }
+    }
+
+    // The content of a vector picture is drawn as a sub-list, which the rewriter maps with the picture.
+    private void MarkContent(ImageId id)
+    {
+        if (_list.Resources.Images.TryGet(id, out object image) && image is ImageResource { VectorContent: { } content })
+        {
+            MarkReached(content);
         }
     }
 

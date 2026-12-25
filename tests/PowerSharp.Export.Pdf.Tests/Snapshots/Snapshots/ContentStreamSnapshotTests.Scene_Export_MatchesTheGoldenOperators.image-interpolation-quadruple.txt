@@ -1,0 +1,23 @@
+% page
+1 0 0 -1 0 540 cm
+/Artifact <</Type/Background/BBox[0 0 540 540]>> BDC
+1 1 1 rg
+0 0 540 540 re
+f
+EMC
+q
+256 0 0 -256 8 264 cm
+/Im1 Do
+Q
+q
+256 0 0 -256 276 264 cm
+/Im2 Do
+Q
+q
+256 0 0 -256 8 532 cm
+/Im2 Do
+Q
+q
+256 0 0 -256 276 532 cm
+/Im2 Do
+Q

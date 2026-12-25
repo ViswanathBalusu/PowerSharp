@@ -8,6 +8,7 @@ using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Effects;
+using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
@@ -15,6 +16,7 @@ using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Testing;
 using PowerSharp.Graphics.Tests.Building;
 using PowerSharp.Graphics.Text;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
@@ -277,6 +279,34 @@ public sealed class FallbackPlannerTests
             plan,
             Entry(0, 0, BackendCapabilities.PatternPaint, FallbackRule.TileExpansion),
             Entry(0, 2, BackendCapabilities.Effects, FallbackRule.LayerIsland, subList: 0));
+    }
+
+    // A vector image is drawn as the sub-list of its content, whichever command or paint shows it.
+    [TestMethod]
+    [DataRow("draw")]
+    [DataRow("paint")]
+    [DataRow("tile")]
+    public void Plan_VectorImage_HasItsContentAnalyzed(string use)
+    {
+        DisplayListBuilder builder = NewBuilder();
+        SubListId content = GlowSubList(builder);
+        ImageId image = builder.AddImage(ImageResource.CreateVector(BlobId.Compute([1]), ImageFormat.Svg, content, new SizeF(8f, 8f)));
+        switch (use)
+        {
+            case "draw":
+                builder.DrawImage(image, new Matrix3x2(8f, 0f, 0f, 8f, 0f, 0f), new RectangleF(0f, 0f, 1f, 1f));
+                break;
+            case "paint":
+                Fill(builder, new ImagePaint(image));
+                break;
+            default:
+                Fill(builder, PatternPaint.FromImage(image, new RectangleF(0f, 0f, 4f, 4f)));
+                break;
+        }
+
+        DisplayList list = builder.Build();
+        AssertPlan(FallbackPlanner.Plan(list, Lacking(BackendCapabilities.Effects)), Entry(0, 2, BackendCapabilities.Effects, FallbackRule.LayerIsland, subList: 0));
+        Assert.IsTrue(FallbackPlanner.Plan(list, All).IsEmpty);
     }
 
     [TestMethod]

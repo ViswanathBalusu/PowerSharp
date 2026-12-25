@@ -16,6 +16,8 @@
     <InternalsVisibleTo Include="PowerSharp.Conversion" />
     <!-- tools/PowerSharp.SchemaGen exports the schema of the request (T27.22.02). -->
     <InternalsVisibleTo Include="PowerSharp.SchemaGen" />
+    <!-- The fuzz target of fuzz/PowerSharp.Fuzz.Pdf exports random display lists (T27.24.05). -->
+    <InternalsVisibleTo Include="PowerSharp.Fuzz" />
   </ItemGroup>
 
   <ItemGroup>

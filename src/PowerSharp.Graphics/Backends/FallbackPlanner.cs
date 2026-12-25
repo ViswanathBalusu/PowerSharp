@@ -32,7 +32,7 @@ namespace PowerSharp.Graphics.Backends;
 /// <item><term><see cref="BackendCapabilities.StructureTags"/></term><description>a <c>BeginTag</c> or a <c>BeginArtifact</c></description></item>
 /// </list>
 /// <para>
-/// Sub-lists that the page draws (by <c>DrawList</c>, a pattern paint or a soft mask) are analyzed once each, wherever they are used,
+/// Sub-lists that the page draws (by <c>DrawList</c>, a pattern paint, a soft mask or as the content of a vector image) are analyzed once each, wherever they are used,
 /// and their entries carry the sub-list. A construct that a layer reaches only through an effect, such as the paint of a fill-overlay
 /// effect, is part of the effect and is not analyzed on its own.
 /// </para>

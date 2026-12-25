@@ -1168,7 +1168,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.17.01 — PDF 2.0 writer mode
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T27.03.03
 - Spec: FR-PDF-440, FR-PDF-443
@@ -1178,7 +1178,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.17.02 — PDF 2.0 structure namespace
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T27.17.01, T27.16.03
 - Spec: FR-PDF-334, FR-PDF-441
@@ -1188,7 +1188,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.17.03 — PDF/A-4, 4f and 4e
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T27.17.01, T27.15.05
 - Spec: FR-PDF-290, FR-PDF-292, FR-PDF-296..298
@@ -1198,7 +1198,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.17.04 — PDF/UA-2 and WTPDF declarations
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T27.17.02, T27.16.05
 - Spec: FR-PDF-342, FR-PDF-343
@@ -1208,7 +1208,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.17.05 — MathML associated files
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T27.17.02, T27.15.05
 - Spec: FR-PDF-344, FR-PDF-442
@@ -1446,7 +1446,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.21.01 — Signature field, dictionary and placeholder patching
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T27.01.04
 - Spec: FR-PDF-461, FR-PDF-462, FR-PDF-467, FR-PDF-468
@@ -1456,7 +1456,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.21.02 — CMS signed data
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T27.21.01
 - Spec: FR-PDF-460, FR-PDF-463
@@ -1466,7 +1466,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.21.03 — Signature time-stamps (B-T)
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T27.21.02
 - Spec: FR-PDF-464
@@ -1476,7 +1476,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.21.04 — Long-term validation data (B-LT)
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T27.21.03
 - Spec: FR-PDF-465, FR-PDF-039
@@ -1486,7 +1486,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.21.05 — Document time-stamps (B-LTA)
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T27.21.04
 - Spec: FR-PDF-466
@@ -1663,7 +1663,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.24.02 — Content-stream snapshot suite
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T27.01.08
 - Spec: TR-PDF-002
@@ -1683,7 +1683,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.24.04 — Structural checks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T27.01.08
 - Spec: TR-PDF-003
@@ -1693,7 +1693,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.24.05 — Fuzzing display lists into PDF
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T27.01.08
 - Spec: TR-PDF-026

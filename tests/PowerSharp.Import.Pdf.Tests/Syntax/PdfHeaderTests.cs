@@ -121,6 +121,17 @@ public sealed class PdfHeaderTests
         Assert.IsNull(PdfHeader.ResolveVersion(null, null));
     }
 
+    // The object store resolves an entry that is absent to the null object, so this is every file without a /Version.
+    [TestMethod]
+    public void CatalogVersion_ThatIsNull_IsAbsent()
+    {
+        ImportDiagnosticAggregator aggregator = NewAggregator();
+        var v14 = new PdfVersion(1, 4);
+
+        Assert.AreEqual(v14, PdfHeader.ResolveVersion(v14, PdfNull.Instance, aggregator));
+        Assert.AreEqual(0, aggregator.GetCount(s_ps3104));
+    }
+
     [TestMethod]
     public void CatalogVersion_ThatIsNotAVersionName_IsIgnoredWithPS3104()
     {

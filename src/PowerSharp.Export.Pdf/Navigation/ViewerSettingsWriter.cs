@@ -10,9 +10,9 @@ internal static class ViewerSettingsWriter
     /// <summary>Adds the page mode and the open action to the entries of the catalog.</summary>
     /// <param name="catalog">The entries, with the outline already set.</param>
     /// <param name="mode">The page mode of the options.</param>
-    /// <param name="firstSlidePage">The object number of the first page of a slide layout, or 0 for notes and handouts.</param>
+    /// <param name="firstSlidePage">The first page of a slide layout, or none for notes and handouts.</param>
     /// <returns>The entries.</returns>
-    public static PdfCatalogEntries Apply(PdfCatalogEntries catalog, PdfPageMode mode, int firstSlidePage)
+    public static PdfCatalogEntries Apply(PdfCatalogEntries catalog, PdfPageMode mode, PageDestination firstSlidePage)
     {
         return catalog with
         {
@@ -24,7 +24,7 @@ internal static class ViewerSettingsWriter
                 _ => catalog.Outlines != 0 ? CatalogPageMode.UseOutlines : CatalogPageMode.Unspecified,
             },
             OpenAction = firstSlidePage,
-            SinglePage = firstSlidePage != 0,
+            SinglePage = firstSlidePage.Page != 0,
         };
     }
 }

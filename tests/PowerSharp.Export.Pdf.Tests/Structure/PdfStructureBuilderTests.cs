@@ -130,6 +130,32 @@ public sealed class PdfStructureBuilderTests
     }
 
     [TestMethod]
+    [Requirement("FR-PDF-342")]
+    public void DestinationOfAPageWithoutAnElement_GivesItAnEmptySection()
+    {
+        using var output = new System.IO.MemoryStream();
+        using var writer = new PdfDocumentWriter(output, TaggedPdf.Settings with { MajorVersion = 2, MinorVersion = 0 });
+        writer.BeginDocument(new PowerSharp.Graphics.Backends.DocumentInfo());
+        int second = writer.GetDestination(1, 1).Section;
+        int first = writer.GetDestination(0, 0).Section;
+        Assert.AreEqual(second, writer.GetDestination(0, 1).Section);
+        writer.RenderPage(TaggedPdf.Page(static page => TaggedPdf.Rect(page, 5)), default);
+        writer.RenderPage(TaggedPdf.Page(static page => TaggedPdf.Tag(page, StructureRole.P, () => TaggedPdf.Rect(page, 10))), default);
+        _ = writer.WriteObject(values =>
+        {
+            values.BeginArray();
+            values.WriteReference(first);
+            values.EndArray();
+        });
+        writer.EndDocument();
+        byte[] file = output.ToArray();
+
+        Assert.AreEqual("Document(Sect P[0])", TaggedPdf.Tree(file));
+        Assert.Contains("/S/Sect/", ExportedPdf.ObjectBody(file, first));
+        Assert.Contains("/S/P/", ExportedPdf.ObjectBody(file, second));
+    }
+
+    [TestMethod]
     [Requirement("FR-PDF-334")]
     public void Pdf20_NamesTheNamespaceOfTheTypes()
     {

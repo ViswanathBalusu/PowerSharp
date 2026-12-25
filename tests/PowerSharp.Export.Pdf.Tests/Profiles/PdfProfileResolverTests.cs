@@ -175,12 +175,14 @@ public sealed class PdfProfileResolverTests
     [TestMethod]
     public void PdfA4f_WithoutFiles_IsPdfA4()
     {
-        var options = new PdfExportOptions { Compliance = PdfCompliance.PdfA4f };
+        // With the MathML of formulas a file can still be embedded, so the end of the export decides (PdfA4ProfileTests).
+        var options = new PdfExportOptions { Compliance = PdfCompliance.PdfA4f, Accessibility = new PdfAccessibilityOptions { MathMLForFormulas = false } };
         PdfProfile profile = PdfProfileResolver.Resolve(options);
         Assert.AreEqual(PdfAPart.A4, profile.PdfA);
         Assert.AreEqual("PdfA", Changed(profile).Single().Setting);
 
         Assert.AreEqual(PdfAPart.A4f, PdfProfileResolver.Resolve(options with { Attachments = new PdfAttachmentOptions { EmbedOleData = true } }).PdfA);
+        Assert.AreEqual(PdfAPart.A4f, PdfProfileResolver.Resolve(options with { Accessibility = new PdfAccessibilityOptions() }).PdfA);
     }
 
     private static PdfExportOptions Encrypted(string compliance, PdfEncryptionAlgorithm algorithm)

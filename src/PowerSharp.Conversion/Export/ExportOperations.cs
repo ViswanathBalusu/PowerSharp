@@ -361,9 +361,7 @@ public sealed class ExportOperations : IPresentationExporter
         options = options with { Layout = plan.Layout, SlideFrame = plan.Request.SlideFrame == true ? new SlideFrameStyle() : null };
         try
         {
-            // An unsupported standard is a conflict too; the exporter says the same later, but a dry run ends before it.
             plan.Profile = PdfExport.ResolveProfile(options);
-            PdfAProfile.RequireSupported(plan.Profile.Compliance, null);
         }
         catch (Exception exception) when (exception is PdfExportException or ArgumentException)
         {

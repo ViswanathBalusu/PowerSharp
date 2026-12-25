@@ -1,0 +1,106 @@
+% page
+1 0 0 -1 0 192 cm
+/Artifact <</Type/Background/BBox[0 0 192 192]>> BDC
+1 1 1 rg
+0 0 192 192 re
+f
+EMC
+q
+/Pattern cs
+/P1 scn
+4 4 56 56 re
+f
+Q
+q
+/Pattern cs
+/P2 scn
+68 4 56 56 re
+f
+Q
+q
+/Pattern cs
+/P3 scn
+132 4 56 56 re
+f
+Q
+q
+/Pattern cs
+/P4 scn
+4 68 56 56 re
+f
+Q
+q
+/Pattern cs
+/P5 scn
+68 68 56 56 re
+f
+Q
+q
+/Pattern cs
+/P6 scn
+132 68 56 56 re
+f
+Q
+q
+/Pattern cs
+/P7 scn
+4 132 56 56 re
+f
+Q
+q
+/Pattern cs
+/P8 scn
+68 132 56 56 re
+f
+Q
+q
+/Pattern cs
+/P9 scn
+132 132 56 56 re
+f
+Q
+% pattern /BBox[0 0 24 18] /XStep 24 /YStep 18 /Matrix[1 0 0 -1 4 188]
+q
+24 0 0 -18 0 18 cm
+/Im1 Do
+Q
+% pattern /BBox[0 0 24 18] /XStep 24 /YStep 18 /Matrix[1 0 0 -1 84 188]
+q
+24 0 0 -18 0 18 cm
+/Im1 Do
+Q
+% pattern /BBox[0 0 24 18] /XStep 24 /YStep 18 /Matrix[1 0 0 -1 164 188]
+q
+24 0 0 -18 0 18 cm
+/Im1 Do
+Q
+% pattern /BBox[0 0 24 18] /XStep 24 /YStep 18 /Matrix[1 0 0 -1 4 105]
+q
+24 0 0 -18 0 18 cm
+/Im1 Do
+Q
+% pattern /BBox[0 0 24 18] /XStep 24 /YStep 18 /Matrix[1 0 0 -1 84 105]
+q
+24 0 0 -18 0 18 cm
+/Im1 Do
+Q
+% pattern /BBox[0 0 24 18] /XStep 24 /YStep 18 /Matrix[1 0 0 -1 164 105]
+q
+24 0 0 -18 0 18 cm
+/Im1 Do
+Q
+% pattern /BBox[0 0 24 18] /XStep 24 /YStep 18 /Matrix[1 0 0 -1 4 22]
+q
+24 0 0 -18 0 18 cm
+/Im1 Do
+Q
+% pattern /BBox[0 0 24 18] /XStep 24 /YStep 18 /Matrix[1 0 0 -1 84 22]
+q
+24 0 0 -18 0 18 cm
+/Im1 Do
+Q
+% pattern /BBox[0 0 24 18] /XStep 24 /YStep 18 /Matrix[1 0 0 -1 164 22]
+q
+24 0 0 -18 0 18 cm
+/Im1 Do
+Q

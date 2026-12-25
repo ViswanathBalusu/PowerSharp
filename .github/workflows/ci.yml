@@ -173,11 +173,11 @@ jobs:
       # Linux and macOS take the package of the runner image's package manager; Windows takes the pinned official release, whose
       # SHA-256 (from the release's qpdf-<version>.sha256 file) is checked before anything is unpacked.
       # The fonts of an image are not promised. Without any, a page has no text, which many tests look for.
-      - name: Install qpdf and fonts (Linux)
+      - name: Install qpdf, pdfsig and fonts (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends qpdf fonts-liberation
+          sudo apt-get install -y --no-install-recommends qpdf poppler-utils fonts-liberation
           qpdf --version
       - name: Install qpdf (macOS)
         if: runner.os == 'macOS'

@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
-using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics.Tags;
 
 namespace PowerSharp.Export.Pdf.Navigation;
@@ -43,14 +42,5 @@ internal sealed class DestinationResolver
             NamedAction.LastPage => "LastPage",
             _ => null,
         };
-    }
-
-    /// <summary>Writes the explicit destination <c>[page /Fit]</c>.</summary>
-    public static void WriteFit(PdfValueWriter values, int pageObject)
-    {
-        values.BeginArray();
-        values.WriteReference(pageObject);
-        values.WriteName("Fit"u8);
-        values.EndArray();
     }
 }

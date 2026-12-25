@@ -105,6 +105,9 @@ internal sealed class RasterIslandWriter
 {
     private const int HeaderLength = 9;
 
+    // The most pixels of a side of an island that is not cut at the page; the placement, in single precision, still finds its pixels.
+    private const float MaxSide = 32_768f;
+
     private static readonly Matrix3x2 s_imageFlip = new(1f, 0f, 0f, -1f, 0f, 1f);
 
     private readonly PdfObjectWriter _objects;
@@ -267,7 +270,10 @@ internal sealed class RasterIslandWriter
     /// <returns><see langword="false"/>, with nothing written to the content, when the <c>q</c> would exceed the nesting limit of the profile.</returns>
     public bool TryDrawRequest(PdfContentWriter content, IslandRequest request, Matrix3x2 pageToLocal, PdfResourceScope resources, CancellationToken ct)
     {
-        var resolution = IslandResolution.Choose(request.Bounds, _settings.Dpi ?? request.Dpi, _settings.PixelLimit);
+        // The island of a fill or stroke in shared content is not cut at the page, so it can be long and thin and still within the pixel limit.
+        float wanted = _settings.Dpi ?? request.Dpi;
+        float fitting = MathF.Min(wanted, MaxSide * 72f / MathF.Max(request.Bounds.Width, request.Bounds.Height));
+        IslandResolution resolution = IslandResolution.Choose(request.Bounds, fitting, _settings.PixelLimit) with { RequestedDpi = wanted };
         if (resolution.PixelSize.IsEmpty)
         {
             return true;

@@ -21,13 +21,12 @@ namespace PowerSharp.Export.Pdf.Structure;
 /// </remarks>
 internal sealed class PdfStructureBuilder
 {
-    /// <summary>The name of the standard structure namespace of PDF 2.0.</summary>
-    public const string Pdf20Namespace = "http://iso.org/pdf2/ssn";
-
     private readonly PdfStructureElement _root = new(new StructureTag(StructureRole.Document), parent: null, pageIndex: 0);
     private readonly List<PdfStructureElement> _open = [];
     private readonly ParentTreeWriter _parents = new();
     private readonly bool _pdf20;
+    private readonly SortedDictionary<int, (int Number, int Page)> _sections = [];
+    private bool _isArranged;
     private int _page;
     private double _pageHeight;
 
@@ -84,6 +83,54 @@ internal sealed class PdfStructureBuilder
         return _parents.AddStream();
     }
 
+    /// <summary>Gets the structure type of an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The name without the solidus.</returns>
+    public string GetTypeName(PdfStructureElement element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        return element.TypeName ?? (_pdf20 ? StructureNamespaceWriter.GetTypeName(element.Role) : element.Role.ToString());
+    }
+
+    /// <summary>Gets the object number of the first element of a page at the top level, for destinations. The page may still be to be written.</summary>
+    /// <param name="pageIndex">The 0-based index of the page.</param>
+    /// <param name="page">The object number of the page.</param>
+    /// <param name="objects">Allocates the number at the first call for the page.</param>
+    /// <returns>The object number; a page without an element gets an empty section.</returns>
+    public int GetSectionNumber(int pageIndex, int page, PdfObjectWriter objects)
+    {
+        ArgumentNullException.ThrowIfNull(objects);
+        if (!_sections.TryGetValue(pageIndex, out (int Number, int Page) section))
+        {
+            section = (objects.AllocateObjectNumber(), page);
+            _sections.Add(pageIndex, section);
+        }
+
+        return section.Number;
+    }
+
+    /// <summary>Puts the elements in reading order. The pages must be written.</summary>
+    /// <returns>The elements, as <see cref="GetElements()"/> lists them from now on.</returns>
+    /// <exception cref="InvalidOperationException">An element is still open.</exception>
+    public IEnumerable<PdfStructureElement> Arrange()
+    {
+        if (IsInTag)
+        {
+            throw new InvalidOperationException("A structure element is still open at the end of the document.");
+        }
+
+        if (!_isArranged)
+        {
+            _isArranged = true;
+            foreach (PdfStructureElement element in GetElements())
+            {
+                element.OrderKids();
+            }
+        }
+
+        return GetElements();
+    }
+
     /// <summary>Allocates the key for the <c>/StructParents</c> of a Form XObject whose content has tags.</summary>
     /// <returns>The key.</returns>
     public int AddStream()
@@ -94,7 +141,8 @@ internal sealed class PdfStructureBuilder
     /// <summary>Opens an element in the innermost open one.</summary>
     /// <param name="tag">The role and the attributes.</param>
     /// <param name="elementRef">The ref of the scene element, for messages.</param>
-    public void Open(StructureTag tag, string? elementRef = null)
+    /// <param name="typeName">A structure type that stands for the one of the role, or <see langword="null"/>.</param>
+    public void Open(StructureTag tag, string? elementRef = null, string? typeName = null)
     {
         ArgumentNullException.ThrowIfNull(tag);
         if (tag.Role == StructureRole.Document && !IsInTag)
@@ -105,7 +153,7 @@ internal sealed class PdfStructureBuilder
         }
 
         PdfStructureElement parent = Current;
-        var element = new PdfStructureElement(tag, parent, PageIndex) { ElementRef = elementRef ?? parent.ElementRef };
+        var element = new PdfStructureElement(tag, parent, PageIndex) { ElementRef = elementRef ?? parent.ElementRef, TypeName = typeName };
         parent.Kids.Add(new StructureKid(element));
         _open.Add(element);
     }
@@ -212,33 +260,25 @@ internal sealed class PdfStructureBuilder
     {
         ArgumentNullException.ThrowIfNull(objects);
         ArgumentNullException.ThrowIfNull(packer);
-        if (IsInTag)
-        {
-            throw new InvalidOperationException("A structure element is still open at the end of the document.");
-        }
-
-        foreach (PdfStructureElement element in GetElements())
-        {
-            element.OrderKids();
-        }
-
+        _ = Arrange();
+        NumberSections();
         int treeRoot = objects.AllocateObjectNumber();
         List<PdfStructureElement> elements = [];
         List<KeyValuePair<string, int>> identifiers = [];
         foreach (PdfStructureElement element in GetElements())
         {
-            element.Number = objects.AllocateObjectNumber();
+            element.Number = element.Number != 0 ? element.Number : objects.AllocateObjectNumber();
             elements.Add(element);
             if (element.Role == StructureRole.Note)
             {
-                // ISO 14289-1 section 7.9: every Note has a unique identifier.
+                // ISO 14289-1 section 7.9: every Note has a unique identifier. An FENote needs none, and one does no harm.
                 identifiers.Add(new("note-" + (identifiers.Count + 1).ToString(CultureInfo.InvariantCulture), element.Number));
             }
         }
 
         ElementCount = elements.Count;
         Verify();
-        int space = _pdf20 ? objects.AllocateObjectNumber() : 0;
+        StructureNamespaceWriter? space = _pdf20 ? new StructureNamespaceWriter(objects) : null;
         int note = 0;
         foreach (PdfStructureElement element in elements)
         {
@@ -246,19 +286,7 @@ internal sealed class PdfStructureBuilder
             WriteElement(packer, element, treeRoot, space, identifier);
         }
 
-        if (space != 0)
-        {
-            // ISO 32000-2 section 14.7.4 and annex L: the standard structure namespace of PDF 2.0.
-            PdfValueWriter definition = packer.BeginObject(space);
-            definition.BeginDictionary();
-            definition.WriteName("Type"u8);
-            definition.WriteName("Namespace"u8);
-            definition.WriteName("NS"u8);
-            definition.WriteTextString(Pdf20Namespace);
-            definition.EndDictionary();
-            packer.EndObject();
-        }
-
+        space?.WriteDefinition(packer);
         int parentTree = _parents.Write(objects);
         int identifierTree = identifiers.Count == 0 ? 0 : NumberTreeWriter.WriteNameTree(objects, identifiers, static (values, number) => values.WriteReference(number));
         PdfValueWriter values = packer.BeginObject(treeRoot);
@@ -277,14 +305,7 @@ internal sealed class PdfStructureBuilder
             values.WriteReference(identifierTree);
         }
 
-        if (space != 0)
-        {
-            values.WriteName("Namespaces"u8);
-            values.BeginArray();
-            values.WriteReference(space);
-            values.EndArray();
-        }
-
+        space?.WriteList(values);
         values.EndDictionary();
         packer.EndObject();
         return treeRoot;
@@ -301,6 +322,22 @@ internal sealed class PdfStructureBuilder
         _parents.Verify(GetElements());
     }
 
+    // Gives the first element of each page that a destination names the number that the destination has.
+    private void NumberSections()
+    {
+        foreach ((int pageIndex, (int number, int page)) in _sections)
+        {
+            int at = _root.Kids.FindIndex(kid => kid.Element is { } element && element.PageIndex >= pageIndex);
+            if (at < 0 || _root.Kids[at].Element!.PageIndex != pageIndex)
+            {
+                at = at < 0 ? _root.Kids.Count : at;
+                _root.Kids.Insert(at, new StructureKid(new PdfStructureElement(new StructureTag(StructureRole.Sect), _root, pageIndex) { Page = page }));
+            }
+
+            _root.Kids[at].Element!.Number = number;
+        }
+    }
+
     private void AddKid(PdfStructureElement element, in StructureKid kid)
     {
         element.Kids.Add(kid);
@@ -311,20 +348,15 @@ internal sealed class PdfStructureBuilder
         }
     }
 
-    private void WriteElement(ObjectStreamPacker packer, PdfStructureElement element, int treeRoot, int space, string? identifier)
+    private void WriteElement(ObjectStreamPacker packer, PdfStructureElement element, int treeRoot, StructureNamespaceWriter? space, string? identifier)
     {
         PdfValueWriter values = packer.BeginObject(element.Number);
         values.BeginDictionary();
         values.WriteName("Type"u8);
         values.WriteName("StructElem"u8);
         values.WriteName("S"u8);
-        values.WriteName(element.TypeName ?? StructureAttributeWriter.GetTypeName(element.Role, _pdf20));
-        if (space != 0)
-        {
-            values.WriteName("NS"u8);
-            values.WriteReference(space);
-        }
-
+        values.WriteName(GetTypeName(element));
+        space?.WriteEntry(values);
         values.WriteName("P"u8);
         values.WriteReference(element.Parent?.Number ?? treeRoot);
         if (element.Page != 0)
@@ -337,6 +369,18 @@ internal sealed class PdfStructureBuilder
         {
             values.WriteName("ID"u8);
             values.WriteTextString(identifier);
+        }
+
+        if (element.AssociatedFiles.Count > 0)
+        {
+            values.WriteName("AF"u8);
+            values.BeginArray();
+            foreach (int file in element.AssociatedFiles)
+            {
+                values.WriteReference(file);
+            }
+
+            values.EndArray();
         }
 
         Attributes.Write(values, element, Language);

@@ -194,12 +194,13 @@ internal readonly record struct PdfHeader(int Offset, PdfVersion? Version)
     /// <c>/Version</c> that is not a name of the form <c>major.minor</c> is ignored with PS3104.
     /// </summary>
     /// <param name="header">The version of the header, or <see langword="null"/> when there is none.</param>
-    /// <param name="catalogVersion">The value of the catalog's <c>/Version</c> entry, or <see langword="null"/> when it is absent.</param>
+    /// <param name="catalogVersion">The value of the catalog's <c>/Version</c> entry, or <see langword="null"/> or the null object when it is absent.</param>
     /// <param name="diagnostics">The aggregator of the unit, or <see langword="null"/>.</param>
     /// <returns>The version, or <see langword="null"/> when neither gives one.</returns>
     public static PdfVersion? ResolveVersion(PdfVersion? header, PdfObject? catalogVersion, ImportDiagnosticAggregator? diagnostics = null)
     {
-        if (catalogVersion is null)
+        // An entry whose value is null is one that is absent (ISO 32000-2 section 7.3.7), and the object store resolves an absent one to null.
+        if (catalogVersion is null or { IsNull: true })
         {
             return header;
         }

@@ -9,7 +9,7 @@ namespace PowerSharp.Export.Pdf.Profiles;
 
 /// <summary>
 /// What a PDF/A level asks of the writer besides the settings that <see cref="PdfProfileResolver"/> forces, and how it is named in the file
-/// (spec 27 FR-PDF-290 to FR-PDF-293, FR-PDF-305, SR-PDF-008; ISO 19005-1 to ISO 19005-3 section 6).
+/// (spec 27 FR-PDF-290 to FR-PDF-293, FR-PDF-305, SR-PDF-008; ISO 19005-1 to ISO 19005-4 section 6).
 /// </summary>
 internal static class PdfAProfile
 {
@@ -34,7 +34,7 @@ internal static class PdfAProfile
             PdfAPart.A1a or PdfAPart.A2a or PdfAPart.A3a => "A",
             PdfAPart.A1b or PdfAPart.A2b or PdfAPart.A3b => "B",
             PdfAPart.A2u or PdfAPart.A3u => "U",
-            PdfAPart.A4f => "F",
+            PdfAPart.A4f => PdfA4Profile.WithFiles,
             PdfAPart.A4e => "E",
             _ => null,
         };
@@ -52,26 +52,11 @@ internal static class PdfAProfile
         return "PDF/A-" + part.ToString(CultureInfo.InvariantCulture) + conformance?.ToLowerInvariant();
     }
 
-    /// <summary>
-    /// Fails for a standard whose rules the writer does not meet by construction, so that no file claims it (FR-PDF-305): PDF/A-4, PDF/UA-2 and
-    /// WTPDF, which S27.17 adds.
-    /// </summary>
-    public static void RequireSupported(PdfCompliance compliance, DiagnosticsReporter? reporter)
-    {
-        if (GetPart(compliance.PdfA) == 4 || compliance.PdfUa == PdfUaPart.Ua2 || compliance.Wtpdf != WtpdfConformance.None)
-        {
-            PdfExportException.Throw(
-                reporter,
-                DiagnosticDescriptors.OptionConflictsWithResolvedProfile,
-                "Compliance = " + compliance + " cannot be exported yet: this version does not write everything that the standard needs.");
-        }
-    }
-
     /// <summary>Gets the identification that goes into XMP, or <see langword="null"/> when the compliance names no standard.</summary>
     public static XmpIdentification? GetIdentification(PdfCompliance compliance)
     {
         int part = GetPart(compliance.PdfA);
-        if (part == 0 && compliance.PdfUa == PdfUaPart.None)
+        if (part == 0 && compliance.PdfUa == PdfUaPart.None && compliance.Wtpdf == WtpdfConformance.None)
         {
             return null;
         }
@@ -80,9 +65,10 @@ internal static class PdfAProfile
         {
             PdfAPart = part,
             PdfAConformance = GetConformance(compliance.PdfA),
-            PdfARevision = part == 4 ? 2020 : 0,
+            PdfARevision = part == 4 ? PdfA4Profile.Revision : 0,
             PdfUaPart = (int)compliance.PdfUa,
-            PdfUaRevision = compliance.PdfUa == PdfUaPart.Ua2 ? 2024 : 0,
+            PdfUaRevision = compliance.PdfUa == PdfUaPart.Ua2 ? PdfUa2Profile.Revision : 0,
+            Declarations = PdfUa2Profile.GetDeclarations(compliance.Wtpdf),
         };
     }
 }

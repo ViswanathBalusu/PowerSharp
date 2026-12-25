@@ -132,7 +132,7 @@ internal sealed class PdfNavigation
         IReadOnlyList<OutlineItem> items = OutlineBuilder.Build(_presentation, _slides, _destinations, _options.Outlines, _options.OutlineFallbackTitle);
         if (items.Count > 0)
         {
-            outlines = OutlineBuilder.Write(objects, items, writer.GetPageObjectNumber, _options.OutlineOpen);
+            outlines = OutlineBuilder.Write(objects, items, page => GetDestination(writer, page), _options.OutlineOpen);
             OutlineItemCount = items.Sum(static item => 1 + item.Children.Count);
         }
 
@@ -149,22 +149,34 @@ internal sealed class PdfNavigation
         int destinations = 0;
         if (_options.NamedDestinations && _slides.Count > 0)
         {
-            var named = new List<(uint, int)>(_slides.Count);
+            var named = new List<(uint, PageDestination)>(_slides.Count);
             foreach (int index in _slides)
             {
                 if (_destinations.TryGetPage(index, out int page))
                 {
-                    named.Add((_presentation.Slides[index].Id, writer.GetPageObjectNumber(page)));
+                    named.Add((_presentation.Slides[index].Id, GetDestination(writer, page)));
                 }
             }
 
             destinations = NamedDestinationWriter.Write(objects, named);
         }
 
-        int first = isSlideLayout ? writer.GetPageObjectNumber(0) : 0;
+        PageDestination first = isSlideLayout ? GetDestination(writer, 0) : default;
         PdfPageMode mode = _options.PageMode;
         writer.CatalogAdditions = catalog => ViewerSettingsWriter.Apply(
             catalog with { Outlines = outlines, PageLabels = labels, NamedDestinations = destinations }, mode, first);
+    }
+
+    // The page, and the element of its slide: a page before the last build step is an artifact, and the last page of the slide has the content.
+    private PageDestination GetDestination(PdfDocumentWriter writer, int pageIndex)
+    {
+        int content = pageIndex;
+        while (_pages[content].IsBeforeLastStep && content + 1 < _pages.Count)
+        {
+            content++;
+        }
+
+        return writer.GetDestination(pageIndex, content);
     }
 
     // The title of the slide of a page, or its number; a handout page shows several slides.
@@ -186,7 +198,7 @@ internal sealed class PdfNavigation
         switch (target.Kind)
         {
             case LinkTargetKind.Page:
-                action = new PdfLinkAction(PageObject: writer.GetPageObjectNumber(target.PageIndex!.Value));
+                action = new PdfLinkAction(Destination: GetDestination(writer, target.PageIndex!.Value));
                 return true;
 
             // Script links are never written, whatever the options of the scene say.

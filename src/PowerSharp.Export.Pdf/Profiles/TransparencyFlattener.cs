@@ -6,6 +6,7 @@ using System.Numerics;
 using System.Threading;
 using PowerSharp.Export.Pdf.Images;
 using PowerSharp.Export.Pdf.Reuse;
+using PowerSharp.Export.Pdf.Shading;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Commands;
@@ -246,12 +247,21 @@ internal sealed class TransparencyFlattener(
         return nodes;
     }
 
-    // Whether a page has patterns, whose size on the page is known only when the sub-lists are expanded.
+    // Whether a page has patterns, whose size on the page is known only when the sub-lists are expanded, or gradients that may be too much for a shading.
     private bool HasTiles(DisplayList page)
     {
         for (int i = 0; patterns is not null && i < page.Resources.PaintCount; i++)
         {
-            if (page.Resources[new PaintId(i)] is PatternPaint or ImagePaint { TileMode: not ImageTileMode.None })
+            if (page.Resources[new PaintId(i)] is PatternPaint or ImagePaint { TileMode: not ImageTileMode.None }
+                or LinearGradientPaint { Extend: not ExtendMode.Pad } or RadialGradientPaint { Extend: not ExtendMode.Pad })
+            {
+                return true;
+            }
+        }
+
+        for (int i = 0; patterns is not null && i < page.Resources.StrokeCount; i++)
+        {
+            if (page.Resources[new StrokeId(i)].IsHairline)
             {
                 return true;
             }
@@ -288,7 +298,7 @@ internal sealed class TransparencyFlattener(
 
     private bool IsOverLimit(PaintId paint, GlyphRun run, StrokeStyle? style, in Matrix3x2 toPage)
     {
-        return _page.Resources[paint] is PatternPaint && IsOverLimit(paint, GlyphRunGeometry.GetOutline(run), style, toPage);
+        return _page.Resources[paint] is PatternPaint or LinearGradientPaint or RadialGradientPaint or RectGradientPaint && IsOverLimit(paint, GlyphRunGeometry.GetOutline(run), style, toPage);
     }
 
     private bool IsOverLimit(PaintId paint, Path path, StrokeStyle? style, in Matrix3x2 toPage)
@@ -307,6 +317,8 @@ internal sealed class TransparencyFlattener(
                 when _page.Resources.Images.TryGet(tiled.Image, out object? resource) && resource is ImageResource image
                     && ImagePaintWriter.TryLayout(tiled, image, path.Bounds, out ImagePaintLayout layout):
                 return !patterns!.Check(layout.Period, Matrix3x2.CreateTranslation(layout.Origin) * tiled.Transform, toPage, cover).IsWithin;
+            case LinearGradientPaint or RadialGradientPaint or RectGradientPaint:
+                return NonSolidPaintRouter.NeedsPixels(_page.Resources[paint], cover, style);
             default:
                 return false;
         }

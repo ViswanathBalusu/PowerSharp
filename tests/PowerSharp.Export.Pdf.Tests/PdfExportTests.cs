@@ -250,22 +250,6 @@ public sealed class PdfExportTests
     }
 
     [TestMethod]
-    [DataRow("pdfa-4")]
-    [DataRow("pdfua-2+wtpdf-accessibility")]
-    public void AStandardThatCannotBeMetYet_FailsBeforeTheFirstByte(string compliance)
-    {
-        using Presentation deck = TestDeck.Create(1);
-        using var output = new MemoryStream();
-        var options = new PdfExportOptions { Compliance = PdfCompliance.Parse(compliance) };
-        PdfExportException exception = Assert.ThrowsExactly<PdfExportException>(() => deck.SaveAsPdf(output, options));
-        Assert.AreEqual("PS2701", exception.Code.ToString());
-        Assert.Contains(compliance, exception.Message);
-        Assert.AreEqual(0, output.Length);
-
-        Assert.AreEqual(compliance, PdfExport.ResolveProfile(options).Compliance.ToString());
-    }
-
-    [TestMethod]
     public void Encryption_RaisesTheVersionOfTheResult()
     {
         using Presentation deck = TestDeck.Create(1);

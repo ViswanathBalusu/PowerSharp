@@ -17,7 +17,7 @@ public sealed class PdfRequestMapperTests
     // What a request does not have on purpose: the export request itself has the first four, the host gives the others.
     private static readonly string[] s_notInRequests =
     [
-        "Pages", "Layout", "SlideFrame", "Rendering", "Extension", "Runtime", "Encryption.UserPassword", "Encryption.OwnerPassword", "Encryption.Random",
+        "Pages", "Layout", "SlideFrame", "Rendering", "Extension", "Runtime", "Encryption.UserPassword", "Encryption.OwnerPassword", "Encryption.Random", "Signature",
     ];
 
     // One value for every member that differs from the default.

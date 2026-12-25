@@ -96,14 +96,14 @@ internal static class OutlineBuilder
     /// <summary>Writes the outline dictionary and its items.</summary>
     /// <param name="objects">The object layer.</param>
     /// <param name="items">The top-level items; at least one.</param>
-    /// <param name="pageObject">Gets the object number of a page.</param>
+    /// <param name="destination">Gets the destination of a page.</param>
     /// <param name="open">Whether the items with children are open.</param>
     /// <returns>The object number of the outline dictionary.</returns>
-    public static int Write(PdfObjectWriter objects, IReadOnlyList<OutlineItem> items, Func<int, int> pageObject, bool open)
+    public static int Write(PdfObjectWriter objects, IReadOnlyList<OutlineItem> items, Func<int, PageDestination> destination, bool open)
     {
         int root = objects.AllocateObjectNumber();
         int[] numbers = Allocate(objects, items);
-        WriteItems(objects, items, numbers, root, pageObject, open);
+        WriteItems(objects, items, numbers, root, destination, open);
         PdfValueWriter values = objects.BeginObject(root);
         values.BeginDictionary();
         values.WriteName("Type"u8);
@@ -130,7 +130,7 @@ internal static class OutlineBuilder
         return numbers;
     }
 
-    private static void WriteItems(PdfObjectWriter objects, IReadOnlyList<OutlineItem> items, int[] numbers, int parent, Func<int, int> pageObject, bool open)
+    private static void WriteItems(PdfObjectWriter objects, IReadOnlyList<OutlineItem> items, int[] numbers, int parent, Func<int, PageDestination> destination, bool open)
     {
         for (int i = 0; i < items.Count; i++)
         {
@@ -138,7 +138,7 @@ internal static class OutlineBuilder
             int[] children = Allocate(objects, item.Children);
             if (children.Length > 0)
             {
-                WriteItems(objects, item.Children, children, numbers[i], pageObject, open);
+                WriteItems(objects, item.Children, children, numbers[i], destination, open);
             }
 
             PdfValueWriter values = objects.BeginObject(numbers[i]);
@@ -169,8 +169,7 @@ internal static class OutlineBuilder
                 values.WriteInteger(open ? children.Length : -children.Length);
             }
 
-            values.WriteName("Dest"u8);
-            DestinationResolver.WriteFit(values, pageObject(item.Page));
+            destination(item.Page).WriteEntry(values);
             values.EndDictionary();
             objects.EndObject();
         }

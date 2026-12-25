@@ -723,3 +723,63 @@ static PowerSharp.Export.Pdf.Requests.PdfSignatureRequest.operator !=(PowerSharp
 static PowerSharp.Export.Pdf.Requests.PdfSignatureRequest.operator ==(PowerSharp.Export.Pdf.Requests.PdfSignatureRequest? left, PowerSharp.Export.Pdf.Requests.PdfSignatureRequest? right) -> bool
 static PowerSharp.Export.Pdf.Requests.PdfTransparentColorRequest.operator !=(PowerSharp.Export.Pdf.Requests.PdfTransparentColorRequest? left, PowerSharp.Export.Pdf.Requests.PdfTransparentColorRequest? right) -> bool
 static PowerSharp.Export.Pdf.Requests.PdfTransparentColorRequest.operator ==(PowerSharp.Export.Pdf.Requests.PdfTransparentColorRequest? left, PowerSharp.Export.Pdf.Requests.PdfTransparentColorRequest? right) -> bool
+PowerSharp.Export.Pdf.PadesLevel
+PowerSharp.Export.Pdf.PadesLevel.BB = 0 -> PowerSharp.Export.Pdf.PadesLevel
+PowerSharp.Export.Pdf.PadesLevel.BT = 1 -> PowerSharp.Export.Pdf.PadesLevel
+PowerSharp.Export.Pdf.PadesLevel.BLT = 2 -> PowerSharp.Export.Pdf.PadesLevel
+PowerSharp.Export.Pdf.PadesLevel.BLTA = 3 -> PowerSharp.Export.Pdf.PadesLevel
+PowerSharp.Export.Pdf.PdfTimestampCallback
+virtual PowerSharp.Export.Pdf.PdfTimestampCallback.Invoke(System.ReadOnlyMemory<byte> timestampRequestDer, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<byte[]!>
+PowerSharp.Export.Pdf.PdfValidationDataCallback
+virtual PowerSharp.Export.Pdf.PdfValidationDataCallback.Invoke(System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>! chain, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<PowerSharp.Export.Pdf.PdfValidationData!>
+PowerSharp.Export.Pdf.PdfValidationData
+PowerSharp.Export.Pdf.PdfValidationData.<Clone>$() -> PowerSharp.Export.Pdf.PdfValidationData!
+PowerSharp.Export.Pdf.PdfValidationData.Equals(PowerSharp.Export.Pdf.PdfValidationData? other) -> bool
+override PowerSharp.Export.Pdf.PdfValidationData.Equals(object? obj) -> bool
+override PowerSharp.Export.Pdf.PdfValidationData.GetHashCode() -> int
+override PowerSharp.Export.Pdf.PdfValidationData.ToString() -> string!
+static PowerSharp.Export.Pdf.PdfValidationData.operator !=(PowerSharp.Export.Pdf.PdfValidationData? left, PowerSharp.Export.Pdf.PdfValidationData? right) -> bool
+static PowerSharp.Export.Pdf.PdfValidationData.operator ==(PowerSharp.Export.Pdf.PdfValidationData? left, PowerSharp.Export.Pdf.PdfValidationData? right) -> bool
+PowerSharp.Export.Pdf.PdfValidationData.Certificates.get -> System.Collections.Generic.IReadOnlyList<byte[]!>!
+PowerSharp.Export.Pdf.PdfValidationData.Certificates.init -> void
+PowerSharp.Export.Pdf.PdfValidationData.OcspResponses.get -> System.Collections.Generic.IReadOnlyList<byte[]!>!
+PowerSharp.Export.Pdf.PdfValidationData.OcspResponses.init -> void
+PowerSharp.Export.Pdf.PdfValidationData.Crls.get -> System.Collections.Generic.IReadOnlyList<byte[]!>!
+PowerSharp.Export.Pdf.PdfValidationData.Crls.init -> void
+PowerSharp.Export.Pdf.PdfValidationData.PdfValidationData(System.Collections.Generic.IReadOnlyList<byte[]!>! Certificates, System.Collections.Generic.IReadOnlyList<byte[]!>! OcspResponses, System.Collections.Generic.IReadOnlyList<byte[]!>! Crls) -> void
+PowerSharp.Export.Pdf.PdfValidationData.Deconstruct(out System.Collections.Generic.IReadOnlyList<byte[]!>! Certificates, out System.Collections.Generic.IReadOnlyList<byte[]!>! OcspResponses, out System.Collections.Generic.IReadOnlyList<byte[]!>! Crls) -> void
+PowerSharp.Export.Pdf.PdfSignatureOptions
+PowerSharp.Export.Pdf.PdfSignatureOptions.<Clone>$() -> PowerSharp.Export.Pdf.PdfSignatureOptions!
+PowerSharp.Export.Pdf.PdfSignatureOptions.Equals(PowerSharp.Export.Pdf.PdfSignatureOptions? other) -> bool
+override PowerSharp.Export.Pdf.PdfSignatureOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Pdf.PdfSignatureOptions.GetHashCode() -> int
+override PowerSharp.Export.Pdf.PdfSignatureOptions.ToString() -> string!
+static PowerSharp.Export.Pdf.PdfSignatureOptions.operator !=(PowerSharp.Export.Pdf.PdfSignatureOptions? left, PowerSharp.Export.Pdf.PdfSignatureOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfSignatureOptions.operator ==(PowerSharp.Export.Pdf.PdfSignatureOptions? left, PowerSharp.Export.Pdf.PdfSignatureOptions? right) -> bool
+PowerSharp.Export.Pdf.PdfSignatureOptions.PdfSignatureOptions() -> void
+PowerSharp.Export.Pdf.PdfSignatureOptions.Signer.get -> PowerSharp.Export.Pdf.PdfSigner!
+PowerSharp.Export.Pdf.PdfSignatureOptions.Signer.init -> void
+PowerSharp.Export.Pdf.PdfSignatureOptions.Level.get -> PowerSharp.Export.Pdf.PadesLevel
+PowerSharp.Export.Pdf.PdfSignatureOptions.Level.init -> void
+PowerSharp.Export.Pdf.PdfSignatureOptions.Digest.get -> System.Security.Cryptography.HashAlgorithmName
+PowerSharp.Export.Pdf.PdfSignatureOptions.Digest.init -> void
+PowerSharp.Export.Pdf.PdfSignatureOptions.Timestamp.get -> PowerSharp.Export.Pdf.PdfTimestampCallback?
+PowerSharp.Export.Pdf.PdfSignatureOptions.Timestamp.init -> void
+PowerSharp.Export.Pdf.PdfSignatureOptions.ValidationData.get -> PowerSharp.Export.Pdf.PdfValidationDataCallback?
+PowerSharp.Export.Pdf.PdfSignatureOptions.ValidationData.init -> void
+PowerSharp.Export.Pdf.PdfSignatureOptions.Reason.get -> string?
+PowerSharp.Export.Pdf.PdfSignatureOptions.Reason.init -> void
+PowerSharp.Export.Pdf.PdfSignatureOptions.Location.get -> string?
+PowerSharp.Export.Pdf.PdfSignatureOptions.Location.init -> void
+PowerSharp.Export.Pdf.PdfSignatureOptions.ContactInfo.get -> string?
+PowerSharp.Export.Pdf.PdfSignatureOptions.ContactInfo.init -> void
+PowerSharp.Export.Pdf.PdfSignatureOptions.SigningTime.get -> System.DateTimeOffset?
+PowerSharp.Export.Pdf.PdfSignatureOptions.SigningTime.init -> void
+PowerSharp.Export.Pdf.PdfSignatureOptions.ReservedContentsBytes.get -> int
+PowerSharp.Export.Pdf.PdfSignatureOptions.ReservedContentsBytes.init -> void
+PowerSharp.Export.Pdf.PdfSigner
+PowerSharp.Export.Pdf.PdfSigner.Certificate.get -> System.Security.Cryptography.X509Certificates.X509Certificate2!
+static PowerSharp.Export.Pdf.PdfSigner.FromCertificate(System.Security.Cryptography.X509Certificates.X509Certificate2! certificateWithPrivateKey, System.Security.Cryptography.X509Certificates.X509Certificate2Collection? chain = null) -> PowerSharp.Export.Pdf.PdfSigner!
+static PowerSharp.Export.Pdf.PdfSigner.FromCallback(System.Security.Cryptography.X509Certificates.X509Certificate2! certificate, System.Security.Cryptography.X509Certificates.X509Certificate2Collection? chain, System.Func<System.ReadOnlyMemory<byte>, System.Security.Cryptography.HashAlgorithmName, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<byte[]!>>! signDigest) -> PowerSharp.Export.Pdf.PdfSigner!
+PowerSharp.Export.Pdf.PdfExportOptions.Signature.get -> PowerSharp.Export.Pdf.PdfSignatureOptions?
+PowerSharp.Export.Pdf.PdfExportOptions.Signature.init -> void

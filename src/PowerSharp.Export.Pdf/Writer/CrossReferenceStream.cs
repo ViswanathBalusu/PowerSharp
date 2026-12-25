@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
 
@@ -57,6 +58,30 @@ internal static class CrossReferenceStream
         values.WriteName("Predictor"u8);
         values.WriteInteger(12);
         values.EndDictionary();
+    };
+
+    private static readonly Action<PdfValueWriter, UpdateState> s_writeUpdateEntries = static (values, state) =>
+    {
+        values.WriteName("Type"u8);
+        values.WriteName("XRef"u8);
+        PdfFileStructure.WriteTrailerEntries(values, state.Size, state.FileIdentifier, state.InfoObjectNumber, state.EncryptObjectNumber, state.RevisionIdentifier);
+        values.WriteName("Prev"u8);
+        values.WriteInteger(state.Previous);
+        values.WriteName("W"u8);
+        values.BeginArray();
+        values.WriteInteger(1);
+        values.WriteInteger(state.Width);
+        values.WriteInteger(1);
+        values.EndArray();
+        values.WriteName("Index"u8);
+        values.BeginArray();
+        foreach ((int first, int count) in state.Sections)
+        {
+            values.WriteInteger(first);
+            values.WriteInteger(count);
+        }
+
+        values.EndArray();
     };
 
     /// <summary>
@@ -146,6 +171,49 @@ internal static class CrossReferenceStream
         values.WriteLineFeed();
         output.Write("%%EOF\n"u8);
         return ownOffset;
+    }
+
+    /// <summary>Writes the cross-reference stream of an incremental update, without <c>startxref</c>.</summary>
+    /// <param name="objects">The object writer of the update; no object may be open.</param>
+    /// <param name="streams">The stream writer over it.</param>
+    /// <param name="number">The object number of the stream, which is in <paramref name="sections"/>.</param>
+    /// <param name="sections">The runs of object numbers, in order; all of them but the stream are written.</param>
+    /// <param name="fileIdentifier">The 16 bytes of the identifier of the file.</param>
+    /// <param name="revisionIdentifier">The 16 bytes of the identifier of the revision.</param>
+    /// <param name="infoObjectNumber">The number of the information dictionary, or 0.</param>
+    /// <param name="encryptObjectNumber">The number of the encryption dictionary, or 0.</param>
+    /// <param name="previous">The offset of the cross-reference section before this one.</param>
+    public static void WriteUpdate(
+        PdfObjectWriter objects,
+        PdfStreamWriter streams,
+        int number,
+        IReadOnlyList<(int First, int Count)> sections,
+        ReadOnlySpan<byte> fileIdentifier,
+        ReadOnlySpan<byte> revisionIdentifier,
+        int infoObjectNumber,
+        int encryptObjectNumber,
+        long previous)
+    {
+        ArgumentNullException.ThrowIfNull(objects);
+        ArgumentNullException.ThrowIfNull(streams);
+        ArgumentNullException.ThrowIfNull(sections);
+        long own = objects.Output.Position;
+        int width = BytesFor(own);
+        using PooledBufferWriter rows = new(256);
+        foreach ((int first, int count) in sections)
+        {
+            for (int item = first; item < first + count; item++)
+            {
+                Span<byte> row = rows.GetSpan(width + 2);
+                row[0] = 1;
+                PutBigEndian(row.Slice(1, width), item == number ? own : objects.GetOffset(item));
+                row[width + 1] = 0;
+                rows.Advance(width + 2);
+            }
+        }
+
+        var state = new UpdateState(objects.ObjectCount, width, sections, fileIdentifier.ToArray(), revisionIdentifier.ToArray(), infoObjectNumber, encryptObjectNumber, previous);
+        _ = streams.Write(number, rows.WrittenSpan, PdfStreamFilter.Flate, state, s_writeUpdateEntries, encrypt: false);
     }
 
     /// <summary>The number of bytes that hold a value: 1 for 0 to 255, 2 up to 65,535, and so on; never 0.</summary>
@@ -274,6 +342,16 @@ internal static class CrossReferenceStream
             value >>= 8;
         }
     }
+
+    private sealed record UpdateState(
+        int Size,
+        int Width,
+        IReadOnlyList<(int First, int Count)> Sections,
+        byte[] FileIdentifier,
+        byte[] RevisionIdentifier,
+        int InfoObjectNumber,
+        int EncryptObjectNumber,
+        long Previous);
 
     private sealed record StreamState(int Size, int Width2, int Width3, byte[] FileIdentifier, int InfoObjectNumber, int EncryptObjectNumber);
 }

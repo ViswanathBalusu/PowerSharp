@@ -132,6 +132,9 @@ internal sealed partial class PdfPageEmitter
     /// <summary>Gets where the content stream is on the page, which the size of pattern tiles is measured on (FR-PDF-134).</summary>
     public StreamPlacement Placement { get; init; } = StreamPlacement.Unknown;
 
+    /// <summary>Gets a value indicating whether a translucent page background is blended with the white of the paper, as PDF/A-1 needs (FR-PDF-102).</summary>
+    public bool IsBackgroundOpaque { get; init; }
+
     /// <summary>Gets the resources that the content stream names.</summary>
     public PdfResourceScope Resources { get; }
 
@@ -184,7 +187,7 @@ internal sealed partial class PdfPageEmitter
                 CultureInfo.InvariantCulture,
                 $"<</Type/Background/BBox[0 0 {(decimal)page.PageSize.Width:0.####} {(decimal)page.PageSize.Height:0.####}]>>")));
             _content.WriteOperator("BDC"u8);
-            _content.FillPath(rectangle, FillRule.NonZero, background);
+            _content.FillPath(rectangle, FillRule.NonZero, IsBackgroundOpaque ? OnPaper(background) : background);
             _content.WriteOperator("EMC"u8);
         }
 
@@ -196,6 +199,12 @@ internal sealed partial class PdfPageEmitter
         }
 
         _content.Finish();
+    }
+
+    private static ColorF OnPaper(ColorF color)
+    {
+        float paper = 1f - color.A;
+        return new ColorF((color.R * color.A) + paper, (color.G * color.A) + paper, (color.B * color.A) + paper, 1f);
     }
 
     /// <summary>Opens a text object with <c>BT</c>; scopes that are not written yet are written first.</summary>
@@ -393,6 +402,11 @@ internal sealed partial class PdfPageEmitter
                             break;
                         }
 
+                        if (DrawGradientAsPixels(page.Resources[fill.Path], fill.FillRule, null, fillPaint, ct))
+                        {
+                            break;
+                        }
+
                         if (_paints is not null && NonSolidPaintRouter.Handles(fillPaint))
                         {
                             // S27.06: gradients become shadings, with the opacity of a layer written in place folded into the stops.
@@ -542,9 +556,35 @@ internal sealed partial class PdfPageEmitter
         return true;
     }
 
+    // FR-PDF-115 and FR-PDF-119: a gradient that no shading can express is a raster island of the fill or stroke. PDF/A-1 has it flattened before.
+    private bool DrawGradientAsPixels(Path path, FillRule fillRule, StrokeStyle? style, Paint paint, CancellationToken ct)
+    {
+        if (_patternIslands is null || _paints is null || path.IsEmpty || !NonSolidPaintRouter.NeedsPixels(paint, PatternIslandWriter.GetCover(path, style), style))
+        {
+            return false;
+        }
+
+        if (style is not { IsHairline: true })
+        {
+            _ = _paints.Gradients.Extension.Check(paint, PatternIslandWriter.GetCover(path, style));
+        }
+
+        if (!_patternIslands.TryDraw(_content, _page!, path, fillRule, style, paint, _scaledOpacity, Placement, Resources, ct))
+        {
+            throw DepthLimit();
+        }
+
+        return true;
+    }
+
     // FR-PDF-056: the outline of a dashed stroke has only the dashes near the page, and a stroke with more of them than a file can hold is a raster island.
     private bool DrawStrokeAsPixels(Path path, StrokeStyle style, Paint paint, CancellationToken ct)
     {
+        if (DrawGradientAsPixels(path, default, style, paint, ct))
+        {
+            return true;
+        }
+
         if (!IsTooFine(path, style, paint))
         {
             return false;

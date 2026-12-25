@@ -491,8 +491,8 @@ public sealed class XmpWriterTests
 
         XElement[] entries = [.. description.Element(s_pdfd + "declarations")!.Element(s_rdf + "Bag")!.Elements(s_rdf + "li")];
         Assert.AreEqual(2, entries.Length);
-        Assert.AreEqual("http://pdfa.org/declarations/wtpdf#accessibility1.0", (string?)entries[0].Element(s_pdfd + "conformsTo")!.Attribute(s_rdf + "resource"));
-        Assert.AreEqual("http://pdfa.org/declarations/wtpdf#reuse1.0", (string?)entries[1].Element(s_pdfd + "conformsTo")!.Attribute(s_rdf + "resource"));
+        Assert.AreEqual("http://pdfa.org/declarations/wtpdf#accessibility1.0", (string?)entries[0].Element(s_pdfd + "conformsTo"));
+        Assert.AreEqual("http://pdfa.org/declarations/wtpdf#reuse1.0", (string?)entries[1].Element(s_pdfd + "conformsTo"));
         Assert.AreEqual("Resource", (string?)entries[0].Attribute(s_rdf + "parseType"));
     }
 

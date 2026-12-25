@@ -5,16 +5,19 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using PowerSharp.Export.Pdf.Diagnostics;
 using PowerSharp.Export.Pdf.Images;
 using PowerSharp.Export.Pdf.Metadata;
 using PowerSharp.Export.Pdf.Navigation;
 using PowerSharp.Export.Pdf.Profiles;
 using PowerSharp.Export.Pdf.Security;
+using PowerSharp.Export.Pdf.Signing;
 using PowerSharp.Export.Pdf.Structure;
 using PowerSharp.Export.Pdf.Text;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Export.Shared;
+using PowerSharp.Formats.Pptx.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Text;
@@ -53,6 +56,9 @@ internal sealed class PdfExportJob : IDisposable
     private PdfDocumentWriter? _writer;
     private PlannerOptions _planner = PlannerOptions.Default;
     private FontProvider? _fallbackFonts;
+    private PackageSpool? _unsigned;
+    private ByteRangePatcher? _signed;
+    private DateTimeOffset _signingTime;
 
     /// <summary>Initializes a new instance and validates the options.</summary>
     /// <param name="presentation">The presentation.</param>
@@ -76,7 +82,6 @@ internal sealed class PdfExportJob : IDisposable
         _ct.ThrowIfCancellationRequested();
         PdfProfile profile = PdfProfileResolver.Resolve(_options, _reporter);
         PdfCompliance compliance = profile.Compliance;
-        PdfAProfile.RequireSupported(compliance, _reporter);
         if (PdfAProfile.NeedsStructure(compliance))
         {
             PdfUaProfile.RequireSlides(compliance, _options.Layout, _reporter);
@@ -105,7 +110,13 @@ internal sealed class PdfExportJob : IDisposable
 
         ResourceLimits limits = _options.Runtime.Limits ?? ResourceLimits.Server;
         _planner = new PlannerOptions { IslandDpi = _options.Images.RasterIslandDpi, Limits = limits, Diagnostics = _reporter, BackendName = "pdf" };
-        _writer = new PdfDocumentWriter(_output, CreateSettings(limits));
+        if (_options.Signature is { } signature)
+        {
+            _signingTime = signature.SigningTime ?? _options.Runtime.Time.GetUtcNow();
+            _unsigned = new PackageSpool(_presentation.Blobs);
+        }
+
+        _writer = new PdfDocumentWriter(_unsigned ?? _output, CreateSettings(limits));
         _reporter.ThrowIfAborted();
         _writer.BeginDocument(new DocumentInfo(pageCountHint: _source.Pages.Count));
         if (!_pipeline.HasPage)
@@ -136,6 +147,33 @@ internal sealed class PdfExportJob : IDisposable
         _pipeline.Report(_pipeline.Written, ExportProgress.FinishPhase);
     }
 
+    /// <summary>Gets a value indicating whether the finished file is still to be signed and copied to the output.</summary>
+    public bool NeedsSignature => _options.Signature is not null;
+
+    /// <summary>Signs the finished file (spec 27 section 6.16).</summary>
+    /// <returns>A task for the callbacks of the signer.</returns>
+    public async Task SignAsync()
+    {
+        PdfDocumentWriter writer = _writer!;
+        var signer = new PdfDocumentSigner(_options.Signature!, _signingTime, _unsigned!, _reporter);
+        _signed = await signer.SignAsync(writer.Revision!, writer.SignaturePlaces, writer.SignatureFields!, _ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Copies the signed file to the output.</summary>
+    public void WriteSigned()
+    {
+        _signed!.CopyTo(_output, _ct);
+        _output.Flush();
+    }
+
+    /// <summary>Copies the signed file to an output that sees only asynchronous calls.</summary>
+    /// <param name="output">The output.</param>
+    /// <returns>A task for the copy.</returns>
+    public Task WriteSignedAsync(Stream output)
+    {
+        return _signed!.CopyToAsync(output, _ct);
+    }
+
     /// <summary>Closes the job and returns its result.</summary>
     /// <returns>The result.</returns>
     public PdfExportResult Complete()
@@ -157,7 +195,7 @@ internal sealed class PdfExportJob : IDisposable
             OutlineItems: _navigation.OutlineItemCount,
             StructureElements: writer.StructureElementCount,
             EmbeddedFiles: writer.Files.Count);
-        long bytes = writer.BytesWritten;
+        long bytes = _signed?.Length ?? writer.BytesWritten;
         ReadOnlyMemory<byte> fileId = writer.FileId!.Value;
 
         int written = _pipeline!.Written;
@@ -166,13 +204,15 @@ internal sealed class PdfExportJob : IDisposable
         // The session reports its summary when it closes, which belongs to the result.
         Dispose();
         _ = _reporter.Complete();
-        return new PdfExportResult(new ExportSummary("pdf", written, bytes, _collector.Diagnostics), _options.Compliance, fileId, statistics);
+        PdfCompliance compliance = writer.IsSettledAsPdfA4 ? _options.Compliance with { PdfA = PdfAPart.A4 } : _options.Compliance;
+        return new PdfExportResult(new ExportSummary("pdf", written, bytes, _collector.Diagnostics), compliance, fileId, statistics);
     }
 
     public void Dispose()
     {
         _pipeline?.Dispose();
         _writer?.Dispose();
+        _unsigned?.Dispose();
         _scene?.Dispose();
         _fallbackFonts?.Dispose();
     }
@@ -241,6 +281,17 @@ internal sealed class PdfExportJob : IDisposable
                     EncryptMetadata = encryption.EncryptMetadata,
                     Random = encryption.Random,
                 },
+            Signature = _options.Signature is { } signature
+                ? new PdfSignatureFieldSettings
+                {
+                    Reason = signature.Reason,
+                    Location = signature.Location,
+                    ContactInfo = signature.ContactInfo,
+                    SigningTime = _signingTime,
+                    ReservedBytes = signature.ReservedContentsBytes,
+                    HasDocumentTimestamp = signature.Level == PadesLevel.BLTA,
+                }
+                : null,
             IslandRenderer = new ManagedRasterBackend(
                 new RasterBackendOptions { Limits = RasterLimits.From(limits), ImageMaterializer = _session!.ImageMaterializer, Diagnostics = _sink }),
             RasterIslandPixelLimit = limits.MaxRasterIslandPixels,
@@ -266,6 +317,7 @@ internal sealed class PdfExportJob : IDisposable
             },
             MetafileRasterDpi = images.MetafilesAsPng ? images.MetafileRasterDpi : null,
             Tagged = _options.Accessibility.Tagged,
+            MathMLForFormulas = _options.Accessibility.MathMLForFormulas,
             LayoutAttributes = _options.Accessibility.LayoutAttributes,
             DisplayDocTitle = _options.Navigation.DisplayDocTitle,
             PageMode = _options.Navigation.PageMode switch

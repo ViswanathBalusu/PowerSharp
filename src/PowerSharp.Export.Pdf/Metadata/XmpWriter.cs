@@ -457,7 +457,7 @@ internal static class XmpWriter
             foreach (string uri in identification.Declarations)
             {
                 body.Line(5, "<rdf:li rdf:parseType=\"Resource\">");
-                body.Line(6, "<pdfd:conformsTo rdf:resource=\"" + EscapeAttribute(uri) + "\"/>");
+                body.Line(6, "<pdfd:conformsTo>" + EscapeText(uri) + "</pdfd:conformsTo>");
                 body.Line(5, "</rdf:li>");
             }
 

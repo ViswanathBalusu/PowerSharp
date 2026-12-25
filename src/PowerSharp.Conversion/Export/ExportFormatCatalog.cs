@@ -38,11 +38,11 @@ internal static class ExportFormatCatalog
     private static readonly string[] s_web = ["slides", "notes"];
     private static readonly string[] s_slides = ["slides"];
 
-    // The tokens that this version writes completely; PDF/A-4, PDF/UA-2 and WTPDF are refused with PSA2703 until it does.
+    // The tokens that are complete by themselves; WTPDF comes only together with PDF/UA-2, as pdfua-2+wtpdf-reuse.
     private static readonly string[] s_tokens =
     [
         "pdf-1.4", "pdf-1.5", "pdf-1.6", "pdf-1.7", "pdf-2.0", "pdfa-1a", "pdfa-1b", "pdfa-2a", "pdfa-2b", "pdfa-2u", "pdfa-3a", "pdfa-3b", "pdfa-3u",
-        "pdfua-1",
+        "pdfa-4", "pdfa-4f", "pdfa-4e", "pdfua-1", "pdfua-2",
     ];
 
     /// <summary>Gets the formats, in the order of the specification.</summary>

@@ -48,17 +48,9 @@ internal enum PdfListNumbering
 /// table heads a column and any other one a row, and the labels of the items give the numbering.
 /// </remarks>
 /// <param name="writeLayout">Whether figures, formulas and tables have a Layout attribute object with their bounds.</param>
-internal sealed class StructureAttributeWriter(bool writeLayout = true)
+/// <param name="pdf20">Whether the file is PDF 2.0, in which a list with marks that have no name is <c>Unordered</c> (ISO 32000-2 Table 382).</param>
+internal sealed class StructureAttributeWriter(bool writeLayout = true, bool pdf20 = false)
 {
-    /// <summary>Gets the standard structure type of a role.</summary>
-    /// <param name="role">The role.</param>
-    /// <param name="pdf20">Whether the type is one of the PDF 2.0 namespace, which calls a note <c>FENote</c>.</param>
-    /// <returns>The name without the solidus.</returns>
-    public static string GetTypeName(StructureRole role, bool pdf20 = false)
-    {
-        return pdf20 && role == StructureRole.Note ? "FENote" : role.ToString();
-    }
-
     /// <summary>Writes the entries into the open dictionary of the element.</summary>
     /// <param name="values">The dictionary.</param>
     /// <param name="element">The element.</param>
@@ -97,7 +89,7 @@ internal sealed class StructureAttributeWriter(bool writeLayout = true)
             case StructureRole.L:
                 BeginAttributes(values, "List"u8);
                 values.WriteName("ListNumbering"u8);
-                values.WriteName(tag.ListNumbering?.ToString() ?? GetListNumbering(GetLabels(element)).ToString());
+                values.WriteName(GetListNumbering(element));
                 values.EndDictionary();
                 break;
             default:
@@ -179,6 +171,14 @@ internal sealed class StructureAttributeWriter(bool writeLayout = true)
         return roman ? (lower ? PdfListNumbering.LowerRoman : PdfListNumbering.UpperRoman)
             : isAlphabetic ? (lower ? PdfListNumbering.LowerAlpha : PdfListNumbering.UpperAlpha)
             : PdfListNumbering.None;
+    }
+
+    // ISO 14289-2 section 8.2.5.25: a list whose items have labels must not say that it has no numbering.
+    private string GetListNumbering(PdfStructureElement list)
+    {
+        List<string> labels = GetLabels(list);
+        string numbering = list.Tag.ListNumbering?.ToString() ?? GetListNumbering(labels).ToString();
+        return pdf20 && labels.Count > 0 && numbering == nameof(PdfListNumbering.None) ? "Unordered" : numbering;
     }
 
     private static List<string> GetLabels(PdfStructureElement list)

@@ -27,7 +27,7 @@ namespace PowerSharp.Export.Pdf.Shading;
 /// (<see cref="PdfContentWriter.TryCreateStrokeOutline"/>, within the outline tolerance of the content writer in the space at the start of the
 /// stream) and the outline is filled like a gradient fill with the nonzero rule. A hairline has no outline; its width is one device pixel,
 /// which a fill cannot express, so a hairline with a gradient is refused with <see cref="NotSupportedException"/>, and so is an outline beyond
-/// the single-precision range.
+/// the single-precision range. The page emitter draws what <see cref="NeedsPixels"/> names as a raster island instead.
 /// </para>
 /// <para>
 /// <b>Glyph fills</b> (<see cref="TryFillGlyphs{TState}"/>, FR-PDF-119, section 6.5 step 7): <c>q BT 7 Tr</c>, the glyphs that the caller
@@ -78,6 +78,19 @@ internal sealed class NonSolidPaintRouter
     public static bool Handles(Paint? paint)
     {
         return paint is LinearGradientPaint or RadialGradientPaint or RectGradientPaint or ShapeGradientPaint or SweepGradientPaint;
+    }
+
+    /// <summary>
+    /// Tells whether a fill or stroke cannot be a shading and is drawn as a raster island: a gradient that repeats too often (FR-PDF-115), and a gradient on a hairline,
+    /// which has no outline to fill (FR-PDF-119).
+    /// </summary>
+    /// <param name="paint">The paint.</param>
+    /// <param name="cover">The bounds of what is painted, in the space of the command.</param>
+    /// <param name="style">The stroke, or <see langword="null"/> for a fill.</param>
+    /// <returns><see langword="true"/> when it needs pixels.</returns>
+    public static bool NeedsPixels(Paint paint, RectangleF cover, StrokeStyle? style)
+    {
+        return Handles(paint) && (style is { IsHairline: true } || (paint is LinearGradientPaint or RadialGradientPaint && !GradientExtension.Evaluate(paint, cover).IsWithin));
     }
 
     /// <summary>Returns a gradient with the alpha of every stop multiplied by an opacity.</summary>

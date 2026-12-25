@@ -30,7 +30,7 @@
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 162 | 131 | 0 | 0 | 250.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 97 | 0 | 0 | 172 |
 | [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 78 | 0 | 0 | 180 |
-| [E27](E27-pdf-export.md) | PDF export | 26 | 145 | 111 | 0 | 0 | 209.3 |
+| [E27](E27-pdf-export.md) | PDF export | 26 | 145 | 124 | 0 | 0 | 209.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 40 | 0 | 0 | 58.5 |
 | [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 54 | 0 | 0 | 83.5 |
 | [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 80 | 0 | 0 | 143 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 64 | 0 | 0 | 148.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 219 | 153 | 0 | 0 | 328 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 121 | 0 | 0 | 253 |
-| **Total** | | 929 | 4872 | 3963 | 0 | 1 | 7141.5 |
+| **Total** | | 929 | 4872 | 3976 | 0 | 1 | 7141.5 |
 
 Requirements defined in the spec: 8864.
 

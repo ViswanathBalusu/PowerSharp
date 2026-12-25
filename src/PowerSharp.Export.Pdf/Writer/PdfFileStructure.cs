@@ -119,10 +119,11 @@ internal static class PdfFileStructure
     /// <param name="fileIdentifier">The 16 bytes of the identifier.</param>
     /// <param name="infoObjectNumber">The number of the information dictionary, or 0.</param>
     /// <param name="encryptObjectNumber">The number of the encryption dictionary, or 0.</param>
+    /// <param name="revisionIdentifier">The second string of <c>/ID</c> in an incremental update, or empty when it is the first one.</param>
     /// <exception cref="ArgumentNullException"><paramref name="values"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="fileIdentifier"/> is not 16 bytes long.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="size"/> is below 3.</exception>
-    public static void WriteTrailerEntries(PdfValueWriter values, int size, ReadOnlySpan<byte> fileIdentifier, int infoObjectNumber, int encryptObjectNumber)
+    public static void WriteTrailerEntries(PdfValueWriter values, int size, ReadOnlySpan<byte> fileIdentifier, int infoObjectNumber, int encryptObjectNumber, ReadOnlySpan<byte> revisionIdentifier = default)
     {
         ArgumentNullException.ThrowIfNull(values);
         ArgumentOutOfRangeException.ThrowIfLessThan(size, 3);
@@ -138,7 +139,7 @@ internal static class PdfFileStructure
         values.WriteName("ID"u8);
         values.BeginArray();
         values.WriteHexString(fileIdentifier);
-        values.WriteHexString(fileIdentifier);
+        values.WriteHexString(revisionIdentifier.IsEmpty ? fileIdentifier : revisionIdentifier);
         values.EndArray();
         if (infoObjectNumber != 0)
         {

@@ -12,17 +12,17 @@ internal static class NamedDestinationWriter
 {
     /// <summary>Writes the tree.</summary>
     /// <param name="objects">The object layer.</param>
-    /// <param name="slides">The identifier of each exported slide and the object number of its page.</param>
+    /// <param name="slides">The identifier of each exported slide and its page.</param>
     /// <returns>The object number of the root.</returns>
-    public static int Write(PdfObjectWriter objects, IReadOnlyList<(uint SlideId, int PageObject)> slides)
+    public static int Write(PdfObjectWriter objects, IReadOnlyList<(uint SlideId, PageDestination Destination)> slides)
     {
-        var entries = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach ((uint id, int page) in slides)
+        var entries = new Dictionary<string, PageDestination>(StringComparer.Ordinal);
+        foreach ((uint id, PageDestination page) in slides)
         {
             entries.TryAdd(string.Create(CultureInfo.InvariantCulture, $"slide-{id}"), page);
         }
 
         // The writer sorts the keys by their bytes.
-        return NumberTreeWriter.WriteNameTree<int>(objects, [.. entries], DestinationResolver.WriteFit);
+        return NumberTreeWriter.WriteNameTree<PageDestination>(objects, [.. entries], static (values, destination) => destination.WriteNamed(values));
     }
 }

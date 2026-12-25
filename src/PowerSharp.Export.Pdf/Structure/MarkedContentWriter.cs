@@ -168,7 +168,7 @@ internal sealed class MarkedContentWriter
         PdfStructureElement element = _structure.Current;
         int id = _structure.AddContent(_key, _stream);
         bool isSpan = element.Role == StructureRole.Span;
-        WriteSequence(StructureAttributeWriter.GetTypeName(element.Role), values =>
+        WriteSequence(_structure.GetTypeName(element), values =>
         {
             values.WriteName("MCID"u8);
             values.WriteInteger(id);

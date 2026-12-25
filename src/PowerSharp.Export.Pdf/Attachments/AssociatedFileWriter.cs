@@ -112,7 +112,7 @@ internal sealed class AssociatedFileWriter(PdfObjectWriter objects, DateTimeOffs
                 _ = streams.Write(stream, payload.Data.Span, PdfStreamFilter.Flate, (payload, date, dateForm), WriteStreamEntries);
             }
 
-            WriteSpecification(packer.BeginObject(entry.Number), entry, stream);
+            WriteSpecification(packer.BeginObject(entry.Number), entry, stream, dateForm == PdfDateForm.Pdf2);
             packer.EndObject();
             names.Add(new KeyValuePair<string, int>(entry.Name, entry.Number));
         }
@@ -120,7 +120,7 @@ internal sealed class AssociatedFileWriter(PdfObjectWriter objects, DateTimeOffs
         return NumberTreeWriter.WriteNameTree(objects, names, static (values, number) => values.WriteReference(number));
     }
 
-    private static void WriteSpecification(PdfValueWriter values, Entry entry, int stream)
+    private static void WriteSpecification(PdfValueWriter values, Entry entry, int stream, bool needsDescription)
     {
         values.BeginDictionary();
         values.WriteName("Type"u8);
@@ -129,10 +129,13 @@ internal sealed class AssociatedFileWriter(PdfObjectWriter objects, DateTimeOffs
         values.WriteTextString(entry.Name);
         values.WriteName("UF"u8);
         values.WriteTextString(entry.Name);
-        if (!string.IsNullOrEmpty(entry.Payload.Description))
+
+        // ISO 14289-2 section 8.14.1 asks for a description of every embedded file; its name is the least there is.
+        string? description = string.IsNullOrEmpty(entry.Payload.Description) && needsDescription ? entry.Name : entry.Payload.Description;
+        if (!string.IsNullOrEmpty(description))
         {
             values.WriteName("Desc"u8);
-            values.WriteTextString(entry.Payload.Description);
+            values.WriteTextString(description);
         }
 
         values.WriteName("AFRelationship"u8);

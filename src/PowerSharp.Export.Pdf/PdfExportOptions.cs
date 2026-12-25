@@ -62,6 +62,10 @@ public sealed record PdfExportOptions
     /// <summary>Gets the passwords and permissions, or <see langword="null"/> (the default) to write a file that is not encrypted.</summary>
     public PdfEncryptionOptions? Encryption { get; init; }
 
+    /// <summary>Gets the PAdES signature, or <see langword="null"/> (the default) to write a file that is not signed.</summary>
+    /// <remarks>A signed file is written to memory or a temporary file first, within the limits of the presentation's blob store, and copied to the output when it is complete.</remarks>
+    public PdfSignatureOptions? Signature { get; init; }
+
     /// <summary>Gets the extension that can add files and metadata, or <see langword="null"/> (the default) for none.</summary>
     public IPdfExportExtension? Extension { get; init; }
 
@@ -95,5 +99,6 @@ public sealed record PdfExportOptions
         Navigation.Validate();
         Metadata.Validate();
         Encryption?.Validate();
+        Signature?.Validate();
     }
 }

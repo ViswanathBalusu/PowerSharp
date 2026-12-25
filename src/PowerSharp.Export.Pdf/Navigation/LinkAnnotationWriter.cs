@@ -9,8 +9,8 @@ namespace PowerSharp.Export.Pdf.Navigation;
 /// <summary>What a link does: one of the three.</summary>
 /// <param name="Uri">The URI of a URI action.</param>
 /// <param name="Named">The name of a named action.</param>
-/// <param name="PageObject">The object number of the page of an explicit destination.</param>
-internal readonly record struct PdfLinkAction(string? Uri = null, string? Named = null, int PageObject = 0);
+/// <param name="Destination">The page that the link shows.</param>
+internal readonly record struct PdfLinkAction(string? Uri = null, string? Named = null, PageDestination Destination = default);
 
 /// <summary>The dictionaries of link annotations (spec 27 FR-PDF-064, FR-PDF-230, SR-PDF-031): no border, printed, no appearance.</summary>
 internal static class LinkAnnotationWriter
@@ -57,10 +57,9 @@ internal static class LinkAnnotationWriter
             values.EndArray();
         }
 
-        if (action.PageObject != 0)
+        if (action.Destination.Page != 0)
         {
-            values.WriteName("Dest"u8);
-            DestinationResolver.WriteFit(values, action.PageObject);
+            action.Destination.WriteEntry(values);
         }
         else
         {

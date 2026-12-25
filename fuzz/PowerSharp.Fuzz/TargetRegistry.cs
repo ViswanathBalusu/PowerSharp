@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Fuzz.AgentDoors;
+using PowerSharp.Fuzz.Pdf;
 using PowerSharp.Fuzz.Provenance;
 using PowerSharp.Fuzz.Raster;
 using PowerSharp.Fuzz.Scene;
@@ -119,6 +120,9 @@ public sealed class TargetRegistry
             // PowerSharp.Rendering, scene construction and the rasterizer
             .Register(new SceneBuildFuzzTarget())
             .Register(new RasterFuzzTarget())
+
+            // PowerSharp.Export.Pdf, random display lists
+            .Register(new PdfExportFuzzTarget())
 
             // PowerSharp.Export.Xps, random display lists
             .Register(new XpsExportFuzzTarget())

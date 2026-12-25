@@ -73,11 +73,17 @@ internal sealed class PdfObjectWriter
 
     /// <summary>Creates an object writer.</summary>
     /// <param name="output">The destination of every byte; the writer neither flushes nor disposes it.</param>
+    /// <param name="existingObjects">For an incremental update: the number of object numbers that the file has, 0 included.</param>
     /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
-    public PdfObjectWriter(CountingOutput output)
+    public PdfObjectWriter(CountingOutput output, int existingObjects = 0)
     {
         ArgumentNullException.ThrowIfNull(output);
         Output = output;
+        while (_offsets.Count < existingObjects)
+        {
+            _offsets.Add(NotWritten);
+        }
+
         Values = new PdfValueWriter(output);
     }
 

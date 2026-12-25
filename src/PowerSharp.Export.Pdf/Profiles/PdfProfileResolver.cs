@@ -83,8 +83,8 @@ internal static class PdfProfileResolver
             }
         }
 
-        // FR-PDF-297. An extension can add files, which is known only at the end of the export, so it keeps the level.
-        if (compliance.PdfA == PdfAPart.A4f && !options.Attachments.EmbedOleData && !options.Attachments.FileAttachmentAnnotations && options.Extension is null)
+        // FR-PDF-297. Whether a formula or the extension adds a file is known only at the end of the export, which then settles the level.
+        if (compliance.PdfA == PdfAPart.A4f && !PdfA4Profile.MayEmbedFiles(options) && !(accessible && options.Accessibility.MathMLForFormulas))
         {
             compliance = compliance with { PdfA = PdfAPart.A4 };
             forced.Add(new PdfProfileRule("PdfA", compliance.PdfA.ToString(), "PDF/A-4f is for documents with embedded files, and nothing is embedded.", true));

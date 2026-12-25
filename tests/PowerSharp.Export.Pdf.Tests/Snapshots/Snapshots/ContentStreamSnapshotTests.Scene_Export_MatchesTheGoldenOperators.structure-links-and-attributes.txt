@@ -1,0 +1,14 @@
+% page
+1 0 0 -1 0 60 cm
+/Artifact <</Type/Background/BBox[0 0 120 60]>> BDC
+1 1 1 rg
+0 0 120 60 re
+f
+EMC
+0.2 0.3999 0.8 rg
+12 12 36 24 re
+f
+0.8 0.2 0.2 rg
+60 12 48 24 re
+60 42 30 12 re
+f

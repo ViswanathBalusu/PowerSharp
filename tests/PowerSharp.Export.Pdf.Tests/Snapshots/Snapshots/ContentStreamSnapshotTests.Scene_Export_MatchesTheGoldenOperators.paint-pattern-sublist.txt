@@ -1,0 +1,102 @@
+% page
+1 0 0 -1 0 112 cm
+/Artifact <</Type/Background/BBox[0 0 168 112]>> BDC
+1 1 1 rg
+0 0 168 112 re
+f
+EMC
+q
+/Pattern cs
+/P1 scn
+4 4 48 48 re
+f
+Q
+q
+/Pattern cs
+/P2 scn
+60 4 48 48 re
+f
+Q
+q
+/Pattern cs
+/P3 scn
+116 4 48 48 re
+f
+Q
+q
+/Pattern cs
+/P4 scn
+4 60 48 48 re
+f
+Q
+q
+/Pattern cs
+/P5 scn
+60 60 48 48 re
+f
+Q
+0.9099 0.9099 0.7844 rg
+116 60 48 48 re
+f
+q
+/Pattern cs
+/P6 scn
+116 60 48 48 re
+f
+Q
+% pattern /BBox[0 0 8 8] /XStep 8 /YStep 8 /Matrix[1 0 0 -1 0 112]
+0.106 0.1648 0.4197 rg
+/GS1 gs
+0 0 m
+4 0 l
+8 4 l
+8 8 l
+4 8 l
+0 4 l
+h
+f
+% pattern /BBox[0 0 6 6] /XStep 6 /YStep 6 /Matrix[1 0 0 -1 0 112]
+0.8511 0.3882 0.1177 rg
+/GS1 gs
+4.5 3 m
+4.5 3.8284 3.8284 4.5 3 4.5 c
+2.1716 4.5 1.5 3.8284 1.5 3 c
+1.5 2.1716 2.1716 1.5 3 1.5 c
+3.8284 1.5 4.5 2.1716 4.5 3 c
+h
+f
+% pattern /BBox[0 0 16 16] /XStep 16 /YStep 16 /Matrix[1 0 0 -1 0 112]
+0.0549 0.5413 0.5413 rg
+/GS1 gs
+0 0 8 8 re
+f
+8 8 8 8 re
+f
+% pattern /BBox[3 3 15.5 14.5] /XStep 12.5 /YStep 11.5 /Matrix[1 0 0 -1 0 112]
+0.106 0.1648 0.4197 rg
+/GS1 gs
+0 0 6 6 re
+f
+0.8511 0.3882 0.1177 rg
+3 3 6 6 re
+f
+% pattern /BBox[0 0 16 16] /XStep 16 /YStep 16 /Matrix[0.866 -0.5 -0.5 -0.866 4 108]
+0.0549 0.5413 0.5413 rg
+/GS1 gs
+0 0 8 8 re
+f
+8 8 8 8 re
+f
+% pattern /BBox[0 0 14 14] /XStep 14 /YStep 14 /Matrix[1 0 0 -1 2.5 109.5]
+0.8501 0.1001 0.1001 rg
+/GS1 gs
+0 0 10 10 re
+f
+0.1001 0.1001 0.8501 rg
+16 10 m
+16 13.3137 13.3137 16 10 16 c
+6.6863 16 4 13.3137 4 10 c
+4 6.6863 6.6863 4 10 4 c
+13.3137 4 16 6.6863 16 10 c
+h
+f

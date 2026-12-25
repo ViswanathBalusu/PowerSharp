@@ -38,10 +38,11 @@ internal sealed class CountingOutput : IBufferWriter<byte>, IDisposable
     /// <summary>Creates an output over a stream.</summary>
     /// <param name="stream">The destination; it must be writable. The writer does not seek, flush on dispose or close it.</param>
     /// <param name="bufferSize">The size of the buffer in bytes, 1 or more; larger writes bypass it.</param>
+    /// <param name="start">The length of the file that the stream is at the end of.</param>
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="stream"/> is not writable.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="bufferSize"/> is below 1.</exception>
-    public CountingOutput(Stream stream, int bufferSize = DefaultBufferSize)
+    public CountingOutput(Stream stream, int bufferSize = DefaultBufferSize, long start = 0)
     {
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentOutOfRangeException.ThrowIfLessThan(bufferSize, 1);
@@ -52,6 +53,7 @@ internal sealed class CountingOutput : IBufferWriter<byte>, IDisposable
 
         _stream = stream;
         _buffer = ArrayPool<byte>.Shared.Rent(bufferSize);
+        _flushed = start;
     }
 
     /// <summary>Gets the number of bytes written so far, that is, the offset at which the next byte lands in the file.</summary>

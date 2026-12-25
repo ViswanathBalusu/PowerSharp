@@ -698,7 +698,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  # veraPDF over the PDF/A-1 to PDF/A-3 and PDF/UA-1 exports of the built checkpoint decks and, where its files are present, the corpus (T27.15.06, T27.16.07,
+  # veraPDF over the PDF/A-1 to PDF/A-4, PDF/UA-1, PDF/UA-2 and WTPDF exports and the signed files of the built checkpoint decks and, where its files are present, the corpus (T27.15.06, T27.16.07,
   # spec 27 TR-PDF-020). The validator is the container image of the veraPDF project, pinned by digest and run without network;
   # the reports of failed files are attached.
   verapdf:
@@ -744,7 +744,7 @@ jobs:
         run: |
           export POWERSHARP_VERAPDF="$PWD/artifacts/verapdf/verapdf"
           export POWERSHARP_VERAPDF_REPORTS="$PWD/artifacts/verapdf/reports"
-          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.Pdf.VeraPdfTests|FullyQualifiedName~PowerSharp.Conformance.Pdf.PdfUaTests"
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.Pdf.VeraPdfTests|FullyQualifiedName~PowerSharp.Conformance.Pdf.PdfUaTests|FullyQualifiedName~PowerSharp.Conformance.Pdf.PadesValidationTests"
       - name: Upload the veraPDF reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

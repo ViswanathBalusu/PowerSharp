@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Fuzz.Pdf;
 using PowerSharp.Fuzz.Svg;
 using PowerSharp.Fuzz.Xps;
 using PowerSharp.Primitives.Diagnostics;
@@ -10,7 +11,7 @@ using PowerSharp.Testing.Conformance;
 
 namespace PowerSharp.Fuzz.Tests;
 
-/// <summary>Tests of the targets of the fixed-page exports (T28.12.04, TR-XPS-011; T29.16.04, TR-SVG-009). A finding of a campaign gets a test here.</summary>
+/// <summary>Tests of the targets of the fixed-page exports (T27.24.05, TR-PDF-026; T28.12.04, TR-XPS-011; T29.16.04, TR-SVG-009). A finding of a campaign gets a test here.</summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 public sealed class FixedPageExportTargetTests
@@ -18,6 +19,32 @@ public sealed class FixedPageExportTargetTests
     public static IEnumerable<int> Seeds()
     {
         return Enumerable.Range(0, 200);
+    }
+
+    [TestMethod]
+    [DynamicData(nameof(Seeds))]
+    [Requirement("TR-PDF-026")]
+    public void PdfExport_RandomList_GivesAFileThatTheParserTakes(int seed)
+    {
+        // Every version, profile and form of the file comes up for one seed in 32.
+        using OperationScope scope = Scope();
+        FuzzRunResult result = new PdfExportFuzzTarget().Run(PdfExportFuzzTarget.Input(seed, (byte)seed), scope);
+
+        // PDF/A-1 has numbers up to 32,767. A list with coordinates far beyond them is refused, because the file could not claim the standard.
+        bool isRefused = (seed & 3) == 3 && result.Digest!.EndsWith("because it has a number beyond the limits.", StringComparison.Ordinal);
+        Assert.AreEqual(isRefused ? "rejected-PS2701" : "pdf", result.Outcome, result.Digest);
+    }
+
+    [TestMethod]
+    [Requirement("TR-PDF-026")]
+    public void PdfExport_FileWithADamagedObject_IsAFinding()
+    {
+        using OperationScope scope = Scope();
+        byte[] file = PdfExportFuzzTarget.Export(PdfExportFuzzTarget.Input(1, 0), scope, out _);
+        int page = file.AsSpan().IndexOf("/Contents "u8);
+        file[page + "/Contents ".Length] = (byte)'9';
+
+        _ = Assert.Throws<InvalidOperationException>(() => PdfExportFuzzTarget.Check(file, isPacked: false, scope));
     }
 
     [TestMethod]

@@ -68,6 +68,7 @@
   <!-- T27.11.03: the text extractor of the tests of the PDF export; it reads the file with code of its own and uses no internal of the library. -->
   <ItemGroup>
     <Compile Include="..\PowerSharp.Export.Pdf.Tests\Text\PdfTextExtractor.cs" Link="Pdf\PdfTextExtractor.cs" />
+    <Compile Include="..\PowerSharp.Export.Pdf.Tests\Signing\SigningParts.cs" Link="Pdf\SigningParts.cs" />
   </ItemGroup>
 
   <!-- T29.11.04: the scanner of the unit tests of the SVG export; it shares no code with the exporter. -->

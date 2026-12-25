@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
 
 namespace PowerSharp.Export.Pdf.Writer;
 
@@ -128,5 +130,28 @@ internal static class CrossReferenceTable
         }
 
         return start;
+    }
+
+    /// <summary>Writes the table of an incremental update: the entry 0 and the given objects.</summary>
+    /// <param name="objects">The object writer of the update; no object may be open.</param>
+    /// <param name="sections">The runs of object numbers, in order; all of them are written.</param>
+    public static void WriteUpdate(PdfObjectWriter objects, IReadOnlyList<(int First, int Count)> sections)
+    {
+        ArgumentNullException.ThrowIfNull(objects);
+        ArgumentNullException.ThrowIfNull(sections);
+        CountingOutput output = objects.Output;
+        Span<byte> entry = stackalloc byte[EntryLength];
+        FormatFreeEntry(entry);
+        output.Write("xref\n0 1\n"u8);
+        output.Write(entry);
+        foreach ((int first, int count) in sections)
+        {
+            output.Write(Encoding.ASCII.GetBytes(string.Create(CultureInfo.InvariantCulture, $"{first} {count}\n")));
+            for (int number = first; number < first + count; number++)
+            {
+                FormatInUseEntry(objects.GetOffset(number), entry);
+                output.Write(entry);
+            }
+        }
     }
 }

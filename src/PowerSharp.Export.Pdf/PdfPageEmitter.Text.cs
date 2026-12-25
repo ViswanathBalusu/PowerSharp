@@ -114,7 +114,7 @@ internal sealed partial class PdfPageEmitter
             OutlineTextWriter.BeginActualText(_content, segment.ActualText, OutlineTextWriter.SpanTag);
         }
 
-        if (_paints is not null && NonSolidPaintRouter.Handles(fill))
+        if (_paints is not null && NonSolidPaintRouter.Handles(fill) && !(_patternIslands is not null && NonSolidPaintRouter.NeedsPixels(fill, bounds, null)))
         {
             if (!_paints.TryFillGlyphs(_content, Resources, fill, bounds, (shown, segment), static (content, state) => GlyphRunWriter.Show(content, state.shown, state.segment.Start, state.segment.End), _scaledOpacity))
             {
@@ -235,9 +235,18 @@ internal sealed partial class PdfPageEmitter
 
     private void FillOutline(Path outline, Paint paint, int depth, CancellationToken ct)
     {
+        if (DrawGradientAsPixels(outline, FillRule.NonZero, null, paint, ct))
+        {
+            return;
+        }
+
         if (paint is PatternPaint pattern && _patterns is not null)
         {
             FillWithPattern(outline, FillRule.NonZero, pattern, depth, ct);
+        }
+        else if (paint is ImagePaint image && _islands?.Images is { } pictures)
+        {
+            PaintWithImage(pictures, outline, FillRule.NonZero, null, image, depth, ct);
         }
         else if (_paints is not null && NonSolidPaintRouter.Handles(paint))
         {
@@ -262,6 +271,10 @@ internal sealed partial class PdfPageEmitter
         if (paint is PatternPaint pattern && _patterns is not null)
         {
             StrokeWithPattern(outline, style, pattern, depth, ct);
+        }
+        else if (paint is ImagePaint image && _islands?.Images is { } pictures)
+        {
+            PaintWithImage(pictures, outline, default, style, image, depth, ct);
         }
         else if (_paints is not null && NonSolidPaintRouter.Handles(paint))
         {

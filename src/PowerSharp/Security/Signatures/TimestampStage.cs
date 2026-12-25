@@ -2,8 +2,6 @@
 
 using System;
 using System.Security.Cryptography;
-using System.Security.Cryptography.Pkcs;
-using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
@@ -38,7 +36,10 @@ internal static class TimestampStage
             : DigestAlgorithm.Sha256;
         byte[] imprint = hash.HashData(CanonicalizationAlgorithm.C14N10.CanonicalizeElement(signatureValue, includeComments: false, prefixList: null));
         ReadOnlyMemory<byte> token = Request(request, imprint, scope.Cancellation);
-        Check(request, imprint, token, signingTime);
+        if (TimestampTokenCheck.FindFault(token, imprint, request.Hash, request.Certificate, signingTime) is { } fault)
+        {
+            throw Refused(request, fault);
+        }
 
         XmlElement unsigned = Xades(Xades(qualifyingProperties, "UnsignedProperties"), "UnsignedSignatureProperties");
         XmlElement timestamp = Xades(unsigned, "SignatureTimeStamp");
@@ -55,60 +56,6 @@ internal static class TimestampStage
     {
         ITimestampClient client = request.TimestampClient!;
         return Task.Run(() => client.GetTimestampTokenAsync(imprint, request.Hash, cancellationToken).AsTask(), cancellationToken).GetAwaiter().GetResult();
-    }
-
-    private static void Check(SignatureRequest request, byte[] imprint, ReadOnlyMemory<byte> encoded, DateTimeOffset signingTime)
-    {
-        if (encoded.Length > XadesVerifier.MaxTimestampTokenBytes)
-        {
-            throw Refused(request, "is larger than 64 KiB");
-        }
-
-        Rfc3161TimestampToken? token;
-        try
-        {
-            if (!Rfc3161TimestampToken.TryDecode(encoded, out token, out int consumed) || consumed != encoded.Length)
-            {
-                throw Refused(request, "is not a DER RFC 3161 token");
-            }
-        }
-        catch (CryptographicException)
-        {
-            throw Refused(request, "is not a DER RFC 3161 token");
-        }
-
-        Rfc3161TimestampTokenInfo info = token.TokenInfo;
-        if (!CryptographicOperations.FixedTimeEquals(imprint, info.GetMessageHash().Span))
-        {
-            throw Refused(request, "is over another value than the signature value");
-        }
-
-        X509Certificate2? authority = null;
-        bool verified;
-        try
-        {
-            // Checks the signature of the token, the imprint hash, and that the certificate is one for time-stamping that was valid at that time.
-            verified = token.VerifySignatureForHash(imprint, request.Hash, out authority);
-        }
-        catch (CryptographicException)
-        {
-            verified = false;
-        }
-
-        using (authority)
-        {
-            if (!verified)
-            {
-                throw Refused(request, "has no signature of a time-stamping certificate that it carries and that verifies");
-            }
-        }
-
-        // A signature whose time-stamp lies outside the validity of its certificate would verify as expired.
-        DateTimeOffset time = info.Timestamp;
-        if (time.UtcDateTime < request.Certificate.NotBefore.ToUniversalTime() || time.UtcDateTime > request.Certificate.NotAfter.ToUniversalTime())
-        {
-            throw Refused(request, FormattableString.Invariant($"has the time {time:u}, when the signing certificate was not valid (signing time {signingTime:u})"));
-        }
     }
 
     private static ArgumentException Refused(SignatureRequest request, string reason)

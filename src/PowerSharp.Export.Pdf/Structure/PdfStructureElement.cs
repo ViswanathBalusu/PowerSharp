@@ -35,6 +35,9 @@ internal sealed class PdfStructureElement(StructureTag tag, PdfStructureElement?
     /// <summary>Gets the 0-based index of the page whose content opened the element.</summary>
     public int PageIndex { get; } = pageIndex;
 
+    /// <summary>Gets or sets the object numbers of the file specifications of the element for <c>/AF</c> (PDF 2.0).</summary>
+    public IReadOnlyList<int> AssociatedFiles { get; set; } = [];
+
     /// <summary>Gets the children in reading order.</summary>
     public List<StructureKid> Kids { get; } = [];
 

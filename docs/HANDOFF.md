@@ -170,7 +170,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T33.07.02` | Done; no VBA signature made by Office was available, the tests sign with their own certificates |
 | `T21.21.02` | Deferred slide parsing gave different results and was not kept |
 | `T10.13.01`, `T10.13.03` | Picture corrections and sketched lines are drawn and tested; the comparison with PowerPoint (SSIM) needs reference pictures, `docs/research/picture-corrections.md` says how to make them |
-| `T27.15.06`, `T27.16.07`, `T18.32.03` | veraPDF was never run |
+| `T27.15.06`, `T27.16.07`, `T18.32.03`, `T27.17.06`, `T27.21.06` | veraPDF was never run here; the nightly job runs it. Signed files were checked with pdfsig, OpenSSL and qpdf. pdfsig does not know document time-stamps and shows that of B-LTA as "not yet verified" |
 | `T28.10.03`, `T28.14.02` | XPS schemas; publishing with NativeAOT |
 | `T28.13.03`, `T27.25.04` | Met on osx-arm64 (the PDF export adds 2.06 MB, limit 3 MB); the other Tier 1 RIDs run in CI only |
 | `T28.12.03`, `T28.12.04`, `T29.16.04` | Determinism, golden files and the fuzz targets `xps-export`, `svg-export` and `emf-export` are there, and SVG text extraction in a browser. Text extraction from the markup and with MuPDF is tested; the MuPDF part was never run, and the other Tier 1 RIDs are missing |

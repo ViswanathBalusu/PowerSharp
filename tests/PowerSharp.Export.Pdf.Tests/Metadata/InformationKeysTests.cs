@@ -156,7 +156,7 @@ public sealed class InformationKeysTests
 
     [TestMethod]
     [Requirement("FR-PDF-271")]
-    public void PdfA4File_WritesAtMostTheModificationDate()
+    public void PdfA4File_HasNoInformationDictionary()
     {
         PdfDocumentWriterSettings settings = ExportedPdf.PlainClassic with
         {
@@ -168,7 +168,9 @@ public sealed class InformationKeysTests
 
         byte[] file = ExportedPdf.Export([MetadataFiles.Scene()], settings);
 
-        Assert.AreEqual("<</ModDate(D:20260203040506+05'30)>>", MetadataFiles.InfoBody(file));
+        // ISO 19005-4 section 6.1.3: the trailer may name one only when the catalog has a /PieceInfo.
+        Assert.IsNull(MetadataFiles.InfoBody(file));
+        Assert.AreEqual("2026-02-03T04:05:06+05:30", (string?)MetadataFiles.Description(file).Element(System.Xml.Linq.XName.Get("ModifyDate", "http://ns.adobe.com/xap/1.0/")));
     }
 
     [TestMethod]

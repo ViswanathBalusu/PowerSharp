@@ -1,0 +1,139 @@
+% page
+1 0 0 -1 0 150 cm
+/Artifact <</Type/Background/BBox[0 0 160 150]>> BDC
+1 1 1 rg
+0 0 160 150 re
+f
+EMC
+0 0 0 rg
+0 0 8 150 re
+f
+1 1 1 rg
+8 0 8 150 re
+f
+0 0 0 rg
+16 0 8 150 re
+f
+1 1 1 rg
+24 0 8 150 re
+f
+0 0 0 rg
+32 0 8 150 re
+f
+1 1 1 rg
+40 0 8 150 re
+f
+0 0 0 rg
+48 0 8 150 re
+f
+1 1 1 rg
+56 0 8 150 re
+f
+0 0 0 rg
+64 0 8 150 re
+f
+1 1 1 rg
+72 0 8 150 re
+f
+0 0 0 rg
+80 0 8 150 re
+f
+1 1 1 rg
+88 0 8 150 re
+f
+0 0 0 rg
+96 0 8 150 re
+f
+1 1 1 rg
+104 0 8 150 re
+f
+0 0 0 rg
+112 0 8 150 re
+f
+1 1 1 rg
+120 0 8 150 re
+f
+0 0 0 rg
+128 0 8 150 re
+f
+1 1 1 rg
+136 0 8 150 re
+f
+0 0 0 rg
+144 0 8 150 re
+f
+1 1 1 rg
+152 0 8 150 re
+f
+q
+8 8 144 14 re
+W
+n
+/GS1 gs
+/Sh1 sh
+Q
+q
+8 24 144 14 re
+W
+n
+/GS2 gs
+/Sh2 sh
+Q
+q
+8 42 144 14 re
+W
+n
+/GS3 gs
+/Sh3 sh
+Q
+q
+8 58 144 14 re
+W
+n
+/GS4 gs
+/Sh2 sh
+Q
+q
+8 76 144 14 re
+W
+n
+/GS5 gs
+/Sh4 sh
+Q
+q
+8 92 144 14 re
+W
+n
+/GS6 gs
+/Sh5 sh
+Q
+q
+8 110 144 14 re
+W
+n
+/GS7 gs
+/Sh6 sh
+Q
+q
+8 126 144 14 re
+W
+n
+/GS8 gs
+/Sh5 sh
+Q
+% form /BBox[8 8 152 22]
+/Sh1 sh
+% form /BBox[8 24 152 38]
+/Sh1 sh
+% form /BBox[8 42 152 56]
+/Sh1 sh
+% form /BBox[8 58 152 72]
+/Sh1 sh
+% form /BBox[8 76 152 90]
+/Sh1 sh
+% form /BBox[8 92 152 106]
+/Sh1 sh
+% form /BBox[8 110 152 124]
+/Sh1 sh
+% form /BBox[8 126 152 140]
+/Sh1 sh
