@@ -1354,6 +1354,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends fonts-liberation
+      # The benchmarks of fonts and shaping take the fonts of the test set, checked against their hashes, from the corpus cache (T35.05.04).
+      - name: Fetch the test fonts
+        run: |
+          mkdir -p corpus/.cache
+          bash eng/fonts/install-test-fonts.sh --store "$PWD/corpus/.cache" --font-dir "$RUNNER_TEMP/fonts"
       - name: Run the harness
         run: |
           bash eng/ci/annotate.sh dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- run --out artifacts/benchmarks/harness
@@ -1729,13 +1734,179 @@ jobs:
             fi
           done
 
+  # T36.12.02 (FR-TST-461): the tests of tests/quarantine.json, which the test steps of ci and nightly leave out. Each runs once on every system. A test that
+  # fails is recorded and does not fail the job; `quarantine` below counts. Most nights the list is empty and the job ends after its second step.
+  quarantined-tests:
+    name: quarantined tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Count the quarantined tests
+        id: list
+        run: echo "count=$(jq '.tests | length' tests/quarantine.json)" >> "$GITHUB_OUTPUT"
+      - name: Install the .NET SDK
+        if: steps.list.outputs.count != '0'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Fetch the published schemas
+        if: steps.list.outputs.count != '0'
+        run: bash eng/ci/annotate.sh dotnet run tools/suites/FetchSuites.cs
+      - name: Run the quarantined tests
+        if: steps.list.outputs.count != '0'
+        run: |
+          dotnet run --project tools/flaky -c Release -- run-quarantined --quarantine tests/quarantine.json --results artifacts/quarantined \
+            --summary artifacts/quarantined.md --run-id "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" -- -c Release
+          cat artifacts/quarantined.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the outcomes
+        if: ${{ !cancelled() && steps.list.outputs.count != '0' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quarantined-tests-${{ matrix.os }}
+          path: artifacts/quarantined/
+          if-no-files-found: error
+          retention-days: 14
+
+  # T36.12.02 (FR-TST-461, FR-TST-462, spec 36 section 6.8): counts the flaky runs of each test in its last 20, over the runs of ci on main and of this
+  # workflow, and decides which tests are quarantined and which are released. The history goes from night to night as an artifact. The job fails when a test is
+  # quarantined for more than 14 days, or did not run. It writes nothing to the repository; quarantine-proposal does.
+  quarantine:
+    name: quarantine
+    needs: [test, test-musl, quarantined-tests]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      # gh run list and gh run download read the outcomes of this run and of ci, and the history of an earlier night.
+      actions: read
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      # Only runs of main hand the history on, so a run that somebody starts on another branch does not get into it.
+      - name: Download the history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts/history
+          for id in $(gh run list --workflow nightly.yml --branch main --limit 30 --json databaseId --jq '.[].databaseId'); do
+            if [ "$id" = "$GITHUB_RUN_ID" ]; then continue; fi
+            if gh run download "$id" --name test-history --dir artifacts/history 2>/dev/null; then
+              echo "The history of run $id."
+              break
+            fi
+          done
+          if [ ! -f artifacts/history/history.json ]; then
+            echo "::warning::No earlier run has a test history: a new one begins."
+            echo '{"runs":[]}' > artifacts/no-history.json
+          fi
+      # The results of a run are large (reports and dumps), so only outcomes.json stays. A run that was counted in an earlier night is not downloaded again.
+      - name: Download the outcomes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          fetch() {
+            rm -rf artifacts/download
+            gh run download "$1" --dir artifacts/download --pattern "$2" || { echo "No $2 in run $1."; return 0; }
+            (cd artifacts/download && find . -name outcomes.json | while IFS= read -r file; do
+              mkdir -p "../$3/$(dirname "$file")"
+              mv "$file" "../$3/$file"
+            done)
+            rm -rf artifacts/download
+          }
+          mkdir -p artifacts/outcomes artifacts/quarantined
+          known=artifacts/history/history.json
+          if [ ! -f "$known" ]; then known=artifacts/no-history.json; fi
+          for id in $(gh run list --workflow ci.yml --branch main --event push --status completed --limit 10 --json databaseId --jq '.[].databaseId'); do
+            if jq -e --arg id "$id" '.runs | index($id) == null' "$known" > /dev/null; then fetch "$id" 'test-results-*' "outcomes/ci/$id"; fi
+          done
+          fetch "$GITHUB_RUN_ID" 'test-results-*' outcomes/nightly
+          fetch "$GITHUB_RUN_ID" 'quarantined-tests-*' quarantined
+      - name: Apply the rules
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          status=0
+          dotnet run --project tools/flaky -c Release -- quarantine --quarantine tests/quarantine.json --history artifacts/history/history.json \
+            --outcomes artifacts/outcomes --quarantined artifacts/quarantined --today "$(date -u +%F)" --run-url "$RUN_URL" --out artifacts/quarantine || status=$?
+          if [ -f artifacts/quarantine/report.md ]; then cat artifacts/quarantine/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+          exit "$status"
+      - name: Upload the history
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-history
+          path: artifacts/quarantine/history.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload the proposal
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quarantine
+          path: artifacts/quarantine/
+          if-no-files-found: error
+          retention-days: 30
+
+  # T36.12.02 (FR-TST-461): the issues of the flaky tests and the pull request that changes tests/quarantine.json (eng/ci/propose-quarantine.sh). It is apart
+  # from the jobs that build and test, so that none of them can write to the repository, and it runs for the schedule only, on the default branch.
+  quarantine-proposal:
+    name: quarantine proposal
+    needs: [quarantine]
+    if: ${{ !cancelled() && github.event_name == 'schedule' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      # Pushes the branch quarantine/update, never the default branch.
+      contents: write
+      # Opens and updates the pull request of that branch.
+      pull-requests: write
+      # Opens and updates the issues with the label flaky-test.
+      issues: write
+      # Downloads the artifact of the job above.
+      actions: read
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the proposal
+        run: gh run download "$GITHUB_RUN_ID" --name quarantine --dir artifacts/quarantine
+      - name: Open or update the issues and the pull request
+        env:
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          gh auth setup-git
+          bash eng/ci/propose-quarantine.sh artifacts/quarantine
+
   # T02.05.08, FR-PLT-055: one issue for each job above that fails, closed when the job passes again (eng/ci/report-failures.sh, docs/dev/ci.md). The only
   # job here that writes issues for that; it is apart from the others, so that nothing that builds or tests has the permission. It runs for the
   # schedule only, which GitHub starts on the default branch only: no code and no text of a pull request gets here. `needs` names every other job
   # (ScheduledFailureWorkflowTests).
   report-failures:
     name: report failures
-    needs: [test, test-musl, test-arm, fuzz-pptx-reader, fuzz-imaging, verapdf, libreoffice, svg-browsers, web-browsers, player-performance, export-viewers, powerpoint, reliability, benchmarks, harness-benchmarks, startup-benchmarks, clean-build, performance, trend-store, dashboard]
+    needs: [test, test-musl, test-arm, fuzz-pptx-reader, fuzz-imaging, verapdf, libreoffice, svg-browsers, web-browsers, player-performance, export-viewers, powerpoint, reliability, benchmarks, harness-benchmarks, startup-benchmarks, clean-build, performance, trend-store, dashboard, quarantined-tests, quarantine, quarantine-proposal]
     if: ${{ !cancelled() && github.event_name == 'schedule' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -305,7 +305,7 @@ internal sealed class BodyLayouter
         LineMetrics metrics = flow.Metrics;
         LayoutParagraphStyle style = paragraph.Paragraph.Source.Style;
         BrokenLine line = narrowed == 0 ? flow.Line : flow.Line with { Area = flow.Line.Area with { EndPt = (float)(flow.Line.Area.EndPt - narrowed) } };
-        AlignedLine aligned = LineAligner.Align(paragraph, line, (float)(_width - narrowed), _profile);
+        AlignedLine aligned = LineAligner.Align(paragraph, line, (float)(_width - narrowed), _profile, _options.IsHighQualityJustification);
 
         // Measured in PowerPoint: the bullet goes with its line, as far before the text as at the start of the line.
         double moved = style.RightToLeft

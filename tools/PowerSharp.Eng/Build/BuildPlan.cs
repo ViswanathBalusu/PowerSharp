@@ -97,6 +97,9 @@ public sealed class BuildPlan
     /// <summary>The folder of the TRX files, dumps and outcomes of the CI test step (<c>powersharp-flaky run --results</c>).</summary>
     public const string TestResultsFolder = "artifacts/test-results";
 
+    /// <summary>The tests that are flaky and not part of the CI test step (FR-TST-461); the nightly job <c>quarantined-tests</c> runs them.</summary>
+    public const string QuarantineFile = "tests/quarantine.json";
+
     /// <summary>
     /// The folder of the solution filters <c>&lt;part&gt;.slnf</c>. Each test project of the solution is in exactly one, so that the parts together are
     /// the whole test run (<c>TestPartsTests</c>). CI runs every part on a runner of its own: one runner needs too long for all of them.
@@ -285,7 +288,7 @@ public sealed class BuildPlan
         string testTitle = "run " + projects + " (TRX report, crash and hang dumps" + (options.CollectCoverage ? ", coverage" : string.Empty) + ")";
         if (options.Ci)
         {
-            List<string> flaky = ["run", "--project", "tools/flaky", "-c", configuration, "--", "run", "--results", TestResultsFolder, "--summary", TestResultsFolder + "/flaky.md"];
+            List<string> flaky = ["run", "--project", "tools/flaky", "-c", configuration, "--", "run", "--results", TestResultsFolder, "--summary", TestResultsFolder + "/flaky.md", "--quarantine", QuarantineFile];
             if (!string.IsNullOrEmpty(options.RunId))
             {
                 flaky.AddRange(["--run-id", options.RunId]);

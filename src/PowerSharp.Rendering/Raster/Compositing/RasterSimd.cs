@@ -30,7 +30,8 @@ internal enum SimdKernelSet : byte
 /// <para>
 /// <b>Forcing.</b> A forced width of 0 selects the scalar kernels and 128, 256 or 512 the kernels of that width (T25.17.01). A forced
 /// width is honoured whether or not the hardware accelerates it, because the kernels are correct on every machine and the equivalence tests
-/// need to run them everywhere. Any other width is refused. A stage without kernels of its own for a wide set uses those of 128 bits.
+/// need to run them everywhere. Any other width is refused. A stage without kernels of its own for a set uses
+/// the widest that it has below it: the gradients and the bilinear sampling have none of 512 bits (T25.17.02).
 /// </para>
 /// <para>
 /// <b>Default.</b> Without a forced width the selection follows the hardware: the widest of <see cref="Vector512"/>,

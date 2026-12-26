@@ -22,7 +22,7 @@ public sealed class TargetRegistryTests
         "mathml", "mce", "media-probe", "metafile", "metafile-emf", "metafile-emfplus", "metafile-wmf", "motion-path", "mtx", "mtx-blocks", "number-format",
         "odf-document", "odf-encryption", "odf-geometry", "odf-manifest", "odf-package", "ole-compobj", "ole-embedded", "ole-native", "omml", "opc-content-types",
         "opc-core-properties", "opc-part-names", "opc-relationships", "package-options", "pdf-cmap", "pdf-content", "pdf-document", "pdf-encryption", "pdf-export", "pdf-filters",
-        "pdf-font-isolation", "pdf-import", "pdf-jbig2", "pdf-jpx", "pdf-objects", "pdf-page", "pdf-type1", "pptx-reader", "psdl", "raster", "safe-xml", "scene-build",
+        "pdf-font-isolation", "pdf-import", "pdf-jbig2", "pdf-jpx", "pdf-objects", "pdf-page", "pdf-type1", "ppt-reader", "pptx-reader", "psdl", "raster", "safe-xml", "scene-build",
         "sfnt", "shape-import", "shape-tree",
         "shaping", "shaping-layout", "signature-xml", "slide-import", "smartart-data", "smartart-definition", "smartart-drawing", "smartart-engine", "spreadsheet-formula", "subrip", "svg", "svg-export", "svg-path", "table-styles", "tables",
         "template-binding", "text-body", "theme-load", "unicodemath", "vba-compression", "vba-dir", "vba-project", "vba-project-text", "vba-signature", "vba-source", "web-template", "webvtt", "woff", "woff2", "woff2-tables", "workbook-import", "workbook-package", "xliff", "xps-export",

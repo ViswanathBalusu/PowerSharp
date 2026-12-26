@@ -38,17 +38,6 @@ internal sealed class CycleReporter
         _diagnostics = diagnostics;
     }
 
-    /// <summary>Tells whether a strongly connected component is a cycle: it has more than one node, or its node has an edge to itself.</summary>
-    /// <param name="members">The nodes of the component.</param>
-    /// <param name="precedents">The precedents of the component's single node, inside the evaluated set.</param>
-    /// <returns><see langword="true"/> for a cycle.</returns>
-    internal static bool IsCycle(IReadOnlyList<DependencyNode> members, DependencyNode[] precedents)
-    {
-        ArgumentNullException.ThrowIfNull(members);
-        ArgumentNullException.ThrowIfNull(precedents);
-        return members.Count > 1 || (members.Count == 1 && Array.IndexOf(precedents, members[0]) >= 0);
-    }
-
     /// <summary>Gives the value that a cell of a cycle is fixed at: its cached value, or 0 when it has none, as Excel shows (FR-CHM-321).</summary>
     /// <param name="cached">The value the cell holds before the recalculation.</param>
     /// <returns>The value to keep.</returns>

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using PowerSharp.AgentInterface;
+using PowerSharp.Charts;
 using PowerSharp.Export.Web.Html;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -13,12 +14,13 @@ namespace PowerSharp.Export.Web.Semantic;
 
 /// <summary>
 /// Writes pictures, graphic frames and described shapes as figures (T30.03.03, FR-WEB-026, FR-WEB-027, SR-WEB-004). One that is a picture
-/// has it as an img element; for a drawing, which is in the visual layer, an element with the role of an image carries the alternate text. The data table of a chart needs the chart model of chapter 17.
+/// has it as an img element; for a drawing, which is in the visual layer, an element with the role of an image carries the alternate text. A chart adds a table of its data, and a diagram the tree of its texts.
 /// </summary>
 internal sealed class SemanticFigureWriter
 {
     private readonly HtmlExportSession _session;
     private readonly SemanticTextWriter _text;
+    private readonly SemanticChartTableWriter _charts;
 
     /// <summary>Creates the writer of an export.</summary>
     /// <param name="session">The export.</param>
@@ -27,6 +29,7 @@ internal sealed class SemanticFigureWriter
     {
         _session = session;
         _text = text;
+        _charts = new SemanticChartTableWriter(session);
     }
 
     /// <summary>Gets the alternate text of a shape, else its title, else its name.</summary>
@@ -89,6 +92,11 @@ internal sealed class SemanticFigureWriter
         if (shape is SmartArtFrame smartArt)
         {
             WriteNodes(writer, smartArt.Diagram.Nodes, pageIndex);
+        }
+
+        if (shape is ChartFrame chart)
+        {
+            _charts.Write(writer, chart.Chart);
         }
 
         if (!string.IsNullOrWhiteSpace(shape.AltText) && !string.IsNullOrWhiteSpace(shape.AltTextTitle))

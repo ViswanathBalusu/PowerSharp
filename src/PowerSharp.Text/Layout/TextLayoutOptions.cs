@@ -47,13 +47,23 @@ public sealed record TextLayoutOptions
     public LineBreakingMode LineBreaking { get; init; }
 
     /// <summary>
+    /// Gets where justified lines take the space from that fills them. The default is <see cref="JustificationQuality.Standard"/>, as in PowerPoint;
+    /// with <see cref="JustificationQuality.High"/> the letters take a small part, so that the spaces between the words stay narrower (FR-LYT-204).
+    /// </summary>
+    [Experimental("PSEXP003")]
+    public JustificationQuality Justification { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether the autofit of text that changed since it was fitted (<see cref="LayoutAutofit.IsStale"/>) is computed for the
     /// layout; else the layout has the declared values. The presentation never changes.
     /// </summary>
     public bool RecomputeDirtyAutofit { get; init; } = true;
 
-#pragma warning disable PSEXP002 // The library reads its own experimental option.
+#pragma warning disable PSEXP002, PSEXP003 // The library reads its own experimental options.
     /// <summary>Gets a value indicating whether the lines of a paragraph are chosen together.</summary>
     internal bool IsOptimalLineBreaking => LineBreaking == LineBreakingMode.Optimal;
-#pragma warning restore PSEXP002
+
+    /// <summary>Gets a value indicating whether the letters of justified lines take a part of the space.</summary>
+    internal bool IsHighQualityJustification => Justification == JustificationQuality.High;
+#pragma warning restore PSEXP002, PSEXP003
 }

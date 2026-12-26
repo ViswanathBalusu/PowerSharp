@@ -38,6 +38,7 @@
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.Provenance\PowerSharp.Samples.Provenance.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.RasterOutput\PowerSharp.Samples.RasterOutput.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.Sanitize\PowerSharp.Samples.Sanitize.csproj" />
+    <ProjectReference Include="..\..\samples\PowerSharp.Samples.Serverless\PowerSharp.Samples.Serverless.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.TemplateBinding\PowerSharp.Samples.TemplateBinding.csproj" />
     <ProjectReference Include="..\..\samples\Rendering\Handouts\Handouts.csproj" />
     <ProjectReference Include="..\..\samples\Rendering\NotesPages\NotesPages.csproj" />

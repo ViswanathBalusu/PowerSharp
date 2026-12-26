@@ -44,6 +44,16 @@ Recolors pictures and picture fills, with `effects` (one or a list, in chain ord
 
 Sets the 3D `scene` (camera, light rig) and `shape` (bevel, extrusion, contour, material); `null` removes one, an object changes the members that it names. A group takes only `scene`.
 
+`preset` names a quick 3D preset, which sets the camera and the light and, where it has them, the bevels, the extrusion, the contour and the material; `scene` and `shape` of the same operation then change members of it:
+
+- the surface, seen from the front: `softBevel`, `crispBevel`, `pillow`, `pressedInset`, `metalPlate`, `glassTile`
+- the view, also for groups: `isometricLeft`, `isometricRight`, `isometricFloor`, `perspectiveTilt`, `perspectiveLeft`, `perspectiveRight`
+- a solid that is turned: `isometricBlock`, `obliqueBlock`, `raisedCard`
+
+```json
+{ "op": "set3D", "targets": ["@a"], "preset": "softBevel" }
+```
+
 ```json
 { "op": "set3D", "targets": ["@a"], "scene": { "camera": { "preset": "perspectiveFront" } }, "shape": { "bevelTop": { "preset": "circle", "width": "6pt", "height": "6pt" } } }
 ```

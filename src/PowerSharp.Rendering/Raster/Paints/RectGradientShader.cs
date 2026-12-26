@@ -31,15 +31,17 @@ internal sealed class RectGradientShader : ISpanShader
 {
     private readonly PaintSpaceMapper _mapper;
     private readonly GradientLut _table;
-    private readonly Axis _x;
-    private readonly Axis _y;
+    private readonly GradientKernels.RectAxis _x;
+    private readonly GradientKernels.RectAxis _y;
+    private readonly bool _wide;
 
-    private RectGradientShader(RectGradientPaint paint, PaintSpaceMapper mapper, GradientLut table)
+    private RectGradientShader(RectGradientPaint paint, PaintSpaceMapper mapper, GradientLut table, SimdKernelSet kernels)
     {
         _mapper = mapper;
         _table = table;
-        _x = new Axis(paint.Focus.X, paint.Focus.Width, paint.Bounds.X, paint.Bounds.Width);
-        _y = new Axis(paint.Focus.Y, paint.Focus.Height, paint.Bounds.Y, paint.Bounds.Height);
+        _wide = kernels >= SimdKernelSet.Vector256;
+        _x = CreateAxis(paint.Focus.X, paint.Focus.Width, paint.Bounds.X, paint.Bounds.Width);
+        _y = CreateAxis(paint.Focus.Y, paint.Focus.Height, paint.Bounds.Y, paint.Bounds.Height);
     }
 
     /// <inheritdoc/>
@@ -49,13 +51,14 @@ internal sealed class RectGradientShader : ISpanShader
     /// <param name="paint">The paint.</param>
     /// <param name="mapper">The mapper from the device to the paint space of <paramref name="paint"/>.</param>
     /// <param name="table">The gradient table of the stops, space and alpha mode of <paramref name="paint"/>.</param>
+    /// <param name="kernels">The kernels that evaluate the pixels; every set writes the same bytes.</param>
     /// <returns>The shader.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="paint"/> or <paramref name="table"/> is <see langword="null"/>.</exception>
-    internal static SpanSource Create(RectGradientPaint paint, PaintSpaceMapper mapper, GradientLut table)
+    internal static SpanSource Create(RectGradientPaint paint, PaintSpaceMapper mapper, GradientLut table, SimdKernelSet kernels)
     {
         ArgumentNullException.ThrowIfNull(paint);
         ArgumentNullException.ThrowIfNull(table);
-        return SpanSource.FromShader(new RectGradientShader(paint, mapper, table));
+        return SpanSource.FromShader(new RectGradientShader(paint, mapper, table, kernels));
     }
 
     /// <summary>Gets the gradient parameter of a paint-space point.</summary>
@@ -64,8 +67,8 @@ internal sealed class RectGradientShader : ISpanShader
     /// <returns>t in [0, 1].</returns>
     internal float Parameter(float x, float y)
     {
-        float tx = _x.Ratio(x);
-        float ty = _y.Ratio(y);
+        float tx = Ratio(in _x, x);
+        float ty = Ratio(in _y, y);
         return tx >= ty ? tx : ty;
     }
 
@@ -74,61 +77,50 @@ internal sealed class RectGradientShader : ISpanShader
     {
         Span<uint> pixels = MemoryMarshal.Cast<byte, uint>(destination);
         ReadOnlySpan<uint> table = MemoryMarshal.Cast<byte, uint>(_table.Entries);
-        for (int i = 0; i < pixels.Length; i++)
+        int i = _wide ? GradientKernels.RectVector256(in _mapper, in _x, in _y, x, y, pixels, table) : 0;
+        for (; i < pixels.Length; i++)
         {
             _mapper.Map(x + i, y, out float paintX, out float paintY);
             pixels[i] = table[GradientLut.IndexOf(Parameter(paintX, paintY))];
         }
     }
 
-    // One axis of the gradient: the two focus edges and the room between each of them and the matching bound.
-    private readonly struct Axis
+    private static GradientKernels.RectAxis CreateAxis(float focusStart, float focusSize, float boundsStart, float boundsSize)
     {
-        private readonly float _focusMin;
-        private readonly float _focusMax;
-        private readonly float _roomMin;
-        private readonly float _roomMax;
+        double focusMin = focusStart;
+        double focusMax = focusMin + focusSize;
+        double boundsMin = boundsStart;
+        double boundsMax = boundsMin + boundsSize;
+        return new GradientKernels.RectAxis((float)focusMin, (float)focusMax, (float)(focusMin - boundsMin), (float)(boundsMax - focusMax));
+    }
 
-        internal Axis(float focusStart, float focusSize, float boundsStart, float boundsSize)
+    // 0 within the focus extent, else the distance past the nearer focus edge over the room on that side, at most 1; 1 when the room
+    // is 0 or negative.
+    private static float Ratio(in GradientKernels.RectAxis axis, float value)
+    {
+        float distance;
+        float room;
+        if (value < axis.FocusMin)
         {
-            double focusMin = focusStart;
-            double focusMax = focusMin + focusSize;
-            double boundsMin = boundsStart;
-            double boundsMax = boundsMin + boundsSize;
-            _focusMin = (float)focusMin;
-            _focusMax = (float)focusMax;
-            _roomMin = (float)(focusMin - boundsMin);
-            _roomMax = (float)(boundsMax - focusMax);
+            distance = axis.FocusMin - value;
+            room = axis.RoomMin;
+        }
+        else if (value > axis.FocusMax)
+        {
+            distance = value - axis.FocusMax;
+            room = axis.RoomMax;
+        }
+        else
+        {
+            return 0f;
         }
 
-        // 0 within the focus extent, else the distance past the nearer focus edge over the room on that side, at most 1; 1 when the room
-        // is 0 or negative.
-        internal float Ratio(float value)
+        if (!(room > 0f))
         {
-            float distance;
-            float room;
-            if (value < _focusMin)
-            {
-                distance = _focusMin - value;
-                room = _roomMin;
-            }
-            else if (value > _focusMax)
-            {
-                distance = value - _focusMax;
-                room = _roomMax;
-            }
-            else
-            {
-                return 0f;
-            }
-
-            if (!(room > 0f))
-            {
-                return 1f;
-            }
-
-            float ratio = distance / room;
-            return ratio < 1f ? ratio : 1f;
+            return 1f;
         }
+
+        float ratio = distance / room;
+        return ratio < 1f ? ratio : 1f;
     }
 }

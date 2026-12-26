@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Graphics.Images.Effects;
+using PowerSharp.Graphics.Paints;
 using PowerSharp.Primitives.Colors;
 
 namespace PowerSharp.Graphics.Building;
@@ -37,4 +38,13 @@ internal abstract class DisplayListColorFilter
 
     /// <summary>Tells whether shadows, glows and overlays are drawn.</summary>
     internal abstract bool DrawsEffects { get; }
+
+    /// <summary>Gets the stops whose colors are mapped in the place of those of a gradient, with the way they are interpolated; by default the gradient itself.</summary>
+    /// <param name="stops">The stops.</param>
+    /// <param name="space">The space of the interpolation.</param>
+    /// <param name="alpha">How the alpha takes part in it.</param>
+    internal virtual (GradientStops Stops, GradientSpace Space, AlphaInterpolation Alpha) PrepareGradient(GradientStops stops, GradientSpace space, AlphaInterpolation alpha)
+    {
+        return (stops, space, alpha);
+    }
 }

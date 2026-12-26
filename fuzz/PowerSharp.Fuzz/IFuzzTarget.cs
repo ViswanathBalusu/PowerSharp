@@ -39,6 +39,9 @@ public enum FuzzInputFormat
 
     /// <summary>A metafile: EMF, EMF+ or WMF.</summary>
     Metafile,
+
+    /// <summary>A PowerPoint 97-2003 file: the records, the persist directories, the compressed data and the property sets in a compound file (T22.27.02).</summary>
+    Ppt,
 }
 
 /// <summary>
@@ -93,6 +96,9 @@ public interface IFuzzTarget
 
     /// <summary>Gets a value indicating whether the engine runs every input twice and compares <see cref="FuzzRunResult.Digest"/> (FR-TST-213).</summary>
     bool CheckDeterminism { get; }
+
+    /// <summary>Gets the length that inputs of the target need, for a format whose smallest file is longer than the limit of the engine; a campaign uses the larger of the two. 0 for a target that has no such need.</summary>
+    int RequiredInputLength => 0;
 
     /// <summary>Runs one input.</summary>
     /// <param name="input">The input bytes.</param>

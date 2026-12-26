@@ -1866,7 +1866,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.27.02 — High-quality justification
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T12.27.01
 - Spec: FR-LYT-204

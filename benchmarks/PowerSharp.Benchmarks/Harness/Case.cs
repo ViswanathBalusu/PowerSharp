@@ -29,6 +29,9 @@ internal sealed class Case<TState> : IBenchmark
 
     public BenchmarkDescriptor Descriptor => _descriptor();
 
+    /// <summary>Gets or initializes the figures that are neither the time nor the allocation.</summary>
+    public Func<TState, IReadOnlyDictionary<string, double>>? Figures { get; init; }
+
     public void Setup(int degreeOfParallelism)
     {
         _workers = [.. Enumerable.Range(0, degreeOfParallelism).Select(_ => _create())];
@@ -47,6 +50,11 @@ internal sealed class Case<TState> : IBenchmark
     public void IterationTeardown(int worker)
     {
         _after?.Invoke(_workers[worker]);
+    }
+
+    public IReadOnlyDictionary<string, double>? Measure()
+    {
+        return Figures?.Invoke(_workers[0]);
     }
 
     public void Teardown()

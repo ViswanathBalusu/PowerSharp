@@ -18,8 +18,17 @@ public static class ChartWriteBenchmarks
         double value = 0;
         return ChartBenchmarkDecks.Median(5, () =>
         {
-            chart.Series[0].SetValues([.. Enumerable.Repeat((double?)++value, 1000)]);
+            Edit(chart, ++value);
             _ = ChartBenchmarkDecks.Save(presentation);
         });
+    }
+
+    /// <summary>Gives the first series of a chart other values.</summary>
+    /// <param name="chart">The chart.</param>
+    /// <param name="value">The value of its 1,000 points.</param>
+    public static void Edit(Chart chart, double value)
+    {
+        ArgumentNullException.ThrowIfNull(chart);
+        chart.Series[0].SetValues([.. Enumerable.Repeat((double?)value, 1000)]);
     }
 }

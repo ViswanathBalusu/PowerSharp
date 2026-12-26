@@ -397,6 +397,7 @@ internal static class MinimizerPasses
                     Apply("xml-unwrap", bytes => MinimizerStructure.XmlUnwrap(bytes, test, session));
                     break;
                 case FuzzInputFormat.Cfb:
+                case FuzzInputFormat.Ppt:
                     Apply("cfb-entries", bytes => MinimizerStructure.CfbEntries(bytes, test, session));
                     Apply("cfb-sectors", bytes => MinimizerStructure.CfbSectors(bytes, test, session));
                     break;

@@ -102,7 +102,7 @@ The workflow `perf-pr` runs `eng/ci/perf-gate.sh` (FR-NFR-070). It measures the 
 runner, because hosted runners have different processors, and:
 
 1. chooses the benchmarks by the changed files. `eng/benchmark-areas.json` maps folders to benchmarks; a file of `src/` in no closer area
-   chooses all of them but those of `leftOut`, which take too long and run for their own area and in the nightly run. A new project under `src/` is
+   chooses all of them but those of `leftOut`, which take too long or need the test fonts (`font.*`) and run for their own area and in the nightly run. A new project under `src/` is
    therefore measured without an entry;
 2. fails above 10% more time, with significance, or 2% more allocation;
 3. measures what regressed once more on both sides in the other order. Only what regresses again, by the same limits, fails: a program that

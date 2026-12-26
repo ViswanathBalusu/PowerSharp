@@ -20,7 +20,7 @@ internal readonly record struct Justification(double[]? ExtraPt, double TotalPt,
 
 /// <summary>
 /// Widens lines to the available width (chapter 12 section 6.11.8, FR-LYT-203). In the PowerPoint profile spaces first grow to half an em, and
-/// what is left is shared by all gaps that the alignment opens.
+/// what is left is shared by all gaps that the alignment opens. With high quality the letters take a part first (<see cref="HighQualityJustifier"/>).
 /// </summary>
 internal static class Justifier
 {
@@ -40,7 +40,8 @@ internal static class Justifier
     /// <param name="paragraph">The paragraph.</param>
     /// <param name="line">One of its lines.</param>
     /// <param name="profile">The compatibility profile.</param>
-    internal static Justification Justify(BrokenParagraph paragraph, BrokenLine line, LayoutCompatibility profile)
+    /// <param name="isHighQuality">Whether the letters take a part of the space (FR-LYT-204).</param>
+    internal static Justification Justify(BrokenParagraph paragraph, BrokenLine line, LayoutCompatibility profile, bool isHighQuality = false)
     {
         ArgumentNullException.ThrowIfNull(paragraph);
         ArgumentNullException.ThrowIfNull(line);
@@ -65,17 +66,20 @@ internal static class Justifier
         var classes = new TextClass[last - first + 1];
         bool complex = false;
         bool arabic = false;
+        bool ideographs = false;
         for (int i = 0; i < classes.Length; i++)
         {
             classes[i] = Classify(paragraph, paragraph.Clusters[first + i]);
             complex |= classes[i] == TextClass.Complex;
             arabic |= classes[i] == TextClass.Arabic;
+            ideographs |= classes[i] == TextClass.Ideograph;
         }
 
         double[] spaces = new double[classes.Length];
         int gaps = 0;
         bool spread = alignment == LayoutAlignment.ThaiDistributed && complex;
         double wanted = 0;
+        double spaceWidth = 0;
         for (int i = start - first; i < classes.Length - 1; i++)
         {
             if (!IsGap(alignment, classes[i], classes[i + 1], complex && !arabic, profile))
@@ -91,6 +95,7 @@ internal static class Justifier
                 double em = paragraph.Paragraph.Items[cluster.ItemIndex].GetEmSize(paragraph.FontScale);
                 spaces[i] = Math.Max(0, (em * profile.JustifySpaceFill) - cluster.AdvancePt);
                 wanted += spaces[i];
+                spaceWidth += cluster.AdvancePt;
             }
         }
 
@@ -99,11 +104,24 @@ internal static class Justifier
             return new Justification(null, 0, alignment == LayoutAlignment.Distributed && line.Reason == LineEndReason.ParagraphEnd);
         }
 
-        double part = wanted > extra ? extra / wanted : 1;
-        double share = Math.Max(0, extra - wanted) / gaps;
+        // Where the alignment opens gaps between characters, the space is spread already.
+        double[]? letters = null;
+        double open = extra;
+        if (isHighQuality && alignment != LayoutAlignment.Distributed && !spread && !ideographs)
+        {
+            letters = new double[classes.Length];
+            open -= HighQualityJustifier.Take(paragraph, start, last + 1, extra - (spaceWidth * HighQualityJustifier.SpaceStretch), letters.AsSpan(start - first));
+        }
+
+        double part = wanted > open ? open / wanted : 1;
+        double share = Math.Max(0, open - wanted) / gaps;
         for (int i = 0; i < spaces.Length; i++)
         {
             spaces[i] = i < start - first || i == spaces.Length - 1 || double.IsNaN(spaces[i]) ? 0 : (spaces[i] * part) + share;
+            if (letters is not null)
+            {
+                spaces[i] += letters[i];
+            }
         }
 
         return new Justification(spaces, extra);
@@ -139,6 +157,12 @@ internal static class Justifier
             default:
                 return space || before == TextClass.Ideograph || after == TextClass.Ideograph;
         }
+    }
+
+    /// <summary>Tells whether a cluster is text that no alignment but <see cref="LayoutAlignment.Distributed"/> spreads.</summary>
+    internal static bool IsPlainText(BrokenParagraph paragraph, LayoutCluster cluster)
+    {
+        return cluster.Kind == LayoutClusterKind.Text && Classify(paragraph, cluster) == TextClass.Other;
     }
 
     private static TextClass Classify(BrokenParagraph paragraph, LayoutCluster cluster)

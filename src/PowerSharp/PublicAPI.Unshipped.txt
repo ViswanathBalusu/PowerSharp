@@ -21291,9 +21291,12 @@ PowerSharp.Animation.AnimationSequence.AddEffect(PowerSharp.SmartArt.SmartArtNod
 PowerSharp.Animation.AnimationSequence.AddEffects(PowerSharp.SmartArt.SmartArtFrame! graphic, PowerSharp.Animation.DiagramBuildKind build, PowerSharp.Animation.EffectPresetKey preset, PowerSharp.Animation.EffectTrigger trigger, PowerSharp.Animation.EffectOptions? options = null, bool reverse = false) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.AnimationEffect!>!
 PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Preset.get -> PowerSharp.SlideSizePreset?
 PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Preset.init -> void
+PowerSharp.Formatting.QuickThreeDPresets
 PowerSharp.Formatting.QuickEffectPresets
 static PowerSharp.Formatting.QuickEffectPresets.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static PowerSharp.Formatting.QuickEffectPresets.TryGet(string! name, out PowerSharp.Formatting.EffectList? effects) -> bool
+static PowerSharp.Formatting.QuickThreeDPresets.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static PowerSharp.Formatting.QuickThreeDPresets.TryGet(string! name, out PowerSharp.Formatting.Scene3D? scene, out PowerSharp.Formatting.Shape3D? shape) -> bool
 PowerSharp.Animation.AnimationEffect.TextBuild.get -> PowerSharp.Animation.ShapeTextBuild?
 PowerSharp.Animation.AnimationEffect.TextIteration.get -> PowerSharp.Animation.TextIteration?
 PowerSharp.Animation.AnimationEffect.TextIteration.set -> void
@@ -22209,6 +22212,8 @@ PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.Parts.init -
 PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.Source.get -> string!
 PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.Source.init -> void
 PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.Preset.get -> string?
+PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.Preset.init -> void
 PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.Targets.init -> void
 PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation
 PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.Equals(PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation? other) -> bool

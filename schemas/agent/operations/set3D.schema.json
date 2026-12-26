@@ -40,6 +40,13 @@
       "maxItems": 1000,
       "description": "Refs of auto shapes, connectors, pictures or groups; a group takes only scene."
     },
+    "preset": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A quick 3D preset: softBevel, crispBevel, pillow, pressedInset, metalPlate, glassTile, isometricLeft, isometricRight, isometricFloor, perspectiveTilt, perspectiveLeft, perspectiveRight, isometricBlock, obliqueBlock or raisedCard. It sets the camera and the light and, where it has them, bevels, extrusion, contour and material; scene and shape then change members of it. A group takes only the presets that turn a shape: isometricLeft to perspectiveRight."
+    },
     "scene": {
       "anyOf": [
         {

@@ -9,7 +9,11 @@ namespace PowerSharp.Flaky;
 /// <param name="MaxRetry">The most failed test methods that are retried.</param>
 /// <param name="DotnetArguments">The arguments for <c>dotnet test</c> that came after <c>--</c>.</param>
 /// <param name="Metadata">Run metadata for the outcomes file.</param>
-internal sealed record RunOptions(string Results, string OutFile, string? Summary, int MaxRetry, IReadOnlyList<string> DotnetArguments, OutcomeMetadata Metadata);
+internal sealed record RunOptions(string Results, string OutFile, string? Summary, int MaxRetry, IReadOnlyList<string> DotnetArguments, OutcomeMetadata Metadata)
+{
+    /// <summary>Gets the quarantined tests, which the run leaves out (FR-TST-461).</summary>
+    public IReadOnlyList<QuarantineEntry> Quarantined { get; init; } = [];
+}
 
 /// <summary>Runs <c>dotnet test</c> twice at most: the full run, then the failed tests once more (FR-TST-460).</summary>
 internal static class RetryRunner
@@ -36,7 +40,7 @@ internal static class RetryRunner
         ClearDirectory(attempt1);
         ClearDirectory(attempt2);
 
-        int exit1 = dotnet(TestArguments(options.DotnetArguments, attempt1, [], []));
+        int exit1 = dotnet(TestArguments(options.DotnetArguments, attempt1, [], QuarantineRunner.Exclude(options.Quarantined)));
         IReadOnlyList<TrxResult> first;
         try
         {
@@ -58,7 +62,7 @@ internal static class RetryRunner
         List<TestRecord> failed = [.. afterFirst.Where(t => t.Outcome == TestOutcome.Failed)];
         if (failed.Count == 0)
         {
-            FlakyCli.Publish(afterFirst, 1, options.OutFile, options.Summary, options.Metadata, output);
+            FlakyCli.Publish(afterFirst, 1, options.OutFile, options.Summary, options.Metadata, output, options.Quarantined);
             return exit1;
         }
 
@@ -66,7 +70,7 @@ internal static class RetryRunner
         if (methods > options.MaxRetry)
         {
             output.Write($"powersharp-flaky: {methods} test methods failed, more than --max-retry {options.MaxRetry}; not retried.\n");
-            FlakyCli.Publish(afterFirst, 1, options.OutFile, options.Summary, options.Metadata, output);
+            FlakyCli.Publish(afterFirst, 1, options.OutFile, options.Summary, options.Metadata, output, options.Quarantined);
             return FlakyCli.TestsFailed;
         }
 
@@ -89,7 +93,7 @@ internal static class RetryRunner
         }
 
         IReadOnlyList<TestRecord> tests = AttemptMerger.Merge([first, second]);
-        FlakyCli.Publish(tests, 2, options.OutFile, options.Summary, options.Metadata, output);
+        FlakyCli.Publish(tests, 2, options.OutFile, options.Summary, options.Metadata, output, options.Quarantined);
         if (RecordOutcomes.CountFailed(tests) > 0)
         {
             return FlakyCli.TestsFailed;

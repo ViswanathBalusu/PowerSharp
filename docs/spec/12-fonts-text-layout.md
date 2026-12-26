@@ -273,6 +273,7 @@ public sealed record TextLayoutOptions
     public bool BreakWords { get; init; } = true;               // false measures the widest word (13 section 6.10)
     // Added by their tasks:
     public LineBreakingMode LineBreaking { get; init; } = LineBreakingMode.Greedy;              // Optimal is an Enhancement
+    public JustificationQuality Justification { get; init; } = JustificationQuality.Standard;   // High is an Enhancement
     public bool RecomputeDirtyAutofit { get; init; } = true;
     public CjkTypography CjkTypography { get; init; } = CjkTypography.PowerPointCompatible;     // Enhancement: Jlreq, Clreq, Klreq
 }
@@ -509,7 +510,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-201 | Space before and after MUST follow section 6.11.4, including the PowerPoint behaviour for the first and last paragraph and `spcFirstLastPara`. | P0 | M2 | V |
 | FR-LYT-202 | Alignment `l`, `ctr` and `r` MUST position each line within the available width; alignment is absolute in RTL paragraphs per the [11] deviation register. | P0 | M2 | V |
 | FR-LYT-203 | Justification MUST follow section 6.11.8, with the PowerPoint rules by default and the typographic rules (lines before a line break keep their width, `justLow` behaves like `just`) under `LayoutCompatibility.Typographic`. | P0 | M2 | V |
-| FR-LYT-204 | Enhancement: `JustificationQuality.High` MUST add bounded glyph-advance and letter-spacing adjustments to reduce rivers, off by default. | P2 | M7 | V |
+| FR-LYT-204 | Enhancement: `JustificationQuality.High` MUST add bounded glyph-advance and letter-spacing adjustments to reduce rivers, off by default. A word space first grows by half of its width, the stretch of FR-LYT-196. What is left goes between the letters of the words, by at most 2% of the advance of the glyph and 0.03 em each, and what is left then to the gaps of section 6.11.8. Outlines are not stretched, and line breaks and line widths do not change. Only letters of Latin, Greek, Cyrillic, Armenian and Georgian and characters common to all scripts take space; `dist` lines, `thaiDist` lines with letters of complex scripts, lines with East Asian characters and lines without a gap stay as they are. | P2 | M7 | V |
 | FR-LYT-205 | Runs of different sizes or fonts on one line MUST be aligned by the effective `fontAlgn` (baseline, top, center, bottom) as section 6.11.9 says, using `BASE` data under `LayoutCompatibility.Typographic` only. | P1 | M2 | V |
 | FR-LYT-206 | Bidi reordering MUST happen per line after line breaking, producing glyph runs in visual order; RTL paragraphs measure tabs and bullets from the right. | P0 | M2 | U, V |
 | FR-LYT-207 | Inline objects MUST be unbreakable clusters with the width, ascent and descent their provider reports, aligned on the baseline. | P0 | M4 | U |
@@ -1406,7 +1407,7 @@ Operation error codes:
 8. Sweep gradients and Porter-Duff composite modes needed by `COLR` v1. Resolved (lead, 2026-11-07): chapter 03 defines `SweepGradientPaint` (FR-DLS-038) and `LayerParams.Composite` with the `COLR` v1 mode mapping (FR-DLS-047, FR-DLS-048); backends without them use raster islands (FR-DLS-079). Backlog: S03.14.
 9. Word lists for SA-script segmentation (FR-LYT-116): ship in `PowerSharp.Text` or in an optional data package. Proposed default: Thai in `PowerSharp.Text`, Lao, Khmer and Myanmar in optional `PowerSharp.Text.Dictionaries`. Decides: owner (new decision for `docs/decisions.md`). Tracked as D-032.
 10. Default of `FontOptions.DefaultHanScript` (`Hans`) versus a caller-supplied UI language. Decides: API review.
-11. Whether `LayoutCompatibility.Typographic` and `LineBreakingMode.Optimal` ship in 1.0 or stay `[Experimental]`. Decides: API review.
+11. Whether `LayoutCompatibility.Typographic`, `LineBreakingMode.Optimal` and `JustificationQuality.High` ship in 1.0 or stay `[Experimental]`. Decides: API review.
 12. TrueType hinting, AAT `morx`/`kerx`, Graphite and Type 1 support stay out of 1.0 (P3). Decides: owner. Tracked as D-033.
 13. `FontSubstitutionInfo` (section 3.3, `PowerSharp.Text.Fonts`) carries `IReadOnlyList<ElementRef> Where`, and `ElementRef` lives in the document core (`PowerSharp.AgentInterface`), which `PowerSharp.Text` must not reference (IR-LYT-001). Proposed: move `FontSubstitutionInfo` to `PowerSharp.Rendering.Text`, the namespace of `GetSubstitutions` that returns it, and update docs/api/namespaces.md. Decides: E12.
 14. Fonts of a presentation, found by T12.18.01. TextSettings.Kinsoku forwards to Presentation.Kinsoku and is one value, since p:kinsoku occurs once. EmbeddedFont has the data of its four styles as properties, because FontFaceStyle is in an assembly the core does not reference. The list stays empty for loaded decks until T12.18.02.

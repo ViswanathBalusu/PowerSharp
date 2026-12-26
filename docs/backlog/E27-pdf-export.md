@@ -368,7 +368,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.05.06 — Luminosity masks with the luminance of BT.709
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T27.05.03
 - Spec: RR-PDF-008

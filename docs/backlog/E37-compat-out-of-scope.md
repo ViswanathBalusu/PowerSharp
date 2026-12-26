@@ -180,7 +180,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.04.01 — Chat client alternatives guide
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: S39.06
 - Spec: FR-CMP-009
@@ -190,12 +190,12 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.04.02 — XAML embedding guide
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.24.02
 - Spec: FR-CMP-010
 - Files: docs/guides/xaml-in-apps.md
-- Done when: The guide shows XAML output used in .NET MAUI, WPF and WinUI apps without generated project templates.
+- Done when: The guide shows XAML output used in WPF apps, and slides shown in .NET MAUI and WinUI apps, which cannot load the WPF dialect of the export (D-077), without generated project templates.
 - Tests: The guide's snippets compile in the snippet job.
 
 #### T37.04.03 — Architecture check for vendor clients

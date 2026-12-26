@@ -7,13 +7,20 @@ using PowerSharp.Export.Pdf.Tests.Writer;
 using PowerSharp.Export.Pdf.Transparency;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
+using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Geometry;
+using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Images.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Raster;
 using PowerSharp.Testing;
 using Path = PowerSharp.Graphics.Paths.Path;
 
@@ -156,10 +163,10 @@ public sealed class SoftMaskWriterTests
     [Requirement("FR-PDF-094")]
     public void LuminosityMask_WithAnOpaqueBackdrop_WritesItAsBc()
     {
-        // The backdrop (1, 0.5, 0.25) is /BC [1 0.5 0.25] in the DeviceRGB of the group.
+        // The backdrop (1, 0.5, 0.25) has the luminance (54 + 183 x 0.5 + 19 x 0.25) / 256 = 0.5869, and /BC is that gray in the DeviceRGB of the group.
         Emitted emitted = Emit(MaskedLayer(static id => SoftMask.CreateLuminosity(id, new ColorF(1f, 0.5f, 0.25f, 1f))));
 
-        Assert.AreEqual("<</Type/Mask/S/Luminosity/G 4 0 R/BC[1 0.5 0.25]>>", emitted.Objects[3]);
+        Assert.AreEqual("<</Type/Mask/S/Luminosity/G 4 0 R/BC[0.5869 0.5869 0.5869]>>", emitted.Objects[3]);
     }
 
     [TestMethod]
@@ -168,10 +175,11 @@ public sealed class SoftMaskWriterTests
     public void LuminosityMask_WithATranslucentBackdrop_WritesTheBackdropTimesItsAlpha()
     {
         // The raster backend composites the sub-list on the backdrop premultiplied by its alpha and takes the luminance of the result. The
-        // luminosity is linear in the channels, so the same mask is the PDF mask over the opaque backdrop (1 x 0.5, 0.5 x 0.5, 0.25 x 0.5).
+        // luminosity is linear in the channels, so the same mask is the PDF mask over the gray of the opaque backdrop (1 x 0.5, 0.5 x 0.5, 0.25 x 0.5):
+        // (54 x 0.5 + 183 x 0.25 + 19 x 0.125) / 256 = 0.29346.
         Emitted emitted = Emit(MaskedLayer(static id => SoftMask.CreateLuminosity(id, new ColorF(1f, 0.5f, 0.25f, 0.5f))));
 
-        Assert.AreEqual("<</Type/Mask/S/Luminosity/G 4 0 R/BC[0.5 0.25 0.125]>>", emitted.Objects[3]);
+        Assert.AreEqual("<</Type/Mask/S/Luminosity/G 4 0 R/BC[0.2935 0.2935 0.2935]>>", emitted.Objects[3]);
     }
 
     [TestMethod]
@@ -182,6 +190,133 @@ public sealed class SoftMaskWriterTests
         Emitted emitted = Emit(MaskedLayer(static id => SoftMask.CreateLuminosity(id, new ColorF(1f, 1f, 1f, 0f))));
 
         Assert.AreEqual("<</Type/Mask/S/Luminosity/G 4 0 R>>", emitted.Objects[3]);
+    }
+
+    // The luminance of BT.709 -------------------------------------------------------------------------------------------------------------
+
+    // The content of the mask group of a page whose mask sub-list fills the rectangle (10, 10, 30, 20) with a paint.
+    private static Emitted EmitPainted(Paint paint, bool luminosity = true)
+    {
+        DisplayListBuilder builder = new(s_pageSize);
+        DisplayListBuilder sub = builder.BeginSubList();
+        sub.FillPath(builder.AddPath(Rect(10, 10, 30, 20)), builder.AddPaint(paint));
+        SubListId mask = sub.EndSubList();
+        builder.PushLayer(new LayerParams(1f, mask: luminosity ? SoftMask.CreateLuminosity(mask) : SoftMask.CreateAlpha(mask)));
+        builder.FillPath(builder.AddPath(Rect(10, 10, 30, 20)), builder.AddPaint(new SolidPaint(s_red)));
+        builder.FillPath(builder.AddPath(Rect(20, 15, 30, 20)), builder.AddPaint(new SolidPaint(s_blue)));
+        builder.PopLayer();
+        return Emit(builder.Build());
+    }
+
+    [TestMethod]
+    [Requirement("RR-PDF-008")]
+    [DataRow(1f, 0f, 0f, 54)]
+    [DataRow(0f, 1f, 0f, 183)]
+    [DataRow(0f, 0f, 1f, 19)]
+    [DataRow(1f, 1f, 0f, 237)]
+    [DataRow(0f, 1f, 1f, 202)]
+    [DataRow(1f, 0f, 1f, 73)]
+    public void LuminosityMask_WritesASaturatedColorAsTheGrayOfTheRasterBackend(float red, float green, float blue, int weight)
+    {
+        Emitted emitted = EmitPainted(new SolidPaint(new ColorF(red, green, blue, 1)));
+
+        string[] operands = StreamData(emitted.Objects[4]).Split('\n')[0].Split(' ');
+        Assert.HasCount(4, operands);
+        Assert.AreEqual("rg", operands[3]);
+        Assert.AreEqual(operands[0], operands[1]);
+        Assert.AreEqual(operands[0], operands[2]);
+
+        // Y = (54 R + 183 G + 19 B) / 256 (spec 25 section 6.4), and a viewer gives 0.30 Y + 0.59 Y + 0.11 Y = Y back.
+        double gray = double.Parse(operands[0], System.Globalization.CultureInfo.InvariantCulture);
+        Assert.AreEqual(weight / 256.0, gray, 0.0001);
+        Assert.AreEqual(((weight * 255) + 128) >> 8, (int)Math.Round(gray * 255));
+    }
+
+    [TestMethod]
+    [Requirement("RR-PDF-008")]
+    public void AlphaMask_KeepsItsColors()
+    {
+        // Only the alpha of the content counts, so nothing is converted.
+        Assert.AreEqual(RedRect, StreamData(EmitPainted(new SolidPaint(s_red), luminosity: false).Objects[4]));
+    }
+
+    [TestMethod]
+    [Requirement("RR-PDF-008")]
+    [DataRow(GradientSpace.Srgb, AlphaInterpolation.Straight)]
+    [DataRow(GradientSpace.Srgb, AlphaInterpolation.Premultiplied)]
+    [DataRow(GradientSpace.LinearSrgb, AlphaInterpolation.Straight)]
+    [DataRow(GradientSpace.LinearSrgb, AlphaInterpolation.Premultiplied)]
+    public void Gradient_InGrays_HasTheLuminanceOfTheColorsEverywhere(GradientSpace space, AlphaInterpolation alpha)
+    {
+        var stops = GradientStops.Create(
+        [
+            new GradientStop(0f, new ColorF(1f, 0f, 0f, 1f)),
+            new GradientStop(0.4f, new ColorF(0f, 0.8f, 0.2f, 0.25f)),
+            new GradientStop(0.7f, new ColorF(0f, 0f, 1f, 0f)),
+            new GradientStop(1f, new ColorF(1f, 1f, 0f, 1f)),
+        ]);
+        DisplayListBuilder builder = new(s_pageSize);
+        DisplayListBuilder sub = builder.BeginSubList();
+        sub.FillPath(builder.AddPath(Rect(0, 0, 200, 4)), builder.AddPaint(new LinearGradientPaint(new PointF(0, 0), new PointF(200, 0), stops, ExtendMode.Pad, space, alpha)));
+        SubListId mask = sub.EndSubList();
+        builder.DrawList(mask, Matrix3x2.Identity);
+        DisplayList page = builder.Build();
+
+        (DisplayList gray, SubListId content) = MaskLuminance.Convert(page, mask);
+
+        // The pixels are premultiplied, as those that the raster backend takes the luminance of.
+        byte[] colors = DrawRow(page, mask);
+        byte[] grays = DrawRow(gray, content);
+        for (int i = 0; i < colors.Length; i += 4)
+        {
+            Assert.AreEqual(((54 * colors[i]) + (183 * colors[i + 1]) + (19 * colors[i + 2])) / 256.0, grays[i], 1.5, $"pixel {i / 4}");
+            Assert.AreEqual(grays[i], grays[i + 1]);
+            Assert.AreEqual(grays[i], grays[i + 2]);
+            Assert.AreEqual(colors[i + 3], grays[i + 3], 1.0, $"alpha of pixel {i / 4}");
+        }
+    }
+
+    // One row of pixels of a sub-list that fills the top of the page, at 4 pixels per point.
+    private static byte[] DrawRow(DisplayList page, SubListId content)
+    {
+        using RasterIsland island = new ManagedRasterBackend().Render(IslandRequest.ForSubList(page, content, new RectangleF(0, 0, 200, 4), 288), CancellationToken.None);
+        return island.Image.Pixels.Slice(8 * island.Image.Stride, 4 * island.PixelSize.Width).ToArray();
+    }
+
+    [TestMethod]
+    [Requirement("RR-PDF-008")]
+    public void Pictures_OfAMask_GetTheGrayEffect_AlsoInNestedContent()
+    {
+        DisplayListBuilder builder = new(s_pageSize);
+        ImageId picture = builder.AddImage(ImageResource.CreateRaster(BlobId.Compute("mask"u8), ImageFormat.Png, new Size2I(4, 4), 96f, 96f));
+        DisplayListBuilder inner = builder.BeginSubList();
+        inner.DrawImage(picture, Matrix3x2.CreateScale(10), new RectangleF(0, 0, 1, 1));
+        SubListId nested = inner.EndSubList();
+        DisplayListBuilder sub = builder.BeginSubList();
+        sub.DrawList(nested, Matrix3x2.Identity);
+        SubListId mask = sub.EndSubList();
+        builder.DrawList(mask, Matrix3x2.Identity);
+
+        (DisplayList page, SubListId content) = MaskLuminance.Convert(builder.Build(), mask);
+
+        SubList drawn = page.Resources.SubLists[page.Resources.SubLists[content].Commands[0].AsDrawList(page.Resources.SubLists[content].Payloads).SubList];
+        var image = (ImageResource)page.Resources[drawn.Commands[0].AsDrawImage(drawn.Payloads).Image];
+        Assert.IsInstanceOfType<GrayscaleEffect>(image.Effects.Single());
+    }
+
+    [TestMethod]
+    [Requirement("RR-PDF-008")]
+    public void ContentWithoutColors_IsNotCopied()
+    {
+        DisplayListBuilder builder = new(s_pageSize);
+        SubListId mask = GrayMask(builder);
+        builder.DrawList(mask, Matrix3x2.Identity);
+        DisplayList page = builder.Build();
+
+        (DisplayList same, SubListId content) = MaskLuminance.Convert(page, mask);
+
+        Assert.AreSame(page, same);
+        Assert.AreEqual(mask, content);
     }
 
     // The transfer function ----------------------------------------------------------------------------------------------------------------
@@ -519,7 +654,7 @@ public sealed class SoftMaskWriterTests
         string text = Encoding.Latin1.GetString(file);
 
         // The page is object 3 and its content stream 4; the mask is the first object the page content refers to, then its group.
-        Assert.Contains("<</Type/Mask/S/Luminosity/G 6 0 R/BC[1 0 0]>>", text);
+        Assert.Contains("<</Type/Mask/S/Luminosity/G 6 0 R/BC[0.2109 0.2109 0.2109]>>", text);
         Assert.Contains("<</Type/ExtGState/CA 1/ca 1/SMask 5 0 R>>", text);
         Assert.IsTrue(PageGroupFiles.PageHasGroup(text, 0), "A page with a soft mask has a page group.");
     }

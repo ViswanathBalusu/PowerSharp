@@ -4,6 +4,7 @@ using PowerSharp.Fuzz.AgentDoors;
 using PowerSharp.Fuzz.Binding;
 using PowerSharp.Fuzz.Diagrams;
 using PowerSharp.Fuzz.Pdf;
+using PowerSharp.Fuzz.Ppt;
 using PowerSharp.Fuzz.Provenance;
 using PowerSharp.Fuzz.Raster;
 using PowerSharp.Fuzz.Scene;
@@ -119,6 +120,7 @@ public sealed class TargetRegistry
             .Register(new UnicodeMathTarget())
             .Register(new MarkdownSubsetTarget())
             .Register(new PptxReaderTarget())
+            .Register(new PptReaderTarget())
             .Register(new XliffTarget())
             .Register(new DeckAsCodeTarget())
             .Register(new ImageDecodeTarget())

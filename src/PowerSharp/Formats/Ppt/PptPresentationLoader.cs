@@ -391,8 +391,10 @@ internal sealed class PptPresentationLoader
             sounds.GetHyperlinkSound,
             _reporter);
         DocumentTextDefaults textDefaults = TextDefaultsMapper.Apply(reader, environment, info.DocInfo, _presentation.DefaultTextStyle, text, pictures.Get);
-        var layouts = new LayoutSynthesis(
-            info.Atom?.SlideWidthUnits ?? DefaultWidth, info.Atom?.SlideHeightUnits ?? DefaultHeight, _scope.Limits.MaxLayoutsPerMaster, _reporter);
+
+        // A size that is not positive is not that of the presentation either; the placeholders of a title slide are shares of it.
+        (long slideWidth, long slideHeight) = info.Atom is { HasSlideSize: true } atom ? (atom.SlideWidthUnits, atom.SlideHeightUnits) : (DefaultWidth, DefaultHeight);
+        var layouts = new LayoutSynthesis(slideWidth, slideHeight, _scope.Limits.MaxLayoutsPerMaster, _reporter);
         var context = new PptLoadContext
         {
             Presentation = _presentation,

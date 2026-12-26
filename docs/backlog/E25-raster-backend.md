@@ -1290,7 +1290,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.17.02 — Vector256 gradient and sampling kernels
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T25.17.01
 - Spec: NFR-RAS-009, RR-RAS-012

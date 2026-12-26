@@ -224,24 +224,59 @@ internal static class AggregateArguments
     {
         ArgumentNullException.ThrowIfNull(evaluator);
         ArgumentNullException.ThrowIfNull(numbers);
+        if (TryGetSingle(evaluator, argument, out AggregateItem single))
+        {
+            return CollectNumber(evaluator, single, numbers, limit);
+        }
+
         foreach (AggregateItem item in ItemsOf(evaluator, argument))
         {
-            switch (ReadNumber(item, evaluator, out double number, out CellError error))
+            CellValue result = CollectNumber(evaluator, item, numbers, limit);
+            if (!result.IsEmpty)
             {
-                case AggregateOutcome.Error:
-                    return CellValue.FromError(error);
-                case AggregateOutcome.Use:
-                    if (numbers.Count >= limit)
-                    {
-                        return CellValue.FromError(CellError.Value);
-                    }
-
-                    numbers.Add(number);
-                    break;
+                return result;
             }
         }
 
         return CellValue.Empty;
+    }
+
+    private static CellValue CollectNumber(FormulaEvaluator evaluator, AggregateItem item, List<double> numbers, int limit)
+    {
+        switch (ReadNumber(item, evaluator, out double number, out CellError error))
+        {
+            case AggregateOutcome.Error:
+                return CellValue.FromError(error);
+            case AggregateOutcome.Use:
+                if (numbers.Count >= limit)
+                {
+                    return CellValue.FromError(CellError.Value);
+                }
+
+                numbers.Add(number);
+                break;
+        }
+
+        return CellValue.Empty;
+    }
+
+    // One value, or one cell of a worksheet: the arguments of most calls, which need no enumeration. The cell is the one that ItemsOf gives; an empty one is ignored.
+    private static bool TryGetSingle(FormulaEvaluator evaluator, FormulaValue argument, out AggregateItem item)
+    {
+        if (argument.Kind == FormulaValueKind.Scalar)
+        {
+            item = new AggregateItem(argument.Scalar, true);
+            return true;
+        }
+
+        if (argument is { Kind: FormulaValueKind.Reference, Reference: { Kind: ReferenceValueKind.Blocks, Blocks: [{ CellCount: 1 } block] } })
+        {
+            item = new AggregateItem(evaluator.ReadCell(block.Sheet, block.FirstRow, block.FirstColumn), false);
+            return true;
+        }
+
+        item = default;
+        return false;
     }
 
     private static IEnumerable<AggregateItem> ItemsOf(FormulaEvaluator evaluator, FormulaValue argument)

@@ -47,7 +47,7 @@ internal static class TableReader
         try
         {
             using Stream stream = part.OpenRead();
-            using XmlReader reader = new NamespaceNormalizingReader(SafeXml.CreateReader(stream, SafeXmlReaderOptions.Default, source.Scope, partName));
+            using XmlReader reader = SpreadsheetXml.Open(stream, source.Scope, part);
             return Read(reader, source.Scope.Diagnostics, partName, sheetName);
         }
         catch (Exception exception) when (exception is XmlException || WorkbookPackageReader.IsDamage(exception))

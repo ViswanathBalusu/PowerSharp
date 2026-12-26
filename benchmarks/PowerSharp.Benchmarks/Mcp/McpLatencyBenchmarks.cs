@@ -9,12 +9,12 @@ using PowerSharp.Benchmarks.Harness;
 using PowerSharp.CorpusGen;
 using PowerSharp.Mcp;
 using PowerSharp.Shapes;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Benchmarks.Mcp;
 
 /// <summary>
-/// T35.06.04: MCP latency over pipes in memory, so without transport time (NFR-NFR-088). The memory of a session (NFR-NFR-089) is a retained
-/// size, which the harness does not record; it is not measured here.
+/// T35.06.04: MCP latency over pipes in memory, so without transport time (NFR-NFR-088), and the memory that a session keeps with one deck open (NFR-NFR-089).
 /// </summary>
 internal static class McpLatencyBenchmarks
 {
@@ -31,6 +31,7 @@ internal static class McpLatencyBenchmarks
             () => new Session(deck.Bytes, open: false),
             static session => session.Opened = session.Tool("open_presentation", "{\"path\":\"deck.pptx\"}").GetProperty("structuredContent").GetProperty("deck").GetString(),
             after: static session => _ = session.Tool("close_presentation", "{\"deck\":\"" + session.Opened + "\"}"));
+        yield return new SessionMemory(deck);
     }
 
     private static Case<Session> Call(Input deck, string id, Action<Session> call, bool open = true, string[]? budgets = null)
@@ -39,6 +40,63 @@ internal static class McpLatencyBenchmarks
             () => deck.Describe(id, "agent", budgets ?? ["NFR-NFR-088"]),
             () => new Session(deck.Bytes, open),
             call);
+    }
+
+    /// <summary>
+    /// What a server keeps with one deck open: once after the deck was opened, and once after an agent described and rendered every slide of it and edited ten.
+    /// The operation is a short session, opened and closed; the figures are read once after it, when no other server runs.
+    /// </summary>
+    private sealed class SessionMemory(Input deck) : IBenchmark
+    {
+        public BenchmarkDescriptor Descriptor => deck.Describe("mcp.session_memory.M", "memory", "NFR-NFR-089");
+
+        public void Setup(int degreeOfParallelism)
+        {
+            _ = deck.Bytes;
+        }
+
+        public void Run(int worker)
+        {
+            using var session = new Session(deck.Bytes, open: true);
+            _ = session.Tool("describe_slide", "{\"slide\":\"slide#1\"}");
+        }
+
+        public IReadOnlyDictionary<string, double> Measure()
+        {
+            // The bytes of the file that the benchmark holds are there before and after: the server reads its own copy from the folder. What the process still
+            // keeps after a first session has ended is a figure of its own: a process with one session holds heapAfterEndBytes and heapAfterUseBytes together.
+            long start = RetainedMemory.Read();
+            using (var first = new Session(deck.Bytes, open: true))
+            {
+                Use(first);
+            }
+
+            long before = RetainedMemory.Read();
+            using var session = new Session(deck.Bytes, open: true);
+            long opened = RetainedMemory.Read() - before;
+            Use(session);
+            long used = RetainedMemory.Read() - before;
+            GC.KeepAlive(session);
+            return new Dictionary<string, double>(StringComparer.Ordinal)
+            {
+                ["heapAfterOpenBytes"] = opened,
+                ["heapAfterUseBytes"] = used,
+                ["heapAfterEndBytes"] = before - start,
+            };
+        }
+
+        private static void Use(Session session)
+        {
+            _ = session.Request("tools/list", "");
+            for (int slide = 1; slide <= session.Slides; slide++)
+            {
+                string arguments = string.Create(CultureInfo.InvariantCulture, $"{{\"slide\":\"slide#{slide}\"}}");
+                _ = session.Tool("describe_slide", arguments);
+                _ = session.Tool("render_slide", arguments);
+            }
+
+            _ = session.Tool("apply_operations", "{\"ops\":[" + session.Operations + "]}");
+        }
     }
 
     /// <summary>A server with a client that writes the JSON-RPC lines of revision 2026-07-28 over pipes.</summary>
@@ -68,6 +126,7 @@ internal static class McpLatencyBenchmarks
 
             _ = Tool("open_presentation", "{\"path\":\"deck.pptx\"}");
             using var presentation = Presentation.Load(deck);
+            Slides = presentation.Slides.Count;
             Operations = string.Join(',', Enumerable.Range(0, 10).Select(i =>
             {
                 Slide slide = presentation.Slides[i];
@@ -77,6 +136,8 @@ internal static class McpLatencyBenchmarks
         }
 
         public string Operations { get; } = "";
+
+        public int Slides { get; }
 
         public string? Opened { get; set; }
 

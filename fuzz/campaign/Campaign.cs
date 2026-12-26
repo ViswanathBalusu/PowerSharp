@@ -319,7 +319,7 @@ public sealed class CampaignRunner
         HashSet<string> seedHashes = new(StringComparer.Ordinal);
         foreach (ReadOnlyMemory<byte> seed in seeded.Seeds)
         {
-            _ = seedHashes.Add(SeedCorpus.HashOf(Cut(seed.Span, settings.MaxInputLength)));
+            _ = seedHashes.Add(SeedCorpus.HashOf(Cut(seed.Span, Math.Max(settings.MaxInputLength, target.RequiredInputLength))));
         }
 
         CorpusRestore restore = CampaignCorpus.Restore(settings.CorpusRoot, target.Name);

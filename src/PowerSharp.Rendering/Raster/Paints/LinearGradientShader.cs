@@ -31,7 +31,7 @@ namespace PowerSharp.Rendering.Raster.Paints;
 /// <b>Kernels.</b> The scalar kernel maps each pixel with <see cref="PaintSpaceMapper.Map"/>. The <see cref="Vector128"/> kernel evaluates
 /// four pixels per step with exactly the same operations on the same operands, lane for lane, including the mapping of the pixel centre,
 /// so both kernels write the same bytes; the entries are then read from the table one pixel at a time, because <see cref="Vector128"/> has
-/// no portable gather. The pixels after the last whole vector go through the scalar kernel.
+/// no portable gather. <see cref="GradientKernels"/> does the same with <see cref="Vector256"/> (T25.17.02). The pixels after the last whole vector go through the narrower kernels.
 /// </para>
 /// </remarks>
 internal sealed class LinearGradientShader : ISpanShader
@@ -41,7 +41,7 @@ internal sealed class LinearGradientShader : ISpanShader
     private readonly PaintSpaceMapper _mapper;
     private readonly GradientLut _table;
     private readonly ExtendMode _extend;
-    private readonly bool _vector;
+    private readonly SimdKernelSet _kernels;
     private readonly float _startX;
     private readonly float _startY;
     private readonly float _axisX;
@@ -53,7 +53,7 @@ internal sealed class LinearGradientShader : ISpanShader
         _mapper = mapper;
         _table = table;
         _extend = paint.Extend;
-        _vector = kernels != SimdKernelSet.Scalar;
+        _kernels = kernels;
         _startX = paint.Start.X;
         _startY = paint.Start.Y;
         _axisX = axisX;
@@ -92,7 +92,18 @@ internal sealed class LinearGradientShader : ISpanShader
     {
         Span<uint> pixels = MemoryMarshal.Cast<byte, uint>(destination);
         ReadOnlySpan<uint> table = MemoryMarshal.Cast<byte, uint>(_table.Entries);
-        int i = _vector ? ShadeVector128(x, y, pixels, table) : 0;
+        int i = 0;
+        if (_kernels >= SimdKernelSet.Vector256)
+        {
+            var axis = new GradientKernels.LinearAxis(_startX, _startY, _axisX, _axisY, _length2);
+            i = GradientKernels.LinearVector256(in _mapper, in axis, _extend, x, y, pixels, table);
+        }
+
+        if (_kernels != SimdKernelSet.Scalar)
+        {
+            i += ShadeVector128(x + i, y, pixels[i..], table);
+        }
+
         for (; i < pixels.Length; i++)
         {
             _mapper.Map(x + i, y, out float paintX, out float paintY);

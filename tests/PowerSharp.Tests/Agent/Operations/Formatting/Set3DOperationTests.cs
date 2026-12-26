@@ -46,6 +46,40 @@ public sealed class Set3DOperationTests
     }
 
     [TestMethod]
+    [Requirement("FR-FMT-189")]
+    [Requirement("FR-FMT-417")]
+    public void Preset_SetsSceneAndShape_AndTheMembersOfTheRequestChangeIt()
+    {
+        Assert.IsTrue(QuickThreeDPresets.TryGet("raisedCard", out Scene3D? scene, out Shape3D? shape));
+
+        Presentation plain = FormatOps.Run("""{ "op": "set3D", "targets": [ "@S" ], "preset": "raisedCard" }""");
+        ShapeFormat format = ((AutoShape)FormatOps.ShapeOf(plain, "S")).Format;
+        Assert.AreEqual(scene, format.Scene3D);
+        Assert.AreEqual(shape, format.Shape3D);
+
+        Presentation changed = FormatOps.Run("""{ "op": "set3D", "targets": [ "@S" ], "preset": "raisedCard", "scene": { "lightRig": { "rig": "sunset" } }, "shape": { "extrusionHeight": "9pt" } }""");
+        format = ((AutoShape)FormatOps.ShapeOf(changed, "S")).Format;
+        Assert.AreEqual(scene.Camera, format.Scene3D!.Camera);
+        Assert.AreEqual(LightRigType.Sunset, format.Scene3D.LightRig.Rig);
+        Assert.AreEqual(shape! with { ExtrusionHeight = Length.FromPoints(9) }, format.Shape3D);
+    }
+
+    [TestMethod]
+    [Requirement("FR-FMT-189")]
+    public void PresetThatTurnsAShape_KeepsItsSurface_AndGoesWithAGroup()
+    {
+        Presentation deck = FormatOps.Deck();
+        _ = FormatOps.Kit.Engine.ApplyJson(deck, FormatOps.Batch("""{ "op": "set3D", "targets": [ "@S" ], "preset": "softBevel" }, { "op": "set3D", "targets": [ "@S" ], "preset": "isometricLeft" }, { "op": "set3D", "targets": [ "@G" ], "preset": "isometricLeft" }"""));
+
+        ShapeFormat format = ((AutoShape)FormatOps.ShapeOf(deck, "S")).Format;
+        Assert.AreEqual(PresetCamera.IsometricLeftDown, format.Scene3D!.Camera.Preset);
+        Assert.AreEqual(BevelPreset.SoftRound, format.Shape3D!.Top!.Preset);
+        Assert.AreEqual(PresetCamera.IsometricLeftDown, ((GroupShape)FormatOps.ShapeOf(deck, "G")).Format.Scene3D!.Camera.Preset);
+    }
+
+    [TestMethod]
+    [DataRow("""{ "op": "set3D", "targets": [ "@S" ], "preset": "SoftBevel" }""", "PSA1010", "/preset")]
+    [DataRow("""{ "op": "set3D", "targets": [ "@G" ], "preset": "softBevel" }""", "PSA1008", "/targets/0")]
     [DataRow("""{ "op": "set3D", "targets": [ "@S" ], "scene": { "camera": { "preset": "sideways" } } }""", "PSA1010", "/scene/camera/preset")]
     [DataRow("""{ "op": "set3D", "targets": [ "@S" ], "shape": { "extrusionHeight": "-2pt" } }""", "PSA1007", "/shape/extrusionHeight")]
     [DataRow("""{ "op": "set3D", "targets": [ "@G" ], "shape": { "z": "1pt" } }""", "PSA1008", "/targets/0")]

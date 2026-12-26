@@ -1682,11 +1682,11 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.27.02 — Fuzzers
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.24.03
 - Spec: TR-PPT-007, FR-PPT-436
-- Files: fuzz/Ppt/PptRecordFuzzer.cs, fuzz/Ppt/seeds/
+- Files: fuzz/Ppt/PptRecordFuzzer.cs, fuzz/Ppt/PptFileMutator.cs, fuzz/Ppt/seeds/, src/PowerSharp/Formats/Ppt/PptPresentationLoader.cs
 - Done when: Structure-aware mutators (headers, lengths, persist directory, ZLIB payloads, property sets) run nightly; only documented exceptions occur; crashes become regression seeds.
 - Tests: The fuzz job; tests/PowerSharp.Tests/Formats/Ppt/FuzzRegressionTests.cs replays every saved seed.
 

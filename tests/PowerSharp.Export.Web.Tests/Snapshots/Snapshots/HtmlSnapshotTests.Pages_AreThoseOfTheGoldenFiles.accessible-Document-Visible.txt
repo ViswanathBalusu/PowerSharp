@@ -57,7 +57,17 @@
 <div class="ps-slide-box" style="aspect-ratio:1280/720"><div class="ps-visual" aria-hidden="true"><img alt="" height="720" src="slides/slide-2.svg" width="1280"></div></div>
 <div class="ps-text">
 <figure data-ref="slide:257/shape:3"><img alt="The office in the north, seen from the harbor" decoding="async" height="160" loading="lazy" src="images/5bf3f9f94698.png" width="267"></figure>
-<figure data-ref="slide:257/shape:4"><span aria-label="Revenue by quarter: 3 and 4 million" role="img"></span></figure>
+<figure data-ref="slide:257/shape:4"><span aria-label="Revenue by quarter: 3 and 4 million" role="img"></span>
+<div class="ps-table" aria-label="North" role="region" tabindex="0"><table data-ref="slide:257/shape:4/chart">
+<caption>North</caption>
+<thead>
+<tr><td></td><th data-ref="slide:257/shape:4/chart/series:0" scope="col">North</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Q1</th><td>3</td></tr>
+<tr><th scope="row">Q2</th><td>4</td></tr>
+</tbody>
+</table></div></figure>
 </div>
 </section>
 <section id="slide-3" class="ps-slide" aria-labelledby="slide-3-title" data-ref="slide:258">

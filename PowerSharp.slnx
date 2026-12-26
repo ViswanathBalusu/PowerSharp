@@ -133,6 +133,7 @@
     <Project Path="samples/PowerSharp.Samples.RasterOutput/PowerSharp.Samples.RasterOutput.csproj" />
     <Project Path="samples/PowerSharp.Samples.Rehearsal/PowerSharp.Samples.Rehearsal.csproj" />
     <Project Path="samples/PowerSharp.Samples.Sanitize/PowerSharp.Samples.Sanitize.csproj" />
+    <Project Path="samples/PowerSharp.Samples.Serverless/PowerSharp.Samples.Serverless.csproj" />
     <Project Path="samples/PowerSharp.Samples.TypedTemplate/PowerSharp.Samples.TypedTemplate.csproj" />
     <Project Path="samples/PowerSharp.Samples.TemplateBinding/PowerSharp.Samples.TemplateBinding.csproj" />
     <Project Path="samples/DocumentModel/BuildFromTemplate/BuildFromTemplate.csproj" />

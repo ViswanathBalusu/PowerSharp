@@ -109,7 +109,7 @@ internal static class SharedStringsReader
         try
         {
             using Stream stream = part.OpenRead();
-            using XmlReader reader = new NamespaceNormalizingReader(SafeXml.CreateReader(stream, SafeXmlReaderOptions.Default, source.Scope, partName));
+            using XmlReader reader = SpreadsheetXml.Open(stream, source.Scope, part);
             SharedStringTable? table = Read(reader, count => CheckCount(source, count, partName));
             if (table is not null)
             {

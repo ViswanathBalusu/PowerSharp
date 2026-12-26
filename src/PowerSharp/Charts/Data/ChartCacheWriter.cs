@@ -19,6 +19,10 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
 {
     private const string General = "General";
 
+    // The last categories that were read: every series of most charts refers to the same ones.
+    private (string Formula, bool HasNumbers, bool HasOthers)? _kinds;
+    private ChartValueContent? _texts;
+
     private readonly ReferenceResolver _resolver = new(workbook, null, new DefinedNameResolver(workbook));
     private readonly NumberFormatContext _format = new(workbook.Options.FormatCulture, workbook.DateSystem, GeneralFormatMode.Cell);
 
@@ -69,9 +73,9 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
     {
         if (TryResolve(formula, out IReadOnlyList<ReferenceBlock>? blocks))
         {
-            foreach (Cell cell in GetCells(blocks))
+            foreach (WalkedCell cell in GetCells(blocks))
             {
-                if (cell.Formula is not null)
+                if (cell.HasFormula)
                 {
                     return true;
                 }
@@ -128,24 +132,22 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
         Written++;
     }
 
-    private IEnumerable<Cell> GetCells(IReadOnlyList<ReferenceBlock> blocks)
+    private CellWalk GetCells(IReadOnlyList<ReferenceBlock> blocks)
     {
-        int cells = 0;
-        foreach (ReferenceBlock block in blocks)
-        {
-            for (int row = block.FirstRow; row <= block.LastRow; row++)
-            {
-                for (int column = block.FirstColumn; column <= block.LastColumn; column++)
-                {
-                    if ((cells++ & 0xFFF) == 0)
-                    {
-                        Cancellation.ThrowIfCancellationRequested();
-                    }
+        return new CellWalk(this, blocks);
+    }
 
-                    yield return block.Sheet[row, column];
-                }
-            }
-        }
+    private WalkedCell GetCell(Worksheet sheet, int row, int column)
+    {
+        _ = sheet.Store.TryGet(row, column, out CellRecord record);
+        return new WalkedCell(this, sheet, row, column, record);
+    }
+
+    // The first read of a formula without a value calculates it, which can fill other cells too.
+    private CellValue Calculate(in WalkedCell cell, in CellRecord record)
+    {
+        (_kinds, _texts) = (null, null);
+        return cell.Sheet.Workbook.Calculation.ReadValue(cell.Sheet, cell.Row, cell.Column, in record);
     }
 
     private ChartValueContent Read(ChartValues values, string formula, IReadOnlyList<ReferenceBlock> blocks)
@@ -169,14 +171,7 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
         }
 
         // Without any value the kind stays what it was.
-        bool hasNumbers = false;
-        bool hasOthers = false;
-        foreach (Cell cell in GetCells(blocks))
-        {
-            CellValueKind kind = cell.Value.Kind;
-            hasNumbers |= kind == CellValueKind.Number;
-            hasOthers |= kind is not (CellValueKind.Number or CellValueKind.Empty);
-        }
+        (bool hasNumbers, bool hasOthers) = GetKinds(formula, blocks);
 
         // A map is colored by numbers as soon as it has one.
         bool isNumeric = isColor ? hasNumbers || (!hasOthers && values.Content.Levels.IsEmpty) : !hasOthers && (hasNumbers || values.IsNumeric);
@@ -191,7 +186,7 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
         int index = 0;
         int cellIndex = 0;
         ChartValueContent before = values.Content;
-        foreach (Cell cell in GetCells(blocks))
+        foreach (WalkedCell cell in GetCells(blocks))
         {
             string own = cell.NumberFormatCode;
             format ??= own;
@@ -203,7 +198,7 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
 
             CellValue value = cell.Value;
             string? pointFormat = string.Equals(own, format, StringComparison.Ordinal) ? null : own;
-            if (IsNotCalculated(cell))
+            if (cell.HasFormula && value is { Kind: CellValueKind.Empty } or { Kind: CellValueKind.Error, Error: CellError.Name })
             {
                 // A function that is not supported keeps what the chart showed (FR-CHM-313, FR-CHM-340).
                 if (before.Numbers is not null && source < before.PointCount && before.Numbers.Get(source) is { Kind: ChartValueKind.Number } kept)
@@ -230,15 +225,35 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
         return ChartValueContent.OfNumbers(formula, format ?? General, index, numbers);
     }
 
-    private static bool IsNotCalculated(Cell cell)
+    private (bool HasNumbers, bool HasOthers) GetKinds(string formula, IReadOnlyList<ReferenceBlock> blocks)
     {
-        return cell.Formula is not null && cell.Value is { Kind: CellValueKind.Empty } or { Kind: CellValueKind.Error, Error: CellError.Name };
+        if (_kinds is { } known && known.Formula == formula)
+        {
+            return (known.HasNumbers, known.HasOthers);
+        }
+
+        bool hasNumbers = false;
+        bool hasOthers = false;
+        foreach (WalkedCell cell in GetCells(blocks))
+        {
+            CellValueKind kind = cell.Value.Kind;
+            hasNumbers |= kind == CellValueKind.Number;
+            hasOthers |= kind is not (CellValueKind.Number or CellValueKind.Empty);
+        }
+
+        _kinds = (formula, hasNumbers, hasOthers);
+        return (hasNumbers, hasOthers);
     }
 
     private ChartValueContent ReadTexts(string formula, IReadOnlyList<ReferenceBlock> blocks)
     {
+        if (_texts is { } known && known.Formula == formula)
+        {
+            return known;
+        }
+
         List<string?> texts = [];
-        foreach (Cell cell in GetCells(blocks))
+        foreach (WalkedCell cell in GetCells(blocks))
         {
             if (IsShown(cell))
             {
@@ -246,7 +261,8 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
             }
         }
 
-        return ChartValueContent.OfTexts(formula, texts.Count, texts.ToArray());
+        _texts = ChartValueContent.OfTexts(formula, texts.Count, texts.ToArray());
+        return _texts;
     }
 
     // The level next to the values is the first one.
@@ -271,7 +287,7 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
             levels[level] = new string?[positions.Count];
             for (int index = 0; index < positions.Count; index++)
             {
-                Cell cell = byColumns ? block.Sheet[positions[index], block.LastColumn - level] : block.Sheet[block.LastRow - level, positions[index]];
+                WalkedCell cell = byColumns ? GetCell(block.Sheet, positions[index], block.LastColumn - level) : GetCell(block.Sheet, block.LastRow - level, positions[index]);
                 levels[level][index] = IsShown(cell) ? GetText(cell) : null;
             }
         }
@@ -282,7 +298,7 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
     private string? ReadName(IReadOnlyList<ReferenceBlock> blocks)
     {
         string? name = null;
-        foreach (Cell cell in GetCells(blocks))
+        foreach (WalkedCell cell in GetCells(blocks))
         {
             if (GetText(cell) is { } part)
             {
@@ -293,7 +309,7 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
         return name;
     }
 
-    private string? GetText(Cell cell)
+    private string? GetText(in WalkedCell cell)
     {
         CellValue value = cell.Value;
         return value.Kind switch
@@ -306,8 +322,82 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
         };
     }
 
-    private bool IsShown(Cell cell)
+    private bool IsShown(in WalkedCell cell)
     {
         return !chart.PlotVisibleOnly || !cell.IsHidden;
+    }
+
+    /// <summary>A cell with its record, which is looked up once: a chart can have many thousands of cells.</summary>
+    private readonly struct WalkedCell(ChartCacheWriter writer, Worksheet sheet, int row, int column, in CellRecord record)
+    {
+        private readonly CellRecord _record = record;
+
+        public Worksheet Sheet => sheet;
+
+        public int Row => row;
+
+        public int Column => column;
+
+        /// <summary>Gets a value indicating whether <see cref="Cell.Formula"/> of the cell has a text.</summary>
+        public bool HasFormula => _record.Formula is not null;
+
+        public string NumberFormatCode => _record.NumberFormat ?? General;
+
+        public CellValue Value => CalculationModes.IsUncachedFormula(_record) ? writer.Calculate(this, _record) : _record.Value;
+
+        public bool IsHidden => sheet.IsRowHidden(row) || sheet.IsColumnHidden(column);
+    }
+
+    /// <summary>Goes through the cells of blocks, row by row.</summary>
+    private struct CellWalk(ChartCacheWriter writer, IReadOnlyList<ReferenceBlock> blocks)
+    {
+        private int _next;
+        private ReferenceBlock _block;
+        private int _row;
+        private int _column;
+        private int _cells;
+
+        public readonly WalkedCell Current => writer.GetCell(_block.Sheet, _row, _column);
+
+        public readonly CellWalk GetEnumerator()
+        {
+            return this;
+        }
+
+        public bool MoveNext()
+        {
+            if (_next > 0 && _column < _block.LastColumn)
+            {
+                _column++;
+            }
+            else if (_next > 0 && _row < _block.LastRow)
+            {
+                _row++;
+                _column = _block.FirstColumn;
+            }
+            else
+            {
+                do
+                {
+                    if (_next == blocks.Count)
+                    {
+                        return false;
+                    }
+
+                    _block = blocks[_next++];
+                }
+                while (_block.IsEmpty);
+
+                _row = _block.FirstRow;
+                _column = _block.FirstColumn;
+            }
+
+            if ((_cells++ & 0xFFF) == 0)
+            {
+                writer.Cancellation.ThrowIfCancellationRequested();
+            }
+
+            return true;
+        }
     }
 }

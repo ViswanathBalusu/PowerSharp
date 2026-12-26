@@ -1,6 +1,6 @@
 {
-  "$comment": "Which quick benchmarks the speed gate of a pull request runs for a changed file (T35.09.01, tools/PowerSharp.Bench/BenchmarkAreas.cs, docs/perf/methodology.md). The area with the longest path that the file begins with counts; a file in no area has no benchmarks. A star at the end of an ID stands for any rest; a star alone is every benchmark but those of leftOut, which take too long for a run of ten minutes and are measured for their own areas and every night. `powersharp-bench select` fails when a name here fits no benchmark.",
-  "leftOut": ["agent.apply.dryrun50.M", "agent.contactsheet.M", "agent.lint.layout.M", "diag.progress.*", "enh.sanitize.all.100", "export.html5.M", "export.html5.single.S", "export.pdf.M", "export.pdfa2b.M", "export.pdfua.M", "load.fodp.M", "load.fopc.M", "load.ppt.encrypted.M", "load.pptx.encrypted.M", "model.clone.50shapes", "pkg.zip.deflate.read.64MB", "pkg.zip.rawcopy.64MB", "pkg.zip.write.buffered.64MB", "scaling.*", "web.gif.encode300.540p", "web.html.50"],
+  "$comment": "Which quick benchmarks the speed gate of a pull request runs for a changed file (T35.09.01, tools/PowerSharp.Bench/BenchmarkAreas.cs, docs/perf/methodology.md). The area with the longest path that the file begins with counts; a file in no area has no benchmarks. A star at the end of an ID stands for any rest; a star alone is every benchmark but those of leftOut, which take too long for a run of ten minutes, or need the fonts of the corpus cache (font.*), and are measured for their own areas and every night. `powersharp-bench select` fails when a name here fits no benchmark.",
+  "leftOut": ["agent.apply.dryrun50.M", "agent.contactsheet.M", "agent.lint.layout.M", "chart.memory.1000000", "diag.progress.*", "enh.sanitize.all.100", "export.html5.M", "export.html5.single.S", "export.pdf.M", "export.pdfa2b.M", "export.pdfua.M", "font.*", "load.fodp.M", "load.fopc.M", "load.ppt.encrypted.M", "load.pptx.encrypted.M", "model.clone.50shapes", "pkg.zip.deflate.read.64MB", "pkg.zip.rawcopy.64MB", "pkg.zip.write.buffered.64MB", "scaling.*", "web.gif.encode300.540p", "web.html.50"],
   "areas": [
     {
       "paths": ["src/", "benchmarks/", "tools/PowerSharp.Bench/", "tools/PowerSharp.CorpusGen/", "eng/benchmark-areas.json", "Directory.", "global.json"],
@@ -12,7 +12,7 @@
     },
     {
       "paths": ["src/PowerSharp.Graphics/", "src/PowerSharp.Text/", "src/PowerSharp.Rendering/"],
-      "benchmarks": ["dls.*", "scene.*", "render.*", "encode.*", "export.emf.XS", "export.pdf.XS", "export.svg.XS", "export.xps.XS", "export.pdf.islands3", "export.pdf.shapes3", "export.html5.single.S", "web.frames.*", "web.html.weight.*", "enh.rendercache.*", "agent.vision.*", "agent.contactsheet.*", "agent.lint.layout.*", "agui.canvas.*", "mcp.render_slide.*"]
+      "benchmarks": ["dls.*", "unicode.*", "scene.*", "render.*", "encode.*", "export.emf.XS", "export.pdf.XS", "export.svg.XS", "export.xps.XS", "export.pdf.islands3", "export.pdf.shapes3", "export.html5.single.S", "web.frames.*", "web.html.weight.*", "enh.rendercache.*", "agent.vision.*", "agent.contactsheet.*", "agent.lint.layout.*", "agui.canvas.*", "mcp.render_slide.*"]
     },
     {
       "paths": ["src/PowerSharp.Imaging/"],
@@ -68,7 +68,7 @@
     },
     {
       "paths": ["src/PowerSharp/Formats/Pptx/"],
-      "benchmarks": ["load.*", "save.*", "scenario.*", "parse.*", "inspect.*", "model.*", "enh.*", "mcp.open_presentation.*"]
+      "benchmarks": ["load.*", "save.*", "scenario.*", "parse.*", "inspect.*", "model.*", "enh.*", "mcp.open_presentation.*", "chart.*"]
     },
     {
       "paths": ["src/PowerSharp/Formats/Ppt/"],

@@ -2,6 +2,7 @@
 
 using System;
 using System.Numerics;
+using System.Runtime.Intrinsics;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Paints;
@@ -34,6 +35,7 @@ internal sealed class ImagePaintShader : ISpanShader
     private readonly TexelAddressing _rows;
     private readonly ImageInterpolation _interpolation;
     private readonly bool _repeats;
+    private readonly bool _wide;
 
     // The inverse of the matrix from tiling space to the device, without the divisions.
     private readonly Matrix3x2 _toDevice;
@@ -47,7 +49,8 @@ internal sealed class ImagePaintShader : ISpanShader
         ImageInterpolation interpolation,
         Matrix3x2 toDevice,
         (double X, double Y) origin,
-        (double Width, double Height) tile)
+        (double Width, double Height) tile,
+        SimdKernelSet kernels)
     {
         (_pixels, _stride, int width, int height) = texels;
         _size = new Size2I(width, height);
@@ -55,6 +58,7 @@ internal sealed class ImagePaintShader : ISpanShader
         _rows = new TexelAddressing(0, height - 1, GetAddressing(mode, mode is ImageTileMode.FlipY or ImageTileMode.FlipXY));
         _interpolation = interpolation;
         _repeats = mode != ImageTileMode.None;
+        _wide = kernels >= SimdKernelSet.Vector256 && interpolation == ImageInterpolation.Bilinear;
         _toDevice = toDevice;
         _determinant = ((double)toDevice.M11 * toDevice.M22) - ((double)toDevice.M12 * toDevice.M21);
         _origin = origin;
@@ -116,7 +120,8 @@ internal sealed class ImagePaintShader : ISpanShader
             interpolation,
             toDevice,
             origin,
-            tile));
+            tile,
+            context.Simd.Kernels));
         return true;
     }
 
@@ -124,7 +129,8 @@ internal sealed class ImagePaintShader : ISpanShader
     public void Shade(int x, int y, Span<byte> destination)
     {
         var grid = new TexelGrid(_pixels.Span, _stride, _columns, _rows);
-        for (int i = 0; i < destination.Length / 4; i++)
+        int i = _wide ? ShadeVector256(in grid, x, y, destination) : 0;
+        for (; i < destination.Length / 4; i++)
         {
             Span<byte> pixel = destination.Slice(i * 4, 4);
             double dx = x + i + 0.5 - _toDevice.M31;
@@ -146,6 +152,43 @@ internal sealed class ImagePaintShader : ISpanShader
 
             Samplers.Sample(_interpolation, in grid, column * _size.Width, row * _size.Height, pixel);
         }
+    }
+
+    // Shades the whole vectors of a segment and returns the number of pixels done, with the operations of the loop above in the same order.
+    private int ShadeVector256(in TexelGrid grid, int x, int y, Span<byte> destination)
+    {
+        double dy = y + 0.5 - _toDevice.M32;
+        var columnRow = Vector256.Create(dy * _toDevice.M21);
+        var rowRow = Vector256.Create(dy * _toDevice.M11);
+        var columnStep = Vector256.Create((double)_toDevice.M22);
+        var rowStep = Vector256.Create((double)_toDevice.M12);
+        var determinant = Vector256.Create(_determinant);
+        var one = Vector256.Create(1.0);
+        var two = Vector256.Create(2.0);
+        Vector256<double> zero = Vector256<double>.Zero;
+        var infinity = Vector256.Create(double.PositiveInfinity);
+        int i = 0;
+        for (; i <= (destination.Length / 4) - SamplerKernels.Lanes; i += SamplerKernels.Lanes)
+        {
+            Vector256<double> dx = (Vector256.Create((double)(x + i)) + Vector256.Create(0.0, 1.0, 2.0, 3.0)) + Vector256.Create(0.5) - Vector256.Create((double)_toDevice.M31);
+            Vector256<double> column = ((((dx * columnStep) - columnRow) / determinant) - Vector256.Create(_origin.X)) / Vector256.Create(_tile.Width);
+            Vector256<double> row = (((rowRow - (dx * rowStep)) / determinant) - Vector256.Create(_origin.Y)) / Vector256.Create(_tile.Height);
+            Vector256<double> visible = Vector256.LessThan(Vector256.Abs(column), infinity) & Vector256.LessThan(Vector256.Abs(row), infinity);
+            if (_repeats)
+            {
+                column -= two * Vector256.Floor(column / two);
+                row -= two * Vector256.Floor(row / two);
+            }
+            else
+            {
+                visible &= Vector256.GreaterThanOrEqual(column, zero) & Vector256.LessThan(column, one) & Vector256.GreaterThanOrEqual(row, zero) & Vector256.LessThan(row, one);
+            }
+
+            SamplerKernels.BilinearVector256(
+                in grid, column * Vector256.Create((double)_size.Width), row * Vector256.Create((double)_size.Height), visible.AsUInt64(), destination[(i * 4)..]);
+        }
+
+        return i;
     }
 
     /// <summary>Gets the size of a tile in tiling space: the natural size of the cropped image times the scale.</summary>

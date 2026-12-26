@@ -217,7 +217,7 @@ internal static class WorkbookPackageReader
         try
         {
             using Stream partStream = part.OpenRead();
-            using XmlReader reader = new NamespaceNormalizingReader(SafeXml.CreateReader(partStream, SafeXmlReaderOptions.Default, scope, partName));
+            using XmlReader reader = SpreadsheetXml.Open(partStream, scope, part);
             data = WorkbookPartReader.Read(reader, scope.Diagnostics, partName);
         }
         catch (Exception exception) when (exception is XmlException || IsDamage(exception))

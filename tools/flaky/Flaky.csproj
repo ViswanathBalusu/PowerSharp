@@ -4,8 +4,8 @@
     powersharp-flaky: the flaky-test tooling of spec 36 section 6.8 (FR-TST-460, FR-TST-463). T36.12.01 adds
     `run` (the test run with one retry of the failed tests) and `record` (classify the TRX files of the attempts
     as passed, failed or flaky and store the outcomes of the run as JSON). Microsoft.Testing.Extensions.Retry is
-    not on the allow-list of spec 02 section 2.2, so the retry is this wrapper. T36.12.02 adds the quarantine
-    to this tool. The TRX reader is that of powersharp-reports. Never packed or published (IsPackable stays false).
+    not on the allow-list of spec 02 section 2.2, so the retry is this wrapper. T36.12.02 adds
+    `run-quarantined` and `quarantine`: the rules that put a test into tests/quarantine.json and take it out again. The TRX reader is that of powersharp-reports. Never packed or published (IsPackable stays false).
     TargetFramework, LangVersion, Nullable, analyzers and versions come from the repository root.
   -->
   <PropertyGroup>

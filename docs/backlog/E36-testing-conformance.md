@@ -749,7 +749,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Estimate: M
 - Depends on: T36.01.04
 - Spec: FR-TST-461, FR-TST-462
-- Files: tools/flaky/Quarantine.cs, tests/quarantine.json, .github/workflows/nightly.yml
+- Files: tools/flaky/Quarantine.cs, tools/flaky/QuarantineRunner.cs, tools/flaky/QuarantineReport.cs, tools/flaky/QuarantineCli.cs, eng/ci/propose-quarantine.sh, tests/quarantine.json, .github/workflows/nightly.yml
 - Done when: The nightly job applies spec 36 §6.8 to the last 20 outcomes, updates `tests/quarantine.json` through a pull request, opens issues, runs quarantined tests in a separate non-gating job, and fails the report for quarantines older than 14 days.
 - Tests: tests/PowerSharp.Tools.Tests/QuarantineTests.cs with simulated histories (TR-TST-008).
 

@@ -15,7 +15,7 @@ internal sealed record OutcomeMetadata(string? RunId, string? Commit, bool OmitP
 /// <summary>
 /// Stores the outcomes of a test run (spec 36 section 6.8, FR-TST-460, FR-TST-463): every test is passed, failed
 /// (failed in every attempt), flaky (failed, then passed on the retry) or skipped. The nightly job reads the
-/// last 20 of these files per test (T36.12.02).
+/// last 20 of these files per test (<see cref="QuarantineRules"/>).
 /// </summary>
 internal static class RecordOutcomes
 {
@@ -78,6 +78,12 @@ internal static class RecordOutcomes
                 json.WriteStartObject();
                 json.WriteString("suite", test.Suite);
                 json.WriteString("test", test.FullName);
+                if (MethodName(test) != test.FullName)
+                {
+                    // The rows of a data-driven test and tests with a display name: the quarantine works by method.
+                    json.WriteString("method", MethodName(test));
+                }
+
                 json.WriteString("outcome", Word(test.Outcome));
                 json.WriteStartArray("attempts");
                 foreach (TestOutcome attempt in test.Attempts)
@@ -121,16 +127,53 @@ internal static class RecordOutcomes
         return md.ToString();
     }
 
+    /// <summary>Renders the tests that a run left out because they are quarantined, so that nobody takes the run for a run of all tests.</summary>
+    /// <param name="entries">The quarantined tests.</param>
+    /// <returns>The Markdown text; empty when there are none.</returns>
+    public static string LeftOutMarkdown(IReadOnlyList<QuarantineEntry> entries)
+    {
+        return entries.Count == 0 ? string.Empty : "\n### Quarantined, not part of this run\n\nThe nightly job `quarantined-tests` runs them (tests/quarantine.json).\n\n"
+            + string.Concat(entries.Select(static entry => $"- `{entry.Key.Test}` ({entry.Key.Suite}), since {QuarantineList.Date(entry.Since)}\n"));
+    }
+
     /// <summary>Builds the Microsoft.Testing.Platform filter that selects the given failed tests for the retry: one <c>FullyQualifiedName</c> term per test method, joined with <c>|</c>.</summary>
     /// <param name="tests">The failed tests of the first attempt.</param>
     /// <returns>The filter expression; a data-driven test is retried with all its rows.</returns>
     public static string RetryFilter(IEnumerable<TestRecord> tests)
     {
         return string.Join('|', tests
-            .Select(t => t.ClassName.Length == 0 ? t.MethodName : t.ClassName + "." + t.MethodName)
+            .Select(MethodName)
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal)
             .Select(name => "FullyQualifiedName=" + EscapeFilterValue(name)));
+    }
+
+    /// <summary>Gets the full name of the method of a test, by which the test platform selects it.</summary>
+    /// <param name="test">The test.</param>
+    /// <returns>The class, a dot and the method.</returns>
+    public static string MethodName(TestRecord test)
+    {
+        return test.ClassName.Length == 0 ? test.MethodName : test.ClassName + "." + test.MethodName;
+    }
+
+    /// <summary>Renders the outcomes of the quarantined tests as Markdown for the job summary.</summary>
+    /// <param name="tests">The quarantined tests.</param>
+    /// <returns>The Markdown text.</returns>
+    public static string ToQuarantinedMarkdown(IReadOnlyList<TestRecord> tests)
+    {
+        StringBuilder md = new();
+        md.Append("## Quarantined tests\n\n");
+        if (tests.Count == 0)
+        {
+            return md.Append("No test is quarantined.\n").ToString();
+        }
+
+        foreach (IGrouping<TestOutcome, TestRecord> group in tests.GroupBy(static test => test.Outcome).OrderByDescending(static group => group.Key == TestOutcome.Failed))
+        {
+            AppendTable(md, char.ToUpperInvariant(Word(group.Key)[0]) + Word(group.Key)[1..], [.. group]);
+        }
+
+        return md.ToString();
     }
 
     /// <summary>Gets the number of distinct test methods the retry would run.</summary>
@@ -156,7 +199,10 @@ internal static class RecordOutcomes
         };
     }
 
-    private static string EscapeFilterValue(string value)
+    /// <summary>Escapes a value of a test filter.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The value with a backslash before each character that the filter would read as its own.</returns>
+    public static string EscapeFilterValue(string value)
     {
         StringBuilder escaped = new(value.Length + 4);
         foreach (char c in value)

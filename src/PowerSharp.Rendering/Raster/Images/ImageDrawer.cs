@@ -2,6 +2,7 @@
 
 using System;
 using System.Numerics;
+using System.Runtime.Intrinsics;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Geometry;
@@ -102,7 +103,8 @@ internal static class ImageDrawer
                 mapping,
                 (0, 0, 1.0),
                 mode,
-                opacity);
+                opacity,
+                context.Simd.Kernels);
         }
 
         MipPyramid pyramid = image.Pyramid(
@@ -120,7 +122,8 @@ internal static class ImageDrawer
             mapping,
             (mapping.FirstColumn, mapping.FirstRow, 1.0 / (1 << level)),
             mode,
-            opacity);
+            opacity,
+            context.Simd.Kernels);
     }
 
     // The device lengths of the edges of the parallelogram, rounded up, divided by the visible fraction of the source and capped by
@@ -161,6 +164,7 @@ internal static class ImageDrawer
         private readonly (double Column, double Row, double Scale) _level;
         private readonly ImageInterpolation _mode;
         private readonly byte _opacity;
+        private readonly SimdKernelSet _kernels;
 
         internal ImageShader(
             ReadOnlyMemory<byte> pixels,
@@ -170,7 +174,8 @@ internal static class ImageDrawer
             ImageMapping mapping,
             (double Column, double Row, double Scale) level,
             ImageInterpolation mode,
-            byte opacity)
+            byte opacity,
+            SimdKernelSet kernels)
         {
             _pixels = pixels;
             _stride = stride;
@@ -180,6 +185,7 @@ internal static class ImageDrawer
             _level = level;
             _mode = mode;
             _opacity = opacity;
+            _kernels = kernels;
         }
 
         public bool IsOpaque => false;
@@ -187,7 +193,8 @@ internal static class ImageDrawer
         public void Shade(int x, int y, Span<byte> destination)
         {
             var grid = new TexelGrid(_pixels.Span, _stride, _columns, _rows);
-            for (int i = 0; i < destination.Length / 4; i++)
+            int i = _kernels >= SimdKernelSet.Vector256 && _mode == ImageInterpolation.Bilinear ? ShadeVector256(in grid, x, y, destination) : 0;
+            for (; i < destination.Length / 4; i++)
             {
                 Span<byte> pixel = destination.Slice(i * 4, 4);
                 _mapping.Map(x + i, y, out double u, out double v);
@@ -200,6 +207,28 @@ internal static class ImageDrawer
                     }
                 }
             }
+        }
+
+        // Shades the whole vectors of a segment and returns the number of pixels done; the coordinates are those of the loop above.
+        private int ShadeVector256(in TexelGrid grid, int x, int y, Span<byte> destination)
+        {
+            var column = Vector256.Create(_level.Column);
+            var row = Vector256.Create(_level.Row);
+            var scale = Vector256.Create(_level.Scale);
+            int count = destination.Length / 4;
+            int i = 0;
+            for (; i <= count - SamplerKernels.Lanes; i += SamplerKernels.Lanes)
+            {
+                _mapping.MapVector256(x + i, y, out Vector256<double> u, out Vector256<double> v);
+                SamplerKernels.BilinearVector256(in grid, (u - column) * scale, (v - row) * scale, Vector256<ulong>.AllBitsSet, destination[(i * 4)..]);
+            }
+
+            if (_opacity != 255)
+            {
+                SpanKernels.Multiply(_kernels, destination[..(i * 4)], _opacity);
+            }
+
+            return i;
         }
     }
 }

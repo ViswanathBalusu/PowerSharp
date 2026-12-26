@@ -115,11 +115,12 @@ internal static class LineAligner
     /// <param name="line">One of its lines.</param>
     /// <param name="columnWidth">The width of the text area in points.</param>
     /// <param name="profile">The compatibility profile.</param>
-    internal static AlignedLine Align(BrokenParagraph paragraph, BrokenLine line, float columnWidth, LayoutCompatibility profile)
+    /// <param name="isHighQuality">Whether the letters of a justified line take a part of its space (FR-LYT-204); the width of the line does not depend on it.</param>
+    internal static AlignedLine Align(BrokenParagraph paragraph, BrokenLine line, float columnWidth, LayoutCompatibility profile, bool isHighQuality = false)
     {
         ArgumentNullException.ThrowIfNull(paragraph);
         ArgumentNullException.ThrowIfNull(line);
-        Justification justification = Justifier.Justify(paragraph, line, profile);
+        Justification justification = Justifier.Justify(paragraph, line, profile, isHighQuality);
         LayoutParagraphStyle style = paragraph.Paragraph.Source.Style;
         double width = line.WidthPt + justification.TotalPt;
         double available = line.Area.WidthPt;

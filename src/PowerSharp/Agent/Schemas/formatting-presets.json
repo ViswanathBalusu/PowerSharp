@@ -1,4 +1,5 @@
 {
   "quickEffects": ["subtleShadow", "mediumShadow", "strongShadow", "tightReflection", "halfReflection", "fullReflection", "accent1SmallGlow", "accent1MediumGlow", "accent1LargeGlow", "accent2SmallGlow", "accent2MediumGlow", "accent2LargeGlow", "accent3SmallGlow", "accent3MediumGlow", "accent3LargeGlow", "accent4SmallGlow", "accent4MediumGlow", "accent4LargeGlow", "accent5SmallGlow", "accent5MediumGlow", "accent5LargeGlow", "accent6SmallGlow", "accent6MediumGlow", "accent6LargeGlow"],
-  "recolor": ["grayscale", "sepia", "washout", "blackAndWhite25", "blackAndWhite50", "blackAndWhite75", "accent1Dark", "accent1Light", "accent2Dark", "accent2Light", "accent3Dark", "accent3Light", "accent4Dark", "accent4Light", "accent5Dark", "accent5Light", "accent6Dark", "accent6Light"]
+  "recolor": ["grayscale", "sepia", "washout", "blackAndWhite25", "blackAndWhite50", "blackAndWhite75", "accent1Dark", "accent1Light", "accent2Dark", "accent2Light", "accent3Dark", "accent3Light", "accent4Dark", "accent4Light", "accent5Dark", "accent5Light", "accent6Dark", "accent6Light"],
+  "quick3D": ["softBevel", "crispBevel", "pillow", "pressedInset", "metalPlate", "glassTile", "isometricLeft", "isometricRight", "isometricFloor", "perspectiveTilt", "perspectiveLeft", "perspectiveRight", "isometricBlock", "obliqueBlock", "raisedCard"]
 }

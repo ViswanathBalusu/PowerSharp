@@ -35,6 +35,8 @@ internal sealed class ChartStylePartMapper(Func<XElement, Func<ChartReadContext,
 
     private const int MaxCharacters = 1 << 22;
 
+    private static readonly string[] s_schemeColors = ["tx1", "tx2", "bg1", "bg2", "dk1", "dk2", "lt1", "lt2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink", "phClr"];
+
     private static readonly ImmutableArray<(string Name, ChartStyleElement Element)> s_entries =
     [
         ("axisTitle", ChartStyleElement.AxisTitle), ("categoryAxis", ChartStyleElement.CategoryAxis), ("chartArea", ChartStyleElement.ChartArea), ("dataLabel", ChartStyleElement.DataLabel),
@@ -46,6 +48,9 @@ internal sealed class ChartStylePartMapper(Func<XElement, Func<ChartReadContext,
         ("seriesLine", ChartStyleElement.SeriesLine), ("title", ChartStyleElement.Title), ("trendline", ChartStyleElement.Trendline), ("trendlineLabel", ChartStyleElement.TrendlineLabel),
         ("upBar", ChartStyleElement.UpBar), ("valueAxis", ChartStyleElement.ValueAxis), ("wall", ChartStyleElement.Wall),
     ];
+
+    // The entries of a style have the same few scheme colors, each of which would take a reader of its own.
+    private readonly Dictionary<string, ColorSpec?> _colors = new(StringComparer.Ordinal);
 
     /// <summary>Reads the part.</summary>
     /// <param name="content">The bytes of the part.</param>
@@ -213,7 +218,42 @@ internal sealed class ChartStylePartMapper(Func<XElement, Func<ChartReadContext,
             return null;
         }
 
-        return (ColorSpec?)open(new XElement(XName.Get("holder", A), color), static content => DrawingColorReader.ReadChoice(content.Reader, new PptxValueReader(content.Context, content.Reader)));
+        string? key = GetKey(color);
+        if (key is not null && _colors.TryGetValue(key, out ColorSpec? known))
+        {
+            return known;
+        }
+
+        var read = (ColorSpec?)open(new XElement(XName.Get("holder", A), color), static content => DrawingColorReader.ReadChoice(content.Reader, new PptxValueReader(content.Context, content.Reader)));
+        if (key is not null)
+        {
+            _colors.Add(key, read);
+        }
+
+        return read;
+    }
+
+    // Names a scheme color whose transforms are plain numbers. Any other color, which can have something to report, is read each time that it stands in the part.
+    private static string? GetKey(XElement color)
+    {
+        if (color.Name.LocalName != "schemeClr" || color.Attribute("val") is not { NextAttribute: null, PreviousAttribute: null } name || !s_schemeColors.Contains(name.Value))
+        {
+            return null;
+        }
+
+        var key = new StringBuilder(name.Value);
+        foreach (XNode node in color.Nodes())
+        {
+            if (node is not XElement { HasElements: false } transform || transform.Name.NamespaceName != A || transform.Name.LocalName is not ("lumMod" or "lumOff")
+                || transform.Attribute("val") is not { NextAttribute: null, PreviousAttribute: null } amount || amount.Value.Length is 0 or > 6 || !amount.Value.All(char.IsAsciiDigit) || !transform.IsEmpty)
+            {
+                return null;
+            }
+
+            _ = key.Append(' ').Append(transform.Name.LocalName).Append(' ').Append(amount.Value);
+        }
+
+        return key.ToString();
     }
 
     // Transforms are read as those of a color.

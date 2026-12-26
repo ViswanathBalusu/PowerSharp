@@ -5,10 +5,28 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Numerics;
+using System.Runtime.Intrinsics;
+using System.Threading;
 using System.Threading.Tasks;
+using PowerSharp.Graphics;
+using PowerSharp.Graphics.Backends;
+using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Geometry;
+using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paths;
+using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Testing;
+using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Raster.Compositing;
+using PowerSharp.Rendering.Raster.Images;
+using PowerSharp.Rendering.Raster.Paints;
 using PowerSharp.Rendering.Tests.Raster.Conformance;
 using PowerSharp.Testing;
 
@@ -119,6 +137,199 @@ public sealed class SimdEquivalenceTests
     }
 
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    [DataRow(128)]
+    [DataRow(256)]
+    [DataRow(512)]
+    public void EveryGradientKernel_InEachExtendMode_GivesTheScalarBytes(int width)
+    {
+        // T25.17.02: every kind that has kernels, at random transforms, positions and lengths, and the shapes that take a way of their own through the formulas.
+        var random = new Random(251_702);
+        var stops = GradientStops.Create(
+        [
+            new GradientStop(0.1f, new ColorF(1f, 0.2f, 0f, 1f)),
+            new GradientStop(0.5f, new ColorF(0f, 0.7f, 0.3f, 0.4f)),
+            new GradientStop(0.5f, new ColorF(0.1f, 0f, 1f, 0.9f)),
+            new GradientStop(0.95f, new ColorF(1f, 1f, 0f, 1f)),
+        ]);
+        int visible = 0;
+        foreach (ExtendMode extend in Enum.GetValues<ExtendMode>())
+        {
+            for (int round = 0; round < 150; round++)
+            {
+                PointF a = Point();
+                PointF b = Point();
+                float small = Next(0f, 20f);
+                float large = small + Next(0.5f, 60f);
+                var bounds = new RectangleF(Next(-60f, 0f), Next(-60f, 0f), Next(60f, 140f), Next(60f, 140f));
+                (string Name, Paint Paint)[] paints =
+                [
+                    ("linear", new LinearGradientPaint(a, b, stops, extend)),
+                    ("radial, circles apart or not", new RadialGradientPaint(a, small, b, large, stops, extend)),
+                    ("radial, one circle in the other", new RadialGradientPaint(a, small, a, large, stops, extend)),
+                    ("radial, a focus on the circle", new RadialGradientPaint(new PointF(0f, 0f), 0f, new PointF(30f, 40f), 50f, stops, extend)),
+                    ("radial, circles of one radius", new RadialGradientPaint(a, large, b, large, stops, extend)),
+                    ("radial, shrinking", new RadialGradientPaint(a, large, b, small, stops, extend)),
+                    ("rectangle", new RectGradientPaint(new RectangleF(5f, 6f, 20f, 25f), bounds, stops)),
+                    ("rectangle, a point", new RectGradientPaint(new RectangleF(10f, 10f, 0f, 0f), new RectangleF(10f, -20f, 50f, 70f), stops)),
+                ];
+                var transform = new Matrix3x2(Next(0.2f, 3f), Next(-1f, 1f), Next(-1f, 1f), Next(0.2f, 3f), Next(-80f, 80f), Next(-80f, 80f));
+                transform = round % 5 == 0 ? Matrix3x2.Identity : transform;
+                int count = round < 2 * 16 ? round : random.Next(1, 600);
+                int x = random.Next(-300, 300);
+                int y = random.Next(-300, 300);
+                foreach ((string name, Paint paint) in paints)
+                {
+                    byte[] expected = Shade(0);
+                    byte[] actual = Shade(width);
+                    int same = expected.AsSpan().CommonPrefixLength(actual);
+                    Assert.AreEqual(expected.Length, same, $"{name}, {extend}, {count} pixels from ({x}, {y}) under {transform}: pixel {same / 4}.");
+                    visible += expected.AsSpan().Count((byte)0) == expected.Length ? 0 : 1;
+
+                    byte[] Shade(int forced)
+                    {
+                        byte[] pixels = new byte[count * 4];
+                        Assert.IsTrue(ShaderFactory.TryCreate(paint, transform, RasterSimd.Select(forced), out SpanSource source), name);
+                        Assert.IsNotNull(source.Shader, name);
+                        source.Shader.Shade(x, y, pixels);
+                        return pixels;
+                    }
+                }
+            }
+        }
+
+        Assert.IsGreaterThan(1000, visible, "Most spans have to show something.");
+
+        PointF Point()
+        {
+            return new PointF(Next(-40f, 40f), Next(-40f, 40f));
+        }
+
+        float Next(float low, float high)
+        {
+            return low + ((high - low) * random.NextSingle());
+        }
+    }
+
+    [TestMethod]
+    [DataRow(ExtendMode.Pad)]
+    [DataRow(ExtendMode.Repeat)]
+    [DataRow(ExtendMode.Reflect)]
+    public void TheWideExtendMapping_GivesTheScalarBitsInEveryLane(ExtendMode mode)
+    {
+        float[] special = [0f, -0f, 1f, -1f, 2f, 0.5f, 1.5f, 1.0000001f, 0.99999994f, -1e-8f, 1e9f, -1e9f, 1e30f, float.MaxValue, float.NaN, float.PositiveInfinity, float.NegativeInfinity, float.Epsilon];
+        var random = new Random(251_703);
+        float[] values = [.. special, .. Enumerable.Range(0, 5_006).Select(_ => (random.NextSingle() - 0.5f) * 20f)];
+        for (int i = 0; i + 8 <= values.Length; i += 8)
+        {
+            Vector256<float> mapped = ExtendMapping.Map(Vector256.Create<float>(values.AsSpan(i, 8)), mode);
+            for (int lane = 0; lane < 8; lane++)
+            {
+                Assert.AreEqual(BitConverter.SingleToInt32Bits(ExtendMapping.Map(values[i + lane], mode)), BitConverter.SingleToInt32Bits(mapped.GetElement(lane)), $"{values[i + lane]:R}, {mode}");
+            }
+        }
+    }
+
+    [TestMethod]
+    public void TheBilinearKernel_AtRandomPhases_GivesTheScalarBytes()
+    {
+        // T25.17.02: every kind of addressing, coordinates in and far out of the texels, on their edges, and the ones that are no numbers.
+        const int Width = 13;
+        const int Height = 9;
+        const int Stride = (Width * 4) + 12;
+        var random = new Random(251_704);
+        byte[] texels = new byte[Stride * Height];
+        double[] special = [0.0, 0.5, 1.0, Width, Height, Width - 0.5, -0.5, 1e300, -1e300, double.NaN, double.PositiveInfinity, double.NegativeInfinity, 4194304.0, -4194304.5, 1.0 / 512, 0.5 - (1.0 / 512)];
+        byte[] actual = new byte[16];
+        byte[] expected = new byte[4];
+        double[] x = new double[4];
+        double[] y = new double[4];
+        ulong[] visible = new ulong[4];
+        foreach (TexelAddressMode columns in Enum.GetValues<TexelAddressMode>())
+        {
+            foreach (TexelAddressMode rows in Enum.GetValues<TexelAddressMode>())
+            {
+                for (int round = 0; round < 2_000; round++)
+                {
+                    random.NextBytes(texels);
+                    var grid = new TexelGrid(texels, Stride, new TexelAddressing(round % 3, Width - 1, columns), new TexelAddressing(round % 2, Height - 1, rows));
+                    for (int lane = 0; lane < 4; lane++)
+                    {
+                        x[lane] = Coordinate(Width);
+                        y[lane] = Coordinate(Height);
+                        visible[lane] = random.Next(5) == 0 ? 0ul : ulong.MaxValue;
+                    }
+
+                    SamplerKernels.BilinearVector256(in grid, Vector256.Create<double>(x), Vector256.Create<double>(y), Vector256.Create<ulong>(visible), actual);
+
+                    for (int lane = 0; lane < 4; lane++)
+                    {
+                        expected.AsSpan().Clear();
+                        if (visible[lane] != 0)
+                        {
+                            Samplers.Bilinear(in grid, x[lane], y[lane], expected);
+                        }
+
+                        Assert.IsTrue(expected.AsSpan().SequenceEqual(actual.AsSpan(lane * 4, 4)), $"({x[lane]:R}, {y[lane]:R}), {columns} and {rows}, lane {lane}");
+                    }
+                }
+            }
+        }
+
+        double Coordinate(int size)
+        {
+            return random.Next(8) == 0 ? special[random.Next(special.Length)] : ((random.NextDouble() * 3) - 1) * size;
+        }
+    }
+
+    [TestMethod]
+    [DataRow(128)]
+    [DataRow(256)]
+    [DataRow(512)]
+    public void PicturesAtRandomPhases_AreThoseOfTheScalarKernels(int width)
+    {
+        // T25.17.02: a drawn image with an opacity and the image paints of each tile mode, through the shaders that map the pixels to texels.
+        var random = new Random(251_705);
+        byte[] texels = new byte[7 * 5 * 4];
+        random.NextBytes(texels);
+        for (int i = 0; i < texels.Length; i++)
+        {
+            texels[i] = Math.Min(texels[i], texels[i | 3]);
+        }
+
+        for (int round = 0; round < 40; round++)
+        {
+            var builder = new DisplayListBuilder(new SizeF(120, 60));
+            ImageId image = builder.AddImage(ImageResource.CreateRaster(BlobId.Compute("texels"u8), ImageFormat.Png, new Size2I(7, 5), 72f, 72f));
+            var turn = new Matrix3x2(Next(3f, 9f), Next(-2f, 2f), Next(-2f, 2f), Next(3f, 9f), Next(-20f, 60f), Next(-20f, 30f));
+            builder.DrawImage(image, Matrix3x2.CreateScale(7f, 5f) * turn, new RectangleF(0f, 0f, 1f, 1f), ImageInterpolation.Bilinear, round % 2 == 0 ? 1f : 0.6f);
+            foreach (ImageTileMode mode in Enum.GetValues<ImageTileMode>())
+            {
+                float left = 20f * (int)mode;
+                var area = new PathBuilder().MoveTo(new Vector2(left, 30f)).LineTo(new Vector2(left + 19.3f, 30f)).LineTo(new Vector2(left + 19.3f, 60f)).LineTo(new Vector2(left, 60f)).Close().ToPath();
+                builder.FillPath(builder.AddPath(area), builder.AddPaint(new ImagePaint(image, mode, ImageAlignment.Center, Next(0.3f, 2f), Next(0.3f, 2f), Matrix3x2.CreateRotation(Next(-1f, 1f)))));
+            }
+
+            DisplayList page = builder.Build();
+            byte[] scalar = Draw(page, 0);
+            Assert.IsGreaterThan(1000, scalar.Length - scalar.AsSpan().Count((byte)0));
+            CollectionAssert.AreEqual(scalar, Draw(page, width), $"round {round}");
+        }
+
+        byte[] Draw(DisplayList page, int forced)
+        {
+            var backend = new ManagedRasterBackend(new RasterBackendOptions { ImageMaterializer = new Texels(texels), ForcedSimdWidth = forced });
+            using RasterIsland drawn = backend.Render(IslandRequest.ForPage(page, new RectangleF(0f, 0f, 120f, 60f), 96f), TestContext.CancellationToken);
+            return drawn.Image.Pixels.ToArray();
+        }
+
+        float Next(float low, float high)
+        {
+            return low + ((high - low) * random.NextSingle());
+        }
+    }
+
+    [TestMethod]
     [DataRow(0)]
     [DataRow(128)]
     [DataRow(256)]
@@ -162,6 +373,19 @@ public sealed class SimdEquivalenceTests
         if (SceneRenders.WhyUnsupported(width) is { } reason)
         {
             Assert.Inconclusive($"{pages.Length} surfaces are right with the kernels {used}, but {reason}.");
+        }
+    }
+
+    // Gives every image the same 7 by 5 premultiplied texels.
+    private sealed class Texels(byte[] pixels) : IImageMaterializer
+    {
+        private static readonly ResourceBudget s_budget = new(ResourceLimits.Server, new DiagnosticsReporter(new CollectingDiagnosticsSink()), CancellationToken.None);
+
+        public MaterializedImage Materialize(ImageResource image, Size2I targetPixelSize, CancellationToken cancellationToken = default)
+        {
+            RentedBuffer<byte> buffer = s_budget.Buffers.Rent<byte>(pixels.Length);
+            pixels.CopyTo(buffer.Span);
+            return new MaterializedImage(buffer, new Size2I(7, 5), 7 * 4);
         }
     }
 

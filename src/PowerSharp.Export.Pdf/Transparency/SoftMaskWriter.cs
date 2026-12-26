@@ -33,9 +33,11 @@ namespace PowerSharp.Export.Pdf.Transparency;
 /// </para>
 /// <para>
 /// <b>The dictionary.</b> <c>/S /Alpha</c> takes the alpha of the group, <c>/S /Luminosity</c> its luminosity composited on the backdrop
-/// <c>/BC</c> in DeviceRGB, where the luminosity of a DeviceRGB color is 0.30 R + 0.59 G + 0.11 B (RR-PDF-008). The backdrop color of a
+/// <c>/BC</c> in DeviceRGB, where the luminosity of a DeviceRGB color is 0.30 R + 0.59 G + 0.11 B. The raster backend takes the luminance of
+/// BT.709 instead, so the paints, the pictures and the backdrop of such a mask are written as grays of that luminance, which a viewer gives back
+/// unchanged (RR-PDF-008, D-177; <see cref="MaskLuminance"/>). The backdrop color of a
 /// <see cref="SoftMask"/> has an alpha; the raster backend composites the sub-list on the backdrop premultiplied by that alpha, and since
-/// luminosity is linear in the channels, <c>/BC</c> is the straight color times its alpha, which gives the same mask. <c>/BC</c> is left out
+/// luminance is linear in the channels, <c>/BC</c> is the gray of the straight color times its alpha, which gives the same mask. <c>/BC</c> is left out
 /// when that is black, the default of the entry. A transfer table of the mask becomes <c>/TR</c>, a sampled function (<c>/FunctionType 0</c>) of 256
 /// 8-bit samples that map the value <c>i / 255</c> to <c>table[i] / 255</c>, the 8-bit mapping that the raster backend applies; a table that maps
 /// every value to itself is the same as none and is left out.
@@ -134,10 +136,10 @@ internal sealed class SoftMaskWriter
         }
 
         object source = _forms is not null ? _forms.KeyOf(page, mask.SubList) : page.Resources.SubLists[mask.SubList];
-        long[]? backdrop = mask.Kind == SoftMaskKind.Luminosity ? PremultipliedBackdrop(mask.BackdropColor) : null;
+        long? backdrop = mask.Kind == SoftMaskKind.Luminosity ? BackdropGray(mask.BackdropColor) : null;
         ReadOnlySpan<byte> table = mask.TransferTable;
         string? tableKey = IsIdentity(table) ? null : Convert.ToBase64String(table);
-        MaskKey key = new(source, mask.Kind, backdrop is null ? 0 : backdrop[0], backdrop is null ? 0 : backdrop[1], backdrop is null ? 0 : backdrop[2], tableKey);
+        MaskKey key = new(source, mask.Kind, backdrop.GetValueOrDefault(), tableKey);
         if (_masks.TryGetValue(key, out int existing))
         {
             return ExtGStateSoftMask.Of(existing);
@@ -160,7 +162,7 @@ internal sealed class SoftMaskWriter
             int dictionary = _objects.AllocateObjectNumber();
             int group = WriteGroup(page, mask, depth, ct);
             int transfer = tableKey is null ? 0 : WriteTransferFunction(tableKey, table);
-            _objects.WriteObject(dictionary, new MaskEntries(mask.Kind, group, backdrop, transfer), static (values, entries) => WriteDictionary(values, entries));
+            _objects.WriteObject(dictionary, new MaskEntries(mask.Kind, group, backdrop.GetValueOrDefault(), transfer), static (values, entries) => WriteDictionary(values, entries));
             _masks.Add(key, dictionary);
             return ExtGStateSoftMask.Of(dictionary);
         }
@@ -170,22 +172,13 @@ internal sealed class SoftMaskWriter
         }
     }
 
-    // The backdrop composited on black at its alpha, in units of 1/10,000 (see the remarks of the class); opaque black when there is none.
-    private static long[] PremultipliedBackdrop(ColorF? backdrop)
+    // The luminance of the backdrop composited on black at its alpha, in units of 1/10,000 (see the remarks of the class); 0 when there is none.
+    private static long BackdropGray(ColorF? backdrop)
     {
         ColorF color = backdrop ?? new ColorF(0f, 0f, 0f, 1f);
         double alpha = Math.Clamp((double)color.A, 0.0, 1.0);
-        return
-        [
-            ToUnits(color.R * alpha),
-            ToUnits(color.G * alpha),
-            ToUnits(color.B * alpha),
-        ];
-    }
-
-    private static long ToUnits(double value)
-    {
-        return (long)Math.Round(Math.Clamp(value, 0.0, 1.0) * Units, MidpointRounding.AwayFromZero);
+        double gray = MaskLuminance.Of(Math.Clamp(color.R * alpha, 0.0, 1.0), Math.Clamp(color.G * alpha, 0.0, 1.0), Math.Clamp(color.B * alpha, 0.0, 1.0));
+        return (long)Math.Round(gray * Units, MidpointRounding.AwayFromZero);
     }
 
     private static bool IsIdentity(ReadOnlySpan<byte> table)
@@ -213,7 +206,8 @@ internal sealed class SoftMaskWriter
         PdfResourceScope resources = new();
         PdfContentWriter content = new(buffer, _settings with { OpacityStates = _opacityStates?.Invoke(resources) });
         PdfPageEmitter emitter = new(content, resources, _forms, _patterns, Layers);
-        emitter.EmitSubList(page, mask.SubList, depth, ct);
+        (DisplayList source, SubListId commands) = mask.Kind == SoftMaskKind.Luminosity ? MaskLuminance.Convert(page, mask.SubList) : (page, mask.SubList);
+        emitter.EmitSubList(source, commands, depth, ct);
         _clampedValues += content.ClampedValueCount;
 
         SubListBox box = SubListBounds.Compute(page, mask.SubList);
@@ -303,13 +297,13 @@ internal sealed class SoftMaskWriter
         values.WriteName(entries.Kind == SoftMaskKind.Luminosity ? "Luminosity"u8 : "Alpha"u8);
         values.WriteName("G"u8);
         values.WriteReference(entries.Group);
-        if (entries.Backdrop is { } backdrop && (backdrop[0] != 0 || backdrop[1] != 0 || backdrop[2] != 0))
+        if (entries.Backdrop != 0)
         {
             values.WriteName("BC"u8);
             values.BeginArray();
-            values.WriteReal(backdrop[0] / Units);
-            values.WriteReal(backdrop[1] / Units);
-            values.WriteReal(backdrop[2] / Units);
+            values.WriteReal(entries.Backdrop / Units);
+            values.WriteReal(entries.Backdrop / Units);
+            values.WriteReal(entries.Backdrop / Units);
             values.EndArray();
         }
 
@@ -322,7 +316,7 @@ internal sealed class SoftMaskWriter
         values.EndDictionary();
     }
 
-    private readonly record struct MaskKey(object Source, SoftMaskKind Kind, long Red, long Green, long Blue, string? Table);
+    private readonly record struct MaskKey(object Source, SoftMaskKind Kind, long Backdrop, string? Table);
 
-    private readonly record struct MaskEntries(SoftMaskKind Kind, int Group, long[]? Backdrop, int Transfer);
+    private readonly record struct MaskEntries(SoftMaskKind Kind, int Group, long Backdrop, int Transfer);
 }

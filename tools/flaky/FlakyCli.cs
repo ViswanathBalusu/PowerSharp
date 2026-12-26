@@ -22,9 +22,11 @@ internal static class FlakyCli
         Usage: powersharp-flaky <command> [options]
 
         Commands:
-          run       Run `dotnet test`, retry each failed test once, record the outcomes (FR-TST-460, FR-TST-463).
-          record    Classify the TRX files of the attempts of a run and record the outcomes.
-          help      Show this text.
+          run              Run `dotnet test`, retry each failed test once, record the outcomes (FR-TST-460, FR-TST-463).
+          record           Classify the TRX files of the attempts of a run and record the outcomes.
+          run-quarantined  Run the quarantined tests only, for the record (FR-TST-461).
+          quarantine       Decide which tests are quarantined and which are released (FR-TST-461, FR-TST-462).
+          help             Show this text.
 
         An outcome is passed, skipped, failed (the test failed on every attempt) or flaky (it failed, then passed on
         the retry). Flaky tests are reported separately and do not fail the run; a test that fails on both attempts does.
@@ -41,6 +43,8 @@ internal static class FlakyCli
           --results <dir>     Where the attempt directories go. Default: artifacts/test-results. The attempt directories are cleared first.
           --max-retry <n>     More failed test methods than this are not retried (a failure of that size is not flakiness).
                               Default: 100.
+          --quarantine <file> Leaves out the tests of this file (tests/quarantine.json) and lists them in the output and the summary; the nightly job
+                              of the quarantined tests runs them. Not together with a --filter of your own.
 
         record [options]
           --attempt <trx|dir> The TRX files of one attempt (repeatable, in attempt order; the first is the full run).
@@ -55,7 +59,9 @@ internal static class FlakyCli
         The JSON file is deterministic: it holds no time and no machine data, only what the TRX files and the options say.
         Exit codes: 0 no test failed on every attempt, 1 at least one did, 2 usage or input errors; run also passes through the
         exit code of a test run that failed without a failed test.
-        """;
+
+
+        """ + QuarantineCli.Usage;
 
     /// <summary>Runs the tool.</summary>
     /// <param name="args">Arguments.</param>
@@ -71,6 +77,11 @@ internal static class FlakyCli
             return args.Count == 0 ? UsageError : Success;
         }
 
+        if (args[0] is "run-quarantined" or "quarantine")
+        {
+            return QuarantineCli.Run(args, output, error, dotnet);
+        }
+
         if (args[0] is not ("run" or "record"))
         {
             return Fail(error, $"unknown command '{args[0]}'. Run 'powersharp-flaky help'.");
@@ -84,6 +95,7 @@ internal static class FlakyCli
         string? summary = null;
         string? runId = null;
         string? commit = null;
+        string? quarantine = null;
         bool omitPassed = false;
         int maxRetry = DefaultMaxRetry;
         for (int i = 1; i < args.Count; i++)
@@ -106,7 +118,7 @@ internal static class FlakyCli
                 continue;
             }
 
-            bool known = option is "--out" or "--summary" or "--run-id" or "--commit" || (isRun && option is "--results" or "--max-retry") || (!isRun && option == "--attempt");
+            bool known = option is "--out" or "--summary" or "--run-id" or "--commit" || (isRun && option is "--results" or "--max-retry" or "--quarantine") || (!isRun && option == "--attempt");
             if (!known)
             {
                 return Fail(error, $"unknown option '{option}' for {args[0]}");
@@ -138,6 +150,9 @@ internal static class FlakyCli
                 case "--commit":
                     commit = value;
                     break;
+                case "--quarantine":
+                    quarantine = value;
+                    break;
                 default:
                     if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out maxRetry))
                     {
@@ -156,7 +171,20 @@ internal static class FlakyCli
 
         results ??= Path.Combine("artifacts", "test-results");
         outFile ??= Path.Combine(results, "outcomes.json");
-        return RetryRunner.Run(new RunOptions(results, outFile, summary, maxRetry, dotnetArguments, metadata), dotnet, output, error);
+        IReadOnlyList<QuarantineEntry> quarantined;
+        try
+        {
+            quarantined = quarantine is null ? [] : QuarantineList.Read(quarantine);
+        }
+        catch (QuarantineFormatException ex)
+        {
+            return Fail(error, ex.Message);
+        }
+
+        // The platform takes one filter only.
+        return quarantined.Count > 0 && dotnetArguments.Contains("--filter")
+            ? Fail(error, "--quarantine does not go together with a --filter for dotnet test")
+            : RetryRunner.Run(new RunOptions(results, outFile, summary, maxRetry, dotnetArguments, metadata) { Quarantined = quarantined }, dotnet, output, error);
     }
 
     /// <summary>Writes the outcomes file and the summary, and prints the report; shared by <c>record</c> and <c>run</c>.</summary>
@@ -166,7 +194,8 @@ internal static class FlakyCli
     /// <param name="summary">The Markdown file, or null for none.</param>
     /// <param name="metadata">Run metadata.</param>
     /// <param name="output">Standard output.</param>
-    public static void Publish(IReadOnlyList<TestRecord> tests, int attempts, string? outFile, string? summary, OutcomeMetadata metadata, TextWriter output)
+    /// <param name="quarantined">The tests that were left out of the run.</param>
+    public static void Publish(IReadOnlyList<TestRecord> tests, int attempts, string? outFile, string? summary, OutcomeMetadata metadata, TextWriter output, IReadOnlyList<QuarantineEntry>? quarantined = null)
     {
         foreach (TestRecord test in tests.Where(t => t.Outcome == TestOutcome.Failed))
         {
@@ -176,6 +205,11 @@ internal static class FlakyCli
         foreach (TestRecord test in tests.Where(t => t.Outcome == TestOutcome.Flaky))
         {
             output.Write($"flaky: {test.Suite} {test.FullName}\n");
+        }
+
+        foreach (QuarantineEntry entry in quarantined ?? [])
+        {
+            output.Write($"quarantined, not part of this run: {entry.Key.Suite} {entry.Key.Test}\n");
         }
 
         output.Write(string.Create(
@@ -189,7 +223,7 @@ internal static class FlakyCli
 
         if (summary is not null)
         {
-            WriteFile(summary, RecordOutcomes.ToMarkdown(tests));
+            WriteFile(summary, RecordOutcomes.ToMarkdown(tests) + RecordOutcomes.LeftOutMarkdown(quarantined ?? []));
         }
     }
 
@@ -218,7 +252,10 @@ internal static class FlakyCli
         }
     }
 
-    private static void WriteFile(string path, string text)
+    /// <summary>Writes a text file and makes its directory.</summary>
+    /// <param name="path">The file.</param>
+    /// <param name="text">The text.</param>
+    public static void WriteFile(string path, string text)
     {
         string? directory = Path.GetDirectoryName(Path.GetFullPath(path));
         if (directory is not null)
@@ -229,7 +266,11 @@ internal static class FlakyCli
         TrxSummary.WriteText(path, text);
     }
 
-    private static int Fail(TextWriter error, string message)
+    /// <summary>Reports a usage or input error.</summary>
+    /// <param name="error">Standard error.</param>
+    /// <param name="message">What is wrong.</param>
+    /// <returns>The exit code.</returns>
+    public static int Fail(TextWriter error, string message)
     {
         error.Write($"powersharp-flaky: {message}\n");
         return UsageError;

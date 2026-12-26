@@ -40,6 +40,7 @@ public static class HarnessCatalog
             .. PptxPartBenchmarks.Create(),
             .. EarlierEpicBenchmarks.Create(),
             .. TextBudgetBenchmarks.Create(),
+            .. TextBenchmarks.Create(),
             .. PptxLoadBenchmarks.Create(),
             .. EncryptedLoadBenchmarks.Create(),
             .. PptxSaveBenchmarks.Create(),
@@ -86,6 +87,7 @@ public static class HarnessCatalog
             .. WebExportBudgetBenchmarks.Create(),
             .. SmartArtBenchmarks.Create(),
             .. TableBenchmarks.Create(),
+            .. ChartModelBenchmarks.Create(),
             .. ModelMemoryBenchmarks.Create(),
             .. BatchScalingBenchmarks.Create(),
         ];

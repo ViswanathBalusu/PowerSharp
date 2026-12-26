@@ -1790,3 +1790,8 @@ static PowerSharp.Text.Layout.LayoutCompatibility.PowerPointChartTitles.get -> P
 [PSEXP002]PowerSharp.Text.Layout.LineBreakingMode.Optimal = 1 -> PowerSharp.Text.Layout.LineBreakingMode
 [PSEXP002]PowerSharp.Text.Layout.TextLayoutOptions.LineBreaking.get -> PowerSharp.Text.Layout.LineBreakingMode
 [PSEXP002]PowerSharp.Text.Layout.TextLayoutOptions.LineBreaking.init -> void
+[PSEXP003]PowerSharp.Text.Layout.JustificationQuality
+[PSEXP003]PowerSharp.Text.Layout.JustificationQuality.High = 1 -> PowerSharp.Text.Layout.JustificationQuality
+[PSEXP003]PowerSharp.Text.Layout.JustificationQuality.Standard = 0 -> PowerSharp.Text.Layout.JustificationQuality
+[PSEXP003]PowerSharp.Text.Layout.TextLayoutOptions.Justification.get -> PowerSharp.Text.Layout.JustificationQuality
+[PSEXP003]PowerSharp.Text.Layout.TextLayoutOptions.Justification.init -> void

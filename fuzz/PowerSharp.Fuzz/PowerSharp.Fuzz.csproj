@@ -57,6 +57,8 @@
     <Compile Include="..\Vba\*.cs" LinkBase="Vba" />
     <!-- T23.26.01: the targets of the OpenDocument reader, with their regression seeds under fuzz/Odf/seeds. -->
     <Compile Include="..\Odf\*.cs" LinkBase="Odf" />
+    <!-- T22.27.02: the target and the mutator of the PPT reader, with their regression seeds under fuzz/Ppt/seeds. -->
+    <Compile Include="..\Ppt\*.cs" LinkBase="Ppt" />
     <!-- T41.16.04: the targets of the doors of the agent host. -->
     <Compile Include="..\AgentDoors\*.cs" LinkBase="AgentDoors" />
     <!-- T07.24.04: the operation sequences of the document model, which the tests of the library also compile to replay the seeds. -->

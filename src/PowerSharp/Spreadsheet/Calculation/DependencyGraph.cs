@@ -243,6 +243,9 @@ internal sealed class DependencyGraph : IWorkbookChangeListener
     /// <summary>Gets a value that tells whether the graph has been built since it was made or invalidated.</summary>
     internal bool IsBuilt => _built;
 
+    /// <summary>Gets a number above the <see cref="DependencyNode.Id"/> of every node, for tables that hold something for each node.</summary>
+    internal int IdLimit => _nodes.Count;
+
     /// <summary>Gets the number of nodes; builds the graph first.</summary>
     internal int NodeCount
     {
@@ -389,16 +392,23 @@ internal sealed class DependencyGraph : IWorkbookChangeListener
     {
         ArgumentNullException.ThrowIfNull(node);
         EnsureBuilt();
+        if (node.PrecedentRanges.Count == 0 && node.PrecedentNames.Count == 0 && node.PrecedentCells.Count <= 1)
+        {
+            // Most formulas refer to one cell or none, which needs no set.
+            return GetSinglePrecedent(node.PrecedentCells);
+        }
+
         var found = new HashSet<DependencyNode>(ReferenceEqualityComparer.Instance);
         var owners = new List<int>();
-        foreach (CellKey cell in node.PrecedentCells)
+        for (int i = 0; i < node.PrecedentCells.Count; i++)
         {
+            CellKey cell = node.PrecedentCells[i];
             if (_cellNodes.TryGetValue(cell, out DependencyNode? precedent))
             {
                 found.Add(precedent);
             }
 
-            if (_sheets.TryGetValue(cell.Sheet, out SheetIndex? index))
+            if (_sheets.TryGetValue(cell.Sheet, out SheetIndex? index) && index.Outputs.Count > 0)
             {
                 index.Outputs.FindContaining(cell.Row, cell.Column, owners);
             }
@@ -704,6 +714,11 @@ internal sealed class DependencyGraph : IWorkbookChangeListener
 
     private static DependencyNode[] Sorted(HashSet<DependencyNode> nodes)
     {
+        if (nodes.Count == 0)
+        {
+            return [];
+        }
+
         var sorted = new DependencyNode[nodes.Count];
         nodes.CopyTo(sorted);
         Array.Sort(sorted, Order);
@@ -824,6 +839,33 @@ internal sealed class DependencyGraph : IWorkbookChangeListener
                 found.Add(node);
             }
         }
+    }
+
+    // The nodes that give one cell its value: the formula in it, and the arrays whose ranges it lies in.
+    private DependencyNode[] GetSinglePrecedent(IReadOnlyList<CellKey> cells)
+    {
+        if (cells.Count == 0)
+        {
+            return [];
+        }
+
+        CellKey cell = cells[0];
+        _ = _cellNodes.TryGetValue(cell, out DependencyNode? precedent);
+        if (!_sheets.TryGetValue(cell.Sheet, out SheetIndex? index) || index.Outputs.Count == 0)
+        {
+            return precedent is null ? [] : [precedent];
+        }
+
+        var found = new HashSet<DependencyNode>(ReferenceEqualityComparer.Instance);
+        if (precedent is not null)
+        {
+            found.Add(precedent);
+        }
+
+        var owners = new List<int>();
+        index.Outputs.FindContaining(cell.Row, cell.Column, owners);
+        AddOwners(owners, found);
+        return Sorted(found);
     }
 
     // The formulas that refer to a cell of the range: single-cell precedents from the hash map, rectangles from the interval index.

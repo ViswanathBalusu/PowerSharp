@@ -407,7 +407,7 @@ public static class AgentTaskSuite { public static AgentSuiteReport Run(IEnumera
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-TST-460 | CI MUST retry each failed test once; a test that fails and then passes MUST be recorded as flaky and reported separately. | P0 | M0 | C |
-| FR-TST-461 | A test flaky in 2 of its last 20 runs MUST be quarantined automatically: tagged `Quarantined`, excluded from gating, run in a separate job, and tracked by an automatically opened issue. | P0 | M0 | C |
+| FR-TST-461 | A test flaky in 2 of its last 20 runs MUST be quarantined automatically: listed in `tests/quarantine.json`, excluded from gating, run in a separate job, and tracked by an automatically opened issue. | P0 | M0 | C |
 | FR-TST-462 | Quarantined tests MUST be fixed or removed within 14 days; older quarantines MUST fail the nightly report. | P1 | M0 | C |
 | FR-TST-463 | A test that fails on both attempts MUST fail the run; retries MUST NOT hide deterministic failures. | P0 | M0 | C |
 | FR-TST-464 | The flaky rate (flaky test executions divided by all test executions) MUST be tracked weekly. | P1 | M1 | C |
@@ -511,7 +511,7 @@ The implementation computes in double precision with `DeterministicMath` so that
 
 ### 6.8 Flaky-test detection
 
-Each CI run stores per-test outcomes (pass, fail, flaky after retry). A nightly job reads the last 20 outcomes per test; two or more flaky outcomes quarantine the test (FR-TST-461); a quarantined test with 10 consecutive passes in the quarantine job is proposed for release from quarantine.
+Each CI run stores per-test outcomes (pass, fail, flaky after retry). Every system of a run is one run of each of its tests, and the unit is the test method, with all its data rows. A nightly job (`quarantine`) reads the last 20 outcomes per test, of `ci` on `main` and of `nightly`; skipped tests have no outcome. Two or more flaky outcomes quarantine the test (FR-TST-461): a pull request adds it to `tests/quarantine.json`, and an issue is opened. The CI test step leaves out the tests of that file and names them; the job `quarantined-tests` runs them on three systems, once and without a retry. A quarantined test with 10 consecutive passes there (a night counts when no system fails), or one that no longer exists, is proposed for release. The report fails for a quarantine older than 14 days and for a quarantined test that did not run.
 
 ### 6.9 Reference render production
 

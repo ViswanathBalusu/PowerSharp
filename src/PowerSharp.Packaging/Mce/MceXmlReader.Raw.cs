@@ -124,6 +124,27 @@ public sealed partial class MceXmlReader
             : null;
     }
 
+    /// <summary>
+    /// Reads an element whose only content is a child of the given name that has a text and nothing else, as the points of a chart are, in one step instead of one for each node: the reader is on the end tag of the element then.
+    /// </summary>
+    /// <param name="localName">The local name of the child.</param>
+    /// <param name="namespaceUri">The namespace of the child, which is the one of the element.</param>
+    /// <param name="maxLength">The most bytes that the text may have.</param>
+    /// <returns>The text, or <see langword="null"/> when the content is another or the part was not scanned; the reader did not move then.</returns>
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Advanced)]
+    public string? TryReadTextOfOnlyChild(string localName, string namespaceUri, int maxLength)
+    {
+        if (_active is not { Document.HasStrictNamespaces: false } plain || NamespaceURI != namespaceUri || plain.GetTextOfOnlyChild(localName, namespaceUri, maxLength) is not { } text)
+        {
+            return null;
+        }
+
+        (_inner as AlternateContentBranch)?.PassElements(plain.Document, plain.NodeIndex);
+        plain.MoveToEnd();
+        EndRawElement(empty: false);
+        return text;
+    }
+
     // Copies the element that the wrapped reader is on from the text of a scanned part and moves to its end, with the result that Consume gives with a writer.
     private bool TryCopyPlain(out PlainXmlCopier copy)
     {

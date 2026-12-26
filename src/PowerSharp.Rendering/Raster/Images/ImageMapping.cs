@@ -2,6 +2,7 @@
 
 using System;
 using System.Numerics;
+using System.Runtime.Intrinsics;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Primitives.Geometry;
@@ -120,6 +121,22 @@ internal readonly struct ImageMapping
         double v = ((_a * dy) - (_b * dx)) / _determinant;
         texelX = _sourceX + (u * _sourceWidth);
         texelY = _sourceY + (v * _sourceHeight);
+    }
+
+    /// <summary>Maps the centers of four pixels of a row, each lane as <see cref="Map"/> maps it.</summary>
+    /// <param name="x">The device column of the first pixel.</param>
+    /// <param name="y">The device row.</param>
+    /// <param name="texelX">The horizontal texel coordinates.</param>
+    /// <param name="texelY">The vertical texel coordinates.</param>
+    internal void MapVector256(int x, int y, out Vector256<double> texelX, out Vector256<double> texelY)
+    {
+        Vector256<double> dx = (Vector256.Create((double)x) + Vector256.Create(0.0, 1.0, 2.0, 3.0)) + Vector256.Create(0.5) - Vector256.Create(_e);
+        double dy = y + 0.5 - _f;
+        var determinant = Vector256.Create(_determinant);
+        Vector256<double> u = ((dx * Vector256.Create(_d)) - Vector256.Create(dy * _c)) / determinant;
+        Vector256<double> v = (Vector256.Create(_a * dy) - (Vector256.Create(_b) * dx)) / determinant;
+        texelX = Vector256.Create(_sourceX) + (u * Vector256.Create(_sourceWidth));
+        texelY = Vector256.Create(_sourceY) + (v * Vector256.Create(_sourceHeight));
     }
 
     private static (int First, int Last) TexelRange(double start, double length, int size)

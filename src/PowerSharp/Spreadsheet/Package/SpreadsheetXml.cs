@@ -2,10 +2,15 @@
 
 using System;
 using System.Globalization;
+using System.IO;
 using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Packaging.Namespaces;
+using PowerSharp.Packaging.Opc;
+using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp.Spreadsheet.Package;
 
@@ -17,6 +22,17 @@ internal static class SpreadsheetXml
 {
     /// <summary>The Transitional namespace of SpreadsheetML main (<c>x:</c>).</summary>
     internal const string Main = WorkbookPartReader.MainNamespace;
+
+    /// <summary>Opens the reader of a part of a workbook: safe, with the Strict namespaces as Transitional ones, and scanned at once when the part is small enough.</summary>
+    /// <param name="stream">The content of the part, which the caller disposes.</param>
+    /// <param name="scope">The operation.</param>
+    /// <param name="part">The part.</param>
+    /// <returns>The reader.</returns>
+    internal static XmlReader Open(Stream stream, OperationScope scope, OpcPart part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        return new NamespaceNormalizingReader(SafeXml.CreateReader(stream, SafeXmlReaderOptions.Default, scope, part.Name.Value, new SafeXmlReaderResources(), part.Length));
+    }
 
     /// <summary>True at the end tag of the element that was entered at this depth, or at the end of the input.</summary>
     /// <param name="reader">The reader.</param>

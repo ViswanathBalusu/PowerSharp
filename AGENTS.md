@@ -2,14 +2,14 @@
 
 PowerSharp is an AI-first, MIT-licensed .NET 10 library for creating, reading, editing, converting and rendering presentations (PPTX, PPT, ODP; PDF, XPS, SVG, images, HTML, Markdown). It depends only on .NET and Microsoft-published .NET packages, with an optional Rust rendering core. On top of the library sit an agent host with AG-UI, A2A and MCP doors, an agent server and a Svelte web app in which a person builds decks with an agent ([spec 41](docs/spec/41-agent-host-web-app.md), [ADR-0010](docs/spec/adr/0010-agent-host-and-web-app.md)).
 
-**Current state (2026-12-25):** 4,377 of 4,884 tasks are done; the library, the agent interface, the MCP server and most formats exist. [docs/backlog/STATUS.md](docs/backlog/STATUS.md) has the numbers. Work moved to another computer on this day: read [docs/HANDOFF.md](docs/HANDOFF.md) next. Your job is to implement the rest of the backlog, task by task.
+**Current state (2026-12-25):** 4,386 of 4,884 tasks are done; the library, the agent interface, the MCP server and most formats exist. [docs/backlog/STATUS.md](docs/backlog/STATUS.md) has the numbers. Work moved to another computer on this day: read [docs/HANDOFF.md](docs/HANDOFF.md) next. Your job is to implement the rest of the backlog, task by task.
 
 | What | Size |
 |---|---|
 | Spec | 42 chapters (00–41), 8,857 requirement rows, 10 ADRs |
 | Backlog | 42 epics, 915 stories, 4,779 tasks (about 7,000 task-days by estimate) |
 | Coverage | All 1,193 inventoried Aspose.Slides public types mapped to PowerSharp equivalents or explicitly out of scope |
-| Decisions | 185 entries in `docs/decisions.md`; pending ones state the default the spec assumes |
+| Decisions | 186 entries in `docs/decisions.md`; pending ones state the default the spec assumes |
 
 When the docs were handed over, every requirement row, every backlog field and dependency, and the coverage check passed the rules of [docs/backlog/README.md](docs/backlog/README.md) and [docs/spec/README.md](docs/spec/README.md). There were no cycles, readiness deadlocks or milestone inversions, so keep it that way.
 

@@ -34,8 +34,9 @@ internal static class RelationshipUse
     /// <see langword="true"/> to count every attribute whose value is an identifier, which finds too much rather than too little; <see langword="false"/> to count the attributes of the
     /// relationships namespace only, which are certain to be references.
     /// </param>
+    /// <param name="length">How many bytes the XML has, or <see langword="null"/> when a stream that cannot seek is all that is known.</param>
     /// <returns>The identifiers that are named; all of them when the XML is damaged, because then nobody can tell.</returns>
-    public static HashSet<string> Find(PptxReadContext context, Stream content, string partName, HashSet<string> ids, bool anyAttribute)
+    public static HashSet<string> Find(PptxReadContext context, Stream content, string partName, HashSet<string> ids, bool anyAttribute, long? length = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(content);
@@ -50,7 +51,7 @@ internal static class RelationshipUse
         char[] buffer = new char[ids.Max(static id => id.Length) + 1];
         try
         {
-            using XmlReader reader = context.OpenUninterpreted(content, partName);
+            using XmlReader reader = context.OpenUninterpreted(content, partName, length: length);
             while (found.Count < ids.Count && reader.Read())
             {
                 if (reader.NodeType != XmlNodeType.Element || !reader.MoveToFirstAttribute())
@@ -168,6 +169,64 @@ internal static class RelationshipUse
         }
 
         return found;
+    }
+
+    /// <summary>Tells whether attributes of well-formed XML have all the identifiers as their values, as far as the bytes alone show it. It takes a small part of the time that <see cref="Find"/> takes.</summary>
+    /// <param name="xml">The XML.</param>
+    /// <param name="ids">The identifiers.</param>
+    /// <returns><see langword="true"/> when <see cref="Find"/> would find them all; <see langword="false"/> when one is missing or when only a parser can tell.</returns>
+    public static bool AreAllNamed(ReadOnlySpan<byte> xml, HashSet<string> ids)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        if (ids.Count == 0)
+        {
+            return true;
+        }
+
+        // A comment, a CDATA section and a processing instruction can have what looks like a tag. The XML declaration is at the start.
+        if (ids.Count > MaxSearched || xml.Length < 8 || xml[0] != (byte)'<' || xml[..4].Contains((byte)0) || xml.IndexOf("<!"u8) >= 0 || xml[2..].IndexOf("<?"u8) >= 0)
+        {
+            return false;
+        }
+
+        foreach (string id in ids)
+        {
+            if (id.Length is 0 or > MaxQuotedLength || !id.All(char.IsAsciiLetterOrDigit) || !IsValue(xml, id))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsValue(ReadOnlySpan<byte> xml, string id)
+    {
+        Span<byte> value = stackalloc byte[MaxQuotedLength + 3];
+        value[0] = (byte)'=';
+        value[1] = (byte)'"';
+        int length = Encoding.ASCII.GetBytes(id, value[2..]) + 2;
+        value[length++] = (byte)'"';
+        value = value[..length];
+        int start = 0;
+        for (int at = xml.IndexOf(value); at >= 0; at = xml[start..].IndexOf(value))
+        {
+            // The first quote opens a value when it is in a tag, behind values that are all closed.
+            at += start;
+            int bracket = xml[..at].LastIndexOfAny((byte)'<', (byte)'>');
+            if (bracket >= 0 && xml[bracket] == (byte)'<')
+            {
+                ReadOnlySpan<byte> tag = xml[bracket..at];
+                if (!tag.Contains((byte)'\'') && tag.Count((byte)'"') % 2 == 0)
+                {
+                    return true;
+                }
+            }
+
+            start = at + 1;
+        }
+
+        return false;
     }
 
     // The search for a whole identifier passes over many bytes at a time, unlike that for the quotes.

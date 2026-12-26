@@ -169,13 +169,13 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.03.03 — Figures, charts, SmartArt and formulas
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T30.03.01
 - Spec: FR-WEB-026, FR-WEB-027, SR-WEB-004
-- Files: src/PowerSharp.Export.Web/Semantic/SemanticFigureWriter.cs
+- Files: src/PowerSharp.Export.Web/Semantic/SemanticFigureWriter.cs, src/PowerSharp.Export.Web/Semantic/SemanticChartTableWriter.cs
 - Done when: Pictures and graphic frames become figures with alternate text and captions; charts add a data table; SmartArt adds nested lists; formulas become MathML Core; decorative content is skipped.
-- Tests: tests/PowerSharp.Export.Web.Tests/Semantic/SemanticLayerTests.cs (SmartArt hierarchy, MathML output; the chart data table is not written yet).
+- Tests: tests/PowerSharp.Export.Web.Tests/Semantic/SemanticLayerTests.cs (figures with captions, chart data tables, SmartArt hierarchy, MathML output), the golden files of tests/PowerSharp.Export.Web.Tests/Snapshots/HtmlSnapshotTests.cs.
 
 #### T30.03.04 — Slide traversal, refs and visibility modes
 

@@ -268,6 +268,14 @@
           "System.Security.Cryptography.Xml": "[11.0.1, )"
         }
       },
+      "powersharp.export.pdf": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.export.svg": {
         "type": "Project",
         "dependencies": {
@@ -390,6 +398,13 @@
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.samples.serverless": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Export.Pdf": "[0.1.0-dev, )"
         }
       },
       "powersharp.samples.templatebinding": {

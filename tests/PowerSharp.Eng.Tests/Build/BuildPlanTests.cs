@@ -277,7 +277,7 @@ public sealed class BuildPlanTests
 
         BuildStep test = plan.Steps.Single(static step => step.Id == "test");
         Assert.AreEqual(
-            "dotnet run --project tools/flaky -c Release -- run --results artifacts/test-results --summary artifacts/test-results/flaky.md -- --solution PowerSharp.slnx -c Release --no-build --max-parallel-test-modules 1 --no-artifact-post-processing -p:PowerSharpCoverage=true",
+            "dotnet run --project tools/flaky -c Release -- run --results artifacts/test-results --summary artifacts/test-results/flaky.md --quarantine tests/quarantine.json -- --solution PowerSharp.slnx -c Release --no-build --max-parallel-test-modules 1 --no-artifact-post-processing -p:PowerSharpCoverage=true",
             test.CommandLine);
         StringAssert.Contains(test.Title, "retrying failed tests once", StringComparison.Ordinal);
     }

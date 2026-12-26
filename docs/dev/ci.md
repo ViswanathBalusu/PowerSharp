@@ -95,6 +95,19 @@ dotnet build tests/PowerSharp.Smoke.Apple -c Release -p:SmokeRid=iossimulator-ar
 - The job `report-failures` at the end of the two workflows does this with `eng/ci/report-failures.sh`. It is the only one with that permission and runs only for the schedule. A new job must be in its `needs`; `ScheduledFailureWorkflowTests` checks that.
 - A lower Scorecard score than the previous run opens an issue (FR-PLT-057).
 
+## Flaky tests
+
+`ci` and `nightly` run a failed test once more. A test that passes then is **flaky**: the run passes and reports it. Every night the workflow `nightly` applies the rules of [spec 36, section 6.8](../spec/36-testing-conformance.md#68-flaky-test-detection) to the last 20 runs of each test (one run for each system, of `ci` on `main` and of `nightly`):
+
+| When | What happens |
+|---|---|
+| A test was flaky in 2 of its last 20 runs | The job `quarantine-proposal` opens an issue with the label `flaky-test`, and a pull request that adds the test to `tests/quarantine.json` |
+| A test is in `tests/quarantine.json` | The test step of `ci` and `nightly` leaves it out and names it in its summary. The job `quarantined-tests` runs it on Linux, Windows and macOS; its failure is recorded and fails nothing |
+| It passed 10 nights in a row on every system, or does not exist any more | The pull request takes it off the list |
+| It is on the list for more than 14 days, or no system ran it | The job `quarantine` fails, which opens its failure issue |
+
+GitHub starts no checks for a pull request of a workflow: close and reopen it to run them. The repository setting "Allow GitHub Actions to create and approve pull requests" has to be on. By hand: `dotnet run --project tools/flaky -- help`.
+
 ## Re-running and dispatching
 
 - **Re-run a failed `ci` run:** use the re-run button on the run page in GitHub Actions. If the failure looks environmental, reproduce it locally first with the command in the table above.

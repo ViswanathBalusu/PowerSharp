@@ -36,6 +36,9 @@ public sealed class NamespaceNormalizingReader : XmlReader, IXmlLineInfo
 
     private readonly XmlReader _inner;
 
+    // The scanned part when it has no strict namespace, so that there is nothing to normalize: the names, values and attributes that are read all the time are asked of it directly.
+    private readonly Xml.PlainXmlReader? _transitional;
+
     // True while the reader is inside the value of a namespace declaration that ReadAttributeValue entered.
     private bool _inDeclarationValue;
 
@@ -46,6 +49,7 @@ public sealed class NamespaceNormalizingReader : XmlReader, IXmlLineInfo
     {
         ArgumentNullException.ThrowIfNull(inner);
         _inner = inner;
+        _transitional = inner is Xml.PlainXmlReader { Document.HasStrictNamespaces: false } plain ? plain : null;
     }
 
     /// <summary>Gets whether the whole part is known to be well-formed and within the limits, so that nobody has to read it to its end to find out.</summary>
@@ -83,19 +87,19 @@ public sealed class NamespaceNormalizingReader : XmlReader, IXmlLineInfo
     public override bool IsEmptyElement => _inner.IsEmptyElement;
 
     /// <inheritdoc />
-    public override string LocalName => _inner.LocalName;
+    public override string LocalName => _transitional is { } plain ? plain.LocalName : _inner.LocalName;
 
     /// <inheritdoc />
     public override string Name => _inner.Name;
 
     /// <summary>Gets the namespace URI of the current node, with a Strict namespace of the table as its Transitional counterpart.</summary>
-    public override string NamespaceURI => OoxmlNamespaces.ToTransitional(_inner.NamespaceURI);
+    public override string NamespaceURI => _transitional is { } plain ? plain.NamespaceURI : OoxmlNamespaces.ToTransitional(_inner.NamespaceURI);
 
     /// <inheritdoc />
     public override XmlNameTable NameTable => _inner.NameTable;
 
     /// <inheritdoc />
-    public override XmlNodeType NodeType => _inner.NodeType;
+    public override XmlNodeType NodeType => _transitional is { } plain ? plain.NodeType : _inner.NodeType;
 
     /// <inheritdoc />
     public override string Prefix => _inner.Prefix;
@@ -114,6 +118,11 @@ public sealed class NamespaceNormalizingReader : XmlReader, IXmlLineInfo
     {
         get
         {
+            if (_transitional is { } plain)
+            {
+                return plain.Value;
+            }
+
             string value = _inner.Value;
             return _inDeclarationValue || IsDeclaration() ? OoxmlNamespaces.ToTransitional(value) : value;
         }
@@ -161,6 +170,11 @@ public sealed class NamespaceNormalizingReader : XmlReader, IXmlLineInfo
     /// <inheritdoc />
     public override string? GetAttribute(string name)
     {
+        if (_transitional is { } plain)
+        {
+            return plain.GetAttribute(name);
+        }
+
         string? value = _inner.GetAttribute(name);
         return value is not null && IsDeclarationName(name) ? OoxmlNamespaces.ToTransitional(value) : value;
     }
@@ -168,6 +182,11 @@ public sealed class NamespaceNormalizingReader : XmlReader, IXmlLineInfo
     /// <inheritdoc />
     public override string? GetAttribute(string name, string? namespaceURI)
     {
+        if (_transitional is { } plain)
+        {
+            return plain.GetAttribute(name, namespaceURI);
+        }
+
         string? value = _inner.GetAttribute(name, namespaceURI);
         if (value is null && namespaceURI is not null && OoxmlNamespaces.ToStrict(namespaceURI) is { } strict && !ReferenceEquals(strict, namespaceURI))
         {

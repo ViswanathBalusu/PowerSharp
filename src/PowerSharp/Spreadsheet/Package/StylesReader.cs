@@ -180,7 +180,7 @@ internal static class StylesReader
         try
         {
             using Stream stream = part.OpenRead();
-            using XmlReader reader = new NamespaceNormalizingReader(SafeXml.CreateReader(stream, SafeXmlReaderOptions.Default, source.Scope, partName));
+            using XmlReader reader = SpreadsheetXml.Open(stream, source.Scope, part);
             WorkbookStyles? styles = Read(reader, source.Scope.Diagnostics, partName, source.FormatCulture, source.StyleLimit);
             if (styles is not null)
             {

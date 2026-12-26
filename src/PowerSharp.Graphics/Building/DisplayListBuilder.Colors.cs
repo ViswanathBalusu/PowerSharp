@@ -29,13 +29,16 @@ public sealed partial class DisplayListBuilder
         Paint changed = paint switch
         {
             SolidPaint solid => new SolidPaint(filter.Map(solid.Color, role)),
-            LinearGradientPaint linear => new LinearGradientPaint(linear.Start, linear.End, Filter(linear.Stops, role), linear.Extend, linear.Space, linear.AlphaInterpolation, linear.Transform),
-            RadialGradientPaint radial => new RadialGradientPaint(
-                radial.FocalCenter, radial.FocalRadius, radial.Center, radial.Radius, Filter(radial.Stops, role), radial.Extend, radial.Space, radial.AlphaInterpolation, radial.Transform),
-            RectGradientPaint rect => new RectGradientPaint(rect.Focus, rect.Bounds, Filter(rect.Stops, role), rect.Space, rect.AlphaInterpolation, rect.Transform),
-            ShapeGradientPaint shape => new ShapeGradientPaint(shape.Boundary, shape.Focus, Filter(shape.Stops, role), shape.Space, shape.AlphaInterpolation, shape.Transform),
-            SweepGradientPaint sweep => new SweepGradientPaint(
-                sweep.Center, sweep.StartAngle, sweep.EndAngle, Filter(sweep.Stops, role), sweep.Extend, sweep.Space, sweep.AlphaInterpolation, sweep.Transform),
+            LinearGradientPaint linear when Filter(linear.Stops, linear.Space, linear.AlphaInterpolation, role) is var colors
+                => new LinearGradientPaint(linear.Start, linear.End, colors.Stops, linear.Extend, colors.Space, colors.Alpha, linear.Transform),
+            RadialGradientPaint radial when Filter(radial.Stops, radial.Space, radial.AlphaInterpolation, role) is var colors
+                => new RadialGradientPaint(radial.FocalCenter, radial.FocalRadius, radial.Center, radial.Radius, colors.Stops, radial.Extend, colors.Space, colors.Alpha, radial.Transform),
+            RectGradientPaint rect when Filter(rect.Stops, rect.Space, rect.AlphaInterpolation, role) is var colors
+                => new RectGradientPaint(rect.Focus, rect.Bounds, colors.Stops, colors.Space, colors.Alpha, rect.Transform),
+            ShapeGradientPaint shape when Filter(shape.Stops, shape.Space, shape.AlphaInterpolation, role) is var colors
+                => new ShapeGradientPaint(shape.Boundary, shape.Focus, colors.Stops, colors.Space, colors.Alpha, shape.Transform),
+            SweepGradientPaint sweep when Filter(sweep.Stops, sweep.Space, sweep.AlphaInterpolation, role) is var colors
+                => new SweepGradientPaint(sweep.Center, sweep.StartAngle, sweep.EndAngle, colors.Stops, sweep.Extend, colors.Space, colors.Alpha, sweep.Transform),
             ImagePaint image => new ImagePaint(Filter(image.Image, role), image.TileMode, image.Alignment, image.ScaleX, image.ScaleY, image.Transform),
             PatternPaint { TileImage: { } tile } pattern => PatternPaint.FromImage(Filter(tile, role), pattern.TileRect, pattern.Transform),
 
@@ -45,15 +48,16 @@ public sealed partial class DisplayListBuilder
         return changed.Equals(paint) ? id : AddPaint(changed);
     }
 
-    private GradientStops Filter(GradientStops stops, PaintRole role)
+    private (GradientStops Stops, GradientSpace Space, AlphaInterpolation Alpha) Filter(GradientStops stops, GradientSpace space, AlphaInterpolation alpha, PaintRole role)
     {
+        (stops, space, alpha) = ColorFilter!.PrepareGradient(stops, space, alpha);
         var changed = new GradientStop[stops.Count];
         for (int i = 0; i < changed.Length; i++)
         {
             changed[i] = new GradientStop(stops[i].Offset, ColorFilter!.Map(stops[i].Color, role));
         }
 
-        return GradientStops.Create(changed);
+        return (GradientStops.Create(changed), space, alpha);
     }
 
     private ImageId Filter(ImageId id, PaintRole role)

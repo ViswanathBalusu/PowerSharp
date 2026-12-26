@@ -90,4 +90,37 @@ internal static class ExtendMapping
         var finite = Vector128.LessThan(Vector128.Abs(t), Vector128.Create(float.PositiveInfinity));
         return Vector128.ConditionalSelect(inRange, t, Vector128.ConditionalSelect(finite, folded, clamped));
     }
+
+    /// <summary>Maps eight gradient parameters into [0, 1], each lane as <see cref="Map(float, ExtendMode)"/> maps it.</summary>
+    /// <param name="t">The unbounded parameters.</param>
+    /// <param name="mode">The extend mode of the paint.</param>
+    /// <returns>The values in [0, 1]; 0 in a lane that holds NaN.</returns>
+    internal static Vector256<float> Map(Vector256<float> t, ExtendMode mode)
+    {
+        Vector256<float> zero = Vector256<float>.Zero;
+        var one = Vector256.Create(1f);
+        Vector256<float> inRange = Vector256.GreaterThanOrEqual(t, zero) & Vector256.LessThanOrEqual(t, one);
+
+        // The nearest end for a lane outside the range: 1 above it, 0 below it and for NaN.
+        var clamped = Vector256.ConditionalSelect(Vector256.GreaterThan(t, zero), one, zero);
+        if (mode == ExtendMode.Pad)
+        {
+            return Vector256.ConditionalSelect(inRange, t, clamped);
+        }
+
+        Vector256<float> folded;
+        if (mode == ExtendMode.Repeat)
+        {
+            folded = t - Vector256.Floor(t);
+        }
+        else
+        {
+            Vector256<float> m = t - (Vector256.Create(2f) * Vector256.Floor(t * Vector256.Create(0.5f)));
+            folded = Vector256.ConditionalSelect(Vector256.LessThanOrEqual(m, one), m, Vector256.Create(2f) - m);
+        }
+
+        // NaN fails the comparison, so it takes the clamped value like an infinite lane.
+        var finite = Vector256.LessThan(Vector256.Abs(t), Vector256.Create(float.PositiveInfinity));
+        return Vector256.ConditionalSelect(inRange, t, Vector256.ConditionalSelect(finite, folded, clamped));
+    }
 }

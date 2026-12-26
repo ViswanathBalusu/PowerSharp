@@ -15,19 +15,24 @@ public static class NumberFormatBenchmarks
         return (Time("0.00"), Time("yyyy-mm-dd"));
     }
 
+    /// <summary>Formats values with one code.</summary>
+    /// <param name="format">The code.</param>
+    /// <param name="count">The number of values.</param>
+    public static void Format(NumberFormatCode format, int count)
+    {
+        Span<char> text = stackalloc char[64];
+        for (int i = 0; i < count; i++)
+        {
+            if (!NumberFormatter.TryFormat(45_000 + (i % 1000) + 0.25, format, NumberFormatContext.Default, text, out _))
+            {
+                throw new InvalidOperationException("A value was not formatted.");
+            }
+        }
+    }
+
     private static double Time(string code)
     {
         var format = NumberFormatCode.Parse(code);
-        return ChartBenchmarkDecks.Median(5, () =>
-        {
-            Span<char> text = stackalloc char[64];
-            for (int i = 0; i < 100_000; i++)
-            {
-                if (!NumberFormatter.TryFormat(45_000 + (i % 1000) + 0.25, format, NumberFormatContext.Default, text, out _))
-                {
-                    throw new InvalidOperationException("A value was not formatted.");
-                }
-            }
-        });
+        return ChartBenchmarkDecks.Median(5, () => Format(format, 100_000));
     }
 }

@@ -47,6 +47,9 @@ internal sealed class ChartReadContext
     };
 
     private readonly List<ModelNode> _nodes = [];
+
+    // Lists that no element fills any more, so that a cache does not grow one of its own.
+    private readonly Stack<List<string>> _nameLists = [];
     private readonly ChartShapePropertiesReader _formats;
     private readonly ListStyleElementReader _listStyles;
     private long _pointsLeft;
@@ -120,15 +123,21 @@ internal sealed class ChartReadContext
     /// <param name="isKnownAttribute">Tells the attributes that were read, or <see langword="null"/> when there are none.</param>
     public void ReadElement(ChartElement node, ChildReader readChild, Func<string, string, bool>? isKnownAttribute = null)
     {
+        _ = ReadElement(node, readChild, isKnownAttribute, isAlwaysKept: true);
+    }
+
+    // Tells whether the node has something to keep. Only then does it get the names of its children, which a cache has thousands of.
+    private bool ReadElement(ChartElement node, ChildReader readChild, Func<string, string, bool>? isKnownAttribute, bool isAlwaysKept)
+    {
         isKnownAttribute ??= static (_, _) => false;
         node.ReadAttributes = GetReadAttributes(isKnownAttribute);
         if (Reader.IsEmptyElement && Recorder.HasNothingToKeep(isKnownAttribute))
         {
-            return;
+            return isAlwaysKept;
         }
 
         string parent = Reader.LocalName;
-        var names = new List<string>();
+        List<string> names = _nameLists.Count > 0 ? _nameLists.Pop() : [];
 
         // The names that may be read once. They are few, unlike the names of all children, which a cache with many points has very many of.
         var once = new List<string>();
@@ -169,7 +178,15 @@ internal sealed class ChartReadContext
             names.Add(name);
             return ChildResult.Read;
         });
-        node.ReadChildren = [.. names];
+        bool isKept = isAlwaysKept || node.HasPreserved || node.KeptChildren.Count > 0;
+        if (isKept)
+        {
+            node.ReadChildren = [.. names];
+        }
+
+        names.Clear();
+        _nameLists.Push(names);
+        return isKept;
     }
 
     /// <summary>Reads the children of an element of any vocabulary.</summary>
@@ -212,8 +229,7 @@ internal sealed class ChartReadContext
         }
 
         var kept = new KeptChartContent();
-        ReadElement(kept, readChild ?? (static _ => false), isKnownAttribute);
-        if (isAlwaysKept || kept.HasPreserved || kept.KeptChildren.Count > 0)
+        if (ReadElement(kept, readChild ?? (static _ => false), isKnownAttribute, isAlwaysKept))
         {
             owner.KeepChild(name, kept);
         }
@@ -401,7 +417,8 @@ internal sealed class ChartReadContext
         KeptChartContent? kept = null;
         if (Recorder.HasNothingToKeep(IsPointAttribute))
         {
-            value = ReadPointContent(ref kept);
+            // Nearly every point is one text in a c:v.
+            value = Reader.TryReadTextOfOnlyChild("v", ChartExNamespaces.C, Context.Scope.Limits.MaxChartCacheTextLength) ?? ReadPointContent(ref kept);
         }
         else
         {

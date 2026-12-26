@@ -89,7 +89,7 @@ internal static class WorksheetReader
         try
         {
             using Stream stream = part.OpenRead();
-            using XmlReader reader = new NamespaceNormalizingReader(SafeXml.CreateReader(stream, SafeXmlReaderOptions.Default, scope, partName));
+            using XmlReader reader = SpreadsheetXml.Open(stream, scope, part);
             if (reader.MoveToContent() != XmlNodeType.Element || reader.LocalName != "worksheet" || reader.NamespaceURI != SpreadsheetXml.Main)
             {
                 SpreadsheetXml.Corrupt(scope.Diagnostics, partName, null, RootPath, "root");

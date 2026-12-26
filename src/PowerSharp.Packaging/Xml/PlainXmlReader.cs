@@ -272,6 +272,37 @@ internal sealed class PlainXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceRes
         return true;
     }
 
+    /// <summary>Gets the text of the only child of the element that the reader is on, when that child is an element of the given name without attributes that has only a text. The reader does not move.</summary>
+    /// <param name="localName">The local name of the child.</param>
+    /// <param name="namespaceUri">The namespace of the child.</param>
+    /// <param name="maxLength">The most bytes that the text may have.</param>
+    /// <returns>The text, or <see langword="null"/> when the content is another.</returns>
+    public string? GetTextOfOnlyChild(string localName, string namespaceUri, int maxLength)
+    {
+        if (!IsOnNode || _attribute >= 0)
+        {
+            return null;
+        }
+
+        // The start and end tag of the child with its text between them, and then the end tag of the element.
+        ref readonly PlainXmlNode element = ref Current;
+        if (element.Kind != PlainXmlKind.Element || element.Partner != _node + 4)
+        {
+            return null;
+        }
+
+        ReadOnlySpan<PlainXmlNode> content = _document.Nodes.Slice(_node + 1, 3);
+        ref readonly PlainXmlNode child = ref content[0];
+        ref readonly PlainXmlNode text = ref content[1];
+        if (child.Kind != PlainXmlKind.Element || child.AttributeCount != 0 || (child.Flags & PlainXmlFlags.Declares) != 0 || child.Partner != _node + 3 || text.Kind != PlainXmlKind.Text || text.End - text.Start > maxLength)
+        {
+            return null;
+        }
+
+        PlainXmlName name = _names[child.Name];
+        return name.LocalName == localName && name.NamespaceUri == namespaceUri ? _document.Decode(text.Start, text.End - text.Start, text.Flags) : null;
+    }
+
     /// <summary>Moves from a start tag to its end tag without a stop at what is between them. The reader stays on an empty element.</summary>
     public void MoveToEnd()
     {

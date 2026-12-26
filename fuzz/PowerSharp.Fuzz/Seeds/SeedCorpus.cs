@@ -131,6 +131,9 @@ public sealed class SeededTarget : IFuzzTarget
     public bool CheckDeterminism => _inner.CheckDeterminism;
 
     /// <inheritdoc/>
+    public int RequiredInputLength => _inner.RequiredInputLength;
+
+    /// <inheritdoc/>
     public FuzzRunResult Run(ReadOnlySpan<byte> input, Primitives.Operations.OperationScope scope)
     {
         return _inner.Run(input, scope);

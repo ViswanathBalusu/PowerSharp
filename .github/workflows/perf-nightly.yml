@@ -78,6 +78,11 @@ jobs:
           rustup toolchain install "$channel" --profile minimal --no-self-update
           cd native
           RUSTUP_TOOLCHAIN="$channel" bash ../eng/ci/annotate.sh cargo build --release --locked -p powersharp-render
+      # The benchmarks of fonts and shaping take the fonts of the test set, checked against their hashes, from the corpus cache (T35.05.04).
+      - name: Fetch the test fonts
+        run: |
+          mkdir -p corpus/.cache
+          bash eng/fonts/install-test-fonts.sh --store "$PWD/corpus/.cache" --font-dir "$RUNNER_TEMP/fonts"
       - name: Run the harness on the performance cores
         run: |
           bash eng/ci/annotate.sh taskset -c "$R1_CORES" dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- run --out artifacts/benchmarks/r1

@@ -48,7 +48,7 @@ public sealed partial class ShapeAndFormattingDocsTests
 
     [TestMethod]
     [DataRow("shapes.md", 24)]
-    [DataRow("formatting.md", 7)]
+    [DataRow("formatting.md", 8)]
     public void EveryExample_Applies(string page, int count)
     {
         string[] examples = [.. Example().Matches(Page(page)).Select(static match => match.Groups[1].Value)];

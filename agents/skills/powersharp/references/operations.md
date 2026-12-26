@@ -710,7 +710,7 @@ No members of its own.
 
 ### set3D
 
-`targets`* list of string, `scene` threeDSpec, `shape` threeDSpec.
+`targets`* list of string, `preset` string, `scene` threeDSpec, `shape` threeDSpec.
 
 ```json
 {"op":"set3D","targets":["slide:256/shape:2"],"scene":{"camera":{"preset":"perspectiveFront"}},"shape":{"bevelTop":{"preset":"circle","width":"6pt","height":"6pt"}}}

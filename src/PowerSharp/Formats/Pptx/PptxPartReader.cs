@@ -305,6 +305,22 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
         _popPending = true;
     }
 
+    /// <summary>Reads an element whose only content is a child of the given name with a text and nothing else, and moves to the end tag of the element (<see cref="MceXmlReader.TryReadTextOfOnlyChild"/>).</summary>
+    /// <param name="localName">The local name of the child.</param>
+    /// <param name="namespaceUri">The namespace of the element and the child.</param>
+    /// <param name="maxLength">The most bytes that the text may have.</param>
+    /// <returns>The text, or <see langword="null"/> when the content is another; the reader did not move then.</returns>
+    public string? TryReadTextOfOnlyChild(string localName, string namespaceUri, int maxLength)
+    {
+        if (_inner.TryReadTextOfOnlyChild(localName, namespaceUri, maxLength) is not { } text)
+        {
+            return null;
+        }
+
+        _popPending = true;
+        return text;
+    }
+
     /// <summary>Reads the element that the reader is on, with all its content, as XML of the processed view.</summary>
     /// <returns>The element as XML.</returns>
     /// <remarks>

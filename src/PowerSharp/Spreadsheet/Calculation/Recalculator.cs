@@ -76,6 +76,7 @@ internal sealed class Recalculator : IWorkbookCalculator
     private DiagnosticsReporter _diagnostics;
     private UnsupportedFunctionLog _unsupported;
     private CycleReporter _cycleReporter;
+    private NodeTables? _nodeTables;
 
     /// <summary>Initializes the recalculator of a workbook. Nothing is built before the first call.</summary>
     /// <param name="workbook">The workbook.</param>
@@ -352,16 +353,28 @@ internal sealed class Recalculator : IWorkbookCalculator
         return CellReferenceFormatter.Format(new CellReference(key.Row, key.Column, RowAbsolute: false, ColumnAbsolute: false, key.Sheet.Name));
     }
 
+    /// <summary>What the walk of Tarjan's algorithm knows of each node, by <see cref="DependencyNode.Id"/>: identifiers are small and stay as they are until the values are committed.</summary>
+    /// <param name="size">The number of nodes.</param>
+    private sealed class NodeTables(int size)
+    {
+        /// <summary>Gets the order of the visit, from 1; 0 for a node that was not visited.</summary>
+        internal int[] Index { get; } = new int[size];
+
+        internal int[] Low { get; } = new int[size];
+
+        internal bool[] OnStack { get; } = new bool[size];
+
+        internal DependencyNode[]?[] Precedents { get; } = new DependencyNode[size][];
+
+        internal void Clear(int id)
+        {
+            Index[id] = 0;
+            Precedents[id] = null;
+        }
+    }
 
     /// <summary>One frame of the explicit stack of Tarjan's algorithm: a node and the next of its precedents in S to visit.</summary>
-    private sealed class Frame(DependencyNode node, DependencyNode[] precedents)
-    {
-        internal DependencyNode Node { get; } = node;
-
-        internal DependencyNode[] Precedents { get; } = precedents;
-
-        internal int Next { get; set; }
-    }
+    private readonly record struct Frame(DependencyNode Node, DependencyNode[] Precedents, int Next);
 
     /// <summary>One recalculation or <c>Cell.Calculate</c>: the order, the pending buffer, the counts and the commit.</summary>
     private sealed class Run : IFormulaCellValues, ISpillRangeSource
@@ -687,16 +700,16 @@ internal sealed class Recalculator : IWorkbookCalculator
             // Step 4: every cycle is found before anything is evaluated.
             foreach (Component component in components)
             {
-                if (component.IsCycle)
+                if (component.PrecedentsOf is { } precedentsOf)
                 {
-                    _owner._cycleReporter.Handle(CycleReporter.Extract(component.Nodes, component.PrecedentsOf), _throwOnCycle, _cycles, Locate(component.Nodes[0]));
+                    _owner._cycleReporter.Handle(CycleReporter.Extract(component.Nodes, precedentsOf), _throwOnCycle, _cycles, Locate(component.First));
                 }
             }
 
             // Step 5.
             foreach (Component component in components)
             {
-                if (component.IsCycle)
+                if (component.PrecedentsOf is not null)
                 {
                     foreach (DependencyNode node in component.Nodes)
                     {
@@ -711,7 +724,7 @@ internal sealed class Recalculator : IWorkbookCalculator
                     continue;
                 }
 
-                DependencyNode single = component.Nodes[0];
+                DependencyNode single = component.First;
                 _evaluated.Add(single);
                 _evaluatedAt[single] = ++_sequence;
                 if (single.Kind == DependencyNodeKind.Cell)
@@ -763,67 +776,67 @@ internal sealed class Recalculator : IWorkbookCalculator
         // Step 3: Tarjan's algorithm with an explicit stack; components come out after every component they depend on.
         private List<Component> Order(DependencyNode[] roots, HashSet<DependencyNode> set)
         {
-            var index = new Dictionary<DependencyNode, int>(roots.Length, ReferenceEqualityComparer.Instance);
-            var low = new Dictionary<DependencyNode, int>(roots.Length, ReferenceEqualityComparer.Instance);
-            var onStack = new HashSet<DependencyNode>(ReferenceEqualityComparer.Instance);
+            // Calculating one cell after another must not make tables for the whole graph each time, so a run gives its tables to the next one.
+            NodeTables tables = Interlocked.Exchange(ref _owner._nodeTables, null) is { } known && known.Index.Length >= _graph.IdLimit ? known : new NodeTables(_graph.IdLimit + (_graph.IdLimit / 2));
+            int[] index = tables.Index;
+            int[] low = tables.Low;
+            bool[] onStack = tables.OnStack;
+            DependencyNode[]?[] precedentsOf = tables.Precedents;
             var stack = new Stack<DependencyNode>();
             var calls = new Stack<Frame>();
-            var precedentsOf = new Dictionary<DependencyNode, DependencyNode[]>(roots.Length, ReferenceEqualityComparer.Instance);
             var components = new List<Component>(roots.Length);
             int visited = 0;
             foreach (DependencyNode root in roots)
             {
-                if (index.ContainsKey(root))
+                if (index[root.Id] != 0)
                 {
                     continue;
                 }
 
                 calls.Push(Enter(root));
-                while (calls.Count > 0)
+                while (calls.TryPop(out Frame frame))
                 {
-                    Frame frame = calls.Peek();
                     DependencyNode node = frame.Node;
                     if (frame.Next < frame.Precedents.Length)
                     {
-                        DependencyNode precedent = frame.Precedents[frame.Next++];
-                        if (!index.TryGetValue(precedent, out int precedentIndex))
+                        DependencyNode precedent = frame.Precedents[frame.Next];
+                        calls.Push(frame with { Next = frame.Next + 1 });
+                        if (index[precedent.Id] == 0)
                         {
                             calls.Push(Enter(precedent));
                         }
-                        else if (onStack.Contains(precedent))
+                        else if (onStack[precedent.Id])
                         {
-                            low[node] = Math.Min(low[node], precedentIndex);
+                            low[node.Id] = Math.Min(low[node.Id], index[precedent.Id]);
                         }
 
                         continue;
                     }
 
-                    calls.Pop();
-                    if (low[node] == index[node])
+                    if (low[node.Id] == index[node.Id])
                     {
-                        var members = new List<DependencyNode>();
-                        DependencyNode member;
-                        do
-                        {
-                            member = stack.Pop();
-                            onStack.Remove(member);
-                            members.Add(member);
-                        }
-                        while (!ReferenceEquals(member, node));
-
-                        members.Sort(DependencyGraph.Order);
-                        DependencyNode[] precedents = precedentsOf[node];
-                        components.Add(new Component([.. members], CycleReporter.IsCycle(members, precedents), precedents, precedentsOf));
+                        components.Add(Leave(node));
                     }
 
-                    if (calls.Count > 0)
+                    if (calls.TryPeek(out Frame outer))
                     {
-                        DependencyNode caller = calls.Peek().Node;
-                        low[caller] = Math.Min(low[caller], low[node]);
+                        DependencyNode caller = outer.Node;
+                        low[caller.Id] = Math.Min(low[caller.Id], low[node.Id]);
                     }
                 }
             }
 
+            foreach (Component component in components)
+            {
+                foreach (DependencyNode node in component.Members ?? [])
+                {
+                    tables.Clear(node.Id);
+                }
+
+                tables.Clear(component.First.Id);
+            }
+
+            _owner._nodeTables = tables;
             return components;
 
             Frame Enter(DependencyNode node)
@@ -833,23 +846,54 @@ internal sealed class Recalculator : IWorkbookCalculator
                     _cancellationToken.ThrowIfCancellationRequested();
                 }
 
-                index[node] = index.Count;
-                low[node] = index[node];
+                index[node.Id] = visited;
+                low[node.Id] = visited;
                 stack.Push(node);
-                onStack.Add(node);
-                DependencyNode[] all = _graph.GetPrecedents(node);
-                var inSet = new List<DependencyNode>(all.Length);
-                foreach (DependencyNode precedent in all)
+                onStack[node.Id] = true;
+                DependencyNode[] precedents = _graph.GetPrecedents(node);
+                int inSet = 0;
+                foreach (DependencyNode precedent in precedents)
                 {
-                    if (set.Contains(precedent))
-                    {
-                        inSet.Add(precedent);
-                    }
+                    inSet += set.Contains(precedent) ? 1 : 0;
                 }
 
-                DependencyNode[] precedents = [.. inSet];
-                precedentsOf[node] = precedents;
-                return new Frame(node, precedents);
+                if (inSet < precedents.Length)
+                {
+                    precedents = inSet == 0 ? [] : Array.FindAll(precedents, set.Contains);
+                }
+
+                precedentsOf[node.Id] = precedents;
+                return new Frame(node, precedents, 0);
+            }
+
+            // Takes the component of the node from the stack.
+            Component Leave(DependencyNode node)
+            {
+                DependencyNode[] precedents = precedentsOf[node.Id]!;
+                DependencyNode member = stack.Pop();
+                onStack[member.Id] = false;
+                if (ReferenceEquals(member, node))
+                {
+                    return new Component(node, null, Array.IndexOf(precedents, node) >= 0 ? new Dictionary<DependencyNode, DependencyNode[]>(ReferenceEqualityComparer.Instance) { [node] = precedents } : null, precedents);
+                }
+
+                var members = new List<DependencyNode> { member };
+                do
+                {
+                    member = stack.Pop();
+                    onStack[member.Id] = false;
+                    members.Add(member);
+                }
+                while (!ReferenceEquals(member, node));
+
+                members.Sort(DependencyGraph.Order);
+                var inside = new Dictionary<DependencyNode, DependencyNode[]>(members.Count, ReferenceEqualityComparer.Instance);
+                foreach (DependencyNode each in members)
+                {
+                    inside.Add(each, precedentsOf[each.Id]!);
+                }
+
+                return new Component(members[0], [.. members], inside, precedents);
             }
         }
 
@@ -1165,14 +1209,13 @@ internal sealed class Recalculator : IWorkbookCalculator
     private readonly record struct SharedAnchor(int Row, int Column, string Text);
 
     /// <summary>A strongly connected component in emission order, with the precedents in S of each of its nodes.</summary>
-    private sealed class Component(DependencyNode[] nodes, bool isCycle, DependencyNode[] precedents, Dictionary<DependencyNode, DependencyNode[]> precedentsOf)
+    /// <summary>A strongly connected component: one node, or the nodes of a cycle.</summary>
+    /// <param name="First">The node that sorts first.</param>
+    /// <param name="Members">All nodes in their order, or <see langword="null"/> for one node.</param>
+    /// <param name="PrecedentsOf">The precedents of each node of a cycle, or <see langword="null"/> when the component is none.</param>
+    /// <param name="Precedents">The precedents of the node that the walk reached first, which for one node is that node.</param>
+    private readonly record struct Component(DependencyNode First, DependencyNode[]? Members, Dictionary<DependencyNode, DependencyNode[]>? PrecedentsOf, DependencyNode[] Precedents)
     {
-        internal DependencyNode[] Nodes { get; } = nodes;
-
-        internal bool IsCycle { get; } = isCycle;
-
-        internal DependencyNode[] Precedents { get; } = precedents;
-
-        internal Dictionary<DependencyNode, DependencyNode[]> PrecedentsOf { get; } = precedentsOf;
+        internal IReadOnlyList<DependencyNode> Nodes => Members ?? [First];
     }
 }

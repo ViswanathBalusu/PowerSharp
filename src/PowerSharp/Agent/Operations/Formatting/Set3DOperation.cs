@@ -47,6 +47,9 @@ public sealed record Set3DOperation() : DeckOperation("set3D")
     /// <summary>Gets the refs of the shapes.</summary>
     public required IReadOnlyList<string> Targets { get; init; }
 
+    /// <summary>Gets the name of a quick 3D preset (<see cref="QuickThreeDPresets"/>), which sets the scene and the shape 3D that it has before <see cref="Scene"/> and <see cref="Shape"/> change them.</summary>
+    public string? Preset { get; init; }
+
     /// <summary>Gets the change of the camera and the light rig; <c>null</c> removes the scene, and a member left out keeps it.</summary>
     public ThreeDSpecJson? Scene { get; init; }
 
@@ -72,13 +75,22 @@ internal static class Set3DOperations
     {
         var reader = new SpecReader(context);
         int errors = context.Errors.Count;
-        if (operation.Scene is null && operation.Shape is null)
+        if (operation.Scene is null && operation.Shape is null && operation.Preset is null)
         {
-            context.Report(PsaCodes.SchemaViolation, "", "set3D changes nothing without scene or shape.", null, ["scene", "shape"], null, "Give scene, shape or both; null removes one.");
+            context.Report(PsaCodes.SchemaViolation, "", "set3D changes nothing without scene, shape or preset.", null, ["scene", "shape", "preset"], null, "Give scene, shape or both, or a preset; null removes a scene or a shape.");
+        }
+
+        Scene3D? presetScene = null;
+        Shape3D? presetShape = null;
+        if (operation.Preset is { } name && !QuickThreeDPresets.TryGet(name, out presetScene, out presetShape))
+        {
+            reader.Error("PSA1010", "/preset", "The quick 3D preset is not known.", QuickThreeDPresets.Names, name, "Use a preset that expected lists, or give scene and shape.");
         }
 
         Func<Scene3D?, Scene3D?>? scene = operation.Scene is { } sceneSpec ? Scene(reader, sceneSpec.Value) : null;
         Func<Shape3D?, Shape3D?>? solid = operation.Shape is { } shapeSpec ? Solid(reader, shapeSpec.Value) : null;
+        scene = After(presetScene, scene);
+        solid = After(presetShape, solid);
         var targets = new List<(Shape Shape, string Pointer, string Ref)>();
         _ = FormattingOperationErrors.TryTargets(context, operation.Targets, targets);
         foreach ((Shape shape, string pointer, string target) in targets)
@@ -86,6 +98,10 @@ internal static class Set3DOperations
             if (!FormattingOperationErrors.IsFormattable(shape))
             {
                 FormattingOperationErrors.UnsupportedKind(context, pointer, target, shape, "3D", "3D goes with auto shapes, connectors, pictures and groups.");
+            }
+            else if (shape is GroupShape && presetShape is not null)
+            {
+                FormattingOperationErrors.UnsupportedKind(context, pointer, target, shape, "a preset with shape 3D", "A group has a scene only: use a preset that turns a shape, such as isometricLeft, or give the preset to the shapes inside it.");
             }
             else if (shape is GroupShape && operation.Shape is not null)
             {
@@ -130,6 +146,13 @@ internal static class Set3DOperations
 
             context.ReportChanged(reference);
         }
+    }
+
+    // What a preset has takes the place of what is declared, and the members of the request then change it.
+    private static Func<T?, T?>? After<T>(T? preset, Func<T?, T?>? change)
+        where T : class
+    {
+        return preset is null ? change : change is null ? _ => preset : _ => change(preset);
     }
 
     private static FrozenDictionary<string, T> Tokens<T>(Func<T, string> token)

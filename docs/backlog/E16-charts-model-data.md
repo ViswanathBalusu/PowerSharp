@@ -2436,7 +2436,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.29.07 — Workbook, formula and number-format benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Priority: P1
 - Depends on: none

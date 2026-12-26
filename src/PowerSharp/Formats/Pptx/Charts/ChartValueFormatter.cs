@@ -37,6 +37,22 @@ internal static class ChartValueFormatter
             : throw new ArgumentOutOfRangeException(nameof(value), value, "A chart part holds finite numbers only.");
     }
 
+    /// <summary>Writes a number as <see cref="Format(double)"/> gives it.</summary>
+    /// <param name="value">The number.</param>
+    /// <param name="utf8">The place for the text, with room for 32 bytes.</param>
+    /// <returns>The number of bytes.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not finite.</exception>
+    public static int Format(double value, Span<byte> utf8)
+    {
+        if (!double.IsFinite(value))
+        {
+            throw new ArgumentOutOfRangeException(nameof(value), value, "A chart part holds finite numbers only.");
+        }
+
+        _ = value.TryFormat(utf8, out int written, "R", CultureInfo.InvariantCulture);
+        return written;
+    }
+
     /// <summary>Finds the token of a value.</summary>
     /// <typeparam name="T">The type of the enumeration.</typeparam>
     /// <param name="value">The value.</param>

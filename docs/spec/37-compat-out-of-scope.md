@@ -100,7 +100,7 @@ Fields of an entry (all required; the JSON schema is `schemas/compat/api-map.sch
 | FR-CMP-007 | The `ActivitySource` and `Meter` named `PowerSharp` MUST be created with the informational version, so hosts can report it. | P2 | M7 | U |
 | FR-CMP-008 | Map charts with cached geography MUST load, save and render from the cache, and any request that needs new geodata MUST throw `FeatureNotSupportedException` naming caller-supplied geometry as the alternative. | P1 | M4 | U |
 | FR-CMP-009 | PowerSharp packages MUST NOT ship vendor AI clients (the application-level generic client of [41](41-agent-host-web-app.md) FR-AGT-359 is not part of any package), and the documentation MUST show vendor `IChatClient` adapters, local models and the MCP prompts that let a client's own model drive the tools as the alternatives. | P0 | M6 | A |
-| FR-CMP-010 | XAML export MUST NOT generate Xamarin project templates, and the documentation MUST show how to embed XAML output in .NET MAUI, WPF and WinUI apps. | P2 | M6 | M |
+| FR-CMP-010 | XAML export MUST NOT generate Xamarin project templates, and the documentation MUST show how to embed XAML output in WPF apps and how to show slides in .NET MAUI and WinUI apps, which cannot load the WPF dialect that the export writes (D-077). | P2 | M6 | M |
 | FR-CMP-011 | Exceptions raised for out-of-scope requests MUST include the register's alternatives in their message. | P1 | M6 | U |
 
 ### 4.2 Migration documentation (tier 0)

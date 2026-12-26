@@ -1012,6 +1012,7 @@ PowerSharp.Packaging.Mce.MceOptions.ExtensionListsAreApplicationDefined.init -> 
 PowerSharp.Packaging.Mce.MceXmlReader.IsInExtensionElement.get -> bool
 static PowerSharp.Packaging.Zip.ZipPatcher.Rewrite(System.IO.Stream! source, System.IO.Stream! output, System.Collections.Generic.IReadOnlyDictionary<string!, System.ReadOnlyMemory<byte>>! replaced, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, System.ReadOnlyMemory<byte>>>! added, string! addAfterPrefix, PowerSharp.Packaging.Zip.ZipWriteOptions! options, PowerSharp.Primitives.Progress.ProgressScope? progress, PowerSharp.Primitives.Operations.OperationScope! scope) -> void
 PowerSharp.Packaging.Mce.MceXmlReader.TryGetPlainElement() -> PowerSharp.Packaging.Xml.PlainXmlElement?
+PowerSharp.Packaging.Mce.MceXmlReader.TryReadTextOfOnlyChild(string! localName, string! namespaceUri, int maxLength) -> string?
 PowerSharp.Packaging.Namespaces.NamespaceNormalizingReader.IsChecked.get -> bool
 PowerSharp.Packaging.Xml.PlainXmlElement
 PowerSharp.Packaging.Xml.PlainXmlElement.AttributeCountOf(int element) -> int

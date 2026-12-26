@@ -76,12 +76,12 @@ internal static class ShaderFactory
                 source = LinearGradientShader.Create(linear, mapper, GradientLut.Create(linear.Stops, linear.Space, linear.AlphaInterpolation), simd.Kernels);
                 return true;
             case RadialGradientPaint radial:
-                return RadialGradientShader.TryCreate(radial, mapper, GradientLut.Create(radial.Stops, radial.Space, radial.AlphaInterpolation), out source);
+                return RadialGradientShader.TryCreate(radial, mapper, GradientLut.Create(radial.Stops, radial.Space, radial.AlphaInterpolation), simd.Kernels, out source);
             case SweepGradientPaint sweep:
                 source = SweepGradientShader.Create(sweep, mapper, GradientLut.Create(sweep.Stops, sweep.Space, sweep.AlphaInterpolation), simd.Kernels);
                 return true;
             case RectGradientPaint rect:
-                source = RectGradientShader.Create(rect, mapper, GradientLut.Create(rect.Stops, rect.Space, rect.AlphaInterpolation));
+                source = RectGradientShader.Create(rect, mapper, GradientLut.Create(rect.Stops, rect.Space, rect.AlphaInterpolation), simd.Kernels);
                 return true;
             default:
                 return false;

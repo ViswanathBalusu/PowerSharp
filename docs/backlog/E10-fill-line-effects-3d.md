@@ -1114,7 +1114,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.15.05 — Quick 3D presets
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T10.04.04, T10.17.01, T10.18.03
 - Spec: FR-FMT-189, FR-FMT-417

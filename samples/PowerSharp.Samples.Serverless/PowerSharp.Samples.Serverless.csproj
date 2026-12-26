@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Sample for FR-ENH-321 (T40.33.02): a handler that turns a PPTX into a PDF, for a NativeAOT container (Dockerfile). Run by powersharp-eng run-samples.
+    Every build runs the analyzers for trimming and NativeAOT; publish with NativeAOT: dotnet publish -c Release -r <rid> -p:PowerSharpSampleAot=true
+    That mode has lock files of its own under obj/ (Directory.Build.props), so the committed ones do not change.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.Samples.Serverless</RootNamespace>
+  </PropertyGroup>
+
+  <!-- The settings of NativeAOT, the same as those of the chart samples. -->
+  <Import Project="..\Charts\NativeAot.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -87,7 +87,7 @@ public sealed class FuzzCampaignOptions
         }
     }
 
-    /// <summary>Gets the longest input the engine runs, in bytes; longer seeds and mutations are cut.</summary>
+    /// <summary>Gets the longest input the engine runs, in bytes; longer seeds and mutations are cut. A target that needs more (<see cref="IFuzzTarget.RequiredInputLength"/>) gets it.</summary>
     public int MaxInputLength
     {
         get => _maxInputLength;
@@ -313,7 +313,8 @@ public sealed class Engine : IFuzzEngine
             throw new ArgumentException($"No mutator applies to the format {target.InputFormat} of target '{name}'.", nameof(options));
         }
 
-        var context = new MutationContext(random, options.MaxInputLength, [.. target.Dictionary.Select(static token => Encoding.UTF8.GetBytes(token))]);
+        int maxInputLength = Math.Max(options.MaxInputLength, target.RequiredInputLength);
+        var context = new MutationContext(random, maxInputLength, [.. target.Dictionary.Select(static token => Encoding.UTF8.GetBytes(token))]);
         var corpus = new WeightedCorpus(options.MaxCorpusSize);
         HashSet<string> behaviours = new(StringComparer.Ordinal);
         Dictionary<string, Finding> findingsBySignature = new(StringComparer.Ordinal);
@@ -373,7 +374,7 @@ public sealed class Engine : IFuzzEngine
                 break;
             }
 
-            byte[] input = seed.Span[..Math.Min(seed.Length, options.MaxInputLength)].ToArray();
+            byte[] input = seed.Span[..Math.Min(seed.Length, maxInputLength)].ToArray();
             if (Execute(input) != InputOutcome.Failed)
             {
                 corpus.Add(input);
@@ -395,9 +396,9 @@ public sealed class Engine : IFuzzEngine
                     ? structure[random.Next(structure.Length)]
                     : generic[random.Next(generic.Length)];
                 input = mutator.Mutate(input, context);
-                if (input.Length > options.MaxInputLength)
+                if (input.Length > maxInputLength)
                 {
-                    input = input[..options.MaxInputLength];
+                    input = input[..maxInputLength];
                 }
             }
 

@@ -159,6 +159,9 @@ internal interface IEvaluationObserver
 /// </remarks>
 internal sealed class FormulaEvaluator
 {
+    // How many operators inside each other are evaluated by recursion.
+    private const int MaxRecursion = 8;
+
     private readonly IFormulaFunctions? _functions;
     private readonly IFormulaCellValues? _cells;
     private readonly int _row;
@@ -323,13 +326,41 @@ internal sealed class FormulaEvaluator
     internal FormulaValue Evaluate(FormulaExpression expression)
     {
         ArgumentNullException.ThrowIfNull(expression);
-        if (expression is not (FormulaParenthesesExpression or FormulaUnaryExpression or FormulaBinaryExpression))
+        return Evaluate(expression, 0);
+    }
+
+    // Most formulas have few operators in each other, which need no stack of their own; only a deeper tree is walked with one.
+    private FormulaValue Evaluate(FormulaExpression expression, int depth)
+    {
+        while (expression is FormulaParenthesesExpression group)
         {
-            // Most arguments of functions are a reference or a constant, which needs no stack.
+            expression = group.Inner;
+        }
+
+        if (expression is not (FormulaUnaryExpression or FormulaBinaryExpression))
+        {
             Observer?.Enter(expression);
             return Observed(expression, Leaf(expression));
         }
 
+        if (depth == MaxRecursion)
+        {
+            return EvaluateDeep(expression);
+        }
+
+        Observer?.Enter(expression);
+        if (expression is FormulaUnaryExpression unary)
+        {
+            return Observed(expression, Unary(unary.Operator, Evaluate(unary.Operand, depth + 1)));
+        }
+
+        var binary = (FormulaBinaryExpression)expression;
+        FormulaValue left = Evaluate(binary.Left, depth + 1);
+        return Observed(expression, Binary(binary.Operator, left, Evaluate(binary.Right, depth + 1)));
+    }
+
+    private FormulaValue EvaluateDeep(FormulaExpression expression)
+    {
         var pending = new Stack<(FormulaExpression Node, bool Visited)>();
         var results = new Stack<FormulaValue>();
         pending.Push((expression, false));

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
@@ -23,6 +24,9 @@ internal sealed class ClonedParts
     private readonly Dictionary<PartName, PartDraft> _drafts;
     private readonly PartNameAllocator _names;
     private readonly Func<PartDraft, IBlobSource> _read;
+
+    // A longer part grows its buffer as it is written, and is searched by a parser.
+    private const int MaxExpectedLength = 1 << 24;
 
     // The parts that Rewrite replaced, as they were: a clone copies what its original had, not what it has now.
     private readonly Dictionary<PartName, PartDraft> _originals = [];
@@ -145,27 +149,54 @@ internal sealed class ClonedParts
         PartDraft draft = _drafts[part];
         _ = _originals.TryAdd(part, draft);
         RelationshipCollection relationships = PptxPresentationSaver.ToCollection(part, draft.Relationships);
-        using var output = new MemoryStream();
+        long? length = draft.Write is null ? _read(draft).Length : null;
+
+        // The new XML is about as long as the one it replaces.
+        var output = new MemoryStream((int)Math.Clamp(length ?? 0, 0, MaxExpectedLength));
         write(output, relationships);
-        byte[] content = output.ToArray();
+        ReadOnlyMemory<byte> content = output.GetBuffer().AsMemory(0, (int)output.Length);
         HashSet<string> unused = [];
         if (draft.Relationships.Length > 0)
         {
             var ids = draft.Relationships.Select(static relationship => relationship.Id).ToHashSet(StringComparer.Ordinal);
-            using (Stream before = OpenContent(draft))
+            if (!RelationshipUse.AreAllNamed(content.Span, FindQuoted(draft, length, ids)))
             {
-                unused = RelationshipUse.Find(context, before, part.Value, ids, anyAttribute: false);
-            }
+                using (Stream before = OpenContent(draft))
+                {
+                    unused = RelationshipUse.Find(context, before, part.Value, ids, anyAttribute: false, length: length);
+                }
 
-            using var after = new MemoryStream(content, writable: false);
-            unused.ExceptWith(RelationshipUse.Find(context, after, part.Value, ids, anyAttribute: true));
+                using var after = new MemoryStream(output.GetBuffer(), 0, (int)output.Length, writable: false);
+                unused.ExceptWith(RelationshipUse.Find(context, after, part.Value, ids, anyAttribute: true));
+            }
         }
 
         _drafts[part] = new PartDraft(part, draft.Kind, draft.ContentType, [.. relationships.Where(relationship => !unused.Contains(relationship.Id))])
         {
             Source = draft.Source,
-            Write = stream => stream.Write(content),
+            Write = stream => stream.Write(content.Span),
         };
+    }
+
+    // The identifiers that the XML of a part can name, all of them when that takes a parser.
+    private HashSet<string> FindQuoted(PartDraft draft, long? length, HashSet<string> ids)
+    {
+        if (length is not (> 0 and <= MaxExpectedLength))
+        {
+            return ids;
+        }
+
+        byte[] buffer = ArrayPool<byte>.Shared.Rent((int)length.Value + 1);
+        try
+        {
+            using Stream content = OpenContent(draft);
+            int read = content.ReadAtLeast(buffer, (int)length.Value + 1, throwOnEndOfStream: false);
+            return read == length ? RelationshipUse.FindQuoted(buffer.AsSpan(0, read), ids) : ids;
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
     }
 
     /// <summary>Adds a new part that has relationships.</summary>

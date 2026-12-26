@@ -1,7 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.AgentInterface;
+using PowerSharp.Charts;
 using PowerSharp.Export.Web.Html;
 using PowerSharp.Export.Web.Semantic;
+using PowerSharp.Pictures;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
@@ -154,6 +157,27 @@ public sealed class SemanticFigureWriterTests
     }
 
     [TestMethod]
+    [Requirement("FR-WEB-026")]
+    public void APictureAndAnObject_AreFiguresWithTheirCaptions()
+    {
+        using Presentation deck = HtmlDeck.Create([[]]);
+        ShapeCollection shapes = deck.Slides[0].Shapes.Shapes;
+        PictureFrame picture = shapes.AddPicture(HtmlDeck.AddImage(deck, HtmlDeck.Png(4, 4)), HtmlDeck.Box(10, 10, 50, 50), PictureFit.Stretch);
+        picture.AltText = "The harbor";
+        picture.AltTextTitle = "View";
+        ChartFrame chart = shapes.AddChart(ChartType.Pie, HtmlDeck.Box(100, 10, 200, 200), new NewChartData(["Q1"], [new NewChartSeries("S", [1])]));
+        chart.AltText = "Shares";
+        chart.AltTextTitle = "By quarter";
+
+        string text = HtmlDeck.Text(HtmlDeck.Export(deck, new HtmlExportOptions { SemanticLayer = HtmlSemanticLayer.Visible }));
+
+        Assert.Contains("<img alt=\"The harbor\"", text);
+        Assert.Contains("<figcaption>View</figcaption></figure>", text);
+        Assert.Contains("aria-label=\"Shares\"", text);
+        Assert.Contains("</table></div><figcaption>By quarter</figcaption></figure>", text);
+    }
+
+    [TestMethod]
     public void ALinkedShapeWithoutText_IsALinkedImage()
     {
         using Presentation deck = HtmlDeck.Create([[]]);
@@ -166,6 +190,155 @@ public sealed class SemanticFigureWriterTests
         Assert.Contains("<a href=\"https://example.org/\"><span ", text);
         Assert.Contains("aria-label=\"Star\"", text);
     }
+}
+
+/// <summary>The data tables of charts (T30.03.03).</summary>
+[TestClass]
+[TestCategory(TestCategories.Unit)]
+[Requirement("FR-WEB-027")]
+[Requirement("SR-WEB-004")]
+public sealed partial class SemanticChartTableWriterTests
+{
+    private static Chart AddChart(Presentation deck, ChartType type, NewChartData data)
+    {
+        ChartFrame frame = deck.Slides[0].Shapes.Shapes.AddChart(type, HtmlDeck.Box(20, 20, 400, 300), data);
+        frame.AltText = "Sales";
+        return frame.Chart;
+    }
+
+    private static string Figure(Presentation deck, HtmlSemanticLayer layer = HtmlSemanticLayer.VisuallyHidden)
+    {
+        string text = HtmlDeck.Text(HtmlDeck.Export(deck, new HtmlExportOptions { SemanticLayer = layer }));
+        string figure = text[text.IndexOf("<figure", StringComparison.Ordinal)..(text.IndexOf("</figure>", StringComparison.Ordinal) + 9)];
+        return RefPattern().Replace(figure, string.Empty).Replace("\n", string.Empty, StringComparison.Ordinal);
+    }
+
+    private static NewChartSeries Values(string name, int count)
+    {
+        return new NewChartSeries(name, [.. Enumerable.Range(1, count).Select(static value => (double?)value)]);
+    }
+
+    [TestMethod]
+    public void CategoriesAreRows_SeriesAreColumns_AndNumbersHaveTheirFormats()
+    {
+        using Presentation deck = HtmlDeck.Create([[]]);
+        Chart chart = AddChart(deck, ChartType.ClusteredColumn, new NewChartData(["Q1", "Q<2>"], [new NewChartSeries("North", [1234.5, null]), new NewChartSeries("Share", [0.256, 0.5])]));
+        chart.Series[0].Values.SetLiterals([ChartValue.FromNumber(1234.5), ChartValue.Blank], "#,##0.00");
+        chart.Series[1].Values.SetLiterals([ChartValue.FromNumber(0.256), ChartValue.FromNumber(0.5, "0.0")], "0%");
+        _ = chart.SetTitle("Sales & more");
+
+        Assert.AreEqual(
+            "<figure><span aria-label=\"Sales\" role=\"img\"></span><div class=\"ps-table\"><table><caption>Sales &amp; more</caption>"
+            + "<thead><tr><td></td><th scope=\"col\">North</th><th scope=\"col\">Share</th></tr></thead>"
+            + "<tbody><tr><th scope=\"row\">Q1</th><td>1,234.50</td><td>26%</td></tr><tr><th scope=\"row\">Q&lt;2&gt;</th><td></td><td>0.5</td></tr></tbody></table></div></figure>",
+            Figure(deck));
+    }
+
+    [TestMethod]
+    public void TheTableAndItsSeries_CarryRefs()
+    {
+        using Presentation deck = HtmlDeck.Create([[]]);
+        Chart chart = AddChart(deck, ChartType.Line, new NewChartData(["A"], [Values("S", 1)]));
+
+        string text = HtmlDeck.Text(HtmlDeck.Export(deck));
+
+        Assert.Contains("<table data-ref=\"" + ElementRef.Of(chart) + "\">", text);
+        Assert.Contains("<th data-ref=\"" + ElementRef.Of(chart.Series[0]) + "\" scope=\"col\">S</th>", text);
+    }
+
+    [TestMethod]
+    public void DatesAndLevelsOfCategories_AreWrittenAsTheChartShowsThem()
+    {
+        using Presentation deck = HtmlDeck.Create([[]]);
+        Chart dates = AddChart(deck, ChartType.Line, new NewChartData([Values("S", 1)]) { Dates = [new DateOnly(2026, 2, 3)] });
+        Assert.Contains("<th scope=\"row\">2/3/2026</th>", Figure(deck));
+
+        dates.Data.Categories.Set([["Jan", "Feb", "Mar"], ["Winter", null, "Spring"]]);
+        string figure = Figure(deck);
+
+        Assert.Contains("<th scope=\"row\">Winter / Jan</th>", figure);
+        Assert.Contains("<th scope=\"row\">Winter / Feb</th>", figure);
+        Assert.Contains("<th scope=\"row\">Spring / Mar</th>", figure);
+    }
+
+    [TestMethod]
+    public void PointsWithXValues_AreRowsOfTheirSeries()
+    {
+        using Presentation deck = HtmlDeck.Create([[]]);
+        _ = AddChart(deck, ChartType.Bubble, new NewChartData([new NewChartSeries("S", [3, 4], [5, 6])]) { XValues = [1.5, 2] });
+
+        Assert.Contains(
+            "<thead><tr><th scope=\"col\">Series</th><th scope=\"col\">X</th><th scope=\"col\">Y</th><th scope=\"col\">Size</th></tr></thead>"
+            + "<tbody><tr><th scope=\"row\">S</th><td>1.5</td><td>3</td><td>5</td></tr><tr><th scope=\"row\">S</th><td>2</td><td>4</td><td>6</td></tr></tbody>",
+            Figure(deck));
+    }
+
+    [TestMethod]
+    public void ALargeChart_IsCut_AndTheCaptionSaysSo()
+    {
+        using Presentation deck = HtmlDeck.Create([[]]);
+        string[] categories = [.. Enumerable.Range(1, 150).Select(static index => "C" + index)];
+        categories[0] = new string('x', 5000);
+        Chart chart = AddChart(deck, ChartType.Line, new NewChartData(categories, [.. Enumerable.Range(1, 25).Select(static index => Values("S" + index, 150))]));
+        _ = chart.SetTitle("Large");
+
+        string figure = Figure(deck);
+
+        Assert.Contains("<caption>Large (first 100 of 150 categories, first 20 of 25 series)</caption>", figure);
+        Assert.HasCount(SemanticChartTableWriter.MaxRows + 1, System.Text.RegularExpressions.Regex.Matches(figure, "<tr>"));
+        Assert.HasCount(SemanticChartTableWriter.MaxSeries * SemanticChartTableWriter.MaxRows, System.Text.RegularExpressions.Regex.Matches(figure, "<td>[^<]"));
+        Assert.Contains("<th scope=\"row\">" + new string('x', SemanticChartTableWriter.MaxCellLength - 1) + "\u2026</th>", figure);
+        Assert.Contains("<th scope=\"row\">C100</th>", figure);
+        Assert.DoesNotContain("C101<", figure);
+    }
+
+    [TestMethod]
+    public void ASeriesWithoutCategories_HasNumberedRows()
+    {
+        using Presentation deck = HtmlDeck.Create([[]]);
+        _ = AddChart(deck, ChartType.Histogram, new NewChartData([Values("S", 2)]));
+
+        Assert.Contains("<tbody><tr><th scope=\"row\">1</th><td>1</td></tr><tr><th scope=\"row\">2</th><td>2</td></tr></tbody>", Figure(deck));
+    }
+
+    [TestMethod]
+    public void ManyPoints_AreSharedOutAmongTheSeries()
+    {
+        using Presentation deck = HtmlDeck.Create([[]]);
+        _ = AddChart(deck, ChartType.ScatterWithMarkers, new NewChartData([Values("A", 120), Values("B", 120)]) { XValues = [.. Enumerable.Range(1, 120).Select(static value => (double)value)] });
+
+        string figure = Figure(deck);
+
+        Assert.Contains("(first 100 of 240 points)</caption>", figure);
+        Assert.HasCount(50, System.Text.RegularExpressions.Regex.Matches(figure, "<th scope=\"row\">A</th>"));
+        Assert.HasCount(50, System.Text.RegularExpressions.Regex.Matches(figure, "<th scope=\"row\">B</th>"));
+    }
+
+    [TestMethod]
+    public void HiddenSeriesAreLeftOut_AndAChartWithoutSeriesHasNoTable()
+    {
+        using Presentation deck = HtmlDeck.Create([[]]);
+        Chart chart = AddChart(deck, ChartType.ClusteredBar, new NewChartData(["Q1"], [Values("Shown", 1), Values("Hidden", 1)]));
+        ChartSeries[] series = [.. chart.Series];
+        series[1].SetFiltered(true);
+        Assert.DoesNotContain("Hidden", Figure(deck));
+
+        series[0].SetFiltered(true);
+        Assert.AreEqual("<figure><span aria-label=\"Sales\" role=\"img\"></span></figure>", Figure(deck));
+    }
+
+    [TestMethod]
+    public void AVisibleTable_ScrollsInABoxThatAKeyboardReaches()
+    {
+        using Presentation deck = HtmlDeck.Create([[]]);
+        Chart chart = AddChart(deck, ChartType.Pie, new NewChartData(["Q1", "Q2"], [Values("S", 2)]));
+        chart.RemoveTitle();
+
+        Assert.Contains("<div class=\"ps-table\" aria-label=\"Chart data\" role=\"region\" tabindex=\"0\"><table><caption>Chart data</caption>", Figure(deck, HtmlSemanticLayer.Visible));
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(" data-ref=\"[^\"]*\"")]
+    private static partial System.Text.RegularExpressions.Regex RefPattern();
 }
 
 /// <summary>The layer as a whole (T30.03.04).</summary>
