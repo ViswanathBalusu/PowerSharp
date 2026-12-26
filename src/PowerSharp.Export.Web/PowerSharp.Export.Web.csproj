@@ -25,6 +25,9 @@
   <ItemGroup>
     <!-- The fuzz targets of fuzz/PowerSharp.Fuzz feed the internal template parser of this assembly (NFR-NFR-170, FR-TST-211). -->
     <InternalsVisibleTo Include="PowerSharp.Fuzz" />
+    <!-- The export operation maps the requests, and the generator of the schemas reads their contracts (spec 30 section 12.1). -->
+    <InternalsVisibleTo Include="PowerSharp.Conversion" />
+    <InternalsVisibleTo Include="PowerSharp.SchemaGen" />
   </ItemGroup>
 
 </Project>

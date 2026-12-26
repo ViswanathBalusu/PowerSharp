@@ -132,6 +132,9 @@ internal sealed record OdfShapeServices(
 
     /// <summary>Gets what lays out the diagrams whose drawing is missing or out of date, or <see langword="null"/>.</summary>
     public ISmartArtLayoutService? SmartArt { get; init; }
+
+    /// <summary>Gets what draws ink that the file has no picture of, or <see langword="null"/>.</summary>
+    public IInkSnapshotService? Ink { get; init; }
 }
 
 /// <summary>
@@ -143,7 +146,7 @@ internal sealed record OdfShapeServices(
 /// <b>Elements.</b> An auto shape is a <c>draw:custom-shape</c>, a text box a <c>draw:frame</c> with a <c>draw:text-box</c>, a connector a <c>draw:connector</c> or a
 /// <c>draw:line</c>, a picture, a table, media and an object a <c>draw:frame</c> with their content, a group a <c>draw:g</c>. A placeholder is a frame with its
 /// presentation class. A SmartArt diagram is the group of its drawing shapes. What ODF has no form for is its preview picture, and is left out when it has none; both
-/// are reported.
+/// are reported. Ink is the picture that the file has of it, or one that the save-time service draws.
 /// </para>
 /// <para>
 /// <b>Look.</b> The style of a shape states all of its effective fill, line, effects and text area, so it depends neither on the theme nor on the defaults of the
@@ -242,6 +245,9 @@ internal sealed class OdfShapeWriter
                 case ChartFrame chart:
                     WriteChart(xml, chart, frame, target);
                     break;
+                case InkShape or InkActionsShape:
+                    WriteInk(xml, shape, frame, target);
+                    break;
                 default:
                     WritePreview(xml, shape, frame, target, DiagnosticDescriptors.GraphicFrameWrittenAsPicture, FrameFeature + shape.Kind);
                     break;
@@ -278,6 +284,22 @@ internal sealed class OdfShapeWriter
 
         _services.Losses.Report(descriptor, ConversionLossKind.Rasterized, LossSeverity.Major, feature, "written as its preview picture");
         WritePictureFrame(xml, shape, preview, source, frame, target);
+    }
+
+    private void WriteInk(XmlWriter xml, Shape ink, ShapeFrame frame, OdfShapeTarget target)
+    {
+        FramePicture? picture = InkPictures.Find(ink, _services.Ink, _services.Scope.Cancellation);
+        PictureFill fill = picture?.Fill ?? new PictureFill(new Blip());
+        IBlobSource? source = picture is null ? null : picture.Fill is null ? new OdfMediaWriter.BytesSource(picture.Data.ToArray()) : FindSource(fill);
+        if (source is null)
+        {
+            _services.Losses.Report(DiagnosticDescriptors.GraphicFrameWrittenAsPicture, ConversionLossKind.Dropped, LossSeverity.DataLoss, FrameFeature + ink.Kind, "omitted: there is no picture of it");
+            return;
+        }
+
+        string action = picture!.Source == FramePictureSource.Snapshot ? "written as a picture" : "written as the picture that the file has for other programs";
+        _services.Losses.Report(DiagnosticDescriptors.GraphicFrameWrittenAsPicture, ConversionLossKind.Rasterized, LossSeverity.Major, FrameFeature + ink.Kind, action);
+        WritePictureFrame(xml, ink, fill, source, picture.GetFrame(frame), target);
     }
 
     private static ShapeFrame FrameOf(Shape shape)

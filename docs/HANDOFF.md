@@ -150,7 +150,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T16.03.01`, `T16.17.08` | Done but for the reference files of PowerPoint (`"reference": null` in every scenario) |
 | `T18.11.05` | 13 of the 14 quick styles exist. No file of the corpus declares SunsetScene (`3d8`) and the gallery of PowerPoint 16 does not list it: it needs a file that uses it |
 | `T18.12.02`, `T18.12.03`, `T18.12.05`, `T18.12.06`, S18.13, S18.14 | The other 27 layouts of the 1.0 subset. Each needs its positions measured in PowerPoint first (`tools/SmartArtIdentity/LayoutOracle.cs` write, vary, read); no deck of the corpus has a built-in layout, so without PowerPoint they cannot be checked |
-| `T18.13.03`, `T18.26.04` | Checked layouts, rule PSL1801 |
+| `T18.13.03` | Checked layouts |
 | `T20.13.06`, `T19.20.01`, `T19.21.01` | Edits of charts with chart animations, the deck of equations and the comparison of equations need PowerPoint |
 | `S41.10` | Done. The workflow `web` is green on GitHub (run 28: check, viewer, interop, end-to-end tests in three browsers, reproducible build). Open: no real model and no screen reader was tried (S41.18), and the content security policy blocks an identity provider whose token endpoint is on another origin than its authority. Firefox of Playwright starts on a Mac only with `HOME` set to an empty folder |
 | D-165 | A browser cannot sign in to a server with bearer tokens until this is decided; the loopback mode works |
@@ -210,7 +210,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T32.17.03` | The tests of both directions and the script are written and never ran: they need PowerPoint on Windows, Microsoft's DocRecrypt and an escrow certificate (`corpus/security/certificate-encryption/manifest.json` says how to prepare the computer) |
 | `T36.08.02`, `T36.08.03` | The samples, the counting tool and the test are there with two reference vocabularies. The third (`r50k_base`, MIT, 0.8 MB) has to be downloaded; `tests/external-suites.json` has its address |
 | `T36.17.01`, `T36.17.04` | Everything is registered and read except the W3C SVG 1.1 suite (14.7 MB, W3C license), which has to be downloaded; the test is written |
-| `T31.24.08` | The fragment of the clipboard is read. Missing: the html5lib tokenizer suite (MIT, to be downloaded) and texts that real programs put on the clipboard |
+| `T31.24.08` | The fragment of the clipboard is read. Its samples are written by hand and tested end to end. Missing: the html5lib tokenizer suite (MIT, to be downloaded) and texts that real programs put on the clipboard |
 | `T32.06.07` | No signature made by PowerPoint; PowerPoint accepts only XAdES `SigningCertificate` version 1 |
 | `T23.22.03` | LibreOffice 26.8.4 opened all 1,392 files of the schema suite without repair (`eng/interop/odp-open-in-libreoffice.sh`). Missing: PowerPoint and the CI job |
 | `T23.25.04` | 13 flat documents made by LibreOffice are in `tests/PowerSharp.Conformance/Odf/Pairs`. It writes no witness for black and white circled, full-width and Thai digits, Devanagari vowels, the actions `last-visited-page` and `none`, and the AutoLayout of an organization chart |

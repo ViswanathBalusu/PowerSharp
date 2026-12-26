@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Equations;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Fonts;
 using PowerSharp.Rendering.Diagnostics;
@@ -76,19 +77,7 @@ internal sealed class MathFontSelector
     }
 
     /// <summary>Gets the built-in list of fallback math fonts, in order (chapter 19 section 6.7).</summary>
-    public static IReadOnlyList<string> BuiltInFallbackFonts { get; } = Array.AsReadOnly(
-    [
-        "Cambria Math",
-        "STIX Two Math",
-        "Latin Modern Math",
-        "XITS Math",
-        "Libertinus Math",
-        "TeX Gyre Termes Math",
-        "TeX Gyre Pagella Math",
-        "Fira Math",
-        "Noto Sans Math",
-        "Asana Math",
-    ]);
+    public static IReadOnlyList<string> BuiltInFallbackFonts { get; } = Array.AsReadOnly(MathDefaults.FallbackMathFonts);
 
     /// <summary>Gets the families that the selector tries after the run's typeface, in order.</summary>
     public IReadOnlyList<string> FallbackFonts => _fallbackFonts;

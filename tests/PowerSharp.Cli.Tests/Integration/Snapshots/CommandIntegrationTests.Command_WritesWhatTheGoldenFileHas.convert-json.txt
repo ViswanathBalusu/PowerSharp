@@ -1,0 +1,8 @@
+$ powersharp convert @deck.pptx @other.pptx --to markdown -o @out --json
+exit code 0
+--- standard output
+{"results":[{"input":"@/deck.pptx","format":"markdown","outputs":["@/out/deck.md"],"pageCount":2,"export":{"format":"markdown","written":true,"pageCount":2,"bytesWritten":67,"output":{"target":"deck.md","mediaType":"text/markdown"},"adjustments":[],"diagnostics":[],"preflight":[]}},{"input":"@/other.pptx","format":"markdown","outputs":["@/out/other.md"],"pageCount":1,"export":{"format":"markdown","written":true,"pageCount":1,"bytesWritten":72,"output":{"target":"other.md","mediaType":"text/markdown"},"adjustments":[],"diagnostics":[],"preflight":[]}}]}
+--- standard error
+--- new files
+out/deck.md
+out/other.md

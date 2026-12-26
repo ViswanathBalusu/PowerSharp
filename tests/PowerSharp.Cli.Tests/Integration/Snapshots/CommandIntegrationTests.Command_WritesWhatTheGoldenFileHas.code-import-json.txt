@@ -1,0 +1,7 @@
+$ powersharp code import @deck.json @out.pptx --single-file --json
+exit code 0
+--- standard output
+{"input":"@/deck.json","output":"@/out.pptx","slideCount":2}
+--- standard error
+--- new files
+out.pptx

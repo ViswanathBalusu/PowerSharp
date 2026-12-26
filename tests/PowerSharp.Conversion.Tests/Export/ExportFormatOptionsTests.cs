@@ -118,6 +118,64 @@ public sealed class ExportFormatOptionsTests
     }
 
     [TestMethod]
+    [Requirement("FR-WEB-340")]
+    public async Task OptionsOfTheWebFormats_ReachTheirExporters()
+    {
+        using Presentation presentation = FormatDispatchTests.Deck(2);
+        presentation.Slides[1].Hidden = true;
+        var host = new ExportHost();
+        await WriteAsync("""{"format":"html","html":{"language":"de-CH","css":"p.mine { color: red }"},"output":{"target":"a.html"}}""");
+        string page = Encoding.UTF8.GetString(host.Files["a.html"]);
+        Assert.Contains("lang=\"de-CH\"", page);
+        Assert.Contains("p.mine", page);
+
+        // A page for each slide: the hidden one is asked for in the envelope.
+        await WriteAsync("""{"format":"html","includeHidden":true,"html":{"layout":"slidePerFile"},"output":{"target":"pages.zip"}}""");
+        Assert.IsGreaterThan(1, Entries(host, "pages.zip").Keys.Count(static name => name.EndsWith(".html", StringComparison.Ordinal)));
+
+        await WriteAsync("""{"format":"html5","html5":{"player":{"externalScript":true}},"output":{"target":"show.zip"}}""");
+        Assert.IsTrue(Entries(host, "show.zip").Keys.Any(static name => name.EndsWith(".js", StringComparison.Ordinal)));
+
+        await WriteAsync("""{"format":"markdown","markdown":{"newLine":"crlf","showSlideNumbers":true,"slideNumberFormat":"No. {0}","includeHiddenSlides":true},"output":{"target":"a.md"}}""");
+        string text = Encoding.UTF8.GetString(host.Files["a.md"]);
+        Assert.Contains("No. 2*\r\n", text);
+        await WriteAsync("""{"format":"markdown","markdown":{"fileName":"text/deck.md"},"output":{"target":"md.zip"}}""");
+        Assert.Contains("text/deck.md", Entries(host, "md.zip").Keys);
+
+        await WriteAsync("""{"format":"xaml","xaml":{"fileNamePattern":"page{0}.xaml"},"output":{"target":"xaml.zip"}}""");
+        Assert.Contains("page1.xaml", Entries(host, "xaml.zip").Keys);
+
+        // The size is behind the signature of six bytes, little endian.
+        await WriteAsync("""{"format":"gif","gif":{"frameSize":{"width":64,"height":48}},"output":{"target":"a.gif"}}""");
+        byte[] gif = host.Files["a.gif"];
+        Assert.AreEqual(64, gif[6] | (gif[7] << 8));
+        Assert.AreEqual(48, gif[8] | (gif[9] << 8));
+
+        // Two seconds are 60 frames by default.
+        await WriteAsync("""{"format":"frames","frames":{"framesPerSecond":2,"frameSize":{"width":32,"height":18},"defaultSlideDurationMs":1000},"output":{"target":"frames.zip"}}""");
+        Assert.IsLessThan(6, Entries(host, "frames.zip").Keys.Count(static name => name.EndsWith(".png", StringComparison.Ordinal)));
+
+        async Task WriteAsync(string request)
+        {
+            JsonElement result = await RunAsync(presentation, request, host);
+            Assert.IsFalse(result.TryGetProperty("error", out _), result.ToString());
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-340")]
+    [DataRow("""{"format":"html","html":{"layout":"slidePerFile"},"output":{"target":"a.html"}}""")]
+    [DataRow("""{"format":"html","html":{"fonts":{"embedding":"link"}},"output":{"target":"a.html"}}""")]
+    [DataRow("""{"format":"html5","html5":{"resources":"link"},"output":{"target":"a.html"}}""")]
+    public async Task WebPagesWithFilesBesideThem_NeedAZipFile(string request)
+    {
+        using Presentation presentation = FormatDispatchTests.Deck(2);
+        var host = new ExportHost();
+        _ = ExportHost.Error(await RunAsync(presentation, request, host), "PSA2704", "/output/target");
+        Assert.IsEmpty(host.Files);
+    }
+
+    [TestMethod]
     [Requirement("FR-PDF-493")]
     [DataRow("""{"format":"pdf","xps":{},"output":{"target":"a"}}""", "PSA3805", "/xps")]
     [DataRow("""{"format":"xps","xps":{"variant":"xps"},"output":{"target":"a.oxps"}}""", "PSA2801", "/xps/variant")]
@@ -132,7 +190,14 @@ public sealed class ExportFormatOptionsTests
     [DataRow("""{"format":"jpeg","jpeg":{"jpegQuality":101},"output":{"target":"a.zip"}}""", "PSA3806", "/jpeg/jpegQuality")]
     [DataRow("""{"format":"tiff","tiff":{"raster":{"dpi":-1}},"output":{"target":"a.tiff"}}""", "PSA2501", "/tiff/raster/dpi")]
     [DataRow("""{"format":"tiff","tiff":{"render":{"includeHiddenSlides":true}},"output":{"target":"a.tiff"}}""", "PSA3805", "/tiff/render/includeHiddenSlides")]
-    [DataRow("""{"format":"html","html":{"title":"x"},"output":{"target":"a.html"}}""", "PSA3805", "/html")]
+    [DataRow("""{"format":"html","html":{"title":"x"},"output":{"target":"a.html"}}""", "PSA3805", "/html/title")]
+    [DataRow("""{"format":"html","html":{"images":{"jpegQuality":0}},"output":{"target":"a.html"}}""", "PSA3806", "/html/images/jpegQuality")]
+    [DataRow("""{"format":"html","html":{"templates":{"html-slide":"{{"}},"output":{"target":"a.html"}}""", "PSA3001", "/html/templates/html-slide")]
+    [DataRow("""{"format":"html5","html5":{"media":{"files":"link"}},"output":{"target":"a.html"}}""", "PSA3805", "/html5/media/files")]
+    [DataRow("""{"format":"markdown","markdown":{"fileName":"../a.md"},"output":{"target":"a.md"}}""", "PSA3805", "/markdown/fileName")]
+    [DataRow("""{"format":"xaml","xaml":{"fileNamePattern":"a.xaml"},"output":{"target":"a.zip"}}""", "PSA3805", "/xaml/fileNamePattern")]
+    [DataRow("""{"format":"gif","gif":{"loopCount":-1},"output":{"target":"a.gif"}}""", "PSA3806", "/gif/loopCount")]
+    [DataRow("""{"format":"frames","frames":{"framesPerSecond":121},"output":{"target":"a.zip"}}""", "PSA3806", "/frames/framesPerSecond")]
     public async Task WrongOptions_AreRefusedWithTheirPlace_AndWriteNothing(string request, string code, string place)
     {
         using Presentation presentation = FormatDispatchTests.Deck(2);

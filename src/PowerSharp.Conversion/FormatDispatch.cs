@@ -31,6 +31,12 @@ internal sealed record DispatchTarget(IExportOutput Output, string FileName, IDi
 
     /// <summary>Gets what receives the progress.</summary>
     public IProgress<ProgressInfo>? Progress { get; init; }
+
+    /// <summary>Gets a value indicating whether a web page has files beside it; otherwise everything is in the page.</summary>
+    public bool HasFiles { get; init; }
+
+    /// <summary>Gets a value indicating whether the options of XAML name the pages; otherwise they have the name of the output.</summary>
+    public bool HasOwnNames { get; init; }
 }
 
 /// <summary>What a format wrote.</summary>
@@ -172,16 +178,18 @@ internal static class FormatDispatch
             case ExportFormat.Html:
                 {
                     HtmlExportOptions html = options.Html ?? new HtmlExportOptions();
-                    using Stream file = Create(target, format);
-                    WebExportResult result = presentation.SaveAsHtml(file, html with { Pages = pages, Runtime = Runtime(html.Runtime, target, options) }, ct);
+                    html = html with { Pages = pages, Runtime = Runtime(html.Runtime, target, options) };
+                    using Stream? file = target.HasFiles ? null : Create(target, format);
+                    WebExportResult result = file is null ? presentation.SaveAsHtml(target.Output, html, ct) : presentation.SaveAsHtml(file, html, ct);
                     return new DispatchResult(result.Summary.PageCount, result);
                 }
 
             case ExportFormat.Html5:
                 {
                     Html5ExportOptions html = options.Html5 ?? new Html5ExportOptions();
-                    using Stream file = Create(target, format);
-                    WebExportResult result = presentation.SaveAsHtml5(file, html with { Pages = pages, Runtime = Runtime(html.Runtime, target, options) }, ct);
+                    html = html with { Pages = pages, Runtime = Runtime(html.Runtime, target, options) };
+                    using Stream? file = target.HasFiles ? null : Create(target, format);
+                    WebExportResult result = file is null ? presentation.SaveAsHtml5(target.Output, html, ct) : presentation.SaveAsHtml5(file, html, ct);
                     return new DispatchResult(result.Summary.PageCount, result);
                 }
 
@@ -199,7 +207,7 @@ internal static class FormatDispatch
                     XamlExportOptions xaml = options.Xaml ?? new XamlExportOptions();
                     string stem = Path.GetFileNameWithoutExtension(target.FileName).Replace('{', '_').Replace('}', '_');
                     WebExportResult result = presentation.SaveAsXaml(
-                        target.Output, xaml with { Pages = pages, FileNamePattern = stem + "-{0}.xaml", Runtime = Runtime(xaml.Runtime, target, options) }, ct);
+                        target.Output, xaml with { Pages = pages, FileNamePattern = target.HasOwnNames ? xaml.FileNamePattern : stem + "-{0}.xaml", Runtime = Runtime(xaml.Runtime, target, options) }, ct);
                     return new DispatchResult(result.Summary.PageCount, result);
                 }
 

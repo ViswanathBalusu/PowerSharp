@@ -1807,7 +1807,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.26.03 — Agent documentation for exports
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T27.22.01, T27.23.04
 - Spec: FR-AIX-092, FR-PDF-487

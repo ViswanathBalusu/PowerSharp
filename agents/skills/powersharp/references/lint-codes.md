@@ -130,11 +130,11 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL1808` DrawingStaleInDeckSavedWithout (info): refreshSmartArtDrawing
 - `PSL1809` PerNodeOverridesOnMore (info): setSmartArtNodeFormat with reset per node; setSmartArtStyle
 - `PSL1810` BranchStyleDeclaredInLayout (info): setOrgChartBranch null
-- `PSL1901` EquationWasLaidOutWithoutMATH (warning): setMathFormat with an available math font
-- `PSL1902` MathRunsUseTypeface (info): setMathFormat with Cambria Math
-- `PSL1903` PictureWhoseAltTextOrName (info): insertMath with that LaTeX, then deleteElement of the picture
-- `PSL1904` EquationIsWiderThanItsText (warning): setMathFormat with a smaller size
-- `PSL1905` RunTextContainsOrSpans (info): convertLatexText
+- `PSL1901` EquationWasLaidOutWithoutMATH (warning): Apply the suggested setMathFormat, which gives the equation a math font that is there. Without a suggestion no font with a MATH table is available: install or embed one, such as Cambria Math or STIX Two Math, or name one in FontOptions.MathFallbackFonts.
+- `PSL1902` MathRunsUseTypeface (info): Apply the suggested setMathFormat with font Cambria Math. A text font has no MATH table, so roots, brackets and scripts are not built from it. Words in an equation can keep a text font: write them as \text{...}.
+- `PSL1903` PictureWhoseAltTextOrName (info): Compare the picture with the LaTeX of the message, then apply the suggested operations: a text box in the place of the picture, insertMath with that LaTeX, and deleteElement for the picture. A picture that shows something else needs another alternative text.
+- `PSL1904` EquationIsWiderThanItsText (warning): Apply the suggested setMathFormat with a smaller size. Without a suggestion the equation has no room at the smallest readable size: make the shape wider with setBounds, or split the equation into several with setMath.
+- `PSL1905` RunTextContainsOrSpans (info): Apply the suggested convertLatexText, which puts equations in the place of the spans. When the text is meant to show the source, or the $ signs are prices or variables of a program, leave it as it is.
 - `PSL2001` MoreThan15EffectsOnOne (info): Animate the boxes as one group or by build steps, or spread the content over more slides. This is advice; the deck works as it is.
 - `PSL2002` SlideSTimedAnimationLonger (info): Use setAnimationTiming with shorter durations, or let several effects start together, so that the slide needs fewer clicks.
 - `PSL2003` DeckUsesMoreThan3Distinct (info): Use applyTransitionToAll from the slide with the most common transition.

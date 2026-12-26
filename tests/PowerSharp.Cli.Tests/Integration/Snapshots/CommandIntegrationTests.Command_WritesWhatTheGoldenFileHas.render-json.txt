@@ -1,0 +1,8 @@
+$ powersharp render @deck.pptx --width 320 -o @images --json
+exit code 0
+--- standard output
+{"input":"@/deck.pptx","images":[{"slide":1,"file":"@/images/deck_001.png"},{"slide":2,"file":"@/images/deck_002.png"}]}
+--- standard error
+--- new files
+images/deck_001.png
+images/deck_002.png

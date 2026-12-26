@@ -181,6 +181,8 @@ powersharp apply deck.pptx --ops ops.json --dry-run
 
 `ops.json` holds, for example, `{"ops":[{"op":"replaceText","find":"Slide","replace":"Page"}]}`.
 
+The import operations (`importPdfPages`, `importHtml`, `importHtmlSlides`, `importWorkbookTable`, `importWorkbookChart`, `refreshImported`) can name a file with `"source":{"path":"report.pdf"}`. The path is relative to the folder of `ops.json`, or to the current folder with `--ops -`, and has to be below it. Other operations read no files.
+
 ## lint
 
 Check a presentation for problems such as overflowing text or low contrast.

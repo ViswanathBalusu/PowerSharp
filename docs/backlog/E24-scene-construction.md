@@ -2065,7 +2065,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.29.03 — Agent catalog entries and operation docs
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T24.21.02, T24.21.04, T24.21.05, T24.21.06
 - Spec: TR-SCN-020, FR-AIX-091

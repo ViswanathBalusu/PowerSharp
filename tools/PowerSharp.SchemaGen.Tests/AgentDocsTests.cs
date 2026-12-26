@@ -164,6 +164,11 @@ public sealed partial class AgentDocsTests
             - [Table operations](agents/operations/tables.md): every table operation with an example, its value types, error codes and lint rules.
             - [Animation and transition operations](agents/operations/animation.md): every animation and transition operation with an example, the requests that are refused, the error codes and the lint rules.
             - [Media and object operations](agents/operations/media-and-objects.md): every media, OLE, control, zoom, ink and 3D operation with an example, the error codes and the lint rules.
+            - [Rendering operations and measured fields](agents/operations/rendering.md): setBlackWhiteMode, setBackgroundGraphicsVisible, the measured fields of the view and the lint rules about what is drawn.
+            - [PowerPoint 97-2003 formats](ai/formats-ppt.md): previewConversion, pptSaveOptions and the PPT lint rules, with examples.
+            - [OpenDocument formats](ai/formats-odf.md): previewConversion, odpSaveOptions and the loss codes, with examples.
+            - [Export requests](ai/export-requests.md): the request of export_presentation, the PDF parameters, the error codes and the preflight rules.
+            - [Security operations](ai/security-operations.md): protection, signatures, labels and hidden data, secret references and approvals, with examples.
             - [Diagnostic code catalog](reference/codes.md): every PS, PSA and PSL code.
             - [Resource limits](reference/limits.md): every limit of `ResourceLimits`.
 
@@ -426,7 +431,7 @@ public sealed partial class AgentDocsTests
         (int check, string checkOutput, string checkError) = Run(root.Path, "generate", "--check");
 
         Assert.AreEqual(Cli.Success, check, checkError);
-        Assert.Contains("The agent documents in " + docs + " are up to date: 5 files.\n", checkOutput);
+        Assert.Contains("The agent documents in " + docs + " are up to date: 6 files.\n", checkOutput);
         Assert.AreEqual(string.Empty, checkError);
     }
 
@@ -531,7 +536,30 @@ public sealed partial class AgentDocsTests
         int exit = Cli.Run(["generate", "--check"], SchemaSources.Default, output, error, root);
 
         Assert.AreEqual(Cli.Success, exit, error.ToString());
-        Assert.Contains("The agent documents in " + Path.Combine(root, "docs") + " are up to date: 5 files.", output.ToString());
+        Assert.Contains("The agent documents in " + Path.Combine(root, "docs") + " are up to date: 6 files.", output.ToString());
+    }
+
+    [TestMethod]
+    public void CheckedInDocuments_SummarizeTheExportRequestsFromTheSchemas()
+    {
+        string root = RepositoryRoot();
+        string page = File.ReadAllText(Path.Combine(root, "docs", "ai", "export-requests.md"), Encoding.UTF8);
+        string full = File.ReadAllText(Path.Combine(root, "docs", "llms-full.txt"), Encoding.UTF8);
+        foreach (string name in new[] { "export-request", "pdf-export-request" })
+        {
+            var schema = JsonElement.Parse(File.ReadAllText(Path.Combine(root, "schemas", "agent", name + ".schema.json"), Encoding.UTF8));
+            foreach (JsonProperty member in schema.GetProperty("properties").EnumerateObject())
+            {
+                Assert.Contains("| `" + member.Name + "`", page, name);
+                Assert.Contains("| `" + member.Name + "`", full, name);
+            }
+        }
+
+        foreach (string code in new[] { "PSA2701", "PSA2710", "PSL2701", "PSL2709", "PSL3001" })
+        {
+            Assert.Contains("| `" + code + "`", page);
+            Assert.Contains("| `" + code + "`", full);
+        }
     }
 
     [TestMethod]

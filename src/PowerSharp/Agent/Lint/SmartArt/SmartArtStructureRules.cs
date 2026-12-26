@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using PowerSharp.AgentInterface.Lint.Rules;
-using PowerSharp.AgentInterface.Operations.SmartArt;
+using PowerSharp.AgentInterface.Operations;
 using PowerSharp.RichText;
 using PowerSharp.SmartArt;
 
@@ -47,11 +47,12 @@ internal static class SmartArtStructureRules
                 int count = frame.Diagram.Nodes.Count;
                 if (count > limit)
                 {
+                    IReadOnlyList<DeckOperation> roomier = SmartArtFixSuggestions.RoomierLayout(info, reference, count);
                     context.Report(
                         reference,
                         "The diagram has {count} and the layout stays readable with {limit}.",
                         [new LintValue("count", count), new LintValue("limit", limit)],
-                        SmartArtFixSuggestions.RoomierLayout(info, reference, count));
+                        roomier.Count > 0 ? roomier : SmartArtFixSuggestions.SplitNodes(context, frame, reference, limit));
                 }
             }
         }
@@ -102,8 +103,7 @@ internal static class SmartArtStructureRules
                 {
                     if (string.IsNullOrWhiteSpace(SmartArtTextScope.TextOf(node)) && ElementRef.TryOf(node, out ElementRef? reference))
                     {
-                        // Deleting a node with children would take their text with it.
-                        context.Report(reference, suggestedOps: node.Children.Count == 0 ? [new DeleteSmartArtNodeOperation { Target = reference.ToString() }] : []);
+                        context.Report(reference, suggestedOps: SmartArtFixSuggestions.DeleteEmpty(node, reference));
                     }
                 }
             }

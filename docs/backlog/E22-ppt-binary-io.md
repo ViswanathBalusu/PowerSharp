@@ -1702,7 +1702,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.27.04 — AOT and concurrency
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T22.18.05
 - Spec: NFR-PPT-005, NFR-PPT-006
@@ -1786,7 +1786,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.29.03 — Agent documentation
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T22.25.05
 - Spec: FR-PPT-505

@@ -62,6 +62,7 @@ internal static class ApplyCommand
                     IfMatchVersion = version ?? options.IfMatchVersion,
                     Atomic = options.Atomic && !context.Line.Has("non-atomic"),
                     Lint = options.Lint && !context.Line.Has("no-lint"),
+                    Resources = new ImportFileResolver(batch == "-" ? "." : Path.GetDirectoryName(Path.GetFullPath(batch))!),
                 });
             result = tools.Apply(context, presentation, request);
         }

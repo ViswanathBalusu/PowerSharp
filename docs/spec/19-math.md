@@ -939,9 +939,17 @@ Operation error codes:
 |---|---|---|---|---|
 | PSL1901 | warning | rendering | An equation was laid out without a `MATH`-table font (degraded layout) | `setMathFormat` with an available math font |
 | PSL1902 | info | core | Math runs use a typeface that is not a known math font | `setMathFormat` with `Cambria Math` |
-| PSL1903 | info | core | A picture whose alt text or name parses as LaTeX looks like an equation image | `insertMath` with that LaTeX, then `deleteElement` of the picture |
+| PSL1903 | info | core | A picture whose alt text or name parses as LaTeX looks like an equation image | `addShape` with a text box in the place of the picture, `insertMath` with that LaTeX, then `deleteElement` of the picture |
 | PSL1904 | warning | rendering | An equation is wider than its text area | `setMathFormat` with a smaller size |
 | PSL1905 | info | core | Run text contains `$…$` or `$$…$$` spans that parse as LaTeX | `convertLatexText` |
+
+How the rules decide:
+
+- PSL1901: an equation that a font of `FontOptions.MathFallbackFonts` draws is no finding. When no font with a `MATH` table is available, the finding has no suggestion.
+- PSL1902: a typeface counts as a math font when its name has the word Math. Runs of ordinary text (`m:nor`), runs without a typeface and references to theme fonts are left out.
+- PSL1903: the alternative text is read before the name, with or without `$`, `$$`, `\(` or `\[` around it. Nearly every text parses as LaTeX, so it counts only with such delimiters, a command, a superscript or a subscript in an equation, and not with words outside `\text{…}`.
+- PSL1904: `minFontSize` (default 10 pt) is the smallest size that is suggested; an equation without room at that size has no suggestion. Text that does not wrap is left out.
+- PSL1905: one finding for each text, because display math splits paragraphs and moves the refs behind it.
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|

@@ -467,5 +467,5 @@ override PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.ToString() -> 
 override sealed PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
 static PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.operator !=(PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation? left, PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation? right) -> bool
 static PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.operator ==(PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation? left, PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation? right) -> bool
-static PowerSharp.Import.Pdf.Operations.PdfImportOperationModule.Create(System.Func<PowerSharp.Primitives.Blobs.BlobStore!, PowerSharp.Graphics.Backends.IRasterIslandRenderer!>! rasterizer) -> PowerSharp.Import.Pdf.Operations.PdfImportOperationModule!
+static PowerSharp.Import.Pdf.Operations.PdfImportOperationModule.Create<TRasterizer>(System.Func<PowerSharp.Primitives.Blobs.BlobStore!, TRasterizer!>! rasterizer) -> PowerSharp.Import.Pdf.Operations.PdfImportOperationModule!
 static PowerSharp.Import.Pdf.Operations.PdfImportOperationModule.Instance.get -> PowerSharp.Import.Pdf.Operations.PdfImportOperationModule!

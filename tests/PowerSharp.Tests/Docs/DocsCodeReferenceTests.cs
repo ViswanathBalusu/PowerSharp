@@ -25,6 +25,8 @@ public sealed partial class DocsCodeReferenceTests
     [DataRow("html-export.md")]
     [DataRow("markdown-export.md")]
     [DataRow("../ai/formats-odf.md")]
+    [DataRow("../ai/formats-ppt.md")]
+    [DataRow("../guide/security.md")]
     [DataRow("import-pdf.md")]
     [DataRow("import-html.md")]
     [DataRow("import-excel.md")]

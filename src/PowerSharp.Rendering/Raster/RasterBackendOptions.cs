@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster.Compositing;
@@ -27,6 +28,16 @@ public sealed record RasterBackendOptions
 
     /// <summary>Gets the options with every member at its default.</summary>
     public static RasterBackendOptions Default { get; } = new();
+
+    /// <summary>Gives options that decode pictures with the codecs of PowerSharp, for a host that draws the content of one store, such as the pages that an import reads.</summary>
+    /// <param name="blobs">The store with the bytes of the pictures.</param>
+    /// <returns>The options with an <see cref="ImageMaterializer"/> and every other member at its default.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="blobs"/> is <see langword="null"/>.</exception>
+    public static RasterBackendOptions ForImagesOf(BlobStore blobs)
+    {
+        ArgumentNullException.ThrowIfNull(blobs);
+        return new RasterBackendOptions { ImageMaterializer = new Imaging.ImageMaterializer(new Imaging.ImageMaterializerOptions { Blobs = blobs }) };
+    }
 
     /// <summary>Gets the limits of the rasterizer. The default is <see cref="RasterLimits.Default"/>; no limit may be negative.</summary>
     public RasterLimits Limits { get; init; } = RasterLimits.Default;

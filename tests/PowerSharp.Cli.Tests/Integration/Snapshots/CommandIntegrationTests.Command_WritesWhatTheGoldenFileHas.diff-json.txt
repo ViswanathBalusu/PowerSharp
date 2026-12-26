@@ -1,0 +1,6 @@
+$ powersharp diff @deck.pptx @other.pptx --json
+exit code 1
+--- standard output
+{"changes":[{"kind":"changed","element":"notes","beforeRef":"slide:256","afterRef":"slide:256","property":"notes.text","beforeValue":"","afterValue":"Speak slowly."},{"kind":"removed","element":"slide","beforeRef":"slide:257"}],"slides":[{"beforeRef":"slide:256","afterRef":"slide:256","position":1},{"beforeRef":"slide:257","position":2}]}
+--- standard error
+--- new files

@@ -13,6 +13,7 @@ using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Importing;
 using PowerSharp.AgentInterface.Operations.Slides;
 using PowerSharp.Formats;
+using PowerSharp.Graphics.Backends;
 using PowerSharp.Import.Pdf.Operations;
 using PowerSharp.Import.Pdf.Tests.Conversion;
 using PowerSharp.Import.Pdf.Tests.Fixtures;
@@ -229,6 +230,6 @@ public sealed class ImportPdfPagesOperationTests
     {
         OperationRegistry registry = new OperationRegistryBuilder().AddCore().Add(PdfImportOperationModule.Instance).Build();
         Assert.IsTrue(registry.TryGetDescriptor("importPdfPages", out _));
-        _ = Assert.ThrowsExactly<ArgumentNullException>(static () => PdfImportOperationModule.Create(null!));
+        _ = Assert.ThrowsExactly<ArgumentNullException>(static () => PdfImportOperationModule.Create<IRasterIslandRenderer>(null!));
     }
 }

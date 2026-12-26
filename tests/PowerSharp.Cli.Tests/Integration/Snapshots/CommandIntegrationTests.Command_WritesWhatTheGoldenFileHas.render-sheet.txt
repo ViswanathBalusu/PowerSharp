@@ -1,0 +1,8 @@
+$ powersharp render @deck.pptx --contact-sheet -o @images --json
+exit code 0
+--- standard output
+{"input":"@/deck.pptx","images":[{"file":"@/images/deck_contact-sheet.png","map":"@/images/deck_contact-sheet.json"}]}
+--- standard error
+--- new files
+images/deck_contact-sheet.json
+images/deck_contact-sheet.png

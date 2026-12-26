@@ -1,0 +1,6 @@
+$ powersharp validate @deck.pptx
+exit code 0
+--- standard output
+@/deck.pptx: 0 findings
+--- standard error
+--- new files

@@ -85,7 +85,9 @@ namespace PowerSharp.Equations
         /// <summary>Whether a paragraph has a span that would be converted.</summary>
         public static bool HasSpan(Paragraph paragraph, LatexTextOptions options)
         {
-            return CanHoldMath(paragraph.Body) && Find(TextOf(paragraph), options).Any(static span => TryParse(span, out _) is not null);
+            return CanHoldMath(paragraph.Body)
+                && paragraph.Items.Any(static item => item is Run run && run.Text.Contains('$', StringComparison.Ordinal))
+                && Find(TextOf(paragraph), options).Any(static span => TryParse(span, out _) is not null);
         }
 
         private static void Convert(Paragraph paragraph, LatexTextOptions options, List<MathItem> converted, List<LatexTextFailure> failed)

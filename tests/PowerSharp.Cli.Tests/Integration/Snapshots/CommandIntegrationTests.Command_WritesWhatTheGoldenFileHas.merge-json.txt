@@ -1,0 +1,7 @@
+$ powersharp merge @deck.pptx @other.pptx -o @out.pptx --json
+exit code 0
+--- standard output
+{"output":"@/out.pptx","slideCount":3,"sources":[{"name":"deck","slideCount":2,"reusedMasters":1,"copiedMasters":0,"reusedLayouts":1,"copiedLayouts":0,"isScaled":false},{"name":"other","slideCount":1,"reusedMasters":1,"copiedMasters":0,"reusedLayouts":1,"copiedLayouts":0,"isScaled":false}]}
+--- standard error
+--- new files
+out.pptx

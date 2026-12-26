@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/html5-export-request/1.0/html5-export-request.schema.json",
+  "title": "Html5ExportRequest",
+  "description": "The options of an HTML page with animations in an export request.",
+  "type": "object",
+  "properties": {
+    "animateTransitions": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether slides come with their transitions; the default is true."
+    },
+    "animateShapes": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether shapes move; the default is true."
+    },
+    "resources": {
+      "enum": [
+        "link",
+        "embed",
+        null
+      ],
+      "description": "Whether everything is in the page (embed, the default) or in files next to it (link), which need a target that ends in .zip."
+    },
+    "player": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "controls": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether there are buttons; the default is true."
+        },
+        "keyboard": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether keys move the show; the default is true."
+        },
+        "hashNavigation": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether the address of the page has the place in the show; the default is true."
+        },
+        "autoPlay": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether the show starts and goes on by itself."
+        },
+        "loop": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether the first slide comes after the last."
+        },
+        "respectReducedMotion": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether viewers who ask for less motion see none; the default is true."
+        },
+        "externalScript": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether the script is a file next to the page, which needs a target that ends in .zip."
+        }
+      },
+      "additionalProperties": false,
+      "description": "What the player does."
+    },
+    "semanticLayer": {
+      "enum": [
+        "visuallyHidden",
+        "visible",
+        "none",
+        null
+      ],
+      "description": "Whether the content is also structured HTML: for assistive technology only, the default, visible, or not at all."
+    },
+    "notes": {
+      "enum": [
+        "none",
+        "below",
+        "aside",
+        null
+      ],
+      "description": "Where the notes are; the layout of the request decides when it is left out."
+    },
+    "comments": {
+      "enum": [
+        "none",
+        "below",
+        "aside",
+        null
+      ],
+      "description": "Where the comments are; the layout of the request decides when it is left out."
+    },
+    "commentsWithoutAuthor": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether comments without an author are written; the default is true."
+    },
+    "fonts": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "embedding": {
+          "enum": [
+            "none",
+            "woff2",
+            "woff",
+            "eot",
+            "link",
+            null
+          ],
+          "description": "The format of the fonts, woff2 by default; none for those of the viewer, link for files next to the page."
+        },
+        "excludedFamilies": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "description": "Families that are never carried."
+        },
+        "subset": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether a font has only the characters that are used; the default is true."
+        }
+      },
+      "additionalProperties": false,
+      "description": "How the fonts are carried."
+    },
+    "media": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "players",
+            "posters",
+            "omit",
+            null
+          ],
+          "description": "Whether there are players, the default, posters that link to the media, or nothing."
+        },
+        "files": {
+          "enum": [
+            "link",
+            "embed",
+            null
+          ],
+          "description": "Whether media are files next to the page (link) or in it (embed). Not for html5, which has the member resources."
+        },
+        "maxEmbeddedBytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 2147483648,
+          "description": "Media of more bytes are always files; the default is 10485760."
+        },
+        "baseUri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The start of the URLs of media, an address without a query or a fragment."
+        },
+        "captions": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether captions are written; the default is true."
+        }
+      },
+      "additionalProperties": false,
+      "description": "How videos and sounds are written. The member resources decides where their files are."
+    },
+    "images": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "jpegQuality": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 100,
+          "description": "The quality of new JPEG data; the default is 90."
+        },
+        "sufficientResolution": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 36,
+          "maximum": 2400,
+          "description": "Pictures with more pixels per inch are made smaller; the default is 150. null keeps every pixel."
+        },
+        "deleteCroppedAreas": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether what is cropped from pictures is removed from the file; the default is true."
+        }
+      },
+      "additionalProperties": false,
+      "description": "How the pictures on the slides are written."
+    },
+    "templates": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      },
+      "maxProperties": 64,
+      "description": "Templates by key that replace the built-in ones, each at most 256 KiB. They arrange what the export gives them and have no code."
+    }
+  },
+  "additionalProperties": false
+}

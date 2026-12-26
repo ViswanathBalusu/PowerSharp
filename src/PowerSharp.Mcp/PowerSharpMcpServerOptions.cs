@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.Ai;
+using PowerSharp.Conversion;
 using PowerSharp.Mcp.Hosting;
 using PowerSharp.Mcp.Sandbox;
 using PowerSharp.Primitives;
@@ -57,7 +58,8 @@ public sealed record PowerSharpMcpServerOptions : OptionsBase
     public IPresentationSessionProvider? Sessions { get; init; }
 
     /// <summary>Gets the settings of the sessions that the server makes itself. They are not used when <see cref="Sessions"/> is set.</summary>
-    /// <remarks>The default is that of <see cref="PresentationSessionOptions"/> with files of up to 512 MiB (FR-AIS-131).</remarks>
+    /// <remarks>The default is that of <see cref="PresentationSessionOptions"/> with files of up to 512 MiB (FR-AIS-131) and the operations of <see cref="ImportOperations.Registry"/>. Without
+    /// <see cref="PresentationSessionOptions.Resources"/>, the import operations and <c>describe_import_source</c> read files below the allowed directories, and nothing else reads a file.</remarks>
     public PresentationSessionOptions Session { get; init; } = SessionLimits.DefaultSession;
 
     /// <summary>

@@ -1,0 +1,16 @@
+$ powersharp diff @deck.pptx @other.pptx
+exit code 1
+--- standard output
+# Changes
+
+0 added, 1 removed, 0 moved, 1 changed.
+
+## Slide 1
+
+- Changed notes `slide:256`, notes.text: "" to "Speak slowly."
+
+## Removed slide 2
+
+- Removed slide `slide:257`
+--- standard error
+--- new files

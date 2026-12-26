@@ -39,10 +39,12 @@ public sealed class PdfImportOperationModule : IOperationModule
     public IReadOnlyList<OperationDescriptor> Operations { get; }
 
     /// <summary>Makes a module with a rasterizer, which draws pages for the modes with pictures and the marks that no shape can show.</summary>
+    /// <typeparam name="TRasterizer">The type of the rasterizer, so that a host does not need the interface of the drawing layer.</typeparam>
     /// <param name="rasterizer">What <see cref="PdfImportOptions.Rasterizer"/> says; each import calls it once at most.</param>
     /// <returns>The module.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="rasterizer"/> is <see langword="null"/>.</exception>
-    public static PdfImportOperationModule Create(Func<BlobStore, IRasterIslandRenderer> rasterizer)
+    public static PdfImportOperationModule Create<TRasterizer>(Func<BlobStore, TRasterizer> rasterizer)
+        where TRasterizer : class, IRasterIslandRenderer
     {
         ArgumentNullException.ThrowIfNull(rasterizer);
         return new PdfImportOperationModule(rasterizer);

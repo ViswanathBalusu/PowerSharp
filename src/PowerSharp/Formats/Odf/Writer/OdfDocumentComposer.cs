@@ -108,6 +108,7 @@ internal sealed class OdfDocumentComposer
             SlideName = slide => _pageNames.GetValueOrDefault(slide),
             Charts = new OdfChartWriter(presentation, _profile, save.Layout.ChartSnapshot, losses, scope),
             SmartArt = save.Layout.SmartArt,
+            Ink = save.Layout.InkSnapshot,
         };
         _masterShapes = CreateShapeWriter(services, _masterStyles, "table-master");
         _shapes = CreateShapeWriter(services, _contentStyles, "table-");

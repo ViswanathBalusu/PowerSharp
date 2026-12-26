@@ -130,6 +130,7 @@ internal static class LlmsTxtWriter
             }
         }
 
+        ExportSection(text, content);
         CodeSection(text, content, isLintRule: false, "Operation errors (PSA)", "An operation error comes back in the result of an apply with its code, a JSON Pointer to the place, what was expected and found, and a hint (spec 38 section 6.3).");
         CodeSection(text, content, isLintRule: true, "Lint rules (PSL)", "A lint finding carries the rule code, its severity, the ref, measured values and, for some rules, operations that fix it (spec 38 section 7).");
         return text.ToString();
@@ -168,8 +169,28 @@ internal static class LlmsTxtWriter
         text.Add("- [Table operations](agents/operations/tables.md): every table operation with an example, its value types, error codes and lint rules.");
         text.Add("- [Animation and transition operations](agents/operations/animation.md): every animation and transition operation with an example, the requests that are refused, the error codes and the lint rules.");
         text.Add("- [Media and object operations](agents/operations/media-and-objects.md): every media, OLE, control, zoom, ink and 3D operation with an example, the error codes and the lint rules.");
+        text.Add("- [Rendering operations and measured fields](agents/operations/rendering.md): setBlackWhiteMode, setBackgroundGraphicsVisible, the measured fields of the view and the lint rules about what is drawn.");
+        text.Add("- [PowerPoint 97-2003 formats](ai/formats-ppt.md): previewConversion, pptSaveOptions and the PPT lint rules, with examples.");
+        text.Add("- [OpenDocument formats](ai/formats-odf.md): previewConversion, odpSaveOptions and the loss codes, with examples.");
+        text.Add("- [Export requests](ai/export-requests.md): the request of export_presentation, the PDF parameters, the error codes and the preflight rules.");
+        text.Add("- [Security operations](ai/security-operations.md): protection, signatures, labels and hidden data, secret references and approvals, with examples.");
         text.Add("- [Diagnostic code catalog](reference/codes.md): every PS, PSA and PSL code.");
         text.Add("- [Resource limits](reference/limits.md): every limit of `ResourceLimits`.");
+        text.Add();
+    }
+
+    private static void ExportSection(Lines text, AgentDocsContent content)
+    {
+        if (!ExportRequestsWriter.Applies(content))
+        {
+            return;
+        }
+
+        var body = new StringBuilder();
+        ExportRequestsWriter.Body(body, content, "###");
+        text.Add("## Export requests");
+        text.Add();
+        text.Add(body.ToString().TrimEnd('\n'));
         text.Add();
     }
 

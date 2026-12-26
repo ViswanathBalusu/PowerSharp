@@ -1,0 +1,6 @@
+$ powersharp convert @deck.pptx --to docx
+exit code 5
+--- standard output
+--- standard error
+error PSA2102: No format is written with the extension 'docx'. The extensions are .pptx, .pptm, .ppsx, .ppsm, .potx, .potm, .xml, .ppt, .pps, .pot, .odp, .otp, .fodp, .pdf, .xps, .tiff, .gif, .html, .md, .xaml, .png, .jpg, .bmp, .svg, .emf, .txt, .oxps, .tif, .htm, .markdown, .jpeg.
+--- new files

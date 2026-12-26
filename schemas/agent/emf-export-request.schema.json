@@ -11,57 +11,77 @@
         "emfPlusOnly",
         "gdiOnly",
         null
-      ]
+      ],
+      "description": "Whether the file has the records of both generations, the default, or of one."
     },
     "text": {
       "enum": [
         "outlines",
         "glyphs",
         null
-      ]
+      ],
+      "description": "Whether text becomes shapes, the default, or glyphs that need the same fonts where the file is shown."
     },
     "referenceDpi": {
       "type": [
         "number",
         "null"
-      ]
+      ],
+      "minimum": 72,
+      "maximum": 600,
+      "description": "The resolution of the coordinates; the default is 600. The size of the picture stays the same."
     },
     "rasterIslandDpi": {
       "type": [
         "number",
         "null"
-      ]
+      ],
+      "minimum": 72,
+      "maximum": 1200,
+      "description": "The resolution of what cannot be drawn in EMF; the default is 220."
     },
     "images": {
       "enum": [
         "png",
         "jpeg",
         null
-      ]
+      ],
+      "description": "How pictures are compressed; the default is png."
     },
     "jpegQuality": {
       "type": [
         "integer",
         "null"
-      ]
+      ],
+      "minimum": 1,
+      "maximum": 100,
+      "description": "The quality of new JPEG data; the default is 95."
     },
     "sufficientResolution": {
       "type": [
         "number",
         "null"
-      ]
+      ],
+      "minimum": 36,
+      "maximum": 2400,
+      "description": "Pictures with more pixels per inch are made smaller; the default is 220. null keeps every pixel."
     },
     "description": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "maxLength": 256,
+      "description": "The title in the file; the title of the slide when it is left out."
     },
     "fileNamePattern": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "maxLength": 64,
+      "pattern": "^[^{}]*\\{0\\}[^{}]*\\.emf$",
+      "description": "The names of the files; {0} is the number of the slide. The default is slide-{0}.emf."
     },
     "shapeExport": {
       "type": [
@@ -73,16 +93,19 @@
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "Whether the page is the frame of the shape instead of everything that it draws."
         },
         "useFrameRotation": {
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "Whether the shape keeps its rotation; the default is true."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "How the shapes of shapes are written."
     },
     "shapes": {
       "type": [
@@ -91,7 +114,9 @@
       ],
       "items": {
         "type": "string"
-      }
+      },
+      "maxItems": 1000,
+      "description": "Refs of shapes, such as slide:256/shape:4. Each is written as a file of its own in place of the slides."
     }
   },
   "additionalProperties": false

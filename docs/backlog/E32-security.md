@@ -1018,7 +1018,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.16.01 — Security guide
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T32.14.07
 - Spec: TR-SEC-008
@@ -1038,7 +1038,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.16.03 — Agent documentation
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T32.14.07
 - Spec: FR-SEC-306

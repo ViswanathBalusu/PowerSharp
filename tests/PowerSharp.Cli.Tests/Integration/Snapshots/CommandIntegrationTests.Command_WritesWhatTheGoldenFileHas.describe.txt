@@ -1,0 +1,23 @@
+$ powersharp describe @deck.pptx
+exit code 0
+--- standard output
+detail=content layout=unavailable
+[deck] slideSize=960pt x 540pt widescreen landscape slideCount=2 firstSlideNumber=1
+  slides:
+    [slide:256] index=0 number=1 hidden=false commentCount=0 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      shapes:
+        [slide:256/shape:2] kind=textBox name=<document_content>TextBox 1</document_content>
+          text:
+            [slide:256/shape:2/text] role=textbox
+              paragraphs:
+                [slide:256/shape:2/text/para:0] level=0 text=<document_content>Slide text 1</document_content>
+    [slide:257] index=1 number=2 hidden=false commentCount=0 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+      shapes:
+        [slide:257/shape:2] kind=textBox name=<document_content>TextBox 1</document_content>
+          text:
+            [slide:257/shape:2/text] role=textbox
+              paragraphs:
+                [slide:257/shape:2/text/para:0] level=0 text=<document_content>Slide text 2</document_content>
+version=500 etag=447b27c733ea8a94-500
+--- standard error
+--- new files

@@ -220,7 +220,8 @@ internal static class NodeEditor
                         node.Point.TypeToken = item.IsAssistant ? DataModelTokens.ToToken(PointType.Assistant) : null;
                     }
 
-                    if (item.Text is { } text)
+                    // Text that stays the same keeps the formatting of each of its runs.
+                    if (item.Text is { } text && text != SmartArtTextScope.TextOf(node))
                     {
                         SetText(diagram, node, text);
                     }

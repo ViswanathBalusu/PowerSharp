@@ -28,15 +28,17 @@ internal sealed class SessionManager : IDisposable
     private readonly PresentationSessionOptions _options;
     private readonly TimeSpan _idle;
     private readonly TimeProvider _clock;
+    private readonly SandboxProvider? _sandboxes;
     private readonly ITimer? _timer;
     private bool _disposed;
 
-    internal SessionManager(IPresentationSessionProvider? provider, PresentationSessionOptions options, TimeSpan idle, TimeProvider clock)
+    internal SessionManager(IPresentationSessionProvider? provider, PresentationSessionOptions options, TimeSpan idle, TimeProvider clock, SandboxProvider? sandboxes = null)
     {
         _provider = provider;
         _options = options;
         _idle = idle;
         _clock = clock;
+        _sandboxes = sandboxes;
         if (provider is null && idle != Timeout.InfiniteTimeSpan)
         {
             // A call looks for idle decks as well, so the timer only decides when the memory comes back.
@@ -91,13 +93,19 @@ internal sealed class SessionManager : IDisposable
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (!_entries.TryGetValue(principal, out Entry? entry))
             {
-                entry = new Entry(new PresentationSession(_options, _clock));
+                entry = new Entry(new PresentationSession(OptionsOf(principal), _clock));
                 _entries.Add(principal, entry);
             }
 
             entry.Users++;
             return new SessionLease(entry.Session, IdOf(entry.Session), () => Return(entry));
         }
+    }
+
+    // The files of the import operations are those that the principal may open, unless the host reads files itself.
+    private PresentationSessionOptions OptionsOf(string principal)
+    {
+        return _sandboxes is not null ? _options with { ImportFiles = new SandboxImportResolver(_sandboxes, principal) } : _options;
     }
 
     /// <summary>Closes the idle decks, and forgets the principals that have no deck and no call for as long.</summary>

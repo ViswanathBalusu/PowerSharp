@@ -1,0 +1,8 @@
+$ powersharp render @deck.pptx --slides 1 --marks -o @images --json
+exit code 0
+--- standard output
+{"input":"@/deck.pptx","images":[{"slide":1,"file":"@/images/deck_001.png","map":"@/images/deck_001.marks.json"}]}
+--- standard error
+--- new files
+images/deck_001.marks.json
+images/deck_001.png

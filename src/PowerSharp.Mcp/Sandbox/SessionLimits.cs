@@ -19,7 +19,7 @@ internal sealed class SessionLimits(TimeSpan callTimeout, TimeProvider clock)
     private const string OutOfTime = "PSA0507";
 
     private static readonly Lazy<PresentationSessionOptions> s_defaultSession = new(static () =>
-        new PresentationSessionOptions { LintRules = ExportLintModules.All, Limits = ResourceLimits.Untrusted with { MaxInputBytes = MaxFileBytes } });
+        new PresentationSessionOptions { Operations = ImportOperations.Registry, LintRules = ExportLintModules.All, Limits = ResourceLimits.Untrusted with { MaxInputBytes = MaxFileBytes } });
 
     /// <summary>The default for the size of a file: 512 MiB.</summary>
     internal const long MaxFileBytes = 512L * 1024 * 1024;

@@ -159,9 +159,9 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
 
     private void WriteShape(RecordWriter writer, in DrawnShape source, uint id, bool isChild)
     {
-        // The picture of a text with math is no title or body, because it has no text.
-        DrawnShape drawn = source.Shape is AutoShape standing && context.Forms.Get(standing)?.Picture is { } equations
-            ? source with { PlacementId = 0, HeaderFooterId = 0, Frame = equations.Area is { } area ? ToPictureFrame(source.Frame, area) : source.Frame }
+        // The picture of a text with math is no title or body, because it has no text. That of ink reaches beyond the points of the strokes.
+        DrawnShape drawn = source.Shape is AutoShape or InkShape && context.Forms.Get(source.Shape)?.Picture is { } standing
+            ? source with { PlacementId = 0, HeaderFooterId = 0, Frame = standing.GetFrame(source.Frame) }
             : source;
         context.Losses.Element = (object?)drawn.Shape ?? drawn.Control ?? (object)page.Page;
         FrameForm? form = drawn.Shape is { } shown ? context.Forms.Get(shown) : null;
@@ -628,30 +628,6 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         {
             properties.SetBlip(PropertyIds.Picture, index);
         }
-    }
-
-    // A picture can reach beyond the frame of its shape. The center of a turned shape moves in its own direction.
-    private static ShapeFrame ToPictureFrame(ShapeFrame frame, RelativeRect area)
-    {
-        double left = area.Left.ToFraction() * frame.Width.Emu;
-        double top = area.Top.ToFraction() * frame.Height.Emu;
-        double width = frame.Width.Emu - left - (area.Right.ToFraction() * frame.Width.Emu);
-        double height = frame.Height.Emu - top - (area.Bottom.ToFraction() * frame.Height.Emu);
-        double x = left + ((width - frame.Width.Emu) / 2);
-        double y = top + ((height - frame.Height.Emu) / 2);
-        x = frame.FlipHorizontal ? -x : x;
-        y = frame.FlipVertical ? -y : y;
-        (double sin, double cos) = DeterministicMath.SinCos(frame.Rotation.Radians);
-        double centerX = frame.X.Emu + (frame.Width.Emu / 2d) + (x * cos) - (y * sin);
-        double centerY = frame.Y.Emu + (frame.Height.Emu / 2d) + (x * sin) + (y * cos);
-        return new ShapeFrame(
-            new Length((long)Math.Round(centerX - (width / 2))),
-            new Length((long)Math.Round(centerY - (height / 2))),
-            new Length((long)Math.Round(width)),
-            new Length((long)Math.Round(height)),
-            frame.Rotation,
-            frame.FlipHorizontal,
-            frame.FlipVertical);
     }
 
     private static void WriteObjectReference(RecordWriter writer, uint objectId)

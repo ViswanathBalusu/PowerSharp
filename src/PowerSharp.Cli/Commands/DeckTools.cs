@@ -25,7 +25,7 @@ internal sealed class DeckTools : IDisposable
         }
 
         Linter = new DeckLinter(rules.Build());
-        Engine = new OperationEngine(OperationRegistry.Core, null, Linter);
+        Engine = new OperationEngine(ImportOperations.Registry, null, Linter);
     }
 
     /// <summary>Gets the linter.</summary>

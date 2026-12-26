@@ -1,0 +1,6 @@
+$ powersharp scan @link.pptx --json
+exit code 0
+--- standard output
+{"notice":"This is a static scan of the listed checks. Nothing was run, opened or fetched. It is no verdict and not exhaustive: a finding does not prove that the file is harmful, and no findings do not prove that it is safe.","checked":["macros","embeddedObjects","activeXControls","externalLinks","hyperlinks","embeddedFonts","packageHealth"],"findings":[{"check":"externalLinks","rule":"security.externalLink","severity":"info","message":"Links that lead out of the file: 1 of the kind hyperlink with the scheme https.","refs":["slide:256/shape:2/text/para:0/run:0"],"sanitize":"externalLinks"},{"check":"hyperlinks","rule":"PSL4034","severity":"warning","message":"Link text domain differs from the target domain. The text shows bank.example and the link leads to thief.example.","refs":["slide:256/shape:2/text/para:0/run:0"],"sanitize":"unsafeLinks"}],"gaps":[],"totalFindings":2}
+--- standard error
+--- new files

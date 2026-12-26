@@ -1044,7 +1044,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.19.01 — Core math rules
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T19.18.04, T19.18.05
 - Spec: FR-MTH-407
@@ -1054,7 +1054,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.19.02 — Rendering math rules
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T19.18.04
 - Spec: FR-MTH-407

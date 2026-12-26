@@ -96,6 +96,7 @@ internal static class Catalog
         ["review_presentation"] = "check",
         ["ask_presentation"] = "find",
         ["import_markdown"] = "new",
+        ["describe_import_source"] = "read",
         ["pseudo_localize"] = "translate",
         ["preview_reflow"] = "pictures",
         ["export_deck_as_code"] = "export",

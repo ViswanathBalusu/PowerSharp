@@ -191,6 +191,23 @@ public sealed partial class RenderingOperationsTests
         }
     }
 
+    /// <summary>The page has a row for each lint rule of the chapter, and the test files that it names exist (T24.29.03).</summary>
+    [TestMethod]
+    [Requirement("FR-AIX-091")]
+    public void TheGuide_HasEveryLintRule_AndItsTestFilesExist()
+    {
+        string text = File.ReadAllText(RepositoryFiles.Path("docs/agents/operations/rendering.md")).ReplaceLineEndings("\n");
+
+        for (int number = 2401; number <= 2407; number++)
+        {
+            Assert.Contains("| `PSL" + number.ToString(CultureInfo.InvariantCulture) + "` |", text);
+        }
+
+        string[] files = [.. TestFile().Matches(text).Select(static match => match.Value)];
+        Assert.HasCount(6, files.Distinct().ToArray());
+        Assert.IsEmpty(files.Where(static file => !File.Exists(RepositoryFiles.Path(file))).ToArray());
+    }
+
     // A dry run equal to the real run, one step of undo, and a batch that fails at its end and leaves nothing.
     private static void CheckEngine(Func<ShapeDeck, DeckOperation> operation, Func<ShapeDeck, object?> read)
     {
@@ -220,6 +237,9 @@ public sealed partial class RenderingOperationsTests
 
     [GeneratedRegex("^## (set\\S+)$", RegexOptions.Multiline)]
     private static partial Regex Heading();
+
+    [GeneratedRegex("tests/[A-Za-z./]+\\.cs")]
+    private static partial Regex TestFile();
 
     [GeneratedRegex("^```json\n(\\{ \"op\".+?)\n```$", RegexOptions.Multiline | RegexOptions.Singleline)]
     private static partial Regex Example();

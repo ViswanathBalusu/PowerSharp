@@ -1,0 +1,7 @@
+$ powersharp convert @deck.pptx --to text -o @out.txt
+exit code 0
+--- standard output
+@/deck.pptx -> @/out.txt
+--- standard error
+--- new files
+out.txt

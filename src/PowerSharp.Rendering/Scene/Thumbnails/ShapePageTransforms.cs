@@ -32,6 +32,12 @@ internal sealed class ShapePageTransforms(IGroupTransformSource slide, SlideBase
         return Matrix3x2.CreateTranslation(-center) * new Matrix3x2((float)cos, (float)sin, (float)-sin, (float)cos, 0, 0) * Matrix3x2.CreateTranslation(center);
     }
 
+    /// <summary>Gets the matrix from the slide to the space of the frame of a shape.</summary>
+    internal static Matrix3x2 GetOwnSpace(Shape shape, IGroupTransformSource slide)
+    {
+        return Matrix3x2.Invert(slide.GetShapeTransform(shape, out _), out Matrix3x2 toShape) ? toShape : Matrix3x2.Identity;
+    }
+
     public Matrix3x2 GetGroupTransform(GroupShape group)
     {
         return slide.GetGroupTransform(group);

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/frames-export-request/1.0/frames-export-request.schema.json",
+  "title": "FramesExportRequest",
+  "description": "The options of the frames of a show in an export request.",
+  "type": "object",
+  "properties": {
+    "framesPerSecond": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 120,
+      "description": "The frames per second; the default is 30."
+    },
+    "frameSize": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 4096,
+          "description": "The width in pixels."
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 4096,
+          "description": "The height in pixels."
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "additionalProperties": false,
+      "description": "The size of the frames; that of the slides when it is left out or null."
+    },
+    "includeTransitions": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether transitions are shown; the default is true."
+    },
+    "animateShapes": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether the animations of shapes are shown; the default is true."
+    },
+    "includeHiddenSlides": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "The same as includeHidden of the request, which wins when both are given."
+    },
+    "reducedMotion": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether movements become fades."
+    },
+    "defaultSlideDurationMs": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 600000,
+      "description": "How long a slide without a time of its own is shown; the default is 2000."
+    },
+    "clickStepDurationMs": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 600000,
+      "description": "The time after a click step; the default is 1000."
+    },
+    "maxFrames": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 1000000,
+      "description": "A show with more frames is refused; the default is 20000."
+    }
+  },
+  "additionalProperties": false
+}

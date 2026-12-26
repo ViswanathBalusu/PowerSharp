@@ -389,7 +389,7 @@
 
 #### T39.04.04 — describe_import_source
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.02.03, T31.28.01, T31.28.02, T31.28.05
 - Spec: FR-AIS-104

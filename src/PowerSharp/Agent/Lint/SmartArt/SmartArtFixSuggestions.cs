@@ -4,7 +4,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.AgentInterface.Operations.Slides;
 using PowerSharp.AgentInterface.Operations.SmartArt;
+using PowerSharp.RichText;
 using PowerSharp.SmartArt;
 
 namespace PowerSharp.AgentInterface.Lint.SmartArt;
@@ -28,6 +30,44 @@ internal static class SmartArtFixSuggestions
         return better is null ? [] : [LayoutChange(frame, better)];
     }
 
+    // The top-level nodes over as many copies of the slide as they need, each with as many nodes as the layout holds.
+    internal static IReadOnlyList<DeckOperation> SplitNodes(LintContext context, SmartArtFrame frame, ElementRef reference, int limit)
+    {
+        SmartArtNodeSpecJson[][] parts = [.. frame.Diagram.Nodes.Select(SpecOf).Chunk(limit)];
+        if (!ElementRef.TryOf(context.Slide, out ElementRef? slide) || frame.Diagram.GetAllNodes().Any(static node => SmartArtTextScope.TextOf(node).Length > SmartArtTargets.MaxText))
+        {
+            return [];
+        }
+
+        string from = slide.ToString();
+        string place = reference.ToString();
+        var operations = new List<DeckOperation>(parts.Length * 2);
+
+        // Each copy comes directly behind the slide, so the last part is copied first. The nodes of the slide itself go last: the copies are made of all.
+        for (int i = parts.Length - 1; i > 0; i--)
+        {
+            string alias = FormattableString.Invariant($"part{context.Slide.Id}x{frame.Id}x{i + 1}");
+            operations.Add(new DuplicateSlideOperation { Slide = from, As = alias });
+            operations.Add(new SetSmartArtNodesOperation { Target = "$" + alias + place[from.Length..], Nodes = parts[i] });
+        }
+
+        operations.Add(new SetSmartArtNodesOperation { Target = place, Nodes = parts[0] });
+        return operations;
+    }
+
+    // An empty node leaves; its children, which have text, take its place. An assistant has none on the top level.
+    internal static IReadOnlyList<DeckOperation> DeleteEmpty(SmartArtNode node, ElementRef reference)
+    {
+        if (node.Children.Count == 0)
+        {
+            return [new DeleteSmartArtNodeOperation { Target = reference.ToString() }];
+        }
+
+        return node.Level == 1 && node.Children.Any(static child => child.IsAssistant)
+            ? []
+            : [new DeleteSmartArtNodeOperation { Target = reference.ToString(), Mode = SmartArtDeleteMode.PromoteChildren }];
+    }
+
     // A layout that shows the levels, of the same category before others; without one, the first hidden node moves up.
     internal static IReadOnlyList<DeckOperation> ShowHidden(SmartArtLayoutInfo? current, ElementRef frame, int topNodes, int levels, SmartArtNode first)
     {
@@ -43,6 +83,18 @@ internal static class SmartArtFixSuggestions
         return first.Level > 1 && !(first.Level == 2 && first.IsAssistant)
             ? [new PromoteSmartArtNodeOperation { Target = ElementRef.Of(first).ToString() }]
             : [];
+    }
+
+    // The node as it is: the key keeps its formatting.
+    private static SmartArtNodeSpecJson SpecOf(SmartArtNode node)
+    {
+        return new SmartArtNodeSpecJson
+        {
+            Text = SmartArtTextScope.TextOf(node),
+            Id = node.Key.Value,
+            IsAssistant = node.IsAssistant ? true : null,
+            Children = node.Children.Count == 0 ? null : [.. node.Children.Select(SpecOf)],
+        };
     }
 
     private static SetSmartArtLayoutOperation LayoutChange(ElementRef frame, SmartArtLayoutInfo layout)

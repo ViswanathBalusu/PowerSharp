@@ -133,7 +133,7 @@ internal sealed class ToolServer : IDisposable
             Audit = settings.AuditLog is { } log ? new McpAuditOptions { File = log } : null,
             CallTimeout = limits.CallTimeout,
             DeckIdleTimeout = limits.DeckIdleTimeout,
-            Session = new PresentationSessionOptions { LintRules = ExportLintModules.All, MaxOpenDecks = limits.MaxOpenDecks, Limits = content with { MaxInputBytes = limits.MaxFileBytes, MaxDuration = limits.CallTimeout } },
+            Session = new PresentationSessionOptions { Operations = ImportOperations.Registry, LintRules = ExportLintModules.All, MaxOpenDecks = limits.MaxOpenDecks, Limits = content with { MaxInputBytes = limits.MaxFileBytes, MaxDuration = limits.CallTimeout } },
             Tools = new ToolsetOptions
             {
                 MaxRenderPixels = limits.MaxRenderPixels,

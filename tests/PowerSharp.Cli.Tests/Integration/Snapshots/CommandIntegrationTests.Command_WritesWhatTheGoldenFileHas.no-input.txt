@@ -1,0 +1,6 @@
+$ powersharp describe @none.pptx
+exit code 3
+--- standard output
+--- standard error
+error: The input does not exist: @/none.pptx
+--- new files

@@ -69,6 +69,20 @@ What to do with them: `offSlideFraction` above 0 asks for `setBounds`, an entry 
 | `PSA3805` | The mode is not one of the table above. | Give a mode that `expected` lists, or `null`. |
 | `PSA3806` | `targets` is empty. | List the refs of one or more shapes. |
 
+## Lint rules
+
+These rules are about what is drawn. All but `PSL2403` need `PowerSharp.Rendering`; without it they are skipped with a note. The thresholds, examples and remediation of each are in [PSL24xx](../codes/PSL24xx.md).
+
+| Rule | Severity | Reports | Suggested operation |
+|---|---|---|---|
+| `PSL2401` | warning | An element that opaque elements above it hide by 90 percent or more. | `setZOrder`, when it hides nothing else |
+| `PSL2402` | info | A visible slide that draws nothing but its background and master graphics. | none |
+| `PSL2403` | warning | A link to a hidden or missing slide. | `setSlideHidden` or `setHyperlink` |
+| `PSL2404` | info | Notes that overflow their placeholder on the notes page. | `setAutofit` |
+| `PSL2405` | info | Fills that differ in hue and not in gray. | none |
+| `PSL2406` | info | An element that is seen in color and not in black and white. | `setBlackWhiteMode` |
+| `PSL2407` | info | A slide that is slow to export to a fixed-layout file. | none |
+
 ## Where this is tested
 
 | What | Test |
@@ -76,3 +90,6 @@ What to do with them: `offSlideFraction` above 0 asks for `setBounds`, an entry 
 | Both operations: valid values, each error, dry run, undo, rollback, and the examples of this page | `tests/PowerSharp.Tests/Agent/Operations/RenderingOperationsTests.cs` |
 | Both operations: a dry run saves the same file | `tests/PowerSharp.Tests/Agent/Operations/DryRunSaveTests.cs` |
 | The measured fields, and `PSA2401` | `tests/PowerSharp.Rendering.Tests/Agent/View/MeasuredDeckViewTests.cs` |
+| `PSL2401` to `PSL2404`: positive and negative decks, and the suggested operations resolve the finding | `tests/PowerSharp.Rendering.Tests/Agent/Lint/SceneLintRulesTests.cs` |
+| `PSL2405` and `PSL2407`: positive and negative decks, and the thresholds | `tests/PowerSharp.Rendering.Tests/Agent/Lint/ColorAndComplexityLintTests.cs` |
+| `PSL2406`: positive and negative decks, and the suggested operation resolves the finding | `tests/PowerSharp.Rendering.Tests/Agent/Lint/BlackWhiteLintTests.cs` |

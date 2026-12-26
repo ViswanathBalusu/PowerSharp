@@ -44,6 +44,12 @@ public sealed record PresentationSessionOptions : OptionsBase
     public IResourceResolver? Resources { get; init; }
 
     /// <summary>
+    /// Gets what reads the files that the import operations and <c>describe_import_source</c> name when <see cref="Resources"/> is <see langword="null"/>. It refuses everything else, so
+    /// outlines and features go on as without a resolver.
+    /// </summary>
+    internal IResourceResolver? ImportFiles { get; init; }
+
+    /// <summary>
     /// Gets what finds the passwords that operations name with a <c>secretRef</c> (FR-SEC-302), or <see langword="null"/>, the default, which refuses them. The names come from a model, so give
     /// only what the session may use.
     /// </summary>

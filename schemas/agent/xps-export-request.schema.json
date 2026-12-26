@@ -9,7 +9,12 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "enum": [
+        "xps",
+        "oxps"
+      ],
+      "description": "xps for the format of Microsoft, or oxps for OpenXPS. The extension of the target decides when it is left out: .oxps gives oxps, everything else xps."
     },
     "fonts": {
       "type": [
@@ -22,13 +27,15 @@
             "subset",
             "full",
             null
-          ]
+          ],
+          "description": "Whether fonts are embedded with the used characters only, the default, or whole."
         },
         "obfuscate": {
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "Whether fonts are obfuscated, as the format recommends; the default is true. Fonts with restrictions always are."
         },
         "restricted": {
           "enum": [
@@ -36,17 +43,20 @@
             "raster",
             "error",
             null
-          ]
+          ],
+          "description": "What happens to text in a font that may not be embedded: outlines, the default, pictures or an error."
         },
         "syntheticBold": {
           "enum": [
             "glyphsWithOutlineStroke",
             "styleSimulation",
             null
-          ]
+          ],
+          "description": "How bold is made for fonts that do not have it."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "How fonts are embedded."
     },
     "images": {
       "type": [
@@ -58,46 +68,62 @@
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "minimum": 1,
+          "maximum": 100,
+          "description": "The quality of new JPEG data; the default is 95."
         },
         "passThroughJpeg": {
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "Whether JPEG data is copied as it is when it can be; the default is true."
         },
         "sufficientResolution": {
           "type": [
             "number",
             "null"
-          ]
+          ],
+          "minimum": 36,
+          "maximum": 2400,
+          "description": "Pictures with more pixels per inch are made smaller; the default is 300. null keeps every pixel."
         },
         "metafilesAsPng": {
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "Whether metafiles become pictures instead of drawings."
         },
         "metafileRasterDpi": {
           "type": [
             "number",
             "null"
-          ]
+          ],
+          "minimum": 72,
+          "maximum": 1200,
+          "description": "The resolution of such pictures; the default is 300."
         },
         "rasterIslandDpi": {
           "type": [
             "number",
             "null"
-          ]
+          ],
+          "minimum": 72,
+          "maximum": 1200,
+          "description": "The resolution of what cannot be drawn in XPS; the default is 300."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "How pictures are written."
     },
     "documentOutline": {
       "type": [
         "boolean",
         "null"
-      ]
+      ],
+      "description": "Whether the file has an outline of its sections and slides; the default is true."
     },
     "thumbnail": {
       "type": [
@@ -109,35 +135,48 @@
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "minimum": 32,
+          "maximum": 1024,
+          "description": "The longest edge in pixels; the default is 256."
         },
         "format": {
           "enum": [
             "png",
             "jpeg",
             null
-          ]
+          ],
+          "description": "The format; the default is png."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "The small picture of the first page; the default is a PNG with 256 pixels. null writes none."
     },
     "coreProperties": {
       "type": [
         "boolean",
         "null"
-      ]
+      ],
+      "description": "Whether the title, the author and the other properties of the deck are written; the default is true."
     },
     "reuseSharedContent": {
       "type": [
         "boolean",
         "null"
-      ]
+      ],
+      "description": "Whether what several pages show is written once. The file is smaller and the export takes longer."
     },
     "zipCompression": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "enum": [
+        "fastest",
+        "optimal",
+        "smallest"
+      ],
+      "description": "How much time the compression takes; the default is optimal."
     }
   },
   "additionalProperties": false

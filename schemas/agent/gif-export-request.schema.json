@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/gif-export-request/1.0/gif-export-request.schema.json",
+  "title": "GifExportRequest",
+  "description": "The options of an animated GIF in an export request.",
+  "type": "object",
+  "properties": {
+    "frameSize": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 4096,
+          "description": "The width in pixels."
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 4096,
+          "description": "The height in pixels."
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "additionalProperties": false,
+      "description": "The size of the frames; that of the slides when it is left out or null."
+    },
+    "includeHiddenSlides": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "The same as includeHidden of the request, which wins when both are given."
+    },
+    "animateShapes": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether the animations of shapes are shown, and not only transitions."
+    },
+    "optimizeFrames": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether a frame has only what changes; the default is true."
+    },
+    "transitionFramesPerSecond": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 50,
+      "description": "The frames per second while something moves; the default is 25."
+    },
+    "defaultSlideDurationMs": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 600000,
+      "description": "How long a slide without a time of its own is shown; the default is 1000."
+    },
+    "clickStepDurationMs": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 600000,
+      "description": "How long a slide rests after a click step; the default is 1000."
+    },
+    "loopCount": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 65535,
+      "description": "How many times the show plays; 0, the default, is forever."
+    },
+    "palette": {
+      "enum": [
+        "global",
+        "perFrame",
+        null
+      ],
+      "description": "Whether all frames share their colors, or each has its own, the default."
+    },
+    "dither": {
+      "enum": [
+        "none",
+        "floydSteinberg",
+        null
+      ],
+      "description": "How colors that are not in the palette are shown; the default is floydSteinberg."
+    }
+  },
+  "additionalProperties": false
+}

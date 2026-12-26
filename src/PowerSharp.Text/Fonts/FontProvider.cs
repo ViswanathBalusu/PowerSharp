@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
@@ -292,6 +293,13 @@ public sealed class FontProvider : IFontProvider, IDisposable
     {
         ThrowIfDisposed();
         return _familyInfos.Value;
+    }
+
+    /// <summary>Gets the families with a face that has a <c>MATH</c> table, by name.</summary>
+    internal IEnumerable<string> GetMathFamilies()
+    {
+        ThrowIfDisposed();
+        return _byFamilyName.Value.Where(static entry => entry.HasMathTable).Select(static entry => entry.FamilyName).Distinct(StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>Creates a provider with a reporter and, for tests, a fake host and limits of the walk.</summary>

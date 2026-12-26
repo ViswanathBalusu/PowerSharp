@@ -260,33 +260,27 @@
     },
     "gif": {
       "type": "object",
-      "maxProperties": 0,
-      "description": "The options of an animated GIF. The defaults are used; the object has no members yet."
+      "description": "The options of an animated GIF: the schema gif-export-request."
     },
     "html": {
       "type": "object",
-      "maxProperties": 0,
-      "description": "The options of an HTML page. The defaults are used; the object has no members yet."
+      "description": "The options of an HTML page: the schema html-export-request."
     },
     "html5": {
       "type": "object",
-      "maxProperties": 0,
-      "description": "The options of an HTML page with animations. The defaults are used; the object has no members yet."
+      "description": "The options of an HTML page with animations: the schema html5-export-request."
     },
     "markdown": {
       "type": "object",
-      "maxProperties": 0,
-      "description": "The options of a Markdown file. The defaults are used; the object has no members yet."
+      "description": "The options of a Markdown file: the schema markdown-export-request."
     },
     "xaml": {
       "type": "object",
-      "maxProperties": 0,
-      "description": "The options of XAML files. The defaults are used; the object has no members yet."
+      "description": "The options of XAML files: the schema xaml-export-request."
     },
     "frames": {
       "type": "object",
-      "maxProperties": 0,
-      "description": "The options of the frames of a show. The defaults are used; the object has no members yet."
+      "description": "The options of the frames of a show: the schema frames-export-request."
     }
   },
   "required": [

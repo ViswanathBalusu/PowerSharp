@@ -29633,3 +29633,21 @@ static PowerSharp.Equations.LatexTextOptions.operator !=(PowerSharp.Equations.La
 static PowerSharp.Equations.LatexTextOptions.operator ==(PowerSharp.Equations.LatexTextOptions? left, PowerSharp.Equations.LatexTextOptions? right) -> bool
 static PowerSharp.Equations.LatexTextResult.operator !=(PowerSharp.Equations.LatexTextResult? left, PowerSharp.Equations.LatexTextResult? right) -> bool
 static PowerSharp.Equations.LatexTextResult.operator ==(PowerSharp.Equations.LatexTextResult? left, PowerSharp.Equations.LatexTextResult? right) -> bool
+PowerSharp.Formats.IInkSnapshotService
+PowerSharp.Formats.IInkSnapshotService.RenderPicture(PowerSharp.Objects.InkShape! ink, int dotsPerInch, System.Threading.CancellationToken cancellationToken) -> PowerSharp.Formats.InkSnapshot?
+PowerSharp.Formats.InkSnapshot
+PowerSharp.Formats.InkSnapshot.<Clone>$() -> PowerSharp.Formats.InkSnapshot!
+PowerSharp.Formats.InkSnapshot.Area.get -> PowerSharp.Primitives.Geometry.RelativeRect
+PowerSharp.Formats.InkSnapshot.Area.init -> void
+PowerSharp.Formats.InkSnapshot.Deconstruct(out System.ReadOnlyMemory<byte> Picture, out PowerSharp.Primitives.Geometry.RelativeRect Area) -> void
+PowerSharp.Formats.InkSnapshot.Equals(PowerSharp.Formats.InkSnapshot? other) -> bool
+PowerSharp.Formats.InkSnapshot.InkSnapshot(System.ReadOnlyMemory<byte> Picture, PowerSharp.Primitives.Geometry.RelativeRect Area) -> void
+PowerSharp.Formats.InkSnapshot.Picture.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Formats.InkSnapshot.Picture.init -> void
+PowerSharp.Formats.LayoutServices.InkSnapshot.get -> PowerSharp.Formats.IInkSnapshotService?
+PowerSharp.Formats.LayoutServices.InkSnapshot.init -> void
+override PowerSharp.Formats.InkSnapshot.Equals(object? obj) -> bool
+override PowerSharp.Formats.InkSnapshot.GetHashCode() -> int
+override PowerSharp.Formats.InkSnapshot.ToString() -> string!
+static PowerSharp.Formats.InkSnapshot.operator !=(PowerSharp.Formats.InkSnapshot? left, PowerSharp.Formats.InkSnapshot? right) -> bool
+static PowerSharp.Formats.InkSnapshot.operator ==(PowerSharp.Formats.InkSnapshot? left, PowerSharp.Formats.InkSnapshot? right) -> bool

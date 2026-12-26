@@ -29,7 +29,7 @@ internal sealed class ToolHandler
 
     // The tools that can take long (FR-AIS-117), imports among them.
     private static readonly HashSet<string> s_long = new(
-        ["render_contact_sheet", "build_from_outline", "import_markdown", "import_deck_as_code", ExportTool.ToolName, .. Ai.FeatureTools.Names], StringComparer.Ordinal);
+        ["render_contact_sheet", "build_from_outline", "import_markdown", "describe_import_source", "import_deck_as_code", ExportTool.ToolName, .. Ai.FeatureTools.Names], StringComparer.Ordinal);
 
     private readonly ModelSource _model;
     private readonly RequestStateProtector _protector;

@@ -1,0 +1,22 @@
+$ powersharp code export @deck.pptx @code
+exit code 0
+--- standard output
+@/deck.pptx -> @/code: 2 slides
+--- standard error
+--- new files
+code/deck.json
+code/layouts/0001-2147483649.json
+code/layouts/0002-2147483650.json
+code/layouts/0003-2147483651.json
+code/layouts/0004-2147483652.json
+code/layouts/0005-2147483653.json
+code/layouts/0006-2147483654.json
+code/layouts/0007-2147483655.json
+code/layouts/0008-2147483656.json
+code/layouts/0009-2147483657.json
+code/layouts/0010-2147483658.json
+code/layouts/0011-2147483659.json
+code/masters/0001-2147483648.json
+code/slides/0001-256.json
+code/slides/0002-257.json
+code/themes/0001-1.json

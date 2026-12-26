@@ -8,6 +8,7 @@ using PowerSharp.Formats.Pptx;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
 using PowerSharp.Tables;
@@ -73,6 +74,12 @@ public sealed record LayoutServices
     /// Without it a save keeps the existing picture of math that did not change and writes linear text for the rest.
     /// </summary>
     public IMathSnapshotService? MathSnapshot { get; init; }
+
+    /// <summary>
+    /// Gets the service that draws ink for formats without ink, or <see langword="null"/> when absent (spec 22 FR-PPT-366, spec 23 FR-ODP-414). Without it a save to PPT or ODP
+    /// writes the picture that the file has of the ink, and leaves ink without one out.
+    /// </summary>
+    public IInkSnapshotService? InkSnapshot { get; init; }
 
     /// <summary>
     /// Gets the service that renders the slide thumbnail, or <see langword="null"/> when absent (spec 21
@@ -307,3 +314,23 @@ public interface IMathSnapshotService
     /// <returns>The bytes of a PNG picture of the bounds of the shape with a transparent background, or an empty memory when the shape cannot be rendered; the save then writes linear text.</returns>
     ReadOnlyMemory<byte> RenderPicture(Shape shape, int dotsPerInch, CancellationToken cancellationToken);
 }
+
+/// <summary>The save-time service that draws ink as a picture for formats that have no ink (spec 22 FR-PPT-366, spec 23 FR-ODP-414, IR-ARC-008).</summary>
+/// <remarks>
+/// <c>PowerSharp.Rendering</c> implements it.
+/// </remarks>
+[EditorBrowsable(EditorBrowsableState.Advanced)]
+public interface IInkSnapshotService
+{
+    /// <summary>Draws ink as it is in its own frame: without the rotation and the flips of the shape and of the groups around it, which the saved picture has too.</summary>
+    /// <param name="ink">The ink, as it is saved. The service must not change it.</param>
+    /// <param name="dotsPerInch">The resolution; a save asks for 192.</param>
+    /// <param name="cancellationToken">Cancels the drawing.</param>
+    /// <returns>The picture and its place, or <see langword="null"/> when the ink cannot be drawn; the save then leaves it out.</returns>
+    InkSnapshot? RenderPicture(PowerSharp.Objects.InkShape ink, int dotsPerInch, CancellationToken cancellationToken);
+}
+
+/// <summary>The picture of ink that <see cref="IInkSnapshotService"/> draws.</summary>
+/// <param name="Picture">The bytes of a PNG picture with a transparent background.</param>
+/// <param name="Area">Where the picture is relative to the frame of the ink: the distances of its sides, negative ones outside. The frame goes through the points of the strokes, so a pen reaches beyond it.</param>
+public sealed record InkSnapshot(ReadOnlyMemory<byte> Picture, RelativeRect Area);

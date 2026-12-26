@@ -136,13 +136,9 @@
       "content": "A zigzag stroke of a pen, and a rectangle with text below it.",
       "expected": {
         "pptx": "PowerPoint 2010 and later show ink, older versions its picture or nothing.",
-        "ppt": "The text below the stroke. The stroke is left out, because it has no picture.",
-        "odp": "The text below the stroke. The stroke is left out, because it has no picture."
-      },
-      "omitted": [
-        "ppt",
-        "odp"
-      ]
+        "ppt": "The stroke as a picture, and the text below it.",
+        "odp": "The stroke as a picture, and the text below it."
+      }
     },
     {
       "id": "generated/compat-math",

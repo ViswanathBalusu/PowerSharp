@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using PowerSharp.Export.Pdf;
 using PowerSharp.Export.Svg.Requests;
+using PowerSharp.Export.Web.Requests;
 using PowerSharp.Export.Xps;
 using PowerSharp.Export.Xps.Requests;
 using PowerSharp.Rendering.Raster.Contracts;
@@ -28,11 +29,20 @@ internal sealed record ExportFormatEntry(string Name, ExportFormat? Format, bool
     /// <summary>Gets the media type of the file.</summary>
     public string MediaType => Format is { } format ? FormatDispatch.MediaTypeOf(format) : ExportFormatCatalog.ZipMediaType;
 
-    /// <summary>Gets the media types that the file can have; XPS has one for each variant.</summary>
-    public IReadOnlyList<string> MediaTypes => Format == ExportFormat.Xps ? [.. Enum.GetValues<XpsVariant>().Select(static variant => XpsRequestValidator.FileOf(variant).MediaType)] : [MediaType];
+    /// <summary>
+    /// Gets the media types that the file can have, that of <see cref="MediaType"/> first; XPS has one for each variant, Markdown one for each flavor that has a registered variant (RFC 7764),
+    /// and the frames of a show those of the files in the ZIP file.
+    /// </summary>
+    public IReadOnlyList<string> MediaTypes => Format switch
+    {
+        ExportFormat.Xps => [.. Enum.GetValues<XpsVariant>().Select(static variant => XpsRequestValidator.FileOf(variant).MediaType)],
+        ExportFormat.Markdown => [MediaType, .. ExportFormatCatalog.MarkdownVariants.Select(variant => MediaType + ";variant=" + variant)],
+        null => [MediaType, "application/json", "image/png"],
+        _ => [MediaType],
+    };
 
-    /// <summary>Gets the ID of the schema of the options, or <see langword="null"/> while a request has none for the format.</summary>
-    public string? SchemaId => Format switch
+    /// <summary>Gets the ID of the schema of the options.</summary>
+    public string SchemaId => Format switch
     {
         ExportFormat.Pdf => ExportFormatCatalog.PdfSchemaId,
         ExportFormat.Xps => ExportFormatCatalog.Id(XpsExportRequest.SchemaName),
@@ -40,11 +50,13 @@ internal sealed record ExportFormatEntry(string Name, ExportFormat? Format, bool
         ExportFormat.Emf => ExportFormatCatalog.Id(EmfExportRequest.SchemaName),
         ExportFormat.Png or ExportFormat.Jpeg => ExportFormatCatalog.Id(RasterSchemas.RasterOptionsName),
         ExportFormat.Tiff => ExportFormatCatalog.Id(RasterSchemas.TiffOptionsName),
-        _ => null,
+        ExportFormat.Gif => ExportFormatCatalog.Id(GifExportRequest.SchemaName),
+        ExportFormat.Html => ExportFormatCatalog.Id(HtmlExportRequest.SchemaName),
+        ExportFormat.Html5 => ExportFormatCatalog.Id(Html5ExportRequest.SchemaName),
+        ExportFormat.Markdown => ExportFormatCatalog.Id(MarkdownExportRequest.SchemaName),
+        ExportFormat.Xaml => ExportFormatCatalog.Id(XamlExportRequest.SchemaName),
+        _ => ExportFormatCatalog.Id(FramesExportRequest.SchemaName),
     };
-
-    /// <summary>Gets a value indicating whether a request can have options of the format.</summary>
-    public bool HasOptions => SchemaId is not null;
 
     /// <summary>Gets the package that writes the format.</summary>
     public string Package => Format is { } format ? ExportFormats.GetPackageName(format) : "PowerSharp.Export.Web";
@@ -55,6 +67,9 @@ internal static class ExportFormatCatalog
 {
     internal const string ZipMediaType = "application/zip";
     internal const string PdfSchemaId = "https://schemas.powersharp.dev/agent/pdf-export-request/1.0/pdf-export-request.schema.json";
+
+    // The variants of RFC 7764 that the flavors of the export have.
+    internal static readonly string[] MarkdownVariants = ["CommonMark", "GFM", "Original", "MultiMarkdown", "Extra", "pandoc"];
 
     private static readonly string[] s_all = ["slides", "notes", "handout"];
     private static readonly string[] s_web = ["slides", "notes"];

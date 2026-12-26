@@ -7018,7 +7018,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `An equation was laid out without a MATH-table font (degraded layout).`
 
-Remediation: setMathFormat with an available math font
+Remediation: Apply the suggested setMathFormat, which gives the equation a math font that is there. Without a suggestion no font with a MATH table is available: install or embed one, such as Cambria Math or STIX Two Math, or name one in FontOptions.MathFallbackFonts.
 
 Requirements: FR-MTH-407
 
@@ -7030,7 +7030,9 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Math runs use a typeface that is not a known math font.`
 
-Remediation: setMathFormat with Cambria Math
+Remediation: Apply the suggested setMathFormat with font Cambria Math. A text font has no MATH table, so roots, brackets and scripts are not built from it. Words in an equation can keep a text font: write them as \text{...}.
+
+Requirements: FR-MTH-407
 
 <a id="psl1903"></a>
 
@@ -7040,7 +7042,9 @@ Lint rule, severity info, since 1.0.0
 
 Message: `A picture whose alt text or name parses as LaTeX looks like an equation image.`
 
-Remediation: insertMath with that LaTeX, then deleteElement of the picture
+Remediation: Compare the picture with the LaTeX of the message, then apply the suggested operations: a text box in the place of the picture, insertMath with that LaTeX, and deleteElement for the picture. A picture that shows something else needs another alternative text.
+
+Requirements: FR-MTH-407
 
 <a id="psl1904"></a>
 
@@ -7050,7 +7054,9 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `An equation is wider than its text area.`
 
-Remediation: setMathFormat with a smaller size
+Remediation: Apply the suggested setMathFormat with a smaller size. Without a suggestion the equation has no room at the smallest readable size: make the shape wider with setBounds, or split the equation into several with setMath.
+
+Requirements: FR-MTH-407
 
 <a id="psl1905"></a>
 
@@ -7060,7 +7066,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Run text contains $…$ or $$…$$ spans that parse as LaTeX.`
 
-Remediation: convertLatexText
+Remediation: Apply the suggested convertLatexText, which puts equations in the place of the spans. When the text is meant to show the source, or the $ signs are prices or variables of a program, leave it as it is.
 
 Requirements: FR-MTH-407
 

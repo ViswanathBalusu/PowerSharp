@@ -1,0 +1,9 @@
+$ powersharp convert @deck.pptx @broken.pptx --to text -o @out --json
+exit code 3
+--- standard output
+{"results":[{"input":"@/deck.pptx","format":"text","outputs":["@/out/deck.txt"],"pageCount":2},{"input":"@/broken.pptx","error":{"code":"PS0610","message":"No end of central directory record was found at the end of the source. (offset 24)","exitCode":3}}]}
+--- standard error
+warning PS0615: The entry list was rebuilt from local headers.
+error PS0610: @/broken.pptx: No end of central directory record was found at the end of the source. (offset 24)
+--- new files
+out/deck.txt

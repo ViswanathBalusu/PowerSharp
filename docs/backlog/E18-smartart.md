@@ -1949,7 +1949,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.26.04 — Suggested operations
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T18.26.01, T18.26.02, T18.26.03, T18.25.06
 - Spec: FR-SMA-331

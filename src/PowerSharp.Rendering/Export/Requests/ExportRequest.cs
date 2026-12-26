@@ -66,22 +66,22 @@ public sealed record ExportRequest
     /// <summary>Gets the parameters of the format <c>tiff</c>, whose schema is <c>tiff-options</c>.</summary>
     public JsonElement? Tiff { get; init; }
 
-    /// <summary>Gets the parameters of the format <c>gif</c> (spec 30 section 12.1).</summary>
+    /// <summary>Gets the parameters of the format <c>gif</c>, whose schema is <c>gif-export-request</c>.</summary>
     public JsonElement? Gif { get; init; }
 
-    /// <summary>Gets the parameters of the format <c>html</c> (spec 30 section 12.1).</summary>
+    /// <summary>Gets the parameters of the format <c>html</c>, whose schema is <c>html-export-request</c>.</summary>
     public JsonElement? Html { get; init; }
 
-    /// <summary>Gets the parameters of the format <c>html5</c> (spec 30 section 12.1).</summary>
+    /// <summary>Gets the parameters of the format <c>html5</c>, whose schema is <c>html5-export-request</c>.</summary>
     public JsonElement? Html5 { get; init; }
 
-    /// <summary>Gets the parameters of the format <c>markdown</c> (spec 30 section 12.1).</summary>
+    /// <summary>Gets the parameters of the format <c>markdown</c>, whose schema is <c>markdown-export-request</c>.</summary>
     public JsonElement? Markdown { get; init; }
 
-    /// <summary>Gets the parameters of the format <c>xaml</c> (spec 30 section 12.1).</summary>
+    /// <summary>Gets the parameters of the format <c>xaml</c>, whose schema is <c>xaml-export-request</c>.</summary>
     public JsonElement? Xaml { get; init; }
 
-    /// <summary>Gets the parameters of the format <c>frames</c> (spec 30 section 12.1).</summary>
+    /// <summary>Gets the parameters of the format <c>frames</c>, whose schema is <c>frames-export-request</c>.</summary>
     public JsonElement? Frames { get; init; }
 
     /// <summary>Gets the parameters of every format by the name of the format, which is also the name of the member; <see langword="null"/> for those that the request does not have.</summary>

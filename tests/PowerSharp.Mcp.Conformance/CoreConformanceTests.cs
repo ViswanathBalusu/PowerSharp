@@ -178,6 +178,8 @@ public sealed class CoreConformanceTests
         _ = await UseAsync("read_provenance", Of());
         _ = await UseAsync("sanitize_document", Of("\"categories\":[\"speakerNotes\"]"));
 
+        _ = await UseAsync("describe_import_source", """{"source":{"dataUri":"data:text/csv,Region%2CSales%0ANorth%2C12"}}""");
+
         // A session of the server records no operation log, so this one answers with an error.
         Assert.IsTrue(McpTestClient.IsError(await client.CallAsync("export_operation_log", Of())));
         _ = called.Add("export_operation_log");

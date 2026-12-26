@@ -1,0 +1,6 @@
+$ powersharp apply @deck.pptx --ops @bad-ops.json --no-lint -o @out.pptx --json
+exit code 1
+--- standard output
+{"status":"rejected","isDryRun":false,"versionBefore":500,"versionAfter":500,"operations":[{"index":0,"op":"setText","id":null,"status":"failed","created":[],"changed":[],"deleted":[],"diagnostics":[],"hasMoreDiagnostics":false,"data":null}],"errors":[{"code":"PSA3803","operationIndex":0,"operationId":null,"jsonPointer":"/ops/0/target","message":"The scope \u0027slide:9999\u0027 of \u0027slide:9999/shape:1\u0027 does not resolve: The deck has no slide with ID 9999. The nearest existing ancestor is \u0027deck\u0027.","target":"slide:9999/shape:1","expected":[],"found":null,"hint":"Read the deck to get the current refs; the nearest existing ancestor is \u0027deck\u0027.","correlationId":null}],"hasMoreErrors":false,"lint":null}
+--- standard error
+--- new files

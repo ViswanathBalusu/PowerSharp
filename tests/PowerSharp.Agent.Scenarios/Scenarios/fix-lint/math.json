@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/math",
+  "goal": "Repair the equations: LaTeX left in text, pictures of formulas, fonts that are not for math and formulas that are too wide.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "LaTeX typed into a paragraph",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Source" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "8in", "height": "2in" }, "text": "The energy $E=mc^2$ costs $5 here." }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1905" },
+    {
+      "do": "apply",
+      "note": "A picture of a formula",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Picture" }, "as": "s" },
+        { "op": "addPicture", "target": "$s", "source": { "path": "photo-400x300.png" }, "bounds": { "x": "1in", "y": "2in", "width": "4in", "height": "3in" }, "altText": "\\frac{a}{b} = \\sqrt{c}" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1903" },
+    {
+      "do": "apply",
+      "note": "An equation in the font of the text",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Font" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "8in", "height": "2in" }, "as": "t" },
+        { "op": "insertMath", "target": "$t", "latex": "a+b", "font": "Calibri" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1902" },
+    {
+      "do": "apply",
+      "note": "A name that has no place to break",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Width" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "2in" }, "as": "t" },
+        { "op": "insertMath", "target": "$t", "latex": "abcdefghijklmnopqrstuvwxyz", "size": 32 }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1904" }
+  ]
+}

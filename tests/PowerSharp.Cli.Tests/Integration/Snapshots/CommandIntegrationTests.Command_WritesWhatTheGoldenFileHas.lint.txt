@@ -1,0 +1,8 @@
+$ powersharp lint @deck.pptx --rules PSL3801,PSL3820
+exit code 1
+--- standard output
+@/deck.pptx: warning PSL3801: Slide has no title (title placeholder empty or missing). The slide has no title placeholder. Use a layout that has a title, and fill it with the slide title. [slide:256]
+@/deck.pptx: warning PSL3801: Slide has no title (title placeholder empty or missing). The slide has no title placeholder. Use a layout that has a title, and fill it with the slide title. [slide:257]
+@/deck.pptx: 2 findings
+--- standard error
+--- new files

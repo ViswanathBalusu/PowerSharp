@@ -776,11 +776,11 @@
 
 #### T34.12.06 — CLI integration and security suites
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T34.10.06, T34.09.04
 - Spec: TR-LOW-007, TR-LOW-008
-- Files: tests/PowerSharp.Cli.Tests/Integration/CommandIntegrationTests.cs, tests/PowerSharp.Cli.Tests/Integration/Golden/
+- Files: tests/PowerSharp.Cli.Tests/Integration/CommandIntegrationTests.cs, tests/PowerSharp.Cli.Tests/Integration/CommandSecurityTests.cs, tests/PowerSharp.Cli.Tests/Integration/Snapshots/
 - Done when: Every command runs in process with golden standard output, exit codes and schema-checked JSON, and the security cases pass.
 - Tests: The integration suite.
 

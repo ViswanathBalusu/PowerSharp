@@ -50,6 +50,7 @@ PowerSharp.Rendering.Raster.RasterLimits.MaxRenderPixels.get -> long
 PowerSharp.Rendering.Raster.RasterLimits.MaxRenderPixels.init -> void
 PowerSharp.Rendering.Raster.RasterLimits.RasterLimits(long MaxRenderPixels = 268435456, int MaxRenderDimension = 32768, long MaxRasterIslandPixels = 67108864, int MaxRasterLayerDepth = 64, long MaxRasterLayerPixels = 1073741824, float MaxEffectRadiusPoints = 500) -> void
 static PowerSharp.Rendering.Raster.RasterBackendOptions.Default.get -> PowerSharp.Rendering.Raster.RasterBackendOptions!
+static PowerSharp.Rendering.Raster.RasterBackendOptions.ForImagesOf(PowerSharp.Primitives.Blobs.BlobStore! blobs) -> PowerSharp.Rendering.Raster.RasterBackendOptions!
 static PowerSharp.Rendering.Raster.RasterBackendOptions.operator !=(PowerSharp.Rendering.Raster.RasterBackendOptions? left, PowerSharp.Rendering.Raster.RasterBackendOptions? right) -> bool
 static PowerSharp.Rendering.Raster.RasterBackendOptions.operator ==(PowerSharp.Rendering.Raster.RasterBackendOptions? left, PowerSharp.Rendering.Raster.RasterBackendOptions? right) -> bool
 static PowerSharp.Rendering.Raster.RasterLimits.Default.get -> PowerSharp.Rendering.Raster.RasterLimits!

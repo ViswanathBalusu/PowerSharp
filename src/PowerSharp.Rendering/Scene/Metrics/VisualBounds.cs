@@ -208,7 +208,7 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
     private static VisualBounds OfInk(ElementContext element, InkShape ink)
     {
         VisualBounds frame = OfShape(element);
-        return InkRenderer.GetStrokeBounds(element, ink) is { } strokes
+        return InkRenderer.GetStrokeBounds(ink, element.Size, element.Page.CancellationToken) is { } strokes
             ? frame with { Visual = Unite(frame.Visual, PathTransform.Transform(TableScene.GetRectangle(new SizeF(strokes.Width, strokes.Height)), Matrix3x2.CreateTranslation(strokes.X, strokes.Y) * element.Transform).Bounds) }
             : frame;
     }

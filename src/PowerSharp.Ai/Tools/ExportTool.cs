@@ -66,6 +66,12 @@ internal sealed class ExportTool(ToolsetOptions options) : PowerSharpToolFunctio
             "png": { "type": "object", "description": "Options of PNG images, such as {\"dpi\":150}.", "additionalProperties": true },
             "jpeg": { "type": "object", "description": "Options of JPEG images, such as {\"dpi\":150,\"jpegQuality\":85}.", "additionalProperties": true },
             "tiff": { "type": "object", "description": "Options of a TIFF file; its member raster has those of the images, such as {\"dpi\":200}.", "additionalProperties": true },
+            "gif": { "type": "object", "description": "Options of an animated GIF, such as {\"loopCount\":1}. get_schema with gif-export-request has all members.", "additionalProperties": true },
+            "html": { "type": "object", "description": "Options of an HTML page, such as {\"layout\":\"slideShow\"}. get_schema with html-export-request has all members.", "additionalProperties": true },
+            "html5": { "type": "object", "description": "Options of an HTML page with animations, such as {\"animateShapes\":false}. get_schema with html5-export-request has all members.", "additionalProperties": true },
+            "markdown": { "type": "object", "description": "Options of a Markdown file, such as {\"profile\":\"llmFriendly\"}. get_schema with markdown-export-request has all members.", "additionalProperties": true },
+            "xaml": { "type": "object", "description": "Options of XAML pages. get_schema with xaml-export-request has all members.", "additionalProperties": true },
+            "frames": { "type": "object", "description": "Options of the frames of a show, such as {\"framesPerSecond\":10}. get_schema with frames-export-request has all members.", "additionalProperties": true },
             "ifMatchVersion": { "type": "integer", "minimum": 0, "description": "Export only when the deck still has this version, as a read returned it." },
             "dryRun": { "type": "boolean", "default": false, "description": "Whether to check the request and count the pages without writing." }
             """,

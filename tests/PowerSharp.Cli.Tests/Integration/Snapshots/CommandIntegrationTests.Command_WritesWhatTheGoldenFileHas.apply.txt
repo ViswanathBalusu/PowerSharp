@@ -1,0 +1,10 @@
+$ powersharp apply @deck.pptx --ops @ops.json --no-lint -o @out.pptx
+exit code 0
+--- standard output
+applied, 2 operations, version 500 -> 503
+  0: setText applied changed slide:256/shape:2
+  1: deleteSlide applied deleted slide:257
+@/deck.pptx -> @/out.pptx
+--- standard error
+--- new files
+out.pptx

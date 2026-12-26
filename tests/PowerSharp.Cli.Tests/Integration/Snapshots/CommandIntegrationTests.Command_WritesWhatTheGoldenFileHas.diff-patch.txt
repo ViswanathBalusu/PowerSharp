@@ -1,0 +1,6 @@
+$ powersharp diff @deck.pptx @other.pptx --patch
+exit code 1
+--- standard output
+[{"op":"replace","path":"/deck/slideCount","value":1},{"op":"replace","path":"/deck/package/parts","value":23},{"op":"replace","path":"/deck/package/uncompressedBytes","value":75624},{"op":"remove","path":"/deck/slides/1"},{"op":"replace","path":"/deck/slides/0/hasNotes","value":true},{"op":"add","path":"/deck/slides/0/notes","value":"Speak slowly."},{"op":"replace","path":"/version","value":638},{"op":"replace","path":"/etag","value":"6b2b38592c1a4309-638"}]
+--- standard error
+--- new files

@@ -1,0 +1,6 @@
+$ powersharp lint @deck.pptx --rules PSL3801,PSL3820 --json
+exit code 1
+--- standard output
+{"layout":"available","findings":[{"ruleId":"PSL3801","severity":"warning","ref":"slide:256","message":"Slide has no title (title placeholder empty or missing). The slide has no title placeholder. Use a layout that has a title, and fill it with the slide title.","values":{},"thresholds":{},"suggestedOps":[]},{"ruleId":"PSL3801","severity":"warning","ref":"slide:257","message":"Slide has no title (title placeholder empty or missing). The slide has no title placeholder. Use a layout that has a title, and fill it with the slide title.","values":{},"thresholds":{},"suggestedOps":[]}],"notes":[],"version":500}
+--- standard error
+--- new files

@@ -58,6 +58,32 @@ internal static class MathDefaults
     /// <summary>The math font of runs that PowerSharp creates (FR-MTH-054); other runs have their effective typeface.</summary>
     internal const string MathFont = "Cambria Math";
 
+    /// <summary>Gets the fonts with a <c>MATH</c> table that layout falls back to, in order (spec 19 section 6.7).</summary>
+    internal static string[] FallbackMathFonts =>
+    [
+        MathFont,
+        "STIX Two Math",
+        "Latin Modern Math",
+        "XITS Math",
+        "Libertinus Math",
+        "TeX Gyre Termes Math",
+        "TeX Gyre Pagella Math",
+        "Fira Math",
+        "Noto Sans Math",
+        "Asana Math",
+    ];
+
+    /// <summary>
+    /// Tells by its name whether a typeface is a font for math: those of <see cref="FallbackMathFonts"/> and most others have the word Math in it.
+    /// </summary>
+    /// <param name="typeface">The name of the font.</param>
+    /// <returns><see langword="true"/> for a math font.</returns>
+    internal static bool IsMathFont(string typeface)
+    {
+        ArgumentNullException.ThrowIfNull(typeface);
+        return Array.Exists(typeface.Split(' ', '-'), static word => word.Equals("Math", StringComparison.OrdinalIgnoreCase));
+    }
+
     /// <summary>Where a line breaks at a binary operator when nothing says otherwise: before the operator.</summary>
     internal const MathBinaryBreak BreakOnBinaryOperator = MathBinaryBreak.Before;
 

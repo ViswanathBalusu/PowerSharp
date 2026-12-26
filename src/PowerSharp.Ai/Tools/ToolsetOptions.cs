@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Threading;
 using Microsoft.Extensions.AI;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Views;
@@ -53,6 +55,7 @@ public sealed record ToolsetOptions : OptionsBase
     /// Gets whether the other tools of spec 40 section 12 are offered too: <c>diff_decks</c>, <c>merge_decks</c>, <c>sanitize_document</c>, <c>bind_template</c>, <c>extract_binding_schema</c>,
     /// <c>pseudo_localize</c>, <c>preview_reflow</c>, <c>export_deck_as_code</c>, <c>import_deck_as_code</c>, <c>export_xliff</c>, <c>export_operation_log</c> and
     /// <c>estimate_rehearsal</c>, and with their services <c>import_markdown</c> (<see cref="MarkdownImporter"/>) and <c>read_provenance</c> (<see cref="ProvenanceReader"/>).
+    /// <c>describe_import_source</c> (spec 31 section 12.2) is among them; it reads PDF files only with <see cref="PdfSourceReader"/>.
     /// A session whose operations include <c>addProvenance</c>, which <c>PowerSharp.Provenance</c> has for hosts with a signer, has <c>add_provenance</c> too.
     /// The other operations of that section need no tool of their own: <c>apply_operations</c> has them. The default is <see langword="false"/>; the MCP server always offers them.
     /// </summary>
@@ -79,6 +82,12 @@ public sealed record ToolsetOptions : OptionsBase
     /// <c>ReadProvenanceTool.Run</c>, or <see langword="null"/> (the default) for no such tool.
     /// </summary>
     public Func<Presentation, string>? ProvenanceReader { get; init; }
+
+    /// <summary>
+    /// Gets what describes a PDF file, as JSON, for the tool <c>describe_import_source</c>, which <c>PowerSharp.Conversion</c> implements as <c>ImportOperations.DescribePdf</c>, or
+    /// <see langword="null"/> (the default) for a host that does not import PDF files. The stream belongs to the tool.
+    /// </summary>
+    public Func<Stream, CancellationToken, string>? PdfSourceReader { get; init; }
 
     /// <summary>Gets further tools of the host, which come after the built-in ones and must not share a name with them.</summary>
     public IReadOnlyList<AIFunction> AdditionalTools { get; init; } = [];

@@ -12,11 +12,14 @@ using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Conversion.Export;
 using PowerSharp.Export.Svg;
 using PowerSharp.Export.Svg.Requests;
+using PowerSharp.Export.Web;
+using PowerSharp.Export.Web.Requests;
 using PowerSharp.Export.Xps;
 using PowerSharp.Export.Xps.Requests;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
+using PowerSharp.Rendering.Export.Requests;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Raster.Contracts;
 using PowerSharp.Shapes;
@@ -29,24 +32,14 @@ public sealed partial class ExportOperations
 {
     private static readonly TiffOptions s_tiff = new();
 
-    // A member of another format would be ignored, and one without options yet cannot do what it says: both are told.
+    // A member of another format would be ignored, so it is told.
     private static void CheckFormatOptions(Plan plan, List<OpError> errors)
     {
         foreach ((string name, JsonElement? json) in plan.Request.FormatOptions)
         {
-            if (json is not { } options)
-            {
-                continue;
-            }
-
-            if (name != plan.Format.Name)
+            if (json is not null && name != plan.Format.Name)
             {
                 errors.Add(ExportRequestJson.Error(PsaCodes.SchemaViolation, "/" + name, "The member belongs to the format " + name + ".", ["format: " + name], plan.Format.Name));
-            }
-            else if (!plan.Format.HasOptions && (options.ValueKind != JsonValueKind.Object || options.EnumerateObject().Any()))
-            {
-                errors.Add(ExportRequestJson.Error(
-                    PsaCodes.SchemaViolation, "/" + name, "The format " + name + " has no options in a request yet.", ["{}"], hint: "Leave the member out. The export uses the defaults."));
             }
         }
     }
@@ -98,9 +91,44 @@ public sealed partial class ExportOperations
             case ExportFormat.Tiff:
                 plan.Tiff = MapTiff(plan.Request.Tiff, page, errors);
                 break;
+            case ExportFormat.Html:
+                plan.Html = WebRequestMapper.MapHtml(plan.Request.Html, HtmlNotesOptions.FromPageLayout(plan.Layout), out bool hasFiles, errors);
+                plan.HasWebFiles = hasFiles;
+                break;
+            case ExportFormat.Html5:
+                plan.Html5 = WebRequestMapper.MapHtml5(plan.Request.Html5, HtmlNotesOptions.FromPageLayout(plan.Layout), out bool hasParts, errors);
+                plan.HasWebFiles = hasParts;
+                break;
+            case ExportFormat.Markdown:
+                plan.Markdown = WebRequestMapper.MapMarkdown(plan.Request.Markdown, errors);
+                break;
+            case ExportFormat.Xaml:
+                plan.Xaml = WebRequestMapper.MapXaml(plan.Request.Xaml, out bool hasPattern, errors);
+                plan.HasXamlNames = hasPattern;
+                break;
+            case ExportFormat.Gif:
+                plan.Gif = WebRequestMapper.MapGif(plan.Request.Gif, errors);
+                break;
+            case null:
+                plan.Frames = WebRequestMapper.MapFrames(plan.Request.Frames, MaxFrames, errors);
+                break;
             default:
                 break;
         }
+    }
+
+    // Some web formats have an option of their own for hidden slides (spec 30 section 12.1); the slides are selected before the options are read.
+    private static bool AsksForHiddenSlides(ExportRequest request)
+    {
+        foreach ((string name, JsonElement? json) in request.FormatOptions)
+        {
+            if (name == request.Format && json is { ValueKind: JsonValueKind.Object } options && options.TryGetProperty("includeHiddenSlides", out JsonElement hidden))
+            {
+                return hidden.ValueKind == JsonValueKind.True;
+            }
+        }
+
+        return false;
     }
 
     private static RasterOptions? MapRaster(JsonElement? json, string slot, RasterFormat format, RasterSize page, List<OpError> errors)

@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Threading;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
@@ -62,9 +63,9 @@ internal sealed class InkRenderer : IElementPart
     }
 
     // The box of the strokes in the space of the frame, or null when no trace draws anything.
-    internal static RectangleF? GetStrokeBounds(ElementContext element, InkShape shape)
+    internal static RectangleF? GetStrokeBounds(InkShape shape, SizeF size, CancellationToken cancellation)
     {
-        Size2D extent = new(Length.FromPoints(element.Size.Width), Length.FromPoints(element.Size.Height));
+        Size2D extent = new(Length.FromPoints(size.Width), Length.FromPoints(size.Height));
         if (shape.GetFrameMapping(extent) is not { } mapping)
         {
             return null;
@@ -73,7 +74,7 @@ internal sealed class InkRenderer : IElementPart
         float left = float.MaxValue, top = float.MaxValue, right = float.MinValue, bottom = float.MinValue;
         for (int i = 0; i < shape.Traces.Count; i++)
         {
-            element.Page.CancellationToken.ThrowIfCancellationRequested();
+            cancellation.ThrowIfCancellationRequested();
             InkTrace trace = shape.Traces[i];
             InkPressureScale pressure = GetPressure(shape, i);
             float width = (float)(trace.Brush.Width.Emu / EmuPerPoint);

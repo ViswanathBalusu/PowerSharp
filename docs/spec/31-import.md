@@ -1251,7 +1251,7 @@ The operations of the HTML import:
 
 - `importHtml` has `overrideLocks` as the other text operations. `images` does not take `pictures` there (PSA3805).
 - The limit of 200 slides is checked by importing into a copy when the text has more than 800 characters.
-- The hosts add `HtmlImportOperationModule.Instance` and `PdfImportOperationModule` themselves (FR-IMP-470). A host that can draw pages gives its rasterizer to `PdfImportOperationModule.Create`; without one the modes `picture` and `pictureWithText` are refused (PSA3113). A layout that is not found gives PSA3803 for a ref and PSA0712 for a name or a type. The command line and the MCP server use `OperationRegistry.Core` and do not offer these operations yet.
+- The hosts add `HtmlImportOperationModule.Instance` and `PdfImportOperationModule` themselves (FR-IMP-470). A host that can draw pages gives its rasterizer to `PdfImportOperationModule.Create`; without one the modes `picture` and `pictureWithText` are refused (PSA3113). A layout that is not found gives PSA3803 for a ref and PSA0712 for a name or a type. `ImportOperations.Registry` of `PowerSharp.Conversion` has the operations of the core and of both packages, with the managed rasterizer; the command line and the MCP server use it. The MCP server resolves `path` through its sandbox (spec 39), and the command `apply` in the folder of the batch and below it (the current folder when the batch comes from the standard input). Both do so for the import operations and `describe_import_source` only; pictures, media and links by path stay refused.
 
 ### 12.4 Operation error codes
 

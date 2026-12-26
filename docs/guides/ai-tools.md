@@ -103,4 +103,6 @@ using var server = new PowerSharpMcpServer(options);
 
 The server can read and write files only below `AllowedRoots`; without a root it has no files at all. A path that leaves the folder is refused, also through a symbolic link. It runs over standard input and output (`RunStdioAsync`), over any pair of streams (`RunAsync`) and over HTTP (`StartHttpAsync`, or `MapPowerSharpMcp` in your own application). The [README of the package](../../src/PowerSharp.Mcp/README.md) shows how to set up HTTP with authorization.
 
+The server also offers the tools for reports, comparison and conversion (`IncludeReportTools`, `IncludeEnhancementTools`); all of them are in the [catalog](../mcp/tool-catalog.md). One of them, `describe_import_source`, says what is in a PDF file, a workbook or a CSV file, so that the model can choose pages, a range or a chart for `importPdfPages`, `importWorkbookTable` or `importWorkbookChart`. In your own program it reads PDF files when you set `PdfSourceReader = ImportOperations.DescribePdf`. The operations for PDF and HTML are in the server by default; when you set `Session`, as above, add `Operations = ImportOperations.Registry` to keep them.
+
 Approvals go to the person at the client, when the client can show a form. Set `Tools.Approval` for clients that cannot; without both, nobody is asked.

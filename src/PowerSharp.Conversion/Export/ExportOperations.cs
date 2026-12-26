@@ -131,6 +131,7 @@ public sealed partial class ExportOperations : IPresentationExporter
             throw new RefusedException(error);
         }
 
+        read = read with { IncludeHidden = read.IncludeHidden ?? AsksForHiddenSlides(read) };
         plan.Request = read;
         if (read.IfMatchVersion is { } expected && expected != presentation.Version)
         {
@@ -558,12 +559,15 @@ public sealed partial class ExportOperations : IPresentationExporter
             Tiff = plan.Tiff,
             Svg = plan.Svg?.Svg,
             Emf = plan.Emf?.Emf,
-            Html = new HtmlExportOptions { Notes = HtmlNotesOptions.FromPageLayout(plan.Layout) },
-            Html5 = new Html5ExportOptions { Notes = HtmlNotesOptions.FromPageLayout(plan.Layout) },
+            Html = plan.Html,
+            Html5 = plan.Html5,
+            Markdown = plan.Markdown,
+            Xaml = plan.Xaml,
+            Gif = plan.Gif,
         });
 
         // Names in a ZIP file are made here and not from the deck.
-        string name = (execution.Files is null ? "presentation" : execution.BaseName) + plan.Extension;
+        string name = plan.IsZip && plan.Markdown is { } markdown ? markdown.FileName : (execution.Files is null ? "presentation" : execution.BaseName) + plan.Extension;
         using ZipExportOutput? zip = plan.IsZip ? new ZipExportOutput(stream!, leaveOpen: true) : null;
         IExportOutput output = execution.Files ?? (IExportOutput?)zip ?? new Converter.SingleOutput(stream!);
         if (format.Format is not { } known)
@@ -586,18 +590,19 @@ public sealed partial class ExportOperations : IPresentationExporter
         {
             NameOf = (_, position) => names is null ? FormattableString.Invariant($"slide-{position:000}{format.Extension}") : names[position],
             Progress = host.Progress,
+            HasFiles = plan.HasWebFiles,
+            HasOwnNames = plan.HasXamlNames,
         };
         return FormatDispatch.Write(presentation, known, plan.Positions, target, plan.HasExternalFiles ? options with { Svg = options.Svg! with { Resources = output } } : options, ct);
     }
 
     private static FrameGenerationOptions FrameOptions(Plan plan, RenderOptions rendering, IDiagnosticsSink sink)
     {
-        return new FrameGenerationOptions
+        return (plan.Frames ?? new FrameGenerationOptions()) with
         {
             Pages = ExportPageSelection.FromPositions([.. plan.Positions]) with { IncludeHidden = true },
             IncludeHiddenSlides = true,
             Rendering = rendering with { Diagnostics = sink },
-            MaxFrames = MaxFrames,
         };
     }
 
@@ -691,13 +696,31 @@ public sealed partial class ExportOperations : IPresentationExporter
 
         public EmfDeckOptions? Emf { get; set; }
 
+        public HtmlExportOptions? Html { get; set; }
+
+        public Html5ExportOptions? Html5 { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether a web page has files beside it.</summary>
+        public bool HasWebFiles { get; set; }
+
+        public MarkdownExportOptions? Markdown { get; set; }
+
+        public XamlExportOptions? Xaml { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the request names the pages of XAML.</summary>
+        public bool HasXamlNames { get; set; }
+
+        public GifExportOptions? Gif { get; set; }
+
+        public FrameGenerationOptions? Frames { get; set; }
+
         /// <summary>Gets or sets the shapes that are written in place of the slides.</summary>
         public IReadOnlyList<Shape> Shapes { get; set; } = [];
 
         /// <summary>Gets a value indicating whether pictures or fonts of SVG are files of their own.</summary>
         public bool HasExternalFiles => Svg is { } deck && (deck.Svg.Images == SvgResourceMode.External || deck.Svg.Fonts == SvgFontMode.Link);
 
-        public bool HasSeveralFiles => Format.Format is null or ExportFormat.Xaml || HasExternalFiles || (IsPerSlide(Format) && (Shapes.Count > 0 ? Shapes.Count : Positions.Count) > 1);
+        public bool HasSeveralFiles => Format.Format is null or ExportFormat.Xaml || HasExternalFiles || HasWebFiles || (IsPerSlide(Format) && (Shapes.Count > 0 ? Shapes.Count : Positions.Count) > 1);
 
         public string MediaType => IsZip ? ExportFormatCatalog.ZipMediaType : Xps is { } xps ? XpsRequestValidator.FileOf(xps.Variant).MediaType : Format.MediaType;
 

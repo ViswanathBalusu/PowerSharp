@@ -874,6 +874,8 @@ PowerSharp.Ai.ToolsetOptions.IncludeFeatureTools.get -> bool
 PowerSharp.Ai.ToolsetOptions.IncludeFeatureTools.init -> void
 PowerSharp.Ai.ToolsetOptions.MarkdownImporter.get -> PowerSharp.Ai.MarkdownDeckImport?
 PowerSharp.Ai.ToolsetOptions.MarkdownImporter.init -> void
+PowerSharp.Ai.ToolsetOptions.PdfSourceReader.get -> System.Func<System.IO.Stream!, System.Threading.CancellationToken, string!>?
+PowerSharp.Ai.ToolsetOptions.PdfSourceReader.init -> void
 PowerSharp.Ai.ToolsetOptions.ProvenanceReader.get -> System.Func<PowerSharp.Presentation!, string!>?
 PowerSharp.Ai.ToolsetOptions.ProvenanceReader.init -> void
 virtual PowerSharp.Ai.MarkdownDeckImport.Invoke(string! markdown, string? template, string? splitOn, System.Func<string!, PowerSharp.Presentation?>! findDeck, System.Func<PowerSharp.Presentation!, string!>! keepDeck, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<PowerSharp.AgentInterface.Tools.NewDeckResult!>!

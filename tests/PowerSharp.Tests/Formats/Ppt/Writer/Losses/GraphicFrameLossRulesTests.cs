@@ -238,9 +238,15 @@ public sealed class GraphicFrameLossRulesTests
         empty.Expect("PS2262", ConversionLossKind.Dropped, LossSeverity.DataLoss, "zoom");
     }
 
+    // A service draws the strokes only when they are no longer those of the picture.
     [TestMethod]
+    [DataRow(DocumentFormat.Ppt, false)]
+    [DataRow(DocumentFormat.Ppt, true)]
+    [DataRow(DocumentFormat.Odp, false)]
+    [DataRow(DocumentFormat.Odp, true)]
     [Requirement("FR-PPT-366")]
-    public void Ink_OfAFileWithAPicture_IsThatPicture()
+    [Requirement("FR-ODP-414")]
+    public void Ink_OfAFileWithAPicture_IsThatPictureUntilItIsEdited(DocumentFormat format, bool isEdited)
     {
         using var source = Presentation.Create();
         _ = source.Slides.Add(Blank(source)).Shapes.Shapes.AddInk(Traces(), s_bounds);
@@ -256,12 +262,23 @@ public sealed class GraphicFrameLossRulesTests
         var collector = new ConversionReportCollector();
         using var output = new MemoryStream();
 
-        presentation.Save(output, DocumentFormat.Ppt, new SaveOptions { Ppt = new PptSaveOptions { ReportCollector = collector } });
+        var service = new Renderer(s_png);
+        if (isEdited)
+        {
+            _ = presentation.Slides[0].Shapes.Shapes.OfType<PowerSharp.Objects.InkShape>().Single().AddTrace(Traces()[0].Points, Traces()[0].Brush);
+        }
+
+        presentation.Save(output, format, new SaveOptions { Layout = new LayoutServices { InkSnapshot = service }, Ppt = new PptSaveOptions { ReportCollector = collector }, Odp = new PowerSharp.Formats.Odf.OdpSaveOptions { ReportCollector = collector } });
         output.Position = 0;
 
         var result = new Result(collector.Report!, Presentation.Load(output));
-        result.Expect("PS2261", ConversionLossKind.Rasterized, LossSeverity.Major, "ink");
-        AssertPlace(result.Slide.Shapes.Shapes.OfType<PictureFrame>().Single());
+        Assert.AreEqual(isEdited ? 1 : 0, service.Count);
+        result.Expect(format == DocumentFormat.Ppt ? "PS2261" : "PS2359", ConversionLossKind.Rasterized, LossSeverity.Major, format == DocumentFormat.Ppt ? "ink" : "graphicFrame.Ink");
+        PictureFrame picture = result.Slide.Shapes.Shapes.OfType<PictureFrame>().Single();
+        if (!isEdited)
+        {
+            AssertPlace(picture);
+        }
     }
 
     [TestMethod]
@@ -271,6 +288,34 @@ public sealed class GraphicFrameLossRulesTests
         Result result = Save(
             static slide => slide.Shapes.Shapes.AddInk(Traces()),
             null);
+
+        result.Expect("PS2261", ConversionLossKind.Dropped, LossSeverity.DataLoss, "ink");
+        Assert.IsEmpty(result.Slide.Shapes.Shapes);
+    }
+
+    // The picture reaches beyond the frame, as the pen does.
+    [TestMethod]
+    [Requirement("FR-PPT-366")]
+    public void Ink_WithoutAPicture_IsDrawnByTheService()
+    {
+        var service = new Renderer(s_png);
+
+        Result result = Save(static slide => slide.Shapes.Shapes.AddInk(Traces(), s_bounds).Name = "Ink", new LayoutServices { InkSnapshot = service });
+
+        result.Expect("PS2261", ConversionLossKind.Rasterized, LossSeverity.Major, "ink");
+        Assert.AreEqual(1, service.Count);
+        ShapeFrame frame = result.Find<PictureFrame>("Ink").GetEffectiveFrame().Value;
+        Assert.AreEqual(1.2, frame.X.ToCentimeters(), 0.01);
+        Assert.AreEqual(2, frame.Y.ToCentimeters(), 0.01);
+        Assert.AreEqual(9.6, frame.Width.ToCentimeters(), 0.01);
+        Assert.AreEqual(7, frame.Height.ToCentimeters(), 0.01);
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-366")]
+    public void Ink_ThatTheServiceCannotDraw_IsLostData()
+    {
+        Result result = Save(static slide => slide.Shapes.Shapes.AddInk(Traces()), new LayoutServices { InkSnapshot = new Renderer([]) });
 
         result.Expect("PS2261", ConversionLossKind.Dropped, LossSeverity.DataLoss, "ink");
     }
@@ -498,7 +543,7 @@ public sealed class GraphicFrameLossRulesTests
         }
     }
 
-    private sealed class Renderer(byte[] picture) : IChartSnapshotService, IMathSnapshotService
+    private sealed class Renderer(byte[] picture) : IChartSnapshotService, IMathSnapshotService, IInkSnapshotService
     {
         internal int Count { get; private set; }
 
@@ -512,6 +557,12 @@ public sealed class GraphicFrameLossRulesTests
         {
             Count++;
             return picture;
+        }
+
+        public InkSnapshot? RenderPicture(PowerSharp.Objects.InkShape ink, int dotsPerInch, CancellationToken cancellationToken)
+        {
+            Count++;
+            return picture.Length == 0 ? null : new InkSnapshot(picture, new RelativeRect(Ratio.FromPercent(-10), Ratio.FromPercent(-20), Ratio.FromPercent(-10), Ratio.FromPercent(-20)));
         }
     }
 

@@ -7,6 +7,7 @@ using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.RichText;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Agent.Operations.SmartArt;
@@ -38,19 +39,60 @@ public sealed class SuggestedFixTests
         AssertReduces(presentation, rule);
     }
 
-    // The split into two slides of section 12.4 needs duplicateSlide, which there is no operation for, and no layout with a definition
-    // holds more nodes than another of its category yet.
+    // No layout with a definition holds more nodes than another of its category, so the nodes go to copies of the slide.
     [TestMethod]
-    public void PSL1801_SuggestsNoLayoutWhenNoneOfTheCategoryHoldsMore()
+    [DataRow(9, "1-8;9-9")]
+    [DataRow(20, "1-8;9-16;17-20")]
+    public void PSL1801_SplitsTheNodesOverCopiesOfTheSlide(int nodes, string expected)
     {
         using Presentation presentation = Deck(SmartArtLayout.BasicProcess);
         SmartArtDiagram diagram = Frame(presentation).Diagram;
-        while (diagram.Nodes.Count <= 8)
+        while (diagram.Nodes.Count < nodes)
         {
             _ = diagram.AddNode("more");
         }
 
-        Assert.IsEmpty(Findings(presentation, "PSL1801").Single().SuggestedOps);
+        for (int i = 0; i < nodes; i++)
+        {
+            SmartArtNode node = diagram.Nodes[i];
+            node.SetText(FormattableString.Invariant($"{i + 1}"));
+            node.Text.Paragraphs[0].Runs.Single().Properties.Bold = true;
+        }
+
+        _ = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
+        LintFinding finding = Findings(presentation, "PSL1801").Single();
+        ApplyResult result = presentation.Apply([.. finding.SuggestedOps], FakeLayoutService.Options);
+
+        Assert.AreEqual(ApplyStatus.Applied, result.Status, string.Join("; ", result.Errors));
+        Assert.IsEmpty(Findings(presentation, "PSL1801"));
+        SmartArtNode[][] parts = [.. presentation.Slides.Select(static slide => slide.Shapes.Shapes.OfType<SmartArtFrame>().SelectMany(static frame => frame.Diagram.Nodes).ToArray())];
+        Assert.IsEmpty(parts[^1], "The copies stand behind the slide.");
+        Assert.AreEqual(expected, string.Join(';', parts[..^1].Select(static part => SmartArtTextScope.TextOf(part[0]) + "-" + SmartArtTextScope.TextOf(part[^1]))));
+
+        // The nodes are those of before: their format, and the child of the first.
+        Assert.IsTrue(parts.SelectMany(static part => part).All(static node => node.Text.Paragraphs[0].Runs.Single().Properties.Bold == true));
+        Assert.AreEqual("Scope", SmartArtTextScope.TextOf(parts[0][0].Children.Single()));
+    }
+
+    [TestMethod]
+    public void PSL1803_AnEmptyNodeWithChildren_GivesThemItsPlace()
+    {
+        using Presentation presentation = Deck();
+        Node(presentation, "Plan").SetText(string.Empty);
+
+        AssertReduces(presentation, "PSL1803");
+
+        Assert.AreEqual("Scope,Build", Tree(presentation));
+    }
+
+    [TestMethod]
+    public void PSL1803_AnAssistantIsNotMovedToTheTopLevel()
+    {
+        using Presentation presentation = Deck(SmartArtLayout.OrganizationChart);
+        Node(presentation, "Scope").SetAssistant(true);
+        Node(presentation, "Plan").SetText(string.Empty);
+
+        Assert.IsEmpty(Findings(presentation, "PSL1803").Single().SuggestedOps);
     }
 
     [TestMethod]

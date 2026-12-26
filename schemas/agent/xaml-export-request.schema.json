@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/xaml-export-request/1.0/xaml-export-request.schema.json",
+  "title": "XamlExportRequest",
+  "description": "The options of XAML pages in an export request.",
+  "type": "object",
+  "properties": {
+    "includeHiddenSlides": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "The same as includeHidden of the request, which wins when both are given."
+    },
+    "text": {
+      "enum": [
+        "glyphs",
+        "outlines",
+        null
+      ],
+      "description": "Whether text is glyphs of font files, the default, or outlines."
+    },
+    "fileNamePattern": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256,
+      "pattern": "^[^{}]*\\{0\\}[^{}]*\\.xaml$",
+      "description": "The names of the pages; {0} is the number of the slide."
+    }
+  },
+  "additionalProperties": false
+}

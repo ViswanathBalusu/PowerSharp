@@ -1555,7 +1555,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.26.05 — Ink as a picture in ODP and PPT
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T23.26.03, S15.23
 - Spec: FR-ODP-414

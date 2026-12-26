@@ -588,7 +588,7 @@ public enum HiddenReason { DepthNotShown, TypeFiltered, CountLimited, ConditionE
 | FR-SMA-049 | `SetText` MUST replace the node's paragraphs with one paragraph per `\n`-separated line, each holding one run with the first existing run's properties, and MUST NOT change `custT`. | P0 | M4 | U |
 | FR-SMA-050 | Every edit MUST mark the presentation tree and the drawing stale, and MUST leave the points, presentation points and overrides of untouched nodes unchanged on save. | P0 | M4 | R |
 | FR-SMA-051 | Removing every node MUST be allowed and MUST leave a valid diagram holding only the document point. | P2 | M4 | U |
-| FR-SMA-052 | `SetNodes` MUST replace the node tree with the given specs, reusing existing nodes whose `Key` is given (keeping model IDs and overrides) and creating the rest. A key that is given twice or names no node MUST throw `ArgumentException` before anything changes. | P1 | M4 | U |
+| FR-SMA-052 | `SetNodes` MUST replace the node tree with the given specs, reusing existing nodes whose `Key` is given (keeping model IDs and overrides) and creating the rest. A node that is used again with the same text MUST keep the formatting of each of its runs. A key that is given twice or names no node MUST throw `ArgumentException` before anything changes. | P1 | M4 | U |
 | FR-SMA-053 | Each typed edit MUST be one model mutation for versioning and history ([01] §6) and MUST behave exactly like the matching operation of section 12 (FR-ARC-090 in [01]). | P0 | M4 | U |
 | FR-SMA-054 | `SetLayout` MUST replace the layout definition with the library copy or the given definition, update `loTypeId` and `loCatId` on the document point, rebuild the presentation tree, and keep each override whose presentation name exists in the new layout when `KeepNodeFormatting` is true. | P1 | M4 | U |
 | FR-SMA-055 | `SetLayout` MUST keep every node, including nodes the new layout cannot show; those become hidden (FR-SMA-137), not deleted. | P1 | M4 | U |
@@ -1373,6 +1373,11 @@ All operations follow the [38] envelope, validation pipeline and results. Common
 | PSL1808 | info | core | Drawing stale in a deck saved without the rendering package (viewers without a layout engine show an empty frame) | `refreshSmartArtDrawing` |
 | PSL1809 | info | core | Per-node overrides on more than half of the nodes | `setSmartArtNodeFormat` with `reset` per node; `setSmartArtStyle` |
 | PSL1810 | info | core | Branch style declared in a layout that ignores it | `setOrgChartBranch` null |
+
+How the suggestions are made:
+
+- PSL1801: a layout is suggested when one of the category holds the nodes; otherwise the split. The nodes keep their IDs, so they keep their formatting.
+- PSL1803: `deleteSmartArtNode`, with `mode` `promoteChildren` for a node with children; no suggestion for a top-level node with an assistant below it, which cannot stand on the top level.
 
 Accessibility of the frame is covered by the generic rules: PSL3810 (missing alt text) and PSL3823 (contrast, computed on the engine's output shapes). SmartArt text is reported by PSL1804 instead of PSL3824 so a small diagram font yields one finding with diagram-specific fixes.
 

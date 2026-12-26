@@ -1,0 +1,6 @@
+$ powersharp validate @deck.pptx @damaged.pptx --strict --json
+exit code 1
+--- standard output
+{"command":"validate","threshold":"warning","counted":1,"results":[{"input":"@/deck.pptx","findings":[]},{"input":"@/damaged.pptx","findings":[{"ruleId":"PS0410","level":"warning","message":"A value could not be parsed for its type, or a required value is missing; the default is used.","refs":[],"partNames":["/ppt/slides/slide1.xml"],"properties":{"category":"sourceCorruption","line":2,"column":839,"xmlPath":"p:sld/p:cSld/p:spTree/p:sp/p:spPr/a:xfrm/a:off/@x"}}]}]}
+--- standard error
+--- new files

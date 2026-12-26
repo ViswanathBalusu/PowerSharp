@@ -22,7 +22,7 @@ namespace PowerSharp.Tests.Agent.Lint.SmartArt;
 public sealed class StructureRuleTests
 {
     [TestMethod]
-    public void TooManyNodes_AreReported_AndARoomierLayoutClearsIt()
+    public void TooManyNodes_AreReported_AndTheSuggestionClearsIt()
     {
         using Presentation presentation = Deck(SmartArtLayout.BasicProcess);
         SmartArtLayoutInfo info = SmartArtLibrary.BuiltIn.Layouts.Single(static layout => layout.Layout == SmartArtLayout.BasicProcess);
@@ -37,12 +37,11 @@ public sealed class StructureRuleTests
 
         Assert.AreEqual(FrameRef(presentation), finding.Ref.ToString());
         bool roomier = SmartArtLibrary.BuiltIn.Layouts.Any(layout => layout.IsAvailable && layout.Category == info.Category && layout.RecommendedMaxNodes >= diagram.Nodes.Count);
-        Assert.AreEqual(roomier ? 1 : 0, finding.SuggestedOps.Count);
-        if (roomier)
-        {
-            Apply(presentation, finding);
-            Assert.IsEmpty(Findings(presentation, "PSL1801"));
-        }
+
+        // Without a roomier layout the nodes go to a copy of the slide: duplicateSlide, and setSmartArtNodes on both.
+        Assert.AreEqual(roomier ? 1 : 3, finding.SuggestedOps.Count);
+        Apply(presentation, finding);
+        Assert.IsEmpty(Findings(presentation, "PSL1801"));
     }
 
     [TestMethod]

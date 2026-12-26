@@ -192,6 +192,47 @@ public sealed class OdfGraphicFrameLossTests
     }
 
     [TestMethod]
+    [DataRow(DocumentFormat.Odp)]
+    [DataRow(DocumentFormat.Fodp)]
+    public void Ink_WithADrawingService_BecomesThePicture(DocumentFormat format)
+    {
+        (ConversionReport report, Presentation loaded, _) = Save(static slide => AddInk(slide).Name = "Ink", format, new LayoutServices { InkSnapshot = new InkDrawer() });
+        using (loaded)
+        {
+            ConversionLoss loss = Loss(report, "PS2359");
+            Assert.AreEqual(ConversionLossKind.Rasterized, loss.Kind);
+            Assert.AreEqual(LossSeverity.Major, loss.Severity);
+            Assert.AreEqual("graphicFrame.Ink", loss.Feature);
+            ShapeFrame frame = Assert.IsInstanceOfType<PictureFrame>(loaded.Slides[0].Shapes.FindByName("Ink").Single()).GetEffectiveFrame().Value;
+            Assert.AreEqual(1.2, frame.X.ToCentimeters(), 0.01);
+            Assert.AreEqual(2, frame.Y.ToCentimeters(), 0.01);
+            Assert.AreEqual(9.6, frame.Width.ToCentimeters(), 0.01);
+            Assert.AreEqual(7, frame.Height.ToCentimeters(), 0.01);
+        }
+    }
+
+    [TestMethod]
+    public void Ink_WithoutADrawingService_IsReportedAsLostData()
+    {
+        (ConversionReport report, Presentation loaded, _) = Save(static slide => AddInk(slide).Name = "Ink");
+        using (loaded)
+        {
+            ConversionLoss loss = Loss(report, "PS2359");
+            Assert.AreEqual(ConversionLossKind.Dropped, loss.Kind);
+            Assert.AreEqual(LossSeverity.DataLoss, loss.Severity);
+            Assert.IsEmpty(loaded.Slides[0].Shapes.FindByName("Ink"));
+            Assert.IsEmpty(loaded.Slides[0].Shapes.Shapes.OfType<PictureFrame>());
+        }
+    }
+
+    private static PowerSharp.Objects.InkShape AddInk(Slide slide)
+    {
+        var brush = new PowerSharp.Objects.InkBrush(null, ColorSpec.FromHex("#FF0000"), new Length(18_000), new Length(18_000), default, default, false, false, false, true, default, null);
+        PowerSharp.Objects.InkPoint[] points = [new(s_bounds.X, s_bounds.Y, null, null), new(s_bounds.Right, s_bounds.Bottom, null, null)];
+        return slide.Shapes.Shapes.AddInk([new PowerSharp.Objects.InkTrace(null, brush, points, null, null)], s_bounds);
+    }
+
+    [TestMethod]
     public void Frames_WithTheFailPolicy_WriteNothing()
     {
         using var presentation = Presentation.Create();
@@ -201,6 +242,15 @@ public sealed class OdfGraphicFrameLossTests
         _ = Assert.ThrowsExactly<FeatureNotSupportedException>(() => presentation.Save(stream, DocumentFormat.Odp, new SaveOptions { Odp = new OdpSaveOptions { LossPolicy = ConversionLossPolicy.Fail } }));
 
         Assert.AreEqual(0, stream.Length);
+    }
+
+    /// <summary>Gives a picture that reaches beyond the frame by a tenth of its width and a fifth of its height on each side.</summary>
+    private sealed class InkDrawer : IInkSnapshotService
+    {
+        public InkSnapshot? RenderPicture(PowerSharp.Objects.InkShape ink, int dotsPerInch, CancellationToken cancellationToken)
+        {
+            return new InkSnapshot(s_png, new RelativeRect(Ratio.FromPercent(-10), Ratio.FromPercent(-20), Ratio.FromPercent(-10), Ratio.FromPercent(-20)));
+        }
     }
 
     /// <summary>Lays every diagram out as one shape.</summary>

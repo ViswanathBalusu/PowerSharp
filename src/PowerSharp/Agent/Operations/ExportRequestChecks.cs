@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -33,6 +34,16 @@ internal sealed class ExportRequestChecks(ICollection<OpError> errors)
             errors.Add(ExportRequestJson.Error(
                 PsaCodes.ValueOutOfRange, pointer, "The text is too long.",
                 [string.Create(CultureInfo.InvariantCulture, $"at most {max} characters")], string.Create(CultureInfo.InvariantCulture, $"{value.Length} characters")));
+        }
+    }
+
+    /// <summary>Checks the length of a text whose limit is in bytes of UTF-8.</summary>
+    public void Text(string value, int maxBytes, string pointer, string expected)
+    {
+        int bytes = Encoding.UTF8.GetByteCount(value);
+        if (bytes > maxBytes)
+        {
+            errors.Add(ExportRequestJson.Error(PsaCodes.ValueOutOfRange, pointer, "The text is too long.", [expected], string.Create(CultureInfo.InvariantCulture, $"{bytes} bytes")));
         }
     }
 

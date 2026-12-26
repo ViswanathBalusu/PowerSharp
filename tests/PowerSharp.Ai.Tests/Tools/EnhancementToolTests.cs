@@ -19,7 +19,7 @@ namespace PowerSharp.Ai.Tests.Tools;
 [Requirement("FR-ENH-905")]
 public sealed class EnhancementToolTests
 {
-    private static readonly string[] s_reading = ["diff_decks", "extract_binding_schema", "preview_reflow", "export_deck_as_code", "export_xliff", "export_operation_log", "estimate_rehearsal", "read_provenance"];
+    private static readonly string[] s_reading = ["diff_decks", "extract_binding_schema", "preview_reflow", "export_deck_as_code", "export_xliff", "export_operation_log", "estimate_rehearsal", "read_provenance", "describe_import_source"];
 
     private static readonly string[] s_destructive = ["merge_decks", "sanitize_document"];
 
@@ -129,6 +129,7 @@ public sealed class EnhancementToolTests
             ("estimate_rehearsal", $$"""{"deck":"{{one}}","wordsPerMinute":120}"""),
             ("read_provenance", $$"""{"deck":"{{one}}"}"""),
             ("sanitize_document", $$"""{"deck":"{{one}}","categories":["speakerNotes"]}"""),
+            ("describe_import_source", """{"source":{"dataUri":"data:text/csv,Region%2CSales%0ANorth%2C12"}}"""),
         ];
         var script = new FunctionCallScript();
         foreach ((string name, string arguments) in calls)

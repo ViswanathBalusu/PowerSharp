@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text.Json;
+using PowerSharp.Formats;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf;
 using PowerSharp.Formats.Ppt;
@@ -51,11 +52,13 @@ public sealed class CompatFixturesTests
         Assert.AreEqual(string.Empty, string.Join(", ", loaded.LoadReport.Repairs.Select(static repair => repair.Code + " " + repair.Description)));
     }
 
-    // What the manifest names as omitted is a loss of data in the report of the save.
+    // The ink has no picture: the save draws one, and without a service that draws it leaves the ink out and says so.
     [TestMethod]
-    [DataRow(DocumentFormat.Ppt, "PS2261")]
-    [DataRow(DocumentFormat.Odp, "PS2359")]
-    public void AnOmittedShape_IsReported(DocumentFormat format, string code)
+    [DataRow(DocumentFormat.Ppt, "PS2261", true)]
+    [DataRow(DocumentFormat.Odp, "PS2359", true)]
+    [DataRow(DocumentFormat.Ppt, "PS2261", false)]
+    [DataRow(DocumentFormat.Odp, "PS2359", false)]
+    public void TheInk_IsReportedAsAPictureOrAsLost(DocumentFormat format, string code, bool isDrawn)
     {
         var collector = new ConversionReportCollector();
         using Presentation built = CompatFixtures.Create("ink");
@@ -63,15 +66,15 @@ public sealed class CompatFixturesTests
 
         var options = new SaveOptions
         {
-            Layout = RenderingLayoutServices.Default,
+            Layout = isDrawn ? RenderingLayoutServices.Default : LayoutServices.None,
             Ppt = new PptSaveOptions { ReportCollector = collector },
             Odp = new OdpSaveOptions { ReportCollector = collector },
         };
         built.Save(output, format, options);
 
         ConversionLoss loss = collector.Report!.Losses.Single(loss => loss.Code == code);
-        Assert.AreEqual(ConversionLossKind.Dropped, loss.Kind);
-        Assert.AreEqual(LossSeverity.DataLoss, loss.Severity);
+        Assert.AreEqual(isDrawn ? ConversionLossKind.Rasterized : ConversionLossKind.Dropped, loss.Kind);
+        Assert.AreEqual(isDrawn ? LossSeverity.Major : LossSeverity.DataLoss, loss.Severity);
     }
 
     [TestMethod]

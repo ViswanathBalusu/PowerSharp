@@ -23,8 +23,10 @@ namespace PowerSharp.Mcp.Sandbox;
 /// </remarks>
 internal sealed class PathSandbox
 {
+    /// <summary>The code of a path without a file.</summary>
+    internal const string NotFound = "PSA0504";
+
     private const string Denied = "PSA0503";
-    private const string NotFound = "PSA0504";
 
     private const string Hint = "Use a path below a directory that the operator allowed, such as deck.pptx.";
 

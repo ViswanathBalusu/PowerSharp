@@ -32,7 +32,7 @@ internal static class Cli
 
         Options:
           --out <dir>        schema directory (default: schemas/agent below the nearest ancestor of the working directory that holds PowerSharp.slnx)
-          --docs <dir>       docs directory for llms.txt, llms-full.txt and agents/schemas/README.md (default: docs below that ancestor; without
+          --docs <dir>       docs directory for llms.txt, llms-full.txt, ai/export-requests.md and agents/schemas/README.md (default: docs below that ancestor; without
                              --docs the agent documents are skipped when --out is given). The references of the agent skill go to
                              agents/skills/powersharp/references next to it
           --check            compare instead of write (FR-AIX-201, CI): a generated file that is missing or differs, a schema file that no contract
@@ -146,6 +146,10 @@ internal static class Cli
                     (SkillReferencesWriter.OperationsPath, SkillReferencesWriter.WriteOperations(content)),
                     (SkillReferencesWriter.CodesPath, SkillReferencesWriter.WriteCodes(content)),
                 ];
+                if (ExportRequestsWriter.Applies(content))
+                {
+                    agentDocuments = [.. agentDocuments, (ExportRequestsWriter.PagePath, ExportRequestsWriter.Write(content))];
+                }
             }
         }
         catch (SchemaGenException exception)

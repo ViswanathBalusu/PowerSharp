@@ -37,6 +37,7 @@ public sealed class LayoutServicesTests
         (typeof(IChartSnapshotService), "PowerSharp.Formats"),
         (typeof(PowerSharp.Charts.IChartReadabilityScorer), "PowerSharp.Charts"),
         (typeof(IMathSnapshotService), "PowerSharp.Formats"),
+        (typeof(IInkSnapshotService), "PowerSharp.Formats"),
         (typeof(IThumbnailService), "PowerSharp.Formats.Pptx"),
         (typeof(IFontEmbeddingService), "PowerSharp.Formats"),
         (typeof(IImageProcessingService), "PowerSharp.Pictures"),
@@ -191,6 +192,7 @@ public sealed class LayoutServicesTests
         Assert.IsNull(none.SmartArt);
         Assert.IsNull(none.ChartSnapshot);
         Assert.IsNull(none.MathSnapshot);
+        Assert.IsNull(none.InkSnapshot);
         Assert.IsNull(none.Thumbnail);
         Assert.IsNull(none.FontEmbedding);
         Assert.IsNull(none.Images);
@@ -233,6 +235,7 @@ public sealed class LayoutServicesTests
             SmartArt = new FakeSmartArtService(),
             ChartSnapshot = new FakeChartService(),
             MathSnapshot = new FakeMathService(),
+            InkSnapshot = new FakeInkService(),
             Thumbnail = new FakeThumbnailService(),
             FontEmbedding = new FakeFontService(),
             Images = new FakeImageService(),
@@ -336,6 +339,14 @@ public sealed class LayoutServicesTests
         public ReadOnlyMemory<byte> RenderPicture(Shape shape, int dotsPerInch, CancellationToken cancellationToken)
         {
             throw new NotSupportedException();
+        }
+    }
+
+    private sealed class FakeInkService : IInkSnapshotService
+    {
+        public InkSnapshot? RenderPicture(PowerSharp.Objects.InkShape ink, int dotsPerInch, CancellationToken cancellationToken)
+        {
+            return null;
         }
     }
 

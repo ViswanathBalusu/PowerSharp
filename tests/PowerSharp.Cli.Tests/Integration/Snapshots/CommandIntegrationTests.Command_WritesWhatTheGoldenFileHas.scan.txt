@@ -1,0 +1,9 @@
+$ powersharp scan @link.pptx
+exit code 0
+--- standard output
+@/link.pptx: info security.externalLink: Links that lead out of the file: 1 of the kind hyperlink with the scheme https. [slide:256/shape:2/text/para:0/run:0]
+@/link.pptx: warning PSL4034: Link text domain differs from the target domain. The text shows bank.example and the link leads to thief.example. [slide:256/shape:2/text/para:0/run:0]
+@/link.pptx: 2 findings
+This is a static scan of the listed checks. Nothing was run, opened or fetched. It is no verdict and not exhaustive: a finding does not prove that the file is harmful, and no findings do not prove that it is safe.
+--- standard error
+--- new files

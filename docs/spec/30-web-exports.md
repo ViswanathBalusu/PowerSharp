@@ -719,7 +719,7 @@ public sealed class SlideAnimationPlayer : IDisposable                          
 | FR-WEB-345 | Enhancement: `renderAnimationFrames` (read-only) MUST render a slide at up to 16 times or click steps with the vision budget of [38](38-ai-agent-interface.md) §8, so agents can check builds and transitions visually; invalid times or steps MUST fail with `PSA3006`. | P2 | M6 | V |
 | FR-WEB-346 | Markdown requests with `output: { kind: "inline" }` MUST return the Markdown in the result's `text` field when it is at most 1 MiB, so agents can read a deck in the `LlmFriendly` profile without files. | P1 | M6 | U |
 | FR-WEB-347 | Preflight under `export:html`, `export:html5`, `export:markdown` and `export:gif` MUST run PSL3001–PSL3006 with PSL2703, PSL2704 and PSL2709 of [27](27-pdf-export.md). | P2 | M6 | U |
-| FR-WEB-348 | `describeExportFormats` MUST list `html` and `html5` (`text/html`), `markdown` (`text/markdown` with the RFC 7764 variant of the flavor), `xaml` (`application/xaml+xml`), `gif` (`image/gif`) and `frames` (`application/json` with `image/png`). | P1 | M6 | U |
+| FR-WEB-348 | `describeExportFormats` MUST list `html` and `html5` (`text/html`), `markdown` (`text/markdown` with the RFC 7764 variant of the flavor), `xaml` (`application/xaml+xml`), `gif` (`image/gif`) and `frames` (a ZIP file, so its `mediaType` is `application/zip`; its `mediaTypes` name `application/json` and `image/png` too). | P1 | M6 | U |
 
 ### 4.18 SWF
 
@@ -1061,13 +1061,22 @@ Web exports add no `DeckView` fields and no `ElementRef` steps; HTML elements ca
 | Object | Fields (types and ranges) |
 |---|---|
 | `html` | `layout` (`document`, `slideShow`, `slidePerFile`); `slideImages` (`svg` or `{ bitmap: { scale: 0.1–10, format: "png" or "jpeg" } }`); `slideEmbedding` (`inline`, `external`); `semanticLayer` (`visuallyHidden`, `visible`, `none`); `responsive`, `showSlideTitles`, `openExternalLinksInNewTab` (boolean); `language` (BCP 47); `notes` and `comments` (`none`, `below`, `aside`); `commentsWithoutAuthor` (boolean); `fonts` (`{ embedding: "none", "woff2", "woff", "eot" or "link", excludedFamilies: string[] (at most 64), subset }`); `media` (`{ mode: "players", "posters" or "omit", files: "link" or "embed", maxEmbeddedBytes: 0–2147483648, baseUri, captions }`); `images` (`{ jpegQuality: 1–100, sufficientResolution: 36–2400 or null, deleteCroppedAreas }`); `css` (string, at most 1 MiB, sanitized); `templates` (object of up to 64 template strings, at most 256 KiB each); `shapeAttributes` (`{ ref, classes?, data? }`, at most 1,000) |
-| `html5` | `animateTransitions`, `animateShapes` (boolean); `resources` (`embed`, `link`); `player` (`{ controls, keyboard, hashNavigation, autoPlay, loop, respectReducedMotion, externalScript }`); `semanticLayer`, `notes`, `fonts`, `media`, `images` as for `html` |
-| `markdown` | `flavor` (the 24 names in lower camel case); `profile` (`standard`, `llmFriendly`); `exportType` (`sequential`, `textOnly`, `visual`); `fileName`, `imagesFolder`, `baseUrl` (strings, validated paths); `newLine` (`crlf`, `lf`, `cr`); `repeatedSpaces` (`none`, `alternateToNbsp`, `allButFirstToNbsp`); `removeEmptyLines`, `includeHiddenSlides`, `includeNotes`, `includeComments`, `showSlideNumbers`, `includeRefs` (boolean); `slideNumberFormat` (at most 64 characters); `visualImages` (as `html.slideImages`) |
+| `html5` | `comments`, `commentsWithoutAuthor`, `templates` (as `html`); `animateTransitions`, `animateShapes` (boolean); `resources` (`embed`, `link`); `player` (`{ controls, keyboard, hashNavigation, autoPlay, loop, respectReducedMotion, externalScript }`); `semanticLayer`, `notes`, `fonts`, `media`, `images` as for `html` |
+| `markdown` | `flavor` (the 24 names in lower camel case); `profile` (`standard`, `llmFriendly`, `powerSharpRoundTrip`); `exportType` (`sequential`, `textOnly`, `visual`); `fileName`, `imagesFolder`, `baseUrl` (strings, validated paths); `newLine` (`crlf`, `lf`, `cr`); `repeatedSpaces` (`none`, `alternateToNbsp`, `allButFirstToNbsp`); `removeEmptyLines`, `includeHiddenSlides`, `includeNotes`, `includeComments`, `showSlideNumbers`, `includeRefs` (boolean); `slideNumberFormat` (at most 64 characters); `visualImages` (as `html.slideImages`) |
 | `xaml` | `includeHiddenSlides` (boolean); `text` (`glyphs`, `outlines`); `fileNamePattern` |
 | `gif` | `frameSize` (`{ width: 16–4096, height: 16–4096 }` or null); `includeHiddenSlides`, `animateShapes`, `optimizeFrames` (boolean); `transitionFramesPerSecond` (1–50); `defaultSlideDurationMs`, `clickStepDurationMs` (1–600000); `loopCount` (0–65535); `palette` (`global`, `perFrame`); `dither` (`none`, `floydSteinberg`) |
-| `frames` | `framesPerSecond` (1–120); `frameSize`; `includeTransitions`, `animateShapes`, `includeHiddenSlides` (boolean); `defaultSlideDurationMs`, `clickStepDurationMs`; `maxFrames` (1–1,000,000) |
+| `frames` | `framesPerSecond` (1–120); `reducedMotion` (boolean); `frameSize`; `includeTransitions`, `animateShapes`, `includeHiddenSlides` (boolean); `defaultSlideDurationMs`, `clickStepDurationMs`; `maxFrames` (1–1,000,000) |
 
 Markdown also accepts `output: { kind: "inline" }` (FR-WEB-346).
+
+How a request maps to the options:
+
+- `includeHiddenSlides` of a format counts when the request has no `includeHidden`; `includeHidden` wins.
+- `layout: slidePerFile`, `slideEmbedding: external`, `fonts.embedding: link`, `media.files: link`, `html5.resources: link` and `html5.player.externalScript` write files next to the page, so the target MUST end in `.zip` (`PSA2704`).
+- `media.files` is refused for `html5` (`PSA3805`), because `resources` decides it.
+- `markdown.fileName` names the file in a ZIP file; another target has its own name.
+- `html.shapeAttributes` is not in the schema until an option exists (T30.25.02).
+- Not in requests, because they are code or belong to the host: `Pages`, `Rendering`, `Runtime`, `ResourcePolicy`, `ResourceUrl`, `Hooks`, `ImageSaving`, and `Content` of the frames.
 
 ### 12.2 Read-only requests
 

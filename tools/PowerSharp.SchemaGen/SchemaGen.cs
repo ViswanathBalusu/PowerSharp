@@ -599,6 +599,48 @@ internal static class SchemaSources
         "The options of EMF files in an export request.",
         PowerSharp.Export.Svg.Requests.SvgExportRequestJsonContext.Default.EmfExportRequest);
 
+    /// <summary>Gets the contract of the member <c>html</c> of an export request (T30.25.01).</summary>
+    public static SchemaContract HtmlExportRequest { get; } = new(
+        PowerSharp.Export.Web.Requests.HtmlExportRequest.SchemaName,
+        "HtmlExportRequest",
+        "The options of an HTML page in an export request.",
+        PowerSharp.Export.Web.Requests.WebExportRequestJsonContext.Default.HtmlExportRequest);
+
+    /// <summary>Gets the contract of the member <c>html5</c> of an export request (T30.25.01).</summary>
+    public static SchemaContract Html5ExportRequest { get; } = new(
+        PowerSharp.Export.Web.Requests.Html5ExportRequest.SchemaName,
+        "Html5ExportRequest",
+        "The options of an HTML page with animations in an export request.",
+        PowerSharp.Export.Web.Requests.WebExportRequestJsonContext.Default.Html5ExportRequest);
+
+    /// <summary>Gets the contract of the member <c>markdown</c> of an export request (T30.25.01).</summary>
+    public static SchemaContract MarkdownExportRequest { get; } = new(
+        PowerSharp.Export.Web.Requests.MarkdownExportRequest.SchemaName,
+        "MarkdownExportRequest",
+        "The options of a Markdown file in an export request.",
+        PowerSharp.Export.Web.Requests.WebExportRequestJsonContext.Default.MarkdownExportRequest);
+
+    /// <summary>Gets the contract of the member <c>xaml</c> of an export request (T30.25.01).</summary>
+    public static SchemaContract XamlExportRequest { get; } = new(
+        PowerSharp.Export.Web.Requests.XamlExportRequest.SchemaName,
+        "XamlExportRequest",
+        "The options of XAML pages in an export request.",
+        PowerSharp.Export.Web.Requests.WebExportRequestJsonContext.Default.XamlExportRequest);
+
+    /// <summary>Gets the contract of the member <c>gif</c> of an export request (T30.25.01).</summary>
+    public static SchemaContract GifExportRequest { get; } = new(
+        PowerSharp.Export.Web.Requests.GifExportRequest.SchemaName,
+        "GifExportRequest",
+        "The options of an animated GIF in an export request.",
+        PowerSharp.Export.Web.Requests.WebExportRequestJsonContext.Default.GifExportRequest);
+
+    /// <summary>Gets the contract of the member <c>frames</c> of an export request (T30.25.01).</summary>
+    public static SchemaContract FramesExportRequest { get; } = new(
+        PowerSharp.Export.Web.Requests.FramesExportRequest.SchemaName,
+        "FramesExportRequest",
+        "The options of the frames of a show in an export request.",
+        PowerSharp.Export.Web.Requests.WebExportRequestJsonContext.Default.FramesExportRequest);
+
     /// <summary>Gets the contract of <see cref="PowerSharp.Rendering.Vision.MarkMap"/> (T38.05.05).</summary>
     public static SchemaContract MarkMap { get; } = new(
         "mark-map",
@@ -783,10 +825,10 @@ internal static class SchemaSources
 
     public static SchemaInput Default { get; } = new()
     {
-        Contracts = [DeckView, ApplyResult, PptxSaveRequest, OdpSaveOptions, PptSaveOptions, PackageOptions, ConversionReport, ExportRequest, PdfExportRequest, XpsExportRequest, SvgExportRequest, EmfExportRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, AccessibilityReport, TemplateView, InspectionReport, RehearsalReport, ReflowPreview, SecurityReport, DeckDiff, BrandKit, AgentUiState, AgentClientState, RasterOptions, TiffOptions, RasterImageInfo, MergeReport, DeckAsCode, PdfSourceInfo, WorkbookView],
+        Contracts = [DeckView, ApplyResult, PptxSaveRequest, OdpSaveOptions, PptSaveOptions, PackageOptions, ConversionReport, ExportRequest, PdfExportRequest, XpsExportRequest, SvgExportRequest, EmfExportRequest, HtmlExportRequest, Html5ExportRequest, MarkdownExportRequest, XamlExportRequest, GifExportRequest, FramesExportRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, AccessibilityReport, TemplateView, InspectionReport, RehearsalReport, ReflowPreview, SecurityReport, DeckDiff, BrandKit, AgentUiState, AgentClientState, RasterOptions, TiffOptions, RasterImageInfo, MergeReport, DeckAsCode, PdfSourceInfo, WorkbookView],
         // The operations of the packages that a host adds itself (FR-IMP-470) have their schemas beside those of the core.
         Modules = [.. OperationRegistry.Core.Modules, PowerSharp.Import.Html.Operations.HtmlImportOperationModule.Instance, PowerSharp.Import.Pdf.Operations.PdfImportOperationModule.Instance],
-        Constraints = PowerSharp.Import.Pdf.Operations.PdfImportSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Equations.MathSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Vba.VbaSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Security.SecuritySchemaConstraints.AddTo(PackageOptionsParser.AddTo(PptSaveOptionsSchema.AddTo(PowerSharp.Import.Html.Operations.HtmlImportSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Rendering.RenderingSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Importing.ImportSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Workbooks.WorkbookImportSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.BindingSchemaConstraints.AddTo(OdpSaveOptionsSchema.AddTo(PowerSharp.AgentInterface.Operations.Accessibility.AccessibilitySchemaConstraints.AddTo(OperationLogSchemaConstraints.AddTo(DeckAsCodeSchema.AddTo(PowerSharp.Diffing.MergeReportContract.AddTo(PowerSharp.Rendering.Raster.Contracts.RasterSchemas.AddTo(PowerSharp.Diffing.DeckDiffContract.AddTo(SecurityReportContract.AddTo(PowerSharp.Export.Pdf.Requests.PdfExportRequestSchema.AddTo(PowerSharp.Rendering.Export.Requests.ExportRequestSchema.AddTo(PowerSharp.Agents.AgentUiStateJson.AddTo(PowerSharp.AgentInterface.Operations.Compression.CompressionSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Localization.LocalizationSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(BrandKitSchema.AddTo(PowerSharp.Accessibility.AccessibilityReportJson.AddTo(RehearsalReportContract.AddTo(ReflowPreviewContract.AddTo(InspectionReportContract.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))))))))))))))))))))))))))))))))))))))))),
+        Constraints = PowerSharp.Import.Pdf.Operations.PdfImportSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Equations.MathSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Vba.VbaSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Security.SecuritySchemaConstraints.AddTo(PackageOptionsParser.AddTo(PptSaveOptionsSchema.AddTo(PowerSharp.Import.Html.Operations.HtmlImportSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Rendering.RenderingSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Importing.ImportSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Workbooks.WorkbookImportSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.BindingSchemaConstraints.AddTo(OdpSaveOptionsSchema.AddTo(PowerSharp.AgentInterface.Operations.Accessibility.AccessibilitySchemaConstraints.AddTo(OperationLogSchemaConstraints.AddTo(DeckAsCodeSchema.AddTo(PowerSharp.Diffing.MergeReportContract.AddTo(PowerSharp.Rendering.Raster.Contracts.RasterSchemas.AddTo(PowerSharp.Diffing.DeckDiffContract.AddTo(SecurityReportContract.AddTo(PowerSharp.Export.Web.Requests.WebExportRequestSchema.AddTo(PowerSharp.Export.Svg.Requests.SvgExportRequestSchema.AddTo(PowerSharp.Export.Xps.Requests.XpsExportRequestSchema.AddTo(PowerSharp.Export.Pdf.Requests.PdfExportRequestSchema.AddTo(PowerSharp.Rendering.Export.Requests.ExportRequestSchema.AddTo(PowerSharp.Agents.AgentUiStateJson.AddTo(PowerSharp.AgentInterface.Operations.Compression.CompressionSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Localization.LocalizationSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(BrandKitSchema.AddTo(PowerSharp.Accessibility.AccessibilityReportJson.AddTo(RehearsalReportContract.AddTo(ReflowPreviewContract.AddTo(InspectionReportContract.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core)))))))))))))))))))))))))))))))))))))))))))))))),
         HandWritten = ["operation-log-entry.schema.json", "presentation-text.schema.json", "primitives.schema.json"],
     };
 }

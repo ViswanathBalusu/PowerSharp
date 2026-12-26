@@ -1,0 +1,6 @@
+$ powersharp render
+exit code 2
+--- standard output
+--- standard error
+error: The input is missing. Usage: powersharp render <input> [--slides list] [--format name] [--width n | --height n | --dpi n | --scale n] [--out-dir dir] [--vision] [--marks] [--contact-sheet]
+--- new files

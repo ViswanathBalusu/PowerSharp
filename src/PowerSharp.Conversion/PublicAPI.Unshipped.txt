@@ -721,3 +721,7 @@ PowerSharp.Conversion.RenderingFidelityProbe.Measure(PowerSharp.Slide! slide, Sy
 PowerSharp.Conversion.RenderingFidelityProbe.RenderingFidelityProbe(PowerSharp.Rendering.RenderOptions? render = null) -> void
 PowerSharp.Conversion.ExportLintModules
 static PowerSharp.Conversion.ExportLintModules.All.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ILintRuleModule!>!
+PowerSharp.Conversion.ImportOperations
+static PowerSharp.Conversion.ImportOperations.AddTo(PowerSharp.AgentInterface.Operations.OperationRegistryBuilder! builder) -> PowerSharp.AgentInterface.Operations.OperationRegistryBuilder!
+static PowerSharp.Conversion.ImportOperations.DescribePdf(System.IO.Stream! pdf, System.Threading.CancellationToken cancellationToken) -> string!
+static PowerSharp.Conversion.ImportOperations.Registry.get -> PowerSharp.AgentInterface.Operations.OperationRegistry!

@@ -67,7 +67,7 @@ public sealed class RenderingLintModule : ILintRuleModule
         // The picture rules also run without a service, on the frames of the pictures.
         ILayoutMeasurement? drawn = measurement is UnavailableLayoutMeasurement ? null : measurement;
         return [.. SmartArt.SmartArtFitRules.All, .. Tables.TableLayoutRules.Create(), new UndecodableImageRule(), new NearDuplicateImageRule(), new PictureDistortionMeasure(drawn), new PictureResolutionMeasure(drawn), new WholeFontRule(),
-            new FlashRule(), new OffSlideMotionRule(), new OverflowRule(measurement), new OffSlideRule(measurement), new TextOverlapRule(measurement), new ContrastRule(measurement), new SmallTextRule(measurement), new NearAlignmentRule(measurement), .. FontResolutionRules.Create(measurement), .. TextLayoutRules.Create(measurement), new PseudoLocalizedOverflowRule(measurement),
+            new FlashRule(), new OffSlideMotionRule(), new OverflowRule(measurement), new OffSlideRule(measurement), new TextOverlapRule(measurement), new ContrastRule(measurement), new SmallTextRule(measurement), new NearAlignmentRule(measurement), .. FontResolutionRules.Create(measurement), .. TextLayoutRules.Create(measurement), .. MathLayoutRules.Create(measurement), new PseudoLocalizedOverflowRule(measurement),
             .. Charts.ChartLayoutRules.Create(measurement),
             new OccludedElementRule(measurement), new EmptySlideRule(measurement), new BrokenSlideLinkRule(), new NotesOverflowRule(measurement), new HueOnlyDistinctionRule(measurement),
             new InvisibleInBlackWhiteRule(measurement), new RenderComplexityRule(measurement),

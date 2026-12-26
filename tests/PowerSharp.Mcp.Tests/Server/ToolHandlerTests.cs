@@ -23,7 +23,7 @@ public sealed class ToolHandlerTests
     {
         await using var client = TestClient.Create();
         JsonElement tools = (await client.RequestAsync("tools/list")).GetProperty("tools");
-        Assert.AreEqual(39, tools.GetArrayLength());
+        Assert.AreEqual(40, tools.GetArrayLength());
         foreach (JsonElement tool in tools.EnumerateArray())
         {
             string name = tool.GetProperty("name").GetString()!;

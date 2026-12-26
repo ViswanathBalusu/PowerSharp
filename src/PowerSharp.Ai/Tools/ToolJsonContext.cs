@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PowerSharp.AgentInterface.Operations.Importing;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.Charts;
@@ -217,6 +218,13 @@ internal sealed record MarkdownArguments
     public bool DryRun { get; set; }
 }
 
+internal sealed record ImportSourceArguments
+{
+    public required ImportSourceJson Source { get; set; }
+
+    public string? Deck { get; set; }
+}
+
 internal sealed record DeckAsCodeArguments
 {
     public required JsonElement Document { get; set; }
@@ -365,6 +373,7 @@ internal sealed record AskArguments
 [JsonSerializable(typeof(DiffArguments))]
 [JsonSerializable(typeof(MergeArguments))]
 [JsonSerializable(typeof(MarkdownArguments))]
+[JsonSerializable(typeof(ImportSourceArguments))]
 [JsonSerializable(typeof(DeckAsCodeArguments))]
 [JsonSerializable(typeof(XliffArguments))]
 [JsonSerializable(typeof(OperationLogArguments))]

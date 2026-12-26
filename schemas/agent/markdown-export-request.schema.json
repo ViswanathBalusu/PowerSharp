@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/markdown-export-request/1.0/markdown-export-request.schema.json",
+  "title": "MarkdownExportRequest",
+  "description": "The options of a Markdown file in an export request.",
+  "type": "object",
+  "properties": {
+    "flavor": {
+      "enum": [
+        "default",
+        "commonMark",
+        "github",
+        "gitLab",
+        "gruber",
+        "multiMarkdown",
+        "markdownExtra",
+        "pandoc",
+        "kramdown",
+        "markua",
+        "maruku",
+        "markdown2",
+        "remarkable",
+        "showdown",
+        "ghost",
+        "haroopad",
+        "iaWriter",
+        "redcarpet",
+        "scholarlyMarkdown",
+        "taiga",
+        "trello",
+        "s9ETextFormatter",
+        "xWiki",
+        "stackOverflow",
+        null
+      ],
+      "description": "The dialect; the default is CommonMark with tables and strikethrough."
+    },
+    "profile": {
+      "enum": [
+        "standard",
+        "llmFriendly",
+        "powerSharpRoundTrip",
+        null
+      ],
+      "description": "For people (standard, the default), for language models (llmFriendly), or for the Markdown import of PowerSharp (powerSharpRoundTrip)."
+    },
+    "exportType": {
+      "enum": [
+        "sequential",
+        "textOnly",
+        "visual",
+        null
+      ],
+      "description": "Text and pictures (sequential, the default), text only, or a picture of each slide with its text (visual)."
+    },
+    "fileName": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "The path of the Markdown file in a ZIP file; the default is presentation.md."
+    },
+    "imagesFolder": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "The folder of the pictures, relative to the Markdown file; the default is images."
+    },
+    "baseUrl": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2048,
+      "description": "What is put before the path of every picture."
+    },
+    "newLine": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "crlf",
+        "lf",
+        "cr"
+      ],
+      "description": "The line ending; the default is lf."
+    },
+    "repeatedSpaces": {
+      "enum": [
+        "none",
+        "alternateToNbsp",
+        "allButFirstToNbsp",
+        null
+      ],
+      "description": "How runs of spaces are written; the default keeps them."
+    },
+    "removeEmptyLines": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether empty lines and paragraphs are left out."
+    },
+    "includeHiddenSlides": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "The same as includeHidden of the request, which wins when both are given."
+    },
+    "includeNotes": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether notes are written; the default is true."
+    },
+    "includeComments": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether comments are written."
+    },
+    "showSlideNumbers": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether each slide has a line with its number."
+    },
+    "includeRefs": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether the refs of slides and shapes are written as comments."
+    },
+    "slideNumberFormat": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 64,
+      "description": "The line with the number: {0} is the number, {1} the count. The default is Slide {0}."
+    },
+    "visualImages": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/webSlideImages"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The pictures of the slides when exportType is visual; the default is a PNG picture."
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "webSlideImages": {
+      "description": "The text svg, or PNG or JPEG pictures such as {\"bitmap\":{\"scale\":2,\"format\":\"png\"}} with a scale from 0.1 to 10.",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "svg"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "bitmap": {
+              "type": "object",
+              "properties": {
+                "scale": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 10
+                },
+                "format": {
+                  "type": "string",
+                  "enum": [
+                    "png",
+                    "jpeg"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "bitmap"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

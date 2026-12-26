@@ -37,6 +37,7 @@ internal sealed class CoreLintModule : ILintRuleModule
         .. AccessibilityRules.All,
         .. SmartArt.SmartArtStructureRules.All,
         .. SmartArt.SmartArtContentRules.All,
+        .. Equations.CoreMathRules.All,
         .. Tables.CoreTableRules.All,
         .. Shapes.ShapeRules.All,
         .. Style.StyleRules.All,

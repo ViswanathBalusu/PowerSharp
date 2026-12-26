@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.RichText;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Import.Html.Tests.Conversion;
@@ -98,6 +99,46 @@ public sealed class BlockBuilderTests
     public void AFragment_IsImportedAlone(string html, string expected)
     {
         Assert.AreEqual(expected, HtmlDeck.Texts(html));
+    }
+
+    // The whole way from the text of the clipboard: the header and its offsets, the cut inside a run, and the styles of the elements around the fragment.
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    [Requirement("FR-IMP-349")]
+    public void ACopiedPart_HasTheStylesOfTheElementsAroundIt(bool offsets)
+    {
+        const string Before = "<html><head><style>p { color: #ff0000 }</style></head><body style=\"font-size: 20pt\"><div style=\"font-weight: bold\"><p>before ";
+        const string Inside = "<i>gr\u00F6\u00DFer</i> text";
+        const string After = " after</p></div><p>next</p></body></html>";
+        string start = offsets ? string.Empty : "<!--StartFragment-->";
+        string end = offsets ? string.Empty : "<!--EndFragment-->";
+        string html = Before + start + Inside + end + After;
+        if (offsets)
+        {
+            int header = Header(0, 0, 0, 0).Length;
+            int first = header + System.Text.Encoding.UTF8.GetByteCount(Before);
+            html = Header(header, header + System.Text.Encoding.UTF8.GetByteCount(html), first, first + System.Text.Encoding.UTF8.GetByteCount(Inside)) + html;
+        }
+
+        using var deck = new HtmlDeck();
+        IReadOnlyList<Paragraph> copied = deck.Import(html);
+        Assert.AreEqual("gr\u00F6\u00DFer text", HtmlDeck.Texts(copied));
+
+        // The same runs in a page of their own that has the styles on them.
+        using var other = new HtmlDeck();
+        IReadOnlyList<Paragraph> whole = other.Import("<p style=\"color: #ff0000; font-size: 20pt; font-weight: bold\">" + Inside + "</p>");
+        string Describe(IReadOnlyList<Paragraph> paragraphs)
+        {
+            return string.Join('|', paragraphs.Single().Runs.Select(static run => run.Text + HtmlDeck.Describe(run.Properties)));
+        }
+
+        Assert.AreEqual(Describe(whole), Describe(copied));
+
+        static string Header(int page, int pageEnd, int fragment, int fragmentEnd)
+        {
+            return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Version:0.9\r\nStartHTML:{page:D10}\r\nEndHTML:{pageEnd:D10}\r\nStartFragment:{fragment:D10}\r\nEndFragment:{fragmentEnd:D10}\r\nSourceURL:https://example.org/\r\n");
+        }
     }
 
     [TestMethod]

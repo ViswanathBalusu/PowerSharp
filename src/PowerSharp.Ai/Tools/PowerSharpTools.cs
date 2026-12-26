@@ -61,6 +61,7 @@ public static class PowerSharpTools
         static options => new BindTemplateToolFunction(options),
         static options => new BindingSchemaToolFunction(options),
         static options => options.MarkdownImporter is null ? null : new ImportMarkdownToolFunction(options),
+        static options => new DescribeImportSourceTool(options),
         static options => new PseudoLocalizeToolFunction(options),
         static options => new PreviewReflowToolFunction(options),
         static options => new ExportDeckAsCodeToolFunction(options),

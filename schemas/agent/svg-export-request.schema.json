@@ -9,37 +9,71 @@
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "enum": [
+        "default",
+        "simple",
+        "wysiwyg"
+      ],
+      "description": "Where the other members start: default, simple for programs that know little of SVG, or wysiwyg for the same look everywhere."
     },
     "profile": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "enum": [
+        "svg1.1",
+        "svg2"
+      ],
+      "description": "The version; the default is svg1.1."
     },
     "text": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "enum": [
+        "text",
+        "outlines"
+      ],
+      "description": "Whether text stays text, the default, or becomes shapes."
     },
     "fonts": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "enum": [
+        "embedWoff2",
+        "embedWoff",
+        "link",
+        "system"
+      ],
+      "description": "Whether fonts are in the file, the default, in files next to it (link), or those of the viewer (system)."
     },
     "effects": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "enum": [
+        "filters",
+        "raster",
+        "drop"
+      ],
+      "description": "Whether shadows and other effects are filters, the default, pictures, or left out."
     },
     "images": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "enum": [
+        "dataUri",
+        "external"
+      ],
+      "description": "Whether pictures are in the file, the default, or in files next to it."
     },
     "size": {
       "type": [
@@ -51,100 +85,145 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "enum": [
+            "in",
+            "cm",
+            "mm",
+            "pt",
+            "pc",
+            "em",
+            "ex",
+            "px",
+            "%"
+          ],
+          "description": "The unit of width and height; the default is px."
         },
         "emSizePoints": {
           "type": [
             "number",
             "null"
-          ]
+          ],
+          "minimum": 1,
+          "maximum": 144,
+          "description": "The points of one em; the default is 12."
         },
         "pixelsPerInch": {
           "type": [
             "number",
             "null"
-          ]
+          ],
+          "minimum": 24,
+          "maximum": 1200,
+          "description": "The pixels of one inch; the default is 96."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "The size of the root element; the default is in pixels."
     },
     "responsive": {
       "type": [
         "boolean",
         "null"
-      ]
+      ],
+      "description": "Whether the drawing fills its container."
     },
     "accessibility": {
       "type": [
         "boolean",
         "null"
-      ]
+      ],
+      "description": "Whether titles, roles and labels are written; the default is true."
     },
     "deleteCroppedAreas": {
       "type": [
         "boolean",
         "null"
-      ]
+      ],
+      "description": "Whether what is cropped from pictures is removed from the file; the default is true."
     },
     "splitRectGradients": {
       "type": [
         "boolean",
         "null"
-      ]
+      ],
+      "description": "Whether gradients of rectangles are drawn exactly instead of as pictures; the default is true."
     },
     "metafilesAsImages": {
       "type": [
         "boolean",
         "null"
-      ]
+      ],
+      "description": "Whether metafiles become pictures instead of drawings."
     },
     "jpegQuality": {
       "type": [
         "integer",
         "null"
-      ]
+      ],
+      "minimum": 1,
+      "maximum": 100,
+      "description": "The quality of new JPEG data; the default is 95."
     },
     "sufficientResolution": {
       "type": [
         "number",
         "null"
-      ]
+      ],
+      "minimum": 36,
+      "maximum": 2400,
+      "description": "Pictures with more pixels per inch are made smaller; the default is 220. null keeps every pixel."
     },
     "metafileRasterDpi": {
       "type": [
         "number",
         "null"
-      ]
+      ],
+      "minimum": 72,
+      "maximum": 1200,
+      "description": "The resolution of metafiles that become pictures; the default is 220."
     },
     "rasterIslandDpi": {
       "type": [
         "number",
         "null"
-      ]
+      ],
+      "minimum": 72,
+      "maximum": 1200,
+      "description": "The resolution of what cannot be drawn in SVG; the default is 220."
     },
     "idPrefix": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "pattern": "^([A-Za-z][A-Za-z0-9_-]{0,31})?$",
+      "description": "The start of every ID, for several drawings in one page."
     },
     "coordinateDecimals": {
       "type": [
         "integer",
         "null"
-      ]
+      ],
+      "minimum": 0,
+      "maximum": 6,
+      "description": "The digits after the point of coordinates; the default is 3."
     },
     "fileNamePattern": {
       "type": [
         "string",
         "null"
-      ]
+      ],
+      "maxLength": 64,
+      "pattern": "^[^{}]*\\{0\\}[^{}]*\\.svg$",
+      "description": "The names of the files; {0} is the number of the slide. The default is slide-{0}.svg."
     },
     "sharedResources": {
       "type": [
         "boolean",
         "null"
-      ]
+      ],
+      "description": "Whether a picture or font that several slides use is one file; the default is true."
     },
     "shapeExport": {
       "type": [
@@ -156,16 +235,19 @@
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "Whether the page is the frame of the shape instead of everything that it draws."
         },
         "useFrameRotation": {
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "Whether the shape keeps its rotation; the default is true."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "How the shapes of shapes are written."
     },
     "shapes": {
       "type": [
@@ -174,7 +256,9 @@
       ],
       "items": {
         "type": "string"
-      }
+      },
+      "maxItems": 1000,
+      "description": "Refs of shapes, such as slide:256/shape:4. Each is written as a file of its own in place of the slides."
     },
     "shapeAttributes": {
       "type": [
@@ -185,13 +269,15 @@
         "type": "object",
         "properties": {
           "ref": {
-            "type": "string"
+            "type": "string",
+            "description": "The ref of the shape, such as slide:256/shape:4."
           },
           "id": {
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "The ID, a name of XML without a colon."
           },
           "classes": {
             "type": [
@@ -200,7 +286,8 @@
             ],
             "items": {
               "type": "string"
-            }
+            },
+            "description": "The class names: letters, digits, _ and -, not starting with a digit or -."
           },
           "data": {
             "anyOf": [
@@ -210,20 +297,24 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The data attributes by their names without data-: lowercase letters, digits and -."
           },
           "ariaLabel": {
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "The label for assistive technology."
           }
         },
         "required": [
           "ref"
         ],
         "additionalProperties": false
-      }
+      },
+      "maxItems": 1000,
+      "description": "The ID, classes, data attributes and label of single shapes. Event handlers and scripts are refused."
     }
   },
   "additionalProperties": false,

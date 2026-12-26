@@ -1,0 +1,10 @@
+$ powersharp compress @deck.pptx -o @out.pptx
+exit code 0
+--- standard output
+removed: 0 masters, 10 layouts, 0 media files
+pictures: 0 made smaller, 0 -> 0 bytes
+fonts: 0 subset, 0 -> 0 bytes
+file: # -> # bytes -> @/out.pptx
+--- standard error
+--- new files
+out.pptx

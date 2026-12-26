@@ -29,7 +29,9 @@ internal static class ShapeImagePageBuilder
     internal static ScenePage Build(PageBuildRequest request, ShapePageContent content, SceneComponents components, CancellationToken ct)
     {
         (Shape shape, ShapePageOptions options) = content;
-        Matrix3x2 turn = options.ApplyRotation ? Matrix3x2.Identity : ShapePageTransforms.GetUpright(shape, components.Transforms);
+        Matrix3x2 turn = options.OwnArea is not null ? ShapePageTransforms.GetOwnSpace(shape, components.Transforms)
+            : options.ApplyRotation ? Matrix3x2.Identity
+            : ShapePageTransforms.GetUpright(shape, components.Transforms);
         components = components with
         {
             Comments = null,
@@ -38,7 +40,8 @@ internal static class ShapeImagePageBuilder
         };
 
         SizeF slideSize = PageGeometry.GetSize(request);
-        RectangleF area = options.Bounds == ShapeImageBounds.Slide
+        RectangleF area = options.OwnArea is { } own ? own
+            : options.Bounds == ShapeImageBounds.Slide
             ? new RectangleF(0, 0, slideSize.Width, slideSize.Height)
             : GetArea(request, content, components with { Transforms = new ShapePageTransforms(components.Transforms, request.Source, turn) }, ct);
         var toPage = Matrix3x2.CreateTranslation(-area.X, -area.Y);

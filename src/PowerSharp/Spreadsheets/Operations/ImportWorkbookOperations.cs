@@ -354,13 +354,19 @@ internal static class ImportWorkbookOperations
     // Text with separators has no signature, so its type or its name tells.
     internal static Workbook Open(Presentation presentation, ResolvedImportSource source, PowerSharp.Primitives.Operations.OperationScope scope)
     {
-        scope.Cancellation.ThrowIfCancellationRequested();
-        using Stream content = presentation.Blobs.Get(source.Blob).OpenRead();
+        return Open(presentation.Blobs, source, scope.Cancellation);
+    }
+
+    /// <summary>Opens a workbook or a text with separators.</summary>
+    internal static Workbook Open(PowerSharp.Primitives.Blobs.BlobStore blobs, ResolvedImportSource source, System.Threading.CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using Stream content = blobs.Get(source.Blob).OpenRead();
         string? type = source.ContentType?.Split(';')[0].Trim();
         string? extension = Path.GetExtension(source.Name)?.ToUpperInvariant();
         bool isTabbed = type == "text/tab-separated-values" || extension == ".TSV";
         return isTabbed || type == "text/csv" || extension == ".CSV"
-            ? Workbook.FromCsv(content, new CsvOptions { Delimiter = isTabbed ? '\t' : null }, scope.Cancellation)
-            : Workbook.Open(content, null, scope.Cancellation);
+            ? Workbook.FromCsv(content, new CsvOptions { Delimiter = isTabbed ? '\t' : null }, cancellationToken)
+            : Workbook.Open(content, null, cancellationToken);
     }
 }

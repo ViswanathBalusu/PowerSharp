@@ -1154,7 +1154,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.25.01 — Format objects and mapping
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T27.22.06
 - Spec: FR-WEB-340, FR-WEB-348

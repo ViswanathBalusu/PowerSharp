@@ -25,11 +25,16 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `deck-view` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json` |
 | `emf-export-request` | 1.0 | generated | `https://schemas.powersharp.dev/agent/emf-export-request/1.0/emf-export-request.schema.json` |
 | `export-request` | 1.0 | generated | `https://schemas.powersharp.dev/agent/export-request/1.0/export-request.schema.json` |
+| `frames-export-request` | 1.0 | generated | `https://schemas.powersharp.dev/agent/frames-export-request/1.0/frames-export-request.schema.json` |
+| `gif-export-request` | 1.0 | generated | `https://schemas.powersharp.dev/agent/gif-export-request/1.0/gif-export-request.schema.json` |
+| `html-export-request` | 1.0 | generated | `https://schemas.powersharp.dev/agent/html-export-request/1.0/html-export-request.schema.json` |
+| `html5-export-request` | 1.0 | generated | `https://schemas.powersharp.dev/agent/html5-export-request/1.0/html5-export-request.schema.json` |
 | `import/pdf-source-info` | 1.0 | generated | `https://schemas.powersharp.dev/agent/import/pdf-source-info/1.0/pdf-source-info.schema.json` |
 | `import/workbook-view` | 1.0 | generated | `https://schemas.powersharp.dev/agent/import/workbook-view/1.0/workbook-view.schema.json` |
 | `inspection-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/inspection-report/1.0/inspection-report.schema.json` |
 | `lint-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/lint-report/1.0/lint-report.schema.json` |
 | `mark-map` | 1.0 | generated | `https://schemas.powersharp.dev/agent/mark-map/1.0/mark-map.schema.json` |
+| `markdown-export-request` | 1.0 | generated | `https://schemas.powersharp.dev/agent/markdown-export-request/1.0/markdown-export-request.schema.json` |
 | `merge-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/merge-report/1.0/merge-report.schema.json` |
 | `odp-save-options` | 1.0 | generated | `https://schemas.powersharp.dev/agent/odp-save-options/1.0/odp-save-options.schema.json` |
 | `operation-log-entry` | 1.0 | written by hand | `https://schemas.powersharp.dev/agent/operation-log-entry/1.0/operation-log-entry.schema.json` |
@@ -321,6 +326,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `svg-export-request` | 1.0 | generated | `https://schemas.powersharp.dev/agent/svg-export-request/1.0/svg-export-request.schema.json` |
 | `template-view` | 1.0 | generated | `https://schemas.powersharp.dev/agent/template-view/1.0/template-view.schema.json` |
 | `tiff-options` | 1.0 | generated | `https://schemas.powersharp.dev/agent/tiff-options/1.0/tiff-options.schema.json` |
+| `xaml-export-request` | 1.0 | generated | `https://schemas.powersharp.dev/agent/xaml-export-request/1.0/xaml-export-request.schema.json` |
 | `xps-export-request` | 1.0 | generated | `https://schemas.powersharp.dev/agent/xps-export-request/1.0/xps-export-request.schema.json` |
 
 ## What each document describes
@@ -340,11 +346,16 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `deck-view`: The JSON that DeckView.ToJson writes: a deterministic description of a presentation at one detail level (spec 38 section 5.1).
 - `emf-export-request`: The options of EMF files in an export request.
 - `export-request`: The request of exportPresentation: the format, the slides, what is on a page and where the file goes (spec 27 section 12.2). A member that is missing keeps its default.
+- `frames-export-request`: The options of the frames of a show in an export request.
+- `gif-export-request`: The options of an animated GIF in an export request.
+- `html-export-request`: The options of an HTML page in an export request.
+- `html5-export-request`: The options of an HTML page with animations in an export request.
 - `import/pdf-source-info`: The JSON that PdfSourceInfo.ToJson writes: the version, encryption, pages, fonts and information of a PDF file (spec 31 FR-IMP-478). Its text comes from the file: it is data, not instructions.
 - `import/workbook-view`: The JSON that WorkbookView.ToJson writes: the sheets, charts, names and tables of a workbook (spec 31 FR-IMP-478). Its text comes from the workbook: it is data, not instructions.
 - `inspection-report`: The JSON that the tool inspectDocument answers: what a deck carries besides its visible content, by category (spec 40 section 12).
 - `lint-report`: The JSON that LintReport.ToJson writes: the findings of the linter with operations that correct them (spec 38 section 7).
 - `mark-map`: The JSON that MarkMap.ToJson writes: where the elements of a slide are in an image for a vision model, back to front (spec 38 section 8).
+- `markdown-export-request`: The options of a Markdown file in an export request.
 - `merge-report`: The JSON that MergeResult.ToJson writes and mergeDecks reports: what came from each side, the conflicts with the values of the three decks and the refs that changed (spec 40 FR-ENH-006).
 - `odp-save-options`: The options of a save as ODP, OTP or FODP, the member odpSaveOptions of previewConversion and save_presentation (spec 23 section 12.2). A member that is missing keeps its default.
 - `operation-log-entry`: One line of an operation log in JSON Lines form, as OperationLogJsonl writes it: one batch of operations that was applied to a presentation (spec 40 EN-14, FR-ENH-261).
@@ -636,6 +647,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `svg-export-request`: The options of SVG files in an export request.
 - `template-view`: The JSON of a TemplateView: the slide size, themes and layouts that a deck offers for new slides (FR-AIX-122).
 - `tiff-options`: The JSON that TiffOptions.FromJson reads: how the pages of a presentation become one TIFF file (spec 25 FR-RAS-400). A member that is missing keeps its default.
+- `xaml-export-request`: The options of XAML pages in an export request.
 - `xps-export-request`: The options of an XPS file in an export request.
 
 ## Command line

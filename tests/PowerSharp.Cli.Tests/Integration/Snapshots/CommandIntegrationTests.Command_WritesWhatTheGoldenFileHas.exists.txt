@@ -1,0 +1,6 @@
+$ powersharp compress @deck.pptx -o @other.pptx
+exit code 7
+--- standard output
+--- standard error
+error: The output exists: @/other.pptx. Use --overwrite to replace it.
+--- new files

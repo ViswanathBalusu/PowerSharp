@@ -50,7 +50,8 @@ internal sealed record FrameForm(GroupShape? Group, FramePicture? Picture, bool 
 /// </para>
 /// <para>
 /// <b>Order.</b> SmartArt is the group of its current drawing, one that the layout service makes, the drawing from before the last change, or the picture that the file has for other programs. Charts
-/// and math are the picture of the save-time service, or that of the file as long as its equations were not edited; math without a picture is linear text. The others are their preview or the picture
+/// and math are the picture of the save-time service, or that of the file as long as its equations were not edited; math without a picture is linear text. Ink is the
+/// picture of the file, or one that the save-time service draws. The others are their preview or the picture
 /// of the file. What has none of these is left out, a loss of data.
 /// </para>
 /// </remarks>
@@ -122,7 +123,7 @@ internal sealed class FrameForms
             SummaryZoomFrame zoom => FindSummary(zoom),
             LegacyDiagramFrame legacy => FindLegacy(legacy),
             ZoomFrame => ToPicture("PS2262", "zoom", FindStored(shape)),
-            InkShape or InkActionsShape => ToPicture("PS2261", "ink", FindStored(shape)),
+            InkShape or InkActionsShape => ToPicture("PS2261", "ink", InkPictures.Find(shape, _services.InkSnapshot, _cancellation)),
             Model3DFrame => ToPicture("PS2263", "model3D", FindStored(shape)),
             _ => ToPicture("PS2263", "frame." + shape.Kind.ToString(), FindStored(shape)),
         };

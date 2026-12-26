@@ -1,0 +1,9 @@
+$ powersharp merge @deck.pptx @other.pptx -o @out.pptx --section-per-source
+exit code 0
+--- standard output
+deck: 2 slides, 0 masters and 0 layouts copied
+other: 1 slides, 0 masters and 0 layouts copied
+3 slides -> @/out.pptx
+--- standard error
+--- new files
+out.pptx

@@ -1,0 +1,7 @@
+$ powersharp render @deck.pptx --slides 1 --width 320 -o @images
+exit code 0
+--- standard output
+slide 1 -> @/images/deck_001.png
+--- standard error
+--- new files
+images/deck_001.png
