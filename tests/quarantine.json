@@ -1,4 +1,155 @@
 {
   "schema": "powersharp-quarantine/1",
-  "tests": []
+  "tests": [
+    {
+      "suite": "PowerSharp.Ai.Tests",
+      "test": "PowerSharp.Ai.Tests.Safety.BudgetEnforcerTests.Feature_WithAModelThatLoops_StopsAtTheLimit_WithAPartialResult (Calls)",
+      "since": "2026-12-26",
+      "reason": "flaky in 4 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Ai.Tests",
+      "test": "PowerSharp.Ai.Tests.Safety.BudgetEnforcerTests.Feature_WithAModelThatLoops_StopsAtTheLimit_WithAPartialResult (Duration)",
+      "since": "2026-12-26",
+      "reason": "flaky in 4 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Ai.Tests",
+      "test": "PowerSharp.Ai.Tests.Safety.BudgetEnforcerTests.Feature_WithAModelThatLoops_StopsAtTheLimit_WithAPartialResult (InputTokens)",
+      "since": "2026-12-26",
+      "reason": "flaky in 3 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Ai.Tests",
+      "test": "PowerSharp.Ai.Tests.Safety.BudgetEnforcerTests.Feature_WithAModelThatLoops_StopsAtTheLimit_WithAPartialResult (OutputTokens)",
+      "since": "2026-12-26",
+      "reason": "flaky in 4 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Conformance",
+      "test": "PowerSharp.Conformance.Fuzz.FuzzRegressionTests.RegressionInputs_EveryInputPassesTheOracleForItsTarget",
+      "since": "2026-12-26",
+      "reason": "flaky in 9 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Conformance.Tests",
+      "test": "PowerSharp.Conformance.Tests.DeterminismHarnessTests.Run_DeterministicSubject_ReportsNothing",
+      "since": "2026-12-26",
+      "reason": "flaky in 2 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Conformance.Tests",
+      "test": "PowerSharp.Conformance.Tests.DeterminismVariationTests.RunInChild_AppliesEveryVariation",
+      "since": "2026-12-26",
+      "reason": "flaky in 2 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Eng.Tests",
+      "test": "PowerSharp.Eng.Tests.Smoke.SmokeOutputTests.DefaultScenario_RunsInProcess_AndEveryLineMatchesTheFormat",
+      "since": "2026-12-26",
+      "reason": "flaky in 7 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Fuzz.Tests",
+      "test": "PowerSharp.Fuzz.Tests.DetectorTargetTests.CompoundFileSeedCutAtEveryLength_IsNeverAFinding",
+      "since": "2026-12-26",
+      "reason": "flaky in 3 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Fuzz.Tests",
+      "test": "PowerSharp.Fuzz.Tests.FixedPageExportTargetTests.PdfExport_RandomList_GivesAFileThatTheParserTakes (93)",
+      "since": "2026-12-26",
+      "reason": "flaky in 7 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Imaging.Tests",
+      "test": "PowerSharp.Imaging.Tests.Color.LutProfileTests.TryRead_DamagedElements_GiveNothingOrATableThatWorks",
+      "since": "2026-12-26",
+      "reason": "flaky in 3 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Imaging.Tests",
+      "test": "PowerSharp.Imaging.Tests.Color.LutProfileTests.TryRead_DamagedElements_GiveNothingOrATableThatWorks (0)",
+      "since": "2026-12-26",
+      "reason": "flaky in 6 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Imaging.Tests",
+      "test": "PowerSharp.Imaging.Tests.Concurrency.ParallelDecodeTests.DecodeProcessAndEncode_OnSixteenThreads_GivesTheSequentialResults",
+      "since": "2026-12-26",
+      "reason": "flaky in 3 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Import.Markdown.Tests",
+      "test": "PowerSharp.Import.Markdown.Tests.FuzzSmokeTests.Run_TenThousandMutations_FindNothingInUnderAMinute (\"markdown-import\")",
+      "since": "2026-12-26",
+      "reason": "flaky in 8 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Mcp.Tool.Tests",
+      "test": "PowerSharp.Mcp.Tool.Tests.ProcessTests.Stdio_DiscoverListAndCall_WorkAndTheProgramEndsWithItsInput",
+      "since": "2026-12-26",
+      "reason": "flaky in 3 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Packaging.Tests",
+      "test": "PowerSharp.Packaging.Tests.Opc.PartNameTests.Parse_CanonicalAsciiString_DoesNotAllocate",
+      "since": "2026-12-26",
+      "reason": "flaky in 2 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Rendering.Tests",
+      "test": "PowerSharp.Rendering.Tests.Charts.ChartBudgetTests.Snapshot_Of1280By720Pixels_TakesLessThan40Milliseconds",
+      "since": "2026-12-26",
+      "reason": "flaky in 10 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Rendering.Tests",
+      "test": "PowerSharp.Rendering.Tests.Raster.Islands.IslandDeterminismTests.IslandHashes_AtTheDefaultKernels_EqualTheCommittedValues (\"composite-groups-isolation\")",
+      "since": "2026-12-26",
+      "reason": "flaky in 2 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Rendering.Tests",
+      "test": "PowerSharp.Rendering.Tests.Raster.Parity.IslandParityTests.Island_IsTheSameInBothBackends",
+      "since": "2026-12-26",
+      "reason": "flaky in 2 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Rendering.Tests",
+      "test": "PowerSharp.Rendering.Tests.Raster.Reference.EffectReferenceTests.WideBlur_MatchesTheBoxesOfTheFilterEffects (\"blur 24\",72)",
+      "since": "2026-12-26",
+      "reason": "flaky in 2 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Samples.Tests",
+      "test": "PowerSharp.Samples.Tests.ChartRenderingSampleTests.File_IsWritten (\"RenderChart\",\"slide.png\",1000)",
+      "since": "2026-12-26",
+      "reason": "flaky in 2 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Samples.Tests",
+      "test": "PowerSharp.Samples.Tests.DeckDiffSampleTests.TheDiff_IsWrittenAsMarkdownAndImages",
+      "since": "2026-12-26",
+      "reason": "flaky in 3 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Smoke.Scenarios.Tests",
+      "test": "PowerSharp.Smoke.Scenarios.Tests.AiToolStepsTests.Steps_CallEveryToolAndCheckItsAnswer",
+      "since": "2026-12-26",
+      "reason": "flaky in 2 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.TestUtilities.Tests",
+      "test": "PowerSharp.Testing.Tests.RetainedMemoryTests.Read_ObjectsInUse_CountsEachOnce (3072)",
+      "since": "2026-12-26",
+      "reason": "flaky in 2 of the last 20 runs"
+    },
+    {
+      "suite": "PowerSharp.Tests",
+      "test": "PowerSharp.Tests.Animation.TimingBudgetSmokeTests.Read_StaysWithinItsMemory",
+      "since": "2026-12-26",
+      "reason": "flaky in 2 of the last 20 runs"
+    }
+  ]
 }
