@@ -30,7 +30,7 @@
     <!-- PowerSharp.Ai, PowerSharp.Agents -->
     <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="11.1.0" />
     <!-- PowerSharp.Extensions.Logging; also reached by PowerSharp.Mcp through ModelContextProtocol (ADR-0011, decision D-007) -->
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
     <!-- PowerSharp.Ai.Tokenizers -->
     <PackageVersion Include="Microsoft.ML.Tokenizers" Version="3.0.0" />
     <!-- PowerSharp.Mcp; pending owner decision D-012 -->
