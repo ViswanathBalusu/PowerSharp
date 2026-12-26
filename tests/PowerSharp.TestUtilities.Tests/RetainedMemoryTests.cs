@@ -14,11 +14,11 @@ public sealed class RetainedMemoryTests
     private const int Count = 10_000;
 
     [TestMethod]
-    [DataRow(40)]
-    [DataRow(3 * 1024)]
-    public void Read_ObjectsInUse_CountsEachOnce(int length)
+    [DataRow(40, 10 * Count)]
+    [DataRow(3 * 1024, Count)]
+    public void Read_ObjectsInUse_CountsEachOnce(int length, int count)
     {
-        object[] keep = new object[Count];
+        object[] keep = new object[count];
         long before = RetainedMemory.Read();
         long allocated = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < keep.Length; i++)
@@ -30,8 +30,8 @@ public sealed class RetainedMemoryTests
         long kept = RetainedMemory.Read() - before;
         GC.KeepAlive(keep);
 
-        // What the test host itself allocates or frees meanwhile is far below 4 bytes per object.
-        Assert.AreEqual(allocated / (double)Count, kept / (double)Count, 4);
+        // What the test host itself allocates or frees meanwhile has to stay below 4 bytes per object. It freed 72 KB in one run, so there are many small objects.
+        Assert.AreEqual(allocated / (double)count, kept / (double)count, 4);
     }
 
     [TestMethod]
