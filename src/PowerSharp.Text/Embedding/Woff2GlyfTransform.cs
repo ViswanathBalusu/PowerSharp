@@ -33,13 +33,6 @@ internal static class Woff2GlyfTransform
 
     private const int StreamCount = 7;
     private const ushort OverlapSimpleBitmapOption = 0x0001;
-    private const byte OnCurvePoint = 0x01;
-    private const byte XShortVector = 0x02;
-    private const byte YShortVector = 0x04;
-    private const byte RepeatFlag = 0x08;
-    private const byte XIsSameOrPositive = 0x10;
-    private const byte YIsSameOrPositive = 0x20;
-    private const byte OverlapSimple = 0x40;
     private const ushort ArgumentsAreWords = 0x0001;
     private const ushort HaveScale = 0x0008;
     private const ushort MoreComponents = 0x0020;
@@ -160,63 +153,6 @@ internal static class Woff2GlyfTransform
         return true;
     }
 
-    /// <summary>Decodes one coordinate triplet (WOFF 2.0, "Triplet encoding").</summary>
-    /// <param name="flag">The flag byte of the point; its low seven bits select the encoding.</param>
-    /// <param name="data">The data bytes of the triplet, <see cref="TripletByteCount"/> of them.</param>
-    /// <param name="dx">The x delta.</param>
-    /// <param name="dy">The y delta.</param>
-    public static void DecodeTriplet(byte flag, ReadOnlySpan<byte> data, out int dx, out int dy)
-    {
-        int code = flag & 0x7F;
-        if (code < 10)
-        {
-            dx = 0;
-            dy = WithSign(code, ((code & 14) << 7) + data[0]);
-        }
-        else if (code < 20)
-        {
-            dx = WithSign(code, (((code - 10) & 14) << 7) + data[0]);
-            dy = 0;
-        }
-        else if (code < 84)
-        {
-            int high = code - 20;
-            int low = data[0];
-            dx = WithSign(code, 1 + (high & 0x30) + (low >> 4));
-            dy = WithSign(code >> 1, 1 + ((high & 0x0C) << 2) + (low & 0x0F));
-        }
-        else if (code < 120)
-        {
-            int high = code - 84;
-            dx = WithSign(code, 1 + ((high / 12) << 8) + data[0]);
-            dy = WithSign(code >> 1, 1 + (((high % 12) >> 2) << 8) + data[1]);
-        }
-        else if (code < 124)
-        {
-            dx = WithSign(code, (data[0] << 4) + (data[1] >> 4));
-            dy = WithSign(code >> 1, ((data[1] & 0x0F) << 8) + data[2]);
-        }
-        else
-        {
-            dx = WithSign(code, (data[0] << 8) + data[1]);
-            dy = WithSign(code >> 1, (data[2] << 8) + data[3]);
-        }
-    }
-
-    /// <summary>Gets the number of data bytes of a triplet in the glyph stream.</summary>
-    /// <param name="flag">The flag byte of the point.</param>
-    /// <returns>1 to 4.</returns>
-    public static int TripletByteCount(byte flag)
-    {
-        int code = flag & 0x7F;
-        return code < 84 ? 1 : code < 120 ? 2 : code < 124 ? 3 : 4;
-    }
-
-    private static int WithSign(int flag, int value)
-    {
-        return (flag & 1) != 0 ? value : -value;
-    }
-
     private static bool IsSet(ReadOnlySpan<byte> bitmap, int index)
     {
         int byteIndex = index >> 3;
@@ -266,41 +202,19 @@ internal static class Woff2GlyfTransform
             return "the flag stream is truncated.";
         }
 
-        Span<int> xs = scratch.Xs(pointCount);
-        Span<int> ys = scratch.Ys(pointCount);
-        Span<bool> onCurve = scratch.OnCurve(pointCount);
-        int x = 0;
-        int y = 0;
-        int xMin = int.MaxValue;
-        int yMin = int.MaxValue;
-        int xMax = int.MinValue;
-        int yMax = int.MinValue;
-        for (int p = 0; p < pointCount; p++)
+        TripletPoints decoded = scratch.Points;
+        switch (decoded.Read(flagStream.ReadBytes(pointCount), ref glyphStream, overlaps))
         {
-            byte flag = flagStream.ReadByte();
-            ReadOnlySpan<byte> triplet = glyphStream.ReadBytes(TripletByteCount(flag));
-            if (glyphStream.IsFaulted)
-            {
+            case TripletFault.Truncated:
                 return "the glyph stream ends inside the coordinates.";
-            }
-
-            DecodeTriplet(flag, triplet, out int dx, out int dy);
-            x += dx;
-            y += dy;
-            if (x is < short.MinValue or > short.MaxValue || y is < short.MinValue or > short.MaxValue)
-            {
+            case TripletFault.OutOfRange:
                 return "a coordinate is outside the 16-bit range.";
-            }
-
-            xs[p] = x;
-            ys[p] = y;
-            onCurve[p] = (flag & 0x80) == 0;
-            xMin = Math.Min(xMin, x);
-            yMin = Math.Min(yMin, y);
-            xMax = Math.Max(xMax, x);
-            yMax = Math.Max(yMax, y);
         }
 
+        int xMin = decoded.XMin;
+        int yMin = decoded.YMin;
+        int xMax = decoded.XMax;
+        int yMax = decoded.YMax;
         int instructionLength = Woff2Decoder.Read255UInt16(ref glyphStream);
         ReadOnlySpan<byte> code = instructionStream.ReadBytes(instructionLength);
         if (glyphStream.IsFaulted || instructionStream.IsFaulted)
@@ -341,80 +255,9 @@ internal static class Woff2GlyfTransform
         position += 2;
         code.CopyTo(glyph.Slice(position));
         position += code.Length;
-        position = WritePoints(glyph, position, xs, ys, onCurve, overlaps);
+        position = decoded.Write(glyph, position);
         builder.Commit(position, (short)xMin);
         return null;
-    }
-
-    private static int WritePoints(Span<byte> glyph, int position, ReadOnlySpan<int> xs, ReadOnlySpan<int> ys, ReadOnlySpan<bool> onCurve, bool overlaps)
-    {
-        // Flags, with a repeat count for runs of equal flags.
-        int previousX = 0;
-        int previousY = 0;
-        int lastFlagPosition = -1;
-        int repeat = 0;
-        for (int p = 0; p < xs.Length; p++)
-        {
-            int dx = xs[p] - previousX;
-            int dy = ys[p] - previousY;
-            previousX = xs[p];
-            previousY = ys[p];
-            byte flag = (byte)((onCurve[p] ? OnCurvePoint : 0) | (p == 0 && overlaps ? OverlapSimple : 0));
-            flag |= dx == 0 ? XIsSameOrPositive : dx is >= -255 and <= 255 ? (byte)(XShortVector | (dx > 0 ? XIsSameOrPositive : 0)) : (byte)0;
-            flag |= dy == 0 ? YIsSameOrPositive : dy is >= -255 and <= 255 ? (byte)(YShortVector | (dy > 0 ? YIsSameOrPositive : 0)) : (byte)0;
-            if (lastFlagPosition >= 0 && (glyph[lastFlagPosition] & ~RepeatFlag) == flag && repeat < 255)
-            {
-                repeat++;
-                glyph[lastFlagPosition] |= RepeatFlag;
-                glyph[lastFlagPosition + 1] = (byte)repeat;
-                continue;
-            }
-
-            if (repeat > 0)
-            {
-                position++;
-            }
-
-            lastFlagPosition = position;
-            glyph[position] = flag;
-            position++;
-            repeat = 0;
-        }
-
-        if (repeat > 0)
-        {
-            position++;
-        }
-
-        position = WriteCoordinates(glyph, position, xs);
-        return WriteCoordinates(glyph, position, ys);
-    }
-
-    private static int WriteCoordinates(Span<byte> glyph, int position, ReadOnlySpan<int> values)
-    {
-        int previous = 0;
-        foreach (int value in values)
-        {
-            int delta = value - previous;
-            previous = value;
-            if (delta == 0)
-            {
-                continue;
-            }
-
-            if (delta is >= -255 and <= 255)
-            {
-                glyph[position] = (byte)Math.Abs(delta);
-                position++;
-            }
-            else
-            {
-                BinaryPrimitives.WriteInt16BigEndian(glyph.Slice(position), (short)delta);
-                position += 2;
-            }
-        }
-
-        return position;
     }
 
     private static string? ReadCompositeGlyph(
@@ -503,28 +346,12 @@ internal static class Woff2GlyfTransform
     private sealed class Scratch
     {
         private ushort[] _ends = [];
-        private int[] _xs = [];
-        private int[] _ys = [];
-        private bool[] _onCurve = [];
+
+        public TripletPoints Points { get; } = new();
 
         public ushort[] Ends(int count)
         {
             return _ends.Length >= count ? _ends : _ends = new ushort[count];
-        }
-
-        public Span<int> Xs(int count)
-        {
-            return (_xs.Length >= count ? _xs : _xs = new int[count]).AsSpan(0, count);
-        }
-
-        public Span<int> Ys(int count)
-        {
-            return (_ys.Length >= count ? _ys : _ys = new int[count]).AsSpan(0, count);
-        }
-
-        public Span<bool> OnCurve(int count)
-        {
-            return (_onCurve.Length >= count ? _onCurve : _onCurve = new bool[count]).AsSpan(0, count);
         }
     }
 

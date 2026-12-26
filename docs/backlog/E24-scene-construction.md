@@ -119,6 +119,16 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Done when: Each page resolves its `EffectiveTheme` once through `SlideBase.GetEffectiveTheme()` (master `p:clrMap` with the layout and slide `p:clrMapOvr`), and every colour of master, layout and slide content on that page resolves through it, so one master shape renders with different colours on slides with different overrides; a slide whose layout or master is missing renders the parts that exist and reports `PS2401` once per slide.
 - Tests: tests/PowerSharp.Rendering.Tests/Scene/Composition/PageColorMapTests.cs (a master shape filled with `bg2` and outlined with `tx1` on two slides, one with an inverted override; a slide with a dangling layout relationship renders its own shapes and reports `PS2401` once).
 
+#### T24.01.09 — Rendering uses the fonts of the load
+
+- Status: todo
+- Estimate: S
+- Depends on: T24.01.01
+- Spec: FR-LYT-401, FR-DOM-300
+- Files: src/PowerSharp.Rendering/Scene/SessionFonts.cs, src/PowerSharp/LoadOptions.cs
+- Done when: Layout, rendering and export of a loaded presentation use `LoadOptions.Fonts` when the options of the render name no fonts of their own, as the documentation of the option says. Today they read `RenderOptions.Fonts` only.
+- Tests: A deck loaded with a memory font and no system fonts renders and exports with that font; fonts of the render options win.
+
 ### S24.02 — Shape geometry, fill and line rendering
 
 - Status: todo

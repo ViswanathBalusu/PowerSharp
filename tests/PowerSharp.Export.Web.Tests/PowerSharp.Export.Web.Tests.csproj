@@ -13,6 +13,12 @@
   <ItemGroup>
     <!-- The synthetic font of the PDF tests: these tests use no font of the machine. -->
     <Compile Include="..\PowerSharp.Export.Pdf.Tests\Fonts\SyntheticTrueTypeFont.cs" Link="Fonts\Shared\SyntheticTrueTypeFont.cs" />
+
+    <!-- Chromium, Firefox and WebKit without a package (T30.27.02): the same file as in the tests of the SVG export. -->
+    <Compile Include="..\PowerSharp.Export.Svg.Tests\Visual\BrowserRenderer.cs" Link="Visual\Shared\BrowserRenderer.cs" />
+
+    <!-- The script injection corpus (T30.27.05). -->
+    <EmbeddedResource Include="..\..\corpus\security\web-xss\payloads.json" LogicalName="web-xss/payloads.json" />
   </ItemGroup>
 
 </Project>

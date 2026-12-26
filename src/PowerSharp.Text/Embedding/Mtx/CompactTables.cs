@@ -4,6 +4,7 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using PowerSharp.Text.Fonts.OpenType;
 
 namespace PowerSharp.Text.Embedding;
@@ -55,13 +56,6 @@ internal static class CompactTables
     private const ushort HaveXAndYScale = 0x0040;
     private const ushort HaveTwoByTwo = 0x0080;
     private const ushort HaveCode = 0x0100;
-
-    private const byte OnCurvePoint = 0x01;
-    private const byte XShortVector = 0x02;
-    private const byte YShortVector = 0x04;
-    private const byte RepeatFlag = 0x08;
-    private const byte XIsSameOrPositive = 0x10;
-    private const byte YIsSameOrPositive = 0x20;
 
     private const byte PushBytes = 0xB0;
     private const byte PushWords = 0xB8;
@@ -218,6 +212,7 @@ internal static class CompactTables
     /// <param name="reader">The push stream.</param>
     /// <param name="values">Receives the values; as long as the count to read.</param>
     /// <returns><see langword="null"/> on success, otherwise what is wrong.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     internal static string? ReadPushValues(ref FontDataReader reader, Span<int> values)
     {
         int i = 0;
@@ -261,6 +256,7 @@ internal static class CompactTables
     /// <summary>Gets the length of the push instructions that <see cref="WritePushes"/> writes.</summary>
     /// <param name="values">The values, each from -32768 to 32767.</param>
     /// <returns>The length in bytes.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     internal static int PushLength(ReadOnlySpan<int> values)
     {
         int length = 0;
@@ -282,6 +278,7 @@ internal static class CompactTables
     /// <param name="values">The values, each from -32768 to 32767.</param>
     /// <param name="output">The output; at least <see cref="PushLength"/> bytes.</param>
     /// <returns>The number of bytes written.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     internal static int WritePushes(ReadOnlySpan<int> values, Span<byte> output)
     {
         int position = 0;
@@ -442,7 +439,7 @@ internal static class CompactTables
         var glyphs = new FontDataReader(glyf);
         var pushes = new FontDataReader(push);
         var codes = new FontDataReader(code);
-        var output = new GlyphBuffer(glyphCount, indexFormat == 0 ? 2 : 4, maxOutput);
+        var output = new GlyphBuffer(glyphCount, indexFormat == 0 ? 2 : 4, glyf.Length, maxOutput);
         var scratch = new Scratch();
         for (int glyph = 0; glyph < glyphCount; glyph++)
         {
@@ -488,6 +485,8 @@ internal static class CompactTables
         return rest.Length < 4 && !rest.ContainsAnyExcept((byte)0);
     }
 
+    // Optimized at the first call, since a process that decodes one font is done before the runtime replaces slow code.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static string? ReadSimpleGlyph(int contours, ref FontDataReader glyphs, ref FontDataReader pushes, ref FontDataReader codes, Scratch scratch, GlyphBuffer output)
     {
         bool hasBox = contours == BoxFlag;
@@ -536,44 +535,21 @@ internal static class CompactTables
         }
 
         ReadOnlySpan<byte> flags = glyphs.ReadBytes(pointCount);
-        Span<int> xs = scratch.Xs(pointCount);
-        Span<int> ys = scratch.Ys(pointCount);
-        int x = 0;
-        int y = 0;
-        int boxXMin = int.MaxValue;
-        int boxYMin = int.MaxValue;
-        int boxXMax = int.MinValue;
-        int boxYMax = int.MinValue;
-        for (int p = 0; p < pointCount; p++)
+        TripletPoints points = scratch.Points;
+        switch (points.Read(flags, ref glyphs))
         {
-            ReadOnlySpan<byte> triplet = glyphs.ReadBytes(Woff2GlyfTransform.TripletByteCount(flags[p]));
-            if (glyphs.IsFaulted)
-            {
+            case TripletFault.Truncated:
                 return "the glyph data ends inside the coordinates.";
-            }
-
-            Woff2GlyfTransform.DecodeTriplet(flags[p], triplet, out int dx, out int dy);
-            x += dx;
-            y += dy;
-            if (x is < short.MinValue or > short.MaxValue || y is < short.MinValue or > short.MaxValue)
-            {
+            case TripletFault.OutOfRange:
                 return "a coordinate is outside the 16-bit range.";
-            }
-
-            xs[p] = x;
-            ys[p] = y;
-            boxXMin = Math.Min(boxXMin, x);
-            boxYMin = Math.Min(boxYMin, y);
-            boxXMax = Math.Max(boxXMax, x);
-            boxYMax = Math.Max(boxYMax, y);
         }
 
         if (!hasBox && pointCount > 0)
         {
-            xMin = boxXMin;
-            yMin = boxYMin;
-            xMax = boxXMax;
-            yMax = boxYMax;
+            xMin = points.XMin;
+            yMin = points.YMin;
+            xMax = points.XMax;
+            yMax = points.YMax;
         }
 
         string? fault = ReadProgram(ref glyphs, ref pushes, ref codes, scratch, out int pushCount, out int codeStart, out int codeSize, out int programLength);
@@ -608,7 +584,7 @@ internal static class CompactTables
         }
 
         position = WriteProgram(glyph, position, values, code, programLength);
-        position = WritePoints(glyph, position, xs, ys, flags);
+        position = points.Write(glyph, position);
         output.Commit(position, programLength);
         return null;
     }
@@ -722,76 +698,6 @@ internal static class CompactTables
         position += WritePushes(values, glyph[position..]);
         code.CopyTo(glyph[position..]);
         return position + code.Length;
-    }
-
-    private static int WritePoints(Span<byte> glyph, int position, ReadOnlySpan<int> xs, ReadOnlySpan<int> ys, ReadOnlySpan<byte> compactFlags)
-    {
-        // Flags, with a repeat count for runs of equal flags.
-        int previousX = 0;
-        int previousY = 0;
-        int lastFlagPosition = -1;
-        int repeat = 0;
-        for (int p = 0; p < xs.Length; p++)
-        {
-            int dx = xs[p] - previousX;
-            int dy = ys[p] - previousY;
-            previousX = xs[p];
-            previousY = ys[p];
-            byte flag = (compactFlags[p] & 0x80) == 0 ? OnCurvePoint : (byte)0;
-            flag |= dx == 0 ? XIsSameOrPositive : dx is >= -255 and <= 255 ? (byte)(XShortVector | (dx > 0 ? XIsSameOrPositive : 0)) : (byte)0;
-            flag |= dy == 0 ? YIsSameOrPositive : dy is >= -255 and <= 255 ? (byte)(YShortVector | (dy > 0 ? YIsSameOrPositive : 0)) : (byte)0;
-            if (lastFlagPosition >= 0 && (glyph[lastFlagPosition] & ~RepeatFlag) == flag && repeat < 255)
-            {
-                repeat++;
-                glyph[lastFlagPosition] |= RepeatFlag;
-                glyph[lastFlagPosition + 1] = (byte)repeat;
-                continue;
-            }
-
-            if (repeat > 0)
-            {
-                position++;
-            }
-
-            lastFlagPosition = position;
-            glyph[position] = flag;
-            position++;
-            repeat = 0;
-        }
-
-        if (repeat > 0)
-        {
-            position++;
-        }
-
-        position = WriteCoordinates(glyph, position, xs);
-        return WriteCoordinates(glyph, position, ys);
-    }
-
-    private static int WriteCoordinates(Span<byte> glyph, int position, ReadOnlySpan<int> values)
-    {
-        int previous = 0;
-        foreach (int value in values)
-        {
-            int delta = value - previous;
-            previous = value;
-            if (delta == 0)
-            {
-                continue;
-            }
-
-            if (delta is >= -255 and <= 255)
-            {
-                glyph[position++] = (byte)Math.Abs(delta);
-            }
-            else
-            {
-                BinaryPrimitives.WriteInt16BigEndian(glyph[position..], (short)delta);
-                position += 2;
-            }
-        }
-
-        return position;
     }
 
     private static void WriteBox(Span<byte> span, int xMin, int yMin, int xMax, int yMax)
@@ -1179,23 +1085,13 @@ internal static class CompactTables
     private sealed class Scratch
     {
         private ushort[] _ends = [];
-        private int[] _xs = [];
-        private int[] _ys = [];
         private int[] _values = [];
+
+        public TripletPoints Points { get; } = new();
 
         public ushort[] Ends(int count)
         {
             return _ends.Length >= count ? _ends : _ends = new ushort[count];
-        }
-
-        public Span<int> Xs(int count)
-        {
-            return (_xs.Length >= count ? _xs : _xs = new int[count]).AsSpan(0, count);
-        }
-
-        public Span<int> Ys(int count)
-        {
-            return (_ys.Length >= count ? _ys : _ys = new int[count]).AsSpan(0, count);
         }
 
         public Span<int> Values(int count)
@@ -1210,12 +1106,14 @@ internal static class CompactTables
         private readonly long _maxOutput;
         private readonly int _alignment;
         private readonly long[] _offsets;
-        private byte[] _buffer = new byte[4096];
+        private byte[] _buffer;
         private int _length;
         private int _maxCodeLength;
 
-        public GlyphBuffer(int glyphCount, int alignment, long maxOutput)
+        // The glyphs take about as many bytes as the compact ones; the buffer grows when they take more.
+        public GlyphBuffer(int glyphCount, int alignment, int compactLength, long maxOutput)
         {
+            _buffer = new byte[Math.Max(4096, Math.Min(compactLength + (compactLength / 4L), maxOutput))];
             _maxOutput = maxOutput;
             _alignment = alignment;
             _offsets = new long[glyphCount + 1];

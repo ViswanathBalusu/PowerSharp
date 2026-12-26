@@ -12,6 +12,7 @@
 #   osx-x64          macos-15-intel
 #   linux-musl-x64   ubuntu-latest, inside the Alpine SDK container
 #   linux-musl-arm64 ubuntu-24.04-arm, inside the Alpine SDK container
+#   linux-arm        ubuntu-24.04, the portable tests and the smoke scenario under QEMU (job test-arm)
 #
 # The two musl legs run the build in a container that the job starts with `docker run` instead of the job-level
 # `container:` key. The runner's own Node.js cannot run in an Alpine container on an arm64 runner (the runner ships an
@@ -212,7 +213,7 @@ jobs:
 
   # The Alpine (musl) legs. The dotnet commands run in a long-lived container named alpine-leg (see the header).
   test-musl:
-    name: test (${{ matrix.rid }}, ${{ matrix.part }})
+    name: test-musl (${{ matrix.rid }}, ${{ matrix.part }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
@@ -353,6 +354,90 @@ jobs:
             artifacts/aot/smoke-${{ matrix.rid }}.log
           if-no-files-found: warn
           retention-days: 30
+
+  # T02.05.02, FR-PLT-016: linux-arm. GitHub has no 32-bit ARM runner, so QEMU translates each instruction of the .NET runtime in the arm32v7 container.
+  # The compiler would take hours there; the runner builds, and the container runs the same portable assemblies: the smoke scenario and the
+  # tests of the category Portable (tests/Directory.Build.props). The packages of the distribution register QEMU for docker, so no third-party action is needed.
+  test-arm:
+    name: test-arm (linux-arm, emulated)
+    # Not ubuntu-latest: the packages below are named differently in later releases.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      # The .NET 10 SDK, which has the runtimes of .NET and ASP.NET Core that the assemblies target.
+      ARM_IMAGE: mcr.microsoft.com/dotnet/sdk:10.0-noble-arm32v7
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-linux-arm-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-linux-arm-
+      - name: Install QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends qemu-user-static binfmt-support
+          test -e /proc/sys/fs/binfmt_misc/qemu-arm
+      - name: Build the smoke app and the portable tests
+        run: |
+          bash eng/ci/annotate.sh dotnet build tests/PowerSharp.Aot.Smoke -c Release
+          for project in $(grep -l '<PowerSharpPortableTests>true' tests/*/*.csproj); do
+            bash eng/ci/annotate.sh dotnet build "$project" -c Release
+          done
+      # The container has the workspace at the same path, because tests look for files of the repository. Write-xor-execute maps the code of the
+      # runtime twice, which QEMU makes very slow; the workstation collector is enough for an address space of 32 bits.
+      - name: Start the container
+        run: |
+          docker run -d --name arm-leg --platform linux/arm/v7 -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE" \
+            -e DOTNET_NOLOGO -e DOTNET_CLI_TELEMETRY_OPTOUT -e DOTNET_EnableWriteXorExecute=0 -e DOTNET_gcServer=0 \
+            "$ARM_IMAGE" tail -f /dev/null
+          docker exec arm-leg uname -m
+          docker exec arm-leg dotnet --list-runtimes
+      - name: Run the smoke scenario
+        timeout-minutes: 20
+        run: |
+          mkdir -p artifacts/arm
+          docker exec arm-leg dotnet tests/PowerSharp.Aot.Smoke/bin/Release/net10.0/PowerSharp.Aot.Smoke.dll 2>&1 | tee artifacts/arm/smoke.log
+      - name: Report the SMOKE lines
+        if: ${{ !cancelled() }}
+        run: bash eng/ci/smoke-report.sh "Smoke linux-arm (emulated)" artifacts/arm/smoke.log
+      # Every project runs, also after one that failed.
+      - name: Run the portable tests
+        if: ${{ !cancelled() }}
+        timeout-minutes: 80
+        run: |
+          failed=0
+          for project in $(grep -l '<PowerSharpPortableTests>true' tests/*/*.csproj); do
+            name="$(basename "$project" .csproj)"
+            bash eng/ci/annotate.sh docker exec -w "$GITHUB_WORKSPACE/tests/$name/bin/Release/net10.0" arm-leg dotnet "$name.dll" \
+              --filter "TestCategory=Portable&TestCategory!=Slow" --config-file "$GITHUB_WORKSPACE/tests/testconfig.emulated.json" \
+              --report-trx --report-trx-filename "$name.trx" --results-directory "$GITHUB_WORKSPACE/artifacts/test-results/attempt1/$name" --progress off || failed=1
+          done
+          exit "$failed"
+      - name: Summarize the test results
+        if: always()
+        run: dotnet run --project tools/PowerSharp.Eng -c Release -- summarize-trx --html artifacts/test-summary --title "Test results linux-arm (portable)" --annotate
+      # Not "test-results-*": the dashboard compares whole legs, and this one has a part of the tests.
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: emulated-linux-arm
+          path: |
+            artifacts/arm/
+            artifacts/test-results/
+          if-no-files-found: warn
+          retention-days: 14
 
   # T21.18.02 (TR-PPTX-012, FR-TST-218): the time-boxed nightly run of the PPTX reader. The `fuzz-nightly` workflow runs every
   # registered target and shares four hours out by weight; this job gives the target `pptx-reader` (fuzz/PowerSharp.Fuzz,
@@ -879,6 +964,71 @@ jobs:
           path: artifacts/visual-svg
           if-no-files-found: ignore
 
+  # The pages of the HTML and HTML5 exports in Chromium, Firefox and WebKit (S30.27, T30.11.04), one engine per job: slides against the managed rasterizer, the player against the timeline engine and the
+  # composer of transitions, the script injection corpus of corpus/security/web-xss, and axe-core over the deck of corpus/accessibility. The browsers come as in the job above, and the last step fails
+  # when nothing was compared, because a test without its browser is inconclusive.
+  web-browsers:
+    name: web exports in ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-web-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-web-
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: apps/web/.nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install the packages from the lock file
+        working-directory: apps/web
+        run: npm ci --ignore-scripts
+      # D-147 gap: Playwright downloads the browser from its own CDN, and no digest of the download is checked, as in web.yml.
+      - name: Install the browser
+        working-directory: apps/web
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: npx --no-install playwright install --with-deps "$BROWSER"
+      - name: Compare, attack and check the pages
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          status=0
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Export.Web.Tests -c Release --results-directory artifacts/visual-web \
+            --filter "FullyQualifiedName~Visual.WebVisualTests|FullyQualifiedName~Visual.Html5TimingTests|FullyQualifiedName~Visual.WebSecurityTests|FullyQualifiedName~Visual.AccessibilityTests" || status=$?
+          report="$(find artifacts/visual-web -path "*Slides_LookLikeTheManagedRasterizer-*" -name ssim.md -ipath "*-$BROWSER/*" | head -n 1)"
+          if [ -z "$report" ]; then
+            echo "No page was compared in $BROWSER." >&2
+            exit 1
+          fi
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - name: Upload the reports and pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-web-${{ matrix.browser }}
+          path: artifacts/visual-web
+          if-no-files-found: ignore
+
   # The player of the HTML5 export answers a key within a frame and moves 20 layers at 60 frames a second (T30.28.02, NFR-WEB-003), read from a trace of Chromium. The test runs in every leg, but only here
   # are its times judged, because nothing else runs on this computer. Without a browser it is inconclusive, so the last step fails when nothing was measured.
   player-performance:
@@ -1203,6 +1353,50 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
+  # T35.08.03 (NFR-NFR-130 to NFR-NFR-133): the time from the start of a process to its first load, first render, first answer over MCP and to the end of a conversion, as JIT and as
+  # NativeAOT programs. The budgets are judged on R1 only (docs/perf/methodology.md); here the numbers go to the summary and to the trend store.
+  startup-benchmarks:
+    name: startup benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      POWERSHARP_BENCH_MACHINE: R2
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-startup-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-startup-
+      # Without a font a page has no text, and the first render would measure an empty page.
+      - name: Install fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-liberation
+      - name: Time the start of the programs
+        run: |
+          bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.CorpusGen -c Release -- --size S --out artifacts/startup-input
+          bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.Bench -c Release -- startup --input artifacts/startup-input/S-1.pptx --out artifacts/benchmarks/startup
+          cat artifacts/benchmarks/startup/results.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmarks-startup
+          path: artifacts/benchmarks/startup/results.*
+          if-no-files-found: warn
+          retention-days: 90
+
   # T02.09.02 (NFR-PLT-001): how long a clean Release build of the solution takes on a runner with 4 cores. The packages are downloaded before, the build servers are stopped, and the budget of
   # eng/build-budgets.json decides. The time goes to the trend store below, also when it is over the budget.
   clean-build:
@@ -1269,7 +1463,7 @@ jobs:
   # everything, so that no two write at the same time. What is slower than the last result of main on the same computer is only shown here: whether the night fails is decided by the jobs above.
   trend-store:
     name: trend store
-    needs: [harness-benchmarks, clean-build, performance]
+    needs: [harness-benchmarks, startup-benchmarks, clean-build, performance]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -1301,7 +1495,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p artifacts/trend-results
-          for name in benchmarks-harness clean-build benchmarks-r1; do
+          for name in benchmarks-harness benchmarks-startup clean-build benchmarks-r1; do
             gh run download "$GITHUB_RUN_ID" --name "$name" --dir "artifacts/trend-results/$name" || echo "No results $name in this run."
           done
       # Only runs of main hand the store on, so a run that somebody starts on another branch does not get into the history.
@@ -1357,8 +1551,8 @@ jobs:
       contents: read
       # gh run list and gh run download read the artifacts of this run and of the previous night.
       actions: read
-      # The one write scope of the repository: `gh issue create`, `gh issue edit` and `gh issue comment` in the last step open
-      # and update the nightly-regression issues. Besides the fuzzing jobs (fuzz-pptx-reader above, campaign of fuzz-nightly), which have it for the reports of their findings, no job has it.
+      # `gh issue create`, `gh issue edit` and `gh issue comment` in the last step open and update the nightly-regression issues. Besides this job only the
+      # fuzzing jobs have the scope, for the reports of their findings, and report-failures at the end, for the jobs that fail.
       issues: write
     env:
       GH_REPO: ${{ github.repository }}
@@ -1500,3 +1694,32 @@ jobs:
               gh issue comment "$number" --body "Still present in the nightly run $RUN_URL." < /dev/null
             fi
           done
+
+  # T02.05.08, FR-PLT-055: one issue for each job above that fails, closed when the job passes again (eng/ci/report-failures.sh, docs/dev/ci.md). The only
+  # job here that writes issues for that; it is apart from the others, so that nothing that builds or tests has the permission. It runs for the
+  # schedule only, which GitHub starts on the default branch only: no code and no text of a pull request gets here. `needs` names every other job
+  # (ScheduledFailureWorkflowTests).
+  report-failures:
+    name: report failures
+    needs: [test, test-musl, test-arm, fuzz-pptx-reader, fuzz-imaging, verapdf, libreoffice, svg-browsers, web-browsers, player-performance, export-viewers, powerpoint, benchmarks, harness-benchmarks, startup-benchmarks, clean-build, performance, trend-store, dashboard]
+    if: ${{ !cancelled() && github.event_name == 'schedule' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Reads which legs of this run failed.
+      actions: read
+      # Reads the annotations of those legs, for the first error.
+      checks: read
+      # Opens, comments and closes the issues with the label ci-failure.
+      issues: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Open, update or close the issue of each job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEEDS: ${{ toJSON(needs) }}
+        run: bash eng/ci/report-failures.sh .github/workflows/nightly.yml

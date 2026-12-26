@@ -1,0 +1,72 @@
+==== assets/powersharp-[version].css
+==== assets/powersharp-[version].js
+==== index.html
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="PowerSharp [version]">
+<title>Quarterly report</title>
+<link href="data:," rel="icon">
+<link href="assets/powersharp-[version].css" rel="stylesheet">
+</head>
+<body class="ps-slideshow">
+<a class="ps-skip" href="#main">Skip to slides</a>
+<header class="ps-header"><h1>Quarterly report</h1></header>
+<nav class="ps-nav" aria-label="Slides"><ol>
+<li><a href="#slide-1">Results of the quarter</a></li>
+<li><a href="#slide-2">Figures</a></li>
+<li><a href="#slide-3">Costs of the regions</a></li>
+<li><a href="#slide-4">Slide 4</a></li>
+</ol></nav>
+<main id="main" tabindex="-1">
+<div class="ps-show" aria-label="Quarterly report" aria-roledescription="carousel" role="region">
+<div class="ps-controls" hidden><button class="ps-previous" aria-label="Previous slide" type="button"><span aria-hidden="true">‹</span></button><span class="ps-position" aria-hidden="true">1 / 4</span><button class="ps-next" aria-label="Next slide" type="button"><span aria-hidden="true">›</span></button></div>
+<p class="ps-status ps-hidden" aria-atomic="true" aria-live="polite"></p>
+<section class="ps-section" aria-labelledby="section-1"><h2 id="section-1">Results</h2>
+<section id="slide-1" class="ps-slide" aria-label="1 of 4: Results of the quarter" aria-roledescription="slide" data-ref="slide:256" role="group">
+<h3 id="slide-1-title" data-ref="slide:256/shape:2">Results of the quarter</h3>
+<div class="ps-beside">
+<div>
+<div class="ps-slide-box" style="aspect-ratio:1280/720"><div class="ps-visual"><img alt="Results of the quarter. Revenue grew Costs fell Read the whole report Guten Tag" height="720" src="slides/slide-1.svg" width="1280"></div><div class="ps-links"><a class="ps-link" aria-label="the whole report" href="https://example.com/report" style="left:11.312%;top:61.778%;width:14.25%;height:4%" title="Opens the report"></a></div></div>
+<aside class="ps-notes" aria-label="Speaker notes" data-ref="notes:256">
+<p class="ps-panel-title" aria-hidden="true">Speaker notes</p>
+<p data-ref="notes:256/shape:3/text/para:0">Say hello first.</p>
+</aside>
+</div>
+<div>
+<section class="ps-comments" aria-label="Comments">
+<p class="ps-panel-title" aria-hidden="true">Comments</p>
+<article id="slide-1-comment-1" data-ref="slide:256/comment:1">
+<p class="ps-comment-head"><span class="ps-number">1</span> <strong>Ada</strong> <time datetime="2026-01-02T03:04:05Z">2026-01-02 03:04 UTC</time></p>
+<p>Is this the final number?</p>
+</article>
+</section>
+</div></div>
+</section>
+</section>
+<section class="ps-section" aria-labelledby="section-2"><h2 id="section-2">Details</h2>
+<section id="slide-2" class="ps-slide" aria-label="2 of 4: Figures" aria-roledescription="slide" data-ref="slide:257" role="group">
+<h3 id="slide-2-title" data-ref="slide:257/shape:2">Figures</h3>
+<div class="ps-slide-box" style="aspect-ratio:1280/720"><div class="ps-visual"><img alt="Figures. The office in the north, seen from the harbor Revenue by quarter: 3 and 4 million" height="720" src="slides/slide-2.svg" width="1280"></div></div>
+</section>
+<section id="slide-3" class="ps-slide" aria-label="3 of 4: Costs of the regions" aria-roledescription="slide" data-ref="slide:258" role="group">
+<h3 id="slide-3-title" data-ref="slide:258/shape:2">Costs of the regions</h3>
+<div class="ps-slide-box" style="aspect-ratio:1280/720"><div class="ps-visual"><img alt="Costs of the regions. Region Costs North 12 South 9" height="720" src="slides/slide-3.svg" width="1280"></div></div>
+</section>
+<section id="slide-4" class="ps-slide" aria-label="4 of 4: Slide 4" aria-roledescription="slide" data-ref="slide:259" role="group">
+<h3 id="slide-4-title">Slide 4</h3>
+<div class="ps-slide-box" style="aspect-ratio:1280/720"><div class="ps-visual"><img alt="Slide 4. Questions?" height="720" src="slides/slide-4.svg" width="1280"></div></div>
+</section>
+</section>
+</div>
+</main>
+<script src="assets/powersharp-[version].js"></script>
+</body>
+</html>
+
+==== slides/slide-1.svg
+==== slides/slide-2.svg
+==== slides/slide-3.svg
+==== slides/slide-4.svg

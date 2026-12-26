@@ -95,3 +95,16 @@ Each viewer draws the decks of the visual corpus (up to 10 slides of each), the 
 Decks are compared at 150 DPI, and so are the scenes that `SceneViews` does not name. The scenes of that table are small and hold little but edges, hairlines, tiles or enlarged pictures, which each viewer draws in its own way by up to about a pixel. They are compared at 600 or 1200 DPI, where a pixel is less of the scene; pictures get 8 or 16 times the pixels, so that the filter of the viewer reaches less far. A wrong position, color or shape keeps its size in points and stays visible there. The limits are the same for every page, and no scene is left out. The report gives the resolution of each such scene and the reason.
 
 Before you add a scene to the table, look at its picture: every difference has to be of that kind, and must shrink as the resolution grows.
+
+## Pages in browsers
+
+`tests/PowerSharp.Export.Web.Tests/Visual` opens the pages of the HTML and HTML5 exports with the same `BrowserRenderer`:
+
+- `WebVisualTests` compares the slides of every layout with the managed rasterizer (RR-WEB-001).
+- `Html5TimingTests` stops the clock of the page and compares the layers with the timeline engine (RR-WEB-002) and the transitions with the composer (RR-WEB-003).
+- `WebSecurityTests` opens a deck with the texts and addresses of [corpus/security/web-xss](../../corpus/security/web-xss/README.md) in every format and fails when one of them runs.
+- `AccessibilityTests` runs axe-core over the deck of [corpus/accessibility](../../corpus/accessibility/README.md) and goes through the slides with the keyboard. It needs `npm ci --ignore-scripts` in `apps/web`.
+
+The reports and pictures are in `visual-web/<test>-<engine>` in the test results. The nightly job `web-browsers` runs these tests in each engine.
+
+Two checks use a program from outside where it is installed, and are inconclusive elsewhere: the Nu Html Checker (`vnu` on `PATH`, or `POWERSHARP_VNU`) and cmark-gfm (`cmark-gfm` on `PATH`, or `POWERSHARP_CMARK`). The checks of this repository, `HtmlConformance` and `MarkdownStructure`, run everywhere.

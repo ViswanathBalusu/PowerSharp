@@ -147,10 +147,10 @@ internal static partial class HtmlDeck
         return (result.Files.ToDictionary(static file => file, file => Encoding.UTF8.GetString(output.Files[file].Span)), result);
     }
 
-    /// <summary>Gets the page without its pictures and style sheets.</summary>
+    /// <summary>Gets the page without its pictures, style sheets and fonts.</summary>
     public static string Markup(string page)
     {
-        return StylePattern().Replace(PicturePattern().Replace(page, "[svg]"), "[style]");
+        return StylePattern().Replace(PicturePattern().Replace(FontsPattern().Replace(page, "[fonts]"), "[svg]"), "[style]");
     }
 
     /// <summary>Gets the texts of a slide.</summary>
@@ -255,6 +255,9 @@ internal static partial class HtmlDeck
 
     [GeneratedRegex("<html[^>]* data-result=\"([^\"]*)\"")]
     private static partial Regex ResultPattern();
+
+    [GeneratedRegex("<svg aria-hidden=\"true\" display=\"none\"><style>(.*?)</style></svg>", RegexOptions.Singleline)]
+    private static partial Regex FontsPattern();
 
     [GeneratedRegex("<svg .*?</svg>", RegexOptions.Singleline)]
     private static partial Regex PicturePattern();

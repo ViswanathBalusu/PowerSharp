@@ -396,12 +396,12 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.02 — QEMU-emulated RIDs
 
-- Status: todo
+- Status: in-progress (written and checked on a Mac as far as that goes; must be seen in a run on GitHub)
 - Estimate: M
 - Depends on: T02.04.01, T36.01.01
 - Spec: FR-PLT-016
-- Files: .github/workflows/nightly.yml, .github/workflows/weekly.yml, tests/Directory.Build.props
-- Done when: Tests carry `[TestCategory("Portable")]` when they need no native assets or large corpora (convention documented in tests/README.md); nightly runs the portable subset and the smoke scenario for linux-arm in an arm32v7 SDK container under QEMU user-mode emulation; weekly cross-publishes the smoke scenario self-contained for linux-riscv64 and linux-loongarch64 and runs it under `qemu-riscv64`/`qemu-loongarch64`, with `continue-on-error: true` and results written to the job summary.
+- Files: .github/workflows/nightly.yml, .github/workflows/weekly.yml, tests/Directory.Build.props, tests/testconfig.emulated.json, eng/ci/smoke-report.sh, docs/testing/conventions.md
+- Done when: Test projects that need no native assets or large corpora set `PowerSharpPortableTests`, which gives the assembly the category `Portable` (docs/testing/conventions.md): Primitives, Graphics and Packaging; nightly runs the portable subset and the smoke scenario for linux-arm in an arm32v7 SDK container under QEMU user-mode emulation; weekly cross-publishes the smoke scenario self-contained for linux-riscv64 and linux-loongarch64 and runs it under `qemu-riscv64`/`qemu-loongarch64`, with `continue-on-error: true` and results written to the job summary.
 - Tests: Dispatched nightly and weekly runs show the emulated legs with `SMOKE DONE PASS` (links recorded).
 
 #### T02.05.03 — Parallelism policy and no-thread fallback
@@ -416,7 +416,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.04 — Android build and emulator smoke
 
-- Status: todo
+- Status: in-progress (written and checked on a Mac as far as that goes; must be seen in a run on GitHub)
 - Estimate: M
 - Depends on: T02.04.01
 - Spec: FR-PLT-015
@@ -426,11 +426,11 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.05 — Apple platform builds and simulator smoke
 
-- Status: todo
+- Status: in-progress (written and checked on a Mac as far as that goes; must be seen in a run on GitHub)
 - Estimate: M
 - Depends on: T02.04.01
 - Spec: FR-PLT-015
-- Files: tests/PowerSharp.Smoke.Apple/PowerSharp.Smoke.Apple.csproj, tests/PowerSharp.Smoke.Apple/AppDelegate.cs, .github/workflows/weekly.yml
+- Files: tests/PowerSharp.Smoke.Apple/PowerSharp.Smoke.Apple.csproj, tests/PowerSharp.Smoke.Apple/SmokeApp.cs, .github/workflows/weekly.yml
 - Done when: The host app builds for ios-arm64, iossimulator-arm64, tvos-arm64 and maccatalyst-arm64 on a macOS runner; it runs in an iOS simulator through `xcrun simctl launch --console` and as a MacCatalyst app directly, each required to print `SMOKE DONE PASS`; tvOS is build-only.
 - Tests: A dispatched weekly run shows the simulator and MacCatalyst jobs green (link recorded).
 
@@ -446,7 +446,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.07 — WASI smoke (best effort)
 
-- Status: todo
+- Status: in-progress (written and checked on a Mac as far as that goes; must be seen in a run on GitHub)
 - Estimate: S
 - Depends on: T02.04.01
 - Spec: FR-PLT-015, FR-PLT-016
@@ -456,13 +456,13 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.08 — Scheduled-failure issue automation
 
-- Status: todo
+- Status: in-progress (written and checked on a Mac as far as that goes; must be seen in a run on GitHub)
 - Estimate: S
 - Depends on: none
 - Spec: FR-PLT-055
-- Files: .github/actions/report-failure/action.yml, .github/workflows/nightly.yml, .github/workflows/weekly.yml
-- Done when: A composite action, run with `if: always()` at the end of each scheduled job with `issues: write`, opens an issue titled `[<workflow>] <job> failing` labelled `ci-failure` (or comments on the open one) with the run URL and the first failed test from the TRX summary, and closes the open issue when the job passes.
-- Tests: A dispatched run with input `force-failure: true` opens the issue; the next normal run closes it (links recorded).
+- Files: eng/ci/report-failures.sh, .github/workflows/nightly.yml, .github/workflows/weekly.yml
+- Done when: A job `report-failures`, the only one with `issues: write` for this, runs after all jobs of a scheduled run on the default branch, opens an issue titled `[<workflow>] <job> failing` labelled `ci-failure` (or comments on the open one) with the run URL, the legs that failed and the first error annotation, and closes the open issue when the job passes. A composite action in each job would give every job that builds and tests the permission to write issues.
+- Tests: A scheduled run with a failing job opens the issue; the next green one closes it (links recorded).
 
 ### S02.06 — Packaging
 

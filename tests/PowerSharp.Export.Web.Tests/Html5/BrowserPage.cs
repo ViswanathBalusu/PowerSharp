@@ -19,7 +19,7 @@ namespace PowerSharp.Export.Web.Tests.Html5;
 internal sealed class BrowserPage : IAsyncDisposable
 {
     // Holds every animation still and moves it when the test says so, in the order in which they end. The player has no clock but animations.
-    private const string Clock = """
+    internal const string Clock = """
         (() => {
           const all = new Set();
           const proto = Animation.prototype;

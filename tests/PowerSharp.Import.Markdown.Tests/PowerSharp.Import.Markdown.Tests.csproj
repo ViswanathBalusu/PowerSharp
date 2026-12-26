@@ -12,6 +12,13 @@
     <ProjectReference Include="..\..\fuzz\PowerSharp.Fuzz\PowerSharp.Fuzz.csproj" />
   </ItemGroup>
 
+  <!-- T30.27.03: the decks and expectations of the reference check of the Markdown export, which use no internal of the library. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Conformance\Web\HtmlNode.cs" Link="Conformance\Shared\HtmlNode.cs" />
+    <Compile Include="..\PowerSharp.Conformance\Web\MarkdownStructure.cs" Link="Conformance\Shared\MarkdownStructure.cs" />
+    <Compile Include="..\PowerSharp.Export.Web.Tests\Visual\AccessibleDeck.cs" Link="Conformance\Shared\AccessibleDeck.cs" />
+  </ItemGroup>
+
   <!-- Specification examples (tools/SpecExamplesGen; license and attribution in Conformance/LICENSE.md). -->
   <ItemGroup>
     <EmbeddedResource Include="Conformance\SpecExamples\*.json" LogicalName="SpecExamples.%(Filename)%(Extension)" />

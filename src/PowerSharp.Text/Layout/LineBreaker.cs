@@ -66,10 +66,14 @@ internal readonly record struct LineBreakSettings(LineAreas Areas, bool Wrap, bo
     /// <summary>Gets a value indicating whether a word that is wider than its line is divided.</summary>
     internal bool BreakWords { get; init; } = true;
 
+    /// <summary>Gets a value indicating whether the lines of a paragraph are chosen together (<see cref="OptimalLineBreaker"/>) instead of one after the other.</summary>
+    internal bool IsOptimal { get; init; }
+
     /// <summary>Creates the settings of a paragraph.</summary>
     internal static LineBreakSettings Create(LayoutParagraphStyle style, float columnWidth, bool wrap, TextLayoutOptions? options = null, ILineTabs? tabs = null)
     {
-        return new LineBreakSettings(LineAreas.Create(style, columnWidth), wrap, style.HangingPunctuation, (options ?? TextLayoutOptions.Default).Compatibility.LineBreakBehavior, tabs);
+        options ??= TextLayoutOptions.Default;
+        return new LineBreakSettings(LineAreas.Create(style, columnWidth), wrap, style.HangingPunctuation, options.Compatibility.LineBreakBehavior, tabs) { IsOptimal = options.IsOptimalLineBreaking };
     }
 }
 
@@ -183,6 +187,16 @@ internal sealed class LineBreaker
 {
     /// <summary>How far a line may be too wide, in points, before it breaks: the rounding of the sums of advances.</summary>
     internal const float WidthTolerance = 0.01f;
+
+    /// <summary>
+    /// How many clusters the search for the best lines measures in one paragraph. Text of tiny letters in a very wide box has so many ways to break that
+    /// the search would take seconds; it breaks greedily.
+    /// </summary>
+    internal const int MaxOptimalSteps = 4_000_000;
+
+    // Ragged lines may be this many em shorter than their area (the value of plain TeX), and a word space may grow by this part of itself.
+    private const double RaggedStretchEm = 2;
+    private const double SpaceStretch = 0.5;
 
     private const char SoftHyphen = '\u00AD';
 
@@ -315,11 +329,18 @@ internal sealed class LineBreaker
 
         internal BrokenParagraph Execute()
         {
+            OptimalLineBreaker? plan = _settings is { IsOptimal: true, Wrap: true } ? Plan() : null;
             int first = 0;
             while (first < _clusters.Count)
             {
                 LineArea area = _lines.Count == 0 ? _settings.Areas.First : _settings.Areas.Following;
-                LineEnd end = KeepShaped(first, FindEnd(first, area), area);
+                LineEnd end = FindEnd(first, area);
+                if (plan is not null)
+                {
+                    end = Follow(plan, first, end);
+                }
+
+                end = KeepShaped(first, end, area);
                 AddLine(first, end, area);
                 first = end.Cluster;
             }
@@ -330,6 +351,130 @@ internal sealed class LineBreaker
             }
 
             return new BrokenParagraph(_paragraph, _shaped.FontScale, _ownPieces is null ? _pieces : _ownPieces, _clusters, _lines);
+        }
+
+        /// <summary>Searches the best lines of the paragraph; <see langword="null"/> when that takes too long.</summary>
+        private OptimalLineBreaker? Plan()
+        {
+            var plan = new OptimalLineBreaker(_paragraph.Text.Length);
+            int steps = 0;
+            for (int first = 0; first < _clusters.Count; first++)
+            {
+                int start = _clusters[first].Start;
+                if (!plan.IsStart(start))
+                {
+                    continue;
+                }
+
+                plan.BeginLine(start);
+                steps += AddEnds(plan, first, first == 0 ? _settings.Areas.First : _settings.Areas.Following);
+                if (steps > MaxOptimalSteps)
+                {
+                    return null;
+                }
+            }
+
+            plan.Solve();
+            return plan;
+        }
+
+        /// <summary>
+        /// Adds the ends of a line to the search: every opportunity up to the one that <see cref="FindEnd"/> takes, or its end inside a word. A line
+        /// before a line break and the last one have no demerits, whatever their length.
+        /// </summary>
+        /// <returns>The number of clusters that were measured.</returns>
+        private int AddEnds(OptimalLineBreaker plan, int first, LineArea area)
+        {
+            bool isJustified = _paragraph.Source.Style.Alignment is not (LayoutAlignment.Left or LayoutAlignment.Center or LayoutAlignment.Right);
+            double ragged = RaggedStretchEm * Math.Max(1, _paragraph.Items[_clusters[first].ItemIndex].Style.SizePt * _shaped.FontScale);
+            var pen = new Pen(area.StartPt);
+            float content = area.StartPt;
+            double spaces = 0;
+            double spacesAtEnd = 0;
+            bool hasEnd = false;
+            for (int i = first; i < _clusters.Count; i++)
+            {
+                LayoutCluster cluster = _clusters[i];
+                if (i > first)
+                {
+                    LineBreakOpportunity before = _opportunities[cluster.Start];
+                    if (before == LineBreakOpportunity.Mandatory)
+                    {
+                        plan.AddEnd(cluster.Start, 0);
+                        return i - first;
+                    }
+
+                    if (before == LineBreakOpportunity.Allowed && HyphenFits(i, pen, area))
+                    {
+                        float hyphen = EndsWithSoftHyphen(i) && GetHyphen(i) is { } glyphs ? glyphs.AdvancePt : 0;
+                        plan.AddEnd(cluster.Start, OptimalLineBreaker.GetDemerits(
+                            area.EndPt - content - hyphen,
+                            isJustified && spaces > 0 ? spaces * SpaceStretch : ragged,
+                            hyphen > 0 ? OptimalLineBreaker.HyphenPenalty : 0));
+                        hasEnd = true;
+                    }
+                }
+
+                Pen next = pen;
+                Advance(ref next, cluster);
+                if (cluster.Kind is LayoutClusterKind.Space or LayoutClusterKind.Break)
+                {
+                    pen = next;
+                    spacesAtEnd += cluster.AdvancePt;
+                    continue;
+                }
+
+                if (!Fits(next.Position, area))
+                {
+                    if (CanHang(first, i))
+                    {
+                        plan.AddEnd(GetOffset(SkipSpaces(i + 1, LineEndReason.Opportunity, hangs: true).Cluster), OptimalLineBreaker.GetDemerits(0, ragged));
+                        return i - first;
+                    }
+
+                    if (hasEnd)
+                    {
+                        return i - first;
+                    }
+
+                    if (_settings.BreakWords)
+                    {
+                        plan.AddEnd(GetOffset(i > first ? i : SkipSpaces(i + 1, LineEndReason.Emergency, hangs: false).Cluster), OptimalLineBreaker.GetDemerits(0, ragged));
+                        return i - first + 1;
+                    }
+                }
+
+                pen = next;
+                content = pen.Position;
+                spaces += spacesAtEnd;
+                spacesAtEnd = 0;
+            }
+
+            plan.AddEnd(_paragraph.Text.Length, 0);
+            return _clusters.Count - first;
+        }
+
+        private int GetOffset(int cluster)
+        {
+            return cluster < _clusters.Count ? _clusters[cluster].Start : _paragraph.Text.Length;
+        }
+
+        /// <summary>
+        /// Gets the planned end of a line. The greedy end is the last possible one; it stays when the line did not start where the plan expected one, or
+        /// when the text was shaped again since and no longer fits up to the planned end.
+        /// </summary>
+        private LineEnd Follow(OptimalLineBreaker plan, int first, LineEnd greedy)
+        {
+            int offset = plan.GetEnd(_clusters[first].Start);
+            for (int i = first + 1; i < greedy.Cluster && _clusters[i].Start <= offset; i++)
+            {
+                if (_clusters[i].Start == offset)
+                {
+                    return new LineEnd(i, LineEndReason.Opportunity);
+                }
+            }
+
+            return greedy;
         }
 
         private LineEnd FindEnd(int first, LineArea area)

@@ -1520,7 +1520,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.21.04 — Fuzzing WOFF, WOFF2, EOT and MicroType Express
 
-- Status: todo
+- Status: done
 - Milestone: M3
 - Estimate: M
 - Depends on: T12.21.01, T12.06.05
@@ -1725,7 +1725,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 - Depends on: T12.24.01
 - Spec: NFR-LYT-005, NFR-LYT-006, NFR-LYT-007, NFR-LYT-008
 - Files: src/PowerSharp.Text
-- Done when: The benchmarks of T12.24.03 and T12.24.04 are within budget. Measured on 2026-12-24 on an idle Apple M2 Max: the layout of a slide (61,824 bytes), autofit (0.45 ms) and discovery with an index (31 ms) are within budget. Left: MicroType Express takes 13.6 ms (budget 5.571); each of 1.56 million bits is a step through the adaptive tree that waits for the one before.
+- Done when: The benchmarks of T12.24.03 and T12.24.04 are within budget. Measured on 2026-12-24 on an idle Apple M2 Max: the layout of a slide (61,824 bytes), autofit (0.45 ms) and discovery with an index (31 ms) are within budget. Left: MicroType Express takes 8.6 ms (budget 5.571), measured on 2026-12-25, of which the symbol tree takes about 4.4 ms (D-181). Before, it took 13.6 ms; each of 1.56 million bits is a step through the adaptive tree that waits for the one before.
 - Tests: tests/PowerSharp.Text.Tests/Benchmarks with the budgets on; the layout snapshots stay the same.
 
 ### S12.25 — PowerPoint compatibility calibration
@@ -1856,7 +1856,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.27.01 — Optimal line breaking
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-LYT-196
@@ -1886,7 +1886,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.27.04 — Persistent font index
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-LYT-045

@@ -29,8 +29,11 @@ public sealed class PageFontTests
     {
         using Presentation deck = HtmlDeck.Create(["A"], ["B"]);
 
-        string rule = Rules(HtmlDeck.Export(deck)).Single();
+        string page = HtmlDeck.Export(deck);
+        string rule = Rules(page).Single();
 
+        // T30.27.01: a style element may not stand in the body, but in a picture there.
+        Assert.EndsWith("<svg aria-hidden=\"true\" display=\"none\"><style>" + rule + "\n</style></svg>\n</body>\n</html>\n", page);
         FontFace font = FontFace.Load(Woff2Codec.Decode(Convert.FromBase64String(Regex.Match(rule, "base64,([^)]*)\\)").Groups[1].Value))).Single();
         Assert.IsTrue(font.TryGetGlyph('A', out ushort a) && a != 0);
         Assert.IsTrue(font.TryGetGlyph('B', out ushort b) && b != 0);

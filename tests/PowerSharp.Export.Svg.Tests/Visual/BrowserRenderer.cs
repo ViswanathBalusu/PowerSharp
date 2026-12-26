@@ -13,7 +13,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
-using PowerSharp.Export.Svg.Tests.Images;
+using PowerSharp.Imaging;
+using PowerSharp.Imaging.Processing;
 using PowerSharp.Testing.Imaging;
 
 namespace PowerSharp.Export.Svg.Tests.Visual;
@@ -32,7 +33,7 @@ public enum BrowserEngine
 }
 
 /// <summary>
-/// Draws SVG files in a real browser without a window (T29.16.01). It uses the browsers that Playwright installed, or installed ones, but not the package Microsoft.Playwright, which is not on the
+/// Draws SVG files and pages in a real browser without a window (T29.16.01, T30.27.02). The tests of the web exports have this file too. It uses the browsers that Playwright installed, or installed ones, but not the package Microsoft.Playwright, which is not on the
 /// allow-list of spec 02 section 2 (D-073): the three protocols are small enough to speak with the shared framework. The browser has a profile of its own and is ended with the renderer.
 /// </summary>
 internal sealed class BrowserRenderer : IAsyncDisposable
@@ -55,6 +56,9 @@ internal sealed class BrowserRenderer : IAsyncDisposable
     // What the protocol calls the page: a session of DevTools, a context of BiDi, a page proxy of WebKit, whose target is the process that draws it.
     private string _page = string.Empty;
     private string _target = string.Empty;
+
+    // Runs in every page before its own scripts, whatever the policy of the page is.
+    private string? _preload;
 
     private BrowserRenderer(BrowserEngine engine, Process process, string folder)
     {
@@ -122,9 +126,66 @@ internal sealed class BrowserRenderer : IAsyncDisposable
         using var patience = CancellationTokenSource.CreateLinkedTokenSource(ct);
         patience.CancelAfter(s_patience);
         await OpenAsync(new Uri(file).AbsoluteUri, width, height, patience.Token);
-        string png = await CaptureAsync(width, height, patience.Token);
-        byte[] pixels = SvgPictureScene.Pixels(Convert.FromBase64String(png), out int columns, out int rows);
-        return new RgbaImage(columns, rows, pixels);
+        return Decode(await CaptureAsync(width, height, patience.Token));
+    }
+
+    /// <summary>Gets what the window shows of the open page.</summary>
+    /// <param name="width">The width of the window in pixels.</param>
+    /// <param name="height">The height of the window in pixels.</param>
+    /// <param name="ct">Ends the wait.</param>
+    /// <returns>The picture.</returns>
+    public async Task<RgbaImage> ShootAsync(int width, int height, CancellationToken ct)
+    {
+        using var patience = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        patience.CancelAfter(s_patience);
+        return Decode(await CaptureAsync(width, height, patience.Token));
+    }
+
+    /// <summary>Lets a script run in every page that is opened from now on, before the scripts of the page and whatever its policy is. A browser takes one such script.</summary>
+    /// <param name="script">The script.</param>
+    /// <param name="ct">Ends the wait.</param>
+    public async Task PreloadAsync(string script, CancellationToken ct)
+    {
+        Assert.IsNull(_preload);
+
+        // WebKit runs the script twice in some pages, so that each listener heard everything twice.
+        script = "if (!window.isPreloaded) { window.isPreloaded = true;\n" + script + "\n}";
+        _preload = script;
+        switch (_engine)
+        {
+            case BrowserEngine.Chromium:
+                _ = await SendAsync("Page.addScriptToEvaluateOnNewDocument", new() { ["source"] = script }, ct);
+                break;
+            case BrowserEngine.Firefox:
+                _ = await SendAsync("script.addPreloadScript", new() { ["functionDeclaration"] = "() => {" + script + "}" }, ct);
+                break;
+            default:
+                _ = await SendToTargetAsync("Page.setBootstrapScript", new() { ["source"] = script }, ct);
+                break;
+        }
+    }
+
+    /// <summary>Opens a page in a window of a size.</summary>
+    /// <param name="address">The address.</param>
+    /// <param name="width">The width of the window in pixels.</param>
+    /// <param name="height">The height of the window in pixels.</param>
+    /// <param name="ct">Ends the wait.</param>
+    public async Task GoAsync(string address, int width, int height, CancellationToken ct)
+    {
+        using var patience = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        patience.CancelAfter(s_patience);
+        await OpenAsync(address, width, height, patience.Token);
+    }
+
+    /// <summary>Evaluates a script in the open page.</summary>
+    /// <param name="expression">An expression that gives a promise of a text.</param>
+    /// <param name="ct">Ends the wait.</param>
+    /// <returns>The text.</returns>
+    public async Task<string> AskAsync(string expression, CancellationToken ct)
+    {
+        using var patience = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        patience.CancelAfter(s_patience);
+        return await EvaluateAsync(expression, patience.Token);
     }
 
     /// <summary>Opens a page and evaluates a script in it.</summary>
@@ -219,15 +280,34 @@ internal sealed class BrowserRenderer : IAsyncDisposable
             yield break;
         }
 
-        foreach ((string name, string program) in Effects.SvgEffectTuningTests.Browsers())
+        foreach (string root in new[] { Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) })
         {
-            if (EngineOf(name) == engine)
+            if (engine == BrowserEngine.Firefox)
             {
-                yield return program;
+                yield return Path.Combine(root, "Mozilla Firefox", "firefox.exe");
+            }
+            else
+            {
+                yield return Path.Combine(root, "Google", "Chrome", "Application", "chrome.exe");
+                yield return Path.Combine(root, "Microsoft", "Edge", "Application", "msedge.exe");
             }
         }
 
+        yield return engine == BrowserEngine.Firefox ? "/usr/bin/firefox" : "/usr/bin/google-chrome";
         yield return engine == BrowserEngine.Firefox ? "/Applications/Firefox.app/Contents/MacOS/firefox" : "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+    }
+
+    private static RgbaImage Decode(string png)
+    {
+        using var decoded = RasterImage.Decode(Convert.FromBase64String(png));
+        using RasterImage rgba = PixelConverter.Convert(decoded, PixelFormat.Rgba32);
+        var image = new RgbaImage(rgba.Width, rgba.Height);
+        for (int y = 0; y < rgba.Height; y++)
+        {
+            rgba.GetRowSpan(y)[..(4 * rgba.Width)].CopyTo(image.Pixels.AsSpan(4 * rgba.Width * y));
+        }
+
+        return image;
     }
 
     // Where Playwright keeps its browsers on each system.
@@ -407,7 +487,7 @@ internal sealed class BrowserRenderer : IAsyncDisposable
                 reply = await SendAsync("script.evaluate", new() { ["expression"] = expression, ["target"] = new JsonObject { ["context"] = _page }, ["awaitPromise"] = true }, ct);
                 break;
             default:
-                JsonNode promise = await SendToTargetAsync("Runtime.evaluate", new() { ["expression"] = expression }, ct);
+                JsonNode promise = await SendToTargetAsync("Runtime.evaluate", new() { ["expression"] = "Promise.resolve(" + expression + ")" }, ct);
                 reply = await SendToTargetAsync("Runtime.awaitPromise", new() { ["promiseObjectId"] = Text(promise["result"]!, "objectId"), ["returnByValue"] = true }, ct);
                 Assert.AreNotEqual(true, reply["wasThrown"]?.GetValue<bool>(), reply.ToJsonString());
                 break;
@@ -523,6 +603,11 @@ internal sealed class BrowserRenderer : IAsyncDisposable
 
             string target = Text(info, "targetId");
             _ = await PostToTargetAsync(target, "Page.enable", [], ct);
+            if (_preload is not null)
+            {
+                _ = await PostToTargetAsync(target, "Page.setBootstrapScript", new() { ["source"] = _preload }, ct);
+            }
+
             _ = await PostAsync("Target.resume", new() { ["targetId"] = target }, ct);
             if (info["isProvisional"]?.GetValue<bool>() != true)
             {

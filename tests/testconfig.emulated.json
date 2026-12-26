@@ -1,0 +1,12 @@
+{
+  "mstest": {
+    "parallelism": {
+      "enabled": true,
+      "workers": 0,
+      "scope": "class"
+    },
+    "timeout": {
+      "test": 240000
+    }
+  }
+}

@@ -74,6 +74,10 @@ public sealed record FontSources
     /// Gets the directory in which the font index is persisted between runs (FR-LYT-045), or <see langword="null"/> (the default)
     /// to keep the index in memory only. When set it must not be empty or white space. The cache never changes resolution results.
     /// </summary>
+    /// <remarks>
+    /// The directory is created when it is missing and gets one file for each set of sources. A font file is parsed again when its size, the time of its last write or its first
+    /// 64 KiB changed. A damaged index, or one that another version of the library wrote, is ignored and written anew, and a directory that cannot be used leaves the index in memory.
+    /// </remarks>
     public string? IndexCacheDirectory
     {
         get;

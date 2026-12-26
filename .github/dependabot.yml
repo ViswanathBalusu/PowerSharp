@@ -3,7 +3,8 @@
 # label and the `deps` commit prefix, and run the full `ci` workflow, including the
 # `dependency-audit` job, before merge.
 #
-# The npm job for /apps/web is added by T41.09.05 once that folder exists. Do not add it here.
+# The pull requests of the npm job run the `web` workflow too, whose `check` job has the npm policy checks
+# (allow-list, licenses, install scripts, exact versions, advisories).
 version: 2
 updates:
   # GitHub Actions. Dependabot keeps the SHA pins in .github/workflows and updates the
@@ -69,4 +70,32 @@ updates:
       prefix: deps
       include: scope
 
-  # npm: intentionally absent. T41.09.05 adds the /apps/web job (FR-PLT-080, FR-PLT-081).
+  # npm. The web app is the only place with npm packages (FR-PLT-080). package.json has exact versions, and `increase`
+  # writes the new exact version there instead of a range (FR-PLT-081). A package that is not on the list of
+  # apps/web/policy/allowlist.json fails the policy checks of the `web` workflow, so an update can add none.
+  - package-ecosystem: npm
+    directory: "/apps/web"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    versioning-strategy: increase
+    groups:
+      svelte:
+        patterns:
+          - "svelte"
+          - "svelte-check"
+          - "@sveltejs/*"
+      eslint:
+        patterns:
+          - "eslint"
+          - "eslint-plugin-svelte"
+          - "@eslint/*"
+          - "typescript-eslint"
+    labels:
+      - dependencies
+    commit-message:
+      prefix: deps
+      include: scope

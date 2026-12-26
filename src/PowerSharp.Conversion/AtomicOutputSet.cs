@@ -18,6 +18,9 @@ internal sealed class AtomicOutputSet : IExportOutput, IDisposable
 {
     private const int MaxTemporaries = 1_000_000;
 
+    // How often the system may refuse a name before the conversion gives up.
+    private const int MaxRefusals = 64;
+
     private readonly string _root;
     private readonly bool _overwrite;
     private readonly List<(string Temporary, string Target)> _files = [];
@@ -177,6 +180,7 @@ internal sealed class AtomicOutputSet : IExportOutput, IDisposable
     // The first name that nothing has; CreateNew decides it, so conversions into one folder at the same time do not meet.
     private static FileStream CreateTemporary(string folder)
     {
+        int refusals = 0;
         for (int number = 1; ; number++)
         {
             string path = Path.Combine(folder, string.Create(CultureInfo.InvariantCulture, $".powersharp-{number}.tmp"));
@@ -187,6 +191,10 @@ internal sealed class AtomicOutputSet : IExportOutput, IDisposable
             catch (IOException exception) when (number < MaxTemporaries && IsTaken(exception, path))
             {
                 // Taken: the next number.
+            }
+            catch (UnauthorizedAccessException) when (++refusals < MaxRefusals)
+            {
+                // Windows refuses the name of a file that is being deleted until the last handle is closed: the next number too. In a folder that nobody may write into, all are refused.
             }
         }
     }

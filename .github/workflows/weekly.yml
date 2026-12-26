@@ -1,7 +1,9 @@
 # The `weekly` workflow, Tier 3 platform builds and smoke tests (spec 02 section 8, section 3, FR-PLT-015, FR-PLT-016).
 #
-# Tier 3 RIDs are built and smoke-tested once a week and on request. This file starts with the browser-wasm job (T02.05.06);
-# the QEMU legs (T02.05.02), Android (T02.05.04), Apple platforms (T02.05.05) and WASI (T02.05.07) add their jobs here.
+# Tier 3 RIDs are built and smoke-tested once a week and on request: browser-wasm (T02.05.06), Android (T02.05.04), the Apple platforms (T02.05.05), and as
+# best effort linux-riscv64 and linux-loongarch64 under QEMU (T02.05.02) and WASI (T02.05.07). Every host runs the scenario of
+# tests/PowerSharp.Smoke.Scenarios and must print `SMOKE DONE PASS` (eng/ci/smoke-report.sh). The workloads come from the manifests of the pinned SDK
+# (`--skip-manifest-update`), so their versions change only with global.json.
 #
 # browser-wasm: tests/PowerSharp.Smoke.Browser is published for browser-wasm with WasmEnableThreads=false (the single-threaded
 # .NET WebAssembly runtime, FR-PLT-012), served from 127.0.0.1 and run in a headless Chromium by
@@ -10,7 +12,7 @@
 # with a fixture step that starts a Thread, the failure a library that ignores FR-PLT-012 would cause, and the job fails unless
 # that run fails in exactly that step: a green job therefore means that the check can fail.
 #
-# No workload is installed: the interpreter build of the browser-wasm runtime needs neither the `wasm-tools` workload nor
+# No workload is installed for it: the interpreter build of the browser-wasm runtime needs neither the `wasm-tools` workload nor
 # emscripten, and `dotnet publish` runs the IL trimmer without it. No npm package is used (spec 02 section 2.4): run-headless.mjs
 # uses only what Node.js 22 and newer ship.
 #
@@ -259,3 +261,296 @@ jobs:
         run: gh run download "$GITHUB_RUN_ID" --pattern 'determinism-*' --dir artifacts/determinism
       - name: Compare the hashes of the RIDs
         run: dotnet run tools/determinism/CompareHashes.cs -- artifacts/determinism win-x64 linux-x64 linux-arm64 osx-arm64
+
+  # T02.05.02, FR-PLT-016: two RIDs that Microsoft does not support. The app is published with its own runtime and translated by QEMU; the C libraries and
+  # OpenSSL come from the Debian port, unpacked and not installed. Best effort: whatever happens is in the summary and the job stays green, also
+  # when nuget.org has no runtime of .NET for the RID (NU1101).
+  emulated:
+    name: emulated (${{ matrix.rid }}, best effort)
+    # Not ubuntu-latest: the packages below are named differently in later releases.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-riscv64
+            qemu: qemu-riscv64
+            debian: riscv64
+            suite: trixie
+          - rid: linux-loongarch64
+            qemu: qemu-loongarch64
+            debian: loong64
+            suite: sid
+    env:
+      RID: ${{ matrix.rid }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-weekly-emulated-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-weekly-emulated-
+      # "-r" gives the RID to the restore of every library, and no committed lock file has it: PowerSharpSampleAot takes lock files of its own under obj/ (Directory.Build.props).
+      - name: Publish the smoke app with its runtime
+        run: |
+          bash eng/ci/annotate.sh dotnet publish tests/PowerSharp.Aot.Smoke -c Release -r "$RID" --self-contained \
+            -p:PublishAot=false -p:PublishTrimmed=false -p:PowerSharpSampleAot=true -o "artifacts/emulated/$RID"
+      - name: Install QEMU and unpack the libraries of the system
+        env:
+          ARCHITECTURE: ${{ matrix.debian }}
+          SUITE: ${{ matrix.suite }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends qemu-user mmdebstrap debian-archive-keyring
+          root="$RUNNER_TEMP/sysroot"
+          sudo mmdebstrap --variant=extract --architectures="$ARCHITECTURE" --include=libc6,libgcc-s1,libstdc++6,libssl3t64,zlib1g "$SUITE" "$root" http://deb.debian.org/debian
+          sudo chown -R "$USER" "$root"
+          # The links that the package base-files makes when it is installed; the loader of a program is looked up through them.
+          for folder in lib lib64; do
+            if [ ! -e "$root/$folder" ] && [ -d "$root/usr/$folder" ]; then ln -s "usr/$folder" "$root/$folder"; fi
+          done
+      - name: Run the smoke scenario
+        timeout-minutes: 30
+        env:
+          QEMU: ${{ matrix.qemu }}
+          DOTNET_EnableWriteXorExecute: "0"
+        run: |
+          "$QEMU" -L "$RUNNER_TEMP/sysroot" "artifacts/emulated/$RID/PowerSharp.Aot.Smoke" 2>&1 | tee "artifacts/emulated/$RID.log"
+      - name: Report the SMOKE lines
+        if: always()
+        run: bash eng/ci/smoke-report.sh "Smoke $RID (emulated, best effort)" "artifacts/emulated/$RID.log"
+
+  # T02.05.04, FR-PLT-015: the APKs of the four ABIs, and the scenario on an emulator with the virtual machine of the runner.
+  android:
+    name: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      IMAGE: system-images;android-34;default;x86_64
+      APKS: tests/PowerSharp.Smoke.Android/bin/Release/net10.0-android
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-weekly-android-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-weekly-android-
+      - name: Install the workload, the platform and the emulator
+        run: |
+          dotnet workload install android --skip-manifest-update
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "build-tools;36.0.0" platform-tools emulator "$IMAGE"
+      - name: Build the APKs
+        run: |
+          bash eng/ci/annotate.sh dotnet build tests/PowerSharp.Smoke.Android -c Release -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+          missing=0
+          for abi in arm64-v8a armeabi-v7a x86_64 x86; do
+            apk="$APKS/org.powersharp.smoke-$abi-Signed.apk"
+            if [ -f "$apk" ]; then echo "$abi: $(wc -c < "$apk") bytes" | tee -a "$GITHUB_STEP_SUMMARY"; else echo "::error::There is no APK for $abi."; missing=1; fi
+          done
+          exit "$missing"
+      - name: Start the emulator
+        run: |
+          # The device of the virtual machine is for root only at first.
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name smoke --package "$IMAGE" --force
+          nohup "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          if ! timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; then
+            tail -50 "$RUNNER_TEMP/emulator.log"
+            exit 1
+          fi
+      - name: Run the smoke scenario
+        timeout-minutes: 10
+        run: bash eng/ci/android-smoke.sh "$APKS/org.powersharp.smoke-x86_64-Signed.apk" artifacts/android/smoke.log
+      - name: Report the SMOKE lines
+        if: ${{ !cancelled() }}
+        run: bash eng/ci/smoke-report.sh "Smoke android-x64 (emulator)" artifacts/android/smoke.log
+      - name: Upload the logs and the lock file
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-smoke
+          path: |
+            artifacts/android/
+            tests/PowerSharp.Smoke.Android/packages.lock.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  # T02.05.05, FR-PLT-015: one job for all Apple platforms, because GitHub gives few Macs. The scenario runs in a simulator of iOS and as an app of Mac Catalyst;
+  # the builds for devices (iOS, tvOS) are only built, without a signature.
+  apple:
+    name: apple
+    runs-on: macos-26
+    timeout-minutes: 120
+    env:
+      PROJECT: tests/PowerSharp.Smoke.Apple
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-weekly-apple-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-weekly-apple-
+      # The workload for net10.0 is made for Xcode 26.0. A later 26 does too, when the check of the exact version is off (ValidateXcodeVersion below).
+      - name: Select Xcode and install the workloads
+        run: |
+          xcode="$(ls -d /Applications/Xcode_26.0*.app 2> /dev/null | sort -V | tail -n 1)"
+          if [ -z "$xcode" ]; then xcode="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n 1)"; fi
+          sudo xcode-select --switch "$xcode"
+          xcodebuild -version | tee -a "$GITHUB_STEP_SUMMARY"
+          dotnet workload install ios tvos maccatalyst --skip-manifest-update
+      # Every platform is built, also after one that failed.
+      - name: Build
+        run: |
+          failed=0
+          for rid in iossimulator-arm64 maccatalyst-arm64 ios-arm64 tvos-arm64; do
+            if bash eng/ci/annotate.sh dotnet build "$PROJECT" -c Release -p:SmokeRid="$rid" -p:ValidateXcodeVersion=false; then result=built; else result=FAILED; failed=1; fi
+            echo "- $rid: $result" >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit "$failed"
+      # `--console` waits for the app and shows its standard output; the app ends itself when the scenario is done.
+      - name: Run in the simulator of iOS
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: |
+          mkdir -p artifacts/apple
+          app="$(find "$PROJECT/bin/Release" -path '*iossimulator-arm64*' -name '*.app' -type d | head -n 1)"
+          test -n "$app"
+          device="$(xcrun simctl list devices available --json | jq --raw-output '[.devices | to_entries[] | select(.key | contains(".iOS-")) | .value[]][0].udid')"
+          test "$device" != null
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch --console "$device" org.powersharp.smoke 2>&1 | tee artifacts/apple/iossimulator.log
+      - name: Report the SMOKE lines of the simulator
+        if: ${{ !cancelled() }}
+        run: bash eng/ci/smoke-report.sh "Smoke iossimulator-arm64" artifacts/apple/iossimulator.log
+      - name: Run as an app of Mac Catalyst
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: |
+          mkdir -p artifacts/apple
+          app="$(find "$PROJECT/bin/Release" -path '*maccatalyst-arm64*' -name '*.app' -type d | head -n 1)"
+          test -n "$app"
+          "$app/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")" 2>&1 | tee artifacts/apple/maccatalyst.log
+      - name: Report the SMOKE lines of Mac Catalyst
+        if: ${{ !cancelled() }}
+        run: bash eng/ci/smoke-report.sh "Smoke maccatalyst-arm64" artifacts/apple/maccatalyst.log
+      - name: Upload the logs and the lock file
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apple-smoke
+          path: |
+            artifacts/apple/
+            tests/PowerSharp.Smoke.Apple/packages.lock.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  # T02.05.07, FR-PLT-015, FR-PLT-016: .NET calls its support of WASI experimental, so this job is best effort too. wasmtime is built from crates.io with the versions of
+  # its lock file, like the other tools in Rust (native.yml); the cache keeps it from week to week.
+  wasi:
+    name: wasi-wasm (best effort)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    continue-on-error: true
+    env:
+      WASMTIME_VERSION: "36.0.2"
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-weekly-wasi-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-weekly-wasi-
+      - name: Restore wasmtime
+        id: tools-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/wasmtime
+          key: cargo-tools-${{ runner.os }}-${{ runner.arch }}-wasmtime-${{ env.WASMTIME_VERSION }}
+      - name: Build wasmtime
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        run: cargo install wasmtime-cli --version "$WASMTIME_VERSION" --locked
+      - name: Publish the WASI smoke app
+        run: |
+          dotnet workload install wasi-experimental-net10 --skip-manifest-update
+          bash eng/ci/annotate.sh dotnet publish tests/PowerSharp.Smoke.Wasi -c Release
+      - name: Run the smoke scenario under wasmtime
+        timeout-minutes: 15
+        run: bash eng/ci/wasi-smoke.sh artifacts/wasi/smoke.log
+      - name: Report the SMOKE lines
+        if: always()
+        run: bash eng/ci/smoke-report.sh "Smoke wasi-wasm (best effort)" artifacts/wasi/smoke.log
+
+  # T02.05.08, FR-PLT-055: one issue for each job above that fails, closed when the job passes again (eng/ci/report-failures.sh, docs/dev/ci.md). The only
+  # job here that writes issues for that; it is apart from the others, so that nothing that builds or tests has the permission. It runs for the
+  # schedule only, which GitHub starts on the default branch only: no code and no text of a pull request gets here. `needs` names every other job
+  # (ScheduledFailureWorkflowTests).
+  report-failures:
+    name: report failures
+    needs: [browser-wasm, instruction-sets, determinism, determinism-compare, emulated, android, apple, wasi]
+    if: ${{ !cancelled() && github.event_name == 'schedule' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Reads which legs of this run failed.
+      actions: read
+      # Reads the annotations of those legs, for the first error.
+      checks: read
+      # Opens, comments and closes the issues with the label ci-failure.
+      issues: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Open, update or close the issue of each job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEEDS: ${{ toJSON(needs) }}
+        run: bash eng/ci/report-failures.sh .github/workflows/weekly.yml

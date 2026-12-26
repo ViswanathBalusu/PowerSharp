@@ -1,0 +1,178 @@
+==== assets/powersharp-[version].css
+==== images/5bf3f9f94698.png
+==== index.html
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="PowerSharp [version]">
+<title>Quarterly report</title>
+<link href="data:," rel="icon">
+<link href="assets/powersharp-[version].css" rel="stylesheet">
+</head>
+<body class="ps-index">
+<a class="ps-skip" href="#main">Skip to slides</a>
+<header class="ps-header"><h1>Quarterly report</h1></header>
+<main id="main" tabindex="-1">
+<nav class="ps-nav" aria-label="Slides"><ol>
+<li><a href="slide-1.html">Results of the quarter</a></li>
+<li><a href="slide-2.html">Figures</a></li>
+<li><a href="slide-3.html">Costs of the regions</a></li>
+<li><a href="slide-4.html">Slide 4</a></li>
+</ol></nav>
+</main>
+</body>
+</html>
+
+==== slide-1.html
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="PowerSharp [version]">
+<title>Results of the quarter - Quarterly report</title>
+<link href="data:," rel="icon">
+<link href="assets/powersharp-[version].css" rel="stylesheet">
+</head>
+<body class="ps-single">
+<a class="ps-skip" href="#main">Skip to slides</a>
+<header class="ps-header"><h1>Quarterly report</h1></header>
+<nav class="ps-steps" aria-label="Slide navigation"><ul><li><a href="slide-1.html">First</a></li><li><a href="slide-2.html" rel="next">Next</a></li><li><a href="index.html">All slides</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<section class="ps-section" aria-labelledby="section-1"><h2 id="section-1">Results</h2>
+<section id="slide-1" class="ps-slide" aria-labelledby="slide-1-title" data-ref="slide:256">
+<h3 id="slide-1-title" data-ref="slide:256/shape:2">Results of the quarter</h3>
+<div class="ps-beside">
+<div>
+<div class="ps-slide-box" style="aspect-ratio:1280/720"><div class="ps-visual" aria-hidden="true"><img alt="" height="720" src="slides/slide-1.svg" width="1280"></div><div class="ps-links" aria-hidden="true"><a class="ps-link" href="https://example.com/report" style="left:11.312%;top:61.778%;width:14.25%;height:4%" tabindex="-1" title="Opens the report"></a></div></div>
+<div class="ps-text">
+<ul>
+<li data-ref="slide:256/shape:3/text/para:0">Revenue grew</li>
+<li data-ref="slide:256/shape:3/text/para:1">Costs fell</li>
+</ul>
+<p data-ref="slide:256/shape:4/text/para:0">Read <a href="https://example.com/report" title="Opens the report">the whole report</a></p>
+<p data-ref="slide:256/shape:5/text/para:0" lang="de-DE">Guten Tag</p>
+</div>
+<aside class="ps-notes" aria-label="Speaker notes" data-ref="notes:256">
+<p class="ps-panel-title" aria-hidden="true">Speaker notes</p>
+<p data-ref="notes:256/shape:3/text/para:0">Say hello first.</p>
+</aside>
+</div>
+<div>
+<section class="ps-comments" aria-label="Comments">
+<p class="ps-panel-title" aria-hidden="true">Comments</p>
+<article id="slide-1-comment-1" data-ref="slide:256/comment:1">
+<p class="ps-comment-head"><span class="ps-number">1</span> <strong>Ada</strong> <time datetime="2026-01-02T03:04:05Z">2026-01-02 03:04 UTC</time></p>
+<p>Is this the final number?</p>
+</article>
+</section>
+</div></div>
+</section>
+</section>
+</main>
+</body>
+</html>
+
+==== slide-2.html
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="PowerSharp [version]">
+<title>Figures - Quarterly report</title>
+<link href="data:," rel="icon">
+<link href="assets/powersharp-[version].css" rel="stylesheet">
+</head>
+<body class="ps-single">
+<a class="ps-skip" href="#main">Skip to slides</a>
+<header class="ps-header"><h1>Quarterly report</h1></header>
+<nav class="ps-steps" aria-label="Slide navigation"><ul><li><a href="slide-1.html">First</a></li><li><a href="slide-1.html" rel="prev">Previous</a></li><li><a href="slide-3.html" rel="next">Next</a></li><li><a href="index.html">All slides</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<section class="ps-section" aria-labelledby="section-2"><h2 id="section-2">Details</h2>
+<section id="slide-2" class="ps-slide" aria-labelledby="slide-2-title" data-ref="slide:257">
+<h3 id="slide-2-title" data-ref="slide:257/shape:2">Figures</h3>
+<div class="ps-slide-box" style="aspect-ratio:1280/720"><div class="ps-visual" aria-hidden="true"><img alt="" height="720" src="slides/slide-2.svg" width="1280"></div></div>
+<div class="ps-text">
+<figure data-ref="slide:257/shape:3"><img alt="The office in the north, seen from the harbor" decoding="async" height="160" loading="lazy" src="images/5bf3f9f94698.png" width="267"></figure>
+<figure data-ref="slide:257/shape:4"><span aria-label="Revenue by quarter: 3 and 4 million" role="img"></span></figure>
+</div>
+</section>
+</section>
+</main>
+</body>
+</html>
+
+==== slide-3.html
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="PowerSharp [version]">
+<title>Costs of the regions - Quarterly report</title>
+<link href="data:," rel="icon">
+<link href="assets/powersharp-[version].css" rel="stylesheet">
+</head>
+<body class="ps-single">
+<a class="ps-skip" href="#main">Skip to slides</a>
+<header class="ps-header"><h1>Quarterly report</h1></header>
+<nav class="ps-steps" aria-label="Slide navigation"><ul><li><a href="slide-1.html">First</a></li><li><a href="slide-2.html" rel="prev">Previous</a></li><li><a href="slide-4.html" rel="next">Next</a></li><li><a href="index.html">All slides</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<section class="ps-section" aria-labelledby="section-3"><h2 id="section-3">Details</h2>
+<section id="slide-3" class="ps-slide" aria-labelledby="slide-3-title" data-ref="slide:258">
+<h3 id="slide-3-title" data-ref="slide:258/shape:2">Costs of the regions</h3>
+<div class="ps-slide-box" style="aspect-ratio:1280/720"><div class="ps-visual" aria-hidden="true"><img alt="" height="720" src="slides/slide-3.svg" width="1280"></div></div>
+<div class="ps-text">
+<div class="ps-table" aria-label="Costs of the regions" role="region" tabindex="0"><table data-ref="slide:258/shape:3">
+<caption>Costs of the regions</caption>
+<thead>
+<tr><th data-ref="slide:258/shape:3/cell:r0c0" scope="col">Region</th><th data-ref="slide:258/shape:3/cell:r0c1" scope="col">Costs</th></tr>
+</thead>
+<tbody>
+<tr><td data-ref="slide:258/shape:3/cell:r1c0">North</td><td data-ref="slide:258/shape:3/cell:r1c1">12</td></tr>
+<tr><td data-ref="slide:258/shape:3/cell:r2c0">South</td><td data-ref="slide:258/shape:3/cell:r2c1">9</td></tr>
+</tbody>
+</table></div>
+</div>
+</section>
+</section>
+</main>
+</body>
+</html>
+
+==== slide-4.html
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="PowerSharp [version]">
+<title>Slide 4 - Quarterly report</title>
+<link href="data:," rel="icon">
+<link href="assets/powersharp-[version].css" rel="stylesheet">
+</head>
+<body class="ps-single">
+<a class="ps-skip" href="#main">Skip to slides</a>
+<header class="ps-header"><h1>Quarterly report</h1></header>
+<nav class="ps-steps" aria-label="Slide navigation"><ul><li><a href="slide-1.html">First</a></li><li><a href="slide-3.html" rel="prev">Previous</a></li><li><a href="index.html">All slides</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<section class="ps-section" aria-labelledby="section-4"><h2 id="section-4">Details</h2>
+<section id="slide-4" class="ps-slide" aria-labelledby="slide-4-title" data-ref="slide:259">
+<h3 id="slide-4-title">Slide 4</h3>
+<div class="ps-slide-box" style="aspect-ratio:1280/720"><div class="ps-visual" aria-hidden="true"><img alt="" height="720" src="slides/slide-4.svg" width="1280"></div></div>
+<div class="ps-text">
+<p data-ref="slide:259/shape:4/text/para:0">Questions?</p>
+</div>
+</section>
+</section>
+</main>
+</body>
+</html>
+
+==== slides/slide-1.svg
+==== slides/slide-2.svg
+==== slides/slide-3.svg
+==== slides/slide-4.svg

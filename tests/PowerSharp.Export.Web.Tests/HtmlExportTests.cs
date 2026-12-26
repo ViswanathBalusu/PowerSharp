@@ -143,7 +143,7 @@ public sealed class HtmlExportTests
         string markup = HtmlDeck.Markup(deck.Slides[1].ToHtml(new HtmlExportOptions { Rendering = HtmlDeck.Hermetic() }));
 
         Assert.StartsWith("[style]\n<section id=\"slide-2\"", markup);
-        Assert.EndsWith("</section>\n[style]\n", markup);
+        Assert.EndsWith("</section>\n[fonts]\n", markup);
         Assert.DoesNotContain("<html", markup);
         Assert.DoesNotContain("slide-1", markup);
     }

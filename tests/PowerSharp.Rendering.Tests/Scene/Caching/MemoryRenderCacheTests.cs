@@ -9,6 +9,8 @@ using System.Threading.Tasks;
 using PowerSharp.Rendering.Caching;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Fonts;
+using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Rendering.Tests.Scene.Caching;
 
@@ -123,7 +125,8 @@ public sealed class MemoryRenderCacheTests
     public void AStoreThatFails_FailsTheBuild()
     {
         using Presentation presentation = PersistentDeck.Create(1);
-        _ = Assert.ThrowsExactly<IOException>(() => PersistentDeck.Build(presentation, new DamagingStore(static _ => throw new IOException("No connection."))));
+        IFontProvider fonts = TestFonts.Provider;
+        _ = Assert.ThrowsExactly<IOException>(() => PersistentDeck.Build(presentation, new DamagingStore(static _ => throw new IOException("No connection.")), out _, fonts: fonts));
     }
 
     // Returns what was stored, damaged.

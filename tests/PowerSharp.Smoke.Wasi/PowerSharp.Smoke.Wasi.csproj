@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The WASI smoke host (T02.05.07, FR-PLT-015, FR-PLT-016), best effort: .NET calls its WASI support experimental. It runs the scenario
+    of PowerSharp.Smoke.Scenarios.NoServer under wasmtime and writes the "SMOKE" lines to standard output. Kind "smoke"
+    (tests/Directory.Build.props), never packed, and not part of PowerSharp.slnx: it needs the workload "wasi-experimental-net10",
+    which the weekly workflow installs. Nothing native is linked, so no WASI SDK is needed.
+    Build: dotnet publish tests/PowerSharp.Smoke.Wasi -c Release
+    Run:   bash eng/ci/wasi-smoke.sh <log>
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.Smoke.Wasi</RootNamespace>
+    <RuntimeIdentifier>wasi-wasm</RuntimeIdentifier>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>full</TrimMode>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+    <WasmBuildNative>false</WasmBuildNative>
+    <!-- The packs of the experimental workload depend on the machine, so the lock file is kept up to date by the restore and not enforced. -->
+    <RestoreLockedMode>false</RestoreLockedMode>
+  </PropertyGroup>
+
+  <Import Project="..\PowerSharp.Smoke.Scenarios.NoServer\SmokeHost.props" />
+
+</Project>

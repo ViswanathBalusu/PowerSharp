@@ -2,7 +2,7 @@
 
   <!--
     The browser-wasm smoke host (T02.05.06, FR-PLT-015, FR-PLT-012, FR-PLT-014). It runs the scenario of
-    PowerSharp.Smoke.Scenarios plus the "no-threads" step in the single-threaded .NET WebAssembly runtime and prints
+    PowerSharp.Smoke.Scenarios.NoServer plus the "no-threads" step in the single-threaded .NET WebAssembly runtime and prints
     "SMOKE <step> PASS <ms>" lines to the browser console; run-headless.mjs loads the published app in headless Chromium
     and fails unless the console shows "SMOKE DONE PASS". Kind "smoke" (tests/Directory.Build.props): InvariantGlobalization,
     implicit usings, never packed. It is not part of PowerSharp.slnx: it needs the browser-wasm runtime pack and is built by
@@ -26,64 +26,6 @@
     <CompressionEnabled>false</CompressionEnabled>
   </PropertyGroup>
 
-  <!--
-    The scenario sources are compiled into this assembly instead of referenced as a project: PowerSharp.Smoke.Scenarios references
-    PowerSharp.Mcp, PowerSharp.Agents.AgUi and PowerSharp.Agents.A2A, which need the ASP.NET Core shared framework, and that has no
-    runtime pack for browser-wasm (NETSDK1082; FR-PLT-006 allows the framework only in those server packages). Every other library is
-    referenced here, and the scenario leaves the three server assemblies out of its "assemblies" step through the symbol below.
-  -->
-  <PropertyGroup>
-    <DefineConstants>$(DefineConstants);POWERSHARP_SMOKE_NO_ASPNETCORE</DefineConstants>
-  </PropertyGroup>
-  <ItemGroup>
-    <Compile Include="..\PowerSharp.Smoke.Scenarios\**\*.cs" Exclude="..\PowerSharp.Smoke.Scenarios\bin\**;..\PowerSharp.Smoke.Scenarios\obj\**" LinkBase="Scenarios" />
-    <EmbeddedResource Include="..\PowerSharp.Smoke.Scenarios\Assets\smoke.png" LogicalName="smoke.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Graphics\PowerSharp.Graphics.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Packaging\PowerSharp.Packaging.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Text\PowerSharp.Text.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Imaging\PowerSharp.Imaging.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Rendering.Native\PowerSharp.Rendering.Native.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Export.Xps\PowerSharp.Export.Xps.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Export.Svg\PowerSharp.Export.Svg.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Export.Web\PowerSharp.Export.Web.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Import.Pdf\PowerSharp.Import.Pdf.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Import.Html\PowerSharp.Import.Html.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Import.Markdown\PowerSharp.Import.Markdown.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Provenance\PowerSharp.Provenance.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Ai\PowerSharp.Ai.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Ai.Tokenizers\PowerSharp.Ai.Tokenizers.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Conversion\PowerSharp.Conversion.csproj" />
-    <ProjectReference Include="..\..\src\PowerSharp.Agents\PowerSharp.Agents.csproj" />
-  </ItemGroup>
-
-  <!-- Keep this list equal to the project references above (the "assemblies" step checks every one). -->
-  <ItemGroup>
-    <TrimmerRootAssembly Include="PowerSharp" />
-    <TrimmerRootAssembly Include="PowerSharp.Primitives" />
-    <TrimmerRootAssembly Include="PowerSharp.Graphics" />
-    <TrimmerRootAssembly Include="PowerSharp.Packaging" />
-    <TrimmerRootAssembly Include="PowerSharp.Text" />
-    <TrimmerRootAssembly Include="PowerSharp.Imaging" />
-    <TrimmerRootAssembly Include="PowerSharp.Rendering" />
-    <TrimmerRootAssembly Include="PowerSharp.Rendering.Native" />
-    <TrimmerRootAssembly Include="PowerSharp.Export.Pdf" />
-    <TrimmerRootAssembly Include="PowerSharp.Export.Xps" />
-    <TrimmerRootAssembly Include="PowerSharp.Export.Svg" />
-    <TrimmerRootAssembly Include="PowerSharp.Export.Web" />
-    <TrimmerRootAssembly Include="PowerSharp.Import.Pdf" />
-    <TrimmerRootAssembly Include="PowerSharp.Import.Html" />
-    <TrimmerRootAssembly Include="PowerSharp.Import.Markdown" />
-    <TrimmerRootAssembly Include="PowerSharp.Provenance" />
-    <TrimmerRootAssembly Include="PowerSharp.Ai" />
-    <TrimmerRootAssembly Include="PowerSharp.Ai.Tokenizers" />
-    <TrimmerRootAssembly Include="PowerSharp.Conversion" />
-    <TrimmerRootAssembly Include="PowerSharp.Agents" />
-  </ItemGroup>
+  <Import Project="..\PowerSharp.Smoke.Scenarios.NoServer\SmokeHost.props" />
 
 </Project>

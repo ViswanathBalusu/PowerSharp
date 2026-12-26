@@ -25,9 +25,10 @@ public sealed class NightlyTrendJobTests
     {
         string job = Job("trend-store");
 
-        Assert.Contains("\n    needs: [harness-benchmarks, clean-build, performance]\n", job);
-        Assert.Contains("for name in benchmarks-harness clean-build benchmarks-r1; do", job);
+        Assert.Contains("\n    needs: [harness-benchmarks, startup-benchmarks, clean-build, performance]\n", job);
+        Assert.Contains("for name in benchmarks-harness benchmarks-startup clean-build benchmarks-r1; do", job);
         Assert.Contains("\n          name: benchmarks-harness\n", Job("harness-benchmarks"));
+        Assert.Contains("\n          name: benchmarks-startup\n", Job("startup-benchmarks"));
         Assert.Contains("\n          name: clean-build\n", Job("clean-build"));
         Assert.Contains("\n          name: benchmarks-r1\n", Read("perf-nightly.yml"));
         Assert.Contains("--workflow nightly.yml --branch main ", job);
@@ -36,6 +37,7 @@ public sealed class NightlyTrendJobTests
 
     [TestMethod]
     [DataRow("harness-benchmarks")]
+    [DataRow("startup-benchmarks")]
     [DataRow("clean-build")]
     public void MeasuringJob_NamesItsComputer(string job)
     {

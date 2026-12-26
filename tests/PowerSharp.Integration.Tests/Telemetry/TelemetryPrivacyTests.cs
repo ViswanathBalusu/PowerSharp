@@ -243,11 +243,15 @@ public sealed partial class TelemetryPrivacyTests
 
     private static string Root([CallerFilePath] string here = "")
     {
-        for (string? folder = Path.GetDirectoryName(here); folder is not null; folder = Path.GetDirectoryName(folder))
+        // A build on GitHub writes other source paths into the program, so the folder of the program counts too.
+        foreach (string start in (string[])[Path.GetDirectoryName(here)!, AppContext.BaseDirectory])
         {
-            if (File.Exists(Path.Combine(folder, "PowerSharp.slnx")))
+            for (string? folder = start; folder is not null; folder = Path.GetDirectoryName(folder))
             {
-                return folder;
+                if (File.Exists(Path.Combine(folder, "PowerSharp.slnx")))
+                {
+                    return folder;
+                }
             }
         }
 

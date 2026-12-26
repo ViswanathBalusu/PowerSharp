@@ -70,6 +70,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await check(page, 'exports');
     await page.keyboard.press('Escape');
 
+    for (const command of ['Make a deck from sources', 'Write speaker notes', 'Translate into a new deck', 'Ask about the deck']) {
+      await page.getByTestId('open-commands').click();
+      if (command === 'Make a deck from sources') await check(page, 'the commands');
+      await page.getByRole('dialog').getByRole('button', { name: command }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click({ trial: true });
+      if (command !== 'Write speaker notes') await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
+      await check(page, command);
+      await page.keyboard.press('Escape');
+    }
+
     await page.getByRole('link', { name: 'All decks' }).click();
     await expect(page.getByRole('link', { name: 'Checks' }).first()).toBeVisible();
     await check(page, 'the list of decks');

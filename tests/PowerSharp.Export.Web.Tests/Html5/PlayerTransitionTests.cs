@@ -22,11 +22,11 @@ namespace PowerSharp.Export.Web.Tests.Html5;
 [Requirement("RR-WEB-003")]
 public sealed class PlayerTransitionTests
 {
-    private const double MinSsim = 0.95;
+    internal const double MinSsim = 0.95;
 
     public required TestContext TestContext { get; set; }
 
-    private static IEnumerable<object[]> Kinds
+    internal static IEnumerable<object[]> Kinds
     {
         get
         {
@@ -60,27 +60,13 @@ public sealed class PlayerTransitionTests
             SlideTransition transition = deck.Slides[1].GetOrCreateTransition();
             transition.Set(kind, option);
             transition.Duration = TimeSpan.FromSeconds(1);
-            RenderOptions rendering = HtmlDeck.Hermetic();
-            DisplayList from = deck.Slides[0].BuildDisplayList(rendering, ct);
-            DisplayList to = deck.Slides[1].BuildDisplayList(rendering, ct);
-            EffectiveTransition effective = deck.Slides[1].GetEffectiveTransition();
             await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck, new Html5ExportOptions { Player = new Html5PlayerOptions { Controls = false } }), ct);
             await page.KeyAsync("ArrowRight", ct);
             foreach (double progress in (double[])[0.25, 0.5, 0.75])
             {
                 await page.TickAsync(250, ct);
                 RgbaImage shown = await page.CaptureAsync(ct);
-                DisplayList frame = TransitionComposer.Compose(effective, progress, from, to);
-
-                // A list that is the slide itself has no command for its background.
-                if (ReferenceEquals(frame, to))
-                {
-                    transition.Set(TransitionKind.Fade);
-                    frame = TransitionComposer.Compose(deck.Slides[1].GetEffectiveTransition(), 1 - 1e-9, from, to);
-                }
-
-                using RasterImage drawn = new ManagedRasterBackend().Rasterize(frame, new PixelSize(960, 540), ct);
-                double ssim = Ssim.Compute(Html5Deck.ToRgba(drawn), shown, background: 0);
+                double ssim = Ssim.Compute(ExpectedFrame(deck, progress, ct), shown, background: 0);
                 if (!(ssim >= MinSsim))
                 {
                     failures.Add(FormattableString.Invariant($"{kind} {option} at {progress}: {ssim:0.0000}"));
@@ -95,8 +81,28 @@ public sealed class PlayerTransitionTests
         Assert.IsEmpty(failures, string.Join("\n", failures));
     }
 
+    /// <summary>Draws the frame of the composer for the transition to the second slide.</summary>
+    internal static RgbaImage ExpectedFrame(Presentation deck, double progress, CancellationToken ct)
+    {
+        RenderOptions rendering = HtmlDeck.Hermetic();
+        DisplayList from = deck.Slides[0].BuildDisplayList(rendering, ct);
+        DisplayList to = deck.Slides[1].BuildDisplayList(rendering, ct);
+        DisplayList frame = TransitionComposer.Compose(deck.Slides[1].GetEffectiveTransition(), progress, from, to);
+
+        // A list that is the slide itself has no command for its background.
+        if (ReferenceEquals(frame, to))
+        {
+            using Presentation fade = CreateDeck();
+            fade.Slides[1].GetOrCreateTransition().Set(TransitionKind.Fade);
+            frame = TransitionComposer.Compose(fade.Slides[1].GetEffectiveTransition(), 1 - 1e-9, from, to);
+        }
+
+        using RasterImage drawn = new ManagedRasterBackend().Rasterize(frame, new PixelSize(960, 540), ct);
+        return Html5Deck.ToRgba(drawn);
+    }
+
     // Two slides that differ everywhere, with edges that show where the front of a transition is.
-    private static Presentation CreateDeck()
+    internal static Presentation CreateDeck()
     {
         Presentation deck = HtmlDeck.Create([], []);
         for (int i = 0; i < 2; i++)

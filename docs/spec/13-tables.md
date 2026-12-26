@@ -492,7 +492,7 @@ For `SplitCell(r, c, n, m)` on the area A containing (r, c) with w grid columns 
 | RR-TBL-010 | Vertical text in cells MUST render with the rotation and stacking rules of [11](11-text-model.md) and [12](12-fonts-text-layout.md). | P1 | M2 | V |
 | RR-TBL-011 | Geometry MUST use the effective row heights of section 6.9, so the rendered table can extend beyond the frame's declared extent. | P0 | M2 | V |
 | RR-TBL-012 | Right-to-left tables MUST render with mirrored column positions, left and right borders and diagonals; margins and gradients are not mirrored. | P1 | M2 | V |
-| RR-TBL-013 | Cell 3D MUST render with the level A bevel approximation of [10](10-fill-line-effects-3d.md) §6.15 on the cell rectangle. | P2 | M2 | V |
+| RR-TBL-013 | Cell 3D MUST render with the level A bevel approximation of [10](10-fill-line-effects-3d.md) §6.15 on the cell rectangle. A cell without a light rig, without a fill or with `a:noFill` is flat, as a shape without a scene. The missing material is `plastic`. (Not measured in PowerPoint.) | P2 | M2 | V |
 | RR-TBL-014 | Semi-transparent cell fills MUST composite over the table background. | P0 | M2 | V |
 | RR-TBL-015 | Tables MUST emit `Table`, `TR`, `TH` and `TD` structure tags ([03](03-display-list.md) §4.8), with first-row cells as `TH` when the header-row flag is set. | P0 | M3 | C |
 | RR-TBL-016 | All 74 built-in styles with default flags, with each single flag and with every flag on, MUST match PowerPoint references by the criterion below the TR-TBL table: fills and borders with SSIM ≥ 0.98 apart from the named exceptions, and text word by word. | P0 | M2 | V |

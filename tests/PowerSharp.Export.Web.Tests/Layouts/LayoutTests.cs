@@ -63,7 +63,7 @@ public sealed class DocumentLayoutTests
 
         const string Tail = """
             </main>
-            [style]
+            [fonts]
             </body>
             </html>
 

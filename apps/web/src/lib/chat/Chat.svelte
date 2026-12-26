@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import type { AgentUiState } from '../api/types';
+  import CommandMenu from '../commands/CommandMenu.svelte';
   import { t } from '../i18n/t';
   import InteractionPanel from '../interactions/InteractionPanel.svelte';
   import { keepFocusInSight } from '../shell/focusInSight';
@@ -14,7 +15,7 @@
   import Plan from './Plan.svelte';
   import RunStatus from './RunStatus.svelte';
 
-  let { workspace, state: deck, chat, view }: { workspace: string; state: AgentUiState; chat: ChatSession; view: DeckView } = $props();
+  let { workspace, state: deck, chat, view, onopen }: { workspace: string; state: AgentUiState; chat: ChatSession; view: DeckView; /** Goes to another deck. */ onopen: (workspace: string) => void } = $props();
 
   const { config } = getApp();
 
@@ -74,7 +75,10 @@
 >
   <header>
     <h2 id="chat-title">{t('chat.title')}</h2>
-    <button type="button" class="button plain" disabled={chat.items.length === 0 || isWorking || isWaiting} onclick={() => chat.startNew()}>{t('chat.startNew')}</button>
+    <div class="row">
+      <CommandMenu {workspace} state={deck} {chat} {view} isFree={chat.isLoaded && !isWorking && !isWaiting} {onopen} />
+      <button type="button" class="button plain" disabled={chat.items.length === 0 || isWorking || isWaiting} onclick={() => chat.startNew()}>{t('chat.startNew')}</button>
+    </div>
   </header>
 
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->

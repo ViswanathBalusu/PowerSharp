@@ -39,7 +39,7 @@
   <Workspaces open={(id) => router.navigate(['w', id])} />
 {:else}
   {@const id = route.params['workspaceId'] ?? ''}
-  {#key id}<Workspace {id} />{/key}
+  {#key id}<Workspace {id} onopen={(other) => router.navigate(['w', other])} />{/key}
 {/if}
 
 <style>

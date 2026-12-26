@@ -473,11 +473,11 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.08.03 — Start-up benchmarks
 
-- Status: todo
+- Status: in-progress (written and checked on a Mac as far as that goes; must be seen in a run on GitHub)
 - Estimate: M
 - Depends on: T35.02.03, S39.02
 - Spec: NFR-NFR-130, NFR-NFR-131, NFR-NFR-132, NFR-NFR-133
-- Files: benchmarks/PowerSharp.Startup/LoadStartup/Program.cs, benchmarks/PowerSharp.Startup/McpStartup/Program.cs, benchmarks/PowerSharp.Startup/CliStartup/Program.cs
+- Files: tools/PowerSharp.Bench/StartupPublisher.cs, tools/PowerSharp.Bench/ColdRunner.cs, benchmarks/PowerSharp.Startup/Program.cs, src/PowerSharp.Cli/PowerSharp.Cli.csproj, .github/workflows/nightly.yml
 - Done when: JIT and NativeAOT first load, first render, MCP `server/discover` and CLI conversion are timed from process start.
 - Tests: Cold benchmarks run in the nightly job.
 
@@ -843,7 +843,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.13.02 — HTML accessibility checker
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T30.11.01, T30.11.02, T30.11.03
 - Spec: NFR-NFR-212

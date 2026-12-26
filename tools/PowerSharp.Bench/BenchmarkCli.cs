@@ -20,7 +20,7 @@ public static class BenchmarkCli
         + "  select              --changed file [--areas eng/benchmark-areas.json]\n"
         + "  trend <results.json> --store folder --branch name\n"
         + "  check-budgets       [--spec docs/spec/35-nfr-performance.md]\n"
-        + "  startup             [--out folder] [--input deck]\n"
+        + "  startup             [--out folder] [--input deck] [--samples N]\n"
         + "exit codes: 0 success, 1 regressions, unmeasured budgets or skipped benchmarks, 2 usage error\n";
 
     public static int Run(IReadOnlyList<string> args, BenchmarkCatalog catalog, TextWriter output, TextWriter error)
@@ -113,7 +113,7 @@ public static class BenchmarkCli
 
             case "check-budgets":
                 string spec = Value(options, "--spec") ?? "docs/spec/35-nfr-performance.md";
-                IReadOnlyList<string> unmeasured = BudgetCoverageCheck.Unmeasured(File.ReadAllText(spec), catalog.Descriptors);
+                IReadOnlyList<string> unmeasured = BudgetCoverageCheck.Unmeasured(File.ReadAllText(spec), [.. catalog.Descriptors, .. StartupPublisher.Scenarios]);
                 foreach (string id in unmeasured)
                 {
                     output.WriteLine($"no benchmark measures {id}");
@@ -123,7 +123,13 @@ public static class BenchmarkCli
                 return unmeasured.Count == 0 ? 0 : 1;
 
             case "startup":
-                return StartupPublisher.Run(folder, Value(options, "--input"), output, error);
+                if (!TryNumber(options, "--samples", ColdRunner.MinSamples, out int processes) || processes < ColdRunner.MinSamples)
+                {
+                    error.WriteLine("powersharp-bench: --samples needs 10 or more");
+                    return 2;
+                }
+
+                return StartupPublisher.Run(folder, Value(options, "--input"), processes, output, error);
 
             default:
                 error.Write(Usage);

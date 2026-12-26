@@ -643,7 +643,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.09.05 — Right-to-left tables and cell 3D
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T13.09.04, T10.14.02, T10.14.03
 - Spec: RR-TBL-012, RR-TBL-013

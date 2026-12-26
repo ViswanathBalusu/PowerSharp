@@ -30,6 +30,8 @@ IReadOnlyList<FontFamilyInfo> families = provider.GetFamilies();
 
 A folder or file that cannot be read is skipped and reported to the diagnostics sink of `FontProvider.Create`.
 
+With `IndexCacheDirectory`, the names and styles of the font files are kept in one file for each set of sources, in a directory that is created when it is missing. The folders are still listed on every start, and a font whose size, time or first 64 KiB changed is parsed again. A damaged file or one of another version is ignored and written anew. Nothing is written without this option.
+
 ## Rules
 
 `folder` and `file` above are paths of yours, `regular` below is the content of a font file and `presentation` an open presentation.

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Android smoke host (T02.05.04, FR-PLT-015): an app that runs the scenario of PowerSharp.Smoke.Scenarios.NoServer when it
+    starts and writes the "SMOKE" lines to the log of the device with the tag "PowerSharp". The libraries stay net10.0; only this
+    host has the platform target framework (ADR-0005). Kind "smoke" (tests/Directory.Build.props), never packed, and not part of
+    PowerSharp.slnx: it needs the workload "android" and an Android SDK, which the weekly workflow installs.
+    Build: dotnet build tests/PowerSharp.Smoke.Android -c Release
+    Run:   bash eng/ci/android-smoke.sh <apk> <log> (an emulator or a device must be connected)
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <RootNamespace>PowerSharp.Smoke.Android</RootNamespace>
+    <RuntimeIdentifiers>android-arm64;android-arm;android-x64;android-x86</RuntimeIdentifiers>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <ApplicationId>org.powersharp.smoke</ApplicationId>
+    <ApplicationTitle>PowerSharp smoke</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <AndroidManifest>AndroidManifest.xml</AndroidManifest>
+    <!-- One APK for each ABI: org.powersharp.smoke-x86_64-Signed.apk and so on. -->
+    <AndroidPackageFormats>apk</AndroidPackageFormats>
+    <AndroidCreatePackagePerAbi>true</AndroidCreatePackagePerAbi>
+    <!-- The platform SDK of the workload depends on the machine, so the lock file is kept up to date by the restore and not enforced. -->
+    <RestoreLockedMode>false</RestoreLockedMode>
+  </PropertyGroup>
+
+  <Import Project="..\PowerSharp.Smoke.Scenarios.NoServer\SmokeHost.props" />
+
+</Project>

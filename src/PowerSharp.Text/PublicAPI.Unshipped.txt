@@ -1785,3 +1785,8 @@ static PowerSharp.Text.Layout.TextLayoutEngine.Explain(PowerSharp.Text.Layout.Te
 PowerSharp.Text.Embedding.EmbeddingPermissionsReader
 static PowerSharp.Text.Embedding.EmbeddingPermissionsReader.TryRead(System.ReadOnlyMemory<byte> fontData, out PowerSharp.Text.Fonts.FontEmbeddingPermissions? permissions, int faceIndex = 0) -> bool
 static PowerSharp.Text.Layout.LayoutCompatibility.PowerPointChartTitles.get -> PowerSharp.Text.Layout.LayoutCompatibility!
+[PSEXP002]PowerSharp.Text.Layout.LineBreakingMode
+[PSEXP002]PowerSharp.Text.Layout.LineBreakingMode.Greedy = 0 -> PowerSharp.Text.Layout.LineBreakingMode
+[PSEXP002]PowerSharp.Text.Layout.LineBreakingMode.Optimal = 1 -> PowerSharp.Text.Layout.LineBreakingMode
+[PSEXP002]PowerSharp.Text.Layout.TextLayoutOptions.LineBreaking.get -> PowerSharp.Text.Layout.LineBreakingMode
+[PSEXP002]PowerSharp.Text.Layout.TextLayoutOptions.LineBreaking.init -> void

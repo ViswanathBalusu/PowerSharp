@@ -48,6 +48,16 @@ test.describe('with longer texts', () => {
     await page.getByTestId('open-export').click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await check();
+    await page.keyboard.press('Escape');
+    await page.getByRole('tab').first().click();
+    for (let command = 0; command < 6; command++) {
+      await page.getByTestId('open-commands').click();
+      await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(6);
+      if (command === 0) await check();
+      await page.getByRole('dialog').getByRole('listitem').nth(command).getByRole('button').click();
+      await check();
+      await page.keyboard.press('Escape');
+    }
     await page.goto(`${app.server.origin}/#/`);
     await expect(page.locator(`a[href="#/w/${id}"]`)).toBeVisible();
     await check();

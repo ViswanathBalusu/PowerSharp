@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The scenario of PowerSharp.Smoke.Scenarios for the hosts of Tier 3 (browser, Android, Apple platforms, WASI; FR-PLT-015).
+    PowerSharp.Mcp, PowerSharp.Agents.AgUi and PowerSharp.Agents.A2A need the ASP.NET Core shared framework, which has no
+    runtime pack for these platforms (NETSDK1082; FR-PLT-006 allows it only in those server packages). So the sources are compiled
+    here a second time with POWERSHARP_SMOKE_NO_ASPNETCORE, which leaves the three out of the "assemblies" step.
+    A host references this project and imports SmokeHost.props, which keeps the libraries whole when the app is trimmed.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Smoke.Scenarios</RootNamespace>
+    <DefineConstants>$(DefineConstants);POWERSHARP_SMOKE_NO_ASPNETCORE</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Smoke.Scenarios\**\*.cs" Exclude="..\PowerSharp.Smoke.Scenarios\bin\**;..\PowerSharp.Smoke.Scenarios\obj\**" LinkBase="Scenarios" />
+    <EmbeddedResource Include="..\PowerSharp.Smoke.Scenarios\Assets\smoke.png" LogicalName="smoke.png" />
+    <EmbeddedResource Include="..\PowerSharp.Smoke.Scenarios\Assets\Fonts\NotoSans-Regular.ttf" LogicalName="NotoSans-Regular.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Graphics\PowerSharp.Graphics.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Packaging\PowerSharp.Packaging.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Text\PowerSharp.Text.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Imaging\PowerSharp.Imaging.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering.Native\PowerSharp.Rendering.Native.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Xps\PowerSharp.Export.Xps.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Svg\PowerSharp.Export.Svg.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Web\PowerSharp.Export.Web.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Import.Pdf\PowerSharp.Import.Pdf.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Import.Html\PowerSharp.Import.Html.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Import.Markdown\PowerSharp.Import.Markdown.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Provenance\PowerSharp.Provenance.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Ai\PowerSharp.Ai.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Ai.Tokenizers\PowerSharp.Ai.Tokenizers.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Conversion\PowerSharp.Conversion.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Agents\PowerSharp.Agents.csproj" />
+  </ItemGroup>
+
+</Project>

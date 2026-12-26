@@ -1033,7 +1033,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.09.05 — Automated npm dependency updates
 
-- Status: todo
+- Status: in-progress (the configuration is there; the first npm pull request must pass on GitHub)
 - Priority: P2
 - Estimate: XS
 - Depends on: T41.09.03
@@ -1526,11 +1526,11 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.14.04 — Feature commands in the web app
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.14.01, T41.13.09
 - Spec: FR-AGT-436, TR-AGT-012
-- Files: apps/web/src/lib/commands/CommandMenu.svelte, apps/web/src/lib/commands/requests.v1.ts, apps/web/tests/e2e/flows/commands.spec.ts
+- Files: apps/web/src/lib/commands/CommandMenu.svelte, apps/web/src/lib/commands/commandRequests.v1.ts, apps/web/tests/e2e/flows/commands.spec.ts
 - Done when: The web app offers the features as commands (generate from sources, alt text, notes, translate into a new workspace, review, ask), each of which starts a run with a versioned request text; and the end-to-end suite covers each command in the three browser engines.
 - Tests: apps/web/src/lib/commands/CommandMenu.test.ts (the request text of each command, by keyboard); the end-to-end tests in the `web` workflow.
 

@@ -110,6 +110,7 @@ public sealed class PictureWithTextTests
     public void AnUndefinedLayer_IsRejected()
     {
         using var presentation = Presentation.Create();
-        _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => PdfImporter.ImportPages(presentation, Page(Content), Options((PdfTextLayer)9)));
+        PdfImportOptions options = Options((PdfTextLayer)9);
+        _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => PdfImporter.ImportPages(presentation, Page(Content), options));
     }
 }

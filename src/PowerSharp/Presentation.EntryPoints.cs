@@ -35,6 +35,9 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     // The most temporary file names a save to a path tries next to its target before it gives up (spec 05 section 6.8).
     private const int MaxTemporaryFileAttempts = 1000;
 
+    // How often the system may refuse a file before the save gives up.
+    private const int MaxRefusals = 8;
+
     private DeterministicIds? _ids;
     private bool _disposed;
 
@@ -535,7 +538,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
             }
 
             ReleaseSourceFile(target);
-            File.Move(temporary, target, overwrite: true);
+            MoveOver(temporary, target);
             return length;
         }
         catch
@@ -638,6 +641,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     /// <exception cref="IOException">Every candidate name is taken.</exception>
     internal static FileStream CreateTemporaryFor(string target)
     {
+        int refusals = 0;
         for (int counter = 1; counter <= MaxTemporaryFileAttempts; counter++)
         {
             string candidate = target + FormattableString.Invariant($".~{counter}.tmp");
@@ -649,9 +653,37 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
             {
                 // Another save has the name, or had it a moment ago: the next number.
             }
+            catch (UnauthorizedAccessException) when (++refusals < MaxRefusals)
+            {
+                // Windows refuses the name of a file that is being deleted until the last handle is closed.
+            }
         }
 
         throw new IOException(FormattableString.Invariant($"No free temporary file name was found next to '{target}' after {MaxTemporaryFileAttempts} attempts."));
+    }
+
+    // Windows refuses to replace a file for a moment while another save replaces it, or while a virus scanner reads it. The waits add up to a quarter of a second.
+    private static void MoveOver(string temporary, string target)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                File.Move(temporary, target, overwrite: true);
+                return;
+            }
+            catch (Exception exception) when (attempt < MaxRefusals && IsRefusedForNow(exception, target))
+            {
+                Thread.Sleep(1 << attempt);
+            }
+        }
+    }
+
+    // ERROR_SHARING_VIOLATION of Windows is an IOException, and ERROR_ACCESS_DENIED an UnauthorizedAccessException, as it is for a file that is write-protected or a folder.
+    private static bool IsRefusedForNow(Exception exception, string target)
+    {
+        return exception is IOException { HResult: unchecked((int)0x80070020) }
+            || (exception is UnauthorizedAccessException && File.Exists(target) && !File.GetAttributes(target).HasFlag(FileAttributes.ReadOnly));
     }
 
     // ERROR_FILE_EXISTS and ERROR_ALREADY_EXISTS of Windows, EEXIST of Unix. The error itself has to say it, because the owner of the name can have moved its file by now.

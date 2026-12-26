@@ -13,10 +13,10 @@ Every job calls `tools/Build/Build.cs` ([building.md](building.md)), so each job
 | `web` | Pull requests, pushes to `main`, nightly | The web app: checks, unit tests, end-to-end tests in three browsers, protocol clients | The `npm` scripts of `apps/web` |
 | `docs` | Pull requests, pushes to `main` | The XML documentation gate with the guides of each feature area, one page per code, and the C# blocks of the guides compiled | `dotnet run --project tools/DocChecks -c Release -- xml-docs`, `code-pages` and `snippets`, then `dotnet build artifacts/docs/snippets` |
 | `native` | Changes under `native/`, nightly | The Rust core: lints, tests, the library of each system and the package, reproducible builds, parity with the managed renderer, [sanitizers and Miri](../../native/docs/sanitizers.md), licenses. At night the fuzz targets, every week the tests on Android and iOS | `cargo xtask test`, `build` and `fuzz` in `native/` ([native.md](native.md)), `powersharp-eng native-double-build` |
-| `nightly` | Nightly | Tier 2 systems, short fuzzing runs, veraPDF, benchmarks, the time of a clean build ([budgets](../../eng/build-budgets.json)), the [trend store](../perf/methodology.md#trend-store), dashboard | `Build.cs test` and `aot` on the system |
+| `nightly` | Nightly | Tier 2 systems, [linux-arm under QEMU](#platform-hosts-of-the-smoke-scenario), short fuzzing runs, veraPDF, benchmarks, the time of a clean build ([budgets](../../eng/build-budgets.json)), the [trend store](../perf/methodology.md#trend-store), dashboard | `Build.cs test` and `aot` on the system |
 | `perf-nightly` | Called by `nightly`, once the reference computer R1 exists | The benchmarks of the harness on R1 | [r1-runbook.md](../perf/r1-runbook.md) |
 | `fuzz-nightly` | Nightly | The fuzzing campaign | [fuzzing.md](../testing/fuzzing.md) |
-| `culture-matrix`, `weekly` | Schedule | Cultures; browser, time zone and determinism runs | The commands in the files |
+| `culture-matrix`, `weekly` | Schedule | Cultures; [Tier 3 platforms](#platform-hosts-of-the-smoke-scenario), time zone and determinism runs | The commands in the files |
 
 A merge needs the aggregate checks `ci-success` and `web-success`.
 
@@ -60,10 +60,33 @@ dotnet run --project tests/PowerSharp.Mcp.Smoke -c Release -- --binary artifacts
 
 Without an argument `tests/PowerSharp.Mcp.Smoke` runs its unit tests: the client against a recorded conversation.
 
+## Platform hosts of the smoke scenario
+
+Every platform runs the steps of `tests/PowerSharp.Smoke.Scenarios` and prints one `SMOKE` line for each. `eng/ci/smoke-report.sh` copies the lines into the summary of the job and fails unless the log has `SMOKE DONE PASS`. Nothing here runs for pull requests: Macs are few and emulators are slow.
+
+| Platform | Workflow, job | How |
+|---|---|---|
+| `linux-arm` | `nightly`, `test-arm` | The runner builds `tests/PowerSharp.Aot.Smoke` and the test projects with `PowerSharpPortableTests`; a container for 32-bit ARM runs them under QEMU |
+| `linux-riscv64`, `linux-loongarch64` | `weekly`, `emulated` | Best effort: published with the runtime, run by `qemu-riscv64` and `qemu-loongarch64` |
+| Android | `weekly`, `android` | `tests/PowerSharp.Smoke.Android`: an APK for each of the four ABIs, `eng/ci/android-smoke.sh` runs the one for x64 on an emulator |
+| iOS, tvOS, Mac Catalyst | `weekly`, `apple` | `tests/PowerSharp.Smoke.Apple`: runs in a simulator of iOS and as an app of Mac Catalyst; the builds for devices are only built |
+| Browser | `weekly`, `browser-wasm` | `tests/PowerSharp.Smoke.Browser` in headless Chromium |
+| WASI | `weekly`, `wasi` | Best effort: `tests/PowerSharp.Smoke.Wasi` under wasmtime |
+
+A best-effort job never fails the workflow; look at its summary. The Tier 3 hosts reference `tests/PowerSharp.Smoke.Scenarios.NoServer`, the scenario without the three libraries that need ASP.NET Core.
+
+The hosts of Android, Apple and WASI need a workload, so they are not part of `PowerSharp.slnx`, and their lock files are not enforced. With the workload installed (`dotnet workload install android --skip-manifest-update`), build one with:
+
+```bash
+dotnet build tests/PowerSharp.Smoke.Android -c Release
+dotnet build tests/PowerSharp.Smoke.Apple -c Release -p:SmokeRid=iossimulator-arm64
+```
+
 ## Failure issues
 
 - A failing `ci` run blocks the merge. No issue is opened.
-- A failing scheduled job (`nightly`, `weekly`, `scorecard`) opens or updates **one issue per job**, with the run link and the first failure. The issue closes automatically when the job passes again (FR-PLT-055).
+- A failing scheduled job (`nightly`, `weekly`) opens **one issue per job**, `[nightly] test failing` with the label `ci-failure`. It has the run link, the legs that failed and the first error annotation. Each later failure adds a comment. The issue closes automatically when the job passes again (FR-PLT-055).
+- The job `report-failures` at the end of the two workflows does this with `eng/ci/report-failures.sh`. It is the only one with that permission and runs only for the schedule. A new job must be in its `needs`; `ScheduledFailureWorkflowTests` checks that.
 - A lower Scorecard score than the previous run opens an issue (FR-PLT-057).
 
 ## Re-running and dispatching

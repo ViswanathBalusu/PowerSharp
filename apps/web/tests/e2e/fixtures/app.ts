@@ -11,7 +11,7 @@ export class App {
   constructor(
     readonly page: Page,
     readonly server: RunningServer,
-    private readonly sample: Uint8Array<ArrayBuffer>,
+    readonly sample: Uint8Array<ArrayBuffer>,
     private readonly origin = server.origin,
   ) {}
 
@@ -23,12 +23,12 @@ export class App {
   }
 
   /** Opens a new deck: an empty one, or one with five slides. */
-  async open(title: string, slides: 'empty' | 'sample' = 'sample'): Promise<string> {
-    const id = await createWorkspace(this.server, title, slides === 'sample' ? this.sample : undefined);
+  async open(title: string, slides: 'empty' | 'sample' | Uint8Array<ArrayBuffer> = 'sample'): Promise<string> {
+    const id = await createWorkspace(this.server, title, slides === 'sample' ? this.sample : slides === 'empty' ? undefined : slides);
     await this.signIn();
     await this.page.goto(`${this.origin}/#/w/${id}`);
     await this.page.getByRole('heading', { name: title }).waitFor();
-    if (slides === 'sample') await this.mapOf(256);
+    if (slides !== 'empty') await this.mapOf(256);
     return id;
   }
 

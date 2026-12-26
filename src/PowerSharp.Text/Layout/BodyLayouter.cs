@@ -357,7 +357,11 @@ internal sealed class BodyLayouter
         LayoutParagraph source = _input.Paragraphs[index];
         ItemizedParagraph itemized = _itemized[index] ??= _itemizer.Itemize(source, _input.Box.VerticalType, _input.Transform);
         LineAreas areas = Indents.Create(source.Style, _width, bullet, _profile.Rules);
-        var settings = new LineBreakSettings(areas, _wrap, source.Style.HangingPunctuation, _profile.LineBreakBehavior, new TabLayout(itemized, areas, _wrap, _profile.Rules)) { BreakWords = _options.BreakWords };
+        var settings = new LineBreakSettings(areas, _wrap, source.Style.HangingPunctuation, _profile.LineBreakBehavior, new TabLayout(itemized, areas, _wrap, _profile.Rules))
+        {
+            BreakWords = _options.BreakWords,
+            IsOptimal = _options.IsOptimalLineBreaking,
+        };
         LineBreakOpportunities opportunities = _opportunities[index] ??= LineBreakOpportunities.Create(itemized, _input.Kinsoku, _profile.LineBreakBehavior);
         return breaker.Break(_shaper.Shape(itemized, _fontScale), opportunities, settings);
     }

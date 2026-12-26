@@ -96,6 +96,18 @@
     <AssemblyMetadata Include="PowerSharp.InvariantGlobalization" Value="$(InvariantGlobalization)" />
   </ItemGroup>
 
+  <!--
+    The category "Portable" (T02.05.02, FR-PLT-016): the tests of a project with PowerSharpPortableTests=true need no native asset and no
+    corpus, and the nightly workflow runs them on linux-arm under QEMU, from the assemblies that the runner built. The category is a
+    second one for the whole assembly beside those of spec 36 section 3.1 (docs/testing/conventions.md).
+    tests/testconfig.emulated.json has a longer limit for each test: emulation takes 10 to 20 times as long.
+  -->
+  <ItemGroup Condition="'$(PowerSharpProjectKind)' == 'test' and '$(PowerSharpPortableTests)' == 'true'">
+    <AssemblyAttribute Include="Microsoft.VisualStudio.TestTools.UnitTesting.TestCategoryAttribute">
+      <_Parameter1>Portable</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
   <!-- Shared Microsoft.Testing.Platform configuration (T36.01.01; T36.01.04 adds the timeout; extensions are above). -->
   <ItemGroup Condition="'$(PowerSharpProjectKind)' == 'test' and '$(PowerSharpTestConfig)' != 'false' and '$(IsTestApplication)' != 'false'">
     <None Include="$(MSBuildThisFileDirectory)testconfig.json"

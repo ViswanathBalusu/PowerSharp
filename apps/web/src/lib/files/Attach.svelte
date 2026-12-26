@@ -7,7 +7,18 @@
   import { notices } from '../shell/noticeList.svelte';
   import { bytes } from '../shell/words';
 
-  let { workspace, disabled, onattached }: { workspace: string; disabled: boolean; onattached: (file: UploadInfo) => void } = $props();
+  let {
+    workspace,
+    disabled,
+    onattached,
+    onfailed = (name, error) => notices.add(t('attach.failed', { name }), error),
+  }: {
+    workspace: string;
+    disabled: boolean;
+    onattached: (file: UploadInfo) => void;
+    /** Shows a failure where the person looks: a dialog covers the notices of the page. */
+    onfailed?: (name: string, error: unknown) => void;
+  } = $props();
 
   const { api, config } = getApp();
   let input = $state<HTMLInputElement>();
@@ -23,7 +34,7 @@
         if (file.size > most) throw new ApiError(t('upload.tooLarge', { size: bytes(file.size), most: bytes(most) }), { code: 'TOO-LARGE' });
         onattached(await api.upload(workspace, file));
       } catch (error) {
-        notices.add(t('attach.failed', { name: file.name }), error);
+        onfailed(file.name, error);
       } finally {
         sending--;
       }

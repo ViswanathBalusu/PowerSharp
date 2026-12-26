@@ -88,6 +88,20 @@ public sealed class SemanticTableWriterTests
         Assert.Contains("<caption>Costs</caption>\n<thead>\n<tr><td></td><th scope=\"col\">B</th></tr>\n</thead>\n<tbody>\n<tr><th scope=\"row\">C</th><td>D</td></tr>\n</tbody>\n</table>", text);
     }
 
+    // T30.27.01: an empty caption and an empty name of a region are errors of the page.
+    [TestMethod]
+    [Requirement("FR-WEB-026")]
+    public void ATableWithoutAName_HasNoCaption_AndItsBoxIsCalledTable()
+    {
+        using Presentation deck = HtmlDeck.Create([[]]);
+        HtmlDeck.AddTable(deck.Slides[0], [["A"], ["B"]]).Name = string.Empty;
+
+        string text = HtmlDeck.Text(HtmlDeck.Export(deck, new HtmlExportOptions { SemanticLayer = HtmlSemanticLayer.Visible }));
+
+        Assert.Contains("<div class=\"ps-table\" aria-label=\"Table\" role=\"region\" tabindex=\"0\">", text);
+        Assert.DoesNotContain("<caption>", text);
+    }
+
     [TestMethod]
     public void MergedCells_AreWrittenOnce_AndAHeaderTakesTheRowsThatItSpans()
     {

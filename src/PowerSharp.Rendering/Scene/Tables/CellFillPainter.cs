@@ -17,7 +17,7 @@ namespace PowerSharp.Rendering.Scene;
 
 /// <summary>
 /// Draws the background of a table and the fills of its cells, each merged area once (RR-TBL-003). The background lies under all cells and shows through
-/// those without a fill and with a translucent one, as in PowerPoint.
+/// those without a fill and with a translucent one, as in PowerPoint. The light on cells with a 3D format comes after all fills (RR-TBL-002).
 /// </summary>
 internal static class CellFillPainter
 {
@@ -43,6 +43,7 @@ internal static class CellFillPainter
         var groupOf = new SolidGroup?[cells.Count];
         int[,] owners = new int[scene.Table.Rows.Count, scene.Table.Columns.Count];
         var others = new List<(CellLayout Cell, Fill Fill)>();
+        var lights = new List<CellLightPainter>();
         for (int i = 0; i < cells.Count; i++)
         {
             scene.Element.Page.CancellationToken.ThrowIfCancellationRequested();
@@ -55,7 +56,17 @@ internal static class CellFillPainter
                 }
             }
 
-            Fill fill = scene.Table.GetEffectiveCellFormat(cell.Row, cell.Column).Fill.Value;
+            EffectiveCellFormat format = scene.Table.GetEffectiveCellFormat(cell.Row, cell.Column);
+            Fill fill = format.Fill.Value;
+            if (CellLightPainter.Of(scene, cell, format) is { } light)
+            {
+                lights.Add(light);
+                if (!light.IsOpaque)
+                {
+                    continue;
+                }
+            }
+
             if (fill is SolidFill solid)
             {
                 if (!byFill.TryGetValue(solid, out SolidGroup? group))
@@ -133,6 +144,11 @@ internal static class CellFillPainter
         {
             Fill(scene, fill, TableScene.ToSize(cell.Bounds.Width, cell.Bounds.Height), scene.GetCellTransform(cell));
         }
+
+        foreach (CellLightPainter light in lights)
+        {
+            light.Paint();
+        }
     }
 
     // The cells next to a cell, each once.
@@ -181,7 +197,7 @@ internal static class CellFillPainter
         Fill(scene, fill, TableScene.GetRectangle(size), size, transform);
     }
 
-    private static void Fill(TableScene scene, Fill fill, Path path, SizeF size, Matrix3x2 transform)
+    internal static void Fill(TableScene scene, Fill fill, Path path, SizeF size, Matrix3x2 transform)
     {
         PageBuildState page = scene.Element.Page;
         using BuilderScope scope = page.Builder.Transform(transform);

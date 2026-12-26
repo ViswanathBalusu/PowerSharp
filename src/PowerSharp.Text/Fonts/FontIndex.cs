@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Threading;
 using PowerSharp.Graphics.Text;
@@ -35,6 +36,94 @@ internal enum FontIndexOrigin
     System = 3,
 }
 
+/// <summary>What the font index knows about a face from its font, without its place: the part of an entry that the persistent index keeps (FR-LYT-045).</summary>
+internal sealed class FontFaceFacts
+{
+    /// <summary>Gets the zero-based index of the face in its font file.</summary>
+    internal required int FaceIndex { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.FamilyName"/>
+    internal required string FamilyName { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.TypographicFamilyName"/>
+    internal required string? TypographicFamilyName { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.SubfamilyName"/>
+    internal required string SubfamilyName { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.FullName"/>
+    internal required string FullName { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.PostScriptName"/>
+    internal required string? PostScriptName { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.Names"/>
+    internal required FontName[] Names { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.Weight"/>
+    internal required int Weight { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.Stretch"/>
+    internal required FontFaceStretch Stretch { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.Slope"/>
+    internal required FontFaceStyle Slope { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.IsBold"/>
+    internal required bool IsBold { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.IsItalic"/>
+    internal required bool IsItalic { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.OutlineFormat"/>
+    internal required FontOutlineFormat OutlineFormat { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.EmbeddingPermissions"/>
+    internal required FontEmbeddingPermissions EmbeddingPermissions { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.IsSymbolFont"/>
+    internal required bool IsSymbolFont { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.UnitsPerEm"/>
+    internal required int UnitsPerEm { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.GlyphCount"/>
+    internal required int GlyphCount { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.HasMathTable"/>
+    internal required bool HasMathTable { get; init; }
+
+    /// <inheritdoc cref="FontIndexEntry.ColorFormats"/>
+    internal required ColorGlyphFormats ColorFormats { get; init; }
+
+    /// <summary>Reads the facts of a face.</summary>
+    internal static FontFaceFacts Of(FontFace face)
+    {
+        return new FontFaceFacts
+        {
+            FaceIndex = face.FaceIndex,
+            FamilyName = face.FamilyName,
+            TypographicFamilyName = face.TypographicFamilyName,
+            SubfamilyName = face.SubfamilyName,
+            FullName = face.FullName,
+            PostScriptName = face.PostScriptName,
+            Names = [.. face.Names],
+            Weight = face.Weight,
+            Stretch = face.Stretch,
+            Slope = face.Slope,
+            IsBold = face.IsBold,
+            IsItalic = face.IsItalic,
+            OutlineFormat = face.OutlineFormat,
+            EmbeddingPermissions = face.EmbeddingPermissions,
+            IsSymbolFont = face.IsSymbolFont,
+            UnitsPerEm = face.UnitsPerEm,
+            GlyphCount = face.GlyphCount,
+            HasMathTable = face.HasMathTable,
+            ColorFormats = face.ColorFormats,
+        };
+    }
+}
+
 /// <summary>
 /// One face of the font index (chapter 12 section 4.2, FR-LYT-044): everything that matching needs to know about it without parsing
 /// it again, and the means to open it and to compute its Unicode coverage on demand.
@@ -55,40 +144,23 @@ internal enum FontIndexOrigin
 /// </remarks>
 internal sealed class FontIndexEntry
 {
-    private readonly FontName[] _names;
     private readonly Func<FontFace?> _opener;
     private readonly Lazy<CoverageIndex> _coverage;
 
-    internal FontIndexEntry(FontFace face, FontIndexOrigin origin, string? location, long fileSize, DateTime? lastWriteTimeUtc, int sequence, Func<FontFace?> opener)
+    internal FontIndexEntry(FontFaceFacts facts, FontIndexOrigin origin, string? location, long fileSize, DateTime? lastWriteTimeUtc, int sequence, Func<FontFace?> opener)
     {
         Origin = origin;
         Location = location;
-        FaceIndex = face.FaceIndex;
+        Facts = facts;
         FileSize = fileSize;
         LastWriteTimeUtc = lastWriteTimeUtc;
         Sequence = sequence;
         _opener = opener;
-
-        FamilyName = face.FamilyName;
-        TypographicFamilyName = face.TypographicFamilyName;
-        SubfamilyName = face.SubfamilyName;
-        FullName = face.FullName;
-        PostScriptName = face.PostScriptName;
-        _names = [.. face.Names];
-        Weight = face.Weight;
-        Stretch = face.Stretch;
-        Slope = face.Slope;
-        IsBold = face.IsBold;
-        IsItalic = face.IsItalic;
-        OutlineFormat = face.OutlineFormat;
-        EmbeddingPermissions = face.EmbeddingPermissions;
-        IsSymbolFont = face.IsSymbolFont;
-        UnitsPerEm = face.UnitsPerEm;
-        GlyphCount = face.GlyphCount;
-        HasMathTable = face.HasMathTable;
-        ColorFormats = face.ColorFormats;
         _coverage = new Lazy<CoverageIndex>(ComputeCoverage, LazyThreadSafetyMode.ExecutionAndPublication);
     }
+
+    /// <summary>Gets what the font says about the face.</summary>
+    internal FontFaceFacts Facts { get; }
 
     /// <summary>Gets where the face came from.</summary>
     internal FontIndexOrigin Origin { get; }
@@ -97,7 +169,7 @@ internal sealed class FontIndexEntry
     internal string? Location { get; }
 
     /// <summary>Gets the zero-based index of the face in its font file.</summary>
-    internal int FaceIndex { get; }
+    internal int FaceIndex => Facts.FaceIndex;
 
     /// <summary>Gets the size of the font file or font data in bytes.</summary>
     internal long FileSize { get; }
@@ -109,58 +181,58 @@ internal sealed class FontIndexEntry
     internal int Sequence { get; }
 
     /// <summary>Gets the family name, name ID 1 (the GDI family).</summary>
-    internal string FamilyName { get; }
+    internal string FamilyName => Facts.FamilyName;
 
     /// <summary>Gets the typographic family name, name ID 16, or <see langword="null"/>.</summary>
-    internal string? TypographicFamilyName { get; }
+    internal string? TypographicFamilyName => Facts.TypographicFamilyName;
 
     /// <summary>Gets the subfamily name, name ID 2.</summary>
-    internal string SubfamilyName { get; }
+    internal string SubfamilyName => Facts.SubfamilyName;
 
     /// <summary>Gets the full name, name ID 4.</summary>
-    internal string FullName { get; }
+    internal string FullName => Facts.FullName;
 
     /// <summary>Gets the PostScript name, name ID 6, or <see langword="null"/>.</summary>
-    internal string? PostScriptName { get; }
+    internal string? PostScriptName => Facts.PostScriptName;
 
     /// <summary>Gets every name record of the face that could be decoded.</summary>
-    internal IReadOnlyList<FontName> Names => _names;
+    internal IReadOnlyList<FontName> Names => Facts.Names;
 
     /// <summary>Gets the weight, <c>OS/2</c> <c>usWeightClass</c>.</summary>
-    internal int Weight { get; }
+    internal int Weight => Facts.Weight;
 
     /// <summary>Gets the width, <c>OS/2</c> <c>usWidthClass</c>.</summary>
-    internal FontFaceStretch Stretch { get; }
+    internal FontFaceStretch Stretch => Facts.Stretch;
 
     /// <summary>Gets the slope: normal, italic or oblique.</summary>
-    internal FontFaceStyle Slope { get; }
+    internal FontFaceStyle Slope => Facts.Slope;
 
     /// <summary>Gets a value indicating whether the face is bold (<c>fsSelection</c> bit 5, else <c>macStyle</c> bit 0).</summary>
-    internal bool IsBold { get; }
+    internal bool IsBold => Facts.IsBold;
 
     /// <summary>Gets a value indicating whether the face is italic (<c>fsSelection</c> bit 0, else <c>macStyle</c> bit 1).</summary>
-    internal bool IsItalic { get; }
+    internal bool IsItalic => Facts.IsItalic;
 
     /// <summary>Gets the kind of outlines.</summary>
-    internal FontOutlineFormat OutlineFormat { get; }
+    internal FontOutlineFormat OutlineFormat => Facts.OutlineFormat;
 
     /// <summary>Gets the embedding permissions (<c>OS/2</c> <c>fsType</c>).</summary>
-    internal FontEmbeddingPermissions EmbeddingPermissions { get; }
+    internal FontEmbeddingPermissions EmbeddingPermissions => Facts.EmbeddingPermissions;
 
     /// <summary>Gets a value indicating whether the face is a symbol font.</summary>
-    internal bool IsSymbolFont { get; }
+    internal bool IsSymbolFont => Facts.IsSymbolFont;
 
     /// <summary>Gets the number of font units per em.</summary>
-    internal int UnitsPerEm { get; }
+    internal int UnitsPerEm => Facts.UnitsPerEm;
 
     /// <summary>Gets the number of glyphs.</summary>
-    internal int GlyphCount { get; }
+    internal int GlyphCount => Facts.GlyphCount;
 
     /// <summary>Gets a value indicating whether the face has a <c>MATH</c> table.</summary>
-    internal bool HasMathTable { get; }
+    internal bool HasMathTable => Facts.HasMathTable;
 
     /// <summary>Gets the colour glyph tables of the face.</summary>
-    internal ColorGlyphFormats ColorFormats { get; }
+    internal ColorGlyphFormats ColorFormats => Facts.ColorFormats;
 
     /// <summary>Gets the Unicode coverage of the face, computed from <c>cmap</c> on first use (FR-LYT-044); empty when the face cannot be opened any more.</summary>
     internal CoverageIndex Coverage => _coverage.Value;
@@ -175,7 +247,7 @@ internal sealed class FontIndexEntry
     {
         string? best = null;
         int bestRank = int.MaxValue;
-        foreach (FontName name in _names)
+        foreach (FontName name in Facts.Names)
         {
             if (name.NameId != nameId || string.IsNullOrWhiteSpace(name.Value))
             {
@@ -263,8 +335,10 @@ internal sealed class FontIndex
     {
         ArgumentNullException.ThrowIfNull(sources);
         ArgumentNullException.ThrowIfNull(reporter);
-        var builder = new FontIndexBuilder(reporter);
+        var cache = FontIndexCache.Open(sources);
+        var builder = new FontIndexBuilder(reporter, cache);
         builder.AddFiles(FontFileScanner.Scan(sources, reporter, environment, guard, measure, cancellationToken), cancellationToken);
+        cache?.Save();
         for (int i = 0; i < sources.MemoryFonts.Count; i++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -286,17 +360,20 @@ internal sealed class FontIndex
 internal sealed class FontIndexBuilder
 {
     private readonly DiagnosticsReporter _reporter;
+    private readonly FontIndexCache? _cache;
     private readonly List<FontIndexEntry> _entries = [];
     private readonly HashSet<string> _contentKeys = new(StringComparer.Ordinal);
     private int _sequence;
 
     /// <summary>Initializes a builder.</summary>
     /// <param name="reporter">The reporter of PS1201 and PS1202; faces that are opened later report to it too.</param>
+    /// <param name="cache">The persistent index of the font files, or <see langword="null"/> to parse every file.</param>
     /// <exception cref="ArgumentNullException"><paramref name="reporter"/> is <see langword="null"/>.</exception>
-    internal FontIndexBuilder(DiagnosticsReporter reporter)
+    internal FontIndexBuilder(DiagnosticsReporter reporter, FontIndexCache? cache = null)
     {
         ArgumentNullException.ThrowIfNull(reporter);
         _reporter = reporter;
+        _cache = cache;
     }
 
     /// <summary>Gets the number of faces registered so far.</summary>
@@ -433,7 +510,7 @@ internal sealed class FontIndexBuilder
             return false;
         }
 
-        _entries.Add(new FontIndexEntry(face, origin, name, size, null, _sequence++, () => face));
+        _entries.Add(new FontIndexEntry(FontFaceFacts.Of(face), origin, name, size, null, _sequence++, () => face));
         return true;
     }
 
@@ -452,10 +529,10 @@ internal sealed class FontIndexBuilder
         }
 
         using IDisposable? _ = held;
-        IReadOnlyList<FontFace> faces = LoadFile(blob, file.Path, null, _reporter);
+        FontFaceFacts[] faces = GetFaces(file, blob);
         FontIndexOrigin origin = file.IsSystem ? FontIndexOrigin.System : FontIndexOrigin.CallerFile;
         DiagnosticsReporter reporter = _reporter;
-        foreach (FontFace face in faces)
+        foreach (FontFaceFacts face in faces)
         {
             int faceIndex = face.FaceIndex;
             string path = file.Path;
@@ -470,7 +547,44 @@ internal sealed class FontIndexBuilder
                 () => LoadFile(new FontFileBlob(path, length, hash), path, faceIndex, reporter) is [{ } reopened] ? reopened : null));
         }
 
-        return faces.Count;
+        return faces.Length;
+    }
+
+    /// <summary>
+    /// Gets the facts of the faces of a file from the persistent index or from the file. What is kept there never reports anything again, so a file is
+    /// parsed with a reporter that only listens, and one that has something to report is parsed once more as without the index.
+    /// </summary>
+    private FontFaceFacts[] GetFaces(FontFileEntry file, FontFileBlob blob)
+    {
+        if (_cache is not null)
+        {
+            if (_cache.Find(file, blob) is { } known)
+            {
+                return known;
+            }
+
+            var listener = new Listener();
+            FontFaceFacts[] faces = [.. LoadFile(blob, file.Path, null, new DiagnosticsReporter(listener) { EmitTelemetry = false }).Select(FontFaceFacts.Of)];
+            if (faces.Length > 0 && !listener.HasReport)
+            {
+                _cache.Keep(file, blob, faces);
+                return faces;
+            }
+        }
+
+        return [.. LoadFile(blob, file.Path, null, _reporter).Select(FontFaceFacts.Of)];
+    }
+
+    /// <summary>Notes that something was reported.</summary>
+    private sealed class Listener : IDiagnosticsSink
+    {
+        internal bool HasReport { get; private set; }
+
+        public DiagnosticAction Report(Diagnostic diagnostic)
+        {
+            HasReport = true;
+            return DiagnosticAction.Continue;
+        }
     }
 
     /// <summary>

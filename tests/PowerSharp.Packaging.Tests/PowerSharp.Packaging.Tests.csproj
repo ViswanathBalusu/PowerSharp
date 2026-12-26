@@ -3,6 +3,7 @@
   <!-- Unit tests of src/PowerSharp.Packaging (T01.01.03). The assembly grants InternalsVisibleTo to this project through Directory.Build.targets. MSTest.Sdk is pinned in global.json. -->
   <PropertyGroup>
     <RootNamespace>PowerSharp.Packaging.Tests</RootNamespace>
+    <PowerSharpPortableTests>true</PowerSharpPortableTests>
   </PropertyGroup>
 
   <ItemGroup>

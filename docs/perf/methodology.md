@@ -17,7 +17,7 @@ The machines are in [machines.md](machines.md), traces in [tracing.md](tracing.m
 | `select --changed <file>` | The quick benchmarks that run the code of the changed files named in the file, by `eng/benchmark-areas.json` |
 | `trend <results.json> --store <folder> --branch <name>` | Compares a run with the baseline of the [trend store](#trend-store) and adds it to the store |
 | `check-budgets` | Budgets of spec 35 section 9 that no benchmark declares |
-| `startup` | Publishes the start-up app as JIT and NativeAOT and times process start |
+| `startup` | Publishes the start-up app, `powersharp-mcp` and `powersharp`, and times them from the start of the process; `--input` is the deck of size S, `--samples` the processes for each scenario |
 
 Results go to `artifacts/perf/results.json` (schema `schemas/perf/benchmark-result.schema.json`) and `results.md`.
 
@@ -56,8 +56,9 @@ work, measures that code and reports numbers several times too high. Therefore:
 ## Cold measurements
 
 Each sample is a fresh process, at least 10 samples, the median is reported. A cold benchmark (`run --cold`) times the first call in the new
-process, including JIT and first-use initialization. A start-up scenario (`startup`) times the process from its start to the marker line it
-prints (FR-NFR-026).
+process, including JIT and first-use initialization. A start-up scenario (`startup`) times the process from its start to the point that counts
+(FR-NFR-026): the marker line of the start-up app after its first load or render, the answer of `powersharp-mcp` to `server/discover`, or the
+end of `powersharp convert`. The job `startup-benchmarks` of the nightly workflow runs them.
 
 ## Allocation and memory
 

@@ -2,6 +2,7 @@
 
 using System.Text;
 using PowerSharp.Export.Pdf;
+using PowerSharp.Rendering;
 
 namespace PowerSharp.Smoke.Scenarios.Steps;
 
@@ -23,7 +24,12 @@ internal static class PdfSteps
     {
         using Presentation presentation = SmokeFont.Load(host, state.Saved!);
         using var output = new MemoryStream();
-        _ = presentation.SaveAsPdf(output, new PdfExportOptions { Compression = new PdfCompressionOptions { ObjectStreams = false } });
+        PdfExportOptions options = new()
+        {
+            Compression = new PdfCompressionOptions { ObjectStreams = false },
+            Rendering = new RenderOptions { Fonts = SmokeFont.Options(host) },
+        };
+        _ = presentation.SaveAsPdf(output, options);
 
         // Latin-1 keeps every byte as one character.
         string pdf = Encoding.Latin1.GetString(output.GetBuffer(), 0, (int)output.Length);

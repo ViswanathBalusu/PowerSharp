@@ -9,6 +9,12 @@
     <ToolCommandName>powersharp</ToolCommandName>
   </PropertyGroup>
 
+  <!-- powersharp-bench startup times the command as a NativeAOT binary (NFR-NFR-133, T35.08.03). The package of the tool is not published that way. -->
+  <PropertyGroup Condition="'$(PowerSharpStartupAot)' == 'true'">
+    <PublishAot>true</PublishAot>
+    <PackAsTool>false</PackAsTool>
+  </PropertyGroup>
+
   <!-- The fuzz target of fuzz/PowerSharp.Fuzz feeds the command-line parser of this assembly (NFR-NFR-170, FR-TST-211). -->
   <ItemGroup>
     <InternalsVisibleTo Include="PowerSharp.Fuzz" />

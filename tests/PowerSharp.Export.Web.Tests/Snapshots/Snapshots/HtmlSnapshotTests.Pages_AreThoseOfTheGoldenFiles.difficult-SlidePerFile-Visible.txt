@@ -1,0 +1,97 @@
+==== assets/powersharp-[version].css
+==== index.html
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="PowerSharp [version]">
+<title>&lt;/title&gt; &amp; more</title>
+<link href="data:," rel="icon">
+<link href="assets/powersharp-[version].css" rel="stylesheet">
+</head>
+<body class="ps-index">
+<a class="ps-skip" href="#main">Skip to slides</a>
+<header class="ps-header"><h1>&lt;/title&gt; &amp; more</h1></header>
+<main id="main" tabindex="-1">
+<nav class="ps-nav" aria-label="Slides"><ol>
+<li><a href="slide-1.html">Slide 1</a></li>
+<li><a href="slide-2.html">Slide 2</a></li>
+</ol></nav>
+</main>
+</body>
+</html>
+
+==== slide-1.html
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="PowerSharp [version]">
+<title>Slide 1 - &lt;/title&gt; &amp; more</title>
+<link href="data:," rel="icon">
+<link href="assets/powersharp-[version].css" rel="stylesheet">
+</head>
+<body class="ps-single">
+<a class="ps-skip" href="#main">Skip to slides</a>
+<header class="ps-header"><h1>&lt;/title&gt; &amp; more</h1></header>
+<nav class="ps-steps" aria-label="Slide navigation"><ul><li><a href="slide-1.html">First</a></li><li><a href="slide-2.html" rel="next">Next</a></li><li><a href="index.html">All slides</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<section id="slide-1" class="ps-slide" aria-labelledby="slide-1-title" data-ref="slide:256">
+<h2 id="slide-1-title">Slide 1</h2>
+<div class="ps-slide-box" style="aspect-ratio:1280/720"><div class="ps-visual" aria-hidden="true"><img alt="" height="720" src="slides/slide-1.svg" width="1280"></div></div>
+<div class="ps-text">
+<p data-ref="slide:256/shape:4/text/para:0">Less &lt; more &amp; "quotes"</p>
+<ol start="3">
+<li data-ref="slide:256/shape:5/text/para:0">One<ol start="3">
+<li data-ref="slide:256/shape:5/text/para:1">Two</li>
+</ol>
+</li>
+<li data-ref="slide:256/shape:5/text/para:2">Three<br>after a break</li>
+</ol>
+<p data-ref="slide:256/shape:6/text/para:0" dir="rtl" lang="ar-SA">مرحبا</p>
+</div>
+</section>
+</main>
+</body>
+</html>
+
+==== slide-2.html
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="PowerSharp [version]">
+<title>Slide 2 - &lt;/title&gt; &amp; more</title>
+<link href="data:," rel="icon">
+<link href="assets/powersharp-[version].css" rel="stylesheet">
+</head>
+<body class="ps-single">
+<a class="ps-skip" href="#main">Skip to slides</a>
+<header class="ps-header"><h1>&lt;/title&gt; &amp; more</h1></header>
+<nav class="ps-steps" aria-label="Slide navigation"><ul><li><a href="slide-1.html">First</a></li><li><a href="slide-1.html" rel="prev">Previous</a></li><li><a href="index.html">All slides</a></li></ul></nav>
+<main id="main" tabindex="-1">
+<section id="slide-2" class="ps-slide" aria-labelledby="slide-2-title" data-ref="slide:257">
+<h2 id="slide-2-title">Slide 2</h2>
+<div class="ps-slide-box" style="aspect-ratio:1280/720"><div class="ps-visual" aria-hidden="true"><img alt="" height="720" src="slides/slide-2.svg" width="1280"></div></div>
+<div class="ps-text">
+<p data-ref="slide:257/shape:4/text/para:0">Hidden</p>
+<div class="ps-table" aria-label="Table" role="region" tabindex="0"><table data-ref="slide:257/shape:5">
+<tbody>
+<tr><td colspan="2" data-ref="slide:257/shape:5/cell:r0c0"><p data-ref="slide:257/shape:5/cell:r0c0/text/para:0">a</p>
+<p data-ref="slide:257/shape:5/cell:r0c0/text/para:1">b</p>
+</td></tr>
+<tr><td data-ref="slide:257/shape:5/cell:r1c0">c</td><td data-ref="slide:257/shape:5/cell:r1c1">d</td></tr>
+<tr><td data-ref="slide:257/shape:5/cell:r2c0">e</td><td data-ref="slide:257/shape:5/cell:r2c1">f</td></tr>
+</tbody>
+</table></div>
+</div>
+</section>
+</main>
+</body>
+</html>
+
+==== slides/slide-1.svg
+==== slides/slide-2.svg

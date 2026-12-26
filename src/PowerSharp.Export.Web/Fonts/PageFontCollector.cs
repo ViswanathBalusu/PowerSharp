@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.Export.Svg.Text;
@@ -59,13 +60,19 @@ internal sealed class PageFontCollector
     }
 
     /// <summary>Writes the <c>style</c> element with the faces of the page, or nothing.</summary>
+    /// <remarks>
+    /// HTML allows a <c>style</c> element only in the head, and the faces are known only after the last slide (FR-WEB-070). A picture may hold one anywhere, so it stands in a picture that shows nothing.
+    /// </remarks>
     public void WriteStyle(HtmlWriter writer, string pagePath)
     {
         string rules = _onPage.Count == 0 ? string.Empty : _writer.GetRules(_onPage, pagePath);
         if (rules.Length != 0)
         {
-            _ = _session.Csp.WriteInlineStyle(writer, rules);
-            _ = writer.NewLine();
+            _ = writer.StartElement("svg").Attribute("aria-hidden", "true").Attribute("display", "none");
+
+            // In a picture the browser reads references in a style sheet, so none may be there: the escapes of CSS say the same.
+            _ = _session.Csp.WriteInlineStyle(writer, rules.Replace("&", "\\26 ", StringComparison.Ordinal).Replace("<", "\\3c ", StringComparison.Ordinal));
+            _ = writer.EndElement().NewLine();
         }
     }
 

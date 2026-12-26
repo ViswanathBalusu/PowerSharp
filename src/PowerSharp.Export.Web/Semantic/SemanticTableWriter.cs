@@ -33,7 +33,7 @@ internal sealed class SemanticTableWriter
         if (_session.Options.SemanticLayer == HtmlSemanticLayer.Visible)
         {
             // A wide table scrolls in its own box, which a keyboard has to reach.
-            _ = writer.Attribute("role", "region").Attribute("aria-label", caption).Attribute("tabindex", "0");
+            _ = writer.Attribute("role", "region").Attribute("aria-label", caption.Length == 0 ? "Table" : caption).Attribute("tabindex", "0");
         }
 
         _ = writer.StartElement("table").Attribute("data-ref", reference);
@@ -42,7 +42,12 @@ internal sealed class SemanticTableWriter
             _ = writer.Attribute("dir", "rtl");
         }
 
-        _ = writer.NewLine().StartElement("caption").Text(caption).EndElement().NewLine();
+        _ = writer.NewLine();
+        if (caption.Length > 0)
+        {
+            _ = writer.StartElement("caption").Text(caption).EndElement().NewLine();
+        }
+
         int headerRows = CountHeaderRows(table);
         WriteRows(writer, table, "thead", 0, headerRows, pageIndex);
         WriteRows(writer, table, "tbody", headerRows, table.Rows.Count, pageIndex);

@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The smoke host of the Apple platforms (T02.05.05, FR-PLT-015): an app that runs the scenario of PowerSharp.Smoke.Scenarios.NoServer
+    when it starts, writes the "SMOKE" lines to standard output and ends. The libraries stay net10.0; only this host has a platform
+    target framework (ADR-0005). Kind "smoke" (tests/Directory.Build.props), never packed, and not part of PowerSharp.slnx: it needs
+    a Mac with Xcode and the workloads "ios", "tvos" and "maccatalyst", which the weekly workflow installs.
+
+    SmokeRid is the platform: ios-arm64, iossimulator-arm64 (default), tvos-arm64 or maccatalyst-arm64. It is a property of this
+    project and not "-r", because "-r" gives its RID to the restore of every referenced library, and no lock file matches that.
+    Build: dotnet build tests/PowerSharp.Smoke.Apple -c Release -p:SmokeRid=maccatalyst-arm64
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <SmokeRid Condition="'$(SmokeRid)' == ''">iossimulator-arm64</SmokeRid>
+    <RuntimeIdentifier>$(SmokeRid)</RuntimeIdentifier>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <TargetFramework Condition="$(SmokeRid.StartsWith('tvos'))">net10.0-tvos</TargetFramework>
+    <TargetFramework Condition="$(SmokeRid.StartsWith('maccatalyst'))">net10.0-maccatalyst</TargetFramework>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <RootNamespace>PowerSharp.Smoke.Apple</RootNamespace>
+    <ApplicationId>org.powersharp.smoke</ApplicationId>
+    <ApplicationTitle>PowerSharp smoke</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <!-- The builds for devices are only built: nobody has a certificate for them. A simulator and Mac Catalyst take the ad-hoc signature. -->
+    <EnableCodeSigning Condition="'$(SmokeRid)' == 'ios-arm64' or '$(SmokeRid)' == 'tvos-arm64'">false</EnableCodeSigning>
+    <!-- The target framework depends on SmokeRid, so the lock file is kept up to date by the restore and not enforced. -->
+    <RestoreLockedMode>false</RestoreLockedMode>
+  </PropertyGroup>
+
+  <Import Project="..\PowerSharp.Smoke.Scenarios.NoServer\SmokeHost.props" />
+
+</Project>

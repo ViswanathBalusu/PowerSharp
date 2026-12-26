@@ -1,0 +1,40 @@
+==== assets/powersharp-[version].css
+==== assets/powersharp-[version].js
+==== index.html
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="PowerSharp [version]">
+<title>&lt;/title&gt; &amp; more</title>
+<link href="data:," rel="icon">
+<link href="assets/powersharp-[version].css" rel="stylesheet">
+</head>
+<body class="ps-slideshow">
+<a class="ps-skip" href="#main">Skip to slides</a>
+<header class="ps-header"><h1>&lt;/title&gt; &amp; more</h1></header>
+<nav class="ps-nav" aria-label="Slides"><ol>
+<li><a href="#slide-1">Slide 1</a></li>
+<li><a href="#slide-2">Slide 2</a></li>
+</ol></nav>
+<main id="main" tabindex="-1">
+<div class="ps-show" aria-label="&lt;/title&gt; &amp; more" aria-roledescription="carousel" role="region">
+<div class="ps-controls" hidden><button class="ps-previous" aria-label="Previous slide" type="button"><span aria-hidden="true">‹</span></button><span class="ps-position" aria-hidden="true">1 / 2</span><button class="ps-next" aria-label="Next slide" type="button"><span aria-hidden="true">›</span></button></div>
+<p class="ps-status ps-hidden" aria-atomic="true" aria-live="polite"></p>
+<section id="slide-1" class="ps-slide" aria-label="1 of 2: Slide 1" aria-roledescription="slide" data-ref="slide:256" role="group">
+<h2 id="slide-1-title">Slide 1</h2>
+<div class="ps-slide-box" style="aspect-ratio:1280/720"><div class="ps-visual"><img alt="Slide 1. Less &lt; more &amp; &quot;quotes&quot; One Two Three after a break مرحبا" height="720" src="slides/slide-1.svg" width="1280"></div></div>
+</section>
+<section id="slide-2" class="ps-slide" aria-label="2 of 2: Slide 2" aria-roledescription="slide" data-ref="slide:257" role="group">
+<h2 id="slide-2-title">Slide 2</h2>
+<div class="ps-slide-box" style="aspect-ratio:1280/720"><div class="ps-visual"><img alt="Slide 2. Hidden a b c d e f" height="720" src="slides/slide-2.svg" width="1280"></div></div>
+</section>
+</div>
+</main>
+<script src="assets/powersharp-[version].js"></script>
+</body>
+</html>
+
+==== slides/slide-1.svg
+==== slides/slide-2.svg

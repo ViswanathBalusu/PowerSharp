@@ -515,7 +515,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.11.04 — Automated accessibility gate
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.11.01, T30.11.02
 - Spec: FR-WEB-038, TR-WEB-004
@@ -1238,7 +1238,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.27.01 — HTML validation and snapshots
 
-- Status: todo
+- Status: in-progress (snapshots and the own checks of HTML pass over the corpus; the Nu Html Checker is not on this computer)
 - Estimate: S
 - Depends on: none
 - Spec: TR-WEB-001..003
@@ -1248,7 +1248,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.27.02 — Browser visual and HTML5 timing tests
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: TR-WEB-005, TR-WEB-006, RR-WEB-001..003
@@ -1258,7 +1258,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.27.03 — Markdown reference parsing
 
-- Status: todo
+- Status: in-progress (the structure check passes with the parser of the repository; cmark-gfm is not on this computer)
 - Estimate: S
 - Depends on: none
 - Spec: TR-WEB-008
@@ -1268,7 +1268,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.27.04 — GIF and frame conformance
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: TR-WEB-010, TR-WEB-011, RR-WEB-004
@@ -1278,7 +1278,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.27.05 — Security corpus in browsers
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: TR-WEB-013

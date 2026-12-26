@@ -167,8 +167,8 @@ export class ChatSession {
   }
 
   /** Sends a request that the app wrote for the person, and leaves alone what the person is writing. Returns whether the server took it. */
-  async ask(text: string): Promise<boolean> {
-    return !this.isStreaming && (await this.post(text, []));
+  async ask(text: string, uploads: readonly UploadInfo[] = []): Promise<boolean> {
+    return !this.isStreaming && (await this.post(text, uploads.map((file) => file.id)));
   }
 
   private async post(text: string, uploads: string[]): Promise<boolean> {

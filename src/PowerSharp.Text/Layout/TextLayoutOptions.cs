@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Diagnostics.CodeAnalysis;
+
 namespace PowerSharp.Text.Layout;
 
 /// <summary>Where lines may break between two characters (chapter 12 section 6.9).</summary>
@@ -38,8 +40,20 @@ public sealed record TextLayoutOptions
     public bool BreakWords { get; init; } = true;
 
     /// <summary>
+    /// Gets how the places are chosen where lines end. The default is <see cref="LineBreakingMode.Greedy"/>, as in PowerPoint;
+    /// <see cref="LineBreakingMode.Optimal"/> gives lines of more even length that PowerPoint would break elsewhere (FR-LYT-196).
+    /// </summary>
+    [Experimental("PSEXP002")]
+    public LineBreakingMode LineBreaking { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether the autofit of text that changed since it was fitted (<see cref="LayoutAutofit.IsStale"/>) is computed for the
     /// layout; else the layout has the declared values. The presentation never changes.
     /// </summary>
     public bool RecomputeDirtyAutofit { get; init; } = true;
+
+#pragma warning disable PSEXP002 // The library reads its own experimental option.
+    /// <summary>Gets a value indicating whether the lines of a paragraph are chosen together.</summary>
+    internal bool IsOptimalLineBreaking => LineBreaking == LineBreakingMode.Optimal;
+#pragma warning restore PSEXP002
 }

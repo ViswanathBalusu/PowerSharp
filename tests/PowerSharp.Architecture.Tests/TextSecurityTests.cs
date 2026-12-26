@@ -47,6 +47,14 @@ public sealed partial class TextSecurityTests
         "PowerSharp.Text.Fonts.OpenType.Cff.Type2Interpreter",
     ];
 
+    /// <summary>
+    /// The one source file that writes: the font index, into the folder that the caller names (FR-LYT-045). It holds facts about fonts and no font.
+    /// </summary>
+    private const string IndexCacheFile = "src/PowerSharp.Text/Fonts/FontIndexCache.cs";
+
+    /// <summary>What the font index does and no other source of the library may: make its folder, write its file as a whole, and share it while it is read.</summary>
+    private static readonly string[] s_writesOfTheIndexCache = ["Directory.CreateDirectory", "AtomicFileWriter", "FileShare.Delete"];
+
     /// <summary>A type name that stands for executing code that a font carries (case-insensitive).</summary>
     [GeneratedRegex("hint|interpret|bytecode|virtualmachine|executor|opcode|instruction", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 2000)]
     private static partial Regex InterpreterName();
@@ -215,7 +223,7 @@ public sealed partial class TextSecurityTests
     // ------------------------------------------------------------------ the source scan
 
     private static readonly Regex s_writeMode = new(
-        @"\bFileMode\s*\.\s*(Create|CreateNew|Append|Truncate|OpenOrCreate)\b|\bFileAccess\s*\.\s*(Write|ReadWrite)\b|\bFileShare\s*\.\s*Delete\b|\bFileOptions\s*\.\s*DeleteOnClose\b",
+        @"\bFileMode\s*\.\s*(Create|CreateNew|Append|Truncate|OpenOrCreate)\b|\bFileAccess\s*\.\s*(Write|ReadWrite)\b|\bFileShare\s*\.\s*Delete\b|\bFileOptions\s*\.\s*DeleteOnClose\b|\bDirectory\s*\.\s*CreateDirectory\b|\bAtomicFileWriter\b",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(2));
 
@@ -236,7 +244,9 @@ public sealed partial class TextSecurityTests
         string code = CodeMasker.Mask(text);
         return
         [
-            .. s_writeMode.Matches(code).Select(match => $"{path}:{CodeMasker.LineOf(text, match.Index)}: '{match.Value}' opens a file for writing or deletion. {NoInstallation}"),
+            .. s_writeMode.Matches(code)
+                .Where(match => path != IndexCacheFile || !s_writesOfTheIndexCache.Contains(match.Value, StringComparer.Ordinal))
+                .Select(match => $"{path}:{CodeMasker.LineOf(text, match.Index)}: '{match.Value}' opens a file for writing or deletion. {NoInstallation}"),
         ];
     }
 
@@ -339,7 +349,8 @@ public sealed partial class TextSecurityTests
         IReadOnlyList<Subject> assemblies = ReadTextAssemblies();
         Assert.IsTrue(assemblies.Any(static subject => subject.Facts.AssemblyName == TextAssembly), "The compiled PowerSharp.Text assembly was not found; see layering-assemblies.txt.");
 
-        IReadOnlyList<string> violations = [.. assemblies.SelectMany(Check)];
+        // The font index makes its folder. TextSources_OpenNoFileForWriting sees to it that no other source does.
+        IReadOnlyList<string> violations = [.. assemblies.SelectMany(Check).Where(static violation => violation != $"{TextAssembly} calls System.IO.Directory.CreateDirectory. {NoInstallation}")];
 
         Assert.IsEmpty(violations, Environment.NewLine + string.Join(Environment.NewLine, violations));
     }
@@ -377,6 +388,18 @@ public sealed partial class TextSecurityTests
         IReadOnlyList<string> violations = [.. files.SelectMany(file => CheckWrites(file, File.ReadAllText(Path.Combine(RepositoryReader.Root, file))))];
 
         Assert.IsEmpty(violations, Environment.NewLine + string.Join(Environment.NewLine, violations));
+    }
+
+    [TestMethod]
+    public void TextSources_TheFontIndexStillWritesWhatIsAllowedToIt()
+    {
+        // An allowance that nothing uses any more would let something else in later.
+        string code = CodeMasker.Mask(File.ReadAllText(Path.Combine(RepositoryReader.Root, IndexCacheFile)));
+
+        foreach (string write in s_writesOfTheIndexCache)
+        {
+            Assert.Contains(write, code);
+        }
     }
 
     [TestMethod]
@@ -565,6 +588,8 @@ public sealed partial class TextSecurityTests
             "new FileStream(p, FileMode.Open, FileAccess.ReadWrite)",
             "new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.Delete)",
             "FileOptions.DeleteOnClose",
+            "Directory.CreateDirectory(p)",
+            "AtomicFileWriter.Write(p, w, c)",
         ];
 
         foreach (string write in writes)
@@ -573,6 +598,7 @@ public sealed partial class TextSecurityTests
         }
 
         Assert.IsEmpty(CheckWrites("src/PowerSharp.Text/X.cs", "class X { void M() { _ = new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.Read); } }"));
+        Assert.IsNotEmpty(CheckWrites(IndexCacheFile, "class X { void M() { _ = new FileStream(p, FileMode.Create); } }"));
         Assert.IsEmpty(CheckWrites("src/PowerSharp.Text/X.cs", "// FileMode.Create is only mentioned here\nclass X { string S = \"FileAccess.Write\"; }"));
     }
 

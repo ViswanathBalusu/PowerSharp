@@ -48,6 +48,14 @@ public sealed class WidgetTests { ... }
 
 CI selects suites by category (FR-TST-003). `TestCategories.All` lists the values for tooling.
 
+### Portable tests
+
+The nightly workflow runs some projects on `linux-arm` under QEMU as well (FR-PLT-016). Such a project sets `<PowerSharpPortableTests>true</PowerSharpPortableTests>`, and `tests/Directory.Build.props` gives the whole assembly the second category `Portable`. Set it when the tests need no native asset and no corpus and do not start `dotnet`: the container has the built assemblies, but emulation takes 10 to 20 times as long, so each test has 4 minutes there (`tests/testconfig.emulated.json`). Tests with the category `Slow` are left out.
+
+```bash
+dotnet test --project tests/PowerSharp.Packaging.Tests -c Release -- --filter "TestCategory=Portable&TestCategory!=Slow"
+```
+
 ## Timeouts
 
 Every test has 10 seconds (FR-TST-007): `tests/testconfig.json` sets `mstest:timeout:test` to 10000 ms for every test project and a test that runs longer fails with `timed out after 10000ms`. MSTest cannot read a category, so a test that may take longer is marked twice, with the category (CI selection) and with its own limit (`TestTimeouts.Slow`, 4 minutes):

@@ -21,6 +21,8 @@
     <!-- T29.11.04: the security scan reads whole SVG exports. -->
     <ProjectReference Include="..\..\src\PowerSharp.Export.Svg\PowerSharp.Export.Svg.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Export.Xps\PowerSharp.Export.Xps.csproj" />
+    <!-- T30.27.01: the pages, Markdown and animations of the corpus. -->
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Web\PowerSharp.Export.Web.csproj" />
     <!-- T10.25.03: the round trip of the deck that the formatting sample writes. -->
     <ProjectReference Include="..\..\samples\Formatting\StylingSample\StylingSample.csproj" />
     <!-- T09.27.03: the decks that the shape samples write. -->
@@ -77,6 +79,12 @@
   <ItemGroup>
     <Compile Include="..\PowerSharp.Export.Pdf.Tests\Text\PdfTextExtractor.cs" Link="Pdf\PdfTextExtractor.cs" />
     <Compile Include="..\PowerSharp.Export.Pdf.Tests\Signing\SigningParts.cs" Link="Pdf\SigningParts.cs" />
+  </ItemGroup>
+
+  <!-- T30.27.04, T35.13.02: the driver of the browsers and the deck of corpus/accessibility; neither uses an internal of the library. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Export.Svg.Tests\Visual\BrowserRenderer.cs" Link="Web\Shared\BrowserRenderer.cs" />
+    <Compile Include="..\PowerSharp.Export.Web.Tests\Visual\AccessibleDeck.cs" Link="Web\Shared\AccessibleDeck.cs" />
   </ItemGroup>
 
   <!-- T29.11.04: the scanner of the unit tests of the SVG export; it shares no code with the exporter. -->

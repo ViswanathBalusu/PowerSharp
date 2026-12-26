@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import { toApiError, type ApiError } from '../lib/api/problem';
   import Canvas from '../lib/canvas/Canvas.svelte';
+  import { takeOver } from '../lib/commands/handover';
   import type { Finding } from '../lib/api/types';
   import Chat from '../lib/chat/Chat.svelte';
   import { ChatSession } from '../lib/chat/chatSession.svelte';
@@ -27,7 +28,7 @@
   import { DeckView } from '../lib/workspaces/deckView.svelte';
 
   // One deck. The page makes a new component for another deck, so the ID stays.
-  let { id: given }: { id: string } = $props();
+  let { id: given, onopen }: { id: string; /** Goes to another deck. */ onopen: (id: string) => void } = $props();
   const id = untrack(() => given);
   const { api } = getApp();
 
@@ -58,7 +59,10 @@
       await session.open();
     } catch (thrown) {
       error = toApiError(thrown);
+      return;
     }
+    const request = takeOver(id);
+    if (request !== null) void session.ask(request);
   }
 
   let stream: EventStream | null = null;
@@ -142,7 +146,7 @@
       >
         {#snippet panel(tab)}
           {#if tab === 'chat'}
-            <Chat workspace={id} state={deck} chat={session} {view} />
+            <Chat workspace={id} state={deck} chat={session} {view} {onopen} />
           {:else if tab === 'lint'}
             <LintPanel workspace={id} state={deck} {view} {editor} isShown={side === 'lint'} {canAsk} onask={askToFix} />
           {:else}

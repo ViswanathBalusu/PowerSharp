@@ -106,6 +106,7 @@ internal static class FontProgramBuilder
 
         int position = SfntDirectory.OffsetTableLength + (count * SfntDirectory.TableRecordLength);
         int headAdjustment = -1;
+        uint tableSum = 0;
         for (int i = 0; i < count; i++)
         {
             (uint tag, ReadOnlyMemory<byte> data) = sorted[i];
@@ -119,7 +120,9 @@ internal static class FontProgramBuilder
 
             Span<byte> record = span.Slice(SfntDirectory.OffsetTableLength + (i * SfntDirectory.TableRecordLength), SfntDirectory.TableRecordLength);
             BinaryPrimitives.WriteUInt32BigEndian(record, tag);
-            BinaryPrimitives.WriteUInt32BigEndian(record.Slice(4), SfntDirectory.ComputeChecksum(table));
+            uint checksum = SfntDirectory.ComputeChecksum(table);
+            tableSum = unchecked(tableSum + checksum);
+            BinaryPrimitives.WriteUInt32BigEndian(record.Slice(4), checksum);
             BinaryPrimitives.WriteUInt32BigEndian(record.Slice(8), (uint)position);
             BinaryPrimitives.WriteUInt32BigEndian(record.Slice(12), (uint)data.Length);
             position += (data.Length + 3) & ~3;
@@ -127,7 +130,9 @@ internal static class FontProgramBuilder
 
         if (headAdjustment >= 0)
         {
-            BinaryPrimitives.WriteUInt32BigEndian(span.Slice(headAdjustment), unchecked(ChecksumMagic - SfntDirectory.ComputeChecksum(span)));
+            // The tables start at multiples of 4 bytes, so the checksum of the font is the sum of theirs and that of the directory.
+            uint directorySum = SfntDirectory.ComputeChecksum(span.Slice(0, SfntDirectory.OffsetTableLength + (count * SfntDirectory.TableRecordLength)));
+            BinaryPrimitives.WriteUInt32BigEndian(span.Slice(headAdjustment), unchecked(ChecksumMagic - directorySum - tableSum));
         }
 
         return output;

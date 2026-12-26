@@ -1,0 +1,31 @@
+<Project>
+  <!--
+    For the host apps of PowerSharp.Smoke.Scenarios.NoServer. The "assemblies" step loads every library by name, so none of them may be
+    trimmed away. Keep this list equal to the references of that project (SmokeHostTests in tests/PowerSharp.Eng.Tests).
+  -->
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)PowerSharp.Smoke.Scenarios.NoServer.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <TrimmerRootAssembly Include="PowerSharp" />
+    <TrimmerRootAssembly Include="PowerSharp.Primitives" />
+    <TrimmerRootAssembly Include="PowerSharp.Graphics" />
+    <TrimmerRootAssembly Include="PowerSharp.Packaging" />
+    <TrimmerRootAssembly Include="PowerSharp.Text" />
+    <TrimmerRootAssembly Include="PowerSharp.Imaging" />
+    <TrimmerRootAssembly Include="PowerSharp.Rendering" />
+    <TrimmerRootAssembly Include="PowerSharp.Rendering.Native" />
+    <TrimmerRootAssembly Include="PowerSharp.Export.Pdf" />
+    <TrimmerRootAssembly Include="PowerSharp.Export.Xps" />
+    <TrimmerRootAssembly Include="PowerSharp.Export.Svg" />
+    <TrimmerRootAssembly Include="PowerSharp.Export.Web" />
+    <TrimmerRootAssembly Include="PowerSharp.Import.Pdf" />
+    <TrimmerRootAssembly Include="PowerSharp.Import.Html" />
+    <TrimmerRootAssembly Include="PowerSharp.Import.Markdown" />
+    <TrimmerRootAssembly Include="PowerSharp.Provenance" />
+    <TrimmerRootAssembly Include="PowerSharp.Ai" />
+    <TrimmerRootAssembly Include="PowerSharp.Ai.Tokenizers" />
+    <TrimmerRootAssembly Include="PowerSharp.Conversion" />
+    <TrimmerRootAssembly Include="PowerSharp.Agents" />
+  </ItemGroup>
+</Project>

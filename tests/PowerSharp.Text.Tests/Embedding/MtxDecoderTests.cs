@@ -309,6 +309,75 @@ public sealed class MtxDecoderTests
         Assert.AreEqual(string.Empty, Push([]));
     }
 
+    /// <summary>The tree of the test encoder follows the sample code step by step; long codes, equal weights and swaps all come up.</summary>
+    [TestMethod]
+    [Requirement("FR-LYT-355")]
+    [DataRow(2)]
+    [DataRow(3)]
+    [DataRow(8)]
+    [DataRow(267)]
+    [DataRow(323)]
+    public void AdaptiveHuffmanTree_StaysTheTreeOfTheSampleCode(int range)
+    {
+        var random = new Random(range);
+        for (int spread = 1; spread <= 4; spread++)
+        {
+            // A higher power prefers low symbols, so that the codes of the others get long; a run of one symbol follows now and then.
+            var symbols = new List<int>();
+            while (symbols.Count < 20_000)
+            {
+                int symbol = (int)(range * Math.Pow(random.NextDouble(), spread * spread));
+                symbols.AddRange(Enumerable.Repeat(symbol, random.Next(50) == 0 ? 300 : 1));
+            }
+
+            var writer = new MtxTestEncoder.BitWriter();
+            var expected = new MtxTestEncoder.TestHuffmanTree(range);
+            foreach (int symbol in symbols)
+            {
+                expected.Write(writer, symbol);
+            }
+
+            var bits = new Lzcomp.BitInput(writer.ToArray());
+            var tree = new Lzcomp.AdaptiveHuffmanTree(range);
+            for (int i = 0; i < symbols.Count; i++)
+            {
+                // Both ways to read share the tree; the one for small trees sees only the table.
+                int actual = range <= Lzcomp.AdaptiveHuffmanTree.MaxChunkRange && (i & 1) == 0 ? tree.ReadChunk(ref bits) : tree.Read(ref bits);
+                Assert.AreEqual(symbols[i], actual, $"spread {spread}, symbol {i}");
+            }
+
+            Assert.IsFalse(bits.IsFaulted);
+        }
+    }
+
+    /// <summary>Every length of data and every way to read it gives the bits in order, then zeros and a fault at the first bit past the end.</summary>
+    [TestMethod]
+    [Requirement("FR-LYT-355")]
+    public void BitInput_ReadsEveryBitOnce_AndFaultsPastTheEnd()
+    {
+        var random = new Random(5);
+        for (int round = 0; round < 500; round++)
+        {
+            byte[] data = new byte[random.Next(24)];
+            random.NextBytes(data);
+            string expected = string.Concat(data.Select(static b => Convert.ToString(b, 2).PadLeft(8, '0')));
+            var bits = new Lzcomp.BitInput(data);
+            int position = 0;
+            while (position <= expected.Length)
+            {
+                int count = random.Next(1, 33);
+                string part = expected[Math.Min(position, expected.Length)..Math.Min(position + count, expected.Length)].PadRight(count, '0');
+
+                Assert.AreEqual(Convert.ToUInt32(part, 2), bits.ReadBits(count), $"round {round}, {count} bits at {position}");
+                position += count;
+                Assert.AreEqual(position > expected.Length, bits.IsFaulted, $"round {round}, {position} of {expected.Length} bits");
+            }
+
+            Assert.AreEqual(0u, bits.ReadBits(32));
+            Assert.IsTrue(bits.IsFaulted);
+        }
+    }
+
     [TestMethod]
     [Requirement("FR-LYT-355")]
     public void Lzcomp_PreloadIsThePairsThenEveryByteFourTimes()

@@ -30,6 +30,8 @@ interface Turn {
   request: string;
   /** The result of the last call, as text. */
   result: string;
+  /** The results of all calls, in their order. */
+  results: string[];
 }
 
 interface Script {
@@ -84,7 +86,72 @@ const markdown = [
   '<img src=x onerror="alert(1)"><script>alert(2)</script>',
 ].join('\n');
 
+/** The texts that a dry run of a feature shows, each with its element or slide. */
+function proposed(result: string, field: string): { ref: string; text: string }[] {
+  const { diff = [] } = JSON.parse(result.slice(result.indexOf('{'), result.lastIndexOf('}') + 1)) as { diff?: { ref: string; after?: Record<string, unknown> }[] };
+  return diff.flatMap(({ ref, after }) => (typeof after?.[field] === 'string' ? [{ ref, text: after[field] }] : []));
+}
+
+/** A feature that shows what it would write, and writes exactly that when the person agrees. */
+const proposal = (asks: RegExp, tool: string, args: object, field: string, op: (ref: string, text: string) => object): Script => ({
+  asks,
+  answers: [
+    () => ({ calls: [{ tool, arguments: { ...args, dryRun: true } }] }),
+    (turn) => ({
+      text: proposed(turn.result, field).map(({ ref, text }) => `- ${ref}: ${text}`).join('\n'),
+      calls: [{ tool: 'ask_user', arguments: { title: 'Shall I write these texts?', options: [{ id: 'yes', label: 'Write them' }, { id: 'no', label: 'Leave the deck' }] } }],
+    }),
+    (turn) =>
+      /"yes"/.test(turn.result)
+        ? { calls: [{ tool: 'apply_operations', arguments: { ops: proposed(turn.results[0]!, field).map(({ ref, text }) => op(ref, text)) } }] }
+        : { text: 'I wrote nothing.' },
+    (turn) => ({ text: /PSA\d/.test(turn.result) ? 'I could not write them.' : 'The texts are in the deck.' }),
+  ],
+});
+
+const altText = (ref: string, text: string) => ({ op: 'setAltText', target: ref, altText: text });
+const notes = (ref: string, text: string) => ({ op: 'setNotes', slide: ref, text });
+
 const scripts: Script[] = [
+  // The commands of the app. Their words are those of the app, and each of them names its tool.
+  {
+    asks: /with generate_presentation/,
+    answers: [
+      (turn) => ({
+        calls: [
+          {
+            tool: 'generate_presentation',
+            arguments: {
+              prompt: turn.request.split('What I want:\n')[1],
+              ...(turn.request.includes('from the attached files') ? { sources: [{ name: 'notes', text: 'Revenue grew 12% over last year' }] } : {}),
+            },
+          },
+        ],
+      }),
+      (turn) => ({ text: /PSA3901|declined/i.test(turn.result) ? 'I made nothing.' : 'The deck is made.' }),
+    ],
+  },
+  proposal(/generate_alt_text/, 'generate_alt_text', {}, 'altText', altText),
+  proposal(/generate_notes with dryRun and overwrite/, 'generate_notes', { overwrite: true }, 'notes', notes),
+  proposal(/generate_notes/, 'generate_notes', {}, 'notes', notes),
+  {
+    asks: /with translate_presentation/,
+    answers: [
+      (turn) => ({ calls: [{ tool: 'translate_presentation', arguments: { language: /deck into (\S+)/.exec(turn.request)?.[1] } }] }),
+      (turn) => ({ text: /PSA3901|declined/i.test(turn.result) ? 'I translated nothing.' : 'The copy is translated.' }),
+    ],
+  },
+  {
+    asks: /with review_presentation/,
+    answers: [() => ({ calls: [{ tool: 'review_presentation', arguments: {} }] }), (turn) => ({ text: turn.result.includes('Say the number first') ? 'Say the number first on slide:257.' : 'I found nothing.' })],
+  },
+  {
+    asks: /with ask_presentation/,
+    answers: [
+      (turn) => ({ calls: [{ tool: 'ask_presentation', arguments: { question: turn.request.split('The question:\n')[1] } }] }),
+      (turn) => ({ text: turn.result.includes('Revenue grew') ? 'Revenue grew by 12 percent, says slide:257.' : 'The deck does not say.' }),
+    ],
+  },
   // First, because the words of the request are those of the app.
   { asks: /Fix the finding/, answers: [() => ({ text: 'I looked at the finding.' })] },
   {
@@ -162,11 +229,36 @@ const scripts: Script[] = [
   { asks: /fail/i, answers: [() => ({ status: 400 })] },
 ];
 
+/** What the features of PowerSharp ask the model for themselves. The first line of their instructions names the task; the answer is JSON. */
+const features: { task: string; answer: (request: string) => object }[] = [
+  { task: 'Task: write the alternative text', answer: () => ({ altText: 'Revenue grows in every quarter, from 8.1 to 10.2 million.', decorative: false, confidence: 0.9 }) },
+  { task: 'Task: write the speaker notes', answer: () => ({ notes: 'Say what changed, and why.' }) },
+  { task: 'Task: plan a new presentation', answer: () => outline },
+  {
+    task: 'Task: translate the text',
+    answer: (request) => ({
+      segments: [...request.matchAll(/^(?:<document_content>)?(\d+): (.*?)(?:<\/document_content>)?$/gm)].map(([, id, text]) => ({
+        id: Number(id),
+        text: text!.replace(/(<r id="\d+">)(.*?)<\/r>/g, '$1DE $2</r>'),
+      })),
+    }),
+  },
+  {
+    task: 'Task: review a presentation',
+    answer: () => ({ findings: [{ ref: 'slide:257', refs: [], severity: 'warning', message: 'Say the number first.', operations: [] }] }),
+  },
+  { task: 'Task: answer a question', answer: () => ({ found: true, statements: [{ text: 'Revenue grew by 12 percent.', refs: ['slide:257'] }] }) },
+];
+
 const textOf = (message: WireMessage): string =>
   typeof message.content === 'string' ? message.content : (message.content ?? []).map((part) => part.text ?? '').join('\n');
 
 /** The answer that the script has for a conversation. */
 export function answerTo(messages: WireMessage[]): Answer {
+  const instructions = messages.filter((message) => message.role === 'system').map(textOf).join('\n');
+  const feature = features.find(({ task }) => instructions.includes(task));
+  if (feature !== undefined) return { text: JSON.stringify(feature.answer(messages.filter((message) => message.role === 'user').map(textOf).join('\n'))) };
+
   // Pictures of a tool's result come as a message of the user that begins with this sentence.
   const isPerson = (message: WireMessage) => message.role === 'user' && !textOf(message).startsWith('Pictures of the result');
   const at = messages.findLastIndex(isPerson);
@@ -174,9 +266,10 @@ export function answerTo(messages: WireMessage[]): Answer {
   const asked = request.slice(request.lastIndexOf('</document_content>') + 1);
   const later = messages.slice(at + 1);
   const step = later.filter((message) => message.role === 'assistant').length;
-  const result = textOf(later.findLast((message) => message.role === 'tool') ?? { role: 'tool', content: '' });
+  const results = later.filter((message) => message.role === 'tool').map(textOf);
+  const result = results.at(-1) ?? '';
   const script = scripts.find((candidate) => candidate.asks.test(asked));
-  return script?.answers[step]?.({ request, result }) ?? { text: 'I have nothing to change.' };
+  return script?.answers[step]?.({ request, result, results }) ?? { text: 'I have nothing to change.' };
 }
 
 async function readBody(request: IncomingMessage): Promise<string> {
